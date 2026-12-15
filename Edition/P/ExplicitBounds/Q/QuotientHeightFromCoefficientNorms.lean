@@ -11,7 +11,8 @@ section
 
 noncomputable section
 namespace ArithBounds.ProjectiveEstimates.WittBounds
-open ArithmeticCore ArithmeticCore.V.Vojta ProjectiveEstimates.OrderedLevels ProjectiveEstimates.IntegerPolynomialHeights _root_.StatementData
+open ArithmeticCore ArithmeticCore.V.Vojta ProjectiveEstimates.OrderedLevels ProjectiveEstimates.IntegerPolynomialHeights
+    _root_.StatementData
   NumberField Height MvPolynomial Module
 
 private def coeffNorm {σ : Type} (P : MvPolynomial σ ℤ) : ℝ := ∑ t ∈ P.support, |(P.coeff t : ℝ)|

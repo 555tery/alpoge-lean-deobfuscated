@@ -12,10 +12,10 @@ public import P.Arithmetic.D.DifferentialIntegralityUnderAdjunction
 
 noncomputable section
 namespace ArithmeticCore.EffectiveDerivationBounds
-open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.V.HeightBounds3.HeightTransfer2
+open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.V.Main7.HeightTransfer2
 open ArithmeticCore.EffectiveHeights
 
-namespace ChartExponents
+namespace PolynomialBounds11
 open Polynomial
 
 variable {K : Type} [Field K] [CharZero K]
@@ -99,9 +99,9 @@ theorem restrictDerivation_apply (D : Derivation ℚ K K) (K₁ : IntermediateFi
     (restrictDerivation2 D K₁ h y : K) = D y :=
   rfl
 
-end ChartExponents
+end PolynomialBounds11
 
-open ChartExponents in
+open PolynomialBounds11 in
 theorem criterion_drop_finiteness : CriterionDropFiniteness := by
   intro h K _ _ R D H x N _ hfg hDAux8 hEntropyBound2 hHNonneg hHAux11 hx hHx
   classical

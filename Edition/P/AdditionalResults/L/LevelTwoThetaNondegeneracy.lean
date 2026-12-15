@@ -32,18 +32,18 @@ theorem dense_thetaChar_shift_ne_zero (h : CellAssignment Ω) (a : V n) : Dense 
   (dense_ne_zero_of_thetaType h h.holomorphic h.thetaChar_ne_zero).preimage (Homeomorph.addLeft a).isOpenMap
 
 theorem CellAssignment.thetaTorsion_ne_zero (h : CellAssignment Ω) (hm : Even m) (h0 : m ≠ 0) (a : V n) : mul_vec_eq_of_cm_fixed_torsion m Ω a ≠ 0 := by
-  intro hWitness
+  intro hArg
   set y := (m / 2 : ℝ) • a with hy
-  obtain ⟨u, u1, hLeMul3⟩ := ((dense_thetaChar_shift_ne_zero h y).inter_of_isOpen_left (dense_thetaChar_shift_ne_zero h (-y))
+  obtain ⟨u, u1, huMem14⟩ := ((dense_thetaChar_shift_ne_zero h y).inter_of_isOpen_left (dense_thetaChar_shift_ne_zero h (-y))
     (isOpen_thetaChar_shift_ne_zero h y)).nonempty
   obtain ⟨e, he⟩ := exists_four_theta_expansion_even h hm h0 (a := u) (b := u) (c := -u) (d := -u) (by abel)
   have := he a
-  rw [hWitness, ← hy] at this
-  have hLeU : thetaChar Ω (y + -u) ≠ 0 := by
+  rw [hArg, ← hy] at this
+  have hShiftNe : thetaChar Ω (y + -u) ≠ 0 := by
     rw [← thetaChar_neg, show -(y + -u) = -y + u by abel]
-    exact hLeMul3
+    exact huMem14
   simp only [Pi.zero_apply, mul_zero, Finset.sum_const_zero] at this
-  exact mul_ne_zero (mul_ne_zero (mul_ne_zero u1 u1) hLeU) hLeU this.symm
+  exact mul_ne_zero (mul_ne_zero (mul_ne_zero u1 u1) hShiftNe) hShiftNe this.symm
 
 omit [Fintype n] in
 theorem latticePoint_single_fst (i : n) : localShiftPoint (Pi.single i 1, 0) = ((Pi.single i 1, 0) : V n) := by
@@ -125,12 +125,12 @@ theorem CellAssignment.exists_lattice_of_levelTwo_proportional (h : CellAssignme
   have ho : IsOpen S := (isOpen_thetaChar_shift_ne_zero h a).inter (isOpen_thetaChar_shift_ne_zero h a')
   have hd : Dense S := (dense_thetaChar_shift_ne_zero h a).inter_of_isOpen_left (dense_thetaChar_shift_ne_zero h a')
     (isOpen_thetaChar_shift_ne_zero h a)
-  have hFirstFamily : ∀ x ∈ S, F x ≠ 0 := fun x hx =>
+  have hFNe : ∀ x ∈ S, F x ≠ 0 := fun x hx =>
     mul_ne_zero (ex_ne_zero3 _) (by rw [add_comm]; exact hx.1)
-  have hG7 : ∀ x ∈ S, G x ≠ 0 := fun x hx =>
+  have hGNe : ∀ x ∈ S, G x ≠ 0 := fun x hx =>
     mul_ne_zero (ex_ne_zero3 _) (by rw [add_comm]; exact hx.2)
   let r : V n → ℂˣ := fun x =>
-    if hx : x ∈ S then Units.mk0 (F x / G x) (div_ne_zero (hFirstFamily x hx) (hG7 x hx)) else 1
+    if hx : x ∈ S then Units.mk0 (F x / G x) (div_ne_zero (hFNe x hx) (hGNe x hx)) else 1
   have hr : ∀ x ∈ S, (r x : ℂ) = F x / G x := fun x hx => by simp only [r, dif_pos hx]; rfl
   obtain ⟨χ, C, hχ, hC⟩ := character_of_constant_fourfold_prod ho hd (h := r) (s₀ := 0) (c := Units.mk0 c c0) (by
     intro x hx y hy z hz w hw hs
@@ -142,70 +142,70 @@ theorem CellAssignment.exists_lattice_of_levelTwo_proportional (h : CellAssignme
     simp only [Nat.cast_ofNat, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, div_self,
       one_smul] at e1 e2
     rw [← translateTheta_quartic_product _ hs] at e1 e2
-    have e3 : F x * F y * F z * F w = c * (G x * G y * G z * G w) := by
+    have hCoordEq19 : F x * F y * F z * F w = c * (G x * G y * G z * G w) := by
       rw [hF, hG, ← e1, ← e2, k, Finset.mul_sum]
       exact Finset.sum_congr rfl fun i _ => by simp only [Pi.smul_apply, smul_eq_mul]; ring
-    have := hG7 x hx
-    have := hG7 y hy
-    have := hG7 z hz
-    have := hG7 w hw
+    have := hGNe x hx
+    have := hGNe y hy
+    have := hGNe z hz
+    have := hGNe w hw
     field_simp
-    linear_combination e3)
+    linear_combination hCoordEq19)
   let X : V n → ℂ := fun x => χ x
-  have hNonneg7 : ∀ x, X x ≠ 0 := fun x => (χ x).ne_zero
-  have mul_apply4 : ∀ x y, X (x + y) = X x * X y := fun x y => by simp only [X, hχ, Units.val_mul]
-  have PureShimura2 : ∀ x ∈ S, X x = F x / G x / C := fun x hx => by
+  have hXNe : ∀ x, X x ≠ 0 := fun x => (χ x).ne_zero
+  have hXAdd : ∀ x y, X (x + y) = X x * X y := fun x y => by simp only [X, hχ, Units.val_mul]
+  have hXEq : ∀ x ∈ S, X x = F x / G x / C := fun x hx => by
     rw [← hr x hx, hC x hx]
     simp [X]
-  have boundConstant : X 0 = 1 := by
-    have := mul_apply4 0 0
+  have hXZero : X 0 = 1 := by
+    have := hXAdd 0 0
     rw [add_zero] at this
-    exact (mul_right_eq_self₀.1 this.symm).resolve_right (hNonneg7 0)
-  obtain ⟨f, hf, hEq6⟩ := h.holomorphic.translateWitt h a
+    exact (mul_right_eq_self₀.1 this.symm).resolve_right (hXNe 0)
+  obtain ⟨f, hf, hfEq⟩ := h.holomorphic.translateWitt h a
   obtain ⟨g, hg, eg⟩ := h.holomorphic.translateWitt h a'
   obtain ⟨w, hw⟩ := hd.nonempty
   have D1 : DifferentiableAt ℂ (fun z => X (P.symm z)) (P w) := by
-    have hStepAux5 : g (P w) ≠ 0 := by
-      have := hG7 w hw
+    have hGPNe : g (P w) ≠ 0 := by
+      have := hGNe w hw
       rw [hG, eg, ← hP] at this
       exact right_ne_zero_of_mul this
     have : DifferentiableAt ℂ (fun z => f z * (g z)⁻¹ * (C : ℂ)⁻¹) (P w) :=
-      ((hf _).mul ((hg _).inv hStepAux5)).mul_const _
+      ((hf _).mul ((hg _).inv hGPNe)).mul_const _
     apply this.congr_of_eventuallyEq
     have : ∀ᶠ z in 𝓝 (P w), P.symm z ∈ S :=
       P.symm.continuous.continuousAt.eventually (ho.mem_nhds (by simpa using hw))
     filter_upwards [this] with z hz
-    rw [PureShimura2 _ hz, hF, hG, hEq6, eg, mul_div_mul_left _ _ (ex_ne_zero3 _), ← hP, P.apply_symm_apply,
+    rw [hXEq _ hz, hF, hG, hfEq, eg, mul_div_mul_left _ _ (ex_ne_zero3 _), ← hP, P.apply_symm_apply,
       div_eq_mul_inv, div_eq_mul_inv]
   have D2 : Differentiable ℂ fun z => X (P.symm z) := by
     intro z₀
     have : (fun z => X (P.symm z)) =
         fun z => X (P.symm (z + (P w - z₀))) * X (P.symm (z₀ - P w)) := by
       funext z
-      rw [← mul_apply4, ← map_add]
+      rw [← hXAdd, ← map_add]
       congr 2
       abel
     rw [this]
     refine DifferentiableAt.mul_const ?_ _
     exact DifferentiableAt.comp (g := fun z => X (P.symm z)) z₀ (by simpa using D1) (by fun_prop)
-  have mappedX2 : Continuous X := by
+  have hXCont : Continuous X := by
     have := D2.continuous.comp P.continuous
     convert this using 1
     funext x
     simp
-  have pointMap : ∀ l, X (localShiftPoint l) = ex ((2 * sym (a - a') (localShiftPoint l) : ℝ) : ℂ) := by
+  have hXShift : ∀ l, X (localShiftPoint l) = ex ((2 * sym (a - a') (localShiftPoint l) : ℝ) : ℂ) := by
     intro l
-    obtain ⟨u, u1, hLeMul3⟩ := (hd.inter_of_isOpen_left
+    obtain ⟨u, u1, huMem14⟩ := (hd.inter_of_isOpen_left
       (hd.preimage (Homeomorph.addRight (localShiftPoint l)).isOpenMap) ho).nonempty
-    have e1 := PureShimura2 _ hLeMul3
+    have e1 := hXEq _ huMem14
     simp only [Homeomorph.coe_addRight] at e1
-    rw [mul_apply4, PureShimura2 _ u1, hF, hG, translateTheta_add_lattice h, translateTheta_add_lattice h, ← hF, ← hG] at e1
+    rw [hXAdd, hXEq _ u1, hF, hG, translateTheta_add_lattice h, translateTheta_add_lattice h, ← hF, ← hG] at e1
     have e2 : ex ((2 * sym a (localShiftPoint l) : ℝ) : ℂ) =
         ex ((2 * sym (a - a') (localShiftPoint l) : ℝ) : ℂ) * ex ((2 * sym a' (localShiftPoint l) : ℝ) : ℂ) := by
       rw [← ex_add3, ← ofReal_add, ← mul_add, ← sym_add_left2, sub_add_cancel]
     rw [e2] at e1
-    have := hFirstFamily u u1
-    have := hG7 u u1
+    have := hFNe u u1
+    have := hGNe u u1
     have := C.ne_zero
     have := ex_ne_zero3 (-(sym (localShiftPoint l) u : ℝ))
     have := ex_ne_zero3 ((2 * sym a' (localShiftPoint l) : ℝ) : ℂ)
@@ -213,21 +213,21 @@ theorem CellAssignment.exists_lattice_of_levelTwo_proportional (h : CellAssignme
     field_simp at e1
     exact e1
   let N : V n →+ ℝ := AddMonoidHom.mk' (fun x => Real.log ‖X x‖) fun x y => by
-    rw [mul_apply4, norm_mul, Real.log_mul (norm_ne_zero_iff.2 (hNonneg7 x)) (norm_ne_zero_iff.2 (hNonneg7 y))]
-  have SourceSlot : Continuous N := mappedX2.norm.log fun x => norm_ne_zero_iff.2 (hNonneg7 x)
-  have hPos13 := linearMap_eq_zero_of_lattice (N := (N.toRealLinearMap SourceSlot : V n →ₗ[ℝ] ℝ)) fun l => by
+    rw [hXAdd, norm_mul, Real.log_mul (norm_ne_zero_iff.2 (hXNe x)) (norm_ne_zero_iff.2 (hXNe y))]
+  have hNCont : Continuous N := hXCont.norm.log fun x => norm_ne_zero_iff.2 (hXNe x)
+  have hLinear := linearMap_eq_zero_of_lattice (N := (N.toRealLinearMap hNCont : V n →ₗ[ℝ] ℝ)) fun l => by
     change Real.log ‖X (localShiftPoint l)‖ = 0
-    rw [pointMap, norm_ex_real, Real.log_one]
-  have sizeBase : ∀ x, ‖X x‖ = 1 := fun x => by
-    have : Real.log ‖X x‖ = 0 := LinearMap.congr_fun hPos13 x
-    rw [← Real.exp_log (norm_pos_iff.2 (hNonneg7 x)), this, Real.exp_zero]
-  have hConst3 : ∀ x, X x = 1 := fun x => by
+    rw [hXShift, norm_ex_real, Real.log_one]
+  have hXNorm : ∀ x, ‖X x‖ = 1 := fun x => by
+    have : Real.log ‖X x‖ = 0 := LinearMap.congr_fun hLinear x
+    rw [← Real.exp_log (norm_pos_iff.2 (hXNe x)), this, Real.exp_zero]
+  have hXOne : ∀ x, X x = 1 := fun x => by
     have := D2.apply_eq_apply_of_bounded
       ((Metric.isBounded_closedBall (x := (0 : ℂ)) (r := 1)).subset (by
         rintro _ ⟨z, rfl⟩
-        simp [sizeBase])) (P x) (P 0)
-    simpa [boundConstant] using this
-  have I : ∀ l, ∃ k : ℤ, sym (a - a') (localShiftPoint l) = k := fun l => exists_int_of_ex_two_mul (by rw [← pointMap, hConst3])
+        simp [hXNorm])) (P x) (P 0)
+    simpa [hXZero] using this
+  have I : ∀ l, ∃ k : ℤ, sym (a - a') (localShiftPoint l) = k := fun l => exists_int_of_ex_two_mul (by rw [← hXShift, hXOne])
   choose κ hκ using I
   refine ⟨(fun i => κ (0, Pi.single i 1), fun i => -κ (Pi.single i 1, 0)), ?_⟩
   ext i
@@ -282,13 +282,13 @@ theorem riemann_quartic_relation (h : CellAssignment Ω) {a b c d : n → ℂ} (
       simp [hcLe2, dotProduct]
     simp only [add_dotProduct, dotProduct_add]
     linear_combination s1 + s2
-  have hCastNonneg2 := ex_ne_zero3 (2 ^ 2 * (hcLe2 x.1 ⬝ᵥ P x))
-  apply mul_left_cancel₀ (mul_ne_zero hCastNonneg2 K0)
-  have e3 : ex (2 ^ 2 * (hcLe2 x.1 ⬝ᵥ P x)) * K * ∑ i, K⁻¹ * e i * thetaLevel 2 Ω (P x) i =
+  have hExNe := ex_ne_zero3 (2 ^ 2 * (hcLe2 x.1 ⬝ᵥ P x))
+  apply mul_left_cancel₀ (mul_ne_zero hExNe K0)
+  have hCoordEq19 : ex (2 ^ 2 * (hcLe2 x.1 ⬝ᵥ P x)) * K * ∑ i, K⁻¹ * e i * thetaLevel 2 Ω (P x) i =
       ∑ i, e i * (ex (2 ^ 2 * (hcLe2 x.1 ⬝ᵥ P x)) * thetaLevel 2 Ω (P x) i) := by
     rw [Finset.mul_sum]
     exact Finset.sum_congr rfl fun i _ => by field_simp
-  rw [e3, e1, ← e2]
+  rw [hCoordEq19, e1, ← e2]
   ring
 
 theorem riemannTheta_quasiPeriodic (h : CellAssignment Ω) (l : (n → ℤ) × (n → ℤ)) : ∃ κ : ℂ, κ ≠ 0 ∧ ∀ z,
@@ -330,36 +330,36 @@ theorem hasDerivAt_line {F : Type} [NormedAddCommGroup F] [NormedSpace ℂ F] {f
 theorem CellAssignment.eq_zero_of_fderiv_levelTwo_proportional (h : CellAssignment Ω) {z t : n → ℂ} {c : ℂ}
     (k : fderiv ℂ (thetaLevel 2 Ω) z t = c • thetaLevel 2 Ω z) : t = 0 := by
   obtain ⟨P, hP⟩ := h.exists_differential_equiv_rat
-  have hAnalytic2 := analyticOnNhd_riemannTheta_univ h
-  have hDelta5 : Differentiable ℂ (doubleLowerThreshold Ω) := differentiableOn_univ.1 hAnalytic2.differentiableOn
-  have coordWeight : Differentiable ℂ (thetaLevel 2 Ω) := differentiableOn_univ.1
+  have hEntire := analyticOnNhd_riemannTheta_univ h
+  have hDiffThreshold : Differentiable ℂ (doubleLowerThreshold Ω) := differentiableOn_univ.1 hEntire.differentiableOn
+  have hDiffTwo : Differentiable ℂ (thetaLevel 2 Ω) := differentiableOn_univ.1
     (analyticOnNhd_thetaLevel (E := n → ℂ) isOpen_univ (Ω := fun _ => Ω) (z := fun z => z)
       (fun _ _ => differentiableOn_const _) differentiableOn_id (fun _ _ => h) 2).differentiableOn
   let D : (n → ℂ) → ℂ := fun w => fderiv ℂ (doubleLowerThreshold Ω) w t
-  have D_apply : Differentiable ℂ D :=
-    (differentiableOn_univ.1 hAnalytic2.fderiv.differentiableOn).clm_apply (differentiable_const _)
-  have hPos14 : doubleLowerThreshold Ω ≠ 0 := fun e => h.thetaChar_ne_zero (funext fun a => by simp [thetaChar, e])
-  have hd := dense_nonzero_of_entire_ne_zero hDelta5 hPos14
-  have ho : IsOpen {w | doubleLowerThreshold Ω w ≠ 0} := isOpen_ne_fun hDelta5.continuous continuous_const
+  have hDDiff : Differentiable ℂ D :=
+    (differentiableOn_univ.1 hEntire.fderiv.differentiableOn).clm_apply (differentiable_const _)
+  have hThresholdNe : doubleLowerThreshold Ω ≠ 0 := fun e => h.thetaChar_ne_zero (funext fun a => by simp [thetaChar, e])
+  have hd := dense_nonzero_of_entire_ne_zero hDiffThreshold hThresholdNe
+  have ho : IsOpen {w | doubleLowerThreshold Ω w ≠ 0} := isOpen_ne_fun hDiffThreshold.continuous continuous_const
   obtain ⟨χ, C, hχ, hC⟩ := character_of_constant_fourfold_prod ho hd
     (h := fun w => Multiplicative.ofAdd (D w / doubleLowerThreshold Ω w)) (s₀ := z + z + z + z)
     (c := Multiplicative.ofAdd c) (by
     intro x hx y hy u hu w hw hs
     obtain ⟨e, he⟩ := riemann_quartic_relation h (a := x - z) (b := y - z) (c := u - z) (d := w - z)
       (by rw [← sub_eq_zero.2 hs]; abel)
-    have l1 := (((hasDerivAt_line hDelta5 z (x - z) t).fun_mul (hasDerivAt_line hDelta5 z (y - z) t)).fun_mul
-      (hasDerivAt_line hDelta5 z (u - z) t)).fun_mul (hasDerivAt_line hDelta5 z (w - z) t)
-    have routing_lower_bound := hasDerivAt_line coordWeight z 0 t
+    have l1 := (((hasDerivAt_line hDiffThreshold z (x - z) t).fun_mul (hasDerivAt_line hDiffThreshold z (y - z) t)).fun_mul
+      (hasDerivAt_line hDiffThreshold z (u - z) t)).fun_mul (hasDerivAt_line hDiffThreshold z (w - z) t)
+    have routing_lower_bound := hasDerivAt_line hDiffTwo z 0 t
     simp only [add_zero, k] at routing_lower_bound
-    have routing_index_count_le_two_pow_T := HasDerivAt.fun_sum (u := Finset.univ)
+    have hDeriv29 := HasDerivAt.fun_sum (u := Finset.univ)
       fun i _ => (hasDerivAt_pi.1 routing_lower_bound i).const_mul (e i)
-    simp only [he] at routing_index_count_le_two_pow_T
-    have routing_cost_le_q_mul_overflow := l1.unique routing_index_count_le_two_pow_T
+    simp only [he] at hDeriv29
+    have hDerivProd3 := l1.unique hDeriv29
     have overflow_le_bucket_capacity : ∑ i, e i * (c • thetaLevel 2 Ω z) i = c * ∑ i, e i * thetaLevel 2 Ω z i := by
       rw [Finset.mul_sum]
       exact Finset.sum_congr rfl fun i _ => by simp only [Pi.smul_apply, smul_eq_mul]; ring
-    rw [overflow_le_bucket_capacity, he] at routing_cost_le_q_mul_overflow
-    simp only [zero_smul, add_zero, add_sub_cancel] at routing_cost_le_q_mul_overflow
+    rw [overflow_le_bucket_capacity, he] at hDerivProd3
+    simp only [zero_smul, add_zero, add_sub_cancel] at hDerivProd3
     rw [← ofAdd_add, ← ofAdd_add, ← ofAdd_add]
     congr 1
     have hx' : doubleLowerThreshold Ω x ≠ 0 := hx
@@ -368,10 +368,10 @@ theorem CellAssignment.eq_zero_of_fderiv_levelTwo_proportional (h : CellAssignme
     have hw' : doubleLowerThreshold Ω w ≠ 0 := hw
     simp only [D]
     field_simp
-    linear_combination routing_cost_le_q_mul_overflow)
+    linear_combination hDerivProd3)
   let N : (n → ℂ) →+ ℂ := AddMonoidHom.mk' (fun x => (χ x).toAdd) fun x y => by
     rw [hχ, toAdd_mul]
-  have HasBoundedEqualityExpansion : ∀ w, doubleLowerThreshold Ω w ≠ 0 → N w = D w / doubleLowerThreshold Ω w - C.toAdd := fun w hw => by
+  have hNFormula : ∀ w, doubleLowerThreshold Ω w ≠ 0 → N w = D w / doubleLowerThreshold Ω w - C.toAdd := fun w hw => by
     have := congrArg Multiplicative.toAdd (hC w hw)
     rw [toAdd_mul, toAdd_ofAdd] at this
     rw [this]
@@ -379,10 +379,10 @@ theorem CellAssignment.eq_zero_of_fderiv_levelTwo_proportional (h : CellAssignme
   obtain ⟨w, hw⟩ := hd.nonempty
   have D1 : DifferentiableAt ℂ N w := by
     have : DifferentiableAt ℂ (fun w => D w * (doubleLowerThreshold Ω w)⁻¹ - C.toAdd) w :=
-      ((D_apply _).mul ((hDelta5 _).inv hw)).sub_const _
+      ((hDDiff _).mul ((hDiffThreshold _).inv hw)).sub_const _
     apply this.congr_of_eventuallyEq
     filter_upwards [ho.mem_nhds hw] with x hx
-    rw [HasBoundedEqualityExpansion x hx, div_eq_mul_inv]
+    rw [hNFormula x hx, div_eq_mul_inv]
   have D2 : Differentiable ℂ N := by
     intro z₀
     have : (N : (n → ℂ) → ℂ) = fun x => N (x + (w - z₀)) + N (z₀ - w) := by
@@ -393,55 +393,55 @@ theorem CellAssignment.eq_zero_of_fderiv_levelTwo_proportional (h : CellAssignme
     rw [this]
     refine DifferentiableAt.add_const _ ?_
     exact DifferentiableAt.comp (g := N) z₀ (by simpa using D1) (by fun_prop)
-  have hLinear3 : ∀ x, N x = fderiv ℂ N 0 x := fun x => by
+  have hNLinear : ∀ x, N x = fderiv ℂ N 0 x := fun x => by
     have a := (N.toRealLinearMap D2.continuous).hasFDerivAt (x := 0)
     have b := (D2 0).hasFDerivAt.restrictScalars ℝ
     have := HasFDerivAt.unique a b
     exact DFunLike.congr_fun this x
-  have eventuallyDivisible : ∀ l, N (remaining_condition Ω (localShiftPoint l)) = Real.pi * I * (-2 * (hcLe2 (localShiftPoint l).1 ⬝ᵥ t)) := by
+  have hNShift : ∀ l, N (remaining_condition Ω (localShiftPoint l)) = Real.pi * I * (-2 * (hcLe2 (localShiftPoint l).1 ⬝ᵥ t)) := by
     intro l
     obtain ⟨κ, hKappa, hκ⟩ := riemannTheta_quasiPeriodic h l
-    have l1 := hasDerivAt_line hDelta5 w (remaining_condition Ω (localShiftPoint l)) t
-    have routing_lower_bound := hasDerivAt_line hDelta5 w 0 t
+    have l1 := hasDerivAt_line hDiffThreshold w (remaining_condition Ω (localShiftPoint l)) t
+    have routing_lower_bound := hasDerivAt_line hDiffThreshold w 0 t
     simp only [add_zero] at routing_lower_bound
-    have routing_index_count_le_two_pow_T : HasDerivAt (fun s : ℂ => Real.pi * I * (-2 * (hcLe2 (localShiftPoint l).1 ⬝ᵥ (w + s • t))))
+    have hDeriv29 : HasDerivAt (fun s : ℂ => Real.pi * I * (-2 * (hcLe2 (localShiftPoint l).1 ⬝ᵥ (w + s • t))))
         (Real.pi * I * (-2 * (hcLe2 (localShiftPoint l).1 ⬝ᵥ t))) 0 := by
       simp only [dotProduct_add, dotProduct_smul, smul_eq_mul]
       simpa using ((((hasDerivAt_id (0 : ℂ)).mul_const (hcLe2 (localShiftPoint l).1 ⬝ᵥ t)).const_add
         (hcLe2 (localShiftPoint l).1 ⬝ᵥ w)).const_mul (-2)).const_mul (Real.pi * I)
-    have routing_cost_le_q_mul_overflow := (routing_index_count_le_two_pow_T.cexp.const_mul κ).fun_mul routing_lower_bound
+    have hDerivProd3 := (hDeriv29.cexp.const_mul κ).fun_mul routing_lower_bound
     simp only [hκ, ex] at l1
-    have overflow_le_bucket_capacity := l1.unique routing_cost_le_q_mul_overflow
+    have overflow_le_bucket_capacity := l1.unique hDerivProd3
     simp only [zero_smul, add_zero] at overflow_le_bucket_capacity
     have hw' : doubleLowerThreshold Ω w ≠ 0 := hw
-    have hWeightAux4 : doubleLowerThreshold Ω (w + remaining_condition Ω (localShiftPoint l)) ≠ 0 := by
+    have hShiftedNe : doubleLowerThreshold Ω (w + remaining_condition Ω (localShiftPoint l)) ≠ 0 := by
       rw [hκ]
       exact mul_ne_zero (mul_ne_zero hKappa (ex_ne_zero3 _)) hw'
-    have e1 := HasBoundedEqualityExpansion _ hWeightAux4
-    rw [map_add, HasBoundedEqualityExpansion _ hw', hκ] at e1
+    have e1 := hNFormula _ hShiftedNe
+    rw [map_add, hNFormula _ hw', hκ] at e1
     simp only [D, overflow_le_bucket_capacity, ex] at e1
     have := Complex.exp_ne_zero (Real.pi * I * (-2 * (hcLe2 (localShiftPoint l).1 ⬝ᵥ w)))
     generalize cexp (Real.pi * I * (-2 * (hcLe2 (localShiftPoint l).1 ⬝ᵥ w))) = E at e1 this
     field_simp at e1
     apply mul_left_cancel₀ hw'
     linear_combination e1
-  have hNonneg2 : fderiv ℂ N 0 = 0 := by
+  have hFderivZero : fderiv ℂ N 0 = 0 := by
     apply ContinuousLinearMap.coe_injective
     apply LinearMap.pi_ext'
     intro i
     ext
-    have := eventuallyDivisible (0, Pi.single i 1)
+    have := hNShift (0, Pi.single i 1)
     have e : remaining_condition Ω (localShiftPoint (0, Pi.single i 1)) = Pi.single i 1 := by
       rw [latticePoint_single_snd]
       funext j
       by_cases e : j = i
       · subst e; simp [remaining_condition, hcLe2, mulVec, dotProduct]
       · simp [remaining_condition, hcLe2, mulVec, dotProduct, e]
-    rw [e, hLinear3, latticePoint_single_snd] at this
+    rw [e, hNLinear, latticePoint_single_snd] at this
     simpa [hcLe2, dotProduct] using this
   funext i
-  have := eventuallyDivisible (Pi.single i 1, 0)
-  rw [hLinear3, hNonneg2, latticePoint_single_fst] at this
+  have := hNShift (Pi.single i 1, 0)
+  rw [hNLinear, hFderivZero, latticePoint_single_fst] at this
   have e : hcLe2 (Pi.single i 1) ⬝ᵥ t = t i := by
     have : hcLe2 (Pi.single i 1) = Pi.single i 1 := by
       funext j

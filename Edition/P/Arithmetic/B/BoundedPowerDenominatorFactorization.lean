@@ -79,17 +79,17 @@ theorem denominator_norm_prod_le_exp_height (S : Finset (HeightOneSpectrum (𝓞
   have hcPrimeNeZero : (c' : F) ≠ 0 := by exact_mod_cast hc0
   have hPowAux4 : (a' : F) = t * c' := by rw [← hUnitRelation]; field_simp
   have hle : Ideal.span {c'} ≤ Ideal.span {a', c'} := Ideal.span_mono (by simp)
-  obtain ⟨J, hIndexJ⟩ := (Ideal.dvd_iff_le).2 hle
-  have hSpanCNeBot : Ideal.span {c'} ≠ ⊥ := by rwa [Ne, Ideal.span_singleton_eq_bot]
-  have hJNe : J ≠ ⊥ := by rintro rfl; rw [Ideal.mul_bot] at hIndexJ; exact hSpanCNeBot hIndexJ
-  have hDNe2 : Ideal.span {a', c'} ≠ ⊥ := by intro h; rw [h, Ideal.bot_mul] at hIndexJ; exact hSpanCNeBot hIndexJ
+  obtain ⟨J, hSpanEq⟩ := (Ideal.dvd_iff_le).2 hle
+  have hSpanNeBot : Ideal.span {c'} ≠ ⊥ := by rwa [Ne, Ideal.span_singleton_eq_bot]
+  have hJNe : J ≠ ⊥ := by rintro rfl; rw [Ideal.mul_bot] at hSpanEq; exact hSpanNeBot hSpanEq
+  have hPairNeBot : Ideal.span {a', c'} ≠ ⊥ := by intro h; rw [h, Ideal.bot_mul] at hSpanEq; exact hSpanNeBot hSpanEq
   have key : (S.inf fun v => v.asIdeal ^ denominatorExponent5 v t) = ∏ v ∈ S, v.asIdeal ^ denominatorExponent5 v t :=
     HeightOneSpectrum.inf_pow_eq_prod S (fun v => denominatorExponent5 v t) (fun v => v) (fun _ _ _ _ h => h)
   have hUpper6 : J ≤ ∏ v ∈ S, v.asIdeal ^ denominatorExponent5 v t := by
     rw [← key]
     refine Finset.le_inf fun v _ y hy => mem_ideal_pow_of_mul_integral ht ?_
     have hmem : a' * y ∈ Ideal.span {c'} := by
-      rw [hIndexJ]; exact Ideal.mul_mem_mul (Ideal.subset_span (by simp)) hy
+      rw [hSpanEq]; exact Ideal.mul_mem_mul (Ideal.subset_span (by simp)) hy
     obtain ⟨z, hz⟩ := Ideal.mem_span_singleton'.1 hmem
     have hz' : (z : F) * c' = a' * y := by exact_mod_cast congrArg (fun r : 𝓞 F => (r : F)) hz
     have hzt : t * (y : F) = z := by
@@ -103,17 +103,17 @@ theorem denominator_norm_prod_le_exp_height (S : Finset (HeightOneSpectrum (𝓞
     exact_mod_cast Nat.le_of_dvd (Nat.pos_of_ne_zero hJNormNe) hdvd
   refine hle'.trans (le_of_eq ?_)
   have hJNormPos : (0 : ℝ) < (Ideal.absNorm J : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hJNormNe
-  have hAbsNormPos2 : (0 : ℝ) < (Ideal.absNorm (Ideal.span {a', c'}) : ℝ) := by
-    have : Ideal.absNorm (Ideal.span {a', c'}) ≠ 0 := fun h => hDNe2 (Ideal.absNorm_eq_zero_iff.1 h)
+  have hNormPairPos : (0 : ℝ) < (Ideal.absNorm (Ideal.span {a', c'}) : ℝ) := by
+    have : Ideal.absNorm (Ideal.span {a', c'}) ≠ 0 := fun h => hPairNeBot (Ideal.absNorm_eq_zero_iff.1 h)
     exact_mod_cast Nat.pos_of_ne_zero this
   have hnorm : ArithmeticCore.F.logNorm2 c' =
       Real.log (Ideal.absNorm (Ideal.span {a', c'}) : ℝ) + Real.log (Ideal.absNorm J : ℝ) := by
     have h1 : (Ideal.absNorm (Ideal.span {c'}) : ℝ) =
         (Ideal.absNorm (Ideal.span {a', c'}) : ℝ) * (Ideal.absNorm J : ℝ) := by
-      rw [hIndexJ, map_mul, Nat.cast_mul]
+      rw [hSpanEq, map_mul, Nat.cast_mul]
     rw [Ideal.absNorm_span_singleton] at h1
     unfold ArithmeticCore.F.logNorm2
-    rw [← Real.log_mul hAbsNormPos2.ne' hJNormPos.ne', ← h1]
+    rw [← Real.log_mul hNormPairPos.ne' hJNormPos.ne', ← h1]
     simp [Nat.cast_natAbs, Int.cast_abs]
   have hOneLeF := ArithmeticCore.F.height_norm_formula F a' c' hc0
   rw [hUnitRelation, hnorm] at hOneLeF

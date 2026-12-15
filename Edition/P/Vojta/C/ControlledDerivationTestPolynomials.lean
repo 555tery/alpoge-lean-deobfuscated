@@ -13,7 +13,7 @@ noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly
 open Fintype (card)
 open ArithmeticCore.V.Vojta
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.Main7.SubstMap (subst)
 
 private def logDerivMatrix2 {K : Type} [Field K] [CharZero K] {r : ℕ} (v : Fin r → Derivation ℚ K K)
     (t : Fin r → K) : Matrix (Fin r) (Fin r) K :=
@@ -80,10 +80,10 @@ private theorem bounded_relations_algebra_map {K Ω γ κ ι : Type} [Field K] [
       rcases x with x | _ | x <;> rfl
     rw [this, MvPolynomial.aeval_algebraMap_apply, h0, map_zero]
 
-private theorem exists_lifted_derivation_tests (hPreserved : MultiVarElimApproxStatement) (hlift : TensorValuationExtension.DerivationStatement)
+private theorem exists_lifted_derivation_tests (hDerivTests : MultiVarElimApproxStatement) (hlift : TensorValuationExtension.DerivationStatement)
     {K γ ι : Type} [Field K] [CharZero K] [Fintype ι] (r a : ℕ) (y : γ → K) (ξ : ι → K)
     (I : Fin r → ι) (v : Fin r → Derivation ℚ K K) (hι : card ι ≤ a) (hy : ∀ i k, v i (y k) = 0)
-    (hJac : logJacobianDet v (ξ ∘ I) ≠ 0) (halg : BoundedAlgebraicRelation a y (ξ ∘ I) ξ) :
+    (hDetNeZero20 : logJacobianDet v (ξ ∘ I) ≠ 0) (halg : BoundedAlgebraicRelation a y (ξ ∘ I) ξ) :
     ∃ (S : Finset (MvPolynomial γ ℤ))
       (v' : Fin r → Derivation ℚ (AlgebraicClosure K) (AlgebraicClosure K)),
       S.card ≤ elimSizeBound r a ∧ (∀ s ∈ S, Bounded2 (elimSizeBound r a) s) ∧
@@ -103,17 +103,17 @@ private theorem exists_lifted_derivation_tests (hPreserved : MultiVarElimApproxS
   have hDual : ∀ i k, v' i ((algebraMap K (AlgebraicClosure K) ∘ ξ ∘ I) k) = 0 ↔ i ≠ k := by
     intro i k
     simp only [Function.comp_apply, hv']
-    have := normalized_log_derivation_apply v (ξ ∘ I) hJac i k
+    have := normalized_log_derivation_apply v (ξ ∘ I) hDetNeZero20 i k
     simp only [Function.comp_apply] at this
     rw [this]
-    have hk := coord_ne_zero_of_log_jacobian_ne_zero2 v (ξ ∘ I) hJac k
+    have hk := coord_ne_zero_of_log_jacobian_ne_zero2 v (ξ ∘ I) hDetNeZero20 k
     simp only [Function.comp_apply] at hk
     split_ifs with h <;> simp [h, hk]
   have hVanish2 : ∀ i k, v' i ((algebraMap K (AlgebraicClosure K) ∘ y) k) = 0 := by
     intro i k
     simp only [Function.comp_apply, hv', normalized_log_derivation_eq_zero v (ξ ∘ I) (y k) (fun b => hy b k),
       map_zero]
-  obtain ⟨S, hcard, hb, hS⟩ := hPreserved (AlgebraicClosure K) γ ι r a
+  obtain ⟨S, hcard, hb, hS⟩ := hDerivTests (AlgebraicClosure K) γ ι r a
     (algebraMap K (AlgebraicClosure K) ∘ y) (algebraMap K (AlgebraicClosure K) ∘ ξ ∘ I)
     (algebraMap K (AlgebraicClosure K) ∘ ξ) v' hι hDual hVanish2
     (bounded_relations_algebra_map a y (ξ ∘ I) ξ halg)
@@ -170,17 +170,17 @@ private theorem val_add_int_cast {K F : Type} [Field K] [Field F] (z : RationalP
   rw [this, map_add, map_intCast]
 
 private theorem small_of_bounded {σ : Type} {g b X : ℕ} {P : MvPolynomial σ ℤ} (hP : Bounded2 g P)
-    (hgb : g ≤ b) (hX : 2 ≤ X) : ArithmeticCore.UniformSelection.HeightDescent.Small2 X b P := by
+    (hgb : g ≤ b) (hX : 2 ≤ X) : ArithmeticCore.UniformSelection.PolyNorms.Small2 X b P := by
   refine ⟨hP.1.trans hgb, ?_⟩
-  calc ArithmeticCore.UniformSelection.HeightDescent.coeffNatAbsSum5 P ≤ 2 ^ g := hP.2
+  calc ArithmeticCore.UniformSelection.PolyNorms.coeffNatAbsSum5 P ≤ 2 ^ g := hP.2
     _ ≤ X ^ g := Nat.pow_le_pow_left hX g
     _ ≤ X ^ b := Nat.pow_le_pow_right (by omega) hgb
 
 private theorem exists_independent_test_family {F : Type} [Field F] [CharZero F] (𝒢 : Germ F) (hreg : GermBasicProperties)
     {γ β : Type} [Fintype γ] [Finite β] (a' X L g : ℕ) (y : γ → 𝒢.K)
-    (u : β → Derivation ℚ 𝒢.K 𝒢.K) (S : Finset (MvPolynomial γ ℤ)) (hg : 1 ≤ g) (hgSpec : g ≤ size L)
-    (hGammaStep : card γ ≤ g) (hGamma10 : card γ ≤ 2 ^ a') (hs : 𝒢.s ≤ a') (ha : a' ≤ L) (hX : 2 ≤ X)
-    (hS : S.card ≤ g) (hSAux2 : ∀ s ∈ S, Bounded2 g s)
+    (u : β → Derivation ℚ 𝒢.K 𝒢.K) (S : Finset (MvPolynomial γ ℤ)) (hg : 1 ≤ g) (hGLeSize : g ≤ size L)
+    (hGammaStep : card γ ≤ g) (hCardLePow : card γ ≤ 2 ^ a') (hs : 𝒢.s ≤ a') (ha : a' ≤ L) (hX : 2 ≤ X)
+    (hS : S.card ≤ g) (hBoundedS : ∀ s ∈ S, Bounded2 g s)
     (hy : ∀ k, 𝒢.weightedSimplex X L (y k) ∧ ∃ c : ℚ, 𝒢.z.val (y k) = c)
     (hValEq14 : ∀ s ∈ S, MvPolynomial.aeval y s ≠ 0 → 𝒢.z.val (MvPolynomial.aeval y s) ≠ 0)
     (hli : LinearIndependent F (𝒢.importedIteratedJumpAckermannBound u y).row) :
@@ -199,7 +199,7 @@ private theorem exists_independent_test_family {F : Type} [Field F] [CharZero F]
     intro P hP
     rcases Finset.mem_union.mp hP with h | h
     · obtain ⟨hPIn, hNonzero⟩ := Finset.mem_filter.mp h
-      exact ⟨hSAux2 P hPIn, hValEq14 P hPIn hNonzero⟩
+      exact ⟨hBoundedS P hPIn, hValEq14 P hPIn hNonzero⟩
     · obtain ⟨k, -, rfl⟩ := Finset.mem_image.mp h
       refine ⟨bounded_X_add_int g hg k (m k) (by simp only [m]; split_ifs <;> simp), ?_⟩
       rw [show MvPolynomial.aeval y (MvPolynomial.X k + MvPolynomial.C (m k)) = y k + (m k : 𝒢.K) by
@@ -215,8 +215,8 @@ private theorem exists_independent_test_family {F : Type} [Field F] [CharZero F]
     refine (Finset.card_union_le _ _).trans (add_le_add ((Finset.card_filter_le _ _).trans hS)
       (Finset.card_image_le.trans ?_))
     simpa using hGammaStep
-  · exact (hreg F 𝒢 a' X L).2.2.2.1 γ y _ hs ha hX hGamma10 (fun k => (hy k).1)
-      (small_of_bounded (hT _ (hmem l)).1 hgSpec hX)
+  · exact (hreg F 𝒢 a' X L).2.2.2.1 γ y _ hs ha hX hCardLePow (fun k => (hy k).1)
+      (small_of_bounded (hT _ (hmem l)).1 hGLeSize hX)
   · cases nonempty_fintype β
     rw [Fintype.linearIndependent_iff]
     intro c hc
@@ -232,7 +232,7 @@ private theorem exists_independent_test_family {F : Type} [Field F] [CharZero F]
     exact ⟨T.equivFin ⟨_, hshift k⟩, m k, by simp⟩
 
 private theorem small_mono_right2 {σ : Type} {X b b' : ℕ} {P : MvPolynomial σ ℤ}
-    (h : ArithmeticCore.UniformSelection.HeightDescent.Small2 X b P) (hb : b ≤ b') (hX : 1 ≤ X) : ArithmeticCore.UniformSelection.HeightDescent.Small2 X b' P :=
+    (h : ArithmeticCore.UniformSelection.PolyNorms.Small2 X b P) (hb : b ≤ b') (hX : 1 ≤ X) : ArithmeticCore.UniformSelection.PolyNorms.Small2 X b' P :=
   ⟨h.1.trans hb, h.2.trans (Nat.pow_le_pow_right hX hb)⟩
 
 private theorem size_mono2 {L L' : ℕ} (h : L ≤ L') : size L ≤ size L' :=
@@ -275,25 +275,25 @@ private theorem aeval_algebraic_closure_map {K σ : Type} [Field K] (x : σ → 
   MvPolynomial.aeval_algebraMap_apply _ _ _
 
 theorem construct_controlled_test_family : TestFamilyFromDerivationLifts := by
-  intro hlift hreg _ _ hPreserved F _ _ 𝒢 a a' X L r ι γ β _ _ _ ξ y I v u hLevelSet
-  obtain ⟨hsq, -, hStageBound, hξ, -, hγ, hy, -, hvy, hJac, hli, halg⟩ := hLevelSet
+  intro hlift hreg _ _ hDerivTests F _ _ 𝒢 a a' X L r ι γ β _ _ _ ξ y I v u hLevelSet
+  obtain ⟨hsq, -, hStageBound, hξ, -, hγ, hy, -, hvy, hDetNeZero20, hli, halg⟩ := hLevelSet
   have haAux : a ≤ elimSizeBound r a := le_towerBound r a
   have hg1 : 1 ≤ elimSizeBound r a := Nat.one_le_two_pow
   have hgg : elimSizeBound r a ≤ a' := (Nat.le_self_pow two_ne_zero _).trans hsq
   have hStageLift := locallyRealizable_shift_zero 𝒢 hStageBound
   obtain ⟨hs, hLimitEq, hX, -⟩ := hStageBound
-  have hgSpec : elimSizeBound r a ≤ size L := hgg.trans (hLimitEq.trans (le_size2 L))
-  have hGamma10 : card γ ≤ 2 ^ a' := (hγ.trans (haAux.trans hgg)).trans Nat.lt_two_pow_self.le
-  obtain ⟨S, v₀, hS, hSAux2, hv₀, hLiftSpec10⟩ :=
-    exists_lifted_derivation_tests hPreserved hlift r a y ξ I v hξ.1 hvy hJac halg
+  have hGLeSize : elimSizeBound r a ≤ size L := hgg.trans (hLimitEq.trans (le_size2 L))
+  have hCardLePow : card γ ≤ 2 ^ a' := (hγ.trans (haAux.trans hgg)).trans Nat.lt_two_pow_self.le
+  obtain ⟨S, v₀, hS, hBoundedS, hv₀, hLiftSpec10⟩ :=
+    exists_lifted_derivation_tests hDerivTests hlift r a y ξ I v hξ.1 hvy hDetNeZero20 halg
   have hValEq14 : ∀ s ∈ S, MvPolynomial.aeval y s ≠ 0 → 𝒢.z.val (MvPolynomial.aeval y s) ≠ 0 := by
     intro s hs' hNonzero
     have hEvalSimplex : 𝒢.weightedSimplex X (L + endpointCutWeight a' 1) (MvPolynomial.aeval y s) :=
-      (hreg F 𝒢 a' X L).2.2.2.1 γ y s hs hLimitEq hX hGamma10 (fun k => (hy k).1)
-        (small_of_bounded (hSAux2 s hs') hgSpec hX)
+      (hreg F 𝒢 a' X L).2.2.2.1 γ y s hs hLimitEq hX hCardLePow (fun k => (hy k).1)
+        (small_of_bounded (hBoundedS s hs') hGLeSize hX)
     exact ((hreg F 𝒢 a' X (L + endpointCutWeight a' 1)).2.2.2.2.1 _ hStageLift hEvalSimplex).1 hNonzero
   obtain ⟨N, τ, hRatioLe, hUnitAux6, hLinIndep, hSumBound28, -⟩ := exists_independent_test_family 𝒢 hreg a' X L (elimSizeBound r a) y u S
-    hg1 hgSpec (hγ.trans haAux) hGamma10 hs hLimitEq hX hS hSAux2 hy hValEq14 hli
+    hg1 hGLeSize (hγ.trans haAux) hCardLePow hs hLimitEq hX hS hBoundedS hy hValEq14 hli
   refine ⟨N, τ, hRatioLe, hUnitAux6, hLinIndep, ?_⟩
   intro v' hv' O 𝒲 D hH hApproxDist
   have helim : (Sum.elim (algebraMap 𝒢.K (AlgebraicClosure 𝒢.K) ∘ y)

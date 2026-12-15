@@ -18,7 +18,8 @@ variable {K : Type} [Field K] (v : Valuation K (WithZero (Multiplicative ℤ))) 
 theorem order_mul7 (hx : x ≠ 0) (hy : y ≠ 0) : valuationOrder2 v (x * y) = valuationOrder2 v x + valuationOrder2 v y := by
   rw [valuationOrder2, valuationOrder2, valuationOrder2, map_mul, WithZero.log_mul (v.ne_zero_iff.2 hx) (v.ne_zero_iff.2 hy), neg_add]
 
-theorem valuation_order_inv (x : K) : valuationOrder2 v x⁻¹ = -valuationOrder2 v x := by rw [valuationOrder2, valuationOrder2, map_inv₀, WithZero.log_inv]
+theorem valuation_order_inv (x : K) : valuationOrder2 v x⁻¹ = -valuationOrder2 v x := by rw [valuationOrder2,
+    valuationOrder2, map_inv₀, WithZero.log_inv]
 
 theorem valuation_order_div (hx : x ≠ 0) (hy : y ≠ 0) : valuationOrder2 v (x / y) = valuationOrder2 v x - valuationOrder2 v y := by
   rw [div_eq_mul_inv, order_mul7 v hx (inv_ne_zero hy), valuation_order_inv, sub_eq_add_neg]
@@ -40,7 +41,8 @@ theorem le_valuation_order_sum {ι : Type} {s : Finset ι} {z : ι → K} {m : �
   · simp [hz]
   · exact (le_valuation_order_iff v hz m).1 (h i hi hz)
 
-theorem valuation_order_add_of_lt (hx : x ≠ 0) (hy : y ≠ 0) (h : valuationOrder2 v x < valuationOrder2 v y) : x + y ≠ 0 ∧ valuationOrder2 v (x + y) = valuationOrder2 v x := by
+theorem valuation_order_add_of_lt (hx : x ≠ 0) (hy : y ≠ 0) (h : valuationOrder2 v x < valuationOrder2 v y) : x + y ≠ 0 ∧
+    valuationOrder2 v (x + y) = valuationOrder2 v x := by
   have hWitness : v y < v x := by
     rw [valuationOrder2, valuationOrder2, neg_lt_neg_iff] at h
     exact (WithZero.log_lt_log (v.ne_zero_iff.2 hy) (v.ne_zero_iff.2 hx)).1 h
@@ -88,7 +90,8 @@ theorem total_mass_nonneg (b : ι → K → ℝ) (Y : Finset K) : 0 ≤ totalMas
 
 theorem total_mass_eq_sum_over_values (b : ι → K → ℝ) (Y : Finset K) : totalMass b Y = ∑ u ∈ Y, ∑ i, b i u ^ 2 := sum_comm
 
-theorem IsNormalizedWeightFamily.total_mass_le_card {A : Finset K} (h : IsNormalizedWeightFamily A b) : totalMass b A ≤ Fintype.card ι := by
+theorem IsNormalizedWeightFamily.total_mass_le_card {A : Finset K} (h : IsNormalizedWeightFamily A b) :
+    totalMass b A ≤ Fintype.card ι := by
   simpa [totalMass] using sum_le_card_nsmul univ (fun i => mass2 (b i) A) 1 fun i _ => (h i).2
 
 theorem tuple_weight_le_sum_of_cover {κ : Type} (hb : ∀ i u, 0 ≤ b i u) {Z : Finset (ι → K)} (s : Finset κ)

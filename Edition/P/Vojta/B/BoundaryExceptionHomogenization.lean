@@ -12,7 +12,7 @@ public import P.Vojta.G.GenericModelSpecializationByDenominators
 
 noncomputable section
 namespace ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs
-open ArithmeticCore.V.Vojta ArithmeticCore.V.CenteredGaussianCombinations ArithmeticCore.V.CenteredGaussianCombinations.ImportedModelPointExtension WeightedHeightBounds MvPolynomial
+open ArithmeticCore.V.Vojta ArithmeticCore.V.CenteredGaussianCombinations ArithmeticCore.V.CenteredGaussianCombinations.ImportedModelPointExtension HeightFunctions MvPolynomial
 
 namespace ExceptionalOfGridBoundaryExceptional
 

@@ -44,7 +44,8 @@ lemma val_one2 (p : BinaryVector u) : val (p + 1) + val p + 1 = 2 ^ u := by
   | zero => rfl
   | succ u ih =>
     have e : (1 : BinaryVector (u + 1)) = consBit 1 1 := by ext i; cases i using Fin.cases <;> rfl
-    induction p using binary_cons_cases <;> simp only [e, cons_add_cons, zmod_two_one_add_one, zero_add, val_cons_zero, val_cons_one, pow_succ] <;>
+    induction p using binary_cons_cases <;> simp only [e, cons_add_cons, zmod_two_one_add_one, zero_add,
+        val_cons_zero, val_cons_one, pow_succ] <;>
       grind
 lemma val_zero2 : val (0 : BinaryVector u) = 0 := by
   induction u with
@@ -107,7 +108,8 @@ def SortedByValue (it : BinaryVector u → α) : Prop := ∀ p q, val p ≤ val 
 def BinaryIndex (it : BinaryVector u → α) : Prop := ∀ t, ∃ a b, (∀ p, t ≤ it p ↔ a ≤ val p ∧ val p < b) ∨
   ∀ p, t ≤ it p ↔ ¬ (a ≤ val p ∧ val p < b)
 
-lemma join2 {L : LayerList u} (ih : ∀ it : BinaryVector u → α, BinaryIndex it → SortedByValue (applyLayers L it)) (it : BinaryVector (u + 1) → α)
+lemma join2 {L : LayerList u} (ih : ∀ it : BinaryVector u → α, BinaryIndex it → SortedByValue (applyLayers L it))
+    (it : BinaryVector (u + 1) → α)
     (h0 : BinaryIndex fun p => it (consBit 0 p)) (h1 : BinaryIndex fun p => it (consBit 1 p))
     (h : ∀ t p q, t ≤ it (consBit 0 p) → t ≤ it (consBit 1 q)) : SortedByValue (applyLayers (lift L) it) := by
   intro p q
@@ -172,7 +174,8 @@ lemma sorting_network_sorts (u) : ∀ it : BinaryVector u → α, SortedByValue 
     · exact ⟨2 ^ u - a, b, Or.inr fun p => by have := val_one2 p; omega⟩
     · have := val_one2 p; have := val_one2 q; omega
 
-lemma equal_of_sorted_key_checks (hk : Monotone key) (u) : ∀ it : BinaryVector u → α, SortedByValue it → SlotIndex2 key (keyCheckLayers u) it →
+lemma equal_of_sorted_key_checks (hk : Monotone key) (u) : ∀ it : BinaryVector u → α, SortedByValue it →
+    SlotIndex2 key (keyCheckLayers u) it →
     ∀ p q, key (it p) = key (it q) → it p = it q := by
   induction u with
   | zero => exact fun it _ _ p q _ => by rw [Subsingleton.elim p q]
@@ -180,7 +183,8 @@ lemma equal_of_sorted_key_checks (hk : Monotone key) (u) : ∀ it : BinaryVector
     rintro it h ⟨h1, h2⟩
     have le : ∀ p q, it (consBit 0 p) ≤ it (consBit 1 q) := fun p q => h _ _ (by
       rw [val_cons_zero, val_cons_one]; have := val_one2 p; omega)
-    rw [show compareLayer (consBit 1 1, 0) it = it from funext (binary_cons_cases (fun p => by rw [cross_layer_cons_zero, min_eq_left (le ..)])
+    rw [show compareLayer (consBit 1 1, 0) it = it from funext (binary_cons_cases (fun p => by rw [cross_layer_cons_zero,
+        min_eq_left (le ..)])
       fun p => by rw [compare_layer_cons_one_eq_max, max_eq_left (le ..)])] at h2
     have hTailIh := ih _ (fun p q e => h _ _ (by rwa [val_cons_zero, val_cons_zero])) (key_consistent_of_lift _ _ 0 h2)
     have g1 := ih _ (fun p q e => h _ _ (by rw [val_cons_one, val_cons_one]; omega)) (key_consistent_of_lift _ _ 1 h2)
@@ -212,7 +216,8 @@ theorem exists_grouping_perm_with_size_bound : FiniteConstructions.KeyConsistenc
   have hSortEvalOne : ∀ u, ∀ l ∈ exists_binary_sort_permutation u, l.1 l.2 = 1 := fun u => by
     induction u with
     | zero => simp [exists_binary_sort_permutation]
-    | succ u ih => exact List.forall_mem_append.2 ⟨hLiftPreservesOne ih, List.forall_mem_cons.2 ⟨rfl, hLiftPreservesOne (hLayerEvalOne u)⟩⟩
+    | succ u ih => exact List.forall_mem_append.2 ⟨hLiftPreservesOne ih, List.forall_mem_cons.2 ⟨rfl,
+        hLiftPreservesOne (hLayerEvalOne u)⟩⟩
   refine ⟨exists_binary_sort_permutation u ++ keyCheckLayers u, by rw [List.length_append, hKeyLayersLength]; nlinarith [hSortLengthLe u],
     fun α β _ _ key hk it => ⟨fun h p q => ?_, ?_⟩⟩
   · obtain ⟨p, e⟩ := input_eq_run_output _ (hSortEvalOne u) it p; obtain ⟨q, e'⟩ := input_eq_run_output _ (hSortEvalOne u) it q

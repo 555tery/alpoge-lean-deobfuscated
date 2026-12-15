@@ -31,8 +31,8 @@ variable {K : Ground2} (G : AbelianGroupModel K) {m : ℕ}
 abbrev RationalPoint2 : Type := Over.mk (specMap2 (algebraMap K Algebraic2)) ⟶ G.X
 
 structure importedCharts (m : ℕ) where
-  IsChart2 : Fin m → Prop
-  domain : {j // IsChart2 j} → G.X.left.Opens
+  degreeBound30 : Fin m → Prop
+  domain : {j // degreeBound30 j} → G.X.left.Opens
   ratio : ∀ j, Fin m → Γ(G.X.left, domain j)
   affine : ∀ j, IsAffineOpen (domain j)
   cover : ⨆ j, domain j = ⊤
@@ -49,14 +49,14 @@ def importedCharts.RepresentsPoint {G : AbelianGroupModel K} (c : G.importedChar
 
 noncomputable def importedCharts.boundaryLogNormSum {G : AbelianGroupModel K} (c : G.importedCharts m) {F : Type} [Field F] [NumberField F]
     (z : Fin m → F) : ℝ :=
-  ∑ᶠ (v : HeightOneSpectrum (𝓞 F)) (_ : ∀ o, c.IsChart2 o → ∃ j, v.valuation F (z o) < v.valuation F (z j)),
+  ∑ᶠ (v : HeightOneSpectrum (𝓞 F)) (_ : ∀ o, c.degreeBound30 o → ∃ j, v.valuation F (z o) < v.valuation F (z j)),
     Real.log (Ideal.absNorm v.asIdeal)
 
 def LogFormPresentation : Prop :=
   ∀ (K : Ground2) [NumberField K] (G : AbelianGroupModel K), ∃ (r n : ℕ) (c : G.importedCharts (r + 1))
     (ρ : Fin n → MvPolynomial (Fin (r + 1)) K) (ω : importedLogForms ρ) (H : ω.importedGroupLaw)
     (e : Additive G.RationalPoint2 ≃+ H.RationalPoint2 Algebraic2), Homogeneous2 ρ ∧ ω.Spanning2 ∧ ω.Closed2 ∧
-      (∀ o, ω.Λ o = ∅ ↔ c.IsChart2 o) ∧ (∀ P y, (e (.ofMul P)).Has2 y ↔ c.RepresentsPoint P y) ∧
+      (∀ o, ω.Λ o = ∅ ↔ c.degreeBound30 o) ∧ (∀ P y, (e (.ofMul P)).Has2 y ↔ c.RepresentsPoint P y) ∧
       ∀ X : Set G.X.left, IsClosed X → ∃ (n' : ℕ) (σ : Fin n' → MvPolynomial (Fin (r + 1)) K), Homogeneous2 σ ∧
         ∀ P : G.RationalPoint2, Set.range P.left ⊆ X ↔ (e (.ofMul P)).On2 σ
 

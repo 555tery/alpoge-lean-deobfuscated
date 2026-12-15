@@ -9,7 +9,8 @@ import P.Vojta.W.WittUnitRescalingByGeometricSeries
 
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
-open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.FourPointHypotheses.ScaledComponentRepresentation
+open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
+    ArithmeticCore.V.FourPointHypotheses.ScaledComponentRepresentation
 open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
 open ArithmeticCore.UniformSelection.Core (WittCoeffAgreement2)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
@@ -107,7 +108,8 @@ lemma X_mem_weight_filtration_neg {p m : ℕ} {ζ μ K : Type} [Field K] (v : Co
   · simp at ha
 
 lemma witt_variable_degree_bound {p : ℕ} {m : ℕ} {ζ μ K : Type} [Field K] (k : μ) :
-    WittAuxiliary.HasWittDegreeBound (weightFiltration p m ζ μ K) (-1) m (wittVariables p (fun _ : μ => m + 1) (CoordPolynomial K fun _ : ζ => m + 1) k) := by
+    WittAuxiliary.HasWittDegreeBound (weightFiltration p m ζ μ K) (-1) m (wittVariables p (fun _ : μ =>
+        m + 1) (CoordPolynomial K fun _ : ζ => m + 1) k) := by
   intro j hj
   simp only [wittVariables, WittVector.coeff_mk, dite_eq_left (Nat.lt_succ_of_le hj)]
   have := X_mem_weight_filtration_neg (p := p) (ζ := ζ) (K := K)

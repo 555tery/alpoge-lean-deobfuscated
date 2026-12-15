@@ -9,7 +9,7 @@ public import P.AbelianHeights.K.KrullDimensionStatements
 
 public section
 
-namespace ArithmeticCore.AbelianHeights2.coefficientRing
+namespace ArithmeticCore.AbelianHeights2.Growth4
 
 open Polynomial
 
@@ -41,4 +41,4 @@ theorem hypersurface_krull_dim : HypersurfaceKrullDim := by
       _ ≤ _ := Ideal.height_le_ringKrullDim_quotient_add_one
           (hSpanLeM (Ideal.mem_span_singleton_self h))
 
-end ArithmeticCore.AbelianHeights2.coefficientRing
+end ArithmeticCore.AbelianHeights2.Growth4

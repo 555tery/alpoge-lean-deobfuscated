@@ -23,12 +23,14 @@ open MvPolynomial
 
 def leadingProduct {p : ℕ} [Fact p.Prime] {n : ℕ} {ζ S : Type} [CommRing S] [Algebra (PrimeFieldClosure p) S]
     (β : WittVector p S)
-    (R : CoordPolynomial (PrimeFieldClosure p) fun _ : ζ => n) (z : CoordinateFamily p ζ S) : S := β.coeff 0 ^ p ^ (n - 1) * ev (PrimeFieldClosure p) _ z R
+    (R : CoordPolynomial (PrimeFieldClosure p) fun _ : ζ => n) (z : CoordinateFamily p ζ S) : S :=
+        β.coeff 0 ^ p ^ (n - 1) * ev (PrimeFieldClosure p) _ z R
 
 def HasHomogeneousWittIdentity {γ σ ν ζ φ : Type} (𝒜 : MonicEquationData γ (σ ⊕ ν) ζ φ) (p : ℕ) [Fact p.Prime] (n k e
     : ℕ)
     (c : γ → WittVector p (PrimeFieldClosure p)) : Prop :=
-  ∃ (m : ℕ) (A : Fin m → CoordPolynomial (PrimeFieldClosure p) fun _ : σ => n) (R : Fin m → φ → CoordPolynomial (PrimeFieldClosure p) fun _ : ζ => n)
+  ∃ (m : ℕ) (A : Fin m → CoordPolynomial (PrimeFieldClosure p) fun _ : σ => n) (R : Fin m → φ →
+      CoordPolynomial (PrimeFieldClosure p) fun _ : ζ => n)
     (h : MvPolynomial σ (PrimeFieldClosure p)), h ≠ 0 ∧ h.totalDegree ≤ e ∧
         (∀ i, A i ∈ weightAtMost p _ _ 1 k ∧ ∀ f, R i f ∈ weightAtMost p _ _ 1 k) ∧
     ∀ (S : Type) [Field S] [IsAlgClosed S] [Algebra (PrimeFieldClosure p) S] (x : CoordinateFamily p (σ ⊕ ν) S)
@@ -85,7 +87,8 @@ def explicitPeriodIndependenceBound : Prop := ∀ (γ α β σ : Type) [Fintype 
         b * ArithmeticCore.integerLogHeight (Algebra.norm ℤ (z (.inl u))) →
     (∀ (p : ℕ) [Fact p.Prime], k < p → ¬ (p : ℤ) ∣ M → ∀ s : 𝓞 F →+* WittVector p (PrimeCoordinates.PrimeFieldClosure p),
       Construction6.denominatorPower p _ n (β := β) (PeriodBounds.QuotientAndDeterminantSizeBounds.specialize (s ∘ c) den) ≠ 0 →
-      PeriodBounds.QuotientAndDeterminantSizeBounds.BoundedFrobeniusLiftReduction p _ n (PeriodBounds.QuotientAndDeterminantSizeBounds.specialize (s ∘ c) den)
+      PeriodBounds.QuotientAndDeterminantSizeBounds.BoundedFrobeniusLiftReduction p _ n
+          (PeriodBounds.QuotientAndDeterminantSizeBounds.specialize (s ∘ c) den)
       (fun l => PeriodBounds.QuotientAndDeterminantSizeBounds.specialize (s ∘ c) (num l)) e u τ γ' b a' κ E k) →
     PeriodBounds.QuotientAndDeterminantSizeBounds.HasSmallHomogeneousRelation κ (r * J) fun i => z (.inl (e i))
 
@@ -99,7 +102,8 @@ def periodIndependenceBound : Prop := ∀ (γ α β σ : Type) [Fintype γ] [Fin
     PeriodBounds.QuotientAndDeterminantSizeBounds.IntegralPresentationBounds den num k ρ J c z τ M → 0 ≤ γ' → (d * γ' + 1 / k) * J ≤
         ArithmeticCore.integerLogHeight (Algebra.norm ℤ (z (.inl u))) →
     (∀ (p : ℕ) [Fact p.Prime], k < p → ¬ (p : ℤ) ∣ M → ∀ s : 𝓞 F →+* WittVector p (PrimeCoordinates.PrimeFieldClosure p),
-      PeriodBounds.QuotientAndDeterminantSizeBounds.CoordinateDualityTransfer p _ n (PeriodBounds.QuotientAndDeterminantSizeBounds.specialize (s ∘ c) den)
+      PeriodBounds.QuotientAndDeterminantSizeBounds.CoordinateDualityTransfer p _ n
+          (PeriodBounds.QuotientAndDeterminantSizeBounds.specialize (s ∘ c) den)
           (fun l => PeriodBounds.QuotientAndDeterminantSizeBounds.specialize (s ∘ c) (num l)) e u τ γ' κ k) →
     PeriodBounds.QuotientAndDeterminantSizeBounds.HasSmallHomogeneousRelation κ (r * J) fun i => z (.inl (e i))
 
@@ -114,13 +118,17 @@ def degreeOnePeriodInput : Prop := ∀ (γ σ ν ζ φ : Type) [Fintype σ] [Fin
       (c' : Option γ → WittVector p (PrimeCoordinates.PrimeFieldClosure p))
     (c : γ → WittVector p (PrimeCoordinates.PrimeFieldClosure p)), (∀ g, c' (some g) = c' none * c g) →
         HasHomogeneousWittIdentity 𝒜 p n k e c →
-    ∀ (τ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable (σ ⊕ ν) φ ⊕ PeriodBounds.QuotientAndDeterminantSizeBounds.ChartOutputIndex ζ φ → ℝ) (s s' : ℝ), 0 ≤ s
+    ∀ (τ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable
+        (σ ⊕ ν) φ ⊕ PeriodBounds.QuotientAndDeterminantSizeBounds.ChartOutputIndex ζ φ → ℝ) (s s' : ℝ), 0 ≤ s
         →
-      (∀ f, τ (.inl (PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable.sideVariable f true)) ≤ s ∧ τ (.inl (.inr (.inl (f, 2))))
+      (∀ f, τ (.inl (PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable.sideVariable f true)) ≤ s ∧
+          τ (.inl (.inr (.inl (f, 2))))
           ≤ s' ∧ ∀ i,
           τ (.inr (some (f, true, i))) ≤ s) →
-    ∀ k'' ≥ G g, PeriodBounds.QuotientAndDeterminantSizeBounds.CoordinateDualityTransfer p _ n (PeriodBounds.QuotientAndDeterminantSizeBounds.specialize c' den)
-        (fun l => PeriodBounds.QuotientAndDeterminantSizeBounds.specialize c' (num l)) PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable.baseVariable2
+    ∀ k'' ≥ G g, PeriodBounds.QuotientAndDeterminantSizeBounds.CoordinateDualityTransfer p _ n
+        (PeriodBounds.QuotientAndDeterminantSizeBounds.specialize c' den)
+        (fun l => PeriodBounds.QuotientAndDeterminantSizeBounds.specialize c'
+            (num l)) PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable.baseVariable2
         (.inr (.inr 0)) τ
       (τ (.inl (.inr (.inr 1))) + s' + (n * k : ℕ) * s) e k''
 
@@ -194,7 +202,8 @@ def vanishingToExplicitIndependence : Prop := ∀ a G G', ForwardStep a G G' →
 def LevelPropagation : Prop := ∀ a G G', ForwardStep a G G' → EffectiveChain.wittMembershipBound G →
     EffectiveChain.specializationHeightBound G →
   explicitPeriodIndependenceBound a G → periodIndependenceBound a G'
-def independenceToDegreeOneHeight : Prop := ∀ a G G', ForwardStep a G G' → periodIndependenceBound a G → EffectiveChain.unitAdjustmentBound G →
+def independenceToDegreeOneHeight : Prop := ∀ a G G', ForwardStep a G G' → periodIndependenceBound a G →
+    EffectiveChain.unitAdjustmentBound G →
   EffectiveChain.degreeOneRepresentation G → degreeOnePeriodInput G → EffectiveChain.specializationHeightBound G →
       ArithmeticCore.V.Vojta.QuotientHeightBound G →
       heightAlgebraicityForDegrees a G' (· = 1)

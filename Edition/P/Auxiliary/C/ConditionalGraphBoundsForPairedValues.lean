@@ -12,7 +12,8 @@ public import P.Auxiliary.S.SmallCircuitsForArithmeticChecks
 namespace AuxiliaryTheory.SignedSumProduct.Coloring
 open Finset FiniteConstructions Classical
 open W (F)
-open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow binaryEncode_injective binaryEncode_eq_sum)
+open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow
+    binaryEncode_injective binaryEncode_eq_sum)
 open Fintype (card)
 noncomputable section
 attribute [local instance] Val.empty2
@@ -22,14 +23,17 @@ variable {ι κ : Type} {s s' : ℕ} {P P' p q q' : (ι → F) → Prop}
 def SubmoduleModel (P : (ι → F) → Prop) (s : ℕ) (q : (ι → F) → Prop) : Prop :=
   ∃ Φ : (ι → F) → LaurentPoly, hasPlainSizeBound s Φ ∧ ∀ x, P x → Φ x = indicator2 (q x)
 
-lemma SubmoduleModel.of_dist_le2 (h : hasPlainSizeBound s fun x => indicator2 (p x)) (e : ∀ x, P x → (p x ↔ q x)) : SubmoduleModel P s q :=
+lemma SubmoduleModel.of_dist_le2 (h : hasPlainSizeBound s fun x => indicator2 (p x)) (e : ∀ x, P x → (p x ↔
+    q x)) : SubmoduleModel P s q :=
   ⟨_, h, fun x hx => bool_indicator_congr (e x hx)⟩
 
-lemma SubmoduleModel.mono (h : SubmoduleModel P s q) (hs : s ≤ s') (hP : ∀ x, P' x → P x) (e : ∀ x, P' x → (q x ↔ q' x)) : SubmoduleModel P' s' q' :=
+lemma SubmoduleModel.mono (h : SubmoduleModel P s q) (hs : s ≤ s') (hP : ∀ x, P' x → P x) (e : ∀ x, P' x →
+    (q x ↔ q' x)) : SubmoduleModel P' s' q' :=
   let ⟨Φ, h1, h2⟩ := h
   ⟨Φ, of_size_le h1 hs, fun x hx => (h2 x (hP x hx)).trans (bool_indicator_congr (e x hx))⟩
 
-lemma SubmoduleModel.and_intro (h : SubmoduleModel P s p) (h' : SubmoduleModel (fun x => P x ∧ p x) s' q) : SubmoduleModel P (s + s') fun x => p x ∧ q x := by
+lemma SubmoduleModel.and_intro (h : SubmoduleModel P s p) (h' : SubmoduleModel (fun x => P x ∧
+    p x) s' q) : SubmoduleModel P (s + s') fun x => p x ∧ q x := by
   obtain ⟨Φ, h1, h2⟩ := h
   obtain ⟨Ψ, hPsiBound, hPsiEq⟩ := h'
   refine ⟨_, h1.mul hPsiBound, fun x hx => ?_⟩
@@ -62,7 +66,8 @@ lemma SubmoduleModel.total_layout_size_le [Fintype κ] {g : (ι → F) → κ �
   obtain ⟨Φ, h1, h2⟩ := h
   have v : DependsOnOneCoord fun z : (ι ⊕ κ) ⊕ Unit → F => z (.inr ()) := .coord3 _
   refine congr_fun2 (of_size_le (sum_aux_vars ((coordinate_eq_indicator_size (reindex_vars hP fun i => Sum.inl (Sum.inl i)) v).mul
-    (circuit_ite v (reindex_vars h1 Sum.inl) (circuit_indicator_eq (fun k => DependsOnOneCoord.coord3 (Sum.inl (Sum.inr k))) (g := fun _ => 0)
+    (circuit_ite v (reindex_vars h1 Sum.inl) (circuit_indicator_eq (fun k => DependsOnOneCoord.coord3 (Sum.inl
+        (Sum.inr k))) (g := fun _ => 0)
     fun _ => .const 0)))) (by simp; omega)) fun x => ?_
   rw [← (Equiv.funUnique Unit F).symm.sum_comp]
   simp only [Sum.elim_inl, Sum.elim_inr, Equiv.funUnique_symm_apply, uniqueElim_const, sum_indicator_eq_mul_right]
@@ -86,7 +91,8 @@ lemma target_matches {x y : X} (a : T x = T y) (b : r x = r y) : x = y := by
   rw [← h.pairing_involutive y, (h x _).1 ⟨a.trans k.1, b ▸ k.2⟩, h.pairing_involutive]
 end SquareMatrix
 
-lemma paired_values_conditional_size [Fintype X] [Fintype CodeBit] [Fintype Kv] {w : ℕ} (hX : card X ≤ 2 ^ w) {T : (ι → F) → X → CodeBit → F}
+lemma paired_values_conditional_size [Fintype X] [Fintype CodeBit] [Fintype Kv] {w : ℕ} (hX : card X ≤ 2 ^ w) {T : (ι →
+    F) → X → CodeBit → F}
     {r : (ι → F) → X → F} {v o : (ι → F) → X → Kv → F} (hT : ∀ z k, DependsOnOneCoord (T · z k)) (hr : ∀ z, DependsOnOneCoord (r · z))
     (hWitness : ∀ z k, DependsOnOneCoord (v · z k)) (ho : ∀ z k, DependsOnOneCoord (o · z k)) (φ : (ι → F) → X → X) :
     SubmoduleModel (fun x => SquareMatrix (T x) (r x) (φ x)) (2000 * card X * (card CodeBit + card Kv + 2) * (w + 2) ^ 2)

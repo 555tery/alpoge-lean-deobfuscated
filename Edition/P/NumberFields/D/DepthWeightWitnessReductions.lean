@@ -17,7 +17,8 @@ def adjacentPairWeights {σ : Type} [DecidableEq σ] (α γ : σ) (j : Fin n) : 
   if x.1 = α ∧ x.2 = j then 1 else if x.1 = γ ∧ (x.2 : ℕ) + 1 = j then 1 else 0
 
 def IdentityDepthWitnessOfBlockTorus : Prop := FiltrationApproximationLaws → AuxiliaryEstimates.TeichmullerWordCongruence →
-  ForAllAdmissibleFrameData fun {p} _ _ {_} {n} ζ ξ κ => frameTransport ξ → WittFrameCombinationLaws ζ ξ κ → blockTorusApproximation ζ ξ κ →
+  ForAllAdmissibleFrameData fun {p} _ _ {_} {n} ζ ξ κ => frameTransport ξ → WittFrameCombinationLaws ζ ξ κ →
+      blockTorusApproximation ζ ξ κ →
     ∀ {A : Type} [Fintype A] [DecidableEq A] (Z : A → SampleDomain → ZMod (p ^ n)) (α γ : A) (j : Fin n)
       (F : Finset (PrimeCoordinates.PrimeFieldClosure p)), α ≠ γ → Uniform2 (fun ω α => Z α ω) →
       ∃ c, GenericFiberPairingData ξ κ Z (1 : Matrix A A (ResidueClosureWittVectors p)) α γ (adjacentPairWeights α γ j) F c

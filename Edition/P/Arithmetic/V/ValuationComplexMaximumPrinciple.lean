@@ -10,7 +10,8 @@ open ArithmeticCore.ValuationComplexes Classical
 
 variable {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
 
-theorem DirectionalValuationSystem.direction_lt_of_base_lt9 {p : ℕ} (S : DirectionalValuationSystem p K F D) (d : S.Dir) {g h : F} (H : S.projectedUnitValuation g < S.projectedUnitValuation h) : S.w d g < S.w d h := by
+theorem DirectionalValuationSystem.direction_lt_of_base_lt9 {p : ℕ} (S : DirectionalValuationSystem p K F D)
+    (d : S.Dir) {g h : F} (H : S.projectedUnitValuation g < S.projectedUnitValuation h) : S.w d g < S.w d h := by
   have hh : h ≠ 0 := by rintro rfl; simp at H
   rcases eq_or_ne g 0 with rfl | hg
   · simpa [zero_lt_iff] using hh
@@ -66,7 +67,8 @@ theorem SquareStepGraph.max (val : (Σ x, (C.S x).Dir) → Γ) (b : ℝ → Prop
     obtain ⟨n', l, -, el⟩ := h2 _ _ he n
     exact ⟨e'.2, n', by rw [el, show secondaryOrder (val e) = 0 from o, show size2 (val e) = M from c]; simp⟩) ⟨d0, n1, rfl⟩
   have hUnitPoint := (top _ (all x0) d0).2.2
-  exact ⟨_, n1, hUnitPoint, fun e => have ⟨n, c, o⟩ := top _ (all e.1) e.2; eq_of_dim_eq_of_valuation_order_eq4 n n1 c (o.trans hUnitPoint.symm)⟩
+  exact ⟨_, n1, hUnitPoint, fun e => have ⟨n, c, o⟩ := top _ (all e.1) e.2; eq_of_dim_eq_of_valuation_order_eq4 n n1 c
+      (o.trans hUnitPoint.symm)⟩
 
 theorem SquareStepGraph.dim_sub_order_of_edge {e e'} (he : C.Edge e e') {g : F} (hg : g ∈ T ((C.S e.1).δ e.2) (C.q e.1 e.2))
     (n : (C.S e.1).w e.2 g ≠ 0) : (C.S e'.1).w e'.2 g ≠ 0 ∧ ∃ l : ℝ, 0 < l ∧
@@ -74,13 +76,15 @@ theorem SquareStepGraph.dim_sub_order_of_edge {e e'} (he : C.Edge e e') {g : F} 
   have ⟨_, _, l, hl, h⟩ := C.edge e e' he
   ⟨by simpa using n, l, hl, (h g hg).2.1⟩
 
-theorem NondegenerateSolution.comp_perm {u : Fin 4 → F} (s : NondegenerateSolution D u) (σ : Equiv.Perm (Fin 4)) : NondegenerateSolution D (u ∘ σ) where
+theorem NondegenerateSolution.comp_perm {u : Fin 4 → F} (s : NondegenerateSolution D u) (σ : Equiv.Perm (Fin 4)) :
+    NondegenerateSolution D (u ∘ σ) where
   eq := (Equiv.sum_comp σ u).trans s.eq
   ne _ := s.ne _
   off _ _ h := s.off _ _ (σ.injective.ne h)
   exists_nondegenerate_index := have ⟨i, j, h⟩ := s.exists_nondegenerate_index; ⟨σ.symm i, σ.symm j, by simpa using h⟩
 
-theorem SquareStepGraph.nonempty_dir {u : Fin 4 → F} (s : NondegenerateSolution D u) (hB : base_proof u ⊆ B) (x : C.V) : Nonempty (C.S x).Dir :=
+theorem SquareStepGraph.nonempty_dir {u : Fin 4 → F} (s : NondegenerateSolution D u) (hB : base_proof u ⊆ B)
+    (x : C.V) : Nonempty (C.S x).Dir :=
   have ⟨i, j, h⟩ := s.exists_nondegenerate_index
   have ⟨_, d, _⟩ := C.full _ (hB (.inl ⟨i, rfl⟩)) _ (hB (.inl ⟨j, rfl⟩)) h
   C.forall_of_edge_closed (fun x => Nonempty (C.S x).Dir) (fun _ e' _ _ => ⟨e'.2⟩) ⟨d⟩ x

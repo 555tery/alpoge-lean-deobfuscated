@@ -283,7 +283,8 @@ private theorem period_representation_bound_base (𝒜 : PeriodRepresentation γ
   have hBoundedPow : ∀ k ≤ to_exp_poly 𝒜 M, Bounded2 (6 * g * (2 * g + 1)) (flattenedDerivative 𝒜 ^ k) := fun k hk =>
     bounded_mono94 (bounded_pow hd k) (by nlinarith [Nat.mul_le_mul_right (6 * g) (hk.trans hK)])
   have hBoundedD : Bounded2 g (genericFiberProjection γ σ ν 𝒜.D) := bounded_generic_fiber_projection hD
-  refine ⟨?_, univariate_coefficient_bound_X (by nlinarith), fun f w => univariate_coefficient_bound_C ?_, fun f => univariate_coefficient_bound_C ?_⟩
+  refine ⟨?_, univariate_coefficient_bound_X (by nlinarith), fun f w => univariate_coefficient_bound_C ?_, fun f =>
+      univariate_coefficient_bound_C ?_⟩
   · exact bounded_mono94 (bounded_mul27 (bounded_mul27 (bounded_mul27 hBoundedD (hBoundedPow _ le_rfl)) hBoundedAll) hBoundedTau)
       (by nlinarith)
   · rcases w with j | ⟨_ | i, j⟩ | ⟨⟩ <;> simp only [discriminant_estimates_le_bound]
@@ -323,6 +324,7 @@ theorem power_sum_auxiliary_of_lift : powerSumAuxiliaryStep := by
   obtain ⟨hD, hW, hz, hβ⟩ := period_representation_bound_base 𝒜 M τ (by omega) h𝒜 hτ
   have hE := (forty_mul_succ_cube_le_growth_iterate hG.1 g).trans (hG.2 g)
   exact ⟨base_proof 𝒜 M τ, ⟨bounded_mono94 hD hE, univariate_coefficient_bound_mono hW hE,
-    fun f i => univariate_coefficient_bound_mono (hz f i) hE, fun f => univariate_coefficient_bound_mono (hβ f) hE⟩, cleared_representation_spec 𝒜 M τ⟩
+    fun f i => univariate_coefficient_bound_mono (hz f i) hE, fun f => univariate_coefficient_bound_mono (hβ f) hE⟩,
+        cleared_representation_spec 𝒜 M τ⟩
 
 end ArithmeticCore.V.Vojta.TransferCertificate

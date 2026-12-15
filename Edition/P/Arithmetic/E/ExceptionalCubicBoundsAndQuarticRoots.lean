@@ -11,7 +11,7 @@ public import P.Arithmetic.C.CrossRatioHeightInequality
 
 noncomputable section
 
-namespace ArithmeticCore.ExceptionalCubicIntegralPointBound
+namespace ArithmeticCore.Heights6
 
 open StatementData ArithmeticCore.UniformDegreeBound2 IsDedekindDomain NumberField Real Module Height
 
@@ -43,4 +43,4 @@ def rootDifferenceProduct {K : Type} [CommRing K] (t : Fin 4 → K) (σ : Equiv.
 def rootsWithInfinity {K : Type} [CommRing K] (t : Fin 4 → K) : Fin 5 → Fin 2 → K :=
   ![![t 0, 1], ![t 1, 1], ![t 2, 1], ![t 3, 1], ![1, 0]]
 
-end ArithmeticCore.ExceptionalCubicIntegralPointBound
+end ArithmeticCore.Heights6

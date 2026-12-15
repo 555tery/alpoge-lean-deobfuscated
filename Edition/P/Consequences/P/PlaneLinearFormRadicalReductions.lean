@@ -52,6 +52,6 @@ def IntegralPlaneHomogenization : Prop :=
 def PlaneRadicalBoundReduction : Prop :=
   FunctionFieldPresentationExists → FunctionFieldGeneratedByCoordinates → GenericSubalgebraSpecialization → PlaneCoordinateDerivationBasis →
     LinearRatioJacobianIsLogForm → TruncCountLeLogRadicalOfLinearForms → PlaneLinearRatioLogDetFormula → IntegralPlaneHomogenization →
-    LevelBounds.IntegerVectorHeightFormula → LevelBounds.PairHeightImpliesRadicalBound
+    Heights7.IntegerVectorHeightFormula → Heights7.PairHeightImpliesRadicalBound
 
 end ArithmeticResults.PairHeightReductions

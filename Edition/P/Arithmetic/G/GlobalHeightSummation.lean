@@ -15,7 +15,7 @@ public import P.Vojta.G.GrowthIterationAndJumpClosure
 
 noncomputable section
 namespace ArithmeticCore.ProofSteps
-open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.V.HeightBounds3.HeightTransfer2
+open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.V.Main7.HeightTransfer2
 open ArithmeticCore.V.SchemeSetting2 ArithmeticCore.Complete2 ArithmeticCore.EffectiveHeights Real
 
 namespace GlobalHeightSum

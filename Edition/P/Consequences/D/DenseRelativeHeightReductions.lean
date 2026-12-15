@@ -12,7 +12,7 @@ public import P.Vojta.T.ThreeExceptionalHeightInequalities
 
 noncomputable section
 namespace ArithmeticResults.RelativeHeightBounds
-open NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3
+open NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7
 
 section Defs
 variable {Z σ ν F : Type} [Fintype σ] [DecidableEq σ] [Fintype ν] [DecidableEq ν] [Field F]

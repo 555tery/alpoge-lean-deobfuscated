@@ -150,7 +150,7 @@ theorem linear_independent_degree_one_family (𝓑 : IntegralBasisData k K) {s :
   convert hmul using 1
   funext i
   rcases i with i | l
-  · fin_cases i <;> simp [e, Algebra.smul_def, 𝓑.s_zero]
+  · fin_cases i <;> simp [e, Algebra.smul_def, 𝓑.atZero]
   · simp [e, Algebra.smul_def]
 
 theorem card_degree_ge_two_le_sum (𝓑 : IntegralBasisData k K) :

@@ -8,7 +8,7 @@ import Mathlib
 
 set_option autoImplicit false
 noncomputable section
-namespace SmoothHypersurfaces2.Vojta.HasSecondDerivAtZero
+namespace SmoothHypersurfaces2.Vojta.EliminationBounds2
 open MvPolynomial hiding funext
 open Set
 variable {R : Type} [CommRing R] {n m N : ℕ}
@@ -129,4 +129,4 @@ theorem fin {σ d M c : ℕ} {H x : ℝ} (h1 : 1 ≤ H) (l : d ≤ σ) (hc : M +
   calc x ≤ (M + 1) * (M.factorial * (σ * H) ^ M) := h.trans (by gcongr)
     _ = ((M + 1) * M.factorial * σ ^ M : ℕ) * H ^ M := by push_cast; ring
     _ ≤ _ := mul_le_mul (Nat.cast_le.2 (by omega)) (pow_le_pow_right₀ h1 (by omega)) (by positivity) (by positivity)
-end SmoothHypersurfaces2.Vojta.HasSecondDerivAtZero
+end SmoothHypersurfaces2.Vojta.EliminationBounds2

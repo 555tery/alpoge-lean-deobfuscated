@@ -56,8 +56,8 @@ end AdjacentLevelGramIdentities
 
 open AdjacentLevelGramIdentities in
 theorem adjacent_level_gram_identities : AdjacentLevelGramIdentities := by
-  intro p _ _ W n ζ ξ κ hξ A _ _ Z w j hDataZ hw
-  have key : ∀ a b, pairing2 (ξ Z w a) (ξ Z w b) = blockMinGramPairing κ a b := fun a b => hξ.gram Z w a b hDataZ hw
+  intro p _ _ W n ζ ξ κ hξ A _ _ Z w j hZ hw
+  have key : ∀ a b, pairing2 (ξ Z w a) (ξ Z w b) = blockMinGramPairing κ a b := fun a b => hξ.gram Z w a b hZ hw
   rw [← inner_self, key, key, key]
   obtain ⟨j, hj⟩ := j
   cases j with

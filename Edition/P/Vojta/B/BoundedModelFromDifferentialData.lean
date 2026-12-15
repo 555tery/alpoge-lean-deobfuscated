@@ -9,7 +9,7 @@ public import P.Vojta.D.DifferentialModelAssembly
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.FrameSpecialization
+namespace ArithmeticCore.V.Derivations2
 open MvPolynomial
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
 
@@ -58,14 +58,14 @@ theorem bounded_model_of_differential_model : FrameReductionImplication := by
     · obtain ⟨P, h0, h1, h2, h3⟩ :=
         exchange X γ c hκ (η β) (η (par β)) (pos β) (hη β).1 (hη (par β)).1 (hStep17 β h).2
       exact ⟨P, _, _, h1, h2, fun _ => ⟨h0, rfl, rfl, h3⟩⟩
-  choose P du hLocalEq2 hDifferentialNe hDenomNe3 hP using hex
+  choose P du localUnit hDifferentialNe hDenomNe3 hP using hex
   obtain ⟨a₀, basisLift, ha₀, ha₀', hsub⟩ : ∃ a₀ basisLift : X.K, a₀ ≠ 0 ∧ basisLift ≠ 0 ∧ a₀ - basisLift = ϑ := by
     by_cases h : ϑ = 0
     · exact ⟨1, 1, one_ne_zero, one_ne_zero, by rw [h, sub_self]⟩
     · exact ⟨2 * ϑ, ϑ, mul_ne_zero two_ne_zero h, h, by ring⟩
   obtain ⟨F₀, hEF, hF0Sub, hFieldAux12⟩ := exists_finite_inv_closed_superset
     ((Finset.univ.image fun p : B' × Fin X.s => η p.1 p.2) ∪ Finset.univ.image (fun β => logJacobianDet X.D (η β)) ∪
-      Finset.univ.image du ∪ Finset.univ.image hLocalEq2 ∪ {evalCoeffPoly c X.T ϑ (Polynomial.derivative W), a₀, basisLift}) (by
+      Finset.univ.image du ∪ Finset.univ.image localUnit ∪ {evalCoeffPoly c X.T ϑ (Polynomial.derivative W), a₀, basisLift}) (by
       intro y hy
       rcases Finset.mem_union.1 hy with hy | hy
       · rcases Finset.mem_union.1 hy with hy | hy
@@ -91,7 +91,7 @@ theorem bounded_model_of_differential_model : FrameReductionImplication := by
       (Finset.mem_image_of_mem _ (Finset.mem_univ β)))))))
   have hDuInvMem : ∀ β, (du β)⁻¹ ∈ F₀ := fun β => hFieldAux12 _ (hEF (Finset.mem_union_left _ (Finset.mem_union_left _
     (Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ β))))))
-  have hLocalInvMem : ∀ β, (hLocalEq2 β)⁻¹ ∈ F₀ := fun β => hFieldAux12 _ (hEF (Finset.mem_union_left _
+  have hLocalInvMem : ∀ β, (localUnit β)⁻¹ ∈ F₀ := fun β => hFieldAux12 _ (hEF (Finset.mem_union_left _
     (Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ β)))))
   have hInvMem7 : (evalCoeffPoly c X.T ϑ (Polynomial.derivative W))⁻¹ ∈ F₀ :=
     hFieldAux12 _ (hEF (Finset.mem_union_right _ (Finset.mem_insert_self _ _)))
@@ -154,11 +154,11 @@ theorem bounded_model_of_differential_model : FrameReductionImplication := by
       pos := pos
       P := P
       u := fun β => ⟨(du β)⁻¹, hF0SubF _ (hDuInvMem β)⟩
-      u' := fun β => ⟨(hLocalEq2 β)⁻¹, hF0SubF _ (hLocalInvMem β)⟩
+      u' := fun β => ⟨(localUnit β)⁻¹, hF0SubF _ (hLocalInvMem β)⟩
       twistedBlock := fun β => ⟨(logJacobianDet X.D (η β))⁻¹, hF0SubF _ (hDInvMem2 β)⟩
       monic := ⟨hWAux, fun _ => Polynomial.monic_X⟩
       hRankLe3 := fun β => (hη β).2.2
-      rkRoot := hrk
+      base_eq := hrk
       step := fun β h => ⟨(hStep17 β h).1, fun i hi => Subtype.ext ((hStep17 β h).2 i hi)⟩ }
   let e : {y // y ∈ F} := ⟨_, hF0SubF _ hInvMem7⟩
   have auxiliaryBlockCompatibility : SatisfiesFrameIdentities 𝓜 e c X.T ϑ Subtype.val := by
@@ -173,7 +173,7 @@ theorem bounded_model_of_differential_model : FrameReductionImplication := by
           (pderiv (.inr none) (P β)) = 1
         rw [h1]
         exact inv_mul_cancel₀ (hDifferentialNe β)
-      · show (hLocalEq2 β)⁻¹ * evaluationHom2 c (fun o : Option (Fin X.s) => o.elim (η (par β) (pos β)) (η β))
+      · show (localUnit β)⁻¹ * evaluationHom2 c (fun o : Option (Fin X.s) => o.elim (η (par β) (pos β)) (η β))
           (pderiv (.inr (some (pos β))) (P β)) = 1
         rw [h2]
         exact inv_mul_cancel₀ (hDenomNe3 β)
@@ -216,4 +216,4 @@ theorem bounded_model_of_differential_model : FrameReductionImplication := by
     obtain ⟨β', π, h⟩ := hSpecializes β
     exact ⟨β', π, h⟩
 
-end ArithmeticCore.V.FrameSpecialization
+end ArithmeticCore.V.Derivations2

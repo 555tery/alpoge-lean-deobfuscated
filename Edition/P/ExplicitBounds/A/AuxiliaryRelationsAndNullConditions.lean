@@ -15,15 +15,20 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomi
 def auxiliaryRelations (N q d t : ℕ) (R : Type) [CommRing R] (B : Fin q → Matrix (Fin N) (Fin N) R)
     (matrixIndex : Fin d → Fin q)
     (M M₀ : ℤ) (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N) : PresentationEquation N q d → MvPolynomial (PresentationVariable N q d) R :=
-  presentationEquationPolynomial R B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (hDEq2 N q d t) (hRenameD N q t) (scalarExponent N q t) (substitutionPower N q t)
+  presentationEquationPolynomial R B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (hDEq2 N q d t) (hRenameD N q t)
+      (scalarExponent N q t) (substitutionPower N q t)
 
 def auxiliaryNullSpace (p : ℕ) [Fact p.Prime] (N q d : ℕ) {R : Type} [CommRing R]
     (σ : Fin d → (R →+* WittVector p (PrimeCoordinates.PrimeFieldClosure p))) (m k : ℕ)
-    (ρ : PresentationEquation N q d → MvPolynomial (PresentationVariable N q d) R) (τ : PresentationVariable N q d → ℝ) (γ : ℕ → ℝ) (g : ℕ → ℕ) :
-    ℕ → Submodule (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d => m) :=
-  null (ι := PresentationVariable N q d × Fin d) (κ := PresentationEquation N q d × Fin d) (φ := Unit) p (PrimeCoordinates.PrimeFieldClosure p) m k
+    (ρ : PresentationEquation N q d → MvPolynomial (PresentationVariable N q d) R) (τ : PresentationVariable N q d →
+        ℝ) (γ : ℕ → ℝ) (g : ℕ → ℕ) :
+    ℕ → Submodule (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ :
+        PresentationVariable N q d × Fin d => m) :=
+  null (ι := PresentationVariable N q d × Fin d) (κ := PresentationEquation N q d × Fin d) (φ :=
+      Unit) p (PrimeCoordinates.PrimeFieldClosure p) m k
     (fun x => eval₂ ((WittVector.map C).comp (σ x.2))
-      (fun l => wittVariables p (fun _ : PresentationVariable N q d × Fin d => m) (PrimeCoordinates.PrimeFieldClosure p) (l, x.2)) (ρ x.1))
+      (fun l => wittVariables p (fun _ : PresentationVariable N q d × Fin d => m) (PrimeCoordinates.PrimeFieldClosure p)
+          (l, x.2)) (ρ x.1))
           (fun x => τ x.1) γ
     (fun j _ => (∏ i, wittFrobeniusSubstitution p _ _ (X (distinguishedVariable j, i))) ^ g j)
 
@@ -36,9 +41,11 @@ def AuxiliaryNullMembership : Prop :=
   ∀ (c : Fin d → Fin N → ℝ) (h' : ℝ), (∀ ρ i, -(2 * d * N : ℝ) ≤ c ρ i ∧ c ρ i ≤ 1) → 0 ≤ h' →
   ∃ ex : Fin d → ℕ,
     wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p)
-            (∏ i, X (PresentationVariable.energy, i) ^ initialExponent N q d t * X (PresentationVariable.g, i) ^ stageIncrement N q d t * X (PresentationVariable.fifthSingleton, i) ^ ex i) ∈
+            (∏ i, X (PresentationVariable.energy, i) ^ initialExponent N q d t * X (PresentationVariable.g,
+                i) ^ stageIncrement N q d t * X (PresentationVariable.fifthSingleton, i) ^ ex i) ∈
       auxiliaryNullSpace p N q d σ (wittOrder N q t + 1) (complexityBound N q d t u)
-        (auxiliaryRelations N q d t R B matrixIndex M M₀ shiftCoeff2 j₁ j₂) (variableWeight N q d t c h') (nullWeightThreshold N q d t u h')
+        (auxiliaryRelations N q d t R B matrixIndex M M₀ shiftCoeff2 j₁ j₂) (variableWeight N q d t c h')
+            (nullWeightThreshold N q d t u h')
             (nullExponent N q d t u) (d + 1)
 
 section Field
@@ -46,7 +53,8 @@ variable {F : Type} [Field F] [NumberField F]
 
 def normProduct {N q d : ℕ} (z : PresentationVariable N q d → 𝓞 F) (B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F))
     (M M₀ : ℤ) : ℤ :=
-  Algebra.norm ℤ (z PresentationVariable.energy) * Algebra.norm ℤ (z PresentationVariable.g) * Algebra.norm ℤ (z PresentationVariable.fifthSingleton) * M * M₀ *
+  Algebra.norm ℤ (z PresentationVariable.energy) * Algebra.norm ℤ (z PresentationVariable.g) * Algebra.norm ℤ
+      (z PresentationVariable.fifthSingleton) * M * M₀ *
     ∏ f, Algebra.norm ℤ (B f).det
 
 structure IntegralSolutionBounds (N q d t u : ℕ) (B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F)) (matrixIndex : Fin d → Fin q)
@@ -60,7 +68,8 @@ structure IntegralSolutionBounds (N q d t u : ℕ) (B : Fin q → Matrix (Fin N)
   hb : 0 ≤ h'
   hShiftLe3 : shiftCoeff2 ≤ d
   hIndexNe4 : j₁ ≠ j₂
-  sum_product_of_injective_placement : ∀ j ≤ d, ArithmeticCore.integerLogHeight (Algebra.norm ℤ (z (distinguishedVariable j))) ≤ (complexityBound N q d t u : ℝ) * J ∧ 0 ≤
+  sum_product_of_injective_placement : ∀ j ≤ d, ArithmeticCore.integerLogHeight (Algebra.norm ℤ (z
+      (distinguishedVariable j))) ≤ (complexityBound N q d t u : ℝ) * J ∧ 0 ≤
           nullWeightThreshold N q d t u h' j ∧
     nullWeightThreshold N q d t u h' j + 1 / (complexityBound N q d t u : ℝ) ≤
         nullExponent N q d t u j * (ArithmeticCore.integerLogHeight (Algebra.norm ℤ (z (distinguishedVariable j))) / J)
@@ -95,8 +104,10 @@ def IntegralSolutionExistence (cF : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ)
 
 def AuxiliaryComplexityBounds : Prop :=
   ∀ (N q d t u : ℕ), 2 ≤ N → 1 ≤ d →
-    Fintype.card (PresentationVariable N q d) ≤ complexityBound N q d t u ∧ Fintype.card (PresentationEquation N q d) ≤ complexityBound N q d t u ∧
-    d + 1 ≤ complexityBound N q d t u ∧ wittOrder N q t + 1 ≤ complexityBound N q d t u ∧ (∀ j ≤ d, nullExponent N q d t u j ≤ complexityBound N q d t u) ∧
+    Fintype.card (PresentationVariable N q d) ≤ complexityBound N q d t u ∧ Fintype.card (PresentationEquation N q d) ≤
+        complexityBound N q d t u ∧
+    d + 1 ≤ complexityBound N q d t u ∧ wittOrder N q t + 1 ≤ complexityBound N q d t u ∧ (∀ j ≤ d,
+        nullExponent N q d t u j ≤ complexityBound N q d t u) ∧
     ∀ (R : Type) [CommRing R] (B : Fin q → Matrix (Fin N) (Fin N) R) (matrixIndex : Fin d → Fin q) (M M₀ : ℤ)
         (shiftCoeff2 : ℕ)
       (j₁ j₂ : Fin N) (x : PresentationEquation N q d),

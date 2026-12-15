@@ -82,8 +82,8 @@ theorem tensorPow_single_inverseWord {b : LevelVector p m} (hb : b 0 = 0) (D : �
 
 theorem pt_prime_pow_smul_lift_level_vector (hL : FiltrationApproximationLaws) (O : WittOrbitPoints X) {a : LevelVector p m} (h0 : a 0 = 0) (k : ℕ) :
     O.pt ((p : ResidueClosureWittVectors p) ^ k • liftLevelVector a) = X.ζ (toFamily2 (basisVector 0 + (p : ZMod (p ^ (m + 1))) ^ k • a)) := by
-  set b := (p : ZMod (p ^ (m + 1))) ^ k • a with hBounded3
-  have hb : b 0 = 0 := by simp [hBounded3, h0]
+  set b := (p : ZMod (p ^ (m + 1))) ^ k • a with hbDef4
+  have hb : b 0 = 0 := by simp [hbDef4, h0]
   have hw : (teichmullerWordSum [(b, (1 : PrimeFieldClosure p))]).CompatibleOrder (m + 1) ((p : ResidueClosureWittVectors p) ^ k • liftLevelVector a) := by
     simpa [teichmullerWordSum] using liftLevelVector_pow_smul_compat a k
   have lim := O.word [(b, 1)] _ (by simpa using hb) hw
@@ -96,7 +96,7 @@ end OrbitLineBaseCase
 open OrbitLineBaseCase in
 theorem orbit_line_base_case : OrbitLineBaseCase := by
   intro hL p _ m Ω κ X O a j h0 ha hj
-  set b := (p : ZMod (p ^ (m + 1))) ^ (m + 1 - j) • a with hBounded3
+  set b := (p : ZMod (p ^ (m + 1))) ^ (m + 1 - j) • a with hbDef4
   have fg : ∀ v : LevelVector p m, isTame (toFamily2 v) := fun v => Or.inl (Submodule.fg_span_singleton v)
   have hE : linearCombo (basisVector 0 : LevelVector p m) (m + 1 - j) ≤ toFamily2 (basisVector 0) :=
     (Submodule.span_singleton_le_iff_mem _ _).2 (Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _))

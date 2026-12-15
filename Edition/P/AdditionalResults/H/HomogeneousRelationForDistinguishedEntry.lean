@@ -9,7 +9,7 @@ import P.AdditionalResults.N.NormControllingLinearProjections
 import P.AdditionalResults.C.CoordinateEquationsWithSimpleRoots
 import P.AdditionalResults.S.SimpleRootsAndHomogeneousConeRelations
 
-namespace BoundedFourierSystems
+namespace HeightConstants
 
 open MvPolynomial Module Filter Topology
 
@@ -130,4 +130,4 @@ theorem cone_relation_of_closed_on_none {κ τ E : Type} [Fintype κ] [Fintype �
     · exact ⟨X none ^ r, isHomogeneous_X_pow _ _, by simp [coeff_X_pow], fun p hp => by simp [hf p hp, hr.ne']⟩
   exact cone_relation_of_closed_on_coord hτ cone chart2 hf closed bound identity dep
 
-end BoundedFourierSystems
+end HeightConstants

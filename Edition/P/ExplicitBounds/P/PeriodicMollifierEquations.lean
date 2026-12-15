@@ -42,13 +42,13 @@ theorem exists_mollifier2 (hr : 0 < r) : ∃ ρ : (Fin g → ℂ) → ℝ, IsMol
     exact (Finset.single_le_sum (f := fun i => ‖t i‖ ^ 2) (fun _ _ => by positivity)
       (Finset.mem_univ i)).trans_lt (by linarith))
   have p0 : 0 < β 0 := expNegInvGlue.pos_of_pos (by simpa using pow_pos hr 2)
-  have pairing2 : 0 < ∫ t, β t := scaleChain.continuous.integral_pos_of_hasCompactSupport_nonneg_nonzero
+  have hIntBetaPos : 0 < ∫ t, β t := scaleChain.continuous.integral_pos_of_hasCompactSupport_nonneg_nonzero
     (.intro (isCompact_closedBall 0 r) fun t ht =>
       out t (not_le.1 (mt mem_closedBall_zero_iff.2 ht)).le)
     (fun _ => expNegInvGlue.nonneg _) p0.ne'
   exact ⟨fun t => (∫ t, β t)⁻¹ * β t, contDiff_const.mul scaleChain,
-    fun t => mul_nonneg (inv_pos.2 pairing2).le (expNegInvGlue.nonneg _), mul_pos (inv_pos.2 pairing2) p0,
-    by rw [integral_const_mul, inv_mul_cancel₀ pairing2.ne'], fun t ht => by rw [out t ht, mul_zero],
+    fun t => mul_nonneg (inv_pos.2 hIntBetaPos).le (expNegInvGlue.nonneg _), mul_pos (inv_pos.2 hIntBetaPos) p0,
+    by rw [integral_const_mul, inv_mul_cancel₀ hIntBetaPos.ne'], fun t ht => by rw [out t ht, mul_zero],
     fun c t hc => by simp [β, hc]⟩
 
 section
@@ -137,28 +137,28 @@ theorem IsMollifier2.small_near_of_convolution_small {ω : (Fin g → ℂ) →
       ∀ x a, ‖a‖ ≤ s → convolution2 ρ w x < ε → w (x + a) < η := by
   obtain ⟨s, s0, hs⟩ := Metric.eventually_nhds_iff.1
     (h.scaleChain.continuous.continuousAt.eventually_const_lt (half_lt_self h.pos))
-  refine ⟨s / 2, half_pos s0, fun η hEtaPos => ?_⟩
+  refine ⟨s / 2, half_pos s0, fun η hEta17 => ?_⟩
   obtain ⟨d, d0, hd⟩ := Metric.eventually_nhds_iff.1
-    (hω.continuousAt.eventually_lt_const (h0.trans_lt (half_pos hEtaPos)))
+    (hω.continuousAt.eventually_lt_const (h0.trans_lt (half_pos hEta17)))
   let b := min (min d 1) (s / 2)
-  have prodB : 0 < b := by positivity
+  have hbPos : 0 < b := by positivity
   have v0 : 0 < (volume : Measure (Fin g → ℂ)).real (ball 0 b) :=
-    ENNReal.toReal_pos (measure_ball_pos _ _ prodB).ne' measure_ball_lt_top.ne
+    ENNReal.toReal_pos (measure_ball_pos _ _ hbPos).ne' measure_ball_lt_top.ne
   have := h.pos
   refine ⟨volume.real (ball (0 : Fin g → ℂ) b) * (ρ 0 / 2 * (η / 2)), by positivity,
-    fun w weight_const_eq_mul_sum w0 conjMem x a ha hx => not_le.1 fun k => hx.not_ge ?_⟩
+    fun w hWeightConst hBaseInd hConjMem x a ha hx => not_le.1 fun k => hx.not_ge ?_⟩
   rw [Measure.real, ← Measure.addHaar_ball_center volume (-a), ← Measure.real, ← smul_eq_mul,
     ← integral_indicator_const _ measurableSet_ball]
   refine integral_mono ((integrableOn_const measure_ball_lt_top.ne).integrable_indicator
     measurableSet_ball) (h.integrable_mul_of_continuous (by fun_prop)) (Set.indicator_le' (fun t ht => ?_)
-      fun t _ => mul_nonneg (h.nn _) (w0 _))
+      fun t _ => mul_nonneg (h.nn _) (hBaseInd _))
   rw [mem_ball, dist_eq_norm, sub_neg_eq_add] at ht
   simp only [b, lt_min_iff] at ht
-  have e1 := conjMem (x + a) (-(t + a)) (by rw [norm_neg]; exact ht.1.2.le)
+  have e1 := hConjMem (x + a) (-(t + a)) (by rw [norm_neg]; exact ht.1.2.le)
   have e2 := hd (y := -(t + a)) (by rw [dist_zero_right, norm_neg]; exact ht.1.1)
-  have e3 := norm_sub_le (t + a) a
+  have hNormSub := norm_sub_le (t + a) a
   rw [show x + a + -(t + a) = x - t by abel, abs_le] at e1
-  rw [add_sub_cancel_right] at e3
+  rw [add_sub_cancel_right] at hNormSub
   exact mul_le_mul (hs (y := t) (by rw [dist_zero_right]; linarith [ht.2])).le (by linarith [e1.1])
     (by positivity) (h.nn _)
 
@@ -184,22 +184,22 @@ theorem IsMollifier2.exists_iterate_close_to_const {T : ((Fin g → ℂ) →ᵇ 
   have ch : ∀ (k : ℕ), ∀ η > 0, ∃ ε > 0, ∀ w, P w → ∀ x a, ‖a‖ ≤ k * s → (T ^ k) w x < ε →
       w (x + a) < η := fun k => by
     induction k with
-    | zero => exact fun η hEtaPos => ⟨η, hEtaPos, fun w _ x a ha k => by
+    | zero => exact fun η hEta17 => ⟨η, hEta17, fun w _ x a ha k => by
         rw [norm_le_zero_iff.1 (ha.trans_eq (by simp)), add_zero]; exact k⟩
     | succ k ih =>
-      intro η hEtaPos
-      obtain ⟨η', hEta2, e1⟩ := ih η hEtaPos
-      obtain ⟨ε, ε0, e2⟩ := hs η' hEta2
+      intro η hEta17
+      obtain ⟨η', hEtaPos2, e1⟩ := ih η hEta17
+      obtain ⟨ε, ε0, e2⟩ := hs η' hEtaPos2
       refine ⟨ε, ε0, fun w hw x a ha hx => ?_⟩
-      have hK6 : (0 : ℝ) < k + 1 := by positivity
+      have hk1Pos : (0 : ℝ) < k + 1 := by positivity
       have n1 : ‖(k + 1 : ℝ)⁻¹ • a‖ ≤ s := by
-        rw [norm_smul, Real.norm_of_nonneg (by positivity), inv_mul_le_iff₀ hK6]
+        rw [norm_smul, Real.norm_of_nonneg (by positivity), inv_mul_le_iff₀ hk1Pos]
         exact_mod_cast ha
       have := e1 w hw _ ((k : ℝ) • (k + 1 : ℝ)⁻¹ • a) (by
         rw [norm_smul, Real.norm_natCast]; gcongr) (e2 _ ((T ^ k) w).continuous (p2 k w hw).1
           (p2 k w hw).2 x _ n1 (by rwa [← hT, ← mul_apply_eq_comp, ← pow_succ']))
       rwa [add_assoc, show (k + 1 : ℝ)⁻¹ • a + (k : ℝ) • (k + 1 : ℝ)⁻¹ • a = a by
-        rw [← smul_inv_smul₀ hK6.ne' a, inv_smul_smul₀ hK6.ne', add_smul, one_smul, add_comm]] at this
+        rw [← smul_inv_smul₀ hk1Pos.ne' a, inv_smul_smul₀ hk1Pos.ne', add_smul, one_smul, add_comm]] at this
   obtain ⟨k, hk⟩ := exists_nat_ge (D / s)
   rw [div_le_iff₀ s0] at hk
   obtain ⟨ε, ε0, he⟩ := ch k 1 one_pos
@@ -212,22 +212,22 @@ theorem IsMollifier2.exists_iterate_close_to_const {T : ((Fin g → ℂ) →ᵇ 
   refine ⟨k + 1, max (1 - ε / 2) 0, max_lt (by linarith) one_pos, fun u hu hp => ?_⟩
   have u1 : ∀ x, |u x| ≤ 1 := fun x => (u.norm_coe_le_norm x).trans hu
   have hWidthBound : ∀ x, |T u x| ≤ 1 := fun x => by rw [hT]; exact h.abs_integral_mul_le fun t => u1 _
-  have two_mul_dist_le_of_geodesics := omega_inr_inr u u.continuous u1
-  simp only [← hT] at two_mul_dist_le_of_geodesics
+  have hTuSpec := omega_inr_inr u u.continuous u1
+  simp only [← hT] at hTuSpec
   have a1 : P (1 + T u) := ⟨fun x => by simpa using (by linarith [(abs_le.1 (hWidthBound x)).1] :
-    0 ≤ 1 + T u x), fun x a ha => by simpa using two_mul_dist_le_of_geodesics x a ha⟩
+    0 ≤ 1 + T u x), fun x a ha => by simpa using hTuSpec x a ha⟩
   have a2 : P (1 - T u) := ⟨fun x => by simpa using (abs_le.1 (hWidthBound x)).2, fun x a ha => by
-    simpa [abs_sub_comm] using two_mul_dist_le_of_geodesics x a ha⟩
-  have b1 := (p2 k _ a1).1
-  have b2 := (p2 k _ a2).1
+    simpa [abs_sub_comm] using hTuSpec x a ha⟩
+  have hA1Bound := (p2 k _ a1).1
+  have hA2Bound := (p2 k _ a2).1
   have c1 := he _ a1
   have c2 := he _ a2
   simp only [map_add, map_sub, t1, ← mul_apply_eq_comp, ← pow_succ, coe_add, coe_sub,
-    coe_one, Pi.add_apply, Pi.sub_apply, Pi.one_apply] at b1 b2 c1 c2
+    coe_one, Pi.add_apply, Pi.sub_apply, Pi.one_apply] at hA1Bound hA2Bound c1 c2
   by_cases q : ∀ x, ε ≤ 1 + (T ^ (k + 1)) u x
   · exact ⟨ε / 2, (norm_le (le_max_right _ _)).2 fun x => le_max_of_le_left
       (abs_le.2 ⟨by simpa using (by linarith [q x] : -(1 - ε / 2) ≤ (T ^ (k + 1)) u x - ε / 2),
-        by simpa using (by linarith [b2 x] : (T ^ (k + 1)) u x - ε / 2 ≤ 1 - ε / 2)⟩)⟩
+        by simpa using (by linarith [hA2Bound x] : (T ^ (k + 1)) u x - ε / 2 ≤ 1 - ε / 2)⟩)⟩
   push Not at q
   obtain ⟨x, hx⟩ := q
   refine ⟨-(ε / 2), (norm_le (le_max_right _ _)).2 fun y => le_max_of_le_left ?_⟩
@@ -238,7 +238,7 @@ theorem IsMollifier2.exists_iterate_close_to_const {T : ((Fin g → ℂ) →ᵇ 
     rw [add_zero] at this
     linarith
   change |(T ^ (k + 1)) u y - -(ε / 2)| ≤ _
-  exact abs_le.2 ⟨by linarith [b1 y], by linarith⟩
+  exact abs_le.2 ⟨by linarith [hA1Bound y], by linarith⟩
 
 theorem IsMollifier2.periodic_solvability_and_rigidity {D : ℝ} (hD : ∀ x, ∃ l ∈ Λ, ‖x - l‖ ≤ D) :
     (∀ G, Continuous G → (∀ l ∈ Λ, ∀ x, G (x + l) = G x) → ∃ u m, Continuous u ∧
@@ -258,15 +258,15 @@ theorem IsMollifier2.periodic_solvability_and_rigidity {D : ℝ} (hD : ∀ x, �
     exact isClosed_iInter fun l => isClosed_iInter fun _ => isClosed_iInter fun x =>
       isClosed_eq (by fun_prop) (by fun_prop)
   have := cl.completeSpace_coe
-  have hTendstoF : ∀ u ∈ F, T u ∈ F := fun u hu l hl x => by
+  have hTMapsF : ∀ u ∈ F, T u ∈ F := fun u hu l hl x => by
     rw [hT, hT]
     exact h.convolution_eq_of_local_eq fun t _ => by rw [add_sub_right_comm, hu l hl]
-  have hIndicatorF : ∀ (k : ℕ), ∀ u ∈ F, (T ^ k) u ∈ F := fun k u hu => by
+  have hTPowMapsF : ∀ (k : ℕ), ∀ u ∈ F, (T ^ k) u ∈ F := fun k u hu => by
     induction k with
     | zero => exact hu
-    | succ k ih => rw [pow_succ']; exact hTendstoF _ ih
+    | succ k ih => rw [pow_succ']; exact hTMapsF _ ih
   have cF : ∀ c, BoundedContinuousFunction.const _ c ∈ F := fun _ _ _ _ => rfl
-  have hScaledBound : ∀ (k : ℕ) c, (T ^ k) (BoundedContinuousFunction.const _ c) =
+  have hTPowConst : ∀ (k : ℕ) c, (T ^ k) (BoundedContinuousFunction.const _ c) =
       BoundedContinuousFunction.const _ c := fun k c => by
     induction k with
     | zero => rfl
@@ -281,7 +281,7 @@ theorem IsMollifier2.periodic_solvability_and_rigidity {D : ℝ} (hD : ∀ x, �
       obtain ⟨c, hc⟩ := hN (‖u‖⁻¹ • u) (by
         rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ n0.ne']) fun x y => by
           obtain ⟨l, l1, routing_lower_bound⟩ := hD (y - x)
-          exact ⟨_, routing_lower_bound, by rw [← hTendstoF _ (F.smul_mem _ hu) l l1]; congr 1; abel⟩
+          exact ⟨_, routing_lower_bound, by rw [← hTMapsF _ (F.smul_mem _ hu) l l1]; congr 1; abel⟩
       refine ⟨‖u‖ * c, ?_⟩
       rw [show (T ^ N) u - BoundedContinuousFunction.const _ (‖u‖ * c) =
         ‖u‖ • ((T ^ N) (‖u‖⁻¹ • u) - BoundedContinuousFunction.const _ c) by
@@ -294,8 +294,8 @@ theorem IsMollifier2.periodic_solvability_and_rigidity {D : ℝ} (hD : ∀ x, �
     | zero => exact ⟨0, by rw [pow_zero, one_mul]; exact (congrArg norm (sub_zero u)).le⟩
     | succ n ih =>
       obtain ⟨c, hc⟩ := ih
-      obtain ⟨d, hd⟩ := m1 _ (sub_mem (hIndicatorF (N * n) u hu) (cF c))
-      rw [map_sub, hScaledBound, ← mul_apply_eq_comp, ← pow_add, sub_sub] at hd
+      obtain ⟨d, hd⟩ := m1 _ (sub_mem (hTPowMapsF (N * n) u hu) (cF c))
+      rw [map_sub, hTPowConst, ← mul_apply_eq_comp, ← pow_add, sub_sub] at hd
       refine ⟨c + d, ?_⟩
       rw [mul_add_one, add_comm (N * n), pow_succ', mul_assoc]
       exact hd.trans (mul_le_mul_of_nonneg_left hc (le_max_right _ _))
@@ -305,7 +305,7 @@ theorem IsMollifier2.periodic_solvability_and_rigidity {D : ℝ} (hD : ∀ x, �
   have s1 : ∀ u, S u = T u - BoundedContinuousFunction.const _ (T u 0) := fun u =>
     BoundedContinuousFunction.ext fun x => by simp [S]
   let S' : F →L[ℝ] F := (S.comp F.subtypeL).codRestrict F fun u => by
-    rw [ContinuousLinearMap.comp_apply, s1]; exact sub_mem (hTendstoF _ u.2) (cF _)
+    rw [ContinuousLinearMap.comp_apply, s1]; exact sub_mem (hTMapsF _ u.2) (cF _)
   have s2 : ∀ (k : ℕ) (u : F), ((S' ^ (k + 1)) u).1 =
       (T ^ (k + 1)) u - BoundedContinuousFunction.const _ ((T ^ (k + 1)) u 0) := fun k u => by
     induction k with
@@ -313,14 +313,14 @@ theorem IsMollifier2.periodic_solvability_and_rigidity {D : ℝ} (hD : ∀ x, �
     | succ k ih =>
       rw [pow_succ' S', mul_apply_eq_comp]
       refine (s1 ((S' ^ (k + 1)) u).1).trans ?_
-      have := hScaledBound 1
+      have := hTPowConst 1
       simp only [pow_one] at this
       rw [ih, map_sub, this, ← mul_apply_eq_comp, ← pow_succ']
       ext x
       simp
-  have hSumEstimate3 : ‖S' ^ (N * n + 1)‖ < 1 := (ContinuousLinearMap.opNorm_le_bound _
+  have hSPowNormLt : ‖S' ^ (N * n + 1)‖ < 1 := (ContinuousLinearMap.opNorm_le_bound _
     (by norm_num : (0 : ℝ) ≤ 1 / 2) fun u => by
-      obtain ⟨c, hc⟩ := rho_inv_mul_rho n _ (hTendstoF _ u.2)
+      obtain ⟨c, hc⟩ := rho_inv_mul_rho n _ (hTMapsF _ u.2)
       rw [← mul_apply_eq_comp, ← pow_succ] at hc
       have k : ∀ x, |(T ^ (N * n + 1)) u x - c| ≤ 1 / 4 * ‖u‖ := fun x =>
         ((norm_coe_le_norm ((T ^ (N * n + 1)) u - BoundedContinuousFunction.const _ c) x).trans
@@ -332,7 +332,7 @@ theorem IsMollifier2.periodic_solvability_and_rigidity {D : ℝ} (hD : ∀ x, �
       change |(T ^ (N * n + 1)) u x - (T ^ (N * n + 1)) u 0| ≤ _
       exact abs_le.2 ⟨by linarith, by linarith⟩).trans_lt (by norm_num)
   have un : IsUnit (1 - S') := by
-    have := (Units.oneSub _ hSumEstimate3).isUnit
+    have := (Units.oneSub _ hSPowNormLt).isUnit
     rw [Units.val_oneSub, ← mul_neg_geom_sum] at this
     exact ((Commute.isUnit_mul_iff (by
       rw [Commute, SemiconjBy, mul_neg_geom_sum, geom_sum_mul_neg])).1 this).1

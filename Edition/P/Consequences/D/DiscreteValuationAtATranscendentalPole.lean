@@ -21,8 +21,8 @@ private theorem exists_transcendence_basis_with_complement {u : K} (hu : Transce
     ∃ (E' : IntermediateField E K) (ι : Type) (x : ι → K), IsTranscendenceBasis E x ∧ Transcendental E' u ∧
       ∀ i, x i = u ∨ x i ∈ E' := by
   have hi : AlgebraicIndepOn E id ({u} : Set K) := algebraicIndependent_unique_type_iff.mpr hu
-  obtain ⟨T, hTScale, hT⟩ := exists_isTranscendenceBasis_superset hi
-  set i₀ : T := ⟨u, hTScale rfl⟩
+  obtain ⟨T, hTSuperset, hT⟩ := exists_isTranscendenceBasis_superset hi
+  set i₀ : T := ⟨u, hTSuperset rfl⟩
   refine ⟨IntermediateField.adjoin E (((↑) : T → K) '' {i₀}ᶜ), T, (↑), hT, ?_, fun i => ?_⟩
   · exact IntermediateField.transcendental_adjoin_iff.mpr (hT.1.transcendental_adjoin (i := i₀) (by simp))
   · by_cases h : i = i₀

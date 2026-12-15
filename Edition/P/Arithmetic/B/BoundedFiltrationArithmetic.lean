@@ -74,16 +74,16 @@ theorem is_integer_step_in_width_of_mul_rho {y : A.M.F} {c : ℕ} (hy : LocalMod
 
 theorem mul_degree_le_height_bound {c : ℕ} (hc : c ≤ K.Q ^ 60) : (c : ℝ) * K.D₀ ≤ K.S.Db := by
   have hc' : (c : ℝ) ≤ (K.Q : ℝ) ^ 60 := by exact_mod_cast hc
-  have rho4 : (1 : ℝ) ≤ K.ρ := by exact_mod_cast h.rho_one_le_and_coe
+  have hRhoGe3 : (1 : ℝ) ≤ K.ρ := by exact_mod_cast h.rho_one_le_and_coe
   calc (c : ℝ) * K.D₀ ≤ (K.Q : ℝ) ^ 60 * K.D₀ := mul_le_mul_of_nonneg_right hc' h.d_zero_pos.le
     _ ≤ (K.Q : ℝ) ^ 60 * K.ρ * K.D₀ :=
-        mul_le_mul_of_nonneg_right (le_mul_of_one_le_right (h.prime_pow_real_pos 60).le rho4) h.d_zero_pos.le
+        mul_le_mul_of_nonneg_right (le_mul_of_one_le_right (h.prime_pow_real_pos 60).le hRhoGe3) h.d_zero_pos.le
     _ ≤ K.S.Db := h.low.2.1
 
 theorem value_context_scale_bounds : BoundedFiltrationLaws K := by
   have hProp := h.d_zero_pos
   have hRhoNonneg : (0 : ℝ) ≤ K.ρ := Nat.cast_nonneg _
-  have rho4 : (1 : ℝ) ≤ K.ρ := by exact_mod_cast h.rho_one_le_and_coe
+  have hRhoGe3 : (1 : ℝ) ≤ K.ρ := by exact_mod_cast h.rho_one_le_and_coe
   refine ⟨?low, ?mid, ?reverse3, ?mono, ?mv, ?box, ?smul, ?hCardBound4, ?step, ?ind, ?zero⟩
   case low =>
     intro c y hy hc
@@ -96,7 +96,7 @@ theorem value_context_scale_bounds : BoundedFiltrationLaws K := by
     refine ⟨compatibility_of_successive_data, hI.mono (Nat.mul_le_mul_right _ hc), hD.trans ?_⟩
     calc (c : ℝ) * K.D₀ ≤ (K.Q : ℝ) ^ 10 * K.D₀ := mul_le_mul_of_nonneg_right hc' hProp.le
       _ ≤ (K.Q : ℝ) ^ 10 * K.ρ * K.D₀ :=
-          mul_le_mul_of_nonneg_right (le_mul_of_one_le_right (h.prime_pow_real_pos 10).le rho4) hProp.le
+          mul_le_mul_of_nonneg_right (le_mul_of_one_le_right (h.prime_pow_real_pos 10).le hRhoGe3) hProp.le
   case reverse3 =>
     intro y hy
     obtain ⟨compatibility_of_successive_data, hI, hD⟩ := hy
@@ -114,12 +114,12 @@ theorem value_context_scale_bounds : BoundedFiltrationLaws K := by
     intro g y compatibility_of_successive_data
     have hD : d.D (g • y) = d.D y := d.D_modularAction g compatibility_of_successive_data
     refine ⟨hD, MidpointSplitting.norm_truncation_modular_action g y, fun c hy => ?_, fun hy => ?_, fun hy => ?_⟩
-    · obtain ⟨-, hI, hD2⟩ := hy
-      exact ⟨compatibility_of_successive_data.modularAction g, FiltrationApproximation.isIntegerStep_modularAction hI g, hD ▸ hD2⟩
-    · obtain ⟨hI, hD2⟩ := hy
-      exact ⟨FiltrationApproximation.isIntegerStep_modularAction hI g, hD ▸ hD2⟩
-    · obtain ⟨-, hI, hD2⟩ := hy
-      exact ⟨compatibility_of_successive_data.modularAction g, FiltrationApproximation.isIntegerStep_modularAction hI g, hD ▸ hD2⟩
+    · obtain ⟨-, hI, hLast9⟩ := hy
+      exact ⟨compatibility_of_successive_data.modularAction g, FiltrationApproximation.isIntegerStep_modularAction hI g, hD ▸ hLast9⟩
+    · obtain ⟨hI, hLast9⟩ := hy
+      exact ⟨FiltrationApproximation.isIntegerStep_modularAction hI g, hD ▸ hLast9⟩
+    · obtain ⟨-, hI, hLast9⟩ := hy
+      exact ⟨compatibility_of_successive_data.modularAction g, FiltrationApproximation.isIntegerStep_modularAction hI g, hD ▸ hLast9⟩
   case box =>
     intro c c' y y' hy hy' hcc
     obtain ⟨compatibility_of_successive_data, hI, hD⟩ := hy
@@ -172,7 +172,7 @@ theorem value_context_scale_bounds : BoundedFiltrationLaws K := by
     refine ⟨fx.box hFinite, (hFxBasic.box hFiltration).mono (by omega), ?_⟩
     have sizeLogCost := h.tower_error_le
     have hD0Le : K.D₀ ≤ (K.Q : ℝ) ^ 9 * K.ρ * K.D₀ :=
-      le_mul_of_one_le_left hProp.le (one_le_mul_of_one_le_of_one_le (h.one_le_lam_pow 9) rho4)
+      le_mul_of_one_le_left hProp.le (one_le_mul_of_one_le_of_one_le (h.one_le_lam_pow 9) hRhoGe3)
     have hHundred : 100 * ((K.Q : ℝ) ^ 9 * K.ρ * K.D₀) ≤ (K.Q : ℝ) ^ 10 * K.ρ * K.D₀ := by
       have e := h.hundred_mul_q_pow_le_of_lt_real (i := 9) (j := 10) (by norm_num)
       calc 100 * ((K.Q : ℝ) ^ 9 * K.ρ * K.D₀) = 100 * (K.Q : ℝ) ^ 9 * K.ρ * K.D₀ := by ring

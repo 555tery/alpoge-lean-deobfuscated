@@ -29,10 +29,10 @@ theorem agreeOff {A : LocalExpansionData} {k R H : ℕ} {N : Fin k → ℤ} {z :
   rw [e, sub_ne_zero]
   exact fun h => hs v (RingOfIntegers.coe_injective (by simpa using h))
 
-theorem neg_sum_index_weight_le_deg (step : GenericFiberDegreeEstimates.TranslatedEvaluationDegreeBound) (zero : GenericFiberDegreeEstimates.EmptyCoordinateDegreeZero) {A : LocalExpansionData} {k : ℕ} (E : A.B.IntegralSupportData k)
+theorem neg_sum_index_weight_le_deg (step : Lengths.TranslatedEvaluationDegreeBound) (zero : Lengths.EmptyCoordinateDegreeZero) {A : LocalExpansionData} {k : ℕ} (E : A.B.IntegralSupportData k)
     (s : A.CoordPolynomial) (hp : E.IsAdapted ((s : A.F), 1)) (n : ℕ) :
     -∑ j ∈ Finset.range n, A.indexWeight ((E.product_le_sections (j + 1)).map (evalRow ((s : A.F), 1) (j + 1))) ≤
-      -A.dg.deg (GenericFiberDegreeEstimates.shearedSections E s n) + (n : ℝ) ^ 2 * Real.log 2 := by
+      -A.dg.deg (Lengths.shearedSections E s n) + (n : ℝ) ^ 2 * Real.log 2 := by
   induction n with
   | zero => simp [zero A]
   | succ n ih =>
@@ -49,8 +49,8 @@ theorem log_one_add_two_mul_le {x : ℝ} (hx : 0 ≤ x) : Real.log (1 + 2 * x) �
 end HeightSumEstimate
 
 open HeightSumEstimate in
-theorem box_estimates_of_component_bounds : GenericFiberDegreeEstimates.GenericFiberFiniteIntegerStep → GenericFiberDegreeEstimates.GenericFiberDegreeSum → GenericFiberDegreeEstimates.EmptyCoordinateDegreeZero → GenericFiberDegreeEstimates.TranslatedEvaluationDegreeBound →
-    GenericFiberDegreeEstimates.SymPowTranslationDegreeBound → GenericFiberDegreeEstimates.SectionDegreeWithDefectsLowerBound → HeightSumEstimate := by
+theorem box_estimates_of_component_bounds : Lengths.GenericFiberFiniteIntegerStep → Lengths.GenericFiberDegreeSum → Lengths.EmptyCoordinateDegreeZero → Lengths.TranslatedEvaluationDegreeBound →
+    Lengths.SymPowTranslationDegreeBound → Lengths.SectionDegreeWithDefectsLowerBound → HeightSumEstimate := by
   intro fiber sum zero step taylor hAuxEstimate A k R H N z C s hs
   obtain ⟨hf, hl⟩ := fiber A C s hs
   refine ⟨hf, hl, ?_⟩
@@ -70,7 +70,7 @@ theorem box_estimates_of_component_bounds : GenericFiberDegreeEstimates.GenericF
     have hTaylorEstimate := taylor A s (2 * C.E.degree2) (C.E.product_le_sections (2 * C.E.degree2)) hw
     have hEmptySetEstimate := hAuxEstimate A C.E (2 * C.E.degree2) ∅ h1 (by omega)
     simp only [C.component2, C.H_eq_map_weight, Finset.sum_empty, add_zero, Finset.sum_neg_distrib] at hEmptySetEstimate
-    unfold GenericFiberDegreeEstimates.shearedSections at hStepEstimate
+    unfold Lengths.shearedSections at hStepEstimate
     push_cast at hStepEstimate hTaylorEstimate hEmptySetEstimate
     rw [hx] at hStepEstimate hTaylorEstimate hEmptySetEstimate
     obtain ⟨v⟩ : Nonempty (Fin k) := by

@@ -23,7 +23,8 @@ universe u
 
 variable {N : Type} [SizedIndex N] [DecidableEq N] {Q : PartitionPath N → Prop} {J f : Functional N} {Δ : ℕ → Functional N}
 
-theorem nonempty_realization (hQ : ChainClosure Q) (h : importedIsModel Q J Δ) (hf : NestedPowerBound Q J f) : Nonempty (Realization Q f) :=
+theorem nonempty_realization (hQ : ChainClosure Q) (h : importedIsModel Q J Δ) (hf : NestedPowerBound Q J f) :
+    Nonempty (Realization Q f) :=
   (hf.toShiftData2 hQ h).exists_realization_of_equivalence.map NestedPowerBound.toNestedRealization
 
 namespace Realization
@@ -36,7 +37,8 @@ private theorem volume_shift_U {x : PartitionPath N} (hx : Q x) (hf : BoxEstimat
   rw [hf.diag _ _ fun _ => hx, Fintype.sum_unique] at this
   simpa only [Scheme2.diagonal2, SubmoduleModel.Sub.span_one_unit] using this
 private theorem volume_sup_shift_U {x x' : PartitionPath N} (hx : Q x) (hx' : Q x') (β β' : ℝ) :
-    R.T.toMeasuredLattice.volume3 (R.T.scale2 (-β) (R.U x) ⊔ R.T.scale2 (-β') (R.U x')) = f (Scheme2.eq_zero_of_zsmul_eq_zero x β x' β') := by
+    R.T.toMeasuredLattice.volume3 (R.T.scale2 (-β) (R.U x) ⊔ R.T.scale2 (-β') (R.U x')) =
+        f (Scheme2.eq_zero_of_zsmul_eq_zero x β x' β') := by
   rw [← R.value _ (Scheme2.admissible_weighted_pair hx hx' β β'), SubmoduleModel.Sub.span_bool_eq_sup]
   exact congrArg _ (congrArg₂ _ (SubmoduleModel.Sub.mapVector_one _).symm (SubmoduleModel.Sub.mapVector_one _).symm)
 theorem rel_U_level {x x' : PartitionPath N} (hx : Q x) (hx' : Q x') (hf : BoxEstimates Q f) (ϑ : ℝ) :
@@ -46,11 +48,15 @@ theorem rel_U_level {x x' : PartitionPath N} (hx : Q x) (hx' : Q x') (hf : BoxEs
   rw [Closed2.rel_toReal (R.U_mem_lattice hx) (Closed2.shift_mem_lattice _ (R.U_mem_lattice hx')), this, R.volume_shift_U hx' hf]
   rfl
 private theorem lattice_rel_shift_U {x x' : PartitionPath N} (hx : Q x) (hx' : Q x') (hf : BoxEstimates Q f) (r : ℝ) :
-    ValuedLattice.rel (⟨_, R.U_mem_lattice hx⟩ : R.T.L Unit) (ShiftValuedLattice.shift r ⟨_, R.U_mem_lattice hx'⟩) = f (Scheme2.pair2 x x' r) - r := by
-  have e : (ShiftValuedLattice.shift r ⟨_, R.U_mem_lattice hx'⟩ : R.T.L Unit) = ⟨_, Closed2.shift_mem_lattice (-r) (R.U_mem_lattice hx')⟩ :=
+    ValuedLattice.rel (⟨_, R.U_mem_lattice hx⟩ : R.T.L Unit) (ShiftValuedLattice.shift r ⟨_, R.U_mem_lattice hx'⟩) =
+        f (Scheme2.pair2 x x' r) - r := by
+  have e : (ShiftValuedLattice.shift r ⟨_, R.U_mem_lattice hx'⟩ : R.T.L Unit) = ⟨_, Closed2.shift_mem_lattice (-r)
+      (R.U_mem_lattice hx')⟩ :=
     Subtype.ext ((R.T.tensorPowEqShift (-r) ⟨_, R.U_mem_lattice hx'⟩).trans (by rw [neg_neg]; rfl)).symm
-  have := ValuedLattice.val_sup_add_val_inf2 (⟨_, R.U_mem_lattice hx⟩ : R.T.L Unit) ⟨_, Closed2.shift_mem_lattice (-r) (R.U_mem_lattice hx')⟩
-  rw [← R.rel_U_level hx hx' hf, Closed2.rel_toReal (R.U_mem_lattice hx) (Closed2.shift_mem_lattice _ (R.U_mem_lattice hx')), e, ValuedLattice.rel]
+  have := ValuedLattice.val_sup_add_val_inf2 (⟨_, R.U_mem_lattice hx⟩ : R.T.L Unit) ⟨_,
+      Closed2.shift_mem_lattice (-r) (R.U_mem_lattice hx')⟩
+  rw [← R.rel_U_level hx hx' hf, Closed2.rel_toReal (R.U_mem_lattice hx) (Closed2.shift_mem_lattice _
+      (R.U_mem_lattice hx')), e, ValuedLattice.rel]
   exact sub_eq_sub_iff_add_eq_add.2 this.symm
 private theorem integrable_rel_of_gaussian_bound {x x' : PartitionPath N} (hx : Q x) (hx' : Q x') (hf : BoxEstimates Q f) {d : ℝ}
     (h : ∀ r, f (Scheme2.pair2 x x' r) - r ≤ gaussianHinge d r) : IntegrableOn (fun r =>
@@ -80,8 +86,10 @@ theorem exists_point_of_nested_bound (h : importedIsModel Q J Δ) (hf : NestedPo
 include hQ in
 private theorem volume_join_shifted_unit_eq {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] (s : Scheme2 N ρ κ)
     (hx : ∀ i, Q (s.x i)) (φ : ℝ) :
-    R.T.toMeasuredLattice.volume3 (R.T.joinShiftedUnit φ (SubmoduleModel.Sub.span_bounded_elements_eq_top s.v fun i => R.T.scale2 (-s.β i) (R.U (s.x i)))) = f (s.joinShiftedUnit φ) := by
-  rw [← R.value _ (Scheme2.admissible_append_identity hQ.zero hx φ), Closed2.joinShiftedUnit, Closed2.shift_pow _ (R.U_zero ▸ R.mem _ hQ.zero),
+    R.T.toMeasuredLattice.volume3 (R.T.joinShiftedUnit φ (SubmoduleModel.Sub.span_bounded_elements_eq_top s.v fun i =>
+        R.T.scale2 (-s.β i) (R.U (s.x i)))) = f (s.joinShiftedUnit φ) := by
+  rw [← R.value _ (Scheme2.admissible_append_identity hQ.zero hx φ), Closed2.joinShiftedUnit,
+      Closed2.shift_pow _ (R.U_zero ▸ R.mem _ hQ.zero),
     ← SubmoduleModel.Sub.span_one_eq_pow, ← SubmoduleModel.Sub.columnSpan_fromCols]
   congr 2
   funext i
@@ -93,7 +101,8 @@ theorem volume_span_shift_scale {integerShift : Type} (x x' : integerShift → P
       HasStandardBasisColumns v → f ⟨v, fun i => x' (a i), fun i => c * β i⟩ = c * f ⟨v, fun i => x (a i), β⟩) (hc : 0 < c)
     {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (hWitness : IsRightInvertible v) (a : κ → integerShift) (β : κ → ℝ) :
     R.T.toMeasuredLattice.volume3 (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => R.T.scale2 (c * β i) (R.U (x' (a i)))) =
-      c * R.T.toMeasuredLattice.volume3 (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => R.T.scale2 (β i) (R.U (x (a i)))) := by
+      c * R.T.toMeasuredLattice.volume3 (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i =>
+          R.T.scale2 (β i) (R.U (x (a i)))) := by
   classical
   obtain ⟨a₀, h₀, h₀'⟩ := z
   have hL := R.T.toMeasuredLattice.combine_mem hWitness fun i => Closed2.shift_mem_lattice (β i) (R.U_mem_lattice (hx (a i)))
@@ -136,7 +145,8 @@ private theorem volume_sup_smul_shift_eq {x x' : PartitionPath N} (hx : Q x) (hx
       R.T.toMeasuredLattice.volume3 (R.T.scale2 (-β) (R.U x) ⊔ R.T.scale2 (-β') (R.U x')) := by
   have hs := Scheme2.admissible_weighted_pair hx hx' β β'
   have hs' : ((Scheme2.eq_zero_of_zsmul_eq_zero x β x' β').scaleColumn true q t).IsStandard Q := ⟨hs.1, fun _ => ⟨false, fun _ => rfl⟩⟩
-  rw [R.volume_sup_shift_U hx hx', ← H _ hs hs', ← R.value _ hs', SubmoduleModel.Sub.span_bool_eq_sup, SubmoduleModel.Sub.smul_eq_map_smul_one, ← SubmoduleModel.Sub.mapVector_const_eq_map_smul_one]
+  rw [R.volume_sup_shift_U hx hx', ← H _ hs hs', ← R.value _ hs', SubmoduleModel.Sub.span_bool_eq_sup,
+      SubmoduleModel.Sub.smul_eq_map_smul_one, ← SubmoduleModel.Sub.mapVector_const_eq_map_smul_one]
   simp [Scheme2.scaleColumn, Scheme2.eq_zero_of_zsmul_eq_zero, SubmoduleModel.Sub.mapVector_one]
 include hQ
 private theorem is_eigen_U {x : PartitionPath N} (hx : Q x) : R.T.IsEigen q t (R.U x) := by
@@ -152,7 +162,8 @@ private theorem is_eigen_U {x : PartitionPath N} (hx : Q x) : R.T.IsEigen q t (R
     have e := R.volume_sup_smul_shift_eq H hQ.zero hx (-φ) 0
     rw [neg_neg, neg_zero, zero_add, Closed2.shift_zero hC, R.U_zero, ← SubmoduleModel.Sub.pow_unit R.T.o, sup_comm,
       sup_comm _ (R.U x)] at e
-    exact le_sup_left.trans (Closed2.eq_of_le_of_volume_ge (Closed2.joinShiftedUnit_mem_lattice φ hA) (Closed2.joinShiftedUnit_mem_lattice φ hC)
+    exact le_sup_left.trans (Closed2.eq_of_le_of_volume_ge (Closed2.joinShiftedUnit_mem_lattice φ hA)
+        (Closed2.joinShiftedUnit_mem_lattice φ hC)
       (sup_le_sup_right h₁ _) e.ge).ge
   refine ⟨hC, ?_⟩
   nth_rw 2 [le_antisymm h₂ h₁]
@@ -162,19 +173,23 @@ private theorem smul_eq_shift_of_mem_closed {ι : Type} [Fintype ι] {S : R.T.Su
     (fun p => (R.is_eigen_U hQ H p.1.2).scale2 p.2) hS).eq
 end Scalar
 end Realization
-theorem Realization.place_tree_compatible {ℓ : ℕ} (hℓ : ℓ.Prime) (R : Realization Q (Δ ℓ)) (hQ : ChainClosure Q) (h : importedIsModel Q J Δ) :
+theorem Realization.place_tree_compatible {ℓ : ℕ} (hℓ : ℓ.Prime) (R : Realization Q (Δ ℓ)) (hQ : ChainClosure Q)
+    (h : importedIsModel Q J Δ) :
     R.T.isPadicScaling ℓ :=
   Closed2.prime_property (fun _ hS => R.smul_eq_shift_of_mem_closed hQ (fun s => h.transfer_prime_family_laws.prime ℓ hℓ s true) hS) hℓ
-theorem Realization.is_trivial_scaling (R : Realization Q J) (hQ : ChainClosure Q) (h : importedIsModel Q J Δ) : R.T.isTrivialScaling := by
+theorem Realization.is_trivial_scaling (R : Realization Q J) (hQ : ChainClosure Q) (h : importedIsModel Q J Δ) :
+    R.T.isTrivialScaling := by
   intro ι _ _ S hS q hq
   rw [← SubmoduleModel.Sub.smul_eq_map_smul_one, R.smul_eq_shift_of_mem_closed hQ (fun s => h.unit s true q hq) hS, Closed2.shift_zero hS]
 set_option linter.unusedVariables false in
-theorem NestedPowerBound.scheme_sub_le_sum_pair (hQ : ChainClosure Q) (h : importedIsModel Q J Δ) (hf : NestedPowerBound Q J f) {ρ κ : Type} [Fintype ρ]
+theorem NestedPowerBound.scheme_sub_le_sum_pair (hQ : ChainClosure Q) (h : importedIsModel Q J Δ) (hf :
+    NestedPowerBound Q J f) {ρ κ : Type} [Fintype ρ]
     [DecidableEq ρ] [Fintype κ] (s : Scheme2 N ρ κ) (x' : κ → PartitionPath N) (hs : s.IsStandard Q) (hx' : ∀ i, Q (x' i)) :
     f s - f ⟨s.v, x', s.β⟩ ≤ ∑ i, J (Scheme2.pair2 (s.x i) (x' i) 0) := by
   have := hf.additionLawsExistIff.height_replace_columns_le (s := ⟨s.v, x', s.β⟩) ⟨hx', hs.2⟩ hs.1 s.β
   refine sub_le_iff_le_add'.2 (this.trans (add_le_add le_rfl (Finset.sum_le_sum fun i _ => ?_)))
-  rw [hf.additionLawsExistIff.weighted_pair_comm (hx' i) (hs.1 i), hf.additionLawsExistIff.weighted_pair_eq_tower_add (hs.1 i) (hx' i), sub_self, add_sub_cancel_right]
+  rw [hf.additionLawsExistIff.weighted_pair_comm (hx' i) (hs.1 i), hf.additionLawsExistIff.weighted_pair_eq_tower_add
+      (hs.1 i) (hx' i), sub_self, add_sub_cancel_right]
   exact hf.le _ (Scheme2.admissible_weighted_pair (hs.1 i) (hx' i) _ _)
 
 end AuxiliaryTheory

@@ -83,7 +83,8 @@ theorem galois_finite_field_closure : FiniteFieldOfDefinitionForLocus := by
     obtain ⟨e, he, -⟩ := hQs hg
     have h := FiniteFieldOfDefinitionForLocus.aeval_map_automorphism S τ p.1.rep g
     rw [hfix τ hτ g hg] at h
-    rw [StabilizerClosureAndAvoidance.aeval_eq_zero_iff_of_has_coords3 S (RationalPoint2.has_rep _) (FiniteFieldOfDefinitionForLocus.galoisAction_coords S τ p) he, h,
+    rw [StabilizerClosureAndAvoidance.aeval_eq_zero_iff_of_has_coords3 S (RationalPoint2.has_rep _)
+        (FiniteFieldOfDefinitionForLocus.galoisAction_coords S τ p) he, h,
       map_eq_zero_iff _ (EquivLike.injective τ)]
   · intro A A' hA hA' q e hq hEvalZero
     let T : Set (MvPolynomial (Fin (S.r + 1)) S.E) :=
@@ -115,7 +116,8 @@ theorem galois_finite_field_closure : FiniteFieldOfDefinitionForLocus := by
       have h1 := hEvalZero _ hValLeOneA
       have h2 := FiniteFieldOfDefinitionForLocus.aeval_map_automorphism S τ p.1.rep (map (τ.symm : S.E →+* S.E) q)
       rw [FiniteFieldOfDefinitionForLocus.map_symm_map2] at h2
-      rw [StabilizerClosureAndAvoidance.aeval_eq_zero_iff_of_has_coords3 S (RationalPoint2.has_rep _) (FiniteFieldOfDefinitionForLocus.galoisAction_coords S τ p) hq, h2,
+      rw [StabilizerClosureAndAvoidance.aeval_eq_zero_iff_of_has_coords3 S (RationalPoint2.has_rep _)
+          (FiniteFieldOfDefinitionForLocus.galoisAction_coords S τ p) hq, h2,
         map_eq_zero_iff _ (EquivLike.injective τ)] at h1
       rw [map_prod]
       exact Finset.prod_eq_zero (hT.mem_toFinset.2 ⟨τ, hτ, rfl⟩) h1

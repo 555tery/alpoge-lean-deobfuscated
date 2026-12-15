@@ -326,7 +326,8 @@ private theorem ht_le_of_two_power_differences_bound (hDiscr3 : SimpleExtensionD
   have hQ : Q ≤ 30 * (B : ℝ) ^ 6 * (1 + H + onePlusLogAbsDiscriminant + normalizedLogNormSum S) := by
     have h1 : (B : ℝ) * Real.log |(discr L₁ : ℝ)| ≤ B * (B * onePlusLogAbsDiscriminant + 6 * (B : ℝ) ^ 5 * (H + 1)) :=
       mul_le_mul_of_nonneg_left hLogDiscrBound2 (by positivity)
-    have h2 : (B : ℝ) ^ 2 * onePlusLogAbsDiscriminant ≤ B ^ 6 * onePlusLogAbsDiscriminant := mul_le_mul_of_nonneg_right hBSqLeSixth hLogDiscrNonneg2
+    have h2 : (B : ℝ) ^ 2 * onePlusLogAbsDiscriminant ≤ B ^ 6 * onePlusLogAbsDiscriminant :=
+        mul_le_mul_of_nonneg_right hBSqLeSixth hLogDiscrNonneg2
     have h3 : (B : ℝ) ^ 5 * (H + 1) ≤ B ^ 6 * (H + 1) := mul_le_mul_of_nonneg_right hBBound7 (by linarith)
     have h4 : (k : ℝ) ^ 2 * (1 + H) ≤ B ^ 6 * (1 + H) :=
       mul_le_mul_of_nonneg_right (hkBound6.trans hTwoLe) (by linarith)

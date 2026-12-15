@@ -8,7 +8,8 @@ import P.NumberFields.A.ArithmeticSectionDegreeStatements
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates
-open AuxiliaryTheory NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates AuxiliaryTheory.LocalModels
+open AuxiliaryTheory NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+    AuxiliaryTheory.LocalModels
 
 variable {A : LocalExpansionData} {k : ℕ} (E : A.B.IntegralSupportData k)
 
@@ -45,7 +46,8 @@ private theorem co_matrix_height_le (e : ℕ) : matrixHeight (SupportReduction.c
   zify
   simpa using int
 
-theorem section_degree_bound_of_comap_lam (comap : ComapDegreeLowerBound) (lam : LamDegreeFormula) : SectionDegreeWithDefectsLowerBound := by
+theorem section_degree_bound_of_comap_lam (comap : ComapDegreeLowerBound) (lam : LamDegreeFormula) :
+    SectionDegreeWithDefectsLowerBound := by
   intro A k E e s hR he
   have hH := one_le_H_of_one_le_totalRadius E hR
   have hN : 1 ≤ (2 * E.H) ^ (e - 1) := Nat.one_le_pow _ _ (by omega)
@@ -53,7 +55,8 @@ theorem section_degree_bound_of_comap_lam (comap : ComapDegreeLowerBound) (lam :
     (generated_sigmaTensor_lam E) hN (co_matrix_height_le E e)
   rw [lam A E, ← SupportReduction.sections_eq_iInf_branchSpace E.toData2 E.cast E.one e, Fintype.card_fin, SupportReduction.card_jetIndex,
     ← LocalModels.Data2.degree2] at law
-  have hNonpos := A.dg.nonpos _ (SubmoduleModel.Generated.map (intMatrixCast A.F (SupportReduction.binomialRowFactor (SupportReduction.co E.mappedLift E.R e)))
+  have hNonpos := A.dg.nonpos _ (SubmoduleModel.Generated.map (intMatrixCast A.F (SupportReduction.binomialRowFactor
+      (SupportReduction.co E.mappedLift E.R e)))
     (SubmoduleModel.Generated.blockSum (SubmoduleModel.Generated.top _) (generated_sigmaTensor_lam E)))
   have hReduction := SupportReduction.tower_error_le (e := e) (R := E.degree2) (H := E.H) (m := E.degree2) (by omega) le_rfl hR hH
   rw [SupportReduction.exponent_le_vanishing_bound, Real.log_pow] at hReduction

@@ -12,15 +12,15 @@ namespace ProjectiveVarieties2.ValuationToAbsoluteBounds
 open Classical
 variable {k L : Type} [Field k] [Field L] [Algebra k L]
 
-def FieldInequalityAt (c : Finset k) (h G : Set L) (Q : ∀ (B : Subalgebra k L), (B → ℝ) → Prop → ℝ → Prop) : Prop :=
+def UniformAbsValueBound (c : Finset k) (h G : Set L) (Q : ∀ (B : Subalgebra k L), (B → ℝ) → Prop → ℝ → Prop) : Prop :=
   ∀ (B : Subalgebra k L) (K : Type) [Field K] (φ : B →+* K) (v : AbsoluteValue K ℝ) (R : ℝ), h ⊆ B → 1 ≤ R →
     (∀ x ∈ c, v (φ (algebraMap k B x)) ≤ R) → (∀ x : B, (x : L) ∈ G → v (φ x) ≤ R) → Q B (fun x => v (φ x)) (IsNonarchimedean v) R
 
 theorem up {e e' : ℕ} {R : ℝ} (h : e ≤ e') (hR : 1 ≤ R) : e * R ^ e ≤ e' * R ^ e' :=
   mul_le_mul (by exact_mod_cast h) (pow_le_pow_right₀ hR h) (by positivity) (by positivity)
 
-theorem rowSchedule (G : Set L) {a : L} (ha : a ∈ Algebra.adjoin k G) : ∃ (c : Finset k) (e : ℕ),
-    FieldInequalityAt c G G fun B w n R => ∀ x : B, (x : L) = a → w x ≤ e * R ^ e ∧ (n → w x ≤ R ^ e) := by
+theorem exists_absValue_bounds_of_mem_adjoin (G : Set L) {a : L} (ha : a ∈ Algebra.adjoin k G) : ∃ (c : Finset k) (e : ℕ),
+    UniformAbsValueBound c G G fun B w n R => ∀ x : B, (x : L) = a → w x ≤ e * R ^ e ∧ (n → w x ≤ R ^ e) := by
   induction ha using Algebra.adjoin_induction with
   | mem a ha => exact ⟨∅, 1, fun B K _ φ v R _ _ _ h x e =>
       ⟨by simpa using h x (e ▸ ha), fun _ => by simpa using h x (e ▸ ha)⟩⟩
@@ -35,33 +35,33 @@ theorem rowSchedule (G : Set L) {a : L} (ha : a ∈ Algebra.adjoin k G) : ∃ (c
     refine ⟨c ∪ c', e + e', fun B K _ φ v R hB hR h1 h2 x hx => ?_⟩
     have l := Algebra.adjoin_le (R := k) hB
     obtain ⟨a1, a2⟩ := iha B K φ v R hB hR (fun x m => h1 x (Finset.mem_union_left _ m)) h2 ⟨a, l ha⟩ rfl
-    obtain ⟨b1, b2⟩ := ihb B K φ v R hB hR (fun x m => h1 x (Finset.mem_union_right _ m)) h2 ⟨b, l hb⟩ rfl
+    obtain ⟨hLower35, hUpper40⟩ := ihb B K φ v R hB hR (fun x m => h1 x (Finset.mem_union_right _ m)) h2 ⟨b, l hb⟩ rfl
     have : x = ⟨a, l ha⟩ + ⟨b, l hb⟩ := Subtype.ext hx
     have p1 := pow_le_pow_right₀ hR (Nat.le_add_right e e')
     have p2 := pow_le_pow_right₀ hR (Nat.le_add_left e' e)
-    simp only [this, map_add] at a1 a2 b1 b2 ⊢
-    refine ⟨(v.add_le _ _).trans ?_, fun n => (n _ _).trans (max_le ((a2 n).trans p1) ((b2 n).trans p2))⟩
+    simp only [this, map_add] at a1 a2 hLower35 hUpper40 ⊢
+    refine ⟨(v.add_le _ _).trans ?_, fun n => (n _ _).trans (max_le ((a2 n).trans p1) ((hUpper40 n).trans p2))⟩
     rw [Nat.cast_add, add_mul]
-    exact add_le_add (a1.trans (mul_le_mul_of_nonneg_left p1 e.cast_nonneg)) (b1.trans (mul_le_mul_of_nonneg_left p2 e'.cast_nonneg))
+    exact add_le_add (a1.trans (mul_le_mul_of_nonneg_left p1 e.cast_nonneg)) (hLower35.trans (mul_le_mul_of_nonneg_left p2 e'.cast_nonneg))
   | mul a b ha hb iha ihb =>
     obtain ⟨c, e, iha⟩ := iha
     obtain ⟨c', e', ihb⟩ := ihb
     refine ⟨c ∪ c', e * e' + (e + e'), fun B K _ φ v R hB hR h1 h2 x hx => ?_⟩
     have l := Algebra.adjoin_le (R := k) hB
     obtain ⟨a1, a2⟩ := iha B K φ v R hB hR (fun x m => h1 x (Finset.mem_union_left _ m)) h2 ⟨a, l ha⟩ rfl
-    obtain ⟨b1, b2⟩ := ihb B K φ v R hB hR (fun x m => h1 x (Finset.mem_union_right _ m)) h2 ⟨b, l hb⟩ rfl
+    obtain ⟨hLower35, hUpper40⟩ := ihb B K φ v R hB hR (fun x m => h1 x (Finset.mem_union_right _ m)) h2 ⟨b, l hb⟩ rfl
     have : x = ⟨a, l ha⟩ * ⟨b, l hb⟩ := Subtype.ext hx
     have p1 : R ^ e * R ^ e' ≤ R ^ (e * e' + (e + e')) := (pow_add R e e').ge.trans (pow_le_pow_right₀ hR (Nat.le_add_left _ _))
     have hRNonneg3 : 0 ≤ R := zero_le_one.trans hR
-    simp only [this, map_mul] at a1 a2 b1 b2 ⊢
-    refine ⟨(mul_le_mul a1 b1 (v.nonneg _) (by positivity)).trans ?_,
-      fun n => (mul_le_mul (a2 n) (b2 n) (v.nonneg _) (by positivity)).trans p1⟩
+    simp only [this, map_mul] at a1 a2 hLower35 hUpper40 ⊢
+    refine ⟨(mul_le_mul a1 hLower35 (v.nonneg _) (by positivity)).trans ?_,
+      fun n => (mul_le_mul (a2 n) (hUpper40 n) (v.nonneg _) (by positivity)).trans p1⟩
     rw [mul_mul_mul_comm]
     exact mul_le_mul (by exact_mod_cast Nat.le_add_right _ _) p1 (by positivity) (by positivity)
 
 variable {ι : Type} [Fintype ι]
 
-theorem scaleParameter (S : Set L) (t : ι → L) (t0 : ∀ i, t i ≠ 0)
+theorem exists_partition_of_unity_of_valuation_cover (S : Set L) (t : ι → L) (t0 : ∀ i, t i ≠ 0)
     (H : ∀ O : ValuationSubring L, (∀ c, algebraMap k L c ∈ O) → S ⊆ O → ∃ i, t i ∈ O) :
     ∃ a : ι → L, (∀ i, a i ∈ Algebra.adjoin k (S ∪ Set.range fun i => (t i)⁻¹)) ∧ ∑ i, a i * (t i)⁻¹ = 1 := by
   generalize hA : Algebra.adjoin k (S ∪ Set.range fun i => (t i)⁻¹) = A
@@ -80,17 +80,17 @@ theorem scaleParameter (S : Set L) (t : ι → L) (t0 : ∀ i, t i ≠ 0)
   rw [map_sum, map_one] at this
   exact this
 
-theorem one2 (S h : Set L) (t : ι → L) (hS : S ⊆ h) (ht : ∀ i, (t i)⁻¹ ∈ h)
+theorem exists_bounds_of_valuation_cover_inverses (S h : Set L) (t : ι → L) (hS : S ⊆ h) (ht : ∀ i, (t i)⁻¹ ∈ h)
     (H : ∀ O : ValuationSubring L, (∀ c, algebraMap k L c ∈ O) → S ⊆ O → ∃ i, t i ∈ O) : ∃ (c : Finset k) (e : ℕ),
-    FieldInequalityAt c h S fun B w n R => ∀ x : ι → B, (∀ i, (x i : L) = t i) → (∃ i, w (x i) ≤ e * R ^ e) ∧ (n → ∃ i, w (x i) ≤ R ^ e) := by
+    UniformAbsValueBound c h S fun B w n R => ∀ x : ι → B, (∀ i, (x i : L) = t i) → (∃ i, w (x i) ≤ e * R ^ e) ∧ (n → ∃ i, w (x i) ≤ R ^ e) := by
   by_cases t0 : ∀ i, t i ≠ 0
   swap
   · obtain ⟨i, hi⟩ := not_forall.1 t0
     refine ⟨∅, 0, fun B K _ φ v R _ _ _ _ x hx => ?_⟩
     have : x i = 0 := Subtype.ext ((hx i).trans (not_not.1 hi))
     exact ⟨⟨i, by simp [this]⟩, fun _ => ⟨i, by simp [this]⟩⟩
-  obtain ⟨a, ha, e1⟩ := scaleParameter S t t0 H
-  choose c e hc using fun i => rowSchedule _ (ha i)
+  obtain ⟨a, ha, e1⟩ := exists_partition_of_unity_of_valuation_cover S t t0 H
+  choose c e hc using fun i => exists_absValue_bounds_of_mem_adjoin _ (ha i)
   obtain ⟨E, hE⟩ : ∃ E, ∀ i, e i ≤ E := ⟨∑ i, e i, fun i => Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)⟩
   refine ⟨Finset.univ.biUnion c, Fintype.card ι * E + 1 + E, fun B K _ φ v R hB hR h1 h2 x hx => ?_⟩
   have hG : (S ∪ Set.range fun i => (t i)⁻¹) ⊆ B := by
@@ -151,14 +151,14 @@ theorem one2 (S h : Set L) (t : ι → L) (hS : S ⊆ h) (ht : ∀ i, (t i)⁻¹
     rw [e2, v.map_one] at q
     exact lt_irrefl _ q
 
-theorem reduction_main (S : Finset L) (T : ι → Finset L)
+theorem exists_absValue_bounds_of_valuation_cover (S : Finset L) (T : ι → Finset L)
     (H : ∀ O : ValuationSubring L, (∀ c, algebraMap k L c ∈ O) → (S : Set L) ⊆ O → ∃ i, (T i : Set L) ⊆ O) :
-    ∃ (c : Finset k) (e : ℕ) (h : Finset L), FieldInequalityAt c (h : Set L) (S : Set L) fun B w n R => (∃ i, ∀ x : B, (x : L) ∈ T i → w x ≤ e * R ^ e) ∧
+    ∃ (c : Finset k) (e : ℕ) (h : Finset L), UniformAbsValueBound c (h : Set L) (S : Set L) fun B w n R => (∃ i, ∀ x : B, (x : L) ∈ T i → w x ≤ e * R ^ e) ∧
       (n → ∃ i, ∀ x : B, (x : L) ∈ T i → w x ≤ R ^ e) := by
   obtain ⟨h, h1, h2⟩ : ∃ h : Finset L, S ⊆ h ∧ ∀ i, ∀ x ∈ T i, x⁻¹ ∈ h :=
     ⟨S ∪ (Finset.univ.biUnion T).image (·⁻¹), Finset.subset_union_left, fun i x m =>
       Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_biUnion.2 ⟨i, Finset.mem_univ _, m⟩))⟩
-  choose c e hc using fun t : ∀ i, T i => one2 (k := k) S h (fun i => (t i : L)) h1 (fun i => h2 i _ (t i).2)
+  choose c e hc using fun t : ∀ i, T i => exists_bounds_of_valuation_cover_inverses (k := k) S h (fun i => (t i : L)) h1 (fun i => h2 i _ (t i).2)
     fun O a b => (H O a b).imp fun i m => m (t i).2
   obtain ⟨E, hE⟩ : ∃ E, ∀ t, e t ≤ E := ⟨∑ t, e t, fun t => Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ t)⟩
   refine ⟨Finset.univ.biUnion c, E, h, fun B K _ φ v R hB hR a b => ?_⟩
@@ -168,16 +168,16 @@ theorem reduction_main (S : Finset L) (T : ι → Finset L)
     have : ∀ i, ∃ x : B, (x : L) ∈ T i ∧ M < v (φ x) := fun i => by
       by_contra q
       exact z ⟨i, fun x m => not_lt.1 fun r => q ⟨x, m, r⟩⟩
-    choose x x1 scaled_C_zero_add_beta_le_C_zero_aux using this
-    exact ⟨x, x1, scaled_C_zero_add_beta_le_C_zero_aux⟩
+    choose x x1 hEq67 using this
+    exact ⟨x, x1, hEq67⟩
   constructor
   · by_contra z
-    obtain ⟨x, x1, scaled_C_zero_add_beta_le_C_zero_aux⟩ := ch _ z
+    obtain ⟨x, x1, hEq67⟩ := ch _ z
     obtain ⟨i, hi⟩ := (key (fun i => ⟨x i, x1 i⟩) x fun _ => rfl).1
-    exact absurd (hi.trans (up (hE _) hR)) (not_le.2 (scaled_C_zero_add_beta_le_C_zero_aux i))
+    exact absurd (hi.trans (up (hE _) hR)) (not_le.2 (hEq67 i))
   · intro n
     by_contra z
-    obtain ⟨x, x1, scaled_C_zero_add_beta_le_C_zero_aux⟩ := ch _ z
+    obtain ⟨x, x1, hEq67⟩ := ch _ z
     obtain ⟨i, hi⟩ := (key (fun i => ⟨x i, x1 i⟩) x fun _ => rfl).2 n
-    exact absurd (hi.trans (pow_le_pow_right₀ hR (hE _))) (not_le.2 (scaled_C_zero_add_beta_le_C_zero_aux i))
+    exact absurd (hi.trans (pow_le_pow_right₀ hR (hE _))) (not_le.2 (hEq67 i))
 end ProjectiveVarieties2.ValuationToAbsoluteBounds

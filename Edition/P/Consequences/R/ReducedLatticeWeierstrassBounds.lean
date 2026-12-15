@@ -107,11 +107,13 @@ theorem fundamental_domain_dist_lower {Λ : PeriodPair} (hΛ : IsReducedPeriodPa
   rw [norm_fin_two_int_eq_max] at hv1 ⊢
   rcases le_total |(v 0 : ℝ)| |(v 1 : ℝ)| with hle | hle
   · rw [max_eq_right hle] at hv1 ⊢
-    have := key t (v 1) ht (by rw [norm_fin_two_int_eq_max, max_eq_right hle]; exact hv1) (by rw [norm_fin_two_int_eq_max, max_eq_right hle])
+    have := key t (v 1) ht (by rw [norm_fin_two_int_eq_max, max_eq_right hle]; exact hv1) (by rw [norm_fin_two_int_eq_max,
+        max_eq_right hle])
     rw [norm_fin_two_int_eq_max, max_eq_right hle] at this
     nlinarith [h.2, sq_nonneg ‖Λ.ω₁‖]
   · rw [max_eq_left hle] at hv1 ⊢
-    have := key s (v 0) hs (by rw [norm_fin_two_int_eq_max, max_eq_left hle]; exact hv1) (by rw [norm_fin_two_int_eq_max, max_eq_left hle])
+    have := key s (v 0) hs (by rw [norm_fin_two_int_eq_max, max_eq_left hle]; exact hv1) (by rw [norm_fin_two_int_eq_max,
+        max_eq_left hle])
     rw [norm_fin_two_int_eq_max, max_eq_left hle] at this
     nlinarith [h.1, sq_nonneg ‖Λ.ω₁‖]
 

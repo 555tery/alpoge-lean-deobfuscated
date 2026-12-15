@@ -21,9 +21,9 @@ private theorem point_aeval_eq_eval (χ : A →ₐ[L] L) (y z : A) (P : MvPolyno
   exact congrFun (MvPolynomial.aeval_eq_eval _) P
 
 theorem plane_relation_finite_extension (y z : A) (F : MvPolynomial (Fin 2) L)
-    (hKer : ∀ G : MvPolynomial (Fin 2) L, aeval ![y, z] G = 0 → F ∣ G) (hF : aeval ![y, z] F = 0)
+    (hMinimal23 : ∀ G : MvPolynomial (Fin 2) L, aeval ![y, z] G = 0 → F ∣ G) (hF : aeval ![y, z] F = 0)
     (hfin : Module.Finite (aeval (R := L) ![y, z]).range A)
-    (hPoint4 : ∀ J : Ideal A, J ≠ ⊤ → ∃ χ : A →ₐ[L] L, J ≤ RingHom.ker χ) :
+    (hNullstellensatz5 : ∀ J : Ideal A, J ≠ ⊤ → ∃ χ : A →ₐ[L] L, J ≤ RingHom.ker χ) :
     F.coeff 0 = 0 ↔ ∃ χ : A →ₐ[L] L, χ y = 0 ∧ χ z = 0 := by
   constructor
   · intro h0
@@ -65,12 +65,12 @@ theorem plane_relation_finite_extension (y z : A) (F : MvPolynomial (Fin 2) L)
         simp only [map_sub, map_add, map_mul, aeval_X, map_one]
         simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
         rw [hP', hQ', this, sub_self]
-      obtain ⟨H, hH⟩ := hKer _ hG
+      obtain ⟨H, hH⟩ := hMinimal23 _ hG
       have := congrArg constantCoeff hH
       simp only [map_sub, map_add, map_mul, constantCoeff_X, mul_zero, add_zero, map_one, zero_sub] at this
       rw [constantCoeff_eq, h0, zero_mul] at this
       exact one_ne_zero (neg_eq_zero.mp this)
-    obtain ⟨χ, hχ⟩ := hPoint4 _ hIndexJ
+    obtain ⟨χ, hχ⟩ := hNullstellensatz5 _ hIndexJ
     exact ⟨χ, hχ (Ideal.subset_span (by simp)), hχ (Ideal.subset_span (by simp))⟩
   · rintro ⟨χ, hy, hz⟩
     have := congrArg χ hF

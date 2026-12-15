@@ -17,7 +17,8 @@ section Dir
 
 variable [Fintype σ]
 
-theorem weight_target_add (x u : σ → F) (p q : MvPolynomial σ ℤ) : weightTarget x u (p + q) = weightTarget x u p + weightTarget x u q := by
+theorem weight_target_add (x u : σ → F) (p q : MvPolynomial σ ℤ) : weightTarget x u (p + q) =
+    weightTarget x u p + weightTarget x u q := by
   simp only [weightTarget, map_add, mul_add, Finset.sum_add_distrib]
 
 theorem weightTarget_sub (x u : σ → F) (p q : MvPolynomial σ ℤ) : weightTarget x u (p - q) = weightTarget x u p - weightTarget x u q := by

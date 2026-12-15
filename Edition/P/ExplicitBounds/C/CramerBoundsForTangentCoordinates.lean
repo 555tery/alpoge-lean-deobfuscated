@@ -29,7 +29,8 @@ theorem aeval_subst {γ ι : Type} (c : γ → ℚ) (x : ι → ℚ) (q : MvPoly
     rcases n with j | i <;> simp
 
 theorem pderiv_subst {γ ι : Type} (c : γ → ℚ) (l : ι) (q : MvPolynomial (γ ⊕ ι) ℤ) :
-    pderiv l (DifferentialSpecialization.RationalExtensions.subst c q) = DifferentialSpecialization.RationalExtensions.subst c (pderiv (Sum.inr l)
+    pderiv l (DifferentialSpecialization.RationalExtensions.subst c q) =
+        DifferentialSpecialization.RationalExtensions.subst c (pderiv (Sum.inr l)
         q) := by
   classical
   induction q using MvPolynomial.induction_on with
@@ -207,10 +208,12 @@ theorem tangent_bound_of_cramer : TangentBoundFromCramer := by
     exact Nat.mul_le_mul le_rfl (by omega)
   refine ⟨fun i => ?_, fun k => ?_⟩
   · exact quotOfSize_mono hB hsize (hC hB (2 * g) (σ ⊕ Fin r) _ ℚ (Sum.elim 𝓛.c x) (ambientTangentMatrix 𝓛)
-      (ambientTangentRhs 𝓛 i) (V i) (bounded_ambient_tangent_matrix hB hS) (bounded_ambient_tangent_rhs hB g i) (ambient_tangent_kernel_trivial hHeightConductor2)
+      (ambientTangentRhs 𝓛 i) (V i) (bounded_ambient_tangent_matrix hB hS) (bounded_ambient_tangent_rhs hB g i)
+          (ambient_tangent_kernel_trivial hHeightConductor2)
           (ambient_tangent_system_eq hHeightConductor2 i) l)
   · exact quotOfSize_mono hB hsize (hC hB (2 * g) (σ ⊕ Fin r) _ ℚ (Sum.elim 𝓛.c x) (restrictedTangentMatrix 𝓛)
-      (restrictedTangentRhs 𝓛 k) (A k) (bounded_restricted_tangent_matrix hB hS) (bounded_restricted_tangent_rhs hB g k) (restricted_tangent_kernel_trivial hHeightConductor2)
+      (restrictedTangentRhs 𝓛 k) (A k) (bounded_restricted_tangent_matrix hB hS) (bounded_restricted_tangent_rhs hB g k)
+          (restricted_tangent_kernel_trivial hHeightConductor2)
           (restricted_tangent_system_eq hHeightConductor2 k) l)
 
 end ArithBounds.ProjectiveEstimates.TransferCertificate

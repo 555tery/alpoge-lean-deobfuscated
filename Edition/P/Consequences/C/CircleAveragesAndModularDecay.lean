@@ -199,7 +199,8 @@ theorem circle_bound_of_modular_domination : CircleBoundOfModularDomination := b
       constructor
       · nlinarith [mul_le_mul_of_nonneg_left hx1 hMPos.le]
       · nlinarith [mul_le_mul_of_nonneg_left hx2 hMPos.le]
-    have := CircleBoundOfModularDomination.log_norm_bound_near_cusp hM hY hYComparison hK hSPos hmax hMapAux4 hAlong (hdom τ hMapAux4 hAlong) (hq ▸ hNonzero)
+    have := CircleBoundOfModularDomination.log_norm_bound_near_cusp hM hY hYComparison hK hSPos hmax hMapAux4 hAlong
+        (hdom τ hMapAux4 hAlong) (hq ▸ hNonzero)
     simp only [φ]
     rw [hq]
     exact this

@@ -122,6 +122,7 @@ end CoefficientEncoding
 theorem encoding_correct : coefficientEncodingSpec := by
   intro γ σ S _ _ _ s r n
   exact ⟨fun u b I l k => ⟨CoefficientEncoding.totalDegree_coeffPoly_le u b I l k, CoefficientEncoding.coeff_coeffPoly_mem u b I l k⟩,
-    fun z q t₀ hRatePos hq => ⟨CoefficientEncoding.encodeIntegralVars z q t₀ hRatePos, rfl, CoefficientEncoding.coeffPoly_encode z q t₀ hRatePos hq, rfl, rfl⟩⟩
+    fun z q t₀ hRatePos hq => ⟨CoefficientEncoding.encodeIntegralVars z q t₀ hRatePos, rfl,
+        CoefficientEncoding.coeffPoly_encode z q t₀ hRatePos hq, rfl, rfl⟩⟩
 
 end ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.UniformBoundsImplyCenteredGaussian

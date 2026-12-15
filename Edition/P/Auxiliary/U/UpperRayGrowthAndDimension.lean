@@ -15,11 +15,13 @@ open scoped BigOperators
 noncomputable section
 namespace AuxiliaryTheory.SchemeComparison
 
-variable (Z : Full2) {ℓ : ℕ} (hℓ : ℓ.Prime) (R : Realization PartitionPath.IsAdapted2 (Z.Δ ℓ)) (hp : SatisfiesHingeLaw PartitionPath.IsAdapted2 (Z.Δ ℓ))
+variable (Z : Full2) {ℓ : ℕ} (hℓ : ℓ.Prime) (R : Realization PartitionPath.IsAdapted2 (Z.Δ ℓ)) (hp :
+    SatisfiesHingeLaw PartitionPath.IsAdapted2 (Z.Δ ℓ))
   {ρ κ : Type} [Fintype ρ] [Fintype κ]
 include hℓ hp
 
-theorem upper_ray_saturated_and_growth {x : PartitionPath CoordSlot} (hx : x.IsAdapted2) (β : ℝ) : R.T.isIntegralSaturated (R.upperRay x β) :=
+theorem upper_ray_saturated_and_growth {x : PartitionPath CoordSlot} (hx : x.IsAdapted2) (β : ℝ) :
+    R.T.isIntegralSaturated (R.upperRay x β) :=
   (R.upper_ray_saturated_and_growth finite_support_chain_closure (Z.model.transfer_prime_family_laws.additionLawsExistIff ℓ hℓ) hp hx β).1
 
 theorem upperRay_span_mem_and_le_base (v : Matrix ρ κ ℤ) {x : κ → PartitionPath CoordSlot} (hx : ∀ i, (x i).IsAdapted2) (b : κ → ℝ) :
@@ -30,7 +32,8 @@ theorem upperRay_span_mem_and_le_base (v : Matrix ρ κ ℤ) {x : κ → Partiti
 
 theorem integral_growth_sub_rank_eq_J [DecidableEq ρ] {s : Scheme2 CoordSlot ρ κ} (hs : s.IsStandard PartitionPath.IsAdapted2) :
     ∫ b, (R.T.growthRate (R.T.hom_isSaturated (R.towerSpan s b)) - if b < 0 then (Fintype.card ρ : ℝ) else 0) = Z.J s := by
-  obtain ⟨int, hIntSpec⟩ := R.integrable_and_bounds_scaled_scheme finite_support_chain_closure (Z.model.transfer_prime_family_laws.additionLawsExistIff ℓ hℓ) hp s hs
+  obtain ⟨int, hIntSpec⟩ := R.integrable_and_bounds_scaled_scheme finite_support_chain_closure
+      (Z.model.transfer_prime_family_laws.additionLawsExistIff ℓ hℓ) hp s hs
   have valid : ∀ {ξ : ℝ}, 0 < ξ → (s.scale_transfer_props ξ).IsStandard PartitionPath.IsAdapted2 :=
     fun hξ => ⟨fun i => finite_support_chain_closure.scale (hs.1 i) hξ, hs.2⟩
   refine le_antisymm ?_ ?_
@@ -53,25 +56,31 @@ variable (v : Matrix ρ κ ℤ) {x : κ → PartitionPath CoordSlot} (hx : ∀ i
 
 omit hℓ hp in
 variable (x) in
-def upperRayGrowthProfile (t : ℝ) : ℝ := R.T.growthRate (R.T.hom_isSaturated (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => R.upperRay (x i) (t + b i)))
+def upperRayGrowthProfile (t : ℝ) : ℝ := R.T.growthRate (R.T.hom_isSaturated
+    (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => R.upperRay (x i) (t + b i)))
 
 omit hℓ hp in
 variable (x) in
-def columnSpanProfile (t : ℝ) : ℝ := FiniteRankModel.size2 (M := Z.M) (SubmoduleModel.Sub.span_bounded_elements_eq_top (intMatrixCast ℚ v) fun i => (Z.F (x i)).step (t + b i))
+def columnSpanProfile (t : ℝ) : ℝ := FiniteRankModel.size2 (M := Z.M) (SubmoduleModel.Sub.span_bounded_elements_eq_top
+    (intMatrixCast ℚ v) fun i => (Z.F (x i)).step (t + b i))
 
 include hx
 theorem upperRayGrowthProfile_antitone : Antitone (upperRayGrowthProfile Z R v x b) := fun _ _ h =>
-  growthRate_saturation_mono (upperRay_span_mem_and_le_base Z hℓ R hp v hx _).1 (upperRay_span_mem_and_le_base Z hℓ R hp v hx _).1 (upperRay_span_mem_and_le_base Z hℓ R hp v hx _).2
-    (shift_span_mono v fun i => R.antitone_upper_ray finite_support_chain_closure (Z.model.transfer_prime_family_laws.additionLawsExistIff ℓ hℓ) hp (hx i) (add_le_add h le_rfl))
+  growthRate_saturation_mono (upperRay_span_mem_and_le_base Z hℓ R hp v hx _).1 (upperRay_span_mem_and_le_base
+      Z hℓ R hp v hx _).1 (upperRay_span_mem_and_le_base Z hℓ R hp v hx _).2
+    (shift_span_mono v fun i => R.antitone_upper_ray finite_support_chain_closure
+        (Z.model.transfer_prime_family_laws.additionLawsExistIff ℓ hℓ) hp (hx i) (add_le_add h le_rfl))
 
 omit hℓ hp hx in
 theorem columnSpanProfile_antitone : Antitone (columnSpanProfile Z v x b) := fun _ _ h =>
   FiniteRankModel.dim_mono (shift_span_mono _ fun i => (Z.F (x i)).anti (add_le_add h le_rfl))
 
-theorem growthProfile_drop_le_sum_tail_drop {ε : ℝ} (hε : 0 < ε) : upperRayGrowthProfile Z R v x b (-ε) - upperRayGrowthProfile Z R v x b 0 ≤
+theorem growthProfile_drop_le_sum_tail_drop {ε : ℝ} (hε : 0 < ε) : upperRayGrowthProfile Z R v x b (-ε) -
+    upperRayGrowthProfile Z R v x b 0 ≤
     ∑ i, (scaledGaussianTail (x i).norm (b i - ε) - scaledGaussianTail (x i).norm (b i)) := by
   have hf := Z.model.transfer_prime_family_laws.additionLawsExistIff ℓ hℓ
-  refine (growth_columnSpan_sub_le_sum_sub v (fun i => upper_ray_saturated_and_growth Z hℓ R hp (hx i) _) (fun i => upper_ray_saturated_and_growth Z hℓ R hp (hx i) _)
+  refine (growth_columnSpan_sub_le_sum_sub v (fun i => upper_ray_saturated_and_growth Z hℓ R hp (hx i) _) (fun i =>
+      upper_ray_saturated_and_growth Z hℓ R hp (hx i) _)
     fun i => R.antitone_upper_ray finite_support_chain_closure hf hp (hx i) (by linarith)).trans_eq ?_
   simp only [(R.upper_ray_saturated_and_growth finite_support_chain_closure hf hp (hx _) _).2, zero_add, neg_add_eq_sub]
 
@@ -95,18 +104,21 @@ theorem cutoffScheme_isStandard (δ : ℝ) : (cut2 v x b δ).IsStandard Partitio
 
 theorem growth_cutoffScheme (δ t : ℝ) : R.T.growthRate (R.T.hom_isSaturated (R.towerSpan (cut2 v x b δ) t)) =
     if t ≤ δ then (Fintype.card ρ : ℝ) else upperRayGrowthProfile Z R v x b t := by
-  rw [Realization.towerSpan, cut2, columnSpan_fromCols_one v fun _ => R.upper_ray_top_path finite_support_chain_closure (Z.model.transfer_prime_family_laws.additionLawsExistIff ℓ hℓ) hp (t - δ)]
+  rw [Realization.towerSpan, cut2, columnSpan_fromCols_one v fun _ => R.upper_ray_top_path finite_support_chain_closure
+      (Z.model.transfer_prime_family_laws.additionLawsExistIff ℓ hℓ) hp (t - δ)]
   simp only [Sum.elim_inl, sub_neg_eq_add, sub_nonpos]
   split_ifs
   · rw [sup_eq_right.2 (upperRay_span_mem_and_le_base Z hℓ R hp v hx _).2, growthRate_saturation_base]
   · rw [SubmoduleModel.Sub.pow_bot, sup_bot_eq, upperRayGrowthProfile]
 
 omit hℓ hp hx in
-theorem integrand_cutoffScheme (δ t : ℝ) : normalizedStepDimension (cut2 v x b δ).v (fun i => Z.F ((cut2 v x b δ).x i)) (cut2 v x b δ).β t =
+theorem integrand_cutoffScheme (δ t : ℝ) : normalizedStepDimension (cut2 v x b δ).v (fun i =>
+    Z.F ((cut2 v x b δ).x i)) (cut2 v x b δ).β t =
     (if t ≤ δ then (Fintype.card ρ : ℝ) else columnSpanProfile Z v x b t) - if t < 0 then (Fintype.card ρ : ℝ) else 0 := by
   have e : intMatrixCast ℚ (Matrix.fromCols v (1 : Matrix ρ ρ ℤ)) = Matrix.fromCols (intMatrixCast ℚ v) 1 := by
     rw [intMatrixCast, Matrix.fromCols_map, Matrix.map_one _ Int.cast_zero Int.cast_one]
-  rw [normalizedStepDimension, columnSpan_eq_span_cast, cut2, e, columnSpan_fromCols_one (V := (Z.F PartitionPath.topPath).step (t - δ)) _ fun _ => rfl,
+  rw [normalizedStepDimension, columnSpan_eq_span_cast, cut2, e, columnSpan_fromCols_one (V :=
+      (Z.F PartitionPath.topPath).step (t - δ)) _ fun _ => rfl,
     Z.rep.zero, Filtration2.zero_step]
   simp only [Sum.elim_inl, sub_neg_eq_add, sub_nonpos]
   congr 1
@@ -119,11 +131,14 @@ theorem integral_growthProfile_eq_dimProfile {s t : ℝ} (h : s ≤ t) :
   refine interval_integral_eq_of_cutoffs (e := fun t => if t < 0 then (Fintype.card ρ : ℝ) else 0) (m := Fintype.card ρ)
     (upperRayGrowthProfile_antitone Z hℓ R hp v hx b) (columnSpanProfile_antitone Z v b) (fun δ => ?_) (fun δ => ?_) (fun δ => ?_) h
   · simpa only [growth_cutoffScheme Z hℓ R hp v hx] using
-      (R.integrable_and_bounds_scaled_scheme finite_support_chain_closure (Z.model.transfer_prime_family_laws.additionLawsExistIff ℓ hℓ) hp _ (cutoffScheme_isStandard v hx b δ)).1
+      (R.integrable_and_bounds_scaled_scheme finite_support_chain_closure
+          (Z.model.transfer_prime_family_laws.additionLawsExistIff ℓ hℓ) hp _ (cutoffScheme_isStandard v hx b δ)).1
   · simp only [← integrand_cutoffScheme]
     exact integrable_centered_column_dim Z.rep.mass (cutoffScheme_isStandard v hx b δ).2 _ _
   · simp only [← integrand_cutoffScheme, ← growth_cutoffScheme Z hℓ R hp v hx]
-    rw [integral_growth_sub_rank_eq_J Z hℓ R hp (cutoffScheme_isStandard v hx b δ), ← Z.rep.deg _ (cutoffScheme_isStandard v hx b δ), integrated_column_dimension_eq_integral, integratedStepDimension]
+    rw [integral_growth_sub_rank_eq_J Z hℓ R hp (cutoffScheme_isStandard v hx b δ),
+        ← Z.rep.deg _ (cutoffScheme_isStandard v hx b δ), integrated_column_dimension_eq_integral,
+        integratedStepDimension]
 end Cut
 
 theorem growthProfile_zero_eq_dimProfile_zero : upperRayGrowthProfile Z R v x b 0 = columnSpanProfile Z v x b 0 := by
@@ -135,6 +150,7 @@ theorem growthProfile_zero_eq_dimProfile_zero : upperRayGrowthProfile Z R v x b 
     (le_at_zero_of_interval_integral_eq (upperRayGrowthProfile_antitone Z hℓ R hp v hx b) (columnSpanProfile_antitone Z v b)
       (integral_growthProfile_eq_dimProfile Z hℓ R hp v hx b) tail fun _ => dimProfile_drop_le_sum_tail_drop Z v hx b)
     (le_at_zero_of_interval_integral_eq (columnSpanProfile_antitone Z v b) (upperRayGrowthProfile_antitone Z hℓ R hp v hx b)
-      (fun h => (integral_growthProfile_eq_dimProfile Z hℓ R hp v hx b h).symm) tail fun _ => growthProfile_drop_le_sum_tail_drop Z hℓ R hp v hx b)
+      (fun h => (integral_growthProfile_eq_dimProfile Z hℓ R hp v hx b h).symm) tail fun _ =>
+          growthProfile_drop_le_sum_tail_drop Z hℓ R hp v hx b)
 
 end AuxiliaryTheory.SchemeComparison

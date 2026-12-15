@@ -22,20 +22,23 @@ variable [Val] {D i x w s : ℕ} {p : GadgetParams} {ι : Type}
 def interleaveTaggedInputs (y : Bool → BlockCoordinate x w → F) (t : Bool × BlockCoordinate x w → F) : Fin 4 → BlockCoordinate x w → F :=
   ![y false, fun q => t (false, q), y true, fun q => t (true, q)]
 
-def taggedVertexFactor (S : ReducedFourVertexData D i p x w s) (c : Fin (x + 1)) (b : Bool) (θ : Unit × Fin w → F) (y : BlockCoordinate x w → F)
+def taggedVertexFactor (S : ReducedFourVertexData D i p x w s) (c : Fin (x + 1)) (b : Bool) (θ : Unit × Fin w →
+    F) (y : BlockCoordinate x w → F)
     (f₁ : BlockCoordinate c w → F) (t₁ : BlockCoordinate (x + 1 - c) w → F) (t : Bool × BlockCoordinate x w → F) : LaurentPoly :=
   cond b (S.P c 2 (fun k => θ ((), k)) y f₁ t₁) (∑ f₀, ∑ t₀, S.P c 0 (fun k => θ ((), k)) y f₀ t₀ *
     S.P c 1 (fun k => θ ((), k)) (fun q => t (false, q)) f₀ t₁ *
     S.P c 3 (fun k => θ ((), k)) (fun q => t (true, q)) f₁ t₀)
 
-def taggedAuxFactor (S : ReducedFourVertexData D i p x w s) (h b : Bool) (z y : BlockCoordinate x w → F) (t : Bool × BlockCoordinate x w → F) : LaurentPoly :=
+def taggedAuxFactor (S : ReducedFourVertexData D i p x w s) (h b : Bool) (z y : BlockCoordinate x w →
+    F) (t : Bool × BlockCoordinate x w → F) : LaurentPoly :=
   cond b (indicator2 (z = y)) (S.G h ![y, fun q => t (false, q), z, fun q => t (true, q)])
 
 variable (S : ReducedFourVertexData D i p x w s)
 
 lemma tagged_vertex_factor_bound [Nonempty ι] (hs : w ≤ s) (c : Fin (x + 1)) (b : Bool) {θ : (ι → F) → Unit × Fin w → F}
     {y : (ι → F) → BlockCoordinate x w → F} {f₁ : (ι → F) → BlockCoordinate c w → F} {t₁ : (ι → F) → BlockCoordinate (x + 1 - c) w → F}
-    {t : (ι → F) → Bool × BlockCoordinate x w → F} (hθ : ∀ k, DependsOnOneCoord (θ · k)) (hy : ∀ k, DependsOnOneCoord (y · k)) (hf : ∀ k, DependsOnOneCoord (f₁ · k))
+    {t : (ι → F) → Bool × BlockCoordinate x w → F} (hθ : ∀ k, DependsOnOneCoord (θ · k)) (hy : ∀ k,
+        DependsOnOneCoord (y · k)) (hf : ∀ k, DependsOnOneCoord (f₁ · k))
     (ht₁ : ∀ k, DependsOnOneCoord (t₁ · k)) (ht : ∀ k, DependsOnOneCoord (t · k)) :
     BoundedRepresentation D i ((x + 4) * s) fun u => taggedVertexFactor S c b (θ u) (y u) (f₁ u) (t₁ u) (t u) := by
   cases b
@@ -53,7 +56,8 @@ lemma tagged_vertex_factor_bound [Nonempty ι] (hs : w ≤ s) (c : Fin (x + 1)) 
   simp only [Fintype.card_prod, Fintype.card_fin]
   nlinarith
 
-lemma tagged_aux_factor_bound (hs : w ≤ s) (h b : Bool) {z y : (ι → F) → BlockCoordinate x w → F} {t : (ι → F) → Bool × BlockCoordinate x w → F}
+lemma tagged_aux_factor_bound (hs : w ≤ s) (h b : Bool) {z y : (ι → F) → BlockCoordinate x w → F} {t : (ι →
+    F) → Bool × BlockCoordinate x w → F}
     (hz : ∀ k, DependsOnOneCoord (z · k)) (hy : ∀ k, DependsOnOneCoord (y · k)) (ht : ∀ k, DependsOnOneCoord (t · k)) :
     BoundedRepresentation D i ((x + 4) * s) fun u => taggedAuxFactor S h b (z u) (y u) (t u) := by
   cases b
@@ -79,12 +83,15 @@ lemma sum_tagged_aux_factors_eq_G (h : Bool) (y : Bool → BlockCoordinate x w �
 
 def weightLevelSet (c : Fin (x + 1)) (h : Bool) : Fin (x + 2) := cond h ⟨c, by omega⟩ ⟨x + 1 - c, by omega⟩
 def slotMask (c : Fin (x + 1)) (q : Bool × Fin (x + 2)) : F := indicator2 (weightLevelSet c q.1 = q.2)
-def SupportedOnSlots (m : Bool × Fin (x + 2) → F) (σ : TaggedSlotIndex x w → F) : Prop := ∀ q : TaggedSlotIndex x w, m (q.1, q.2.1) = 0 → σ q = 0
+def SupportedOnSlots (m : Bool × Fin (x + 2) → F) (σ : TaggedSlotIndex x w → F) : Prop := ∀ q : TaggedSlotIndex x w,
+    m (q.1, q.2.1) = 0 → σ q = 0
 def frontSlot (c : Fin (x + 1)) (q : BlockCoordinate c w) : TaggedSlotIndex x w := (true, ⟨weightLevelSet c true, q⟩)
 def tailSlot (c : Fin (x + 1)) (q : BlockCoordinate (x + 1 - c) w) : TaggedSlotIndex x w := (false, ⟨weightLevelSet c false, q⟩)
 
-lemma sum_consistent_slots_eq_sum_blocks (c : Fin (x + 1)) (H : (BlockCoordinate c w → F) → (BlockCoordinate (x + 1 - c) w → F) → LaurentPoly) :
-    ∑ σ : TaggedSlotIndex x w → F, indicator2 (SupportedOnSlots (slotMask c) σ) * H (fun q => σ (frontSlot c q)) (fun q => σ (tailSlot c q)) =
+lemma sum_consistent_slots_eq_sum_blocks (c : Fin (x + 1)) (H : (BlockCoordinate c w → F) →
+    (BlockCoordinate (x + 1 - c) w → F) → LaurentPoly) :
+    ∑ σ : TaggedSlotIndex x w → F, indicator2 (SupportedOnSlots (slotMask c) σ) * H (fun q => σ (frontSlot c q)) (fun q =>
+        σ (tailSlot c q)) =
       ∑ f, ∑ t, H f t := by
   have inj : (Sum.elim (frontSlot c) (tailSlot c) : _ → TaggedSlotIndex x w).Injective := by
     rintro (q | q) (q' | q') h
@@ -115,7 +122,8 @@ lemma sum_elim_eq_components {A B : Type} {a a' : A → F} {b b' : B → F} (h :
   ⟨funext fun j => congrFun h (.inl j), funext fun j => congrFun h (.inr j)⟩
 lemma tagged_selector_injective : (taggedSelector (x := x)).Injective := by
   rintro (c | h) (c' | h') k
-  · have := bool_indicator_eq_one_iff.1 ((congrFun (sum_elim_eq_components k).2 (true, weightLevelSet c true)).symm.trans (bool_indicator_of_true rfl))
+  · have := bool_indicator_eq_one_iff.1 ((congrFun (sum_elim_eq_components k).2 (true,
+      weightLevelSet c true)).symm.trans (bool_indicator_of_true rfl))
     exact congrArg _ (Fin.ext (congrArg Fin.val this).symm)
   · cases selector_state_eq_of_mask_eq (sum_elim_eq_components k).1
   · cases selector_state_eq_of_mask_eq (sum_elim_eq_components k).1
@@ -123,13 +131,16 @@ lemma tagged_selector_injective : (taggedSelector (x := x)).Injective := by
 
 def taggedFactor (b : Bool) (u : (Bool ⊕ Fin (x + 1)) ⊕ Bool × Fin (x + 2) → F) (θ : (Bool ⊕ Fin (x + 1)) × Fin w → F)
     (y : BlockCoordinate x w → F) (σ : TaggedSlotIndex x w → F) (t : Bool × BlockCoordinate x w → F) : LaurentPoly :=
-  indicator2 (SupportedOnSelector (fun j => u (.inl j)) θ) * indicator2 (SupportedOnSlots (fun j => u (.inr j)) σ) * representativeOrZero taggedSelector u
-    (Sum.elim (fun c => taggedVertexFactor S c b (restrictSelectorSlots (fun _ => Fin.last x) θ) y (fun q => σ (frontSlot c q)) (fun q => σ (tailSlot c q)) t)
+  indicator2 (SupportedOnSelector (fun j => u (.inl j)) θ) * indicator2 (SupportedOnSlots (fun j =>
+      u (.inr j)) σ) * representativeOrZero taggedSelector u
+    (Sum.elim (fun c => taggedVertexFactor S c b (restrictSelectorSlots (fun _ => Fin.last x) θ) y (fun q =>
+        σ (frontSlot c q)) (fun q => σ (tailSlot c q)) t)
       fun h => taggedAuxFactor S h b (restrictSelectorSlots Fin.castSucc θ) y t)
 
 lemma tagged_factor_ne_zero_conditions {b u θ y σ t} (h : taggedFactor S b u θ y σ t ≠ 0) :
     SupportedOnSelector (fun j => u (.inl j)) θ ∧ SupportedOnSlots (fun j => u (.inr j)) σ ∧ ∃ m, u = taggedSelector m :=
-  ⟨of_indicator_ne_zero (left_ne_zero_of_mul (left_ne_zero_of_mul h)), of_indicator_ne_zero (right_ne_zero_of_mul (left_ne_zero_of_mul h)),
+  ⟨of_indicator_ne_zero (left_ne_zero_of_mul (left_ne_zero_of_mul h)), of_indicator_ne_zero (right_ne_zero_of_mul
+      (left_ne_zero_of_mul h)),
     mem_range_of_representative_ne_zero (right_ne_zero_of_mul h)⟩
 
 variable (y : Bool → BlockCoordinate x w → F) (σ : Bool → TaggedSlotIndex x w → F) (t : Bool × BlockCoordinate x w → F)
@@ -138,13 +149,15 @@ lemma sum_tagged_factor_vertex_branch (c) : ∑ θ, ∏ b, taggedFactor S b (tag
       ∑ θ, ∏ b, taggedVertexFactor S c b θ (y b) (fun q => σ b (frontSlot c q)) (fun q => σ b (tailSlot c q)) t := by
   rw [← sum_supported_selector_assignments (R := Fin (x + 1)) none (e := fun _ : Unit => Fin.last x) fun _ _ _ => rfl, mul_sum]
   refine sum_congr rfl fun θ _ => ?_
-  simp only [taggedFactor, representative_or_zero_at_mask tagged_selector_injective, prod_mul_distrib, prod_boolIndicator (X := Bool) fun _ => SupportedOnSelector _ θ, forall_const]
+  simp only [taggedFactor, representative_or_zero_at_mask tagged_selector_injective, prod_mul_distrib,
+      prod_boolIndicator (X := Bool) fun _ => SupportedOnSelector _ θ, forall_const]
   exact (mul_assoc ..).trans (mul_left_comm ..)
 lemma sum_tagged_factor_aux_branch (h) : ∑ θ, ∏ b, taggedFactor S b (taggedSelector (.inr h)) θ (y b) (σ b) t =
     (∏ b, indicator2 (SupportedOnSlots 0 (σ b))) * S.G h (interleaveTaggedInputs y t) := by
   rw [← sum_tagged_aux_factors_eq_G, ← sum_supported_selector_assignments (some h) (Fin.castSucc_injective x), mul_sum]
   refine sum_congr rfl fun θ _ => ?_
-  simp only [taggedFactor, representative_or_zero_at_mask tagged_selector_injective, prod_mul_distrib, prod_boolIndicator (X := Bool) fun _ => SupportedOnSelector _ θ, forall_const]
+  simp only [taggedFactor, representative_or_zero_at_mask tagged_selector_injective, prod_mul_distrib,
+      prod_boolIndicator (X := Bool) fun _ => SupportedOnSelector _ θ, forall_const]
   exact (mul_assoc ..).trans (mul_left_comm ..)
 
 lemma sum_tagged_factors_eq_branch (m) : ∑ θ, ∑ σ, ∏ b, taggedFactor S b (taggedSelector m) θ (y b) σ t =
@@ -152,7 +165,8 @@ lemma sum_tagged_factors_eq_branch (m) : ∑ θ, ∑ σ, ∏ b, taggedFactor S b
   rw [sum_comm]
   rcases m with c | h
   · simp only [sum_tagged_factor_vertex_branch S y (fun _ => _), prod_boolIndicator, forall_const]
-    rw [sum_consistent_slots_eq_sum_blocks c fun f₁ t₁ => ∑ θ, ∏ b, taggedVertexFactor S c b θ (y b) f₁ t₁ t, Sum.elim_inl, ← sum_tagged_vertex_factors_eq_hat]
+    rw [sum_consistent_slots_eq_sum_blocks c fun f₁ t₁ => ∑ θ, ∏ b, taggedVertexFactor S c b θ (y b) f₁ t₁ t,
+        Sum.elim_inl, ← sum_tagged_vertex_factors_eq_hat]
     exact (sum_congr rfl fun _ _ => sum_comm).trans sum_comm
   · simp only [sum_tagged_factor_aux_branch S y (fun _ => _), prod_boolIndicator, forall_const, sum_zero_slot_mask, Sum.elim_inr]
 
@@ -161,15 +175,19 @@ abbrev taggedCutSide (x w : ℕ) (h : Bool) : Bool × (BlockCoordinate x w ⊕ T
 
 lemma cut_weight_slot_support_zero (h : Bool) (m : Bool × Fin (x + 2) → F) :
     CutOutInWeight2 (taggedCutSide x w h) 0 fun Y => ∏ b, indicator2 (SupportedOnSlots m fun q => Y (.inl (b, .inr q))) :=
-  ((CutOutInWeight2.abelianProd fun b => CutOutInWeight2.abelianProd fun q : TaggedSlotIndex x w => cut_weight_one_side (fun _ : Unit => .inl (b, .inr q)) _ (fun _ => rfl)
-    fun u => indicator2 (m (q.1, q.2.1) = 0 → u () = 0)).mono (by simp)).congr fun Y => by simp only [prod_boolIndicator, SupportedOnSlots]
+  ((CutOutInWeight2.abelianProd fun b => CutOutInWeight2.abelianProd fun q : TaggedSlotIndex x w =>
+      cut_weight_one_side (fun _ : Unit => .inl (b, .inr q)) _ (fun _ => rfl)
+    fun u => indicator2 (m (q.1, q.2.1) = 0 → u () = 0)).mono (by simp)).congr fun Y => by simp only [prod_boolIndicator,
+        SupportedOnSlots]
 
-lemma cut_weight_tagged_vertex_sum (h : Bool) (c : Fin (x + 1)) : CutOutInWeight2 (taggedCutSide x w h) ((x + 1 - weightLevelSet c h) * w + w) fun Y =>
+lemma cut_weight_tagged_vertex_sum (h : Bool) (c : Fin (x + 1)) : CutOutInWeight2 (taggedCutSide x w h) ((x +
+    1 - weightLevelSet c h) * w + w) fun Y =>
     ∑ θ, ∏ b, taggedVertexFactor S c b θ (fun q => Y (.inl (b, .inl q))) (fun q => Y (.inl (b, .inr (frontSlot c q))))
       (fun q => Y (.inl (b, .inr (tailSlot c q)))) fun q => Y (.inr q) := by
   refine (cut_weight_sum_assignments (b := (x + 1 - weightLevelSet c h) * w) fun θ => ?_).mono (by simp)
   let P := fun v => S.P c v fun k => θ ((), k)
-  have hThreeInputCut := cut_weight_three_inputs_one_side (sd := taggedCutSide x w h) (fun q => .inl (true, .inl q)) (fun q => .inl (true, .inr (frontSlot c q)))
+  have hThreeInputCut := cut_weight_three_inputs_one_side (sd := taggedCutSide x w h) (fun q => .inl (true,
+      .inl q)) (fun q => .inl (true, .inr (frontSlot c q)))
     (fun q => .inl (true, .inr (tailSlot c q))) false (fun _ => rfl) (fun _ => rfl) (fun _ => rfl) (P 2)
   cases h
   · have hFalseTwoInputCut := fun f₀ => cut_weight_two_inputs_one_side (sd := taggedCutSide x w false) (fun q => .inr (false, q))
@@ -177,7 +195,8 @@ lemma cut_weight_tagged_vertex_sum (h : Bool) (c : Fin (x + 1)) : CutOutInWeight
     have hFalseThreeInputCut := fun f₀ => cut_weight_three_inputs_one_side (sd := taggedCutSide x w false) (fun q => .inl (false, .inl q))
       (fun q => .inr (true, q)) (fun q => .inl (false, .inr (frontSlot c q))) false (fun _ => rfl) (fun _ => rfl)
       (fun _ => rfl) fun X₀ X₃ f₁ => ∑ t₀, P 0 X₀ f₀ t₀ * P 3 X₃ f₁ t₀
-    refine ((hThreeInputCut.mul (cut_weight_sum_assignments fun f₀ => (hFalseTwoInputCut f₀).mul (hFalseThreeInputCut f₀))).mono (le_of_eq ?_)).congr fun Y => ?_
+    refine ((hThreeInputCut.mul (cut_weight_sum_assignments fun f₀ =>
+        (hFalseTwoInputCut f₀).mul (hFalseThreeInputCut f₀))).mono (le_of_eq ?_)).congr fun Y => ?_
     · simp [weightLevelSet, Nat.cast_sub c.2.le]
     · refine (Fintype.prod_bool _).trans (congrArg₂ _ rfl (sum_congr rfl fun f₀ _ => ?_))
       rw [mul_sum]
@@ -187,15 +206,18 @@ lemma cut_weight_tagged_vertex_sum (h : Bool) (c : Fin (x + 1)) : CutOutInWeight
     have hTrueThreeInputCut := fun t₀ => cut_weight_three_inputs_one_side (sd := taggedCutSide x w true) (fun q => .inl (false, .inl q))
       (fun q => .inr (false, q)) (fun q => .inl (false, .inr (tailSlot c q))) false (fun _ => rfl) (fun _ => rfl)
       (fun _ => rfl) fun X₀ X₁ t₁ => ∑ f₀, P 0 X₀ f₀ t₀ * P 1 X₁ f₀ t₁
-    refine ((hThreeInputCut.mul (cut_weight_sum_assignments fun t₀ => (hTrueThreeInputCut t₀).mul (hTrueTwoInputCut t₀))).mono (le_of_eq ?_)).congr fun Y => ?_
+    refine ((hThreeInputCut.mul (cut_weight_sum_assignments fun t₀ => (hTrueThreeInputCut t₀).mul
+        (hTrueTwoInputCut t₀))).mono (le_of_eq ?_)).congr fun Y => ?_
     · simp [weightLevelSet, Nat.cast_sub c.2.le]
     · exact (Fintype.prod_bool _).trans (congrArg₂ _ rfl (sum_comm.trans (sum_congr rfl fun t₀ _ => (sum_mul ..).symm)))
 
-lemma cut_weight_interleaved_inputs (h : Bool) (G : (Fin 4 → BlockCoordinate x w → F) → LaurentPoly) : CutOutInWeight2 (taggedCutSide x w h) (x * w) fun Y =>
+lemma cut_weight_interleaved_inputs (h : Bool) (G : (Fin 4 → BlockCoordinate x w → F) → LaurentPoly) :
+    CutOutInWeight2 (taggedCutSide x w h) (x * w) fun Y =>
     G (interleaveTaggedInputs (fun b q => Y (.inl (b, .inl q))) fun q => Y (.inr q)) := by
   have k := fun (T : (BlockCoordinate x w → F) → (Bool × BlockCoordinate x w → F) → (BlockCoordinate x w → F) → LaurentPoly) =>
     (cut_weight_substitute_one_side (sd := taggedCutSide x w h) (fun q => .inr (h, q)) true (fun _ => by simp) fun u =>
-      cut_weight_two_inputs_one_side (fun q : Bool × BlockCoordinate x w => .inl (q.1, .inl q.2)) (fun q => .inr (!h, q)) false (fun _ => rfl)
+      cut_weight_two_inputs_one_side (fun q : Bool × BlockCoordinate x w => .inl (q.1, .inl q.2)) (fun q =>
+          .inr (!h, q)) false (fun _ => rfl)
         (fun _ => by simp) (T u)).mono (b' := x * w) (by simp)
   cases h
   · exact k fun u y v => G ![fun q => y (false, q), u, fun q => y (true, q), v]
@@ -203,10 +225,12 @@ lemma cut_weight_interleaved_inputs (h : Bool) (G : (Fin 4 → BlockCoordinate x
 
 lemma tagged_factor_bound [Nonempty ι] (hs : w ≤ s) (b : Bool) {u : (ι → F) → (Bool ⊕ Fin (x + 1)) ⊕ Bool × Fin (x + 2) → F}
     {θ : (ι → F) → (Bool ⊕ Fin (x + 1)) × Fin w → F} {y : (ι → F) → BlockCoordinate x w → F} {σ : (ι → F) → TaggedSlotIndex x w → F}
-    {t : (ι → F) → Bool × BlockCoordinate x w → F} (hu : ∀ k, DependsOnOneCoord (u · k)) (hθ : ∀ k, DependsOnOneCoord (θ · k)) (hy : ∀ k, DependsOnOneCoord (y · k))
+    {t : (ι → F) → Bool × BlockCoordinate x w → F} (hu : ∀ k, DependsOnOneCoord (u · k)) (hθ : ∀ k,
+        DependsOnOneCoord (θ · k)) (hy : ∀ k, DependsOnOneCoord (y · k))
     (hσ : ∀ k, DependsOnOneCoord (σ · k)) (ht : ∀ k, DependsOnOneCoord (t · k)) :
     BoundedRepresentation D i (1000 * (x + 2) ^ 2 * (s + 1)) fun z => taggedFactor S b (u z) (θ z) (y z) (σ z) (t z) := by
-  refine (((selector_support_indicator_bound (fun j => hu (.inl j)) hθ).mul (BoundedRepresentation.of_indicator (indicator_forall fun q : TaggedSlotIndex x w =>
+  refine (((selector_support_indicator_bound (fun j => hu (.inl j)) hθ).mul (BoundedRepresentation.of_indicator
+      (indicator_forall fun q : TaggedSlotIndex x w =>
     atom_relation (hu (.inr (q.1, q.2.1))) (hσ q) (hσ q) fun a b _ => a = 0 → b = 0))).mul
     (representative_or_zero_bound (s := (x + 4) * s) hu ?_)).mono ?_ fun _ => rfl
   · rintro (c | h) <;> simp only [Sum.elim_inl, Sum.elim_inr]
@@ -262,10 +286,12 @@ theorem has_tagged_gadget_of_vertex_data (hs : w ≤ s) : HasTaggedGadget D i p 
       obtain ⟨θ, -, k⟩ := exists_ne_zero_of_sum_ne_zero k
       exact (tagged_factor_ne_zero_conditions S fun q => k (prod_eq_zero (mem_univ false) q)).2.2
     obtain ⟨c | h', e⟩ := q <;> obtain ⟨rfl, rfl⟩ := sum_elim_eq_components e
-    · refine (((cut_weight_slot_support_zero h _).mul (cut_weight_tagged_vertex_sum S h c)).mono (le_of_eq ?_)).congr fun Y => sum_tagged_factor_vertex_branch S ..
+    · refine (((cut_weight_slot_support_zero h _).mul (cut_weight_tagged_vertex_sum S h c)).mono (le_of_eq ?_)).congr fun Y =>
+        sum_tagged_factor_vertex_branch S ..
       simp only [slotMask, bool_indicator_eq_one_iff, sum_ite_eq, mem_univ, ite_true]
       ring
-    · refine (((cut_weight_slot_support_zero h _).mul (cut_weight_interleaved_inputs h (S.G h'))).mono ?_).congr fun Y => sum_tagged_factor_aux_branch S ..
+    · refine (((cut_weight_slot_support_zero h _).mul (cut_weight_interleaved_inputs h (S.G h'))).mono ?_).congr fun Y =>
+        sum_tagged_factor_aux_branch S ..
       simp
 
 end

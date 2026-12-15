@@ -45,11 +45,13 @@ def frobeniusLiftProperties : Prop :=
 
 def ExistsHeightInCongruenceClass : Prop := ∀ (d : ℤ) (E : ℕ) (X : ℝ), d ≠ 0 → 0 ≤ X →
   ∃ a : ℤ, 0 < 1 + a * d ^ E ∧ X ≤ ArithmeticCore.integerLogHeight (1 + a * d ^ E) ∧
-    ArithmeticCore.integerLogHeight (1 + a * d ^ E) ≤ X + E * ArithmeticCore.integerLogHeight d + 2 ∧ ArithmeticCore.integerLogHeight a ≤ X + 1
+    ArithmeticCore.integerLogHeight (1 + a * d ^ E) ≤ X + E * ArithmeticCore.integerLogHeight d + 2 ∧
+        ArithmeticCore.integerLogHeight a ≤ X + 1
 
 def IntegerLogHeightEvalBound : Prop :=
   ∀ (ι : Type) [Fintype ι] (F : MvPolynomial ι ℤ) (z : ι → ℤ) (k : ℕ) (A B : ℝ),
-    F.totalDegree ≤ k → 0 ≤ A → 0 ≤ B → (∀ a, ArithmeticCore.integerLogHeight (F.coeff a) ≤ A) → (∀ l, ArithmeticCore.integerLogHeight (z l) ≤ B) →
+    F.totalDegree ≤ k → 0 ≤ A → 0 ≤ B → (∀ a, ArithmeticCore.integerLogHeight (F.coeff a) ≤ A) → (∀ l,
+        ArithmeticCore.integerLogHeight (z l) ≤ B) →
       ArithmeticCore.integerLogHeight (eval z F) ≤ A + k * B + k * Fintype.card ι
 
 abbrev FixedDegreeMultiIndex (σ : Type) (κ : ℕ) : Type := {a : σ →₀ ℕ // a.degree = κ}
@@ -79,7 +81,9 @@ def coprimeFactorHeightBounds : Prop :=
     (∀ f, a f ≠ 0 ∧ d f ≠ 0) → (∀ q : Nat.Primes, ¬ ((q : ℕ) : ℤ) ∣ d (cls q)) →
     ∃ u A B lam mu : φ → ℤ,
       (∀ f, 0 < u f ∧ A f * u f * b = B f * a f ∧ lam f * B f * d f + mu f * u f = 1 ∧
-        ArithmeticCore.integerLogHeight (u f) ≤ ArithmeticCore.integerLogHeight (a f) ∧ ArithmeticCore.integerLogHeight (A f) ≤ ArithmeticCore.integerLogHeight (a f) ∧ ArithmeticCore.integerLogHeight (B f) ≤ ArithmeticCore.integerLogHeight b ∧
+        ArithmeticCore.integerLogHeight (u f) ≤ ArithmeticCore.integerLogHeight (a f) ∧
+            ArithmeticCore.integerLogHeight (A f) ≤ ArithmeticCore.integerLogHeight (a f) ∧
+            ArithmeticCore.integerLogHeight (B f) ≤ ArithmeticCore.integerLogHeight b ∧
             ArithmeticCore.integerLogHeight (lam f) ≤ ArithmeticCore.integerLogHeight (a f) ∧
         ArithmeticCore.integerLogHeight (mu f) ≤ ArithmeticCore.integerLogHeight b + ArithmeticCore.integerLogHeight (d f) + 1) ∧
       Pairwise (fun f f' => IsCoprime (u f) (u f')) ∧

@@ -22,15 +22,15 @@ private theorem embedded_pair_zero_nondegenerate {p o : ℕ} [Fact p.Prime] (ι 
 
 theorem embedded_pair_last_digit_agreement : EmbeddedPairLastDigitAgreement := by
   intro p _ _ W _ D S U lam o hU hI ok ξ ι Ω X φ hφ hξ hX
-  have hInd2 : ((X.importedPlaneHeightTheorem 0).map hφ).up = S.G (indicatorWeight U) (o + 1) (o + 1) (coordForm ι (basisVector 0 : LevelVector p o)) := by
+  have hUpEq : ((X.importedPlaneHeightTheorem 0).map hφ).up = S.G (indicatorWeight U) (o + 1) (o + 1) (coordForm ι (basisVector 0 : LevelVector p o)) := by
     show mapFilt hφ (X.importedPlaneHeightTheorem 0).up = _
     rw [X.slope_grading_up, zero_smul, add_zero]
     refine (hX _ (.inl (linePoint_fg _ _))).trans ?_
     rw [S.extendedRep_of_fg (linePoint_fg _ _), S.finiteBlockFiltration_linePoint ok.pf basisVector_is_basis_image le_rfl]
-  rw [hInd2]
+  rw [hUpEq]
   have hE : Uniform2 fun ω (_ : Unit) => coordForm ι (basisVector 0 : LevelVector p o) ω :=
     PrimeCoordinates.Uniform2.comp (nondegenerate_of_primitive basisVector_is_basis_image) (PrimeCoordinates.uniform_fibers_equiv (Equiv.funUnique Unit _).symm)
-  have hMap : (fun (α : Unit) ω => ∑ β, (((Matrix.of fun (_ : Unit) (b : Bool) => if b then (0 : ℤ) else 1) α β :
+  have hMatrixSum : (fun (α : Unit) ω => ∑ β, (((Matrix.of fun (_ : Unit) (b : Bool) => if b then (0 : ℤ) else 1) α β :
       ℤ) : ZMod (p ^ (o + 1))) * shearedPair (coordForm ι (basisVector 0 : LevelVector p o)) (coordForm ι (basisVector 1 : LevelVector p o)) 0 β ω) =
       fun _ => coordForm ι (basisVector 0 : LevelVector p o) := by
     funext α ω
@@ -38,11 +38,11 @@ theorem embedded_pair_last_digit_agreement : EmbeddedPairLastDigitAgreement := b
   have hframe : IsFrame2 (1 : Matrix Unit Unit (ResidueClosureWittVectors p)) := by
     refine linearIndependent_unique_iff.2 fun h => ?_
     simpa using congrFun h ()
-  have hWeightPreserved := hξ.2.pull (A := Unit) (σ := Unit)
+  have hPull := hξ.2.pull (A := Unit) (σ := Unit)
     (shearedPair (coordForm ι (basisVector 0 : LevelVector p o)) (coordForm ι (basisVector 1 : LevelVector p o)) 0)
     (Matrix.of fun _ b => if b then 0 else 1) 1 (Pi.single ((), Fin.last o) 1) (embedded_pair_zero_nondegenerate ι)
-    (by rw [funext fun ω => funext fun α => congrFun (congrFun hMap α) ω]; exact hE) hframe
-  have hAction4 : (1 : Matrix Unit Unit (ResidueClosureWittVectors p)) * (Matrix.of fun (_ : Unit) (b : Bool) => if b then (0 : ℤ) else 1).map
+    (by rw [funext fun ω => funext fun α => congrFun (congrFun hMatrixSum α) ω]; exact hE) hframe
+  have hOneMul : (1 : Matrix Unit Unit (ResidueClosureWittVectors p)) * (Matrix.of fun (_ : Unit) (b : Bool) => if b then (0 : ℤ) else 1).map
       (Int.cast : ℤ → ResidueClosureWittVectors p) = pairRow 0 := by
     ext _ b
     cases b <;> simp [pairRow]
@@ -51,8 +51,8 @@ theorem embedded_pair_last_digit_agreement : EmbeddedPairLastDigitAgreement := b
     refine (hξ.2.base _ _ hE).trans ?_
     rw [S.weightedGeneratorSum_single ok.pf hE, Fin.val_last]
   refine hbase.symm.trans ((congrArg (fun Z : Unit → SampleDomain → ZMod (p ^ (o + 1)) =>
-    ξ Z (1 : Matrix Unit Unit (ResidueClosureWittVectors p)) (Pi.single ((), Fin.last o) 1)) hMap.symm).trans (hWeightPreserved.trans ?_))
+    ξ Z (1 : Matrix Unit Unit (ResidueClosureWittVectors p)) (Pi.single ((), Fin.last o) 1)) hMatrixSum.symm).trans (hPull.trans ?_))
   exact congrArg (fun w : Matrix Unit Bool (ResidueClosureWittVectors p) =>
-    ξ (shearedPair (coordForm ι (basisVector 0 : LevelVector p o)) (coordForm ι (basisVector 1 : LevelVector p o)) 0) w (Pi.single ((), Fin.last o) 1)) hAction4
+    ξ (shearedPair (coordForm ι (basisVector 0 : LevelVector p o)) (coordForm ι (basisVector 1 : LevelVector p o)) 0) w (Pi.single ((), Fin.last o) 1)) hOneMul
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates

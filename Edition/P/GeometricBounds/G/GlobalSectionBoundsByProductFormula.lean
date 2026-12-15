@@ -20,7 +20,8 @@ private lemma algOfSize_mono50 {τ K : Type} [CommRing K] {y : τ → K} {x : K}
   obtain ⟨H, hH, hb, he⟩ := hx
   exact ⟨H, hH, bounded_mono208 h hb, he⟩
 
-private lemma gradedFamily_mono5 {n r : ℕ} {X : DifferentialField n} {e : Fin r → X.K} {s s' : ℕ} (h : s ≤ s') (he : X.StructuralData s e) :
+private lemma gradedFamily_mono5 {n r : ℕ} {X : DifferentialField n} {e : Fin r → X.K} {s s' : ℕ} (h : s ≤ s')
+    (he : X.StructuralData s e) :
     X.StructuralData s' e :=
   ⟨he.1.trans h, fun i => algOfSize_mono50 h (he.2 i)⟩
 
@@ -36,7 +37,8 @@ private lemma size_mono31 {Q : System} {s s' : ℕ} (h : s ≤ s') (hQ : Q.Size2
 private lemma locallyRealizable_mono8 {Q : System} {n : ℕ} {X : DifferentialField n} {x : Fin Q.N → X.K} {s s' : ℕ} (h : s ≤ s')
     (hx : Q.HasBoundedFrameAndFormRoots X s x) : Q.HasBoundedFrameAndFormRoots X s' x := by
   obtain ⟨hQ, homogeneous_eq_span_variable_pow, ⟨h1, h2, h3, h4, h5⟩, hz⟩ := hx
-  refine ⟨size_mono31 h hQ, hasPointExpansion_mono h homogeneous_eq_span_variable_pow, ⟨h1, h2, h3.trans (by exact_mod_cast h), h4, h5⟩, fun w hw => ?_⟩
+  refine ⟨size_mono31 h hQ, hasPointExpansion_mono h homogeneous_eq_span_variable_pow, ⟨h1, h2,
+      h3.trans (by exact_mod_cast h), h4, h5⟩, fun w hw => ?_⟩
   obtain ⟨hf, hd⟩ := hz w hw
   exact ⟨gradedFamily_mono5 h hf, fun p hp => (hd p hp).imp fun a ha => ⟨algOfSize_mono50 h ha.1, ha.2⟩⟩
 
@@ -46,7 +48,8 @@ private lemma is_section_antitone_size {Q : System} {n : ℕ} {X : DifferentialF
   obtain ⟨h1, h2⟩ := hf p a ha hp (algOfSize_mono50 h has_transfer)
   exact ⟨fun r t ht hb => h1 r t (gradedFamily_mono5 h ht) hb, h2⟩
 
-private lemma generic_sequence_antitone2 {n : ℕ} {X : DifferentialField n} {E : Type} [Field E] {z : ScaledPoint X.K E} {e e' : ℕ} (h : e' ≤ e)
+private lemma generic_sequence_antitone2 {n : ℕ} {X : DifferentialField n} {E : Type} [Field E] {z :
+    ScaledPoint X.K E} {e e' : ℕ} (h : e' ≤ e)
     (hz : X.ContainsElementsOfSize z e) : X.ContainsElementsOfSize z e' :=
   fun f hf => hz f (algOfSize_mono50 h hf)
 
@@ -149,7 +152,8 @@ private lemma place_eq_one_of_dvd (hPL : ProductFormulaProperties) {E : Type} [F
   have h₂ : (v (W : E))⁻¹ ≤ 1 := (le_max_right _ _).trans hAux6.le
   exact le_antisymm h₁ ((inv_le_one₀ hpos).1 h₂)
 
-private lemma sum_log_places_le_of_height (hPL : ProductFormulaProperties) {E : Type} [Field E] [NumberField E] {k : ℕ} (P A : IndexSet E → E) (φ : E)
+private lemma sum_log_places_le_of_height (hPL : ProductFormulaProperties) {E : Type} [Field E] [NumberField E]
+    {k : ℕ} (P A : IndexSet E → E) (φ : E)
     (h : Fin (k + 1) → E) (T : Set (IndexSet E)) (L j : ℕ) (c : ℝ) (hT : T.Finite) (hP : ∀ w, P w ≠ 0)
     (hA : ∀ w, A w ≠ 0) (hφ : φ ≠ 0) (hh : h 0 = 1) (hle : ∀ (w : IndexSet E) i, w.norm (h i) ≤ w.norm (P w))
     (hout : ∀ w ∉ T, w.norm (P w) = 1 ∧ w.norm (A w) = 1) (hL : 1 ≤ L)
@@ -316,7 +320,8 @@ theorem section_sum_bound_of_global_log_bound : ModelHeightFromLocalSectionBound
   have hfin : ∀ v : FinitePlace E, ∃ a, AlgOfSize2 s X.τ a ∧ Q.RationalPairAbove (z.val ∘ x) v.1 (z.val a) ∧
       ((v ∈ four_point_height_bound E S ∨ v (N : E) ≠ 1) →
         X.HasBoundedLocalWitness X.HasDivisorialBound z.val (.inr v) (G s₂) m (Q.pow x (p (.inr v)) ^ L * a ^ j * f)) ∧
-      (v ∉ four_point_height_bound E S → v (N : E) = 1 → X.HasFinitePlaceModel z F v (G s₂) m (Q.pow x (p (.inr v)) ^ L * a ^ j * f)) := by
+      (v ∉ four_point_height_bound E S → v (N : E) = 1 → X.HasFinitePlaceModel z F v (G s₂) m (Q.pow x (p
+          (.inr v)) ^ L * a ^ j * f)) := by
     intro v
     obtain ⟨hlog, hreg⟩ := (hLocalEstimate6 (p (.inr v)) (hp0 _)).2 v
     by_cases hWitness : v ∉ four_point_height_bound E S ∧ v (N : E) = 1
@@ -397,6 +402,7 @@ theorem section_sum_bound_of_global_log_bound : ModelHeightFromLocalSectionBound
     have hK : 0 ≤ primeSum2 S + log |(discr  F : ℝ)| := by
       refine add_nonneg (hPIn.1 F S S).1 (Real.log_nonneg ?_)
       exact_mod_cast Int.one_le_abs (NumberField.discr_ne_zero F)
-    exact weighted_sum_bound_of_ratio (t := s₁ + 1) (by omega) hProjSmooth hj hd hK (by exact_mod_cast hHeightStep2) (Nat.cast_nonneg _) hKey5
+    exact weighted_sum_bound_of_ratio (t := s₁ + 1) (by omega) hProjSmooth hj hd hK (by exact_mod_cast hHeightStep2)
+        (Nat.cast_nonneg _) hKey5
 
 end ArithmeticCore.MilnorWood2.Cone

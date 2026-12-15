@@ -6,7 +6,7 @@ approximating scaled targets simultaneously at all infinite places.
 import P.NumberFields.I.IntegralPresentationReductionCriteria
 
 noncomputable section
-namespace ArithmeticCore.NumberFields.PeriodBounds
+namespace ArithmeticCore.NumberFields.Constants2
 open NumberField Module HeightElimination
 
 namespace largeNormTranslateOfApprox
@@ -22,7 +22,7 @@ theorem log_three_mul_ideal_approximation_le (F : Type) [Field F] [NumberField F
   have hd : (1 : ℝ) ≤ finrank ℚ F := by exact_mod_cast Module.finrank_pos
   have hL := log_root_discriminant_nonneg F
   have hl : 0 ≤ Real.log (finrank ℚ F) := Real.log_nonneg hd
-  have h6 : Real.log 6 < 2 := by
+  have hLogSixLt : Real.log 6 < 2 := by
     rw [Real.log_lt_iff_lt_exp (by norm_num)]
     have e : Real.exp 2 = Real.exp 1 * Real.exp 1 := by rw [← Real.exp_add]; norm_num
     rw [e]; nlinarith [Real.exp_one_gt_d9]
@@ -70,11 +70,11 @@ theorem exists_approx_energy {F : Type} [Field F] [NumberField F] (hcov : fracti
   have hN : ∀ w : InfinitePlace F, 0 < w (g : F) := fun w => w.pos_iff.mpr hg'
   have hnorm : ((FractionalIdeal.absNorm I : ℚ) : ℝ) ≤ ∏ w : InfinitePlace F, w (g : F) ^ w.mult := by
     rw [hI, FractionalIdeal.absNorm_span_singleton, InfinitePlace.prod_eq_abs_norm]
-  obtain ⟨u, hu, hApprox2⟩ := hcov F I (fun w => w (g : F)) hI0 hN hnorm
+  obtain ⟨u, hu, huCover⟩ := hcov F I (fun w => w (g : F)) hI0 hN hnorm
     (fun v => t * v.1 (g : F), fun v => ((t * v.1 (g : F) : ℝ) : ℂ))
   obtain ⟨a, rfl⟩ := (FractionalIdeal.mem_spanSingleton (nonZeroDivisors (𝓞 F))).mp hu
   refine ⟨a, fun w => ?_⟩
-  have h := hApprox2 w
+  have h := huCover w
   rw [normAtPlace_diag_sub_eq (fun v => t * v (g : F))] at h
   simpa [Algebra.smul_def] using h
 
@@ -133,7 +133,7 @@ theorem large_norm_translate_holds : largeNormTranslateOfApprox := by
       rw [InfinitePlace.prod_eq_abs_norm, ← Algebra.coe_norm_int]
       push_cast; rfl
     have hK : 0 < Real.exp X / 2 := by positivity
-    have hProdBound : (Real.exp X / 2) ^ finrank ℚ F * |((Algebra.norm ℤ g : ℤ) : ℝ)| ≤
+    have hNormBound : (Real.exp X / 2) ^ finrank ℚ F * |((Algebra.norm ℤ g : ℤ) : ℝ)| ≤
         |((Algebra.norm ℤ (1 + a * g) : ℤ) : ℝ)| := by
       rw [← key, ← key, ← InfinitePlace.sum_mult_eq, ← Finset.prod_pow_eq_pow_sum, ← Finset.prod_mul_distrib]
       simp_rw [← mul_pow]
@@ -141,15 +141,15 @@ theorem large_norm_translate_holds : largeNormTranslateOfApprox := by
       exact (hb w).1
     have hg1 : (1 : ℝ) ≤ |((Algebra.norm ℤ g : ℤ) : ℝ)| := by
       exact_mod_cast Int.one_le_abs (Algebra.norm_ne_zero_iff.mpr hg)
-    have hPowBound8 : 0 < (Real.exp X / 2) ^ finrank ℚ F := by positivity
+    have hPowPos : 0 < (Real.exp X / 2) ^ finrank ℚ F := by positivity
     have hle : (Real.exp X / 2) ^ finrank ℚ F ≤ max 1 |((Algebra.norm ℤ (1 + a * g) : ℤ) : ℝ)| :=
       le_max_of_le_right (by nlinarith)
     have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
-    have hlog := Real.log_le_log hPowBound8 hle
-    rw [Real.log_pow, Real.log_div hE.ne' two_ne_zero, Real.log_exp] at hlog
+    have hLogLe := Real.log_le_log hPowPos hle
+    rw [Real.log_pow, Real.log_div hE.ne' two_ne_zero, Real.log_exp] at hLogLe
     show X - 1 ≤ Real.log (max 1 |((Algebra.norm ℤ (1 + a * g) : ℤ) : ℝ)|) / finrank ℚ F
     rw [le_div_iff₀ hd]
     have h2 : (X - 1) * finrank ℚ F ≤ finrank ℚ F * (X - Real.log 2) := by nlinarith [Real.log_two_lt_d9]
     linarith
 
-end ArithmeticCore.NumberFields.PeriodBounds
+end ArithmeticCore.NumberFields.Constants2

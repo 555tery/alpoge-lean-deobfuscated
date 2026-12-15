@@ -77,16 +77,16 @@ theorem exists_bounded_inverse_avoiding [CharP K p] (hInv : BoundedWittInverseNu
       ext i
       simp [WittVector.coeff_truncate, Nat.lt_succ_iff.mp i.2]
     rw [map_mul, ht, ← map_mul, h1]
-  · intro lam hLamBound hy j hj
+  · intro lam hLam hy j hj
     simp only [WittVector.coeff_mk, hj, ↓reduceIte]
-    exact h2 1 lam hLamBound (fun _ => zero_le_one) hy j hj
+    exact h2 1 lam hLam (fun _ => zero_le_one) hy j hj
   · intro u hy
     refine mem_wittVectorsAvoiding_iff.2 fun j => ?_
     simp only [WittVector.coeff_mk]
     split_ifs with hj
-    · refine mem_supported.2 fun v hWitness => ?_
+    · refine mem_supported.2 fun v hvMemSupport => ?_
       intro he
-      exact h3 u (fun i _ => not_mem_coeff_vars_of_avoiding hy i) j hj (he ▸ hWitness)
+      exact h3 u (fun i _ => not_mem_coeff_vars_of_avoiding hy i) j hj (he ▸ hvMemSupport)
     · exact zero_mem _
 
 end Free
@@ -187,12 +187,12 @@ theorem classIndex_hat_le {q r s l m κ : ℕ} (hq : 1 ≤ q) (hr : 2 ≤ r) :
   unfold stageDegreeBound
   rw [Nat.le_div_iff_mul_le (by norm_num)]
   unfold annihilatingPolynomialDegreeBound
-  have hSixteenLe : 16 ≤ r ^ 4 := by
+  have hSixteenLeFourth : 16 ≤ r ^ 4 := by
     have := Nat.pow_le_pow_left hr 4
     simpa using this
   have hRSqLeRFour : r ^ 2 ≤ r ^ 4 := Nat.pow_le_pow_right (by omega) (by norm_num)
-  have hq4 : q * 16 ≤ q * r ^ 4 := Nat.mul_le_mul_left q hSixteenLe
-  have hrFourth : r ^ 4 ≤ q * r ^ 4 := Nat.le_mul_of_pos_left _ hq
+  have hq4 : q * 16 ≤ q * r ^ 4 := Nat.mul_le_mul_left q hSixteenLeFourth
+  have hFourthLeQMulFourth : r ^ 4 ≤ q * r ^ 4 := Nat.le_mul_of_pos_left _ hq
   have hA : 32 ≤ 100 * q * r ^ 4 := by nlinarith
   have hB : 16 * (8 * q + 2 * r ^ 4 + 2 * r ^ 2 + 2) ≤ 100 * q * r ^ 4 := by nlinarith
   have hle : depthScaledWeightBound s l m + initialNumeratorDegree q s l m ≤
@@ -238,22 +238,22 @@ theorem reduced_product_membership : ReducedProductMembership := by
     simp only [Submodule.mem_iInf] at h
     exact h v e h1 h2
   have hN : N₀ ≤ p ^ m * auxiliaryDegreeAllowance s l m := (weighted_homogeneous_weight_bounds hhom).2 _ hP0 hPdeg
-  have hHeightLe12 := model_degree_le_relation_bound hq hr hk
-  have hAuxiliary2 : (auxiliaryDegreeAllowance s l m : ℝ) ≤ k := by exact_mod_cast hHeightLe12
+  have hModelDegreeLeK := model_degree_le_relation_bound hq hr hk
+  have hRealModelDegreeLeK : (auxiliaryDegreeAllowance s l m : ℝ) ≤ k := by exact_mod_cast hModelDegreeLeK
   have hD1 : 1 ≤ auxiliaryDegreeAllowance s l m := by
     unfold auxiliaryDegreeAllowance baseMultiplicity
     exact Nat.mul_pos (Nat.mul_pos (by norm_num) (by positivity)) (by omega)
-  have hkBound5 : 1 ≤ k := hD1.trans hHeightLe12
-  have hqPos2 : (0 : ℝ) ≤ q := Nat.cast_nonneg q
+  have hOneLeK : 1 ≤ k := hD1.trans hModelDegreeLeK
+  have hQNonneg : (0 : ℝ) ≤ q := Nat.cast_nonneg q
   have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg m
   have hD0 : (0 : ℝ) ≤ auxiliaryDegreeAllowance s l m := Nat.cast_nonneg _
   have hS0 : (0 : ℝ) ≤ ((r : ℝ) ^ 2 + 1) * r ^ 2 := by positivity
-  have hLambdaNonneg : 0 ≤ stageWeightConstant q r m := by unfold stageWeightConstant; positivity
+  have hFinalBoundNonneg : 0 ≤ stageWeightConstant q r m := by unfold stageWeightConstant; positivity
   obtain ⟨c', hc'⟩ : ∃ c' : WittVector p K, c' * n₀ = 1 := ⟨↑hn₀.unit⁻¹, IsUnit.val_inv_mul hn₀⟩
-  obtain ⟨weightAt, hPp⟩ : ∃ weightAt : WittVector p (CoordPolynomial K (auxVarDepth r m)),
-      weightAt = ∏ j, wittVariables p (auxVarDepth r m) K (Constraint.coordinateSubmodule j) ^ ex r j := ⟨_, rfl⟩
+  obtain ⟨polyWitt, hPp⟩ : ∃ polyWitt : WittVector p (CoordPolynomial K (auxVarDepth r m)),
+      polyWitt = ∏ j, wittVariables p (auxVarDepth r m) K (Constraint.coordinateSubmodule j) ^ ex r j := ⟨_, rfl⟩
   obtain ⟨Y, hY⟩ : ∃ Y : WittVector p (CoordPolynomial K (auxVarDepth r m)),
-      Y = WittVector.map C c' * weightAt * wittVariables p (auxVarDepth r m) K Constraint.combined_hypotheses := ⟨_, rfl⟩
+      Y = WittVector.map C c' * polyWitt * wittVariables p (auxVarDepth r m) K Constraint.combined_hypotheses := ⟨_, rfl⟩
   have hsplit : evalAuxiliaryBinaryForm p K r m (C g₀ * ∏ u, (X 1 - C (θ u) * X 0)) =
       WittVector.map C c' * evaluatedRelations p K r m
           (splitGraphRelations p K r (numeratorPower q m) g₀ θ s₀ n₀ M) 1 + Y := by
@@ -278,14 +278,14 @@ theorem reduced_product_membership : ReducedProductMembership := by
     rw [zero_add, mul_one, Finset.card_erase_of_mem (Finset.mem_univ v), Finset.card_univ,
         Fintype.card_fin]
     exact_mod_cast Nat.sub_le q 1
-  have hResult3 : CoeffWeightBounded3 p K r m 1 q (evalAuxiliaryBinaryForm p K r m (C g₀ * ∏ u, (X 1 - C (θ u) * X 0))) := by
+  have hLinearProdHeight : CoeffWeightBounded3 p K r m 1 q (evalAuxiliaryBinaryForm p K r m (C g₀ * ∏ u, (X 1 - C (θ u) * X 0))) := by
     rw [evalAuxiliaryBinaryForm_factored]
     refine ((CoeffWeightBounded3.const hW hω g₀).mul hW hω le_rfl (mul_nonneg (Nat.cast_nonneg _) zero_le_one)
       (CoeffWeightBounded3.abelianProd hW hω zero_le_one Finset.univ (fun u => wittVariables p (auxVarDepth r m) K Constraint.numeratorVar -
         WittVector.map C (θ u) * wittVariables p (auxVarDepth r m) K Constraint.denominatorVar) fun u _ =>
             hLin2 (θ u))).mono (le_of_eq ?_)
     simp
-  have hCoeffBound9 : CoeffWeightBounded3 p K r m 1 (((r : ℝ) ^ 2 + 1) * r ^ 2) weightAt := by
+  have hAuxHeight : CoeffWeightBounded3 p K r m 1 (((r : ℝ) ^ 2 + 1) * r ^ 2) polyWitt := by
     rw [hPp]
     have h := CoeffWeightBounded3.abelianProd (p := p) (K := K) (r := r) (m := m) hW hω
         (by positivity : (0 : ℝ) ≤ (r : ℝ) ^ 2)
@@ -295,20 +295,20 @@ theorem reduced_product_membership : ReducedProductMembership := by
           exact_mod_cast (ex_bounds (by omega) j).2)
     refine h.mono (le_of_eq ?_)
     simp
-  have hYProperty : CoeffWeightBounded3 p K r m 1 (((r : ℝ) ^ 2 + 1) * r ^ 2 + 1) Y := by
+  have hYHeight : CoeffWeightBounded3 p K r m 1 (((r : ℝ) ^ 2 + 1) * r ^ 2 + 1) Y := by
     rw [hY]
-    refine (((CoeffWeightBounded3.const hW hω c').mul hW hω le_rfl hS0 hCoeffBound9).mul hW hω
+    refine (((CoeffWeightBounded3.const hW hω c').mul hW hω le_rfl hS0 hAuxHeight).mul hW hω
         (by positivity) zero_le_one
       (hU Constraint.combined_hypotheses)).mono (le_of_eq ?_)
     ring
   have hrel : CoeffWeightBounded3 p K r m 1 (q + ((r : ℝ) ^ 2 + 1) * r ^ 2 + 1)
       (evaluatedRelations p K r m (splitGraphRelations p K r (numeratorPower q m) g₀ θ s₀ n₀ M) 1) := by
     rw [eval_graph_product_relation, ← hPp]
-    refine (((CoeffWeightBounded3.const hW hω n₀).mul hW hω le_rfl hqPos2 hResult3).sub2 hW hω (by positivity)
+    refine (((CoeffWeightBounded3.const hW hω n₀).mul hW hω le_rfl hQNonneg hLinearProdHeight).sub2 hW hω (by positivity)
         (by positivity)
-      (hCoeffBound9.mul hW hω hS0 zero_le_one (hU Constraint.combined_hypotheses))).mono ?_
+      (hAuxHeight.mul hW hω hS0 zero_le_one (hU Constraint.combined_hypotheses))).mono ?_
     exact max_le (by linarith) (by linarith)
-  choose w hw1 hWeightAux4 hPowBound using fun v => exists_bounded_inverse_avoiding (r := r) (m := m) hInv
+  choose w hw1 hWeightAux4 hwSpec9 using fun v => exists_bounded_inverse_avoiding (r := r) (m := m) hInv
       (rootCofactor p K r m g₀ θ v)
   have hMemWeight2 : ∀ v j, rootCofactor p K r m g₀ θ v ∈ wittVectorsAvoiding p K r m
       (WeightBoundAfterFactorRemoval.baseIndex8 r m (Constraint.coordinateSubmodule j)) :=
@@ -324,20 +324,20 @@ theorem reduced_product_membership : ReducedProductMembership := by
         auxiliaryRelationSpace p K r m k (splitGraphRelations p K r (numeratorPower q m) g₀ θ s₀ n₀ M) *
           weightAtMost p (auxVarDepth r m) K 1 ((stageWeightConstant q r m + m * q + (m + 1) * q) * auxiliaryDegreeAllowance s l m) := by
     intro v
-    have hLamNonneg : (0 : ℝ) ≤ ((m : ℝ) + 1) * q := by positivity
+    have hSuccMulQNonneg : (0 : ℝ) ≤ ((m : ℝ) + 1) * q := by positivity
     have hc : (rootCofactor p K r m g₀ θ v).coeff 0 ^ (m + 1) ∈
         weightAtMost p (auxVarDepth r m) K 1 (((m : ℝ) + 1) * q / p ^ m) := by
       have := pow_mem_weight_le (hy v).coeff_zero_poly (m + 1)
       rw [mul_div_assoc]
       push_cast at this
       exact this
-    have hL := ((CoeffWeightBounded3.teichmuller2 hW hω hLamNonneg hc).mul hW hω hLamNonneg zero_le_one (hU Constraint.denominatorVar)).mono
+    have hL := ((CoeffWeightBounded3.teichmuller2 hW hω hSuccMulQNonneg hc).mul hW hω hSuccMulQNonneg zero_le_one (hU Constraint.denominatorVar)).mono
       (show ((m : ℝ) + 1) * q + 1 ≤ stageWeightConstant q r m by unfold stageWeightConstant; nlinarith)
-    have hwc : CoeffWeightBounded3 p K r m 1 (m * q) (w v) := hWeightAux4 v q hqPos2 (hy v)
-    have hYNe := hYProperty.mul hW hω (by positivity) (by positivity) hwc
-    have hX2 := (((CoeffWeightBounded3.const hW hω (θ v)).mul hW hω le_rfl hLambdaNonneg hL).add hW hω (by linarith)
+    have hwc : CoeffWeightBounded3 p K r m 1 (m * q) (w v) := hWeightAux4 v q hQNonneg (hy v)
+    have hMulHeight := hYHeight.mul hW hω (by positivity) (by positivity) hwc
+    have hX2 := (((CoeffWeightBounded3.const hW hω (θ v)).mul hW hω le_rfl hFinalBoundNonneg hL).add hW hω (by linarith)
         (by positivity)
-      hYNe).mono (max_le (by linarith) (by unfold stageWeightConstant; nlinarith))
+      hMulHeight).mono (max_le (by linarith) (by unfold stageWeightConstant; nlinarith))
     have hTwoLeE := (((CoeffWeightBounded3.const hW hω c').mul hW hω le_rfl (by positivity) hrel).mul hW hω
         (by positivity)
       (by positivity) hwc).mono (show 0 + (q + ((r : ℝ) ^ 2 + 1) * r ^ 2 + 1) + m * q ≤
@@ -345,39 +345,39 @@ theorem reduced_product_membership : ReducedProductMembership := by
         unfold stageWeightConstant; nlinarith)
     have h1 := hRoot p K r m k q g₀ θ v (splitGraphRelations p K r (numeratorPower q m) g₀ θ s₀ n₀ M) 1 c' Y
         (w v) P N₀
-      (auxiliaryDegreeAllowance s l m) (stageWeightConstant q r m) (m * q) (hw1 v) hsplit hhom hN hAuxiliary2 hLambdaNonneg
+      (auxiliaryDegreeAllowance s l m) (stageWeightConstant q r m) (m * q) (hw1 v) hsplit hhom hN hRealModelDegreeLeK hFinalBoundNonneg
           (by positivity) hL hX2 hwc
     have hcF : ∀ j, (rootCofactor p K r m g₀ θ v).coeff 0 ^ (m + 1) ∈
         supported K {x : CoordIndex (auxVarDepth r m) | x ≠ WeightBoundAfterFactorRemoval.baseIndex8 r m (Constraint.coordinateSubmodule j)} := fun j =>
       Subalgebra.pow_mem _ (mem_wittVectorsAvoiding_iff.1 (hMemWeight2 v j) 0) _
-    have hLAuxiliary2 : ∀ j, WittVector.teichmuller p ((rootCofactor p K r m g₀ θ v).coeff 0 ^ (m + 1)) *
+    have hTeichmullerMul : ∀ j, WittVector.teichmuller p ((rootCofactor p K r m g₀ θ v).coeff 0 ^ (m + 1)) *
         wittVariables p (auxVarDepth r m) K Constraint.denominatorVar ∈ wittVectorsAvoiding p K r m
                 (WeightBoundAfterFactorRemoval.baseIndex8 r m (Constraint.coordinateSubmodule j)) := fun j =>
       Subring.mul_mem _ (teichmuller_mem_wittVectorsAvoiding (hcF j)) (witt_variable_mem_avoiding_of_ne (by intro h; cases h))
     generalize WittVector.teichmuller p ((rootCofactor p K r m g₀ θ v).coeff 0 ^ (m + 1)) *
-      wittVariables p (auxVarDepth r m) K Constraint.denominatorVar = L at h1 hL hX2 hLAuxiliary2
+      wittVariables p (auxVarDepth r m) K Constraint.denominatorVar = L at h1 hL hX2 hTeichmullerMul
     generalize WittVector.map C c' * evaluatedRelations p K r m
         (splitGraphRelations p K r (numeratorPower q m) g₀ θ s₀ n₀ M) 1 *
       w v = E at h1 hTwoLeE
-    have hLow4 := low_weight_taylor_weight_bound p K (auxVarDepth r m) m 1 P
+    have hEvalAux := low_weight_taylor_weight_bound p K (auxVarDepth r m) m 1 P
         ![L, WittVector.map C (θ v) * L + Y * w v] ![0, E]
-      (stageWeightConstant q r m) (auxiliaryDegreeAllowance s l m) hLambdaNonneg hω (fun i j hj => by
+      (stageWeightConstant q r m) (auxiliaryDegreeAllowance s l m) hFinalBoundNonneg hω (fun i j hj => by
         fin_cases i
         · exact ⟨hL j hj, by simp⟩
         · exact ⟨hX2 j hj, hTwoLeE j hj⟩) hPdeg
-    have hDivEq2 : ∀ j, ∃ R, lowWeightTaylorSum p K m P ![L, WittVector.map C (θ v) * L + Y * w v] ![0, E] =
+    have hExistsEvalFactor : ∀ j, ∃ R, lowWeightTaylorSum p K m P ![L, WittVector.map C (θ v) * L + Y * w v] ![0, E] =
         liftedVariable p K r m (Constraint.coordinateSubmodule j) ^ ((ex r j - 1) * initialVanishingOrder s l m) * R := by
       intro j
       by_cases he : ex r j ≤ 1
       · exact ⟨_, by rw [Nat.sub_eq_zero_of_le he, zero_mul, pow_zero, one_mul]⟩
       replace he : 2 ≤ ex r j := by omega
-      have hEvalPow : Y * w v = wittVariables p (auxVarDepth r m) K (Constraint.coordinateSubmodule j) ^ ex r j *
+      have hYMulFactorization : Y * w v = wittVariables p (auxVarDepth r m) K (Constraint.coordinateSubmodule j) ^ ex r j *
           (WittVector.map C c' * (∏ j' ∈ Finset.univ.erase j,
               wittVariables p (auxVarDepth r m) K (Constraint.coordinateSubmodule j') ^ ex r j') *
             wittVariables p (auxVarDepth r m) K Constraint.combined_hypotheses * w v) := by
         rw [hY, hPp, ← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ j)]
         ring
-      rw [hEvalPow]
+      rw [hYMulFactorization]
       have hUAux4 : WittVector.map C c' * (∏ j' ∈ Finset.univ.erase j,
           wittVariables p (auxVarDepth r m) K (Constraint.coordinateSubmodule j') ^ ex r j') *
           wittVariables p (auxVarDepth r m) K Constraint.combined_hypotheses * w v ∈ wittVectorsAvoiding p K r m
@@ -386,17 +386,17 @@ theorem reduced_product_membership : ReducedProductMembership := by
         (Subring.prod_mem _ fun j' hj' => Subring.pow_mem _ (witt_variable_mem_avoiding_of_ne (by
           intro h
           exact Finset.ne_of_mem_erase hj' (Sum.inr_injective h))) _))
-        (witt_variable_mem_avoiding_of_ne (by intro h; cases h))) (hPowBound v _ (hMemWeight2 v j))
+        (witt_variable_mem_avoiding_of_ne (by intro h; cases h))) (hwSpec9 v _ (hMemWeight2 v j))
       exact hSetAux p K r m (θ v) (ex r j) _ P (Constraint.coordinateSubmodule j) _ _ _ _
         (hframe v (ex r j) (ex_bounds (by omega) j).1 (ex_bounds (by omega) j).2) (scaled_order_le_vanishing_bound he hl)
-        fun i _ => ⟨not_mem_coeff_vars_of_avoiding (hLAuxiliary2 j) i, not_mem_coeff_vars_of_avoiding hUAux4 i⟩
-    generalize lowWeightTaylorSum p K m P ![L, WittVector.map C (θ v) * L + Y * w v] ![0, E] = Q at h1 hLow4 hDivEq2
+        fun i _ => ⟨not_mem_coeff_vars_of_avoiding (hTeichmullerMul j) i, not_mem_coeff_vars_of_avoiding hUAux4 i⟩
+    generalize lowWeightTaylorSum p K m P ![L, WittVector.map C (θ v) * L + Y * w v] ![0, E] = Q at h1 hEvalAux hExistsEvalFactor
     obtain ⟨R', hR'⟩ := hProductBound27 p K r m (r ^ 2 + 1) (fun j => Constraint.coordinateSubmodule j)
         (fun j => (ex r j - 1) * initialVanishingOrder s l m)
-      Q (fun a b h => Sum.inr_injective h) hDivEq2
-    have hWeightSum := weight_bound_of_product_factor _ _ Finset.univ hLow4 hR'
+      Q (fun a b h => Sum.inr_injective h) hExistsEvalFactor
+    have hUnivProdBound := weight_bound_of_product_factor _ _ Finset.univ hEvalAux hR'
     refine ⟨((rootCofactor p K r m g₀ θ v).coeff 0 ^ (m + 1)) ^ (p ^ m * auxiliaryDegreeAllowance s l m - N₀) * R',
-      mem_weight_le_of_le (mul_mem_weightAtMost (pow_mem_weight_le hc _) hWeightSum) ?_, ?_⟩
+      mem_weight_le_of_le (mul_mem_weightAtMost (pow_mem_weight_le hc _) hUnivProdBound) ?_, ?_⟩
     · have hp0 : (0 : ℝ) < (p : ℝ) ^ m := pow_pos (Nat.cast_pos.2 (Fact.out : p.Prime).pos) m
       have hE : ((p ^ m * auxiliaryDegreeAllowance s l m - N₀ : ℕ) : ℝ) ≤ (p : ℝ) ^ m * auxiliaryDegreeAllowance s l m := by
         exact_mod_cast Nat.sub_le _ _
@@ -416,7 +416,7 @@ theorem reduced_product_membership : ReducedProductMembership := by
   have hg' : frobeniusRootMatrix p K m g₀ ≠ 0 := (hg₀.map (frobeniusRootMatrix p K m)).ne_zero
   have hInt2 : Function.Injective fun v => frobeniusRootMatrix p K m (θ v) :=
       fun a b h => hθ (iterateFrobenius_inj K p m h)
-  have hExponentBound6 : 2 * (initialNumeratorDegree q s l m : ℝ) + 2 * (stageWeightConstant q r m + (m + 1) * q) * auxiliaryDegreeAllowance s l m ≤
+  have hCombinedDegreeBound : 2 * (initialNumeratorDegree q s l m : ℝ) + 2 * (stageWeightConstant q r m + (m + 1) * q) * auxiliaryDegreeAllowance s l m ≤
       stageDegreeBound q r s l m κ := by
     have h : ((2 * initialNumeratorDegree q s l m + (8 * q + 2 * r ^ 4 + 2 * r ^ 2 + 2) * depthScaledWeightBound s l m : ℕ) : ℝ) ≤
         stageDegreeBound q r s l m κ := by exact_mod_cast classIndex_hat_le (s := s) (l := l) (m := m) (κ := κ) hq hr
@@ -428,26 +428,26 @@ theorem reduced_product_membership : ReducedProductMembership := by
     rw [hC] at h
     unfold stageWeightConstant
     have hr0 : (0 : ℝ) ≤ r := Nat.cast_nonneg r
-    nlinarith [mul_nonneg (mul_nonneg hqPos2 (by positivity : (0 : ℝ) ≤ (m : ℝ) + 1)) hD0,
+    nlinarith [mul_nonneg (mul_nonneg hQNonneg (by positivity : (0 : ℝ) ≤ (m : ℝ) + 1)) hD0,
       mul_nonneg (mul_nonneg (by positivity : (0 : ℝ) ≤ 2 * (r : ℝ) ^ 4 + 2 * r ^ 2 + 2) hm0) hD0]
-  have hLambdaLower : 1 ≤ stageWeightConstant q r m := by
+  have hOneLeFinalBound : 1 ≤ stageWeightConstant q r m := by
     unfold stageWeightConstant
-    nlinarith [mul_nonneg hm0 hqPos2]
+    nlinarith [mul_nonneg hm0 hQNonneg]
   have hK0 : (0 : ℝ) ≤ initialNumeratorDegree q s l m := Nat.cast_nonneg _
   set Z := (Submodule.span K {wittFrobeniusSubstitution p (auxVarDepth r m) K (reducedExponentProduct K r) ^ initialVanishingOrder s l m} ⊔
     auxiliaryRelationSpace p K r m k (splitGraphRelations p K r (numeratorPower q m) g₀ θ s₀ n₀ M)) *
       weightAtMost p (auxVarDepth r m) K 1 (stageDegreeBound q r s l m κ : ℝ) with hDataZ
-  have hZSpec3 : ∀ {x : CoordPolynomial K (auxVarDepth r m)} {γ : ℝ}, γ ≤ stageDegreeBound q r s l m κ →
+  have hWeightThreshold : ∀ {x : CoordPolynomial K (auxVarDepth r m)} {γ : ℝ}, γ ≤ stageDegreeBound q r s l m κ →
       x ∈ auxiliaryRelationSpace p K r m k (splitGraphRelations p K r (numeratorPower q m) g₀ θ s₀ n₀ M) * weightAtMost p
           (auxVarDepth r m) K 1 γ →
         x ∈ Z := fun hγ hx =>
     SetLike.le_def.1 (mul_le_mul' le_sup_right fun y hy => mem_weight_le_of_le hy hγ) hx
-  have hRestrictionAux : ∀ {x : CoordPolynomial K (auxVarDepth r m)} {γ : ℝ}, γ ≤ stageDegreeBound q r s l m κ →
+  have hWeightThreshold2 : ∀ {x : CoordPolynomial K (auxVarDepth r m)} {γ : ℝ}, γ ≤ stageDegreeBound q r s l m κ →
       x ∈ weightAtMost p (auxVarDepth r m) K 1 γ →
       wittFrobeniusSubstitution p (auxVarDepth r m) K (reducedExponentProduct K r) ^ initialVanishingOrder s l m * x ∈ Z := fun hγ hx =>
     Submodule.mul_mem_mul (Submodule.mem_sup_left (Submodule.mem_span_singleton_self _))
         (mem_weight_le_of_le hx hγ)
-  have hEvalP : ev K _ (binaryWittVariables p K r m) P ∈ weightAtMost p (auxVarDepth r m) K 1 (auxiliaryDegreeAllowance s l m) := by
+  have hEvalWeight : ev K _ (binaryWittVariables p K r m) P ∈ weightAtMost p (auxVarDepth r m) K 1 (auxiliaryDegreeAllowance s l m) := by
     have h := witt_evaluation_weight_bound p K (auxVarDepth r m) m 1 2 (binaryWittVariables p K r m) 1
         (auxiliaryDegreeAllowance s l m) P zero_le_one hω
       (fun i j hj => by
@@ -466,7 +466,7 @@ theorem reduced_product_membership : ReducedProductMembership := by
         have := (isHomogeneous_X_pow (R := K) (0 : Fin 2) i).mul
             (isHomogeneous_X_pow (1 : Fin 2) (initialNumeratorDegree q s l m - i))
         rwa [Nat.add_sub_cancel' hi] at this)
-    have hFrob : liftedVariable p K r m Constraint.denominatorVar ^ i * liftedVariable p K r m Constraint.numeratorVar ^ (initialNumeratorDegree q s l m - i) =
+    have hLiftedMonomialEq : liftedVariable p K r m Constraint.denominatorVar ^ i * liftedVariable p K r m Constraint.numeratorVar ^ (initialNumeratorDegree q s l m - i) =
         ∑ v, wittFrobeniusSubstitution p (auxVarDepth r m) K (aeval ![X Constraint.denominatorVar, X Constraint.numeratorVar] (hh v)) *
           (rootCofactor p K r m g₀ θ v).coeff 0 ^ (p ^ m * ((m + 1) * auxiliaryDegreeAllowance s l m)) := by
       have h := congrArg (fun f => wittFrobeniusSubstitution p (auxVarDepth r m) K
@@ -482,12 +482,12 @@ theorem reduced_product_membership : ReducedProductMembership := by
       refine mem_weight_le_of_le (mul_mem_weightAtMost (pow_mem_weight_le (lifted_variable_mem_weightAtMost 1 Constraint.bezoutFirst) i)
         (pow_mem_weight_le (lifted_variable_mem_weightAtMost 1 Constraint.bezoutSecond) _)) (le_of_eq ?_)
       simp [Nat.cast_sub hi]
-    rw [hFrob, Finset.mul_sum, Finset.sum_mul]
+    rw [hLiftedMonomialEq, Finset.mul_sum, Finset.sum_mul]
     refine Z.sum_mem fun v _ => ?_
-    have hScaleEq10 := binary_lift_mem_weight_degree (p := p) (r := r) (m := m) (hSummandBound v)
-    have hMemImage2 : wittFrobeniusSubstitution p (auxVarDepth r m) K (aeval ![X Constraint.denominatorVar, X Constraint.numeratorVar] (hh v)) ∈
+    have hComponentBound := binary_lift_mem_weight_degree (p := p) (r := r) (m := m) (hSummandBound v)
+    have hMappedEvalMem : wittFrobeniusSubstitution p (auxVarDepth r m) K (aeval ![X Constraint.denominatorVar, X Constraint.numeratorVar] (hh v)) ∈
         weightAtMost p (auxVarDepth r m) K 1 (initialNumeratorDegree q s l m) :=
-      mem_weight_le_of_le hScaleEq10 (by exact_mod_cast Nat.sub_le _ _)
+      mem_weight_le_of_le hComponentBound (by exact_mod_cast Nat.sub_le _ _)
     rw [show (liftedVariable p K r m Constraint.bezoutFirst ^ i * liftedVariable p K r m
         Constraint.bezoutSecond ^ (initialNumeratorDegree q s l m - i)) *
         (wittFrobeniusSubstitution p (auxVarDepth r m) K (aeval ![X Constraint.denominatorVar, X Constraint.numeratorVar] (hh v)) *
@@ -503,10 +503,10 @@ theorem reduced_product_membership : ReducedProductMembership := by
           ((rootCofactor p K r m g₀ θ v).coeff 0 ^ (p ^ m * ((m + 1) * auxiliaryDegreeAllowance s l m)) *
               ev K _ (binaryWittVariables p K r m) P -
             wittFrobeniusSubstitution p (auxVarDepth r m) K (reducedExponentProduct K r) ^ initialVanishingOrder s l m * R v) by ring]
-    refine Z.add_mem (hRestrictionAux ?_ (mul_mem_weightAtMost (mul_mem_weightAtMost hμ hMemImage2) (hDegR v)))
-        (hZSpec3 ?_ (mul_mem_submodule_weight_sum (hMemR2 v) (mul_mem_weightAtMost hMemImage2 hμ)))
-    · nlinarith [mul_nonneg (add_nonneg hLambdaNonneg (by positivity : (0 : ℝ) ≤ ((m : ℝ) + 1) * q)) hD0]
-    · nlinarith [mul_nonneg (add_nonneg hLambdaNonneg (by positivity : (0 : ℝ) ≤ ((m : ℝ) + 1) * q)) hD0,
+    refine Z.add_mem (hWeightThreshold2 ?_ (mul_mem_weightAtMost (mul_mem_weightAtMost hμ hMappedEvalMem) (hDegR v)))
+        (hWeightThreshold ?_ (mul_mem_submodule_weight_sum (hMemR2 v) (mul_mem_weightAtMost hMappedEvalMem hμ)))
+    · nlinarith [mul_nonneg (add_nonneg hFinalBoundNonneg (by positivity : (0 : ℝ) ≤ ((m : ℝ) + 1) * q)) hD0]
+    · nlinarith [mul_nonneg (add_nonneg hFinalBoundNonneg (by positivity : (0 : ℝ) ≤ ((m : ℝ) + 1) * q)) hD0,
         mul_nonneg (by unfold stageWeightConstant; nlinarith : (0 : ℝ) ≤
                          stageWeightConstant q r m + q - m * q + (m + 1) * q) hD0]
   obtain ⟨ExtendedLabel, hLUpper⟩ : ∃ ExtendedLabel : CoordPolynomial K (auxVarDepth r m), ExtendedLabel =
@@ -527,20 +527,20 @@ theorem reduced_product_membership : ReducedProductMembership := by
   have h4 : ExtendedLabel - C (frobeniusRootMatrix p K m M) ∈ auxiliaryRelationSpace p K r m k
       (splitGraphRelations p K r (numeratorPower q m) g₀ θ s₀ n₀ M) := by
     rw [hLUpper, ← lift_graph_bezout_relation]
-    exact frobenius_relations_membership p K r m k _ 4 hkBound5
-  have hMemGen : ExtendedLabel ∈ weightAtMost p (auxVarDepth r m) K 1 2 := by
+    exact frobenius_relations_membership p K r m k _ 4 hOneLeK
+  have hLiftedSumWeight : ExtendedLabel ∈ weightAtMost p (auxVarDepth r m) K 1 2 := by
     rw [hLUpper]
     refine add_mem (mem_weight_le_of_le (mul_mem_weightAtMost (lifted_variable_mem_weightAtMost 1 _) (lifted_variable_mem_weightAtMost 1 _)) ?_)
       (mem_weight_le_of_le (mul_mem_weightAtMost (lifted_variable_mem_weightAtMost 1 _) (lifted_variable_mem_weightAtMost 1 _)) ?_) <;> norm_num
-  have hGeom : (∑ i ∈ Finset.range (initialNumeratorDegree q s l m),
+  have hPowerSumMem : (∑ i ∈ Finset.range (initialNumeratorDegree q s l m),
       ExtendedLabel ^ i * C (frobeniusRootMatrix p K m M) ^ (initialNumeratorDegree q s l m - 1 - i)) ∈
       weightAtMost p (auxVarDepth r m) K 1 (2 * initialNumeratorDegree q s l m) := by
     refine Submodule.sum_mem _ fun i hi =>
-        mem_weight_le_of_le (mul_mem_weightAtMost (pow_mem_weight_le hMemGen i) (pow_mem_weight_le (C_mem_weight_zero _) _)) ?_
+        mem_weight_le_of_le (mul_mem_weightAtMost (pow_mem_weight_le hLiftedSumWeight i) (pow_mem_weight_le (C_mem_weight_zero _) _)) ?_
     have : (i : ℝ) ≤ initialNumeratorDegree q s l m := by exact_mod_cast (Finset.mem_range.1 hi).le
     rw [mul_zero, add_zero]
     linarith
-  have hkSqMul : C (frobeniusRootMatrix p K m M) ^ initialNumeratorDegree q s l m * ev K _ (binaryWittVariables p K r m) P ∈ Z := by
+  have hRootPowMulEvalMemZ : C (frobeniusRootMatrix p K m M) ^ initialNumeratorDegree q s l m * ev K _ (binaryWittVariables p K r m) P ∈ Z := by
     rw [show C (frobeniusRootMatrix p K m M) ^ initialNumeratorDegree q s l m * ev K _ (binaryWittVariables p K r m) P =
         ExtendedLabel ^ initialNumeratorDegree q s l m * ev K _ (binaryWittVariables p K r m) P - (ExtendedLabel - C (frobeniusRootMatrix p K m M)) *
           ((∑ i ∈ Finset.range (initialNumeratorDegree q s l m),
@@ -548,13 +548,13 @@ theorem reduced_product_membership : ReducedProductMembership := by
             ev K _ (binaryWittVariables p K r m) P) by
       linear_combination (ev K _ (binaryWittVariables p K r m) P) *
           (geom_sum₂_mul ExtendedLabel (C (frobeniusRootMatrix p K m M)) (initialNumeratorDegree q s l m))]
-    refine Z.sub_mem hLK (hZSpec3 ?_ (Submodule.mul_mem_mul h4 (mul_mem_weightAtMost hGeom hEvalP)))
+    refine Z.sub_mem hLK (hWeightThreshold ?_ (Submodule.mul_mem_mul h4 (mul_mem_weightAtMost hPowerSumMem hEvalWeight)))
     nlinarith [mul_le_mul_of_nonneg_right
         (show (1 : ℝ) ≤ 2 * (stageWeightConstant q r m + (m + 1) * q) by nlinarith) hD0]
-  have hScaleBound : frobeniusRootMatrix p K m M ^ initialNumeratorDegree q s l m ≠ 0 := pow_ne_zero _ (hM.map (frobeniusRootMatrix p K m)).ne_zero
+  have hRootPowNeZero : frobeniusRootMatrix p K m M ^ initialNumeratorDegree q s l m ≠ 0 := pow_ne_zero _ (hM.map (frobeniusRootMatrix p K m)).ne_zero
   rw [show ev K _ (binaryWittVariables p K r m) P = (frobeniusRootMatrix p K m M ^ initialNumeratorDegree q s l m)⁻¹ •
       (C (frobeniusRootMatrix p K m M) ^ initialNumeratorDegree q s l m * ev K _ (binaryWittVariables p K r m) P) by
-    rw [← C_pow, C_mul', inv_smul_smul₀ hScaleBound]]
-  exact Z.smul_mem _ hkSqMul
+    rw [← C_pow, C_mul', inv_smul_smul₀ hRootPowNeZero]]
+  exact Z.smul_mem _ hRootPowMulEvalMemZ
 
 end ArithmeticCore.NumberFields.CoordDual.MonicPolynomialData

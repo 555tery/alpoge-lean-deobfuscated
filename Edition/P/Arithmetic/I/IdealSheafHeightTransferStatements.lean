@@ -12,7 +12,7 @@ public import P.Arithmetic.E.EffectiveHeightBoundFrameworkPart2
 
 noncomputable section
 namespace ArithmeticCore.Complete2.IdealSheafHeightBounds
-open StatementData AlgebraicGeometry NumberField Module IsLocalRing ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.V.HeightBounds3.HeightTransfer2
+open StatementData AlgebraicGeometry NumberField Module IsLocalRing ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.V.Main7.HeightTransfer2
 open ArithmeticCore.V.SchemeSetting2 Variety2
 
 def DivisorialPoleValuationExists : Prop := ∀ (K M ι : Type) [Field K] [CharZero K] [Field M] [CharZero M] [Algebra K M] [Finite ι] (n : ℕ)

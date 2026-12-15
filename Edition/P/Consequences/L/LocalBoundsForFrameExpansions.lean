@@ -205,7 +205,7 @@ theorem exists_finite_place_log_jacobian_bound (hρ : Homogeneous2 ρ) (Φ : ω.
       w ((R : F) ^ (2 * Φ.n) * z.val q) ≤ w (z.val (logJacobian3 Φ (fun m => augmentedChartCoords ξ b β (u₀ b β) (τ m)))) ∧
       ∀ l, w (z.val (shiftedChartRatio ξ b β l)) ≠ 1 → ∀ o', ω.Λ o' = ∅ → ∃ j, w (z.val (ξ o')) < w (z.val (ξ j)) := by
   classical
-  have hzEq : w (z.val (ξ o)) = 1 := by rw [Φ.renameToChartVariables.2.1, val_one2, map_one]
+  have hzEq : w (z.val (ξ o)) = 1 := by rw [Φ.inChart.2.1, val_one2, map_one]
   obtain ⟨b, hb, hBLambdaNonneg⟩ := exists_maximizer_preferring_predicate (fun b => ω.Λ b = ∅) (fun l => w (z.val (ξ l)))
   have hZbBound : 1 ≤ w (z.val (ξ b)) := hzEq.symm.le.trans (hb o)
   have hzb : z.val (ξ b) ≠ 0 := fun h => by rw [h, map_zero] at hZbBound; linarith
@@ -284,7 +284,7 @@ theorem exists_infinite_place_log_jacobian_bound (hρ : Homogeneous2 ρ) (Φ : �
       v (z.val q) ≤ (((r : ℝ) + 2) * chartCoeffBound ω R) ^ Φ.n *
         v (z.val (logJacobian3 Φ (fun m => augmentedChartCoords ξ b β (u₀ b β) (τ m)))) := by
   classical
-  have hzEq : v (z.val (ξ o)) = 1 := by rw [Φ.renameToChartVariables.2.1, val_one2, map_one]
+  have hzEq : v (z.val (ξ o)) = 1 := by rw [Φ.inChart.2.1, val_one2, map_one]
   obtain ⟨b, hb, -⟩ := exists_maximizer_preferring_predicate (fun b => ω.Λ b = ∅) (fun l => v (z.val (ξ l)))
   have hZbBound : 1 ≤ v (z.val (ξ b)) := hzEq.symm.le.trans (hb o)
   have hzb : z.val (ξ b) ≠ 0 := fun h => by rw [h, map_zero] at hZbBound; linarith

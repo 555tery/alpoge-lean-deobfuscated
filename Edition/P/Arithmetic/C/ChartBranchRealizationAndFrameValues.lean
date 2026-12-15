@@ -66,11 +66,11 @@ def extendedFrameValues (sc : ExtendedBasisIndex s.σ.g → k) (η : s.LineIndex
 
 abbrev branchParameter : C.K := aeval C.ξ (BranchSetup.branchPolynomial b.branch)
 
-theorem base_parameter_separating : isSeparatingParameter k C.ξ :=
+theorem base_parameter_separating : IsSeparatingElement k C.ξ :=
   C.realizes_atlas_of_plane_model.toIsPlaneAtlas.to_chart_system.base_chart_properties.2.1
 
 theorem two_le_genus : 2 ≤ genus2 k C.K :=
-  C.realizes_atlas_of_plane_model.genus_eq_sum_basis_degrees_sub_one ▸ s.σ.two_le
+  C.realizes_atlas_of_plane_model.genusEq ▸ s.σ.two_le
 
 theorem chart_plane_model (c : s.σ.Γ) : IsPlaneModel (b.chartX2 C c) (b.chartY2 C c) (b.equation2 c) :=
   (C.realizes_atlas_of_plane_model.chart2 c).importedPlaneHeightTheorem
@@ -84,7 +84,7 @@ theorem basisValue_mem_pluricanonical (i : WeightedBasisIndex s.σ.g) : b.basisV
   exact hm
 
 theorem basisValue_numerator_identity (c : s.σ.Γ) (i : WeightedBasisIndex s.σ.g) :
-    aevalAeval (b.chartX2 C c) (b.chartY2 C c) (b.chartNumerator c (s.basis i)) * derivWithRespectTo k C.ξ (b.chartX2 C c) ^ i.1.1 =
+    aevalAeval (b.chartX2 C c) (b.chartY2 C c) (b.chartNumerator c (s.basis i)) * derivativeWrt k C.ξ (b.chartX2 C c) ^ i.1.1 =
       b.basisValue C i *
         aevalAeval (b.chartX2 C c) (b.chartY2 C c) (derivative (b.equation2 c)) ^ (i.1.1 * s.σ.chartDegree2) := by
   have hWitness := C.realizes_atlas_of_plane_model.value c (s.basis i)
@@ -114,19 +114,19 @@ theorem Valid2.basisValue_ne_zero (i : WeightedBasisIndex s.σ.g) : b.basisValue
   obtain ⟨w, a⟩ := i
   exact (basisValues_independent_and_span C hb w).1.ne_zero a
 
-theorem Valid2.line_coordinate_separating (η : s.LineIndex) : isSeparatingParameter k (b.lineParameter2 C η) := by
+theorem Valid2.line_coordinate_separating (η : s.LineIndex) : IsSeparatingElement k (b.lineParameter2 C η) := by
   have hX := (C.realizes_atlas_of_plane_model.chart2 (s.lineChart η)).is_separating_parameter2
-  refine (separating_iff_deriv_ne_zero hX).2 ?_
+  refine (isSeparating_iff_derivative_ne_zero hX).2 ?_
   exact hb.derivation_substitution_ne_zero (b.chart_plane_model C _) (b.chart_derivative_ne_zero C _)
-    (by rw [deriv_self_of_separating hX]; exact one_ne_zero)
+    (by rw [derivative_self hX]; exact one_ne_zero)
 
 theorem Valid2.line_denominator_value_ne_zero (η : s.LineIndex) : b.lineDenominatorValue C η ≠ 0 :=
   hb.aeval_auxiliary_numerator_ne_zero (b.chart_plane_model C _) (b.chart_derivative_ne_zero C _)
 
 theorem Valid2.extendedFrameValues_basis_identity (sc : ExtendedBasisIndex s.σ.g → k) (η : s.LineIndex) (i : WeightedBasisIndex s.σ.g) :
-    b.extendedFrameValues C sc η (.inl i) * derivWithRespectTo k C.ξ (b.lineParameter2 C η) ^ i.1.1 =
+    b.extendedFrameValues C sc η (.inl i) * derivativeWrt k C.ξ (b.lineParameter2 C η) ^ i.1.1 =
       algebraMap k C.K (sc (.inl i)) * b.basisValue C i * b.lineDenominatorValue C η ^ i.1.1 :=
-  hb.weighted_generator_derivation_eq (b.chart_plane_model C _) (b.chart_derivative_ne_zero C _) (derivWithRespectTo k C.ξ) i
+  hb.weighted_generator_derivation_eq (b.chart_plane_model C _) (b.chart_derivative_ne_zero C _) (derivativeWrt k C.ξ) i
     (b.basisValue_numerator_identity C _ i)
 
 theorem Valid2.grade_exposed_of_table_compatible {sc : ExtendedBasisIndex s.σ.g → k} {η : s.LineIndex}
@@ -145,7 +145,7 @@ theorem Valid2.branch_line_coordinate_eq (v : MarkedBranchSet (Fin s.β.r)) : b.
   rw [lineParameter2, hx, aeval_branch_substitution_eq_ratio hb.branch]
 
 theorem Valid2.branch_line_multiplier_eq (v : MarkedBranchSet (Fin s.β.r)) :
-    b.lineDenominatorValue C (.inr v) = aeval (b.lineParameter2 C (.inr v)) (markedSetPolynomial (FilteredChartTree.differenceRatio b.value2) v) := by
+    b.lineDenominatorValue C (.inr v) = aeval (b.lineParameter2 C (.inr v)) (markedSetPolynomial (Difference.differenceRatio b.value2) v) := by
   rw [lineDenominatorValue, aeval_branch_auxiliary_eq, branch_ratio_polynomial_eq hb.branch, lineParameter2]
 
 end ChartBranchData

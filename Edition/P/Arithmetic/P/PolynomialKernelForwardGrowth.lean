@@ -13,7 +13,7 @@ public import P.Vojta.B.BoundedLinearSolutionsByMaximalMinors
 
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds
-open MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.HeightBounds3.RationalExtensions.BoundedKernelVectorOfQuotientHeight
+open MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Main7.SubstMap.BoundedKernelVectorOfQuotientHeight
 open Fintype (card)
 
 namespace boundedLinearSolution
@@ -52,7 +52,7 @@ theorem bounded_polynomial_kernel_after_forward_step : BoundedPolynomialKernelAf
   intro a G G' hS g κ π μ ι _ _ p A hι hA hAux
   classical
   set M : μ → ι → κ := fun m l => aeval p (A m l)
-  obtain ⟨r, f, e, hMapSpec, hSpan⟩ := Size2.BoundedLinearSystemSolution.exists_nonsingular_minor_spanning_rows2 M
+  obtain ⟨r, f, e, hMapSpec, hDecomp⟩ := Size2.BoundedLinearSystemSolution.exists_nonsingular_minor_spanning_rows2 M
   have he := injective_of_det_ne_zero M hMapSpec
   obtain ⟨l₀, hl₀⟩ := exists_not_mem_range_of_kernel_nonzero M hMapSpec hAux
   set P : Matrix (Fin r) (Fin r) (MvPolynomial π ℤ) := Matrix.of fun i j => A (f i) (e j)
@@ -84,8 +84,8 @@ theorem bounded_polynomial_kernel_after_forward_step : BoundedPolynomialKernelAf
   refine ⟨Q, fun l => ?_, ⟨l₀, ?_⟩, fun m => ?_⟩
   · by_cases hl : l ∈ Set.range e
     · obtain ⟨k, rfl⟩ := hl
-      have hNonzero : e k ≠ l₀ := fun h => hl₀ ⟨k, h⟩
-      simp only [Q, cramerVector, Pi.add_apply, he.extend_apply, Pi.single_apply, hNonzero, ↓reduceIte, add_zero]
+      have hEkNe : e k ≠ l₀ := fun h => hl₀ ⟨k, h⟩
+      simp only [Q, cramerVector, Pi.add_apply, he.extend_apply, Pi.single_apply, hEkNe, ↓reduceIte, add_zero]
       refine hDetBounded _ fun i j => ?_
       simp only [Matrix.updateCol_apply, P, Matrix.of_apply]
       split_ifs
@@ -104,7 +104,7 @@ theorem bounded_polynomial_kernel_after_forward_step : BoundedPolynomialKernelAf
     simp only [cramerVector, Pi.add_apply, Function.extend_apply' _ _ _ (fun ⟨k, hk⟩ => hl₀ ⟨k, hk⟩),
       Pi.zero_apply, Pi.single_eq_same, zero_add, ne_eq, neg_eq_zero]
     exact hMapSpec
-  · have h := sum_mul_cramerVector_eq_zero M he l₀ hSpan m
+  · have h := sum_mul_cramerVector_eq_zero M he l₀ hDecomp m
     rw [← h]
     refine Finset.sum_congr rfl fun l _ => ?_
     change M m l * φ (Q l) = _

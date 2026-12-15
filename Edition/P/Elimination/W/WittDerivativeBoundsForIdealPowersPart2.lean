@@ -13,12 +13,14 @@ open AuxiliaryTheory.CoordinateModels.WittPolynomials
 
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {r n : ℕ} {q : Ideal (CoordPolynomial K (constantDepth r n))}
 
-private theorem derivatives_mem_ideal_add {θ : ℝ} {A B : CoordPolynomial K (constantDepth r n)} (hA : DerivativesInIdeal p q θ A) (hB : DerivativesInIdeal p q θ B) :
+private theorem derivatives_mem_ideal_add {θ : ℝ} {A B : CoordPolynomial K (constantDepth r n)} (hA :
+    DerivativesInIdeal p q θ A) (hB : DerivativesInIdeal p q θ B) :
     DerivativesInIdeal p q θ (A + B) := fun I hI => by
   rw [map_add]
   exact q.add_mem (hA I hI) (hB I hI)
 
-private theorem derivatives_mem_ideal_mul {s t : ℝ} {A B : CoordPolynomial K (constantDepth r n)} (hA : DerivativesInIdeal p q s A) (hB : DerivativesInIdeal p q t B) :
+private theorem derivatives_mem_ideal_mul {s t : ℝ} {A B : CoordPolynomial K (constantDepth r n)} (hA :
+    DerivativesInIdeal p q s A) (hB : DerivativesInIdeal p q t B) :
     DerivativesInIdeal p q (s + t) (A * B) := by
   classical
   intro I hI

@@ -11,7 +11,8 @@ import P.CoordinateModels.E.EventualSpreadLevelWitnesses
 namespace ArithmeticCore.G
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels AuxiliaryTheory.EffectiveMixedShimuraModelForm
 
-theorem adapted_of_gaussian_filtration (h : HasGaussianFiltrationModel) (R : GrowthScale) : Nonempty (IsAdapted2 frameSpreadPredicate R) := by
+theorem adapted_of_gaussian_filtration (h : HasGaussianFiltrationModel) (R : GrowthScale) :
+    Nonempty (IsAdapted2 frameSpreadPredicate R) := by
   obtain ⟨m⟩ := h
   obtain ⟨A⟩ := cone_input_of_imported_model m
   obtain ⟨d⟩ := degreeTheory_nonempty A

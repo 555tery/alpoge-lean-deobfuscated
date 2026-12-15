@@ -57,7 +57,7 @@ theorem log_prime_sum_le_of_inertia_witnesses (hIM : ramifiedInertiaWitness) (hG
   have hLogP3 : 0 ≤ log (p : ℝ) :=
     log_nonneg (by exact_mod_cast (Fact.out : p.Prime).one_lt.le)
   have hCNonneg : 0 ≤ C := by positivity
-  have hLower2 : (0 : ℝ) < finrank ℚ L := by exact_mod_cast Module.finrank_pos
+  have hDegPos : (0 : ℝ) < finrank ℚ L := by exact_mod_cast Module.finrank_pos
   have hAux : ∀ w, ∃ k : (F →+* L) × (F →+* L) × Matrix (Fin 2) (Fin 2) (ZMod p), w ∈ T →
       k.1 ≠ k.2.1 ∧ k.2.2 ∈ Ψ k.1 k.2.1 ∧ ∃ s : L ≃ₐ[ℚ] L,
         (∀ x, w.valuation L x ≤ 1 → w.valuation L (s x - x) < 1) ∧ (s : L →+* L).comp k.1 = k.2.1 ∧
@@ -112,7 +112,7 @@ theorem log_prime_sum_le_of_inertia_witnesses (hIM : ramifiedInertiaWitness) (hG
     exact_mod_cast h2
   have hMainBound : ∑ l ∈ P, log (l : ℝ) =
       (∑ w ∈ T, (projectiveVanishingOrder w (r w : L) : ℝ) * log (Ideal.absNorm w.asIdeal)) / finrank ℚ L := by
-    rw [hsum, mul_div_cancel_left₀ _ hLower2.ne']
+    rw [hsum, mul_div_cancel_left₀ _ hDegPos.ne']
   rw [hMainBound, ← Finset.sum_fiberwise_of_maps_to (g := κ) (t := T.image κ)
     (fun w hw => Finset.mem_image_of_mem κ hw), Finset.sum_div]
   calc _ ≤ ∑ k ∈ T.image κ, C := Finset.sum_le_sum hFiberSum

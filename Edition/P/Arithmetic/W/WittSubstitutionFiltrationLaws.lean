@@ -102,11 +102,11 @@ theorem truncatedInversePow_degreeBound (u : CoordIndex (fun _ : ExtendedIndex2 
   exact (((has_witt_degree_bound_int_cast4 u m _).mul (hν.pow i)).of_eq2 (zero_add _)).mono (WittAuxiliary.weightFiltration_monotone u)
     (mul_le_mul_of_nonneg_right hi' hγ)
 
-theorem scaled_variable_degreeBound (u : CoordIndex (fun _ : ExtendedIndex2 ι φ s => n) → ℤ) (weightOffset : ℤ) {γ : ℤ} (hγ : 0 ≤ γ) (l : ι)
-    (levelStepCount j : ℕ) (hx : WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 K u) weightOffset j (wittVariables p (fun _ : ExtendedIndex2 ι φ s => n) K (Sum.inl l)))
+theorem scaled_variable_degreeBound (u : CoordIndex (fun _ : ExtendedIndex2 ι φ s => n) → ℤ) (offset19 : ℤ) {γ : ℤ} (hγ : 0 ≤ γ) (l : ι)
+    (levelStepCount j : ℕ) (hx : WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 K u) offset19 j (wittVariables p (fun _ : ExtendedIndex2 ι φ s => n) K (Sum.inl l)))
     (hν : WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 K u) γ j (pivotTailWitt (ι := ι) (φ := φ) (s := s) p K n)) :
     (wittVariables p (fun _ : ExtendedIndex2 ι φ s => n) K (Sum.inl l) * truncatedInversePow p K n levelStepCount).coeff j ∈
-      (WittAuxiliary.weightFiltration2 K u).F ((weightOffset + ((n : ℤ) - 1) * γ) * (p : ℤ) ^ j) :=
+      (WittAuxiliary.weightFiltration2 K u).F ((offset19 + ((n : ℤ) - 1) * γ) * (p : ℤ) ^ j) :=
   (hx.mul (truncatedInversePow_degreeBound u hγ levelStepCount j hν)) j le_rfl
 
 theorem scaledSubstitution_eq_aeval (k : ℕ) (τ : ι → ℝ) :

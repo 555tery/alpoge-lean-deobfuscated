@@ -34,7 +34,8 @@ def EquivariantBasisChanges (A : ArithmeticModel) : Type 1 := Quotient (inferIns
 
 def weightLevelSet (S : A.M.Sub ι) (h : A.Generated S) : EquivariantBasisChanges A := Quotient.mk _ ⟨ι, S, h⟩
 
-theorem weightLevelSet_eq_iff {S : A.M.Sub ι} {S' : A.M.Sub κ} {h h'} : weightLevelSet S h = weightLevelSet S' h' ↔ ∃ e : ι ≃ κ, perm_matrix e S = S' :=
+theorem weightLevelSet_eq_iff {S : A.M.Sub ι} {S' : A.M.Sub κ} {h h'} : weightLevelSet S h = weightLevelSet S' h' ↔
+    ∃ e : ι ≃ κ, perm_matrix e S = S' :=
   Quotient.eq
 
 theorem class_reindex (e : ι ≃ κ) {S : A.M.Sub ι} (h : A.Generated S) (h') : weightLevelSet (perm_matrix e S) h' = weightLevelSet S h :=
@@ -43,16 +44,19 @@ theorem class_reindex (e : ι ≃ κ) {S : A.M.Sub ι} (h : A.Generated S) (h') 
 theorem class_eq_of_eventually_eq {S S' : A.M.Sub ι} (e : S = S') (h h') : weightLevelSet S h = weightLevelSet S' h' := by subst e; rfl
 
 @[elab_as_elim]
-theorem EquivariantBasisChanges.indicator2 {P : EquivariantBasisChanges A → Prop} (h : ∀ (ι : Type) [Fintype ι] (S : A.M.Sub ι) (h : A.Generated S), P (weightLevelSet S h))
+theorem EquivariantBasisChanges.indicator2 {P : EquivariantBasisChanges A → Prop} (h : ∀ (ι : Type) [Fintype ι]
+    (S : A.M.Sub ι) (h : A.Generated S), P (weightLevelSet S h))
     (a : EquivariantBasisChanges A) : P a := Quotient.ind (fun x => h x.ι x.S x.word) a
 
 theorem directSum_respects_equiv ⦃x x' : AdmissibleData A⦄ (h : x ≈ x') ⦃y y' : AdmissibleData A⦄ (h' : y ≈ y') :
-    (⟨_, blockSum2 x.S y.S, generated_direct_sum x.word y.word⟩ : AdmissibleData A) ≈ ⟨_, blockSum2 x'.S y'.S, generated_direct_sum x'.word y'.word⟩ := by
+    (⟨_, blockSum2 x.S y.S, generated_direct_sum x.word y.word⟩ : AdmissibleData A) ≈ ⟨_, blockSum2 x'.S y'.S,
+        generated_direct_sum x'.word y'.word⟩ := by
   obtain ⟨e, h⟩ := h
   obtain ⟨f, h'⟩ := h'
   exact ⟨e.sumCongr f, by rw [perm_matrix_sumCongr_directSum, h, h']⟩
 
-instance : Add (EquivariantBasisChanges A) := ⟨Quotient.map₂ (fun x y => ⟨_, blockSum2 x.S y.S, generated_direct_sum x.word y.word⟩) directSum_respects_equiv⟩
+instance : Add (EquivariantBasisChanges A) := ⟨Quotient.map₂ (fun x y => ⟨_, blockSum2 x.S y.S,
+    generated_direct_sum x.word y.word⟩) directSum_respects_equiv⟩
 instance : Zero (EquivariantBasisChanges A) := ⟨weightLevelSet (⊥ : A.M.Sub Empty) generated_bot⟩
 
 theorem class_directSum {S : A.M.Sub ι} {S' : A.M.Sub κ} (h : A.Generated S) (h' : A.Generated S') (h'') :
@@ -84,7 +88,8 @@ theorem empty_class_eq_zero [IsEmpty ι] {S : A.M.Sub ι} (h : A.Generated S) : 
   (add_zero _).symm.trans (empty_class_add h 0)
 
 theorem action_respects_equiv (g : finiteRenamingGroup CoordSlot) ⦃x y : AdmissibleData A⦄ (h : x ≈ y) :
-    (⟨_, (A.act.hom g).app _ x.S, generated_action g x.word⟩ : AdmissibleData A) ≈ ⟨_, (A.act.hom g).app _ y.S, generated_action g y.word⟩ := by
+    (⟨_, (A.act.hom g).app _ x.S, generated_action g x.word⟩ : AdmissibleData A) ≈ ⟨_, (A.act.hom g).app _ y.S,
+        generated_action g y.word⟩ := by
   obtain ⟨e, h⟩ := h
   exact ⟨e, ((A.act.hom g).mapComm _ _).symm.trans (congrArg _ h)⟩
 
@@ -102,7 +107,8 @@ instance : MulAction (finiteRenamingGroup CoordSlot) (EquivariantBasisChanges A)
     induction a using EquivariantBasisChanges.indicator2
     exact class_eq_of_eventually_eq (A.act.mul g h _ _) _ _
 
-theorem EquivariantBasisChanges.smul_add2 (g : finiteRenamingGroup CoordSlot) (a b : EquivariantBasisChanges A) : g • (a + b) = g • a + g • b := by
+theorem EquivariantBasisChanges.smul_add2 (g : finiteRenamingGroup CoordSlot) (a b : EquivariantBasisChanges A) :
+    g • (a + b) = g • a + g • b := by
   induction a using EquivariantBasisChanges.indicator2
   induction b using EquivariantBasisChanges.indicator2
   exact class_eq_of_eventually_eq (app_blockSum _ _ _) _ _

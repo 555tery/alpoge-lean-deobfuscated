@@ -64,21 +64,25 @@ public import P.Consequences.A.AbcConjectureConsequencesCatalogue
 namespace ArithmeticResults
 
 theorem abc_implies_cube_square_gap : AbcImpliesCubeSquareGap :=
-  abc_implies_cube_square_gap2 naturalRadical_properties integer_abc_of_natural_abc weighted_power_gap_of_integer_abc cube_square_gap_of_weighted_power_gap
+  abc_implies_cube_square_gap2 naturalRadical_properties integer_abc_of_natural_abc weighted_power_gap_of_integer_abc
+      cube_square_gap_of_weighted_power_gap
 
 theorem abc_implies_finite_power_differences : AbcImpliesFinitePowerDifferences :=
-  abc_implies_finite_power_differences2 naturalRadical_properties integer_abc_of_natural_abc weighted_power_gap_of_integer_abc power_difference_finite_of_weighted_gap
+  abc_implies_finite_power_differences2 naturalRadical_properties integer_abc_of_natural_abc
+      weighted_power_gap_of_integer_abc power_difference_finite_of_weighted_gap
 
 theorem abc_implies_perfect_power_gap : AbcImpliesPerfectPowerGap :=
   abc_implies_perfect_power_gap2 naturalRadical_properties integer_abc_of_natural_abc weighted_power_gap_of_integer_abc
     perfect_power_gap_of_weighted_power_gap
 
 theorem abc_implies_weighted_fermat_catalan : AbcImpliesWeightedFermatCatalan :=
-  abc_implies_weighted_fermat_catalan2 naturalRadical_properties radical_pow_le_of_multiplicity reciprocal_triple_gap integer_abc_of_natural_abc
+  abc_implies_weighted_fermat_catalan2 naturalRadical_properties radical_pow_le_of_multiplicity reciprocal_triple_gap
+      integer_abc_of_natural_abc
     weighted_full_triple_of_integer_abc fermat_catalan_of_full_triple_bound
 
 theorem abc_implies_finite_high_power_sums : AbcImpliesFiniteHighPowerSums :=
-  abc_implies_finite_high_power_sums2 naturalRadical_properties radical_pow_le_of_multiplicity reciprocal_triple_gap integer_abc_of_natural_abc
+  abc_implies_finite_high_power_sums2 naturalRadical_properties radical_pow_le_of_multiplicity reciprocal_triple_gap
+      integer_abc_of_natural_abc
     weighted_full_triple_of_integer_abc fermat_catalan_of_full_triple_bound finite_triples_of_unit_coefficients
 
 theorem abc_implies_asymptotic_wt_fermat : AbcImpliesAsymptoticWeightedFermat :=
@@ -89,15 +93,18 @@ theorem abc_implies_radical_block_uniqueness : AbcImpliesRadicalBlockUniqueness 
   abc_implies_radical_block_uniqueness2 naturalRadical_properties radical_agreement_bound radical_agreement_run_bounded
 
 theorem abc_implies_finite_poly_factorials : AbcImpliesFinitePolynomialFactorials :=
-  abc_implies_finite_poly_factorials2 naturalRadical_properties natural_radical_le_four_pow_of_smooth polynomial_depression_identity factorial_power_lt_twice_nat_abs
+  abc_implies_finite_poly_factorials2 naturalRadical_properties natural_radical_le_four_pow_of_smooth
+      polynomial_depression_identity factorial_power_lt_twice_nat_abs
     integer_abc_of_natural_abc factorial_bound_of_triple_bound polynomial_factorial_finite_of_bounds
 
 theorem abc_implies_finite_fact_plus_one_sq : AbcImpliesFiniteFactorialPlusOneSq :=
-  abc_implies_finite_factorial_plus_one_sq naturalRadical_properties natural_radical_le_four_pow_of_smooth factorial_succ_square_consequence
+  abc_implies_finite_factorial_plus_one_sq naturalRadical_properties natural_radical_le_four_pow_of_smooth
+      factorial_succ_square_consequence
     factorial_square_finite_of_bound
 
 theorem abc_implies_non_wieferich_count_bound : AbcImpliesNonWieferichCountBound :=
-  abc_implies_non_wieferich_count_bound2 naturalRadical_properties radical_pow_le_of_multiplicity triple_bound_mono_const exact_prime_dvd_pow_sub_one
+  abc_implies_non_wieferich_count_bound2 naturalRadical_properties radical_pow_le_of_multiplicity
+      triple_bound_mono_const exact_prime_dvd_pow_sub_one
     powerful_part_bound_of_natural_abc primitive_density_of_powerful_bound non_wieferich_count_of_primitive_density
 
 theorem abc_implies_finite_powerful_triples : AbcImpliesFinitePowerfulTriples :=
@@ -189,7 +196,8 @@ theorem effective_shifted_pow_radical_at (hε : 0 < ε) (h : AbcInequalityAt ε 
   shifted_power_bound_of_integer_abc naturalRadical_properties ε K hε (effective_abc_inequality_at hε h)
 
 theorem effective_powerful_fact_shifts_at (hε : 0 < ε) (h : AbcInequalityAt ε K) : ShiftedFactorialRadicalInequalityAt ε K :=
-  factorial_shift_radical_consequence naturalRadical_properties natural_radical_le_four_pow_of_smooth ε K hε (effective_abc_inequality_at hε h)
+  factorial_shift_radical_consequence naturalRadical_properties natural_radical_le_four_pow_of_smooth ε K hε
+      (effective_abc_inequality_at hε h)
 
 theorem effective_fibonacci_radical_at (hε : 0 < ε) (h : AbcInequalityAt ε K) : FibonacciRadicalInequalityAt ε K :=
   fibonacci_bound_of_integer_abc naturalRadical_properties fibonacci_lucas_square_identity ε K hε (effective_abc_inequality_at hε h)

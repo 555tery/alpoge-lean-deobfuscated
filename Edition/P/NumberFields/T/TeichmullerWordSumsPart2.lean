@@ -15,7 +15,8 @@ namespace TeichmullerDigitsGiveWords
 
 variable {p : ℕ} [Fact p.Prime] {m : ℕ}
 
-theorem teichmuller_word_sum_append (u v : List (LevelVector p m × PrimeFieldClosure p)) : teichmullerWordSum (u ++ v) = teichmullerWordSum u + teichmullerWordSum v := by
+theorem teichmuller_word_sum_append (u v : List (LevelVector p m × PrimeFieldClosure p)) : teichmullerWordSum (u ++ v) =
+    teichmullerWordSum u + teichmullerWordSum v := by
   simp [teichmullerWordSum, List.map_append, List.sum_append]
 
 theorem teichmullerWordSum_flatMap {ι : Type} (L : List ι) (f : ι → List (LevelVector p m × PrimeFieldClosure p)) :
@@ -25,7 +26,8 @@ theorem teichmullerWordSum_flatMap {ι : Type} (L : List ι) (f : ι → List (L
   | cons a L ih => simp [List.flatMap_cons, teichmuller_word_sum_append, ih]
 
 theorem liftLevelVector_single_pPow (l c : ℕ) (hc : c < m + 1) :
-    liftLevelVector (Finsupp.single l ((p : ZMod (p ^ (m + 1))) ^ c) : LevelVector p m) = Finsupp.single l ((p : ResidueClosureWittVectors p) ^ c) := by
+    liftLevelVector (Finsupp.single l ((p : ZMod (p ^ (m + 1))) ^ c) : LevelVector p m) = Finsupp.single l ((p :
+        ResidueClosureWittVectors p) ^ c) := by
   have hlt : p ^ c < p ^ (m + 1) := Nat.pow_lt_pow_right (Fact.out : p.Prime).one_lt hc
   unfold liftLevelVector
   rw [Finsupp.mapRange_single, ← Nat.cast_pow, ZMod.val_natCast, Nat.mod_eq_of_lt hlt, Nat.cast_pow]
@@ -59,7 +61,8 @@ theorem teichmuller_words_of_digits : TeichmullerDigitsGiveWords := by
     have hLNeZero : l ≠ 0 := fun h => hl (h ▸ hw0)
     simp [hLNeZero]
   · intro l
-    rw [teichmullerWordSum_flatMap, Finset.sum_map_toList w.support fun i => teichmullerWordSum (basisPrimePowerWord (m := m) i (t i) (m + 1))]
+    rw [teichmullerWordSum_flatMap, Finset.sum_map_toList w.support fun i => teichmullerWordSum (basisPrimePowerWord (m :=
+        m) i (t i) (m + 1))]
     simp only [teichmuller_word_sum_basis_prime_power _ _ _ le_rfl, Finsupp.finsetSum_apply, Finsupp.single_apply,
       Finset.sum_ite_eq']
     split_ifs with h

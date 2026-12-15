@@ -29,7 +29,8 @@ def orderMulAdditive : Prop :=
 def orderSubUltrametric : Prop :=
   ∀ (F : Type) [Field F] [NumberField F] (v : HeightOneSpectrum (𝓞 F)) (x y : F), x ≠ 0 → y ≠ 0 →
     x ≠ y → min (projectiveVanishingOrder v x) (projectiveVanishingOrder v y) ≤ projectiveVanishingOrder v (x - y) ∧
-      (projectiveVanishingOrder v x ≠ projectiveVanishingOrder v y → projectiveVanishingOrder v (x - y) = min (projectiveVanishingOrder v x) (projectiveVanishingOrder v y))
+      (projectiveVanishingOrder v x ≠ projectiveVanishingOrder v y → projectiveVanishingOrder v (x - y) =
+          min (projectiveVanishingOrder v x) (projectiveVanishingOrder v y))
 
 def integralInvariantsBounded : Prop :=
   ∀ (F : Type) [Field F] [NumberField F] (v : HeightOneSpectrum (𝓞 F)) (W : WeierstrassCurve F),
@@ -69,7 +70,8 @@ def badReductionFiniteReduction : Prop :=
   orderValuationCompat → FiniteVanishingOrderSupport → badReductionFinite
 
 def jLocalSumReduction : Prop :=
-  orderValuationCompat → FiniteVanishingOrderSupport → goodReductionLocalTermZero → primesAboveSixNormBound → badReductionFinite → jInvariantLocalSumBound
+  orderValuationCompat → FiniteVanishingOrderSupport → goodReductionLocalTermZero → primesAboveSixNormBound →
+      badReductionFinite → jInvariantLocalSumBound
 
 def heightScaleReduction : Prop := NatCastLogHeightFormula → heightScaleBy1728Bound
 
@@ -77,6 +79,7 @@ def jHeightFromAbcReduction : Prop :=
   jInvariantLocalSumBound → heightScaleBy1728Bound → NatCastLogHeightFormula → UniformWeightedAbc → UniformJHeightBound
 
 def jHeightAltReduction : Prop :=
-  jInvariantLocalSumBound → heightScaleBy1728Bound → NatCastLogHeightFormula → WeightedAbcWithDiscriminantError → JHeightBoundWithDiscriminantError
+  jInvariantLocalSumBound → heightScaleBy1728Bound → NatCastLogHeightFormula → WeightedAbcWithDiscriminantError →
+      JHeightBoundWithDiscriminantError
 
 end ArithmeticCore.ProjectiveVanishingOrders

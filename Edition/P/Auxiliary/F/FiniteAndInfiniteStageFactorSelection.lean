@@ -23,9 +23,11 @@ def stageFactor : Place2 → S.CATZeroModel
   | .fin u => (S.exists_finite_place_model u).choose
   | .inf u => (S.exists_inf_coneData u).choose
 def point2 (u : ℕ → ℕ) : S.LocalSequence → (S.stageFactor (.fin u)).B := (S.exists_finite_place_model u).choose_spec.choose
-theorem finite_stage_factor_spec {u} (h : (Place2.fin u).withinBounds R) : PrimeWeightedRealization u (S.stageFactor (.fin u)) (S.point2 u) :=
+theorem finite_stage_factor_spec {u} (h : (Place2.fin u).withinBounds R) : PrimeWeightedRealization u
+    (S.stageFactor (.fin u)) (S.point2 u) :=
   ((S.exists_finite_place_model u).choose_spec.choose_spec h).2
-theorem infinite_stage_factor_spec {u} (h : (Place2.inf u).withinBounds R) : LaurentAndBoxEstimates u (S.stageFactor (.inf u)) := ((S.exists_inf_coneData u).choose_spec h).2
+theorem infinite_stage_factor_spec {u} (h : (Place2.inf u).withinBounds R) : LaurentAndBoxEstimates u
+    (S.stageFactor (.inf u)) := ((S.exists_inf_coneData u).choose_spec h).2
 theorem additionLawsExistIff : ∀ {𝔭 : Place2}, 𝔭.withinBounds R → (S.stageFactor 𝔭).BoxEstimates
   | .fin u, h => ((S.exists_finite_place_model u).choose_spec.choose_spec h).1
   | .inf u, h => ((S.exists_inf_coneData u).choose_spec h).1

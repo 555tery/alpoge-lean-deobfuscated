@@ -103,10 +103,13 @@ private theorem scaled_derivative_commutator_mem (p : ℕ) (g w0 secondGenerator
       rw [hw1]
       exact neg_mem (Ideal.mul_mem_right _ _
         (Ideal.mem_span_singleton.mpr (pow_dvd_pow w0 (by omega))))
-    have heq : scaledDerivativeIterate deriv4 g (secondGenerator * E) (j + 2) - secondGenerator * scaledDerivativeIterate deriv4 g E (j + 2) =
-        g * deriv4 (scaledDerivativeIterate deriv4 g (secondGenerator * E) (j + 1) - secondGenerator * scaledDerivativeIterate deriv4 g E (j + 1)) +
+    have heq : scaledDerivativeIterate deriv4 g (secondGenerator * E) (j + 2) - secondGenerator *
+        scaledDerivativeIterate deriv4 g E (j + 2) =
+        g * deriv4 (scaledDerivativeIterate deriv4 g (secondGenerator * E) (j + 1) - secondGenerator *
+            scaledDerivativeIterate deriv4 g E (j + 1)) +
           g * scaledDerivativeIterate deriv4 g E (j + 1) * deriv4 secondGenerator - ((2 * j + 1 : ℕ) : B) * deriv4 g *
-          (scaledDerivativeIterate deriv4 g (secondGenerator * E) (j + 1) - secondGenerator * scaledDerivativeIterate deriv4 g E (j + 1)) := by
+          (scaledDerivativeIterate deriv4 g (secondGenerator * E) (j + 1) - secondGenerator *
+              scaledDerivativeIterate deriv4 g E (j + 1)) := by
       rw [scaled_derivative_succ_succ, scaled_derivative_succ_succ, map_sub, derivation_mul deriv4 secondGenerator]
       ring
     rw [heq]

@@ -16,17 +16,21 @@ def firstSlotIndicator : Fin 2 → ℝ := fun l => if l = 0 then 1 else 0
 
 def indicesOfExactWeight (p n : ℕ) (e : ℝ) : Set (WittMultiIndex (constDepth n)) := {a | indexWeight p 1 a = e}
 
-def exactWeightIndicesFirstSlotLt (p n : ℕ) (e ν : ℝ) : Set (WittMultiIndex (constDepth n)) := {a | indexWeight p 1 a = e ∧ indexWeight p firstSlotIndicator a < ν}
+def exactWeightIndicesFirstSlotLt (p n : ℕ) (e ν : ℝ) : Set (WittMultiIndex (constDepth n)) :=
+    {a | indexWeight p 1 a = e ∧ indexWeight p firstSlotIndicator a < ν}
 
 def InjectiveCoordinateChange : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (n : ℕ) (α β : WittVector p (PrimeCoordinates.PrimeFieldClosure p)),
       (α.coeff 0 ≠ 0 ∨ β.coeff 0 ≠ 0) →
-    ∃ σ : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n) →ₐ[PrimeCoordinates.PrimeFieldClosure p] CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n),
+    ∃ σ : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n) →ₐ[PrimeCoordinates.PrimeFieldClosure
+        p] CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n),
         Function.Injective σ ∧
-      (∀ (γ : ℝ) (Q : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n)), Q ∈ exactWeight p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) 1 γ →
+      (∀ (γ : ℝ) (Q : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n)),
+          Q ∈ exactWeight p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) 1 γ →
         σ Q ∈ exactWeight p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) 1 γ) ∧
       ∀ (t : ℝ) (Q : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n)),
-        Q ∈ approximationIdeal p (PrimeCoordinates.PrimeFieldClosure p) (constDepth n) n (wittVariables p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) 0) t →
+        Q ∈ approximationIdeal p (PrimeCoordinates.PrimeFieldClosure p) (constDepth n) n (wittVariables p (constDepth n)
+            (PrimeCoordinates.PrimeFieldClosure p) 0) t →
         σ Q ∈ approximationIdeal p (PrimeCoordinates.PrimeFieldClosure p) (constDepth n) n (linearWittForm p n α β) t
 
 def WeightedIndexCardinalityBound : Prop :=

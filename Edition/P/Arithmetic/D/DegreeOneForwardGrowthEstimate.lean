@@ -81,51 +81,51 @@ theorem forward_step_growth_bound : degreeOneForwardGrowthBound := by
   have hG : IsGrowthFunction a G := hS.1
   have mono := monotone_growth_iterate (s := s) hG
   have hs0 : s ≤ G^[0] s := le_rfl
-  have hkReal : k ≤ G^[0] s := hk
-  have hsBound2 : s + a ≤ G^[1] s :=
+  have hKLeIterZero : k ≤ G^[0] s := hk
+  have hSAddALeIterOne : s + a ≤ G^[1] s :=
     le_iterate_succ_of_le_pow hG 0 (by norm_num) (add_le_pow_max_succ3 (by omega) (le_shifted_iterate_pow_one_of_le_iterate2 hs0) (le_shifted_iterate_pow_one_of_le_param2 le_rfl))
-  have hEnlargedLeG : s + n * k ≤ G^[1] s :=
+  have hSAddNKLeIterOne : s + n * k ≤ G^[1] s :=
     le_iterate_succ_of_le_pow hG 0 (by norm_num) (add_le_pow_max_succ3 (by omega) (le_shifted_iterate_pow_one_of_le_iterate2 hs0)
-      (mul_le_pow_add_of_le_pow3 (le_shifted_iterate_pow_one_of_le_param2 hn) (le_shifted_iterate_pow_one_of_le_iterate2 hkReal)))
-  have hGAddLeIterTwo : G (s + a) ≤ G^[2] s := growth_le_iterate_succ_of_le_iterate2 hG hsBound2
-  have hGEnlargedLeIterTwo : G (s + n * k) ≤ G^[2] s := growth_le_iterate_succ_of_le_iterate2 hG hEnlargedLeG
-  have hAddLeIterTwo : s + a ≤ G^[2] s := hsBound2.trans (mono (by norm_num))
-  have hkLeIterTwo : k ≤ G^[2] s := hkReal.trans (mono (by norm_num))
+      (mul_le_pow_add_of_le_pow3 (le_shifted_iterate_pow_one_of_le_param2 hn) (le_shifted_iterate_pow_one_of_le_iterate2 hKLeIterZero)))
+  have hGSAddALeIterTwo : G (s + a) ≤ G^[2] s := growth_le_iterate_succ_of_le_iterate2 hG hSAddALeIterOne
+  have hGSAddNKLeIterTwo : G (s + n * k) ≤ G^[2] s := growth_le_iterate_succ_of_le_iterate2 hG hSAddNKLeIterOne
+  have hSAddALeIterTwo : s + a ≤ G^[2] s := hSAddALeIterOne.trans (mono (by norm_num))
+  have hkLeIterTwo : k ≤ G^[2] s := hKLeIterZero.trans (mono (by norm_num))
   have hTwoLeBaseTwo : 2 ≤ a + G^[2] s + 2 := by omega
   have p1 : 1 ≤ (a + G^[2] s + 2) ^ 0 := by simp
-  have pS := le_shifted_iterate_pow_one_of_le_iterate2 (a := a) hAddLeIterTwo
-  have smallPrimeSum := succ_le_shifted_iterate (a := a) hAddLeIterTwo
-  have hPointwise6 := le_shifted_iterate_pow_one_of_le_iterate2 (a := a) hGAddLeIterTwo
-  have ta := mul_le_pow_add_of_le_pow3 hPointwise6 (pow_le_pow_mul_of_le smallPrimeSum 2)
-  have hScaledBound := add_le_pow_max_succ3 hTwoLeBaseTwo (add_le_pow_max_succ3 hTwoLeBaseTwo p1 ta) (mul_le_pow_add_of_le_pow3 pS smallPrimeSum)
-  have tensor_map_ringHom := add_le_pow_max_succ3 hTwoLeBaseTwo (mul_le_pow_add_of_le_pow3 smallPrimeSum hScaledBound) ta
+  have pS := le_shifted_iterate_pow_one_of_le_iterate2 (a := a) hSAddALeIterTwo
+  have hAuxPower := succ_le_shifted_iterate (a := a) hSAddALeIterTwo
+  have hSeventhPowerBound := le_shifted_iterate_pow_one_of_le_iterate2 (a := a) hGSAddALeIterTwo
+  have ta := mul_le_pow_add_of_le_pow3 hSeventhPowerBound (pow_le_pow_mul_of_le hAuxPower 2)
+  have hNestedSumBound := add_le_pow_max_succ3 hTwoLeBaseTwo (add_le_pow_max_succ3 hTwoLeBaseTwo p1 ta) (mul_le_pow_add_of_le_pow3 pS hAuxPower)
+  have hPairSumBound := add_le_pow_max_succ3 hTwoLeBaseTwo (mul_le_pow_add_of_le_pow3 hAuxPower hNestedSumBound) ta
   have hq3 : V.Vojta.TransferCertificate.DegreeOneTransferOfAuxiliaryBounds.univariateHeightBound G (s + a) + (s + a) + n * k ≤ G^[3] s :=
-    le_iterate_succ_of_le_pow hG 2 (by norm_num) (add_le_pow_max_succ3 hTwoLeBaseTwo (add_le_pow_max_succ3 hTwoLeBaseTwo tensor_map_ringHom pS)
+    le_iterate_succ_of_le_pow hG 2 (by norm_num) (add_le_pow_max_succ3 hTwoLeBaseTwo (add_le_pow_max_succ3 hTwoLeBaseTwo hPairSumBound pS)
       (mul_le_pow_add_of_le_pow3 (le_shifted_iterate_pow_one_of_le_param2 hn) (le_shifted_iterate_pow_one_of_le_iterate2 hkLeIterTwo)))
-  have hSumLeIterThree : G (s + n * k) + (s + a) ≤ G^[3] s :=
-    le_iterate_succ_of_le_pow hG 2 (by norm_num) (add_le_pow_max_succ3 hTwoLeBaseTwo (le_shifted_iterate_pow_one_of_le_iterate2 hGEnlargedLeIterTwo) pS)
-  have hNFourth : N ≤ G^[4] s := hN.trans (growth_le_iterate_succ_of_le_iterate2 hG hq3)
-  have hGSumLeIterFour : G (G (s + n * k) + (s + a)) ≤ G^[4] s := growth_le_iterate_succ_of_le_iterate2 hG hSumLeIterThree
-  have hAddLeIterFour : s + a ≤ G^[4] s := hsBound2.trans (mono (by norm_num))
-  have hGAddLeIterFour : G (s + n * k) ≤ G^[4] s := hGEnlargedLeIterTwo.trans (mono (by norm_num))
+  have hGAddSAddALeIterThree : G (s + n * k) + (s + a) ≤ G^[3] s :=
+    le_iterate_succ_of_le_pow hG 2 (by norm_num) (add_le_pow_max_succ3 hTwoLeBaseTwo (le_shifted_iterate_pow_one_of_le_iterate2 hGSAddNKLeIterTwo) pS)
+  have hNLeIterFour : N ≤ G^[4] s := hN.trans (growth_le_iterate_succ_of_le_iterate2 hG hq3)
+  have hNestedGLeIterFour : G (G (s + n * k) + (s + a)) ≤ G^[4] s := growth_le_iterate_succ_of_le_iterate2 hG hGAddSAddALeIterThree
+  have hSAddALeIterFour : s + a ≤ G^[4] s := hSAddALeIterOne.trans (mono (by norm_num))
+  have hGSAddNKLeIterFour : G (s + n * k) ≤ G^[4] s := hGSAddNKLeIterTwo.trans (mono (by norm_num))
   have hsLeIterFour : s ≤ G^[4] s := hs0.trans (mono (by norm_num))
-  have hcFour : c ≤ G^[4] s := hc.trans (hs0.trans (mono (by norm_num)))
+  have hCLeIterFour : c ≤ G^[4] s := hc.trans (hs0.trans (mono (by norm_num)))
   have hTwoLeBaseFour : 2 ≤ a + G^[4] s + 2 := by omega
   have r1 : 1 ≤ (a + G^[4] s + 2) ^ 0 := by simp
-  have hIterBound4 := succ_le_shifted_iterate (a := a) hAddLeIterFour
-  have exponentR := le_shifted_iterate_pow_one_of_le_iterate2 (a := a) hNFourth
-  have hTLower2 : G (G (s + n * k) + (s + a)) + N + (s + a + 1) ^ 4 + G (s + n * k) +
+  have hAuxPower2 := succ_le_shifted_iterate (a := a) hSAddALeIterFour
+  have hSeventhPowerBound2 := le_shifted_iterate_pow_one_of_le_iterate2 (a := a) hNLeIterFour
+  have hLargeSumLeIterFive : G (G (s + n * k) + (s + a)) + N + (s + a + 1) ^ 4 + G (s + n * k) +
       8 * (s + a + 1) ^ 2 ≤ G^[5] s :=
     le_iterate_succ_of_le_pow hG 4 (by norm_num) (add_le_pow_max_succ3 hTwoLeBaseFour (add_le_pow_max_succ3 hTwoLeBaseFour (add_le_pow_max_succ3 hTwoLeBaseFour
-      (add_le_pow_max_succ3 hTwoLeBaseFour (le_shifted_iterate_pow_one_of_le_iterate2 hGSumLeIterFour) exponentR) (pow_le_pow_mul_of_le hIterBound4 4)) (le_shifted_iterate_pow_one_of_le_iterate2 hGAddLeIterFour))
-      (mul_le_pow_add_of_le_pow3 eight_le_shifted_iterate_cube (pow_le_pow_mul_of_le hIterBound4 2)))
-  have hSizeLeIterFive : c + 3 + (4 * N + 1) * s + 1 ≤ G^[5] s :=
-    le_iterate_succ_of_le_pow hG 4 (by norm_num) (add_le_pow_max_succ3 hTwoLeBaseFour (add_le_pow_max_succ3 hTwoLeBaseFour (add_le_pow_max_succ3 hTwoLeBaseFour (le_shifted_iterate_pow_one_of_le_iterate2 hcFour)
+      (add_le_pow_max_succ3 hTwoLeBaseFour (le_shifted_iterate_pow_one_of_le_iterate2 hNestedGLeIterFour) hSeventhPowerBound2) (pow_le_pow_mul_of_le hAuxPower2 4)) (le_shifted_iterate_pow_one_of_le_iterate2 hGSAddNKLeIterFour))
+      (mul_le_pow_add_of_le_pow3 eight_le_shifted_iterate_cube (pow_le_pow_mul_of_le hAuxPower2 2)))
+  have hLinearSumLeIterFive : c + 3 + (4 * N + 1) * s + 1 ≤ G^[5] s :=
+    le_iterate_succ_of_le_pow hG 4 (by norm_num) (add_le_pow_max_succ3 hTwoLeBaseFour (add_le_pow_max_succ3 hTwoLeBaseFour (add_le_pow_max_succ3 hTwoLeBaseFour (le_shifted_iterate_pow_one_of_le_iterate2 hCLeIterFour)
       (four_le_shifted_iterate_sq (by norm_num))) (mul_le_pow_add_of_le_pow3 (add_le_pow_max_succ3 hTwoLeBaseFour
-        (mul_le_pow_add_of_le_pow3 (four_le_shifted_iterate_sq (by norm_num)) exponentR) r1) (le_shifted_iterate_pow_one_of_le_iterate2 hsLeIterFour))) r1)
-  have hGrowthAux8 := growth_le_iterate_succ_of_le_iterate2 hG hTLower2
-  have hSizeLeIterSix : c + 3 + (4 * N + 1) * s + 1 ≤ G^[6] s := hSizeLeIterFive.trans (mono (by norm_num))
-  have h7 := le_iterate_succ_of_le_pow hG 6 (by norm_num) (add_le_pow_max_succ3 (by omega) (le_shifted_iterate_pow_one_of_le_iterate2 hGrowthAux8) (le_shifted_iterate_pow_one_of_le_iterate2 hSizeLeIterSix))
+        (mul_le_pow_add_of_le_pow3 (four_le_shifted_iterate_sq (by norm_num)) hSeventhPowerBound2) r1) (le_shifted_iterate_pow_one_of_le_iterate2 hsLeIterFour))) r1)
+  have hGLargeSumLeIterSix := growth_le_iterate_succ_of_le_iterate2 hG hLargeSumLeIterFive
+  have hLinearSumLeIterSix : c + 3 + (4 * N + 1) * s + 1 ≤ G^[6] s := hLinearSumLeIterFive.trans (mono (by norm_num))
+  have h7 := le_iterate_succ_of_le_pow hG 6 (by norm_num) (add_le_pow_max_succ3 (by omega) (le_shifted_iterate_pow_one_of_le_iterate2 hGLargeSumLeIterSix) (le_shifted_iterate_pow_one_of_le_iterate2 hLinearSumLeIterSix))
   exact (h7.trans (mono (by norm_num : 7 ≤ 9))).trans (hS.2 s)
 
 end ArithmeticCore.UniformExplicitBoundsForm

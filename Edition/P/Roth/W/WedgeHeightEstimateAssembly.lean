@@ -140,7 +140,8 @@ theorem wedge_height_bound_reduction : WedgeHeightBoundReduction := by
   set sumLogLam := ∑ i, Real.log (lam i) with hSumIdentity2
   have hMk := hM n R d K hd L h₁ hL hh₁ T fI fF hFApplied a b x lam hAntitone7
   rw [Real.log_prod (s := Finset.univ) (f := lam) (fun i _ => (hLamPos i).ne')] at hMk
-  have hSumLogBound : (d : ℝ) * sumLogLam + placeWeightSum (LocalFormMatrices.ofPlacewiseRows L T fI fF) a b ≤ C₃ n R d * discriminantHeight K h₁ :=
+  have hSumLogBound : (d : ℝ) * sumLogLam + placeWeightSum (LocalFormMatrices.ofPlacewiseRows L T fI fF) a b ≤
+      C₃ n R d * discriminantHeight K h₁ :=
     (abs_le.mp hMk).2
   have hSumLogLamLe : sumLogLam ≤ R * h + S₀ + C₃ n R d * discriminantHeight K h₁ := by
     have h2 : (C₃ n R d : ℝ) * discriminantHeight K h₁ ≤ d * (C₃ n R d * discriminantHeight K h₁) :=
@@ -538,7 +539,8 @@ theorem wedge_height_bound_reduction : WedgeHeightBoundReduction := by
         simp only [hX, discriminantHeight]
         linarith
       linarith
-    calc (auxConst : ℝ) * matrixLogBound T (integralCompoundMatrixFamily L hLIntegral (n - k)) ≤ auxConst * (2 * ((n.factorial : ℝ) + 1) * X) :=
+    calc (auxConst : ℝ) * matrixLogBound T (integralCompoundMatrixFamily L hLIntegral (n - k)) ≤ auxConst *
+        (2 * ((n.factorial : ℝ) + 1) * X) :=
           mul_le_mul_of_nonneg_left hFactBound hAuxConstNonneg
       _ = 2 * (((n.factorial : ℝ) + 1) * auxConst) * X := by ring
       _ ≤ 2 * gBound * X := by

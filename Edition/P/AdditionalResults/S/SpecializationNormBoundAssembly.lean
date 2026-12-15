@@ -45,28 +45,28 @@ theorem valuation_aeval_int_le_one2 {F : Type} [Field F] [NumberField F] (w : He
     rw [map_mul, aeval_X, Valuation.map_mul]
     exact mul_le_one' hp (hx i)
 
-theorem inverse_shear_bind_shear (hBaseE : ShearProperties) (j : Fin 10) (c : Fin 10 → ℕ) (P : TenVarPoly) :
-    bind₁ (inverseShearMatrix2 j c) (bind₁ (shearMatrix j c) P) = P :=
+theorem inverse_shear_bind_shear (hBaseE : ShearPreservesBounds) (j : Fin 10) (c : Fin 10 → ℕ) (P : TenVarPoly) :
+    bind₁ (shearInverse2 j c) (bind₁ (shearMap j c) P) = P :=
   (hBaseE 10 j c (Finset.univ.sup c) (fun i => Finset.le_sup (Finset.mem_univ i)) P).2.2.2.2.2.1
 
-theorem shear_bind_inverse_shear (hBaseE : ShearProperties) (j : Fin 10) (c : Fin 10 → ℕ) (P : TenVarPoly) :
-    bind₁ (shearMatrix j c) (bind₁ (inverseShearMatrix2 j c) P) = P :=
+theorem shear_bind_inverse_shear (hBaseE : ShearPreservesBounds) (j : Fin 10) (c : Fin 10 → ℕ) (P : TenVarPoly) :
+    bind₁ (shearMap j c) (bind₁ (shearInverse2 j c) P) = P :=
   (hBaseE 10 j c (Finset.univ.sup c) (fun i => Finset.le_sup (Finset.mem_univ i)) P).2.2.2.2.1
 
-theorem aeval_inverse_shear_bind_shear (hBaseE : ShearProperties) {R : Type} [CommRing R] (η : Fin 10 → R) (j : Fin 10)
+theorem aeval_inverse_shear_bind_shear (hBaseE : ShearPreservesBounds) {R : Type} [CommRing R] (η : Fin 10 → R) (j : Fin 10)
     (c : Fin 10 → ℕ) (P : TenVarPoly) :
-    aeval (fun i => aeval η (inverseShearMatrix2 j c i)) (bind₁ (shearMatrix j c) P) = aeval η P := by
-  have h := aeval_bind₁ η (inverseShearMatrix2 j c) (bind₁ (shearMatrix j c) P)
+    aeval (fun i => aeval η (shearInverse2 j c i)) (bind₁ (shearMap j c) P) = aeval η P := by
+  have h := aeval_bind₁ η (shearInverse2 j c) (bind₁ (shearMap j c) P)
   rw [inverse_shear_bind_shear hBaseE] at h
   exact h.symm
 
 theorem aeval_bind_inverse_shear {R : Type} [CommRing R] (η : Fin 10 → R) (j : Fin 10)
     (c : Fin 10 → ℕ) (P : TenVarPoly) :
-    aeval η (bind₁ (inverseShearMatrix2 j c) P) = aeval (fun i => aeval η (inverseShearMatrix2 j c i)) P :=
-  aeval_bind₁ η (inverseShearMatrix2 j c) P
+    aeval η (bind₁ (shearInverse2 j c) P) = aeval (fun i => aeval η (shearInverse2 j c i)) P :=
+  aeval_bind₁ η (shearInverse2 j c) P
 
 theorem transfer {F : Type} [Field F] [CharZero F] {ValuedField : Type} [Field ValuedField] [CharZero ValuedField]
-    {z δ : ℕ} {ξ : Fin 10 → F} {m : Fin 10 → TenVarPoly} {η : Fin 10 → ValuedField} (hG : universalWittCertificateTransfer z δ ξ m η)
+    {z δ : ℕ} {ξ : Fin 10 → F} {m : Fin 10 → TenVarPoly} {η : Fin 10 → ValuedField} (hG : IsGenericModel z δ ξ m η)
     (P : TenVarPoly) (hP : aeval η P = 0) : aeval ξ P = 0 := by
   have h := hG.2.2.2.2.2.2 (MvPolynomial.map (algebraMap ℤ ℚ) P)
     (by rw [MvPolynomial.aeval_map_algebraMap]; exact hP)
@@ -77,13 +77,13 @@ theorem eval_map_aeval_eq_aeval_eval {R : Type} [CommRing R] (η : Fin 10 → R)
   rw [Polynomial.eval_map]
   exact Polynomial.eval₂_hom (ev η) u
 
-theorem homogenize_aeval {R : Type} [CommRing R] (weightAt : Polynomial TenVarPoly) (η : Fin 10 → R) (U V : TenVarPoly) :
-    homogenize13 weightAt η (aeval η U) (aeval η V) =
+theorem homogenizedEval_aeval {R : Type} [CommRing R] (weightAt : Polynomial TenVarPoly) (η : Fin 10 → R) (U V : TenVarPoly) :
+    homogenizedEval5 weightAt η (aeval η U) (aeval η V) =
       aeval η (∑ n ∈ Finset.range (weightAt.natDegree + 1),
         weightAt.coeff n * U ^ n * V ^ (weightAt.natDegree - n)) := by
-  simp [homogenize13, ev, map_sum, map_mul, map_pow]
+  simp [homogenizedEval5, ev, map_sum, map_mul, map_pow]
 
-theorem valuation_le_one2 {F : Type} [Field F] [NumberField F] (w : HeightOneSpectrum (𝓞 F)) (y q : Fin 5 → F)
+theorem valuation_jInvariant_le_one {F : Type} [Field F] [NumberField F] (w : HeightOneSpectrum (𝓞 F)) (y q : Fin 5 → F)
     (hy : ∀ i, w.valuation F (y i) ≤ 1) (hq : ∀ i, w.valuation F (q i) ≤ 1) :
     ∀ i, w.valuation F (jInvariantFromQR y q i) ≤ 1 := by
   have key : ∀ i : Fin (5 + 5), w.valuation F (Fin.append y q i) ≤ 1 := by
@@ -94,23 +94,23 @@ theorem valuation_le_one2 {F : Type} [Field F] [NumberField F] (w : HeightOneSpe
   exact key
 
 theorem recover_coordinates_of_linear_pair {F : Type} [Field F] {δ : ℕ} {lam mu : Fin 10 → TenVarPoly} (hLP : IsBoundedLinearCoordChange δ lam mu)
-    (ξ x : Fin 10 → F) (hLamBound : ∀ i, aeval ξ (lam i) = x i) : ∀ i, ξ i = aeval x (mu i) := by
+    (ξ x : Fin 10 → F) (hInverse7 : ∀ i, aeval ξ (lam i) = x i) : ∀ i, ξ i = aeval x (mu i) := by
   intro i
   have h := congrArg (aeval ξ) (hLP.2.2.1 i)
   rw [aeval_X, aeval_bind₁] at h
-  rw [show (fun j => aeval ξ (lam j)) = x from funext hLamBound] at h
+  rw [show (fun j => aeval ξ (lam j)) = x from funext hInverse7] at h
   exact h.symm
 
-theorem eventually_mul_log_pow_le_lambda {F : Type} [Field F] (ξ x : Fin 10 → F) (lam : Fin 10 → TenVarPoly)
-    (hLamBound : ∀ i, aeval ξ (lam i) = x i) (P : TenVarPoly) : aeval ξ (bind₁ lam P) = aeval x P := by
-  rw [aeval_bind₁, show (fun j => aeval ξ (lam j)) = x from funext hLamBound]
+theorem aeval_bind_eq {F : Type} [Field F] (ξ x : Fin 10 → F) (lam : Fin 10 → TenVarPoly)
+    (hInverse7 : ∀ i, aeval ξ (lam i) = x i) (P : TenVarPoly) : aeval ξ (bind₁ lam P) = aeval x P := by
+  rw [aeval_bind₁, show (fun j => aeval ξ (lam j)) = x from funext hInverse7]
 
 theorem aeval_first_coordinate_difference2 {F : Type} [Field F] (y q : Fin 5 → F) : aeval (jInvariantFromQR y q) firstCoordinateDifference = q 0 - y 0 := by
-  simp only [firstCoordinateDifference, secondBlockVariable, coordinateVariable, map_sub, aeval_X, jInvariantFromQR, Fin.append_left, Fin.append_right]
+  simp only [firstCoordinateDifference, secondBlockVariable, firstBlockVariable, map_sub, aeval_X, jInvariantFromQR, Fin.append_left, Fin.append_right]
 
 theorem difference_eq_aeval_substitution {ValuedField : Type} [Field ValuedField] [CharZero ValuedField] (lam : Fin 10 → TenVarPoly) (η : Fin 10 → ValuedField) :
     firstCoordGap lam η = aeval η (bind₁ lam firstCoordinateDifference) := by
-  simp [firstCoordGap, secondBlockPoint, selectedMultiplicity, firstCoordinateDifference, secondBlockVariable, coordinateVariable]
+  simp [firstCoordGap, secondBlockPoint, firstHalfEval, firstCoordinateDifference, secondBlockVariable, firstBlockVariable]
 
 theorem holds_after_forward_step_mono {F : Type} [Field F] [NumberField F] (y : Fin 5 → F) (M M' : ℕ) (h : M ≤ M')
     (hL : Core.holdsAfterForwardStep y M) : Core.holdsAfterForwardStep y M' := by
@@ -119,8 +119,8 @@ theorem holds_after_forward_step_mono {F : Type} [Field F] [NumberField F] (y : 
   exact ⟨G, hG, hLe.trans h, hD⟩
 
 theorem shear_vars_subset (j : Fin 10) (c : Fin 10 → ℕ) (i : Fin 10) :
-    (shearMatrix j c i).vars ⊆ {i, j} := by
-  unfold shearMatrix
+    (shearMap j c i).vars ⊆ {i, j} := by
+  unfold shearMap
   split_ifs
   · refine (vars_add_subset _ _).trans ?_
     intro a ha
@@ -135,8 +135,8 @@ theorem shear_vars_subset (j : Fin 10) (c : Fin 10 → ℕ) (i : Fin 10) :
     simp [Finset.mem_singleton.mp ha]
 
 theorem inverse_shear_vars_subset (j : Fin 10) (c : Fin 10 → ℕ) (i : Fin 10) :
-    (inverseShearMatrix2 j c i).vars ⊆ {i, j} := by
-  unfold inverseShearMatrix2
+    (shearInverse2 j c i).vars ⊆ {i, j} := by
+  unfold shearInverse2
   split_ifs
   · intro a ha
     have hs : (X i - C (c i : ℤ) * X j : TenVarPoly).vars ⊆ (X i : TenVarPoly).vars ∪ (C (c i : ℤ) * X j : TenVarPoly).vars :=
@@ -189,13 +189,13 @@ theorem delta_pow_le_core_bound (K δ e : ℕ) (hK : 1 ≤ K) (hδ : δ ≤ K ^ 
     _ ≤ K ^ (50000 ^ 10 * 50000) := Nat.pow_le_pow_right hK (Nat.mul_le_mul_left _ he)
     _ = K ^ (50000 ^ 11) := by rw [← pow_succ]
 
-theorem two_mul_two_pow_le (δ a : ℕ) (hδ : 2 ≤ δ) : 2 * δ ^ a ≤ δ ^ (a + 1) := by
+theorem two_mul_pow_le_pow_succ (δ a : ℕ) (hδ : 2 ≤ δ) : 2 * δ ^ a ≤ δ ^ (a + 1) := by
   rw [pow_succ, mul_comm]
   exact Nat.mul_le_mul_left _ hδ
 
-theorem log_integer_le_height_term_add_bound (I H d width4 : ℝ) (n0 : ℤ) (E M : ℕ) (hI : I ≤ Real.log |(n0 : ℝ)|)
+theorem log_integer_le_height_term_add_bound (I H d IsKernelWeight : ℝ) (n0 : ℤ) (E M : ℕ) (hI : I ≤ Real.log |(n0 : ℝ)|)
     (hn : n0.natAbs ≤ 2 ^ E) (hE : E ≤ M) (hnNonneg : n0 ≠ 0) (hH : 0 ≤ H) (hd : 0 < d)
-    (hK : 0 < width4) : I ≤ H / d / width4 + M := by
+    (hK : 0 < IsKernelWeight) : I ≤ H / d / IsKernelWeight + M := by
   have h1 : (1 : ℝ) ≤ (n0.natAbs : ℝ) := by exact_mod_cast Int.natAbs_pos.mpr hnNonneg
   have h2 : Real.log |(n0 : ℝ)| = Real.log (n0.natAbs : ℝ) := by
     rw [Nat.cast_natAbs, Int.cast_abs]
@@ -203,7 +203,7 @@ theorem log_integer_le_height_term_add_bound (I H d width4 : ℝ) (n0 : ℤ) (E 
     Real.log_le_log (by linarith) (by exact_mod_cast hn)
   have h4 := log_two_pow_le E
   have h5 : (E : ℝ) ≤ M := by exact_mod_cast hE
-  have hRatioNonneg : 0 ≤ H / d / width4 := div_nonneg (div_nonneg hH hd.le) hK.le
+  have hRatioNonneg : 0 ≤ H / d / IsKernelWeight := div_nonneg (div_nonneg hH hd.le) hK.le
   linarith
 
 end
@@ -216,9 +216,9 @@ open MvPolynomial NumberField IsDedekindDomain CyclicIsogenyBounds.G CyclicIsoge
 
 attribute [local irreducible] CyclicIsogenyBounds.Core.towerBound4
 
-theorem assemble_specialization_norm_bounds (hFirst10 : GenericModelExists) (hSecond6 : GenericModelShearTransfer) (hThird5 : DualDerivationsExistUnique) (hFourth5 : GenericNonvanishing) (hFifth2 : HeightBoundFromDerivations) (hSContains : PureShimura2)
-    (hLR : BoundedDifferenceRelation) (hContTheta : ShearWithNonzeroDerivative) (exists_nonzero_iterate : CyclicIsogenyBounds.M.UniqueDerivativeDecomposition) (hMFourth2 : CyclicIsogenyBounds.M.hwLe) (hFiveLeM : CyclicIsogenyBounds.M.keyEstimate)
-    (hX1 : boundConstant) (hX2 : hTwoLeX2) (hCubeMono : hXLe2) (hCubeAux4 : WittHenselTaylorTailBound) (hCubeBound10 : EliminationPolynomialAdicBound) (hSixth3 : BoundedKernelTestConstruction) : SpecializationNormBounds := by
+theorem assemble_specialization_norm_bounds (hFirst10 : GenericModelExists) (hSecond6 : GenericModelShearTransfer) (hThird5 : DualDerivationsExistUnique) (hFourth5 : GenericNonvanishing) (hFifth2 : HeightBoundFromDerivations) (hAuxBound26 : PureShimura2)
+    (hLR : BoundedDifferenceRelation) (hContTheta : ShearWithNonzeroDerivative) (exists_nonzero_iterate : CyclicIsogenyBounds.M.UniqueDerivativeDecomposition) (hIsogeny : CyclicIsogenyBounds.M.hwLe) (hFiveLeM : CyclicIsogenyBounds.M.keyEstimate)
+    (hX1 : boundConstant) (hX2 : hTwoLeX2) (hLeading3 : EliminationStatement2) (hCubeAux4 : WittHenselTaylorTailBound) (hCubeBound10 : EliminationPolynomialAdicBound) (hSixth3 : BoundedKernelTestConstruction) : HeightBoundStatement3 := by
   intro F _ _ y q hy hq ht K hK z δ ξ lam mu m hKLeDelta hDeltaUpper hS hNonvanish hlm hm
   classical
   have hBaseE := CyclicIsogenyBounds.E.noetherian_points
@@ -228,7 +228,7 @@ theorem assemble_specialization_norm_bounds (hFirst10 : GenericModelExists) (hSe
   have hPowLeBound : ∀ e, e ≤ 50000 → δ ^ e ≤ Core.towerBound4 K := fun e he =>
     SpecializationNorm.delta_pow_le_core_bound K δ e hK1 hDeltaUpper he
   have hPowMono : ∀ a b : ℕ, a ≤ b → δ ^ a ≤ δ ^ b := fun a b h => Nat.pow_le_pow_right (by omega) h
-  have hTwoPowLe : ∀ a : ℕ, 2 * δ ^ a ≤ δ ^ (a + 1) := fun a => SpecializationNorm.two_mul_two_pow_le δ a (by omega)
+  have hTwoPowLe : ∀ a : ℕ, 2 * δ ^ a ≤ δ ^ (a + 1) := fun a => SpecializationNorm.two_mul_pow_le_pow_succ δ a (by omega)
   have hRankPos : (0 : ℝ) < (Module.finrank ℚ F : ℝ) := Nat.cast_pos.mpr Module.finrank_pos
   have hKPos : (0 : ℝ) < (K : ℝ) := by exact_mod_cast (show 0 < K by omega)
   have hLogHeightNonneg : 0 ≤ Height.logHeight (Core.jointHeightCoordinates y q) := logHeight_nonneg _
@@ -237,28 +237,28 @@ theorem assemble_specialization_norm_bounds (hFirst10 : GenericModelExists) (hSe
       (∀ i, w.valuation F (q i) ≤ 1) → ∀ i, w.valuation F (ξ i) ≤ 1 := by
     intro w hy' hq' i
     rw [hXiEval i]
-    exact SpecializationNorm.valuation_aeval_int_le_one2 w _ (SpecializationNorm.valuation_le_one2 w y q hy' hq') _
+    exact SpecializationNorm.valuation_aeval_int_le_one2 w _ (SpecializationNorm.valuation_jInvariant_le_one w y q hy' hq') _
   have hBindEval : aeval ξ (bind₁ lam firstCoordinateDifference) = q 0 - y 0 := by
-    rw [SpecializationNorm.eventually_mul_log_pow_le_lambda ξ (jInvariantFromQR y q) lam hS.2.2.1, SpecializationNorm.aeval_first_coordinate_difference2]
+    rw [SpecializationNorm.aeval_bind_eq ξ (jInvariantFromQR y q) lam hS.2.2.1, SpecializationNorm.aeval_first_coordinate_difference2]
   obtain ⟨ValuedField, _, _, η, hη⟩ := hFirst10 F (jInvariantFromQR y q) z δ ξ lam mu m hδ hS
   obtain ⟨hResult5, hCoeffEq14, hDegBound10, hLamEta, hEtaSpec, -⟩ := hFourth5 F y q hy hq ht z δ ξ lam mu m hδ hS hNonvanish ValuedField η hη
-  have hDerivUnique2 : ∀ i : Fin 10, i.val < z → ∃! d : Derivation ℚ ValuedField ValuedField, IsDualDerivationFamily z η d i :=
+  have hDerivUnique2 : ∀ i : Fin 10, i.val < z → ∃! d : Derivation ℚ ValuedField ValuedField, IsDualDerivationOn z η d i :=
     hThird5 F ValuedField z δ ξ m η hη
   let d : Fin 10 → Derivation ℚ ValuedField ValuedField := fun i =>
     if h : i.val < z then (hDerivUnique2 i h).exists.choose else 0
-  have hd : ∀ i : Fin 10, i.val < z → IsDualDerivationFamily z η (d i) i := by
+  have hd : ∀ i : Fin 10, i.val < z → IsDualDerivationOn z η (d i) i := by
     intro i h
     simp only [d, dif_pos h]
     exact (hDerivUnique2 i h).exists.choose_spec
-  by_cases hCases : ∀ i : Fin 10, i.val < z → d i (selectedMultiplicity lam η 0) = 0
+  by_cases hZeroCoords2 : ∀ i : Fin 10, i.val < z → d i (firstHalfEval lam η 0) = 0
   · left
-    have h := hFifth2 F y q z δ ξ lam mu m ValuedField η d hδ hS hη hd hCases
-    have hΘ : signedCoordinateSum δ ≤ Core.towerBound4 K := by
-      unfold signedCoordinateSum
+    have h := hFifth2 F y q z δ ξ lam mu m ValuedField η d hδ hS hη hd hZeroCoords2
+    have hΘ : degreeBound22 δ ≤ Core.towerBound4 K := by
+      unfold degreeBound22
       exact hPowLeBound 20000 (by norm_num)
     exact h.trans (by exact_mod_cast hΘ)
-  push Not at hCases
-  obtain ⟨i0, hi0, hIndexSpec3⟩ := hCases
+  push Not at hZeroCoords2
+  obtain ⟨i0, hi0, hIndexSpec3⟩ := hZeroCoords2
   have hzLeTen : z ≤ 10 := hS.1
   have hOneLeZ : 1 ≤ z := by omega
   let w : Fin 10 := ⟨z - 1, by omega⟩
@@ -295,53 +295,53 @@ theorem assemble_specialization_norm_bounds (hFirst10 : GenericModelExists) (hSe
       hLogHeightNonneg hRankPos hKPos
 
   have hCoeffDegPos : 0 < (N.coeff 0).totalDegree := Nat.pos_of_ne_zero hc0
-  obtain ⟨c1, hc1Spec, -, hShearDeg, hShearSpec2⟩ := hContTheta F z δ ξ m ValuedField η hη w hw (selectedMultiplicity lam η 0) d hd
+  obtain ⟨c1, hc1Spec, -, hShearDeg, hShearSpec2⟩ := hContTheta F z δ ξ m ValuedField η hη w hw (firstHalfEval lam η 0) d hd
     ⟨i0, hi0, hIndexSpec3⟩ (N.coeff 0) (hContN 0).1 hCoeffDegPos
   have hc1 : ∀ i, c1 i ≤ δ ^ 14 + 1 := fun i => (hc1Spec i).trans (by have := (hContN 0).2.1; omega)
   let xiNew := inverseShearPoint w c1 ξ
   let lamNew := shearPolynomialFamily w c1 lam
   let abs_mu_le_one := composeInverseShear w c1 mu
   let m1 := shearPolynomialFamily w c1 m
-  let etaNew : Fin 10 → ValuedField := fun i => aeval η (inverseShearMatrix2 w c1 i)
-  have hS1 : isRegularAtPoint (jInvariantFromQR y q) z δ xiNew lamNew abs_mu_le_one m1 :=
-    (hSContains F (jInvariantFromQR y q) z δ ξ lam mu m hδ hS hlm hm w w c1 0 hwz hwz hc1 (fun _ => Nat.zero_le _)).1
+  let etaNew : Fin 10 → ValuedField := fun i => aeval η (shearInverse2 w c1 i)
+  have hS1 : IsEliminationSetup (jInvariantFromQR y q) z δ xiNew lamNew abs_mu_le_one m1 :=
+    (hAuxBound26 F (jInvariantFromQR y q) z δ ξ lam mu m hδ hS hlm hm w w c1 0 hwz hwz hc1 (fun _ => Nat.zero_le _)).1
   have hXiEval2 : ∀ i, aeval xiNew (lamNew i) = jInvariantFromQR y q i := hS1.2.2.1
-  have hXiSpec : universalWittCertificateTransfer z δ xiNew m1 etaNew := hSecond6 F ValuedField z δ ξ m η w c1 hwz hη
-  have hEvalBind : ∀ P : TenVarPoly, aeval etaNew (bind₁ (shearMatrix w c1) P) = aeval η P := fun P =>
+  have hXiSpec : IsGenericModel z δ xiNew m1 etaNew := hSecond6 F ValuedField z δ ξ m η w c1 hwz hη
+  have hEvalBind : ∀ P : TenVarPoly, aeval etaNew (bind₁ (shearMap w c1) P) = aeval η P := fun P =>
     SpecializationNorm.aeval_inverse_shear_bind_shear hBaseE η w c1 P
-  have hShearEval : ∀ P : TenVarPoly, aeval xiNew (bind₁ (shearMatrix w c1) P) = aeval ξ P := fun P =>
+  have hShearEval : ∀ P : TenVarPoly, aeval xiNew (bind₁ (shearMap w c1) P) = aeval ξ P := fun P =>
     SpecializationNorm.aeval_inverse_shear_bind_shear hBaseE ξ w c1 P
-  have hy1 : selectedMultiplicity lamNew etaNew = selectedMultiplicity lam η := funext fun i => hEvalBind _
+  have hy1 : firstHalfEval lamNew etaNew = firstHalfEval lam η := funext fun i => hEvalBind _
   have hLamEtaEq : secondBlockPoint lamNew etaNew = secondBlockPoint lam η := funext fun i => hEvalBind _
   have hGapEq : firstCoordGap lamNew etaNew = firstCoordGap lam η := by simp only [firstCoordGap, hy1, hLamEtaEq]
-  have hDerivUnique : ∀ i : Fin 10, i.val < z → ∃! d : Derivation ℚ ValuedField ValuedField, IsDualDerivationFamily z etaNew d i :=
+  have hDerivUnique : ∀ i : Fin 10, i.val < z → ∃! d : Derivation ℚ ValuedField ValuedField, IsDualDerivationOn z etaNew d i :=
     hThird5 F ValuedField z δ xiNew m1 etaNew hXiSpec
   let d1 : Fin 10 → Derivation ℚ ValuedField ValuedField := fun i =>
     if h : i.val < z then (hDerivUnique i h).exists.choose else 0
-  have hDerivNew : ∀ i : Fin 10, i.val < z → IsDualDerivationFamily z etaNew (d1 i) i := by
+  have hDerivNew : ∀ i : Fin 10, i.val < z → IsDualDerivationOn z etaNew (d1 i) i := by
     intro i h
     simp only [d1, dif_pos h]
     exact (hDerivUnique i h).exists.choose_spec
-  have hDerivNeZero2 : d1 w (selectedMultiplicity lamNew etaNew 0) ≠ 0 := by
+  have hDerivNeZero2 : d1 w (firstHalfEval lamNew etaNew 0) ≠ 0 := by
     rw [hy1]
     exact hShearSpec2 (d1 w) (hDerivNew w hwz)
-  by_cases imported_bound_spec : ∀ i : Fin 10, i.val < z → CyclicIsogenyBounds.M.IsUltrametricNorm (d1 i) (selectedMultiplicity lamNew etaNew) 0
+  by_cases hEvalZero34 : ∀ i : Fin 10, i.val < z → CyclicIsogenyBounds.M.DerivationCoordinateFormula (d1 i) (firstHalfEval lamNew etaNew) 0
   · right; left
     exact SpecializationNorm.holds_after_forward_step_mono y _ _ (hPowLeBound 14 (by norm_num))
-      (hMFourth2 F y q hy hq ht z δ xiNew lamNew abs_mu_le_one m1 hδ hOneLeZ hS1 ValuedField etaNew d1 hXiSpec (by rw [hy1]; exact hResult5)
-        hDerivNew w hw hDerivNeZero2 imported_bound_spec)
-  push Not at imported_bound_spec
-  obtain ⟨indexOne, hi1, hIndexBound10⟩ := imported_bound_spec
-  obtain ⟨n, hn, -⟩ := exists_nonzero_iterate ValuedField (d1 indexOne) (selectedMultiplicity lamNew etaNew) (by rw [hy1]; exact hLamEta)
+      (hIsogeny F y q hy hq ht z δ xiNew lamNew abs_mu_le_one m1 hδ hOneLeZ hS1 ValuedField etaNew d1 hXiSpec (by rw [hy1]; exact hResult5)
+        hDerivNew w hw hDerivNeZero2 hEvalZero34)
+  push Not at hEvalZero34
+  obtain ⟨indexOne, hi1, hIndexBound10⟩ := hEvalZero34
+  obtain ⟨n, hn, -⟩ := exists_nonzero_iterate ValuedField (d1 indexOne) (firstHalfEval lamNew etaNew) (by rw [hy1]; exact hLamEta)
   obtain ⟨n', hn', -⟩ := exists_nonzero_iterate ValuedField (d1 indexOne) (secondBlockPoint lamNew etaNew) (by rw [hLamEtaEq]; exact hEtaSpec)
   have hnn : n ≠ 0 := by
     rintro rfl
     exact hIndexBound10 hn
   have hAuxResult3 := hFiveLeM F y q hy hq ht z δ xiNew lamNew abs_mu_le_one m1 hδ hOneLeZ hS1 ValuedField etaNew d1 hXiSpec
     ⟨by rw [hy1]; exact hResult5, by rw [hLamEtaEq]; exact hCoeffEq14⟩ hDerivNew w hw hDerivNeZero2 indexOne hi1 n n' hn hn' hnn
-  let shearHom : TenVarPoly →+* TenVarPoly := (bind₁ (shearMatrix w c1)).toRingHom
+  let shearHom : TenVarPoly →+* TenVarPoly := (bind₁ (shearMap w c1)).toRingHom
   let N' := N.map shearHom
-  have hCoeffMap : ∀ i, N'.coeff i = bind₁ (shearMatrix w c1) (N.coeff i) := fun i => Polynomial.coeff_map _ _
+  have hCoeffMap : ∀ i, N'.coeff i = bind₁ (shearMap w c1) (N.coeff i) := fun i => Polynomial.coeff_map _ _
   have hDegBound := fun H => hBaseE 10 w c1 (δ ^ 14 + 1) hc1 H
   have hCoeffDeg2 : ∀ i, (N'.coeff i).totalDegree ≤ δ ^ 14 := fun i => by
     rw [hCoeffMap, (hDegBound _).1]
@@ -357,7 +357,7 @@ theorem assemble_specialization_norm_bounds (hFirst10 : GenericModelExists) (hSe
   have hCoeffVars : ∀ i, (N'.coeff i).vars ⊆ lowerIndexFinset z := fun i => by
     rw [hCoeffMap]
     exact SpecializationNorm.bind_vars_subset_initial_segment _ z w hwz (SpecializationNorm.shear_vars_subset w c1) _ (hContN i).1
-  have hLeadCoeff2 : IsLeadOutput w (N'.coeff 0) := by
+  have hLeadCoeff2 : IsLeadingNonconstant w (N'.coeff 0) := by
     rw [hCoeffMap]
     exact hShearDeg
   have hNatDegLe2 : N'.natDegree ≤ eliminationOrder δ := Polynomial.natDegree_map_le.trans hNatDeg
@@ -381,16 +381,16 @@ theorem assemble_specialization_norm_bounds (hFirst10 : GenericModelExists) (hSe
     (Finset.single_le_sum (f := fun n => mvPolynomialCoeffNorm (weightAt.coeff n)) (fun n _ => Nat.zero_le _)
       (Finset.self_mem_range_succ weightAt.natDegree)).trans hPolySpec2
   obtain ⟨α, β', hValAlpha, hValBeta, hAlphaMem, hBetaMem, hDegAlpha, hBetaDeg, hFamilySpec, hNormPos, hBetaMemSet, hBezout6⟩ :=
-    hCubeMono z δ w hw hδ (N'.coeff 0) weightAt.leadingCoeff hLeadCoeff2 (hCoeffDeg2 0) (hCoeffHeight5 0) (hPSpec _) hLeadDeg2
+    hLeading3 z δ w hw hδ (N'.coeff 0) weightAt.leadingCoeff hLeadCoeff2 (hCoeffDeg2 0) (hCoeffHeight5 0) (hPSpec _) hLeadDeg2
       hLeadHeight hcop
-  have hResultant : homogenize13 weightAt xiNew ((q 0 - y 0) ^ finalDegreeBound δ) (aeval (jInvariantFromQR y q) (combinedTaylorRemainder (finalDegreeBound δ) c)) = 0 := by
+  have hResultant : homogenizedEval5 weightAt xiNew ((q 0 - y 0) ^ finalDegreeBound δ) (aeval (jInvariantFromQR y q) (combinedTaylorRemainder (finalDegreeBound δ) c)) = 0 := by
     have e1 : (q 0 - y 0) ^ finalDegreeBound δ = aeval xiNew ((bind₁ lamNew firstCoordinateDifference) ^ finalDegreeBound δ) := by
-      rw [map_pow, SpecializationNorm.eventually_mul_log_pow_le_lambda xiNew _ lamNew hXiEval2, SpecializationNorm.aeval_first_coordinate_difference2]
+      rw [map_pow, SpecializationNorm.aeval_bind_eq xiNew _ lamNew hXiEval2, SpecializationNorm.aeval_first_coordinate_difference2]
     have e2 : aeval (jInvariantFromQR y q) (combinedTaylorRemainder (finalDegreeBound δ) c) = aeval xiNew (bind₁ lamNew (combinedTaylorRemainder (finalDegreeBound δ) c)) :=
-      (SpecializationNorm.eventually_mul_log_pow_le_lambda xiNew _ lamNew hXiEval2 _).symm
-    rw [e1, e2, SpecializationNorm.homogenize_aeval]
+      (SpecializationNorm.aeval_bind_eq xiNew _ lamNew hXiEval2 _).symm
+    rw [e1, e2, SpecializationNorm.homogenizedEval_aeval]
     apply SpecializationNorm.transfer hXiSpec
-    rw [← SpecializationNorm.homogenize_aeval, map_pow, ← SpecializationNorm.difference_eq_aeval_substitution]
+    rw [← SpecializationNorm.homogenizedEval_aeval, map_pow, ← SpecializationNorm.difference_eq_aeval_substitution]
     exact hPAux
 
   have hValuation4 : ∀ w' : HeightOneSpectrum (𝓞 F), (∀ i, w'.valuation F (y i) ≤ 1) →
@@ -398,14 +398,14 @@ theorem assemble_specialization_norm_bounds (hFirst10 : GenericModelExists) (hSe
     intro w' hy' hq' i
     exact SpecializationNorm.valuation_aeval_int_le_one2 w' ξ (hValLeOne w' hy' hq') _
   have hR : ∀ S : Finset (HeightOneSpectrum (𝓞 F)),
-      (∀ w' ∈ S, ∀ T ≤ Core.towerBound4 K, Core.WittConstruction w' y q T) → ∀ T', 1 ≤ T' →
+      (∀ w' ∈ S, ∀ T ≤ Core.towerBound4 K, Core.TaylorCongruence w' y q T) → ∀ T', 1 ≤ T' →
       T' + finalDegreeBound δ ≤ Core.towerBound4 K → ∀ w' ∈ S,
       Core.adicAbs2 w' (((combinedEliminationPolynomial lamNew (finalDegreeBound δ) T' c N' weightAt α β').map (ev xiNew)).eval (q 0 - y 0)) ≤
         Core.adicAbs2 w' (q 0 - y 0) ^ T' := by
-    intro S hSt T' hT' hTLower w' hw'
+    intro S hSt T' hT' hDepthLe5 w' hw'
     obtain ⟨hy', hq', -, -⟩ := hSt w' hw' 0 (Nat.zero_le _)
     exact hCubeBound10 F w' y q xiNew lamNew hXiEval2 (hValuation4 w' hy' hq') (finalDegreeBound δ) T' c N' weightAt α β' ht hRootEval3 hResultant
-      (hCubeAux4 F w' y q (finalDegreeBound δ) T' c hT' ht (hSt w' hw' _ hTLower))
+      (hCubeAux4 F w' y q (finalDegreeBound δ) T' c hT' ht (hSt w' hw' _ hDepthLe5))
   have hExpLe11 : 1 + finalDegreeBound δ ≤ δ ^ 29 := by
     unfold finalDegreeBound
     have h1 : 1 ≤ δ ^ 28 := Nat.one_le_pow _ _ (by omega)
@@ -465,45 +465,45 @@ theorem assemble_specialization_norm_bounds (hFirst10 : GenericModelExists) (hSe
       hBetaMem hDegPos hFamilySpec hRootEval3
   right; right
   intro S hSt
-  have hBindDeg : (bind₁ (inverseShearMatrix2 w c1) trivPoly).totalDegree ≤ hTPrimeSpec := by
+  have hBindDeg : (bind₁ (shearInverse2 w c1) trivPoly).totalDegree ≤ hTPrimeSpec := by
     rw [(hDegBound trivPoly).2.1]
     exact hTrivEval
-  have hBindNeZero : bind₁ (inverseShearMatrix2 w c1) trivPoly ≠ 0 := by
+  have hBindNeZero : bind₁ (shearInverse2 w c1) trivPoly ≠ 0 := by
     intro h
     apply hTrivVars
     rw [← SpecializationNorm.shear_bind_inverse_shear hBaseE w c1 trivPoly, h, map_zero]
-  have hBindVars : (bind₁ (inverseShearMatrix2 w c1) trivPoly).vars ⊆ lowerIndexFinset z :=
+  have hBindVars : (bind₁ (shearInverse2 w c1) trivPoly).vars ⊆ lowerIndexFinset z :=
     SpecializationNorm.bind_vars_subset_initial_segment _ z w hwz (SpecializationNorm.inverse_shear_vars_subset w c1) _ hTrivNeZero
-  have hEvalShear : aeval ξ (bind₁ (inverseShearMatrix2 w c1) trivPoly) = aeval xiNew trivPoly := SpecializationNorm.aeval_bind_inverse_shear ξ w c1 trivPoly
-  have hEvalNeZero : aeval ξ (bind₁ (inverseShearMatrix2 w c1) trivPoly) ≠ 0 := hNonvanish _ hBindNeZero hBindVars hTrivEvalNe
+  have hEvalShear : aeval ξ (bind₁ (shearInverse2 w c1) trivPoly) = aeval xiNew trivPoly := SpecializationNorm.aeval_bind_inverse_shear ξ w c1 trivPoly
+  have hEvalNeZero : aeval ξ (bind₁ (shearInverse2 w c1) trivPoly) ≠ 0 := hNonvanish _ hBindNeZero hBindVars hTrivEvalNe
   have hOneLeT : 1 ≤ T' := by
     rw [hT']
     exact Nat.one_le_iff_ne_zero.mpr (Nat.mul_ne_zero (by omega) (by omega))
-  have hTLower : T' + finalDegreeBound δ ≤ Core.towerBound4 K := by
+  have hDepthLe5 : T' + finalDegreeBound δ ≤ Core.towerBound4 K := by
     have h1 : finalDegreeBound δ ≤ δ ^ 673 := by
       unfold finalDegreeBound
       exact hPowMono _ _ (by norm_num)
     have h2 : 2 * δ ^ 673 ≤ δ ^ 674 := hTwoPowLe 673
     exact le_trans (by omega) (hPowLeBound 674 (by norm_num))
-  have hValBound : ∀ w' ∈ S, Core.adicAbs2 w' (aeval ξ (bind₁ (inverseShearMatrix2 w c1) trivPoly)) ≤
+  have hValBound : ∀ w' ∈ S, Core.adicAbs2 w' (aeval ξ (bind₁ (shearInverse2 w c1) trivPoly)) ≤
       Core.adicAbs2 w' (q 0 - y 0) ^ T' := by
     intro w' hw'
     obtain ⟨hy', hq', -, -⟩ := hSt w' hw' 0 (Nat.zero_le _)
     rw [hEvalShear]
-    exact hTrivHeight w' (hValuation4 w' hy' hq') (hR S hSt T' hOneLeT hTLower w' hw')
+    exact hTrivHeight w' (hValuation4 w' hy' hq') (hR S hSt T' hOneLeT hDepthLe5 w' hw')
   have h5 := kernel_test_adic_sum_bound F y q ξ δ lam mu hS.2.1 hS.2.2.1 K hTPrimeSpec T' _ S hK1 hKLeDelta hD0 hT' hBindDeg hTrivEvalNe
     hEvalNeZero hValBound
-  have hTwoBoundLe : 2 * signedCoordinateSum δ ≤ Core.towerBound4 K := by
-    unfold signedCoordinateSum
+  have hTwoBoundLe : 2 * degreeBound22 δ ≤ Core.towerBound4 K := by
+    unfold degreeBound22
     have h : 2 * δ ^ 20000 ≤ δ ^ 20001 := hTwoPowLe 20000
     exact h.trans (hPowLeBound 20001 (by norm_num))
-  have hCoordSum : 2 * (signedCoordinateSum δ : ℝ) ≤ (Core.towerBound4 K : ℝ) := by exact_mod_cast hTwoBoundLe
+  have hCoordSum : 2 * (degreeBound22 δ : ℝ) ≤ (Core.towerBound4 K : ℝ) := by exact_mod_cast hTwoBoundLe
   linarith
 
 
-theorem specialization_norm_bounds (hFiveLeM : CyclicIsogenyBounds.M.keyEstimate) (hX2 : hTwoLeX2) (hSixth3 : BoundedKernelTestConstruction) : SpecializationNormBounds :=
+theorem specialization_norm_bounds (hFiveLeM : CyclicIsogenyBounds.M.keyEstimate) (hX2 : hTwoLeX2) (hSixth3 : BoundedKernelTestConstruction) : HeightBoundStatement3 :=
   assemble_specialization_norm_bounds CyclicIsogenyBounds.E.generic_model_exists_holds CyclicIsogenyBounds.E.generic_shear_transfer_holds CyclicIsogenyBounds.E.exists_unique_dual_derivation CyclicIsogenyBounds.E.generic_nonvanishing CyclicIsogenyBounds.E.height_bound_from_derivations
-    CyclicIsogenyBounds.X.finiteness_branch_proof CyclicIsogenyBounds.X.bounded_difference_relation CyclicIsogenyBounds.X.exists_shear_with_nonzero_derivative CyclicIsogenyBounds.M.exists_unique_decomposition CyclicIsogenyBounds.M.conjugation_compat_of_assumptions hFiveLeM
-    CyclicIsogenyBounds.X.exists_bounded_inverse_submatrix hX2 CyclicIsogenyBounds.X.mass_defect_le_row_heights CyclicIsogenyBounds.X.witt_hensel_taylor_tail_bound2 CyclicIsogenyBounds.X.elimination_polynomial_adic_bound2 hSixth3
+    CyclicIsogenyBounds.X.finiteness_branch_proof CyclicIsogenyBounds.X.bounded_difference_relation CyclicIsogenyBounds.X.exists_shear_with_nonzero_derivative CyclicIsogenyBounds.M.exists_unique_decomposition CyclicIsogenyBounds.M.main_M hFiveLeM
+    CyclicIsogenyBounds.X.main_valuation_bound hX2 CyclicIsogenyBounds.X.elimination_holds CyclicIsogenyBounds.X.witt_hensel_taylor_tail_bound2 CyclicIsogenyBounds.X.elimination_polynomial_adic_bound2 hSixth3
 
 end CyclicIsogenyBounds.X

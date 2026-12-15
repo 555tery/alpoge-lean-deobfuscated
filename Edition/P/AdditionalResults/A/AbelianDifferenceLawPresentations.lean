@@ -10,7 +10,8 @@ namespace AbelianSetting2
 
 open CategoryTheory AlgebraicGeometry MonObj NumberField Height Module MvPolynomial ArithmeticResults.LogCotangent2
 
-def AbelianVariety2.importedCharts.IsLawOn2 {F : Ground2} {A : AbelianVariety2 F} {r n : ℕ} (c : A.importedCharts (r + 1)) (X : Set A.X.left)
+def AbelianVariety2.importedCharts.IsLawOn2 {F : Ground2} {A : AbelianVariety2 F} {r n : ℕ} (c :
+    A.importedCharts (r + 1)) (X : Set A.X.left)
     (law : Fin n → Fin (r + 1) → MvPolynomial (Fin (r + 1) ⊕ Fin (r + 1)) F) : Prop :=
   ∀ (P Q : A.RationalPoint2 (algebraMap F Algebraic2)) x y, Set.range P.left ⊆ X → Set.range Q.left ⊆ X → c.RepresentsPoint P x →
     c.RepresentsPoint Q y → (∃ j l, aeval (Sum.elim x y) (law j l) ≠ 0) ∧

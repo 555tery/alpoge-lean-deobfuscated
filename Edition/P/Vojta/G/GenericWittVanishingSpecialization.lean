@@ -14,7 +14,7 @@ noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 
 section ImportedGeneralCase
@@ -290,7 +290,7 @@ private theorem exists_generic_witt_point {I : Ideal (MvPolynomial γ ℤ)} (hM 
     have := map_eval_params_vars3 WittVector.constantCoeff (genericWittParams η 𝓜 c) (genericWittVariables η 𝓜 c) f
     rw [constant_coeff_generic_params, constant_coeff_generic_variables] at this
     exact this
-  obtain ⟨Θ, hΘ, hThetaPos⟩ := WittConstruction.PolynomialRootLifting.polynomial_root_lifting p (GenericRootRing η 𝓜 c) 1
+  obtain ⟨Θ, hΘ, hThetaSpec14⟩ := WittConstruction.PolynomialRootLifting.polynomial_root_lifting p (GenericRootRing η 𝓜 c) 1
     (𝓜.W.map (evaluationHom2 (genericWittParams η 𝓜 c) (genericWittVariables η 𝓜 c)))
     (WittVector.teichmuller p (AdjoinRoot.root (genericPolynomial4 η 𝓜 c))) one_pos
     (by
@@ -311,7 +311,7 @@ private theorem exists_generic_witt_point {I : Ideal (MvPolynomial γ ℤ)} (hM 
     rw [hat, ← map_eval_params_vars3]
     exact is_unit_generic_dl η 𝓜 c
   refine ⟨Θ, fun f => ↑hdl.unit⁻¹ * evalCoeffPoly (genericWittParams η 𝓜 c) (genericWittVariables η 𝓜 c) Θ (𝓜.el f),
-    (hThetaPos 0 one_pos).trans (WittVector.teichmuller_coeff_zero _ _), hdl, ?_, fun f => ?_⟩
+    (hThetaSpec14 0 one_pos).trans (WittVector.teichmuller_coeff_zero _ _), hdl, ?_, fun f => ?_⟩
   · rw [Polynomial.eval_map] at hΘ; exact hΘ
   · rw [← mul_assoc, IsUnit.mul_val_inv, one_mul]
 
@@ -422,7 +422,7 @@ private theorem generic_point_eval_eq_zero {n : ℕ} (P : JetCoeffIndex (PrimeFi
     intro a b h
     simp only [emb, Prod.mk.injEq, Sum.inl.injEq] at h
     exact Subtype.ext (Prod.ext h.1 h.2)
-  have hRealization : ∀ Q' : JetCoeffIndex (PrimeFieldClosure p) n (Fin s),
+  have hEvalMapEq : ∀ Q' : JetCoeffIndex (PrimeFieldClosure p) n (Fin s),
       ev (PrimeFieldClosure p) (fun _ : Fin s => n) (fun i => WittVector.map ψ (genericWittVariables η 𝓜 c i)) Q' =
         ψ (toGenericRootRing2 η 𝓜 c (rename emb Q')) := by
     intro Q'
@@ -437,7 +437,7 @@ private theorem generic_point_eval_eq_zero {n : ℕ} (P : JetCoeffIndex (PrimeFi
   have hinj : Function.Injective
       (ev (PrimeFieldClosure p) (fun _ : Fin s => n) (fun i => WittVector.map ψ (genericWittVariables η 𝓜 c i))) := by
     intro a b h
-    rw [hRealization, hRealization] at h
+    rw [hEvalMapEq, hEvalMapEq] at h
     exact rename_injective emb hEmbInjective (hψ h)
   have hCoeffBound15 := is_point_map2 𝓜 (WittVector.map ψ) hU
   have e1 : WittVector.map ψ ∘ genericWittParams η 𝓜 c =
@@ -458,34 +458,34 @@ theorem generic_vanishing_transfer : genericVanishingTransfer := by
   · exact Subsingleton.elim _ _
   have : CharP S p := char_p_of_residue_closure_hom2 (algebraMap (PrimeFieldClosure p) S)
   set cS : γ → WittVector p S := fun g => WittVector.map (algebraMap (PrimeFieldClosure p) S) (c g)
-  have hPoint3 : WittConstruction.IsPoint2 𝓜 cS T Θ v := hCoeffBound15
+  have hModelSpec : WittConstruction.IsPoint2 𝓜 cS T Θ v := hCoeffBound15
   let β₀ : GenericCoordinateRing p s η →+* S := eval₂Hom (algebraMap (PrimeFieldClosure p) S) fun varIndex =>
     (Sum.elim T (fun j => (u j : WittVector p S)) varIndex.1).coeff varIndex.2
   have hBetaCoeffEq : β₀ ∘ constantParams η (s := s) c = WittVector.constantCoeff ∘ cS := by
     funext g; simp [β₀, constantParams, cS, WittVector.map_coeff]
   have hBetaTEq : β₀ ∘ constantVariables η p s = WittVector.constantCoeff ∘ T := by
     funext i; simp [β₀, constantVariables]
-  have hBeta2 : IsUnit (β₀ (genericDenominator η 𝓜 c)) := by
+  have hBetaImageUnit : IsUnit (β₀ (genericDenominator η 𝓜 c)) := by
     change IsUnit (β₀ (evaluationHom2 (constantParams η (s := s) c) (constantVariables η p s) 𝓜.dl *
       ∏ j : η, X (Sum.inr j, 0)))
     rw [map_mul, map_eval_params_vars3, hBetaCoeffEq, hBetaTEq, ← map_eval_params_vars3, map_prod]
-    refine (hPoint3.1.map _).mul (IsUnit.prod_univ_iff.mpr fun j => ?_)
+    refine (hModelSpec.1.map _).mul (IsUnit.prod_univ_iff.mpr fun j => ?_)
     have := (u j).isUnit.map (WittVector.constantCoeff (p := p) (R := S))
     simpa [β₀] using this
-  let μ : LocalizedCoordinateRing2 η 𝓜 c →+* S := IsLocalization.Away.lift (genericDenominator η 𝓜 c) hBeta2
+  let μ : LocalizedCoordinateRing2 η 𝓜 c →+* S := IsLocalization.Away.lift (genericDenominator η 𝓜 c) hBetaImageUnit
   have hμ : μ.comp (algebraMap (GenericCoordinateRing p s η) (LocalizedCoordinateRing2 η 𝓜 c)) = β₀ :=
-    IsLocalization.Away.lift_comp _ hBeta2
+    IsLocalization.Away.lift_comp _ hBetaImageUnit
   have hEval10 : (genericPolynomial4 η 𝓜 c).eval₂ μ (Θ.coeff 0) = 0 := by
     rw [eval_generic_polynomial, hμ, hBetaCoeffEq, hBetaTEq]
     have := map_eval_coeff_poly WittVector.constantCoeff cS T Θ 𝓜.W
-    rw [hPoint3.2.1, map_zero] at this
+    rw [hModelSpec.2.1, map_zero] at this
     exact this.symm
   let φ : GenericRootRing η 𝓜 c →+* S := AdjoinRoot.lift μ (Θ.coeff 0) hEval10
   have hφ : ∀ a, φ (toGenericRootRing2 η 𝓜 c a) = β₀ a := fun a => by
     simp only [φ, toGenericRootRing2, RingHom.comp_apply, AdjoinRoot.lift_of]
     exact RingHom.congr_fun hμ a
   have : Nontrivial (GenericRootRing η 𝓜 c) := φ.domain_nontrivial
-  obtain ⟨wittTheta, wittValues, hThetaPos, hU⟩ := exists_generic_witt_point η 𝓜 c hM hc
+  obtain ⟨wittTheta, wittValues, hThetaSpec14, hU⟩ := exists_generic_witt_point η 𝓜 c hM hc
   obtain ⟨unitFamily, hConstructionSpec⟩ := exists_generic_witt_units η 𝓜 c
   have hP : WittVector.map φ ∘ genericWittParams η 𝓜 c = cS := by
     funext g; ext j; simp [genericWittParams, cS, WittVector.map_coeff, hφ, β₀]
@@ -495,17 +495,17 @@ theorem generic_vanishing_transfer : genericVanishingTransfer := by
   rw [hP, hC] at hS'
   have hΘ : WittVector.map φ wittTheta = Θ := by
     refine witt_root_unique_of_coeff_zero_eq (𝓜.W.map (evaluationHom2 cS T)) ?_ ?_ ?_ ?_
-    · rw [Polynomial.eval_map]; exact hPoint3.2.1
+    · rw [Polynomial.eval_map]; exact hModelSpec.2.1
     · rw [Polynomial.eval_map]; exact hS'.2.1
-    · simp only [WittVector.map_coeff, hThetaPos, φ, AdjoinRoot.lift_root]
+    · simp only [WittVector.map_coeff, hThetaSpec14, φ, AdjoinRoot.lift_root]
     · rw [Polynomial.derivative_map, Polynomial.eval_map]
-      have hSRel : VanishesOnIdeal I cS := vanishes_on_ideal_comp3 (WittVector.map (algebraMap (PrimeFieldClosure p) S)) hc
-      exact ((hM (WittVector p S) cS T Θ v hSRel hPoint3.1 hPoint3.2.1 hPoint3.2.2).1).map
+      have hMappedConstraint : VanishesOnIdeal I cS := vanishes_on_ideal_comp3 (WittVector.map (algebraMap (PrimeFieldClosure p) S)) hc
+      exact ((hM (WittVector p S) cS T Θ v hMappedConstraint hModelSpec.1 hModelSpec.2.1 hModelSpec.2.2).1).map
         WittVector.constantCoeff
   have hMapEqV : (fun f => WittVector.map φ (wittValues f)) = v := by
     funext f
-    apply hPoint3.1.mul_left_cancel
-    rw [hPoint3.2.2 f]
+    apply hModelSpec.1.mul_left_cancel
+    rw [hModelSpec.2.2 f]
     have := hS'.2.2 f
     rw [hΘ] at this
     exact this

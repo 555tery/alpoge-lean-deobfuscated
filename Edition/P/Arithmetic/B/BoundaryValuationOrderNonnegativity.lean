@@ -176,17 +176,20 @@ variable {K F : Type} [Field K] [Field F] [Algebra K F] {R : Subalgebra K F}
 theorem div_mem_of_U {x y : F} (hx : x ∈ R) (hy : U R y) : x / y ∈ R := by
   rw [div_eq_mul_inv]; exact mul_mem hx hy.2
 
-theorem coordinate_sup_order_zero2 (hw : ∀ g ∈ R, 0 ≤ secondaryOrder (w g)) (hWitness : PairwiseUnits R v) : secondaryOrder (n746359 w v) = 0 := by
+theorem coordinate_sup_order_zero2 (hw : ∀ g ∈ R, 0 ≤ secondaryOrder (w g)) (hWitness : PairwiseUnits R v) :
+    secondaryOrder (n746359 w v) = 0 := by
   unfold ArithmeticCore.ValuationComplexes.n746359
   have h1 := order_finset_sup_nonneg Finset.univ (fun i => w (v i)) fun i => (order_eq_zero_of_U hw (hWitness i i).1).ge
   have h2 := order_finset_sup_nonpos Finset.univ (fun i => w (v i)) fun i => (order_eq_zero_of_U hw (hWitness i i).1).le
   omega
 
-theorem scaled_coordinate_bound_order_zero (hw : ∀ g ∈ R, 0 ≤ secondaryOrder (w g)) (hWitness : PairwiseUnits R v) : secondaryOrder (pairMaxRatio w v) = 0 := by
+theorem scaled_coordinate_bound_order_zero (hw : ∀ g ∈ R, 0 ≤ secondaryOrder (w g)) (hWitness : PairwiseUnits R v) :
+    secondaryOrder (pairMaxRatio w v) = 0 := by
   unfold ArithmeticCore.ValuationComplexes.pairMaxRatio
   have a : ∀ i, secondaryOrder (w (v i)) = 0 := fun i => order_eq_zero_of_U hw (hWitness i i).1
   have n := coordinate_sup_order_zero2 hw hWitness
-  have h1 := order_div_nonneg (order_min_nonneg (valuationOrder_max_nonneg (a 0).ge (a 1).ge) (valuationOrder_max_nonneg (a 2).ge (a 3).ge)) n.le
+  have h1 := order_div_nonneg (order_min_nonneg (valuationOrder_max_nonneg (a 0).ge (a 1).ge)
+      (valuationOrder_max_nonneg (a 2).ge (a 3).ge)) n.le
   have h2 := order_div_nonpos (order_min_nonpos (order_max_nonpos (a 0).le (a 1).le) (order_max_nonpos (a 2).le (a 3).le)) n.ge
   omega
 
@@ -194,7 +197,8 @@ theorem pp_order_nonneg (hD : ∀ g ∈ R, D g ∈ R) (hw : ∀ g ∈ R, 0 ≤ s
     0 ≤ secondaryOrder (ArithmeticCore.DiophantineExamples.pp D w v i j) := by
   unfold ArithmeticCore.DiophantineExamples.pp
   exact order_div_nonneg (hw _ (mul_mem (mul_mem (hWitness i i).1.1 (hWitness j j).1.1)
-    (pow_mem (blockVector_mem hD (unitIn_div (hWitness i i).1 (hWitness j j).1)) 7))) (order_pow_nonpos (coordinate_sup_order_zero2 hw hWitness).le 2)
+    (pow_mem (blockVector_mem hD (unitIn_div (hWitness i i).1 (hWitness j j).1)) 7))) (order_pow_nonpos
+        (coordinate_sup_order_zero2 hw hWitness).le 2)
 
 theorem full_pair_bound_order_nonneg (hD : ∀ g ∈ R, D g ∈ R) (hw : ∀ g ∈ R, 0 ≤ secondaryOrder (w g)) (hWitness : PairwiseUnits R v) :
     0 ≤ secondaryOrder (ArithmeticCore.DiophantineExamples.f670928 D w v) := by
@@ -239,15 +243,18 @@ theorem refined_radius_order_nonneg (hD : ∀ g ∈ R, D g ∈ R) (hδ : ∀ g �
   have a : secondaryOrder (w (v 0 + v 1)) = 0 := order_eq_zero_of_U hw (hWitness 0 1).2
   have m := coordinate_sup_order_zero2 hw hWitness
   exact valuationOrder_max_nonneg (valuationOrder_max_nonneg (valuationOrder_pow_nonneg (valuationOrder_mul_nonneg e n) 7)
-    (valuationOrder_pow_nonneg (order_div_nonneg (valuationOrder_mul_nonneg (valuationOrder_pow_nonneg (order_div_nonneg a.ge m.le) 7) (valuationOrder_pow_nonneg e 2)) (order_pow_nonpos s.le 5)) 7))
-    (valuationOrder_max_nonneg (valuationOrder_mul_nonneg (valuationOrder_pow_nonneg (valuationOrder_mul_nonneg s.ge e) 6) (valuationOrder_pow_nonneg j 8)) (valuationOrder_pow_nonneg j 14))
+    (valuationOrder_pow_nonneg (order_div_nonneg (valuationOrder_mul_nonneg (valuationOrder_pow_nonneg
+        (order_div_nonneg a.ge m.le) 7) (valuationOrder_pow_nonneg e 2)) (order_pow_nonpos s.le 5)) 7))
+    (valuationOrder_max_nonneg (valuationOrder_mul_nonneg (valuationOrder_pow_nonneg (valuationOrder_mul_nonneg s.ge e) 6)
+        (valuationOrder_pow_nonneg j 8)) (valuationOrder_pow_nonneg j 14))
 
 theorem total_radius_order_nonneg (hD : ∀ g ∈ R, D g ∈ R) (hδ : ∀ g ∈ R, δ g ∈ R) (hw : ∀ g ∈ R, 0 ≤ secondaryOrder (w g))
     (hWitness : PairwiseUnits R v) : 0 ≤ secondaryOrder (ArithmeticCore.DiophantineExamples.pairingGrowth D w δ v) := by
   unfold ArithmeticCore.DiophantineExamples.pairingGrowth
   split_ifs
   · exact refined_radius_order_nonneg hD hδ hw (vertex_input_fine_coordinates hWitness _)
-  · exact valuationOrder_pow_nonneg (valuationOrder_max_nonneg (full_pair_bound_order_nonneg hD hw hWitness) (order_finset_sup_nonneg _ _ fun _ => block_end_order_nonneg hD hδ hw (vertex_input_comp_perm hWitness _))) 14
+  · exact valuationOrder_pow_nonneg (valuationOrder_max_nonneg (full_pair_bound_order_nonneg hD hw hWitness)
+      (order_finset_sup_nonneg _ _ fun _ => block_end_order_nonneg hD hδ hw (vertex_input_comp_perm hWitness _))) 14
 
 theorem log_height_mem (hD : ∀ g ∈ R, D g ∈ R) (hδ : ∀ g ∈ R, δ g ∈ R) (hq : ∀ g ∈ R, q g ∈ R)
     (hWitness : PairwiseUnits R v) : ArithmeticCore.DiophantineExamples.auxiliaryExpression D δ q v ∈ R := by
@@ -269,9 +276,11 @@ theorem auxiliary_form_mem_of_sum_eq_zero (hD : ∀ g ∈ R, D g ∈ R) (hδ : �
   exact div_mem_of_U (add_mem (mul_mem (pow_mem hb.1 2) (tripleForm_mem hD hδ hq hU hb))
     (mul_mem (mul_mem hb.1 (blockVector_mem hD hU)) (sub_mem (blockVector_mem hD hb) (blockVector_mem hD hU)))) h1
 
-theorem torus_conjugate_mem (hD : ∀ g ∈ R, D g ∈ R) (hWitness : PairwiseUnits R v) : ArithmeticCore.DiophantineExamples.sumLogDerivRatios D v ∈ R := by
+theorem torus_conjugate_mem (hD : ∀ g ∈ R, D g ∈ R) (hWitness : PairwiseUnits R v) :
+    ArithmeticCore.DiophantineExamples.sumLogDerivRatios D v ∈ R := by
   unfold ArithmeticCore.DiophantineExamples.sumLogDerivRatios
-  exact add_mem (blockVector_mem hD (unitIn_div (hWitness 0 0).1 (hWitness 1 1).1)) (blockVector_mem hD (unitIn_div (hWitness 2 2).1 (hWitness 3 3).1))
+  exact add_mem (blockVector_mem hD (unitIn_div (hWitness 0 0).1 (hWitness 1 1).1)) (blockVector_mem hD
+      (unitIn_div (hWitness 2 2).1 (hWitness 3 3).1))
 
 theorem admissible_auxiliary_value_mem (hD : ∀ g ∈ R, D g ∈ R) (hδ : ∀ g ∈ R, δ g ∈ R) (hq : ∀ g ∈ R, q g ∈ R)
     (hWitness : PairwiseUnits R v) (hs : v 0 + v 1 + v 2 + v 3 = 0) (h3 : v 3 ≠ 0) {E : F}
@@ -281,11 +290,13 @@ theorem admissible_auxiliary_value_mem (hD : ∀ g ∈ R, D g ∈ R) (hδ : ∀ 
   · exact div_mem_of_U (log_height_mem hD hδ hq hWitness) (hWitness 0 0).1
   · exact add_mem (div_mem_of_U (mul_mem (hWitness 0 0).1.1 (log_height_mem hD hδ hq (vertex_input_comp_perm hWitness _)))
       (unitIn_pow (hWitness 2 2).1 2))
-      (div_mem_of_U (mul_mem (blockVector_mem hD (unitIn_div (hWitness 1 1).1 (hWitness 3 3).1)) (torus_conjugate_mem hD hWitness)) (hWitness 2 2).1)
+      (div_mem_of_U (mul_mem (blockVector_mem hD (unitIn_div (hWitness 1 1).1 (hWitness 3 3).1))
+          (torus_conjugate_mem hD hWitness)) (hWitness 2 2).1)
 
 theorem binary_encode_order_nonneg (hD : ∀ g ∈ R, D g ∈ R) (hδ : ∀ g ∈ R, δ g ∈ R) (hq : ∀ g ∈ R, q g ∈ R)
     (hw : ∀ g ∈ R, 0 ≤ secondaryOrder (w g)) {u : Fin 4 → F} (hu : PairwiseUnits R u) (hs : ∑ i, u i = 0)
-    (hNonzero : ∀ i, u i ≠ 0) (k : Fin 4) : 0 ≤ secondaryOrder (ArithmeticCore.DiophantineExamples.to_absolute_value_apply D w δ q u k) := by
+    (hNonzero : ∀ i, u i ≠ 0) (k : Fin 4) : 0 ≤ secondaryOrder (ArithmeticCore.DiophantineExamples.to_absolute_value_apply
+        D w δ q u k) := by
   unfold ArithmeticCore.DiophantineExamples.to_absolute_value_apply
   split_ifs with h
   · obtain ⟨_, hc⟩ := h.choose_spec

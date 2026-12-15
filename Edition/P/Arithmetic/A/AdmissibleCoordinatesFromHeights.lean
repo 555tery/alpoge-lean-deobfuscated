@@ -9,7 +9,7 @@ import P.Arithmetic.L.LogHeightRealInequalities
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.ConstantTuple2.CoordinateVanishing
-open AuxiliaryTheory MvPolynomial HeightEstimates4
+open AuxiliaryTheory MvPolynomial ThetaRelations2
 open ArithmeticCore.E ArithmeticCore.E.PositivelyHomogeneous
 
 variable [Size2]

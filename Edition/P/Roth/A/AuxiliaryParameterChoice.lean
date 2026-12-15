@@ -212,7 +212,8 @@ theorem auxiliary_parameters_exist (hPremise3 : WeightedMonomialCountLowerBound)
     have auxiliaryBlockCompatibility : i * (δ - a) ≤ i * δ := Nat.mul_le_mul_left i (Nat.sub_le δ a)
     have hDeltaMulLe4 : δ * (2 * i) ≤ δ * (4 * (T + 1) + (δ + 1) * T * (T + 1)) := Nat.mul_le_mul_left δ h2i
     have hpb : a * b + 1 + i * (δ - a) ≤ p := by
-      linarith only [hmid, hDeltaMulLe4, auxiliaryBlockCompatibility, habLeDelta, hDataZ, hExp, hDeltaFour, Nat.succ_le_of_lt hp, Nat.zero_le (δ ^ 5),
+      linarith only [hmid, hDeltaMulLe4, auxiliaryBlockCompatibility, habLeDelta, hDataZ, hExp, hDeltaFour,
+          Nat.succ_le_of_lt hp, Nat.zero_le (δ ^ 5),
         Nat.zero_le (δ ^ 3 * (ν + 1) ^ 2),
         Nat.zero_le (10 * δ ^ 2 * (ν + 1) ^ 3), Nat.zero_le (5 * δ * (ν + 1) ^ 4), Nat.zero_le ((ν + 1) ^ 5)]
     have hii : i ≤ i * (δ - a) := Nat.le_mul_of_pos_right _ (by omega)

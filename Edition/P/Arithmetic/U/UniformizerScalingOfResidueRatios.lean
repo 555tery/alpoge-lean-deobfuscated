@@ -51,13 +51,13 @@ theorem local_residue_estimate_reduction : LocalResidueEstimateReduction := by
   have hWNonneg : ∀ z : k, 0 ≤ w z := fun z => w.1.nonneg z
   have hPMulRatio : P (residueRatio x₀ u) * P (algebraMap k F π) = P (residueRatio x₀ (π • u)) := by
     rw [residue_ratio_smul, map_mul, mul_comm]
-  by_cases hPiNeZero : π = 0
-  · have h0 : P (algebraMap k F π) = 0 := by simp [hPiNeZero]
+  by_cases hPiZero2 : π = 0
+  · have h0 : P (algebraMap k F π) = 0 := by simp [hPiZero2]
     simp only [h0, mul_zero]
     have hb : 0 ≤ min (P x₀) (P (1 - x₀)) := le_min (hPNonneg _) (hPNonneg _)
     exact ⟨mul_nonneg (pow_nonneg (by positivity) _) hb, fun _ _ _ _ => ⟨hb, fun _ => zero_lt_one⟩⟩
   have hWPi : w π = N⁻¹ := by
-    rw [(hExt k w).1 π hPiNeZero, hπ, zpow_neg_one]
+    rw [(hExt k w).1 π hPiZero2, hπ, zpow_neg_one]
   obtain ⟨γ, hγ⟩ := hU π
   have hbound : ∀ f ∈ reflectedAuxiliaryList (MvPolynomial.X : Fin d → MvPolynomial (Fin d) ℚ),
       P.1 (algebraMap k F (directionalLogDeriv (lmulCharpolyCoeffs k d x₀) (π • u) f)) ≤ 1 := by

@@ -26,9 +26,11 @@ theorem lift_rel_le_dist_smul {y y' : Filtration2 𝔏} (hy : (Set.range y.step)
     (v.T.rel (v.placeImage (y.step a)) (v.T.joinShiftedUnit (g * q) (v.placeImage (y'.step (a - g))))).toReal ≤
       dist (v.lubMap (q • y)) (v.lubMap (q • y')) := by
   have hq' : (q : ℝ) ≠ 0 := NNReal.coe_ne_zero.2 hq
-  have key := FiniteFiltrationLift.lift_rel_le_dist_smul v (Filtration2.finite_range_smul hy q) (Filtration2.finite_range_smul hy' q) (a * q)
+  have key := FiniteFiltrationLift.lift_rel_le_dist_smul v (Filtration2.finite_range_smul hy q)
+      (Filtration2.finite_range_smul hy' q) (a * q)
     (mul_nonneg hg q.coe_nonneg)
-  rwa [Filtration2.smul_step_of_ne_zero hq, Filtration2.smul_step_of_ne_zero hq, ← sub_mul, mul_div_cancel_right₀ _ hq', mul_div_cancel_right₀ _ hq'] at key
+  rwa [Filtration2.smul_step_of_ne_zero hq, Filtration2.smul_step_of_ne_zero hq, ← sub_mul, mul_div_cancel_right₀ _ hq',
+      mul_div_cancel_right₀ _ hq'] at key
 
 end AuxiliaryTheory.IndexSet
 
@@ -41,12 +43,16 @@ variable {R : GrowthScale} {S : FinitePlace2 R} {x x' z : S.X} {y y' : ℕ → S
 private theorem prime_log_sum_le_weighted_rms {m : ℕ} (hm : 2 ≤ m) (d : Nat.Primes → ℝ) : ∑ ℓ ∈ supportFunction m, Real.log ℓ * d ℓ ≤
     Real.log m * √((∑ ℓ ∈ supportFunction m, Real.log ℓ / m.factorization ℓ * d ℓ ^ 2) / Real.log m) := by
   have pos : 0 < Real.log m := Real.log_pos (by exact_mod_cast hm)
-  have cs : (∑ ℓ : supportFunction m, ProductConeConstruction.logRatio m ℓ.1 * d ℓ.1) ^ 2 ≤ (∑ ℓ : supportFunction m, ProductConeConstruction.logRatio m ℓ.1 * m.factorization ℓ.1) *
+  have cs : (∑ ℓ : supportFunction m, ProductConeConstruction.logRatio m ℓ.1 * d ℓ.1) ^ 2 ≤ (∑ ℓ : supportFunction m,
+      ProductConeConstruction.logRatio m ℓ.1 * m.factorization ℓ.1) *
       ∑ ℓ : supportFunction m, ProductConeConstruction.logRatio m ℓ.1 / m.factorization ℓ.1 * d ℓ.1 ^ 2 := by
-    refine Finset.sum_sq_le_sum_mul_sum_of_sq_le_mul _ (fun ℓ _ => (mul_pos (ProductConeConstruction.logWeight_pos ℓ) (ProductConeConstruction.factorization_pos ℓ)).le)
-      (fun ℓ _ => mul_nonneg (div_pos (ProductConeConstruction.logWeight_pos ℓ) (ProductConeConstruction.factorization_pos ℓ)).le (sq_nonneg _)) fun ℓ _ => le_of_eq ?_
+    refine Finset.sum_sq_le_sum_mul_sum_of_sq_le_mul _ (fun ℓ _ => (mul_pos (ProductConeConstruction.logWeight_pos ℓ)
+        (ProductConeConstruction.factorization_pos ℓ)).le)
+      (fun ℓ _ => mul_nonneg (div_pos (ProductConeConstruction.logWeight_pos ℓ)
+          (ProductConeConstruction.factorization_pos ℓ)).le (sq_nonneg _)) fun ℓ _ => le_of_eq ?_
     field_simp [(ProductConeConstruction.factorization_pos ℓ).ne']
-  rw [ProductConeConstruction.sum_logWeight_mul_factorization hm, one_mul, Finset.sum_coe_sort (supportFunction m) fun ℓ => ProductConeConstruction.logRatio m ℓ * d ℓ,
+  rw [ProductConeConstruction.sum_logWeight_mul_factorization hm, one_mul, Finset.sum_coe_sort (supportFunction m) fun ℓ =>
+      ProductConeConstruction.logRatio m ℓ * d ℓ,
     Finset.sum_coe_sort (supportFunction m) fun ℓ => ProductConeConstruction.logRatio m ℓ / m.factorization ℓ * d ℓ ^ 2] at cs
   rw [← div_le_iff₀' pos, Finset.sum_div, Finset.sum_div]
   refine Real.le_sqrt_of_sq_le ?_
@@ -65,7 +71,8 @@ private theorem weighted_shifted_rel_le_sum_dist (m : ℕ) {w w' : S.A.M.F} (hw 
   exact (S.A.pl ℓ).lift_rel_le_dist_smul (Filtration2.finite_range_shift hw _) (Filtration2.finite_range_shift hw' _) hq a hφ
 
 private theorem DegreeCompatible.centered_step_rel_nonpos {u : ℕ → ℕ} (hu : (Place2.fin u).withinBounds R) {g : ℝ} (hg : 0 ≤ g)
-    (e : S.exists_geometric_base_change.ν (.fin u) x = S.exists_geometric_base_change.ν (.fin u) x') (h : S.DegreeCompatible y x.1) (h' : S.DegreeCompatible y' x'.1) (b : ℝ) :
+    (e : S.exists_geometric_base_change.ν (.fin u) x = S.exists_geometric_base_change.ν (.fin u) x') (h :
+        S.DegreeCompatible y x.1) (h' : S.DegreeCompatible y' x'.1) (b : ℝ) :
     S.residueCount u g (fun i => (y i).center2.step (b * S.lam i)) (fun i => (y' i).center2.step (b * S.lam i - g * S.lam i)) ≤ 0 := by
   obtain ⟨hFactorLeft, pt⟩ := (S.finite_stage_factor_spec hu).nu_family_spec x y h
   obtain ⟨hFactorLeft2, hFactorRight⟩ := (S.finite_stage_factor_spec hu).nu_family_spec x' y' h'
@@ -74,7 +81,8 @@ private theorem DegreeCompatible.centered_step_rel_nonpos {u : ℕ → ℕ} (hu 
   have lim := hu.2.1.tendsto_log_div.1.mul small.sqrt
   rw [zero_pow two_ne_zero, Real.sqrt_zero, mul_zero] at lim
   refine le_of_tendsto_of_tendsto (tendsto_localRelSum_div hu hg _ _) lim ?_
-  filter_upwards [hu.1, FiltrationApproximation.eventually_one_le_lam S, FiltrationApproximation.eventually_one_le_J R] with i hm hl hIndexJ
+  filter_upwards [hu.1, FiltrationApproximation.eventually_one_le_lam S,
+      FiltrationApproximation.eventually_one_le_J R] with i hm hl hIndexJ
   have hl' : (0 : ℝ) < S.lam i := one_pos.trans_le hl
   have le := (weighted_shifted_rel_le_sum_dist (u i) (h.1.fin i).1 (h'.1.fin i).1 (b * S.lam i) (mul_nonneg hg hl'.le)).trans
     (prime_log_sum_le_weighted_rms hm _)
@@ -93,7 +101,8 @@ private theorem DegreeCompatible.tendsto_scaled_sub_div (h : S.DegreeCompatible 
   ring
 
 theorem shifted_rel_nonpos_of_nu_eq {u : ℕ → ℕ} (hu : (Place2.fin u).withinBounds R) {g β : ℝ} (hg : 0 ≤ g)
-    (e : S.exists_geometric_base_change.ν (.fin u) x = S.exists_geometric_base_change.ν (.fin u) x') (h : S.weightLevelSet T ≤ (S.copyIndex x).step β)
+    (e : S.exists_geometric_base_change.ν (.fin u) x = S.exists_geometric_base_change.ν (.fin u) x') (h :
+        S.weightLevelSet T ≤ (S.copyIndex x).step β)
     (h' : (S.copyIndex x').step (β - g) ≤ S.weightLevelSet T') : S.residueCount u g T T' ≤ 0 := by
   have bound : ∀ b < β - g, S.residueCount u g T T' ≤
       (Place2.fin u).depth R * g * (val ((S.copyIndex x').step b) - val ((S.copyIndex x').step (β - g))) := fun b hb => by
@@ -103,11 +112,13 @@ theorem shifted_rel_nonpos_of_nu_eq {u : ℕ → ℕ} (hu : (Place2.fin u).withi
     simp only [← sub_mul, add_sub_cancel_right] at mid
     set U : S.SubmoduleSequence := fun i => (S.rep x i).center2.step ((b + g) * S.lam i)
     set U' : S.SubmoduleSequence := fun i => (S.rep x' i).center2.step (b * S.lam i)
-    have low : S.weightLevelSet T ≤ S.weightLevelSet U := h.trans (rep.copy_step_le_of_limit_lt (rep.tendsto_scaled_sub_div (b + g)) (by linarith))
+    have low : S.weightLevelSet T ≤ S.weightLevelSet U := h.trans (rep.copy_step_le_of_limit_lt
+        (rep.tendsto_scaled_sub_div (b + g)) (by linarith))
     have high : S.weightLevelSet U' ≤ (S.copyIndex x').step b := hRep.scaled_step_le_class_of_lt (hRep.tendsto_scaled_sub_div b) le_rfl
     have first := stage_sequence_length_le hu hg T U
     rw [rel_eq_zero_of_le low, mul_zero] at first
-    have tail : rel (S.weightLevelSet U') (S.weightLevelSet T') ≤ val ((S.copyIndex x').step b) - val ((S.copyIndex x').step (β - g)) := by
+    have tail : rel (S.weightLevelSet U') (S.weightLevelSet T') ≤ val ((S.copyIndex x').step b) -
+        val ((S.copyIndex x').step (β - g)) := by
       refine ((rel_mono_left high _).trans (rel_anti_right _ h')).trans_eq ?_
       rw [rel, inf_eq_right.2 ((S.copyIndex x').anti hb.le)]
     have last := (stage_sequence_length_le hu hg U' T').trans

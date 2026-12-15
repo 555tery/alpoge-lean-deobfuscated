@@ -99,7 +99,8 @@ theorem mem_split_set_of_orthogonal (hL : PrimitivePartFacts) {x y w z : Fin 4 �
 end SumLeadEnergyBound
 
 open SumLeadEnergyBound in
-theorem sum_lead_energy_bound_holds (hS : QuadrupleSumBoundOfFiberBounds) (hO : equalSum_orthogonality) (hL : PrimitivePartFacts) : SumLeadEnergyBound := by
+theorem sum_lead_energy_bound_holds (hS : QuadrupleSumBoundOfFiberBounds) (hO : equalSum_orthogonality) (hL :
+    PrimitivePartFacts) : SumLeadEnergyBound := by
   intro C hP ε hε n a hn
   refine hS 4 n _ _ a ?_ ?_
   · intro p hp q hq
@@ -109,7 +110,8 @@ theorem sum_lead_energy_bound_holds (hS : QuadrupleSumBoundOfFiberBounds) (hO : 
       have h₁ : x.1 = y.1 := sub_right_injective hxy
       exact Prod.ext h₁ (by linear_combination hy - hx - h₁)
     · rintro ⟨r, s⟩ ⟨hr, hs, he, hu, hWitness, hw, hlv, hLogAux⟩
-      obtain ⟨o₁, o₂, hThirdOpposite⟩ := hO 4 n p q r s (normSq_eq_of_mem_sphere hp) (normSq_eq_of_mem_sphere hq) (normSq_eq_of_mem_sphere hr)
+      obtain ⟨o₁, o₂, hThirdOpposite⟩ := hO 4 n p q r s (normSq_eq_of_mem_sphere hp) (normSq_eq_of_mem_sphere hq)
+          (normSq_eq_of_mem_sphere hr)
         (normSq_eq_of_mem_sphere hs) he
       exact mem_split_set_of_orthogonal hL hu hWitness hw (by linear_combination -he) o₁ o₂ hThirdOpposite hlv hLogAux
   · intro r hr s hs
@@ -119,7 +121,8 @@ theorem sum_lead_energy_bound_holds (hS : QuadrupleSumBoundOfFiberBounds) (hO : 
       have h₁ : x.1 = y.1 := sub_left_injective hxy
       exact Prod.ext h₁ (by linear_combination hx - hy - h₁)
     · rintro ⟨p, q⟩ ⟨hp, hq, he, hu, hWitness, hw, hlv, hLogAux⟩
-      obtain ⟨o₁, o₂, hThirdOpposite⟩ := hO 4 n p q r s (normSq_eq_of_mem_sphere hp) (normSq_eq_of_mem_sphere hq) (normSq_eq_of_mem_sphere hr)
+      obtain ⟨o₁, o₂, hThirdOpposite⟩ := hO 4 n p q r s (normSq_eq_of_mem_sphere hp) (normSq_eq_of_mem_sphere hq)
+          (normSq_eq_of_mem_sphere hr)
         (normSq_eq_of_mem_sphere hs) he
       have heBound2 : p + q = s + r := by linear_combination he
       refine mem_split_set_of_orthogonal hL (w := -(p - s)) (heBound2 ▸ hu) hWitness (neg_ne_zero.2 hw) (by ring) (heBound2 ▸ o₁)

@@ -8,7 +8,7 @@ import P.NumberFields.M.MatrixVolumeAndLocalDefectAxioms
 
 open scoped NNReal ENNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates.VolumeAxioms
+namespace ArithmeticCore.NumberFields.BoxEstimates.Lengths.ClosureAxioms
 open AuxiliaryTheory NumberField ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates Matrix
 
 namespace VolumeBoundOfLeftInv
@@ -40,4 +40,4 @@ theorem volume_bound_of_left_inv (zero : DegBotTopZero) : VolumeBoundOfLeftInv :
   rw [mapDegreeDefect2, SubmoduleModel.Sub.comap_bot_of_leftInverse (VolumeBoundOfLeftInv.scaled_left_inv_cast hc hs), inf_bot_eq, (zero A).1]
   linarith
 
-end ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates.VolumeAxioms
+end ArithmeticCore.NumberFields.BoxEstimates.Lengths.ClosureAxioms

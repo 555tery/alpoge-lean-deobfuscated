@@ -16,26 +16,26 @@ open coordinateData.V FunctionFields IntermediateField Module Polynomial
 
 namespace FrobeniusPointReduction
 
-variable {k L hFirstCoord2 ExtendedLabel : Type} [Field k] [Field L] [Algebra k L] [Field hFirstCoord2] [Field ExtendedLabel] [Algebra hFirstCoord2 ExtendedLabel]
-  {R : FrobeniusPointReduction k L hFirstCoord2 ExtendedLabel}
-variable [IsAlgClosed k] [hasGraphSizeBound k L] [IsAlgClosed hFirstCoord2] [hasGraphSizeBound hFirstCoord2 ExtendedLabel]
+variable {k L residueField6 boundedField : Type} [Field k] [Field L] [Algebra k L] [Field residueField6] [Field boundedField] [Algebra residueField6 boundedField]
+  {R : FrobeniusPointReduction k L residueField6 boundedField}
+variable [IsAlgClosed k] [hasGraphSizeBound k L] [IsAlgClosed residueField6] [hasGraphSizeBound residueField6 boundedField]
 
-omit [IsAlgClosed k] [hasGraphSizeBound k L] [IsAlgClosed hFirstCoord2] [hasGraphSizeBound hFirstCoord2 ExtendedLabel] in
+omit [IsAlgClosed k] [hasGraphSizeBound k L] [IsAlgClosed residueField6] [hasGraphSizeBound residueField6 boundedField] in
 variable (R) in
-structure IsCompatiblePointReduction (t : L) (P : Place2 k L) (Q : Place2 hFirstCoord2 ExtendedLabel) : Prop where
+structure IsCompatiblePointReduction (t : L) (P : Place2 k L) (Q : Place2 residueField6 boundedField) : Prop where
   le_one : P.1 t ≤ 1
   ev_mem_base_valuation_subring : P.ev t ∈ R.baseValuationSubring
-  hBallLeOne : Q.1 (R.localBallFamily t) ≤ 1
-  hEvCompat : ∀ f ∈ affineRegularRing k t, f ∈ R.W → Q.ev (R.localBallFamily f) = R.reduceBase (P.ev f)
+  hBallLeOne : Q.1 (R.residueMap8 t) ≤ 1
+  hEvCompat : ∀ f ∈ affineRegularRing k t, f ∈ R.W → Q.ev (R.residueMap8 f) = R.reduceBase (P.ev f)
 
 variable {t : L}
 
-theorem IsGoodReductionParameter.exists_compatible_point_reduction (ht : R.IsGoodReductionParameter t) (hg : genus2 k L = genus2 hFirstCoord2 ExtendedLabel) {P : Place2 k L}
+theorem IsGoodReductionParameter.exists_compatible_point_reduction (ht : R.IsGoodReductionParameter t) (hg : genus2 k L = genus2 residueField6 boundedField) {P : Place2 k L}
     (hP : P.1 t ≤ 1) (hWitness : P.ev t ∈ R.baseValuationSubring) : ∃ Q, R.IsCompatiblePointReduction t P Q := by
-  have htA : R.localBallFamily t ∈ affineRegularRing hFirstCoord2 (R.localBallFamily t) := mem_affine_regular_ring.2 fun _ h => h
+  have htA : R.residueMap8 t ∈ affineRegularRing residueField6 (R.residueMap8 t) := mem_affine_regular_ring.2 fun _ h => h
   have hRealization : ∀ f ∈ affineRegularRing k t, f ∈ R.W → f - algebraMap k L (P.ev f) ∈ affineRegularRing k t ∧
       f - algebraMap k L (P.ev f) ∈ R.W ∧
-      R.localBallFamily (f - algebraMap k L (P.ev f)) = R.localBallFamily f - algebraMap hFirstCoord2 ExtendedLabel (R.reduceBase (P.ev f)) ∧
+      R.residueMap8 (f - algebraMap k L (P.ev f)) = R.residueMap8 f - algebraMap residueField6 boundedField (R.reduceBase (P.ev f)) ∧
       R.valuation4 (algebraMap k L (P.ev (f - algebraMap k L (P.ev f)))) < 1 := by
     intro f hf hResult3
     have he := ht.ev_mem_base_valuation_subring hf hResult3 hP hWitness
@@ -43,8 +43,8 @@ theorem IsGoodReductionParameter.exists_compatible_point_reduction (ht : R.IsGoo
       rw [reduce_sub hResult3 he, reduce_algebraMap], ?_⟩
     rw [P.ev_eq_of_residue (a := 0) (by simpa using P.valuation_sub_ev_lt_one (hf P hP))]
     simp
-  let I : Ideal (affineRegularRing hFirstCoord2 (R.localBallFamily t)) :=
-    { carrier := {b | ∃ f ∈ affineRegularRing k t, f ∈ R.W ∧ R.localBallFamily f = b ∧
+  let I : Ideal (affineRegularRing residueField6 (R.residueMap8 t)) :=
+    { carrier := {b | ∃ f ∈ affineRegularRing k t, f ∈ R.W ∧ R.residueMap8 f = b ∧
         R.valuation4 (algebraMap k L (P.ev f)) < 1}
       add_mem' := by
         rintro a b ⟨f, hf, hResult3, hfa2, hfv⟩ ⟨g, hg', hMemW, hgb, hgEq⟩
@@ -64,11 +64,11 @@ theorem IsGoodReductionParameter.exists_compatible_point_reduction (ht : R.IsGoo
         rw [P.ev_mul (hg' P hP) (hf P hP), map_mul, map_mul]
         exact (mul_le_of_le_one_left' (mem_iff_valuation_le_one.1 hControl4)).trans_lt hfv }
   have h0 : I ≠ ⊥ := by
-    refine (Submodule.ne_bot_iff I).2 ⟨⟨R.localBallFamily t - algebraMap hFirstCoord2 ExtendedLabel (R.reduceBase (P.ev t)),
+    refine (Submodule.ne_bot_iff I).2 ⟨⟨R.residueMap8 t - algebraMap residueField6 boundedField (R.reduceBase (P.ev t)),
       sub_mem htA (Subalgebra.algebraMap_mem _ _)⟩, ?_, fun e => ?_⟩
     · obtain ⟨h1, h2, h3, h4⟩ := hRealization t (mem_affine_regular_ring.2 fun _ h => h) ht.mem
       exact ⟨_, h1, h2, h3, h4⟩
-    · have e' : R.localBallFamily t = algebraMap hFirstCoord2 ExtendedLabel (R.reduceBase (P.ev t)) :=
+    · have e' : R.residueMap8 t = algebraMap residueField6 boundedField (R.reduceBase (P.ev t)) :=
         sub_eq_zero.1 (congrArg Subtype.val e)
       exact ht.transcendental (e' ▸ isAlgebraic_algebraMap _)
   have h1 : I ≠ ⊤ := by
@@ -101,26 +101,26 @@ theorem IsGoodReductionParameter.exists_compatible_point_reduction (ht : R.IsGoo
     · exact lt_irrefl _ hfv
     rw [map_mul, map_mul, hcEq6]
     exact (mul_le_of_le_one_right' (mem_iff_valuation_le_one.1 hce)).trans_lt hgEq
-  obtain ⟨Q, hQLeAux, hIQ2⟩ := exists_place_over_nonzero_ideal (affineRegularRing hFirstCoord2 (R.localBallFamily t)) I h0 h1
+  obtain ⟨Q, hQLeAux, hIQ2⟩ := exists_place_over_nonzero_ideal (affineRegularRing residueField6 (R.residueMap8 t)) I h0 h1
   refine ⟨Q, hP, hWitness, hQLeAux _ htA, fun f hf hResult3 => Q.ev_eq_of_residue ?_⟩
   obtain ⟨h1, h2, h3, h4⟩ := hRealization f hf hResult3
   exact hIQ2 ⟨_, sub_mem (ht.reduce_mem_integral_closure hf) (Subalgebra.algebraMap_mem _ _)⟩
     ⟨_, h1, h2, h3, h4⟩
 
-theorem IsGoodReductionParameter.controlled_approx_unique (ht : R.IsGoodReductionParameter t) (hg : genus2 k L = genus2 hFirstCoord2 ExtendedLabel) {P : Place2 k L}
-    {Q Q' : Place2 hFirstCoord2 ExtendedLabel} (h : R.IsCompatiblePointReduction t P Q) (h' : R.IsCompatiblePointReduction t P Q') : Q = Q' := by
+theorem IsGoodReductionParameter.controlled_approx_unique (ht : R.IsGoodReductionParameter t) (hg : genus2 k L = genus2 residueField6 boundedField) {P : Place2 k L}
+    {Q Q' : Place2 residueField6 boundedField} (h : R.IsCompatiblePointReduction t P Q) (h' : R.IsCompatiblePointReduction t P Q') : Q = Q' := by
   by_contra hNonzero
   obtain ⟨m₀, hm⟩ := eventually_exists_simple_zero_section ht.transcendental h.hBallLeOne
   obtain ⟨b, hb, prodB, hqAux5, hRootQ2⟩ := hm m₀ le_rfl {Q'}
   have hJointZero : Q'.ord2 b = 0 := by
     rw [hRootQ2 Q' (Finset.mem_singleton_self _) (Ne.symm hNonzero), Finsupp.smul_apply,
       pole_divisor_eq_zero_iff.2 h'.hBallLeOne, smul_zero, neg_zero]
-  have hScaleEq : b ∈ affineRegularRing hFirstCoord2 (R.localBallFamily t) := fun Q'' hQMap4 => (hb Q'').trans (by
+  have hScaleEq : b ∈ affineRegularRing residueField6 (R.residueMap8 t) := fun Q'' hQMap4 => (hb Q'').trans (by
     rw [Finsupp.smul_apply, pole_divisor_eq_zero_iff.2 hQMap4, smul_zero, WithZero.exp_zero])
   obtain ⟨f, hf, hResult3, rfl⟩ := ht.exists_lift_regular hg hScaleEq
-  have hQNonneg : Q.ev (R.localBallFamily f) = 0 :=
+  have hQNonneg : Q.ev (R.residueMap8 f) = 0 :=
     (Q.ev_eq_zero_iff_lt_one ((Q.order_nonneg_iff_valuation_le_one2 _).1 (by omega))).2 ((Q.order_pos_iff_valuation_lt_one prodB).1 (by omega))
-  have hQPrimePos : Q'.ev (R.localBallFamily f) ≠ 0 := fun e =>
+  have hQPrimePos : Q'.ev (R.residueMap8 f) ≠ 0 := fun e =>
     absurd ((Q'.order_pos_iff_valuation_lt_one prodB).2 ((Q'.ev_eq_zero_iff_lt_one ((Q'.order_nonneg_iff_valuation_le_one2 _).1 hJointZero.ge)).1 e)) (by omega)
   exact hQPrimePos ((h'.hEvCompat f hf hResult3).trans ((h.hEvCompat f hf hResult3).symm.trans hQNonneg))
 

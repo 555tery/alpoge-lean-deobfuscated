@@ -60,7 +60,8 @@ theorem upper_companion {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ} (h
   · exact F.mono S T y h hS
 
 protected theorem congr {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ} (h : Equivalent S T) (y : V → P) :
-    F.val (mkLabeled S y) = F.val (mkLabeled T y) := le_antisymm (F.upper_companion h.1.upper_companion y) (F.upper_companion h.2.upper_companion y)
+    F.val (mkLabeled S y) = F.val (mkLabeled T y) := le_antisymm (F.upper_companion h.1.upper_companion y)
+        (F.upper_companion h.2.upper_companion y)
 protected theorem smul {c : ℚ} (hc : c ≠ 0) (T : (∀ v, X v) → ℚ) (y : V → P) :
     F.val (mkLabeled (c • T) y) = F.val (mkLabeled T y) := by
   rcases isEmpty_or_nonempty V with hV | hV
@@ -75,7 +76,8 @@ theorem val_prod_le_add (S : (∀ v, X v) → ℚ) (T : (∀ v, Y v) → ℚ) (y
   refine (F.mul S T y ?_ ?_).le <;> rintro rfl <;> exact h (funext fun z => by simp [tensor2])
 
 private theorem val_eq_zero_of_const_one {S : (∀ v, X v) → ℚ} (h : ∀ z, S z = 1) (y : V → P) : F.val (mkLabeled S y) = 0 :=
-  le_antisymm ((F.upper_companion (RatRestricts.sub' (T := RationalPoint2.one2 V) (fun _ _ => ()) h) y).trans (F.val_one_eq_zero y).le) (F.nonneg2 _)
+  le_antisymm ((F.upper_companion (RatRestricts.sub' (T := RationalPoint2.one2 V) (fun _ _ =>
+      ()) h) y).trans (F.val_one_eq_zero y).le) (F.nonneg2 _)
 
 private theorem val_finset_prod_eq_sum {ι : Type} [Fintype ι] [DecidableEq ι] {X : ι → V → Type} [∀ i v, Fintype (X i v)]
     (T : ∀ i, (∀ v, X i v) → ℚ) (h : ∀ i, T i ≠ 0) (y : V → P) (s : Finset ι) :
@@ -171,7 +173,8 @@ protected theorem scaleParameter {A : Type} [Fintype A] [DecidableEq A] (y : V �
     have h2 := (Nat.lt_pow_succ_log_self one_lt_two (Fintype.card A ^ n)).le
     generalize Nat.log 2 _ = k at h1 h2
     have u1 := F.upper_companion (diagonal_le_of_card_le (A := Fin k → Bool) (B := Fin n → A) univ (by simpa using h1)).upper_companion y
-    have hUpperCompanion := F.upper_companion (diagonal_le_of_card_le (A := Fin n → A) (B := Fin (k + 1) → Bool) univ (by simpa using h2)).upper_companion y
+    have hUpperCompanion := F.upper_companion (diagonal_le_of_card_le (A := Fin n → A) (B := Fin (k + 1) →
+        Bool) univ (by simpa using h2)).upper_companion y
     rw [F.val_uniform_pow, F.val_uniform_pow, hb] at u1 hUpperCompanion
     have l1 : k * Real.log 2 ≤ n * Real.log (Fintype.card A) := by
       rw [← Real.log_pow, ← Real.log_pow]
@@ -434,7 +437,8 @@ def comap2 (f : Q → P) : TensorValuation Q where
 @[simp] theorem comap_d (f : Q → P) (p q : Q) : (F.comap2 f).d p q = F.d (f p) (f q) := by
   have : f ∘ ![p, q] = ![f p, f q] := by ext i; fin_cases i <;> rfl
   simp only [d, comap_g, this]
-theorem AsympMonotone.comap2 {O : GrowthClass} {F : TensorValuation P} (h : F.AsympMonotone O) (f : Q → P) : (F.comap2 f).AsympMonotone O :=
+theorem AsympMonotone.comap2 {O : GrowthClass} {F : TensorValuation P} (h : F.AsympMonotone O) (f : Q →
+    P) : (F.comap2 f).AsympMonotone O :=
   fun S T _ => h S T _
 
 def scale_transfer_props (c : ℝ) (hc : 0 ≤ c) : TensorValuation P where
@@ -451,7 +455,8 @@ def scale_transfer_props (c : ℝ) (hc : 0 ≤ c) : TensorValuation P where
 @[simp] theorem scale_val (c : ℝ) (hc : 0 ≤ c) (x : LabeledTensor P) : (F.scale_transfer_props c hc).val x = c * F.val x := rfl
 @[simp] theorem scale_g (c : ℝ) (hc : 0 ≤ c) (y : V → P) : (F.scale_transfer_props c hc).g y = c * F.g y := mul_div_assoc ..
 @[simp] theorem scale_d (c : ℝ) (hc : 0 ≤ c) (p q : P) : (F.scale_transfer_props c hc).d p q = c * F.d p q := F.scale_g ..
-theorem AsympMonotone.scale_transfer_props {O : GrowthClass} {F : TensorValuation P} (h : F.AsympMonotone O) (c : ℝ) (hc : 0 ≤ c) : (F.scale_transfer_props c hc).AsympMonotone O :=
+theorem AsympMonotone.scale_transfer_props {O : GrowthClass} {F : TensorValuation P} (h : F.AsympMonotone O)
+    (c : ℝ) (hc : 0 ≤ c) : (F.scale_transfer_props c hc).AsympMonotone O :=
   fun S T y hS hT hS' hT' H => mul_le_mul_of_nonneg_left (h S T y hS hT hS' hT' H) hc
 
 theorem exists_limit_of_tendsto {ι : Type*} {l : Filter ι} [l.NeBot] (G : ι → TensorValuation P) (f : LabeledTensor P → ℝ)
@@ -503,7 +508,8 @@ private theorem expWeight_of_ne_zero (y : V → P) (G : ℝ) {T : TensorRestrict
 private theorem expWeight_zero (y : V → P) (G : ℝ) {A : Type} [Fintype A] :
     F.expWeight y G (TensorRestrictions.ofFunction (0 : (V → A) → ℚ)) = 0 := ite_eq_left rfl
 
-theorem expWeight_isValuation [Inhabited V] (y : V → P) {G : ℝ} (hG : F.g y ≤ G) (h0 : 0 < G) : TensorRestrictions.SubFamily (F.expWeight y G) := by
+theorem expWeight_isValuation [Inhabited V] (y : V → P) {G : ℝ} (hG : F.g y ≤ G) (h0 : 0 < G) :
+    TensorRestrictions.SubFamily (F.expWeight y G) := by
   have nn : ∀ T, 0 ≤ F.expWeight y G T := fun T => by
     unfold expWeight; split_ifs; exacts [le_rfl, (Real.exp_pos _).le]
   have le : ∀ T : TensorRestrictions.FiniteTensor ℚ V, F.expWeight y G T ≤ Real.exp (F.val (mkLabeled T.f y) / G) := fun T => by
@@ -517,7 +523,8 @@ theorem expWeight_isValuation [Inhabited V] (y : V → P) {G : ℝ} (hG : F.g y 
     · rw [hS, zero_add, F.expWeight_zero, zero_add]
     by_cases hT : T = 0
     · rw [hT, add_zero, F.expWeight_zero, add_zero]
-    rw [F.expWeight_of_ne_zero y G (T := TensorRestrictions.ofFunction S) hS, F.expWeight_of_ne_zero y G (T := TensorRestrictions.ofFunction T) hT]
+    rw [F.expWeight_of_ne_zero y G (T := TensorRestrictions.ofFunction S) hS, F.expWeight_of_ne_zero y G (T :=
+        TensorRestrictions.ofFunction T) hT]
     exact (le _).trans (F.exp_val_add_le S T y hG h0 hS hT)
   · rw [F.expWeight_of_ne_zero y G (T := 1) RationalPoint2.one_ne_zero']
     exact (congrArg (fun a => Real.exp (a / G)) (F.val_one_eq_zero y)).trans (by simp)
@@ -536,12 +543,15 @@ theorem d_expWeight [Inhabited V] (y : V → P) {G : ℝ} (h0 : 0 < G) (u v : V)
     TensorRestrictions.d (F.expWeight y G) u v = F.d (y u) (y v) / G := by
   have h : TensorRestrictions.wittVariables ℚ Bool u v v = diagonalIndicator {u, v} := funext fun z => by
     simp [TensorRestrictions.wittVariables, TensorRestrictions.indicator_eq_one_eq_self, RationalPoint2.diagonalIndicator_pair]
-  rw [TensorRestrictions.d, TensorRestrictions.g, h, F.expWeight_of_ne_zero y G (T := TensorRestrictions.ofFunction (diagonalIndicator {u, v})) (diagonal_ne_zero _), Real.log_exp,
+  rw [TensorRestrictions.d, TensorRestrictions.g, h, F.expWeight_of_ne_zero y G (T :=
+      TensorRestrictions.ofFunction (diagonalIndicator {u, v})) (diagonal_ne_zero _), Real.log_exp,
     F.val_uniform_pair, Fintype.card_bool, Nat.cast_ofNat, div_right_comm,
     mul_div_cancel_right₀ _ (Real.log_pos one_lt_two).ne']
 
-theorem exists_of_log_valuation [Fintype P] [DecidableEq P] [Inhabited P] {φ : TensorRestrictions.FiniteTensor ℚ P → ℝ} (h : TensorRestrictions.SubFamily φ) :
-    ∃ F : TensorValuation P, ∀ x : LabeledTensor P, F.val x = Real.log (φ (TensorRestrictions.ofFunction (AuxiliaryTheory.push x.y x.T))) := ⟨RationalPoint2.logTensorValuation h, fun _ => rfl⟩
+theorem exists_of_log_valuation [Fintype P] [DecidableEq P] [Inhabited P] {φ : TensorRestrictions.FiniteTensor ℚ P →
+    ℝ} (h : TensorRestrictions.SubFamily φ) :
+    ∃ F : TensorValuation P, ∀ x : LabeledTensor P, F.val x = Real.log (φ (TensorRestrictions.ofFunction
+        (AuxiliaryTheory.push x.y x.T))) := ⟨RationalPoint2.logTensorValuation h, fun _ => rfl⟩
 
 end TensorValuation
 

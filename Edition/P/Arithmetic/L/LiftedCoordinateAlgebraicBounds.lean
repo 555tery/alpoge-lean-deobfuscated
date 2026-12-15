@@ -11,7 +11,7 @@ public import P.Arithmetic.A.AlgebraicBoundsForCombinedSystems
 @[expose] public section
 
 namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.RegularSystemPrimeLifting
-open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.V.HeightBounds3.RationalExtensions
+open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.V.Main7.SubstMap
 open ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Field.DerivationFrame ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Field.DerivationFrame.CombinedSystemSize
 open Fintype (card)
 

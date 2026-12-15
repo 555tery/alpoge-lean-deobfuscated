@@ -207,7 +207,7 @@ end
 
 section
 
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.CoordinateBoundParameters
 
 open Complex ComplexConjugate NumberField

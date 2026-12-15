@@ -7,7 +7,7 @@ import P.Arithmetic.S.StageChainSmallTangentRelations
 
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
-open NumberField Module ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.NumberFields ArithmeticCore.NumberFields.PeriodBounds ArithmeticCore.UniformExplicitBoundsForm
+open NumberField Module ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2 ArithmeticCore.UniformExplicitBoundsForm
 open StatementData (ht logarithmicRadical2)
 
 def RelativeHeightInequality (r n C B : ℕ) : Prop := ∀ (k F : Type) [Field k] [NumberField k] [Field F]

@@ -31,9 +31,9 @@ theorem exists_alg_hom_ne_zero_of_fg {S : Subalgebra k Ω} (h : S.FG) {x : S} (h
     hT ▸ Algebra.adjoin_mono (by simp)
   obtain ⟨s⟩ := exists_alg_hom_of_fg (S := Algebra.adjoin k (↑(insert (x : Ω)⁻¹ T) : Set Ω)) ⟨_, rfl⟩
   refine ⟨s.comp (Subalgebra.inclusion le), fun e => one_ne_zero (α := k) ?_⟩
-  have k1_2 : Subalgebra.inclusion le x * ⟨(x : Ω)⁻¹, Algebra.subset_adjoin (by simp)⟩ = 1 :=
+  have hCoordEq26 : Subalgebra.inclusion le x * ⟨(x : Ω)⁻¹, Algebra.subset_adjoin (by simp)⟩ = 1 :=
     Subtype.ext (mul_inv_cancel₀ fun z => hx (Subtype.ext z))
-  rw [← map_one s, ← k1_2, map_mul]
+  rw [← map_one s, ← hCoordEq26, map_mul]
   exact mul_eq_zero_of_left e _
 
 theorem mem_base_of_finite_eval_range {S : Subalgebra k Ω} (h : S.FG) {x : S}
@@ -231,8 +231,8 @@ theorem geometric_torsion_of_uniformization (h₁ : HasUniformizationCoordinates
   let _ := e.toAlgebra
   obtain ⟨c⟩ := h₁ K X
   obtain ⟨u, hu⟩ := c.exp (TorsionDescent.bound_and_nonvanishing_of_many_indices K ℂ)
-  obtain ⟨k1_2, k2⟩ := h₂ K X c.U c.t _ u hu
-  obtain ⟨s, k⟩ := TorsionDescent.nsmul_surjective_of_lattice_quotient hu.surj k1_2 k2 hn
+  obtain ⟨hCoordEq26, k2⟩ := h₂ K X c.U c.t _ u hu
+  obtain ⟨s, k⟩ := TorsionDescent.nsmul_surjective_of_lattice_quotient hu.surj hCoordEq26 k2 hn
   rw [Fintype.card_fin] at k
   have : Finite (nsmulAddMonoidHom (α := CoordinateFamily X (TorsionDescent.bound_and_nonvanishing_of_many_indices K ℂ)) n).ker :=
     Nat.finite_of_card_ne_zero (k ▸ pow_ne_zero _ hn)

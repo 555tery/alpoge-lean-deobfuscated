@@ -45,7 +45,8 @@ def HeightBoundFromPrimeEstimates : Prop :=
     ArithmeticCore.ProjectiveVanishingOrders.FiniteVanishingOrderSupport → ReciprocalDifferenceHeightBound2
 
 def hyperbolicBoundFromGenericHeight : Prop :=
-  genericReciprocalHeightBound → ultrafilterVanishingIdeal → GenericPolynomialGridAvoidance → ReciprocalDifferenceHeightBound2 → ArithmeticCore.UniformDegreeBound2.BoundedHeightFiniteness2 →
+  genericReciprocalHeightBound → ultrafilterVanishingIdeal → GenericPolynomialGridAvoidance →
+      ReciprocalDifferenceHeightBound2 → ArithmeticCore.UniformDegreeBound2.BoundedHeightFiniteness2 →
     ∀ (N k e : ℕ) (κ : ℝ), Hyperbolic2 N (k + 2) → UniformPowerClassCardBound N k e κ
 
 end ArithmeticCore.ReciprocalDifferenceHeights

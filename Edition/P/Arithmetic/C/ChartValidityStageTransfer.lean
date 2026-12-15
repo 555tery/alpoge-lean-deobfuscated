@@ -29,8 +29,8 @@ theorem BoundedKernelInclusion.line_class_chart_valid_of_stage (h : BoundedKerne
   have key : ∀ x y : R, ν.size x ≤ G^[i + 79] b → ν.size y ≤ G^[i + 79] b → ρ x = ρ y → π x = π y :=
     fun x y hx hy hxy => h.eq hG hx hy hxy
   have hε : ∀ f, 8 * c.ε f ≤ G^[i + 2] b := fun f => hG.le_iterate_add_two_of_le_thousand2 (by have := c.epsilon_le_one_hundredth f; omega)
-  have hq : ∀ f, ν.size (t.base.quotOfSize_inv ^ (8 * c.ε f)) ≤ G^[i + 3] b := fun f =>
-    ν.twice_pow_le hG (hG.up ht.base.quotOfSize_inv (by omega)) (hε f)
+  have hq : ∀ f, ν.size (t.base.scale33 ^ (8 * c.ε f)) ≤ G^[i + 3] b := fun f =>
+    ν.twice_pow_le hG (hG.up ht.base.scale33 (by omega)) (hε f)
   refine ⟨(h.dropUnit hG (i := i + 60) (by omega)).valid_map_of_stageIndex hG hs ht.base H.base,
     h.valid_tables_transfer hG hs ht.base ht.classes H.classes, fun f => ?_, fun f a => ?_, fun f k hk hk' => ?_,
     fun f a => ?_⟩
@@ -48,7 +48,7 @@ theorem BoundedKernelInclusion.line_class_chart_valid_of_stage (h : BoundedKerne
     have hA : c.A * c.ε f ≤ G^[i] b :=
       (Nat.mul_le_mul_left c.A (c.epsilon_le_one_hundredth f)).trans (by rw [mul_one]; exact hc.gradingScaleHom)
     refine key _ _ (hG.up (ht.classes.scale f _) (by omega))
-      (hG.up (ν.twice_pow_le hG ht.base.quotOfSize_inv hA) (by omega)) ?_
+      (hG.up (ν.twice_pow_le hG ht.base.scale33 hA) (by omega)) ?_
     rw [map_pow]
     exact H.weightRange f k hk hk'
   · have hcard : (Finset.univ : Finset (Fin (weightSpaceDimension s.σ.g 4))).card ≤ G^[i + 6] b := by
@@ -98,7 +98,7 @@ theorem BoundedKernelInclusion.chart_pair_tables_valid_of_stage (h : BoundedKern
     have hA : c.A * c.ε f ≤ G^[i] b :=
       (Nat.mul_le_mul_left c.A (c.epsilon_le_one_hundredth f)).trans (by rw [mul_one]; exact hc.gradingScaleHom)
     refine key _ _ (hG.up (ht.classes.scale f _) (by omega))
-      (hG.up (ν.twice_pow_le hG ht.base.quotOfSize_inv hA) (by omega)) ?_
+      (hG.up (ν.twice_pow_le hG ht.base.scale33 hA) (by omega)) ?_
     rw [map_pow]
     exact H.weightRange f k hk
   · have := H.part f j k hjk

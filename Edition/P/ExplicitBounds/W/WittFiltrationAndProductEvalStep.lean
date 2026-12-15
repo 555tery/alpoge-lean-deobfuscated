@@ -33,7 +33,8 @@ omit [CharP K p] in
 private theorem levelBound_zero (c : ℝ) : WittChartReduction.wittWeightAtMost p K n x c 0 := fun j _ => by
   rw [WittVector.zero_coeff]; exact Submodule.zero_mem _
 
-private theorem witt_span_bound_gen (hL : WittChartReduction.filtrationLawsStatement) (l : η) : WittChartReduction.wittWeightAtMost p K n x
+private theorem witt_span_bound_gen (hL : WittChartReduction.filtrationLawsStatement) (l : η) :
+    WittChartReduction.wittWeightAtMost p K n x
     ((1 : ℕ) : ℝ) (x l) := by
   rw [Nat.cast_one]; exact (hL p K n η S x).2.2.2.1 l
 
@@ -303,13 +304,15 @@ theorem witt_filtration_forward_step : simpleRootToWeightedRootSum := by
   have hDiagXF2 : ∀ l, WittChartReduction.wittWeightAtMost p K n F₂ ((1 : ℕ) : ℝ) (constWittMap (x l)) :=
       fun l => witt_span_bound_gen WittChartReduction.filtration_laws (some (some l))
   have hv₁ : WittChartReduction.wittWeightAtMost p K n F₁ ((N + 2 : ℕ) : ℝ) (WittVector.teichmuller p v) := by
-    have h := witt_span_bound_teichmuller (levelBound_mul WittChartReduction.filtration_laws (hWittLemma3 F₁ hTeichEF1 hDiagXF1) hTeichEF1)
+    have h := witt_span_bound_teichmuller (levelBound_mul WittChartReduction.filtration_laws
+        (hWittLemma3 F₁ hTeichEF1 hDiagXF1) hTeichEF1)
     rw [hΛ] at h
     exact levelBound_mono WittChartReduction.filtration_laws h (by omega)
   set prodDu := ((derivative g).map constWittMap).eval
       (WittVector.teichmuller p e) * WittVector.teichmuller p u₀ with hIndicator
   have hI : WittChartReduction.wittWeightAtMost p K n F₂ ((N + 2 : ℕ) : ℝ) prodDu :=
-    levelBound_mono WittChartReduction.filtration_laws (levelBound_mul WittChartReduction.filtration_laws (hWittLemma3 F₂ hTeichEF2 hDiagXF2)
+    levelBound_mono WittChartReduction.filtration_laws (levelBound_mul WittChartReduction.filtration_laws
+        (hWittLemma3 F₂ hTeichEF2 hDiagXF2)
         hTeichU0F2) (by omega)
   have hI0 : prodDu.coeff 0 = fun i => (e i)⁻¹ := by
     rw [hIndicator, WittVector.mul_coeff_zero, hCoeffD, WittVector.teichmuller_coeff_zero]

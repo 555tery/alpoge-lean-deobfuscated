@@ -110,11 +110,11 @@ theorem fst_encard_le_of_finite_subsets {F : Type} {MatchedBasic : Set (F × F)}
   have hk : ((B + 1 : ℕ) : ℕ∞) ≤ (Prod.fst '' MatchedBasic).encard := by
     push_cast
     exact Order.add_one_le_of_lt (not_le.mp hlt)
-  obtain ⟨X, hX, hCoordNondeg⟩ := Set.exists_subset_encard_eq hk
-  have hDep : X.Finite := Set.finite_of_encard_eq_coe hCoordNondeg
-  obtain ⟨P, hPIn, hPf, hRestriction2⟩ := Set.exists_subset_image_finite_and.1 ⟨X, hX, hDep, rfl⟩
+  obtain ⟨X, hX, hXCard⟩ := Set.exists_subset_encard_eq hk
+  have hXFinite : X.Finite := Set.finite_of_encard_eq_coe hXCard
+  obtain ⟨P, hPIn, hPf, hImageEq⟩ := Set.exists_subset_image_finite_and.1 ⟨X, hX, hXFinite, rfl⟩
   have := h P hPIn hPf
-  rw [← hRestriction2, hCoordNondeg] at this
+  rw [← hImageEq, hXCard] at this
   norm_cast at this
   omega
 

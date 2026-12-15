@@ -108,7 +108,8 @@ def PowerfulValuesRootHeightBound : Prop :=
       Real.log |(g.discr : ℝ)| + Real.log |(NumberField.discr F : ℝ)| / d + C
 
 def RootHeightFromTruncCount : Prop :=
-  UniformSeparablePolynomialHeightBound → InitialSegmentSeparableDegree → PowerfulValuesTruncCountBound → HeightSubBound → NatCastHeightBound →
+  UniformSeparablePolynomialHeightBound → InitialSegmentSeparableDegree → PowerfulValuesTruncCountBound →
+      HeightSubBound → NatCastHeightBound →
     PowerfulValuesRootHeightBound
 
 def FieldDiscrFromGeneratorBound : Prop :=
@@ -144,7 +145,8 @@ def SeparableIffDiscrNeZero : Prop :=
   ∀ f : ℤ[X], f.Monic → ((f.map (Int.castRingHom ℚ)).Separable ↔ f.discr ≠ 0)
 
 def SeparableValueRunFromRootBound : Prop :=
-  UniformRootBoundInBoundedDegree → FiniteMonicPolynomialsOfBoundedRoots → DiscrTranslationInvariant → SeparableIffDiscrNeZero → NoLongPowerfulValueRuns
+  UniformRootBoundInBoundedDegree → FiniteMonicPolynomialsOfBoundedRoots → DiscrTranslationInvariant →
+      SeparableIffDiscrNeZero → NoLongPowerfulValueRuns
 
 def ValueRunFromSeparableCase : Prop := SeparableIffDiscrNeZero → NoLongPowerfulValueRuns → SquaresSecondDifferenceRigidity
 
@@ -159,7 +161,8 @@ def PowerValueGivesPowerfulPart : Prop :=
       IsPowerfulAwayFrom g.discr (g.eval k)
 
 def PowerValueRunFromSquarefreePart : Prop :=
-  UniformRootBoundInBoundedDegree → FiniteMonicPolynomialsOfBoundedRoots → DiscrTranslationInvariant → ExistsSquarefreeMonicPart → PowerValueGivesPowerfulPart →
+  UniformRootBoundInBoundedDegree → FiniteMonicPolynomialsOfBoundedRoots → DiscrTranslationInvariant →
+      ExistsSquarefreeMonicPart → PowerValueGivesPowerfulPart →
     PerfectPowerValuesRigidity
 
 def HasRationalComplexDistances (S : Set ℂ) : Prop :=
@@ -185,7 +188,8 @@ def QuadraticSquareNormCurve : Prop :=
     HasRationalSquareNormDifferences τ T → ∃ P : MvPolynomial (Fin 2) F, P ≠ 0 ∧
       ∀ x ∈ T, MvPolynomial.eval ![x, τ x] P = 0
 
-def ComplexCurveFromQuadraticReduction : Prop := CollinearOrImaginaryQuadraticSimilarity → QuadraticSquareNormCurve → ComplexRationalDistanceCurve
+def ComplexCurveFromQuadraticReduction : Prop := CollinearOrImaginaryQuadraticSimilarity → QuadraticSquareNormCurve →
+    ComplexRationalDistanceCurve
 
 def PlaneCurveFromComplexCurve : Prop := ComplexRationalDistanceCurve → RationalDistanceSetsAlgebraic
 
@@ -237,9 +241,11 @@ def HeightBoundOffInterpolatingCurve : Prop :=
         MvPolynomial.eval ![z, τ z] P ≠ 0 → ht z ≤ C
 
 def OffCurveHeightFromCountBounds : Prop :=
-  AllQuadraticFieldsSatisfy → ReciprocalDifferenceHeights → QuadraticMinpolyProductFactorization → DenominatorSupportHeightBound → NumeratorSupportHeightBound →
+  AllQuadraticFieldsSatisfy → ReciprocalDifferenceHeights → QuadraticMinpolyProductFactorization →
+      DenominatorSupportHeightBound → NumeratorSupportHeightBound →
     BivariateEvalHeightBound → HeightAutomorphismInvariant → HeightSubBound → HeightNonneg → HeightBoundOffInterpolatingCurve
 
-def QuadraticCurveFromOffCurveHeight : Prop := HundredPointDegreeThirteenCurve → HeightBoundOffInterpolatingCurve → QuadraticSquareNormCurve
+def QuadraticCurveFromOffCurveHeight : Prop := HundredPointDegreeThirteenCurve → HeightBoundOffInterpolatingCurve →
+    QuadraticSquareNormCurve
 
 end ArithmeticResults

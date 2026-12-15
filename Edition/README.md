@@ -50,6 +50,8 @@ The 15 projects contain 100,481 paths and 39,600 distinct file contents. A file 
 
 The [module index](Index/) lists the original projects, old and new module names, layout changes and local name overrides. Layout records refer to one-based source lines. A triple of numbers records the line, old indentation and new indentation. A `b` triple records the line and indentation of a continuation added for readability. A `t` or `T` triple records the line and number of trailing spaces or tabs removed. An `n` triple restores omitted blank lines at the end of the file.
 
+Run `python3 scripts/edition.py` to see how many original lines the published modules wrap. A line split in three contributes one wrapped line and two continuation lines. The count includes each shared module once. In the first automated pass, Lean parsed 52,363 proposed line edits in matching syntax trees. Only edits that still matched the exact input bytes after renaming were applied. [The first published pass](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/commit/785fd7a2) contained 25,988 wrapped lines across 4,428 modules, including 13 lines already wrapped by hand. This syntax check does not establish that the proofs elaborate.
+
 The [name tables](Names/) record proposed readings, including names for files still in preparation. The same short string can mean quite different things in separate proofs. A local override takes priority in its own file. The [evidence table](../data/name-evidence.tsv) records the smaller set of explicit comparisons.
 
 ## What the checks establish

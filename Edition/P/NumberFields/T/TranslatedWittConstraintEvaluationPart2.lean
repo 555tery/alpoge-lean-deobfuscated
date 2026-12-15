@@ -55,10 +55,10 @@ end Zero
 
 theorem translated_constraint_evaluation : translatedConstraintEvaluation := by
   intro ι _ _ dep p _ _ W n ζ ξ κ l E d P s σ hC hB hA hN hΔ z T θ
-  have weight : (fun β : G.SignedDigitExpansion dep => if G.SignedDigitExpansion.slot β ∈ T then (1 : ℝ≥0) else 0) = ratIndicator (four_point_height_bound dep T) := by
+  have weight : (fun β : G.SignedDigitExpansion dep => if G.SignedDigitExpansion.slot β ∈ T then (1 : ℝ≥0) else 0) = ratIndicator (coordinatesOverSlots dep T) := by
     funext β
-    by_cases h : β.1.1 ∈ T <;> simp [ratIndicator, four_point_height_bound, G.SignedDigitExpansion.slot, h]
-  have scale : ((G.o097893 dep T : ℝ) * s.A - θ * s.N) * σ = ((four_point_height_bound dep T).card * P.A - θ * P.N) * 1 := by
+    by_cases h : β.1.1 ∈ T <;> simp [ratIndicator, coordinatesOverSlots, G.SignedDigitExpansion.slot, h]
+  have scale : ((G.o097893 dep T : ℝ) * s.A - θ * s.N) * σ = ((coordinatesOverSlots dep T).card * P.A - θ * P.N) * 1 := by
     rw [G.ScaleEvaluation.count_eq_card_filtered_digits, hA, hN]
     ring
   simp only [G.InfiniteDepthScaling.S, LatticeExpression.eval_sup, LatticeExpression.eval_inf, LatticeExpression.eval_atom, standard_base_eval_eq hC.spanningFamily d.exists_uniform_multiplier_of_lifts σ hB s,

@@ -68,7 +68,7 @@ private theorem norm_root_le_max_one_sum_norm_coeff {P : Polynomial ℂ} (hP : P
       rw [← pow_succ']
       congr 1
       omega
-    have hPowBound8 : 0 < ‖x‖ ^ (P.natDegree - 1) := by positivity
+    have hPow11 : 0 < ‖x‖ ^ (P.natDegree - 1) := by positivity
     nlinarith
 
 private theorem norm_aeval_unit_torus_le_coeff_sum {σ : Type} [Finite σ] (P : MvPolynomial σ ℤ) {z : σ → ℂ}
@@ -90,10 +90,10 @@ private theorem primitive_root_sum_orthogonality {N : ℕ} {ζ : ℂ} (hζ : IsP
       intro h1
       exact h (hζ.pow_inj hm hj
         (mul_right_cancel₀ (pow_ne_zero _ (hζ.ne_zero (by omega))) (h1.trans hJMem.symm)))
-    have hPowBound8 : (ζ ^ m * ζ ^ (N - j)) ^ N = 1 := by
+    have hPow11 : (ζ ^ m * ζ ^ (N - j)) ^ N = 1 := by
       rw [mul_pow, ← pow_mul, ← pow_mul, mul_comm m, mul_comm (N - j), pow_mul, pow_mul,
         hζ.pow_eq_one, one_pow, one_pow, one_mul]
-    rw [geom_sum_eq hNonzero, hPowBound8, sub_self, zero_div]
+    rw [geom_sum_eq hNonzero, hPow11, sub_self, zero_div]
 
 private theorem nat_abs_coeff_le_of_unit_torus_bound {σ : Type} [Finite σ] (q : MvPolynomial σ ℤ) {N : ℕ}
     (hN : q.totalDegree < N) {B : ℝ} (hB : ∀ z : σ → ℂ, (∀ l, ‖z l‖ = 1) → ‖aeval z q‖ ≤ B)
@@ -126,12 +126,12 @@ private theorem nat_abs_coeff_le_of_unit_torus_bound {σ : Type} [Finite σ] (q 
     simp_rw [mul_assoc, hProdBound, ← Finset.mul_sum]
     rw [← Finset.prod_univ_sum t (fun l a => (ζ ^ m l * ζ ^ (N - j l)) ^ a)]
     simp_rw [t, hPairing, Finset.prod_ite_zero, Finset.prod_const, Finset.card_univ]
-    by_cases hMJ : m = j
-    · subst hMJ
+    by_cases hMEq12 : m = j
+    · subst hMEq12
       simp
     · have : ¬ ∀ l ∈ (univ : Finset σ), m l = j l := fun h =>
-        hMJ (Finsupp.ext fun l => h l (mem_univ _))
-      rw [ite_eq_right this, ite_eq_right hMJ, mul_zero]
+        hMEq12 (Finsupp.ext fun l => h l (mem_univ _))
+      rw [ite_eq_right this, ite_eq_right hMEq12, mul_zero]
   let S := ∑ i ∈ Fintype.piFinset t, aeval (fun l => ζ ^ i l) q * ∏ l, (ζ ^ i l) ^ (N - j l)
   have hS : S = (q.coeff j : ℂ) * (N : ℂ) ^ Fintype.card σ := by
     simp only [S, aeval_def, eval₂_eq', Finset.sum_mul]

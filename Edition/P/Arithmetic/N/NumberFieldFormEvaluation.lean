@@ -15,7 +15,7 @@ open Polynomial NumberField
 theorem number_field_form_eval_identity : NumberFieldFormEvalIdentity := by
   intro F _ _ g a b hb
   have hbF : (b : F) ≠ 0 := by exact_mod_cast hb
-  simp only [ArithmeticCore.SquarefreeHomogeneousForm.evalBinaryForm, augmentedHomogenization2, MvPolynomial.eval_mul, MvPolynomial.eval_X, map_sum,
+  simp only [ArithmeticCore.Gadget.evalBinaryForm, augmentedHomogenization2, MvPolynomial.eval_mul, MvPolynomial.eval_X, map_sum,
     MvPolynomial.eval_C, map_pow, Matrix.cons_val_zero, Matrix.cons_val_one]
   push_cast
   rw [aeval_eq_sum_range, Finset.mul_sum, Finset.mul_sum]

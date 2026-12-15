@@ -23,7 +23,7 @@ theorem exists_evaluation_expansion {X : Type} (S : Submodule ℂ (X → ℂ)) [
   let e := Fintype.equivFin κ
   let periodPoints2 : Fin (Fintype.card κ) → X := a ∘ e.symm
   let Φ : S →ₗ[ℂ] (Fin (Fintype.card κ) → ℂ) := LinearMap.pi fun j => ev (periodPoints2 j)
-  have hKer : LinearMap.ker Φ = ⊥ := by
+  have hKerBot : LinearMap.ker Φ = ⊥ := by
     rw [LinearMap.ker_eq_bot']
     intro F hF
     have imported_bound_spec : ∀ φ ∈ Submodule.span ℂ (Set.range ev), φ F = 0 := by
@@ -38,7 +38,7 @@ theorem exists_evaluation_expansion {X : Type} (S : Submodule ℂ (X → ℂ)) [
       | add _ _ _ _ h₁ h₂ => simp [h₁, h₂]
       | smul c _ _ h => simp [h]
     exact Subtype.ext (funext fun x => by simpa [ev] using imported_bound_spec (ev x) (Submodule.subset_span ⟨x, rfl⟩))
-  obtain ⟨L, hL⟩ := Φ.exists_leftInverse_of_injective hKer
+  obtain ⟨L, hL⟩ := Φ.exists_leftInverse_of_injective hKerBot
   refine ⟨_, periodPoints2, fun j => (L (Pi.single j 1) : X → ℂ), fun j => (L _).2, fun F hF => ?_⟩
   have h₁ : (⟨F, hF⟩ : S) = L (Φ ⟨F, hF⟩) := (LinearMap.congr_fun hL _).symm
   have h₂ : Φ ⟨F, hF⟩ = ∑ j, F (periodPoints2 j) • Pi.single j 1 := by

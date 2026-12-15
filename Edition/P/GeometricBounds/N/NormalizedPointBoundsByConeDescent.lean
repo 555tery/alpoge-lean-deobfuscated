@@ -72,7 +72,8 @@ theorem scale_one (Q : System) {L : Type} [Field L] (y : Fin Q.N → L) :
   funext p
   simp [System.scale_transfer_props]
 
-theorem cone_condition_of_rescaled_chart (hScale2 : SystemScalingProperties) {Q : System} (hEstimates : Q.BoxEstimates) {n : ℕ} {X : DifferentialField n}
+theorem cone_condition_of_rescaled_chart (hScale2 : SystemScalingProperties) {Q : System} (hEstimates :
+    Q.BoxEstimates) {n : ℕ} {X : DifferentialField n}
     (R : EulerExtension X) {x : Fin Q.N → X.K} (hPoint4 : Q.IsPoint2 x) (hSplit7 : Q.IsSplitAlong x)
     (O : ValuationSubring R.Ω) (hQ : ∀ q : ℚ, (q : R.Ω) ∈ O) {a : X.K} (ha : a ≠ 0)
     (hw : O.valuation (R.u * algebraMap X.K R.Ω a) = 1) {z : Fin Q.r × (Fin Q.N → X.K)}
@@ -138,7 +139,8 @@ theorem cone_gen_le_rescaled_closure {Q : System} {n : ℕ} {X : DifferentialFie
 end normalized_bound_from_cone_descent
 
 theorem normalized_bound_from_cone_descent : NormalizedBoundFromConeDescent := by
-  intro hEval3 hBoundExists hValuationLe hGroundFamily hOver5 selection_of_step_error hScale2 hIdem3 Q n c j X x hEstimates hRatCase hAuxPolynomial
+  intro hEval3 hBoundExists hValuationLe hGroundFamily hOver5 selection_of_step_error hScale2 hIdem3 Q n c j
+      X x hEstimates hRatCase hAuxPolynomial
   obtain ⟨R⟩ := hBoundExists n X
   have hSl := hAuxPolynomial
   obtain ⟨hPoint4, hSplit7, -, ⟨p₀, hpZeroSpec, hPointNeZero⟩, -⟩ := hSl
@@ -161,10 +163,12 @@ theorem normalized_bound_from_cone_descent : NormalizedBoundFromConeDescent := b
     obtain ⟨l, hl⟩ := hPoint4.2
     have hbase := (hEstimates.point X.K x hPoint4).1
     have hδ1 : O.valuation (ρ (aeval x (Q.δ Q.base l))) = 1 :=
-      normalized_bound_from_cone_descent.valuation_eq_one_of_mem_of_inv_mem5 O (hO _) (by rw [← map_inv₀]; exact hO _) ((map_ne_zero ρ).2 hl)
+      normalized_bound_from_cone_descent.valuation_eq_one_of_mem_of_inv_mem5 O (hO _) (by rw [← map_inv₀]; exact hO _)
+          ((map_ne_zero ρ).2 hl)
     have hLocV : placeVolumeSum R.D ξ ∈ O := by
       refine hOver5 n X R O ξ hO (fun hu1 => hAdmissibleWidth ?_)
-      refine normalized_bound_from_cone_descent.cone_condition_of_rescaled_chart hScale2 hEstimates R hPoint4 hSplit7 O hQ one_ne_zero (by simp [hu1]) hbase
+      refine normalized_bound_from_cone_descent.cone_condition_of_rescaled_chart hScale2 hEstimates R hPoint4
+          hSplit7 O hQ one_ne_zero (by simp [hu1]) hbase
         (fun p => hO _) (l := l) ?_
       rw [inv_one, normalized_bound_from_cone_descent.scale_one]
       exact hδ1
@@ -402,10 +406,12 @@ theorem normalized_bound_from_cone_descent : NormalizedBoundFromConeDescent := b
     have hQ' : ∀ q : ℚ, (q : R.Ω) ∈ O' := fun q => by simpa using hAevalMem _ (hTMem8.1 q)
     have hzMem7 : ∀ p, z' p ∈ O := fun p => by simpa using hTMem8.2 p.succ
     have hDelta19 : (aeval z' (Q.δ z.1 l))⁻¹ ∈ O := by simpa using hTMem8.2 0
-    have hEvalDeltaMem : aeval z' (Q.δ z.1 l) ∈ O := normalized_bound_from_cone_descent.aeval_int_mem_valuation_subring6 O (Q.δ z.1 l) hzMem7
+    have hEvalDeltaMem : aeval z' (Q.δ z.1 l) ∈ O := normalized_bound_from_cone_descent.aeval_int_mem_valuation_subring6 O
+        (Q.δ z.1 l) hzMem7
     have hScaleInvEq : Q.scale_transfer_props a⁻¹ z.2 = ι ∘ z' := hz'.symm
     have hGOne : Q.Good (Q.cone2 R x) O' := by
-      refine normalized_bound_from_cone_descent.cone_condition_of_rescaled_chart hScale2 hEstimates R hPoint4 hSplit7 O' hQ' ha hG.1 hz (l := l) ?_ ?_
+      refine normalized_bound_from_cone_descent.cone_condition_of_rescaled_chart hScale2 hEstimates R hPoint4
+          hSplit7 O' hQ' ha hG.1 hz (l := l) ?_ ?_
       · intro q
         rw [hScaleInvEq]
         exact hAevalMem _ (hzMem7 q)

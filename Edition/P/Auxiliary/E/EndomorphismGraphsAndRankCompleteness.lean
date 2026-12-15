@@ -111,7 +111,8 @@ theorem dim_endo_map_of_injective {f : M.toSubmoduleModel.endomorphismAlgebra} (
 
 theorem exists_endo_of_graph_dimensions (Γ : M.Sub (Unit ⊕ Unit)) (h₁ : size2 (Γ.map (selectionMatrix R Sum.inl) : M.Sub Unit) = M.mass2)
     (h₂ : size2 Γ = M.mass2) : ∃ f : M.toSubmoduleModel.endomorphismAlgebra, ∀ x, x ∈ Γ.1 ↔ x (.inr ()) = f.1 (x (.inl ())) := by
-  have jet_block_map_eq_top : (Γ.map (selectionMatrix R Sum.inl) : M.Sub Unit) = ⊤ := CompleteValuedLattice.eq_top_of_total_le (L := M.Sub Unit) h₁.ge
+  have jet_block_map_eq_top : (Γ.map (selectionMatrix R Sum.inl) : M.Sub Unit) = ⊤ :=
+      CompleteValuedLattice.eq_top_of_total_le (L := M.Sub Unit) h₁.ge
   have split := dim_eq_map_add_ker (selectionMatrix R (Sum.inl : Unit → Unit ⊕ Unit)) Γ
   have ker : Γ ⊓ Sub.comap2 (selectionMatrix R Sum.inl) (⊥ : M.Sub Unit) = ⊥ :=
     CompleteValuedLattice.eq_bot_of_val_nonpos (L := M.Sub (Unit ⊕ Unit)) (by rw [val_eq_dim]; linarith)
@@ -132,7 +133,8 @@ theorem dim_map_fst_of_le_graph {f : M.toSubmoduleModel.endomorphismAlgebra} {G 
 theorem dim_graph_eq_dim_comap (f : M.toSubmoduleModel.endomorphismAlgebra) : size2 (M := M) (evalGraphClosure f) = M.mass2 := by
   rw [← dim_map_fst_of_le_graph le_rfl, map_fst_graph, FiniteRankModel.mass2]
 
-theorem dist_graph_eq_twice_rank_sub (f g : M.toSubmoduleModel.endomorphismAlgebra) : ValuedLattice.dist2 (L := M.Sub (Unit ⊕ Unit)) (evalGraphClosure f) (evalGraphClosure g) =
+theorem dist_graph_eq_twice_rank_sub (f g : M.toSubmoduleModel.endomorphismAlgebra) : ValuedLattice.dist2 (L :=
+    M.Sub (Unit ⊕ Unit)) (evalGraphClosure f) (evalGraphClosure g) =
     2 * size2 ((⊤ : M.Sub Unit).mapEnd (f - g) : M.Sub Unit) := by
   have meet := dim_map_fst_of_le_graph (M := M) (inf_le_left : evalGraphClosure f ⊓ evalGraphClosure g ≤ evalGraphClosure f)
   have hGraphDimSupInf := dim_sup_add_dim_inf (M := M) (evalGraphClosure f) (evalGraphClosure g)
@@ -143,7 +145,8 @@ theorem dist_graph_eq_twice_rank_sub (f g : M.toSubmoduleModel.endomorphismAlgeb
   rw [ValuedLattice.dist2, val_eq_dim, val_eq_dim]
   linarith
 
-theorem rel_map_le_dim_sub_add (f g : M.toSubmoduleModel.endomorphismAlgebra) (S : M.Sub ι) : ValuedLattice.rel (S.mapEnd f : M.Sub ι) (S.mapEnd g) ≤
+theorem rel_map_le_dim_sub_add (f g : M.toSubmoduleModel.endomorphismAlgebra) (S : M.Sub ι) :
+    ValuedLattice.rel (S.mapEnd f : M.Sub ι) (S.mapEnd g) ≤
     Fintype.card ι * size2 ((⊤ : M.Sub Unit).mapEnd (f - g) : M.Sub Unit) := by
   have le : S.mapEnd f ≤ S.mapEnd g ⊔ (⊤ : M.Sub ι).mapEnd (f - g) := by
     have := mapEnd_add_le g (f - g) S

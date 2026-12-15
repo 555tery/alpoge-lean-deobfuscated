@@ -10,7 +10,7 @@ noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V
 
-section FieldExtensions2
+section CharPAlgebra
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] [CharP K p] {κ S : Type} [CommRing S] [Algebra K S]
 
 omit [CharP K p] in
@@ -57,12 +57,12 @@ omit [CharP K p] in
 private theorem witt_family_coeff_eq (r : κ → WittVector p S) (u : WittVector p S) (i : κ) {m j : ℕ} (hj : j ≤ m) :
     (r i * u).coeff j = MvPolynomial.eval₂Hom (ev K (fun _ : Unit => m + 1) (fun _ => u)).toRingHom
       (fun v : CoordIndex (fun _ : κ => m + 1) => (r v.1.1).coeff v.1.2)
-      ((wittVariables p (fun _ : κ => m + 1) (UniformSelection.WittPolynomialInputs.JetCoeffIndex K (m + 1) Unit) i *
+      ((wittVariables p (fun _ : κ => m + 1) (UniformSelection.SplitGadget.JetCoeffIndex K (m + 1) Unit) i *
         WittVector.map MvPolynomial.C (wittVariables p (fun _ : Unit => m + 1) K ())).coeff j) := by
   have hY : ∀ k ≤ m, (r i).coeff k = (WittVector.map (MvPolynomial.eval₂Hom
       (ev K (fun _ : Unit => m + 1) (fun _ => u)).toRingHom
       (fun v : CoordIndex (fun _ : κ => m + 1) => (r v.1.1).coeff v.1.2))
-      (wittVariables p (fun _ : κ => m + 1) (UniformSelection.WittPolynomialInputs.JetCoeffIndex K (m + 1) Unit) i)).coeff k := by
+      (wittVariables p (fun _ : κ => m + 1) (UniformSelection.SplitGadget.JetCoeffIndex K (m + 1) Unit) i)).coeff k := by
     intro k hk
     have hk' : k < m + 1 := by omega
     rw [WittVector.map_coeff]
@@ -101,7 +101,7 @@ private theorem coeff_mul_mem {n : ℕ} (r : κ → WittVector p S) (u : WittVec
   have h1 := (ArithmeticCore.UniformSelection.IsSplitGadget.witt_variable_coeffwise_degree_zero (p := p) (K := K) (dep := fun _ : Unit => m + 1) (κ := κ) (m + 1) m 1
     (1 * ((p : ℝ) / (p : ℝ) ^ (m + 1))) i).mul
     (ArithmeticCore.UniformSelection.IsSplitGadget.map_C_coeffwise_degree_one m (CoordIndex fun _ : κ => m + 1) 1 1 _ hDataZ) j hj'
-  have h2 := (ArithmeticCore.UniformSelection.IsSplitGadget.witt_variable_exact_degree_one (p := p) (K := UniformSelection.WittPolynomialInputs.JetCoeffIndex K (m + 1) Unit) (m + 1) m i).mul
+  have h2 := (ArithmeticCore.UniformSelection.IsSplitGadget.witt_variable_exact_degree_one (p := p) (K := UniformSelection.SplitGadget.JetCoeffIndex K (m + 1) Unit) (m + 1) m i).mul
     (ArithmeticCore.UniformSelection.IsSplitGadget.map_C_exact_degree_zero (dep := fun _ : κ => m + 1) m ((p : ℝ) / (p : ℝ) ^ (m + 1))
       (wittVariables p (fun _ : Unit => m + 1) K ())) j hj'
   have e1 : 1 * ((p : ℝ) / (p : ℝ) ^ (m + 1)) * ((((0 : ℤ) + 1) * (p : ℤ) ^ j : ℤ) : ℝ) =
@@ -143,7 +143,7 @@ private theorem ev_monomial_mul_mem (hL : PeriodRepresentation.weightedSpanLawsS
       simp [indexWeight, Finsupp.weight_single, coordWeight]
     rwa [hd]
 
-end FieldExtensions2
+end CharPAlgebra
 
 theorem span_mul_le (hL : PeriodRepresentation.weightedSpanLawsStatement) {p : ℕ} [Fact p.Prime] {K : Type} [Field K] [CharP K p] {n : ℕ}
     {η κ S : Type} [CommRing S] [Algebra K S] (x : η → WittVector p S) (r : κ → WittVector p S) (u : WittVector p S)

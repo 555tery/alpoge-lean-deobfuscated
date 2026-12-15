@@ -9,9 +9,9 @@ import P.Arithmetic.S.SquarefreeFormHeightAssemblyInputs
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.CoordDual
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField ArithmeticCore.HeightElimination ArithmeticCore.SquarefreeHomogeneousForm
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField ArithmeticCore.HeightElimination ArithmeticCore.Gadget
 
-def embedSquarefreeConstraint (r : ℕ) : SquarefreeHomogeneousForm.Constraint r → witnessIndex r :=
+def embedSquarefreeConstraint (r : ℕ) : Gadget.Constraint r → witnessIndex r :=
   Sum.elim (fun i => Sum.inl ((5 : Fin 10).succAbove i)) Sum.inr
 
 def stageVariable (r : ℕ) : ℕ → witnessIndex r

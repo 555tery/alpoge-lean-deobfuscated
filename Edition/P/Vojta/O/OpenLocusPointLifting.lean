@@ -72,16 +72,16 @@ theorem open_locus_point_lifting : OpenLocusPointLifting := by
         simp only [Set.mem_ofPred_eq, map_mul] at hp hq ⊢
         exact mul_ne_zero hp hq
       one_mem' := by simp }
-  have hM5 : ∀ s : M₀, aeval v' (s : MvPolynomial τ ℤ) ≠ 0 := fun s => s.2
+  have hDenomNeZero : ∀ s : M₀, aeval v' (s : MvPolynomial τ ℤ) ≠ 0 := fun s => s.2
   let ψ : Localization M₀ →+* K := IsLocalization.lift (M := M₀) (S := Localization M₀)
-    (g := (aeval v).toRingHom) fun s => Ne.isUnit fun h => hM5 s (hrel _ h)
+    (g := (aeval v).toRingHom) fun s => Ne.isUnit fun h => hDenomNeZero s (hrel _ h)
   let ψ' : Localization M₀ →+* F := IsLocalization.lift (M := M₀) (S := Localization M₀)
-    (g := (aeval v').toRingHom) fun s => Ne.isUnit (hM5 s)
+    (g := (aeval v').toRingHom) fun s => Ne.isUnit (hDenomNeZero s)
   have hψ : ∀ p, ψ (algebraMap (MvPolynomial τ ℤ) (Localization M₀) p) = aeval v p :=
     fun p => IsLocalization.lift_eq _ _
   have hψ' : ∀ p, ψ' (algebraMap (MvPolynomial τ ℤ) (Localization M₀) p) = aeval v' p :=
     fun p => IsLocalization.lift_eq _ _
-  have hKer : ∀ x ∈ RingHom.ker ψ, ψ' x = 0 := by
+  have hKerVanish : ∀ x ∈ RingHom.ker ψ, ψ' x = 0 := by
     intro x hx
     rw [RingHom.mem_ker] at hx
     obtain ⟨⟨p, s⟩, e⟩ := IsLocalization.surj M₀ x
@@ -90,10 +90,10 @@ theorem open_locus_point_lifting : OpenLocusPointLifting := by
     have e₂ := congrArg ψ' e
     rw [map_mul, hψ, hψ, hx, zero_mul] at e₁
     rw [map_mul, hψ', hψ', hrel p e₁.symm] at e₂
-    exact (mul_eq_zero.mp e₂).resolve_right (hM5 s)
+    exact (mul_eq_zero.mp e₂).resolve_right (hDenomNeZero s)
   let φ : ψ.range →+* F :=
-    (Ideal.Quotient.lift (RingHom.ker ψ) ψ' hKer).comp (RingHom.quotientKerEquivRange ψ).symm.toRingHom
-  have hVal2 : ∀ x, (RationalPoint2.mk ψ.range φ).val (ψ x) = ψ' x := by
+    (Ideal.Quotient.lift (RingHom.ker ψ) ψ' hKerVanish).comp (RingHom.quotientKerEquivRange ψ).symm.toRingHom
+  have hLiftApply : ∀ x, (RationalPoint2.mk ψ.range φ).val (ψ x) = ψ' x := by
     intro x
     unfold RationalPoint2.val
     split_ifs with hm
@@ -110,7 +110,7 @@ theorem open_locus_point_lifting : OpenLocusPointLifting := by
     rw [map_mul, hψ, hψ] at e
     exact RingHom.mem_range.mpr ⟨_, mul_right_cancel₀ (hb g) (e.trans (hab g).symm)⟩
   · intro i
-    have e := hVal2 (algebraMap (MvPolynomial τ ℤ) (Localization M₀) (X i))
+    have e := hLiftApply (algebraMap (MvPolynomial τ ℤ) (Localization M₀) (X i))
     rwa [hψ, hψ', aeval_X, aeval_X] at e
 
 end ArithmeticCore.V.SmallHeight

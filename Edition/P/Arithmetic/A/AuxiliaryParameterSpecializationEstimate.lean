@@ -7,18 +7,18 @@ import P.NumberFields.M.ModularRelationAuxiliaryEstimates
 
 noncomputable section
 namespace ArithmeticCore.UniformExplicitBoundsForm.AuxiliaryParameterEstimates
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module ArithmeticCore.V ArithmeticCore.UniformSelection.WittPolynomialInputs HeightElimination
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module ArithmeticCore.V ArithmeticCore.UniformSelection.SplitGadget HeightElimination
 open ArithmeticCore.V.QuotientClosure (specialize IsLiftData hasSmallHomogeneousRelation period_height_bounds)
 open ArithmeticCore.V.Vojta (Bounded2 Good)
 open ArithmeticCore.V.Vojta.TransferCertificate (SpecializationDegreeAndLogHouseBounds)
-open ArithmeticCore.V.Vojta.TransferCertificate.ClearedMonomialBounds (HomogeneousExponent)
-open ArithmeticCore.ExtendedVars.PeriodBounds.AuxiliaryParameterEstimates (homogeneous_relation_of_monomial_sum specialization_evaluation_naturality denominator_frobenius_power_ne_zero)
-open ArithmeticCore.ExtendedVars.PeriodBounds.AuxiliaryParameterEstimates.LogHouseEstimates (logHouse_one2 logHouse_natCast logHouse_pow_le logHouse_monomial_le logHouse_det_le)
+open ArithmeticCore.V.Vojta.TransferCertificate.FixedDegree4 (HomogeneousExponent)
+open ArithmeticCore.ExtendedVars.Constants2.AuxiliaryParameterEstimates (homogeneous_relation_of_monomial_sum specialization_evaluation_naturality denominator_frobenius_power_ne_zero)
+open ArithmeticCore.ExtendedVars.Constants2.AuxiliaryParameterEstimates.Assembly2 (logHouse_one2 logHouse_natCast logHouse_pow_le logHouse_monomial_le logHouse_det_le)
 open Fintype (card)
-open ArithmeticCore.NumberFields.PositivelyHomogeneous.FactorExtension.BoundedFactorization (log_norm_mul_of_ne_zero log_norm_le_log_house)
-open ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2.ClearedSubstitutionBounds (clearedMonomial eval_cleared_monomial specialize_den_num_relation map_specialize
+open ArithmeticCore.NumberFields.PositivelyHomogeneous.FactorExtension.MainProof3 (log_norm_mul_of_ne_zero log_norm_le_log_house)
+open ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2.ClearedSubstitutionBounds (clearedMonomial eval_cleared_monomial specialize_den_num_relation map_specialize
   logNorm_natCast coeff_zero_ne_zero_of_is_unit3)
-open ArithmeticCore.NumberFields ArithmeticCore.NumberFields.PeriodBounds ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2 ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2.AuxiliaryParameterBounds2
+open ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2 ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2 ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2.AuxiliaryParameterBounds2
 
 set_option maxHeartbeats 1600000 in
 theorem auxiliary_parameter_estimate (additionLawsExistIff : heightScaleProperties) (cancel : largeNormTranslate) {G : ℕ → ℕ} (hG : ∀ b, b ≤ G b) {B₀ : ℕ}
@@ -32,11 +32,11 @@ theorem auxiliary_parameter_estimate (additionLawsExistIff : heightScaleProperti
       G (card (HomogeneousExponent σ κ)) + k + G g * (k + 1) +
       card (HomogeneousExponent σ κ) * (W + G (card (HomogeneousExponent σ κ))) + (card (HomogeneousExponent σ κ)).factorial +
       (g * g + g + 4)) ≤ k')
-    (hRhoBound2 : uniformWittVanishing (fun _ => B₀) (AuxiliaryRelationVar α β (HomogeneousExponent σ κ)) (β ⊕ Unit ⊕ HomogeneousExponent σ κ × HomogeneousExponent σ κ)
+    (hOneLeGRho : uniformWittVanishing (fun _ => B₀) (AuxiliaryRelationVar α β (HomogeneousExponent σ κ)) (β ⊕ Unit ⊕ HomogeneousExponent σ κ × HomogeneousExponent σ κ)
       n 3 k' ρ')
-    (hB1 : 1 ≤ B) (hGrowth3 : B₀ ≤ B)
-    (hρ : 0 < ρ) (hRhoIneq : ρ ≤ 1) (hRhoMulLeOne : ρ * (2 * g * (G (card (HomogeneousExponent σ κ)) + 1)) ≤ 1)
-    (hRhoHeight : ρ * G (g * g + g + 4) ≤ ρ') (hRhoLePrime : ρ ≤ ρ') (hr₀ : r₀ * g = 1) :
+    (hB1 : 1 ≤ B) (hBLarge3 : B₀ ≤ B)
+    (hρ : 0 < ρ) (hRhoLeOne4 : ρ ≤ 1) (hRhoSmall : ρ * (2 * g * (G (card (HomogeneousExponent σ κ)) + 1)) ≤ 1)
+    (hRhoGLe : ρ * G (g * g + g + 4) ≤ ρ') (hRhoLe13 : ρ ≤ ρ') (hr₀ : r₀ * g = 1) :
     ∀ (F : Type) [Field F] [NumberField F] (J γ' : ℝ) (c : γ → 𝓞 F) z τ M,
       IntegralPresentationData den num k B ρ J c z τ M → 0 ≤ γ' → (γ' + 1) * J ≤ a * logNorm2 (z (.inl u)) →
       (∀ (p : ℕ) [Fact p.Prime] (s : 𝓞 F →+* ResidueClosureWittVectors p), k < p → IsUnit (s M) →
@@ -53,7 +53,7 @@ theorem auxiliary_parameter_estimate (additionLawsExistIff : heightScaleProperti
   have hOneLeF : 1 ≤ fieldConstant2 F := hfE ▸ (hSL 1).1
   have hFLeRhoJ : fieldConstant2 F ≤ ρ * J := by rw [← hfE]; exact ((hSL 1).2.2 B hB1).trans hP.transferCost
   have hJPos : 0 < J := pos_of_mul_pos_right (by linarith) hρ.le
-  have hRhoMulJLeJ : ρ * J ≤ J := mul_le_of_le_one_left hJPos.le hRhoIneq
+  have hRhoMulJLeJ : ρ * J ≤ J := mul_le_of_le_one_left hJPos.le hRhoLeOne4
   have hOneLeRhoJ : 1 ≤ ρ * J := by linarith
   have hJ1 : 1 ≤ J := by linarith
   have hFLeJ : fieldConstant2 F ≤ J := by linarith
@@ -64,7 +64,7 @@ theorem auxiliary_parameter_estimate (additionLawsExistIff : heightScaleProperti
   have hz : ∀ l, logHouse (z l) ≤ k * J := fun l =>
     (hP.size l).1.trans (mul_le_mul_of_nonneg_right (hP.size l).2 hJPos.le)
   have hTauNonneg : ∀ l, 0 ≤ τ l := fun l => (mul_nonneg_iff_of_pos_right hJPos).1 ((hHouseNonneg _).trans (hP.size l).1)
-  have hCoeffBound2 := hG (g + n + k + a + a' + κ + E + Γ)
+  have hGBound := hG (g + n + k + a + a' + κ + E + Γ)
   have hkk' : k ≤ k' := by omega
   have hALeK : a ≤ k' := by omega
   have hGammaLeK : Γ ≤ k' := by omega
@@ -93,7 +93,7 @@ theorem auxiliary_parameter_estimate (additionLawsExistIff : heightScaleProperti
   have hFNonneg : 0 ≤ fieldConstant2 F := by linarith
   have hCMulLe : C * fieldConstant2 F ≤ cs * fieldConstant2 F := mul_le_mul_of_nonneg_right hCLeCs hFNonneg
   have hCsRhoLe : (cs : ℝ) * ρ ≤ r₀ / 2 := by
-    have h1 := mul_le_mul_of_nonneg_left hRhoMulLeOne hR0Pos.le
+    have h1 := mul_le_mul_of_nonneg_left hRhoSmall hR0Pos.le
     have h2 : r₀ * (ρ * (2 * g * ((cs : ℝ) + 1))) = 2 * ((cs : ℝ) * ρ) + 2 * ρ := by
       linear_combination (2 * ρ * (cs + 1)) * hr₀
     linarith only [h1, h2, hρ]
@@ -151,7 +151,7 @@ theorem auxiliary_parameter_estimate (additionLawsExistIff : heightScaleProperti
   have hC0KJNonneg : (0 : ℝ) ≤ c₀ * k * J := by positivity
   have hXe : ((c₀ : ℝ) * k + 2) * J = c₀ * k * J + 2 * J := by ring
   have hTwoFLe : 2 * fieldConstant2 F ≤ (c₀ * k + 2) * J := by linarith only [hFLeJ, hC0KJNonneg, hXe]
-  obtain ⟨a0, ha0, hU⟩ := cancel F (D ^ E) ((c₀ * k + 2) * J) (pow_ne_zero E hP.hDenNeZero2) hTwoFLe
+  obtain ⟨a0, ha0, hU⟩ := cancel F (D ^ E) ((c₀ * k + 2) * J) (pow_ne_zero E hP.hDenom6) hTwoFLe
   set U := 1 + a0 * D ^ E with hUDef2
   have hUle : logHouse U ≤ (c₀ * k + 4 + E * (G g * (k + 1))) * J := by
     have h1 := (hl.2 1 (a0 * D ^ E)).2.1
@@ -206,7 +206,7 @@ theorem auxiliary_parameter_estimate (additionLawsExistIff : heightScaleProperti
     have hbq := bound γ (AuxiliaryRelationVar α β μ) (clearedMonomial den num e E Subtype.val q) (g * g + g + 4)
       (specialize_den_num_relation den num e E Subtype.val hg hden hnum hE (fun i => i.2.trans_le hκ) q)
     refine ⟨(hbq.1 _ c).trans hGSqLeK, fun a => ((hbq.2 F c (ρ * J) hOneLeRhoJ hP.small).1 a).trans ?_, ?_⟩
-    · have h1 := mul_le_mul_of_nonneg_right hRhoHeight hJPos.le
+    · have h1 := mul_le_mul_of_nonneg_right hRhoGLe hJPos.le
       have h2 : ((G (g * g + g + 4) : ℕ) : ℝ) * (ρ * J) = ρ * G (g * g + g + 4) * J := by ring
       linarith only [h1, h2]
     · show eval x (specialize c (clearedMonomial den num e E Subtype.val q)) = 0
@@ -258,9 +258,9 @@ theorem auxiliary_parameter_estimate (additionLawsExistIff : heightScaleProperti
       show (c₀ * k : ℝ) + (a' + Γ) * scaleChain + 1 / k' ≤ (Γ : ℝ) * (logNorm2 (w : 𝓞 F) / J)
       rw [logNorm_natCast w hw1]
       exact auxiliary_gamma_bound hJPos hScaleEq12 hCsFLe hScaleLeW (Nat.cast_nonneg _) (Nat.cast_nonneg _) hGammaEq hr₀ hinv
-  have hProdNeZero : M * D * (Matrix.of mm).det ≠ 0 := mul_ne_zero (mul_ne_zero hP.modulus.1 hP.hDenNeZero2) hTVSpec
+  have hProdNeZero : M * D * (Matrix.of mm).det ≠ 0 := mul_ne_zero (mul_ne_zero hP.modulus.1 hP.hDenom6) hTVSpec
   have hHouseProd : logNorm2 (M * D * (Matrix.of mm).det) ≤ k' * J := by
-    rw [log_norm_mul_of_ne_zero (mul_ne_zero hP.modulus.1 hP.hDenNeZero2) hTVSpec, log_norm_mul_of_ne_zero hP.modulus.1 hP.hDenNeZero2]
+    rw [log_norm_mul_of_ne_zero (mul_ne_zero hP.modulus.1 hP.hDenom6) hTVSpec, log_norm_mul_of_ne_zero hP.modulus.1 hP.hDenom6]
     have h1 := hP.modulus.2
     have h2 := (log_norm_le_log_house D).trans hHouseD
     have h3 := (log_norm_le_log_house _).trans (logHouse_det_le period_height_bounds (Matrix.of mm) (B := (W + cs) * J) (by positivity)
@@ -270,10 +270,10 @@ theorem auxiliary_parameter_estimate (additionLawsExistIff : heightScaleProperti
     have hSumMulJ : ((k : ℝ) + G g * (k + 1) + m * (W + cs) + m.factorial) * J =
         k * J + G g * ((k + 1) * J) + m * ((W + cs) * J) + m.factorial * J := by ring
     linarith only [h1, h2, h3, h4, h5, hSumMulJ]
-  have hTotalBound2 : logDegreeDiscScale B₀ F ≤ ρ' * J :=
-    ((hSL _).2.2 B hGrowth3).trans (hP.transferCost.trans (mul_le_mul_of_nonneg_right hRhoLePrime hJPos.le))
-  obtain ⟨p, hp, σ', hunit, hkp, hPSpec⟩ := hRhoBound2 F J x rels (auxSlotVar u) (auxSlotWeight a Γ) tauExt scaleSeq
-    (M * D * (Matrix.of mm).det) hTotalBound2 hHouseTau hRels hChainBounds hProdNeZero hHouseProd
+  have hNormLe : logDegreeDiscScale B₀ F ≤ ρ' * J :=
+    ((hSL _).2.2 B hBLarge3).trans (hP.transferCost.trans (mul_le_mul_of_nonneg_right hRhoLe13 hJPos.le))
+  obtain ⟨p, hp, σ', hunit, hkp, hPSpec⟩ := hOneLeGRho F J x rels (auxSlotVar u) (auxSlotWeight a Γ) tauExt scaleSeq
+    (M * D * (Matrix.of mm).det) hNormLe hHouseTau hRels hChainBounds hProdNeZero hHouseProd
   have hUnitDDet : IsUnit (σ' (D * (Matrix.of mm).det)) := isUnit_of_dvd_unit (map_dvd σ' ⟨M, by ring⟩) hunit
   have hUnitD : IsUnit (σ' D) := isUnit_of_dvd_unit (map_dvd σ' (dvd_mul_right D _)) hUnitDDet
   have hUnitM : IsUnit (σ' M) := isUnit_of_dvd_unit (map_dvd σ' ⟨D * (Matrix.of mm).det, by ring⟩) hunit

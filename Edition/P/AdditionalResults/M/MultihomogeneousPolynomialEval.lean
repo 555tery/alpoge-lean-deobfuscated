@@ -6,7 +6,7 @@ field extensions, and establishes continuity of complex polynomial evaluations.
 
 import P.AdditionalResults.A.AbelianVarietyPointsAndFinitePlaces
 
-namespace flagWeightsSatisfy
+namespace Torsion5
 
 open CategoryTheory AlgebraicGeometry Limits MvPolynomial AbelianVarietyArithmetic Hypotheses
 variable {E E' : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
@@ -100,4 +100,4 @@ theorem continuous_level_four_map {A σ X : Type} [CommRing A] [TopologicalSpace
 end Algebraization
 
 open Algebraization Filter Topology
-end flagWeightsSatisfy
+end Torsion5

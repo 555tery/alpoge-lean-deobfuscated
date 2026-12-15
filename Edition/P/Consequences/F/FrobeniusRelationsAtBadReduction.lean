@@ -356,7 +356,8 @@ theorem bad_reduction_frobenius_relation : BadReductionTraceAndFrobenius := by
         rw [← map_mul, show α₀ * (-E.a₁ - α₀) = -(E.a₂ + 3 * x₀) by linear_combination -hα₀,
           map_neg, map_add, map_mul, map_ofNat]
         rfl
-      exact frobenius_relation_distinct_tangents h hsum                  hProdBound (fun he => hαβ ((algebraMap (ZMod p) K).injective he)) φ hφ 1
+      exact frobenius_relation_distinct_tangents h hsum                  hProdBound (fun he =>
+          hαβ ((algebraMap (ZMod p) K).injective he)) φ hφ 1
         (.inl ⟨AlgHom.commutes _ _, AlgHom.commutes _ _, rfl⟩) P
   · have hnone : (Finset.univ.filter fun T : ZMod p =>
         T ^ 2 + E.a₁ * T - (E.a₂ + 3 * x₀) = 0) = ∅ :=

@@ -37,7 +37,7 @@ theorem integer_estimate_reduction : IntegerDifferencesRadicalReduction := by
     rcases Nat.eq_zero_or_pos d with rfl | h
     · simp at hg
     · exact ⟨(⟨0, h⟩, ⟨0, h⟩)⟩
-  set P : ℤ := ∏ i, ∏ j ∈ Finset.Ioi i, (y i - y j) with hPEq
+  set P : ℤ := ∏ i, ∏ j ∈ Finset.Ioi i, (y i - y j) with hMonic71
   have hP : P ≠ 0 := Finset.prod_ne_zero_iff.2 fun i _ => Finset.prod_ne_zero_iff.2 fun j hj =>
     sub_ne_zero.2 (hy.ne (Finset.mem_Ioi.1 hj).ne)
   have hMemRadical : 0 < radical3 P :=
@@ -63,7 +63,7 @@ theorem integer_estimate_reduction : IntegerDifferencesRadicalReduction := by
       have := integer_estimate_reduction.finite_place_int_cast_le_one7 w (y a' - y b')
       push_cast at this
       exact this
-    rw [hPEq, hc]
+    rw [hMonic71, hc]
     push_cast
     rw [map_mul]
     calc w ((y i : ℚ) - y j) * w (c : ℚ) ≤ w ((y i : ℚ) - y j) * 1 :=

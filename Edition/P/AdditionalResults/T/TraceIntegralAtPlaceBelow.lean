@@ -17,15 +17,15 @@ namespace FunctionFields
 
 variable {k F : Type} [Field k] [IsAlgClosed k] [Field F] [Algebra k F] [hasGraphSizeBound k F]
 
-theorem trace_integral_of_regular_above {x : F} [hasGraphSizeBound k k⟮x⟯] (w : k⟮x⟯) (hwK : isSeparatingParameter k w)
-    (hIntegral35 : isSeparatingParameter k (w : F)) (b : Place2 k k⟮x⟯) (hb : b.ord2 w = 1) (h : F)
+theorem valuation_trace_le_one_of_regular {x : F} [hasGraphSizeBound k k⟮x⟯] (w : k⟮x⟯) (hwK : IsSeparatingElement k w)
+    (hIntegral35 : IsSeparatingElement k (w : F)) (b : Place2 k k⟮x⟯) (hb : b.ord2 w = 1) (h : F)
     (hh : ∀ Q : Place2 k F, (FunctionFieldMorphism.baseChange3 (IntermediateField.val k⟮x⟯)).upper_companion Q = b →
-      Q.1 (h * derivWithRespectTo k Q.u (w : F)) ≤ 1) :
+      Q.1 (h * derivativeWrt k Q.u (w : F)) ≤ 1) :
     b.1 (Algebra.trace k⟮x⟯ F h) ≤ 1 := by
   classical
   clear hwK
-  change ∀ Q : Place2 k F, (simpleSubfieldInclusion x).upper_companion Q = b → _ at hh
-  set m := simpleSubfieldInclusion (k := k) x
+  change ∀ Q : Place2 k F, (placeRestriction x).upper_companion Q = b → _ at hh
+  set m := placeRestriction (k := k) x
   set S := (m.finite_preimage b).toFinset
   have hS : ∀ {Q}, Q ∈ S ↔ m.upper_companion Q = b := (m.finite_preimage b).mem_toFinset
   obtain ⟨c, hc⟩ : ∃ c : Place2 k F → k, Set.InjOn c S := by
@@ -37,8 +37,8 @@ theorem trace_integral_of_regular_above {x : F} [hasGraphSizeBound k k⟮x⟯] (
   obtain ⟨y, hy⟩ := approx S (fun Q => algebraMap k F (c Q)) fun _ => -1
   have hy' : ∀ Q, m.upper_companion Q = b → Q.1 (y - algebraMap k F (c Q)) = WithZero.exp (-1) :=
     fun Q hQ => hy Q (hS.2 hQ)
-  obtain ⟨hG, hGAux⟩ := minpoly_integral_and_full_degree b hc hy'
-  have htop := adjoin_fiber_separator_eq_top b hc hy'
+  obtain ⟨hG, hGAux⟩ := minpoly_integral_and_natDegree_eq b hc hy'
+  have htop := adjoin_singleton_eq_top b hc hy'
   have : FiniteDimensional k⟮x⟯ F := finite_dimensional_induced_algebra m
   have : Algebra.IsSeparable k⟮x⟯ F := by
     have hle : k⟮(w : F)⟯ ≤ k⟮x⟯ := IntermediateField.adjoin_simple_le_iff.2 w.2
@@ -52,23 +52,23 @@ theorem trace_integral_of_regular_above {x : F} [hasGraphSizeBound k k⟮x⟯] (
   have hg0 : g' ≠ 0 := (Algebra.IsSeparable.isSeparable k⟮x⟯ y).aeval_derivative_ne_zero
     (minpoly.aeval _ _)
   have hreg : ∀ Q, m.upper_companion Q = b → Q.1 (g' * h) ≤ 1 := fun Q hQ => by
-    have hu := uniformizer_is_separating Q
-    have hδ : derivWithRespectTo k Q.u ≠ 0 := fun e => by
-      have := deriv_self_of_separating hu
+    have hu := uniformizer_isSeparating Q
+    have hδ : derivativeWrt k Q.u ≠ 0 := fun e => by
+      have := derivative_self hu
       rw [e] at this
       simp at this
     have hyc : Q.ord2 (y - algebraMap k F (c Q)) = 1 := by
       rw [ord_eq_neg_of_valuation_eq_exp (hy' Q hQ)]
       rfl
-    have hDerivValueOne : Q.1 (derivWithRespectTo k Q.u y) = 1 := by
+    have hDerivValueOne : Q.1 (derivativeWrt k Q.u y) = 1 := by
       have := (deriv_uniformizer_ne_zero_and_val_eq hδ Q hyc).2
-      rwa [map_sub, Derivation.map_algebraMap, sub_zero, deriv_self_of_separating hu, map_one] at this
-    have key := root_derivative_product_bound hIntegral35 Q (by rw [hQ]; exact hb) (p := G)
-      (by rw [hQ]; exact hG) (valuation_le_one_on_fiber b hy' Q hQ) (minpoly.aeval _ _)
+      rwa [map_sub, Derivation.map_algebraMap, sub_zero, derivative_self hu, map_one] at this
+    have key := valuation_derivative_aeval_mul_le hIntegral35 Q (by rw [hQ]; exact hb) (p := G)
+      (by rw [hQ]; exact hG) (valuation_le_one_of_shifted_residue b hy' Q hQ) (minpoly.aeval _ _)
     rw [map_mul, hDerivValueOne, mul_one] at key
     calc Q.1 (g' * h) = Q.1 g' * Q.1 h := map_mul _ _ _
-      _ ≤ Q.1 (derivWithRespectTo k Q.u (w : F)) * Q.1 h := mul_le_mul' key le_rfl
-      _ = Q.1 (h * derivWithRespectTo k Q.u (w : F)) := by rw [map_mul, mul_comm]
+      _ ≤ Q.1 (derivativeWrt k Q.u (w : F)) * Q.1 h := mul_le_mul' key le_rfl
+      _ = Q.1 (h * derivativeWrt k Q.u (w : F)) := by rw [map_mul, mul_comm]
       _ ≤ 1 := hh Q hQ
   set O := b.1.valuationSubring
   let : Algebra O F := ((algebraMap k⟮x⟯ F).comp (algebraMap O k⟮x⟯)).toAlgebra
@@ -88,7 +88,7 @@ theorem trace_integral_of_regular_above {x : F} [hasGraphSizeBound k k⟮x⟯] (
     have hModDegreeLt : ((p %ₘ G).natDegree : ℤ) < m.indexWeight := by
       rw [← hGAux]
       exact_mod_cast natDegree_modByMonic_lt p (minpoly.monic hyi) (minpoly.ne_one _ _)
-    obtain ⟨r, hr'⟩ := (mem_lifts _).1 (hlift _ (coeff_integral_of_fiber_integral b hc hy' hModDegreeLt
+    obtain ⟨r, hr'⟩ := (mem_lifts _).1 (hlift _ (valuation_coeff_le_one_of_aeval_le_one b hc hy' hModDegreeLt
       fun Q hQ => hr ▸ hreg Q hQ))
     rw [Algebra.adjoin_singleton_eq_range_aeval]
     exact ⟨r, by rw [← hr, ← hr', aeval_map_algebraMap]; rfl⟩

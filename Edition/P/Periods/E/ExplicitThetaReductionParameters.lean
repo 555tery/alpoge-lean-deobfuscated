@@ -23,7 +23,7 @@ theorem theta_level_error_lt_factorial_bound (g : ℕ) : 4 ^ Fintype.card (Fin g
   have p := Real.pi_pos
   rw [e, Fintype.card_fin, ← mul_div_assoc, mul_div_mul_left _ _ (by positivity), div_lt_div_iff₀ (by positivity) (by positivity)]
   generalize ((g + 1).factorial : ℝ) = K at k
-  have hStepAux5 : (0 : ℝ) ≤ g := by positivity
+  have hgNonneg : (0 : ℝ) ≤ g := by positivity
   have K0 : 0 < K := by linarith
   calc 4 * Real.pi * (g + 1) * g ^ 2 * (32 * K) ≤ 4 * Real.pi * K * (g + 2) ^ 2 * (32 * K) := by
         gcongr
@@ -31,14 +31,14 @@ theorem theta_level_error_lt_factorial_bound (g : ℕ) : 4 ^ Fintype.card (Fin g
     _ < _ := by nlinarith [show 0 < Real.pi * ((g + 2) ^ 2 * K ^ 2) by positivity]
 
 theorem theta_reduction_domain_explicit (g : ℕ) : ThetaReductionDomain (reductionConstant g) (4 * (g + 1).factorial)
-    {Ω : Matrix (Fin g) (Fin g) ℂ | LatticeBasisCoordinateBound Ω} := by
+    {Ω : Matrix (Fin g) (Fin g) ℂ | IsSiegelReduced3 Ω} := by
   have tr (Ω : Matrix (Fin g) (Fin g) ℂ) : Ω.trace.im = imaginaryTrace2 Ω := by simp [trace, imaginaryTrace2]
-  refine ⟨fun Ω h => h.siegelProof, fun Ω h => exists_poly_coeff_zero_ne_zero h, fun Ω h x => ?_, fun r =>
-    ⟨_, isCompact_siegelSet g r, fun Ω h => h.1.siegelProof, fun Ω h k => ⟨h, tr Ω ▸ k⟩⟩,
-    fun Ω h => h.exists_theta_norm_ge_half le_rfl, ⟨1 / (2 * (reductionConstant g : ℝ) ^ g), _, _, _, ?_,
+  refine ⟨fun Ω h => h.siegelProof, fun Ω h => exists_reduced_reachable h, fun Ω h x => ?_, fun r =>
+    ⟨_, isCompact_reduced_bounded_trace g r, fun Ω h => h.1.siegelProof, fun Ω h k => ⟨h, tr Ω ▸ k⟩⟩,
+    fun Ω h => h.exists_char_theta_norm_ge_half le_rfl, ⟨1 / (2 * (reductionConstant g : ℝ) ^ g), _, _, _, ?_,
       theta_level_error_lt_factorial_bound g, fun Ω h => ⟨fun a => ?_, torsion_of_smooth_case 4 (1, 0), ⟨_, sub_zero _⟩,
         fun a ha => (h.theta_norm_le_of_quarter_class ha).trans_eq (by rw [tr, ← neg_mul])⟩⟩,
-    fun Ω h c Z hDataZ k => h.eq_zero_of_product_deriv_proportional le_rfl hDataZ k⟩
+    fun Ω h c Z hZ k => h.eq_zero_of_product_deriv_proportional le_rfl hZ k⟩
   · have := h.four_point_height_bound x
     rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
     simp only [imaginaryQuadForm, sq] at this
@@ -47,10 +47,10 @@ theorem theta_reduction_domain_explicit (g : ℕ) : ThetaReductionDomain (reduct
     linarith
   · unfold reductionConstant
     positivity
-  · refine (h.exists_shifted_wronskian_lower_bound le_rfl a).imp fun I k => ?_
+  · refine (h.jetDeterminant_lower_bound le_rfl a).imp fun I k => ?_
     rwa [tr, neg_mul, one_div, inv_mul_le_iff₀ (by unfold reductionConstant; positivity)]
 
-theorem residueEmbed : FrobeniusPointReduction :=
+theorem exists_computable_reduction_domain : ExistsComputableReductionDomain :=
   ⟨reductionConstant, fun g => 4 * (g + 1).factorial, by unfold reductionConstant; fun_prop, by fun_prop, fun g =>
     ⟨by unfold reductionConstant; positivity, Dvd.dvd.mul_right (pow_dvd_pow 2 (show 3 ≤ g + 4 by omega)) _, by positivity,
       _, theta_reduction_domain_explicit g⟩⟩

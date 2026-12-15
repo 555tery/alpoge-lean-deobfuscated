@@ -9,7 +9,7 @@ noncomputable section
 namespace ArithmeticCore.NumberFields
 open NumberField Module
 
-section TranscendenceBasisAlgSize
+section NumberFieldLemmas
 variable (F : Type) [Field F] [NumberField F]
 
 private lemma one_le_abs_discr : (1 : ℝ) ≤ |(discr F : ℝ)| := by
@@ -45,7 +45,7 @@ private lemma two_le_field_parameter : 2 ≤ dual_core_variant F := by
 private lemma house_coe_zero3 : house ((0 : 𝓞 F) : F) = 0 := by
   simp [house]
 
-end TranscendenceBasisAlgSize
+end NumberFieldLemmas
 
 section Bounds
 

@@ -21,7 +21,7 @@ theorem tail_sum_eq_add_tail_sum_succ (a : Fin n → ℝ≥0) (i : Fin n) : leve
     by_cases hij : i = j
     · subst hij
       simp
-    · have hWitness : (i : ℕ) ≠ j := fun h => hij (Fin.ext h)
+    · have hNe : (i : ℕ) ≠ j := fun h => hij (Fin.ext h)
       by_cases hle : (i : ℕ) ≤ j
       · rw [ite_eq_left hle, ite_eq_right hij, ite_eq_left (by omega), zero_add]
       · rw [ite_eq_right hle, ite_eq_right hij, ite_eq_right (by omega), zero_add]
@@ -58,7 +58,7 @@ theorem depth_sum_bot_eq_next_tail_gap (top bot : B → σ) (hinj : Function.Inj
     (i : Fin n) : weightedAdjacentPairSum top bot a (bot β, i) = rowTailGap top bot a β ((i : ℕ) + 1) := by
   classical
   simp only [weightedAdjacentPairSum, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
-  have hPointwise : ∀ x : B × Fin n, rowTailGap top bot a x.1 x.2 * adjacentPairWeights (top x.1) (bot x.1) x.2 (bot β, i) =
+  have hProdEq : ∀ x : B × Fin n, rowTailGap top bot a x.1 x.2 * adjacentPairWeights (top x.1) (bot x.1) x.2 (bot β, i) =
       if x.1 = β ∧ (i : ℕ) + 1 = x.2 then rowTailGap top bot a β ((i : ℕ) + 1) else 0 := by
     rintro ⟨β', j⟩
     simp only [adjacentPairWeights]
@@ -69,7 +69,7 @@ theorem depth_sum_bot_eq_next_tail_gap (top bot : B → σ) (hinj : Function.Inj
     · rw [ite_eq_right h, ite_eq_right, mul_zero]
       rintro ⟨hb, hj⟩
       exact h ⟨Sum.inr_injective (@hinj (.inr β') (.inr β) hb.symm), hj⟩
-  simp only [hPointwise]
+  simp only [hProdEq]
   by_cases hn : (i : ℕ) + 1 < n
   · rw [Finset.sum_eq_single (β, ⟨(i : ℕ) + 1, hn⟩)]
     · simp
@@ -98,26 +98,26 @@ theorem interlacing_tail_difference_decomposition {x y : Fin n → ℝ≥0} (hI 
     level2 x ((i : ℕ) + 1) - level2 y ((i : ℕ) + 1) ≤ y i ∧
     y i - (level2 x ((i : ℕ) + 1) - level2 y ((i : ℕ) + 1)) = level2 y i - level2 x ((i : ℕ) + 1) := by
   obtain ⟨h1, -, h3⟩ := hI i
-  obtain ⟨hFirst, -, -⟩ := hI ((i : ℕ) + 1)
+  obtain ⟨hBound, -, -⟩ := hI ((i : ℕ) + 1)
   have hx := tail_sum_eq_add_tail_sum_succ x i
   have hy := tail_sum_eq_add_tail_sum_succ y i
   have r1 : ((level2 x i - level2 y i : ℝ≥0) : ℝ) = level2 x i - level2 y i := NNReal.coe_sub h1
   have r2 : ((level2 x ((i : ℕ) + 1) - level2 y ((i : ℕ) + 1) : ℝ≥0) : ℝ) = level2 x ((i : ℕ) + 1) - level2 y ((i : ℕ) + 1) :=
-    NNReal.coe_sub hFirst
-  have hImageEq2 : ((level2 y i - level2 x ((i : ℕ) + 1) : ℝ≥0) : ℝ) = level2 y i - level2 x ((i : ℕ) + 1) := NNReal.coe_sub h3
+    NNReal.coe_sub hBound
+  have hCoeSub : ((level2 y i - level2 x ((i : ℕ) + 1) : ℝ≥0) : ℝ) = level2 y i - level2 x ((i : ℕ) + 1) := NNReal.coe_sub h3
   have hx' : (level2 x i : ℝ) = x i + level2 x ((i : ℕ) + 1) := by rw [hx, NNReal.coe_add]
   have hy' : (level2 y i : ℝ) = y i + level2 y ((i : ℕ) + 1) := by rw [hy, NNReal.coe_add]
-  have hTLe : (level2 x ((i : ℕ) + 1) : ℝ) ≤ level2 y i := NNReal.coe_le_coe.mpr h3
-  have hDegreeAux17 : (level2 y ((i : ℕ) + 1) : ℝ) ≤ level2 x ((i : ℕ) + 1) := NNReal.coe_le_coe.mpr hFirst
+  have hCoeLe : (level2 x ((i : ℕ) + 1) : ℝ) ≤ level2 y i := NNReal.coe_le_coe.mpr h3
+  have hCoeLeSucc : (level2 y ((i : ℕ) + 1) : ℝ) ≤ level2 x ((i : ℕ) + 1) := NNReal.coe_le_coe.mpr hBound
   have l1 : level2 x i - level2 y i ≤ x i := by
     rw [← NNReal.coe_le_coe, r1]; linarith
-  have routing_index_count_le_two_pow_T : level2 x ((i : ℕ) + 1) - level2 y ((i : ℕ) + 1) ≤ y i := by
+  have hDiffLe : level2 x ((i : ℕ) + 1) - level2 y ((i : ℕ) + 1) ≤ y i := by
     rw [← NNReal.coe_le_coe, r2]; linarith
-  refine ⟨l1, ?_, routing_index_count_le_two_pow_T, ?_⟩
+  refine ⟨l1, ?_, hDiffLe, ?_⟩
   · apply NNReal.eq
-    rw [NNReal.coe_sub l1, r1, hImageEq2]; linarith
+    rw [NNReal.coe_sub l1, r1, hCoeSub]; linarith
   · apply NNReal.eq
-    rw [NNReal.coe_sub routing_index_count_le_two_pow_T, r2, hImageEq2]; linarith
+    rw [NNReal.coe_sub hDiffLe, r2, hCoeSub]; linarith
 
 theorem depth_sum_le_of_interlacing (top bot : B → σ) (hinj : Function.Injective (Sum.elim top bot)) (a : σ × Fin n → ℝ≥0)
     (hI : ∀ β, InterlacingTails (fun i => a (top β, i)) fun i => a (bot β, i)) : weightedAdjacentPairSum top bot a ≤ a := by
@@ -143,27 +143,27 @@ end RowGramBoundOfDepthReduction
 open RowGramBoundOfDepthReduction
 
 theorem row_gram_bound_of_depth_reduction : RowGramBoundOfDepthReduction := by
-  intro hForm3 hPartition hMainApp hDeltaBound8 hOver4 hReductionInput4 hInput hAuxiliary6 hNLe p _ _ W n ζ ξ κ hn hp2 hExistsE hPeriodAux hTRpow hFBound hWAux5
-  refine hForm3 p W n ξ κ ζ hFBound (hPartition p W n ξ κ ζ hFBound ?_)
+  intro hForm hPartition hMainApp hDeltaBound hOver hReductionInput hInput hAuxiliary hNLe p _ _ W n ζ ξ κ hn hp2 hExistsE hPeriodAux hTRpow hFBound hWAux
+  refine hForm p W n ξ κ ζ hFBound (hPartition p W n ξ κ ζ hFBound ?_)
   intro A σ B _ _ _ _ _ Z w a top bot k N s hU hF hinj hI hN hs
   classical
-  have hBase4 : ∀ x : B × Fin n, ∃ c, SaturatedRowWitness ξ κ Z w top bot N s a
+  have hExistsC : ∀ x : B × Fin n, ∃ c, SaturatedRowWitness ξ κ Z w top bot N s a
       (rowTailGap top bot a x.1 x.2 • adjacentPairWeights (top x.1) (bot x.1) x.2) c := by
     rintro ⟨β, j⟩
     have hNonzero : top β ≠ bot β := fun h => Sum.inl_ne_inr (@hinj (.inl β) (.inr β) h)
     obtain ⟨c, hc⟩ := hInput hNLe p W n ζ ξ κ hn hp2 hExistsE hPeriodAux hTRpow hFBound
-      (hReductionInput4 hNLe hAuxiliary6 p W n ζ ξ κ hn hp2 hExistsE hPeriodAux hTRpow hFBound hWAux5) Z w (top β) (bot β) j
+      (hReductionInput hNLe hAuxiliary p W n ζ ξ κ hn hp2 hExistsE hPeriodAux hTRpow hFBound hWAux) Z w (top β) (bot β) j
       (insert ((s.coeff 0 : PrimeCoordinates.PrimeFieldClosure p)) (Finset.univ.image fun v => ((N v : ResidueClosureWittVectors p).coeff 0 : PrimeCoordinates.PrimeFieldClosure p)))
       hNonzero hU hF
-    exact ⟨_, hOver4 p W n ξ κ ζ hFBound Z w top bot k N s a β j _ c hU hF hinj hI hc⟩
-  choose c hc using hBase4
+    exact ⟨_, hOver p W n ξ κ ζ hFBound Z w top bot k N s a β j _ c hU hF hinj hI hc⟩
+  choose c hc using hExistsC
   have hsum : ∀ S : Finset (B × Fin n), ∃ d, SaturatedRowWitness ξ κ Z w top bot N s a
       (∑ x ∈ S, rowTailGap top bot a x.1 x.2 • adjacentPairWeights (top x.1) (bot x.1) x.2 + (a - weightedAdjacentPairSum top bot a)) d := by
     intro S
     induction S using Finset.induction_on with
     | empty =>
       rw [Finset.sum_empty, zero_add]
-      exact ⟨_, hDeltaBound8 p W n ξ κ ζ hFBound Z w top bot k N s a _ hU hF hinj (remainder_eq_on_paired_rows top bot hinj a hI)⟩
+      exact ⟨_, hDeltaBound p W n ξ κ ζ hFBound Z w top bot k N s a _ hU hF hinj (remainder_eq_on_paired_rows top bot hinj a hI)⟩
     | insert x S hx ih =>
       obtain ⟨d, hd⟩ := ih
       rw [Finset.sum_insert hx, add_assoc]

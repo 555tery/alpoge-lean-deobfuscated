@@ -11,11 +11,11 @@ namespace BoundedFourierSystems
 theorem System.analytic_on_nhd {σ ι S : Type} [Fintype σ] [Fintype ι] [Fintype S] {B : ℕ}
     (X : System σ ι S B) (s : S) :
     AnalyticOnNhd ℂ (X.value s) X.domain := fun ξ hξ =>
-  analyticAt_pi_iff.2 fun i => (X.boundedPeriodicAlgebra s i).choose_spec.1.analytic_on_nhd X.isOpen ξ hξ
+  analyticAt_pi_iff.2 fun i => (X.boundedFourier s i).choose_spec.1.analytic_on_nhd X.isOpen ξ hξ
 
 theorem dominated_coordinate_relation : DominatedCoordinateRelation := by
   intro σ ι S κ _ _ _ _ B X y f hy hf
-  obtain ⟨C, hC⟩ := System.finite_bddAbove X.analytic_on_nhd hf
+  obtain ⟨C, hC⟩ := System.exists_bound8 X.analytic_on_nhd hf
   obtain ⟨G, h₁, h₂, h₃⟩ := cone_relation_of_closed_on_none (τ := Option σ) (E := ℂ × (σ → ℂ)) (by
     simp [add_comm])
     (r := relationDegreeBound2 B) (by

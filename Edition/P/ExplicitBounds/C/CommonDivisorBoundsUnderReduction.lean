@@ -135,7 +135,8 @@ theorem exists_common_divisor_exception :
         ∀ (p : ℕ) [Fact p.Prime] (σ : 𝓞 F →+* WittVector p (PrimeFieldClosure p)), ¬ (p : ℤ) ∣ E →
             curveSelectionDegreeBound a N d < p →
           ∀ h : BinaryPolynomial (PrimeFieldClosure p), h ∣ normInAdjoinRoot (reduceModP σ poly4) (derivative (reduceModP σ poly4)) →
-            h ∣ normInAdjoinRoot (reduceModP σ poly4) (weightedDirectionalDerivative (reduceModP σ poly4) (wittReduction (σ α₁)) (wittReduction (σ
+            h ∣ normInAdjoinRoot (reduceModP σ poly4) (weightedDirectionalDerivative (reduceModP σ poly4)
+                (wittReduction (σ α₁)) (wittReduction (σ
                 β₁)) (cofactor.map
               (wittReduction.comp σ))) →
             h.totalDegree + 2 * N < a * N * (N - 1) := by
@@ -181,7 +182,8 @@ theorem exists_common_divisor_exception :
       directional_derivative_coeff_zero hFBound hi.le)
     (fun i => (directional_derivative_coeff_hom hFBound hData.a1 lambdaHomogeneous α₁ β₁ i).totalDegree_le.trans
       ((Nat.sub_le _ _).trans (Nat.sub_le _ _)))
-    hCoeffLogLeL (fun i m => log_house_directional_coeff_le hFBound hData.a1 lambdaHomogeneous hΛ hCoeffHeight6 hAlphaAux hBetaStep hLamStep i m)
+    hCoeffLogLeL (fun i m => log_house_directional_coeff_le hFBound hData.a1 lambdaHomogeneous hΛ hCoeffHeight6
+        hAlphaAux hBetaStep hLamStep i m)
   set l : ℝ := (cr : ℝ) * (1 + L)
   have hEllNonneg : 0 ≤ l := by positivity
   have hentry : ∀ P : MvPolynomial (Fin 2) (𝓞 F), ∀ n, P.IsHomogeneous n →
@@ -208,7 +210,8 @@ theorem exists_common_divisor_exception :
       · exact hentry _ _ hPhiHomog hCompanionBound _
       · rw [logHouse_zero2]
         exact hEllNonneg
-  obtain ⟨E₁, hFirstWithin, hFirstSize, hRankReduction⟩ := exists_rank_preserver_height_bound d F hd (e + D) (e + D) A l hEllNonneg hEntryLogLe
+  obtain ⟨E₁, hFirstWithin, hFirstSize, hRankReduction⟩ := exists_rank_preserver_height_bound d F hd (e + D)
+      (e + D) A l hEllNonneg hEntryLogLe
   set A₀ : Matrix (Fin 1) (Fin 1) (𝓞 F) := Matrix.of fun _ _ => (ArithBounds.dehomogenize Δ).coeff D
   obtain ⟨E₂, hSecondWithin, hSecondSize, hSecondReduction⟩ :=
     exists_rank_preserver_height_bound d F hd 1 1 A₀ l hEllNonneg (fun _ _ => hentry _ _ hDeltaHomog hDerivativeBound D)
@@ -244,7 +247,8 @@ theorem exists_common_divisor_exception :
       simp only [curveHeightBound, hS, C, cr]
       push_cast
       ring
-    calc ArithmeticCore.integerLogHeight (E₁ * E₂) ≤ ArithmeticCore.integerLogHeight E₁ + ArithmeticCore.integerLogHeight E₂ := integerLogHeight_mul_le _ _
+    calc ArithmeticCore.integerLogHeight (E₁ * E₂) ≤ ArithmeticCore.integerLogHeight E₁ + ArithmeticCore.integerLogHeight E₂ :=
+        integerLogHeight_mul_le _ _
       _ ≤ _ := add_le_add h1 h2
       _ = ((curveHeightBound heightConstant3 a N d : ℕ) : ℝ) * (1 + Λ) := by
         rw [hG]

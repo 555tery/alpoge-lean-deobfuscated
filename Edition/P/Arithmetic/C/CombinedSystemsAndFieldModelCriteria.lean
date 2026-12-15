@@ -26,12 +26,14 @@ def CombinedSystemRegularity : Prop := ∀ (σ ν F : Type) [Fintype σ] [Decida
   (Matrix.of fun i j => aeval x (pderiv (.inr j) (ρ i))).det ≠ 0 → S.FieldInequalityAt c (x ∘ .inl) →
     IsRegularSystemAt (combinedFreeIndices3 ν S) (combinedEquations ρ S) (Sum.elim c x)
 
-def CombinedSystemGenericLift : Prop := charZeroPolynomialStatement → JacobianStatement → ∀ (σ ν F : Type) [Fintype σ] [DecidableEq σ] [Fintype ν]
+def CombinedSystemGenericLift : Prop := charZeroPolynomialStatement → JacobianStatement →
+    ∀ (σ ν F : Type) [Fintype σ] [DecidableEq σ] [Fintype ν]
   [DecidableEq ν] [Field F] [CharZero F] (ρ : ν → MvPolynomial (σ ⊕ ν) ℤ) (S : SumProductState σ) (x : σ ⊕ ν → F)
   (c : S.γ → F), IsRegularSystemAt (combinedFreeIndices3 ν S) (combinedEquations ρ S) (Sum.elim c x) → IsRegularSystemAt S.U S.H c →
     ∃ (K : Type) (_ : Field K) (_ : CharZero K) (w : S.γ ⊕ (σ ⊕ ν) → K), gen w = ⊤ ∧
       Specialises2 w (Sum.elim c x) ∧ AlgebraicIndependent ℚ (S.linear_combination_not_torsion (w ∘ .inl) (w ∘ .inr ∘ .inl)) ∧
-      IsRegularSystemAt (combinedFreeIndices3 ν S) (combinedEquations ρ S) w ∧ IsRegularSystemAt S.U S.H (w ∘ .inl) ∧ ∀ i, aeval (w ∘ .inr) (ρ i) = 0
+      IsRegularSystemAt (combinedFreeIndices3 ν S) (combinedEquations ρ S) w ∧ IsRegularSystemAt S.U S.H (w ∘ .inl) ∧
+          ∀ i, aeval (w ∘ .inr) (ρ i) = 0
 
 def CombinedSystemAlgebraicBounds : Prop := ∀ (G : ℕ → ℕ), Size2.Unramified2 G → ∀ (g : ℕ) (σ ν K : Type) [Fintype σ] [DecidableEq σ]
   [Fintype ν] [DecidableEq ν] [Field K] [CharZero K] (ρ : ν → MvPolynomial (σ ⊕ ν) ℤ) (S : SumProductState σ)

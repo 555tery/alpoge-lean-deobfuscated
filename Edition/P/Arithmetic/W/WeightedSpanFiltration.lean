@@ -19,7 +19,8 @@ theorem weight_at_most_mono14 {ω : ι → ℝ} {γ γ' : ℝ} (h : γ ≤ γ') 
     weightAtMost p (fun _ : ι => 2) (PrimeFieldClosure p) ω γ ≤ weightAtMost p (fun _ : ι => 2) (PrimeFieldClosure p) ω γ' :=
   fun _ hQ a ha => (mem_weightAtMost_iff.1 hQ a ha).trans h
 
-theorem aeval_homogeneous_mem_pow {N : Submodule (PrimeFieldClosure p) (CombinationSystem p 2 ι)} {F : MvPolynomial (Fin 2) (PrimeFieldClosure p)} {δ : ℕ}
+theorem aeval_homogeneous_mem_pow {N : Submodule (PrimeFieldClosure p) (CombinationSystem p 2 ι)} {F :
+    MvPolynomial (Fin 2) (PrimeFieldClosure p)} {δ : ℕ}
     (hF : F.IsHomogeneous δ) (hx : x ∈ N) (hy : y ∈ N) : aeval ![x, y] F ∈ N ^ δ := by
   rw [F.as_sum, map_sum]
   refine Submodule.sum_mem _ fun d hd => ?_
@@ -83,16 +84,19 @@ theorem mul_mem_weightSpan (hx : x ∈ monomialWeightSpan p w g m o D E V) (hy :
     push_cast [Pi.add_apply, add_mul, Finset.sum_add_distrib]
     ring
 
-theorem mem_weightSpan_of_weights (hD : 0 ≤ D) (h : x ∈ weightAtMost p _ (PrimeFieldClosure p) 1 D) (h' : x ∈ weightAtMost p _ (PrimeFieldClosure p) (fun l => (w l : ℝ)) E) :
+theorem mem_weightSpan_of_weights (hD : 0 ≤ D) (h : x ∈ weightAtMost p _ (PrimeFieldClosure p) 1 D) (h' :
+    x ∈ weightAtMost p _ (PrimeFieldClosure p) (fun l => (w l : ℝ)) E) :
     x ∈ monomialWeightSpan p w g m o D E fun _ => 0 := by
   refine Submodule.mem_iSup_of_mem 0 (Submodule.mem_iSup_of_mem (by simpa using mul_nonneg (Nat.cast_nonneg p) hD)
     (Submodule.mem_iSup_of_mem (by simp) ?_))
   rw [← one_mul x]
   exact Submodule.mul_mem_mul (Submodule.subset_span (by simp)) ⟨h, by simpa using h'⟩
 
-theorem weightSpan_pow_le (δ : ℕ) : monomialWeightSpan p w g m o D E V ^ δ ≤ monomialWeightSpan p w g m o (δ * D) (δ * E) fun v => δ * V v := by
+theorem weightSpan_pow_le (δ : ℕ) : monomialWeightSpan p w g m o D E V ^ δ ≤ monomialWeightSpan p w g m o (δ *
+    D) (δ * E) fun v => δ * V v := by
   induction δ with
-  | zero => simpa using Submodule.one_le.2 (mem_weightSpan_of_weights le_rfl (one_mem_weight_at_most_zero9 _) (one_mem_weight_at_most_zero9 _))
+  | zero => simpa using Submodule.one_le.2 (mem_weightSpan_of_weights le_rfl (one_mem_weight_at_most_zero9 _)
+      (one_mem_weight_at_most_zero9 _))
   | succ δ ih =>
     simp only [pow_succ, Nat.cast_succ, add_one_mul]
     exact Submodule.mul_le.2 fun _ h _ h' => mul_mem_weightSpan (ih h) h'
@@ -129,12 +133,14 @@ theorem symbol_coeff_zero_mem (s : σ) : (symbol p 2 (g s)).coeff 0 ∈ scaledWe
     (Submodule.mem_iSup_of_mem (fun v => by simp [hp, Pi.single_apply]) ?_))
   rw [← mul_one ((symbol p 2 (g s)).coeff 0)]
   refine Submodule.mul_mem_mul (Submodule.subset_span ?_)
-    ⟨weight_at_most_mono14 (by positivity) (one_mem_weight_at_most_zero9 _), weight_at_most_mono14 (by simp [Pi.single_apply]) (one_mem_weight_at_most_zero9 _)⟩
+    ⟨weight_at_most_mono14 (by positivity) (one_mem_weight_at_most_zero9 _),
+        weight_at_most_mono14 (by simp [Pi.single_apply]) (one_mem_weight_at_most_zero9 _)⟩
   simp [Pi.single_apply, pow_ite]
 
 theorem symbol_X_coeff_weights (ω : ι → ℝ) (l : ι) : (symbol p 2 (X l)).coeff 0 ∈ weightAtMost p _ (PrimeFieldClosure p) ω (ω l / p) ∧
     (symbol p 2 (X l)).coeff 1 ∈ weightAtMost p _ (PrimeFieldClosure p) ω (ω l) := by
-  have hX : ∀ (v : CoordIndex fun _ : ι => 2) {c : ℝ}, coordWeight p v = c → (X v : CombinationSystem p 2 ι) ∈ weightAtMost p _ (PrimeFieldClosure p) ω (ω v.1.1 * c) :=
+  have hX : ∀ (v : CoordIndex fun _ : ι => 2) {c : ℝ}, coordWeight p v = c → (X v : CombinationSystem p 2 ι) ∈
+      weightAtMost p _ (PrimeFieldClosure p) ω (ω v.1.1 * c) :=
     fun v c h => by simpa using x_pow_mem_weight_at_most (p := p) (ω := ω) (γ := ω v.1.1 * c) v 1 (by rw [h, Nat.cast_one, one_mul])
   have h₀ := hX ⟨(l, 0), by norm_num⟩ (coord_weight_eq_one_div_of_index_zero _ rfl)
   have h₁ := hX ⟨(l, 1), by norm_num⟩ (coordWeight_of_index_one2 _ rfl)
@@ -145,7 +151,8 @@ theorem symbol_X_coeff_weights (ω : ι → ℝ) (l : ι) : (symbol p 2 (X l)).c
 
 theorem symbol_x_coeff_mem (l : ι) : ((symbol p 2 (X l)).coeff 0 ∈ scaledWeightSpan p w g m o 1 (w l) fun _ => 0) ∧
     (symbol p 2 (X l)).coeff 1 ∈ monomialWeightSpan p w g m o 1 (w l) fun _ => 0 :=
-  ⟨mem_weightSpan_mono (mem_weightSpan_of_weights (D := 1 / p) (by positivity) (symbol_X_coeff_weights 1 l).1 (symbol_X_coeff_weights (fun l => (w l : ℝ)) l).1)
+  ⟨mem_weightSpan_mono (mem_weightSpan_of_weights (D := 1 / p) (by positivity) (symbol_X_coeff_weights 1 l).1
+      (symbol_X_coeff_weights (fun l => (w l : ℝ)) l).1)
       le_rfl le_rfl fun _ => (zero_div _).le,
     mem_weightSpan_of_weights zero_le_one (symbol_X_coeff_weights 1 l).2 (symbol_X_coeff_weights (fun l => (w l : ℝ)) l).2⟩
 
@@ -158,6 +165,7 @@ theorem pow_coeff_one_mem_weightSpan (hs : SecondWittCoordinateFormulas) (hp : p
     exact zero_mem _
   | succ k =>
     rw [pow_succ_coeff_one hs hp, mul_assoc, ← nsmul_eq_mul (k + 1) ((z.coeff 0 ^ p) ^ k * z.coeff 1)]
-    refine nsmul_mem (mem_weightSpan_mono (mul_mem_weightSpan (pow_mem_weightSpan (lift_mem_C h₀) k) h₁) ?_ ?_ fun v => ?_) _ <;> push_cast <;> linarith
+    refine nsmul_mem (mem_weightSpan_mono (mul_mem_weightSpan (pow_mem_weightSpan (lift_mem_C h₀) k) h₁) ?_ ?_ fun v =>
+        ?_) _ <;> push_cast <;> linarith
 
 end ArithmeticCore.Flat.ExplicitAbc.WittFormWeightedSpanBound

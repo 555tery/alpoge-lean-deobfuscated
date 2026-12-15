@@ -11,9 +11,9 @@ public import P.Vojta.E.ExplicitHeightBoundImplications
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.Compatibility
+namespace ArithmeticCore.V.Main7.Compatibility
 open StatementData NumberField Height MvPolynomial Module Matrix ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs ArithmeticCore.V.AbcCriteria.Compatibility
-open ArithmeticCore.V.HeightBounds3.HeightTransfer2 ArithmeticCore.V.HeightBounds3.RationalExtensions
+open ArithmeticCore.V.Main7.HeightTransfer2 ArithmeticCore.V.Main7.SubstMap
 open Fintype (card)
 variable (G : ℕ → ℕ)
 
@@ -104,7 +104,7 @@ def SimpleRootTowerLiftReduction : Prop := DualDerivationsExist → LogJacobianB
   AlgebraicRootSizeBound G → SimpleRootTowerLift G'
 def TowerPlaceSumComparisonReduction : Prop := DualDerivationsExist → LogJacobianBounds.DerivationBasisExtensionality → SmallHeight.numberFieldTransferStatement → ∀ G G', Lift G G' →
   Size2.BoxEstimates G → QuotientHeightBound G → ChartLiftStatement G → TowerPlaceSumComparison G'
-def RationalRowTransformReduction : Prop := AdmissibleSpecializationTransfer → LogJacobianBounds.DerivationBasisExtensionality → AbcCriteria.RationalPlaces.ProductFormulaProperties → RationalPlaces.ExistsRepresentingFamily →
+def RationalRowTransformReduction : Prop := AdmissibleSpecializationTransfer → LogJacobianBounds.DerivationBasisExtensionality → AbcCriteria.stages2.ProductFormulaProperties → stages2.ExistsRepresentingFamily →
   ∀ G G₁ H G', TwoStageLift G G₁ H G' → Size2.BoxEstimates G → PlaceResidueProperties G → (CoordinateRowTransformBound G fun _ => True) → RationalExtensionExistence G₁ H →
     RationalRowTransformBound G'
 def KernelSeriesPlaceSumReduction : Prop := FinitePlaceRamificationDiscriminantBounds → NonarchimedeanDetRankOneUpdateBound → ∀ G G', Lift G G' → KernelSeriesPlaceSumBound G'
@@ -122,4 +122,4 @@ def PeriodHeightOfPairPlaceSum : Prop := importedCharts.HeightBoundFromLocalEsti
   finiteFamilyBounds G → PeriodChartSpecializationBound G → AdmissiblePairPlaceSumBound G → AdmissiblePeriodHeightBound G'
 def PeriodHeightOfAdmissibleCase : Prop := DualDerivationsExist → LogJacobianBounds.DerivationBasisExtensionality → ∀ G, AdmissiblePeriodHeightBound G → chartBoundsStatement G G
 
-end ArithmeticCore.V.HeightBounds3.Compatibility
+end ArithmeticCore.V.Main7.Compatibility

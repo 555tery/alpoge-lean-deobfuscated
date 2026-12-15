@@ -101,7 +101,8 @@ theorem first_order_taylor_shift_bound {γ : ℕ → ℕ → ℝ} (hγ : HasWeig
   rw [abs_le] at key h0 h1 ⊢
   constructor <;> nlinarith [key.1, key.2, h0.1, h0.2, h1.1, h1.2]
 
-theorem abs_det_le_half_of_linear_form_bounds {a a' b b' err2 errPrime auxConst c s r e : ℝ} (hs : 0 < s) (hAuxConstNonneg2 : 0 ≤ auxConst)
+theorem abs_det_le_half_of_linear_form_bounds {a a' b b' err2 errPrime auxConst c s r e : ℝ} (hs : 0 < s)
+    (hAuxConstNonneg2 : 0 ≤ auxConst)
     (hTailBound : 0 < r * e ^ 2) (h₁ : |err2 * a + errPrime * b| ≤ auxConst * a ^ 2 * s ^ 30)
     (h₂ : |err2 * a' + errPrime * b'| ≤ auxConst * a' ^ 2 * s ^ 30) (hT : r * e ^ 2 * s ^ 36 ≤ |errPrime|)
     (ha : |a| ≤ c * s ^ 2) (ha' : |a'| ≤ c * s ^ 2) (hc : 2 * auxConst * c ^ 3 ≤ r * e ^ 2 / 2) :

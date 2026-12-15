@@ -12,14 +12,14 @@ set_option maxSynthPendingDepth 3
 
 namespace Arithmetic5
 
-theorem source_eq2 : @EffectiveMordellSharp.AbcStatement.absoluteLogHeight = @_root_.StatementData.ht := rfl
-theorem evaluation_eq : @EffectiveMordellSharp.Arithmetic.PlaneModel.Place = @_root_.ArithmeticCore.PlaneModel2.FunctionFieldPlace := rfl
-theorem statement_eq : @EffectiveMordellSharp.Arithmetic.PlaneModel.Genus = @_root_.ArithmeticCore.PlaneModel2.Genus2 := rfl
-theorem statement_eq_root : @EffectiveMordellSharp.Arithmetic.PlaneModel.HasLargeHeight = @_root_.ArithmeticCore.PlaneModel2.IsIrreduciblePlaneModelOfGenusAtLeastTwo := rfl
-theorem source_type_eq : @EffectiveMordellSharp.Arithmetic.IntegralPoints.Type' = @_root_.ArithmeticCore.EffectiveDiophantineBounds.sourceTypePrime := rfl
-theorem source_term_eq : @EffectiveMordellSharp.Arithmetic.IntegralPoints.AllDegrees.fieldTerm = @_root_.ArithmeticCore.EffectiveDiophantineBounds.SourceBounds.sourceFieldTerm := rfl
-theorem source_curve_eq : @EffectiveMordellSharp.Arithmetic.IntegralPoints.AllDegrees.Mordell = @_root_.ArithmeticCore.EffectiveDiophantineBounds.SourceBounds.sourceMordell := rfl
-theorem siegel_eq_source : @EffectiveMordellSharp.Arithmetic.IntegralPoints.AllDegrees.Siegel = @_root_.ArithmeticCore.EffectiveDiophantineBounds.SourceBounds.sourceSiegel := rfl
+theorem all_degrees_absolute_log_height_eq : @EffectiveMordellSharp.AbcStatement.absoluteLogHeight = @_root_.StatementData.ht := rfl
+theorem plane_model_place_eq : @EffectiveMordellSharp.Arithmetic.PlaneModel.Place = @_root_.ArithmeticCore.PlaneModel2.FunctionFieldPlace := rfl
+theorem plane_model_genus_eq : @EffectiveMordellSharp.Arithmetic.PlaneModel.Genus = @_root_.ArithmeticCore.PlaneModel2.Genus2 := rfl
+theorem plane_genus_condition_eq : @EffectiveMordellSharp.Arithmetic.PlaneModel.HasLargeHeight = @_root_.ArithmeticCore.PlaneModel2.IrreducibleWithGenusAtLeastTwo := rfl
+theorem integral_point_type_eq : @EffectiveMordellSharp.Arithmetic.IntegralPoints.Type' = @_root_.ArithmeticCore.EffectiveDiophantineBounds.sourceTypePrime := rfl
+theorem all_degrees_field_term_eq : @EffectiveMordellSharp.Arithmetic.IntegralPoints.AllDegrees.fieldTerm = @_root_.ArithmeticCore.EffectiveDiophantineBounds.SourceBounds.sourceFieldTerm := rfl
+theorem all_degrees_mordell_eq : @EffectiveMordellSharp.Arithmetic.IntegralPoints.AllDegrees.Mordell = @_root_.ArithmeticCore.EffectiveDiophantineBounds.SourceBounds.sourceMordell := rfl
+theorem all_degrees_siegel_eq : @EffectiveMordellSharp.Arithmetic.IntegralPoints.AllDegrees.Siegel = @_root_.ArithmeticCore.EffectiveDiophantineBounds.SourceBounds.sourceSiegel := rfl
 
 theorem target_matches : EffectiveMordellSharp.AllDegrees = (_root_.ArithmeticCore.EffectiveDiophantineBounds.SourceBounds.sourceMordell ∧ _root_.ArithmeticCore.EffectiveDiophantineBounds.SourceBounds.sourceSiegel) := rfl
 

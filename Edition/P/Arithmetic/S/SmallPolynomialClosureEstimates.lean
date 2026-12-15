@@ -10,7 +10,7 @@ public import P.Arithmetic.I.IntegralSizeAndDerivationStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 open MvPolynomial
 
 namespace SmallPolynomialEstimates
@@ -164,8 +164,8 @@ theorem small_poly_closure2 : SmallPolynomialProperties := by
     exact ⟨h1.trans hab, h2.trans (Nat.pow_le_pow_right hX1 hab)⟩
   · rintro ⟨h1, h2⟩
     exact ⟨(totalDegree_neg P).le.trans h1, (coeff_l1_norm_neg P).le.trans h2⟩
-  · rintro ⟨h1, h2⟩ ⟨hFirst, h2'⟩
-    refine ⟨(totalDegree_add _ _).trans ((max_le_max h1 hFirst).trans (Nat.le_succ _)), ?_⟩
+  · rintro ⟨h1, h2⟩ ⟨hDegLe52, h2'⟩
+    refine ⟨(totalDegree_add _ _).trans ((max_le_max h1 hDegLe52).trans (Nat.le_succ _)), ?_⟩
     calc coeffNatAbsSum5 (P + P') ≤ coeffNatAbsSum5 P + coeffNatAbsSum5 P' := coeff_l1_norm_add_le _ _
       _ ≤ X ^ max a b + X ^ max a b :=
         Nat.add_le_add (h2.trans (Nat.pow_le_pow_right hX1 (le_max_left _ _)))
@@ -173,8 +173,8 @@ theorem small_poly_closure2 : SmallPolynomialProperties := by
       _ = 2 * X ^ max a b := by ring
       _ ≤ X * X ^ max a b := Nat.mul_le_mul_right _ hX
       _ = X ^ (max a b + 1) := by ring
-  · rintro ⟨h1, h2⟩ ⟨hFirst, h2'⟩
-    exact ⟨(totalDegree_mul _ _).trans (Nat.add_le_add h1 hFirst),
+  · rintro ⟨h1, h2⟩ ⟨hDegLe52, h2'⟩
+    exact ⟨(totalDegree_mul _ _).trans (Nat.add_le_add h1 hDegLe52),
       (coeff_l1_norm_mul_le _ _).trans ((Nat.mul_le_mul h2 h2').trans_eq (pow_add _ _ _).symm)⟩
   · rintro i ⟨h1, h2⟩
     refine ⟨(total_degree_pderiv_le P i).trans (h1.trans (by omega)), ?_⟩
@@ -184,4 +184,4 @@ theorem small_poly_closure2 : SmallPolynomialProperties := by
   · intro τ Q hP hQ
     exact small_aeval hX1 P Q hP hQ
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

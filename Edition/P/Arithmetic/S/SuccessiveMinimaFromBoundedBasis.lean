@@ -18,7 +18,8 @@ open ArithmeticCore.V.Vojta
 
 namespace ArithmeticCore.FrobeniusProjectiveFiltration
 
-theorem BoundedLatticeBasis.exists_integral_basis_pair_of_bounds {G : ℕ → ℕ} (hG : Good G) {F K : Type} [Field F] [NumberField F] [Field K]
+theorem BoundedLatticeBasis.exists_integral_basis_pair_of_bounds {G : ℕ → ℕ} (hG : Good G) {F K : Type} [Field F]
+    [NumberField F] [Field K]
     [Algebra F K] {b m M : ℕ} {E : Submodule F K} {Λ : Submodule (𝓞 F) K} {N : InfinitePlace F → K → ℝ}
     {u : Fin m → K} (h : BoundedLatticeBasis E Λ N M u) (hd : finrank ℚ F ≤ b) (hm : m ≤ b)
     (hAdd2 : ∀ v s t, N v (s + t) ≤ N v s + N v t) (hSmulCompat : ∀ v (a : F) s, N v (a • s) = v a * N v s) :
@@ -27,7 +28,8 @@ theorem BoundedLatticeBasis.exists_integral_basis_pair_of_bounds {G : ℕ → �
   have : FiniteDimensional F E := Module.Finite.of_basis (basisOfBounds h)
   have hMul1 : finrank F E = m := by simpa using Module.finrank_eq_card_basis (basisOfBounds h)
   obtain ⟨b', lam, N₀, C, hmem, hN₀, hint, hnorm, hCoord, hNLe11, hUpperBound3⟩ :=
-    ReducedBasisEstimates.reduced_basis_jump_bound hG hd (hMul1 ▸ hm) (infinitePlaceNormsOfBounds h hAdd2 hSmulCompat) (restricted_lattice_fg h)
+    ReducedBasisEstimates.reduced_basis_jump_bound hG hd (hMul1 ▸ hm) (infinitePlaceNormsOfBounds h hAdd2 hSmulCompat)
+        (restricted_lattice_fg h)
       (span_restricted_lattice_eq_top h)
   subst hMul1
   refine ⟨fun a => (b' a : K), lam, ⟨?_, ?_, fun a => hmem a, ?_, fun v a => hnorm a v, ?_⟩⟩

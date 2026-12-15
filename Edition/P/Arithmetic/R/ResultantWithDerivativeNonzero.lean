@@ -6,7 +6,7 @@ irreducible has a nonzero resultant with its X-derivative in characteristic zero
 import P.Arithmetic.P.PlaneCurveShearChart
 
 noncomputable section
-namespace ArithmeticCore.ControlledApproximation.PlaneCurveChart
+namespace ArithmeticCore.ControlledApproximation.heights
 open D Polynomial
 
 variable {F : Type} [Field F]
@@ -55,4 +55,4 @@ theorem resultant_derivative_ne_zero [CharZero F] {G : (BinaryPolynomial F)[X]} 
   rw [h4, zero_mul] at h3
   exact pow_ne_zero _ hr h3.symm
 
-end ArithmeticCore.ControlledApproximation.PlaneCurveChart
+end ArithmeticCore.ControlledApproximation.heights

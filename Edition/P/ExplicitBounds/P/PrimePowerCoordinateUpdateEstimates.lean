@@ -54,12 +54,14 @@ theorem coordinate_update_estimates : coordinateUpdateEstimates := by
     exact ((Nat.prime_iff_prime_int.1 Fact.out).coprime_iff_not_dvd.2 hs₂).pow_left
   have bound := hcb E (fun v => (N v : ZMod (p ^ n))) (s₂ : ZMod (p ^ n)) (s₁ : ZMod (p ^ n))
     ((s₁ : ZMod p) / s₂) hE (by simpa only [ClassWordReduction.reduce_prime_pow_int_cast hn] using hN) hunit
-    (by rw [ClassWordReduction.reduce_prime_pow_int_cast hn, ClassWordReduction.reduce_prime_pow_int_cast hn, div_mul_cancel₀ _ hCastNeZero2])
+    (by rw [ClassWordReduction.reduce_prime_pow_int_cast hn, ClassWordReduction.reduce_prime_pow_int_cast hn,
+        div_mul_cancel₀ _ hCastNeZero2])
   simp only [ClassWordReduction.reduce_prime_pow_int_cast hn] at bound
   have hUpdate : ∀ v, Uniform2 fun ω δ =>
       Function.update E α (fun ω => E α ω + (N v : ZMod (p ^ n)) * E γ ω) δ ω := fun v => by
     simpa only [one_mul] using nondegenerate_coordinate_update hE hNonzero isUnit_one (N v : ZMod (p ^ n))
-  have hReduce := ClassWordReduction.frame_norm_eq_of_nondegenerate hζ (nondegenerate_coordinate_update hE hNonzero hunit (s₁ : ZMod (p ^ n))) hE a
+  have hReduce := ClassWordReduction.frame_norm_eq_of_nondegenerate hζ (nondegenerate_coordinate_update hE hNonzero hunit
+      (s₁ : ZMod (p ^ n))) hE a
   set z : Fin k → W.M.F := fun v =>
     ζ (Function.update E α fun ω => E α ω + (N v : ZMod (p ^ n)) * E γ ω) a
   set s := residueProjectivePoint ((s₁ : ZMod p) / (s₂ : ZMod p))

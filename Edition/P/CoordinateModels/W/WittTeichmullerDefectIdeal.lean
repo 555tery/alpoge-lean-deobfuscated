@@ -76,7 +76,8 @@ private theorem mem_defectIdeal_of_ev_zero {χ : MulGroupRing A} (h : ev A χ = 
     rfl
   rw [← Ideal.Quotient.eq_zero_iff_mem, key, h, map_zero]
 
-private theorem splice_cocycle (s t b : A) : additivityDefect s t = additivityDefect s b + additivityDefect (s + b) t - additivityDefect (s + t) b := by
+private theorem splice_cocycle (s t b : A) : additivityDefect s t = additivityDefect s b + additivityDefect (s +
+    b) t - additivityDefect (s + t) b := by
   simp only [additivityDefect, add_right_comm s b t]
   abel
 
@@ -95,7 +96,8 @@ private theorem mem_closure_nonzero_sums {ι K : Type} [Field K] [Infinite K] {�
     exact (hb i).2
   · exact AddSubgroup.subset_closure ⟨s + t, b, fun i => (hb i).2, rfl⟩
 
-theorem pow_mem_closure_products {ι K : Type} [Field K] [Infinite K] (n : ℕ) {χ : MulGroupRing (ι → K)} (h : χ ∈ defectIdeal (ι → K) ^ (n + 1)) :
+theorem pow_mem_closure_products {ι K : Type} [Field K] [Infinite K] (n : ℕ) {χ : MulGroupRing (ι →
+    K)} (h : χ ∈ defectIdeal (ι → K) ^ (n + 1)) :
     χ ∈ AddSubgroup.closure {x | ∃ s t : Fin (n + 1) → ι → K, (∀ j i, s j i + t j i ≠ 0) ∧
       x = ∏ j, additivityDefect (s j) (t j)} := by
   induction n generalizing χ with

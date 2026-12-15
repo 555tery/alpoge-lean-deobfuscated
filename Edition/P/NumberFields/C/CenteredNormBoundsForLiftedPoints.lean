@@ -73,10 +73,10 @@ theorem centered_lift_estimate : CenteredLiftEstimateReduction := by
   have M := hPrimeDensity L.S
   have card : (Fintype.card (𝒜 ⊕ 𝒜) : ℝ) ≤ L.N := by exact_mod_cast ok.card
   have hCLe : (c : ℝ) ≤ L.U := by exact_mod_cast ok.left_independent_input_proof
-  have hNProp := hN.hProb2.1
+  have hNProp := hN.piBound2.1
   have K0 : (0 : ℝ) ≤ K := Nat.cast_nonneg K
   have hMemPi : L.S.StructuralData Z L.π := fun P hP => ((hBoxBound Z _ L.x hCoordFamily).1 L.S ok.hundred_le_lam P hP).imp fun E h => ⟨h.1, h.2.trans
-    ((mul_le_mul_of_nonneg_right (by linarith) (Real.exp_pos _).le).trans un.hProb2.1)⟩
+    ((mul_le_mul_of_nonneg_right (by linarith) (Real.exp_pos _).le).trans un.piBound2.1)⟩
   obtain ⟨N, hNDef⟩ : ∃ N : Fin (K + 2) → ℤ, ∀ v : Fin (K + 2), N v = -(((v : ℕ) : ℤ) + 1) := ⟨_, fun _ => rfl⟩
   have neg : ∀ v, N v < 0 := fun v => by rw [hNDef]; omega
   have le : ∀ v, |N v| ≤ (K + 2 : ℕ) := fun v => by
@@ -85,7 +85,7 @@ theorem centered_lift_estimate : CenteredLiftEstimateReduction := by
     omega
   have hShiftExists : ∀ v, ∃ g : finiteRenamingGroup, IsAdapted (renameFamily2 g Z) (map_mem2 (fun x => x + shift (N v) x) Z) L.π := fun v => by
     refine ((hBoxBound Z _ L.x hCoordFamily).2 (Set.range Sum.inl) (shift (N v)) ?_ ?_ ?_).imp fun g h => le_trans h
-      ((mul_le_mul_of_nonneg_right (by linarith) (Real.exp_pos _).le).trans un.hProb2.2)
+      ((mul_le_mul_of_nonneg_right (by linarith) (Real.exp_pos _).le).trans un.piBound2.2)
     · rintro (α | α) x x' h
       · exact congrArg (N v * ·) (h (.inr α) (by simp))
       · rfl
@@ -113,7 +113,7 @@ theorem centered_lift_estimate : CenteredLiftEstimateReduction := by
       · have := un.range.2.2.2
         omega
   choose p obj controlled_approx_of_same_point using hTranslate
-  obtain ⟨C⟩ := L.S.additionLawsExistIff.saturated_of_lift_base.of_dense (K + 2) L.ρ (K + 2) N (fun v => g v • p v)
+  obtain ⟨C⟩ := L.S.additionLawsExistIff.saturated_of_lift_base.exists_of_lt_card (K + 2) L.ρ (K + 2) N (fun v => g v • p v)
     (fun v v' h => Fin.ext (by rw [hNDef, hNDef] at h; omega)) le (by omega)
     fun v => ⟨(obj v).1.modularAction _, FiltrationApproximation.isIntegerStep_modularAction (obj v).2.1 _⟩
   have hSumD : ∑ v, A.D (g v • p v) ≤ (2 + K / 2) * (D + c * L.h) := by
@@ -161,7 +161,7 @@ theorem centered_lift_estimate : CenteredLiftEstimateReduction := by
       rw [hK, hk]
       linarith [un.hPointwiseEstimate4.2.2]
   have height : A.D (C.eval2 u) ≤ k * (D + L.κ₁ * Real.log u + (c + 1 : ℕ) * L.h) := by
-    obtain ⟨P, hP, h, inj, unit, hx⟩ := M.of_dense good
+    obtain ⟨P, hP, h, inj, unit, hx⟩ := M.exists_of_lt_card good
       (lt_of_le_of_lt (mul_le_mul_of_nonneg_right (by push_cast; linarith) un.levelBounds3.2.2.2) un.levelBounds3.2.2.1)
     obtain ⟨E, hEBound⟩ := hMemPi P hP
     have hE : ModApprox ((P.1 : ℕ) ^ n) Z E (90 * L.π) := ⟨hEBound.1, hEBound.2.trans (by linarith)⟩
@@ -171,7 +171,7 @@ theorem centered_lift_estimate : CenteredLiftEstimateReduction := by
     have hIndexSpec := weighted_bound_adjacent_bounds j L.S
     obtain ⟨componentScale, lo, small, G₁, G₂⟩ := un.auxiliary_structure_of_components (hRelation3 L.S (adjacentLevelWeights j) 0) _ (Real.sqrt_nonneg _) e0 (mul_le_mul_of_nonneg_right hCLe un.hPointwiseEstimate4.1.le)
       hIndexSpec.1 (hIndexSpec.2.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) ok.sum 2)
-        (mul_nonneg (Nat.cast_nonneg _) L.S.hKappaNonneg)))
+        (mul_nonneg (Nat.cast_nonneg _) L.S.kappa_nonneg3)))
     have hr := fun t => ((point L.S P _ E hP (frames P hP h.1 t) hE.1).metric (adjacentLevelWeights j) (adjacentLevelWeights j)).2
     have hNormSmul : ∀ (a : finiteRenamingGroup) (x : A.M.F), norm2 (a • x) = norm2 x := fun a x =>
       (pow_left_inj₀ (normOf_nonneg _) (normOf_nonneg _) two_ne_zero).1 (by rw [← inner_self, ← inner_self]; exact A.toEquivariantModel.inner_actOn a x x)
@@ -194,7 +194,7 @@ theorem centered_lift_estimate : CenteredLiftEstimateReduction := by
         simp
         ring
     rw [hCenteredNormEq] at low
-    have hStructureSpec := L.S.hKappaNonneg
+    have hStructureSpec := L.S.kappa_nonneg3
     have auxiliary_structure_of_components := mul_sub_le_of_radius_bounds (S := ∑ v, norm2 (g v • p v).center2) (normOf_nonneg _) k.coe_nonneg (by linarith [un.hPointwiseEstimate4.1]) componentScale lo up
       (by linarith [mul_le_mul_of_nonneg_right hSumNormLe hLowerPos.le]) (by positivity) G₁ G₂
     have law := L.S.additionLawsExistIff.saturated_of_lift_base.auxiliary_structure_of_components C u u0 neg

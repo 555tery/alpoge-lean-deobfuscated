@@ -16,7 +16,7 @@ open StatementData MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta
 
 theorem adjoin_coordinate_ratios_eq_top (P : Pair) (b : Fin (P.M + 1)) :
     IntermediateField.adjoin ℚ (Set.range fun i => P.x i / P.x b) = ⊤ := by
-  refine eq_top_iff.2 (P.adjoin_eq_top ▸ IntermediateField.adjoin_le_iff.2 ?_)
+  refine eq_top_iff.2 (P.auxProof ▸ IntermediateField.adjoin_le_iff.2 ?_)
   rintro _ ⟨i, rfl⟩
   have hxi : P.x i = (P.x i / P.x b) / (P.x 0 / P.x b) := by
     rw [P.x_zero]; field_simp [P.x_ne b]

@@ -48,11 +48,11 @@ theorem exists_denominator_for_adjoin_map {E C σ K' : Type} [Field E] [Field C]
   classical
   haveI : CharZero C := charZero_of_injective_ringHom ι.injective
   haveI : CharZero E := (algebraMap E C).charZero
-  choose! P Q hP hQ hQLe8 hPQ using hS
+  choose! P Q hP hQ hQNe14 hPQ using hS
   let q : MvPolynomial σ E := ∏ t ∈ S, Q t
   have hq : aeval y q ≠ 0 := by
     simp only [q, map_prod]
-    exact Finset.prod_ne_zero_iff.mpr fun t ht => hQLe8 t ht
+    exact Finset.prod_ne_zero_iff.mpr fun t ht => hQNe14 t ht
   refine ⟨q, hq, fun z hzAux6 hspec hqz => ?_⟩
   have hEvalNeZero15 : eval z q ≠ 0 := by rwa [← coe_aeval_eq_eval]
   let L := Localization.Away q
@@ -75,7 +75,7 @@ theorem exists_denominator_for_adjoin_map {E C σ K' : Type} [Field E] [Field C]
     exact (mul_eq_zero.mp hX).resolve_right (pow_ne_zero _ hEvalNeZero15)
   have hw : ∀ t, evalLift2 (w t) = ι t := fun t => by
     simp only [w, map_mul, map_units_inv, IsUnit.unit_spec, hYDef]
-    rw [← div_eq_mul_inv, div_eq_iff (hQLe8 t t.2)]
+    rw [← div_eq_mul_inv, div_eq_iff (hQNe14 t t.2)]
     exact (hPQ t t.2).symm
   let θ : MvPolynomial (S : Set K') ℚ →+* L :=
     eval₂Hom ((algebraMap (MvPolynomial σ E) L).comp (algebraMap ℚ (MvPolynomial σ E))) w

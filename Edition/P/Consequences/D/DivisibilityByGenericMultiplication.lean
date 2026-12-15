@@ -74,8 +74,8 @@ private theorem adjoin_fg_of_finite {s : Set K} (hs : s.Finite) : (Algebra.adjoi
 private theorem exists_alg_hom_of_fg2 (T : Subalgebra S.E K) (hT : T.FG) : Nonempty (T →ₐ[S.E] S.E) := by
   haveI : IsAlgClosed S.E := IsAlgClosure.isAlgClosed S.k
   haveI : Algebra.FiniteType S.E T := (Subalgebra.fg_iff_finiteType T).1 hT
-  obtain ⟨f, hfNeZero2, hLimit4⟩ := valuation_controlled_extension S.E T (algebraMap S.E T).injective
-  obtain ⟨ψ, hψ, -⟩ := hLimit4 S.E (RingHom.id S.E) hfNeZero2
+  obtain ⟨f, hfNe8, hControl13⟩ := valuation_controlled_extension S.E T (algebraMap S.E T).injective
+  obtain ⟨ψ, hψ, -⟩ := hControl13 S.E (RingHom.id S.E) hfNe8
   exact ⟨{ ψ with commutes' := fun e => RingHom.congr_fun hψ e }⟩
 
 private theorem specialises_nsmul_of_subgroup {Z : S.G.RationalPoint2 K} {H₀ : AddSubgroup (S.G.RationalPoint2 S.E)} (hDataZ : S.specialisations Z = H₀)
@@ -150,12 +150,12 @@ private theorem exists_homogeneous_witness_of_nsmul_specialises {Z : S.G.Rationa
   haveI : Algebra.FiniteType S.E T := (Subalgebra.fg_iff_finiteType T).1
     (adjoin_fg_of_finite S ((Set.finite_range y).union (Set.finite_range y')))
   haveI : Algebra.FiniteType R T := Algebra.FiniteType.of_restrictScalars_finiteType S.E R T
-  obtain ⟨f, hfNeZero2, hLimit4⟩ := valuation_controlled_extension R T (Subalgebra.inclusion_injective hRT)
+  obtain ⟨f, hfNe8, hControl13⟩ := valuation_controlled_extension R T (Subalgebra.inclusion_injective hRT)
   obtain ⟨F, hF⟩ := (AlgHom.mem_range _).1 f.2
   obtain ⟨homogenized, hCard, hRealization⟩ := exists_homogeneous_chart_extension F o F.totalDegree le_rfl
   have hG := (isHomogeneous_X S.E o).mul hCard
   refine ⟨X o * homogenized, 1 + F.totalDegree, hG, ?_, ?_⟩
-  · have hf : (f : K) ≠ 0 := fun h0 => hfNeZero2 (Subtype.ext h0)
+  · have hf : (f : K) ≠ 0 := fun h0 => hfNe8 (Subtype.ext h0)
     rw [Ne, aeval_eq_zero_iff_of_has_coords2 S (RationalPoint2.has_rep _) hy' hG, map_mul, aeval_X, hyPrime2, one_mul, hRealization K y' hyPrime2, hF]
     exact hf
   intro p hp hPowPos
@@ -175,7 +175,7 @@ private theorem exists_homogeneous_witness_of_nsmul_specialises {Z : S.G.Rationa
     intro h0
     apply hPowPos
     rw [aeval_eq_zero_iff_of_has_coords2 S (RationalPoint2.has_rep p) hx hG, map_mul, h0, mul_zero]
-  obtain ⟨ψ, hψ, -⟩ := hLimit4 S.E φ.toRingHom hPhiFNe
+  obtain ⟨ψ, hψ, -⟩ := hControl13 S.E φ.toRingHom hPhiFNe
   have hPsiRel : ∀ r : R, ψ (algebraMap R T r) = φ r := fun r => RingHom.congr_fun hψ r
   have hcomm : ∀ e : S.E, ψ (algebraMap S.E T e) = e := fun e => by
     have := hPsiRel (algebraMap S.E R e)
@@ -195,7 +195,7 @@ private theorem exists_homogeneous_witness_of_nsmul_specialises {Z : S.G.Rationa
   exact ⟨v', RationalPoint2.specialises_of_common_coordinates T.val Subtype.val_injective χ scaledProfile hy hv', RationalPoint2.Has2.ext hMapEq hx⟩
 
 private theorem exists_nonvanishing_translate_pair {W : S.G.RationalPoint2 K} {H₀ : AddSubgroup (S.G.RationalPoint2 S.E)} (hW : S.specialisations W = H₀)
-    {G : MvPolynomial (Fin (S.r + 1)) S.E} {e : ℕ} (hG : G.IsHomogeneous e) (hGinW : aeval W.1.rep G ≠ 0)
+    {G : MvPolynomial (Fin (S.r + 1)) S.E} {e : ℕ} (hG : G.IsHomogeneous e) (hEvalNe47 : aeval W.1.rep G ≠ 0)
     {v : S.G.RationalPoint2 S.E} (hWitness : v ∈ H₀) : ∃ u ∈ H₀, aeval u.1.rep G ≠ 0 ∧ aeval (u + v).1.rep G ≠ 0 := by
   classical
   have hMapEq12 : ∀ t : S.G.RationalPoint2 S.E, S.const S.E t = t := fun t => S.G.map_toAlgHom_self S.homogeneous t
@@ -209,7 +209,7 @@ private theorem exists_nonvanishing_translate_pair {W : S.G.RationalPoint2 K} {H
   have hWSpecialises : (W + S.const K v).Specialises2 S.E W :=
     (ProductCompatibility.SpecialisationLemmas.locus_vanishing_iff_specialises S _ W).1 fun q e hq h0 =>
       (ProductCompatibility.SpecialisationLemmas.locus_vanishing_iff_specialises S W W).2 (fun _ _ _ h => h) q e hq fun p hp => h0 p (hsub hp)
-  have hEvalGNe : aeval (W + S.const K v).1.rep G ≠ 0 := fun h0 => hGinW (hWSpecialises G e hG h0)
+  have hEvalGNe : aeval (W + S.const K v).1.rep G ≠ 0 := fun h0 => hEvalNe47 (hWSpecialises G e hG h0)
   obtain ⟨o, w, ho, hw⟩ := RationalPoint2.exists_normalized_rep S.homogeneous W
   obtain ⟨o', w', ho', hw'⟩ := RationalPoint2.exists_normalized_rep S.homogeneous (W + S.const K v)
   have hg : aeval w G ≠ 0 := by rwa [Ne, ← aeval_eq_zero_iff_of_has_coords2 S (RationalPoint2.has_rep W) hw hG]
@@ -255,7 +255,7 @@ theorem divisible_of_maximal_trdeg (H : AddSubgroup (S.G.RationalPoint2 S.E))
     (hd : ChartTrdegBound S (H : Set (S.G.RationalPoint2 S.E)) d) {K : Type} [Field K] [Algebra S.k K] [Algebra S.E K]
     [IsScalarTower S.k S.E K] {Z : S.G.RationalPoint2 K}
     (hDataZ : S.zariskiDominated (H : Set (S.G.RationalPoint2 S.E)) Z) {b : Fin (S.r + 1)} {y : Fin (S.r + 1) → K}
-    (hy : Z.Has2 y) (hb : S.ω.InChart2 b y) (hDisjAux : (d : Cardinal) ≤ Algebra.trdeg S.E (IntermediateField.adjoin S.E (Set.range y)))
+    (hy : Z.Has2 y) (hb : S.ω.InChart2 b y) (hTrdegGe : (d : Cardinal) ≤ Algebra.trdeg S.E (IntermediateField.adjoin S.E (Set.range y)))
     (H₀ : AddSubgroup (S.G.RationalPoint2 S.E)) (hInitialHeightNonneg : S.specialisations Z = H₀) : isDivisibleSubgroup H₀ := by
   intro m hm v hWitness
   obtain ⟨K₀, Z₀, hgen, hMapEq12⟩ := ProductCompatibility.SpecialisationLemmas.exists_generating_model S Z
@@ -266,10 +266,10 @@ theorem divisible_of_maximal_trdeg (H : AddSubgroup (S.G.RationalPoint2 S.E))
     rw [← hloc]
     ext p
     exact ⟨fun hp => h1.trans hp, fun hp => h2.trans hp⟩
-  obtain ⟨G, e, hG, hGinW, hLimit4⟩ := exists_homogeneous_witness_of_nsmul_specialises S h2
-  obtain ⟨u, hu, hSwap3, huSpec8⟩ := exists_nonvanishing_translate_pair S hLocEq hG hGinW hWitness
-  obtain ⟨a, ha, hau⟩ := hLimit4 u (hLocEq ▸ hu) hSwap3
-  obtain ⟨c, hc, hcu⟩ := hLimit4 (u + v) (hLocEq ▸ H₀.add_mem hu hWitness) huSpec8
+  obtain ⟨G, e, hG, hEvalNe47, hControl13⟩ := exists_homogeneous_witness_of_nsmul_specialises S h2
+  obtain ⟨u, hu, hSwap3, huSpec8⟩ := exists_nonvanishing_translate_pair S hLocEq hG hEvalNe47 hWitness
+  obtain ⟨a, ha, hau⟩ := hControl13 u (hLocEq ▸ hu) hSwap3
+  obtain ⟨c, hc, hcu⟩ := hControl13 (u + v) (hLocEq ▸ H₀.add_mem hu hWitness) huSpec8
   rw [hloc] at ha hc
   exact ⟨c - a, H₀.sub_mem hc ha, by rw [nsmul_sub, hcu, hau, add_sub_cancel_left]⟩
 

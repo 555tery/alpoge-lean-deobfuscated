@@ -56,7 +56,8 @@ def InfiniteCMImpliesModularRelation : Prop :=
       (p : Ideal (MvPolynomial (Fin n) K)), p.IsPrime →
       ringKrullDim (MvPolynomial (Fin n) K ⧸ p) = 1 →
         {x | x ∈ complexZeroLocus p ∧ ∀ i : Fin n, IsCM2 (x i)}.Infinite →
-          ∀ i k : Fin n, (∃ x ∈ complexZeroLocus p, ∃ y ∈ complexZeroLocus p, x i ≠ y i) → (∃ x ∈ complexZeroLocus p, ∃ y ∈ complexZeroLocus p, x k ≠ y k) →
+          ∀ i k : Fin n, (∃ x ∈ complexZeroLocus p, ∃ y ∈ complexZeroLocus p, x i ≠ y i) → (∃ x ∈ complexZeroLocus p,
+              ∃ y ∈ complexZeroLocus p, x k ≠ y k) →
             ∃ N : ℕ, ∀ x ∈ complexZeroLocus p, IsModularRelated N (x i) (x k)
 
 theorem jScaled_mul_discriminant (τ : ℍ) : jScaled τ * discriminant τ = E₄ τ ^ 3 := by

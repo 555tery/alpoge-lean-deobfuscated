@@ -70,14 +70,17 @@ theorem blockDiagonalMatrix_action_slice {ι : Type} [Fintype ι] (t : Matrix κ
 
 theorem exists_subquotient_contractive_map {A B : M.Sub κ} {P Q : M.Sub κ'} (hBA : B ≤ A) (hQP : Q ≤ P) (t : Matrix κ' κ K)
     (hA : A.map t ≤ P) (hB : B.map t ≤ Q) :
-    ∃ ρ : ContractiveSupHom (M.toStrictMeasuredSystem.exists_lattice_matrix_factorization A B hBA (FiniteRankModel.rel_ne_top _ _)) (M.toStrictMeasuredSystem.exists_lattice_matrix_factorization P Q hQP (FiniteRankModel.rel_ne_top _ _)),
+    ∃ ρ : ContractiveSupHom (M.toStrictMeasuredSystem.exists_lattice_matrix_factorization A B hBA
+        (FiniteRankModel.rel_ne_top _ _)) (M.toStrictMeasuredSystem.exists_lattice_matrix_factorization P Q hQP
+        (FiniteRankModel.rel_ne_top _ _)),
       ∀ (T) (x : Unit × κ' → M.W), x ∈ SubmoduleModel.quotientLift P Q (ρ.app Unit T).1 ↔
         ∃ y ∈ SubmoduleModel.quotientLift A B T.1, ((fun k => x ((), k)) - act2 M.W t fun k => y ((), k)) ∈ Q.1 := by
   let g : A.1 →ₗ[K] P.1 := ((act2 M.W t).domRestrict A.1).codRestrict P.1 fun a => hA ⟨a.1, a.2, rfl⟩
   let f : (A.1 ⧸ B.1.comap A.1.subtype) →ₗ[K] (P.1 ⧸ Q.1.comap P.1.subtype) :=
     Submodule.mapQ _ _ g fun a ha => hB ⟨a.1, ha, rfl⟩
   have key : ∀ (ι : Type) [Fintype ι] (T : Submodule K (ι → A.1 ⧸ B.1.comap A.1.subtype)),
-      SubmoduleModel.quotientLift P Q (T.map (f.compLeft ι)) = (SubmoduleModel.quotientLift A B T).map (act2 M.W (blockDiagonalMatrix ι t)) ⊔ SubmoduleModel.quotientLift P Q ⊥ := by
+      SubmoduleModel.quotientLift P Q (T.map (f.compLeft ι)) = (SubmoduleModel.quotientLift A B T).map (act2 M.W
+          (blockDiagonalMatrix ι t)) ⊔ SubmoduleModel.quotientLift P Q ⊥ := by
     intro ι _ T
     refine le_antisymm ?_ (sup_le ?_ (quotientLift_le_iff2.2 bot_le))
     · rintro x ⟨hx, q, hq, e⟩
@@ -94,13 +97,16 @@ theorem exists_subquotient_contractive_map {A B : M.Sub κ} {P Q : M.Sub κ'} (h
     · rintro _ ⟨y, ⟨hy, hT⟩, rfl⟩
       refine ⟨fun i => blockDiagonalMatrix_action_slice t y i ▸ hA ⟨_, hy i, rfl⟩, _, hT, funext fun i => ?_⟩
       exact congrArg Submodule.Quotient.mk (Subtype.ext (blockDiagonalMatrix_action_slice t y i).symm)
-  have mem : ∀ (ι : Type) [Fintype ι] (T : (M.toStrictMeasuredSystem.exists_lattice_matrix_factorization A B hBA (FiniteRankModel.rel_ne_top _ _)).Sub ι),
-      T.1.map (f.compLeft ι) ∈ (M.toStrictMeasuredSystem.exists_lattice_matrix_factorization P Q hQP (FiniteRankModel.rel_ne_top _ _)).D ι := fun ι _ T => by
+  have mem : ∀ (ι : Type) [Fintype ι] (T : (M.toStrictMeasuredSystem.exists_lattice_matrix_factorization A B hBA
+      (FiniteRankModel.rel_ne_top _ _)).Sub ι),
+      T.1.map (f.compLeft ι) ∈ (M.toStrictMeasuredSystem.exists_lattice_matrix_factorization P Q hQP
+          (FiniteRankModel.rel_ne_top _ _)).D ι := fun ι _ T => by
     have := M.sup_mem (M.map_mem (blockDiagonalMatrix ι t) T.2) ((SubmoduleModel.exists_lattice_matrix_factorization P Q hQP).bot_mem ι)
     exact (congrArg (· ∈ M.D (ι × κ')) (key ι T.1)).mpr this
   refine ⟨ContractiveSupHom.ofLinearMap2 f mem fun ι _ T T' _ => ?_, fun T x => ?_⟩
   · let O : M.Sub (ι × κ') := ⟨SubmoduleModel.quotientLift P Q ⊥, (SubmoduleModel.exists_lattice_matrix_factorization P Q hQP).bot_mem ι⟩
-    have := (M.rel_sup_le _ _ O).trans (M.rel_map_le (blockDiagonalMatrix ι t) ⟨SubmoduleModel.quotientLift A B T.1, T.2⟩ ⟨SubmoduleModel.quotientLift A B T'.1, T'.2⟩)
+    have := (M.rel_sup_le _ _ O).trans (M.rel_map_le (blockDiagonalMatrix ι t) ⟨SubmoduleModel.quotientLift A B T.1,
+        T.2⟩ ⟨SubmoduleModel.quotientLift A B T'.1, T'.2⟩)
     refine le_of_eq_of_le ?_ this
     exact congrArg₂ M.rel (Subtype.ext (key ι T.1)) (Subtype.ext (key ι T'.1))
   · refine (iff_of_eq (congrArg (x ∈ ·) (key Unit T.1))).trans ⟨fun hx => ?_, fun ⟨y, hy, hx⟩ => ?_⟩

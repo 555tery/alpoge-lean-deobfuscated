@@ -89,7 +89,7 @@ theorem conj [Normal K L] (D : Derivation k L L) (y : L) (h : ∀ σ : L ≃ₐ[
   exact h σ
 
 theorem exists_independent_annihilator_tuple [IsScalarTower k K L] [Normal K L] {ι : Type}
-    (hDerivative : ∀ (D : Derivation k L L) (y : L), IsAlgebraic (IntermediateField.adjoin k {x | D x = 0}) y → D y = 0)
+    (hDerivAlg5 : ∀ (D : Derivation k L L) (y : L), IsAlgebraic (IntermediateField.adjoin k {x | D x = 0}) y → D y = 0)
     (T : Finset ι) (G : ι → L)
     (hG : ∀ D : Derivation k L L, (∀ α ∈ T, D (G α) = 0) → ∀ α ∈ T, ∀ σ : L ≃ₐ[K] L, D (σ (G α)) = 0) :
     ∃ (p : ℕ) (τ : Fin p → K), AlgebraicIndependent k τ ∧
@@ -97,13 +97,13 @@ theorem exists_independent_annihilator_tuple [IsScalarTower k K L] [Normal K L] 
   obtain ⟨p, τ, h1, h2, h3⟩ := exists_finite_transcendence_basis_in_set (k := k) (⋃ α ∈ T, ((minpoly K (G α)).coeffs : Set K))
     (T.finite_toSet.biUnion fun α _ => Finset.finite_toSet _)
   refine ⟨p, τ, h1, fun D => ⟨fun h α hα => ?_, fun h a => ?_⟩⟩
-  · refine derivation_eq_zero_of_root_of_constants D (hDerivative D) (minpoly K (G α)) (minpoly.ne_zero (Normal.isIntegral inferInstance _)) (fun i => ?_) _
+  · refine derivation_eq_zero_of_root_of_constants D (hDerivAlg5 D) (minpoly K (G α)) (minpoly.ne_zero (Normal.isIntegral inferInstance _)) (fun i => ?_) _
       (minpoly.aeval K _)
     by_cases h0 : (minpoly K (G α)).coeff i = 0
     · rw [h0, map_zero, map_zero]
     obtain ⟨q, hq, hqPos2⟩ := h3 ((minpoly K (G α)).coeff i)
       (Set.mem_biUnion hα (Finset.mem_coe.2 (mem_coeffs_iff.2 ⟨i, mem_support_iff.2 h0, rfl⟩)))
-    refine derivation_eq_zero_of_root_of_constants D (hDerivative D) (q.map (algebraMap _ K)) ((Polynomial.map_ne_zero_iff Subtype.val_injective).2 hq)
+    refine derivation_eq_zero_of_root_of_constants D (hDerivAlg5 D) (q.map (algebraMap _ K)) ((Polynomial.map_ne_zero_iff Subtype.val_injective).2 hq)
       (fun j => ?_) _ ?_
     · rw [coeff_map]
       exact derivation_eq_zero_of_mem_adjoin D _ (by rintro _ ⟨a, rfl⟩; exact h a) _ (q.coeff j).2

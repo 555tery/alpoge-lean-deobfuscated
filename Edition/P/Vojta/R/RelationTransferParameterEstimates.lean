@@ -60,14 +60,14 @@ private theorem shifted_size_power_le_power_size {N c M : ℕ} (m : ℕ) (hc : 1
     calc T + 2 ≤ 2 * T := by omega
       _ = 2 ^ (N + c + 1) := by rw [← hT, pow_succ, mul_comm]
       _ ≤ 2 ^ 2 ^ N := Nat.pow_le_pow_right two_pos hN
-  have hExp : (T + 2) * 2 ^ 2 ^ N ≤ 2 ^ 2 ^ M :=
+  have hLeTower : (T + 2) * 2 ^ 2 ^ N ≤ 2 ^ 2 ^ M :=
     calc (T + 2) * 2 ^ 2 ^ N ≤ 2 ^ 2 ^ N * 2 ^ 2 ^ N := Nat.mul_le_mul_right _ hT'
       _ = 2 ^ 2 ^ (N + 1) := by rw [← pow_add, pow_succ, mul_two]
       _ ≤ 2 ^ 2 ^ M := Nat.pow_le_pow_right two_pos (Nat.pow_le_pow_right two_pos hNM)
   calc (2 * (m + 1) * 2 ^ T + 2) ^ 2 ^ 2 ^ N ≤ ((m + 2) ^ (T + 2)) ^ 2 ^ 2 ^ N :=
         Nat.pow_le_pow_left hbase _
     _ = (m + 2) ^ ((T + 2) * 2 ^ 2 ^ N) := by rw [← pow_mul]
-    _ ≤ (m + 2) ^ 2 ^ 2 ^ M := Nat.pow_le_pow_right (by omega) hExp
+    _ ≤ (m + 2) ^ 2 ^ 2 ^ M := Nat.pow_le_pow_right (by omega) hLeTower
 
 private theorem scaled_shifted_size_le_power_size {N c M : ℕ} (m a : ℕ) (hNM : N ≤ M) (ha : a + N + 4 ≤ 2 ^ N)
     (hN : N + c + 1 ≤ 2 ^ N) :
@@ -81,7 +81,7 @@ private theorem scaled_shifted_size_le_power_size {N c M : ℕ} (m a : ℕ) (hNM
     calc 1 + a * 2 ^ (N + 2) ≤ (a + 1) * 2 ^ (N + 2) := by rw [add_mul, one_mul]; omega
       _ ≤ 2 ^ a * 2 ^ (N + 2) := Nat.mul_le_mul_right _ haAux6
       _ = 2 ^ (a + N + 2) := by rw [← pow_add, add_assoc]
-  have hExp : T + a + N + 4 ≤ 2 ^ 2 ^ M :=
+  have hLeTower : T + a + N + 4 ≤ 2 ^ 2 ^ M :=
     calc T + a + N + 4 ≤ 2 * T := by omega
       _ = 2 ^ (N + c + 1) := by rw [← hT, pow_succ, mul_comm]
       _ ≤ 2 ^ 2 ^ N := Nat.pow_le_pow_right two_pos hN
@@ -91,7 +91,7 @@ private theorem scaled_shifted_size_le_power_size {N c M : ℕ} (m a : ℕ) (hNM
     _ ≤ (m + 2) * (m + 2) ^ (T + a + N + 3) :=
         Nat.mul_le_mul (by omega) (Nat.pow_le_pow_left (by omega) _)
     _ = (m + 2) ^ (T + a + N + 4) := by ring
-    _ ≤ (m + 2) ^ 2 ^ 2 ^ M := Nat.pow_le_pow_right (by omega) hExp
+    _ ≤ (m + 2) ^ 2 ^ 2 ^ M := Nat.pow_le_pow_right (by omega) hLeTower
 
 theorem relation_transfer_parameter_bounds : RelationTransferParameterBounds := by
   intro a L m X J ha hL hX hIndexJ

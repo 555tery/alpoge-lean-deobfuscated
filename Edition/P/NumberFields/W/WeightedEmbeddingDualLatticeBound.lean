@@ -81,7 +81,7 @@ theorem weightedMixedEmbedding_independent (N : InfinitePlace F → ℝ) (hN : �
 
 theorem dual_ideal_lattice_norm_lower_bound (I : FractionalIdeal (𝓞 F)⁰ F) (hI : I ≠ 0) (N : InfinitePlace F → ℝ)
     (hN : ∀ w, 0 < N w) (y : euclidean.mixedSpace F) (hy : y ≠ 0)
-    (hDual : isTraceFreeDualVector (Submodule.span ℤ (weightedMixedEmbedding F N '' (I : Set F))) y) :
+    (hInLattice : isTraceFreeDualVector (Submodule.span ℤ (weightedMixedEmbedding F N '' (I : Set F))) y) :
     √(finrank ℚ F : ℝ) * ((∏ w, N w ^ w.mult) / (((FractionalIdeal.absNorm I : ℚ) : ℝ) * |(discr F : ℝ)|)) ^
       (finrank ℚ F : ℝ)⁻¹ ≤ ‖y‖ := by
   have hNNe : ∀ w, N w ≠ 0 := fun w => (hN w).ne'
@@ -92,7 +92,7 @@ theorem dual_ideal_lattice_norm_lower_bound (I : FractionalIdeal (𝓞 F)⁰ F) 
     rw [basisOfFractionalIdeal_apply]; exact (fractionalIdealBasis F _ i).2
   have hmem : ∀ a ∈ I, s a ∈ Submodule.span ℤ (s '' (I : Set F)) := fun a ha =>
     Submodule.subset_span ⟨a, ha, rfl⟩
-  choose m hm using fun i => hDual _ (hmem _ (hbMem i))
+  choose m hm using fun i => hInLattice _ (hmem _ (hbMem i))
   have hnd := traceForm_nondegenerate ℚ F
   set β : F := ∑ i, (m i : ℚ) • (Algebra.traceForm ℚ F).dualBasis hnd b i
   have hβ : ∀ j, Algebra.trace ℚ F (β * b j) = m j := by
@@ -142,7 +142,7 @@ theorem dual_ideal_lattice_norm_lower_bound (I : FractionalIdeal (𝓞 F)⁰ F) 
   have hBetaDual : β ∈ FractionalIdeal.dual ℤ ℚ I := by
     rw [FractionalIdeal.mem_dual hI]
     intro a ha
-    obtain ⟨n, hn⟩ := hDual _ (hmem a ha)
+    obtain ⟨n, hn⟩ := hInLattice _ (hmem a ha)
     rw [hyT, hTs] at hn
     exact ⟨n, by rw [Algebra.traceForm_apply]; exact_mod_cast hn.symm⟩
   have hBetaNe : β ≠ 0 := by

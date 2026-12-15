@@ -153,7 +153,7 @@ theorem defectWitt_coeff_mem_vanishing (hn : 0 < n) {k : ℕ} (z : ι → ℤ) (
         (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) (vertexInput (s := s) (k := k) n z ρ u (.inr (.inr (i, g)))))).F
         (-(scaledCoordWeight p n (updatedFamily2 κ) v : ℤ)) := by
   set y := integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) (vertexInput (s := s) (k := k) n z ρ u (.inr (.inr (i, g)))) with hy
-  have hIntegralAux := vanishing_filtration_monotone p (n := n) (dep := coordinateDepth ι κ φ n s) (stageSlots2 (ι := ι) (φ := φ) κ i) y
+  have hLift := vanishing_filtration_monotone p (n := n) (dep := coordinateDepth ι κ φ n s) (stageSlots2 (ι := ι) (φ := φ) κ i) y
   obtain ⟨⟨⟨b, c⟩, j⟩, hj⟩ := v
   dsimp only
   cases b
@@ -166,20 +166,20 @@ theorem defectWitt_coeff_mem_vanishing (hn : 0 < n) {k : ℕ} (z : ι → ℤ) (
       have h := sub_const_vanishing_degree_bound (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (dep := coordinateDepth ι κ φ n s) (n := n)
         (stageSlots2 (ι := ι) (φ := φ) κ i) y l (m := n - 1) (by rw [hd]; omega)
       simpa [hl, hd] using h
-    have hMapEq12 : ∀ l, CoordinateFamily.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (coordinateDepth ι κ φ n s)) y l =
+    have hMapEq : ∀ l, CoordinateFamily.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (coordinateDepth ι κ φ n s)) y l =
         ((vertexInput (s := s) (k := k) n z ρ u (.inr (.inr (i, g))) l : ℤ) : WittVector p _) := fun l => by
       simp [CoordinateFamily.map, hy, integerWittPoint]
     have h3 : aeval (fun m => CoordinateFamily.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (coordinateDepth ι κ φ n s)) y (.inl m)) (ρ c) =
         CoordinateFamily.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (coordinateDepth ι κ φ n s)) y (.inr (.inl c)) := by
       have e1 : (fun m => CoordinateFamily.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (coordinateDepth ι κ φ n s)) y (.inl m)) =
           integerWittPoint p _ (fun m => vertexInput (s := s) (k := k) n z ρ u (.inr (.inr (i, g))) (.inl m)) :=
-        funext fun m => hMapEq12 (.inl m)
-      rw [e1, FiltrationTransfer.aeval_integerWittPoint, hMapEq12]
+        funext fun m => hMapEq (.inl m)
+      rw [e1, FiltrationTransfer.aeval_integerWittPoint, hMapEq]
       rfl
-    have hsub := FiltrationTransfer.degreeBound_aeval_sub hIntegralAux (by norm_num : (-1 : ℤ) ≤ 0)
+    have hsub := FiltrationTransfer.degreeBound_aeval_sub hLift (by norm_num : (-1 : ℤ) ≤ 0)
       (c := fun m => CoordinateFamily.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (coordinateDepth ι κ φ n s)) y (.inl m))
       (u := fun m => wittVariables p (coordinateDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p) (.inl m))
-      (fun m => by rw [hMapEq12]; exact FiltrationTransfer.degreeBound_intCast _)
+      (fun m => by rw [hMapEq]; exact FiltrationTransfer.degreeBound_intCast _)
       (fun m => hU (.inl m) (by simp [stageSlots2]) rfl) (ρ c)
     have hE : WittAuxiliary.HasWittDegreeBound (vanishingFiltration (coordinateDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p) n (stageSlots2 (ι := ι) (φ := φ) κ i) y) (-1) (n - 1)
         (defectWittFamily φ s p ρ (true, c)) := by
@@ -197,7 +197,7 @@ theorem defectWitt_coeff_mem_vanishing (hn : 0 < n) {k : ℕ} (z : ι → ℤ) (
     rw [hw]; exact hE j (by have : j < n := hj; omega)
 end split
 
-section PowerEstimates
+section PadicLifting
 variable {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] [DecidableEq κ] {n s : ℕ} (p : ℕ) [Fact p.Prime]
 
 variable (κ n) in
@@ -264,7 +264,7 @@ theorem ev_defect_halfSupport_eq_copy (ρ : κ → MvPolynomial ι ℤ) (B : Wit
       exact rename_X _ _
     · rw [witt_variables_coeff_of_not_lt p (dep := fun _ : ι => n) m hjm,
         witt_variables_coeff_of_not_lt p (dep := coordinateDepth ι κ φ n s) (.inl m) (show ¬ j < coordinateDepth ι κ φ n s (.inl m) from hjm), map_zero]
-  have hStepError : WittVector.truncate n (WittVector.map σ (sumWittVariables3 κ n p c)) =
+  have hTruncEq : WittVector.truncate n (WittVector.map σ (sumWittVariables3 κ n p c)) =
       WittVector.truncate n (WittVector.map ε (aeval (wittVariables p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p)) (ρ c))) := by
     rw [FiltrationTransfer.map_aeval_int, funext hε, sumWittVariables3, map_add, map_add, hb, hb, ← map_add]
     congr 1
@@ -272,10 +272,10 @@ theorem ev_defect_halfSupport_eq_copy (ρ : κ → MvPolynomial ι ℤ) (B : Wit
       (aeval (fun m => wittVariables p (coordinateDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p) (.inl m)) (ρ c) -
         wittVariables p (coordinateDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p) (.inr (.inl c))) = _
     ring
-  have h := congrArg (TruncatedWittVector.coeff ⟨j, hj'⟩) hStepError
+  have h := congrArg (TruncatedWittVector.coeff ⟨j, hj'⟩) hTruncEq
   rw [WittVector.coeff_truncate, WittVector.coeff_truncate, WittVector.map_coeff, WittVector.map_coeff] at h
   exact h
-end PowerEstimates
+end PadicLifting
 
 section mono
 variable {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] [DecidableEq κ] {n s : ℕ} (p : ℕ) [Fact p.Prime]
@@ -384,11 +384,11 @@ end DefectSubstitution
 
 open DefectSubstitution in
 theorem substitution_statement_holds : RelationMonomialMembership := by
-  intro hWeightInput2 ι κ φ _ _ _ n s k _ _ _ hn hnk _ z ρ u p _ N y' hρ _ _ hcong i B A weightBound hB hA hBN
+  intro param ι κ φ _ _ _ n s k _ _ _ hn hnk _ z ρ u p _ N y' hρ _ _ hcong i B A hBASpec hB hA hBN
   classical
   have hk : 1 ≤ k := hn.trans_le hnk
   have hω : ∀ (T : Finset (AuxiliaryBounds ι κ φ s)) l, 0 ≤ indicatorWeight2 T l := fun T l => by unfold indicatorWeight2; split_ifs <;> norm_num
-  have hCongr3 : ∀ v l, vertexInput (s := s) (k := k) n z ρ u v l ≡ y' v l [ZMOD (p : ℤ) ^ coordinateDepth ι κ φ n s l] := fun v l =>
+  have hCongr : ∀ v l, vertexInput (s := s) (k := k) n z ρ u v l ≡ y' v l [ZMOD (p : ℤ) ^ coordinateDepth ι κ φ n s l] := fun v l =>
     ((hcong v l).symm).of_dvd (pow_dvd_pow _ (coordinate_depth_le_n hn l))
   rw [← ev_defect_halfSupport_eq_copy p ρ B, map_mul_eq_sum_filter_not_add_sum_filter2 _ _ A (fun a => errorThreshold2 k s * N < indexWeight p (indicatorWeight2 (falseTags κ)) a)]
   set G := ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : κ => n) (sumWittVariables3 κ n p) (monomial B 1) with hG
@@ -398,7 +398,7 @@ theorem substitution_statement_holds : RelationMonomialMembership := by
       congr 1; funext l; simp [indicatorWeight2]
     rw [e1, indexWeight_indicator_eq (p := p) (dep := constDepth2 κ n) (n := n) (fun _ => le_rfl) _ a,
       indexWeight_indicator_eq (p := p) (dep := fun _ : κ => n) (n := n) (fun _ => le_rfl) _ B, halfSupport_monomial_weight_eq p B a ha]
-  have hTerm : ∀ S : Finset (WittMultiIndex (constDepth2 κ n)), S ⊆ G.support →
+  have hSubset : ∀ S : Finset (WittMultiIndex (constDepth2 κ n)), S ⊆ G.support →
       ∑ a ∈ S, G.coeff a • σ (monomial a 1) * A ∈ truncatedSpace p (coordinateDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p) N :=
     fun S hS => Submodule.sum_mem _ fun a ha => by
       have h1 := ev_defectWitt_monomial_weight_bound (φ := φ) (s := s) p hn hk ρ hρ a
@@ -408,8 +408,8 @@ theorem substitution_statement_holds : RelationMonomialMembership := by
   have hY : ∑ a ∈ G.support.filter (fun a => errorThreshold2 k s * N < indexWeight p (indicatorWeight2 (falseTags κ)) a), G.coeff a • σ (monomial a 1) * A ∈
       translatedWeightAbove (coordinateDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p) (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) (y' (.inl ())))
         (indicatorWeight2 (baseConstraintSlots (ι := ι) (φ := φ) (s := s) κ)) (errorThreshold2 k s * N) := by
-    refine hWeightInput2 p (coordinateDepth ι κ φ n s) (vertexInput (s := s) (k := k) n z ρ u (.inl ())) (y' (.inl ())) _ _ (errorThreshold2 k s * N)
-      (fun l _ => hCongr3 _ l) subset_rfl ?_
+    refine param p (coordinateDepth ι κ φ n s) (vertexInput (s := s) (k := k) n z ρ u (.inl ())) (y' (.inl ())) _ _ (errorThreshold2 k s * N)
+      (fun l _ => hCongr _ l) subset_rfl ?_
     have h0 : integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) (vertexInput (s := s) (k := k) n z ρ u (.inl ())) = 0 :=
       funext fun l => by simp [integerWittPoint, vertexInput]
     rw [h0, vanishing_space_zero]
@@ -422,21 +422,21 @@ theorem substitution_statement_holds : RelationMonomialMembership := by
     have h3 := mul_mem_weight_gt_of_gt_ge h2 (mem_weightedDegGeOne.2 fun b _ => indexWeight_nonneg (hω _) b : A ∈ weightAtLeast p _ _ _ 0)
     rw [add_zero] at h3
     rw [smul_mul_assoc]; exact Submodule.smul_mem _ _ h3
-  have hInitialBound : ∀ g : ι → Fin (b_le_T2 ι n s k + 1),
+  have hSumEq : ∀ g : ι → Fin (b_le_T2 ι n s k + 1),
       ∑ a ∈ G.support.filter (fun a => ¬ errorThreshold2 k s * N < indexWeight p (indicatorWeight2 (falseTags κ)) a), G.coeff a • σ (monomial a 1) * A ∈
         translatedWeightAbove (coordinateDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p) (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) (y' (.inr (.inr (i, g)))))
           (indicatorWeight2 (stageSlots2 (ι := ι) (φ := φ) κ i)) (2 * errorThreshold2 k s * N) := by
     intro g
-    refine hWeightInput2 p (coordinateDepth ι κ φ n s) (vertexInput (s := s) (k := k) n z ρ u (.inr (.inr (i, g)))) (y' (.inr (.inr (i, g)))) _ _
-      (2 * errorThreshold2 k s * N) (fun l _ => hCongr3 _ l) subset_rfl ?_
+    refine param p (coordinateDepth ι κ φ n s) (vertexInput (s := s) (k := k) n z ρ u (.inr (.inr (i, g)))) (y' (.inr (.inr (i, g)))) _ _
+      (2 * errorThreshold2 k s * N) (fun l _ => hCongr _ l) subset_rfl ?_
     refine Submodule.sum_mem _ fun a ha => ?_
-    obtain ⟨hA7, haAux6⟩ := Finset.mem_filter.1 ha
+    obtain ⟨hMemSupport, haAux6⟩ := Finset.mem_filter.1 ha
     have hsplit : indexWeight p (indicatorWeight2 (Finset.univ : Finset (Bool × κ))) a =
         indexWeight p (indicatorWeight2 (falseTags κ)) a + indexWeight p (indicatorWeight2 (updatedFamily2 κ)) a := by
       rw [← indexWeight_add4]; congr 1; funext quarterMin
       rcases quarterMin with ⟨b, c⟩; cases b <;> simp [indicatorWeight2, falseTags, updatedFamily2]
     have hE : 2 * errorThreshold2 k s * N < indexWeight p (indicatorWeight2 (updatedFamily2 κ)) a := by
-      have := hIndexWeightEq a hA7; push_neg at haAux6; linarith
+      have := hIndexWeightEq a hMemSupport; push_neg at haAux6; linarith
     have h1 := translate_ev_defectWitt_mem (p := p) (φ := φ) (s := s) hn z ρ u i g a
     have h2 : σ (monomial a 1) ∈ translatedWeightAbove (coordinateDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p)
         (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) (vertexInput (s := s) (k := k) n z ρ u (.inr (.inr (i, g)))))
@@ -445,12 +445,12 @@ theorem substitution_statement_holds : RelationMonomialMembership := by
     have h3 := mul_mem_vanishing_space (hω _) h2 A
     rw [smul_mul_assoc]; exact Submodule.smul_mem _ _ h3
   unfold supportBelow
-  refine ⟨add_mem (hTerm _ (Finset.filter_subset _ _)) (hTerm _ (Finset.filter_subset _ _)), ?_⟩
+  refine ⟨add_mem (hSubset _ (Finset.filter_subset _ _)) (hSubset _ (Finset.filter_subset _ _)), ?_⟩
   show _ ∈ expressionSubmodule p (coordinateDepth ι κ φ n s) N y' (product_le_sections κ n i) ⊔ expressionSubmodule p (coordinateDepth ι κ φ n s) N y' (baseConstraint κ n)
-  refine Submodule.mem_sup.2 ⟨⟨_, hTerm _ (Finset.filter_subset _ _)⟩, ?_, ⟨_, hTerm _ (Finset.filter_subset _ _)⟩, hY, rfl⟩
+  refine Submodule.mem_sup.2 ⟨⟨_, hSubset _ (Finset.filter_subset _ _)⟩, ?_, ⟨_, hSubset _ (Finset.filter_subset _ _)⟩, hY, rfl⟩
   unfold product_le_sections
-  refine mem_expression_submodule_join_expressions p _ N y' _ _ (hInitialBound _) fun x hx => ?_
+  refine mem_expression_submodule_join_expressions p _ N y' _ _ (hSumEq _) fun x hx => ?_
   obtain ⟨g, -, rfl⟩ := List.mem_map.1 hx
-  exact hInitialBound g
+  exact hSumEq g
 
 end ArithmeticCore.ConstantTuple2

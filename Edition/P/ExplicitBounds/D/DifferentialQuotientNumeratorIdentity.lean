@@ -42,7 +42,8 @@ private lemma coeff_derivative_monomial (n : ℕ) (p : (𝓞 K)[X]) : coeffDeriv
   exact sum_monomial_index _ _ (by simp)
 
 omit [NumberField K] in
-private lemma derivation_value_chain_rule (ι : K →+* AlgNumbers) (filtration6 : DifferentialFunctionFieldChart Ω) (y : Ω) (P : (𝓞 K)[X][X]) :
+private lemma derivation_value_chain_rule (ι : K →+* AlgNumbers) (filtration6 : DifferentialFunctionFieldChart Ω)
+    (y : Ω) (P : (𝓞 K)[X][X]) :
     filtration6.d (evalBivariate ((algebraMap AlgNumbers Ω).comp ι) filtration6.t y P) =
         evalBivariate ((algebraMap AlgNumbers Ω).comp ι) filtration6.t y (coeffDerivative2 P) +
       evalBivariate ((algebraMap AlgNumbers Ω).comp ι) filtration6.t y (derivative P) * filtration6.d y := by
@@ -56,7 +57,8 @@ private lemma derivation_value_chain_rule (ι : K →+* AlgNumbers) (filtration6
       smul_eq_mul, nsmul_eq_mul, map_mul, map_natCast]
     ring
 
-private lemma value_delta_ne_zero (M : BoundedMonicModel K δ Λ) (ι : K →+* AlgNumbers) (filtration6 : DifferentialFunctionFieldChart Ω) (y : Ω) :
+private lemma value_delta_ne_zero (M : BoundedMonicModel K δ Λ) (ι : K →+* AlgNumbers) (filtration6 :
+    DifferentialFunctionFieldChart Ω) (y : Ω) :
     evalBivariate ((algebraMap AlgNumbers Ω).comp ι) filtration6.t y (.C M.Δ) ≠ 0 := by
   intro h
   have hinj : Function.Injective (ι.comp (algebraMap (𝓞 K) K)) :=
@@ -67,14 +69,17 @@ private lemma value_delta_ne_zero (M : BoundedMonicModel K δ Λ) (ι : K →+* 
   apply transcendental_iff.1 filtration6.transcendental
   simpa [evalBivariate, aeval_def, eval₂_map, RingHom.comp_assoc] using h
 
-theorem weighted_derivative_quotient_eq (M : BoundedMonicModel K δ Λ) (ι : K →+* AlgNumbers) (filtration6 : DifferentialFunctionFieldChart Ω) (y : Ω)
+theorem weighted_derivative_quotient_eq (M : BoundedMonicModel K δ Λ) (ι : K →+* AlgNumbers) (filtration6 :
+    DifferentialFunctionFieldChart Ω) (y : Ω)
     (hM : M.PresentsFunctionField ι filtration6 y)
     (e c k : ℕ) (A : (𝓞 K)[X][X]) :
     (e : Ω) * evalBivariate ((algebraMap AlgNumbers Ω).comp ι) filtration6.t y (.C M.R) *
-        filtration6.d (evalBivariate ((algebraMap AlgNumbers Ω).comp ι) filtration6.t y A / evalBivariate ((algebraMap AlgNumbers Ω).comp ι) filtration6.t y
+        filtration6.d (evalBivariate ((algebraMap AlgNumbers Ω).comp ι) filtration6.t y A / evalBivariate
+            ((algebraMap AlgNumbers Ω).comp ι) filtration6.t y
             (.C M.Δ) ^ (k + 1)) +
       (c : Ω) * filtration6.d (evalBivariate ((algebraMap AlgNumbers Ω).comp ι) filtration6.t y (.C M.R)) *
-        (evalBivariate ((algebraMap AlgNumbers Ω).comp ι) filtration6.t y A / evalBivariate ((algebraMap AlgNumbers Ω).comp ι) filtration6.t y
+        (evalBivariate ((algebraMap AlgNumbers Ω).comp ι) filtration6.t y A / evalBivariate
+            ((algebraMap AlgNumbers Ω).comp ι) filtration6.t y
             (.C M.Δ) ^ (k + 1)) =
       evalBivariate ((algebraMap AlgNumbers Ω).comp ι) filtration6.t y (modelDifferentialStep M e c k A) /
         evalBivariate ((algebraMap AlgNumbers Ω).comp ι) filtration6.t y (.C M.Δ) ^ (k + 2) := by
@@ -103,7 +108,8 @@ theorem weighted_derivative_quotient_eq (M : BoundedMonicModel K δ Λ) (ι : K 
   have hDYEq : filtration6.d y = -(ev M.B * ev (coeffDerivative2 M.g)) / ev (.C M.Δ) := by
     field_simp
     linear_combination hdy
-  have hEvalChainRule : filtration6.d (ev A) = ev (coeffDerivative2 A) + ev (derivative A) * filtration6.d y := derivation_value_chain_rule ι filtration6 y A
+  have hEvalChainRule : filtration6.d (ev A) = ev (coeffDerivative2 A) + ev (derivative A) * filtration6.d y :=
+      derivation_value_chain_rule ι filtration6 y A
   rw [hE (modelDifferentialStep M e c k A)]
   simp only [modelDifferentialStep, map_mul, map_sub, map_add, map_natCast]
   simp only [← hE]

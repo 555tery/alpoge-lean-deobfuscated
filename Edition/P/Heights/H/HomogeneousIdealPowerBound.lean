@@ -10,7 +10,8 @@ namespace CanonicalHeights2.P.HomogeneousIdealPowerBound
 open MvPolynomial DirectSum Finset
 attribute [local instance] MvPolynomial.gradedAlgebra
 variable {ι k : Type} [Field k]
-theorem scale2 {S : Set (MvPolynomial ι k)} (h : ∀ P ∈ S, ∃ e, P.IsHomogeneous e) {i : ι} {a : MvPolynomial ι k} {c : ℕ} (d : a.totalDegree ≤ c) (m : 1 - a * (X i - 1) ∈ Ideal.span S) :
+theorem scale2 {S : Set (MvPolynomial ι k)} (h : ∀ P ∈ S, ∃ e, P.IsHomogeneous e) {i : ι} {a : MvPolynomial ι k}
+    {c : ℕ} (d : a.totalDegree ≤ c) (m : 1 - a * (X i - 1) ∈ Ideal.span S) :
     X i ^ (c + 1) ∈ Ideal.span S := by
   have hI := Ideal.homogeneous_span (homogeneousSubmodule ι k) S h
   have x : (X i : MvPolynomial ι k) ∈ homogeneousSubmodule ι k 1 := isHomogeneous_X k i
@@ -21,7 +22,8 @@ theorem scale2 {S : Set (MvPolynomial ι k)} (h : ∀ P ∈ S, ∃ e, P.IsHomoge
     induction n with
     | zero =>
       have := e 0
-      rwa [decompose_of_mem_same _ o, coe_decompose_mul_of_right_mem_of_not_le _ x (by omega), zero_sub, sub_neg_eq_add, ← pow_zero (X i)] at this
+      rwa [decompose_of_mem_same _ o, coe_decompose_mul_of_right_mem_of_not_le _ x (by omega), zero_sub,
+          sub_neg_eq_add, ← pow_zero (X i)] at this
     | succ n ih =>
       have := e (n + 1)
       rw [decompose_of_mem_ne _ o n.succ_ne_zero.symm, coe_decompose_mul_add_of_right_mem _ x] at this
@@ -30,7 +32,8 @@ theorem scale2 {S : Set (MvPolynomial ι k)} (h : ∀ P ∈ S, ∃ e, P.IsHomoge
   have := s (c + 1)
   rwa [show (decompose (homogeneousSubmodule ι k) a (c + 1) : MvPolynomial ι k) = 0 from
     (decomposition.decompose'_apply a _).trans (homogeneousComponent_eq_zero _ _ (Nat.lt_succ_of_le d)), add_zero] at this
-theorem all [Fintype ι] {I : Ideal (MvPolynomial ι k)} {c : ℕ} (h : ∀ i, X i ^ (c + 1) ∈ I) (P : MvPolynomial ι k) (p : P.IsHomogeneous (Fintype.card ι * c + 1)) : P ∈ I := by
+theorem all [Fintype ι] {I : Ideal (MvPolynomial ι k)} {c : ℕ} (h : ∀ i, X i ^ (c + 1) ∈ I) (P : MvPolynomial ι k)
+    (p : P.IsHomogeneous (Fintype.card ι * c + 1)) : P ∈ I := by
   rw [P.as_sum]
   refine I.sum_mem fun d m => ?_
   have e := (Finsupp.degree_eq_sum d).symm.trans (by_contra fun z => mem_support_iff.1 m (p.coeff_eq_zero z))
@@ -38,7 +41,8 @@ theorem all [Fintype ι] {I : Ideal (MvPolynomial ι k)} {c : ℕ} (h : ∀ i, X
   refine I.mem_of_dvd ?_ (h i)
   rw [X_pow_eq_monomial]
   exact monomial_dvd_monomial.2 ⟨.inr (Finsupp.single_le_iff.2 l), one_dvd _⟩
-theorem ideal_power_bound_le_tower_factorial {n R x : ℕ} (h : n ≤ R) (l : R + 5 ≤ x) : n * ((n + 2) * (R + 1 + 1) ^ (n + 2)) + 1 ≤ (x ^ x ^ x ^ x ^ x).factorial := by
+theorem ideal_power_bound_le_tower_factorial {n R x : ℕ} (h : n ≤ R) (l : R + 5 ≤ x) : n * ((n + 2) * (R + 1 +
+    1) ^ (n + 2)) + 1 ≤ (x ^ x ^ x ^ x ^ x).factorial := by
   have x1 : 1 < x := by omega
   refine le_trans (Nat.succ_le_of_lt ?_) (Nat.self_le_factorial _)
   calc _ ≤ x * (x * x ^ (n + 2)) := by gcongr <;> omega

@@ -11,8 +11,8 @@ public import P.Vojta.G.GermSizeAndExtensionStatements
 noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly
 open MvPolynomial ArithmeticCore.V.Vojta
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
-open ArithmeticCore.UniformSelection.HeightDescent (Small2 coeffNatAbsSum5)
+open ArithmeticCore.V.Main7.SubstMap (subst)
+open ArithmeticCore.UniformSelection.PolyNorms (Small2 coeffNatAbsSum5)
 
 namespace RegularSystemValueReduction
 
@@ -238,7 +238,7 @@ theorem pow_le_double_pow_add {x e p q : ℕ} (hx : x ≤ 2 ^ 2 ^ p) (he : e ≤
     _ ≤ (2 ^ 2 ^ p) ^ 2 ^ q := Nat.pow_le_pow_right (by positivity) he
     _ = 2 ^ 2 ^ (p + q) := by rw [← pow_mul, ← pow_add]
 
-theorem card_weightLevel_sqrt_growth (hGrowth2 : FourPointHypotheses.GrowthIterationProperties) (a L : ℕ) :
+theorem card_weightLevel_sqrt_growth (hGrowthProps : FourPointHypotheses.GrowthIterationProperties) (a L : ℕ) :
     (size L + 1) * (FourPointHypotheses.baseGrowth (2 ^ (a + 1)))^[81] ((size L + 1) * 2 ^ (a + 2)) ≤ size (L + 900 * (a + 1)) := by
   have hD : size L + 1 ≤ 2 ^ 2 ^ (L + 1) := add_le_double_pow_succ le_rfl Nat.one_le_two_pow
   have hD' : size L + 1 ≤ 2 ^ 2 ^ (L + a + 2) := hD.trans (double_pow_mono (by omega))
@@ -256,7 +256,7 @@ theorem card_weightLevel_sqrt_growth (hGrowth2 : FourPointHypotheses.GrowthItera
     have : 1 ≤ 2 ^ (a + 1) := Nat.one_le_two_pow
     have h : 2 ^ (a + 5) = 16 * 2 ^ (a + 1) := by rw [show a + 5 = (a + 1) + 4 by omega, pow_add]; ring
     omega
-  have CanMatch := ((hGrowth2 _).2.1 81 ((size L + 1) * 2 ^ (a + 2))).trans (pow_le_double_pow_add hbase hExp)
+  have CanMatch := ((hGrowthProps _).2.1 81 ((size L + 1) * 2 ^ (a + 2))).trans (pow_le_double_pow_add hbase hExp)
   have hSpecAux : size L + 1 ≤ 2 ^ 2 ^ (L + a + 5 + (a + 5) * 162) := hD.trans (double_pow_mono (by omega))
   exact (mul_le_double_pow_succ hSpecAux CanMatch).trans (double_pow_mono (by omega))
 
@@ -267,7 +267,7 @@ end RegularSystemValueReduction
 open RegularSystemValueReduction in
 theorem etale_size_bound_of_elimination : RegularSystemValueReduction := by
   classical
-  intro hGrowth2 hESpec a X L K ι _ _ _ T ρ h x hι hLimitEq hX hρ hh hLimit
+  intro hGrowthProps hESpec a X L K ι _ _ _ T ρ h x hι hLimitEq hX hρ hh hLimit
   have hcast : ∀ {σ : Type} (P : MvPolynomial σ ℤ) (y : σ → K), aeval y (map (Int.castRingHom ℚ) P) = aeval y P := by
     intro σ P y
     rw [← algebraMap_int_eq, aeval_map_algebraMap]
@@ -301,7 +301,7 @@ theorem etale_size_bound_of_elimination : RegularSystemValueReduction := by
       (hnorm k.1)
   have hX1 : 1 ≤ X ^ size L := Nat.one_le_pow _ _ (by omega)
   obtain ⟨hQAux, hQAux6⟩ := degree_and_norm_le_of_int_subst (constraintCoeffs φ) hX1 hB P hPb.1
-  have hEvalBound8 := card_weightLevel_sqrt_growth hGrowth2 a L
+  have hEvalBound8 := card_weightLevel_sqrt_growth hGrowthProps a L
   rw [← hN] at hEvalBound8
   refine ⟨aeval (Sum.elim (fun k => C (constraintCoeffs φ k)) MvPolynomial.X) P, ?_, ⟨?_, ?_⟩, ?_⟩
   · intro hQNonneg

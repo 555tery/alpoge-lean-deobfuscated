@@ -19,9 +19,9 @@ namespace ArithmeticCore.AbelianHeights2
 open KaehlerDifferential TensorProduct
 
 theorem deriv_basis_of_separable_extension : DifferentialBasisSeparableTransfer := by
-  intro k E L _ _ _ _ _ _ _ _ g y hli homogeneous_eq_span_variable_pow
+  intro k E L _ _ _ _ _ _ _ _ g y hli hY
   have : Algebra.FormallyEtale E L := Algebra.FormallyEtale.of_isSeparable E L
-  let b : Module.Basis (Fin g) E Ω[E⁄k] := Module.Basis.mk hli (by rw [homogeneous_eq_span_variable_pow])
+  let b : Module.Basis (Fin g) E Ω[E⁄k] := Module.Basis.mk hli (by rw [hY])
   let b' : Module.Basis (Fin g) L Ω[L⁄k] :=
     (b.baseChange L).map (tensorKaehlerEquivOfFormallyEtale k E L)
   have hb' : ⇑b' = fun j => D k L (algebraMap E L (y j)) := by

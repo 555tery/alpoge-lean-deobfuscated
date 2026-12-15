@@ -15,7 +15,7 @@ open MvPolynomial
 
 noncomputable section
 
-section Elimination
+section Computations
 
 variable {ValuedField : Type*} [Field ValuedField] [CharZero ValuedField] {R : Type*} [CommRing R] [IsDomain R] [CharZero R]
 
@@ -58,14 +58,14 @@ theorem exists_nonzero_coeff_eval_eq_zero (φ : R →+* ValuedField) (η : Fin 1
   induction n with
   | zero => intro G h; omega
   | succ n ih =>
-    intro G hdeg hG hS hRealization
+    intro G hdeg hG hS hEventually25
     by_cases hj : ∃ j ∈ S, pderiv j G ≠ 0
-    · obtain ⟨j, hjS, hj0⟩ := hj
+    · obtain ⟨j, hJMem, hj0⟩ := hj
       have hsupp : ∀ α, (pderiv j G).coeff α ≠ 0 → G.coeff (α + Finsupp.single j 1) ≠ 0 := by
         intro α h h'
         rw [coeff_pderiv, h', zero_mul] at h
         exact h rfl
-      have hDegBound : (pderiv j G).totalDegree < n := by
+      have hPderivDegreeLt : (pderiv j G).totalDegree < n := by
         obtain ⟨α0, hα0⟩ : ∃ α, (pderiv j G).coeff α ≠ 0 := by
           by_contra hc
           push Not at hc
@@ -85,17 +85,17 @@ theorem exists_nonzero_coeff_eval_eq_zero (φ : R →+* ValuedField) (η : Fin 1
         have := hS _ (hsupp α hα) m hm
         simp only [Finsupp.add_apply] at this
         omega
-      have hDerivAux5 : eval₂ φ η (pderiv j G) = 0 := by
-        have h1 := derivation_eval2_chain_rule φ η (δ j) (hφ j hjS) G
-        rw [hRealization, Derivation.map_zero, Finset.sum_eq_single j] at h1
-        · rw [hη j hjS j hjS, if_pos rfl, mul_one] at h1
+      have hEvalPderivZero : eval₂ φ η (pderiv j G) = 0 := by
+        have h1 := derivation_eval2_chain_rule φ η (δ j) (hφ j hJMem) G
+        rw [hEventually25, Derivation.map_zero, Finset.sum_eq_single j] at h1
+        · rw [hη j hJMem j hJMem, if_pos rfl, mul_one] at h1
           exact h1.symm
         · intro b _ hb
-          by_cases hUniform : b ∈ S
-          · rw [hη j hjS b hUniform, if_neg hb, mul_zero]
-          · rw [pderiv_eq_zero_outside_support S G hS b hUniform, eval₂_zero, zero_mul]
+          by_cases hBMem9 : b ∈ S
+          · rw [hη j hJMem b hBMem9, if_neg hb, mul_zero]
+          · rw [pderiv_eq_zero_outside_support S G hS b hBMem9, eval₂_zero, zero_mul]
         · simp
-      obtain ⟨α, hα, hAlphaBound8⟩ := ih _ hDegBound hj0 hS' hDerivAux5
+      obtain ⟨α, hα, hAlphaBound8⟩ := ih _ hPderivDegreeLt hj0 hS' hEvalPderivZero
       refine ⟨α + Finsupp.single j 1, hsupp α hα, ?_⟩
       rw [coeff_pderiv, map_mul] at hAlphaBound8
       rcases mul_eq_zero.mp hAlphaBound8 with h | h
@@ -104,7 +104,7 @@ theorem exists_nonzero_coeff_eval_eq_zero (φ : R →+* ValuedField) (η : Fin 1
         rw [map_add, map_natCast, map_one] at h
         exact (Nat.cast_add_one_ne_zero (α j)) h
     · push Not at hj
-      have hZeroTerm : ∀ α, G.coeff α ≠ 0 → α = 0 := by
+      have hConstOnly : ∀ α, G.coeff α ≠ 0 → α = 0 := by
         intro α hα
         ext m
         by_cases hm : m ∈ S
@@ -130,15 +130,15 @@ theorem exists_nonzero_coeff_eval_eq_zero (φ : R →+* ValuedField) (η : Fin 1
         ext α
         by_cases hα : G.coeff α = 0
         · rw [hα, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply]
-        · rw [hZeroTerm α hα] at hα; exact absurd hc hα
+        · rw [hConstOnly α hα] at hα; exact absurd hc hα
       refine ⟨0, h0, ?_⟩
-      rw [eval₂_eq, Finset.sum_eq_single 0] at hRealization
-      · simpa using hRealization
-      · intro b hb hNonneg6
-        exact absurd (hZeroTerm b (mem_support_iff.mp hb)) hNonneg6
+      rw [eval₂_eq, Finset.sum_eq_single 0] at hEventually25
+      · simpa using hEventually25
+      · intro b hb hContradiction
+        exact absurd (hConstOnly b (mem_support_iff.mp hb)) hContradiction
       · intro h; exact absurd (mem_support_iff.mpr h0) h
 
-end Elimination
+end Computations
 
 end
 
@@ -154,9 +154,9 @@ section Chain
 
 variable {ValuedField : Type*} [Field ValuedField] [CharZero ValuedField]
 
-theorem derivation_aeval5 (d : Derivation ℚ ValuedField ValuedField) (coordFunction : Fin 5 → ValuedField)
-    (hd : ∀ k, d (coordFunction k) = d (coordFunction 0) * aeval coordFunction (D ℚ (X k))) (B : FiveVarPoly ℚ) :
-    d (aeval coordFunction B) = d (coordFunction 0) * aeval coordFunction (D ℚ B) := by
+theorem derivation_aeval_eq4 (d : Derivation ℚ ValuedField ValuedField) (basePoint15 : Fin 5 → ValuedField)
+    (hd : ∀ k, d (basePoint15 k) = d (basePoint15 0) * aeval basePoint15 (D ℚ (X k))) (B : FiveVarPoly ℚ) :
+    d (aeval basePoint15 B) = d (basePoint15 0) * aeval basePoint15 (D ℚ B) := by
   induction B using MvPolynomial.induction_on with
   | C a =>
     rw [aeval_C, Derivation.map_algebraMap, ← MvPolynomial.algebraMap_eq, Derivation.map_algebraMap,
@@ -167,32 +167,32 @@ theorem derivation_aeval5 (d : Derivation ℚ ValuedField ValuedField) (coordFun
       smul_eq_mul, smul_eq_mul, map_add, map_mul, map_mul, aeval_X]
     ring
 
-theorem aeval_D_lambda_eq_one (coordFunction : Fin 5 → ValuedField) : aeval coordFunction (D ℚ (X 0)) = 1 := by
-  simp [D, e, thetaPowerProducts, hFixedCone, lambdaVar, aVar, pVar, qVar, rVar, pderiv_X]
+theorem aeval_D_lambda_eq_one (basePoint15 : Fin 5 → ValuedField) : aeval basePoint15 (D ℚ (X 0)) = 1 := by
+  simp [D, e, pCoordinateDerivation, aLambdaTimesLambdaSubOne, lambdaVar, aVar, pVar, qVar, rVar, pderiv_X]
 
-theorem aeval_D_a (coordFunction : Fin 5 → ValuedField) : aeval coordFunction (D ℚ (X 1)) = -(2 * coordFunction 1 ^ 2 * (2 * coordFunction 0 - 1)) := by
-  simp [D, e, thetaPowerProducts, hFixedCone, lambdaVar, aVar, pVar, qVar, rVar, pderiv_X]
+theorem aeval_D_a (basePoint15 : Fin 5 → ValuedField) : aeval basePoint15 (D ℚ (X 1)) = -(2 * basePoint15 1 ^ 2 * (2 * basePoint15 0 - 1)) := by
+  simp [D, e, pCoordinateDerivation, aLambdaTimesLambdaSubOne, lambdaVar, aVar, pVar, qVar, rVar, pderiv_X]
 
-theorem aeval_D_X_rat_eq_int (coordFunction : Fin 5 → ValuedField) (k : Fin 5) : aeval coordFunction (D ℚ (X k)) = aeval coordFunction (D ℤ (X k)) := by
-  fin_cases k <;> simp [D, e, thetaPowerProducts, hFixedCone, lambdaVar, aVar, pVar, qVar, rVar, pderiv_X]
+theorem aeval_D_X_rat_eq_int (basePoint15 : Fin 5 → ValuedField) (k : Fin 5) : aeval basePoint15 (D ℚ (X k)) = aeval basePoint15 (D ℤ (X k)) := by
+  fin_cases k <;> simp [D, e, pCoordinateDerivation, aLambdaTimesLambdaSubOne, lambdaVar, aVar, pVar, qVar, rVar, pderiv_X]
 
-theorem deriv_a_of_parameter_relation (d : Derivation ℚ ValuedField ValuedField) (coordFunction : Fin 5 → ValuedField) (h : aeval coordFunction (hrZeroCond ℤ) = 0) :
-    d (coordFunction 1) = d (coordFunction 0) * (-(2 * coordFunction 1 ^ 2 * (2 * coordFunction 0 - 1))) := by
-  have h1 : 2 * coordFunction 0 * (coordFunction 0 - 1) * coordFunction 1 - 1 = 0 := by simpa [hrZeroCond, lambdaVar, aVar] using h
+theorem deriv_a_of_parameter_relation (d : Derivation ℚ ValuedField ValuedField) (basePoint15 : Fin 5 → ValuedField) (h : aeval basePoint15 (inverseScaleRelation ℤ) = 0) :
+    d (basePoint15 1) = d (basePoint15 0) * (-(2 * basePoint15 1 ^ 2 * (2 * basePoint15 0 - 1))) := by
+  have h1 : 2 * basePoint15 0 * (basePoint15 0 - 1) * basePoint15 1 - 1 = 0 := by simpa [inverseScaleRelation, lambdaVar, aVar] using h
   have d2 : d (2 : ValuedField) = 0 := by
     have := d.map_natCast 2
     simpa using this
   have h2 := congrArg d h1
   simp only [map_sub, Derivation.leibniz, smul_eq_mul, Derivation.map_one_eq_zero, map_zero, d2] at h2
-  linear_combination coordFunction 1 * h2 - d (coordFunction 1) * h1
+  linear_combination basePoint15 1 * h2 - d (basePoint15 1) * h1
 
-theorem derivation_coord (d : Derivation ℚ ValuedField ValuedField) (coordFunction : Fin 5 → ValuedField) (hr : aeval coordFunction (hrZeroCond ℤ) = 0)
-    (hn : IsUltrametricNorm d coordFunction 0) : ∀ k, d (coordFunction k) = d (coordFunction 0) * aeval coordFunction (D ℚ (X k)) := by
+theorem derivation_coords_of_relation (d : Derivation ℚ ValuedField ValuedField) (basePoint15 : Fin 5 → ValuedField) (hr : aeval basePoint15 (inverseScaleRelation ℤ) = 0)
+    (hn : DerivationCoordinateFormula d basePoint15 0) : ∀ k, d (basePoint15 k) = d (basePoint15 0) * aeval basePoint15 (D ℚ (X k)) := by
   intro k
   fin_cases k
   · simp [aeval_D_lambda_eq_one]
   · simp only [Fin.mk_one, Fin.isValue]
-    rw [deriv_a_of_parameter_relation d coordFunction hr, aeval_D_a]
+    rw [deriv_a_of_parameter_relation d basePoint15 hr, aeval_D_a]
   · have := hn 0
     rw [aeval_D_X_rat_eq_int]
     simpa [parameterIndex3] using this
@@ -203,15 +203,15 @@ theorem derivation_coord (d : Derivation ℚ ValuedField ValuedField) (coordFunc
     rw [aeval_D_X_rat_eq_int]
     simpa [parameterIndex3] using this
 
-theorem root_mult_iter_pderiv_zero (d : Derivation ℚ ValuedField ValuedField) (coordFunction : Fin 5 → ValuedField)
-    (hd : ∀ k, d (coordFunction k) = d (coordFunction 0) * aeval coordFunction (D ℚ (X k))) (hPowDvdPow : d (coordFunction 0) ≠ 0) (B : FiveVarPoly ℚ)
-    (hB : aeval coordFunction B = 0) : ∀ j, aeval coordFunction ((D ℚ)^[j] B) = 0 := by
+theorem aeval_iterate_D_eq_zero (d : Derivation ℚ ValuedField ValuedField) (basePoint15 : Fin 5 → ValuedField)
+    (hd : ∀ k, d (basePoint15 k) = d (basePoint15 0) * aeval basePoint15 (D ℚ (X k))) (hPowDvdPow : d (basePoint15 0) ≠ 0) (B : FiveVarPoly ℚ)
+    (hB : aeval basePoint15 B = 0) : ∀ j, aeval basePoint15 ((D ℚ)^[j] B) = 0 := by
   intro j
   induction j with
   | zero => simpa using hB
   | succ j ih =>
     rw [Function.iterate_succ_apply']
-    have := derivation_aeval5 d coordFunction hd ((D ℚ)^[j] B)
+    have := derivation_aeval_eq4 d basePoint15 hd ((D ℚ)^[j] B)
     rw [ih, map_zero] at this
     exact (mul_eq_zero.mp this.symm).resolve_left hPowDvdPow
 
@@ -228,13 +228,13 @@ theorem transfer {F : Type*} [Field F] [CharZero F] (y q : Fin 5 → F) (ξ : Fi
     (lam : Fin 10 → MvPolynomial (Fin 10) ℤ) (η : Fin 10 → ValuedField)
     (hx : ∀ i, aeval ξ (lam i) = CyclicIsogenyBounds.E.jInvariantFromQR y q i)
     (hG : ∀ G : MvPolynomial (Fin 10) ℚ, aeval η G = 0 → aeval ξ G = 0) (B : FiveVarPoly ℚ)
-    (hB : aeval (CyclicIsogenyBounds.E.selectedMultiplicity lam η) B = 0) : aeval y B = 0 := by
+    (hB : aeval (CyclicIsogenyBounds.E.firstHalfEval lam η) B = 0) : aeval y B = 0 := by
   set L : Fin 5 → MvPolynomial (Fin 10) ℚ := fun k => map (algebraMap ℤ ℚ) (lam (Fin.castAdd 5 k))
-  have e1 : aeval (CyclicIsogenyBounds.E.selectedMultiplicity lam η) B = aeval η (bind₁ L B) := by
+  have e1 : aeval (CyclicIsogenyBounds.E.firstHalfEval lam η) B = aeval η (bind₁ L B) := by
     rw [aeval_bind₁]
-    have : (fun k => aeval η (L k)) = CyclicIsogenyBounds.E.selectedMultiplicity lam η := by
+    have : (fun k => aeval η (L k)) = CyclicIsogenyBounds.E.firstHalfEval lam η := by
       funext k
-      simp only [L, CyclicIsogenyBounds.E.selectedMultiplicity, aeval_map_algebraMap]
+      simp only [L, CyclicIsogenyBounds.E.firstHalfEval, aeval_map_algebraMap]
     rw [this]
   have e2 : aeval y B = aeval ξ (bind₁ L B) := by
     rw [aeval_bind₁]
@@ -259,8 +259,8 @@ noncomputable section
 
 section Rel
 
-theorem lead_map {j : Fin 10} {p : MvPolynomial (Fin 10) ℤ} (h : IsLeadOutput j p) :
-    IsLeadOutput j (map (algebraMap ℤ ℚ) p) := by
+theorem lead_map {j : Fin 10} {p : MvPolynomial (Fin 10) ℤ} (h : IsLeadingNonconstant j p) :
+    IsLeadingNonconstant j (map (algebraMap ℤ ℚ) p) := by
   have hinj : Function.Injective (algebraMap ℤ ℚ) := (algebraMap ℤ ℚ).injective_int
   have hsupp : (map (algebraMap ℤ ℚ) p).support = p.support := support_map_of_injective p hinj
   have hdeg : (map (algebraMap ℤ ℚ) p).totalDegree = p.totalDegree := by
@@ -274,7 +274,7 @@ theorem lead_map {j : Fin 10} {p : MvPolynomial (Fin 10) ℤ} (h : IsLeadOutput 
     exact hinj (by rw [h0, map_zero])
   · rw [hdeg]; exact hpos
 
-theorem map_totalDegree_le (p : MvPolynomial (Fin 10) ℤ) :
+theorem totalDegree_map_intCast_le2 (p : MvPolynomial (Fin 10) ℤ) :
     (map (algebraMap ℤ ℚ) p).totalDegree ≤ p.totalDegree := by
   unfold totalDegree
   rw [support_map_of_injective p (algebraMap ℤ ℚ).injective_int]
@@ -329,8 +329,8 @@ theorem exponent_pair_injective {z' levelStepCount : ℕ} (hz : z' ≤ 9) (ι ι
 
 theorem auxiliary_monomial_count_lt (z' δ P : ℕ) (hz : z' ≤ 9) (hδ : 1 ≤ δ) (hP : P ≤ δ ^ 10) :
     1 * P * ((z' + 2) * eliminationOrder δ + 0 * 1 + 1) ^ (z' + 1) < (eliminationOrder δ + 1) ^ (2 + z') := by
-  set levelStepCount := eliminationOrder δ with hKLe
-  have hk : levelStepCount = 11 ^ 10 * δ ^ 10 := by rw [hKLe]; unfold eliminationOrder rho2; rfl
+  set levelStepCount := eliminationOrder δ with hBoundStep
+  have hk : levelStepCount = 11 ^ 10 * δ ^ 10 := by rw [hBoundStep]; unfold eliminationOrder rho2; rfl
   have h1 : (z' + 2) * levelStepCount + 0 * 1 + 1 ≤ (z' + 2) * (levelStepCount + 1) := by nlinarith
   have h2 : (z' + 2) ^ (z' + 1) ≤ 11 ^ 10 :=
     le_trans (Nat.pow_le_pow_left (by omega) _) (Nat.pow_le_pow_right (by norm_num) (by omega))
@@ -346,31 +346,31 @@ theorem auxiliary_monomial_count_lt (z' δ P : ℕ) (hz : z' ≤ 9) (hδ : 1 ≤
 
 variable {ValuedField : Type*} [Field ValuedField] [CharZero ValuedField]
 
-theorem exists_bounded_auxiliary_relation (hEAux2 : RationalAuxiliaryPolynomialExists) (z' δ : ℕ) (hz : z' ≤ 9) (hDeltaBound13 : 1024 ≤ δ)
-    (m : Fin 10 → MvPolynomial (Fin 10) ℤ) (hTriangle : IsSplitGadget (z' + 1) δ m)
-    (lam : Fin 10 → MvPolynomial (Fin 10) ℤ) (hLamBound : ∀ i, (lam i).IsHomogeneous 1)
+theorem exists_bounded_auxiliary_relation (auxPolyExists : RationalAuxiliaryPolynomialExists) (z' δ : ℕ) (hz : z' ≤ 9) (hDeltaLarge : 1024 ≤ δ)
+    (m : Fin 10 → MvPolynomial (Fin 10) ℤ) (hMSpec8 : IsSplitGadget (z' + 1) δ m)
+    (lam : Fin 10 → MvPolynomial (Fin 10) ℤ) (hInverse7 : ∀ i, (lam i).IsHomogeneous 1)
     (η : Fin 10 → ValuedField) (hm0 : ∀ j : Fin 10, z' + 1 ≤ j.val → aeval η (m j) = 0) (i : Fin 5) :
     ∃ G : MvPolynomial (Fin 10) (MvPolynomial (Fin 2) ℚ), G ≠ 0 ∧
       (∀ α, G.coeff α ≠ 0 → ∀ m' : Fin 10, z' ≤ m'.val → α m' = 0) ∧
       (∀ α, (G.coeff α).totalDegree ≤ 2 * eliminationOrder δ) ∧
-      eval₂ (aeval (![selectedMultiplicity lam η 0, selectedMultiplicity lam η i] : Fin 2 → ValuedField)).toRingHom η G = 0 := by
+      eval₂ (aeval (![firstHalfEval lam η 0, firstHalfEval lam η i] : Fin 2 → ValuedField)).toRingHom η G = 0 := by
   set levelStepCount := eliminationOrder δ
   set I := Fin 2 ⊕ Fin z' → Fin (levelStepCount + 1)
-  set hNonneg2 : MvPolynomial (Fin 10) ℚ := map (algebraMap ℤ ℚ) (lam (Fin.castAdd 5 0))
-  set logarithmicIntegral : MvPolynomial (Fin 10) ℚ := map (algebraMap ℤ ℚ) (lam (Fin.castAdd 5 i))
+  set lamZeroRat : MvPolynomial (Fin 10) ℚ := map (algebraMap ℤ ℚ) (lam (Fin.castAdd 5 0))
+  set lamRat : MvPolynomial (Fin 10) ℚ := map (algebraMap ℤ ℚ) (lam (Fin.castAdd 5 i))
   let Ψ : I → MvPolynomial (Fin 10) ℚ := fun ι =>
-    hNonneg2 ^ (ι (Sum.inl 0)).val * logarithmicIntegral ^ (ι (Sum.inl 1)).val * monomial (predecessorExponents z' levelStepCount hz ι) 1
+    lamZeroRat ^ (ι (Sum.inl 0)).val * lamRat ^ (ι (Sum.inl 1)).val * monomial (predecessorExponents z' levelStepCount hz ι) 1
   let Rel : Fin 10 → Polynomial (MvPolynomial (Fin 10) ℚ) := fun j =>
     Polynomial.C (map (algebraMap ℤ ℚ) (m j))
   have hL : ∀ i', (map (algebraMap ℤ ℚ) (lam i')).totalDegree ≤ 1 := fun i' =>
-    le_trans (map_totalDegree_le _) (hLamBound i').totalDegree_le
-  have hPsiDegree2 : ∀ ι, (Ψ ι).totalDegree ≤ (z' + 2) * levelStepCount := by
+    le_trans (totalDegree_map_intCast_le2 _) (hInverse7 i').totalDegree_le
+  have hTotalDegreeLe : ∀ ι, (Ψ ι).totalDegree ≤ (z' + 2) * levelStepCount := by
     intro ι
     have a1 := Nat.lt_succ_iff.mp (ι (Sum.inl 0)).isLt
     have a2 := Nat.lt_succ_iff.mp (ι (Sum.inl 1)).isLt
     have a3 := predecessor_exponents_sum_le z' levelStepCount hz ι
     calc (Ψ ι).totalDegree
-        ≤ (hNonneg2 ^ (ι (Sum.inl 0)).val).totalDegree + (logarithmicIntegral ^ (ι (Sum.inl 1)).val).totalDegree +
+        ≤ (lamZeroRat ^ (ι (Sum.inl 0)).val).totalDegree + (lamRat ^ (ι (Sum.inl 1)).val).totalDegree +
             (monomial (predecessorExponents z' levelStepCount hz ι) (1 : ℚ)).totalDegree :=
           le_trans (totalDegree_mul _ _) (Nat.add_le_add_right (totalDegree_mul _ _) _)
       _ ≤ (ι (Sum.inl 0)).val * 1 + (ι (Sum.inl 1)).val * 1 + ((predecessorExponents z' levelStepCount hz ι).sum fun _ e => e) := by
@@ -386,23 +386,23 @@ theorem exists_bounded_auxiliary_relation (hEAux2 : RationalAuxiliaryPolynomialE
           intro j hj
           have hj' : z' + 1 ≤ j.val := by simpa [upperIndices] using hj
           simp only [Rel, Polynomial.coeff_C_zero]
-          exact le_trans (map_totalDegree_le _) (hTriangle j hj').2.1
+          exact le_trans (totalDegree_map_intCast_le2 _) (hMSpec8 j hj').2.1
       _ ≤ δ ^ 10 := by
           apply Nat.pow_le_pow_right (by omega)
           exact le_trans (Finset.card_le_univ _) (by simp)
   have hcard : Fintype.card I = (levelStepCount + 1) ^ (2 + z') := by
     simp [I, Fintype.card_sum]
-  obtain ⟨v, hWitness, A, -, hA⟩ := hEAux2 10 (z' + 1) 1 0 ((z' + 2) * levelStepCount) Rel I Ψ
-    (fun j hj => by simpa [Rel] using lead_map (hTriangle j hj).1)
+  obtain ⟨v, hWitness, A, -, hA⟩ := auxPolyExists 10 (z' + 1) 1 0 ((z' + 2) * levelStepCount) Rel I Ψ
+    (fun j hj => by simpa [Rel] using lead_map (hMSpec8 j hj).1)
     (fun j _ i' hi' => by
       simp only [Rel, Polynomial.coeff_C, if_neg (show i' ≠ 0 by omega), totalDegree_zero]
       exact Nat.zero_le _)
-    hPsiDegree2
+    hTotalDegreeLe
     (by rw [hcard]; exact auxiliary_monomial_count_lt z' δ _ hz (by omega) hP)
   have hAAtZero := hA 0 Nat.one_pos
   simp only [Polynomial.coeff_sub, Polynomial.coeff_C_zero, Polynomial.finsetSum_coeff, Rel,
     Polynomial.coeff_mul_C, sub_eq_zero] at hAAtZero
-  have hZeroTerm : aeval η (∑ ι, v ι • Ψ ι) = 0 := by
+  have hConstOnly : aeval η (∑ ι, v ι • Ψ ι) = 0 := by
     rw [hAAtZero, map_sum]
     refine Finset.sum_eq_zero (fun j hj => ?_)
     have hj' : z' + 1 ≤ j.val := by simpa [upperIndices] using hj
@@ -414,16 +414,16 @@ theorem exists_bounded_auxiliary_relation (hEAux2 : RationalAuxiliaryPolynomialE
     intro α
     simp only [liftPoly, coeff_sum, coeff_monomial]
   refine ⟨liftPoly, ?_, ?_, ?_, ?_⟩
-  · obtain ⟨ringMap, hInvPos2⟩ := Function.ne_iff.mp hWitness
+  · obtain ⟨diffIndex, hValuesNe⟩ := Function.ne_iff.mp hWitness
     intro hG
-    have h := congrArg (fun G => (G.coeff (predecessorExponents z' levelStepCount hz ringMap)).coeff (pairExponents ringMap)) hG
+    have h := congrArg (fun G => (G.coeff (predecessorExponents z' levelStepCount hz diffIndex)).coeff (pairExponents diffIndex)) hG
     simp only [AddMonoidAlgebra.coeff_zero, Finsupp.coe_zero, Pi.zero_apply] at h
-    rw [hcoeff, coeff_sum, Finset.sum_eq_single ringMap] at h
-    · simp at h; exact hInvPos2 h
+    rw [hcoeff, coeff_sum, Finset.sum_eq_single diffIndex] at h
+    · simp at h; exact hValuesNe h
     · intro b _ hb
-      by_cases h1 : predecessorExponents z' levelStepCount hz b = predecessorExponents z' levelStepCount hz ringMap
+      by_cases h1 : predecessorExponents z' levelStepCount hz b = predecessorExponents z' levelStepCount hz diffIndex
       · rw [if_pos h1, coeff_monomial, if_neg]
-        exact fun h2 => hb (exponent_pair_injective hz b ringMap h1 h2)
+        exact fun h2 => hb (exponent_pair_injective hz b diffIndex h1 h2)
       · rw [if_neg h1, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply]
     · simp
   · intro α hα m' hm'
@@ -451,17 +451,17 @@ theorem exists_bounded_auxiliary_relation (hEAux2 : RationalAuxiliaryPolynomialE
       omega
     · rw [if_neg h1] at hι; simp at hι
   · rw [← coe_eval₂Hom, map_sum]
-    rw [map_sum] at hZeroTerm
-    rw [← hZeroTerm]
+    rw [map_sum] at hConstOnly
+    rw [← hConstOnly]
     refine Finset.sum_congr rfl (fun ι _ => ?_)
     rw [coe_eval₂Hom, eval₂_monomial]
-    change aeval (![selectedMultiplicity lam η 0, selectedMultiplicity lam η i] : Fin 2 → ValuedField) (monomial (pairExponents ι) (v ι)) * _ = _
+    change aeval (![firstHalfEval lam η 0, firstHalfEval lam η i] : Fin 2 → ValuedField) (monomial (pairExponents ι) (v ι)) * _ = _
     rw [aeval_monomial]
     simp only [pairExponents]
     rw [Finsupp.prod_add_index' (fun _ => by simp) (fun _ _ _ => pow_add _ _ _),
       Finsupp.prod_single_index (by simp), Finsupp.prod_single_index (by simp)]
-    simp only [Ψ, hNonneg2, logarithmicIntegral, map_mul, map_pow, aeval_map_algebraMap, aeval_monomial, map_one,
-      one_mul, Matrix.cons_val_zero, Matrix.cons_val_one, selectedMultiplicity, Algebra.smul_def, AlgHom.commutes]
+    simp only [Ψ, lamZeroRat, lamRat, map_mul, map_pow, aeval_map_algebraMap, aeval_monomial, map_one,
+      one_mul, Matrix.cons_val_zero, Matrix.cons_val_one, firstHalfEval, Algebra.smul_def, AlgHom.commutes]
     ring
 
 end Rel
@@ -485,43 +485,43 @@ namespace CyclicIsogenyBounds.M
 
 open MvPolynomial CyclicIsogenyBounds.E CyclicIsogenyBounds.G
 
-theorem forward_step_of_auxiliary_polynomial (hEAux2 : CyclicIsogenyBounds.E.RationalAuxiliaryPolynomialExists) : CyclicIsogenyBounds.M.hwLe := by
-  intro F _ _ y q hy hq ht z δ ξ lam mu m hδ hz hst ValuedField _ _ η d hgen hr0 hDual w hw hdAux hN
-  obtain ⟨hZEq4, hLin2, hx, hTriangle, -⟩ := hst
+theorem forward_step_of_auxiliary_polynomial (auxPolyExists : CyclicIsogenyBounds.E.RationalAuxiliaryPolynomialExists) : CyclicIsogenyBounds.M.hwLe := by
+  intro F _ _ y q hy hq ht z δ ξ lam mu m hδ hz hst ValuedField _ _ η d hgen hr0 hRadiusBound w hw hWBound hN
+  obtain ⟨hZPos, hStageBound, hx, hMSpec8, -⟩ := hst
   obtain ⟨z', rfl⟩ : ∃ z', z = z' + 1 := ⟨z - 1, by omega⟩
-  set coordFunction := selectedMultiplicity lam η with hYY
-  have hd : ∀ j : Fin 10, j.val < z' + 1 → ∀ k, d j (coordFunction k) = d j (coordFunction 0) * aeval coordFunction (D ℚ (X k)) :=
-    fun j hj => ZeroCoefficientElimination.derivation_coord (d j) coordFunction hr0 (hN j hj)
+  set basePoint15 := firstHalfEval lam η with hYY
+  have hd : ∀ j : Fin 10, j.val < z' + 1 → ∀ k, d j (basePoint15 k) = d j (basePoint15 0) * aeval basePoint15 (D ℚ (X k)) :=
+    fun j hj => ZeroCoefficientElimination.derivation_coords_of_relation (d j) basePoint15 hr0 (hN j hj)
   have hwz : w.val < z' + 1 := by omega
   intro i hi
-  obtain ⟨liftPoly, hGNonneg, hS, hDegreeBound21, hRealization⟩ := ZeroCoefficientElimination.exists_bounded_auxiliary_relation hEAux2 z' δ (by omega) hδ m hTriangle lam
-    (fun i => (hLin2.1 i).1) η hgen.2.2.2.1 i
+  obtain ⟨liftPoly, hSetSpec, hS, hSetBound, hEventually25⟩ := ZeroCoefficientElimination.exists_bounded_auxiliary_relation auxPolyExists z' δ (by omega) hδ m hMSpec8 lam
+    (fun i => (hStageBound.1 i).1) η hgen.2.2.2.1 i
   let S : Finset (Fin 10) := Finset.univ.filter (fun k => k.val < z')
-  let δ' : Fin 10 → Derivation ℚ ValuedField ValuedField := fun j => d j - (d j (coordFunction 0) / d w (coordFunction 0)) • d w
-  have hDeltaVanish : ∀ j : Fin 10, j.val < z' + 1 → ∀ k, δ' j (coordFunction k) = 0 := by
+  let δ' : Fin 10 → Derivation ℚ ValuedField ValuedField := fun j => d j - (d j (basePoint15 0) / d w (basePoint15 0)) • d w
+  have hDeltaVanish : ∀ j : Fin 10, j.val < z' + 1 → ∀ k, δ' j (basePoint15 k) = 0 := by
     intro j hj k
     simp only [δ', Derivation.sub_apply, Derivation.smul_apply, smul_eq_mul]
-    rw [hd j hj k, hd w hwz k, ← mul_assoc, div_mul_cancel₀ _ hdAux, sub_self]
-  obtain ⟨α, hα, hAlphaBound8⟩ := ZeroCoefficientElimination.exists_nonzero_coeff_eval_eq_zero (aeval (![coordFunction 0, coordFunction i] : Fin 2 → ValuedField)).toRingHom η S δ'
+    rw [hd j hj k, hd w hwz k, ← mul_assoc, div_mul_cancel₀ _ hWBound, sub_self]
+  obtain ⟨α, hα, hAlphaBound8⟩ := ZeroCoefficientElimination.exists_nonzero_coeff_eval_eq_zero (aeval (![basePoint15 0, basePoint15 i] : Fin 2 → ValuedField)).toRingHom η S δ'
     (fun j hj r => by
       have hj' : j.val < z' := by simpa [S] using hj
-      exact ZeroCoefficientElimination.deriv_aeval_of_coords_constant (δ' j) ![coordFunction 0, coordFunction i]
+      exact ZeroCoefficientElimination.deriv_aeval_of_coords_constant (δ' j) ![basePoint15 0, basePoint15 i]
         (fun b => by fin_cases b <;> simp [hDeltaVanish j (by omega)]) r)
     (fun j hj m' hm' => by
       have hj' : j.val < z' := by simpa [S] using hj
-      have hmLtZ : m'.val < z' := by simpa [S] using hm'
-      have hNonzero : m' ≠ w := fun h => by rw [h] at hmLtZ; omega
+      have hValLtPred : m'.val < z' := by simpa [S] using hm'
+      have hNonzero : m' ≠ w := fun h => by rw [h] at hValLtPred; omega
       simp only [δ', Derivation.sub_apply, Derivation.smul_apply, smul_eq_mul]
-      rw [hDual j (by omega) m' (by omega), hDual w hwz m' (by omega), if_neg hNonzero, mul_zero, sub_zero])
-    (liftPoly.totalDegree + 1) liftPoly (Nat.lt_succ_self _) hGNonneg
-    (fun α h m' hm' => hS α h m' (by simpa [S] using hm')) hRealization
-  refine ⟨liftPoly.coeff α, hα, le_trans (hDegreeBound21 α) (ZeroCoefficientElimination.twice_elimination_order_le_pow δ hδ), fun j => ?_⟩
+      rw [hRadiusBound j (by omega) m' (by omega), hRadiusBound w hwz m' (by omega), if_neg hNonzero, mul_zero, sub_zero])
+    (liftPoly.totalDegree + 1) liftPoly (Nat.lt_succ_self _) hSetSpec
+    (fun α h m' hm' => hS α h m' (by simpa [S] using hm')) hEventually25
+  refine ⟨liftPoly.coeff α, hα, le_trans (hSetBound α) (ZeroCoefficientElimination.twice_elimination_order_le_pow δ hδ), fun j => ?_⟩
   apply ZeroCoefficientElimination.transfer y q ξ lam η hx hgen.2.2.2.2.2.2
-  apply ZeroCoefficientElimination.root_mult_iter_pderiv_zero (d w) coordFunction (hd w hwz) hdAux
-  have hc : aeval coordFunction (aeval (![X 0, X i] : Fin 2 → FiveVarPoly ℚ) (liftPoly.coeff α)) =
-      aeval (![coordFunction 0, coordFunction i] : Fin 2 → ValuedField) (liftPoly.coeff α) := by
+  apply ZeroCoefficientElimination.aeval_iterate_D_eq_zero (d w) basePoint15 (hd w hwz) hWBound
+  have hc : aeval basePoint15 (aeval (![X 0, X i] : Fin 2 → FiveVarPoly ℚ) (liftPoly.coeff α)) =
+      aeval (![basePoint15 0, basePoint15 i] : Fin 2 → ValuedField) (liftPoly.coeff α) := by
     rw [← AlgHom.comp_apply, comp_aeval]
-    have : (fun b => aeval coordFunction ((![X 0, X i] : Fin 2 → FiveVarPoly ℚ) b)) = ![coordFunction 0, coordFunction i] := by
+    have : (fun b => aeval basePoint15 ((![X 0, X i] : Fin 2 → FiveVarPoly ℚ) b)) = ![basePoint15 0, basePoint15 i] := by
       funext b
       fin_cases b <;> simp
     rw [this]

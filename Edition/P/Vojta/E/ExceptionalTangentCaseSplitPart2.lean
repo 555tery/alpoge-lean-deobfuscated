@@ -11,7 +11,7 @@ import P.Vojta.T.TangentSystemsAndSpecializedDerivationsPart2
 namespace ArithmeticCore.V.AtlasAssembly
 open MvPolynomial NumberField Module Height ArithmeticCore.V.Vojta ExceptionalSplitStatement
 open Fintype (card)
-open ArithmeticCore.UniformSelection.HeightDescent (Small2)
+open ArithmeticCore.UniformSelection.PolyNorms (Small2)
 
 namespace ExceptionalSplitStatement
 
@@ -45,7 +45,7 @@ theorem exceptional_case_split_assembly : ExceptionalSplitStatement := by
   have : IsEmpty (Fin pts.s) := by rw [hs₀]; infer_instance
   have hUpper : ∀ i, Small2 2 (size (g + 1)) (equations (π := Empty) ρ i) := by
     rintro (t | l)
-    · exact ⟨by simp [equations], by simp [equations, ArithmeticCore.UniformSelection.HeightDescent.coeffNatAbsSum5]⟩
+    · exact ⟨by simp [equations], by simp [equations, ArithmeticCore.UniformSelection.PolyNorms.coeffNatAbsSum5]⟩
     · exact small_mono10 (by norm_num) le_rfl ((Nat.le_succ g).trans (le_size _))
         (bounded_rename_of_injective7 Sum.inr_injective (hρ l))
   obtain ⟨𝒢, ε, c, e, hc, -, hT, hCLe5⟩ := hLiesOver ℚ F pts (g + 1) 2 (g + 1) Empty (σ ⊕ ν) Empty.elim
@@ -89,7 +89,7 @@ theorem exceptional_case_split_assembly : ExceptionalSplitStatement := by
       aeval (fun o => 𝒢.z.val (o.elim (c (.inr l)) 𝒢.T)) (pderiv none P) ≠ 0 := fun l =>
     (hOneLe F 𝒢 (Fin 𝒢.s) 𝒢.T).2 (g + 1) 2 (g + 1 + endpointCutWeight (g + 1) 1) (c (.inr l)) hStageBound 𝒢.basis.1
       hVanish.2 (hc _).1 fun d hd => by rw [hR.2.2.1 d]; simp [hd]
-  choose P hRBounds hPRel hEach3 using hrel
+  choose P hPBound16 hPRel hEach3 using hrel
   let R : ν → MvPolynomial (Option σ) ℤ := fun l => rename (Option.map φ) (P l)
   have hMapEq12 : Function.Injective (Option.map φ) := Option.map_injective hφ
   have hcR : ∀ l, aeval c (off_lines_criterion R l) = 0 := fun l => by
@@ -131,10 +131,10 @@ theorem exceptional_case_split_assembly : ExceptionalSplitStatement := by
     have h := hcAux3 _ (hcR l)
     simpa only [congrFun hw] using h
   have hTangentAux2 : IsTangentData (off_lines_criterion R) x v := tangent_of_simple_coordinate_roots R x v hz hSimple htan.2.2.1 hvAux3
-  have hRb : ∀ l, Bounded2 (2 ^ 2 ^ scaledGrowthParameter g) (R l) := fun l => bounded_rename_of_injective7 hMapEq12 (hRBounds l)
+  have hRb : ∀ l, Bounded2 (2 ^ 2 ^ scaledGrowthParameter g) (R l) := fun l => bounded_rename_of_injective7 hMapEq12 (hPBound16 l)
   have hν' : card ν ≤ 2 ^ 2 ^ scaledGrowthParameter g := hν.trans (lt_size_scaled_growth_parameter g).le
-  rcases hdiag g (2 ^ scaledGrowthParameter g) σ ν R hσ hν' hRb F x v hTangentAux2 with hErrorBound3 | hbound
-  · exact absurd (exceptional_mono (scaled_growth_le_five_level_tower hdeg) hErrorBound3) hex
+  rcases hdiag g (2 ^ scaledGrowthParameter g) σ ν R hσ hν' hRb F x v hTangentAux2 with hDiag7 | hbound
+  · exact absurd (exceptional_mono (scaled_growth_le_five_level_tower hdeg) hDiag7) hex
   intro a b ha hb
   have h := hbound a b ha hb
   dsimp only at h

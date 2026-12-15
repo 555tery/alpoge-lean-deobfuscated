@@ -89,7 +89,8 @@ def UniformBound (C : ∀ (ι κ φ : Type) [Fintype ι] [Fintype κ] [Fintype �
     Fintype.card φ ≤ a → 0 < a → a ≤ k → 0 < n → n ≤ k → s ≤ k →
         C ι κ φ n s k (F a s n k) (F a s n k)
 
-def PrimeSelectionOfNullVanishing : Prop := ∀ F, UniformBound coordinateVanishingCriterion F → UniformBound PrimeSelectionBound (squareEnvelope F)
+def PrimeSelectionOfNullVanishing : Prop := ∀ F, UniformBound coordinateVanishingCriterion F →
+    UniformBound PrimeSelectionBound (squareEnvelope F)
 
 def SizeBound : Prop := ∀ j : ℕ, 2 ≤ j → size j ≤ 2 ^ (48 * j * (depth j + 1))
 def ThresholdReduction : Prop := ∀ n B x : ℕ, B ≤ StatementData.expTower 2 x → LogRadicalLowerBoundAboveCutoff (n + 2) B →

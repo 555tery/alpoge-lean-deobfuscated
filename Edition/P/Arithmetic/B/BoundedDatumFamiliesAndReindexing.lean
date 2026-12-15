@@ -29,7 +29,7 @@ structure BoundedDatumFamily (s : WeightedBasisSetup) (d : ℕ) (Ω : Type) : Ty
   C : ∀ o, ChartFrameData exists_bounded_coeffs_det_ne_zero (X o) (e o)
   size_le : ∀ o, (X o).size ≤ J o
   admissible : ∀ o, (X o).IsIntegralSpanningBasis (J o) (e o)
-  aeval_mem_valuation : ∀ i, (fun o => (C o).π.coeff i) ∈ heightControlledRing (fun o => (X o).F) J
+  coeffInt : ∀ i, (fun o => (C o).π.coeff i) ∈ heightControlledRing (fun o => (X o).F) J
   value_mem_filtration : ∀ i, (fun o => (C o).a i) ∈ heightControlledRing (fun o => (X o).F) J
 
 abbrev BoundedDatumFamily.coefficientRing {Ω : Type} (V : BoundedDatumFamily s d Ω) : Type := heightControlledRing (fun o => (V.X o).F) V.J
@@ -46,8 +46,8 @@ structure ReducedBasisFamily (hT : ChartTreeHypotheses) (s : WeightedBasisSetup)
     (((C o).selectedLineFrames hT).norm s.nodeErrorBound k.1) (transferCost * ((discr (X o).F).natAbs : ℝ) ^ transferCost) (fun a => f o ⟨k, a⟩)
     fun a => lam o ⟨k, a⟩
   bounded : ∀ i, BoundedSectionFamily X J e (exists_bounded_coeffs_det_ne_zero s.σ.baseChart) i.1.1 fun o => f o i
-  eventually_lam_pos : ∀ o i, 0 < lam o i
-  log_lam_le_T : ∀ o i, |Real.log (lam o i)| ≤ patchState * J o
+  coeffMem2 : ∀ o i, 0 < lam o i
+  valuePos : ∀ o i, |Real.log (lam o i)| ≤ patchState * J o
 
 theorem Datum3.one_le_size {g : ℕ} (X : Datum3 g d) : 1 ≤ X.size :=
   one_le_conductor_size _
@@ -97,8 +97,8 @@ def BoundedDatumFamily.comap2 {Ω Ω' : Type} (V : BoundedDatumFamily s d Ω) (�
   C o := V.C (φ o)
   size_le o := V.size_le (φ o)
   admissible o := V.admissible (φ o)
-  aeval_mem_valuation i := heightControlledRing.mem_of_reindex (F := fun o => (V.X o).F) (H' := fun o => V.J (φ o))
-    (x := fun o => (V.C o).π.coeff i) φ 1 (fun _ => le_one_mul_max_one _) (V.aeval_mem_valuation i)
+  coeffInt i := heightControlledRing.mem_of_reindex (F := fun o => (V.X o).F) (H' := fun o => V.J (φ o))
+    (x := fun o => (V.C o).π.coeff i) φ 1 (fun _ => le_one_mul_max_one _) (V.coeffInt i)
   value_mem_filtration i := heightControlledRing.mem_of_reindex (F := fun o => (V.X o).F) (H' := fun o => V.J (φ o))
     (x := fun o => (V.C o).a i) φ 1 (fun _ => le_one_mul_max_one _) (V.value_mem_filtration i)
 
@@ -111,11 +111,11 @@ def ReducedBasisFamily.comap2 {hT : ChartTreeHypotheses} {Ω Ω' : Type} (V : Re
   patchState := V.patchState
   reduced o := V.reduced (φ o)
   bounded i := (V.bounded i).comap2 φ
-  eventually_lam_pos o := V.eventually_lam_pos (φ o)
-  log_lam_le_T o := V.log_lam_le_T (φ o)
+  coeffMem2 o := V.coeffMem2 (φ o)
+  valuePos o := V.valuePos (φ o)
 
 structure WeightedBasisSetup.Admissible5 (s : WeightedBasisSetup) : Prop where
-  exists_cubic_dominant : s.β.BranchWeightBounds
+  injective10 : s.β.BranchWeightBounds
   remove_basic_tensor : s.β.HasEntropyCost
   injective : Function.Injective (Sum.elim (fun powAct : s.σ.Γ × Fin 3 => s.σ.s powAct.1 powAct.2) s.basis)
   ne : ∀ l i, s.β.branchLabel l ≠ s.basis i

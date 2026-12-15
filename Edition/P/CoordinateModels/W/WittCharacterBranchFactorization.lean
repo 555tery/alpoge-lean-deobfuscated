@@ -25,7 +25,8 @@ section wittCharacterSeries
 variable {c : ℕ → ℕ} {n : ℕ} {S : Type} [CommRing S] {ξ η : WittVector p S} {ν : S}
 
 omit [Fact p.Prime] in
-private theorem witt_series_eq_of_coeff_eq (h : ∀ k < n, ξ.coeff k = η.coeff k) : wittCharacterSeries c n ξ ν = wittCharacterSeries c n η ν :=
+private theorem witt_series_eq_of_coeff_eq (h : ∀ k < n, ξ.coeff k = η.coeff k) : wittCharacterSeries c n ξ ν =
+    wittCharacterSeries c n η ν :=
   Finset.prod_congr rfl fun k hk => by rw [h k (Finset.mem_range.1 hk)]
 
 private theorem truncated_series_at_zero (hc : c 0 = 1) (n : ℕ) : ∑ i ∈ Finset.range (p ^ n), (c i : S) * 0 ^ i = 1 := by
@@ -36,7 +37,8 @@ private theorem truncated_series_at_zero (hc : c 0 = 1) (n : ℕ) : ∑ i ∈ Fi
 private theorem witt_series_eq_one_of_terms_zero (hc : c 0 = 1) (h : ∀ k, ξ.coeff k * ν ^ p ^ k = 0) : wittCharacterSeries c n ξ ν = 1 :=
   Finset.prod_eq_one fun k _ => by rw [h k, truncated_series_at_zero hc]
 
-private theorem witt_series_pow_eq_one (hc : c 0 = 1) (hp : (p : S) = 0) (hν : ν ^ p ^ n = 0) : wittCharacterSeries c n ξ ν ^ p ^ n = 1 := by
+private theorem witt_series_pow_eq_one (hc : c 0 = 1) (hp : (p : S) = 0) (hν : ν ^ p ^ n =
+    0) : wittCharacterSeries c n ξ ν ^ p ^ n = 1 := by
   have h : ν ∣ wittCharacterSeries c n ξ ν - 1 := by
     rw [← Ideal.mem_span_singleton, ← Ideal.Quotient.eq_zero_iff_mem, map_sub, map_one, map_witt_character_series,
       witt_series_eq_one_of_terms_zero hc, sub_self]
@@ -54,18 +56,22 @@ section fac
 variable {c : ℕ → ℕ} {A : Type} [CommRing A]
 
 omit [Fact p.Prime] [Fintype ι] [DecidableEq ι] in
-private theorem witt_variables_coeff_coord (l : ι) (k : ℕ) (h : k < dep l) : (wittVariables p dep A l).coeff k = X (GradedExponentials.coord3 l k h) :=
+private theorem witt_variables_coeff_coord (l : ι) (k : ℕ) (h : k < dep l) : (wittVariables p dep A l).coeff k =
+    X (GradedExponentials.coord3 l k h) :=
   GradedExponentials.witt_variables_coeff_eq_X (GradedExponentials.coord3 l k h)
 
 omit [Fintype ι] [DecidableEq ι] in
 private theorem ev_branch_selector (hp : (p : A) = 0) (l : ι) (i : ℕ) (ν : A) {S : Type} [CommRing S] [Algebra A S]
     (z : CoordinateFamily p ι S) :
-    ev A dep z (branchSelector p dep c l i ν) = wittCharacterSeries c (dep l) (CoordinateFamily.iterateFrobenius2 (fun _ => i) z l) (algebraMap A S ν) := by
-  have h := map_witt_character_series c (dep l) (ev A dep z : CoordPolynomial A dep →+* S) (CoordinateFamily.iterateFrobenius2 (fun _ => i) (wittVariables p dep A) l) (C ν)
+    ev A dep z (branchSelector p dep c l i ν) = wittCharacterSeries c (dep l) (CoordinateFamily.iterateFrobenius2
+        (fun _ => i) z l) (algebraMap A S ν) := by
+  have h := map_witt_character_series c (dep l) (ev A dep z : CoordPolynomial A dep →+* S)
+      (CoordinateFamily.iterateFrobenius2 (fun _ => i) (wittVariables p dep A) l) (C ν)
   have hC : (ev A dep z : CoordPolynomial A dep →+* S) (C ν) = algebraMap A S ν := (ev A dep z).commutes ν
   rw [hC] at h
   refine h.trans (witt_series_eq_of_coeff_eq fun k hk => ?_)
-  rw [WittVector.map_coeff, GradedExponentials.iterateFrobenius_coeff (GradedExponentials.natCast_p_eq_zero_of_algebra hp _), GradedExponentials.iterateFrobenius_coeff (GradedExponentials.natCast_p_eq_zero_of_algebra hp _),
+  rw [WittVector.map_coeff, GradedExponentials.iterateFrobenius_coeff (GradedExponentials.natCast_p_eq_zero_of_algebra hp _),
+      GradedExponentials.iterateFrobenius_coeff (GradedExponentials.natCast_p_eq_zero_of_algebra hp _),
     map_pow, witt_variables_coeff_coord l k hk, RingHom.coe_coe, ev_X]
   rfl
 
@@ -75,7 +81,8 @@ private theorem branch_selector_eq_prod_sum (hp : (p : A) = 0) (l : ι) (i : ℕ
       monomial (Finsupp.single (GradedExponentials.coord3 l k k.2) (p ^ i * j)) (c j * (ν ^ p ^ (k : ℕ)) ^ j) := by
   rw [branchSelector, wittCharacterSeries, Finset.prod_range]
   refine Finset.prod_congr rfl fun k _ => Finset.sum_congr rfl fun j _ => ?_
-  rw [GradedExponentials.iterateFrobenius_coeff (GradedExponentials.natCast_p_eq_zero_of_algebra hp _), witt_variables_coeff_coord l k k.2, ← C_mul_X_pow_eq_monomial]
+  rw [GradedExponentials.iterateFrobenius_coeff (GradedExponentials.natCast_p_eq_zero_of_algebra hp _),
+      witt_variables_coeff_coord l k k.2, ← C_mul_X_pow_eq_monomial]
   simp only [map_mul, map_pow, map_natCast]
   ring
 
@@ -115,7 +122,8 @@ private theorem branch_selector_linear_coeff (hc : IsWittCharacterSequence p c) 
     · simp
     · simp [constantCoeff_monomial, hj]
   have hLinearCoeff2 : ∀ k : Fin (dep l), (∑ j ∈ Finset.range (p ^ dep l),
-      monomial (Finsupp.single (GradedExponentials.coord3 l k k.2) (p ^ 0 * j)) (c j * (ν ^ p ^ (k : ℕ)) ^ j) : CoordPolynomial A dep).coeff
+      monomial (Finsupp.single (GradedExponentials.coord3 l k k.2) (p ^ 0 * j)) (c j * (ν ^ p ^ (k : ℕ)) ^ j) :
+          CoordPolynomial A dep).coeff
         (Finsupp.single v 1) = if GradedExponentials.coord3 l k k.2 = v then ν ^ p ^ (k : ℕ) else 0 := fun k => by
     have h1 : 1 ∈ Finset.range (p ^ dep l) :=
       Finset.mem_range.2 (Nat.one_lt_pow k.pos.ne' (Fact.out : p.Prime).one_lt)
@@ -123,7 +131,8 @@ private theorem branch_selector_linear_coeff (hc : IsWittCharacterSequence p c) 
     · simp [coeff_monomial, hc.one, Finsupp.single_left_inj]
     · intro j _ hj
       simp [coeff_monomial, Finsupp.single_eq_single_iff, hj]
-  rw [branch_selector_eq_prod_sum hp, GradedExponentials.prod_coeff_single_one v _ fun k _ => hconst k, Finset.sum_congr rfl fun k _ => hLinearCoeff2 k]
+  rw [branch_selector_eq_prod_sum hp, GradedExponentials.prod_coeff_single_one v _ fun k _ => hconst k,
+      Finset.sum_congr rfl fun k _ => hLinearCoeff2 k]
   obtain ⟨⟨l', k'⟩, hJMem2⟩ := v
   split_ifs with h
   · obtain rfl : l' = l := h
@@ -134,7 +143,8 @@ private theorem branch_selector_linear_coeff (hc : IsWittCharacterSequence p c) 
 
 end fac
 
-theorem is_witt_character_branch_selector {c : ℕ → ℕ} (hc : IsWittCharacterSequence p c) {A : Type} [CommRing A] (hp : (p : A) = 0) (l : ι) (i : ℕ) {ν : A}
+theorem is_witt_character_branch_selector {c : ℕ → ℕ} (hc : IsWittCharacterSequence p c) {A : Type} [CommRing A]
+    (hp : (p : A) = 0) (l : ι) (i : ℕ) {ν : A}
     (hν : ν ^ p ^ dep l = 0) : IsWittExponential p (branchSelector p dep c l i ν) := by
   refine ⟨?_, fun S _ _ x y => ?_⟩
   · rw [← ev_zero_eq_constant_coeff (p := p), ev_branch_selector hp]
@@ -154,11 +164,13 @@ theorem branch_selector_coeff_form (c : ℕ → ℕ) {A : Type} [CommRing A] (hp
   obtain ⟨s, z, hs, hz⟩ := GradedExponentials.exists_eq_mul_pow_of_mem_powerGrading h0 (branch_selector_mem_graded hp hν I) hI
   exact ⟨s, z, by rw [hs, ← Pi.single_smul, smul_eq_mul, mul_comm], hz⟩
 
-theorem IsWittExponential.exists_expand_of_linear_coeff_zero {A : Type} [CommRing A] (hp : (p : A) = 0) {T : CoordPolynomial A dep} (h : IsWittExponential p T)
+theorem IsWittExponential.exists_expand_of_linear_coeff_zero {A : Type} [CommRing A] (hp : (p : A) = 0) {T :
+    CoordPolynomial A dep} (h : IsWittExponential p T)
     (h1 : ∀ v, T.coeff (Finsupp.single v 1) = 0) : ∃ T' : CoordPolynomial A dep, IsWittExponential p T' ∧ expand p T' = T :=
   GradedExponentials.exists_expand_of_linear_coeff_zero hp h h1
 
-private theorem IsWittExponential.exists_first_branch_factorization {c : ℕ → ℕ} (hc : IsWittCharacterSequence p c) (K : Type) [CommRing K] {A : Type} [CommRing A]
+private theorem IsWittExponential.exists_first_branch_factorization {c : ℕ → ℕ} (hc : IsWittCharacterSequence p c)
+    (K : Type) [CommRing K] {A : Type} [CommRing A]
     [Algebra K A] (hp : (p : A) = 0) {T : CoordPolynomial A dep} (h : IsWittExponential p T) :
     ∃ (ν : ι → A) (T' : CoordPolynomial A dep), (∀ l, ν l ∈ coeffSpan p K T (Pi.single l (p ^ 0))) ∧ (∀ l, ν l ^ p ^ dep l = 0) ∧
       IsWittExponential p T' ∧ (∀ I, T'.coeff I ∈ coeffSpan p K T (p • slotDegree p I)) ∧
@@ -193,9 +205,11 @@ private theorem IsWittExponential.exists_first_branch_factorization {c : ℕ →
     rw [← pow_succ, Nat.sub_add_cancel (Nat.pow_pos (Fact.out : p.Prime).pos), branch_selector_pow_eq_one hc.zero hp l 0 (hnil l)]
   have hT : T * H * G = T := by rw [mul_assoc, hHG, mul_one]
   have hMem : IsWittExponential p (T * H) :=
-    (GradedExponentials.exponentialSubmonoid p dep A).mul_mem h (prod_mem fun l _ => pow_mem (GradedExponentials.mem_exponentialSubmonoid_iff.2 (hfac l)) _)
+    (GradedExponentials.exponentialSubmonoid p dep A).mul_mem h (prod_mem fun l _ =>
+        pow_mem (GradedExponentials.mem_exponentialSubmonoid_iff.2 (hfac l)) _)
   have hiso : T * H ∈ GradedExponentials.EquivariantBasisChanges p dep (coeffSpan p K T) :=
-    (GradedExponentials.EquivariantBasisChanges p dep _).mul_mem (GradedExponentials.coeff_mem_coeffSpan K T) (prod_mem fun l _ => pow_mem (branch_selector_mem_graded hp (hmem l)) _)
+    (GradedExponentials.EquivariantBasisChanges p dep _).mul_mem (GradedExponentials.coeff_mem_coeffSpan K T)
+        (prod_mem fun l _ => pow_mem (branch_selector_mem_graded hp (hmem l)) _)
   have hLinearCoeff2 : ∀ v, (T * H).coeff (Finsupp.single v 1) = 0 := fun v => by
     have := GradedExponentials.coeff_mul_single_one v (T * H) G
     rw [hT, hConstCoeff, hMem.zero, mul_one, one_mul, hLinearCoeff] at this
@@ -205,7 +219,8 @@ private theorem IsWittExponential.exists_first_branch_factorization {c : ℕ →
   rw [← coeff_expand_smul p (Fact.out : p.Prime).ne_zero, e, ← GradedExponentials.slotDegree_nsmul]
   exact hiso _
 
-theorem IsWittExponential.exists_restricted_action {c : ℕ → ℕ} (hc : IsWittCharacterSequence p c) (K : Type) [Field K] [CharP K p] {A : Type} [CommRing A]
+theorem IsWittExponential.exists_restricted_action {c : ℕ → ℕ} (hc : IsWittCharacterSequence p c) (K : Type)
+    [Field K] [CharP K p] {A : Type} [CommRing A]
     [Algebra K A] {T : CoordPolynomial A dep} (h : IsWittExponential p T) (M : ℕ) (hM : ∀ I l, p ^ M ≤ slotDegree p I l → T.coeff I = 0) :
     ∃ ν : ι → ℕ → A, (∀ l i, ν l i ∈ coeffSpan p K T (Pi.single l (p ^ i))) ∧ (∀ l i, ν l i ^ p ^ dep l = 0) ∧
       T = ∏ l, ∏ i ∈ Finset.range M, branchSelector p dep c l i (ν l i) := by

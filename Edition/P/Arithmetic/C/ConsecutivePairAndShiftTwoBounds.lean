@@ -21,7 +21,8 @@ open StatementData ArithmeticResults ArithmeticCore.ExplicitTowerInstances
 
 theorem consecutive_pair_count_bound {K : ℕ → ℕ} (hK : naturalInequalityFamily K) :
     powerfulPairCountBound (powerfulPairCountConstant K) :=
-  consecutive_count_of_aux_bounds hK powerful_eq_square_mul_cube (pell_count_bound_of_doubling cubic_coeff_pell_doubling) cube_base_product_bound_of_abc
+  consecutive_count_of_aux_bounds hK powerful_eq_square_mul_cube (pell_count_bound_of_doubling cubic_coeff_pell_doubling)
+      cube_base_product_bound_of_abc
     powerful_pair_count_of_estimates
 
 theorem shift_two_pair_bound {K : ℕ → ℕ} (hK : naturalInequalityFamily K) :

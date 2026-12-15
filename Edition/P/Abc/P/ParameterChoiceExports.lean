@@ -9,5 +9,6 @@ import P.Abc.A.AuxiliaryPolynomialExports
 namespace ArithBounds.Abc.TwoStageMethod
 export ArithmeticCore.AbcCriteria (
   amplificationFactor squareEnvelope depthExponent depth rankParameter scaleParameter degreeParameter ambientDegree size cutoffAt
-  UniformBound PrimeSelectionOfNullVanishing DyadicBalance AdmissibleParameters RadicalBoundOfUniformSelection SizeBound ThresholdReduction LogGap LogGapReduction)
+  UniformBound PrimeSelectionOfNullVanishing DyadicBalance AdmissibleParameters RadicalBoundOfUniformSelection
+      SizeBound ThresholdReduction LogGap LogGapReduction)
 end ArithBounds.Abc.TwoStageMethod

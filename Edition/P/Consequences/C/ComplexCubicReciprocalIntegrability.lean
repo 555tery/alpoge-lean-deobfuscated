@@ -65,7 +65,7 @@ private lemma inv_norm_cubic_le_of_large_norm {x y z t : ℂ} (ht : 1 + 2 * (‖
     ‖4 * (t - x) * (t - y) * (t - z)‖⁻¹ ≤ 16 * (1 + ‖t‖) ^ (-(3 : ℝ)) := by
   have hx0 := norm_nonneg x
   have hy0 := norm_nonneg y
-  have hZero := norm_nonneg z
+  have hNormNonneg9 := norm_nonneg z
   have hx : (1 + ‖t‖) / 4 ≤ ‖t - x‖ := by
     have := norm_sub_norm_le t x
     linarith
@@ -122,7 +122,7 @@ theorem complex_period_integrability : ComplexPeriodIntegrability := by
     simp only [norm_inv, norm_norm, hW]
     have hx0 := norm_nonneg x
     have hy0 := norm_nonneg y
-    have hZero := norm_nonneg z
+    have hNormNonneg9 := norm_nonneg z
     have hSignAux : 0 ≤ (16 : ℝ) * (1 + ‖t‖) ^ (-(3 : ℝ)) := by positivity
     by_cases ht : ‖t‖ ≤ 1 + 2 * M
     · have hBounds2 : ∀ e : ℂ, ‖e‖ ≤ M → h (t - e) = ‖t - e‖⁻¹ := by

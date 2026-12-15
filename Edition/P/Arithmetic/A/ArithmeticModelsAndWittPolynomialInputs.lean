@@ -59,9 +59,11 @@ def CoordDual (p : ℕ) [Fact p.Prime] (n : ℕ) (f : φ) (Q₀ : CoordPolynomia
     (R : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : η ⊕ ζ => n) : Prop :=
   ∀ (S : Type) [CommRing S] [Algebra (PrimeCoordinates.PrimeFieldClosure p) S] (x : CoordinateFamily p (σ ⊕ ν) S) (Θ : WittVector p S)
       (Y : η → S)
-    (Z : CoordinateFamily p ζ S) (β : S), IsUnit ((evalParameters c x 𝒜.D).coeff 0) → WittCoeffAgreement2 n (evalConstraintExpr c x Θ 𝒜.W) 0 →
+    (Z : CoordinateFamily p ζ S) (β : S), IsUnit ((evalParameters c x 𝒜.D).coeff 0) →
+        WittCoeffAgreement2 n (evalConstraintExpr c x Θ 𝒜.W) 0 →
     (∀ i, (evalParameters c x 𝒜.D).coeff 0 * Y i = (evalConstraintExpr c x Θ (𝒜.y f i)).coeff 0) →
-    (∀ i, WittCoeffAgreement2 n (evalParameters c x 𝒜.D * Z i) (evalConstraintExpr c x (evalConstraintExpr c x Θ (𝒜.exceptionRateNNReal f i)) (𝒜.traceOrthogonalCenter f i))) →
+    (∀ i, WittCoeffAgreement2 n (evalParameters c x 𝒜.D * Z i) (evalConstraintExpr c x (evalConstraintExpr c x Θ
+        (𝒜.exceptionRateNNReal f i)) (𝒜.traceOrthogonalCenter f i))) →
     (evalParameters c x 𝒜.D).coeff 0 * β = (evalConstraintExpr c x Θ (𝒜.be f)).coeff 0 →
     ev (PrimeCoordinates.PrimeFieldClosure p) _ (fun l => x (.inl l)) Q₀ =
       β ^ p ^ (n - 1) * ev (PrimeCoordinates.PrimeFieldClosure p) _
@@ -195,7 +197,8 @@ def HasRelationDerivativeBound : Prop := ∀ {ι κ : Type} [Fintype ι] [Fintyp
     (F : κ → MvPolynomial ι (WittVector p K)) (c k : ℕ) (t b : ℝ)
   (I : WittMultiIndex fun _ : ι => n) (A : JetCoeffIndex K n ι), (∀ i, (F i).totalDegree ≤ c) →
   A ∈ squareThickening p K n t k (fun i => evalWittPolynomial p K (wittVariables p _ K) (F i)) * weightAtMost p _ K 1 b →
-  D p K I A ∈ squareThickening p K n (t - indexWeight p 1 I) k (fun i => evalWittPolynomial p K (wittVariables p _ K) (F i)) * weightAtMost p _ K 1
+  D p K I A ∈ squareThickening p K n (t - indexWeight p 1 I) k (fun i => evalWittPolynomial p K (wittVariables p _ K)
+      (F i)) * weightAtMost p _ K 1
       (b + c * k)
 def HasPowerDerivativeBounds : Prop := ∀ {ι : Type} [Fintype ι] (F : MvPolynomial ι (WittVector p K)) (c e : ℕ)
     (A : JetCoeffIndex K n ι)
@@ -211,7 +214,8 @@ def HasInjectivePullbackProperties : Prop := ∀ {σ ι : Type} [Fintype σ] [Fi
   (∀ (S : Type) [CommRing S] [Algebra K S] (x : CoordinateFamily p ι S) A, ev K _ x (pull p K n e A) =
       ev K _ (x ∘ e) A) ∧
   (∀ h, pull p K n e (wittFrobeniusSubstitution p _ K h) = wittFrobeniusSubstitution p _ K (rename e h)) ∧
-  ∀ {κ κ' : Type} (e' : κ → κ') (r : CoordinateFamily p κ (JetCoeffIndex K n σ)) (r' : CoordinateFamily p κ' (JetCoeffIndex K n ι)) (k : ℕ),
+  ∀ {κ κ' : Type} (e' : κ → κ') (r : CoordinateFamily p κ (JetCoeffIndex K n σ)) (r' : CoordinateFamily p κ'
+      (JetCoeffIndex K n ι)) (k : ℕ),
       Function.Injective e' →
     (∀ i, WittCoeffAgreement2 n (WittVector.map (pull p K n e).toRingHom (r i)) (r' (e' i))) →
     (relationSpace p K n k r).map (pull p K n e).toLinearMap ≤ relationSpace p K n k r'
@@ -221,13 +225,15 @@ def HomogenizationProperty : Prop := ∀ {ζ : Type} [Fintype ζ] (k : ℕ) (R :
         (x none).coeff 0 ≠ 0 →
       (∀ w, x (some w) = x none * y w) → ev K _ x R' =
           ((x none).coeff 0 ^ p ^ (n - 1)) ^ (n * k) * ev K _ y R
-def leftVariableFrobeniusPower (a : α) : JetCoeffIndex K n (α ⊕ β) := (wittVariables p (fun _ : α ⊕ β => n) K (.inl a)).coeff 0 ^ p ^ (n - 1)
+def leftVariableFrobeniusPower (a : α) : JetCoeffIndex K n (α ⊕ β) := (wittVariables p (fun _ : α ⊕ β =>
+    n) K (.inl a)).coeff 0 ^ p ^ (n - 1)
 end
 
 def QuantitativeInputs : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (n : ℕ),
   (∀ (α β : Type) [Fintype α] [Fintype β] (den : MvPolynomial α (WittVector p K))
       (num : β → MvPolynomial α (WittVector p K)),
-    DenominatorClearingOperator p K n den num) ∧ HasRelationDerivativeBound p K n ∧ HasPowerDerivativeBounds p K n ∧ HasInjectivePullbackProperties p K n ∧ HomogenizationProperty p K n
+    DenominatorClearingOperator p K n den num) ∧ HasRelationDerivativeBound p K n ∧ HasPowerDerivativeBounds p K n ∧
+        HasInjectivePullbackProperties p K n ∧ HomogenizationProperty p K n
 end ArithmeticCore.UniformSelection.WittPolynomialInputs
 
 end

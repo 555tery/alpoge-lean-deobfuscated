@@ -6,7 +6,7 @@ a density predicate for points meeting every nonempty locally closed subset.
 
 import P.AdditionalResults.N.NormalizedComplexExponentialMap
 
-namespace flagWeightsSatisfy
+namespace Torsion5
 
 open CategoryTheory AlgebraicGeometry MvPolynomial AbelianVarietyArithmetic Hypotheses Topology
 section
@@ -30,7 +30,7 @@ variable {K : Type} [Field K]
 structure ProjectiveCoordCover (X : Over (Spec (.of K))) (ι : Type) where
   U : ι → X.left.Opens
   t : ∀ j, ι → Γ(X.left, U j)
-  hSegment : ∀ j, IsAffineOpen (U j)
+  isAffineOpen_chart : ∀ j, IsAffineOpen (U j)
   cover : ⨆ j, U j = ⊤
   one : ∀ j, t j j = 1
   inf : ∀ i j, U j ⊓ U i = X.left.basicOpen (t j i)
@@ -48,4 +48,4 @@ def HitsLocallyClosed {T : Scheme} {Ω : Type} [Field Ω] (S : Set (Spec (.of Ω
   ∀ C V : Set T, IsClosed C → IsOpen V → (C ∩ V).Nonempty → ∃ P ∈ S, Set.range P ⊆ C ∩ V
 
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E]
-end flagWeightsSatisfy
+end Torsion5

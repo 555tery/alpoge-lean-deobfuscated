@@ -71,7 +71,7 @@ end
 
 namespace IteratedDegreeBounds
 
-open WeightedHeightBounds MvPolynomial NumberField Height Module Function Set
+open HeightFunctions MvPolynomial NumberField Height Module Function Set
 
 variable {e : ℕ → ℕ} {C : ℕ → ℕ → ℕ} {n r : ℕ} {F : Type} [Field F] [NumberField F]
 
@@ -105,15 +105,15 @@ theorem relation_or_block_minor_bound (h : EliminationBound e C) {σ ι B : Type
         rw [hxE])
   set M : Matrix {l // l ∉ range f} {l // l ∉ range f} F :=
     .of fun i j => aeval (x ∘ E) (pderiv (.inr j) (rename E.symm (ρ i))) with hM
-  have hDetAux4 : M.det ≠ 0 := fun h0 => by
-    obtain ⟨u, hu, hMAux3⟩ := Matrix.exists_mulVec_eq_zero_iff.2 h0
+  have hDetNeZero : M.det ≠ 0 := fun h0 => by
+    obtain ⟨u, hu, hMulVecZero⟩ := Matrix.exists_mulVec_eq_zero_iff.2 h0
     have := hx.unique (Sum.elim 0 u ∘ E.symm) (fun s => by simp [hE]) fun l hl => by
       rw [← key, Fintype.sum_sum_type, ← Pi.zero_apply (M := fun _ =>
-        F) (⟨l, hl⟩ : {l // l ∉ range f}), ← hMAux3]
+        F) (⟨l, hl⟩ : {l // l ∉ range f}), ← hMulVecZero]
       simp [hM, Matrix.mulVec, dotProduct, mul_comm]
     exact hu (funext fun j => by simpa using congrFun this (E (.inr j)))
   choose u hu using fun s : σ => Matrix.mulVec_surjective_iff_isUnit.2
-    ((Matrix.isUnit_iff_isUnit_det M).2 hDetAux4.isUnit) fun i =>
+    ((Matrix.isUnit_iff_isUnit_det M).2 hDetNeZero.isUnit) fun i =>
       -aeval (x ∘ E) (pderiv (.inl s) (rename E.symm (ρ i)))
   have htan : ∀ s (i : {l // l ∉ range f}), ∑ m,
     Sum.elim (fun t => if s = t then 1 else 0) (u s) m *
@@ -128,7 +128,7 @@ theorem relation_or_block_minor_bound (h : EliminationBound e C) {σ ι B : Type
   refine (h n σ _ B (β ∘ E) (fun i => rename E.symm (ρ i)) ((Fintype.card_congr E).trans_le hn)
     (fun i => small_rename_of_injective id (fun l => by simp) E.symm.injective (hρ i i.2)) F (x ∘ E)
     (fun s => Sum.elim (fun t => if s = t then 1 else 0) (u s))
-    (fun i => by rw [aeval_rename, hxE]; exact hx.zero i i.2) hDetAux4 (fun _ _ =>
+    (fun i => by rw [aeval_rename, hxE]; exact hx.zero i i.2) hDetNeZero (fun _ _ =>
       rfl) htan).imp_right fun hI => ?_
   refine ⟨fun s => Sum.elim (fun t => if s = t then 1 else 0) (u s) ∘ E.symm,
     ⟨fun s t => by simp [hE], fun s l hl => (key _ l).symm.trans (htan s ⟨l, hl⟩)⟩,
@@ -142,7 +142,7 @@ end IteratedDegreeBounds
 
 namespace IteratedDegreeBounds
 
-open WeightedHeightBounds MvPolynomial NumberField Height Module Function Set
+open HeightFunctions MvPolynomial NumberField Height Module Function Set
 
 variable {e : ℕ → ℕ} {C : ℕ → ℕ → ℕ} {n r : ℕ} {F : Type} [Field F] [NumberField F]
   {Z ι σ : Type} [Fintype Z] [Fintype ι] [Fintype σ] [DecidableEq σ] {f : σ → ι} {R : ι →
@@ -286,7 +286,7 @@ end IteratedDegreeBounds
 
 namespace IteratedDegreeBounds
 
-open WeightedHeightBounds MvPolynomial NumberField Height Module Function Set
+open HeightFunctions MvPolynomial NumberField Height Module Function Set
 
 variable {e : ℕ → ℕ} {C : ℕ → ℕ → ℕ} {n r : ℕ} {F : Type} [Field F] [NumberField F]
   {Z ι σ : Type} [Fintype Z] [Fintype ι] [Fintype σ] [DecidableEq σ] {f : σ → ι} {R : ι →
@@ -314,9 +314,9 @@ theorem nondegenerate_erase_update [DecidableEq Z] {A : Finset Z} {G : Z → MvP
     · by_cases ht : t = s
       · exact ht ▸ (mul_eq_zero.1 h2).resolve_right hs
       · exact h1 t ht
-    · have hlAux : l ∉ A := by simpa using hl
-      rw [← update_of_ne (fun     h : l = s => hlAux (h ▸ s.2)) (rename Subtype.val G') G]
-      exact hw l (by simp [hlAux])
+    · have hlNotMem : l ∉ A := by simpa using hl
+      rw [← update_of_ne (fun     h : l = s => hlNotMem (h ▸ s.2)) (rename Subtype.val G') G]
+      exact hw l (by simp [hlNotMem])
 
 private theorem height_bound_induction_uniform (h : EliminationBound e C) (hf : Injective f) {P : Set (ι →
     F)} {η μ : ℝ} (hμ : 0 ≤ μ)
@@ -338,26 +338,26 @@ private theorem height_bound_induction_uniform (h : EliminationBound e C) (hf : 
   have hs : n ≤ exists_power_series_correction e n := le_iterate_correction e 1 n
   by_cases hc : ∃ H : MvPolynomial (A ⊕ Fin r × σ) ℤ, H ≠ 0 ∧ Small2 glue2 (e n) H ∧
     stableLead (z ∘ Subtype.val) H = 0
-  · obtain ⟨H, h0, hH, hZero⟩ := hc
+  · obtain ⟨H, h0, hH, hSum21⟩ := hc
     obtain ⟨G₀, h1, h2, h3⟩ := exists_small_relation_of_specialize_zero h0
       (by simpa using small_rename_of_injective (β' :=
-        fun _ => ()) (fun _ => ()) (fun _ => rfl) injective_id hH) hZero
-    obtain ⟨G', h4, h5, s, h6⟩ := exists_small_relation_nonsingular h1 h2 h3
+        fun _ => ()) (fun _ => ()) (fun _ => rfl) injective_id hH) hSum21
+    obtain ⟨G', h4, h5, s, hCont20⟩ := exists_small_relation_nonsingular h1 h2 h3
     refine ih (exists_power_series_correction e n) _ _ (by
       have := Finset.card_erase_lt_of_mem s.2; omega) (hn.trans hs) (hr.trans hs)
-      (fun b hb => structure_constant_bound_mono (hR b hb) hs) (fun i hi => ?_) (nondegenerate_erase_update hz h5 h6) hT
+      (fun b hb => structure_constant_bound_mono (hR b hb) hs) (fun i hi => ?_) (nondegenerate_erase_update hz h5 hCont20) hT
     by_cases his : i = s
     · rw [his, update_self]
       exact small_rename_of_injective (fun _ => ()) (fun _ => rfl) Subtype.val_injective
         (structure_constant_bound_mono h4 ((Nat.le_add_left _ _).trans (Nat.le_add_right _ _)))
     · rw [update_of_ne his]
       exact structure_constant_bound_mono (hG i (by simpa [his] using hi)) hs
-  have hLinearEq : Fintype.card A ≤ Fintype.card Z := Fintype.card_subtype_le _
+  have hCardLe : Fintype.card A ≤ Fintype.card Z := Fintype.card_subtype_le _
   obtain ⟨S, hS, hmem⟩ := exists_finset_small_polys (ι := A ⊕ Fin r × σ) (n := n) (by
     rw [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]
-    exact (add_le_add hLinearEq (Nat.mul_le_mul_left r (Fintype.card_le_of_injective f hf))).trans hn)
+    exact (add_le_add hCardLe (Nat.mul_le_mul_left r (Fintype.card_le_of_injective f hf))).trans hn)
       (e n)
-  obtain ⟨x, hx, hNonzero⟩ :=
+  obtain ⟨x, hx, hxSpec⟩ :=
     hd ((S.filter fun H => H ≠ 0 ∧ Small2 glue2 (e n) H).image (stableLead (z ∘ Subtype.val)))
     (by
       refine (Finset.sum_le_card_nsmul _ _ (e n) (Finset.forall_mem_image.2 fun H hH =>
@@ -368,9 +368,9 @@ private theorem height_bound_induction_uniform (h : EliminationBound e C) (hf : 
       exact Nat.le_add_left _ _)
     (Finset.forall_mem_image.2 fun H hH => have := (Finset.mem_filter.1 hH).2
       ⟨fun h0 => hc ⟨H, this.1, this.2, h0⟩, IsBlockHomogeneous.stableLead _ this.2.1⟩)
-  obtain ⟨H, h0, hH, hZero⟩ | ⟨v, hWitness, hI⟩ := relation_or_minor_height_bound h hf Subtype.val_injective hn
+  obtain ⟨H, h0, hH, hSum21⟩ | ⟨v, hWitness, hI⟩ := relation_or_minor_height_bound h hf Subtype.val_injective hn
     (fun i hi => hG i (by simpa using hi)) hR hz fun j => (hP _ (hx j)).1
-  · exact absurd hZero (hNonzero _ (Finset.mem_image_of_mem _ (Finset.mem_filter.2 ⟨hmem H hH.2.1 hH.2.2,
+  · exact absurd hSum21 (hxSpec _ (Finset.mem_image_of_mem _ (Finset.mem_filter.2 ⟨hmem H hH.2.1 hH.2.2,
       h0, hH⟩)))
   have h1 : r * η ≤ ∑ j, logHeight (restrictedTuple (v j)) := by
     simpa using Finset.card_nsmul_le_sum Finset.univ _ η fun j _ => (hP _ (hx j)).2.2 _ (hWitness j)
@@ -383,11 +383,11 @@ private theorem height_bound_induction_uniform (h : EliminationBound e C) (hf : 
       mul_nonneg h3 (Nat.cast_nonneg (α := ℝ) n)]
   have h5 : 0 ≤ 1 + Real.log |(discr F : ℝ)| :=
     add_nonneg zero_le_one (Real.log_nonneg (by exact_mod_cast Int.one_le_abs (discr_ne_zero F)))
-  have h6 : C n (finrank ℚ F) ≤ ∑ m ∈ Finset.range T, C m (finrank ℚ F) :=
+  have hCont20 : C n (finrank ℚ F) ≤ ∑ m ∈ Finset.range T, C m (finrank ℚ F) :=
     Finset.single_le_sum (f := fun m => C m (finrank ℚ F)) (fun _ _ => Nat.zero_le _)
       (Finset.mem_range.2 (lt_of_lt_of_le (by unfold exists_power_series_correction; omega) hT'))
-  nlinarith [mul_le_mul_of_nonneg_right (Nat.cast_le (α := ℝ).2 h6) h5,
-    mul_le_mul_of_nonneg_right (Nat.cast_le (α := ℝ).2 hLinearEq) h3,
+  nlinarith [mul_le_mul_of_nonneg_right (Nat.cast_le (α := ℝ).2 hCont20) h5,
+    mul_le_mul_of_nonneg_right (Nat.cast_le (α := ℝ).2 hCardLe) h3,
     mul_le_mul_of_nonneg_left h2 (Nat.cast_nonneg (α := ℝ) (Fintype.card σ))]
 
 theorem height_bound_of_dense_specialization (h : EliminationBound e C) (hf : Injective f)

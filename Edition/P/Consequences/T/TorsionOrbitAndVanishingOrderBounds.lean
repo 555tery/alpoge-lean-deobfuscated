@@ -82,7 +82,8 @@ theorem j_product_order_pos_of_not_dvd_disc (W : WeierstrassCurve F) (hΔ : W.Δ
   have e1 : projectiveVanishingOrder v (jInv2 W) = 3 * projectiveVanishingOrder v W.c₄ - projectiveVanishingOrder v W.Δ := by
     unfold jInv2; rw [projective_vanishing_order_div v (pow_ne_zero _ hcFour) hΔ, projective_vanishing_order_pow3]; push_cast; ring
   have e2 : projectiveVanishingOrder v (jInv2 W - 1728) = 2 * projectiveVanishingOrder v W.c₆ - projectiveVanishingOrder v W.Δ := by
-    rw [j_inv_sub_1728 W hΔ, projective_vanishing_order_div v (pow_ne_zero _ hSixAux) hΔ, projective_vanishing_order_pow3]; push_cast; ring
+    rw [j_inv_sub_1728 W hΔ, projective_vanishing_order_div v (pow_ne_zero _ hSixAux) hΔ,
+        projective_vanishing_order_pow3]; push_cast; ring
   rcases he with rfl | rfl
   · have : projectiveVanishingOrder v (jInv2 W - 1728) ≠ 0 := by
       intro h0; apply hd; rw [e2] at h0; exact ⟨projectiveVanishingOrder v W.c₆, by push_cast; linarith⟩

@@ -6,13 +6,13 @@ binary form inequality with a three-level tower multiplier.
 import P.Arithmetic.P.PrimeSelectionTowerPrerequisites
 
 namespace ArithmeticCore.ExtendedVars.ExplicitInequalities2.BinaryFormBounds.CoordDual
-open ArithmeticCore.SquarefreeHomogeneousForm ArithmeticCore.E.TowerArith ArithmeticCore.TowerConstants2
+open ArithmeticCore.Gadget ArithmeticCore.E.TowerArith ArithmeticCore.TowerConstants2
 
 theorem selection_multiplier_le_tower_three (hD : CertificateDepthBound) (hK : EliminationBoundImport) (hS : InstanceSizeBelow) (hB : TowerInputBound)
     (hA : SelectionSizeFourthPowerBound) (hT : PrimeSelectionMultiplierBelow) {q : ℕ} (hq : 3 ≤ q) (d t : ℕ) :
     primeSelectionMultiplier enlargeGrowth d q t ≤ StatementData.expTower 3 (4 * (d + 50 * (q + 6) ^ 2 * (t + 2))) := by
   have h := hD d q t hq
-  refine (hT d q t hq h (hA d q t hq h) (hS d q t hq h (hK d q t hq h))).trans (tower_mono_input 3 ?_)
+  refine (hT d q t hq h (hA d q t hq h) (hS d q t hq h (hK d q t hq h))).trans (tower_mono10 3 ?_)
   have := hB d q t
   omega
 

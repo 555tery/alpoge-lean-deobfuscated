@@ -299,7 +299,7 @@ theorem log_form_reduction : LogFormReduction := by
     exact this
   obtain ⟨v, hWitness⟩ := hRes2
   obtain ⟨hrZeroCond, hr0⟩ := (V.mem_chart_iff2 b x).1 hxb b'
-  have hb' : V.coord b' ≠ 0 := V.coord_ne_zero5 b'
+  have hb' : V.coord b' ≠ 0 := V.coordNeZero b'
   set w : Fin V.dim → V.X.presheaf.stalk x := fun i => if i ∈ J then y i else 1 + y i with hw
   set e : Fin V.dim → V.X.presheaf.stalk x := fun i => if i ∈ J then 1 else 1 + y i with he
   have hwe : ∏ i, w i = (∏ i ∈ J, y i) * ∏ i, e i := by

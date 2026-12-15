@@ -22,11 +22,11 @@ private theorem ev_frobenius_lift_integer_witt_point {ι : Type} (p : ℕ) [Fact
     exact (ev_X (integerWittPoint p K z) _).trans (integerWittPoint_coeff_zero z l)
   exact DFunLike.congr_fun h f
 
-private theorem false_of_log_radical_bound (hS : RelationAndFactorBounds) (hT : PointAndWeightBounds) (hConeMeasurable : SecondStageMembership)
+private theorem false_of_log_radical_bound (hS : RelationAndFactorBounds) (hT : PointAndWeightBounds) (hKBound21 : SecondStageMembership)
     {j r m D N κ k B a b c : ℕ} (hj : 0 < j) (hr : 0 < r) (hm : 1 ≤ m) (hDN : 2 * D ≤ N) (hG : DegreeBalance j r m D N)
     (hk : minimumSize r N κ ≤ k) (hB : 2 ≤ B) (hC : HasCertificate r m D N κ)
-    (hCApplied : PrimeSelectionBound (PointIndex r) (Fin 3) (IndexSet r) (m + 1) 2 k B B)
-    (ha : 0 < a) (hab : a ≤ b) (hSelection : a.Coprime b) (hc : a + b = c) (hBc : (B : ℝ) ≤ Real.log c)
+    (hSmallPoint : PrimeSelectionBound (PointIndex r) (Fin 3) (IndexSet r) (m + 1) 2 k B B)
+    (ha : 0 < a) (hab : a ≤ b) (hCoprime29 : a.Coprime b) (hc : a + b = c) (hBc : (B : ℝ) ≤ Real.log c)
     (hLogUpperBound : Real.log (StatementData.abcRadical (a * b * c)) ≤ (1 - 1 / j) * Real.log c) : False := by
   have hL : 2 ≤ Real.log c := le_trans (by exact_mod_cast hB) hBc
   have hc0 : (0 : ℝ) < c := by exact_mod_cast (show 0 < c by omega)
@@ -38,7 +38,7 @@ private theorem false_of_log_radical_bound (hS : RelationAndFactorBounds) (hT : 
     have h3 : (3 : ℝ) < c := by linarith
     have h4 : 3 < c := by exact_mod_cast h3
     omega
-  obtain ⟨z, τ, hza, hzb, hτ, hrel, hst⟩ := hT j r m D N κ k a b c hj hr hDN hG hk ha hab hSelection hc hFourLe hLogUpperBound
+  obtain ⟨z, τ, hza, hzb, hτ, hrel, hst⟩ := hT j r m D N κ k a b c hj hr hDN hG hk ha hab hCoprime29 hc hFourLe hLogUpperBound
   have hKLarge : r ^ 2 + 1 ≤ k := by
     have h1 : r ^ 2 + 1 ≤ (r + 2) ^ 3 := by nlinarith [Nat.zero_le r]
     have h2 : (r + 2) ^ 3 ≤ (r + 2) ^ 3 * (N + 1) := Nat.le_mul_of_pos_right _ (Nat.succ_pos N)
@@ -59,14 +59,14 @@ private theorem false_of_log_radical_bound (hS : RelationAndFactorBounds) (hT : 
     unfold integerLogHeight
     rw [e, Real.log_mul (by positivity) (by positivity)]
     nlinarith
-  obtain ⟨p, hp, hpM, hkp, hF⟩ := hCApplied (4 * Real.log c) z (relationPoly r) (stageFactor r) (weight13 r m D κ) τ
+  obtain ⟨p, hp, hpM, hkp, hF⟩ := hSmallPoint (4 * Real.log c) z (relationPoly r) (stageFactor r) (weight13 r m D κ) τ
     (stageThreshold D N κ τ) ((b : ℤ) * c) (by linarith) (fun l => ⟨(hτ l).2.1, (hτ l).2.2⟩)
     (fun i => ⟨hAux.1 i, hrel i⟩)
     (fun s hs => by
       obtain ⟨h1, h2, h3, h4⟩ := hst s hs
       exact ⟨fun f => ⟨hAux.2 s f, (h1 f).1, (h1 f).2.1, by linarith [(h1 f).2.2]⟩, h2, h3, h4⟩)
     hProdNe hLogHeight
-  have hK := hConeMeasurable p r m D N κ k τ hC hm hDN hk hkp (fun l => ⟨(hτ l).1, (hτ l).2.2⟩)
+  have hK := hKBound21 p r m D N κ k τ hC hm hDN hk hkp (fun l => ⟨(hτ l).1, (hτ l).2.2⟩)
   have h0 := hF _ hK
   rw [ev_frobenius_lift_integer_witt_point] at h0
   simp only [map_pow, map_mul, map_add, aeval_X, hza, hzb] at h0
@@ -80,12 +80,12 @@ private theorem false_of_log_radical_bound (hS : RelationAndFactorBounds) (hT : 
   exact pow_ne_zero _ (mul_ne_zero (pow_ne_zero _ hKAux) hCastC) h0
 
 theorem contradiction_reduction : ContradictionReduction := by
-  intro hS hT hConeMeasurable j r m D N κ k B hj hr hm hDN hG hk hB hC hCApplied a b c ha hb hSelection hc hBc
+  intro hS hT hKBound21 j r m D N κ k B hj hr hm hDN hG hk hB hC hSmallPoint a b c ha hb hCoprime29 hc hBc
   by_contra hRadLe
   have hLogUpperBound := not_lt.1 hRadLe
   rcases le_total a b with hab | hba
-  · exact false_of_log_radical_bound hS hT hConeMeasurable hj hr hm hDN hG hk hB hC hCApplied ha hab hSelection hc hBc hLogUpperBound
-  · refine false_of_log_radical_bound hS hT hConeMeasurable hj hr hm hDN hG hk hB hC hCApplied hb hba hSelection.symm (by omega) hBc ?_
+  · exact false_of_log_radical_bound hS hT hKBound21 hj hr hm hDN hG hk hB hC hSmallPoint ha hab hCoprime29 hc hBc hLogUpperBound
+  · refine false_of_log_radical_bound hS hT hKBound21 hj hr hm hDN hG hk hB hC hSmallPoint hb hba hCoprime29.symm (by omega) hBc ?_
     rwa [mul_comm b a]
 
 end ArithmeticCore.AbcCriteria

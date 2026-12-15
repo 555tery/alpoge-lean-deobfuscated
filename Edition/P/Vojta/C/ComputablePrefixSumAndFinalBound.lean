@@ -49,7 +49,8 @@ end EffectiveHeightComputability
 open EffectiveHeightComputability in
 theorem imported_bound_computable : EffectiveHeightComputability := by
   intro hj B importedBlockSize hB hs imported_bound_spec
-  have hWitness : Computable (importedVojtaBound B importedBlockSize) := computable_iterate_jump3 hj (computable_imported_base_bound hB hs) 7
+  have hWitness : Computable (importedVojtaBound B importedBlockSize) := computable_iterate_jump3 hj
+      (computable_imported_base_bound hB hs) 7
   exact ⟨hWitness, importedVojtaBound B importedBlockSize, growthValue (importedVojtaBound B importedBlockSize), hWitness,
     hWitness.comp₂ Primrec.nat_add.to_comp, imported_bound_spec.2.1⟩
 

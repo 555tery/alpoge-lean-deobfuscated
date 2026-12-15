@@ -12,9 +12,9 @@ public section
 
 noncomputable section
 namespace ArithmeticCore.V.Vojta.Field
-open MvPolynomial ArithmeticCore.V.FrameSpecialization
+open MvPolynomial ArithmeticCore.V.Derivations2
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
-open ArithmeticCore.UniformSelection.HeightDescent (Small2 coeffNatAbsSum5 small_poly_closure coeff_l1_norm_sum_le coeff_l1_norm_prod_le coeff_l1_norm_mul_le
+open ArithmeticCore.UniformSelection.PolyNorms (Small2 coeffNatAbsSum5 small_poly_closure coeff_l1_norm_sum_le coeff_l1_norm_prod_le coeff_l1_norm_mul_le
   coeff_l1_norm_monomial total_degree_monomial_le2)
 open Fintype (card)
 
@@ -248,7 +248,7 @@ theorem model_construction_of_field_estimates : FieldModelConstructionStatement 
         omega
       refine ⟨P, _, _, hPb, h1, h2, ?_, ?_, fun _ => ⟨h0, rfl, rfl, h3⟩⟩ <;>
         rw [eval_pair_eq_aeval_sum_elim] <;> exact heval hRatioBound2 (hd _)
-  choose P du hLocalEq2 hPb hDifferentialNe hDenomNe3 hDiffBound8 hDenomBound3 hP using hex
+  choose P du localUnit hPb hDifferentialNe hDenomNe3 hDiffBound8 hDenomBound3 hP using hex
   have hDerivAlg4 : AlgOfSize2 (L 3) y (evalCoeffPoly c X.T ϑ (Polynomial.derivative W)) := by
     rw [eval_split_eq_aeval_extra_variable]
     refine heval (fun o => ?_) (bounded_mono66 (bounded_eval_extra_variable (coeff_bound_of_univariate_bound hFrame))
@@ -265,7 +265,7 @@ theorem model_construction_of_field_estimates : FieldModelConstructionStatement 
       exact mul_ne_zero two_ne_zero h
   let E₀ : Finset X.K := (Finset.univ.image fun p : B' × Fin X.s => η p.1 p.2) ∪
     Finset.univ.image (fun β => logJacobianDet X.D (η β)) ∪ Finset.univ.image du ∪
-    Finset.univ.image hLocalEq2 ∪ {evalCoeffPoly c X.T ϑ (Polynomial.derivative W), a₀, basisLift}
+    Finset.univ.image localUnit ∪ {evalCoeffPoly c X.T ϑ (Polynomial.derivative W), a₀, basisLift}
   have hEZero : ∀ x ∈ E₀, x ≠ 0 ∧ AlgOfSize2 (L 5) y x := by
     intro x hx
     simp only [E₀, Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and,
@@ -377,7 +377,7 @@ theorem model_construction_of_field_estimates : FieldModelConstructionStatement 
       rw [h, mul_inv_cancel₀ hIsUnit, evalCoeffPoly, Polynomial.eval₂_C, map_one]
   choose el hPolyBound12 heAux using heAux
   have hMemCases2 : ∀ x, ((((∃ p : B' × Fin X.s, η p.1 p.2 = x) ∨ ∃ β, logJacobianDet X.D (η β) = x) ∨
-      ∃ β, du β = x) ∨ ∃ β, hLocalEq2 β = x) → x ∈ F₀ := by
+      ∃ β, du β = x) ∨ ∃ β, localUnit β = x) → x ∈ F₀ := by
     intro x hx
     refine hESubF _ ?_
     simp only [E₀, Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and]
@@ -386,7 +386,7 @@ theorem model_construction_of_field_estimates : FieldModelConstructionStatement 
   have hDInvMem2 : ∀ β, (logJacobianDet X.D (η β))⁻¹ ∈ F₀ := fun β =>
     (hF₀ _ (hMemCases2 _ (Or.inl (Or.inl (Or.inr ⟨β, rfl⟩))))).2.2
   have hDuInvMem : ∀ β, (du β)⁻¹ ∈ F₀ := fun β => (hF₀ _ (hMemCases2 _ (Or.inl (Or.inr ⟨β, rfl⟩)))).2.2
-  have hLocalInvMem : ∀ β, (hLocalEq2 β)⁻¹ ∈ F₀ := fun β => (hF₀ _ (hMemCases2 _ (Or.inr ⟨β, rfl⟩))).2.2
+  have hLocalInvMem : ∀ β, (localUnit β)⁻¹ ∈ F₀ := fun β => (hF₀ _ (hMemCases2 _ (Or.inr ⟨β, rfl⟩))).2.2
   have hInvMem7 : (evalCoeffPoly c X.T ϑ (Polynomial.derivative W))⁻¹ ∈ F₀ :=
     (hF₀ _ (hESubF _ (by simp [E₀]))).2.2
   have hA0Mem : a₀ ∈ F₀ := hESubF _ (by simp [E₀])
@@ -404,11 +404,11 @@ theorem model_construction_of_field_estimates : FieldModelConstructionStatement 
       pos := pos
       P := P
       u := fun β => ⟨(du β)⁻¹, hF0SubF _ (hDuInvMem β)⟩
-      u' := fun β => ⟨(hLocalEq2 β)⁻¹, hF0SubF _ (hLocalInvMem β)⟩
+      u' := fun β => ⟨(localUnit β)⁻¹, hF0SubF _ (hLocalInvMem β)⟩
       twistedBlock := fun β => ⟨(logJacobianDet X.D (η β))⁻¹, hF0SubF _ (hDInvMem2 β)⟩
       monic := ⟨hWAux, fun _ => Polynomial.monic_X⟩
-      hRankLe3 := fun β => (hη β).2.2
-      rkRoot := hrk
+      rank_le_s := fun β => (hη β).2.2
+      base_eq := hrk
       step := fun β h => ⟨(hStep17 β h).1, fun i hi => Subtype.ext ((hStep17 β h).2 i hi)⟩ }
   let e : {x // x ∈ F} := ⟨_, hF0SubF _ hInvMem7⟩
   have auxiliaryBlockCompatibility : SatisfiesFrameIdentities 𝓜 e c X.T ϑ Subtype.val := by
@@ -424,7 +424,7 @@ theorem model_construction_of_field_estimates : FieldModelConstructionStatement 
           (pderiv (.inr none) (P β)) = 1
         rw [h1]
         exact inv_mul_cancel₀ (hDifferentialNe β)
-      · change (hLocalEq2 β)⁻¹ * evaluationHom2 c (fun o : Option (Fin X.s) => o.elim (η (par β) (pos β)) (η β))
+      · change (localUnit β)⁻¹ * evaluationHom2 c (fun o : Option (Fin X.s) => o.elim (η (par β) (pos β)) (η β))
           (pderiv (.inr (some (pos β))) (P β)) = 1
         rw [h2]
         exact inv_mul_cancel₀ (hDenomNe3 β)

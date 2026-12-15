@@ -12,7 +12,7 @@ public import P.Arithmetic.T.TruncatedTaylorOperatorSpec
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.UniformSelection.IsSplitGadget
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.WittPolynomialInputs
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.SplitGadget
 
 section
 variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (n : ℕ) {α β : Type}

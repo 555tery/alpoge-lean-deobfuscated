@@ -53,7 +53,7 @@ structure IsCoverCertificate (P : RationalEquationData X.F) : Prop where
   wronskian : C.IsLowDegreeRep A P.rightPoly3 (aeval (C.chartX3 A) (P.n * P.normalizedConstantCoeff ^ s.coverExponent) /
     aevalAeval (C.chartX3 A) (C.chartY3 A) (weightedCurveOperator (C.G A) P.den P.num))
   degree_lt : P.a.degree < (P.normalizedConstantCoeff ^ s.coverExponent).degree
-  hBezout4 : P.normalizedConstantCoeff ^ s.coverExponent ∣ 1 - P.a * P.n
+  hCoeffDvd2 : P.normalizedConstantCoeff ^ s.coverExponent ∣ 1 - P.a * P.n
 
 structure HasGoodReductionAt3 {l : HeightOneSpectrum (𝓞 X.F)} (hl : l ∉ X.S) : Prop where
   monic : MonicOfDegree (s.σ.chartDegree2 * s.σ.chartDegree2) (C.normalizedConstantCoeff2 A B)
@@ -63,7 +63,7 @@ structure HasGoodReductionAt3 {l : HeightOneSpectrum (𝓞 X.F)} (hl : l ∉ X.S
   ratio_mem : ∀ j, algebraMap X.K X.L (C.coordinateRatio4 A B j) ∈ (X.place l hl).reduction.W
   hReductionOne : (X.place l hl).reduction.valuation4 (algebraMap X.K X.L (C.coordinateRatio4 A B 0)) = 1
   valuation_differential_eq_exp_divisor :
-    (X.place l hl).reduction.valuation4 (algebraMap X.K X.L (derivWithRespectTo X.F (C.chartX3 A) (C.chartX3 B))) = 1
+    (X.place l hl).reduction.valuation4 (algebraMap X.K X.L (derivativeWrt X.F (C.chartX3 A) (C.chartX3 B))) = 1
 
 end ChartFrameData
 

@@ -39,7 +39,8 @@ theorem natAbs_coeff_le_of_bounded {σ : Type} {h : ℕ} {P : MvPolynomial σ �
   · rw [notMem_support_iff.mp hm]
     simp
 
-theorem exists_bounded_rat_num_denom {G : ℕ → ℕ} (hQ : Size2.Quot G) (E : IndependentParameterField) {h : ℕ} (hy : E.StructuralData h E.y) (q : ℚ)
+theorem exists_bounded_rat_num_denom {G : ℕ → ℕ} (hQ : Size2.Quot G) (E : IndependentParameterField) {h :
+    ℕ} (hy : E.StructuralData h E.y) (q : ℚ)
     (hq : AlgOfSize2 h E.y (q : E.K)) :
     ∃ n d : ℤ, d ≠ 0 ∧ n.natAbs ≤ 2 ^ G h ∧ d.natAbs ≤ 2 ^ G h ∧ (d : ℚ) * q = n := by
   classical

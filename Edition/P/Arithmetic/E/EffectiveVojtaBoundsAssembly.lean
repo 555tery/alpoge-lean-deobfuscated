@@ -190,8 +190,8 @@ theorem vojta_main_bounds_bundle : EffectiveHeightBounds2 importedVojtaConst :=
       TransferCertificate.auxiliary_from_labels_of_lift TransferCertificate.unsigned_count_step_holds TransferCertificate.witt_weight_transfer_of_universal TransferCertificate.transfer_of_family_cover_count_product
       TransferCertificate.place_sum_conclusion_of_auxiliaries)
     (frame_specialization_assembly LogJacobianBounds.finite_dual_derivations_exist LogJacobianBounds.dual_derivations_exist LogJacobianBounds.derivation_eq_zero_of_basis
-      (LogJacobianBounds.ratio_integral_of_separating_valuation valuation_subring_derivation_bound) LogJacobianBounds.exists_nonzero_log_jacobian_minor FrameSpecialization.nonsingular_column_exchange
-      FrameSpecialization.independent_relations_specialize FrameSpecialization.frame_relations_specialize FrameSpecialization.model_identities_of_relations
+      (LogJacobianBounds.ratio_integral_of_separating_valuation valuation_subring_derivation_bound) LogJacobianBounds.exists_nonzero_log_jacobian_minor Derivations2.nonsingular_column_exchange
+      Derivations2.independent_relations_specialize Derivations2.frame_relations_specialize Derivations2.model_identities_of_relations
       SmallHeight.place_log_sum_comparison quot_height_bound_holds tangent_minor_bounds_of_lift Field.regular_system_generic_lift Field.regularity_of_specialisation
       Field.sum_product_lift_of_regular_system Field.tangent_basis_of_dual_derivations Field.specialization_of_bounded_quotients Field.independence_of_quotient_bounds
       Field.derivation_bound_of_basis_exchange Field.generator_bound_holds Field.log_jacobian_comparison_of_chain_rule Field.exchange_tree_of_column_exchange
@@ -206,13 +206,13 @@ theorem vojta_main_bounds_bundle : EffectiveHeightBounds2 importedVojtaConst :=
       ExplicitBoundsAndTwoVarietyInputs.specialised_frame_bound_of_estimates ExplicitBoundsAndTwoVarietyInputs.period_cover_of_box_estimates ExplicitBoundsAndTwoVarietyInputs.specialised_height_of_frame_bounds ExplicitBoundsAndTwoVarietyInputs.period_height_of_dual_basis_bound)
     uniform_integer_vanishing number_field_vanishing_reduction
 
-theorem vojta_bound_computable_and_effective : Computable importedVojtaConst ∧ WeightedHeightBounds.IsEffective :=
+theorem vojta_bound_computable_and_effective : Computable importedVojtaConst ∧ HeightFunctions.IsEffective :=
   imported_bound_computable computable_amplify_growth E.importedConstantZero importedBlockSize (E.AdmissibleBounds.computable_vanishing_threshold.2 _ _ E.UniformDimensionBounds.computable_of_id_and_square E.AdmissibleBounds.computable_vanishing_threshold.1)
     (E.AdmissibleBounds.computable_transfer_bound E.AdmissibleBounds.primrec_two_nat_pow E.AdmissibleBounds.computable_nat_arithmetic) vojta_main_bounds_bundle
 
 theorem vojta_base_height_bound : TangentMinorHeightBound importedVojtaConst (growthValue importedVojtaConst) := vojta_main_bounds_bundle.1
 
-theorem vojta_elimination_height_bound : WeightedHeightBounds.EliminationBound importedVojtaConst (growthValue importedVojtaConst) := vojta_main_bounds_bundle.2.1
+theorem vojta_elimination_height_bound : HeightFunctions.EliminationBound importedVojtaConst (growthValue importedVojtaConst) := vojta_main_bounds_bundle.2.1
 
 theorem vojta_unit_sum_height_bound : TupleHeightConductorBound importedVojtaConst (growthValue importedVojtaConst) := vojta_main_bounds_bundle.2.2.1
 

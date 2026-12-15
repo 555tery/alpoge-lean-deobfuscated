@@ -19,7 +19,7 @@ open Polynomial IntermediateField WeierstrassCurve.Affine
 
 noncomputable section
 
-theorem ringHom_aeval_comm {R S : Type} [CommRing R] [CommRing S] [Algebra ℚ R] [Algebra ℚ S] (f : R →+* S)
+theorem map_aeval_rat6 {R S : Type} [CommRing R] [CommRing S] [Algebra ℚ R] [Algebra ℚ S] (f : R →+* S)
     {ι : Type} (g : ι → R) (G : MvPolynomial ι ℚ) :
     f (MvPolynomial.aeval g G) = MvPolynomial.aeval (f ∘ g) G := by
   induction G using MvPolynomial.induction_on with
@@ -29,9 +29,9 @@ theorem ringHom_aeval_comm {R S : Type} [CommRing R] [CommRing S] [Algebra ℚ R
   | add p q hp hq => simp [map_add, hp, hq]
   | mul_X p n hp => simp [map_mul, hp]
 
-theorem diff_map (k : Fin 5) : D ℚ (MvPolynomial.X k) =
+theorem D_rat_X (k : Fin 5) : D ℚ (MvPolynomial.X k) =
     MvPolynomial.map (algebraMap ℤ ℚ) (D ℤ (MvPolynomial.X k)) := by
-  fin_cases k <;> simp [D, e, thetaPowerProducts, hFixedCone, lambdaVar, aVar, pVar, qVar, rVar, MvPolynomial.pderiv_X]
+  fin_cases k <;> simp [D, e, pCoordinateDerivation, aLambdaTimesLambdaSubOne, lambdaVar, aVar, pVar, qVar, rVar, MvPolynomial.pderiv_X]
 
 theorem derivation_map_int_rat (p : MvPolynomial (Fin 5) ℤ) :
     D ℚ (MvPolynomial.map (algebraMap ℤ ℚ) p) = MvPolynomial.map (algebraMap ℤ ℚ) (D ℤ p) := by
@@ -39,7 +39,7 @@ theorem derivation_map_int_rat (p : MvPolynomial (Fin 5) ℤ) :
   | C a => simp [MvPolynomial.derivation_C]
   | add p q hp hq => simp only [map_add, hp, hq]
   | mul_X p n hp =>
-    simp only [map_mul, MvPolynomial.map_X, Derivation.leibniz, smul_eq_mul, map_add, hp, diff_map n]
+    simp only [map_mul, MvPolynomial.map_X, Derivation.leibniz, smul_eq_mul, map_add, hp, D_rat_X n]
 
 theorem iterate_derivation_map_int_rat (j : ℕ) (p : MvPolynomial (Fin 5) ℤ) :
     (D ℚ)^[j] (MvPolynomial.map (algebraMap ℤ ℚ) p) =
@@ -69,16 +69,16 @@ theorem iterate_lambda_var_eq_zero (j : ℕ) : (D ℚ)^[j + 1 + 1] (MvPolynomial
 
 open Classical in
 theorem torsion_order_le_of_taylor_series {F : Type} [Field F] [NumberField F] (N M : ℕ) (relativeMass : F) (y : Fin 5 → F)
-    (hLocalHyp2 : Core.holdsAfterForwardStep y M) (hy0 : y 0 = relativeMass) (xZeroImage pNum qNum : PowerSeries F) (xImage : Fin 5 → PowerSeries F)
+    (hForwardStep2 : Core.holdsAfterForwardStep y M) (hy0 : y 0 = relativeMass) (xZeroImage firstSeries secondSeries : PowerSeries F) (xImage : Fin 5 → PowerSeries F)
     (hPhiEq7 : xZeroImage = PowerSeries.C relativeMass + PowerSeries.X)
-    (hT : (CellSide (termValue xZeroImage)).toAffine.Nonsingular (termValue pNum) (termValue qNum))
-    (hValEq : addOrderOf (Point.some _ _ hT) = N) (hPowerBound2 : 5 ≤ N)
-    (hTBound3 : ∀ i, termValue (xImage i) = isVector_sum_elim (termValue xZeroImage) (AddSubgroup.zmultiples (Point.some _ _ hT)) i)
+    (hT : (legendreCurveAt (toLaurentSeries3 xZeroImage)).toAffine.Nonsingular (toLaurentSeries3 firstSeries) (toLaurentSeries3 secondSeries))
+    (hOrderEq10 : addOrderOf (Point.some _ _ hT) = N) (hFiveLeN : 5 ≤ N)
+    (hTBound3 : ∀ i, toLaurentSeries3 (xImage i) = legendreFiveTuple (toLaurentSeries3 xZeroImage) (AddSubgroup.zmultiples (Point.some _ _ hT)) i)
     (hTSpec7 : ∀ i, xImage i = PowerSeries.mk fun j => ((Nat.factorial j : ℚ)⁻¹) •
       MvPolynomial.aeval y ((⇑(D ℤ))^[j] (MvPolynomial.X i))) :
     N ≤ 16 * M ^ 9 := by
-  let ℓ : LaurentSeries F := termValue xZeroImage
-  let affinePoint : (CellSide ℓ).toAffine.Point := Point.some _ _ hT
+  let ℓ : LaurentSeries F := toLaurentSeries3 xZeroImage
+  let affinePoint : (legendreCurveAt ℓ).toAffine.Point := Point.some _ _ hT
   have hℓ : Transcendental F ℓ := by
     rintro ⟨p, hp0, hp⟩
     apply hp0
@@ -101,34 +101,34 @@ theorem torsion_order_le_of_taylor_series {F : Type} [Field F] [NumberField F] (
     · exfalso
       have := congrArg (fun q => q.coeff 1) h
       simp at this
-  let E : IntermediateField F (LaurentSeries F) := IntermediateField.adjoin F {ℓ, termValue pNum, termValue qNum}
+  let E : IntermediateField F (LaurentSeries F) := IntermediateField.adjoin F {ℓ, toLaurentSeries3 firstSeries, toLaurentSeries3 secondSeries}
   have hEllMemE : ℓ ∈ E := IntermediateField.subset_adjoin F _ (by simp)
-  have hxE : termValue pNum ∈ E := IntermediateField.subset_adjoin F _ (by simp)
-  have hQTermMemE : termValue qNum ∈ E := IntermediateField.subset_adjoin F _ (by simp)
+  have hxE : toLaurentSeries3 firstSeries ∈ E := IntermediateField.subset_adjoin F _ (by simp)
+  have hQTermMemE : toLaurentSeries3 secondSeries ∈ E := IntermediateField.subset_adjoin F _ (by simp)
   let lE : E := ⟨ℓ, hEllMemE⟩
-  let xInE : E := ⟨termValue pNum, hxE⟩
-  let qInE : E := ⟨termValue qNum, hQTermMemE⟩
+  let xInE : E := ⟨toLaurentSeries3 firstSeries, hxE⟩
+  let qInE : E := ⟨toLaurentSeries3 secondSeries, hQTermMemE⟩
   let φ : E →+* LaurentSeries F := (E.val : E →ₐ[F] LaurentSeries F)
-  have hE : (CellSide lE).toAffine.Nonsingular xInE qInE := by
-    have := map_nonsingular (CellSide lE).toAffine (f := φ) Subtype.val_injective xInE qInE
-    rw [show (CellSide lE).toAffine.map φ = CellSide ℓ by ext <;> simp [CellSide, alpha_vanishes_on_grade_two, φ, lE]] at this
+  have hE : (legendreCurveAt lE).toAffine.Nonsingular xInE qInE := by
+    have := map_nonsingular (legendreCurveAt lE).toAffine (f := φ) Subtype.val_injective xInE qInE
+    rw [show (legendreCurveAt lE).toAffine.map φ = legendreCurveAt ℓ by ext <;> simp [legendreCurveAt, legendreA2Coeff, φ, lE]] at this
     exact this.1 hT
-  let ThetaCharacteristicBound : (CellSide lE).toAffine.Point := Point.some xInE qInE hE
+  let ThetaCharacteristicBound : (legendreCurveAt lE).toAffine.Point := Point.some xInE qInE hE
   obtain ⟨m, hinj, hMapSpec⟩ := CyclicIsogenyBounds.C.exists_injective_legendre_point_map E (LaurentSeries F) φ lE
   have hMapGenerator : m ThetaCharacteristicBound = affinePoint := by
     obtain ⟨h', e⟩ := hMapSpec xInE qInE hE
     rw [e]; rfl
   have hAddOrder : addOrderOf ThetaCharacteristicBound = N := by
-    rw [← addOrderOf_injective m hinj ThetaCharacteristicBound, hMapGenerator]; exact hValEq
+    rw [← addOrderOf_injective m hinj ThetaCharacteristicBound, hMapGenerator]; exact hOrderEq10
   have hMapZmultiples : (AddSubgroup.zmultiples ThetaCharacteristicBound).map m = AddSubgroup.zmultiples affinePoint := by
     rw [AddMonoidHom.map_zmultiples, hMapGenerator]; rfl
   haveI : Finite (AddSubgroup.zmultiples ThetaCharacteristicBound) :=
     (isOfFinAddOrder_iff_nsmul_eq_zero.2 ⟨N, by omega, hAddOrder ▸ addOrderOf_nsmul_eq_zero ThetaCharacteristicBound⟩).finite_zmultiples
-  have hMapIndexedValue : ∀ i, φ (isVector_sum_elim lE (AddSubgroup.zmultiples ThetaCharacteristicBound) i) = isVector_sum_elim ℓ (AddSubgroup.zmultiples affinePoint) i := by
+  have hMapIndexedValue : ∀ i, φ (legendreFiveTuple lE (AddSubgroup.zmultiples ThetaCharacteristicBound) i) = legendreFiveTuple ℓ (AddSubgroup.zmultiples affinePoint) i := by
     intro i
     rw [← isogenyParameters_map φ lE m hMapSpec hinj, hMapZmultiples]; rfl
   have hEllTranscendental : Transcendental F lE := fun halg => hℓ (halg.algHom E.val)
-  have hgen : IntermediateField.adjoin F ({lE, xc ThetaCharacteristicBound, CyclicIsogenyBounds.V.hInvLogMulLe ThetaCharacteristicBound} : Set E) = ⊤ := by
+  have hgen : IntermediateField.adjoin F ({lE, pointX2 ThetaCharacteristicBound, CyclicIsogenyBounds.V.hInvLogMulLe ThetaCharacteristicBound} : Set E) = ⊤ := by
     apply IntermediateField.map_injective E.val
     rw [IntermediateField.adjoin_map, ← AlgHom.fieldRange_eq_map, IntermediateField.fieldRange_val]
     simp only [Set.image_insert_eq, Set.image_singleton]
@@ -136,18 +136,18 @@ theorem torsion_order_le_of_taylor_series {F : Type} [Field F] [NumberField F] (
   haveI : CharZero E := charZero_of_injective_algebraMap (algebraMap F E).injective
   refine torsion_order_le_of_param_relations hEllTranscendental ThetaCharacteristicBound N M hAddOrder (by omega) (Point.some_ne_zero hE) hgen ?_
   intro i hi
-  obtain ⟨G, hGNonneg, hG, hGSpec⟩ := hLocalHyp2 i hi
+  obtain ⟨G, hGNonneg, hG, hGSpec⟩ := hForwardStep2 i hi
   refine ⟨G, hGNonneg, hG, ?_⟩
   apply φ.injective
-  rw [map_zero, ringHom_aeval_comm φ]
-  have hPhiCompPair : φ ∘ ![lE, isVector_sum_elim lE (AddSubgroup.zmultiples ThetaCharacteristicBound) i] =
+  rw [map_zero, map_aeval_rat6 φ]
+  have hPhiCompPair : φ ∘ ![lE, legendreFiveTuple lE (AddSubgroup.zmultiples ThetaCharacteristicBound) i] =
       (HahnSeries.ofPowerSeries ℤ F) ∘ ![xZeroImage, xImage i] := by
     funext k
     fin_cases k
     · rfl
     · simp only [Function.comp_apply, Fin.mk_one, Matrix.cons_val_one, Matrix.cons_val_zero]
       rw [hMapIndexedValue i]; exact (hTBound3 i).symm
-  rw [hPhiCompPair, ← ringHom_aeval_comm]
+  rw [hPhiCompPair, ← map_aeval_rat6]
   suffices hps : MvPolynomial.aeval ![xZeroImage, xImage i] G = 0 by rw [hps, map_zero]
   let α : FiveVarPoly ℚ →+* F := (MvPolynomial.aeval y : FiveVarPoly ℚ →ₐ[ℚ] F).toRingHom
   obtain ⟨Ψ, hΨ⟩ := (CyclicIsogenyBounds.G.taylor_hom_and_derivative (FiveVarPoly ℚ) F ((D ℚ).restrictScalars ℤ) α).1
@@ -175,7 +175,7 @@ theorem torsion_order_le_of_taylor_series {F : Type} [Field F] [NumberField F] (
     show ((Nat.factorial j : ℚ)⁻¹) • (MvPolynomial.aeval y) ((⇑(D ℚ))^[j]
       (MvPolynomial.aeval ![MvPolynomial.X 0, MvPolynomial.X i] G)) = _
     rw [hGSpec j, smul_zero]
-  rw [ringHom_aeval_comm Ψ] at hz
+  rw [map_aeval_rat6 Ψ] at hz
   rwa [show Ψ ∘ ![MvPolynomial.X 0, MvPolynomial.X i] = ![xZeroImage, xImage i] by
     funext k; fin_cases k
     · exact hPsiXZero
@@ -190,14 +190,14 @@ namespace CyclicIsogenyBounds.L
 open Polynomial IntermediateField WeierstrassCurve.Affine TaylorSeriesOrderBound
 
 theorem torsion_order_estimates : hCoordBounds := by
-  intro F _ _ _ N M relativeMass x1 yCoord h hLowerBound hLamBound hPowerBound2 hValEq hLocalHyp2
+  intro F _ _ _ N M relativeMass x1 yCoord h hLowerBound hLamBound hFiveLeN hOrderEq10 hForwardStep2
   classical
   have hU : HasGoodValuation (⊤ : ValuationSubring F) relativeMass N :=
     ⟨top_valuation_eq_one _ (mul_ne_zero two_ne_zero (Nat.cast_ne_zero.2 (by omega))), top_valuation_eq_one _ three_ne_zero,
       top_valuation_eq_one _ hLowerBound, top_valuation_eq_one _ (sub_ne_zero.2 (Ne.symm hLamBound))⟩
-  obtain ⟨⟨hTaylorData, hDA, hTaylorAux, hDegBound9⟩, hTaylorSpec⟩ := torsion_parameter_taylor_expansion F relativeMass x1 yCoord h N ⊤ hPowerBound2 hValEq hU
+  obtain ⟨⟨hTaylorData, hDA, hTaylorAux, hDegBound9⟩, hTaylorSpec⟩ := torsion_parameter_taylor_expansion F relativeMass x1 yCoord h N ⊤ hFiveLeN hOrderEq10 hU
     (ValuationSubring.mem_top x1) (ValuationSubring.mem_top yCoord)
   have H := hTaylorSpec hTaylorData hDA hTaylorAux hDegBound9
   dsimp only at H
   obtain ⟨-, hPhiEq7, hT, hTaylorCondition, hTBound3, hTSpec7⟩ := H
-  exact torsion_order_le_of_taylor_series N M relativeMass _ hLocalHyp2 rfl _ _ _ _ hPhiEq7 hT hTaylorCondition hPowerBound2 hTBound3 hTSpec7
+  exact torsion_order_le_of_taylor_series N M relativeMass _ hForwardStep2 rfl _ _ _ _ hPhiEq7 hT hTaylorCondition hFiveLeN hTBound3 hTSpec7

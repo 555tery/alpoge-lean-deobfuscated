@@ -46,7 +46,8 @@ def GeneratedWeightedFermatBound : Prop :=
         x * y = 0 ∨ (IsOfFinOrder x ∧ IsOfFinOrder y)
 
 def AbcImpliesGeneratedWeightedFermat : Prop :=
-  RadicalHeightSupportBound → ArithmeticCore.PreperiodicPoints.DiscriminantBoundOfGeneratorHeights → BoundedDegreeHeightGap → UniformAbcAt 1 → GeneratedWeightedFermatBound
+  RadicalHeightSupportBound → ArithmeticCore.PreperiodicPoints.DiscriminantBoundOfGeneratorHeights →
+      BoundedDegreeHeightGap → UniformAbcAt 1 → GeneratedWeightedFermatBound
 
 def HeightInvariantUnderExtension : Prop :=
   ∀ (K F : Type) [Field K] [NumberField K] [Field F] [NumberField F] [Algebra K F] (z : K),

@@ -17,7 +17,8 @@ namespace AuxiliaryTheory.PlanarValuation.BoostedLimit
 variable {A : Type} [Fintype A] (F : Flat)
 
 omit [Fintype A] in
-theorem scale_scale (e : Compatibility A) (a b : ℝ) : (e.scale_transfer_props a).scale_transfer_props b = e.scale_transfer_props (b * a) := by
+theorem scale_scale (e : Compatibility A) (a b : ℝ) : (e.scale_transfer_props a).scale_transfer_props b =
+    e.scale_transfer_props (b * a) := by
   simp only [Compatibility.scale_transfer_props, smul_smul, mul_assoc]
 
 omit [Fintype A] in
@@ -25,7 +26,8 @@ theorem up_zero (e : Compatibility A) : e.up 0 = e := by
   simp only [Compatibility.up, add_zero]
 
 omit [Fintype A] in
-theorem scale_up_eq_up_scale (e : Compatibility A) (c t : ℝ) : (e.up c).scale_transfer_props t = (e.scale_transfer_props t).up (t * c) := by
+theorem scale_up_eq_up_scale (e : Compatibility A) (c t : ℝ) : (e.up c).scale_transfer_props t =
+    (e.scale_transfer_props t).up (t * c) := by
   simp only [Compatibility.up, Compatibility.scale_transfer_props, mul_add]
   rfl
 
@@ -56,8 +58,10 @@ theorem pair_base_T_ne_zero (s : ℝ) {u : Compatibility A} (hu : ∃ ω, u.T ω
     (fun β _ hβ => by simp [hβ.symm]) (by simp)] at h1
   simpa using h1
 
-theorem pair_scale_eq_scale_pair (s t : ℝ) (τ u : Compatibility A) : pair2 (t * s) (τ.scale_transfer_props t) (u.scale_transfer_props t) = (pair2 s τ u).scale_transfer_props t := by
-  simp only [pair2, contract2, WeightedTensor.up, WeightedTensor.scale_transfer_props, WeightedTensor.withGeometry, Compatibility.scale_transfer_props]
+theorem pair_scale_eq_scale_pair (s t : ℝ) (τ u : Compatibility A) : pair2 (t * s) (τ.scale_transfer_props t)
+    (u.scale_transfer_props t) = (pair2 s τ u).scale_transfer_props t := by
+  simp only [pair2, contract2, WeightedTensor.up, WeightedTensor.scale_transfer_props, WeightedTensor.withGeometry,
+      Compatibility.scale_transfer_props]
   congr 1
   · funext v
     cases v with
@@ -78,15 +82,18 @@ theorem pair_up_value_eq_add (s c : ℝ) (τ u : Compatibility A) : (pair2 s (τ
   congr 1
   ring
 
-theorem self_value_scale_eq_mul (hF : F.PositivelyHomogeneous) {t : ℝ} (ht : 0 ≤ t) (τ : Compatibility A) : (τ.scale_transfer_props t).auxiliary_structure_of_components F = t * τ.auxiliary_structure_of_components F := by
+theorem self_value_scale_eq_mul (hF : F.PositivelyHomogeneous) {t : ℝ} (ht : 0 ≤ t) (τ : Compatibility A) :
+    (τ.scale_transfer_props t).auxiliary_structure_of_components F = t * τ.auxiliary_structure_of_components F := by
   have h := pair_scale_value_eq_mul F hF 0 ht τ (Compatibility.basis2 A)
   rwa [mul_zero, scale_base_eq_base] at h
 
-theorem self_value_up_eq_add (c : ℝ) (τ : Compatibility A) : (τ.up c).auxiliary_structure_of_components F = τ.auxiliary_structure_of_components F + c := pair_up_value_eq_add F 0 c τ _
+theorem self_value_up_eq_add (c : ℝ) (τ : Compatibility A) : (τ.up c).auxiliary_structure_of_components F =
+    τ.auxiliary_structure_of_components F + c := pair_up_value_eq_add F 0 c τ _
 
 theorem ex_eq_exp_value {a : WeightedTensor} (h : a.T ≠ 0) (G : ℝ) : a.ex F G = Real.exp (a.eval3 F / G) := by simp [WeightedTensor.ex, h]
 
-theorem pair_base_base_value_zero [Nonempty A] {s : ℝ} (hs : 0 ≤ s) : (pair2 s (Compatibility.basis2 A) (Compatibility.basis2 A)).eval3 F = 0 := by
+theorem pair_base_base_value_zero [Nonempty A] {s : ℝ} (hs : 0 ≤ s) : (pair2 s (Compatibility.basis2 A)
+    (Compatibility.basis2 A)).eval3 F = 0 := by
   have h := ex_identity_pair_eq_one (A := A) F hs 1
   rwa [ex_eq_exp_value F (pair_base_T_ne_zero s exists_identity_tensor_ne_zero), div_one, Real.exp_eq_one_iff] at h
 
@@ -96,7 +103,8 @@ theorem pair_value_le_base_add_self (s : ℝ) {τ u : Compatibility A} (h : (pai
   have cut := WeightedTensor.Reaches.value_le F (pair_reaches_product_zero_shift s τ u) h
   rwa [WeightedTensor.value_mul F (pair_base_T_ne_zero s hu) (by exact hτ), WeightedTensor.value_shift F _ hτ] at cut
 
-theorem eval_with_geometry_convex (a : WeightedTensor) (h : a.T ≠ 0) (y y' : a.V → EuclideanPlane) (w w' : ∀ v, a.X v → ℝ) (c c' : ℝ) {θ : ℝ}
+theorem eval_with_geometry_convex (a : WeightedTensor) (h : a.T ≠ 0) (y y' : a.V → EuclideanPlane) (w w' : ∀ v,
+    a.X v → ℝ) (c c' : ℝ) {θ : ℝ}
     (hθ : θ ∈ Set.Icc (0 : ℝ) 1) :
     (a.withGeometry ((1 - θ) • y + θ • y') ((1 - θ) • w + θ • w') ((1 - θ) * c + θ * c')).eval3 F ≤
       (1 - θ) * (a.withGeometry y w c).eval3 F + θ * (a.withGeometry y' w' c').eval3 F := by
@@ -109,8 +117,10 @@ theorem pair_value_convex_in_scale {τ u : Compatibility A} (h : (pair2 0 τ u).
     (hθ : θ ∈ Set.Icc (0 : ℝ) 1) :
     (pair2 ((1 - θ) * s + θ * s') τ (u.scale_transfer_props ((1 - θ) * a + θ * a'))).eval3 F ≤
       (1 - θ) * (pair2 s τ (u.scale_transfer_props a)).eval3 F + θ * (pair2 s' τ (u.scale_transfer_props a')).eval3 F := by
-  refine le_of_eq_of_le ?_ (eval_with_geometry_convex F (pair2 0 τ u) h (pair2 s τ (u.scale_transfer_props a)).y (pair2 s' τ (u.scale_transfer_props a')).y
-    (pair2 s τ (u.scale_transfer_props a)).wt (pair2 s' τ (u.scale_transfer_props a')).wt (pair2 s τ (u.scale_transfer_props a)).w0 (pair2 s' τ (u.scale_transfer_props a')).w0 hθ)
+  refine le_of_eq_of_le ?_ (eval_with_geometry_convex F (pair2 0 τ u) h (pair2 s τ (u.scale_transfer_props a)).y
+      (pair2 s' τ (u.scale_transfer_props a')).y
+    (pair2 s τ (u.scale_transfer_props a)).wt (pair2 s' τ (u.scale_transfer_props a')).wt (pair2 s τ
+        (u.scale_transfer_props a)).w0 (pair2 s' τ (u.scale_transfer_props a')).w0 hθ)
   congr 1
   simp only [pair2, contract2, WeightedTensor.up, WeightedTensor.withGeometry, Compatibility.scale_transfer_props]
   congr 1

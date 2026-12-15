@@ -11,7 +11,7 @@ public import P.Vojta.L.LogarithmicFrameExchangeTree
 
 noncomputable section
 namespace ArithmeticCore.V.Vojta.Field
-open ArithmeticCore.V.FrameSpecialization
+open ArithmeticCore.V.Derivations2
 open Fintype (card)
 
 private theorem card_option_prod_fin_le (B : Type) [Fintype B] (s : ℕ) :

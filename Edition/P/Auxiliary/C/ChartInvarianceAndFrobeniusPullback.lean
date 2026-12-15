@@ -92,7 +92,8 @@ private theorem chartValue_le_of_row_smul (𝔟 : SaturatedFamily M) {g g' : Mat
   rw [e]
   exact chartValue_mul_triangular_le 𝔟 hg hu hd q hX
 
-theorem SaturatedFamily.chartValue_eq_of_row_smul (𝔟 : SaturatedFamily M) {g g' : Matrix (Fin 2) (Fin 2) K} (hg : g.det ≠ 0) (hg' : g'.det ≠ 0)
+theorem SaturatedFamily.chartValue_eq_of_row_smul (𝔟 : SaturatedFamily M) {g g' : Matrix (Fin 2) (Fin 2) K} (hg :
+    g.det ≠ 0) (hg' : g'.det ≠ 0)
     {a : K} (h : g' 0 = a • g 0) (q : ℕ) {X : ℕ → M.Sub Unit} (hX : Monotone X) :
     𝔟.jetIntersectionDim g' q X = 𝔟.jetIntersectionDim g q X := by
   have ha : a ≠ 0 := by
@@ -102,15 +103,19 @@ theorem SaturatedFamily.chartValue_eq_of_row_smul (𝔟 : SaturatedFamily M) {g 
     (chartValue_le_of_row_smul 𝔟 hg' hg (a := a⁻¹) (by rw [h, inv_smul_smul₀ ha]) q hX)
 end ExcessPairs
 
-theorem hom_app_sigmaTensor {N : FiniteRankModel.{0} K} (φ : M.toSubmoduleModel.Hom N.toSubmoduleModel) {J : Type} [Fintype J] (A : J → M.Sub Unit) :
+theorem hom_app_sigmaTensor {N : FiniteRankModel.{0} K} (φ : M.toSubmoduleModel.Hom N.toSubmoduleModel) {J :
+    Type} [Fintype J] (A : J → M.Sub Unit) :
     φ.app J (productSub A) = productSub (M := N) fun j => φ.app Unit (A j) := by
   simp only [productSub, ← Finset.inf_univ_eq_iInf, φ.app_finset_inf]
   exact congrArg _ (funext fun j => φ.comapComm _ _)
 
-theorem SaturatedFamily.chartValue_map_of_preservesDim (𝔟 : SaturatedFamily M) {N : FiniteRankModel.{0} K} (φ : M.toSubmoduleModel.Hom N.toSubmoduleModel)
-    (hφ : ∀ A : M.Sub Unit, FiniteRankModel.size2 (M := N) (φ.app Unit A) = FiniteRankModel.size2 A) (g : Matrix (Fin 2) (Fin 2) K) (q : ℕ)
+theorem SaturatedFamily.chartValue_map_of_preservesDim (𝔟 : SaturatedFamily M) {N : FiniteRankModel.{0} K} (φ :
+    M.toSubmoduleModel.Hom N.toSubmoduleModel)
+    (hφ : ∀ A : M.Sub Unit, FiniteRankModel.size2 (M := N) (φ.app Unit A) = FiniteRankModel.size2 A) (g :
+        Matrix (Fin 2) (Fin 2) K) (q : ℕ)
     (X : ℕ → M.Sub Unit) : (𝔟.hom φ).jetIntersectionDim g q (fun i => φ.app Unit (X i)) = 𝔟.jetIntersectionDim g q X := by
-  rw [SaturatedFamily.jetIntersectionDim, SaturatedFamily.jetIntersectionDim, 𝔟.jets_hom φ hφ, ← hom_app_sigmaTensor φ fun i : Fin q => X i, ← φ.app_inf, dim_app_eq φ hφ]
+  rw [SaturatedFamily.jetIntersectionDim, SaturatedFamily.jetIntersectionDim, 𝔟.jets_hom φ hφ,
+      ← hom_app_sigmaTensor φ fun i : Fin q => X i, ← φ.app_inf, dim_app_eq φ hφ]
 
 private theorem mul_add_residue_lt {p m : ℕ} (j : Fin m) (r : Fin p) : p * j + r < p * m :=
   (Nat.add_lt_add_left r.2 _).trans_le (Nat.mul_le_mul_left p j.2)
@@ -131,7 +136,8 @@ private theorem mem_pull_mul_iff {p m : ℕ} (a : StructuralData M) (x : Fin (p 
       fun j i hi => by rw [ht, ite_eq_right fun e => hi (Fin.ext e)]]
   exact cast _ count _ fun _ _ => rfl
 
-theorem SaturatedFamily.chartValue_pull_eq_sum (𝔟 : SaturatedFamily M) (Λ : FrobeniusData K) (s : OnePoint K) (m : ℕ) (X : ℕ → M.Sub Unit) :
+theorem SaturatedFamily.chartValue_pull_eq_sum (𝔟 : SaturatedFamily M) (Λ : FrobeniusData K) (s : OnePoint K)
+    (m : ℕ) (X : ℕ → M.Sub Unit) :
     (𝔟.pull Λ).jetIntersectionDim (chartMatrix s) (Λ.q * m) X =
       ∑ r : Fin Λ.q, 𝔟.jetIntersectionDim (chartMatrix (Λ.up 1 s)) m fun j => X (Λ.q * j + r) := by
   let e : Fin m × Fin Λ.q ≃ Fin (Λ.q * m) := finProdFinEquiv.trans (finCongr (mul_comm _ _))

@@ -14,7 +14,8 @@ import P.CoordinateModels.Z.ZetaEmbeddingsOfLevelLattices
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithBounds
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+    AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
 
 structure PrimeFrameData {A : ArithmeticModel} (d : DegreeTheory A) (n : ℕ) where
   degreeEstimateConstant : ℝ
@@ -64,7 +65,8 @@ structure PrimeFrameData {A : ArithmeticModel} (d : DegreeTheory A) (n : ℕ) wh
 namespace PrimeFrameData
 variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimeFrameData d n)
 
-def IsBoundedFiniteIntegerStep (y : A.M.F) : Prop := A.isFiniteBasic y ∧ LocalModels.IsIntegerStep y S.quarterRootScale ∧ d.D y ≤ S.cutoffAt
+def IsBoundedFiniteIntegerStep (y : A.M.F) : Prop := A.isFiniteBasic y ∧ LocalModels.IsIntegerStep y S.quarterRootScale ∧
+    d.D y ≤ S.cutoffAt
 
 def degreeErrorBudget : ℝ := 4 * (S.cutoffAt + S.degreeEstimateConstant * (S.quarterRootScale : ℝ) ^ 2) / S.η
 

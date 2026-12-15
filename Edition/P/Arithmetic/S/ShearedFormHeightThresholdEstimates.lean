@@ -7,7 +7,7 @@ form.
 import P.Arithmetic.S.ShearedRelationDataSpecifications
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget
 open NumberField Module ArithmeticCore.HeightElimination ArithmeticCore.F
 open AuxiliaryTheory.CoordinateModels.PrimeFactorGroups (ex)
 
@@ -104,7 +104,7 @@ theorem sheared_num_den_value_log_house_bounds (hPartition4 : HomogeneousEvalLog
     have routing_lower_bound : 0 ≤ Real.log ((q : ℝ) + 1) := Real.log_nonneg (by linarith)
     have := mul_nonneg (Nat.cast_nonneg q : (0 : ℝ) ≤ q) l1
     linarith
-  have h0 := hPartition4 F q (R.tripleForm G) _ R.num R.den hR.of_le_const_level hB' hR.coeff
+  have h0 := hPartition4 F q (R.tripleForm G) _ R.num R.den hR.baseData20 hB' hR.coeff
   have hmax : max (logHouse R.num) (logHouse R.den) ≤ 2 * h := max_le hnum hden
   have l1 : Real.log (2 * ((d : ℝ) + q + 1)) ≤ 2 * ((d : ℝ) + q + 1) := by
     have := Real.log_le_sub_one_of_pos (by positivity : (0 : ℝ) < 2 * ((d : ℝ) + q + 1))
@@ -145,8 +145,8 @@ theorem sheared_size_bounds_of_logHouse : IndeterminateBoundsFromEvalAndSize := 
       nlinarith
     linarith
   have hV0 : 0 ≤ logHouse (R.value2 G) := (hHC F (R.value2 G) 1).2.2.2.1
-  have hNBound : 0 ≤ logNorm2 (R.value2 G) := ((hHC F (R.value2 G) 1).2.2.2.2.2.1 hR.value_ne_zero_iff_isUnitAt2).1
-  have hEvalMem : logNorm2 (R.value2 G) ≤ d * logHouse (R.value2 G) := ((hHC F (R.value2 G) 1).2.2.2.2.2.1 hR.value_ne_zero_iff_isUnitAt2).2
+  have hNBound : 0 ≤ logNorm2 (R.value2 G) := ((hHC F (R.value2 G) 1).2.2.2.2.2.1 hR.ySpec).1
+  have hEvalMem : logNorm2 (R.value2 G) ≤ d * logHouse (R.value2 G) := ((hHC F (R.value2 G) 1).2.2.2.2.2.1 hR.ySpec).2
   have hr0 : (0 : ℝ) < r := by linarith
   have hMapAux : logHouse R.beta ≤ (2 * q + 2) * h := by
     have h1 : logHouse R.beta ≤ (logHouse (R.value2 G) - logNorm2 (R.value2 G) / d) / r + d * L := hR.betaLogLe2
@@ -169,25 +169,25 @@ theorem sheared_size_bounds_of_logHouse : IndeterminateBoundsFromEvalAndSize := 
   have hZetaHeight : logHouse R.zeta ≤ (1 + ((d : ℝ) - 1) * (2 * q + 2)) * h := by
     have h1 := (hHC F R.zeta R.beta).2.2.2.2.1 hBetaNe3
     rw [hR.controlled_approx_of_same_point, ((hHC F 0 0).2.2.2.2.2.2.2 _).1, integerLogHeight_of_ne_zero hR.nonzero3.1] at h1
-    have h2 : Real.log |(R.scaleInt : ℝ)| ≤ d * L := hR.approx_self
+    have h2 : Real.log |(R.scaleInt : ℝ)| ≤ d * L := hR.hLogScaleLe
     have h3 := mul_le_mul_of_nonneg_left hMapAux hdNonneg
     linarith
   have hP : (∏ j, R.part j ^ ex r j) ≠ 0 := by
     intro h0
     have e := hR.split
     rw [h0, zero_mul] at e
-    exact mul_ne_zero (Int.cast_ne_zero.mpr hR.nonzero3.2.1) hR.value_ne_zero_iff_isUnitAt2 e
+    exact mul_ne_zero (Int.cast_ne_zero.mpr hR.nonzero3.2.1) hR.ySpec e
   have hPs : logHouse (∏ j, R.part j ^ ex r j) ≤ (2 * q + 2) * h := by
     have h1 : logHouse (∏ j, R.part j ^ ex r j) ≤ logHouse (R.value2 G) + (r : ℝ) ^ 4 * L :=
       hR.monomialBound _ (fun _ => le_rfl)
     linarith
   have hRest : logHouse R.combined_hypotheses ≤ (d * (2 * q + 2)) * h := by
     have h1 := (hHC F R.combined_hypotheses _).2.2.2.2.1 hP
-    rw [show R.combined_hypotheses * ∏ j, R.part j ^ ex r j = R.splitGapErrorBound * R.value2 G by
+    rw [show R.combined_hypotheses * ∏ j, R.part j ^ ex r j = R.intCoeff2 * R.value2 G by
       rw [mul_comm]; exact hR.split.symm] at h1
-    have h2 := (hHC F (R.splitGapErrorBound : 𝓞 F) (R.value2 G)).1
+    have h2 := (hHC F (R.intCoeff2 : 𝓞 F) (R.value2 G)).1
     rw [((hHC F 0 0).2.2.2.2.2.2.2 _).1, integerLogHeight_of_ne_zero hR.nonzero3.2.1] at h2
-    have h3 : Real.log |(R.splitGapErrorBound : ℝ)| ≤ (r : ℝ) ^ 4 * d * L := hR.absLogLe
+    have h3 : Real.log |(R.intCoeff2 : ℝ)| ≤ (r : ℝ) ^ 4 * d * L := hR.absLogLe
     have h5 := mul_le_mul_of_nonneg_left hPs hdNonneg
     linarith
   have hSlice : ∀ j, logHouse (R.part j) ≤ (2 * q + 2) * h := by
@@ -221,7 +221,7 @@ theorem sheared_size_bounds_of_logHouse : IndeterminateBoundsFromEvalAndSize := 
     have e : R.bezoutSecond * R.den = R.denInt + -(R.bezoutFirst * R.num) := by
       rw [← hR.exists_bounded_integral_representative]
       ring
-    have h1 := (hHC F R.bezoutSecond R.den).2.2.2.2.1 hR.hDenNeZero2
+    have h1 := (hHC F R.bezoutSecond R.den).2.2.2.2.1 hR.hDenom6
     rw [e] at h1
     have h2 := (hHC F (R.denInt : 𝓞 F) (-(R.bezoutFirst * R.num))).2.1
     rw [(hHC F (R.bezoutFirst * R.num) 0).2.2.1, ((hHC F 0 0).2.2.2.2.2.2.2 _).1,
@@ -255,4 +255,4 @@ theorem sheared_size_bounds_of_logHouse : IndeterminateBoundsFromEvalAndSize := 
     · exact bound _ _ hHeightTop (by nlinarith only [hqAux, hqBound, hK0, hQPos3, hdR])
   · exact bound _ _ (hSlice j) (by nlinarith only [hqAux, hqBound, hK0, hQPos3, hdR])
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Gadget

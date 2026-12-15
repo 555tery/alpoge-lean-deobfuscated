@@ -9,7 +9,7 @@ public import P.Arithmetic.S.SpecializationViaFunctionalGraphs
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 open ArithmeticCore.UniformSelection.Core MvPolynomial FunctionalGraphs
 
 private theorem small_rename_inr_of_le {ι : Type} {X b n : ℕ} (hX : 2 ≤ X) (hb : b ≤ n) {P : MvPolynomial ι ℤ}
@@ -109,8 +109,8 @@ theorem bounded_model_of_tree_presentation : ModelConstructionExists := by
     twistedBlock := fun β => treeAuxIndex β 2
     monic := ⟨(minpoly.monic (integralClosure.isIntegral _)).map _,
       fun _ => (minpoly.monic (integralClosure.isIntegral _)).map _⟩
-    hRankLe3 := fun β => (Finset.card_le_univ _).trans (Fintype.card_fin s).le
-    rkRoot := by simp [𝒯.eval_specialized_root_eq_zero]
+    rank_le_s := fun β => (Finset.card_le_univ _).trans (Fintype.card_fin s).le
+    base_eq := by simp [𝒯.eval_specialized_root_eq_zero]
     step := fun β hβ => ?_ }, ⟨small_rename_inr_of_le hX h₂ R.small.1, small_univariate_rename_inr_of_le hX h₂ R.small.2.2.1,
       fun φ => ⟨small_univariate_rename_inr_of_le hX h₂ (R.small.2.2.2 φ).1, small_univariate_rename_inr_of_le hX h₂ (R.small.2.2.2 φ).2⟩,
       fun β => small_rename_inr_of_le hX h₁ (𝒯.det_ne_zero2 β).2⟩, ?_, rfl, rfl, fun _ => rfl, fun _ => rfl, rfl, rfl⟩
@@ -127,4 +127,4 @@ theorem bounded_model_of_tree_presentation : ModelConstructionExists := by
     obtain ⟨one_le_I_two, alpha_add_three_le_two_pow_I_two, one_le_second_constant, scaled_second_constant_le_aux⟩ := transfer_frame_slot_identities 𝒯 h0 hΓ hT hWitness
     exact ⟨c1, fun φ => ⟨one_le_I_two φ, c2 φ⟩, alpha_add_three_le_two_pow_I_two, one_le_second_constant, fun β hβ => scaled_second_constant_le_aux β hβ _ rfl fun _ => rfl⟩
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

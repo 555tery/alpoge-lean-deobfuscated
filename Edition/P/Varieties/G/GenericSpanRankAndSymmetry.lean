@@ -9,10 +9,10 @@ set_option autoImplicit false
 
 open MvPolynomial
 
-namespace ProjectiveVarieties2.ValuationExtensionsAndNorms
+namespace ProjectiveVarieties2.Determinants
 variable {A E σ : Type} [CommRing A] [IsDomain A] [Field E] [Algebra A E] [IsFractionRing A E]
 
-theorem linear_independent_of_cover {κ : Type} [Fintype κ] (G : κ → MvPolynomial σ A) (h : LinearIndependent E fun i => map (algebraMap A E) (G i)) :
+theorem exists_nonzero_preserving_linearIndependent {κ : Type} [Fintype κ] (G : κ → MvPolynomial σ A) (h : LinearIndependent E fun i => map (algebraMap A E) (G i)) :
     ∃ u : A, u ≠ 0 ∧ ∀ (L : Type) [Field L] (φ : A →+* L), φ u ≠ 0 → LinearIndependent L fun i => map φ (G i) := by
   classical
   have top := (span_flip_eq_top_iff_linearIndependent (F := E) (f := fun i α => algebraMap A E ((G i).coeff α))).2
@@ -42,21 +42,21 @@ theorem linear_independent_of_cover {κ : Type} [Fintype κ] (G : κ → MvPolyn
   rw [map_prod, Finset.prod_ne_zero_iff] at u0
   simpa [e, apply_ite φ, u0 i (Finset.mem_univ _)] using b
 
-theorem exists_basis_rank_le_card_sq (E : Type) [Field E] [Algebra A E] [IsFractionRing A E] {J : Type} [Finite J] (G : J → MvPolynomial σ A) :
+theorem exists_nonzero_finrank_span_le (E : Type) [Field E] [Algebra A E] [IsFractionRing A E] {J : Type} [Finite J] (G : J → MvPolynomial σ A) :
     ∃ u : A, u ≠ 0 ∧ ∀ (L : Type) [Field L] (φ : A →+* L), φ u ≠ 0 →
       Module.finrank E (Submodule.span E (Set.range fun j => map (algebraMap A E) (G j))) ≤
         Module.finrank L (Submodule.span L (Set.range fun j => map φ (G j))) := by
   obtain ⟨κ, a, i, e, h⟩ := exists_linearIndependent' E fun j => map (algebraMap A E) (G j)
   have := Finite.of_injective a i
   have := Fintype.ofFinite κ
-  obtain ⟨u, u0, hu⟩ := linear_independent_of_cover (G ∘ a) h
+  obtain ⟨u, u0, hu⟩ := exists_nonzero_preserving_linearIndependent (G ∘ a) h
   refine ⟨u, u0, fun L _ φ h0 => ?_⟩
   have := Module.Finite.span_of_finite L (Set.finite_range fun j => map φ (G j))
   rw [← e, finrank_span_eq_card h, ← finrank_span_eq_card (hu L φ h0)]
   exact Submodule.finrank_mono (Submodule.span_mono (Set.range_comp_subset_range a fun j => map φ (G j)))
 
 omit [IsDomain A] in
-theorem blockAlternation [Nontrivial A] {ι : Type} (F : MvPolynomial σ A) (e : ι → σ → σ) (s : ι → ℤˣ) : ∃ u : A, u ≠ 0 ∧ ∀ (L : Type) [Field L] (φ : A →+* L), φ u ≠ 0 →
+theorem exists_nonzero_symmetry_specialization [Nontrivial A] {ι : Type} (F : MvPolynomial σ A) (e : ι → σ → σ) (s : ι → ℤˣ) : ∃ u : A, u ≠ 0 ∧ ∀ (L : Type) [Field L] (φ : A →+* L), φ u ≠ 0 →
     (∀ i, rename (e i) (map φ F) = s i • map φ F) → ∀ (L' : Type) [Field L'] (ψ : A →+* L') i, rename (e i) (map ψ F) = s i • map ψ F := by
   by_cases h : ∀ i, rename (e i) F = s i • F
   · exact ⟨1, one_ne_zero, fun _ _ _ _ _ _ _ ψ i => by rw [← map_rename, h, Units.smul_def, Units.smul_def, map_zsmul]⟩
@@ -66,4 +66,4 @@ theorem blockAlternation [Nontrivial A] {ι : Type} (F : MvPolynomial σ A) (e :
   rw [← coeff_map, map_sub, map_rename, h, Units.smul_def, Units.smul_def, map_zsmul, sub_self]
   rfl
 
-end ProjectiveVarieties2.ValuationExtensionsAndNorms
+end ProjectiveVarieties2.Determinants

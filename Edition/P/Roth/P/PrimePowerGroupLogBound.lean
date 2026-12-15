@@ -52,7 +52,8 @@ theorem prime_power_group_log_bound : primePowerGroupLogBound := by
     unfold coprimePartOfValue
     exact mem_prime_factors_prod_prime_pow (fun q hq => Nat.prime_of_mem_primeFactors (hSuppSub hq))
       (fun q hq => Nat.one_le_iff_ne_zero.mp (one_le_factorization_of_prime_factor (hSuppSub hq))) l
-  have parallelLineFiber : Real.log (coprimePartOfValue a₀ y m) = ∑ l ∈ m.natAbs.primeFactors.filter (fun l => ¬ l ∣ leadingCofactorOfY a₀ y m),
+  have parallelLineFiber : Real.log (coprimePartOfValue a₀ y m) = ∑ l ∈ m.natAbs.primeFactors.filter (fun l =>
+      ¬ l ∣ leadingCofactorOfY a₀ y m),
       (m.natAbs.factorization l : ℝ) * Real.log l := by
     unfold coprimePartOfValue
     exact log_prod_pow_nat (fun q hq => (Nat.prime_of_mem_primeFactors (hSuppSub hq)).ne_zero) _

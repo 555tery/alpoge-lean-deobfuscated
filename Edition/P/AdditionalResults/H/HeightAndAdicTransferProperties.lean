@@ -61,15 +61,15 @@ def AdicAbsoluteValueProperties : Prop :=
 
 def AdicFinitePlaceInjection : Prop :=
   ∀ (F : Type) [Field F] [NumberField F],
-    ∃ hSumMul2 : HeightOneSpectrum (𝓞 F) → FinitePlace F, Function.Injective hSumMul2 ∧
-      ∀ (w : HeightOneSpectrum (𝓞 F)) (x : F), hSumMul2 w x = Core.adicAbs2 w x
+    ∃ hInput30 : HeightOneSpectrum (𝓞 F) → FinitePlace F, Function.Injective hInput30 ∧
+      ∀ (w : HeightOneSpectrum (𝓞 F)) (x : F), hInput30 w x = Core.adicAbs2 w x
 
-def ExistsBelowPlace : Prop :=
+def ExistsPlaceBelow : Prop :=
   ∀ (E F : Type) [Field E] [Field F] [NumberField E] [NumberField F] (φ : E →+* F)
     (w : HeightOneSpectrum (𝓞 F)), ∃ (w0 : HeightOneSpectrum (𝓞 E)) (c : ℕ), 0 < c ∧
       ∀ x : E, Core.adicAbs2 w (φ x) = Core.adicAbs2 w0 x ^ c
 
-def ExistsAbovePlace : Prop :=
+def ExistsPlaceAbove : Prop :=
   ∀ (E F : Type) [Field E] [Field F] [NumberField E] [NumberField F] (φ : E →+* F)
     (v : HeightOneSpectrum (𝓞 E)), ∃ (w : HeightOneSpectrum (𝓞 F)) (c : ℕ), 0 < c ∧
       ∀ x : E, Core.adicAbs2 w (φ x) = Core.adicAbs2 v x ^ c
@@ -78,11 +78,11 @@ def CompatibleAdditiveValuations : Prop :=
   ∀ (E F : Type) [Field E] [Field F] [NumberField E] [NumberField F] (φ : E →+* F)
     (v : HeightOneSpectrum (𝓞 E)) (w : HeightOneSpectrum (𝓞 F)) (c : ℕ), 0 < c →
     (∀ x : E, Core.adicAbs2 w (φ x) = Core.adicAbs2 v x ^ c) →
-    ∃ (va : AddValuation E (WithTop ℤ)) (haMem2 : AddValuation F (WithTop ℤ)) (e : ℕ), 0 < e ∧
-      (∀ x : E, haMem2 (φ x) = e • va x) ∧
+    ∃ (va : AddValuation E (WithTop ℤ)) (valF : AddValuation F (WithTop ℤ)) (e : ℕ), 0 < e ∧
+      (∀ x : E, valF (φ x) = e • va x) ∧
       (∀ (x : E) (k : ℤ), va x = (k : WithTop ℤ) →
         Core.adicAbs2 v x = (Ideal.absNorm v.asIdeal : ℝ) ^ (-k)) ∧
-      (∀ (x : F) (k : ℤ), haMem2 x = (k : WithTop ℤ) →
+      (∀ (x : F) (k : ℤ), valF x = (k : WithTop ℤ) →
         Core.adicAbs2 w x = (Ideal.absNorm w.asIdeal : ℝ) ^ (-k))
 
 def PrimeIdealLogNormSumBound : Prop :=
@@ -105,8 +105,8 @@ def WittHenselDescent : Prop :=
   ∀ (E F : Type) [Field E] [Field F] [NumberField E] [NumberField F] (φ : E →+* F)
     (w : HeightOneSpectrum (𝓞 F)) (w0 : HeightOneSpectrum (𝓞 E)) (c : ℕ), 0 < c →
     (∀ x : E, Core.adicAbs2 w (φ x) = Core.adicAbs2 w0 x ^ c) →
-    ∀ (y q : Fin 5 → E) (T : ℕ), Core.WittConstruction w (fun i => φ (y i)) (fun i => φ (q i)) T →
-      Core.WittConstruction w0 y q T
+    ∀ (y q : Fin 5 → E) (T : ℕ), Core.TaylorCongruence w (fun i => φ (y i)) (fun i => φ (q i)) T →
+      Core.TaylorCongruence w0 y q T
 
 def CoordinateConditionsEmbeddingIff : Prop :=
   ∀ (E F : Type) [Field E] [Field F] [NumberField E] [NumberField F] (φ : E →+* F)

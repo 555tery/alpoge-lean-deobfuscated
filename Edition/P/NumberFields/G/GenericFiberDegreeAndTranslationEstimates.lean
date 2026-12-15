@@ -15,7 +15,8 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+    ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 namespace IntegralSupportDataExist
 
@@ -76,7 +77,8 @@ open scoped NNReal BigOperators
 noncomputable section
 
 namespace ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates AuxiliaryTheory.LocalModels
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+    ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates AuxiliaryTheory.LocalModels
 
 namespace GenericFiberDegreeSum
 
@@ -86,7 +88,8 @@ theorem mem_unit_interval_iff_ceil_eq {R j : ℕ} {a : ℝ} : a ∈ Set.Ioc ((R 
   push_cast
   rfl
 
-theorem generic_fiber_index_eq_indicator_sum (A : LocalExpansionData) {k : ℕ} (E : A.B.IntegralSupportData k) {p : A.F × A.F} (hp : E.IsAdapted p) (a : ℝ) :
+theorem generic_fiber_index_eq_indicator_sum (A : LocalExpansionData) {k : ℕ} (E : A.B.IntegralSupportData k)
+    {p : A.F × A.F} (hp : E.IsAdapted p) (a : ℝ) :
     A.indexWeight ((E.eval2 p).step a) = ∑ j ∈ Finset.range (2 * E.degree2),
       (Set.Ioc ((E.degree2 : ℝ) - j - 1) (E.degree2 - j)).indicator
         (fun _ => A.indexWeight ((E.product_le_sections (j + 1)).map (evalRow p (j + 1)))) a := by
@@ -146,7 +149,8 @@ section
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates
-open AuxiliaryTheory NumberField ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates AuxiliaryTheory.LocalModels Polynomial
+open AuxiliaryTheory NumberField ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+    AuxiliaryTheory.LocalModels Polynomial
 
 namespace TranslatedEvaluationDegreeBound
 
@@ -241,7 +245,8 @@ theorem translated_evaluation_degree_bound : TranslatedEvaluationDegreeBound := 
   have hAdditionEstimate : ((shearedSections E s (e + 1)).map (equivMatrix A.F (finSuccEquivUnitSum e))).map
       (intMatrixCast A.F (projLeft Unit (Fin e))) =
       (E.product_le_sections (e + 1)).map (evalRow ((s : A.F), 1) (e + 1)) := by
-    rw [shearedSections, hσ, SubmoduleModel.Sub.map_map2, SubmoduleModel.Sub.map_map2, proj_left_mul_split_eq_eval_row, evalRow_mul_symPowMatrix]
+    rw [shearedSections, hσ, SubmoduleModel.Sub.map_map2, SubmoduleModel.Sub.map_map2, proj_left_mul_split_eq_eval_row,
+        evalRow_mul_symPowMatrix]
     simp [shearMatrix4]
   have hoff : E.IsAdapted (-(s : A.F), -1) := by
     refine ⟨fun h => by simpa using congrArg Prod.snd h, fun v => ?_⟩
@@ -252,11 +257,13 @@ theorem translated_evaluation_degree_bound : TranslatedEvaluationDegreeBound := 
   have hFlat3 : ((shearedSections E s (e + 1)).map (equivMatrix A.F (finSuccEquivUnitSum e))).comap2
       (intMatrixCast A.F (inclRight Unit (Fin e))) =
       shearedSections E s e := by
-    rw [SubmoduleModel.Sub.map_eq_comap_of_inverse (split_matrix_mul_split_symm e) (split_symm_matrix_mul_split e), SubmoduleModel.Sub.comap_comap2,
+    rw [SubmoduleModel.Sub.map_eq_comap_of_inverse (split_matrix_mul_split_symm e) (split_symm_matrix_mul_split e),
+        SubmoduleModel.Sub.comap_comap2,
       split_symm_mul_incl_right_eq_shift, shearedSections, shearedSections, hσ, hσ,
       SubmoduleModel.Sub.map_eq_comap_of_inverse (sym_pow_translation_mul_neg _ _) (sym_pow_neg_translation_mul_pos _ _),
       SubmoduleModel.Sub.map_eq_comap_of_inverse (sym_pow_translation_mul_neg _ _) (sym_pow_neg_translation_mul_pos _ _),
-      SubmoduleModel.Sub.comap_comap2, symPowMatrix_mul_shiftMatrix, ← SubmoduleModel.Sub.comap_comap2, LocalModels.Data2.sections_comap_linear _ hoff]
+      SubmoduleModel.Sub.comap_comap2, symPowMatrix_mul_shiftMatrix, ← SubmoduleModel.Sub.comap_comap2,
+          LocalModels.Data2.sections_comap_linear _ hoff]
   have hcard : ((Fintype.card (Unit ⊕ Fin e) : ℕ) : ℝ) = e + 1 := by simp [add_comm]
   rw [hTailBound, hAdditionEstimate, hFlat3, hcard] at hCut
   unfold LocalExpansionData.indexWeight
@@ -273,7 +280,8 @@ section
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates
-open AuxiliaryTheory NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates AuxiliaryTheory.LocalModels
+open AuxiliaryTheory NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+    AuxiliaryTheory.LocalModels
 
 namespace SymPowTranslationDegreeBound
 
@@ -332,7 +340,8 @@ end SymPowTranslationDegreeBound
 theorem sym_pow_translation_degree_bound : SymPowTranslationDegreeBound := by
   intro A s e S hS
   have h := A.dg.injectiveMulVecBound (symPowMatrix (shearMatrix4 s) e) S (e * (Real.log 2 + logHouse s)) hS
-    (SymPowTranslationDegreeBound.sym_pow_translation_mul_vec_injective s e) (SymPowTranslationDegreeBound.log_house_sym_pow_translation_le s e)
+    (SymPowTranslationDegreeBound.sym_pow_translation_mul_vec_injective s e)
+        (SymPowTranslationDegreeBound.log_house_sym_pow_translation_le s e)
   rwa [Fintype.card_fin] at h
 
 end ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates
@@ -368,7 +377,8 @@ theorem evaluation_graph_degree_bound : EvaluationGraphDegreeBound := by
   intro A ι κ _ _ _ _ t Λ hΛ
   set X := SupportReduction.evalGraphClosure (intMatrixCast A.F t) Λ
   have hX : A.B.toEquivariantModel.Generated X :=
-    SubmoduleModel.Generated.inf (SubmoduleModel.Generated.blockSum (SubmoduleModel.Generated.top ι) hΛ) (SubmoduleModel.Generated.comap _ (SubmoduleModel.Generated.bot κ))
+    SubmoduleModel.Generated.inf (SubmoduleModel.Generated.blockSum (SubmoduleModel.Generated.top ι) hΛ)
+        (SubmoduleModel.Generated.comap _ (SubmoduleModel.Generated.bot κ))
   have cut := A.dg.cut X hX
   have hMapEq : X.map (intMatrixCast A.F (projLeft ι κ)) = Λ.comap2 (intMatrixCast A.F t) := by
     rw [cast_proj_left_eq_from_cols]; exact SupportReduction.map_fst_graph _ _

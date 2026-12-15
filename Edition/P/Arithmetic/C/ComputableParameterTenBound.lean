@@ -28,7 +28,8 @@ open StatementData ArithmeticResults ArithmeticCore.ExplicitTowerInstances
 
 theorem ten_bound_and_computable_constant {K : ℕ → ℕ} (hK : naturalInequalityFamily K) :
     fibPrimeLogCountBound 10 (fibPrimeCountThreshold (K 63)) ∧ Computable fibPrimeCountThreshold :=
-  ⟨non_wall_sun_sun_prime_count hK radical_pow_le_of_multiplicity fib_simple_part_le_prod_of_no_primitive reciprocal_prime_factor_level_bound
+  ⟨non_wall_sun_sun_prime_count hK radical_pow_le_of_multiplicity fib_simple_part_le_prod_of_no_primitive
+      reciprocal_prime_factor_level_bound
       fib_golden_ratio_bounds
       (primitive_fib_prime_sq_not_dvd (prime_dvd_fib_adjusted_of_congruences fib_prime_congruence five_pow_half_eq_one_iff_mod_five)
         (fib_simple_persistence_of_congruence fib_mul_modEq_fib_sq))

@@ -43,7 +43,8 @@ theorem exists_disjoint_prime_factor_split {k : ℕ} {u : Fin k → ℤ} (hu : �
   rcases isEmpty_or_nonempty (Fin k) with _ | _
   · exact ⟨isEmptyElim, isEmptyElim, fun v => isEmptyElim v, isEmptyElim⟩
   choose a ha using fun ℓ : Nat.Primes => Finite.exists_max fun v => padicValInt ℓ (u v)
-  refine ⟨fun v => {ℓ ∈ (finite_prime_divisors (hu v)).toFinset | a ℓ = v}, fun v => {ℓ ∈ (finite_prime_divisors (hu v)).toFinset | a ℓ ≠ v},
+  refine ⟨fun v => {ℓ ∈ (finite_prime_divisors (hu v)).toFinset | a ℓ = v}, fun v =>
+      {ℓ ∈ (finite_prime_divisors (hu v)).toFinset | a ℓ ≠ v},
     fun v w hvw => ?_, fun v => ⟨Finset.disjoint_filter_filter_not _ _ _, fun ℓ => ?_, ?_⟩⟩
   · exact Finset.disjoint_left.2 fun ℓ h h' => hvw ((Finset.mem_filter.1 h).2.symm.trans (Finset.mem_filter.1 h').2)
   · simp [← and_or_left, em]

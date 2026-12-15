@@ -271,7 +271,7 @@ lemma prime_mul_coeff_teichmuller_carry (p : ℕ) [hp : Fact p.Prime] (k : ℕ) 
   rw [← h3, show (p : ℤ[X]) = C (p : ℤ) by simp, coeff_C_mul]
 
 lemma eval_witt_carry_eq_finite_logarithm (hSC : SecondWittCoordinateFormulas) (p : ℕ) [hp : Fact p.Prime] (hp2 : p ≠ 2) :
-    MvPolynomial.aeval ![(X - 1 : (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p)[X]), 1] (floorMismatchSet p) = finiteLogarithm p := by
+    MvPolynomial.aeval ![(X - 1 : (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p)[X]), 1] (teichmullerSumCoeffOne p) = finiteLogarithm p := by
   have hAdd2 := ((hSC p hp2).2 (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p)[X] (WittVector.teichmuller p (X - 1)) 1).1
   have t1 : (WittVector.teichmuller p (X - 1 : (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p)[X])).coeff 1 = 0 := by
     apply WittVector.teichmuller_coeff_pos; norm_num
@@ -336,7 +336,7 @@ lemma comp_add_one_cancel_eval_sub_one (q : MvPolynomial (Fin 2) K) :
     fin_cases i <;> simp
 
 lemma witt_carry_eq_homogenized_log (hSC : SecondWittCoordinateFormulas) (p : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) :
-    floorMismatchSet p = ((finiteLogarithm p : (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p)[X]).comp (X + 1)).homogenize p := by
+    teichmullerSumCoeffOne p = ((finiteLogarithm p : (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p)[X]).comp (X + 1)).homogenize p := by
   symm
   apply homogenize_eq_of_isHomogeneous ((hSC p hp2).1)
   rw [← eval_witt_carry_eq_finite_logarithm hSC p hp2, comp_add_one_cancel_eval_sub_one]

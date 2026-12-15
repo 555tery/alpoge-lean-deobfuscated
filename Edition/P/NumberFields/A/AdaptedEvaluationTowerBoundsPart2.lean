@@ -7,7 +7,7 @@ import P.NumberFields.Z.ZeroEvaluationDegreeAndDefectBoundsPart2
 
 open scoped NNReal ENNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
+namespace ArithmeticCore.NumberFields.BoxEstimates.Inputs3
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 def supportLinearForm {A : LocalExpansionData} {k : ℕ} (E : A.B.IntegralSupportData k) (v : Fin k) (p : ℤ × ℤ) : ℤ :=
@@ -58,4 +58,4 @@ def AdaptedEvalTowerInequality : Prop :=
           ((A.bracket2 ℓ).nu2 ((padicValInt ℓ (supportLinearForm E v p) : ℝ≥0) • E.z v)) -
         A.D (E.eval2 ((p.1 : A.F), (p.2 : A.F)))
 
-end ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
+end ArithmeticCore.NumberFields.BoxEstimates.Inputs3

@@ -11,7 +11,7 @@ public import P.Arithmetic.T.TransferCertificateBoundPrerequisites
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.PrimeDefects.TransferCertificate
 open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.One
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.Main7.SubstMap (subst)
 open Fintype (card)
 
 namespace ImplicitDerivativeBoundReduction
@@ -86,12 +86,12 @@ def adaptedTangentRhs (k : Fin 𝓛.s) : σ ⊕ Fin r → MvPolynomial (𝓛.γ 
   Sum.elim (fun j => if j = 𝓛.e k then 1 else 0) 0
 
 theorem eq_zero_of_inl_zero_of_tangent {x : σ ⊕ Fin r → ℚ} {V : Matrix σ (σ ⊕ Fin r) ℚ} {A : Matrix (Fin 𝓛.s) (σ ⊕ Fin r) ℚ}
-    (hApprox : 𝓛.FieldInequalityAt x V A) (u : σ ⊕ Fin r → ℚ) (hσ : ∀ j, u (.inl j) = 0)
+    (hHeight24 : 𝓛.FieldInequalityAt x V A) (u : σ ⊕ Fin r → ℚ) (hσ : ∀ j, u (.inl j) = 0)
     (htan : ∀ i, ∑ l, aeval (Sum.elim 𝓛.c x) (pderiv (.inr l) (𝓛.ρ i)) * u l = 0) : u = 0 := by
   set J : Matrix (Fin r) (Fin r) ℚ :=
     Matrix.of fun i m => aeval (Sum.elim 𝓛.c x) (pderiv (.inr (.inr m)) (𝓛.ρ i)) with hIndexJ
   have hDetJNeZero : J.det ≠ 0 := by
-    have h := hApprox.hRoots
+    have h := hHeight24.isGood2
     rw [jacobian5, ← AlgHom.coe_toRingHom, RingHom.map_det] at h
     convert h using 2
     ext i m
@@ -144,35 +144,35 @@ theorem bounded_adapted_tangent_rhs (hB : PolynomialBoundProperties) (g : ℕ) (
   · exact bounded_ite_one_zero hB _ _
   · exact bounded_zero hB _
 
-theorem coordinate_tangent_matrix_mul_row_eq_rhs (hApprox : 𝓛.FieldInequalityAt x V A) (i : σ) (a : σ ⊕ Fin r) :
+theorem coordinate_tangent_matrix_mul_row_eq_rhs (hHeight24 : 𝓛.FieldInequalityAt x V A) (i : σ) (a : σ ⊕ Fin r) :
     ∑ l, aeval (Sum.elim 𝓛.c x) (coordinateTangentMatrix 𝓛 a l) * V i l = aeval (Sum.elim 𝓛.c x) (coordinateTangentRhs 𝓛 i a) := by
   rcases a with j | i'
-  · simp [coordinateTangentMatrix, coordinateTangentRhs, apply_ite, hApprox.dual i j]
-  · simpa [coordinateTangentMatrix, coordinateTangentRhs, eval_params_vars_eq_aeval] using hApprox.tangent i i'
+  · simp [coordinateTangentMatrix, coordinateTangentRhs, apply_ite, hHeight24.dual i j]
+  · simpa [coordinateTangentMatrix, coordinateTangentRhs, eval_params_vars_eq_aeval] using hHeight24.tangent i i'
 
-theorem coordinate_tangent_matrix_kernel_eq_zero (hApprox : 𝓛.FieldInequalityAt x V A) (u : σ ⊕ Fin r → ℚ)
+theorem coordinate_tangent_matrix_kernel_eq_zero (hHeight24 : 𝓛.FieldInequalityAt x V A) (u : σ ⊕ Fin r → ℚ)
     (hu : ∀ a, ∑ l, aeval (Sum.elim 𝓛.c x) (coordinateTangentMatrix 𝓛 a l) * u l = 0) : u = 0 := by
-  refine eq_zero_of_inl_zero_of_tangent 𝓛 hApprox u (fun j => ?_) (fun i => ?_)
+  refine eq_zero_of_inl_zero_of_tangent 𝓛 hHeight24 u (fun j => ?_) (fun i => ?_)
   · simpa [coordinateTangentMatrix, apply_ite] using hu (.inl j)
   · simpa only [coordinateTangentMatrix, Matrix.of_apply, Sum.elim_inr] using hu (.inr i)
 
-theorem adapted_tangent_matrix_mul_row_eq_rhs (hApprox : 𝓛.FieldInequalityAt x V A) (k : Fin 𝓛.s) (a : σ ⊕ Fin r) :
+theorem adapted_tangent_matrix_mul_row_eq_rhs (hHeight24 : 𝓛.FieldInequalityAt x V A) (k : Fin 𝓛.s) (a : σ ⊕ Fin r) :
     ∑ l, aeval (Sum.elim 𝓛.c x) (adaptedTangentMatrix 𝓛 a l) * A k l = aeval (Sum.elim 𝓛.c x) (adaptedTangentRhs 𝓛 k a) := by
   rcases a with j | i'
   · by_cases hj : j ∈ Finset.univ.map 𝓛.e
     · obtain ⟨i, -, rfl⟩ := Finset.mem_map.1 hj
-      simp [adaptedTangentMatrix, adaptedTangentRhs, apply_ite, hApprox.hIdentityBlock k i, 𝓛.e.injective.eq_iff, eq_comm]
+      simp [adaptedTangentMatrix, adaptedTangentRhs, apply_ite, hHeight24.A_inl k i, 𝓛.e.injective.eq_iff, eq_comm]
     · have hJNeImage : j ≠ 𝓛.e k := fun h => hj (h ▸ Finset.mem_map_of_mem _ (Finset.mem_univ k))
-      have h := (hApprox.hTangent k).2 j hj
+      have h := (hHeight24.hSolutions2 k).2 j hj
       simp only [eval_params_vars_eq_aeval] at h
       simp only [adaptedTangentMatrix, Matrix.of_apply, Sum.elim_inl, hj, ↓reduceIte]
       simp [adaptedTangentRhs, hJNeImage, Fintype.sum_sum_type, aeval_rename, Sum.elim_comp_map, h]
-  · simpa [adaptedTangentMatrix, adaptedTangentRhs, eval_params_vars_eq_aeval] using (hApprox.hTangent k).1 i'
+  · simpa [adaptedTangentMatrix, adaptedTangentRhs, eval_params_vars_eq_aeval] using (hHeight24.hSolutions2 k).1 i'
 
-theorem adapted_tangent_matrix_kernel_eq_zero (hApprox : 𝓛.FieldInequalityAt x V A) (u : σ ⊕ Fin r → ℚ)
+theorem adapted_tangent_matrix_kernel_eq_zero (hHeight24 : 𝓛.FieldInequalityAt x V A) (u : σ ⊕ Fin r → ℚ)
     (hu : ∀ a, ∑ l, aeval (Sum.elim 𝓛.c x) (adaptedTangentMatrix 𝓛 a l) * u l = 0) : u = 0 := by
   have hσ : u ∘ Sum.inl = 0 := by
-    refine hApprox.etale.2 _ (fun l hl => ?_) (fun i hi => ?_)
+    refine hHeight24.etale.2 _ (fun l hl => ?_) (fun i hi => ?_)
     · have h := hu (.inl l)
       simp only [adaptedTangentMatrix, Matrix.of_apply, Sum.elim_inl, hl, ↓reduceIte] at h
       simpa [apply_ite] using h
@@ -184,21 +184,21 @@ theorem adapted_tangent_matrix_kernel_eq_zero (hApprox : 𝓛.FieldInequalityAt 
       refine Finset.sum_congr rfl fun l _ => ?_
       rw [mul_comm]
       rfl
-  exact eq_zero_of_inl_zero_of_tangent 𝓛 hApprox u (fun j => congrFun hσ j)
+  exact eq_zero_of_inl_zero_of_tangent 𝓛 hHeight24 u (fun j => congrFun hσ j)
     (fun i => by simpa only [adaptedTangentMatrix, Matrix.of_apply, Sum.elim_inr] using hu (.inr i))
 
 end ImplicitDerivativeBoundReduction
 
 open ImplicitDerivativeBoundReduction in
 theorem tangent_bound_from_cramer : ImplicitDerivativeBoundReduction := by
-  intro hB hC σ _ _ r g 𝓛 x V A hS hApprox l
+  intro hB hC σ _ _ r g 𝓛 x V A hS hHeight24 l
   have hsize : (card (σ ⊕ Fin r) + 1) * (2 * g + card (σ ⊕ Fin r) + 1) ≤ liftedSizeBound2 (card σ + r) g := by
     rw [Fintype.card_sum, Fintype.card_fin, liftedSizeBound2]
     exact Nat.mul_le_mul le_rfl (by omega)
   refine ⟨fun i => ?_, fun k => ?_⟩
   · exact quot_of_size_mono hB hsize (hC hB (2 * g) (σ ⊕ Fin r) _ ℚ (Sum.elim 𝓛.c x) (coordinateTangentMatrix 𝓛) (coordinateTangentRhs 𝓛 i)
-      (V i) (bounded_coordinate_tangent_matrix hB hS) (bounded_coordinate_tangent_rhs hB g i) (coordinate_tangent_matrix_kernel_eq_zero hApprox) (coordinate_tangent_matrix_mul_row_eq_rhs hApprox i) l)
+      (V i) (bounded_coordinate_tangent_matrix hB hS) (bounded_coordinate_tangent_rhs hB g i) (coordinate_tangent_matrix_kernel_eq_zero hHeight24) (coordinate_tangent_matrix_mul_row_eq_rhs hHeight24 i) l)
   · exact quot_of_size_mono hB hsize (hC hB (2 * g) (σ ⊕ Fin r) _ ℚ (Sum.elim 𝓛.c x) (adaptedTangentMatrix 𝓛) (adaptedTangentRhs 𝓛 k)
-      (A k) (bounded_adapted_tangent_matrix hB hS) (bounded_adapted_tangent_rhs hB g k) (adapted_tangent_matrix_kernel_eq_zero hApprox) (adapted_tangent_matrix_mul_row_eq_rhs hApprox k) l)
+      (A k) (bounded_adapted_tangent_matrix hB hS) (bounded_adapted_tangent_rhs hB g k) (adapted_tangent_matrix_kernel_eq_zero hHeight24) (adapted_tangent_matrix_mul_row_eq_rhs hHeight24 k) l)
 
 end ArithmeticCore.ExtendedVars.PrimeDefects.TransferCertificate

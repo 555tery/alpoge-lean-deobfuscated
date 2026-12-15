@@ -35,7 +35,7 @@ private lemma prime_not_mem_of_order_six_mul_zero {F : Type} [Field F] [NumberFi
     rw [← WithZero.exp_log hNonzero, neg_eq_zero.mp hvSix, WithZero.exp_zero]
   exact (ne_of_lt hlt) hBase4
 
-section Reduction2
+section AlgebraicIntegers3
 
 variable {L : Type} [Field L] [NumberField L]
 
@@ -51,7 +51,7 @@ private lemma residue_eq_iff_valuation_sub_lt_one {w : HeightOneSpectrum (𝓞 L
   rw [← sub_eq_zero, ← map_sub, residue_eq_zero_iff_valuation_lt_one2]
   rfl
 
-end Reduction2
+end AlgebraicIntegers3
 
 private lemma twelfth_root_geom_sum_ne_zero {K : Type*} [Field K] {p : ℕ} (hTwelve3 : Nat.Coprime p 12)
     (hpSpec : (p : K) ≠ 0) {r : K} (h12 : r ^ 12 = 1) (hsum : ∑ k ∈ Finset.range p, r ^ k = 0) :

@@ -70,7 +70,8 @@ private theorem exists_weighted_bezout_identity {S T C V : CoordPolynomial K dep
       1 = T ^ a * α + V ^ G * β + (S * T + C * V - 1) * γ := by
   have hB : S * T + C * V - 1 ∈ weightAtMost p dep K 1 2 :=
     Submodule.sub_mem _ (Submodule.add_mem _ (mem_weightAtMost_of_le (mul_mem_weightAtMost hS hT) (by norm_num))
-      (mem_weightAtMost_of_le (mul_mem_weightAtMost hC hV) (by norm_num))) (mem_weightAtMost_of_le one_mem_weightAtMost_zero (by norm_num))
+      (mem_weightAtMost_of_le (mul_mem_weightAtMost hC hV) (by norm_num)))
+          (mem_weightAtMost_of_le one_mem_weightAtMost_zero (by norm_num))
   obtain ⟨α, β, hα, hβ, e₁⟩ := exists_weighted_pow_split hS hT hC hV a G
   obtain ⟨γ, hγ, e₂⟩ := exists_weighted_one_add_pow hB (a + G)
   refine ⟨α, β, -γ, hα, hβ, Submodule.neg_mem _ (mem_weightAtMost_of_le hγ (by push_cast; linarith)), ?_⟩
@@ -130,7 +131,8 @@ theorem extended_relation_coeff_power_bound (hn : 0 < n) (hk : 1 ≤ k) (τ : ι
     (ρ : κ → MvPolynomial ι ℤ) (u : ℕ → φ → MvPolynomial ι ℤ) (p : ℕ) [Fact p.Prime]
     (i : LiftedEqIdx κ φ s) :
     ((extendedRelationFamily (s := s) p n k τ ρ u i).coeff 0) ^ p ^ (n - 1) ∈
-      ArithmeticCore.relationSpace p (PrimeCoordinates.PrimeFieldClosure p) n (sizeBound k) (extendedRelationFamily (s := s) p n k τ ρ u) :=
+      ArithmeticCore.relationSpace p (PrimeCoordinates.PrimeFieldClosure p) n (sizeBound k) (extendedRelationFamily (s :=
+          s) p n k τ ρ u) :=
           by
   let v : CoordIndex fun _ : LiftedEqIdx κ φ s => n := ⟨(i, 0), hn⟩
   have hVSpec := zeroCoord_pow_indexWeight (p := p) hn v rfl

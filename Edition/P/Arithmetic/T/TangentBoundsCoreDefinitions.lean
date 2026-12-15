@@ -90,7 +90,7 @@ def MultilinearTangentBound : Prop :=
         ∑ w : InfinitePlace F, w.mult * A w + ∑ᶠ w, B w ≤
           k * Real.log |(discr F : ℝ)| + N * ((∑ l, logHeight₁ (x l)) / (g + 1) + finrank ℚ F)
 
-def const : ℕ → ℕ := jump2^[4] HeightBounds3.strongAckermannBound
+def const : ℕ → ℕ := jump2^[4] Main7.strongAckermannBound
 
 def ExplicitInequalities2 : Prop :=
   Computable const ∧ SmallTangentFrameBound const ∧ SingleTangentLogSumBound const ∧ ProjectiveTangentHeightBound const ∧ MultilinearTangentBound const

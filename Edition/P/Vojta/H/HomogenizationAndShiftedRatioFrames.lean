@@ -150,9 +150,9 @@ theorem homogenizeAt_rename_ne_zero {σ : Type} (s₀ : σ) {P : σ → Prop}
   intro h0
   have key := aeval_homogenizeAt_of_eq_one s₀ (rename Subtype.val H)
     (fun s => if s = s₀ then (1 : MvPolynomial σ ℤ) else X s) (by simp)
-  have hVal2 : ((fun s => if s = s₀ then (1 : MvPolynomial σ ℤ) else X s) ∘ Subtype.val :
+  have hSubstEq : ((fun s => if s = s₀ then (1 : MvPolynomial σ ℤ) else X s) ∘ Subtype.val :
       Subtype P → _) = X ∘ Subtype.val := funext fun t => by simp [hP t.1 t.2]
-  rw [h0, map_zero, aeval_rename, hVal2] at key
+  rw [h0, map_zero, aeval_rename, hSubstEq] at key
   refine hH (rename_injective _ Subtype.val_injective ?_)
   rw [map_zero, rename_eq_aeval]
   exact key.symm
@@ -186,11 +186,11 @@ theorem tangent_normalizedEquations (S : System) (lead : S.B → S.σ) {F : Type
     IsTangentData (normalizedEquations S lead) (x ∘ (splitLeadEquiv S lead).symm)
       fun s => v s.1 ∘ (splitLeadEquiv S lead).symm := by
   classical
-  obtain ⟨h0, hDetAux4, hWitness, hsum⟩ := h
+  obtain ⟨h0, hLeadSpec, hLeadZero, hsum⟩ := h
   set e := splitLeadEquiv S lead with he
   have heval : ∀ P : MvPolynomial (S.σ ⊕ S.ν) ℤ, aeval (x ∘ e.symm) (rename e P) = aeval x P :=
     fun P => by rw [aeval_rename]; simp [Function.comp_def]
-  have hAevalRename : ∀ (l : S.σ ⊕ S.ν) (P : MvPolynomial (S.σ ⊕ S.ν) ℤ),
+  have hPderivSpec : ∀ (l : S.σ ⊕ S.ν) (P : MvPolynomial (S.σ ⊕ S.ν) ℤ),
       aeval (x ∘ e.symm) (pderiv (e l) (rename e P)) = aeval x (pderiv l P) :=
     fun l P => by rw [pderiv_rename e.injective, heval]
   have hlead : ∀ s : LeadIndices S lead, x (.inl s.1) = 1 := fun s => by
@@ -205,29 +205,29 @@ theorem tangent_normalizedEquations (S : System) (lead : S.B → S.σ) {F : Type
     have h12 : M.toBlocks₁₂ = 0 := by
       ext s j
       simp [M, Matrix.toBlocks₁₂, normalizedEquations, pderiv_X]
-    have hEleven : M.toBlocks₁₁ = 1 := by
+    have hBlockOneEq : M.toBlocks₁₁ = 1 := by
       ext s s'
       by_cases hs : s = s'
       · subst hs
         simp [M, Matrix.toBlocks₁₁, normalizedEquations]
       · simp [M, Matrix.toBlocks₁₁, normalizedEquations, hs]
-    have hPowTwentyTwo : M.toBlocks₂₂ = Matrix.of fun i j => aeval x (pderiv (.inr j) (S.ρ i)) := by
+    have hBlockTwoEq : M.toBlocks₂₂ = Matrix.of fun i j => aeval x (pderiv (.inr j) (S.ρ i)) := by
       ext i j
       simp only [M, Matrix.toBlocks₂₂, Matrix.of_apply, normalizedEquations, Sum.elim_inr]
-      rw [← splitLeadEquiv_inr S lead j, hAevalRename]
+      rw [← splitLeadEquiv_inr S lead j, hPderivSpec]
     change M.det ≠ 0
-    rw [← Matrix.fromBlocks_toBlocks M, h12, hEleven, hPowTwentyTwo, Matrix.det_fromBlocks_zero₁₂,
+    rw [← Matrix.fromBlocks_toBlocks M, h12, hBlockOneEq, hBlockTwoEq, Matrix.det_fromBlocks_zero₁₂,
       Matrix.det_one, one_mul]
-    exact hDetAux4
+    exact hLeadSpec
   · change v s.1 (e.symm (.inl t)) = _
-    rw [he, splitLeadEquiv_symm_boundary, hWitness]
+    rw [he, splitLeadEquiv_symm_boundary, hLeadZero]
     by_cases hst : s = t
     · simp [hst]
     · have hst' : s.1 ≠ t.1 := fun h => hst (Subtype.ext h)
       simp [hst, hst']
   · rintro s (s' | i)
     · simp only [normalizedEquations, Sum.elim_inl, map_sub, pderiv_one, sub_zero, Function.comp_apply]
-      rw [sum_mul_aeval_pderiv_X (fun l => v s.1 (e.symm l)), he, splitLeadEquiv_symm_lead, hWitness]
+      rw [sum_mul_aeval_pderiv_X (fun l => v s.1 (e.symm l)), he, splitLeadEquiv_symm_lead, hLeadZero]
       simp only [ite_eq_right_iff, one_ne_zero, imp_false]
       intro hss
       have h2 := s.2
@@ -235,7 +235,7 @@ theorem tangent_normalizedEquations (S : System) (lead : S.B → S.σ) {F : Type
       exact h2 (not_not.mp s'.2)
     · simp only [normalizedEquations, Sum.elim_inr]
       rw [← e.sum_comp]
-      simp only [Function.comp_apply, Equiv.symm_apply_apply, ← he, hAevalRename]
+      simp only [Function.comp_apply, Equiv.symm_apply_apply, ← he, hPderivSpec]
       exact hsum s.1 i
 
 open Classical in

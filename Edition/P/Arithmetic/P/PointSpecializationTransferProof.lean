@@ -11,7 +11,7 @@ public import P.Arithmetic.L.LocalRingsAndPointEvaluation
 
 noncomputable section
 namespace ArithmeticCore.Complete2
-open ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.V.SchemeSetting2 Variety2
+open ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.V.SchemeSetting2 Variety2
 
 namespace PointSpecializationTransfer
 variable {k : Type} [Field k] {V : Variety2 k} {F : Type} [Field F] [Algebra k F]
@@ -72,7 +72,7 @@ theorem exceptional_of_irregular_bounded_fraction [NumberField k] {G G' : ℕ �
   have hdim : V.dim ≤ s := by simpa using Fintype.card_le_of_injective _ hbase
   have product_le_saturatedFamily : E.StructuralData g (𝒜.t 0) := ⟨by simp only [E, Fintype.card_fin]; omega, by simp only [Fintype.card_fin]; omega,
     h𝒜.2 0⟩
-  have hgen : f ∈ gen (𝒜.t 0) := by rw [𝒜.isUnit_ratio]; trivial
+  have hgen : f ∈ gen (𝒜.t 0) := by rw [𝒜.adjoinTop]; trivial
   obtain ⟨a, b, -, hb, hNonneg6, hab⟩ := hQuot E g (Fin s) (𝒜.t 0) f product_le_saturatedFamily hf hgen
   have ht : ∀ j, IsRegularAt2 P.pt (𝒜.t 0 j) := fun j =>
     (𝒜.embedCoordVars 0 (𝒜.t 0 j)).2 (Algebra.subset_adjoin ⟨j, rfl⟩) P.pt hP

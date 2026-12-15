@@ -67,12 +67,14 @@ private theorem coeff_norm_mul_le2 (p q : Polynomial (MvPolynomial σ ℤ)) :
 private def UnivariateDegreeAndNormBound (d t w : ℕ) (q : Polynomial (MvPolynomial σ ℤ)) : Prop :=
   q.natDegree ≤ d ∧ (∀ k, (q.coeff k).totalDegree ≤ t) ∧ coeffNorm5 q ≤ 2 ^ w
 
-private theorem UnivariateDegreeAndNormBound.mono {d t w d' t' w' : ℕ} {q : Polynomial (MvPolynomial σ ℤ)} (h : UnivariateDegreeAndNormBound d t
+private theorem UnivariateDegreeAndNormBound.mono {d t w d' t' w' : ℕ} {q : Polynomial (MvPolynomial σ ℤ)} (h :
+    UnivariateDegreeAndNormBound d t
     w q)
     (hd : d ≤ d') (ht : t ≤ t') (hw : w ≤ w') : UnivariateDegreeAndNormBound d' t' w' q :=
   ⟨h.1.trans hd, fun k => (h.2.1 k).trans ht, h.2.2.trans (Nat.pow_le_pow_right two_pos hw)⟩
 
-private theorem UnivariateDegreeAndNormBound.mul {d t w d' t' w' : ℕ} {p q : Polynomial (MvPolynomial σ ℤ)} (h : UnivariateDegreeAndNormBound d t
+private theorem UnivariateDegreeAndNormBound.mul {d t w d' t' w' : ℕ} {p q : Polynomial (MvPolynomial σ ℤ)} (h :
+    UnivariateDegreeAndNormBound d t
     w p)
     (h' : UnivariateDegreeAndNormBound d' t' w' q) : UnivariateDegreeAndNormBound (d + d') (t + t') (w + w') (p * q) := by
   refine ⟨Polynomial.natDegree_mul_le.trans (Nat.add_le_add h.1 h'.1), fun k => ?_, ?_⟩
@@ -92,7 +94,8 @@ private theorem sized_C {t w : ℕ} {P : MvPolynomial σ ℤ} (ht : P.totalDegre
   · rw [← Polynomial.monomial_zero_left]
     exact (coeff_norm_monomial_le 0 P).trans hw
 
-private theorem UnivariateDegreeAndNormBound.pow {d t w : ℕ} {q : Polynomial (MvPolynomial σ ℤ)} (h : UnivariateDegreeAndNormBound d t w q) (n :
+private theorem UnivariateDegreeAndNormBound.pow {d t w : ℕ} {q : Polynomial (MvPolynomial σ ℤ)} (h :
+    UnivariateDegreeAndNormBound d t w q) (n :
     ℕ) :
     UnivariateDegreeAndNormBound (n * d) (n * t) (n * w) (q ^ n) := by
   induction n with
@@ -115,7 +118,8 @@ private theorem sized_of_univariate_bound {g : ℕ} {q : Polynomial (MvPolynomia
     _ ≤ 2 ^ g * 2 ^ g := Nat.mul_le_mul_right _ Nat.lt_two_pow_self
     _ = 2 ^ (2 * g) := by rw [two_mul, pow_add]
 
-private theorem UnivariateDegreeAndNormBound.univariate_bound {d t w B : ℕ} {q : Polynomial (MvPolynomial σ ℤ)} (h : UnivariateDegreeAndNormBound d t
+private theorem UnivariateDegreeAndNormBound.univariate_bound {d t w B : ℕ} {q : Polynomial (MvPolynomial σ ℤ)}
+    (h : UnivariateDegreeAndNormBound d t
     w q)
     (hd : d ≤ B) (ht : t ≤ B) (hw : w ≤ B) : UnivariateCoefficientBound B q :=
   ⟨h.1.trans hd, fun k => ⟨(h.2.1 k).trans ht,
@@ -246,8 +250,10 @@ private theorem eval_at_root_coordinate_numerator (𝓜 : Construction6.FrameSpe
     rw [← pow_add, ← pow_add]
     congr 1
     omega
-  rw [shiftedPairPowerProduct, eval_at_root_mul, eval_at_root_mul, eval_at_root_pow, eval_at_root_pow, eval_at_root_C, eval_at_root_extend_base_polynomial,
-    eval_at_root_extend_base_polynomial, map_mul, map_pow, eval_rename_base_variables, eval_extra_variable_monomial, eval_common_denominator, ←
+  rw [shiftedPairPowerProduct, eval_at_root_mul, eval_at_root_mul, eval_at_root_pow, eval_at_root_pow,
+      eval_at_root_C, eval_at_root_extend_base_polynomial,
+    eval_at_root_extend_base_polynomial, map_mul, map_pow, eval_rename_base_variables, eval_extra_variable_monomial,
+        eval_common_denominator, ←
         hWitness, ← hWitness,
     hShiftedProd, hK]
   ring

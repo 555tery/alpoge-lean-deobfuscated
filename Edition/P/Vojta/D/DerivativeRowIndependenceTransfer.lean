@@ -102,21 +102,21 @@ private theorem has_sloped_witt_degree_bound_comp {ι ι' : Type} {w : Option Na
     obtain ⟨c, hc, hl⟩ := h
     exact ⟨c, hc, fun l => hl (j l)⟩
 
-section UniformizationHoms
+section SpanCard
 variable {K V : Type} [Field K] [AddCommGroup V] [Module K V]
 
 theorem linearIndependent_sumElim_of_span_eq {κ κ' β : Type} {b : κ → V} {v : κ' → V} {u : β → V}
-    (hb : LinearIndependent K b) (hSpan : Submodule.span K (Set.range b) = Submodule.span K (Set.range v))
+    (hb : LinearIndependent K b) (hSpanEq27 : Submodule.span K (Set.range b) = Submodule.span K (Set.range v))
     (hvu : LinearIndependent K (Sum.elim v u)) : LinearIndependent K (Sum.elim b u) := by
   have h := linearIndependent_sum.1 hvu
   simp only [Sum.elim_comp_inl, Sum.elim_comp_inr] at h
-  exact hb.sum_type h.2.1 (hSpan ▸ h.2.2)
+  exact hb.sum_type h.2.1 (hSpanEq27 ▸ h.2.2)
 
 theorem card_eq_of_span_eq {κ κ' : Type} [Fintype κ] [Fintype κ'] {b : κ → V} {v : κ' → V}
     (hb : LinearIndependent K b) (hWitness : LinearIndependent K v)
-    (hSpan : Submodule.span K (Set.range b) = Submodule.span K (Set.range v)) : card κ = card κ' := by
-  rw [← finrank_span_eq_card hb, ← finrank_span_eq_card hWitness, hSpan]
-end UniformizationHoms
+    (hSpanEq27 : Submodule.span K (Set.range b) = Submodule.span K (Set.range v)) : card κ = card κ' := by
+  rw [← finrank_span_eq_card hb, ← finrank_span_eq_card hWitness, hSpanEq27]
+end SpanCard
 
 variable {F : Type} [Field F] [CharZero F]
 
@@ -136,10 +136,10 @@ theorem derivation_matrix_eq_val_mul_of_expansion (𝒢 : Germ F) {μ ν ι : Ty
   rw [val_sum_of_mem _ _ _ fun m _ => 𝒢.z.A.mul_mem (hN y m) (he m l)]
   exact Finset.sum_congr rfl fun m _ => val_mul_of_mem _ (hN y m) (he m l)
 
-theorem mem_span_of_point_expansion (hSizeAux : GermBasicProperties) {𝒢 : Germ F} {X L : ℕ} {κ β : Type} [Fintype κ] [Fintype β]
+theorem mem_span_of_point_expansion (hGermBasic : GermBasicProperties) {𝒢 : Germ F} {X L : ℕ} {κ β : Type} [Fintype κ] [Fintype β]
     {v : κ → Derivation ℚ 𝒢.K 𝒢.K} {u : β → Derivation ℚ 𝒢.K 𝒢.K} (h : 𝒢.CompleteDerivationFrame X L v u)
     (d : Derivation ℚ 𝒢.K 𝒢.K) : d ∈ Submodule.span 𝒢.K (Set.range (Sum.elim v u)) := by
-  have hD := (hSizeAux F 𝒢 0 0 0).2.2.1
+  have hD := (hGermBasic F 𝒢 0 0 0).2.2.1
   have htop : Submodule.span 𝒢.K (Set.range 𝒢.D) = ⊤ := by
     refine eq_top_iff.2 fun d' _ => ?_
     rw [hD d']
@@ -156,25 +156,25 @@ theorem mem_span_of_point_expansion (hSizeAux : GermBasicProperties) {𝒢 : Ger
   rw [hW]
   exact Submodule.mem_top
 
-theorem exists_weighted_simplex_coeffs_of_mem_span (hPairNondeg : PerturbationStabilityStatement) {𝒢 : Germ F} {a X L : ℕ} {μ ν : Type} [Fintype μ] [Fintype ν]
+theorem exists_weighted_simplex_coeffs_of_mem_span (hChainRule2 : PerturbationStabilityStatement) {𝒢 : Germ F} {a X L : ℕ} {μ ν : Type} [Fintype μ] [Fintype ν]
     {d : μ → Derivation ℚ 𝒢.K 𝒢.K} {e : ν → Derivation ℚ 𝒢.K 𝒢.K} (hR : 𝒢.Admissible4 a X L 2) (he : 𝒢.GridBoundary X L e)
-    (hd : ∀ y i, 𝒢.weightedSimplex X L (d y (𝒢.T i))) (hSpan : ∀ y, d y ∈ Submodule.span 𝒢.K (Set.range e)) :
+    (hd : ∀ y i, 𝒢.weightedSimplex X L (d y (𝒢.T i))) (hSpanEq27 : ∀ y, d y ∈ Submodule.span 𝒢.K (Set.range e)) :
     ∃ N : Matrix μ ν 𝒢.K, (∀ y m, 𝒢.weightedSimplex X (L + endpointCutWeight a 2) (N y m)) ∧ ∀ y, d y = ∑ m, N y m • e m := by
-  have hc := ((hPairNondeg F 𝒢 a X L hR).2.2 ν e he).2.1
-  choose N hN using fun y => (Submodule.mem_span_range_iff_exists_fun 𝒢.K).1 (hSpan y)
+  have hc := ((hChainRule2 F 𝒢 a X L hR).2.2 ν e he).2.1
+  choose N hN using fun y => (Submodule.mem_span_range_iff_exists_fun 𝒢.K).1 (hSpanEq27 y)
   refine ⟨Matrix.of N, fun y m => hc (N y) (fun i => ?_) m, fun y => (hN y).symm⟩
   rw [hN y]
   exact hd y i
 
-theorem linear_independent_rows_of_mem_span (hSizeAux : GermBasicProperties) (hPairNondeg : PerturbationStabilityStatement) {𝒢 : Germ F} {a X L : ℕ} {κ μ ι : Type}
+theorem linear_independent_rows_of_mem_span (hGermBasic : GermBasicProperties) (hChainRule2 : PerturbationStabilityStatement) {𝒢 : Germ F} {a X L : ℕ} {κ μ ι : Type}
     [Fintype κ] [Fintype μ] [Fintype ι] {d : κ → Derivation ℚ 𝒢.K 𝒢.K} {e : μ → Derivation ℚ 𝒢.K 𝒢.K}
     {f : ι → 𝒢.K} (hR : 𝒢.Admissible4 a X L 4) (hμ : card μ ≤ a) (hd : 𝒢.GridBoundary X L d) (he : 𝒢.GridBoundary X L e)
-    (hf : ∀ l, 𝒢.weightedSimplex X L (f l)) (hSpan : ∀ i, d i ∈ Submodule.span 𝒢.K (Set.range e))
+    (hf : ∀ l, 𝒢.weightedSimplex X L (f l)) (hSpanEq27 : ∀ i, d i ∈ Submodule.span 𝒢.K (Set.range e))
     (hind : LinearIndependent F (𝒢.importedIteratedJumpAckermannBound e f).row) : LinearIndependent F (𝒢.importedIteratedJumpAckermannBound d f).row := by
   obtain ⟨hSqBound, hLocalTwo⟩ := locallyRealizable_split_of_four hR
-  obtain ⟨N, hMatrixAux6, hN⟩ := exists_weighted_simplex_coeffs_of_mem_span hPairNondeg hSqBound he hd.2 hSpan
-  have heAux3 : ∀ m l, e m (f l) ∈ 𝒢.z.A := fun m l =>
-    ((hSizeAux F 𝒢 a X L).2.2.2.2.2.1 (f l) (e m) hSqBound (hf l) (he.2 m)).1
+  obtain ⟨N, hMatrixAux6, hN⟩ := exists_weighted_simplex_coeffs_of_mem_span hChainRule2 hSqBound he hd.2 hSpanEq27
+  have hEntriesMem5 : ∀ m l, e m (f l) ∈ 𝒢.z.A := fun m l =>
+    ((hGermBasic F 𝒢 a X L).2.2.2.2.2.1 (f l) (e m) hSqBound (hf l) (he.2 m)).1
   have hLinIndep5 : LinearIndependent 𝒢.K N.row := by
     rw [Fintype.linearIndependent_iff]
     intro g hg
@@ -188,12 +188,12 @@ theorem linear_independent_rows_of_mem_span (hSizeAux : GermBasicProperties) (hP
           simp_rw [Finset.sum_smul]
       _ = 0 := by simp [hm]
   have hrank : (N.map 𝒢.z.val).rank = card κ := by
-    rw [(hPairNondeg F 𝒢 a X (L + endpointCutWeight a 2) hLocalTwo).1 κ μ N hμ hMatrixAux6]
+    rw [(hChainRule2 F 𝒢 a X (L + endpointCutWeight a 2) hLocalTwo).1 κ μ N hμ hMatrixAux6]
     exact hLinIndep5.rank_matrix
-  rw [derivation_matrix_eq_val_mul_of_expansion 𝒢 d e N f hN (fun y m => (hMatrixAux6 y m).1) heAux3]
+  rw [derivation_matrix_eq_val_mul_of_expansion 𝒢 d e N f hN (fun y m => (hMatrixAux6 y m).1) hEntriesMem5]
   exact rows_independent_mul (rows_independent_of_rank hrank) hind
 
-theorem lifted_rows_independent (hSizeAux : GermBasicProperties) (hPairNondeg : PerturbationStabilityStatement) {𝒢 𝒢' : Germ ℚ}
+theorem lifted_rows_independent (hGermBasic : GermBasicProperties) (hChainRule2 : PerturbationStabilityStatement) {𝒢 𝒢' : Germ ℚ}
     (ε : 𝒢.Extension3 𝒢') {a X L X₀ L₀ n : ℕ} {ι ι' κ β τ : Type} [Fintype ι] [Fintype ι'] [Fintype κ] [Fintype β]
     [Fintype τ] (f : ι → 𝒢.K) (F' : ι' → 𝒢'.K) (j : ι → ι') (hF : ∀ l, F' (j l) = ε.j (f l))
     (v : κ → Derivation ℚ 𝒢.K 𝒢.K) (u : β → Derivation ℚ 𝒢.K 𝒢.K) (v' : κ ⊕ Fin n → Derivation ℚ 𝒢'.K 𝒢'.K)
@@ -206,8 +206,8 @@ theorem lifted_rows_independent (hSizeAux : GermBasicProperties) (hPairNondeg : 
     (hcR : ∀ i, 𝒢'.weightedSimplex X L (c i)) (hind : LinearIndependent ℚ (𝒢.importedIteratedJumpAckermannBound (Sum.elim v u) f).row) :
     LinearIndependent ℚ (𝒢'.importedIteratedJumpAckermannBound (Sum.elim v' u') F').row := by
   obtain ⟨hLocalTwo, hSize17⟩ := locallyRealizable_split_of_four hR'
-  have hSizeSpec3 := hSizeAux ℚ 𝒢 a X₀ L₀
-  have hSize18 := hSizeAux ℚ 𝒢' a X L
+  have hSizeSpec3 := hGermBasic ℚ 𝒢 a X₀ L₀
+  have hSize18 := hGermBasic ℚ 𝒢' a X L
   let M : Matrix (Fin n) τ 𝒢'.K := Matrix.of fun i t => v' (.inr i) (c t)
   have hEntries : ∀ i t, 𝒢'.weightedSimplex X (L + endpointCutWeight a 2) (M i t) := fun i t =>
     hSize18.2.2.2.2.2.1 (c t) _ hLocalTwo (hcR t) (hB'.1.2 (.inl (.inr i)))
@@ -237,7 +237,7 @@ theorem lifted_rows_independent (hSizeAux : GermBasicProperties) (hPairNondeg : 
     have hWitness := hB'.1.1.comp (Sum.inl ∘ Sum.inr) (Sum.inl_injective.comp Sum.inr_injective)
     exact Fintype.linearIndependent_iff.1 hWitness g (by rw [← hdNonneg, hd]; rfl)
   have hRankM2 : (M.map 𝒢'.z.val).rank = card (Fin n) := by
-    rw [(hPairNondeg ℚ 𝒢' a X (L + endpointCutWeight a 2) hSize17).1 (Fin n) τ M hτ hEntries]
+    rw [(hChainRule2 ℚ 𝒢' a X (L + endpointCutWeight a 2) hSize17).1 (Fin n) τ M hτ hEntries]
     exact hRowIndep.rank_matrix
   have hValCompat2 := rows_independent_of_rank hRankM2
   have hmem : ∀ r l, Sum.elim v u r (f l) ∈ 𝒢.z.A := fun r l =>
@@ -288,7 +288,7 @@ theorem lifted_rows_independent (hSizeAux : GermBasicProperties) (hPairNondeg : 
 theorem sloped_bound_of_combination {𝒢 : Germ ℚ} {ι ι' κ κ' ν μ : Type} [Fintype ι] [Fintype ι'] [Fintype κ] [Fintype κ']
     [Fintype ν] [Fintype μ] (F' : ι' → 𝒢.K) (j : ι → ι') (x : ι → ℚ) (V : Matrix κ ι ℚ) (θ : κ → ℚ) (ε : ℝ)
     (hS : IsBoundedTangentFunctional x V ε θ) (hx : ∀ l, x l = 𝒢.z.val (F' (j l))) (e : ν → Derivation ℚ 𝒢.K 𝒢.K)
-    (P : Matrix ν κ ℚ) (hP : (𝒢.importedIteratedJumpAckermannBound e F').submatrix id j = P * V) (heAux3 : ∀ m l, e m (F' l) ∈ 𝒢.z.A)
+    (P : Matrix ν κ ℚ) (hP : (𝒢.importedIteratedJumpAckermannBound e F').submatrix id j = P * V) (hEntriesMem5 : ∀ m l, e m (F' l) ∈ 𝒢.z.A)
     (t g : κ' → 𝒢.K) (ϑ : ℚ)
     (hω : ∀ m, logDerivPairing t g (e m) ∈ 𝒢.z.A ∧ ϑ * 𝒢.z.val (logDerivPairing t g (e m)) = (P *ᵥ θ) m)
     (b : μ → Derivation ℚ 𝒢.K 𝒢.K) (N : Matrix μ ν 𝒢.K) (hN : ∀ y m, N y m ∈ 𝒢.z.A)
@@ -312,7 +312,7 @@ theorem sloped_bound_of_combination {𝒢 : Germ ℚ} {ι ι' κ κ' ν μ : Typ
   apply hS
   have hxj : x = (𝒢.z.val ∘ F') ∘ j := funext hx
   have hWitness : (c' ᵥ* N.map 𝒢.z.val ᵥ* P) ᵥ* V = (c' ᵥ* 𝒢.importedIteratedJumpAckermannBound b F') ∘ j := by
-    rw [Matrix.vecMul_vecMul, ← hP, derivation_matrix_eq_val_mul_of_expansion 𝒢 b e N F' hb hN heAux3, ← Matrix.vecMul_vecMul]
+    rw [Matrix.vecMul_vecMul, ← hP, derivation_matrix_eq_val_mul_of_expansion 𝒢 b e N F' hb hN hEntriesMem5, ← Matrix.vecMul_vecMul]
     rfl
   rw [hWitness, hxj]
   exact has_sloped_witt_degree_bound_comp j hc'

@@ -112,7 +112,8 @@ namespace RowRestrictionOfTransport
 
 variable {p : ℕ} [Fact p.Prime]
 
-theorem eq_of_forall_controlled_approx3 {L : Type*} [CompleteValuedLattice L] {x y : Filtration2 L} (h : ∀ ε > 0, ControlledApprox x y ε) : x = y := by
+theorem eq_of_forall_controlled_approx3 {L : Type*} [CompleteValuedLattice L] {x y : Filtration2 L} (h : ∀ ε > 0,
+    ControlledApprox x y ε) : x = y := by
   have le : ∀ {x y : Filtration2 L}, (∀ ε > 0, ControlledApprox x y ε) → ∀ a, x.step a ≤ y.step a := fun {x y} h a => by
     rw [y.left a]
     exact le_iInf₂ fun b hb => by simpa [sub_sub_cancel] using (h (a - b) (sub_pos.2 hb)).1 a
@@ -214,7 +215,8 @@ theorem is_frame_of_is_unit_det2 {σ : Type} [Fintype σ] [DecidableEq σ] (M : 
     exact hM.map _
   exact Matrix.linearIndependent_rows_of_isUnit unit
 
-theorem eq_of_forall_controlled_approx3 (hNLe : FiltrationApproximationLaws) {M : FiniteRankModel.{0} (PrimeCoordinates.PrimeFieldClosure p)} {x y : M.F}
+theorem eq_of_forall_controlled_approx3 (hNLe : FiltrationApproximationLaws) {M : FiniteRankModel.{0}
+    (PrimeCoordinates.PrimeFieldClosure p)} {x y : M.F}
     (h : ∀ ε > 0, ControlledApprox x y ε) : x = y := by
   have hx : HasGeometricApproximation p (fun _ => x) x := ⟨0, Eventually.of_forall fun _ => by
     simpa using CoordinateModels.ControlledApprox.refl2 x le_rfl⟩
@@ -304,7 +306,8 @@ theorem isFrame_partial_diagonal [NeZero p] {σ : Type} [Fintype σ] [DecidableE
   rw [e]
   exact (Pi.basisFun (PrimeCoordinates.PrimeFieldClosure p) σ).linearIndependent.units_smul u
 
-theorem limit_eq_of_controlled_approx (lim : FiltrationApproximationLaws) {M : FiniteRankModel.{0} (PrimeCoordinates.PrimeFieldClosure p)} (N : GradingRep M) {y z : M.F}
+theorem limit_eq_of_controlled_approx (lim : FiltrationApproximationLaws) {M : FiniteRankModel.{0}
+    (PrimeCoordinates.PrimeFieldClosure p)} (N : GradingRep M) {y z : M.F}
     (hy : N.CancelsOnSteps y)
     (s : ℕ → (PrimeCoordinates.PrimeFieldClosure p)ˣ) (h : HasGeometricApproximation p (fun D => unitAction2 (N.tor p D (s D)) • y) z) :
         z = y := by

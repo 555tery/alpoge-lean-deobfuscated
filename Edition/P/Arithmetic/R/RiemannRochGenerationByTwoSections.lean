@@ -44,7 +44,8 @@ theorem nonvanishing_iff_not_mem_sub_point {A : Divisor3 k L} {s : L} (hs : s �
   ⟨not_mem_sub_point_of_valuation_eq, valuation_eq_of_mem_not_mem_sub_point hs⟩
 
 omit [IsAlgClosed k] [hasGraphSizeBound k L] in
-theorem AttainsDivisorBound.mul {A B : Divisor3 k L} {s t : L} {P : Place2 k L} (h : AttainsDivisorBound A s P) (h' : AttainsDivisorBound B t P) :
+theorem AttainsDivisorBound.mul {A B : Divisor3 k L} {s t : L} {P : Place2 k L} (h : AttainsDivisorBound A s P)
+    (h' : AttainsDivisorBound B t P) :
     AttainsDivisorBound (A + B) (s * t) P := by
   unfold AttainsDivisorBound at *
   rw [map_mul, h, h', Finsupp.add_apply, WithZero.exp_add]
@@ -69,13 +70,16 @@ theorem exists_zero_set_card_le_degree {A : Divisor3 k L} {s : L} (hs : s ∈ co
   · rw [Finsupp.mem_support_iff, nonvanishing_iff_order_eq h0, Finsupp.add_apply, principal_divisor_apply]
     exact not_congr ⟨fun h => by omega, fun h => by omega⟩
 
-theorem riemann_roch_eq_sup_of_no_common_zero {D D₁ D₂ : Divisor3 k L} {s s' : L} (hs : s ∈ combinedStageValue D₁) (hs' : s' ∈ combinedStageValue D₂)
+theorem riemann_roch_eq_sup_of_no_common_zero {D D₁ D₂ : Divisor3 k L} {s s' : L} (hs : s ∈ combinedStageValue D₁)
+    (hs' : s' ∈ combinedStageValue D₂)
     (h0 : s ≠ 0) (hAtZero : s' ≠ 0) (hVanish : ∀ P, AttainsDivisorBound D₁ s P ∨ AttainsDivisorBound D₂ s' P)
     (hD : 2 * (genus2 k L : ℤ) - 1 ≤ (D - D₁ - D₂).degree) :
-    combinedStageValue D = (combinedStageValue (D - D₁)).map (LinearMap.mulLeft k s) ⊔ (combinedStageValue (D - D₂)).map (LinearMap.mulLeft k s') := by
+    combinedStageValue D = (combinedStageValue (D - D₁)).map (LinearMap.mulLeft k s) ⊔ (combinedStageValue (D -
+        D₂)).map (LinearMap.mulLeft k s') := by
   have hdeg {E : Divisor3 k L} {t : L} (ht : t ∈ combinedStageValue E) (hScalarCondition : t ≠ 0) : 0 ≤ E.degree :=
     not_lt.1 fun h => hScalarCondition (by simpa [riemann_roch_eq_bot_of_degree_neg h] using ht)
-  have hle {E : Divisor3 k L} {t : L} (ht : t ∈ combinedStageValue E) : (combinedStageValue (D - E)).map (LinearMap.mulLeft k t) ≤ combinedStageValue D :=
+  have hle {E : Divisor3 k L} {t : L} (ht : t ∈ combinedStageValue E) : (combinedStageValue (D - E)).map
+      (LinearMap.mulLeft k t) ≤ combinedStageValue D :=
     Submodule.map_le_iff_le_comap.2 fun f hf => by
       simpa using mul_mem_combinedStageValue ht hf
   have hrank {E : Divisor3 k L} {t : L} (hScalarCondition : t ≠ 0) :

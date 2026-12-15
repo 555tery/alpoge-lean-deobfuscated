@@ -61,7 +61,7 @@ end
 end ArithBounds.ThetaAlgebraization
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.ThetaAlgebraization
 
 open CategoryTheory AlgebraicGeometry Limits MvPolynomial
@@ -102,7 +102,7 @@ end ArithBounds.ThetaAlgebraization
 end
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.ThetaAlgebraization
 
 open CategoryTheory AlgebraicGeometry Limits MvPolynomial
@@ -335,7 +335,7 @@ end
 
 theorem geometrically_integral_proj [IsDomain A] [GeometricallyIntegral
     (specMap3 (algebraMap K A))] {f : A}
-    (hf : f ∈ 𝒜 1) (hAtZero3 : f ≠ 0) : GeometricallyIntegral (projOver2 𝒜).hom := by
+    (hf : f ∈ 𝒜 1) (hfNe : f ≠ 0) : GeometricallyIntegral (projOver2 𝒜).hom := by
   have inj : ∀ g : A, Function.Injective (algebraMap (Away 𝒜 g) (Localization.Away g)) :=
     fun g => val_injective _
   have : AlgebraicGeometry.IsReduced (projOver2 𝒜).left := by
@@ -344,16 +344,16 @@ theorem geometrically_integral_proj [IsDomain A] [GeometricallyIntegral
       inferInstanceAs (AlgebraicGeometry.IsReduced (Spec (.of (Away 𝒜 i.2.1))))
     exact IsReduced.of_openCover _ (Proj.affineOpenCover 𝒜).openCover
   have : IsDomain (Localization.Away f) :=
-    IsLocalization.isDomain_localization (powers_le_nonZeroDivisors_of_noZeroDivisors hAtZero3)
+    IsLocalization.isDomain_localization (powers_le_nonZeroDivisors_of_noZeroDivisors hfNe)
   have : IsDominant (specMap3 (algebraMap (Away 𝒜 f) (Localization.Away f))) :=
     ⟨(PrimeSpectrum.denseRange_comap_iff_ker_le_nilRadical _).2
       (((RingHom.injective_iff_ker_eq_bot _).1 (inj f)).trans_le bot_le)⟩
   have : IsDominant (projChart hf one_pos) := by
-    let η : ProjectiveSpectrum 𝒜 := ⟨⊥, Ideal.isPrime_bot, fun h => hAtZero3 (h (show f ∈
+    let η : ProjectiveSpectrum 𝒜 := ⟨⊥, Ideal.isPrime_bot, fun h => hfNe (h (show f ∈
       HomogeneousIdeal.irrelevant 𝒜 from DirectSum.decompose_of_mem_ne 𝒜 hf one_ne_zero))⟩
     refine ⟨fun x => closure_mono (s := {η}) (Set.singleton_subset_iff.2 ?_)
       ((ProjectiveSpectrum.le_iff_mem_closure 𝒜 η x).1 (bot_le (a := x.asHomogeneousIdeal)))⟩
-    exact (Proj.opensRange_awayι 𝒜 f hf one_pos).ge (show η ∈ Proj.basicOpen 𝒜 f from hAtZero3)
+    exact (Proj.opensRange_awayι 𝒜 f hf one_pos).ge (show η ∈ Proj.basicOpen 𝒜 f from hfNe)
   let u := specMap3 (algebraMap (Away 𝒜 f) (Localization.Away f)) ≫ projChart hf one_pos
   have : QuasiSeparatedSpace (projOver2 𝒜).left := inferInstanceAs (QuasiSeparatedSpace (Proj 𝒜))
   have := IsSchemeTheoreticallyDominant.of_isDominant u

@@ -13,8 +13,8 @@ public import P.CoordinateModels.W.WittTaylorOperatorsAndTranslation
 
 open scoped BigOperators
 noncomputable section
-namespace ArithmeticCore.V.QuotientClosure.FrobeniusLiftRelations
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.WittPolynomialInputs ArithmeticCore.UniformSelection.HasSmallRelation3
+namespace ArithmeticCore.V.QuotientClosure.Construction14
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.SplitGadget ArithmeticCore.UniformSelection.HasSmallRelation3
 
 section placeEmbedding
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {ι : Type}
@@ -325,4 +325,4 @@ theorem span_mem_mul {ι' : Type} [Fintype ι'] [DecidableEq ι'] (V : ι' → S
   ring
 end abelian_unit_and_product_data
 
-end ArithmeticCore.V.QuotientClosure.FrobeniusLiftRelations
+end ArithmeticCore.V.QuotientClosure.Construction14

@@ -11,7 +11,8 @@ public import P.Consequences.G.GoodReductionPointsForCurves
 
 noncomputable section
 namespace ArithmeticResults.Curves2
-open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData ArithmeticResults.RelativeHeightBounds
+open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData
+    ArithmeticResults.RelativeHeightBounds
   GoodPointSelection
 
 section EffectiveMixedShimuraModelForm
@@ -184,12 +185,15 @@ private theorem model_parameters_le_lift {G G' N : ℕ → ℕ} {g k g' b g₂ a
   set β := (8 * g₂ ^ 3 + 8) * a with hβ
   have ExtendedLabel : b ≤ G^[1] g := le_rfl
   have hModelLe : modelDegreeBound b ≤ G^[13] g := by
-    have h2 := mul_le_growth_iterate2 hG (iteration_count_le_growth_iterate hG 12 g) (mul_le_growth_iterate2 hG (mul_le_growth_iterate2 hG ExtendedLabel ExtendedLabel) ExtendedLabel)
+    have h2 := mul_le_growth_iterate2 hG (iteration_count_le_growth_iterate hG 12 g) (mul_le_growth_iterate2 hG
+        (mul_le_growth_iterate2 hG ExtendedLabel ExtendedLabel) ExtendedLabel)
     calc modelDegreeBound b = 12 * (b * b * b) := by simp only [modelDegreeBound]; ring
       _ ≤ _ := le_iterate_of_le3 hG h2 (by norm_num) le_rfl
   have hg2Le : g₂ ≤ G^[17] g := by
-    have h2 := add_le_growth_iterate2 hG (add_le_growth_iterate2 hG (mul_le_growth_iterate2 hG (iteration_count_le_growth_iterate hG 2 g) ExtendedLabel)
-      (mul_le_growth_iterate2 hG (iteration_count_le_growth_iterate hG 2 g) (mul_le_growth_iterate2 hG hModelLe hModelLe))) (iteration_count_le_growth_iterate hG 3 g)
+    have h2 := add_le_growth_iterate2 hG (add_le_growth_iterate2 hG (mul_le_growth_iterate2 hG
+        (iteration_count_le_growth_iterate hG 2 g) ExtendedLabel)
+      (mul_le_growth_iterate2 hG (iteration_count_le_growth_iterate hG 2 g)
+          (mul_le_growth_iterate2 hG hModelLe hModelLe))) (iteration_count_le_growth_iterate hG 3 g)
     calc g₂ = 2 * b + 2 * (modelDegreeBound b * modelDegreeBound b) + 3 := by rw [hg₂]; ring
       _ ≤ _ := le_iterate_of_le3 hG h2 (by norm_num) le_rfl
   have intLattice : a ≤ G^[18] g := growth_le_iterate_succ hG hg2Le
@@ -198,47 +202,59 @@ private theorem model_parameters_le_lift {G G' N : ℕ → ℕ} {g k g' b g₂ a
     have h12 := add_le_growth_iterate2 hG (iteration_count_le_growth_iterate hG 1 g) ExtendedLabel
     have hb2 := add_le_growth_iterate2 hG ExtendedLabel (iteration_count_le_growth_iterate hG 2 g)
     have h3 := add_le_growth_iterate2 hG h12 (mul_le_growth_iterate2 hG intLattice hb2)
-    exact le_iterate_of_le3 hG (mul_le_growth_iterate2 hG intLattice (add_le_growth_iterate2 hG h3 (mul_le_growth_iterate2 hG intLattice h3))) (by norm_num) le_rfl
+    exact le_iterate_of_le3 hG (mul_le_growth_iterate2 hG intLattice (add_le_growth_iterate2 hG h3
+        (mul_le_growth_iterate2 hG intLattice h3))) (by norm_num) le_rfl
   have hC7Le2 : hC7 ≤ G^[20] g :=
-    le_iterate_of_le3 hG (mul_le_growth_iterate2 hG (mul_le_growth_iterate2 hG (iteration_count_le_growth_iterate hG 2 g) intLattice) (add_le_growth_iterate2 hG (iteration_count_le_growth_iterate hG 1 g) intLattice))
+    le_iterate_of_le3 hG (mul_le_growth_iterate2 hG (mul_le_growth_iterate2 hG (iteration_count_le_growth_iterate
+        hG 2 g) intLattice) (add_le_growth_iterate2 hG (iteration_count_le_growth_iterate hG 1 g) intLattice))
       (by norm_num) le_rfl
   have hc6Le : c₆ ≤ G^[22] g :=
-    le_iterate_of_le3 hG (add_le_growth_iterate2 hG (mul_le_growth_iterate2 hG hGammaLe13 intLattice) (mul_le_growth_iterate2 hG hC7Le2 intLattice)) (by norm_num) le_rfl
+    le_iterate_of_le3 hG (add_le_growth_iterate2 hG (mul_le_growth_iterate2 hG hGammaLe13 intLattice)
+        (mul_le_growth_iterate2 hG hC7Le2 intLattice)) (by norm_num) le_rfl
   have SubalgebraGradientModels : hC7 * (1 + a) * b ≤ G^[22] g :=
-    le_iterate_of_le3 hG (mul_le_growth_iterate2 hG (mul_le_growth_iterate2 hG hC7Le2 (add_le_growth_iterate2 hG (iteration_count_le_growth_iterate hG 1 g) intLattice)) ExtendedLabel) (by norm_num) le_rfl
+    le_iterate_of_le3 hG (mul_le_growth_iterate2 hG (mul_le_growth_iterate2 hG hC7Le2 (add_le_growth_iterate2 hG
+        (iteration_count_le_growth_iterate hG 1 g) intLattice)) ExtendedLabel) (by norm_num) le_rfl
   have hkBound5 : k + 1 ≤ G^[2] (g + k) :=
     le_iterate_of_le3 hG (add_le_growth_iterate2 hG ((le_growth_iterate4 hG 0 (g + k)).trans' (by omega : k ≤ g + k))
       (iteration_count_le_growth_iterate hG 1 (g + k))) (by norm_num) le_rfl
   have hk2Le : k₂ ≤ G^[30] (g + k) := by
-    have h := mul_le_growth_iterate2 hG (mul_le_growth_iterate2 hG (mul_le_growth_iterate2 hG (iteration_count_le_growth_iterate hG 2 (g + k)) hkBound5)
+    have h := mul_le_growth_iterate2 hG (mul_le_growth_iterate2 hG (mul_le_growth_iterate2 hG
+        (iteration_count_le_growth_iterate hG 2 (g + k)) hkBound5)
       (le_iterate_of_le3 hG hc6Le le_rfl (by omega))) (le_iterate_of_le3 hG hC2Le4 le_rfl (by omega))
     exact le_iterate_of_le3 hG h (by norm_num) le_rfl
   have hK2Le2 : K₂ ≤ G^[32] (g + k) :=
-    le_iterate_of_le3 hG (growth_le_iterate_succ hG (add_le_growth_iterate2 hG (le_iterate_of_le3 hG hg2Le le_rfl (by omega)) hk2Le)) (by norm_num) le_rfl
-  have hgbLe : gb ≤ G^[33] (g + k) := le_iterate_of_le3 hG (add_le_growth_iterate2 hG (le_iterate_of_le3 hG hg2Le le_rfl (by omega)) hK2Le2)
+    le_iterate_of_le3 hG (growth_le_iterate_succ hG (add_le_growth_iterate2 hG (le_iterate_of_le3 hG hg2Le le_rfl
+        (by omega)) hk2Le)) (by norm_num) le_rfl
+  have hgbLe : gb ≤ G^[33] (g + k) := le_iterate_of_le3 hG (add_le_growth_iterate2 hG (le_iterate_of_le3 hG hg2Le le_rfl
+      (by omega)) hK2Le2)
     (by norm_num) le_rfl
   have hC5Le : hC5 ≤ G^[40] (g + k) := by
     have hC2LeShift := le_iterate_of_le3 hG hC2Le4 le_rfl (by omega : g ≤ g + k)
     have hgTwo2 := le_iterate_of_le3 hG hg2Le le_rfl (by omega : g ≤ g + k)
     have h := mul_le_growth_iterate2 hG (growth_le_iterate_succ hG hgbLe) (add_le_growth_iterate2 hG (add_le_growth_iterate2 hG
       (add_le_growth_iterate2 hG (iteration_count_le_growth_iterate hG 1 (g + k)) hK2Le2)
-      (mul_le_growth_iterate2 hG hK2Le2 hC2LeShift)) (mul_le_growth_iterate2 hG (mul_le_growth_iterate2 hG (iteration_count_le_growth_iterate hG 2 (g + k)) hgTwo2) hC2LeShift))
+      (mul_le_growth_iterate2 hG hK2Le2 hC2LeShift)) (mul_le_growth_iterate2 hG (mul_le_growth_iterate2 hG
+          (iteration_count_le_growth_iterate hG 2 (g + k)) hgTwo2) hC2LeShift))
     exact le_iterate_of_le3 hG h (by norm_num) le_rfl
   have A1 : c₆ ≤ G' g := (le_iterate_of_le3 hG hc6Le (by norm_num) le_rfl).trans (hL' g)
   have hC7Bound : hC7 * (1 + a) * b ≤ G' g := (le_iterate_of_le3 hG SubalgebraGradientModels (by norm_num) le_rfl).trans (hL' g)
   have A2 : 2 * (k + 1) * c₆ * hC5 ≤ g' := by
-    have h := mul_le_growth_iterate2 hG (mul_le_growth_iterate2 hG (mul_le_growth_iterate2 hG (iteration_count_le_growth_iterate hG 2 (g + k)) hkBound5)
+    have h := mul_le_growth_iterate2 hG (mul_le_growth_iterate2 hG (mul_le_growth_iterate2 hG
+        (iteration_count_le_growth_iterate hG 2 (g + k)) hkBound5)
       (le_iterate_of_le3 hG hc6Le le_rfl (by omega))) hC5Le
     exact ((le_iterate_of_le3 hG h (by norm_num) le_rfl).trans (hL' _)).trans hg'
   have hHost : 1 + γ * (1 + K₂) ≤ G' (g + k) := by
-    have h := add_le_growth_iterate2 hG (iteration_count_le_growth_iterate hG 1 (g + k)) (mul_le_growth_iterate2 hG (le_iterate_of_le3 hG hGammaLe13 le_rfl (by omega))
+    have h := add_le_growth_iterate2 hG (iteration_count_le_growth_iterate hG 1 (g + k)) (mul_le_growth_iterate2 hG
+        (le_iterate_of_le3 hG hGammaLe13 le_rfl (by omega))
       (add_le_growth_iterate2 hG (iteration_count_le_growth_iterate hG 1 (g + k)) hK2Le2))
     exact (le_iterate_of_le3 hG h (by norm_num) le_rfl).trans (hL' _)
   have hSumBound32 : 1 + hC7 * (1 + a + K₂) + hC7 * (1 + a) * b ≤ G' (g + k) := by
     have hc := le_iterate_of_le3 hG hC7Le2 le_rfl (by omega : g ≤ g + k)
     have ha' := le_iterate_of_le3 hG intLattice le_rfl (by omega : g ≤ g + k)
-    have h := add_le_growth_iterate2 hG (add_le_growth_iterate2 hG (iteration_count_le_growth_iterate hG 1 (g + k)) (mul_le_growth_iterate2 hG hc
-      (add_le_growth_iterate2 hG (add_le_growth_iterate2 hG (iteration_count_le_growth_iterate hG 1 (g + k)) ha') hK2Le2))) (le_iterate_of_le3 hG SubalgebraGradientModels le_rfl (by omega))
+    have h := add_le_growth_iterate2 hG (add_le_growth_iterate2 hG (iteration_count_le_growth_iterate hG 1 (g +
+        k)) (mul_le_growth_iterate2 hG hc
+      (add_le_growth_iterate2 hG (add_le_growth_iterate2 hG (iteration_count_le_growth_iterate hG 1 (g +
+          k)) ha') hK2Le2))) (le_iterate_of_le3 hG SubalgebraGradientModels le_rfl (by omega))
     exact (le_iterate_of_le3 hG h (by norm_num) le_rfl).trans (hL' _)
   have hFamily7 : G gb ≤ g' := ((le_iterate_of_le3 hG (growth_le_iterate_succ hG hgbLe) (by norm_num) le_rfl).trans (hL' _)).trans hg'
   have hFamilyBound2 : β + a + 2 * g₂ * G ((g₂ + 2) ^ 2) + G (gb + N g') ≤ G' (g + k + N g') := by
@@ -247,17 +263,21 @@ private theorem model_parameters_le_lift {G G' N : ℕ → ℕ} {g k g' b g₂ a
     have ha' := le_iterate_of_le3 hG intLattice le_rfl hx
     have hβ' : β ≤ G^[22] (g + k + N g') := by
       have h := mul_le_growth_iterate2 hG (add_le_growth_iterate2 hG
-        (mul_le_growth_iterate2 hG (iteration_count_le_growth_iterate hG 8 _) (mul_le_growth_iterate2 hG (mul_le_growth_iterate2 hG hgTwo2 hgTwo2) hgTwo2))
+        (mul_le_growth_iterate2 hG (iteration_count_le_growth_iterate hG 8 _) (mul_le_growth_iterate2 hG
+            (mul_le_growth_iterate2 hG hgTwo2 hgTwo2) hgTwo2))
         (iteration_count_le_growth_iterate hG 8 _)) ha'
       calc β = (8 * (g₂ * g₂ * g₂) + 8) * a := by rw [hβ]; ring
         _ ≤ _ := le_iterate_of_le3 hG h (by norm_num) le_rfl
     have hsq : (g₂ + 2) ^ 2 ≤ G^[20] (g + k + N g') := by
-      have h := mul_le_growth_iterate2 hG (add_le_growth_iterate2 hG hgTwo2 (iteration_count_le_growth_iterate hG 2 _)) (add_le_growth_iterate2 hG hgTwo2 (iteration_count_le_growth_iterate hG 2 _))
+      have h := mul_le_growth_iterate2 hG (add_le_growth_iterate2 hG hgTwo2 (iteration_count_le_growth_iterate hG 2 _))
+          (add_le_growth_iterate2 hG hgTwo2 (iteration_count_le_growth_iterate hG 2 _))
       calc (g₂ + 2) ^ 2 = (g₂ + 2) * (g₂ + 2) := sq _
         _ ≤ _ := le_iterate_of_le3 hG h (by norm_num) le_rfl
     have hN : N g' ≤ G^[0] (g + k + N g') := by simp
-    have h := add_le_growth_iterate2 hG (add_le_growth_iterate2 hG (add_le_growth_iterate2 hG hβ' ha') (mul_le_growth_iterate2 hG (mul_le_growth_iterate2 hG (iteration_count_le_growth_iterate hG 2 _) hgTwo2)
-      (growth_le_iterate_succ hG hsq))) (growth_le_iterate_succ hG (add_le_growth_iterate2 hG (le_iterate_of_le3 hG hgbLe le_rfl (by omega)) hN))
+    have h := add_le_growth_iterate2 hG (add_le_growth_iterate2 hG (add_le_growth_iterate2 hG hβ' ha')
+        (mul_le_growth_iterate2 hG (mul_le_growth_iterate2 hG (iteration_count_le_growth_iterate hG 2 _) hgTwo2)
+      (growth_le_iterate_succ hG hsq))) (growth_le_iterate_succ hG (add_le_growth_iterate2 hG
+          (le_iterate_of_le3 hG hgbLe le_rfl (by omega)) hN))
     exact (le_iterate_of_le3 hG h (by norm_num) le_rfl).trans (hL' _)
   exact ⟨A1, hC7Bound, A2, hHost, hSumBound32, hFamily7, hFamilyBound2⟩
 
@@ -372,11 +392,13 @@ theorem model_bounds_from_point_selection : SmallHeightPlaceAssembly := by
   have hb1 : 1 ≤ b := (Nat.zero_le g).trans_lt (self_lt_growth2 hG g)
   have hA7 : 1 ≤ a := (Nat.zero_le g₂).trans_lt (self_lt_growth2 hG g₂)
   have hbg2 : b ≤ g₂ := by omega
-  obtain ⟨A1, hC7Bound, A2, hHost, hSumBound32, hFamily7, hFamilyBound2⟩ := model_parameters_le_lift (N := N) (g' := g') hG hL' hg' hb hg₂ ha hγ
+  obtain ⟨A1, hC7Bound, A2, hHost, hSumBound32, hFamily7, hFamilyBound2⟩ := model_parameters_le_lift (N :=
+      N) (g' := g') hG hL' hg' hb hg₂ ha hγ
     hC₂ hYBadCard
     hC6 hk₂ hK₂ hgb hBadCard4 hβ
   have hS₂ : BoundedSmoothModel 𝓑 P₁ y₁ g₂ ((b : ℝ) * (1 + height2 P)) := boundedSmoothModel_mono_degree hS₁ hbg2
-  obtain ⟨errorSubspace, hCountable, hModelBound⟩ := exists_small_error_set_chain_condition hVLoc hComparison2 hC hS₂ (degreeCompatible_mono2 ht₀ hbg2 le_rfl)
+  obtain ⟨errorSubspace, hCountable, hModelBound⟩ := exists_small_error_set_chain_condition hVLoc hComparison2 hC hS₂
+      (degreeCompatible_mono2 ht₀ hbg2 le_rfl)
     (degreeCompatible_mono2 hy₀ hbg2 le_rfl) hM.transcendental hA7
   have hErrEncard : errorSubspace.encard ≤ ((β : ℕ) : ℕ∞) := hCountable
   set H₁ : ℝ := (b : ℝ) * (1 + height2 P) with hH₁

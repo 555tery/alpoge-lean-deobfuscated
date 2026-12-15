@@ -10,7 +10,7 @@ public import P.Vojta.G.GrowthIterationAndJumpClosure
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3
+namespace ArithmeticCore.V.Main7
 open StatementData NumberField MvPolynomial Module ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field
 
 private theorem ht_rat_nonneg (x : ℚ) : 0 ≤ ht x := by

@@ -18,7 +18,8 @@ theorem local_map_defect_add_eq_rel_lift_sup (A : LocalExpansionData) (ℓ : Nat
   have cast : intMatrixCast A.F (Matrix.fromCols (1 : Matrix Unit Unit ℤ) (1 : Matrix Unit Unit ℤ)) =
       Matrix.fromCols (1 : Matrix Unit Unit A.F) (1 : Matrix Unit Unit A.F) := by
     ext k (i | i) <;> simp
-  rw [ArithmeticModel2.localMapDefect, cast, A.B.blockSum3, SubmoduleModel.Sub.map_blockSum_fromCols, SubmoduleModel.Sub.map_blockSum_fromCols, SubmoduleModel.Sub.map_one2,
+  rw [ArithmeticModel2.localMapDefect, cast, A.B.blockSum3, SubmoduleModel.Sub.map_blockSum_fromCols,
+      SubmoduleModel.Sub.map_blockSum_fromCols, SubmoduleModel.Sub.map_one2,
     SubmoduleModel.Sub.map_one2, SubmoduleModel.Sub.map_one2, SubmoduleModel.Sub.map_one2]
 
 theorem log_mul_join_defect_eq_to_real (A : LocalExpansionData) (ℓ : Nat.Primes) (S S' : A.M.Sub Unit) :

@@ -20,7 +20,7 @@ namespace RepresentationTransfer
 variable {A : LocalExpansionData} {n : ℕ} {L : LiftParameters A n}
 
 private theorem two_le_rho (h : L.ParameterConditions) : 2 ≤ L.ρ := by
-  have hU : (100 : ℝ) ≤ L.U := by exact_mod_cast h.hundred_le_scale.1
+  have hU : (100 : ℝ) ≤ L.U := by exact_mod_cast h.sizes2.1
   have hl : (L.U : ℝ) ^ 30 ≤ L.S.lam := h.lam.1
   have hGrowth : (2 : ℝ) ≤ (L.U : ℝ) ^ 9 * L.S.lam := by
     have a : (1 : ℝ) ≤ (L.U : ℝ) ^ 9 := one_le_pow₀ (by linarith)
@@ -31,7 +31,7 @@ private theorem two_le_rho (h : L.ParameterConditions) : 2 ≤ L.ρ := by
   exact_mod_cast hGrowth.trans hρ
 
 private theorem two_le_epsilon_div_ten (h : L.ParameterConditions) : 2 ≤ L.ε / 10 := by
-  have hU : (100 : ℝ) ≤ L.U := by exact_mod_cast h.hundred_le_scale.1
+  have hU : (100 : ℝ) ≤ L.U := by exact_mod_cast h.sizes2.1
   have hl : (L.U : ℝ) ^ 30 ≤ L.S.lam := h.lam.1
   have h5 : (0 : ℝ) < (L.U : ℝ) ^ 5 := by positivity
   have hTwentyLeUPow : (20 : ℝ) ≤ (L.U : ℝ) ^ 25 :=
@@ -45,9 +45,9 @@ private theorem two_le_epsilon_div_ten (h : L.ParameterConditions) : 2 ≤ L.ε 
 
 private theorem twice_G_div_rho_sub_one_le (h : L.ParameterConditions) {G : ℝ} (hG : G ≤ n * L.S.κ * (L.U : ℝ) ^ 2) :
     2 * G / ((L.ρ - 1 : ℕ) : ℝ) ≤ L.ε / 100 := by
-  have hU : (100 : ℝ) ≤ L.U := by exact_mod_cast h.hundred_le_scale.1
+  have hU : (100 : ℝ) ≤ L.U := by exact_mod_cast h.sizes2.1
   have hn : (n : ℝ) ≤ L.U / 10 := by
-    have : ((10 * n : ℕ) : ℝ) ≤ L.U := by exact_mod_cast h.hundred_le_scale.2.2
+    have : ((10 * n : ℕ) : ℝ) ≤ L.U := by exact_mod_cast h.sizes2.2.2
     push_cast at this
     linarith
   have hκ : L.S.κ ≤ 2 / 5 * (L.S.lam : ℝ) ^ 2 := h.lam.2.2
@@ -69,7 +69,7 @@ private theorem twice_G_div_rho_sub_one_le (h : L.ParameterConditions) {G : ℝ}
   have hUFifthPos : (0 : ℝ) < (L.U : ℝ) ^ 5 := by positivity
   rw [div_le_iff₀ cpos]
   calc 2 * G ≤ 2 * ((L.U / 10) * (2 / 5 * (L.S.lam : ℝ) ^ 2) * (L.U : ℝ) ^ 2) := by
-        have := L.S.hKappaNonneg
+        have := L.S.kappa_nonneg3
         have : (n : ℝ) * L.S.κ ≤ (L.U / 10) * (2 / 5 * (L.S.lam : ℝ) ^ 2) :=
           mul_le_mul hn hκ this (by positivity)
         nlinarith [sq_nonneg (L.U : ℝ)]
@@ -90,15 +90,15 @@ open RepresentationTransfer in
 theorem lift_transfer_of_inputs : representationTransferReduction := by
   intro hMost hInitial hAssume hDistBound A n L h 𝒜 σ _ _ _ _ 𝒜' _ _ Z Z' φ w w' a y g k D e m hk compatibility_of_successive_data hD
     rep weightedColumnBlocks loc off block_shear_intertwines_rows card sum
-  set c : ℝ≥0 := ((L.ρ - 1 : ℕ) : ℝ≥0) with hcEq
+  set c : ℝ≥0 := ((L.ρ - 1 : ℕ) : ℝ≥0) with hCDef8
   have two := two_le_rho h
-  have cpos : 0 < c := by rw [hcEq]; exact_mod_cast (by omega : 0 < L.ρ - 1)
+  have cpos : 0 < c := by rw [hCDef8]; exact_mod_cast (by omega : 0 < L.ρ - 1)
   have f1 : A.isFiniteBasic (k⁻¹ • y) := compatibility_of_successive_data.smul k⁻¹
   obtain ⟨y₃, f₃, hYThreeAux, D₃, d₃⟩ :=
     A.exists_scaled_step_approx (f1.truncate2 c) (Filtration2.truncate_supportedIn (k⁻¹ • y) c) 1
   have hYThreeRho : LocalModels.IsIntegerStep y₃ L.ρ := by
     have e1 : ⌈((1 : ℝ≥0) : ℝ) * (c : ℝ)⌉₊ + 1 = L.ρ := by
-      rw [NNReal.coe_one, one_mul, hcEq, NNReal.coe_natCast, Nat.ceil_natCast]
+      rw [NNReal.coe_one, one_mul, hCDef8, NNReal.coe_natCast, Nat.ceil_natCast]
       omega
     rwa [e1] at hYThreeAux
   have hD1 : A.D (k⁻¹ • y) ≤ D := by
@@ -114,8 +114,8 @@ theorem lift_transfer_of_inputs : representationTransferReduction := by
       _ ≤ A.D (k⁻¹ • y) := by rw [NNReal.coe_one, one_mul]; exact A.D_truncate_le f1 c
       _ ≤ D := hD1
   refine (hMost L.S).mono rep le_rfl fun P hP hR => ?_
-  have hπ : 0 < L.π := h.hProb2.1
-  have hπ' : L.π ≤ 1 / 1000 := h.hProb2.2.1
+  have hπ : 0 < L.π := h.piBound2.1
+  have hπ' : L.π ≤ 1 / 1000 := h.piBound2.2.1
   have m1 := (hDistBound L.S P Z w (k • a) y (k * e) (90 * L.π) hP hR).smul k⁻¹
   rw [smul_smul, inv_mul_cancel₀ hk.ne', one_smul] at m1
   have hInvKMulKE : ((k⁻¹ : ℝ≥0) : ℝ) * (k * e) = e := by
@@ -127,7 +127,7 @@ theorem lift_transfer_of_inputs : representationTransferReduction := by
     have hWeightNonneg : 0 ≤ weightDist L.S a 0 := Real.sqrt_nonneg _
     have hWeightSqLe : weightDist L.S a 0 ^ 2 ≤ n * L.S.κ * (L.U : ℝ) ^ 2 := by
       have s0 : 0 ≤ ∑ x, (a x : ℝ) := Finset.sum_nonneg fun _ _ => (a _).coe_nonneg
-      have hNMulKappaNonneg : 0 ≤ (n : ℝ) * L.S.κ := mul_nonneg n.cast_nonneg L.S.hKappaNonneg
+      have hNMulKappaNonneg : 0 ≤ (n : ℝ) * L.S.κ := mul_nonneg n.cast_nonneg L.S.kappa_nonneg3
       calc weightDist L.S a 0 ^ 2 ≤ (√(n * L.S.κ) * ∑ x, (a x : ℝ)) ^ 2 :=
             pow_le_pow_left₀ hWeightNonneg (hInitial L.S a 0).2.1 2
         _ = n * L.S.κ * (∑ x, (a x : ℝ)) ^ 2 := by rw [mul_pow, Real.sq_sqrt hNMulKappaNonneg]
@@ -135,7 +135,7 @@ theorem lift_transfer_of_inputs : representationTransferReduction := by
     have hDistLeEpsDiv : dist ((L.S.point2 w a P E).truncate2 c) (L.S.point2 w a P E) ≤ L.ε / 100 := by
       refine (pl.clip a c cpos).trans ?_
       have := twice_G_div_rho_sub_one_le h hWeightSqLe
-      rwa [hcEq, NNReal.coe_natCast]
+      rwa [hCDef8, NNReal.coe_natCast]
     have d1 : dist (A.restrictValue P y₃) (A.restrictValue P ((k⁻¹ • y).truncate2 c)) ≤ 2 := by
       refine ((A.lipschitz_reduce P).dist_le_mul _ _).trans ?_
       rw [NNReal.coe_one, one_mul]
@@ -154,7 +154,7 @@ theorem lift_transfer_of_inputs : representationTransferReduction := by
     block_shear_intertwines_rows (by linarith)
   have hRadiusValueNonneg : 0 ≤ L.S.conditionalEntropy_le_error_bound (L.π + L.π + 100 * L.π) := by
     unfold IntervalDimensionModel.conditionalEntropy_le_error_bound; positivity
-  have hRadiusEstimate := h.hProb2.2.2.2.2.2 (L.π + L.π + 100 * L.π) (by linarith) (by linarith)
+  have hRadiusEstimate := h.piBound2.2.2.2.2.2 (L.π + L.π + 100 * L.π) (by linarith) (by linarith)
   have hCardAPrimeLeN : (Fintype.card 𝒜' : ℝ) ≤ L.N := by exact_mod_cast card
   have step : (∑ x, (a x : ℝ)) * Fintype.card 𝒜' * L.S.conditionalEntropy_le_error_bound (L.π + L.π + 100 * L.π) ≤
       L.U * L.N * L.S.conditionalEntropy_le_error_bound (L.π + L.π + 100 * L.π) := by
@@ -188,7 +188,7 @@ theorem epsilon_nonneg3 (L : LiftParameters A n) : 0 ≤ L.ε := by
   positivity
 
 theorem h_nonneg {L : LiftParameters A n} (hL : L.ParameterConditions) : 0 ≤ L.h := by
-  have hIndexJ : 0 ≤ L.J := by
+  have hJNonneg : 0 ≤ L.J := by
     have hx : (0 : ℝ) ≤ L.x := (Nat.cast_nonneg L.U).trans hL.size.2.2.2
     have hH : (0 : ℝ) ≤ L.H := zero_le_one.trans hL.size.2.2.1
     exact (mul_nonneg (by positivity) (add_nonneg hH hx)).trans hL.size.1
@@ -205,7 +205,7 @@ theorem witt_representation_mono (S : IntervalDimensionModel A n) {𝒜 σ : Typ
   unfold IntervalDimensionModel.IsWittRepresentation IntervalDimensionModel.ForMostGoodPrimes IntervalDimensionModel.IsFrameApproximationAtPrime at *
   obtain ⟨B, hB, hq⟩ := h
   refine ⟨B, hB.trans (mul_le_mul_of_nonneg_right hm (zero_le_one.trans A.one_le_dim2)),
-    fun P hP hBControl => ⟨(hq P hP hBControl).1, fun E hE => ((hq P hP hBControl).2 E ?_).trans he⟩⟩
+    fun P hP hPMem10 => ⟨(hq P hP hPMem10).1, fun E hE => ((hq P hP hPMem10).2 E ?_).trans he⟩⟩
   unfold ModApprox at *
   exact ⟨hE.1, hE.2.trans hp⟩
 
@@ -214,9 +214,9 @@ theorem mono {L : LiftParameters A n} (hL : L.ParameterConditions) {𝒜 σ : Ty
     (h : L.Lift z w a D c) (hD : D + c * L.h ≤ D' + c' * L.h) (hc : c ≤ c') :
     L.Lift z w a D' c' := by
   intro Z hDataZ
-  obtain ⟨y, ⟨compatibility_of_successive_data, hYCondition, hyBound2⟩, hr⟩ := h Z hDataZ
+  obtain ⟨y, ⟨compatibility_of_successive_data, hYCondition, hYSpec⟩, hr⟩ := h Z hDataZ
   have hc' : (c : ℝ) ≤ c' := by exact_mod_cast hc
-  exact ⟨y, ⟨compatibility_of_successive_data, hYCondition, hyBound2.trans hD⟩, witt_representation_mono _ hr (mul_le_mul_of_nonneg_right hc' (epsilon_nonneg3 L))
+  exact ⟨y, ⟨compatibility_of_successive_data, hYCondition, hYSpec.trans hD⟩, witt_representation_mono _ hr (mul_le_mul_of_nonneg_right hc' (epsilon_nonneg3 L))
     le_rfl (mul_le_mul_of_nonneg_right hc' (mu_nonneg hL))⟩
 
 theorem topPath (hp : ModelPointGeometry) (L : LiftParameters A n) {𝒜 σ : Type} [Fintype 𝒜] [DecidableEq 𝒜]
@@ -228,11 +228,11 @@ theorem topPath (hp : ModelPointGeometry) (L : LiftParameters A n) {𝒜 σ : Ty
     by simp [A.D_zero]⟩, ?_⟩
   unfold IntervalDimensionModel.IsWittRepresentation IntervalDimensionModel.ForMostGoodPrimes IntervalDimensionModel.IsFrameApproximationAtPrime
   refine ⟨∅, by simp, fun P hP _ => ⟨hw P, fun E hE => ?_⟩⟩
-  have hPoint4 := ((hp L.S P w E hP (hw P) hE.1).metric 0 0).2.1
+  have hMetricAux := ((hp L.S P w E hP (hw P) hE.1).metric 0 0).2.1
   have h0 : weightDist L.S (0 : σ × Fin n → ℝ≥0) 0 = 0 := by simp [weightDist, product_le_sections]
-  rw [h0, normOf_eq_zero] at hPoint4
-  have hReductionBound : A.restrictValue P 0 = 0 := normOf_eq_zero.1 (by rw [LocalExpansionData.norm_reduce]; exact normOf_eq_zero.2 rfl)
-  rw [hPoint4, hReductionBound, dist_self]
+  rw [h0, normOf_eq_zero] at hMetricAux
+  have hEvalZero : A.restrictValue P 0 = 0 := normOf_eq_zero.1 (by rw [LocalExpansionData.norm_reduce]; exact normOf_eq_zero.2 rfl)
+  rw [hMetricAux, hEvalZero, dist_self]
   simp
 
 theorem importedIteratedJumpAckermannBound (hp : ModelPointGeometry) {L : LiftParameters A n} {𝒜 σ : Type} [Fintype 𝒜] [DecidableEq 𝒜]
@@ -246,9 +246,9 @@ theorem importedIteratedJumpAckermannBound (hp : ModelPointGeometry) {L : LiftPa
   refine ⟨y, hy, ?_⟩
   unfold IntervalDimensionModel.IsWittRepresentation IntervalDimensionModel.ForMostGoodPrimes IntervalDimensionModel.IsFrameApproximationAtPrime at *
   obtain ⟨B, hB, hq⟩ := hr
-  refine ⟨B, hB, fun P hP hBControl => ⟨(hq P hP hBControl).1.comp f hf, fun E hE => ?_⟩⟩
-  rw [← ((hp L.S P w E hP (hq P hP hBControl).1 hE.1).sub f a _ hf (fun _ _ => rfl) ha).2]
-  exact (hq P hP hBControl).2 E hE
+  refine ⟨B, hB, fun P hP hPMem10 => ⟨(hq P hP hPMem10).1.comp f hf, fun E hE => ?_⟩⟩
+  rw [← ((hp L.S P w E hP (hq P hP hPMem10).1 hE.1).sub f a _ hf (fun _ _ => rfl) ha).2]
+  exact (hq P hP hPMem10).2 E hE
 
 theorem coordinateVectors (hm : FrameApproximationLawsHold) {L : LiftParameters A n} {𝒜 σ : Type} [Fintype 𝒜] [DecidableEq 𝒜]
     [Fintype σ] {z : 𝒜 → ℝ} {w : σ → 𝒜 → A.CoordPolynomial} {a : σ × Fin n → ℝ≥0} {D : ℝ}
@@ -264,29 +264,29 @@ theorem coordinateVectors (hm : FrameApproximationLawsHold) {L : LiftParameters 
   refine ⟨y, hy, ?_⟩
   unfold IntervalDimensionModel.IsWittRepresentation IntervalDimensionModel.ForMostGoodPrimes at *
   obtain ⟨B, hB, hq⟩ := hr
-  refine ⟨B, hB, fun P hP hBControl => ?_⟩
+  refine ⟨B, hB, fun P hP hPMem10 => ?_⟩
   have off : IsAdapted (renameFamily2 1 (Z' ∘ f)) (map_mem2 (fun v => v ∘ f) Z') 0 := by
     change PrimeCoordinates.prob (fun ω => ∃ α, Z' (f α) ω ≠ Z' (f α) ω) ≤ 0
     simp [PrimeCoordinates.prob]
   have block_shear_intertwines_rows : IsRowFormPullback (fun v : 𝒜' → ℤ => v ∘ f) w w' :=
     ⟨⟨fun _ _ => rfl, fun u => ⟨Function.extend f u 0, funext fun α => hf.extend_apply u 0 α⟩⟩, hw⟩
-  simpa using (hm L.S P _ w a y _ _ hP (hq P hP hBControl)).carry Z' _ w' 1 0 (fun α => hDataZ.1 α) off block_shear_intertwines_rows
+  simpa using (hm L.S P _ w a y _ _ hP (hq P hP hPMem10)).carry Z' _ w' 1 0 (fun α => hDataZ.1 α) off block_shear_intertwines_rows
 
 theorem single_coordinate_lift_of_base (hf : RepresentationTransfer) (hb : CoordinateShiftProfileEstimates) {L : LiftParameters A n} (hL : L.ParameterConditions) (z : ℝ)
     (hz : L.x ≤ z) (hB : L.Base z) (j : Fin n) :
     L.Lift (fun _ : Unit => z) (fun _ _ : Unit => 1) (Pi.single ((), j) 1) 0 1 := by
   intro Z hDataZ
   obtain ⟨y, R, ⟨compatibility_of_successive_data, -, hy⟩, hr⟩ := hB j Z hDataZ
-  have hπ : 0 < L.π := hL.hProb2.1
-  have hFrameCond : L.S.StructuralData Z L.π := by
+  have hπ : 0 < L.π := hL.piBound2.1
+  have hPiCondition : L.S.StructuralData Z L.π := by
     have h2 : (2 : ℝ) ≤ (L.U : ℝ) ^ 20 * L.N := by
-      have h1 : (100 : ℝ) ≤ L.U := by exact_mod_cast hL.hundred_le_scale.1
-      have h3 : (1 : ℝ) ≤ L.N := by exact_mod_cast hL.hProb2.2.2.2.2.1
+      have h1 : (100 : ℝ) ≤ L.U := by exact_mod_cast hL.sizes2.1
+      have h3 : (1 : ℝ) ≤ L.N := by exact_mod_cast hL.piBound2.2.2.2.2.1
       have h4 : (L.U : ℝ) ≤ (L.U : ℝ) ^ 20 := le_self_pow₀ (by linarith) (by norm_num)
       nlinarith
-    have hle : 2 * (Fintype.card Unit : ℝ) * Real.exp (n * L.S.linearTerm - L.x) ≤ L.π := by
+    have hle : 2 * (Fintype.card Unit : ℝ) * Real.exp (n * L.S.logP2 - L.x) ≤ L.π := by
       rw [Fintype.card_unit, Nat.cast_one, mul_one]
-      exact (mul_le_mul_of_nonneg_right h2 (Real.exp_pos _).le).trans hL.hProb2.2.2.1
+      exact (mul_le_mul_of_nonneg_right h2 (Real.exp_pos _).le).trans hL.piBound2.2.2.1
     intro P hP
     obtain ⟨E, hE⟩ := (hb Z (fun _ => z) L.x hDataZ).1 L.S (fun _ => hz) P hP
     unfold ModApprox at *
@@ -304,10 +304,10 @@ theorem single_coordinate_lift_of_base (hf : RepresentationTransfer) (hb : Coord
   have hsum : ∑ q, ((Pi.single ((), j) (1 : ℝ≥0) : Unit × Fin n → ℝ≥0) q : ℝ) ≤ L.U := by
     have h1 : ∑ q, (Pi.single ((), j) (1 : ℝ≥0) : Unit × Fin n → ℝ≥0) q = 1 := by simp
     rw [← NNReal.coe_sum, h1, NNReal.coe_one]
-    exact_mod_cast (by have := hL.hundred_le_scale.1; omega : 1 ≤ L.U)
-  obtain ⟨y', hy', hr'⟩ := hf L hL Z Z id _ _ _ y 1 1 _ _ _ one_pos compatibility_of_successive_data hD hrep hFrameCond
+    exact_mod_cast (by have := hL.sizes2.1; omega : 1 ≤ L.U)
+  obtain ⟨y', hy', hr'⟩ := hf L hL Z Z id _ _ _ y 1 1 _ _ _ one_pos compatibility_of_successive_data hD hrep hPiCondition
     (fun α => hDataZ.1 α) off ⟨⟨fun _ _ => rfl, Function.surjective_id⟩, fun _ _ => rfl⟩
-    (by simpa using hL.hProb2.2.2.2.2.1) hsum
+    (by simpa using hL.piBound2.2.2.2.2.1) hsum
   refine ⟨y', hy', witt_representation_mono _ hr' ?_ le_rfl ?_⟩
   · simp only [Nat.cast_one, one_mul]
     linarith
@@ -400,7 +400,7 @@ private theorem order_weight_pairing_eq_sum_min [Fintype σ] [DecidableEq σ] {A
 
 theorem order_weight_identities : weightVectorGramStatement := by
   intro A n S σ _ _ o ho
-  have hSSpec := S.hKappaNonneg
+  have hSSpec := S.kappa_nonneg3
   refine ⟨?_, ?_, fun α l => order_weight_tail_eq_indicator o (ho α) l, fun o' ho' => order_weight_pairing_eq_sum_min S ho ho', ?_⟩
   · simp only [weightDist, Pi.zero_apply, NNReal.coe_zero, sub_zero]
     rw [order_weight_pairing_eq_sum_min S ho ho, Real.sq_sqrt (by positivity)]

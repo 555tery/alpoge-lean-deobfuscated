@@ -18,8 +18,10 @@ private theorem zariski_dominated_mono {S : ProductCompatibility} {K : Type} [Fi
     S.zariskiDominated B δ :=
   fun q e hq h0 => h q e hq fun p hp => h0 p (hAB hp)
 
-theorem log_deriv_sum_zero_of_sum_mem_subgroup (hUsesSteps : UsesStepsOfStabilizerClosure) {G : ℕ → ℕ} (hG : Good G) (hRpowLe : SpecialisationSizeBound G)
-    (hMLe4 : BoundedIntegerPointCombination G) (S : ProductCompatibility) (g : ℕ) (θ : S.k) (hS : S.DataAndLawsOfSize g θ) {Ω : Type} [Field Ω]
+theorem log_deriv_sum_zero_of_sum_mem_subgroup (hUsesSteps : UsesStepsOfStabilizerClosure) {G : ℕ →
+    ℕ} (hG : Good G) (hRpowLe : SpecialisationSizeBound G)
+    (hMLe4 : BoundedIntegerPointCombination G) (S : ProductCompatibility) (g : ℕ) (θ : S.k) (hS :
+        S.DataAndLawsOfSize g θ) {Ω : Type} [Field Ω]
     [Algebra S.k Ω] [Algebra S.E Ω] [IsScalarTower S.k S.E Ω] {P : S.G.RationalPoint2 Ω}
     {o : Fin (S.r + 1)} {ξ : Fin (S.r + 1) → Ω} {T : Finset (Fin (S.r + 1))} (Ψ : S.SpecialisationSubgroupData g P o ξ T)
     {Ω₁ : Type} [Field Ω₁] [Algebra S.k Ω₁] [Algebra S.E Ω₁] [IsScalarTower S.k S.E Ω₁]
@@ -29,7 +31,8 @@ theorem log_deriv_sum_zero_of_sum_mem_subgroup (hUsesSteps : UsesStepsOfStabiliz
     (hActionAux : ∀ h : MvPolynomial ι ℤ, Bounded2 (G^[50] m) h → aeval W h ≠ 0 → aeval modularRelationBound h ≠ 0)
     (hcard : Fintype.card ι ≤ m) (hgm : g ≤ m) {N : ℕ} (hN : N ≤ m) (CoordinateFamily : Fin (N + 1) → S.G.RationalPoint2 Ω₁)
     (pt : Fin (N + 1) → S.G.RationalPoint2 S.E) (boxCoord : Fin (N + 1) → Fin (S.r + 1) → ι)
-    (hPAux : ∀ i, (CoordinateFamily i).Has2 fun l => W (boxCoord i l)) (hPoint4 : ∀ i, (pt i).Has2 fun l => modularRelationBound (boxCoord i l))
+    (hPAux : ∀ i, (CoordinateFamily i).Has2 fun l => W (boxCoord i l)) (hPoint4 : ∀ i, (pt i).Has2 fun l =>
+        modularRelationBound (boxCoord i l))
     (c : Fin (N + 1) → ℤ) (hc : ∀ i, (c i).natAbs ≤ m) (hCompact4 : ∑ i, c i • pt i ∈ Ψ.H)
     (D : Derivation S.E Ω₁ Ω₁) (b : Fin Ψ.p) :
     ∑ i, (c i : Ω₁) * ∑ a, Ψ.lam b a • S.logDerivative D (CoordinateFamily i) a = 0 := by
@@ -37,7 +40,8 @@ theorem log_deriv_sum_zero_of_sum_mem_subgroup (hUsesSteps : UsesStepsOfStabiliz
   obtain ⟨φ, hφ⟩ := SpecialisationsClosedUnderSubAdd.exists_lift_of_relations (E := S.E) W modularRelationBound hspec
   obtain ⟨J, hIndexJ, -⟩ := S.exists_coupling (K := Ω₁) (L := S.E)
     (aeval W : MvPolynomial ι S.E →ₐ[S.E] Ω₁).range.val Subtype.val_injective φ
-  have hPhiComp : ∀ q : MvPolynomial ι S.E, φ ((aeval W : MvPolynomial ι S.E →ₐ[S.E] Ω₁).rangeRestrict q) = aeval modularRelationBound q := by
+  have hPhiComp : ∀ q : MvPolynomial ι S.E, φ ((aeval W : MvPolynomial ι S.E →ₐ[S.E] Ω₁).rangeRestrict q) =
+      aeval modularRelationBound q := by
     intro q
     have h : φ.comp (aeval W : MvPolynomial ι S.E →ₐ[S.E] Ω₁).rangeRestrict = aeval modularRelationBound := by
       refine MvPolynomial.algHom_ext fun l => ?_
@@ -88,7 +92,8 @@ theorem log_deriv_sum_zero_of_sum_mem_subgroup (hUsesSteps : UsesStepsOfStabiliz
     rw [Ψ.hHyp3]
     exact hCompact4
   have hDiffSpecialises : (P - Ψ.Q).Specialises2 S.E δ :=
-    hRpowLe S (G (2 * m)) Ω Ω₁ (P - Ψ.Q) o' b' T'' hr (hAtomCount2.mono (by omega)) ι W T' modularRelationBound (hcard.trans (by omega)) hind
+    hRpowLe S (G (2 * m)) Ω Ω₁ (P - Ψ.Q) o' b' T'' hr (hAtomCount2.mono (by omega)) ι W T' modularRelationBound
+        (hcard.trans (by omega)) hind
       hgen δ y q b₁ hDeltaW hKey3 hDeltaAux19 hb₁ hyMemDiff
   have hClosed4 : S.zariskiDominated (S.specialisationStabilizer P : Set (S.G.RationalPoint2 S.E)) δ := by
     have h := (S.locus_vanishing_iff_specialises _ _).2 hDiffSpecialises

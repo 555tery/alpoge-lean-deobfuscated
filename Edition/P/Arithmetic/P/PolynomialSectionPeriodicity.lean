@@ -165,7 +165,8 @@ theorem represented_iff_integral_section {f : BinaryPolynomial2} {S : Set (ℚ �
     rw [← ha, ← hb] at this
     exact this
 
-theorem section_representation_periodic {f : BinaryPolynomial2} {S : Set (ℚ × ℚ)} (hS : HasUnimodularSectorCover S) {L : Finset (ℚ[X] × ℚ[X])}
+theorem section_representation_periodic {f : BinaryPolynomial2} {S : Set (ℚ × ℚ)} (hS : HasUnimodularSectorCover S)
+    {L : Finset (ℚ[X] × ℚ[X])}
     (hL : ∀ l ∈ L, aeval ![l.1, l.2] f = Polynomial.X) :
     ∃ D n₁ : ℕ, 0 < D ∧ ∀ n, n₁ ≤ n → ∀ k : ℕ, (representedBySection f S L n ↔ representedBySection f S L (n + k * D)) := by
   let D := ∏ l ∈ L, (denominatorProduct2 l.1 * denominatorProduct2 l.2)

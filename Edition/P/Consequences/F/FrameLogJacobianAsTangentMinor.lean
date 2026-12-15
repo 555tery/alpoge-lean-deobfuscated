@@ -38,9 +38,11 @@ theorem exists_frame_log_jacobian_data {G : ℕ → ℕ} (hG : Good G) {g : ℕ}
       (eq : ChartVariable r B ≃ σ ⊕ ν) (τ : Fin uniformThetaSelfBound.Z.n ≃ σ),
       Fintype.card (σ ⊕ ν) ≤ uniformThetaSelfBound.m ∧ (∀ i, Bounded2 uniformThetaSelfBound.m (ρ' i)) ∧ IsTangentData ρ' x' v' ∧
       (∀ i, x' (eq i) = chartPoint θ qs e z o i) ∧ ¬ Exceptional2 (chartGrowthBound G uniformThetaSelfBound.m) (x' ∘ Sum.inl) ∧
-      ∀ φ : ArithmeticCore.V.RationalPoint2 uniformThetaSelfBound.Z.K F, (∀ i, uniformThetaSelfBound.w i ∈ φ.A ∧ φ.val (uniformThetaSelfBound.w i) = chartPoint θ qs e z o i) →
+      ∀ φ : ArithmeticCore.V.RationalPoint2 uniformThetaSelfBound.Z.K F, (∀ i, uniformThetaSelfBound.w i ∈ φ.A ∧
+          φ.val (uniformThetaSelfBound.w i) = chartPoint θ qs e z o i) →
         (∀ j i, uniformThetaSelfBound.Z.D j (uniformThetaSelfBound.w i) ∈ φ.A) → ∀ I : Fin uniformThetaSelfBound.Z.n → ChartVariable r B,
-          specializedLogDerivativeDet uniformThetaSelfBound.Z uniformThetaSelfBound.w φ I = tangentLogMinor x' v' (fun s => eq (I (τ.symm s))) := by
+          specializedLogDerivativeDet uniformThetaSelfBound.Z uniformThetaSelfBound.w φ I =
+              tangentLogMinor x' v' (fun s => eq (I (τ.symm s))) := by
   set ζ : ChartVariable r B → F := chartPoint θ qs e z o
   let σ := {c // c ∈ uniformThetaSelfBound.T}
   let ν := {c // c ∉ uniformThetaSelfBound.T}
@@ -105,7 +107,8 @@ theorem exists_frame_log_jacobian_data {G : ℕ → ℕ} (hG : Good G) {g : ℕ}
   · exact uniformThetaSelfBound.notExceptional
   intro φ hφ hD I
   have hZetaEq : ζ = fun c => φ.val (uniformThetaSelfBound.w c) := funext fun c => (hφ c).2.symm
-  have hy : ∀ j, (fun l => φ.val (uniformThetaSelfBound.Z.D j (uniformThetaSelfBound.w (eq.symm l)))) = v' (uniformThetaSelfBound.free j) := by
+  have hy : ∀ j, (fun l => φ.val (uniformThetaSelfBound.Z.D j (uniformThetaSelfBound.w (eq.symm l)))) =
+      v' (uniformThetaSelfBound.free j) := by
     intro j
     refine sub_eq_zero.mp (huniq _ (fun t => ?_) (fun i => ?_))
     · have hd := uniformThetaSelfBound.dual j (uniformThetaSelfBound.free.symm t)
@@ -122,7 +125,8 @@ theorem exists_frame_log_jacobian_data {G : ℕ → ℕ} (hG : Good G) {g : ℕ}
         (EvaluationTupleBounds.aeval_mem_and_val_aeval10 φ uniformThetaSelfBound.w hw _).1
       have hPointwise : ∀ c, φ.val (uniformThetaSelfBound.Z.D j (uniformThetaSelfBound.w c)) *
           aeval (fun c => φ.val (uniformThetaSelfBound.w c)) (pderiv c (uniformThetaSelfBound.residueMap i.1)) =
-          φ.val (uniformThetaSelfBound.Z.D j (uniformThetaSelfBound.w c) * aeval uniformThetaSelfBound.w (pderiv c (uniformThetaSelfBound.residueMap i.1))) := fun c => by
+          φ.val (uniformThetaSelfBound.Z.D j (uniformThetaSelfBound.w c) * aeval uniformThetaSelfBound.w
+              (pderiv c (uniformThetaSelfBound.residueMap i.1))) := fun c => by
         rw [φ.mem_and_val_mul (hD j c) (hmem c), (EvaluationTupleBounds.aeval_mem_and_val_aeval10 φ uniformThetaSelfBound.w hw _).2]
       have hfst : ∑ l, φ.val (uniformThetaSelfBound.Z.D j (uniformThetaSelfBound.w (eq.symm l))) * aeval x' (pderiv l (ρ' i)) = 0 := by
         rw [← eq.sum_comp]

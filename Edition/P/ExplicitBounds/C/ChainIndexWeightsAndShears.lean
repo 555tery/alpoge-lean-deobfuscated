@@ -106,7 +106,8 @@ private theorem stepProfile_eq_prefixWeight {o : ℕ} (ho : o < n) (i : ℕ) :
 
 omit [DecidableEq ι] in
 theorem stepProfile_succ_interlacingTails (hs : DepthWeightBounds K dep τ) (β : SignedDigitExpansion dep) (i : ℕ) :
-    InterlacingTails (depthWeight (n := n) (G.SignedDigitExpansion.depth3 β) (i + 1)) (depthWeight (G.SignedDigitExpansion.depth3 β) i) := by
+    InterlacingTails (depthWeight (n := n) (G.SignedDigitExpansion.depth3 β) (i + 1)) (depthWeight
+        (G.SignedDigitExpansion.depth3 β) i) := by
   have ho : G.SignedDigitExpansion.depth3 β < n := lt_of_lt_of_le β.2 (hs.depBounds (G.SignedDigitExpansion.slot β)).2
   rw [stepProfile_eq_prefixWeight ho, stepProfile_eq_prefixWeight ho]
   exact staircase_succ_dominated _ i

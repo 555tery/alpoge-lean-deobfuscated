@@ -7,7 +7,7 @@ import P.NumberFields.Z.ZeroEvaluationDegreeAndDefectBounds
 
 open scoped BigOperators
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
+namespace ArithmeticCore.NumberFields.BoxEstimates.Inputs3
 open AuxiliaryTheory ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 namespace ZeroShiftDegreeUpperBound
@@ -69,4 +69,4 @@ theorem zero_shift_degree_upper_bound : ZeroShiftDegreeUpperBound := by
   rw [hX, A.dg.reindex _ _ hY]
   linarith
 
-end ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
+end ArithmeticCore.NumberFields.BoxEstimates.Inputs3

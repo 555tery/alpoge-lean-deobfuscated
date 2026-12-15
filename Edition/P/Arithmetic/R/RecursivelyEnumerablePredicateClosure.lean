@@ -221,6 +221,6 @@ theorem rePred_closure : REPredClosure where
   boundedSearch := rePred_forall_lt
   choice := rePred_partial_choice
   enumerate2 := rePred_total_choice
-  listsOfLength := ⟨cmFieldPropertiesProof, computable_words, fun l n w => mem_words_iff l n w⟩
+  enumeration := ⟨cmFieldPropertiesProof, computable_words, fun l n w => mem_words_iff l n w⟩
 
 end ArithmeticCore.SearchHeights2

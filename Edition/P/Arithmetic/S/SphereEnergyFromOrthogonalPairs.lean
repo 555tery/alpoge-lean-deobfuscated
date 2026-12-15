@@ -12,7 +12,8 @@ public import P.Arithmetic.S.SphereAdditiveEnergyCaseSplit
 noncomputable section
 namespace ArithmeticCore.IntegralPointCounting2.HasFourVertexRepresentation
 
-theorem sphere_energy_of_pair_count (hQ : quadrupleSumMonotoneFacts) (hD : DegenerateEnergyBound) (hC : DegenerateOrPrimitiveDominance) (hS : SumLeadEnergyBound)
+theorem sphere_energy_of_pair_count (hQ : quadrupleSumMonotoneFacts) (hD : DegenerateEnergyBound) (hC :
+    DegenerateOrPrimitiveDominance) (hS : SumLeadEnergyBound)
     (hT : secondDominantCaseBound) (hU : thirdDominantCaseBound) (C : ℝ → ℝ) (hP : orthogonalPairCountBound C) :
     sphereEnergyBound (fun ε => 3 + 3 * C ε * 4 ^ ε) := by
   intro ε hε n a hn

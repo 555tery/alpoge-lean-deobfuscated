@@ -12,7 +12,7 @@ public import P.Vojta.G.GrowthIterationAndJumpClosure
 
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.HeightBoundAssembly
-open StatementData NumberField MvPolynomial Module Matrix ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.HeightBounds3
+open StatementData NumberField MvPolynomial Module Matrix ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.Main7
 
 theorem ht_nonneg {F : Type} [Field F] [NumberField F] (x : F) : 0 ≤ ht x :=
   div_nonneg (Height.zero_le_logHeight₁ x) (Nat.cast_nonneg _)

@@ -20,7 +20,8 @@ open EffectiveMixedShimuraModelForm
 
 abbrev ExpressionDistance := ∀ (p : ℕ) [Fact p.Prime] (n : ℕ), ℝ →
   LatticeExpression (Constraint (CoordinateFamily (ZMod (p ^ n)))) → LatticeExpression (Constraint (CoordinateFamily (ZMod (p ^ n)))) → ℝ
-abbrev ExponentVector := ∀ (p : ℕ) [Fact p.Prime] [NeZero p] (W : PrimeCoordinates.ResidueClosureModel p) (n : ℕ), PrimePowerCombination W n → ℝ → Prop
+abbrev ExponentVector := ∀ (p : ℕ) [Fact p.Prime] [NeZero p] (W : PrimeCoordinates.ResidueClosureModel p) (n : ℕ),
+    PrimePowerCombination W n → ℝ → Prop
 
 def one2 : Finset (Fin 7) := {0, 1, 4, 5, 6}
 def sig {A : Type} [CommRing A] (v : Fin 3) (e : ℕ) (z : Fin 3 → A) : CoordinateFamily A :=
@@ -29,7 +30,8 @@ def pairSignature {A : Type} [CommRing A] (v : Fin 3) (z : Fin 2 → A) : Coordi
   ![z 0, z 1, z 0, z 1, 0, 0, ![z 0, z 1, z 0 + z 1] v]
 def exists_bounded_coeffs_det_ne_zero (d B : ℕ) : List (Fin d → ℤ) :=
   (Finset.univ : Finset (Fin d → Fin (B + 1))).toList.map fun z i => ((z i : ℕ) : ℤ)
-def up (A : Type) [IntCast A] (x : LatticeExpression (Constraint (CoordinateFamily ℤ))) : LatticeExpression (Constraint (CoordinateFamily A)) :=
+def up (A : Type) [IntCast A] (x : LatticeExpression (Constraint (CoordinateFamily ℤ))) : LatticeExpression
+    (Constraint (CoordinateFamily A)) :=
   x.map (Constraint.map fun z l => (z l : A))
 
 structure EstimateParameters where
@@ -53,7 +55,8 @@ def w₂ : Fin 7 → ℝ≥0 := ![c.alpha, c.exponent9, c.alpha, c.exponent9, 0,
 def h {V : Type} : LatticeExpression (Constraint V) := .atom (.c tailWeights c.θ)
 def o (γ : ℝ) : LatticeExpression (Constraint (CoordinateFamily ℤ)) := .atom (.t 0 {6} γ)
 def a (v : Fin 3) (e : ℕ) : LatticeExpression (Constraint (CoordinateFamily ℤ)) :=
-  .joinExpressions (.atom (.t (sig v e 0) one2 (5 * c.θ))) ((exists_bounded_coeffs_det_ne_zero 3 c.B).map fun z => .atom (.t (sig v e z) one2 (5 * c.θ)))
+  .joinExpressions (.atom (.t (sig v e 0) one2 (5 * c.θ))) ((exists_bounded_coeffs_det_ne_zero 3 c.B).map fun z =>
+      .atom (.t (sig v e z) one2 (5 * c.θ)))
 def d (v : Fin 3) : LatticeExpression (Constraint (CoordinateFamily ℤ)) :=
   .joinExpressions (.atom (.t (pairSignature v 0) Finset.univ (3 * c.θ)))
     ((exists_bounded_coeffs_det_ne_zero 2 c.B).map fun z => .atom (.t (pairSignature v z) Finset.univ (3 * c.θ)))
@@ -77,7 +80,8 @@ end EstimateParameters
 
 def HasUniformConstants (D : ExpressionDistance) : Prop :=
   ∃ C : ℝ, ∀ (r₀ : ℕ) (L : ℝ) (alpha exponent9 : ℝ≥0), 1 ≤ r₀ → alpha ≤ 3 / 5 → 1 / 2 ≤ exponent9 → exponent9 ≤ 3 / 5 →
-    ∃ (c : EstimateParameters) (T Λ N₀ P₀ : ℝ), c.r₀ = r₀ ∧ c.alpha = alpha ∧ c.exponent9 = exponent9 ∧ 0 < c.n ∧ 0 < T ∧ L ≤ Λ ∧ 0 < c.θ ∧ 0 < c.twistedBlock ∧
+    ∃ (c : EstimateParameters) (T Λ N₀ P₀ : ℝ), c.r₀ = r₀ ∧ c.alpha = alpha ∧ c.exponent9 = exponent9 ∧ 0 < c.n ∧
+        0 < T ∧ L ≤ Λ ∧ 0 < c.θ ∧ 0 < c.twistedBlock ∧
       (∀ e : ℕ, 1 ≤ e → e ≤ r₀ ^ 2 → T * ((e - 1) * Λ - C * e) ≤ c.g e) ∧
       0 ≤ c.γ₁ ∧ c.γ₁ ≤ T * ((alpha + exponent9) * Λ + C) ∧ 0 ≤ c.γ₂ ∧ c.γ₂ < c.g₂ ∧
       ∀ (p : ℕ) [Fact p.Prime] (N : ℝ), P₀ ≤ p → N₀ ≤ N → N ^ 3 ≤ p → c.DistanceBounds D p N
@@ -85,13 +89,15 @@ def HasUniformConstants (D : ExpressionDistance) : Prop :=
 def ApproximatesDistance (X : ExponentVector) (D : ExpressionDistance) : Prop :=
   ∀ (n : ℕ) {V : Type} (𝒲 : List (LatticeExpression (Constraint V) × LatticeExpression (Constraint V))) (η : ℝ), 0 < n →
     (∀ q ∈ 𝒲, q.1.everyAtom Constraint.withinBounds ∧ q.2.everyAtom Constraint.withinBounds) → 0 < η →
-    ∃ (s : InfiniteDepthScaling) (v₀ σ₀ : ℝ), 0 < v₀ ∧ ∀ (p : ℕ) [Fact p.Prime] [NeZero p] (W : PrimeCoordinates.ResidueClosureModel p) (ζ : PrimePowerCombination W n) (σ : ℝ)
+    ∃ (s : InfiniteDepthScaling) (v₀ σ₀ : ℝ), 0 < v₀ ∧ ∀ (p : ℕ) [Fact p.Prime] [NeZero p] (W :
+        PrimeCoordinates.ResidueClosureModel p) (ζ : PrimePowerCombination W n) (σ : ℝ)
       (E : IsPlaneNorm n → SampleDomain → ZMod (p ^ n)) (y : V → CoordinateFamily (ZMod (p ^ n))),
       X p W n ζ (σ ^ 2) → Uniform2 (fun ω α => E α ω) → σ₀ ≤ σ → σ ^ 3 ≤ p →
       let val := fun x : LatticeExpression (StageDatum (CoordinateFamily (ZMod (p ^ n))) n) => x.eval (stageSubspace ζ E σ)
       let relationValue := ValuedLattice.rel (val (s.M n)) (val (s.CoordPolynomial n))
       v₀ ≤ relationValue ∧ ∀ q ∈ 𝒲,
-        |ValuedLattice.rel (val ((q.1.map (Constraint.map y)).compose_sum (s.S n))) (val ((q.2.map (Constraint.map y)).compose_sum (s.S n))) -
+        |ValuedLattice.rel (val ((q.1.map (Constraint.map y)).compose_sum (s.S n))) (val ((q.2.map
+            (Constraint.map y)).compose_sum (s.S n))) -
           relationValue * D p n (s.N * σ) (q.1.map (Constraint.map y)) (q.2.map (Constraint.map y))| ≤ η * relationValue
 
 def IsAdmissibleExtension (R : GrowthScale) (τ : Fin 7 → ℝ≥0) (x : CoordinateFamily IntegerSequence) : Prop :=
@@ -111,14 +117,18 @@ structure LatticeModel (X : ExponentVector) (R : GrowthScale) (τ : Fin 7 → �
   supMemTight : ∀ z, IsAdmissibleExtension R τ z → ∀ S ∈ Tight z, ∀ S' ∈ Tight z, S ⊔ S' ∈ Tight z
   infMemTight : ∀ z, IsAdmissibleExtension R τ z → ∀ S ∈ Tight z, ∀ S' ∈ Tight z, S ⊓ S' ∈ Tight z
   tight_zero : ∀ y : CoordinateFamily ℤ, Tight (fun l => (y l : IntegerSequence)) = Tight 0
-  rel_bound : ∀ u g S S', (Place2.fin u).withinBounds R → 0 ≤ g → finiteIndex u g S S' ≤ (Place2.fin u).depth R * g * ValuedLattice.rel S S'
-  finiteIndex_triangle : ∀ u g S S' S'', (Place2.fin u).withinBounds R → 0 ≤ g → finiteIndex u g S S'' ≤ finiteIndex u g S S' + finiteIndex u g S' S''
+  rel_bound : ∀ u g S S', (Place2.fin u).withinBounds R → 0 ≤ g → finiteIndex u g S S' ≤ (Place2.fin u).depth R *
+      g * ValuedLattice.rel S S'
+  finiteIndex_triangle : ∀ u g S S' S'', (Place2.fin u).withinBounds R → 0 ≤ g → finiteIndex u g S S'' ≤
+      finiteIndex u g S S' + finiteIndex u g S' S''
   supMono : ∀ u g z S', (Place2.fin u).withinBounds R → 0 ≤ g → IsAdmissibleExtension R τ z → ∀ S₁ ∈ Tight z, ∀ S₂ ∈ Tight z,
     finiteIndex u g (S₁ ⊔ S₂) S' ≤ finiteIndex u g S₁ S' + finiteIndex u g S₂ S'
   inf_bound : ∀ u g z S, (Place2.fin u).withinBounds R → 0 ≤ g → IsAdmissibleExtension R τ z → ∀ S₁ ∈ Tight z, ∀ S₂ ∈ Tight z,
     finiteIndex u g S (S₁ ⊓ S₂) ≤ finiteIndex u g S S₁ + finiteIndex u g S S₂
-  con : ∀ u g z s β, (Place2.fin u).withinBounds R → 0 < (Place2.fin u).depth R → 2 * (Place2.fin u).depth R < τ 6 → 0 ≤ g → IsAdmissibleExtension R τ z →
-    z 6 = constantLift u → (∀ b, s b = if SignedDigitExpansion.slot b = 6 then 1 else 0) → finiteIndex u g (val ⟨z, s, 0, β⟩) (val ⟨0, s, 0, β - g⟩) ≤ 0
+  con : ∀ u g z s β, (Place2.fin u).withinBounds R → 0 < (Place2.fin u).depth R → 2 * (Place2.fin u).depth R < τ 6 →
+      0 ≤ g → IsAdmissibleExtension R τ z →
+    z 6 = constantLift u → (∀ b, s b = if SignedDigitExpansion.slot b = 6 then 1 else 0) → finiteIndex u g (val ⟨z,
+        s, 0, β⟩) (val ⟨0, s, 0, β - g⟩) ≤ 0
   hFiniteEstimate : ∀ {ι : Type} [Fintype ι] (u : ι → ℕ → ℕ) (g : ι → ℝ) z (ω : Fin 7 → ℝ≥0) (γ : ℝ) S K,
     (∀ f, (Place2.fin (u f)).withinBounds R ∧ 0 ≤ g f) → Pairwise (fun f f' => (Place2.fin (u f)).IsCoprime2 R (.fin (u f'))) →
     IsAdmissibleExtension R τ z → (∀ l, ω l = τ l ∨ ω l = 0 ∧ z l = 0) → ω ≠ 0 → 0 ≤ γ → S ∈ Tight z → K ∈ Tight 0 →
@@ -131,10 +141,13 @@ structure LatticeModel (X : ExponentVector) (R : GrowthScale) (τ : Fin 7 → �
   ex : ∀ᶠ p in R.indexedPrimeFilter, X p.2 (W p.2) R.n (ζ p) (σ p ^ 2) ∧ Uniform2 fun ω α => E p α ω
   hundred_le_lam : Tendsto σ R.indexedPrimeFilter atTop
   small : ∀ C : ℝ, ∀ᶠ p in R.indexedPrimeFilter, (C * σ p) ^ 3 ≤ ((p.2 : ℕ) : ℝ)
-  red : ∀ x x' : LatticeExpression (StageDatum (CoordinateFamily IntegerSequence) R.n), x.everyAtom (fun a => IsAdmissibleExtension R τ a.y ∧ a.SlotIndex) →
+  red : ∀ x x' : LatticeExpression (StageDatum (CoordinateFamily IntegerSequence) R.n), x.everyAtom (fun a =>
+      IsAdmissibleExtension R τ a.y ∧ a.SlotIndex) →
     x'.everyAtom (fun a => IsAdmissibleExtension R τ a.y ∧ a.SlotIndex) →
-    Tendsto (fun p : ℕ × Nat.Primes => ValuedLattice.rel ((x.map (StageDatum.map (upper_companion p.1 _))).eval (stageSubspace (ζ p) (E p) (σ p)))
-      ((x'.map (StageDatum.map (upper_companion p.1 _))).eval (stageSubspace (ζ p) (E p) (σ p)))) R.indexedPrimeFilter (𝓝 (ValuedLattice.rel (x.eval val) (x'.eval val)))
+    Tendsto (fun p : ℕ × Nat.Primes => ValuedLattice.rel ((x.map (StageDatum.map (upper_companion p.1 _))).eval
+        (stageSubspace (ζ p) (E p) (σ p)))
+      ((x'.map (StageDatum.map (upper_companion p.1 _))).eval (stageSubspace (ζ p) (E p)
+          (σ p)))) R.indexedPrimeFilter (𝓝 (ValuedLattice.rel (x.eval val) (x'.eval val)))
 
 attribute [instance] LatticeModel.rk
 

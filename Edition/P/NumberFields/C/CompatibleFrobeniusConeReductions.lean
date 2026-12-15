@@ -12,12 +12,15 @@ open AuxiliaryTheory
 theorem exists_compatible_reduction (A : ArithmeticModel) (P : Nat.Primes) :
     ∃ r : FrobeniusPointReduction A.toEquivariantModel (A.placeEmbedding P) (algClosureZMod P), ∀ {ι κ : Type} [Fintype ι] [Fintype κ]
       (t : Matrix κ ι (algClosureZMod P)) (S : A.M.Sub ι),
-      FiniteRankModel.size2 (M := r.res.M) ((r.red S).map (t.map fun x => x ^ (P : ℕ))) = FiniteRankModel.size2 (M := r.res.M) ((r.red S).map t) := by
+      FiniteRankModel.size2 (M := r.res.M) ((r.red S).map (t.map fun x => x ^ (P : ℕ))) = FiniteRankModel.size2 (M :=
+          r.res.M) ((r.red S).map t) := by
   have : Fact (P : ℕ).Prime := ⟨P.2⟩
-  obtain ⟨r, hr⟩ := exists_frobenius_base_change (K' := algClosureZMod P) (restrictFrobeniusPointReduction (ZMod P) (frobeniusPointReductionAtPrime A P))
+  obtain ⟨r, hr⟩ := exists_frobenius_base_change (K' := algClosureZMod P) (restrictFrobeniusPointReduction (ZMod P)
+      (frobeniusPointReductionAtPrime A P))
   exact ⟨r, fun t S => by simpa only [ZMod.card] using hr t S⟩
 
-noncomputable def chosenReduction (A : ArithmeticModel) (P : Nat.Primes) : FrobeniusPointReduction A.toEquivariantModel (A.placeEmbedding P) (algClosureZMod P) :=
+noncomputable def chosenReduction (A : ArithmeticModel) (P : Nat.Primes) : FrobeniusPointReduction A.toEquivariantModel
+    (A.placeEmbedding P) (algClosureZMod P) :=
   (exists_compatible_reduction A P).choose
 
 noncomputable def _root_.AuxiliaryTheory.ArithmeticModel.withChosenReductions (A : ArithmeticModel) : ArithmeticModel :=
@@ -33,9 +36,11 @@ noncomputable def _root_.AuxiliaryTheory.ArithmeticModel.withChosenReductions (A
 theorem chosen_reductions_compatible (A : ArithmeticModel) : FrobeniusInvariantImageDimension A.withChosenReductions :=
   fun P _ _ _ _ t S => (exists_compatible_reduction A P).choose_spec t S
 
-def _root_.AuxiliaryTheory.DegreeTheory.withChosenReductions {A : ArithmeticModel} (d : DegreeTheory A) : DegreeTheory A.withChosenReductions :=
+def _root_.AuxiliaryTheory.DegreeTheory.withChosenReductions {A : ArithmeticModel} (d : DegreeTheory A) :
+    DegreeTheory A.withChosenReductions :=
   { d with }
 
-theorem exists_compatible_cone_input : FrobeniusInvariantConeExistence := fun ⟨A⟩ => ⟨A.withChosenReductions, chosen_reductions_compatible A⟩
+theorem exists_compatible_cone_input : FrobeniusInvariantConeExistence := fun ⟨A⟩ => ⟨A.withChosenReductions,
+    chosen_reductions_compatible A⟩
 
 end ArithmeticCore.NumberFields

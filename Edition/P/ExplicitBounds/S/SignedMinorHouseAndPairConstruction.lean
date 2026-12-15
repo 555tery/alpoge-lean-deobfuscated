@@ -66,7 +66,8 @@ theorem house_signed_minor_le {N : ℕ} (y : Fin (N - 1) → Fin N → F) (E : �
 
 end Field
 
-theorem minor_pair_data_of_auxiliary_bounds (hMN : CofactorsProportionalToNormal) (hPairSelection : HeightControlledByTwoCoords) (hP : TwoTermGcdReduction) :
+theorem minor_pair_data_of_auxiliary_bounds (hMN : CofactorsProportionalToNormal) (hPairSelection :
+    HeightControlledByTwoCoords) (hP : TwoTermGcdReduction) :
     MinorPairDataExistence importedKappa27 := by
   intro N q d t u hN F _ _ hd B y hy J hJAux hBound ξ hξ hOrth hXiAux
   obtain ⟨hHeightSmul, -, -, -, hint, -, hHeightBound, -⟩ := height_and_frame_norm_properties

@@ -10,7 +10,7 @@ public import P.Arithmetic.P.PairToAtlasTransferStatements
 
 noncomputable section
 namespace ArithmeticCore.Complete2.ValuationTransferReduction
-open StatementData NumberField Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.V.HeightBounds3.HeightTransfer2
+open StatementData NumberField Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.V.Main7.HeightTransfer2
 
 theorem one_le_comap_valuation_iff {K L : Type} [Field K] [Field L] (f : K →+* L) (O : ValuationSubring L) (x : K) :
     1 ≤ (O.comap f).valuation x ↔ 1 ≤ O.valuation (f x) := by

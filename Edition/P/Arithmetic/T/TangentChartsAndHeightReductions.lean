@@ -13,18 +13,18 @@ open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.One
 open MvPolynomial NumberField AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.Main7.SubstMap (subst)
 open Fintype (card)
 open ArithmeticCore.V.WittConstruction (IsPoint2)
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
 
-section nonvanishingMinorIndex
+section MatrixSection
 variable {ι S : Type} [CommRing S] {n : ℕ} (M : Matrix ι (Fin n) S) (τ : Fin n → ι)
 
 def lead (i : Fin (n + 1)) : S := (M.submatrix (τ ∘ Fin.castLE i.is_le) (Fin.castLE i.is_le)).det
 
 def exists_eval_det_ne_zero_of_indep (i : Fin n) (l : ι) : S := lead M (Function.update τ i l) i.succ
-end nonvanishingMinorIndex
+end MatrixSection
 
 def LeadingMinorPivotBounds : Prop := ∀ (L ι : Type) [Field L] (w : AbsoluteValue L ℝ) (n : ℕ) (M : Matrix ι (Fin n) L) (τ₀ : Fin n ≃ ι),
   lead M τ₀ (Fin.last n) ≠ 0 → ∃ τ : Fin n ≃ ι, (∀ i, lead M τ i ≠ 0) ∧ ∀ i : Fin n,

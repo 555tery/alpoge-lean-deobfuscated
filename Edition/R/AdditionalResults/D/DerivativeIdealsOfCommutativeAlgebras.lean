@@ -9,14 +9,14 @@ import Mathlib
 namespace SchemeGeometry
 
 theorem deriv_mem_of_mem_span {k : Type*} [CommRing k] {S : Type*} [CommRing S] [Algebra k S]
-    (D : Derivation k S S) {G : Set S} {T : Ideal S} (hG4 : Ideal.span G ≤ T)
+    (D : Derivation k S S) {G : Set S} {T : Ideal S} (hSpanLe19 : Ideal.span G ≤ T)
     (hD : ∀ g ∈ G, D g ∈ T) {x : S} (hx : x ∈ Ideal.span G) : D x ∈ T := by
   induction hx using Submodule.span_induction with
   | mem g hg => exact hD g hg
   | zero => simp
   | add a b _ _ iha ihb => simpa using Submodule.add_mem T iha ihb
   | smul a b hb ihb =>
-      have hb' : b ∈ T := hG4 hb
+      have hb' : b ∈ T := hSpanLe19 hb
       have hD' : D (a • b) = a • D b + b • D a := by
         rw [smul_eq_mul, D.leibniz]
       rw [hD', smul_eq_mul, smul_eq_mul]

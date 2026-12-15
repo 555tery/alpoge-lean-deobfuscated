@@ -58,7 +58,7 @@ def stageWeightBound (d q r s l m κ : ℕ) (τ : Constraint r → ℝ) : ℕ �
 def annihilatingPolynomialDegreeBound (d q r s l m κ : ℕ) : ℕ :=
   100 * d * q * r ^ 4 * (numeratorPower q m + depthScaledWeightBound s l m + initialNumeratorDegree q s l m + stageVanishingOrder d q s l m κ (d + 1))
 
-section HasCertificate
+section WittSection2
 variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (m : ℕ)
 
 def wittShear (θ : WittVector p K) (e : ℕ) : CoordinateFamily p (Fin 2) (CoordPolynomial K (constantDepth 3 (m + 1))) :=
@@ -80,7 +80,7 @@ def rootAuxiliaryProductSpace {q : ℕ} (θ : Fin q → WittVector p K) (r : ℕ
     Submodule K (CoordPolynomial K (constantDepth 2 (m + 1))) :=
   Submodule.span K {x | ∃ P ∈ rootConstraintSpace p K m θ r l T s, ∃ A ∈ weightAtMost p _ K 1 δ, x = P * A}
 
-end HasCertificate
+end WittSection2
 
 def rootAuxiliaryPolynomialExists (q s l m κ : ℕ) : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [Infinite K] [CharP K p]

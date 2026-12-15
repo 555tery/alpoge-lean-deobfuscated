@@ -316,9 +316,12 @@ private theorem no_three_distinct_singleton_fibers [CharZero F] (hd : 2 ≤ d)
     refine mul_ne_zero (Polynomial.leadingCoeff_ne_zero.2 hThirdAux)
       (mul_ne_zero (pow_ne_zero _ (neg_ne_zero.2 hTauNonneg)) (Nat.cast_ne_zero.2 (by omega)))
   have hrel :
-      projectiveDet (projectiveRepresentative y₂) (projectiveRepresentative y₃) * (f.fiberPolynomial (projectiveRepresentative y₁) u v).coeff 1 +
-      projectiveDet (projectiveRepresentative y₃) (projectiveRepresentative y₁) * (f.fiberPolynomial (projectiveRepresentative y₂) u v).coeff 1 +
-      projectiveDet (projectiveRepresentative y₁) (projectiveRepresentative y₂) * (f.fiberPolynomial (projectiveRepresentative y₃) u v).coeff 1 =
+      projectiveDet (projectiveRepresentative y₂) (projectiveRepresentative y₃) * (f.fiberPolynomial
+          (projectiveRepresentative y₁) u v).coeff 1 +
+      projectiveDet (projectiveRepresentative y₃) (projectiveRepresentative y₁) * (f.fiberPolynomial
+          (projectiveRepresentative y₂) u v).coeff 1 +
+      projectiveDet (projectiveRepresentative y₁) (projectiveRepresentative y₂) * (f.fiberPolynomial
+          (projectiveRepresentative y₃) u v).coeff 1 =
         0 := by
     simp only [coeff_fiberPolynomial, projectiveDet]
     ring

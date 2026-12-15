@@ -33,7 +33,7 @@ theorem val_closure_subset_add (h : S ⊆ valClosure j S') : valClosure k S ⊆ 
   | succ k t =>
     rintro _ ((((a | ⟨_, p, _, q, rfl⟩) | ⟨_, p, _, q, rfl⟩) | ⟨_, p, rfl⟩) | ⟨_, p, rfl⟩)
     exacts [up (t a), add (t p) (t q), mul (t p) (t q), neg2 (t p), inv2 (t p)]
-theorem generated_closure_mono (h : S ⊆ S') : valClosure k S ⊆ valClosure k S' := fun _ a => up (val_closure_subset_add (j := 0) (fun _ b => base_proof (h b)) a)
+theorem mono26 (h : S ⊆ S') : valClosure k S ⊆ valClosure k S' := fun _ a => up (val_closure_subset_add (j := 0) (fun _ b => base_proof (h b)) a)
 theorem closure_finite_of_finite (h : S.Finite) : (valClosure k S).Finite := by
   induction k with
   | zero => exact (h.insert _).insert _
@@ -133,22 +133,22 @@ theorem rescaleUnit {G : ℕ → Set (K × K')} (g : StepClosedFiltration G) (s 
   induction k with
   | zero => exact fun u m => ⟨u, by rcases m with rfl | rfl | m; exacts [g.one.1, g.one.2, s m], 1, g.one.2, isUnit_one, mul_one u⟩
   | succ k t =>
-    have hLeMul3 : G (2 * k) ⊆ G (2 * (k + 1)) := g.up (by omega)
+    have hGMono : G (2 * k) ⊆ G (2 * (k + 1)) := g.up (by omega)
     have m : ∀ {a b}, a ∈ G (2 * k) → b ∈ G (2 * k) → a * b ∈ G (2 * k + 1) := fun p q => ((g.st _ _ p).2.2 _ q).2
-    replace t := t fun u a => z u (hLeMul3 a)
-    rintro _ ((((a | ⟨x, a, y, b, rfl⟩) | ⟨x, a, y, b, rfl⟩) | ⟨x, a, rfl⟩) | ⟨x, a, rfl⟩) <;> obtain ⟨p, a1, q, a2, a3, hMulLeftLe⟩ := t _ a
-    · exact ⟨p, hLeMul3 a1, q, hLeMul3 a2, a3, hMulLeftLe⟩
-    · obtain ⟨p', b1, q', b2, first_index_card_le_two_pow_T, first_construction_cost_le_size⟩ := t _ b
-      exact ⟨_, ((g.st _ _ (m a1 b2)).2.2 _ (m b1 a2)).1, _, (g.st _ _ (m a2 b2)).1, a3.mul first_index_card_le_two_pow_T, by rw [← hMulLeftLe, ← first_construction_cost_le_size]; ring⟩
-    · obtain ⟨p', b1, q', b2, first_index_card_le_two_pow_T, first_construction_cost_le_size⟩ := t _ b
-      exact ⟨_, (g.st _ _ (m a1 b1)).1, _, (g.st _ _ (m a2 b2)).1, a3.mul first_index_card_le_two_pow_T, by rw [← hMulLeftLe, ← first_construction_cost_le_size]; ring⟩
-    · exact ⟨_, (g.st _ _ (g.st _ _ a1).2.1).1, q, hLeMul3 a2, a3, by rw [← hMulLeftLe]; ring⟩
+    replace t := t fun u a => z u (hGMono a)
+    rintro _ ((((a | ⟨x, a, y, b, rfl⟩) | ⟨x, a, y, b, rfl⟩) | ⟨x, a, rfl⟩) | ⟨x, a, rfl⟩) <;> obtain ⟨p, a1, q, a2, a3, haEq⟩ := t _ a
+    · exact ⟨p, hGMono a1, q, hGMono a2, a3, haEq⟩
+    · obtain ⟨p', b1, q', b2, first_index_card_le_two_pow_T, hNormPowBound2⟩ := t _ b
+      exact ⟨_, ((g.st _ _ (m a1 b2)).2.2 _ (m b1 a2)).1, _, (g.st _ _ (m a2 b2)).1, a3.mul first_index_card_le_two_pow_T, by rw [← haEq, ← hNormPowBound2]; ring⟩
+    · obtain ⟨p', b1, q', b2, first_index_card_le_two_pow_T, hNormPowBound2⟩ := t _ b
+      exact ⟨_, (g.st _ _ (m a1 b1)).1, _, (g.st _ _ (m a2 b2)).1, a3.mul first_index_card_le_two_pow_T, by rw [← haEq, ← hNormPowBound2]; ring⟩
+    · exact ⟨_, (g.st _ _ (g.st _ _ a1).2.1).1, q, hGMono a2, a3, by rw [← haEq]; ring⟩
     obtain rfl | o := eq_or_ne p 0
-    · exact ⟨0, hLeMul3 a1, q, hLeMul3 a2, a3, by rw [a3.mul_left_eq_zero.1 hMulLeftLe]; ext <;> simp⟩
-    have := IsUnit.of_mul_eq_one_right _ (z.inv2 (hLeMul3 a1) o)
-    refine ⟨q, hLeMul3 a2, p, hLeMul3 a1, this, ?_⟩
-    obtain ⟨c, c'⟩ := Prod.isUnit_iff.1 (isUnit_of_mul_isUnit_left (hMulLeftLe ▸ this))
-    rw [← hMulLeftLe]; ext <;> simp [c.ne_zero, c'.ne_zero]
+    · exact ⟨0, hGMono a1, q, hGMono a2, a3, by rw [a3.mul_left_eq_zero.1 haEq]; ext <;> simp⟩
+    have := IsUnit.of_mul_eq_one_right _ (z.inv2 (hGMono a1) o)
+    refine ⟨q, hGMono a2, p, hGMono a1, this, ?_⟩
+    obtain ⟨c, c'⟩ := Prod.isUnit_iff.1 (isUnit_of_mul_isUnit_left (haEq ▸ this))
+    rw [← haEq]; ext <;> simp [c.ne_zero, c'.ne_zero]
 structure UniformPowerComparison (r : K → K → Prop) : Prop where
   zero : ∀ x, x = 0 ↔ r x 0 ∧ r 0 x
   sc : ∀ x y z, z ≠ 0 → (r (x * z ^ 2) (y * z ^ 2) ↔ r x y)

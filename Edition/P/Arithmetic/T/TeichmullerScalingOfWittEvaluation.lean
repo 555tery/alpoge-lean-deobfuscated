@@ -10,7 +10,7 @@ public import P.Arithmetic.W.WittPerturbationAndDivisibilityStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
+namespace ArithmeticCore.Gadget.MonicPolynomialData
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 
 namespace TeichmullerScaling
@@ -76,4 +76,4 @@ theorem teichmuller_scaling : TeichmullerScaling := by
   rw [hf]
   exact h
 
-end ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
+end ArithmeticCore.Gadget.MonicPolynomialData

@@ -13,12 +13,12 @@ namespace ArithmeticCore.Roth2.Positivity2
 open ArithmeticCore.Roth2.Subspace2 Polynomial
 
 theorem exists_conj_stable_expPoly_repr {k H : ℕ} {a : Fin k → ℤ} {u : ℕ → ℤ}
-    (hu : IsRecurrence2 k H a u) :
+    (hu : BoundedRecurrenceData k H a u) :
     ∃ (n : ℕ) (γ : Fin n → ℂ) (μ : Fin n → ℕ) (R : Fin n → ℂ[X]) (π : Equiv.Perm (Fin n)),
       Function.Injective γ ∧ (∀ i, γ i ≠ 0) ∧ ∑ i, μ i = k ∧ (∀ i, (R i).natDegree < μ i) ∧
-      (∀ m, (u m : ℂ) = expPolySum2 γ R m) ∧
+      (∀ m, (u m : ℂ) = exponentialPolynomialValue γ R m) ∧
       (∀ i, γ (π i) = starRingEnd ℂ (γ i) ∧ R (π i) = (R i).map (starRingEnd ℂ)) ∧
-      ∀ i j, (∃ M : ℕ, 0 < M ∧ (γ i / γ j) ^ M = 1) → (γ i / γ j) ^ skolemPeriod2 k = 1 := by
+      ∀ i j, (∃ M : ℕ, 0 < M ∧ (γ i / γ j) ^ M = 1) → (γ i / γ j) ^ skolemResiduePeriod k = 1 := by
   classical
   obtain ⟨K, _, _, σ, τ, n, α, μ, D, P, hdeg, hστ, hinj, hNonzero, -, hμ, -, hTauAlpha, hD, -, hPrimePowLe, -,
     hPe⟩ := exists_numberField_expPoly_repr hu
@@ -30,11 +30,11 @@ theorem exists_conj_stable_expPoly_repr {k H : ℕ} {a : Fin k → ℤ} {u : ℕ
   have hDegR : ∀ i, (R i).natDegree < μ i := fun i => by
     rw [hR]
     exact (natDegree_C_mul_le _ _).trans_lt (natDegree_map_le.trans_lt (hPrimePowLe i))
-  have hScaledEq2 : ∀ m, (u m : ℂ) = expPolySum2 γ R m := by
+  have hScaledEq2 : ∀ m, (u m : ℂ) = exponentialPolynomialValue γ R m := by
     intro m
     have hσ := congrArg σ (hPe m)
     rw [map_mul, map_intCast, ringHom_map_expPolySum] at hσ
-    unfold expPolySum2 at hσ ⊢
+    unfold exponentialPolynomialValue at hσ ⊢
     simp only [hγ, hR, eval_mul, eval_C, mul_assoc, ← Finset.mul_sum]
     rw [← hσ, ← mul_assoc, inv_mul_cancel₀ hSigmaDNe, one_mul]
   choose swap2 hPermCompat hMuPerm using hTauAlpha
@@ -46,12 +46,12 @@ theorem exists_conj_stable_expPoly_repr {k H : ℕ} {a : Fin k → ℤ} {u : ℕ
     rw [hγ, hγ]
     change σ (α (swap2 i)) = _
     rw [hPermCompat, hστ]
-  have huConjRepr : ∀ m, (u m : ℂ) = expPolySum2 γ (fun i => (R (π i)).map (starRingEnd ℂ)) m := by
+  have huConjRepr : ∀ m, (u m : ℂ) = exponentialPolynomialValue γ (fun i => (R (π i)).map (starRingEnd ℂ)) m := by
     intro m
     have h := congrArg (starRingEnd ℂ) (hScaledEq2 m)
     rw [map_intCast, ringHom_map_expPolySum] at h
     rw [h]
-    unfold expPolySum2
+    unfold exponentialPolynomialValue
     refine Fintype.sum_equiv π _ _ fun i => ?_
     simp only [hPiAux9, hGammaConj]
   have hEvalZero := exp_poly_initial_vanishing ℂ k n γ (fun i => R i - (R (π i)).map (starRingEnd ℂ))
@@ -68,7 +68,7 @@ theorem exists_conj_stable_expPoly_repr {k H : ℕ} {a : Fin k → ℤ} {u : ℕ
     (fun m _ => by
       have h1 := hScaledEq2 m
       have h2 := huConjRepr m
-      unfold expPolySum2 at h1 h2 ⊢
+      unfold exponentialPolynomialValue at h1 h2 ⊢
       simp only [eval_sub, sub_mul, Finset.sum_sub_distrib]
       rw [← h1, ← h2, sub_self])
   refine ⟨n, γ, μ, R, π, hGammaInj2, hGammaNe4, hμ, hDegR, hScaledEq2, fun i => ⟨hGammaConj i, ?_⟩, ?_⟩
@@ -76,7 +76,7 @@ theorem exists_conj_stable_expPoly_repr {k H : ℕ} {a : Fin k → ℤ} {u : ℕ
     simp only [hPiAux9] at h
     exact sub_eq_zero.1 h
   · rintro i j ⟨M, hM, h⟩
-    have hζ : (α i / α j) ^ skolemPeriod2 k = 1 := root_of_unity_pow_skolemPeriod hdeg
+    have hζ : (α i / α j) ^ skolemResiduePeriod k = 1 := root_of_unity_pow_skolemPeriod hdeg
       ⟨M, hM, σ.injective (by rw [map_pow, map_div₀, map_one, ← hγ, ← hγ, h])⟩
     rw [hγ, hγ, ← map_div₀, ← map_pow, hζ, map_one]
 
@@ -84,10 +84,10 @@ theorem exists_conj_stable_expPoly_repr {k H : ℕ} {a : Fin k → ℤ} {u : ℕ
 theorem exists_class_form_of_repr {u : ℕ → ℤ} {n k L : ℕ} {γ : Fin n → ℂ} {μ : Fin n → ℕ}
     {R : Fin n → ℂ[X]} (π : Equiv.Perm (Fin n)) (hinj : Function.Injective γ)
     (hNonzero : ∀ i, γ i ≠ 0) (hμ : ∑ i, μ i = k) (hR : ∀ i, (R i).natDegree < μ i)
-    (hu : ∀ m, (u m : ℂ) = expPolySum2 γ R m)
+    (hu : ∀ m, (u m : ℂ) = exponentialPolynomialValue γ R m)
     (hπ : ∀ i, γ (π i) = starRingEnd ℂ (γ i) ∧ R (π i) = (R i).map (starRingEnd ℂ)) (hL : 0 < L)
     (hRoot5 : ∀ i j, (∃ M : ℕ, 0 < M ∧ (γ i / γ j) ^ M = 1) → (γ i / γ j) ^ L = 1) (r : ℕ) :
-    ∃ (s : ℕ) (β : Fin s → ℂ) (Q : Fin s → ℂ[X]), IsClassForm2 u L r β Q ∧
+    ∃ (s : ℕ) (β : Fin s → ℂ) (Q : Fin s → ℂ[X]), ResidueClassExponentialForm u L r β Q ∧
       ∑ i, ((Q i).natDegree + 1) ≤ k ∧ hasNondegenerateBases β ∧
         ∀ i, ∃ j, β j = starRingEnd ℂ (β i) ∧ Q j = (Q i).map (starRingEnd ℂ) := by
   classical
@@ -117,7 +117,7 @@ theorem exists_class_form_of_repr {u : ℕ → ℤ} {n k L : ℕ} {γ : Fin n �
       rw [eval_finsetSum, Finset.sum_mul]
       exact Finset.sum_congr rfl fun i hi => by rw [(Finset.mem_filter.1 hi).2]
     calc (u (L * m + r) : ℂ) = ∑ i, (C (γ i ^ r) * (R i).comp q).eval (m : ℂ) * (γ i ^ L) ^ m := by
-          rw [hu]; unfold expPolySum2; exact Finset.sum_congr rfl fun i _ => hPointwise i
+          rw [hu]; unfold exponentialPolynomialValue; exact Finset.sum_congr rfl fun i _ => hPointwise i
       _ = ∑ b ∈ Finset.univ.image (fun i => γ i ^ L), (G b).eval (m : ℂ) * b ^ m := by
           rw [← Finset.sum_fiberwise_of_maps_to hmaps]
           exact Finset.sum_congr rfl fun b _ => hFiberSum b
@@ -170,7 +170,7 @@ theorem exists_class_form_of_repr {u : ℕ → ℤ} {n k L : ℕ} {γ : Fin n �
     ⟨fun t t' h => e.injective (Subtype.ext h), hBetaNe, fun t => hLeG _ (e t).2, fun m => ?_⟩,
     ?_, ⟨hBetaNe, fun t t' htt' M hM h => htt' ?_⟩, fun t => ?_⟩
   · rw [auxiliaryBlockCompatibility m]
-    unfold expPolySum2
+    unfold exponentialPolynomialValue
     exact (Finset.sum_coe_sort B fun b => (G b).eval (m : ℂ) * b ^ m).symm.trans
       (Equiv.sum_comp e (fun b : B => (G b).eval (m : ℂ) * (b : ℂ) ^ m)).symm
   · calc ∑ t, ((G (e t)).natDegree + 1) = ∑ b ∈ B, ((G b).natDegree + 1) :=

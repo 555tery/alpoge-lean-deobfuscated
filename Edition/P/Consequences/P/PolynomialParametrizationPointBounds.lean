@@ -101,7 +101,8 @@ theorem growth_mul_point_bound_le_lift {G G' : ℕ → ℕ} (hG : Lift G G') (n 
 end IntegralPointBound
 
 open IntegralPointBound in
-theorem point_bound_of_thin_and_space (thin : BoundedIntegralReduction) (G G' : ℕ → ℕ) (hG : ArithmeticCore.V.Vojta.Lift G G') (space : AffinePointDichotomy G) :
+theorem point_bound_of_thin_and_space (thin : BoundedIntegralReduction) (G G' : ℕ →
+    ℕ) (hG : ArithmeticCore.V.Vojta.Lift G G') (space : AffinePointDichotomy G) :
     IntegralPointBound G' := by
   intro n m hm X hX I T hI hdim hT
   have hPowBound8 : 1 ≤ X ^ (1 / (n + 1) : ℝ) := Real.one_le_rpow hX (by positivity)

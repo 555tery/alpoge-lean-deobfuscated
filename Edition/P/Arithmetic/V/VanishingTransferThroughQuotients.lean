@@ -77,12 +77,12 @@ theorem bounded_sum_C_mul {ι σ : Type} {g G : ℕ} (s : Finset ι) (c : ι →
     rw [totalDegree_C, zero_add]
     exact (hT a ha).1.trans (Nat.le_add_left _ _)
   · change coeffNatAbsSum5 _ ≤ _
-    have hPointwise : ∀ a ∈ s, coeffNatAbsSum5 (C (c a) * T a) ≤ (c a).natAbs * 2 ^ G := fun a ha => by
+    have hTermBound : ∀ a ∈ s, coeffNatAbsSum5 (C (c a) * T a) ≤ (c a).natAbs * 2 ^ G := fun a ha => by
       refine (coeff_norm_mul_le6 _ _).trans ?_
       rw [C_apply, coeff_norm_monomial7]
       exact Nat.mul_le_mul_left _ (hT a ha).2
     calc coeffNatAbsSum5 (∑ a ∈ s, C (c a) * T a) ≤ ∑ a ∈ s, (c a).natAbs * 2 ^ G :=
-          (coeff_norm_sum_le10 _ _).trans (Finset.sum_le_sum hPointwise)
+          (coeff_norm_sum_le10 _ _).trans (Finset.sum_le_sum hTermBound)
       _ = (∑ a ∈ s, (c a).natAbs) * 2 ^ G := (Finset.sum_mul _ _ _).symm
       _ ≤ 2 ^ g * 2 ^ G := Nat.mul_le_mul_right _ hc
       _ = 2 ^ (g + G) := (pow_add _ _ _).symm

@@ -20,20 +20,20 @@ namespace ArithmeticCore.AbelianHeights2
 open Polynomial
 
 private theorem vandermonde_mul_mulMatrix_eq_diag {R : Type*} [CommRing R] [Nontrivial R]
-    {c : R[X]} {d : ℕ} (hc : c.Monic) (hd : c.natDegree = d) (hdNonneg : d ≠ 0) {ρ : Fin d → R}
-    (hRoot5 : ∀ σ, c.eval (ρ σ) = 0) (h : R[X]) :
+    {c : R[X]} {d : ℕ} (hc : c.Monic) (hd : c.natDegree = d) (hdNeZero4 : d ≠ 0) {ρ : Fin d → R}
+    (hRoots17 : ∀ σ, c.eval (ρ σ) = 0) (h : R[X]) :
     Matrix.vandermonde ρ * quotientMulMatrix c d h =
       Matrix.diagonal (fun σ => h.eval (ρ σ)) * Matrix.vandermonde ρ := by
   ext σ j
   rw [Matrix.mul_apply, Matrix.diagonal_mul, Matrix.vandermonde_apply]
   have hc1 : c ≠ 1 := by
     rintro rfl
-    exact hdNonneg (by simpa using hd.symm)
+    exact hdNeZero4 (by simpa using hd.symm)
   have hlt : (X ^ (j : ℕ) * h %ₘ c).natDegree < d :=
     (natDegree_modByMonic_lt _ hc hc1).trans_eq hd
   have heval : (X ^ (j : ℕ) * h %ₘ c).eval (ρ σ) = ρ σ ^ (j : ℕ) * h.eval (ρ σ) := by
     have := aeval_modByMonic_eq_self_of_root (p := X ^ (j : ℕ) * h) (x := ρ σ)
-      (by rw [coe_aeval_eq_eval]; exact hRoot5 σ)
+      (by rw [coe_aeval_eq_eval]; exact hRoots17 σ)
     simpa [coe_aeval_eq_eval] using this
   rw [eval_eq_sum_range' hlt, Finset.sum_range] at heval
   simp only [Matrix.vandermonde_apply, quotientMulMatrix, remCoeffs, Matrix.of_apply]
@@ -41,12 +41,12 @@ private theorem vandermonde_mul_mulMatrix_eq_diag {R : Type*} [CommRing R] [Nont
   exact Finset.sum_congr rfl fun i _ => mul_comm _ _
 
 private theorem mulMatrix_det_eq_prod_eval_roots {R : Type*} [CommRing R] [IsDomain R] {c : R[X]} {d : ℕ}
-    (hc : c.Monic) (hd : c.natDegree = d) {ρ : Fin d → R} (hRoot5 : ∀ σ, c.eval (ρ σ) = 0)
+    (hc : c.Monic) (hd : c.natDegree = d) {ρ : Fin d → R} (hRoots17 : ∀ σ, c.eval (ρ σ) = 0)
     (hinj : Function.Injective ρ) (h : R[X]) : resultantDet c d h = ∏ σ, h.eval (ρ σ) := by
   unfold resultantDet
   rcases Nat.eq_zero_or_pos d with rfl | hpos
   · simp
-  have key := congrArg Matrix.det (vandermonde_mul_mulMatrix_eq_diag hc hd hpos.ne' hRoot5 h)
+  have key := congrArg Matrix.det (vandermonde_mul_mulMatrix_eq_diag hc hd hpos.ne' hRoots17 h)
   rw [Matrix.det_mul, Matrix.det_mul, Matrix.det_diagonal,
     mul_comm _ (Matrix.vandermonde ρ).det] at key
   exact mul_left_cancel₀ (Matrix.det_vandermonde_ne_zero_iff.mpr hinj) key
@@ -99,8 +99,8 @@ private theorem exists_injective_witt_roots (p : ℕ) [Fact p.Prime] (S : Type) 
 
 theorem witt_norm_eq_prod_eval_roots : WittHenselSplittingNorm := by
   intro p _ S _ _ _ d c hc hd hsep
-  obtain ⟨ρ, hRoot5, hinj⟩ := exists_injective_witt_roots p S d c hc hd hsep
-  exact ⟨ρ, hRoot5, hinj, mulMatrix_det_eq_prod_eval_roots hc hd hRoot5
+  obtain ⟨ρ, hRoots17, hinj⟩ := exists_injective_witt_roots p S d c hc hd hsep
+  exact ⟨ρ, hRoots17, hinj, mulMatrix_det_eq_prod_eval_roots hc hd hRoots17
     (fun a b hab => hinj (congrArg (fun x => x.coeff 0) hab))⟩
 
 end ArithmeticCore.AbelianHeights2

@@ -25,7 +25,8 @@ theorem coeff_norm_eq_sum_of_support_subset6 (P : MvPolynomial σ ℤ) (s : Fins
 theorem coeff_l1_norm_zero : ArithBounds.coeffL1Norm (0 : MvPolynomial σ ℤ) = 0 := by
   simp [ArithBounds.coeffL1Norm]
 
-theorem coeff_l1_norm_add_le (P Q : MvPolynomial σ ℤ) : ArithBounds.coeffL1Norm (P + Q) ≤ ArithBounds.coeffL1Norm P + ArithBounds.coeffL1Norm Q :=
+theorem coeff_l1_norm_add_le (P Q : MvPolynomial σ ℤ) : ArithBounds.coeffL1Norm (P + Q) ≤ ArithBounds.coeffL1Norm P +
+    ArithBounds.coeffL1Norm Q :=
     by
   classical
   rw [coeff_norm_eq_sum_of_support_subset6 (P + Q) (P.support ∪ Q.support) support_add,
@@ -50,7 +51,8 @@ theorem coeff_l1_norm_monomial (m : σ →₀ ℕ) (c : ℤ) : ArithBounds.coeff
   · simp [hc, coeff_l1_norm_zero]
   · simp [ArithBounds.coeffL1Norm, support_monomial, hc]
 
-theorem coeff_l1_norm_mul_le (P Q : MvPolynomial σ ℤ) : ArithBounds.coeffL1Norm (P * Q) ≤ ArithBounds.coeffL1Norm P * ArithBounds.coeffL1Norm Q :=
+theorem coeff_l1_norm_mul_le (P Q : MvPolynomial σ ℤ) : ArithBounds.coeffL1Norm (P * Q) ≤ ArithBounds.coeffL1Norm P *
+    ArithBounds.coeffL1Norm Q :=
     by
   classical
   conv_lhs => rw [P.as_sum, Q.as_sum, Finset.sum_mul_sum]

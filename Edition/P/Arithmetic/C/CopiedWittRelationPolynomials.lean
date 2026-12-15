@@ -9,8 +9,8 @@ public import P.Arithmetic.S.SquarefreeFormFactorizationStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget.MonicPolynomialData
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.Gadget
 
 abbrev auxVarDepth (r m : ℕ) : Constraint r → ℕ := fun _ => m + 1
 
@@ -46,23 +46,23 @@ variable (K : Type) [Field K] (d r : ℕ)
 def evalCopyForm (h : Fin d → MvPolynomial (Fin 2) K) (i : Fin d) : MvPolynomial (Constraint r × Fin d) K :=
   aeval ![X (Constraint.denominatorVar, i), X (Constraint.numeratorVar, i)] (h i)
 
-def scaledPolynomialCopy (mem_of_pow_mem3 : ℕ) (h : Fin d → MvPolynomial (Fin 2) K) (i : Fin d) : MvPolynomial (Constraint r × Fin d) K :=
-  X (Constraint.denominatorVar, i) ^ mem_of_pow_mem3 * evalCopyForm K d r h i
+def scaledPolynomialCopy (baseDegree2 : ℕ) (h : Fin d → MvPolynomial (Fin 2) K) (i : Fin d) : MvPolynomial (Constraint r × Fin d) K :=
+  X (Constraint.denominatorVar, i) ^ baseDegree2 * evalCopyForm K d r h i
 
-def numeratorPowerProduct (mem_of_pow_mem3 E : ℕ) (δ : Fin d → ℕ) (i : Fin d) : MvPolynomial (Constraint r × Fin d) K :=
-  X (Constraint.denominatorVar, i) ^ (mem_of_pow_mem3 + δ i) * (∏ i' ∈ Finset.univ.erase i, X (Constraint.denominatorVar, i')) ^ E
+def numeratorPowerProduct (baseDegree2 E : ℕ) (δ : Fin d → ℕ) (i : Fin d) : MvPolynomial (Constraint r × Fin d) K :=
+  X (Constraint.denominatorVar, i) ^ (baseDegree2 + δ i) * (∏ i' ∈ Finset.univ.erase i, X (Constraint.denominatorVar, i')) ^ E
 
-def stageProduct2 (mem_of_pow_mem3 : ℕ) (E : ℕ → ℕ) (h : Fin d → MvPolynomial (Fin 2) K) (δ : Fin d → ℕ) (j : ℕ) :
+def stageProduct2 (baseDegree2 : ℕ) (E : ℕ → ℕ) (h : Fin d → MvPolynomial (Fin 2) K) (δ : Fin d → ℕ) (j : ℕ) :
     MvPolynomial (Constraint r × Fin d) K :=
-  (∏ i ∈ Finset.univ.filter (fun i : Fin d => j ≤ (i : ℕ)), scaledPolynomialCopy K d r mem_of_pow_mem3 h i) *
-    ∏ i ∈ Finset.univ.filter (fun i : Fin d => (i : ℕ) < j), numeratorPowerProduct K d r mem_of_pow_mem3 (E ((i : ℕ) + 1)) δ i
+  (∏ i ∈ Finset.univ.filter (fun i : Fin d => j ≤ (i : ℕ)), scaledPolynomialCopy K d r baseDegree2 h i) *
+    ∏ i ∈ Finset.univ.filter (fun i : Fin d => (i : ℕ) < j), numeratorPowerProduct K d r baseDegree2 (E ((i : ℕ) + 1)) δ i
 
-def finalNumeratorExponent (mem_of_pow_mem3 : ℕ) (E : ℕ → ℕ) (δ : Fin d → ℕ) (i : Fin d) : ℕ :=
-  mem_of_pow_mem3 + δ i + ∑ i' ∈ Finset.univ.erase i, E ((i' : ℕ) + 1)
+def finalNumeratorExponent (baseDegree2 : ℕ) (E : ℕ → ℕ) (δ : Fin d → ℕ) (i : Fin d) : ℕ :=
+  baseDegree2 + δ i + ∑ i' ∈ Finset.univ.erase i, E ((i' : ℕ) + 1)
 
 def copiedBezoutRelation (c : K) (i : Fin d) : MvPolynomial (Constraint r × Fin d) K :=
   X (Constraint.bezoutFirst, i) * X (Constraint.denominatorVar, i) + X (Constraint.bezoutSecond, i) * X (Constraint.numeratorVar, i) - C c
 
 end Approximation3
 
-end ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
+end ArithmeticCore.Gadget.MonicPolynomialData

@@ -47,7 +47,8 @@ theorem prod_fin_functions_cons {M : Type} [CommMonoid M] {d k : ℕ} (f : (Fin 
       (fun _ => rfl),
     Fintype.prod_prod_type, Finset.prod_comm]
 
-theorem exists_iterated_root_product (additionLawsExistIff : PolynomialBoundProperties) (roots : Interpolation.SingleRootProductElimination) (k : ℕ) :
+theorem exists_iterated_root_product (additionLawsExistIff : PolynomialBoundProperties) (roots :
+    Interpolation.SingleRootProductElimination) (k : ℕ) :
     ∀ (g d : ℕ) (τ : Type) (u : Fin d → τ) (H : MvPolynomial (Fin k ⊕ τ) ℤ),
         d + k ≤ g → Bounded2 g H →
       ∃ R : MvPolynomial τ ℤ, Bounded2 (fourMulAddOneSq^[k] g) R ∧ ∀ (A : Type) [CommRing A]

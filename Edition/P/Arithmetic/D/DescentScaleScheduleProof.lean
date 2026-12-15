@@ -28,7 +28,7 @@ private theorem descent_product_le_two_pow {M e : ℕ} (hM : 10 ≤ M) (he : 2 �
     have := Nat.one_le_two_pow (n := M)
     rw [pow_succ]
     omega
-  have hExp : (e + M) * M + (M + 1) ≤ M ^ 2 * e := by
+  have hIneq3 : (e + M) * M + (M + 1) ≤ M ^ 2 * e := by
     obtain ⟨n, rfl⟩ : ∃ n, M = n + 10 := ⟨M - 10, by omega⟩
     obtain ⟨d, rfl⟩ : ∃ d, e = d + 2 := ⟨e - 2, by omega⟩
     ring_nf
@@ -36,7 +36,7 @@ private theorem descent_product_le_two_pow {M e : ℕ} (hM : 10 ≤ M) (he : 2 �
   calc (2 * M * 2 ^ e + 2) ^ M * (1 + 2 ^ M) ≤ (2 ^ (e + M)) ^ M * 2 ^ (M + 1) :=
         Nat.mul_le_mul (Nat.pow_le_pow_left hbase M) hOnePlusPow
     _ = 2 ^ ((e + M) * M + (M + 1)) := by rw [← pow_mul, ← pow_add]
-    _ ≤ 2 ^ (M ^ 2 * e) := Nat.pow_le_pow_right (by norm_num) hExp
+    _ ≤ 2 ^ (M ^ 2 * e) := Nat.pow_le_pow_right (by norm_num) hIneq3
 
 private theorem mul_pow_two_le_pow_sq_mul {M e : ℕ} (hM : 10 ≤ M) (he : 2 ≤ e) :
     2 * 2 ^ e * (1 + M * 2 ^ M) ≤ 2 ^ (M ^ 2 * e) := by
@@ -45,14 +45,14 @@ private theorem mul_pow_two_le_pow_sq_mul {M e : ℕ} (hM : 10 ≤ M) (he : 2 �
   have hsq : 1 + M * 2 ^ M ≤ 2 ^ (2 * M) := by
     rw [two_mul, pow_add]
     nlinarith
-  have hExp : 1 + e + 2 * M ≤ M ^ 2 * e := by
+  have hIneq3 : 1 + e + 2 * M ≤ M ^ 2 * e := by
     obtain ⟨n, rfl⟩ : ∃ n, M = n + 10 := ⟨M - 10, by omega⟩
     obtain ⟨d, rfl⟩ : ∃ d, e = d + 2 := ⟨e - 2, by omega⟩
     ring_nf
     nlinarith [Nat.zero_le (n ^ 2 * d), Nat.zero_le (n * d), Nat.zero_le (n ^ 2)]
   calc 2 * 2 ^ e * (1 + M * 2 ^ M) ≤ 2 * 2 ^ e * 2 ^ (2 * M) := Nat.mul_le_mul_left _ hsq
     _ = 2 ^ (1 + e + 2 * M) := by rw [pow_add, pow_add, pow_one]
-    _ ≤ 2 ^ (M ^ 2 * e) := Nat.pow_le_pow_right (by norm_num) hExp
+    _ ≤ 2 ^ (M ^ 2 * e) := Nat.pow_le_pow_right (by norm_num) hIneq3
 
 theorem descent_scale_schedule_exists : DescentScaleSchedule := by
   intro M K hM
@@ -75,8 +75,8 @@ theorem descent_scale_schedule_exists : DescentScaleSchedule := by
     have he : 2 ≤ e := by
       have : M ≤ M ^ (2 * j + 2) := Nat.le_self_pow (by omega) M
       omega
-    have hExp : M ^ (2 * (j + 1) + 2) = M ^ 2 * e := by rw [heDef2, ← pow_add]; ring_nf
-    rw [hExp]
+    have hIneq3 : M ^ (2 * (j + 1) + 2) = M ^ 2 * e := by rw [heDef2, ← pow_add]; ring_nf
+    rw [hIneq3]
     have hg := descent_product_le_two_pow hM he
     have hs := mul_pow_two_le_pow_sq_mul hM he
     constructor

@@ -38,7 +38,8 @@ private lemma monomial_has_monic_weight_lead (t : φ →₀ ℕ) : HasMonicWeigh
   intro γ hγ
   simp at hγ
 
-private lemma monic_weight_lead_mul {P Q : MvPolynomial φ B} {t s : φ →₀ ℕ} (hP : HasMonicWeightLead u P t) (hQ : HasMonicWeightLead u Q s) :
+private lemma monic_weight_lead_mul {P Q : MvPolynomial φ B} {t s : φ →₀ ℕ} (hP : HasMonicWeightLead u P t) (hQ :
+    HasMonicWeightLead u Q s) :
     HasMonicWeightLead u (P * Q) (t + s) := by
   classical
   have hm : monomial (t + s) (1 : B) = monomial t 1 * monomial s 1 := by rw [monomial_mul_monomial, one_mul]
@@ -164,7 +165,8 @@ private lemma mem_span_division_basis (hG : HasWeightedPurePowerLeads u a g G) (
   have hβ : ∀ v, β v < a v := fun v => by simpa [β] using Nat.mod_lt (γ v) (ha v)
   have htop : divisionLeadIndex a e β = γ :=
     Finsupp.ext fun v => by simp [division_lead_index_apply, e, β, Nat.div_add_mod']
-  have hmem : divisionBasisElement G e β ∈ Submodule.span B (Set.range fun p : DivisionBasisIndex a => divisionBasisElement G p.1.1 p.1.2) :=
+  have hmem : divisionBasisElement G e β ∈ Submodule.span B (Set.range fun p : DivisionBasisIndex a =>
+      divisionBasisElement G p.1.1 p.1.2) :=
     Submodule.subset_span ⟨⟨(e, β), hβ⟩, rfl⟩
   have affine_height_le_projection_add_const : divisionBasisElement G e β - monomial γ 1 ∈
       Submodule.span B (Set.range fun p : DivisionBasisIndex a => divisionBasisElement G p.1.1 p.1.2) := by

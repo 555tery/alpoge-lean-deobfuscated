@@ -11,7 +11,8 @@ section
 
 noncomputable section
 namespace ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.SquarefreeHomogeneousForm
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination
+    ArithmeticCore.SquarefreeHomogeneousForm
 
 abbrev auxVarDepth (r m : ℕ) : Constraint r → ℕ := fun _ => m + 1
 
@@ -49,7 +50,8 @@ section
 
 noncomputable section
 namespace ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.SquarefreeHomogeneousForm
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination
+    ArithmeticCore.SquarefreeHomogeneousForm
 
 def wittDegreeWeight (p : ℕ) {ι : Type} (dep : ι → ℕ) : CoordIndex dep → ℕ := fun v => p ^ v.1.2
 
@@ -97,13 +99,15 @@ def WittArithmeticWeightBounds : Prop :=
 
 def WittEvaluationWeightBound : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] {ι : Type} (dep : ι → ℕ) (m : ℕ) (ω : ι → ℝ) (n : ℕ)
-    (x : CoordinateFamily p (Fin n) (CoordPolynomial K dep)) (Λ D' : ℝ) (Q : CoordPolynomial K (constantDepth n (m + 1))), 0 ≤ Λ → (∀ l, 0 ≤ ω l) →
+    (x : CoordinateFamily p (Fin n) (CoordPolynomial K dep)) (Λ D' : ℝ) (Q : CoordPolynomial K (constantDepth n (m + 1))),
+        0 ≤ Λ → (∀ l, 0 ≤ ω l) →
     (∀ i, ∀ j ≤ m, (x i).coeff j ∈ weightAtMost p dep K ω (Λ * p ^ j / p ^ m)) → Q ∈ weightAtMost p _ K 1 D' →
     ev K (constantDepth n (m + 1)) x Q ∈ weightAtMost p dep K ω (Λ * D')
 
 def LowWeightTaylorWeightBound : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] {ι : Type} (dep : ι → ℕ) (m : ℕ) (ω : ι → ℝ)
-    (P : CoordPolynomial K (constantDepth 2 (m + 1))) (x e : CoordinateFamily p (Fin 2) (CoordPolynomial K dep)) (Λ D' : ℝ), 0 ≤ Λ → (∀ l, 0 ≤ ω l) →
+    (P : CoordPolynomial K (constantDepth 2 (m + 1))) (x e : CoordinateFamily p (Fin 2) (CoordPolynomial K dep))
+        (Λ D' : ℝ), 0 ≤ Λ → (∀ l, 0 ≤ ω l) →
     (∀ i, ∀ j ≤ m, (x i).coeff j ∈ weightAtMost p dep K ω (Λ * p ^ j / p ^ m) ∧
       (e i).coeff j ∈ weightAtMost p dep K ω (Λ * p ^ j / p ^ m)) →
     P ∈ weightAtMost p _ K 1 D' → lowWeightTaylorSum p K m P x e ∈ weightAtMost p dep K ω (Λ * D')
@@ -118,7 +122,8 @@ section
 
 noncomputable section
 namespace ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.SquarefreeHomogeneousForm
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination
+    ArithmeticCore.SquarefreeHomogeneousForm
 
 def boundedMonomialDecomposition : Prop :=
   ∀ (K : Type) [Field K] (d r : ℕ) (h : Fin d → MvPolynomial (Fin 2) K) (δ : Fin d → ℕ) (G : ℕ)
@@ -139,7 +144,8 @@ section
 
 noncomputable section
 namespace ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.SquarefreeHomogeneousForm
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination
+    ArithmeticCore.SquarefreeHomogeneousForm
 
 def stageDegreeBound (q r s l m κ : ℕ) : ℕ := annihilatingPolynomialDegreeBound 1 q r s l m κ / 16
 
@@ -174,7 +180,8 @@ theorem prod_pow_mem_weight_at_most {σ : Type} (s : Finset σ) (f : σ → Coor
     exact mul_mem_weightAtMost (pow_mem_weight_le (hf v (Finset.mem_insert_self v s)) _)
       (ih fun w hw => hf w (Finset.mem_insert_of_mem hw))
 
-theorem coord_weight_constant_depth {n m : ℕ} (v : CoordIndex (constantDepth n (m + 1))) : coordWeight p v = (p : ℝ) ^ v.1.2 / (p : ℝ) ^ m := by
+theorem coord_weight_constant_depth {n m : ℕ} (v : CoordIndex (constantDepth n (m + 1))) : coordWeight p v =
+    (p : ℝ) ^ v.1.2 / (p : ℝ) ^ m := by
   have hp : (p : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (Fact.out : p.Prime).ne_zero
   rw [coordWeight]
   simp only [constantDepth]
@@ -257,7 +264,8 @@ theorem ev_mem_weight_at_most_of_coeff_bounds (m : ℕ) (x : CoordinateFamily p 
     rw [smul_monomial, smul_eq_mul, mul_one]
   rw [hm, map_smul]
   exact Submodule.smul_mem _ _
-    (mem_weight_at_most_of_le24 (mul_le_mul_of_nonneg_left (mem_weightAtMost_iff.1 hQ a ha) hΛ) (ev_monomial_mem_weight_at_most m x Λ hx a))
+    (mem_weight_at_most_of_le24 (mul_le_mul_of_nonneg_left (mem_weightAtMost_iff.1 hQ a ha) hΛ)
+        (ev_monomial_mem_weight_at_most m x Λ hx a))
 
 end LowWeightTaylorWeightBound
 
@@ -363,7 +371,8 @@ section
 
 noncomputable section
 namespace ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.SquarefreeHomogeneousForm
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination
+    ArithmeticCore.SquarefreeHomogeneousForm
 
 namespace InterpolatedProductStep
 

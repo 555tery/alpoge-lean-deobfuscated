@@ -65,7 +65,8 @@ def weightedReductionHeightBound : Prop :=
         (maxCoeffNatAbs2 q : ℝ) ≤ 3 ^ n * (|(p.discr : ℝ)| * weightedDetRatio α c) ^ (1 / ((n : ℝ) - 2))
 
 def weightedReductionOfFormEstimates : Prop :=
-  discrRootProductFormula → transformHomogenizationExists → transformedHeightProductBound → binaryQuadraticFormReduction → quadraticFormExpansion →
+  discrRootProductFormula → transformHomogenizationExists → transformedHeightProductBound → binaryQuadraticFormReduction →
+      quadraticFormExpansion →
     quadraticFormDetPositive → weightedColumnProductLowerBound → weightedNormProductUpperBound → weightedReductionHeightBound
 
 end ArithmeticCore.BinaryFormReduction

@@ -87,7 +87,7 @@ private theorem is_transcendence_basis_coords (hX : X.satisfiesStageHypotheses g
     refine eq_top_iff.2 fun z _ => ?_
     have hle : gen X.W ≤ (IntermediateField.adjoin L (Set.range X.W)).restrictScalars ℚ :=
       IntermediateField.adjoin_le_iff.2 fun x hx => IntermediateField.subset_adjoin L _ hx
-    rw [hX.gen_congr] at hle
+    rw [hX.genTop] at hle
     exact hle IntermediateField.mem_top
   have hA := IntermediateField.isAlgebraic_adjoin (K := L) (S := Set.range X.W) (by
     rintro _ ⟨i, rfl⟩

@@ -34,7 +34,8 @@ abbrev IntegerProcess := ℕ → SampleDomain → ℤ
 abbrev ProjectiveVarieties2 := ℕ → finiteRenamingGroup
 abbrev IntegerSequence := ℕ → ℤ
 
-@[simp] theorem smul_process_apply (u : IntegerSequence) (Z : IntegerProcess) (i : ℕ) (ω : SampleDomain) : (u • Z) i ω = u i * Z i ω := rfl
+@[simp] theorem smul_process_apply (u : IntegerSequence) (Z : IntegerProcess) (i : ℕ) (ω : SampleDomain) :
+    (u • Z) i ω = u i * Z i ω := rfl
 instance : MulAction ProjectiveVarieties2 IntegerProcess where
   smul g Z i := rename2 (g i) (Z i)
   one_smul _ := rfl
@@ -48,35 +49,41 @@ variable (R : GrowthScale)
 
 noncomputable def ultralimitFiltration (f : ℕ → ℝ) : ℝ := limUnder (R.U : Filter ℕ) f
 def IsInverseScaleError (δ : ℕ → ℝ) : Prop := δ =O[(R.U : Filter ℕ)] fun i => 1 / R.J i
-def ApproxEqualProcesses (Z Z' : IntegerProcess) : Prop := R.IsInverseScaleError fun i => pairConsistencyIndicator.real {ω | Z i ω ≠ Z' i ω}
+def ApproxEqualProcesses (Z Z' : IntegerProcess) : Prop := R.IsInverseScaleError fun i =>
+    pairConsistencyIndicator.real {ω | Z i ω ≠ Z' i ω}
 def ApproxEqualJointLaws {σ : Type} [Fintype σ] (Z Z' : σ → IntegerProcess) : Prop :=
-  R.IsInverseScaleError fun i => totalVariationDistance (pairConsistencyIndicator.map fun ω α => Z α i ω) (pairConsistencyIndicator.map fun ω α => Z' α i ω)
+  R.IsInverseScaleError fun i => totalVariationDistance (pairConsistencyIndicator.map fun ω α =>
+      Z α i ω) (pairConsistencyIndicator.map fun ω α => Z' α i ω)
 noncomputable def budget (z : ℕ → ℝ) : ℝ := R.ultralimitFiltration fun i => z i / R.J i
 def AdmissibleLogWidth (z : ℕ → ℝ) : Prop :=
   (∀ᶠ i in (R.U : Filter ℕ), R.logSquaredScale i ≤ z i) ∧ ∃ c < 2, ∀ᶠ i in (R.U : Filter ℕ), z i ≤ c * R.J i
 def JointBoxLaw {σ : Type} [Fintype σ] (Z : σ → IntegerProcess) (z : σ → ℕ → ℝ) : Prop :=
   (∀ α i, Loc (Z α i)) ∧ (∀ α, R.AdmissibleLogWidth (z α)) ∧
-    R.IsInverseScaleError fun i => totalVariationDistance (pairConsistencyIndicator.map fun ω α => Z α i ω) (Measure.pi fun α => box_estimate_of_components (z α i))
+    R.IsInverseScaleError fun i => totalVariationDistance (pairConsistencyIndicator.map fun ω α =>
+        Z α i ω) (Measure.pi fun α => box_estimate_of_components (z α i))
 def BoxLaw (Z : IntegerProcess) (z : ℕ → ℝ) : Prop := R.JointBoxLaw (fun _ : Unit => Z) fun _ => z
 def UniformResidues {σ : Type} [Fintype σ] (Z : σ → IntegerProcess) (Q : σ → ℕ → ℕ) : Prop :=
   R.IsInverseScaleError fun i => totalVariationDistance (pairConsistencyIndicator.map fun ω α => Z α i ω % Q α i)
     (Measure.pi fun α => ProbabilityTheory.uniformOn (Set.Ico (0 : ℤ) (Q α i)))
 def ExpBounded (u : IntegerSequence) : Prop := ∃ C : ℝ, ∀ᶠ i in (R.U : Filter ℕ), (|u i| : ℝ) ≤ Real.exp (C * R.J i)
-def ImportedBelow (Y : IntegerProcess) (N : ℕ → ℝ) : Prop := R.IsInverseScaleError fun i => pairConsistencyIndicator.real {ω | N i < |(Y i ω : ℝ)|}
+def ImportedBelow (Y : IntegerProcess) (N : ℕ → ℝ) : Prop := R.IsInverseScaleError fun i =>
+    pairConsistencyIndicator.real {ω | N i < |(Y i ω : ℝ)|}
 
 noncomputable def joinShiftedUnit (i : ℕ) : Finset ℕ := (Finset.Icc (R.P₀ i) ⌊2 * R.J i ^ 10⌋₊).filter Nat.Prime
 noncomputable def exists_rounded_average (A : Set (ℕ × ℕ)) (i : ℕ) : ℝ :=
   (({P | P ∈ R.joinShiftedUnit i ∧ (i, P) ∉ A} : Set ℕ).ncard : ℝ) / (R.joinShiftedUnit i).card
 theorem tendsto_exception_fraction_univ : Tendsto (R.exists_rounded_average Set.univ) (R.U : Filter ℕ) (𝓝 0) :=
   tendsto_const_nhds.congr fun i => by simp [exists_rounded_average]
-theorem tendsto_exception_fraction_mono {A B : Set (ℕ × ℕ)} (h : Tendsto (R.exists_rounded_average A) (R.U : Filter ℕ) (𝓝 0)) (hAB : A ⊆ B) :
+theorem tendsto_exception_fraction_mono {A B : Set (ℕ × ℕ)} (h : Tendsto (R.exists_rounded_average A) (R.U :
+    Filter ℕ) (𝓝 0)) (hAB : A ⊆ B) :
     Tendsto (R.exists_rounded_average B) (R.U : Filter ℕ) (𝓝 0) := by
   refine squeeze_zero (fun i => by unfold exists_rounded_average; positivity) (fun i => ?_) h
   refine div_le_div_of_nonneg_right (Nat.cast_le.2 ?_) (Nat.cast_nonneg _)
   exact Set.ncard_le_ncard (fun P hP => ⟨hP.1, fun hA => hP.2 (hAB hA)⟩)
     ((R.joinShiftedUnit i).finite_toSet.subset fun P hP => hP.1)
 theorem tendsto_exception_fraction_inter {A B : Set (ℕ × ℕ)} (h : Tendsto (R.exists_rounded_average A) (R.U : Filter ℕ) (𝓝 0))
-    (h' : Tendsto (R.exists_rounded_average B) (R.U : Filter ℕ) (𝓝 0)) : Tendsto (R.exists_rounded_average (A ∩ B)) (R.U : Filter ℕ) (𝓝 0) := by
+    (h' : Tendsto (R.exists_rounded_average B) (R.U : Filter ℕ) (𝓝 0)) : Tendsto (R.exists_rounded_average (A ∩
+        B)) (R.U : Filter ℕ) (𝓝 0) := by
   refine squeeze_zero (fun i => by unfold exists_rounded_average; positivity) (fun i => ?_) (by simpa using h.add h')
   have hsplit : ({P | P ∈ R.joinShiftedUnit i ∧ (i, P) ∉ A ∩ B} : Set ℕ) =
       {P | P ∈ R.joinShiftedUnit i ∧ (i, P) ∉ A} ∪ {P | P ∈ R.joinShiftedUnit i ∧ (i, P) ∉ B} := by
@@ -99,8 +106,10 @@ def UniformPrimePowerResidues {σ : Type} [Fintype σ] (Z : σ → IntegerProces
     fun p => 1 / R.J p.1
 
 def ApproxIndependent {τ : Type} [Fintype τ] (Z : IntegerProcess) (V : τ → IntegerProcess) : Prop :=
-  R.IsInverseScaleError fun i => totalVariationDistance (pairConsistencyIndicator.map fun ω => (Z i ω, fun β => V β i ω)) ((pairConsistencyIndicator.map (Z i)).prod (pairConsistencyIndicator.map fun ω β => V β i ω))
-def CompatibleOrder (Q : ℕ → ℕ) (Z Z' : IntegerProcess) : Prop := R.IsInverseScaleError fun i => pairConsistencyIndicator.real {ω | ¬ Z i ω ≡ Z' i ω [ZMOD Q i]}
+  R.IsInverseScaleError fun i => totalVariationDistance (pairConsistencyIndicator.map fun ω => (Z i ω, fun β =>
+      V β i ω)) ((pairConsistencyIndicator.map (Z i)).prod (pairConsistencyIndicator.map fun ω β => V β i ω))
+def CompatibleOrder (Q : ℕ → ℕ) (Z Z' : IntegerProcess) : Prop := R.IsInverseScaleError fun i =>
+    pairConsistencyIndicator.real {ω | ¬ Z i ω ≡ Z' i ω [ZMOD Q i]}
 def UniformResiduesBelowDepth {σ : Type} [Fintype σ] (Z : σ → IntegerProcess) (t : σ → ℝ) : Prop :=
   ∀ Q : σ → ℕ → ℕ, (∀ α i, 1 ≤ Q α i) → (∀ α, R.ExpBounded (constantLift (Q α))) →
     (∀ α, Q α = 1 ∨ R.budget (fun i => Real.log (Q α i)) < t α) → R.UniformResidues Z Q

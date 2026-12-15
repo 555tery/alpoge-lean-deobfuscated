@@ -10,7 +10,7 @@ noncomputable section
 open MvPolynomial IsLocalRing
 namespace ProjectiveVarieties2.W.hVLe2
 
-theorem stageFactor {σ K k : Type} [Field K] [Field k] (O : ValuationSubring K) (φ : O →+* k) (x : σ → k) :
+theorem exists_algClosed_lift_of_residue {σ K k : Type} [Field K] [Field k] (O : ValuationSubring K) (φ : O →+* k) (x : σ → k) :
     ∃ (L : Type) (_ : Field L) (_ : IsAlgClosed L) (_ : Algebra K L) (O' : ValuationSubring L) (f : O →+* O') (y : σ → ResidueField O'),
       (∀ a : O, (f a : L) = algebraMap K L a) ∧ ∀ g : MvPolynomial σ O, eval₂ ((residue O').comp f) y g = 0 ↔ eval₂ φ x g = 0 := by
   let F := FractionRing (MvPolynomial σ K)
@@ -33,7 +33,7 @@ theorem stageFactor {σ K k : Type} [Field K] [Field k] (O : ValuationSubring K)
     exact not_not
 
 variable {σ A B : Type} [CommRing A] [CommRing B]
-theorem homogeneous_component_map2 (f : A →+* B) (m : ℕ) (g : MvPolynomial σ A) : homogeneousComponent m (map f g) = map f (homogeneousComponent m g) := by
+theorem homogeneousComponent_map (f : A →+* B) (m : ℕ) (g : MvPolynomial σ A) : homogeneousComponent m (map f g) = map f (homogeneousComponent m g) := by
   ext α
   rw [coeff_homogeneousComponent, coeff_map, coeff_map, coeff_homogeneousComponent]
   split_ifs
@@ -62,12 +62,12 @@ theorem forms2 (f : A →+* B) {J : Ideal (MvPolynomial σ A)} {D q : ℕ} {G : 
     rintro _ ⟨h, hh, rfl⟩
     obtain ⟨c, e⟩ := (Submodule.mem_span_range_iff_exists_fun A).1 (hG h hh)
     refine (Submodule.mem_span_range_iff_exists_fun B).2 ⟨fun j => f (c j), ?_⟩
-    rw [homogeneous_component_map2, ← e, map_sum]
+    rw [homogeneousComponent_map, ← e, map_sum]
     simp [smul_eq_C_mul])
   have := (Submodule.mem_span_range_iff_exists_fun B).1 (le hRangeStable)
   rwa [homogeneousComponent_of_mem (n := D) d, ite_eq_left rfl] at this
 
-theorem importedIteratedJumpAckermannBound {c q : ℕ} (a : Fin c → Fin q → A) (b : Fin q → Fin c → A) (h : (Matrix.of fun i j => ∑ l, a i l * b l j).det ≠ 0) :
+theorem exists_nonzero_minor_of_mul_det_ne_zero {c q : ℕ} (a : Fin c → Fin q → A) (b : Fin q → Fin c → A) (h : (Matrix.of fun i j => ∑ l, a i l * b l j).det ≠ 0) :
     ∃ ι : Fin c → Fin q, (Matrix.of fun i j => b (ι i) j).det ≠ 0 := by
   by_contra n
   refine h ?_
@@ -77,7 +77,7 @@ theorem importedIteratedJumpAckermannBound {c q : ℕ} (a : Fin c → Fin q → 
   rw [MultilinearMap.map_smul_univ]
   exact smul_eq_zero_of_right _ (not_not.1 fun q => n ⟨ι, q⟩)
 
-theorem int_matrix_ext_of_mod_mul_vec {k : Type} [CommRing k] {q : ℕ} (f : A →+* B) (ρ : B →+* k) (y : σ → k) (u : Fin q → B) (G : Fin q → MvPolynomial σ A) (s : σ) :
+theorem eval_pderiv_sum_map {k : Type} [CommRing k] {q : ℕ} (f : A →+* B) (ρ : B →+* k) (y : σ → k) (u : Fin q → B) (G : Fin q → MvPolynomial σ A) (s : σ) :
     eval₂ ρ y (pderiv s (∑ j, u j • map f (G j))) = ∑ l, ρ (u l) * eval₂ (ρ.comp f) y (pderiv s (G l)) := by
   rw [map_sum, eval₂_sum]
   exact Finset.sum_congr rfl fun l _ => by rw [Derivation.map_smul, smul_eq_C_mul, eval₂_mul, eval₂_C, pderiv_map, eval₂_map]

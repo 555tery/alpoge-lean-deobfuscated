@@ -233,14 +233,14 @@ theorem order_at_eq_zero_iff (I : X.IdealSheafData) (x : X) :
 theorem order_at_ne_top_of_stalk_ne_bot [IsLocallyNoetherian X] (I : X.IdealSheafData)
     (x : X) (h : stalkIdeal I x ≠ ⊥) : orderAt I x ≠ ⊤ := by
   obtain ⟨U, hxU⟩ := X.exists_affineOpen_mem x
-  have hxMemOpen : x ∈ U.1 := hxU
+  have hMemU13 : x ∈ U.1 := hxU
   have hNoetherian : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-  let germAlgebra4 : Algebra Γ(X, U.1) (X.presheaf.stalk x) :=
-    (X.presheaf.germ U.1 x hxMemOpen).hom.toAlgebra
-  have hloc : IsLocalization (U.2.primeIdealOf ⟨x, hxMemOpen⟩).asIdeal.primeCompl
-      (X.presheaf.stalk x) := U.2.isLocalization_stalk ⟨x, hxMemOpen⟩
+  let stalkAlgebra5 : Algebra Γ(X, U.1) (X.presheaf.stalk x) :=
+    (X.presheaf.germ U.1 x hMemU13).hom.toAlgebra
+  have hloc : IsLocalization (U.2.primeIdealOf ⟨x, hMemU13⟩).asIdeal.primeCompl
+      (X.presheaf.stalk x) := U.2.isLocalization_stalk ⟨x, hMemU13⟩
   have : IsNoetherianRing (X.presheaf.stalk x) :=
-    IsLocalization.isNoetherianRing (U.2.primeIdealOf ⟨x, hxMemOpen⟩).asIdeal.primeCompl _ hNoetherian
+    IsLocalization.isNoetherianRing (U.2.primeIdealOf ⟨x, hMemU13⟩).asIdeal.primeCompl _ hNoetherian
   rw [order_at_eq_stalk_order]
   exact idealOrder_ne_top h
 
@@ -299,14 +299,14 @@ theorem order_at_eq_one_of_stalk_eq_maximal [IsLocallyNoetherian X]
     (hNonzero : IsLocalRing.maximalIdeal (X.presheaf.stalk x) ≠ ⊥) :
     orderAt I x = 1 := by
   obtain ⟨U, hxU⟩ := X.exists_affineOpen_mem x
-  have hxMemOpen : x ∈ U.1 := hxU
+  have hMemU13 : x ∈ U.1 := hxU
   have hNoetherian : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-  let germAlgebra4 : Algebra Γ(X, U.1) (X.presheaf.stalk x) :=
-    (X.presheaf.germ U.1 x hxMemOpen).hom.toAlgebra
-  have hloc : IsLocalization (U.2.primeIdealOf ⟨x, hxMemOpen⟩).asIdeal.primeCompl
-      (X.presheaf.stalk x) := U.2.isLocalization_stalk ⟨x, hxMemOpen⟩
+  let stalkAlgebra5 : Algebra Γ(X, U.1) (X.presheaf.stalk x) :=
+    (X.presheaf.germ U.1 x hMemU13).hom.toAlgebra
+  have hloc : IsLocalization (U.2.primeIdealOf ⟨x, hMemU13⟩).asIdeal.primeCompl
+      (X.presheaf.stalk x) := U.2.isLocalization_stalk ⟨x, hMemU13⟩
   have : IsNoetherianRing (X.presheaf.stalk x) :=
-    IsLocalization.isNoetherianRing (U.2.primeIdealOf ⟨x, hxMemOpen⟩).asIdeal.primeCompl _ hNoetherian
+    IsLocalization.isNoetherianRing (U.2.primeIdealOf ⟨x, hMemU13⟩).asIdeal.primeCompl _ hNoetherian
   rw [order_at_eq_one_iff]
   refine ⟨h.le, ?_⟩
   rw [h]
@@ -322,8 +322,8 @@ private theorem mem_closed_of_vanishing_ideal_le {R : Type*} [CommRing R]
 
 private theorem map_radical_at_minimal_prime {R S : Type*} [CommRing R] [CommRing S]
     [Algebra R S] [IsLocalRing S] (p : Ideal R) [p.IsPrime] [IsLocalization p.primeCompl S]
-    (J : Ideal R) (hIndexJ : J.IsRadical) (hJPrime : J ≤ p)
-    (hMin2 : ∀ q : Ideal R, q.IsPrime → J ≤ q → q ≤ p → q = p) :
+    (J : Ideal R) (hIndexJ : J.IsRadical) (hJLe15 : J ≤ p)
+    (hBoundaryCard : ∀ q : Ideal R, q.IsPrime → J ≤ q → q ≤ p → q = p) :
     Ideal.map (algebraMap R S) J = IsLocalRing.maximalIdeal S := by
   have hMapEq12 : Ideal.map (algebraMap R S) p = IsLocalRing.maximalIdeal S :=
     IsLocalization.AtPrime.map_eq_maximalIdeal ..
@@ -336,7 +336,7 @@ private theorem map_radical_at_minimal_prime {R S : Type*} [CommRing R] [CommRin
     have hUnit := (IsLocalRing.mem_maximalIdeal _).mp hr
     rw [mem_nonunits_iff] at hUnit
     exact hUnit hunit
-  refine le_antisymm (le_trans (Ideal.map_mono hJPrime) (le_of_eq hMapEq12)) ?_
+  refine le_antisymm (le_trans (Ideal.map_mono hJLe15) (le_of_eq hMapEq12)) ?_
   have hle : IsLocalRing.maximalIdeal S ≤ (Ideal.map (algebraMap R S) J).radical := by
     rw [Ideal.radical_eq_sInf]
     refine le_sInf ?_
@@ -344,7 +344,7 @@ private theorem map_radical_at_minimal_prime {R S : Type*} [CommRing R] [CommRin
     have : P.IsPrime := hPprime
     have hPMaximal : P ≤ IsLocalRing.maximalIdeal S := IsLocalRing.le_maximalIdeal hPprime.ne_top
     have h1 : Ideal.comap (algebraMap R S) P = p := by
-      refine hMin2 _ (Ideal.comap_isPrime (algebraMap R S) P) ?_ ?_
+      refine hBoundaryCard _ (Ideal.comap_isPrime (algebraMap R S) P) ?_ ?_
       · rw [← Ideal.map_le_iff_le_comap]
         exact hPBound3
       · exact le_trans (Ideal.comap_mono hPMaximal) hMaximalComapLe
@@ -381,7 +381,7 @@ theorem stalk_vanishing_ideal_at_generic (Z : TopologicalSpace.Closeds X) (ξ : 
     rw [hfp]
     exact hXiSupport
   rw [stalk_ideal_eq_germ_map _ ξ U hxU, hJDef2]
-  let germAlgebra4 : Algebra Γ(X, U.1) (X.presheaf.stalk ξ) :=
+  let stalkAlgebra5 : Algebra Γ(X, U.1) (X.presheaf.stalk ξ) :=
     (X.presheaf.germ U.1 ξ hxU).hom.toAlgebra
   have hloc : IsLocalization (hU.primeIdealOf ⟨ξ, hxU⟩).asIdeal.primeCompl
       (X.presheaf.stalk ξ) := hU.isLocalization_stalk ⟨ξ, hxU⟩

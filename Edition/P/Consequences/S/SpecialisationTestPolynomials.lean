@@ -83,30 +83,30 @@ private theorem specialises_of_full_locus (S : ProductCompatibility) {K₀ : Typ
   exact GenericPointTranslateCover.homogeneous_ne_zero_of_same_point hp (importedLogForms.RationalPoint2.has_rep p) hQ hLe (hZPow Q e hQ h0)
 
 theorem exists_translate_test_polynomial (S : ProductCompatibility) {g : ℕ} {θ : S.k} (hS : S.DataAndLawsOfSize g θ) {K₀ : Type} [Field K₀]
-    [Algebra S.k K₀] [Algebra S.E K₀] [IsScalarTower S.k S.E K₀] {Z : S.G.RationalPoint2 K₀} {pt0 : Fin (S.r + 1)}
-    {ζ : Fin (S.r + 1) → K₀} (hζ : S.ω.InChart2 pt0 ζ) (hProjAux2 : Z.Has2 ζ) (hloc : S.specialisations Z = Set.univ)
+    [Algebra S.k K₀] [Algebra S.E K₀] [IsScalarTower S.k S.E K₀] {Z : S.G.RationalPoint2 K₀} {chartIndex4 : Fin (S.r + 1)}
+    {ζ : Fin (S.r + 1) → K₀} (hζ : S.ω.InChart2 chartIndex4 ζ) (hProjAux2 : Z.Has2 ζ) (hloc : S.specialisations Z = Set.univ)
     {q : MvPolynomial (Fin (S.r + 1)) ℤ} (hq : Bounded2 g q) (hSupport25 : aeval ζ q ≠ 0) {M : Type} [Field M]
     [Algebra S.k M] [Algebra S.E M] [IsScalarTower S.k S.E M] (Y : S.G.RationalPoint2 M) :
     ∃ P : MvPolynomial (Fin (S.r + 1)) S.E, P.totalDegree ≤ (g + 1) * (g + 1) ∧ aeval ζ P ≠ 0 ∧
-      ∀ (s : S.G.RationalPoint2 S.E) (y : Fin (S.r + 1) → S.E), s.Has2 y → y pt0 = 1 → aeval y P ≠ 0 →
-        ∃ x, (Y - S.const M s).Has2 x ∧ x pt0 = 1 ∧ aeval x q ≠ 0 := by
+      ∀ (s : S.G.RationalPoint2 S.E) (y : Fin (S.r + 1) → S.E), s.Has2 y → y chartIndex4 = 1 → aeval y P ≠ 0 →
+        ∃ x, (Y - S.const M s).Has2 x ∧ x chartIndex4 = 1 ∧ aeval x q ≠ 0 := by
   classical
   obtain ⟨_, -, hGrowthAux3⟩ := hS
   set qLift : MvPolynomial (Fin (S.r + 1)) S.E := map (algebraMap ℤ S.E) q with hqAux6
   have hAevalLift : ∀ {R : Type} [CommRing R] [Algebra S.E R] (y : Fin (S.r + 1) → R), aeval y qLift = aeval y q :=
     fun y => aeval_map_algebraMap _ _ _
   have hqDeg : qLift.totalDegree ≤ g := (Finset.sup_mono (support_map_subset _ q)).trans hq.1
-  obtain ⟨paired_bounds_of_height_and_growth, hSumLeHalf, hChartExt⟩ := exists_homogeneous_chart_extension qLift pt0 qLift.totalDegree le_rfl
-  set Q : MvPolynomial (Fin (S.r + 1)) S.E := X pt0 * paired_bounds_of_height_and_growth with hQDef
-  have hQ : Q.IsHomogeneous (1 + qLift.totalDegree) := (isHomogeneous_X S.E pt0).mul hSumLeHalf
-  have hQLower : ∀ {R : Type} [Field R] [Algebra S.E R] (y : Fin (S.r + 1) → R), y pt0 = 1 → aeval y Q = aeval y q := by
+  obtain ⟨paired_bounds_of_height_and_growth, hSumLeHalf, hChartExt⟩ := exists_homogeneous_chart_extension qLift chartIndex4 qLift.totalDegree le_rfl
+  set Q : MvPolynomial (Fin (S.r + 1)) S.E := X chartIndex4 * paired_bounds_of_height_and_growth with hQDef
+  have hQ : Q.IsHomogeneous (1 + qLift.totalDegree) := (isHomogeneous_X S.E chartIndex4).mul hSumLeHalf
+  have hQLower : ∀ {R : Type} [Field R] [Algebra S.E R] (y : Fin (S.r + 1) → R), y chartIndex4 = 1 → aeval y Q = aeval y q := by
     intro R _ _ y hy
     rw [hQDef, map_mul, aeval_X, hy, one_mul, hChartExt R y hy, hAevalLift]
-  have hQNonneg : ∀ {R : Type} [Field R] [Algebra S.E R] (y : Fin (S.r + 1) → R), y pt0 = 0 → aeval y Q = 0 := by
+  have hQNonneg : ∀ {R : Type} [Field R] [Algebra S.E R] (y : Fin (S.r + 1) → R), y chartIndex4 = 0 → aeval y Q = 0 := by
     intro R _ _ y hy
     rw [hQDef, map_mul, aeval_X, hy, zero_mul]
-  have hQs : ∀ {R : Type} [Field R] [Algebra S.E R] (y : Fin (S.r + 1) → R), y pt0 ≠ 0 →
-      aeval y Q = y pt0 ^ (1 + qLift.totalDegree) * aeval ((y pt0)⁻¹ • y) q := by
+  have hQs : ∀ {R : Type} [Field R] [Algebra S.E R] (y : Fin (S.r + 1) → R), y chartIndex4 ≠ 0 →
+      aeval y Q = y chartIndex4 ^ (1 + qLift.totalDegree) * aeval ((y chartIndex4)⁻¹ • y) q := by
     intro R _ _ y hy
     rw [← hQLower _ (by simp [hy]), SpecialisationsClosedUnderSubAdd.aeval_smul_of_is_homogeneous4 hQ, ← mul_assoc, ← mul_pow,
       mul_inv_cancel₀ hy, one_pow, one_mul]
@@ -211,11 +211,11 @@ theorem exists_translate_test_polynomial (S : ProductCompatibility) {g : ℕ} {�
   rw [hP, hF] at hPy
   set lowerUnit : Fin (S.r + 1) → M := fun l => aeval (Sum.elim x fun m => algebraMap S.E M (y m)) (S.G.law j l) with hVEq
   have hQAux2 : aeval lowerUnit Q ≠ 0 := fun h0 => hPy (by rw [h0, map_zero])
-  have hNz2 : lowerUnit pt0 ≠ 0 := fun h0 => hQAux2 (hQNonneg lowerUnit h0)
+  have hNz2 : lowerUnit chartIndex4 ≠ 0 := fun h0 => hQAux2 (hQNonneg lowerUnit h0)
   have hSqrtM : (S.const M s).Has2 fun l => algebraMap S.E M (y l) :=
     S.G.map_has_coords S.homogeneous (IsScalarTower.toAlgHom S.k S.E M) hs
-  have hXs : (Y - S.const M s).Has2 lowerUnit := S.G.sound M Y (S.const M s) _ _ hXAtx hSqrtM j pt0 hNz2
-  refine ⟨(lowerUnit pt0)⁻¹ • lowerUnit, hXs.smul (inv_ne_zero hNz2), by simp [hNz2], ?_⟩
+  have hXs : (Y - S.const M s).Has2 lowerUnit := S.G.sound M Y (S.const M s) _ _ hXAtx hSqrtM j chartIndex4 hNz2
+  refine ⟨(lowerUnit chartIndex4)⁻¹ • lowerUnit, hXs.smul (inv_ne_zero hNz2), by simp [hNz2], ?_⟩
   rw [hQs lowerUnit hNz2] at hQAux2
   exact right_ne_zero_of_mul hQAux2
 

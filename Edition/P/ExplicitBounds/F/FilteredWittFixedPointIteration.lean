@@ -37,7 +37,8 @@ private theorem mem_trivial_filtration_iff {x : ℤ} {a : S} : a ∈ (trivialFil
 private theorem trivial_filtration_mono : Monotone (trivialFiltration S).F := fun _ _ h _ ha =>
   mem_trivial_filtration_iff.2 ((mem_trivial_filtration_iff.1 ha).imp_left h.trans')
 
-private theorem trivial_filtration_degree_zero {p m : ℕ} (a : WittVector p S) : WittAuxiliary.HasWittDegreeBound (trivialFiltration S) 0 m a :=
+private theorem trivial_filtration_degree_zero {p m : ℕ} (a : WittVector p S) : WittAuxiliary.HasWittDegreeBound
+    (trivialFiltration S) 0 m a :=
   fun _ _ => mem_trivial_filtration_iff.2 (Or.inl (by simp))
 
 end trivialFiltration
@@ -163,7 +164,8 @@ private theorem eval_preserves_filtered_degree_bounds {Φ : WittAuxiliary.Filtra
       rcases v with l | l
       · exact hc l
       · exact witt_variables_degree_bound_neg Φ _ m l
-    refine ((witt_degree_bound_map_const _ (hN i d)).mul (witt_degree_bound_finsupp_prod_pow _ _ hz d)).mono (coeff_filtration_mono hΦ _) ?_
+    refine ((witt_degree_bound_map_const _ (hN i d)).mul (witt_degree_bound_finsupp_prod_pow _ _ hz d)).mono
+        (coeff_filtration_mono hΦ _) ?_
     rw [weight_sum_elim_constants]
     nlinarith [mul_le_mul_of_nonneg_left (key d hd).1 (Int.natCast_nonneg c)]
   · have hz (v : ν ⊕ κ) : WittAuxiliary.HasWittDegreeBound (scaledWittFiltration p (trivialFiltration S) 1)
@@ -171,7 +173,8 @@ private theorem eval_preserves_filtered_degree_bounds {Φ : WittAuxiliary.Filtra
       rcases v with l | l
       · exact h1 l
       · exact witt_variables_degree_bound_neg (trivialFiltration S) 1 m l
-    refine ((witt_degree_bound_map_const _ (trivial_filtration_degree_zero ((N i).coeff d))).mul (witt_degree_bound_finsupp_prod_pow _ _ hz d)).mono
+    refine ((witt_degree_bound_map_const _ (trivial_filtration_degree_zero ((N i).coeff d))).mul
+        (witt_degree_bound_finsupp_prod_pow _ _ hz d)).mono
       (coeff_filtration_mono trivial_filtration_mono _) ?_
     rw [weight_sum_elim_constants]
     linarith [(key d hd).2]
@@ -202,7 +205,8 @@ private theorem eval_difference_improves_weight
   obtain ⟨l, hl⟩ := hA
   have hz (ζ : CoordinateFamily p ν (CoordPolynomial S fun _ : κ => m + 1))
       (hζ : ∀ i, WittAuxiliary.HasWittDegreeBound (scaledWittFiltration p (trivialFiltration S) 1) (-1) m (ζ i)) (v : ν ⊕ κ) :
-      WittAuxiliary.HasWittDegreeBound (scaledWittFiltration p (trivialFiltration S) 1) (Sum.elim (fun _ : ν => (-1 : ℤ)) (fun _ : κ => -1) v) m
+      WittAuxiliary.HasWittDegreeBound (scaledWittFiltration p (trivialFiltration S) 1) (Sum.elim (fun _ : ν =>
+          (-1 : ℤ)) (fun _ : κ => -1) v) m
         (Sum.elim ζ (wittVariables p _ S) v) := by
     rcases v with l | l
     · exact hζ l

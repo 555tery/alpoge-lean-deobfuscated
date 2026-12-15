@@ -42,7 +42,8 @@ theorem perturbation_family_exists (hfix : FilteredApproximateFixedPoint)
     (genericWitt_degreeBound (p := p) (dep := fun _ : Φ => m + 1) (K := K) (n := m + 1) Finset.univ f m).of_eq2
       (by simp)
   have hc₀ : ∀ g, c₀ g ∈ (wittDegreeFiltration2 wittVars m).F 1 := fun g =>
-    witt_degree_filtration_mono hFiltMono m zero_le_one (WittAuxiliary.HasWittDegreeBound.constantLift (S := TruncWittPoly K (m + 1) Φ) (fun x => by
+    witt_degree_filtration_mono hFiltMono m zero_le_one (WittAuxiliary.HasWittDegreeBound.constantLift (S :=
+        TruncWittPoly K (m + 1) Φ) (fun x => by
       rw [MvPolynomial.algebraMap_eq]; exact WittAuxiliary.C_mem_weightFiltration _ x) (c g))
   have hT₀ : ∀ i, v₀ (𝓜.fr 𝓜.root i) ∈ (wittDegreeFiltration2 wittVars m).F 1 := fun i => hv₀ _
   have hDiffMem : v₀ fa - v₀ fa' ∈ (wittDegreeFiltration2 wittVars m).F 1 := sub_mem (hv₀ fa) (hv₀ fa')
@@ -53,12 +54,14 @@ theorem perturbation_family_exists (hfix : FilteredApproximateFixedPoint)
     rwa [AddMonoidHom.zero_apply, add_zero] at this
   obtain ⟨η, hη⟩ := hfix p (TruncWittPoly K (m + 1) Φ) Unit (Fin s) wittVars m (correctionDegreeBound 𝓜) t
     (fun _ => rootCorrection 𝓜 c₀ (fun i => v₀ (𝓜.fr 𝓜.root i)) (v₀ fa - v₀ fa') (v₀ hfbFix)) hFiltMono
-    (fun _ => hPolyFilt _ (root_correction_mem_filtration 𝓜 (wittDegreeFiltration2 wittVars m) (witt_degree_filtration_mono hFiltMono m) hc₀ hT₀ hDiffMem
+    (fun _ => hPolyFilt _ (root_correction_mem_filtration 𝓜 (wittDegreeFiltration2 wittVars m)
+        (witt_degree_filtration_mono hFiltMono m) hc₀ hT₀ hDiffMem
       (hv₀ hfbFix)))
     (fun _ a ha => root_correction_mem_remainder_ideal 𝓜 _ _ _ _ a ha)
   obtain ⟨η', hEtaFix⟩ := hfix p (TruncWittPoly K (m + 1) Φ) Unit (Fin s) wittVars m (correctionDegreeBound 𝓜) t
     (fun _ => inverseCorrection 𝓜 c₀ (fun i => v₀ (𝓜.fr 𝓜.root i)) (v₀ fb)) hFiltMono
-    (fun _ => hPolyFilt _ (inverse_correction_mem_filtration 𝓜 (wittDegreeFiltration2 wittVars m) (witt_degree_filtration_mono hFiltMono m) hc₀ hT₀
+    (fun _ => hPolyFilt _ (inverse_correction_mem_filtration 𝓜 (wittDegreeFiltration2 wittVars m)
+        (witt_degree_filtration_mono hFiltMono m) hc₀ hT₀
       (hv₀ fb)))
     (fun _ a ha => inverse_correction_mem_remainder_ideal 𝓜 _ _ _ a ha)
   set unitWittVars := wittVariables p (fun _ : Fin s => m + 1) (TruncWittPoly K (m + 1) Φ) with hCoordsEq

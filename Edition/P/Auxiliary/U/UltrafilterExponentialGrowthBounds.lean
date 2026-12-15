@@ -55,7 +55,8 @@ theorem abs_log_rational_exp_sub_le {u : ℝ} (hu : 0 ≤ u) (ϑ : ℝ) : |Real.
 
 variable {σ : UltrafilterScale}
 
-theorem eventually_scale_pos (σ : UltrafilterScale) : ∀ᶠ J in (σ.𝒰 : Filter ℕ), 0 < σ.u J := σ.first_supplement_of_conjugation.eventually_gt_atTop 0
+theorem eventually_scale_pos (σ : UltrafilterScale) : ∀ᶠ J in (σ.𝒰 : Filter ℕ), 0 < σ.u J :=
+    σ.first_supplement_of_conjugation.eventually_gt_atTop 0
 
 theorem eventually_const_le_mul_scale (σ : UltrafilterScale) (C : ℝ) {ε : ℝ} (hε : 0 < ε) : ∀ᶠ J in (σ.𝒰 : Filter ℕ), C ≤ ε * σ.u J :=
   (σ.first_supplement_of_conjugation.const_mul_atTop hε).eventually_ge_atTop C
@@ -83,7 +84,8 @@ theorem AsymptoticLE.normalized_volume_limit_le (H : AsymptoticLE σ f g) (hf : 
     (hg : Tendsto (fun J => g J / σ.u J) σ.𝒰 (𝓝 b)) : a ≤ b :=
   le_of_forall_pos_le_add fun ε hε => le_of_tendsto_of_tendsto hf (hg.add_const ε) (H.eventually_div_le_add hε)
 
-theorem tendsto_div_of_asymptotic_bounds (h₁ : AsymptoticLE σ f g) (h₂ : AsymptoticLE σ g h) (hf : Tendsto (fun J => f J / σ.u J) σ.𝒰 (𝓝 a))
+theorem tendsto_div_of_asymptotic_bounds (h₁ : AsymptoticLE σ f g) (h₂ : AsymptoticLE σ g h) (hf : Tendsto (fun J =>
+    f J / σ.u J) σ.𝒰 (𝓝 a))
     (hh : Tendsto (fun J => h J / σ.u J) σ.𝒰 (𝓝 b)) :
     Tendsto (fun J => g J / σ.u J) σ.𝒰 (𝓝 (exists_ultrafilter_limit σ.𝒰 fun J => g J / σ.u J)) := by
   refine tendsto_ultrafilterLimit_of_bounded σ.𝒰 (C := |a| + |b| + 2) ?_
@@ -153,7 +155,8 @@ theorem mul_error_le_cubic_add_const {δ : ℝ} (hδ : 0 < δ) : ∃ C : ℝ, �
     have : 0 ≤ δ * (m : ℝ) ^ 3 := by positivity
     linarith
 
-theorem UniformlyBounded.mul_error_asymptotic_le_zero (h : UniformlyBounded σ m) : AsymptoticLE σ (fun J => m J * sizeLogCost (m J)) fun _ => 0 := by
+theorem UniformlyBounded.mul_error_asymptotic_le_zero (h : UniformlyBounded σ m) : AsymptoticLE σ (fun J =>
+    m J * sizeLogCost (m J)) fun _ => 0 := by
   obtain ⟨c, h⟩ := h
   refine .of_const_mul_error (K := |c| + 1) (by positivity) fun ε hε => ?_
   obtain ⟨C, hC⟩ := mul_error_le_cubic_add_const hε
@@ -161,7 +164,8 @@ theorem UniformlyBounded.mul_error_asymptotic_le_zero (h : UniformlyBounded σ m
   have := mul_le_mul_of_nonneg_left (hIndexJ.trans (mul_le_mul_of_nonneg_right (le_abs_self c) pos.le)) hε.le
   linarith [hC (m J)]
 
-theorem UniformlyBounded.eventually_error_le_mul_scale (h : UniformlyBounded σ m) {ε : ℝ} (hε : 0 < ε) : ∀ᶠ J in (σ.𝒰 : Filter ℕ), sizeLogCost (m J) ≤ ε * σ.u J := by
+theorem UniformlyBounded.eventually_error_le_mul_scale (h : UniformlyBounded σ m) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ J in (σ.𝒰 : Filter ℕ), sizeLogCost (m J) ≤ ε * σ.u J := by
   filter_upwards [h.mul_error_asymptotic_le_zero ε hε] with J hIndexJ
   refine le_trans ?_ (hIndexJ.trans_eq (zero_add _))
   rcases (m J).eq_zero_or_pos with e | pos
@@ -200,7 +204,8 @@ theorem exp_half_error_mul_exp_half_error (a b ε u : ℝ) :
 theorem scalar_exp_bound_const (σ : UltrafilterScale) (x : ℚ) : ScalarExpBound σ 0 fun _ => x := fun ε hε => by
   simpa using eventually_const_le_exp_mul_scale σ _ hε
 
-theorem ScalarExpBound.mul (h : ScalarExpBound σ a c) (h' : ScalarExpBound σ b c') : ScalarExpBound σ (a + b) fun J => c J * c' J := fun ε hε => by
+theorem ScalarExpBound.mul (h : ScalarExpBound σ a c) (h' : ScalarExpBound σ b c') : ScalarExpBound σ (a + b) fun J =>
+    c J * c' J := fun ε hε => by
   filter_upwards [h _ (half_pos hε), h' _ (half_pos hε)] with J h h'
   rw [Rat.cast_mul, abs_mul, ← exp_half_error_mul_exp_half_error]
   gcongr
@@ -225,7 +230,8 @@ theorem MatrixExpBound.mono (h : MatrixExpBound σ a g) (le : a ≤ b) : MatrixE
   filter_upwards [h ε hε, eventually_scale_pos σ] with J h pos k i
   exact (h k i).trans (by gcongr)
 
-theorem matrix_exp_bound_of_eventually_le (h : ∀ᶠ J in (σ.𝒰 : Filter ℕ), entriesBoundedBy (g J) (Real.exp (a * σ.u J))) : MatrixExpBound σ a g :=
+theorem matrix_exp_bound_of_eventually_le (h : ∀ᶠ J in (σ.𝒰 : Filter ℕ), entriesBoundedBy (g J) (Real.exp (a *
+    σ.u J))) : MatrixExpBound σ a g :=
   fun ε hε => by
     filter_upwards [h, eventually_scale_pos σ] with J h pos k i
     exact (h k i).trans (by gcongr; linarith)
@@ -248,12 +254,14 @@ theorem matrix_exp_bound_const {ρ ρ' : Type} [Finite ρ] [Finite ρ'] (p : Mat
 theorem MatrixExpBound.transpose2 (h : MatrixExpBound σ a g) : MatrixExpBound σ a fun J => (g J).transpose :=
   fun ε hε => (h ε hε).mono fun _ hIndexJ k i => hIndexJ i k
 
-theorem MatrixExpBound.smul (hc : ScalarExpBound σ a c) (h : MatrixExpBound σ b g) : MatrixExpBound σ (a + b) fun J => c J • g J := fun ε hε => by
+theorem MatrixExpBound.smul (hc : ScalarExpBound σ a c) (h : MatrixExpBound σ b g) : MatrixExpBound σ (a + b) fun J =>
+    c J • g J := fun ε hε => by
   filter_upwards [hc _ (half_pos hε), h _ (half_pos hε)] with J hc h k i
   rw [Matrix.smul_apply, smul_eq_mul, Rat.cast_mul, abs_mul, ← exp_half_error_mul_exp_half_error]
   exact mul_le_mul hc (h k i) (abs_nonneg _) (Real.exp_nonneg _)
 
-theorem MatrixExpBound.add (h : MatrixExpBound σ a g) (h' : MatrixExpBound σ a g') : MatrixExpBound σ a fun J => g J + g' J := fun ε hε => by
+theorem MatrixExpBound.add (h : MatrixExpBound σ a g) (h' : MatrixExpBound σ a g') : MatrixExpBound σ a fun J =>
+    g J + g' J := fun ε hε => by
   filter_upwards [h _ (half_pos hε), h' _ (half_pos hε), eventually_const_le_exp_mul_scale σ 2 (half_pos hε)] with J h h' two k i
   have e := exp_half_error_mul_exp_half_error a 0 ε (σ.u J)
   rw [add_zero, zero_add] at e
@@ -261,7 +269,8 @@ theorem MatrixExpBound.add (h : MatrixExpBound σ a g) (h' : MatrixExpBound σ a
   have := mul_le_mul_of_nonneg_left two (Real.exp_nonneg ((a + ε / 2) * σ.u J))
   linarith [abs_add_le (g J k i : ℝ) (g' J k i), h k i, h' k i]
 
-theorem MatrixExpBound.mul [∀ J, Fintype (κ J)] (hCardBound4 : UniformlyBounded σ fun J => Fintype.card (κ J)) {s : ∀ J, Matrix (μ J) (κ J) ℚ}
+theorem MatrixExpBound.mul [∀ J, Fintype (κ J)] (hCardBound4 : UniformlyBounded σ fun J => Fintype.card (κ J)) {s : ∀ J,
+    Matrix (μ J) (κ J) ℚ}
     (hs : MatrixExpBound σ a s) (h : MatrixExpBound σ b g) : MatrixExpBound σ (a + b) fun J => s J * g J := fun ε hε => by
   have hε' := half_pos (half_pos hε)
   filter_upwards [hs _ hε', h _ hε', hCardBound4.eventually_le_exp (half_pos hε)] with J hs h hm k i

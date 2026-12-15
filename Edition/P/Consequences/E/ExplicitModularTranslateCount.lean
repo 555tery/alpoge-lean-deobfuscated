@@ -29,7 +29,8 @@ theorem modular_translate_count_bound : ModularTranslateCountBound := by
   have hC : 1 ≤ weightTwelvePairConstant := by norm_num [weightTwelvePairConstant]
   have hAuxiliary6 : SingleTranslateCountBound (translateCountConstant weightTwelvePairConstant) :=
     single_translate_bound_of_disk_estimates weightTwelvePairConstant hC circle_bound_of_modular_domination integral_series_relation_bound
-      explicit_weight_twelve_pair meromorphic_disk_of_finite_exceptions translate_bound_of_polynomial_relation translate_count_of_log_inequalities
+      explicit_weight_twelve_pair meromorphic_disk_of_finite_exceptions translate_bound_of_polynomial_relation
+          translate_count_of_log_inequalities
   intro M w hM hw hinv m γ hγ
   have h := hAuxiliary6 M w hM hw hinv m γ hγ
   rw [aux_exponent_eq_186] at h

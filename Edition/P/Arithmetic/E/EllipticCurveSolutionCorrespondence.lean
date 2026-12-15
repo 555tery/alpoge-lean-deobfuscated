@@ -66,7 +66,7 @@ theorem forward (hA : FullTupleHeightBound) (hD : FiniteOcticPointsOutsideEllipt
     (h : {a : Fin 4 → F | a 0 = 1 ∧ NondegenerateZeroSum a ∧ ValuationAdmissibility S a}.Infinite) : (hScale11 F).Infinite := by
   intro hC
   apply h
-  refine ((finite_normalized_log_height_le F (ack 13 28 * count2 (· ∈ S) +
+  refine ((finite_normalized_log_height_le F (ack 13 28 * primeLogNormSum (· ∈ S) +
       ack 13 (finrank ℚ F + 28) * (1 + Real.log |(discr F : ℝ)|))).union
     (Set.finite_iUnion fun j => finite_affine_solutions F hD hC j)).subset ?_
   rintro a ⟨h0, hP, hF⟩

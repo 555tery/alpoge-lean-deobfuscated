@@ -50,7 +50,8 @@ private theorem mul_entry (g k : SpecialLinearGroup (Fin 2) A) (i j : Fin 2) :
 private theorem factor_of_lower_left_mul_eq_one (g : SpecialLinearGroup (Fin 2) A) (c' : A) (hc : g 1 0 * c' = 1) :
     g = upperUnipotent ((g 0 0 - 1) * c') * lowerUnipotent (g 1 0) * upperUnipotent ((g 1 1 - 1) * c') := by
   have hd := det_entries_eq_one g
-  apply ext_entries <;> simp only [mul_entry, lower_unipotent_zero_zero, lower_unipotent_zero_one, lower_unipotent_one_zero, lower_unipotent_one_one, upper_unipotent_zero_zero, upper_unipotent_zero_one,
+  apply ext_entries <;> simp only [mul_entry, lower_unipotent_zero_zero, lower_unipotent_zero_one,
+      lower_unipotent_one_zero, lower_unipotent_one_one, upper_unipotent_zero_zero, upper_unipotent_zero_one,
     upper_unipotent_one_zero, upper_unipotent_one_one]
   · linear_combination (1 - g 0 0) * hc
   · linear_combination (-c') * hd - (g 0 1 + (g 0 0 - 1) * (g 1 1 - 1) * c') * hc
@@ -87,7 +88,8 @@ theorem factor_of_lower_left_eq_zero (g : SpecialLinearGroup (Fin 2) A) (h : g 1
     ∃ (t : Aˣ) (β : A), g = diagonalTorus t * upperUnipotent β := by
   have hd : g 0 0 * g 1 1 = 1 := by linear_combination det_entries_eq_one g + g 0 1 * h
   refine ⟨⟨g 1 1, g 0 0, by rw [mul_comm, hd], hd⟩, g 0 1 * g 1 1, ?_⟩
-  apply ext_entries <;> simp only [mul_entry, diagonal_torus_zero_zero, diagonal_torus_zero_one, diagonal_torus_one_zero, diagonal_torus_one_one, upper_unipotent_zero_zero, upper_unipotent_zero_one,
+  apply ext_entries <;> simp only [mul_entry, diagonal_torus_zero_zero, diagonal_torus_zero_one,
+      diagonal_torus_one_zero, diagonal_torus_one_one, upper_unipotent_zero_zero, upper_unipotent_zero_one,
     upper_unipotent_one_zero, upper_unipotent_one_one, Units.inv_mk]
   · ring
   · linear_combination (-g 0 1) * hd
@@ -101,20 +103,24 @@ variable {F : Type} [Field F]
 
 private theorem weyl_element_entries {t : F} (ht : t ≠ 0) :
     weylElement (lowerUnipotent (A := F)) upperUnipotent t 0 0 = 0 ∧ weylElement (lowerUnipotent (A := F)) upperUnipotent t 0 1 = -t⁻¹ ∧
-      weylElement (lowerUnipotent (A := F)) upperUnipotent t 1 0 = t ∧ weylElement (lowerUnipotent (A := F)) upperUnipotent t 1 1 = 0 := by
-  simp only [weylElement, mul_entry, lower_unipotent_zero_zero, lower_unipotent_zero_one, lower_unipotent_one_zero, lower_unipotent_one_one, upper_unipotent_zero_zero, upper_unipotent_zero_one,
+      weylElement (lowerUnipotent (A := F)) upperUnipotent t 1 0 = t ∧ weylElement (lowerUnipotent (A :=
+          F)) upperUnipotent t 1 1 = 0 := by
+  simp only [weylElement, mul_entry, lower_unipotent_zero_zero, lower_unipotent_zero_one, lower_unipotent_one_zero,
+      lower_unipotent_one_one, upper_unipotent_zero_zero, upper_unipotent_zero_one,
     upper_unipotent_one_zero, upper_unipotent_one_one]
   refine ⟨?_, ?_, ?_, ?_⟩ <;> field_simp <;> ring
 
 theorem weyl_mul_inv_weyl_one (t : Fˣ) :
-    weylElement (lowerUnipotent (A := F)) upperUnipotent t * (weylElement (lowerUnipotent (A := F)) upperUnipotent 1)⁻¹ = diagonalTorus t := by
+    weylElement (lowerUnipotent (A := F)) upperUnipotent t * (weylElement (lowerUnipotent (A :=
+        F)) upperUnipotent 1)⁻¹ = diagonalTorus t := by
   obtain ⟨hTZeroZero, hTZeroOne, t10, t11⟩ := weyl_element_entries t.ne_zero
   obtain ⟨hPart1, hValZeroOne, hValOneZero, hRest4⟩ := weyl_element_entries (one_ne_zero (α := F))
   rw [mul_inv_eq_iff_eq_mul]
   apply ext_entries <;> simp [mul_entry, hTZeroZero, hTZeroOne, t10, t11, hPart1, hValZeroOne, hValOneZero, hRest4]
 
 private theorem weyl_one_mul_upper_neg (a : F) :
-    weylElement (lowerUnipotent (A := F)) upperUnipotent 1 * upperUnipotent (-a) = lowerUnipotent a * weylElement (lowerUnipotent (A := F)) upperUnipotent 1 := by
+    weylElement (lowerUnipotent (A := F)) upperUnipotent 1 * upperUnipotent (-a) = lowerUnipotent a *
+        weylElement (lowerUnipotent (A := F)) upperUnipotent 1 := by
   obtain ⟨hPart1, hValZeroOne, hValOneZero, hRest4⟩ := weyl_element_entries (one_ne_zero (α := F))
   apply ext_entries <;> simp [mul_entry, hPart1, hValZeroOne, hValOneZero, hRest4]
 end
@@ -154,7 +160,8 @@ private theorem v_neg (R : UnipotentRelations u v) (a : F) : v (-a) = (v a)⁻¹
 private theorem weyl_neg (R : UnipotentRelations u v) (t : F) : weylElement u v (-t) = (weylElement u v t)⁻¹ := by
   simp only [weylElement, inv_neg, R.u_neg, R.v_neg, _root_.mul_inv_rev, mul_assoc]
 
-private theorem weyl_eq_v_mul_u_mul_v (R : UnipotentRelations u v) {t : F} (ht : t ≠ 0) : weylElement u v t = v (-t⁻¹) * u t * v (-t⁻¹) := by
+private theorem weyl_eq_v_mul_u_mul_v (R : UnipotentRelations u v) {t : F} (ht : t ≠ 0) : weylElement u v t =
+    v (-t⁻¹) * u t * v (-t⁻¹) := by
   have h := R.weyl_mul_u t ht t
   rw [show -t / t ^ 2 = -t⁻¹ by field_simp, mul_inv_eq_iff_eq_mul.symm] at h
   calc weylElement u v t = weylElement u v t * u t * (u t)⁻¹ := by group
@@ -195,7 +202,8 @@ private theorem weyl_one_mul_torus (R : UnipotentRelations u v) {t : F} (ht : t 
 private theorem weyl_mul_torus (R : UnipotentRelations u v) {s t : F} (hs : s ≠ 0) (ht : t ≠ 0) :
     weylElement u v s * torusElement u v t = weylElement u v (s * t⁻¹) := by
   have h := R.torus_mul s hs t⁻¹ (inv_ne_zero ht)
-  calc weylElement u v s * torusElement u v t = weylElement u v s * (weylElement u v 1)⁻¹ * (weylElement u v 1 * torusElement u v t) := by group
+  calc weylElement u v s * torusElement u v t = weylElement u v s * (weylElement u v 1)⁻¹ * (weylElement u v 1 *
+      torusElement u v t) := by group
     _ = weylElement u v s * (weylElement u v 1)⁻¹ * (weylElement u v t⁻¹ * (weylElement u v 1)⁻¹) * weylElement u v 1 := by
       rw [R.weyl_one_mul_torus ht]; group
     _ = weylElement u v (s * t⁻¹) := by rw [h]; group
@@ -208,7 +216,8 @@ private theorem weyl_one_mul_weyl (R : UnipotentRelations u v) {t : F} (ht : t �
   rw [hWeylNegOneEqInv, neg_mul_neg, one_mul, mul_inv_cancel] at hTorusNegOneMulNegOne
   have hTorusInvMulNegOne := R.torus_mul t⁻¹ (inv_ne_zero ht) (-1) hneg
   rw [hWeylNegOneEqInv, mul_neg_one] at hTorusInvMulNegOne
-  calc weylElement u v 1 * weylElement u v t = weylElement u v 1 * torusElement u v t * weylElement u v 1 * 1 := by rw [torusElement]; group
+  calc weylElement u v 1 * weylElement u v t = weylElement u v 1 * torusElement u v t * weylElement u v 1 *
+      1 := by rw [torusElement]; group
     _ = weylElement u v t⁻¹ * weylElement u v 1 *
         ((weylElement u v 1)⁻¹ * (weylElement u v 1)⁻¹ * ((weylElement u v 1)⁻¹ * (weylElement u v 1)⁻¹)) := by
       rw [R.weyl_one_mul_torus ht, hTorusNegOneMulNegOne]
@@ -228,7 +237,8 @@ private theorem bruhat_map_one (R : UnipotentRelations u v) : bruhatMap u v 1 = 
   have h : (1 : SpecialLinearGroup (Fin 2) F) = upperUnipotent 0 := by apply ext_entries <;> simp
   rw [h, bruhat_map_upper_unipotent, R.v_zero]
 
-private theorem bruhat_map_weyl_one (R : UnipotentRelations u v) : bruhatMap u v (weylElement lowerUnipotent upperUnipotent 1) = weylElement u v 1 := by
+private theorem bruhat_map_weyl_one (R : UnipotentRelations u v) : bruhatMap u v (weylElement lowerUnipotent
+    upperUnipotent 1) = weylElement u v 1 := by
   obtain ⟨hPart1, -, hValOneZero, hRest4⟩ := weyl_element_entries (one_ne_zero (α := F))
   rw [bruhat_map_of_lower_left_ne_zero (by rw [hValOneZero]; exact one_ne_zero), hPart1, hValOneZero, hRest4]
   simp [R.v_zero]
@@ -243,11 +253,13 @@ private theorem bruhat_map_upper_mul (R : UnipotentRelations u v) (β : F) (g : 
   · have hd : g 1 1 ≠ 0 := by
       intro hd
       simpa [hc, hd] using det_entries_eq_one g
-    rw [bruhat_map_of_lower_left_eq_zero hc, bruhat_map_of_lower_left_eq_zero (hBottomLeft.trans hc), hTopRight, hBottomRight, ← mul_assoc, R.v_mul_torus hd, mul_assoc,
+    rw [bruhat_map_of_lower_left_eq_zero hc, bruhat_map_of_lower_left_eq_zero (hBottomLeft.trans hc), hTopRight,
+        hBottomRight, ← mul_assoc, R.v_mul_torus hd, mul_assoc,
       ← R.v_add]
     congr 2
     ring
-  · rw [bruhat_map_of_lower_left_ne_zero hc, bruhat_map_of_lower_left_ne_zero (hBottomLeft ▸ hc), hTopLeft, hBottomLeft, hBottomRight, ← mul_assoc, ← mul_assoc, ← R.v_add]
+  · rw [bruhat_map_of_lower_left_ne_zero hc, bruhat_map_of_lower_left_ne_zero (hBottomLeft ▸ hc), hTopLeft,
+      hBottomLeft, hBottomRight, ← mul_assoc, ← mul_assoc, ← R.v_add]
     congr 3
     field_simp
     ring
@@ -266,14 +278,16 @@ private theorem bruhat_map_weyl_one_mul (R : UnipotentRelations u v) (g : Specia
     have hDiagMulEqOne : g 0 0 * g 1 1 = 1 := by linear_combination hDetEqOne + g 0 1 * hc
     have hd : g 1 1 ≠ 0 := right_ne_zero_of_mul_eq_one hDiagMulEqOne
     have ha : g 0 0 = (g 1 1)⁻¹ := eq_inv_of_mul_eq_one_left hDiagMulEqOne
-    rw [bruhat_map_of_lower_left_eq_zero hc, bruhat_map_of_lower_left_ne_zero (hBottomLeft ▸ left_ne_zero_of_mul_eq_one hDiagMulEqOne), hTopLeft, hBottomLeft, hBottomRight, hc, neg_zero,
+    rw [bruhat_map_of_lower_left_eq_zero hc, bruhat_map_of_lower_left_ne_zero
+        (hBottomLeft ▸ left_ne_zero_of_mul_eq_one hDiagMulEqOne), hTopLeft, hBottomLeft, hBottomRight, hc, neg_zero,
       zero_div, R.v_zero, one_mul, ← mul_assoc, R.weyl_one_mul_torus hd, ha, div_inv_eq_mul]
   by_cases ha : g 0 0 = 0
   ·
     have hb : g 0 1 = -(g 1 0)⁻¹ := by
       field_simp
       linear_combination -hDetEqOne + g 1 1 * ha
-    rw [bruhat_map_of_lower_left_ne_zero hc, bruhat_map_of_lower_left_eq_zero (hBottomLeft.trans ha), hTopRight, hBottomRight, ha, zero_div, R.v_zero, one_mul, ← mul_assoc,
+    rw [bruhat_map_of_lower_left_ne_zero hc, bruhat_map_of_lower_left_eq_zero (hBottomLeft.trans ha), hTopRight,
+        hBottomRight, ha, zero_div, R.v_zero, one_mul, ← mul_assoc,
       R.weyl_one_mul_weyl hc, hb, neg_mul_neg, div_eq_mul_inv]
   ·
     have hs : -(g 0 0 / g 1 0) ≠ 0 := neg_ne_zero.2 (div_ne_zero ha hc)

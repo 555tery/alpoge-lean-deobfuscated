@@ -78,13 +78,13 @@ theorem eval_natCast_map_int {E T : Type} [CommRing E] (c : T → ℕ) (a : MvPo
 
 theorem exists_point_of_chart_specialisation (S : ProductCompatibility) {K₀ Ω : Type} [Field K₀] [Algebra S.k K₀] [Algebra S.E K₀]
     [IsScalarTower S.k S.E K₀] [Field Ω] [Algebra K₀ Ω] [Algebra S.E Ω] [IsScalarTower S.E K₀ Ω]
-    {pt0 : Fin (S.r + 1)} {ζ : Fin (S.r + 1) → K₀} (hζ : S.ω.InChart2 pt0 ζ) {T : Finset (Fin (S.r + 1))}
+    {chartIndex4 : Fin (S.r + 1)} {ζ : Fin (S.r + 1) → K₀} (hζ : S.ω.InChart2 chartIndex4 ζ) {T : Finset (Fin (S.r + 1))}
     {c : T → ℕ} {w : Fin (S.r + 1) → S.E}
     (h : SpecializesPolynomialRelations S.E (Sum.elim (fun t : T => algebraMap K₀ Ω (ζ t)) fun l => algebraMap K₀ Ω (ζ l))
       (Sum.elim (fun i => (c i : S.E)) w)) :
-    ∃ s : S.G.RationalPoint2 S.E, s.Has2 w ∧ w pt0 = 1 ∧ ∀ t : T, w t = c t := by
-  have h1 : w pt0 = 1 := by
-    have := h (X (Sum.inr pt0) - 1) (by simp [hζ.2.1])
+    ∃ s : S.G.RationalPoint2 S.E, s.Has2 w ∧ w chartIndex4 = 1 ∧ ∀ t : T, w t = c t := by
+  have h1 : w chartIndex4 = 1 := by
+    have := h (X (Sum.inr chartIndex4) - 1) (by simp [hζ.2.1])
     simpa [sub_eq_zero] using this
   have hT : ∀ t : T, w t = c t := fun t => by
     have := h (X (Sum.inr (t : Fin (S.r + 1))) - X (Sum.inl t)) (by simp)
@@ -96,7 +96,7 @@ theorem exists_point_of_chart_specialisation (S : ProductCompatibility) {K₀ Ω
       rw [aeval_algebraMap_apply, aeval_map_algebraMap, hζ.2.2 i, map_zero])
     rwa [aeval_rename, show (Sum.elim (fun i => (c i : S.E)) w ∘ Sum.inr) = w from rfl,
       aeval_map_algebraMap] at this
-  obtain ⟨s, hs⟩ := importedLogForms.RationalPoint2.exists_point_of_equations (ω := S.ω) S.homogeneous hρ ⟨pt0, hζ.1, by rw [h1]; exact one_ne_zero⟩
+  obtain ⟨s, hs⟩ := importedLogForms.RationalPoint2.exists_point_of_equations (ω := S.ω) S.homogeneous hρ ⟨chartIndex4, hζ.1, by rw [h1]; exact one_ne_zero⟩
   exact ⟨s, hs, h1, hT⟩
 
 end BoundedTranslatesFromSpecialisation
@@ -104,7 +104,7 @@ end BoundedTranslatesFromSpecialisation
 open BoundedTranslatesFromSpecialisation MvPolynomial ArithmeticCore.V.Vojta
 
 theorem bounded_translates_of_specialisation : BoundedTranslatesFromSpecialisation := by
-  intro G G' hIndexJ hT hG3 S g θ hS K₀ _ _ _ _ Z pt0 ζ T₀ hDataZ hloc q hq hSupport25
+  intro G G' hIndexJ hT hG3 S g θ hS K₀ _ _ _ _ Z chartIndex4 ζ T₀ hDataZ hloc q hq hSupport25
   classical
   obtain ⟨hPowP, hProjAux2, hind, hsize⟩ := hDataZ
   have hr : S.r + 1 ≤ g := by obtain ⟨_, ⟨-, -, -, hr, -⟩, -⟩ := hS; exact hr
@@ -161,7 +161,7 @@ theorem bounded_translates_of_specialisation : BoundedTranslatesFromSpecialisati
   set c' : T₀ → Fin (D + 1) := fun i => ⟨c i, Nat.lt_succ_of_le (hDAux3 i)⟩ with hc'
   have hcSum : cc c' = c := by simp only [cc, hc']; rw [if_pos hca]
   have hHasPt : (S.act2 τ (s c')).Has2 fun l => τ (w c' l) := S.G.map_has_coords S.homogeneous (τ : S.E →ₐ[S.k] S.E) (hs c')
-  have hτ1 : τ (w c' pt0) = 1 := by rw [hw1, map_one]
+  have hτ1 : τ (w c' chartIndex4) = 1 := by rw [hw1, map_one]
   have homogeneous_eq_span_variable_pow : Z.Specialises2 S.E (S.act2 τ (s c')) := by
     have : S.act2 τ (s c') ∈ S.specialisations Z := hloc ▸ Set.mem_univ _
     exact this

@@ -278,7 +278,8 @@ private def dlEvalCoeffZeroPow (𝓜 : Construction6.FrameSpecialization γ s Φ
     s) (PrimeFieldClosure p) :=
   eval₂ (Int.castRingHom _) (Sum.elim (fun g => C ((c g).coeff 0 ^ q)) X) 𝓜.dl
 
-private theorem totalDegree_dlEvalCoeffZeroPow_le (𝓜 : Construction6.FrameSpecialization γ s Φ Unit) (c : γ → WittVector p (PrimeFieldClosure
+private theorem totalDegree_dlEvalCoeffZeroPow_le (𝓜 : Construction6.FrameSpecialization γ s Φ Unit) (c : γ →
+    WittVector p (PrimeFieldClosure
     p)) (q : ℕ) :
     (dlEvalCoeffZeroPow 𝓜 c q).totalDegree ≤ 𝓜.dl.totalDegree :=
   totalDegree_eval2_le_of_linear _ _ fun i => by
@@ -306,7 +307,8 @@ private theorem ev_frobeniusLift_dlEvalCoeffZeroPow (hn : 0 < n) (𝓜 : Constru
     p (PrimeFieldClosure p)) {S
     : Type}
     [CommRing S] [Algebra (PrimeFieldClosure p) S] [CharP S p] (T : CoordinateFamily p (Fin s) S) :
-    ev (PrimeFieldClosure p) (fun _ : Fin s => n) T (wittFrobeniusSubstitution p (fun _ : Fin s => n) (PrimeFieldClosure p) (dlEvalCoeffZeroPow 𝓜 c (p ^ (n - 1))))
+    ev (PrimeFieldClosure p) (fun _ : Fin s => n) T (wittFrobeniusSubstitution p (fun _ : Fin s =>
+        n) (PrimeFieldClosure p) (dlEvalCoeffZeroPow 𝓜 c (p ^ (n - 1))))
         =
       (evalParamsAndVars
           (fun g => WittVector.map (algebraMap (PrimeFieldClosure p) S) (c g)) T 𝓜.dl).coeff 0 ^ p ^ (n - 1)
@@ -345,13 +347,16 @@ private theorem indexWeight_le_of_mem_antidiagonal {J : WittMultiIndex fun _ : F
 private theorem section_decomp_of_frobeniusLift {Y : Type} [Fintype Y] {b D e : ℕ} (A : Y →
     Construction6.TruncWittPoly (PrimeFieldClosure p) n (Fin
     s))
-    (P : Y → Construction6.TruncWittPoly (PrimeFieldClosure p) n Φ) (h : MvPolynomial (Fin s) (PrimeFieldClosure p)) (h0 : h ≠ 0) (hIndexWeightEq
+    (P : Y → Construction6.TruncWittPoly (PrimeFieldClosure p) n Φ) (h : MvPolynomial (Fin s) (PrimeFieldClosure p))
+        (h0 : h ≠ 0) (hIndexWeightEq
         : h.totalDegree ≤
         e)
     (hA : ∀ y, A y ∈ weightAtMost p _ _ 1 e) (hP : ∀ y, IsSection2 𝓜 𝒞 p n c b D e (P y))
-    (hValEq14 : ∀ (S : Type) [CommRing S] [Algebra (PrimeFieldClosure p) S] T Θ (v : CoordinateFamily p Φ S), isWittFrameRealization 𝓜 p c T Θ v
+    (hValEq14 : ∀ (S : Type) [CommRing S] [Algebra (PrimeFieldClosure p) S] T Θ (v : CoordinateFamily p Φ S),
+        isWittFrameRealization 𝓜 p c T Θ v
         →
-      ev (PrimeFieldClosure p) _ T (wittFrobeniusSubstitution p (fun _ : Fin s => n) _ h) = ∑ y, ev (PrimeFieldClosure p) _ T (A y) * ev (PrimeFieldClosure p) _ v (P
+      ev (PrimeFieldClosure p) _ T (wittFrobeniusSubstitution p (fun _ : Fin s => n) _ h) = ∑ y,
+          ev (PrimeFieldClosure p) _ T (A y) * ev (PrimeFieldClosure p) _ v (P
           y)) :
     boundedFrobeniusDecomposition 𝓜 𝒞 p n c b D e := by
   let indexEquiv := Fintype.equivFin Y

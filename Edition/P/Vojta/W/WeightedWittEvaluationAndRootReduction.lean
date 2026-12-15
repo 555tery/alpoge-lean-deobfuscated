@@ -58,7 +58,7 @@ theorem mem_of_closure_induction {R σ : Type} [CommRing R] (V : ℕ → Set R)
     eval₂ (Int.castRingHom R) z f ∈ V f.totalDegree := by
   classical
   have hOneMemZero : (1 : R) ∈ V 0 := by simpa using hint 1
-  have hPowBound8 : ∀ (x : R) (e : ℕ), x ∈ V 1 → x ^ e ∈ V e := by
+  have hPowMem21 : ∀ (x : R) (e : ℕ), x ∈ V 1 → x ^ e ∈ V e := by
     intro x e hx
     induction e with
     | zero => simpa using hOneMemZero
@@ -69,7 +69,7 @@ theorem mem_of_closure_induction {R σ : Type} [CommRing R] (V : ℕ → Set R)
     | empty => simpa using hOneMemZero
     | insert i t hi ih =>
       rw [Finset.prod_insert hi, Finset.sum_insert hi]
-      exact hmul _ _ _ _ (hPowBound8 _ _ (hz i)) ih
+      exact hmul _ _ _ _ (hPowMem21 _ _ (hz i)) ih
   rw [eval₂_eq]
   have hsum : ∀ t : Finset (σ →₀ ℕ), t ⊆ f.support →
       ∑ d ∈ t, (Int.castRingHom R) (f.coeff d) * ∏ i ∈ d.support, z i ^ d i ∈ V f.totalDegree := by
@@ -103,22 +103,22 @@ theorem weight_eval_bounded (y : η → WittVector p S) {γ ι : Type} (c : γ �
     (x : ι → WittVector p S) (hc : ∀ i, PeriodRepresentation.WittWeightBound p K n y 1 (c i))
     (hx : ∀ i, PeriodRepresentation.WittWeightBound p K n y 1 (x i)) (f : MvPolynomial (γ ⊕ ι) ℤ) {d : ℕ}
     (hf : f.totalDegree ≤ d) : PeriodRepresentation.WittWeightBound p K n y d (evaluationHom2 c x f) := by
-  obtain ⟨-, -, -, -, hint, hIntOne, hIntTwo, -⟩ := PeriodRepresentation.weighted_span_laws p K n η S y
+  obtain ⟨-, -, -, -, hint, hSpanMul, hSpanOne, -⟩ := PeriodRepresentation.weighted_span_laws p K n η S y
   have h := mem_of_closure_induction (fun e : ℕ => {w | PeriodRepresentation.WittWeightBound p K n y e w})
     (fun a b hab w hw => weighted_span_bound_mono2 hw hab) (fun m => by simpa using hint m)
-    (fun e a b ha hb => (hIntOne e a b ha hb).1) (fun e e' a b ha hb => hIntTwo e e' a b ha hb)
+    (fun e a b ha hb => (hSpanMul e a b ha hb).1) (fun e e' a b ha hb => hSpanOne e e' a b ha hb)
     (Sum.elim c x) (fun i => by cases i <;> simp [hc, hx]) f
   exact weighted_span_bound_mono2 h hf
 
 theorem weight_sum_le (y : η → WittVector p S) {ι : Type} (t : Finset ι) (f : ι → WittVector p S) {c : ℕ}
     (h : ∀ i ∈ t, PeriodRepresentation.WittWeightBound p K n y c (f i)) : PeriodRepresentation.WittWeightBound p K n y c (∑ i ∈ t, f i) := by
   classical
-  obtain ⟨-, -, -, -, hint, hIntOne, -⟩ := PeriodRepresentation.weighted_span_laws p K n η S y
+  obtain ⟨-, -, -, -, hint, hSpanMul, -⟩ := PeriodRepresentation.weighted_span_laws p K n η S y
   induction t using Finset.induction_on with
   | empty => simpa using weighted_span_bound_mono2 (c' := c) (by simpa using hint 0) (Nat.zero_le c)
   | insert i t hi ih =>
     rw [Finset.sum_insert hi]
-    exact (hIntOne c _ _ (h i (Finset.mem_insert_self i t))
+    exact (hSpanMul c _ _ (h i (Finset.mem_insert_self i t))
       (ih fun j hj => h j (Finset.mem_insert_of_mem hj))).1
 
 theorem weight_eval_of_bounded (y : η → WittVector p S) {γ ι : Type} (c : γ → WittVector p S)
@@ -126,8 +126,8 @@ theorem weight_eval_of_bounded (y : η → WittVector p S) {γ ι : Type} (c : �
     (hx : ∀ i, PeriodRepresentation.WittWeightBound p K n y 1 (x i)) (a : Polynomial (MvPolynomial (γ ⊕ ι) ℤ)) {g : ℕ}
     (ha : UnivariateCoefficientBound g a) {Θ : WittVector p S} {e : ℕ} (hΘ : PeriodRepresentation.WittWeightBound p K n y e Θ) :
     PeriodRepresentation.WittWeightBound p K n y ((g + g * e : ℕ) : ℝ) (evalCoeffPoly c x Θ a) := by
-  obtain ⟨-, -, -, -, hint, -, hIntTwo, -⟩ := PeriodRepresentation.weighted_span_laws p K n η S y
-  have hPowBound8 : ∀ k : ℕ, PeriodRepresentation.WittWeightBound p K n y ((e * k : ℕ) : ℝ) (Θ ^ k) := by
+  obtain ⟨-, -, -, -, hint, -, hSpanOne, -⟩ := PeriodRepresentation.weighted_span_laws p K n η S y
+  have hPowMem21 : ∀ k : ℕ, PeriodRepresentation.WittWeightBound p K n y ((e * k : ℕ) : ℝ) (Θ ^ k) := by
     intro k
     induction k with
     | zero =>
@@ -136,7 +136,7 @@ theorem weight_eval_of_bounded (y : η → WittVector p S) {γ ι : Type} (c : �
       rw [pow_zero, Nat.mul_zero, Nat.cast_zero]
       exact h
     | succ k ih =>
-      have h := hIntTwo _ _ _ _ ih hΘ
+      have h := hSpanOne _ _ _ _ ih hΘ
       rw [← Nat.mul_succ, ← pow_succ] at h
       exact h
   have h2 : evalCoeffPoly c x Θ a = ∑ k ∈ Finset.range (a.natDegree + 1), evaluationHom2 c x (a.coeff k) * Θ ^ k :=
@@ -144,7 +144,7 @@ theorem weight_eval_of_bounded (y : η → WittVector p S) {γ ι : Type} (c : �
   rw [h2]
   refine weight_sum_le y _ _ fun k hk => ?_
   have hk' : k ≤ g := (Nat.lt_succ_iff.1 (Finset.mem_range.1 hk)).trans ha.1
-  have h3 := hIntTwo _ _ _ _ (weight_eval_bounded y c x hc hx _ (ha.2 k).1) (hPowBound8 k)
+  have h3 := hSpanOne _ _ _ _ (weight_eval_bounded y c x hc hx _ (ha.2 k).1) (hPowMem21 k)
   refine weighted_span_bound_mono2 h3 ?_
   exact Nat.add_le_add_left (by rw [Nat.mul_comm g e]; exact Nat.mul_le_mul_left e hk') g
 
@@ -265,7 +265,7 @@ theorem exists_witt_relation [Fact p.Prime] {g : ℕ} (ω : Fin N → CoordPolyn
   have hq : (0 : ℝ) ≤ (p : ℝ) / p ^ n := (div_pos hp (pow_pos hp n)).le
   rw [AlgHom.toLinearMap_apply, ← Q.support_sum_monomial_coeff, map_sum]
   refine sum_mem_filtered_space _ _ fun a ha => ?_
-  have hdeg : indexWeight p 1 a ≤ r := (mem_weightAtMost_iff.1 hQ) a ha
+  have hDegreeALeR : indexWeight p 1 a ≤ r := (mem_weightAtMost_iff.1 hQ) a ha
   rw [show monomial a (Q.coeff a) = Q.coeff a • monomial a (1 : K) by rw [smul_monomial, smul_eq_mul, mul_one],
     map_smul]
   refine smul_mem_ballSpace _ ?_
@@ -273,10 +273,10 @@ theorem exists_witt_relation [Fact p.Prime] {g : ℕ} (ω : Fin N → CoordPolyn
   · rw [h]; exact zero_mem_filtered_space _
   have hb : 0 ≤ indexWeight p 1 b := indexWeight_nonneg (fun _ => zero_le_one) b
   have hScaledMNonneg : 0 ≤ (m : ℝ) * ((p : ℝ) / p ^ n) := mul_nonneg (Nat.cast_nonneg m) hq
-  have hMon : monomial b (1 : K) ∈ weightAtMost p (fun _ : Fin s => n) K 1 (indexWeight p 1 b) := mem_weightAtMost_iff.2 fun a' ha' => by
+  have hMonomialBMem : monomial b (1 : K) ∈ weightAtMost p (fun _ : Fin s => n) K 1 (indexWeight p 1 b) := mem_weightAtMost_iff.2 fun a' ha' => by
     rw [Finset.mem_singleton.1 (support_monomial_subset ha')]
   rw [h, mul_comm (θ ^ m)]
-  have h1 := eval_mem_of_weight_bound hMon (witt_family_weight_bound (mul_nonneg (Nat.cast_nonneg g) hq) ω hω hθ m)
+  have h1 := eval_mem_of_weight_bound hMonomialBMem (witt_family_weight_bound (mul_nonneg (Nat.cast_nonneg g) hq) ω hω hθ m)
   refine filtered_space_mono ?_ h1
   have hg : (0 : ℝ) ≤ g := Nat.cast_nonneg g
   have e1 : (m : ℝ) * (g * ((p : ℝ) / p ^ n)) = g * (m * ((p : ℝ) / p ^ n)) := by ring

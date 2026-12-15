@@ -28,8 +28,8 @@ theorem projection_surjective {K : Ground2} (G : AbelianGroupModel K) :
     ext x
     change e.symm (algebraMap Algebraic2 (Localization.Away f) x) = x
     exact e.symm.commutes x
-  refine ⟨specOver2 g ≫ Q, ?_⟩
-  change (specOver2 g ≫ Q) ≫ G.proj.hom.hom = P
+  refine ⟨specOverMap4 g ≫ Q, ?_⟩
+  change (specOverMap4 g ≫ Q) ≫ G.proj.hom.hom = P
   have auxiliaryBlockCompatibility := spec_over_comp (IsScalarTower.toAlgHom K Algebraic2 (Localization.Away f)) g
   rw [hg, spec_over_id] at auxiliaryBlockCompatibility
   rw [Category.assoc, hQ, ← Category.assoc]
@@ -46,10 +46,10 @@ theorem exists_torus_pow_eq {t m : ℕ} (hm : m ≠ 0) (u : Fin t → Algebraic2
   choose b hb using key
   exact ⟨fun j => b (u j), funext fun j => by simpa using hb (u j)⟩
 
-theorem exists_semiabelian_pow_eq (abelian_charts_exist : AbelianChartsExist) (hProjModel : ProjectiveGroupModel) (presentation : OrdinaryCotangentRealization)
+theorem exists_semiabelian_pow_eq (abelian_charts_exist : AbelianChartsExist) (projModel : ProjectiveGroupModel) (presentation : OrdinaryCotangentRealization)
     (closed_locus_and_inclusion_properties : ClosedLocusAndInclusionProperties) (closed_subgroup_structure : ClosedSubgroupFiniteIndexModel) (K : Ground2) [NumberField K] (G : AbelianGroupModel K)
     (m : ℕ) (hm : m ≠ 0) (P : G.RationalPoint2) : ∃ Q, Q ^ m = P := by
-  obtain ⟨x, hx⟩ := exists_abelian_variety_pow_eq abelian_charts_exist hProjModel presentation closed_locus_and_inclusion_properties closed_subgroup_structure K G.base m hm
+  obtain ⟨x, hx⟩ := exists_abelian_variety_pow_eq abelian_charts_exist projModel presentation closed_locus_and_inclusion_properties closed_subgroup_structure K G.base m hm
     (projectToBase G Algebraic2 P)
   obtain ⟨P₀, rfl⟩ := projection_surjective G x
   obtain ⟨u, hu⟩ := (G.exact (algebraMap K Algebraic2) (P * (P₀ ^ m)⁻¹)).1 (by

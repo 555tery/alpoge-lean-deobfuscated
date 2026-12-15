@@ -14,7 +14,8 @@ import P.Roth.L.LogarithmicThresholdInequalities
 namespace ArithmeticCore.Roth2.Subspace2
 
 noncomputable abbrev simpleStepBound :=
-  exponentialSumThreshold specializedKappa39 (exponentialZeroBoundConstant (kappa40_2 specializedKappa39) heightGapDenominator) heightGapDenominator
+  exponentialSumThreshold specializedKappa39 (exponentialZeroBoundConstant (kappa40_2 specializedKappa39)
+      heightGapDenominator) heightGapDenominator
 
 theorem simple_step_data : InfinitePlaceExponentialSumBounds simpleStepBound :=
   step_bound_of_place_bound explicit_zero_sum_bound specialized_rec_bound_valid height_gap_of_not_root_of_unity

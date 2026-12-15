@@ -11,7 +11,7 @@ theorem MordellCurvesProof.definitions_eq :
     @MordellPlaneCurves.Arithmetic.PlaneModel.AlgebraicNumbers = @_root_.ArithmeticCore.PlaneModel2.AlgNumbers ∧
     @MordellPlaneCurves.Arithmetic.PlaneModel.Place = @_root_.ArithmeticCore.PlaneModel2.FunctionFieldPlace ∧
     @MordellPlaneCurves.Arithmetic.PlaneModel.Genus = @_root_.ArithmeticCore.PlaneModel2.Genus2 ∧
-    @MordellPlaneCurves.Arithmetic.PlaneModel.HasLargeHeight = @_root_.ArithmeticCore.PlaneModel2.IsIrreduciblePlaneModelOfGenusAtLeastTwo :=
+    @MordellPlaneCurves.Arithmetic.PlaneModel.HasLargeHeight = @_root_.ArithmeticCore.PlaneModel2.IrreducibleWithGenusAtLeastTwo :=
   ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 theorem MordellCurvesProof.target_matches :

@@ -11,7 +11,7 @@ public import P.Vojta.I.IndependentSectionsFromPeriodBounds
 
 noncomputable section
 namespace ArithmeticCore.V.QuotientClosure.PeriodEstimates2
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module ArithmeticCore.UniformSelection.WittPolynomialInputs
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module ArithmeticCore.UniformSelection.SplitGadget
 open ArithmeticCore.HeightElimination (logHouse onePlusLogAbsDiscriminant)
 
 section Integers
@@ -49,7 +49,7 @@ theorem integer_log_height_pow2 {a : ℤ} (ha : a ≠ 0) (m : ℕ) : integerLogH
 
 end Integers
 
-section Kronecker2
+section AdelicBounds
 variable (additionLawsExistIff : HouseBoundsStatement) {F : Type} [Field F] [NumberField F]
 include additionLawsExistIff
 
@@ -122,7 +122,7 @@ theorem log_house_sum_le_add_card {ι : Type} (s : Finset ι) (f : ι → 𝓞 F
 theorem log_house_det_le2 {μ : Type} [Fintype μ] [DecidableEq μ] (A : Matrix μ μ (𝓞 F)) (B : ℝ) (hB : 0 ≤ B)
     (h : ∀ b i, logHouse (A b i) ≤ B) : logHouse A.det ≤ Fintype.card μ * B + (Fintype.card μ).factorial := by
   rw [Matrix.det_apply]
-  have hPointwise : ∀ π : Equiv.Perm μ, logHouse (Equiv.Perm.sign π • ∏ i, A (π i) i) ≤ Fintype.card μ * B := by
+  have hPermTermBound : ∀ π : Equiv.Perm μ, logHouse (Equiv.Perm.sign π • ∏ i, A (π i) i) ≤ Fintype.card μ * B := by
     intro π
     have hProdBound : logHouse (∏ i, A (π i) i) ≤ Fintype.card μ * B := by
       refine (log_house_prod_le additionLawsExistIff _ _).trans ?_
@@ -131,7 +131,7 @@ theorem log_house_det_le2 {μ : Type} [Fintype μ] [DecidableEq μ] (A : Matrix 
     rcases Int.units_eq_one_or (Equiv.Perm.sign π) with hs | hs
     · rw [hs, one_smul]; exact hProdBound
     · rw [hs, Units.neg_smul, one_smul, log_house_neg2 additionLawsExistIff]; exact hProdBound
-  have := log_house_sum_le_add_card additionLawsExistIff Finset.univ _ (Fintype.card μ * B) (by positivity) fun π _ => hPointwise π
+  have := log_house_sum_le_add_card additionLawsExistIff Finset.univ _ (Fintype.card μ * B) (by positivity) fun π _ => hPermTermBound π
   simpa [Fintype.card_perm] using this
 
 theorem log_house_eval_monomial_one_le {σ : Type} [Fintype σ] (b : σ →₀ ℕ) (f : σ → 𝓞 F) (Y : ℝ) (hY : ∀ s, logHouse (f s) ≤ Y) :
@@ -172,7 +172,7 @@ theorem homogeneous_eval_height_bound {σ : Type} [Fintype σ] (κ : ℕ) (R : �
     convert hsum using 2 with b
     simp [eval_monomial]
 
-end Kronecker2
+end AdelicBounds
 
 section CharacteristicP
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] [CharP K p] {n : ℕ} {α β S : Type} [CommRing S] [Algebra K S]

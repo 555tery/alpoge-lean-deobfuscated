@@ -11,6 +11,7 @@ import P.Arithmetic.C.CrossTermIdentitiesAndBinaryBound
 namespace ArithmeticCore.GaussNorm
 
 theorem archimedeanFromScales_holds : WeightedColumnReductionOfAuxiliaryData :=
-  normalization_reduction_of_local_data exponentialDecay_holds binaryPolynomial_holds traceLifting_holds kernelCycle_holds growth_parameters_map scalar_residues_agree_across_edges coord_residues_agree_across_edges
+  normalization_reduction_of_local_data exponentialDecay_holds binaryPolynomial_holds traceLifting_holds
+      kernelCycle_holds growth_parameters_map scalar_residues_agree_across_edges coord_residues_agree_across_edges
 
 end ArithmeticCore.GaussNorm

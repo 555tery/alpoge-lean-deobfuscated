@@ -19,7 +19,8 @@ variable (O : Type) [CommRing O] [IsDomain O] [IsDiscreteValuationRing O]
 
 abbrev MaximalIdealCompletion : Type := AdicCompletion (maximalIdeal O) O
 
-lemma completion_maximal_ideal_eq_map : maximalIdeal (MaximalIdealCompletion O) = (maximalIdeal O).map (algebraMap O (MaximalIdealCompletion O)) :=
+lemma completion_maximal_ideal_eq_map : maximalIdeal (MaximalIdealCompletion O) =
+    (maximalIdeal O).map (algebraMap O (MaximalIdealCompletion O)) :=
   AdicCompletion.maximalIdeal_eq_map
 
 lemma inj : Function.Injective (algebraMap O (MaximalIdealCompletion O)) := by

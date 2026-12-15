@@ -119,7 +119,8 @@ theorem roth_bound_of_reduced_error_bound {d t : ℕ} (hd : 2 ≤ d) {C : ℝ} (
   have hLogYPrimeNonneg : 0 ≤ Real.log y' := Real.log_nonneg hOneLeYPrime
   rw [heq] at h1 ⊢
   by_cases hReducedBoundApplies : 3 ≤ d ∧ C * coeffLogFactor ≤ Real.log y'
-  · have hR := hReducedApproximation hReducedBoundApplies.1 f hfd hirr α hα x' y' hReducedDenomPos hReducedCoprime h1 hReducedBoundApplies.2
+  · have hR := hReducedApproximation hReducedBoundApplies.1 f hfd hirr α hα x' y' hReducedDenomPos hReducedCoprime
+      h1 hReducedBoundApplies.2
     refine lt_of_le_of_lt ?_ hR
     have hRhsPos : 0 < (y' : ℝ) ^ (-(2 + 11 / (12 * T))) / ((d : ℝ) * univariateCoeffL1Norm f * (univariateCoeffL1Norm f + 1) ^ d) := by
       positivity
@@ -208,12 +209,14 @@ theorem reduced_error_bound_of_binary_growth {adm : ℕ → ℕ → ℝ → Prop
     rw [abs_of_pos hyPos2]
     exact le_max_right _ _
   have hMp : 0 < binaryPointSupNorm x y := lt_of_lt_of_le hyPos2 hM
-  have hRidoutHeightBound : (C (chernoffDimensionParameter d t) d (chernoffStepParameter t) : ℝ) * (1 + Real.log (binaryPolyCoeffL1Norm (WeightedRothBounds.homogenizeBinary
+  have hRidoutHeightBound : (C (chernoffDimensionParameter d t) d (chernoffStepParameter t) : ℝ) * (1 +
+      Real.log (binaryPolyCoeffL1Norm (WeightedRothBounds.homogenizeBinary
       d f))) ≤
       Real.log (binaryPointSupNorm x y) := by
     rw [WeightedRothBounds.coeff_norm_homogenize_binary]
     exact hY.trans (Real.log_le_log hyPos2 hM)
-  have hBinaryGrowth := hC (chernoffDimensionParameter d t) d (chernoffStepParameter t) hn hd _ hK hBetaLeDegreeMinusKappa (WeightedRothBounds.homogenizeBinary d f)
+  have hBinaryGrowth := hC (chernoffDimensionParameter d t) d (chernoffStepParameter t) hn hd _ hK hBetaLeDegreeMinusKappa
+      (WeightedRothBounds.homogenizeBinary d f)
     ⟨WeightedRothBounds.homogenize_binary_is_homogeneous hfd.le,
         WeightedRothBounds.homogenize_binary_squarefree_over_rat hfd hirr⟩ x y hxy hF0 hRidoutHeightBound
   set E : ℝ := (d : ℝ) - (2 + 5 / (6 * ((t : ℝ) + 1))) - 1 / (((chernoffStepParameter t : ℕ) : ℝ) + 1) with hEEq
@@ -248,7 +251,8 @@ theorem reduced_error_bound_of_binary_growth {adm : ℕ → ℕ → ℝ → Prop
   linarith
 
 
-theorem roth_kappa_simple_admissible {d : ℕ} (hd : 1 ≤ d) (t : ℕ) : ThueSiegelAdmissibleChernoff (chernoffDimensionParameter d t) d (2 + 5 / (6 * ((t : ℝ) +
+theorem roth_kappa_simple_admissible {d : ℕ} (hd : 1 ≤ d) (t : ℕ) : ThueSiegelAdmissibleChernoff
+    (chernoffDimensionParameter d t) d (2 + 5 / (6 * ((t : ℝ) +
     1))) := by
   unfold ThueSiegelAdmissibleChernoff
   have hTOne : (1 : ℝ) ≤ (t : ℝ) + 1 := by
@@ -322,10 +326,12 @@ theorem roth_kappa_simple_admissible {d : ℕ} (hd : 1 ≤ d) (t : ℕ) : ThueSi
 
 theorem binary_growth_to_approximation : ChernoffImpliesRothApproximation := by
   intro C hC d t hd
-  have h := roth_bound_of_reduced_error_bound (t := t) hd (C := (C (chernoffDimensionParameter d t) d (chernoffStepParameter t) : ℝ)) (Nat.cast_nonneg
+  have h := roth_bound_of_reduced_error_bound (t := t) hd (C := (C (chernoffDimensionParameter d t) d
+      (chernoffStepParameter t) : ℝ)) (Nat.cast_nonneg
       _)
     (fun hDegreeAtLeastThree _ hfd hirr _ hα _ _ hy hxy h1 hY =>
-      reduced_error_bound_of_binary_growth (adm := ThueSiegelAdmissibleChernoff) hC (roth_kappa_simple_admissible (by omega) t) hDegreeAtLeastThree hfd hirr hα hy hxy h1 hY)
+      reduced_error_bound_of_binary_growth (adm := ThueSiegelAdmissibleChernoff) hC (roth_kappa_simple_admissible
+          (by omega) t) hDegreeAtLeastThree hfd hirr hα hy hxy h1 hY)
   unfold rothConstantFromChernoff
   push_cast
   exact h

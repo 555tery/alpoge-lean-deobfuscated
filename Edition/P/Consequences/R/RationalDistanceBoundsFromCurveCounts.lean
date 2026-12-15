@@ -26,7 +26,8 @@ theorem quadratic_auxiliary_bounds : ParameterizedExcessEstimate :=
 
 theorem sextic_bound_of_plane_curve_bound (G : ℕ → ℕ) (h : UniformAffineZeroCountBound G) : SexticGenusTwoPointBound (G 7) :=
   sextic_square_value_reduction exists_function_field_point
-    (sextic_genus_of_regular_differentials IntegralBasisCharts.exists_two_chart_integral_basis lattice_basis_properties hyperelliptic_function_field_property
+    (sextic_genus_of_regular_differentials IntegralBasisCharts.exists_two_chart_integral_basis lattice_basis_properties
+        hyperelliptic_function_field_property
       sextic_differentials_regular) G h
 
 theorem RationalDistanceStructureAt.sharp_concentration {N B : ℕ} (h : RationalDistanceStructureAt N)

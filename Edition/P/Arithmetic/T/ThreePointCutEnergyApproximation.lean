@@ -18,7 +18,7 @@ section Word
 variable [ArithmeticCore.Scales.logT] {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} {n C₀ : ℕ}
 
 theorem generated_app (hA : DegreeEstimates d C) (h₀ : 10 ≤ C₀) (c : ℕ) [ArithmeticCore.Scales.Control (C : ℝ)]
-    (hOffNe : 36 * c + 183 ≤ ArithmeticCore.Scales.logT.be) : ∃ C' : ℕ, C' = 36 * c + 183 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter,
+    (hBeLower2 : 36 * c + 183 ≤ ArithmeticCore.Scales.logT.be) : ∃ C' : ℕ, C' = 36 * c + 183 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter,
     ∀ (𝒮 : ArithmeticCore.Scales.StructuralData A n C₀ s) {q q' : ℕ} (B : Box q q') (z : A.M.F) (R D : ℝ) (localLift : ∀ p, (𝒮 p).W.M.F)
     (θ : ℝ≥0), 2 ≤ q → 2 ≤ q' → Real.log q + Real.log q' ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 → IsRat d z R D →
     R ≤ s.lam ^ c → D ≤ s.J → (∀ p, Invariant2 (pair2 B.X B.Y) (localLift p)) → (θ : ℝ) ≤ 2 * s.lam →
@@ -42,7 +42,7 @@ theorem generated_app (hA : DegreeEstimates d C) (h₀ : 10 ≤ C₀) (c : ℕ) 
     ArithmeticCore.Scales.eventually_lambda_power_absorption 5 0 c (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scales.eventually_invPowers_pos_antitone]
     with s pre proj wittAdditionPullback seven_le_p hl hTLeL ht hm hIndexJ small ⟨_, _, pos, anti⟩ 𝒮 q q' B z R D localLift θ hq hq' partitionEntropy hz hR hD fix hθ
-  clear hOffNe hPreConst hProjConst
+  clear hBeLower2 hPreConst hProjConst
   have h1 : 1 ≤ s.lam := by linarith
   have hLamPowMono : ∀ {a b : ℕ}, a ≤ b → s.lam ^ a ≤ s.lam ^ b := pow_le_pow_right₀ h1
   have hInvLambdaPowLeOne : s.invLambdaPow (c + 3) ≤ 1 := by simpa [Sc.invLambdaPow] using anti (Nat.zero_le (c + 3))

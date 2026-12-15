@@ -44,9 +44,11 @@ theorem maximizingPair_expand_prime_pow (ha : ∀ v, Even (a v)) (h : IsMaximizi
     simp only [expand_expand, ← mul_assoc, ← pow_succ'] at h
     exact h
 
-theorem max_score_mul_prime_pow (ha : ∀ v, Even (a v)) (j : ℕ) : maxDiagonalScore (fun v => p ^ j * a v) N = p ^ j * maxDiagonalScore a N := by
+theorem max_score_mul_prime_pow (ha : ∀ v, Even (a v)) (j : ℕ) : maxDiagonalScore (fun v => p ^ j * a v) N =
+    p ^ j * maxDiagonalScore a N := by
   obtain ⟨f, g, h, -⟩ := exists_maximizing_nonneg a ha N
-  rw [maxDiagonalScore_eq_of_maximizing (maximizingPair_expand_prime_pow ha h j), diagonalPairScore_expand_prime_pow, maxDiagonalScore_eq_of_maximizing h]
+  rw [maxDiagonalScore_eq_of_maximizing (maximizingPair_expand_prime_pow ha h j), diagonalPairScore_expand_prime_pow,
+      maxDiagonalScore_eq_of_maximizing h]
 end BasicProperties
 
 section RescaledSpace
@@ -107,7 +109,8 @@ theorem tendsto_const_div_prime_pow (c : ℝ) : Tendsto (fun e : ℕ => c / (p :
 theorem tendsto_normalized_wt (v : OnePoint (ZMod p)) : Tendsto (fun e => (wt p ω e v : ℝ) / p ^ e) atTop (𝓝 (ω v)) := by
   have h : Tendsto (fun e : ℕ => (ω v : ℝ) - 2 / p ^ e) atTop (𝓝 (ω v)) := by
     simpa using tendsto_const_nhds.sub (tendsto_const_div_prime_pow (p := p) 2)
-  exact tendsto_of_tendsto_of_tendsto_of_le_of_le h tendsto_const_nhds (fun e => weight_sub_error_le_normalized_wt ω e v) fun e => weaken_factorial_parameter ω e v
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le h tendsto_const_nhds (fun e =>
+      weight_sub_error_le_normalized_wt ω e v) fun e => weaken_factorial_parameter ω e v
 
 omit [Fact p.Prime] in
 theorem wt_mul_prime (e : ℕ) : wt p (fun v => p * ω v) e = wt p ω (e + 1) := by
@@ -144,7 +147,8 @@ theorem exists_normalized_max_score_limit (N : Finset (OnePoint (ZMod p))) :
     have h2 : (2 : ℝ) / p ^ (e + j) ≤ 2 / p ^ e :=
       div_le_div_of_nonneg_left zero_le_two (prime_pow_real_pos e)
         (pow_le_pow_right₀ (Nat.one_le_cast.2 (Fact.out : p.Prime).one_le) hm)
-    constructor <;> linarith [weaken_factorial_parameter ω e v, weight_sub_error_le_normalized_wt ω e v, weaken_factorial_parameter ω (e + j) v, weight_sub_error_le_normalized_wt ω (e + j) v]
+    constructor <;> linarith [weaken_factorial_parameter ω e v, weight_sub_error_le_normalized_wt ω e v,
+        weaken_factorial_parameter ω (e + j) v, weight_sub_error_le_normalized_wt ω (e + j) v]
   obtain ⟨δ, hδ⟩ := cauchySeq_tendsto_of_complete hc
   have h0 : 0 ≤ δ := by
     refine ge_of_tendsto' hδ fun e => div_nonneg ?_ (prime_pow_real_pos e).le

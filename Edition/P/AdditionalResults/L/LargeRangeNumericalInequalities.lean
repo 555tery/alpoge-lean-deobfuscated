@@ -13,7 +13,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 
 namespace SL2LiftCounting
 
-private lemma sqrt_log_scale_bounds {p T : ℕ} (hp : 2 ≤ p) (hT : p ^ 12 ≤ T) (hT₀ : 2 ^ 800 ≤ T) :
+private lemma log_bounds_of_le {p T : ℕ} (hp : 2 ≤ p) (hT : p ^ 12 ≤ T) (hT₀ : 2 ^ 800 ≤ T) :
     0 < (T : ℝ) ∧ 800 * Real.log 2 ≤ Real.log T ∧ 12 * Real.log p ≤ Real.log T ∧
       (Nat.log 2 p : ℝ) ≤ 2 * Real.log p ∧ 0 ≤ Real.log p := by
   have hp0 : (0 : ℝ) < p := by exact_mod_cast (by omega : 0 < p)
@@ -64,7 +64,7 @@ theorem halfRange_bounds {p T : ℕ} (hp : 2 ≤ p) (hT : p ^ 12 ≤ T)
 theorem poly_log_le_fourth_root {p l T : ℕ} (hp : 2 ≤ p) (hT : p ^ 12 ≤ T) (hT₀ : 2 ^ 800 ≤ T)
     (hl : T ≤ 17 * p * l) :
     10 * (p : ℝ) ^ 2 * (Nat.log 2 p + 2) * (2 + Real.log T) ^ 2 ≤ (l : ℝ) ^ ((1 : ℝ) / 4) := by
-  obtain ⟨hT0, hx0, hxp, hk, hLogP3⟩ := sqrt_log_scale_bounds hp hT hT₀
+  obtain ⟨hT0, hx0, hxp, hk, hLogP3⟩ := log_bounds_of_le hp hT hT₀
   have hLogTwo := Real.log_two_gt_d9
   have hp0 : (0 : ℝ) < p := by exact_mod_cast (by omega : 0 < p)
   set x := Real.log T with hx
@@ -121,7 +121,7 @@ theorem main_lower_bound_comparison {p T : ℕ} (hp : 2 ≤ p) (hT : p ^ 12 ≤ 
     (T : ℝ) ^ 2 / (1000 * p ^ 3 * Real.log T ^ 2) ≤
       ((T / (2 * p) : ℕ) : ℝ) ^ 2 / (64 * Real.log ((T / (2 * p) : ℕ) : ℝ)) /
         (3 * p * (Nat.log 2 p + 2)) := by
-  obtain ⟨hT0, hx0, hxp, hk, hLogP3⟩ := sqrt_log_scale_bounds hp hT hT₀
+  obtain ⟨hT0, hx0, hxp, hk, hLogP3⟩ := log_bounds_of_le hp hT hT₀
   obtain ⟨hAux14, -⟩ := halfRange_bounds hp hT hT₀
   have hLogTwo := Real.log_two_gt_d9
   have hp0 : (0 : ℝ) < p := by exact_mod_cast (by omega : 0 < p)

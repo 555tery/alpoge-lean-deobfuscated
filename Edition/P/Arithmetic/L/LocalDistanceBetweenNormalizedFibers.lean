@@ -11,17 +11,17 @@ namespace ArithmeticCore.E.WindowWeightTheory.isWindowWeight.FiltrationInterpola
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.WindowWeightTheory
 
 theorem interp {L : Type} [CompleteValuedLattice L] (v : IndexSet L) (x0 x1 z : Filtration2 L) (m : ℝ≥0) (X c : ℝ)
-    (hXZero : norm2 x0.center2 = X) (hX1 : norm2 x1.center2 = X) (hz : dist z x0 ≤ 2)
+    (hNormEq29 : norm2 x0.center2 = X) (hX1 : norm2 x1.center2 = X) (hz : dist z x0 ≤ 2)
     (hb : (m : ℝ) * (X ^ 2 - 2 * X) - c ≤ v.b x1 (v.nu2 (m • z))) :
     dist (v.nu2 (m • x0)) (v.nu2 (m • x1)) ≤ 2 * m + √(m ^ 2 * (8 * X + 4) + 2 * m * c) := by
-  have hXNonneg : 0 ≤ X := hXZero ▸ normOf_nonneg _
+  have hXNonneg : 0 ≤ X := hNormEq29 ▸ normOf_nonneg _
   have m0 : (0 : ℝ) ≤ m := m.2
   have hDistLe : dist (v.nu2 (m • x0)) (v.nu2 (m • z)) ≤ 2 * m := by
     refine (v.center_properties _ _).1.trans ?_
     rw [Filtration2.truncation_smul, Filtration2.truncation_smul, MetricCone.dist_smul_smul]
     have h : dist x0.center2 z.center2 ≤ 2 := (Filtration2.dist_truncation_le v.mass_eq_one x0 z).trans ((dist_comm x0 z).le.trans hz)
     nlinarith
-  have e0 : dist (v.nu2 (m • x0)) ImportedChain.o = m * X := by rw [v.dist_center_origin, Filtration2.truncation_smul, MetricCone.normOf_smul, hXZero]
+  have e0 : dist (v.nu2 (m • x0)) ImportedChain.o = m * X := by rw [v.dist_center_origin, Filtration2.truncation_smul, MetricCone.normOf_smul, hNormEq29]
   have ho : dist (v.nu2 (m • z)) ImportedChain.o ≤ m * (X + 2) := by
     linarith [dist_triangle (v.nu2 (m • z)) (v.nu2 (m • x0)) ImportedChain.o, dist_comm (v.nu2 (m • z)) (v.nu2 (m • x0))]
   have hvol := (v.center_properties (m • z) (m • z)).2.1
@@ -37,7 +37,7 @@ theorem interp {L : Type} [CompleteValuedLattice L] (v : IndexSet L) (x0 x1 z : 
     nlinarith [mul_le_mul_of_nonneg_left hb m0]
   linarith [dist_triangle (v.nu2 (m • x0)) (v.nu2 (m • z)) (v.nu2 (m • x1))]
 
-theorem interpolation_of_fiber_estimates (incidentLineFiber : AdaptedOfWithinBounds) (truncatedSupportFiber : LeftEstimate) (hValEq6 : CenteredFiberNormInvariant) : FiltrationInterpolation := by
+theorem interpolation_of_fiber_estimates (incidentLineFiber : AdaptedOfWithinBounds) (truncatedSupportFiber : LeftEstimate) (fiberBound : CenteredFiberNormInvariant) : FiltrationInterpolation := by
   intro A σ _ _ Z α γ y ρ k H N π' F d n S hy hk hN
   have kpos : (0 : ℝ) < k := by exact_mod_cast (show 0 < k by omega)
   have hWithinZeroOne : F.withinBounds (0, 1) := ⟨isCoprime_zero_left.2 isUnit_one, one_ne_zero, fun v h => by
@@ -90,14 +90,14 @@ theorem interpolation_of_fiber_estimates (incidentLineFiber : AdaptedOfWithinBou
     have := mul_le_mul_of_nonneg_left hG (inv_nonneg.2 kpos.le)
     refine le_trans (le_of_eq ?_) this
     field_simp
-  have hXZero : norm2 ((k : ℝ≥0)⁻¹ • F.eval2 (0, 1)).center2 = norm2 (F.eval2 (0, 1)).center2 / k := by
+  have hNormEq29 : norm2 ((k : ℝ≥0)⁻¹ • F.eval2 (0, 1)).center2 = norm2 (F.eval2 (0, 1)).center2 / k := by
     rw [Filtration2.truncation_smul, MetricCone.normOf_smul, NNReal.coe_inv, NNReal.coe_natCast, inv_mul_eq_div]
   have hX1 : norm2 ((k : ℝ≥0)⁻¹ • F.eval2 ((u : ℤ), 1)).center2 = norm2 (F.eval2 (0, 1)).center2 / k := by
-    rw [Filtration2.truncation_smul, MetricCone.normOf_smul, hValEq6 F _ _ hWithinU hWithinZeroOne, NNReal.coe_inv, NNReal.coe_natCast, inv_mul_eq_div]
-  refine (interp (A.pl ℓ) _ _ z m _ _ hXZero hX1 hDist hb).trans (le_of_eq ?_)
+    rw [Filtration2.truncation_smul, MetricCone.normOf_smul, fiberBound F _ _ hWithinU hWithinZeroOne, NNReal.coe_inv, NNReal.coe_natCast, inv_mul_eq_div]
+  refine (interp (A.pl ℓ) _ _ z m _ _ hNormEq29 hX1 hDist hb).trans (le_of_eq ?_)
   congr 2
   ring
 
-theorem interpolation_of_laws_and_estimates : LocalDistanceOfFiberBoundsAndNorm := fun _ _ _ incidentLineFiber truncatedSupportFiber hValEq6 => interpolation_of_fiber_estimates incidentLineFiber truncatedSupportFiber hValEq6
+theorem interpolation_of_laws_and_estimates : LocalDistanceOfFiberBoundsAndNorm := fun _ _ _ incidentLineFiber truncatedSupportFiber fiberBound => interpolation_of_fiber_estimates incidentLineFiber truncatedSupportFiber fiberBound
 
 end ArithmeticCore.E.WindowWeightTheory.isWindowWeight.FiltrationInterpolation

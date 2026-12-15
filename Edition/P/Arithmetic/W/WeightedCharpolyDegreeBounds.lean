@@ -80,13 +80,13 @@ private theorem laurent_poly_mul {a : ℕ} {n m : ℤ} {u v : K[X][X]} (hu : Lau
   rw [coeff_mul] at hk ⊢
   have key := natDegree_sum_le_int (Finset.HasAntidiagonal.antidiagonal k)
     (fun x => u.coeff x.1 * v.coeff x.2) (n + m - a * k) (by
-      rintro ⟨i, j⟩ hx hNonzero
+      rintro ⟨i, j⟩ hx hPairCondition
       have hij : i + j = k := Finset.HasAntidiagonal.mem_antidiagonal.mp hx
-      have h1 : u.coeff i ≠ 0 := left_ne_zero_of_mul hNonzero
-      have h2 : v.coeff j ≠ 0 := right_ne_zero_of_mul hNonzero
+      have h1 : u.coeff i ≠ 0 := left_ne_zero_of_mul hPairCondition
+      have h2 : v.coeff j ≠ 0 := right_ne_zero_of_mul hPairCondition
       have e1 := hu i h1
       have e2 := hWitness j h2
-      have e3 : ((u.coeff i * v.coeff j).natDegree : ℤ) ≤
+      have hXEq9 : ((u.coeff i * v.coeff j).natDegree : ℤ) ≤
           (u.coeff i).natDegree + (v.coeff j).natDegree := by
         exact_mod_cast natDegree_mul_le
       subst hij
@@ -144,18 +144,18 @@ private theorem wt_modByMonic {a N : ℕ} {G : K[X][X]} (hG : G.Monic) (hN : G.n
     rw [← hk]
     exact leadingCoeff_ne_zero.mpr hu0
   set w : K[X][X] := C (u.coeff k) * X ^ (k - N) with hwDef
-  have hwW : LaurentPoly a (n - a * N) w := by
+  have hWWeight : LaurentPoly a (n - a * N) w := by
     refine wt_C_mul_X_pow fun _ => ?_
     have g := hu k hlc
     rw [Nat.cast_sub hNLeK]
     linarith
   have hwG : LaurentPoly a n (w * G) := by
-    have := laurent_poly_mul hwW hw
+    have := laurent_poly_mul hWWeight hw
     rwa [sub_add_cancel] at this
-  have hCongr3 : u %ₘ G = (u - w * G) %ₘ G := by
+  have hModByMonicEq : u %ₘ G = (u - w * G) %ₘ G := by
     conv_lhs => rw [← sub_add_cancel u (w * G)]
     rw [add_modByMonic, (modByMonic_eq_zero_iff_dvd hG).2 (dvd_mul_left G w), add_zero]
-  rw [hCongr3]
+  rw [hModByMonicEq]
   by_cases hu' : u - w * G = 0
   · rw [hu', zero_modByMonic]
     exact laurent_poly_zero
@@ -165,8 +165,8 @@ private theorem wt_modByMonic {a N : ℕ} {G : K[X][X]} (hG : G.Monic) (hN : G.n
   have hlead : u.leadingCoeff = (w * G).leadingCoeff := by
     rw [leadingCoeff_mul_monic hG, hwDef, leadingCoeff_C_mul_X_pow, leadingCoeff, hk]
   have hlt : (u - w * G).degree < u.degree := degree_sub_lt hProductDegreeEq.symm hu0 hlead
-  have hEstimate20 : (u - w * G).natDegree < k := hk ▸ natDegree_lt_natDegree hu' hlt
-  exact ih _ hEstimate20 n (u - w * G) rfl (wt_sub hu hwG)
+  have hSubMulDegreeLt : (u - w * G).natDegree < k := hk ▸ natDegree_lt_natDegree hu' hlt
+  exact ih _ hSubMulDegreeLt n (u - w * G) rfl (wt_sub hu hwG)
 
 private theorem left_mul_matrix_mk_eq_coeff_mod_by_monic {G : K[X][X]} (hG : G.Monic) (u : K[X][X])
     (i j : Fin (AdjoinRoot.powerBasis' hG).dim) :
@@ -178,7 +178,7 @@ private theorem left_mul_matrix_mk_eq_coeff_mod_by_monic {G : K[X][X]} (hG : G.M
   rfl
 
 theorem wt_charpoly_leftMulMatrix {a N n : ℕ} {G u : K[X][X]} (hG : G.Monic)
-    (hN : G.natDegree = N) (hEvalZero2 : LaurentPoly a (a * N : ℤ) G) (hu : LaurentPoly a (n : ℤ) u) :
+    (hN : G.natDegree = N) (hGLaurent : LaurentPoly a (a * N : ℤ) G) (hu : LaurentPoly a (n : ℤ) u) :
     LaurentPoly n ((N * n : ℕ) : ℤ)
       (Algebra.leftMulMatrix (AdjoinRoot.powerBasis' hG).basis (AdjoinRoot.mk G u)).charpoly := by
   set M := Algebra.leftMulMatrix (AdjoinRoot.powerBasis' hG).basis (AdjoinRoot.mk G u) with hMDef
@@ -189,7 +189,7 @@ theorem wt_charpoly_leftMulMatrix {a N n : ℕ} {G u : K[X][X]} (hG : G.Monic)
     have hxw : LaurentPoly a ((a : ℤ) * (j : ℕ)) ((X : K[X][X]) ^ (j : ℕ)) := by
       rw [hx]
       exact wt_C_mul_X_pow fun _ => by simp
-    exact wt_modByMonic hG hN hEvalZero2 _ _ _ rfl (laurent_poly_mul hu hxw) i h
+    exact wt_modByMonic hG hN hGLaurent _ _ _ rfl (laurent_poly_mul hu hxw) i h
   have hE : ∀ i j : Fin (AdjoinRoot.powerBasis' hG).dim, LaurentPoly n ((n : ℤ) + a * (j : ℕ) - a * (i : ℕ)) (M.charmatrix i j) := by
     intro i j
     by_cases hij : i = j
@@ -198,8 +198,8 @@ theorem wt_charpoly_leftMulMatrix {a N n : ℕ} {G u : K[X][X]} (hG : G.Monic)
       have e2 : ((n : ℤ) + a * (i : ℕ) - a * (i : ℕ)) = n := by ring
       rw [e1, e2]
       have hX : LaurentPoly n (n : ℤ) (X : K[X][X]) := by
-        have e3 : (X : K[X][X]) = C 1 * X ^ 1 := by simp
-        rw [e3]
+        have hXEq9 : (X : K[X][X]) = C 1 * X ^ 1 := by simp
+        rw [hXEq9]
         exact wt_C_mul_X_pow fun _ => by simp
       refine wt_sub hX (wt_C fun h => ?_)
       have := hM i i h
@@ -224,10 +224,10 @@ theorem wt_charpoly_leftMulMatrix {a N n : ℕ} {G u : K[X][X]} (hG : G.Monic)
   exact laurent_poly_prod _ _ _ fun j _ => hE (σ j) j
 
 theorem charpoly_coeff_degree_bound_holds : charpolyCoeffDegreeBound := by
-  intro K _ a N n G u hG hN hEvalZero2 hu i hi
-  have hLaurentEval : LaurentPoly a ((a : ℤ) * N) G := by
-    rwa [Nat.cast_mul] at hEvalZero2
-  have h := wt_charpoly_leftMulMatrix hG hN hLaurentEval hu
+  intro K _ a N n G u hG hN hGLaurent hu i hi
+  have hGWeight : LaurentPoly a ((a : ℤ) * N) G := by
+    rwa [Nat.cast_mul] at hGLaurent
+  have h := wt_charpoly_leftMulMatrix hG hN hGWeight hu
   set P := (Algebra.leftMulMatrix (AdjoinRoot.powerBasis' hG).basis (AdjoinRoot.mk G u)).charpoly
   by_cases h0 : P.coeff (N - i) = 0
   · rw [h0, natDegree_zero]

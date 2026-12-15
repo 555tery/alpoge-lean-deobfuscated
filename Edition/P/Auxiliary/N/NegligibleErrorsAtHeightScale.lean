@@ -49,23 +49,23 @@ theorem eventually_radius_log_le_height_scale {C B a ε : ℝ} (hC : 0 ≤ C) (h
     ∀ᶠ i in (R.U : Filter ℕ), ∀ ρ : ℝ, 0 ≤ ρ → ρ ≤ R.J i ^ (1 / 2 : ℝ) →
       C * ρ * Real.log (2 + ρ * B * (a * (S.lam i * R.J i))) ≤ ε * ((S.lam i : ℝ) ^ 2 * R.J i) := by
   filter_upwards [S.eventually_rpow_le_height_scale (C * (8 * (2 + B * a) ^ (1 / 8 : ℝ))) (s := 3 / 4) (by norm_num) hε, S.eventually_scale_bounds2]
-    with i hi ⟨hl, hIndexJ, hLamJ⟩ ρ h0 hρ
-  have hJ8 : 0 < R.J i := by positivity
-  have hundred_le_lam : ρ * (S.lam i * R.J i) ≤ R.J i ^ (2 : ℝ) := calc
+    with i hi ⟨hl, hIndexJ, hLamBound10⟩ ρ h0 hρ
+  have hJPos : 0 < R.J i := by positivity
+  have hRhoLe : ρ * (S.lam i * R.J i) ≤ R.J i ^ (2 : ℝ) := calc
     _ ≤ R.J i ^ (1 / 2 : ℝ) * (R.J i ^ (1 / 2 : ℝ) * R.J i ^ (1 : ℝ)) := by
       rw [Real.rpow_one]
       gcongr
-      exact hLamJ.trans (Real.rpow_le_rpow_of_exponent_le hIndexJ (by norm_num))
-    _ = _ := by rw [← Real.rpow_add hJ8, ← Real.rpow_add hJ8]; norm_num
+      exact hLamBound10.trans (Real.rpow_le_rpow_of_exponent_le hIndexJ (by norm_num))
+    _ = _ := by rw [← Real.rpow_add hJPos, ← Real.rpow_add hJPos]; norm_num
   have arg : 2 + ρ * B * (a * (S.lam i * R.J i)) ≤ (2 + B * a) * R.J i ^ (2 : ℝ) := by
-    have := mul_le_mul_of_nonneg_left hundred_le_lam (mul_nonneg hB ha)
+    have := mul_le_mul_of_nonneg_left hRhoLe (mul_nonneg hB ha)
     have := Real.one_le_rpow hIndexJ zero_le_two
     linarith
   have log : Real.log (2 + ρ * B * (a * (S.lam i * R.J i))) ≤
       8 * (2 + B * a) ^ (1 / 8 : ℝ) * R.J i ^ (1 / 4 : ℝ) := by
     refine (Real.log_le_log (by positivity) arg).trans ((Real.log_le_rpow_div (by positivity)
       (by norm_num : (0 : ℝ) < 1 / 8)).trans_eq ?_)
-    rw [Real.mul_rpow (by positivity) (by positivity), ← Real.rpow_mul hJ8.le]
+    rw [Real.mul_rpow (by positivity) (by positivity), ← Real.rpow_mul hJPos.le]
     norm_num
     ring
   refine le_trans ?_ hi
@@ -74,16 +74,16 @@ theorem eventually_radius_log_le_height_scale {C B a ε : ℝ} (hC : 0 ≤ C) (h
           have : 0 ≤ ρ * B * (a * (S.lam i * R.J i)) := by positivity
           linarith)) (by positivity)
     _ = _ := by
-      rw [show (3 / 4 : ℝ) = 1 / 2 + 1 / 4 by norm_num, Real.rpow_add hJ8]
+      rw [show (3 / 4 : ℝ) = 1 / 2 + 1 / 4 by norm_num, Real.rpow_add hJPos]
       ring
 
 theorem eventually_cubic_log_le_height_scale {C e ε : ℝ} (hC : 0 ≤ C) (hε : 0 < ε) :
     ∀ᶠ i in (R.U : Filter ℕ), ∀ r : ℝ, 0 ≤ r → r ≤ e * S.lam i →
       C * r ^ 3 * Real.log (2 * r) ≤ ε * ((S.lam i : ℝ) ^ 2 * R.J i) := by
   filter_upwards [S.eventually_rpow_le_height_scale (C * (2 * e ^ 4)) (s := 1 / 5) (by norm_num) hε, S.eventually_scale_bounds2]
-    with i hi ⟨hl, hIndexJ, hLamJ⟩ r h0 hr
+    with i hi ⟨hl, hIndexJ, hLamBound10⟩ r h0 hr
   have pow : (S.lam i : ℝ) ^ 4 ≤ R.J i ^ (1 / 5 : ℝ) := by
-    refine (pow_le_pow_left₀ (by positivity) hLamJ 4).trans_eq ?_
+    refine (pow_le_pow_left₀ (by positivity) hLamBound10 4).trans_eq ?_
     rw [← Real.rpow_natCast, ← Real.rpow_mul (by positivity)]
     norm_num
   refine le_trans ?_ hi

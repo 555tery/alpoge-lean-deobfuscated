@@ -34,11 +34,11 @@ theorem exists_rational_weights_relation {V : Type*} [AddCommGroup V] [Module �
     rwa [← hM (max i M) (le_max_right _ _)] at h1
   have hcZeroMemSpan : c₀ ∈ Submodule.span ℚ (c '' Set.Iic M) := by
     by_contra hx
-    obtain ⟨f, hf, hMapEq12⟩ := Submodule.exists_dual_map_eq_bot_of_notMem hx inferInstance
+    obtain ⟨f, hf, hfMapBot⟩ := Submodule.exists_dual_map_eq_bot_of_notMem hx inferInstance
     have hZeroTerm : ∀ i, f (c i) = 0 := fun i => by
       have h1 : f (c i) ∈ (Submodule.span ℚ (c '' Set.Iic M)).map f :=
         Submodule.mem_map_of_mem (hcM i)
-      rwa [hMapEq12, Submodule.mem_bot] at h1
+      rwa [hfMapBot, Submodule.mem_bot] at h1
     have h := hsum f
     simp only [hZeroTerm, Rat.cast_zero, mul_zero] at h
     have h2 := h.unique hasSum_zero

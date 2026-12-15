@@ -40,7 +40,7 @@ private theorem coeff_prod_X_add_C_nonneg (hl : ∀ i, 0 < l i) (s : Finset κ) 
     | zero => simp
     | succ k => rw [coeff_X_mul]; exact ih k
 
-private theorem exists_slot_decomposition_of_interlace (hl : ∀ i, 0 < l i) (hχ : χ.map (algebraMap ℤ ℝ) = ∏ i, (X - C (l i))) :
+private theorem exists_even_odd_split_of_roots (hl : ∀ i, 0 < l i) (hχ : χ.map (algebraMap ℤ ℝ) = ∏ i, (X - C (l i))) :
     ∃ (n : ℕ) (c : ℕ → ℕ) (E O : ℤ[X]), E = ∑ k ∈ range n, (if Even k then c k else 0) • X ^ k ∧
       O = ∑ k ∈ range n, (if Even k then 0 else c k) • X ^ k ∧ χ ∣ E - O ∧
       (∑ k ∈ range n, c k : ℕ) = ∏ i, (1 + l i) ∧ ∀ x : ℝ, aeval x (E + O) = ∏ i, (x + l i) := by
@@ -72,7 +72,7 @@ private theorem exists_slot_decomposition_of_interlace (hl : ∀ i, 0 < l i) (h�
     conv_rhs => rw [s]
     exact congrArg _ (sum_congr rfl fun k _ => by split_ifs <;> simp)
 
-private theorem exists_restricted_right_inverse (hχ : χ.map (algebraMap ℤ ℝ) = ∏ i, (X - C (l i))) {E : ℤ[X]} {B : ℕ}
+private theorem exists_bounded_inverse_mod (hχ : χ.map (algebraMap ℤ ℝ) = ∏ i, (X - C (l i))) {E : ℤ[X]} {B : ℕ}
     (hE : ∀ i, 0 < aeval (l i) E ∧ aeval (l i) E ≤ B) :
     ∃ (D : ℕ) (u : ℤ[X]), 0 < D ∧ D ≤ B ^ Fintype.card κ ∧ χ ∣ E * u - D := by
   obtain ⟨a, u, -, -, e⟩ := exists_mul_add_mul_eq_C_resultant χ E
@@ -97,14 +97,14 @@ theorem exists_bounded_matrix_square_identity : ∃ H : ℕ → ℕ, Computable 
       ∑ i, aeval h (q i) * h * aeval h (q i) = (H t).factorial ^ 2 • 1 := by
   refine ⟨fun t => ((2 * t + 1) ^ t) ^ (t + 2), by fun_prop, fun κ _ _ h P t hκ hP hh ht => ?_⟩
   obtain ⟨l, hl, hχ, tr⟩ := exists_pos_roots_charpoly_trace hP hh
-  obtain ⟨n, c, E, O, hE, hO, dvd, sc, v⟩ := exists_slot_decomposition_of_interlace hl hχ
+  obtain ⟨n, c, E, O, hE, hO, dvd, sc, v⟩ := exists_even_odd_split_of_roots hl hχ
   have lt (i) : l i ≤ t :=
     (single_le_sum (fun j _ => (hl j).le) (mem_univ i)).trans (tr.ge.trans (by exact_mod_cast ht))
   have rowSchedule (x : ℝ) (p : 0 < x) (q : x ≤ t + 1) : ∏ i, (x + l i) ≤ ((2 * t + 1) ^ t : ℕ) := by
     refine (prod_le_prod₀ (fun i _ => (add_pos p (hl i)).le) fun i _ => add_le_add q (lt i)).trans ?_
     rw [prod_const, card_univ]
     exact_mod_cast (Nat.pow_le_pow_left (by omega) _).trans (Nat.pow_le_pow_right (by omega) hκ)
-  obtain ⟨D, u, D₀, hD, a, ha⟩ := exists_restricted_right_inverse (E := E) (B := (2 * t + 1) ^ t) hχ fun i => by
+  obtain ⟨D, u, D₀, hD, a, ha⟩ := exists_bounded_inverse_mod (E := E) (B := (2 * t + 1) ^ t) hχ fun i => by
     obtain ⟨b, hb⟩ := dvd
     have z : aeval (l i) h.charpoly = 0 := by
       rw [← eval_map_algebraMap, hχ, eval_prod]

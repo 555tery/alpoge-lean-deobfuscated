@@ -32,10 +32,12 @@ theorem Datum3.hasControlledLatticePair.exists_basis_of_controlled_size (hG : Go
   set T : ℕ := G^[i + 15] b with hT
   have hm : 8 * g - 8 ≤ L := hG.up (eight_genus_sub_eight_le_iterate hG hg) (by omega)
   have hn : 7 * (g - 1) ≤ L :=
-    hG.up (hG.val_prod_le_add (hG.le_iterate_add_two_of_le_thousand2 (i := i) (by norm_num)) (hG.up (hG.scheme_sub_le_sum_pair hg) (by omega))) (by omega)
+    hG.up (hG.val_prod_le_add (hG.le_iterate_add_two_of_le_thousand2 (i := i) (by norm_num))
+        (hG.up (hG.scheme_sub_le_sum_pair hg) (by omega))) (by omega)
   have hGrowth : 9 ≤ L := hG.up (hG.le_iterate_add_two_of_le_thousand2 (i := i) (by norm_num)) (by omega)
   have hC : T * (8 * L) ≤ G^[i + 20] b :=
-    hG.up (hG.val_prod_le_add (le_refl T) (hG.up (hG.val_prod_le_add (hG.le_iterate_add_two_of_le_thousand2 (i := i + 8) (by norm_num)) (le_refl L))
+    hG.up (hG.val_prod_le_add (le_refl T) (hG.up (hG.val_prod_le_add (hG.le_iterate_add_two_of_le_thousand2 (i :=
+        i + 8) (by norm_num)) (le_refl L))
       (by omega))) (by omega)
   have hCAux2 : (T : ℝ) * (8 * L) ≤ (G^[i + 20] b : ℕ) := by exact_mod_cast hC
   have hOneLe3 : ((8 * g - 8 : ℕ) : ℝ) ≤ L := by exact_mod_cast hm
@@ -73,7 +75,8 @@ theorem UniformDatumThreshold.exists_basis_of_controlled_size (hG : Good G) (h :
   set C₀ : ℕ := G^[i + 20] b with hC₀
   set b' : ℕ := G^[i + 23] b with hb'
   have hOneLeC5 : 1 ≤ C₀ := hG.up (hG.one_le_bound3 (i := i)) (by omega)
-  have hm : 4 * C₀ ≤ b' := hG.up (hG.val_prod_le_add (hG.le_iterate_add_two_of_le_thousand2 (i := i + 19) (by norm_num)) (hG.up le_rfl (by omega)))
+  have hm : 4 * C₀ ≤ b' := hG.up (hG.val_prod_le_add (hG.le_iterate_add_two_of_le_thousand2 (i :=
+      i + 19) (by norm_num)) (hG.up le_rfl (by omega)))
     (by omega)
   have hProd : G b' = G^[i + 24] b := (Function.iterate_succ_apply' G (i + 23) b).symm
   have hImageBound7 : 4 * C₀ ≤ G^[i + 24] b := hm.trans (hG.iterate_growth_le_tower (by omega) le_rfl)

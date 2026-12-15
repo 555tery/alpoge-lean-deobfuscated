@@ -12,7 +12,7 @@ public import P.Arithmetic.V.ValuationCentersOnCharts
 
 noncomputable section
 namespace ArithmeticCore.EffectiveDerivationBounds.HasBoundedGaussianWitness
-open StatementData MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.V.HeightBounds3.HeightTransfer2
+open StatementData MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.V.Main7.HeightTransfer2
 open ArithmeticCore.EffectiveHeights ArithmeticCore.EffectiveHeights.RegularGaussianRankBound
 
 theorem alg_of_size_mono2 {τ K : Type} [CommRing K] {y : τ → K} {a : K} {g g' : ℕ}

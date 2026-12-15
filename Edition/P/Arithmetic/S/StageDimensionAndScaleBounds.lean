@@ -12,10 +12,12 @@ import P.CoordinateModels.E.EventualSpreadLevelWitnesses
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible
+    ArithmeticCore.E.IsAdmissibleZeta
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
-theorem stageHypotheses_bounds {T : RuleSystem} {s : CoordinateModels.InfiniteDepthScaling} {m : ℕ} (hyp : LiftedConstraints.satisfiesStageHypotheses T s m) :
+theorem stageHypotheses_bounds {T : RuleSystem} {s : CoordinateModels.InfiniteDepthScaling} {m : ℕ} (hyp :
+    LiftedConstraints.satisfiesStageHypotheses T s m) :
     T.n ≤ m ∧ 0 < T.n ∧ 100 ≤ 100 * m ^ 3 ∧ T.n ≤ 100 * m ^ 3 := by
   have nm : T.n ≤ m := hyp.wf.card.2.1.trans hyp.k
   have m1 : 1 ≤ m := hyp.wf.card.2.2.trans_le hyp.k

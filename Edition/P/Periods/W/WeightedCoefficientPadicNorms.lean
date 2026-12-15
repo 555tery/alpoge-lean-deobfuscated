@@ -7,7 +7,7 @@ import P.Periods.C.CertificateReductionAwayFromDivisors
 import P.Periods.S.SubstitutionActionsAndBoundedRoots
 
 open ArithBounds.IsArithmeticSubgroup
-namespace PeriodLatticeRealization.PeriodEncodingEnumeration
+namespace Reduction24.PeriodEncodingEnumeration
 
 open Finset Polynomial
 
@@ -106,11 +106,11 @@ theorem scaled_gcd_dvd_iff_padic_sup_le (I : Finset ℕ) (a a' : ℕ → ℚ) : 
     dvd_of_mul_right_dvd (d k m),
     mul_le_mul_iff_right₀ (nnnorm_pos.2 (Nat.cast_ne_zero.2 Q₀))]
 
-variable {s : ℕ} {f : Fin (s + 1) → ℤ} {Z : Finset (Reduction2 f)} {φ : Reduction2 f →+* AlgebraicClosureRat}
+variable {s : ℕ} {f : Fin (s + 1) → ℤ} {Z : Finset (CompanionAlgebra f)} {φ : CompanionAlgebra f →+* AlgebraicClosureRat}
 
-variable {ι : Type} [Fintype ι] {w : ι → ℕ} {z : ι → Reduction2 f} {u : Reduction2 f}
+variable {ι : Type} [Fintype ι] {w : ι → ℕ} {z : ι → CompanionAlgebra f} {u : CompanionAlgebra f}
 
-theorem IsChartCover.weightedProductCoefficient_eq_sum (h : IsChartCover Z φ) (w : ι → ℕ) (z : ι → Reduction2 f) (k : ℕ) :
+theorem IsGaloisEmbedding2.weightedProductCoefficient_eq_sum (h : IsGaloisEmbedding2 Z φ) (w : ι → ℕ) (z : ι → CompanionAlgebra f) (k : ℕ) :
     (weightedProductCoefficient Z w z k : AlgebraicClosureRat) = ∑ j : Z → ι with ∑ r, w (j r) = k, ∏ r : Z,
       φ (quadratic_packing_normal_form r (z (j r))) := by
   have : IsGalois ℚ AlgebraicClosureRat := {}
@@ -130,13 +130,13 @@ theorem IsChartCover.weightedProductCoefficient_eq_sum (h : IsChartCover Z φ) (
         simp only [mem_filter, mem_univ, true_and, ← π.symm.sum_comp fun r => w (j r)]
         rfl) fun j _ => Fintype.prod_equiv π _ _ fun r => by simp [π]
   have : (∑ j : Z → ι with ∑ r, w (j r) = k, ∏ r : Z, quadratic_packing_normal_form r (z (j r))) = algebraMap ℚ
-    (Reduction2 f) q :=
+    (CompanionAlgebra f) q :=
     h.injective (by simp only [map_sum, map_prod, ← e, RingHom.map_rat_algebraMap])
   rw [weightedProductCoefficient, this, ← e]
   exact congrArg Rat.cast (Matrix.algebraMap_matrix_apply.trans (ite_eq_left rfl))
 
-theorem IsChartCover.padic_sup_weighted_coeff_eq_prod (h : IsChartCover Z φ) (hw : Function.Injective w) (z : ι →
-    Reduction2 f) {N p : ℕ}
+theorem IsGaloisEmbedding2.sup_norm_weightedProductCoefficient (h : IsGaloisEmbedding2 Z φ) (hw : Function.Injective w) (z : ι →
+    CompanionAlgebra f) {N p : ℕ}
     (hN : ∀ i, w i ≤ N) [Fact p.Prime] (e : AlgebraicClosureRat →+* PadicAlgCl p) :
     ((range (#Z * N + 1)).sup fun k => ‖(weightedProductCoefficient Z w z k : PadicAlgCl p)‖₊) =
       ∏ r : Z, univ.sup fun i => ‖e (φ (quadratic_packing_normal_form r (z i)))‖₊ := by
@@ -159,7 +159,7 @@ theorem prod_sup_option_le_iff {ρ : Type} [Fintype ρ] {c : ρ → Option ι �
   · rintro (_ | j) -
     exacts [(k r).elim fun j o => o.2.trans (le r j), le r j]
 
-theorem IsChartCover.encoding_iff (h : IsChartCover Z φ) (hw : Function.Injective w) :
+theorem IsGaloisEmbedding2.importedBelow_iff_normDominated (h : IsGaloisEmbedding2 Z φ) (hw : Function.Injective w) :
     ImportedBelow Z w z u ↔ IsNormDominatedAwayFrom 1 (φ u) (Set.range fun i => φ (z i)) := by
   have := AlgebraicClosure.isAlgebraic ℚ
   have place (p : ℕ) [Fact p.Prime] : AlgebraicClosureRat →+* PadicAlgCl p :=
@@ -169,9 +169,9 @@ theorem IsChartCover.encoding_iff (h : IsChartCover Z φ) (hw : Function.Injecti
   have le (i) : w i ≤ univ.sup w := Finset.le_sup (mem_univ i)
   choose γ hγ using fun r : Z => (h.extend r r.2).2
   have key {i} (z₀ : z i ≠ 0) (p : ℕ) [Fact p.Prime] (e : AlgebraicClosureRat →+* PadicAlgCl p) :=
-    (congrArg₂ LE.le (h.padic_sup_weighted_coeff_eq_prod hw'
+    (congrArg₂ LE.le (h.sup_norm_weightedProductCoefficient hw'
     (fun o => o.elim u z) (N := univ.sup w + 1) (by rintro (_ | i) <;> simp [le]) e)
-      (h.padic_sup_weighted_coeff_eq_prod hw z (fun i => Nat.le_succ_of_le (le i)) e)).to_iff.trans
+      (h.sup_norm_weightedProductCoefficient hw z (fun i => Nat.le_succ_of_le (le i)) e)).to_iff.trans
         (prod_sup_option_le_iff (i := i)
         fun r => by simpa [← hγ, map_eq_zero_iff φ h.injective] using z₀)
   unfold ImportedBelow
@@ -186,4 +186,4 @@ theorem IsChartCover.encoding_iff (h : IsChartCover Z φ) (hw : Function.Injecti
     obtain ⟨_, ⟨j, rfl⟩, o⟩ := d p ((place p).comp (γ r)) (by simp)
     exact ⟨j, by simpa [← hγ, ← NNReal.coe_le_coe] using o⟩
 
-end PeriodLatticeRealization.PeriodEncodingEnumeration
+end Reduction24.PeriodEncodingEnumeration

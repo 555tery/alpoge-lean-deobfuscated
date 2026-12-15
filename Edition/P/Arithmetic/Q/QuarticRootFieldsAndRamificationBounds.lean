@@ -10,7 +10,7 @@ public import P.Arithmetic.Q.QuarticRootDifferenceHeightReductions
 
 noncomputable section
 
-namespace ArithmeticCore.ExceptionalCubicIntegralPointBound
+namespace ArithmeticCore.Heights6
 
 open StatementData ArithmeticCore.UniformDegreeBound2 IsDedekindDomain NumberField Real Module Height
 
@@ -28,4 +28,4 @@ def QuarticRootFieldExistence : Prop :=
 
 def QuarticRootFieldReduction : Prop := QuarticDifferenceIdentities → QuarticRootFieldExistence
 
-end ArithmeticCore.ExceptionalCubicIntegralPointBound
+end ArithmeticCore.Heights6

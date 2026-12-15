@@ -31,8 +31,8 @@ private theorem exists_local_indicator_in_ideal {F L : Type} [Field F] [NumberFi
     rintro (h | h)
     · exact hIP h
     · rw [hK] at h
-      obtain ⟨Q, hLogQ, hQP⟩ := (Ideal.IsPrime.prod_le inferInstance).mp h
-      obtain ⟨hQ, hNeZeroQ⟩ := (hMemT Q).mp hLogQ
+      obtain ⟨Q, hQMem19, hQP⟩ := (Ideal.IsPrime.prod_le inferInstance).mp h
+      obtain ⟨hQ, hNeZeroQ⟩ := (hMemT Q).mp hQMem19
       have : Q.IsPrime := hQ.1
       have hQNeBot : Q ≠ ⊥ := by
         rintro rfl
@@ -53,9 +53,9 @@ private theorem exists_local_indicator_in_ideal {F L : Type} [Field F] [NumberFi
     rw [hLt]
     exact neg_mem hy
   · intro Q hQ hPowNonnegQ hQP
-    have hLogQ : Q ∈ T := (hMemT Q).mpr ⟨⟨hQ, ⟨hPowNonnegQ.symm⟩⟩, hQP⟩
+    have hQMem19 : Q ∈ T := (hMemT Q).mpr ⟨⟨hQ, ⟨hPowNonnegQ.symm⟩⟩, hQP⟩
     rw [hK] at hz
-    exact Ideal.le_of_dvd (Finset.dvd_prod_of_mem _ hLogQ)
+    exact Ideal.le_of_dvd (Finset.dvd_prod_of_mem _ hQMem19)
       (Ideal.mul_le_right (I := I) (J := ∏ Q ∈ T, Q ^ m) hz)
 
 theorem different_exponent_bound : differentExponentBound := by

@@ -11,7 +11,7 @@ import P.AdditionalResults.M.MultihomogeneousPolynomialEval
 import P.AdditionalResults.A.AnalyticProjectiveDependence
 import P.AdditionalResults.A.AnalyticityFromComplexLineDerivatives
 
-namespace flagWeightsSatisfy
+namespace Torsion5
 
 open CategoryTheory AlgebraicGeometry Limits MvPolynomial AbelianVarietyArithmetic Hypotheses
 variable {E E' : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
@@ -36,7 +36,7 @@ theorem discrete_topology_lattice (h : ThetaCoordinateProperties e Λ f) : Discr
   have d' := (d.const_smul (f 0 i)).sub ((hasFDerivAt_pi'.1 d i).smul_const (f 0))
   obtain ⟨K, -, hK⟩ := LinearMap.exists_antilipschitzWith (f 0 i • fderiv ℂ f 0 -
     ((ContinuousLinearMap.proj i).comp (fderiv ℂ f 0)).smulRight (f 0) : E →L[ℂ] ι → ℂ).toLinearMap
-      (LinearMap.ker_eq_bot'.2 fun t ht => h.theta_tangent_eq_zero_of_proportional 0 t (fderiv ℂ f 0 t i / f 0 i) (by
+      (LinearMap.ker_eq_bot'.2 fun t ht => h.hFderivInj 0 t (fderiv ℂ f 0 t i / f 0 i) (by
         have : f 0 i • fderiv ℂ f 0 t = fderiv ℂ f 0 t i • f 0 := sub_eq_zero.1 ht
         rw [div_eq_inv_mul, mul_smul, ← this, inv_smul_smul₀ hi]))
   have := eventually_nhdsWithin_iff.1 (d'.eventually_ne (c := 0) ⟨K, hK⟩)
@@ -62,11 +62,11 @@ theorem ThetaCoordinateProperties.exists_standard_lattice_form (h : ThetaCoordin
     obtain ⟨C, c1, c2⟩ := h.hCompact2
     obtain ⟨R, hR⟩ := c1.exists_bound_of_continuousOn φ.continuous_of_finiteDimensional.continuousOn
     obtain ⟨v, hWitness⟩ := DFunLike.ne_iff.1 p0
-    obtain ⟨w, hWidthBound, two_mul_dist_le_of_geodesics⟩ := c2 (((R + 1) / φ v) • v)
+    obtain ⟨w, hMem115, hNotMemRange⟩ := c2 (((R + 1) / φ v) • v)
     have : φ (((R + 1) / φ v) • v - w) = 0 :=
-      p1.le (Submodule.mem_map_of_mem (Submodule.subset_span two_mul_dist_le_of_geodesics))
+      p1.le (Submodule.mem_map_of_mem (Submodule.subset_span hNotMemRange))
     rw [map_sub, map_smul, smul_eq_mul, div_mul_cancel₀ _ hWitness, sub_eq_zero] at this
-    have := (le_abs_self _).trans (hR w hWidthBound)
+    have := (le_abs_self _).trans (hR w hMem115)
     linarith⟩
   let b := (Module.Free.chooseBasis ℤ L).ofZLatticeBasis ℝ L
   refine ⟨b.reindex (Fintype.equivFinOfCardEq ((Module.finrank_eq_card_basis b).symm.trans
@@ -81,11 +81,11 @@ theorem ThetaCoordinateProperties.dense_torsion (h : ThetaCoordinateProperties e
   refine fun z => Metric.mem_closure_iff.2 fun ε hε => ?_
   obtain ⟨n, hn⟩ := exists_nat_gt (max 0 (R / ε))
   have n0 : (0 : ℝ) < n := (le_max_left _ _).trans_lt hn
-  obtain ⟨w, hWidthBound, two_mul_dist_le_of_geodesics⟩ := c2 (n • z)
+  obtain ⟨w, hMem115, hNotMemRange⟩ := c2 (n • z)
   refine ⟨z - (n : ℝ)⁻¹ • w, ⟨n, by exact_mod_cast n0.ne', ?_⟩, ?_⟩
   · rwa [smul_sub, ← Nat.cast_smul_eq_nsmul ℝ n (_ • w), smul_inv_smul₀ n0.ne']
   · rw [dist_self_sub_right, norm_smul, norm_inv, Real.norm_natCast, inv_mul_lt_iff₀ n0]
-    exact (hR w hWidthBound).trans_lt ((div_lt_iff₀ hε).1 ((le_max_right _ _).trans_lt hn))
+    exact (hR w hMem115).trans_lt ((div_lt_iff₀ hε).1 ((le_max_right _ _).trans_lt hn))
 
 theorem ThetaCoordinateProperties.additionLawsExistIff (h : ThetaCoordinateProperties e Λ f) (h' : ThetaCoordinateProperties e Λ' f') {J : Type} [Fintype J]
     (T : (J → E) →L[ℂ] E') (hT : ∀ z, (∀ j, z j ∈ Λ) → T z ∈ Λ') :
@@ -95,14 +95,14 @@ theorem ThetaCoordinateProperties.additionLawsExistIff (h : ThetaCoordinatePrope
   have R := multihomogeneous_law_of_analytic (U := Set.univ) (ι := fun _ : J => ι) (g := fun j (z : J → E) => f (z j))
     (f := fun z => f' (T z)) ⟨isOpen_univ, isPreconnected_univ, a1, fun u _ j => h.ne _, by
       obtain ⟨C, c1, c2⟩ := h.hCompact2
-      choose w hWidthBound two_mul_dist_le_of_geodesics using c2
+      choose w hMem115 hNotMemRange using c2
       exact ⟨_, isCompact_univ_pi fun _ => c1, Set.subset_univ _, fun u _ =>
-        ⟨fun j => w (u j), fun j _ => hWidthBound _, fun j => (h.inj _ _).2 (two_mul_dist_le_of_geodesics _)⟩⟩, fun u _ t k => by
+        ⟨fun j => w (u j), fun j _ => hMem115 _, fun j => (h.inj _ _).2 (hNotMemRange _)⟩⟩, fun u _ t k => by
       funext j
       obtain ⟨c, hc⟩ := k j
       rw [show fderiv ℂ (fun z : J → E => f (z j)) u = _ from
         ((h.diff (u j)).hasFDerivAt.comp u (hasFDerivAt_apply j u)).fderiv] at hc
-      exact h.theta_tangent_eq_zero_of_proportional _ _ c hc⟩
+      exact h.hFderivInj _ _ c hc⟩
     (fun u _ u' _ k N hN => by
       have : Tendsto (fun w => w + (u - u')) (𝓝 u') (𝓝 u) :=
         Continuous.tendsto' (by fun_prop) _ _ (by simp)
@@ -113,13 +113,13 @@ theorem ThetaCoordinateProperties.additionLawsExistIff (h : ThetaCoordinatePrope
       rw [← map_sub]
       exact hT _ fun j => (h.inj _ _).1 (k j))
   intro a₀
-  obtain ⟨p, d, p1, p2, hStep16⟩ := R ⟨a₀, trivial⟩
-  obtain ⟨B, l, π, l1, routing_lower_bound, routing_index_count_le_two_pow_T, routing_cost_le_q_mul_overflow⟩ := exists_coefficient_projections (σ := Σ _ : J, ι) e
+  obtain ⟨p, d, p1, p2, hSurj20⟩ := R ⟨a₀, trivial⟩
+  obtain ⟨B, l, π, l1, routing_lower_bound, hSlot5, hDecomp42⟩ := exists_coefficient_projections (σ := Σ _ : J, ι) e
   obtain ⟨k₀, h₀⟩ := Function.ne_iff.1 p2
-  obtain ⟨b, hb⟩ := not_forall.1 (mt (routing_cost_le_q_mul_overflow (p k₀) _) h₀)
-  have hFirstProduct : ∀ k, IsWeightedHomogeneous (fun s : Σ _ : J, ι => Finsupp.single s.1 1) (π b (p k)) d :=
+  obtain ⟨b, hb⟩ := not_forall.1 (mt (hDecomp42 (p k₀) _) h₀)
+  have hHomogeneous15 : ∀ k, IsWeightedHomogeneous (fun s : Σ _ : J, ι => Finsupp.single s.1 1) (π b (p k)) d :=
     fun k m hm => p1 k fun c => hm (by rw [routing_lower_bound, c, map_zero])
-  refine ⟨fun k => π b (p k), d, hFirstProduct, Function.ne_iff.2 ⟨k₀, hb⟩, fun a => ?_⟩
+  refine ⟨fun k => π b (p k), d, hHomogeneous15, Function.ne_iff.2 ⟨k₀, hb⟩, fun a => ?_⟩
   have key : ∀ k k', eval₂ e (fun s => f (a s.1) s.2) (π b (p k)) * f' (T a) k' =
       eval₂ e (fun s => f (a s.1) s.2) (π b (p k')) * f' (T a) k := fun k k' => by
     have c1 : ∀ s : Σ _ : J, ι, Continuous fun a : J → E => f (a s.1) s.2 := fun s =>
@@ -136,7 +136,7 @@ theorem ThetaCoordinateProperties.additionLawsExistIff (h : ThetaCoordinatePrope
       obtain ⟨m, hm⟩ := Finset.dvd_prod_of_mem n (Finset.mem_univ j)
       rw [hm, mul_comm, Pi.smul_apply, mul_smul]
       exact Λ.nsmul_mem (hn j) m)
-    obtain ⟨r, hr⟩ := hStep16 ⟨a, trivial⟩
+    obtain ⟨r, hr⟩ := hSurj20 ⟨a, trivial⟩
     have c0 := fun j => scalar_ne_zero_of_eq_smul h (hx j)
     obtain ⟨t, t0, ht⟩ := exists_nonzero_scale_multihomogeneous (ι := fun _ => ι) (RingHom.id ℂ) c0 d
     obtain ⟨t', -, ht'⟩ := exists_nonzero_scale_multihomogeneous (ι := fun _ => ι) e c0 d
@@ -148,12 +148,12 @@ theorem ThetaCoordinateProperties.additionLawsExistIff (h : ThetaCoordinatePrope
     have e2 : e (y k') * eval (fun s => e (x s.1 s.2)) (p k) =
         e (y k) * eval (fun s => e (x s.1 s.2)) (p k') :=
       mul_left_cancel₀ t0 (by linear_combination e (y k') * e1 k - e (y k) * e1 k')
-    have e3 := congrArg (fun z => e (l b z)) e2
-    simp only [l1, ← routing_index_count_le_two_pow_T, map_mul] at e3
+    have hCoordEq19 := congrArg (fun z => e (l b z)) e2
+    simp only [l1, ← hSlot5, map_mul] at hCoordEq19
     simp only [Pi.mul_apply, hx, hy, Pi.smul_apply, smul_eq_mul]
-    rw [ht' _ _ (hFirstProduct k), ht' _ _ (hFirstProduct k'), eval_commutes_with_ring_hom e fun s : Σ _ : J, ι => x s.1 s.2,
+    rw [ht' _ _ (hHomogeneous15 k), ht' _ _ (hHomogeneous15 k'), eval_commutes_with_ring_hom e fun s : Σ _ : J, ι => x s.1 s.2,
       eval_commutes_with_ring_hom e fun s : Σ _ : J, ι => x s.1 s.2]
-    linear_combination t' * c' * e3
+    linear_combination t' * c' * hCoordEq19
   obtain ⟨k', hk⟩ := Function.ne_iff.1 (h'.ne (T a))
   exact ⟨eval₂ e (fun s => f (a s.1) s.2) (π b (p k')) / f' (T a) k', funext fun k => by
     rw [Pi.smul_apply, smul_eq_mul, div_mul_eq_mul_div, ← key, mul_div_cancel_right₀ _ hk]⟩
@@ -162,15 +162,15 @@ theorem ThetaCoordinateProperties.preserves_algebraic_coords (h : ThetaCoordinat
     (T : (J → E) →L[ℂ] E') (hT : ∀ z, (∀ j, z j ∈ Λ) → T z ∈ Λ') {z : J → E}
     (hz : ∀ j, ∃ (c : ℂ) (y : ι → AlgNumbers), f (z j) = c • fun i => e (y i)) :
     ∃ (c : ℂ) (y : κ → AlgNumbers), f' (T z) = c • fun i => e (y i) := by
-  obtain ⟨p, d, p1, p2, c', hStep16⟩ := (h.additionLawsExistIff h' T hT z).imp fun _ k => k.imp fun _ k =>
+  obtain ⟨p, d, p1, p2, c', hSurj20⟩ := (h.additionLawsExistIff h' T hT z).imp fun _ k => k.imp fun _ k =>
     And.intro k.1 (And.intro k.2.1 (k.2.2 z))
   choose c x hx using hz
   obtain ⟨t, -, ht⟩ := exists_nonzero_scale_multihomogeneous (ι := fun _ => ι) e (fun j => scalar_ne_zero_of_eq_smul h (hx j)) d
   have c0 : c' ≠ 0 := by
     rintro rfl
-    exact p2 (hStep16.trans (zero_smul _ _))
+    exact p2 (hSurj20.trans (zero_smul _ _))
   refine ⟨c'⁻¹ * t, fun k => eval (fun s => x s.1 s.2) (p k), funext fun k => ?_⟩
-  have := congrFun hStep16 k
+  have := congrFun hSurj20 k
   simp only [hx, Pi.smul_apply, smul_eq_mul] at this
   rw [ht _ _ (p1 k), eval_commutes_with_ring_hom e fun s : Σ _ : J, ι => x s.1 s.2] at this
   rw [Pi.smul_apply, smul_eq_mul, mul_assoc, this, inv_mul_cancel_left₀ c0]
@@ -181,15 +181,15 @@ theorem ThetaCoordinateProperties.closure_subset2 (h : ThetaCoordinateProperties
   have C : Cone Set.univ f := ⟨isOpen_univ, isPreconnected_univ, hAnalytic2 h, fun u _ => h.ne u, by
     obtain ⟨C, c1, c2⟩ := h.hCompact2
     exact ⟨C, c1, Set.subset_univ _, fun u _ => (c2 u).imp fun w k => ⟨k.1, (h.inj _ _).2 k.2⟩⟩,
-    fun u _ => h.theta_tangent_eq_zero_of_proportional u⟩
-  obtain ⟨B, l, π, -, routing_lower_bound, routing_index_count_le_two_pow_T, routing_cost_le_q_mul_overflow⟩ := exists_coefficient_projections (σ := ι) e
+    fun u _ => h.hFderivInj u⟩
+  obtain ⟨B, l, π, -, routing_lower_bound, hSlot5, hDecomp42⟩ := exists_coefficient_projections (σ := ι) e
   refine (C.exists_defining_polynomials hy fun P hP => ?_).imp fun _ k => k.2
   rw [← sum_homogeneousComponent P, map_sum]
-  refine Finset.sum_eq_zero fun d hd => routing_cost_le_q_mul_overflow _ _ fun b => ?_
+  refine Finset.sum_eq_zero fun d hd => hDecomp42 _ _ fun b => ?_
   have q0 := homogeneousComponent_isHomogeneous d P
-  have hFirstProduct : (π b (homogeneousComponent d P)).IsHomogeneous d :=
+  have hHomogeneous15 : (π b (homogeneousComponent d P)).IsHomogeneous d :=
     fun m hm => q0 fun c => hm (by rw [routing_lower_bound, c, map_zero])
-  refine k _ d hFirstProduct fun z => congrFun ((continuous_level_four_map e (fun i => (continuous_apply i).comp
+  refine k _ d hHomogeneous15 fun z => congrFun ((continuous_level_four_map e (fun i => (continuous_apply i).comp
     h.diff.continuous) _).ext_on h.dense_torsion continuous_const fun z ⟨n, n0, hn⟩ => ?_) z
   obtain ⟨c, x, hx⟩ := h.alg z n n0 hn
   have : ∑ i ∈ Finset.range (P.totalDegree + 1),
@@ -205,9 +205,9 @@ theorem ThetaCoordinateProperties.closure_subset2 (h : ThetaCoordinateProperties
     Polynomial.coeff_zero] at e1
   have e2 := eval2_smul_of_homogeneous2 (RingHom.id ℂ) c (fun i => e (x i)) q0
   rw [← hx] at e2
-  have e3 : eval (fun i => e (x i)) (homogeneousComponent d P) = 0 :=
+  have hCoordEq19 : eval (fun i => e (x i)) (homogeneousComponent d P) = 0 :=
     (mul_eq_zero.1 (e2.symm.trans e1)).resolve_left (pow_ne_zero _ (scalar_ne_zero_of_eq_smul h hx))
   change eval₂ e (f z) _ = 0
-  rw [hx, eval2_smul_of_homogeneous2 e c _ hFirstProduct, eval_commutes_with_ring_hom, routing_index_count_le_two_pow_T, e3, map_zero, map_zero, mul_zero]
+  rw [hx, eval2_smul_of_homogeneous2 e c _ hHomogeneous15, eval_commutes_with_ring_hom, hSlot5, hCoordEq19, map_zero, map_zero, mul_zero]
 
-end flagWeightsSatisfy
+end Torsion5

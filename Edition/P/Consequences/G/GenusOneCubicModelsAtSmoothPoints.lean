@@ -11,7 +11,8 @@ public import P.Consequences.C.CubicRelationsFromBoundedFractions
 
 noncomputable section
 namespace ArithmeticResults.IntegralPointCounting.QuotientClosure
-open Polynomial IntermediateField ArithmeticResults.Curves2 ArithmeticResults.IntegralPointCounting ArithmeticResults.IntegralPointCounting.CubicModelReduction
+open Polynomial IntermediateField ArithmeticResults.Curves2 ArithmeticResults.IntegralPointCounting
+    ArithmeticResults.IntegralPointCounting.CubicModelReduction
 
 namespace GenusOneCubicPresentation
 
@@ -21,7 +22,8 @@ theorem fraction_eval_map_rat {L : Type} [Field L] [Algebra ℚ L] (A : ℚ[X][X
   rw [← eq_ratCast (algebraMap ℚ L) a, ← eq_ratCast (algebraMap ℚ L) b, evalEval_map_mapRingHom, eval_map, eval₂_at_apply,
     map_div₀]
 
-theorem exists_pole_space_of_genus_one (poleSubmodule : SinglePoleDimensionBound) {K : Type} [Field K] [Algebra ℚ K] {P : ℚ[X][X]} {x y : K}
+theorem exists_pole_space_of_genus_one (poleSubmodule : SinglePoleDimensionBound) {K : Type} [Field K]
+    [Algebra ℚ K] {P : ℚ[X][X]} {x y : K}
     {x₀ y₀ : ℚ} {ι : K →ₐ[ℚ] LaurentSeries ℚ} (hP : P.Monic) (hm : importedIsModel P x y) (h0 : P.evalEval x₀ y₀ = 0)
     (h1 : (derivative P).evalEval x₀ y₀ ≠ 0) (hK : IsCurveFunctionField ℚ K) (hb : IsLaurentBranch ι x y x₀ y₀)
     (hg : genus2 ℚ K = 1) (j : ℕ) : ∃ V : Submodule ℚ K, j ≤ Module.finrank ℚ V ∧ ∀ f ∈ V, HasBoundedSinglePole ι j f := by
@@ -31,7 +33,8 @@ theorem exists_pole_space_of_genus_one (poleSubmodule : SinglePoleDimensionBound
 end GenusOneCubicPresentation
 
 open GenusOneCubicPresentation in
-theorem genusOneCubicPresentation_of_reductions (branch : LaurentBranchExistence) (poleSubmodule : SinglePoleDimensionBound) (genus_le_one_dichotomy : RationalOrCubicModel)
+theorem genusOneCubicPresentation_of_reductions (branch : LaurentBranchExistence) (poleSubmodule :
+    SinglePoleDimensionBound) (genus_le_one_dichotomy : RationalOrCubicModel)
     (fraction : BoundedFractionRepresentation) (line : SimpleGeneratorImpliesGenusZero) : GenusOneCubicPresentation := by
   intro K _ _ P x y x₀ y₀ n J T hP hm hg hdeg h0 h1 hT
   obtain ⟨hK, ι, hb⟩ := branch K P x y x₀ y₀ hP hm h0 h1

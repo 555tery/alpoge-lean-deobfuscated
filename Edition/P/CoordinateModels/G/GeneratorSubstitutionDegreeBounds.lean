@@ -33,7 +33,8 @@ theorem pow_mem_coeffSpan (h : IsWittExponential p T) {x : A} {w : ι → ℕ} (
   | zero => simpa using one_mem_coeffSpan_zero h
   | succ s ih => rw [pow_succ, succ_nsmul]; exact h.mul_mem2 K ih hx
 
-theorem gen_monomial_mem_coeffSpan (h : IsWittExponential p T) (hν : ∀ l i, ν l i ∈ coeffSpan p K T (Pi.single l (p ^ i))) (a : WittMultiIndex dep) :
+theorem gen_monomial_mem_coeffSpan (h : IsWittExponential p T) (hν : ∀ l i, ν l i ∈ coeffSpan p K T (Pi.single l (p ^ i)))
+    (a : WittMultiIndex dep) :
     gen dep K ν (monomial a 1) ∈ coeffSpan p K T (reversedSlotDegree p a) := by
   induction a using Finsupp.induction_linear with
   | zero =>
@@ -47,7 +48,8 @@ theorem gen_monomial_mem_coeffSpan (h : IsWittExponential p T) (hν : ∀ l i, �
     exact pow_mem_coeffSpan h (hν _ _) s
 
 variable (p K dep ν) in
-def hom (w : ι → ℕ) : Submodule K A := (restrictSupport K {a : WittMultiIndex dep | reversedSlotDegree p a = w}).map (gen dep K ν).toLinearMap
+def hom (w : ι → ℕ) : Submodule K A := (restrictSupport K {a : WittMultiIndex dep | reversedSlotDegree p a =
+    w}).map (gen dep K ν).toLinearMap
 
 omit [Fact p.Prime] [Fintype ι] in
 theorem gen_monomial_mem_hom (a : WittMultiIndex dep) : gen dep K ν (monomial a 1) ∈ hom p dep K ν (reversedSlotDegree p a) :=
@@ -65,7 +67,8 @@ theorem mul_mem_hom_add {w w' : ι → ℕ} {x y : A} (hx : x ∈ hom p dep K ν
   obtain ⟨R, hR, rfl⟩ := hy
   refine ⟨Q * R, fun a ha => ?_, map_mul (gen dep K ν) Q R⟩
   obtain ⟨b, hb, b', hb', rfl⟩ := exists_add_of_mem_mul_support ha
-  rw [Set.mem_ofPred_eq, reversedSlotDegree_add, show reversedSlotDegree p b = w from hQ hb, show reversedSlotDegree p b' = w' from hR hb']
+  rw [Set.mem_ofPred_eq, reversedSlotDegree_add, show reversedSlotDegree p b = w from hQ hb,
+      show reversedSlotDegree p b' = w' from hR hb']
 
 omit [Fact p.Prime] [Fintype ι] in
 theorem pow_mem_hom_single (hν : ∀ l i, dep l ≤ i → ν l i = 0) (l : ι) (i s : ℕ) :
@@ -93,7 +96,8 @@ theorem weightedCoeffBound_one : weightedCoeffBound p K ν (1 : CoordPolynomial 
   · exact Submodule.zero_mem _
 
 omit [Fact p.Prime] [Fintype ι] in
-theorem weightedCoeffBound.mul {P R : CoordPolynomial A dep} (hP : weightedCoeffBound p K ν P) (hR : weightedCoeffBound p K ν R) : weightedCoeffBound p K ν (P * R) := by
+theorem weightedCoeffBound.mul {P R : CoordPolynomial A dep} (hP : weightedCoeffBound p K ν P) (hR :
+    weightedCoeffBound p K ν R) : weightedCoeffBound p K ν (P * R) := by
   intro I
   rw [coeff_mul]
   refine Submodule.sum_mem _ fun q hq => ?_
@@ -171,7 +175,8 @@ theorem gen_productPoly_eq_ev [CharP K p] (hc : c 0 = 1) (hν : ∀ l i, dep l �
   · exact Subsingleton.elim _ _
   have : CharP A p := charP_of_injective_algebraMap (algebraMap K A).injective p
   simp only [map_prod, ev_integerPoint_selector]
-  rw [← prod_index_eq_prod_range (fun l i => wittCharacterSeries c (dep l) (integerWittPoint p A z l) (ν l i)) (fun l i hi => by rw [hν l i hi, truncExp_apply_zero hc]) hM,
+  rw [← prod_index_eq_prod_range (fun l i => wittCharacterSeries c (dep l) (integerWittPoint p A z l) (ν l i))
+      (fun l i hi => by rw [hν l i hi, truncExp_apply_zero hc]) hM,
     integerCharacterPolynomial, map_prod]
   refine Finset.prod_congr rfl fun β _ => (map_witt_character_series c _ (gen dep K ν : CoordPolynomial K dep →+* A) _ _).trans ?_
   rw [RingHom.coe_coe, gen_X, ← CoordinateFamily.map_integer_family (gen dep K ν : CoordPolynomial K dep →+* A)]

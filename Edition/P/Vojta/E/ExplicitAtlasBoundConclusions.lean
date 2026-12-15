@@ -39,21 +39,33 @@ open ArithmeticCore.Complete2 (boundedDegreeLocalHeightBound boundedDegreeProxim
 
 theorem tangent_minor_assembly_inputs : TangentMinorAssemblyInputs :=
   ⟨coordinate_relation_or_point_bound, assemble_tangent_minor_place_sum, logHeight_aeval_rat_le, locally_realizable_of_surjective,
-    nonexceptional_lift_exists, row_denominator_bound, triangular_elimination_exists, assemble_specialization_denominator, exceptional_or_place_sum_bound, assemble_iterated_exceptional_bound, place_sum_linear_bound, tower_bound_of_rank_descent_growth,
+    nonexceptional_lift_exists, row_denominator_bound, triangular_elimination_exists, assemble_specialization_denominator,
+        exceptional_or_place_sum_bound, assemble_iterated_exceptional_bound, place_sum_linear_bound,
+        tower_bound_of_rank_descent_growth,
     assemble_final_tangent_minor_bound, exceptional_case_split_assembly, unit_equation_height_bound⟩
 
 theorem atlas_arithmetic_assembly_inputs : AtlasArithmeticAssemblyInputs :=
-  ⟨transfer_log_jacobian_estimates, germ_local_membership_of_integrality, alg_of_size_finite_card_le2, dual_basis_iterated_weight_bound, assemble_constraint_reduction, local_place_bounds_of_reduction, assemble_log_jacobian_witness,
-    assemble_parameter_height_bound, variety_point_local_realization, atlas_local_integrality, assemble_atlas_frame_transfer, assemble_genus_place_bound, assemble_atlas_tower_bounds⟩
+  ⟨transfer_log_jacobian_estimates, germ_local_membership_of_integrality, alg_of_size_finite_card_le2,
+      dual_basis_iterated_weight_bound, assemble_constraint_reduction, local_place_bounds_of_reduction,
+      assemble_log_jacobian_witness,
+    assemble_parameter_height_bound, variety_point_local_realization, atlas_local_integrality,
+        assemble_atlas_frame_transfer, assemble_genus_place_bound, assemble_atlas_tower_bounds⟩
 
-theorem explicit_tangent_minor_estimate : ExplicitTangentMinorEstimate := assemble_explicit_tangent_minor jump_iterate_property bounded_parameter_data tangent_minor_assembly_inputs
+theorem explicit_tangent_minor_estimate : ExplicitTangentMinorEstimate :=
+    assemble_explicit_tangent_minor jump_iterate_property bounded_parameter_data tangent_minor_assembly_inputs
 
-theorem explicit_tangent_and_radical_bounds : ExplicitTangentAndRadicalBounds := assemble_tangent_and_radical_bounds jump_iterate_property bounded_parameter_data tangent_minor_assembly_inputs
+theorem explicit_tangent_and_radical_bounds : ExplicitTangentAndRadicalBounds :=
+    assemble_tangent_and_radical_bounds jump_iterate_property bounded_parameter_data tangent_minor_assembly_inputs
 
-theorem explicit_atlas_place_bound : ExplicitAtlasPlaceBound := (assemble_explicit_atlas_bounds jump_iterate_property bounded_parameter_data absolute_value_and_basis_data atlas_arithmetic_assembly_inputs explicit_tangent_minor_estimate).1
+theorem explicit_atlas_place_bound : ExplicitAtlasPlaceBound :=
+    (assemble_explicit_atlas_bounds jump_iterate_property bounded_parameter_data absolute_value_and_basis_data
+    atlas_arithmetic_assembly_inputs explicit_tangent_minor_estimate).1
 
-theorem explicit_atlas_and_small_point_bounds : positivity_explicit2 := (assemble_explicit_atlas_bounds jump_iterate_property bounded_parameter_data absolute_value_and_basis_data atlas_arithmetic_assembly_inputs explicit_tangent_minor_estimate).2
+theorem explicit_atlas_and_small_point_bounds : positivity_explicit2 :=
+    (assemble_explicit_atlas_bounds jump_iterate_property bounded_parameter_data absolute_value_and_basis_data
+    atlas_arithmetic_assembly_inputs explicit_tangent_minor_estimate).2
 
-theorem bounded_degree_height_conclusions : boundedDegreeLocalHeightBound ∧ boundedDegreeProximityBound ∧ boundedDegreeTruncatedCountBound := three_conclusions_of_atlas_data explicit_atlas_and_small_point_bounds
+theorem bounded_degree_height_conclusions : boundedDegreeLocalHeightBound ∧ boundedDegreeProximityBound ∧
+    boundedDegreeTruncatedCountBound := three_conclusions_of_atlas_data explicit_atlas_and_small_point_bounds
 
 end ArithmeticCore.V.AtlasAssembly

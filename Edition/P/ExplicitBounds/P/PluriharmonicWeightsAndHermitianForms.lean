@@ -276,7 +276,7 @@ end ArithBounds.ThetaUniformization
 end
 
 section
-open ArithBounds.AbelianVariety2 ArithBounds.importedTwoVarietyStatement ArithBounds.CoordinateBoundParameters
+open ArithBounds.AbelianVariety2 ArithBounds.Embedding6 ArithBounds.CoordinateBoundParameters
 namespace ArithBounds.ThetaUniformization
 
 open CategoryTheory AlgebraicGeometry Matrix Filter Topology
@@ -318,15 +318,15 @@ theorem pluriharmonic_weight_difference {φ} (h : IsPeriodicChartSystem Λ R) (m
     {W q W' q' l z} (a : R W q) (a' : R W' q')
     (hl : l ∈ Λ) (hz : z ∈ W) (hz' : z + l ∈ W') :
     IsPluriharmonicAt (fun y => φ W' q' (y + l) - φ W q y) z := by
-  have b := h.remaining_condition l hl _ _ a'
+  have b := h.hPeriodic18 l hl _ _ a'
   obtain ⟨c, c1, c2⟩ := h.rel _ _ _ _ a b
   obtain ⟨d, d1, d2⟩ := h.rel _ _ _ _ b a
   rw [Set.inter_comm] at d1 d2
-  have o := (h.holomorphic _ _ a).1.inter (h.holomorphic _ _ b).1
+  have o := (h.hTranslate6 _ _ a).1.inter (h.hTranslate6 _ _ b).1
   have k : ∀ y ∈ W ∩ (· + l) ⁻¹' W', c y ≠ 0 ∧ φ W' q' (y + l) - φ W q y = Real.log ‖c y‖ :=
     fun y hy => by
       have n := o.mem_nhds hy
-      have fr := ((h.holomorphic _ _ a).2.2 y hy.1).and_eventually n
+      have fr := ((h.hTranslate6 _ _ a).2.2 y hy.1).and_eventually n
       have t1 := (c1.continuousOn.continuousAt n).tendsto
       have e1 : d y * c y = 1 := tendsto_nhds_unique_of_frequently_eq
         ((d1.continuousOn.continuousAt n).tendsto.mul t1) tendsto_const_nhds (fr.mono fun x hx => by
@@ -336,9 +336,9 @@ theorem pluriharmonic_weight_difference {φ} (h : IsPeriodicChartSystem Λ R) (m
       have c0 := right_ne_zero_of_mul_eq_one e1
       have e2 : Real.exp (φ W q y) * ‖c y‖ = Real.exp (φ W' q' (y + l)) :=
         tendsto_nhds_unique_of_frequently_eq
-          (((m.cont _ _ a).continuousAt ((h.holomorphic _ _ a).1.mem_nhds hy.1)).tendsto.rexp.mul t1.norm)
+          (((m.cont _ _ a).continuousAt ((h.hTranslate6 _ _ a).1.mem_nhds hy.1)).tendsto.rexp.mul t1.norm)
           (ContinuousAt.comp (f := (· + l)) ((m.cont _ _ a').continuousAt
-            ((h.holomorphic _ _ a').1.mem_nhds hy.2)) (by fun_prop)).tendsto.rexp (fr.mono fun x hx => by
+            ((h.hTranslate6 _ _ a').1.mem_nhds hy.2)) (by fun_prop)).tendsto.rexp (fr.mono fun x hx => by
             have := m.rel _ _ _ _ a a' l hl x hx.2.1 hx.2.2
             rw [c2 x hx.2, norm_smul, ← mul_assoc] at this
             exact mul_right_cancel₀ (norm_ne_zero_iff.2 hx.1) this)
@@ -406,7 +406,7 @@ theorem exists_periodic_hermitian_correction {r D : ℝ} (hr : 0 < r) (hD : ∀ 
       simp only [P,
         hLeMul3 l hl]; ring), leviForm_add (p2 x y hy) a.contDiffAt2, a.leviForm_eq_zero, add_zero]
   have routing_lower_bound : ∀ v w x, leviForm (P x) x v w = leviForm (P 0) 0 v w := fun v w => by
-    choose Q hFirstProduct hSecondProduct hDeltaLe4 using fun x => exists_contDiff_compact_extension le_rfl (by
+    choose Q hHomogeneous15 hSecondProduct hDeltaLe4 using fun x => exists_contDiff_compact_extension le_rfl (by
       positivity : 0 < 4 * r) (by linarith) (p2 x)
     have fourCoordinateTensor : ∀ x, ∀ y ∈ ball x (4 * r), leviForm (P y) y v w = leviForm (Q x) y v w :=
       fun x y hy => by
@@ -417,7 +417,7 @@ theorem exists_periodic_hermitian_correction {r D : ℝ} (hr : 0 < r) (hD : ∀ 
       rw [add_zero] at a b
       exact a.trans b
     refine s2 (fun x => leviForm (P x) x v w) (continuous_iff_continuousAt.2 fun x =>
-      (continuous_leviForm2 (hFirstProduct x) v w).continuousAt.congr ((nb x (by norm_num)).mono
+      (continuous_leviForm2 (hHomogeneous15 x) v w).continuousAt.congr ((nb x (by norm_num)).mono
         fun y hy => (fourCoordinateTensor x y hy).symm)) (fun l hl x => l1 v w x l hl x (mem_ball_self (by
           positivity)))
       fun x => ?_
@@ -432,7 +432,7 @@ theorem exists_periodic_hermitian_correction {r D : ℝ} (hr : 0 < r) (hD : ∀ 
         rw [dist_eq_norm (z - t) z, sub_sub_cancel_left, norm_neg] at this
         rw [mem_ball] at hz ⊢
         linarith) v w
-    rw [add_zero, h.leviForm_convolution (hFirstProduct x) (hSecondProduct x), leviForm_add (p2 x x (mem_ball_self (by
+    rw [add_zero, h.leviForm_convolution (hHomogeneous15 x) (hSecondProduct x), leviForm_add (p2 x x (mem_ball_self (by
       positivity))) a.contDiffAt2,
       a.leviForm_eq_zero, add_zero] at b
     rw [← b]
@@ -466,15 +466,15 @@ theorem IsPeriodicChartSystem.exists_weight_hermitian_local_form (h : IsPeriodic
   obtain ⟨δ, δ0, hδ⟩ : ∃ δ > 0, ∀ x, ∃ W q, R W q ∧ ball x δ ⊆ W := by
     choose W q a b using h.ex
     obtain ⟨δ, δ0, hδ⟩ := lebesgue_number_lemma_of_metric (isCompact_closedBall 0 D)
-      (fun x => (h.holomorphic _ _ (b x)).1) fun x _ => Set.mem_iUnion.2 ⟨x, a x⟩
+      (fun x => (h.hTranslate6 _ _ (b x)).1) fun x _ => Set.mem_iUnion.2 ⟨x, a x⟩
     refine ⟨δ, δ0, fun x => ?_⟩
     obtain ⟨l, l1, routing_lower_bound⟩ := hD x
     obtain ⟨i, hi⟩ := hδ _ (mem_closedBall_zero_iff.2 routing_lower_bound)
-    exact ⟨_, _, h.remaining_condition _ (neg_mem l1) _ _ (b i), fun y hy => hi (by
+    exact ⟨_, _, h.hPeriodic18 _ (neg_mem l1) _ _ (b i), fun y hy => hi (by
       rwa [mem_ball, sub_eq_add_neg, dist_add_right])⟩
   choose W q a b using hδ
   have lt : 10 * (δ / 20) < δ := by linarith
-  choose Ψ p1 _ hStep16 using fun x => exists_continuous_compact_extension (by
+  choose Ψ p1 _ hDecomp44 using fun x => exists_continuous_compact_extension (by
     positivity) lt ((m.cont _ _ (a x)).mono (b x))
   have b' := fun x => (ball_subset_ball lt.le).trans (b x)
   obtain ⟨u, H, u1, hLeMul3, h1, h2⟩ := exists_periodic_hermitian_correction (r := δ / 20) (by
@@ -482,7 +482,7 @@ theorem IsPeriodicChartSystem.exists_weight_hermitian_local_form (h : IsPeriodic
     refine (pluriharmonic_weight_difference h m (a x) (a x') hl (b' x hy) (b' x' hy')).congr ?_
     filter_upwards [isOpen_ball.mem_nhds hy, (continuous_add_const l).continuousAt.eventually
       (isOpen_ball.mem_nhds hy')] with z c d
-    rw [hStep16 _ _ c, hStep16 _ _ d]
+    rw [hDecomp44 _ _ c, hDecomp44 _ _ d]
   refine ⟨fun W q z => φ W q z + u z, H, ⟨fun W q c => (m.cont W q c).add u1.continuousOn,
     fun W q W' q' c c' l hl z hz hz' => ?_⟩, h1, fun W' q' c x hx => ?_⟩
   · rw [hLeMul3 l hl, Real.exp_add, Real.exp_add, mul_right_comm, m.rel _ _ _ _ c c' l hl z hz hz',
@@ -493,7 +493,7 @@ theorem IsPeriodicChartSystem.exists_weight_hermitian_local_form (h : IsPeriodic
     refine ⟨f, ?_⟩
     filter_upwards [hf, ball_mem_nhds x (by positivity : 0 < 10 * (δ / 20))] with z c d
     refine ⟨c.1, ?_⟩
-    rw [← c.2, hStep16 _ _ d, add_zero]
+    rw [← c.2, hDecomp44 _ _ d, add_zero]
     ring
 
 end ArithBounds.ThetaUniformization

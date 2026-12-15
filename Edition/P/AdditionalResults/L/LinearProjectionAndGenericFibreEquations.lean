@@ -8,7 +8,7 @@ import P.AdditionalResults.N.NormControllingLinearProjections
 import P.AdditionalResults.C.CoordinateEquationsWithSimpleRoots
 import P.AdditionalResults.S.SimpleRootsAndHomogeneousConeRelations
 
-namespace BoundedFourierSystems
+namespace HeightConstants
 
 open MvPolynomial Module Filter Topology
 
@@ -56,7 +56,7 @@ theorem exists_monic_with_full_generic_fibres {κ τ E : Type} [Fintype κ] [Fin
   classical
   let w := u ∘ₗ LinearMap.funLeft ℂ ℂ some
   have hWContinuous : Continuous w := w.continuous_of_finiteDimensional
-  choose Δ R hDeltaNeZero3 minScale rR projectiveStarNorm using fun c => exists_generically_separable_coord_relations w (fun G H h => by
+  choose Δ R hDeltaNe14 hRDeg2 rR hRSpec18 using fun c => exists_generically_separable_coord_relations w (fun G H h => by
     refine or_iff_not_imp_left.2 fun hG => ?_
     push Not at hG
     obtain ⟨p, hp, hG⟩ := hG
@@ -67,10 +67,10 @@ theorem exists_monic_with_full_generic_fibres {κ τ E : Type} [Fintype κ] [Fin
   obtain ⟨D, P, D_one_pos, deg, root, simple⟩ : ∃ (D : MvPolynomial τ ℂ) (P : Option κ → Polynomial (MvPolynomial τ ℂ)),
       D ≠ 0 ∧ (∀ i, (P i).natDegree ≤ r) ∧ (∀ p ∈ T, ∀ i, (P i).eval₂ (eval (w p)) (p i) = 0) ∧
       ∀ p ∈ closure T, eval (w p) D ≠ 0 → (∀ c, p (o c) ≠ 0) ∧ ∀ i, (P i).derivative.eval₂ (eval (w p)) (p i) ≠ 0 := by
-    refine ⟨∏ c, Δ c, R (Classical.arbitrary γ), Finset.prod_ne_zero_iff.2 fun c _ => hDeltaNeZero3 c, minScale _, rR _,
+    refine ⟨∏ c, Δ c, R (Classical.arbitrary γ), Finset.prod_ne_zero_iff.2 fun c _ => hDeltaNe14 c, hRDeg2 _, rR _,
       fun p hp h => ?_⟩
     rw [map_prod, Finset.prod_ne_zero_iff] at h
-    exact ⟨fun c => (projectiveStarNorm c p hp (h c (Finset.mem_univ _))).1, (projectiveStarNorm _ p hp (h _ (Finset.mem_univ _))).2⟩
+    exact ⟨fun c => (hRSpec18 c p hp (h c (Finset.mem_univ _))).1, (hRSpec18 _ p hp (h _ (Finset.mem_univ _))).2⟩
   obtain ⟨p₁, hp₁, hD⟩ : ∃ p ∈ T, eval (w p) D ≠ 0 := by
     by_contra h
     push Not at h
@@ -128,4 +128,4 @@ theorem exists_monic_with_full_generic_fibres {κ τ E : Type} [Fintype κ] [Fin
   rw [hG]
   exact a _ ⟨q, b, rfl⟩
 
-end BoundedFourierSystems
+end HeightConstants

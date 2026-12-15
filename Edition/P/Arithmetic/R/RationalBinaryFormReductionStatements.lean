@@ -27,12 +27,12 @@ def RationalFormCoeffHeightBound : Prop :=
 
 def RationalFormEvalIdentity : Prop :=
   ∀ (g : ℤ[X]) (a b : ℤ),
-    ArithmeticCore.SquarefreeHomogeneousForm.evalBinaryForm (yHomogenization g) (a : 𝓞 ℚ) (b : 𝓞 ℚ) = ((b * ArithmeticResults.homogenizedEval2 g a b : ℤ) : 𝓞 ℚ)
+    ArithmeticCore.Gadget.evalBinaryForm (yHomogenization g) (a : 𝓞 ℚ) (b : 𝓞 ℚ) = ((b * ArithmeticResults.homogenizedEval2 g a b : ℤ) : 𝓞 ℚ)
 
 def ValuationLossLeLogRadical : Prop :=
   ∀ (q : ℕ) (G : MvPolynomial (Fin 2) (𝓞 ℚ)) (a b c : ℤ), IsCoprime a b → c ≠ 0 →
-    ArithmeticCore.SquarefreeHomogeneousForm.evalBinaryForm G (a : 𝓞 ℚ) (b : 𝓞 ℚ) = (c : 𝓞 ℚ) →
-      ArithmeticCore.SquarefreeHomogeneousForm.normalizedValuationLoss q G (a : 𝓞 ℚ) (b : 𝓞 ℚ) ≤ Real.log (StatementData.abcRadical c.natAbs)
+    ArithmeticCore.Gadget.evalBinaryForm G (a : 𝓞 ℚ) (b : 𝓞 ℚ) = (c : 𝓞 ℚ) →
+      ArithmeticCore.Gadget.normalizedValuationLoss q G (a : 𝓞 ℚ) (b : 𝓞 ℚ) ≤ Real.log (StatementData.abcRadical c.natAbs)
 
 def CoprimeFractionHeight : Prop :=
   ∀ a b : ℤ, IsCoprime a b → b ≠ 0 →

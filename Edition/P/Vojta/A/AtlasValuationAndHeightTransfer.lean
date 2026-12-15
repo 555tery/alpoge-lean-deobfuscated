@@ -80,7 +80,7 @@ def ParameterHeightFromSections : Prop := ∀ (F : Type) [Field F] [NumberField 
         finrank ℚ F * (1 + 2 * Real.log (transferCost N (size (L + endpointCutWeight a 5)) : ℕ)))
 
 def VarietyPointLocalRealization : Prop := ∀ (k : Type) [Field k] [NumberField k] (V : Variety2 k) (F : Type) [Field F] [Algebra k F]
-  (P : V.RationalPoint2 F), ∃ z : ArithmeticCore.V.RationalPoint2 V.K F, z.val = P.value2 ∧ (∀ f, f ∈ z.A ↔ IsRegularAt2 P.pt f) ∧ HeightBounds3.InvMemOfValNeZero z ∧
+  (P : V.RationalPoint2 F), ∃ z : ArithmeticCore.V.RationalPoint2 V.K F, z.val = P.value2 ∧ (∀ f, f ∈ z.A ↔ IsRegularAt2 P.pt f) ∧ Main7.InvMemOfValNeZero z ∧
     Subfield.closure (z.A : Set V.K) = ⊤
 
 def AtlasValuationProperties : Prop := ∀ (k : Type) [Field k] [NumberField k] (V : Variety2 k) (q s : ℕ) (𝒜 : V.Atlas2 q s)
@@ -116,7 +116,7 @@ def AtlasFrameTransferAssembly : Prop := ProductFormulaProperties → DualBasisA
 def SmallPointBoundAssembly : Prop := ProductFormulaProperties → DualBasisAndAlgebraicRelations → VarietyPointLocalRealization → AtlasValuationProperties → ValuationCoverPlaceTransfer → AtlasCoordinateBound atlasSmallPointTowerBound
 def FrameAndPositivityAssembly : Prop := AtlasFrameEstimateTransfer → ExplicitTangentMinorEstimate → AtlasCoordinateBound atlasSmallPointTowerBound → ExplicitAtlasPlaceBound ∧ positivity_explicit2
 def ExceptionalSplitStatement : Prop := GermBasicProperties → GermEmbeddingBase → GermPointExtension → HasTranscendenceBound → ExplicitTangentMinorEstimate →
-  HeightBounds3.DegreeBoundStatement arithmeticTowerBound arithmeticTowerBound
-def UnitEquationHeightStatement : Prop := PolynomialBoundProperties → ExplicitTangentMinorEstimate → HeightBounds3.EffectiveHeightBound arithmeticTowerBound arithmeticTowerBound
+  Main7.DegreeBoundStatement arithmeticTowerBound arithmeticTowerBound
+def UnitEquationHeightStatement : Prop := PolynomialBoundProperties → ExplicitTangentMinorEstimate → Main7.EffectiveHeightBound arithmeticTowerBound arithmeticTowerBound
 
 end ArithmeticCore.V.AtlasAssembly

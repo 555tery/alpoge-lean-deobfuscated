@@ -80,11 +80,11 @@ namespace ArithmeticCore.SquarefreeHomogeneousForm.GrowthParameters
 
 theorem auxiliary_family_of_matrix_and_cert (hA : MatrixToRootAuxiliaryExistence) (hC : RootAuxiliaryFromConstraintsAndElimination)
     (hAuxiliaryPolynomials : ∀ q l : ℕ, MatrixAuxiliaryExistence 2 q (matrixAuxiliaryOffset q) (certificateDepth q l) l)
-    (hExists6 : ∀ m N : ℕ, 2 * m + 3 ≤ N → BoundedDerivativeIdealCertificate m N ((N + 1) ^ (4 * m + 2))) (q : ℕ) :
+    (hDerivCert : ∀ m N : ℕ, 2 * m + 3 ≤ N → BoundedDerivativeIdealCertificate m N ((N + 1) ^ (4 * m + 2))) (q : ℕ) :
     auxiliaryPolynomialFamilyExists q (rootAuxiliaryOffset q) (certificateDepth q) (parameterEliminationBound2 q) := fun l =>
   hC q (matrixAuxiliaryOffset q + 2) (certificateDepth q l) l (parameterEliminationBound2 q l)
       (hA q (matrixAuxiliaryOffset q) (certificateDepth q l) l (hAuxiliaryPolynomials q l))
-    (hExists6 _ _ (by nlinarith [Nat.zero_le ((certificateDepth q l + 1) ^ 2 * (l + matrixAuxiliaryOffset q))]))
+    (hDerivCert _ _ (by nlinarith [Nat.zero_le ((certificateDepth q l + 1) ^ 2 * (l + matrixAuxiliaryOffset q))]))
 
 end ArithmeticCore.SquarefreeHomogeneousForm.GrowthParameters
 
@@ -246,15 +246,15 @@ theorem derivative_mem_moving_support_space {θ : WittVector p K} {e : ℕ} {g :
   refine Submodule.sum_mem _ fun L hL => ?_
   rw [LinearMap.smul_apply, map_smul]
   refine Submodule.smul_mem _ _ ?_
-  have hdeg : indexWeight p 1 L = indexWeight p 1 J + indexWeight p 1 I := by
-    have hSlotAdd : slotDegree p L = slotDegree p J + slotDegree p I := by simpa using hL
-    simp only [indexWeight_eq_sum, hSlotAdd, Pi.add_apply, Nat.cast_add, ← Finset.sum_add_distrib]
+  have hIndexWeightAdd : indexWeight p 1 L = indexWeight p 1 J + indexWeight p 1 I := by
+    have hSlotDegreeAdd : slotDegree p L = slotDegree p J + slotDegree p I := by simpa using hL
+    simp only [indexWeight_eq_sum, hSlotDegreeAdd, Pi.add_apply, Nat.cast_add, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun l _ => by ring
   have hL' := h L
   rw [supportLowerBound, mem_restrictSupport_iff] at hL' ⊢
   intro a ha
   refine le_trans (le_of_eq ?_) (Set.mem_ofPred_eq ▸ hL' ha)
-  rw [hdeg]; ring
+  rw [hIndexWeightAdd]; ring
 
 end RootConstraintDerivativeStability
 
@@ -264,21 +264,21 @@ theorem root_constraint_derivative_stability : RootConstraintDerivativeStability
   have hI0 : 0 ≤ indexWeight p 1 I := indexWeight_nonneg (fun _ => zero_le_one) I
   have hT : 0 ≤ T := le_trans (by positivity) hI
   simp only [rootConstraintSpace, Submodule.mem_inf, Submodule.mem_iInf] at hP ⊢
-  obtain ⟨hd, hWitness⟩ := hP
+  obtain ⟨hd, hSupportCondition⟩ := hP
   refine ⟨?_, fun v e he preliminary_input_proof => ?_⟩
   · have h := deriv_mem_weightedDegLe I hd
     rw [mem_weightAtMost_iff] at h ⊢
     intro a ha
     refine (h a ha).trans ?_
     nlinarith
-  · have h := derivative_mem_moving_support_space (hWitness v e he preliminary_input_proof) I
+  · have h := derivative_mem_moving_support_space (hSupportCondition v e he preliminary_input_proof) I
     simp only [movingDerivativeSupportSpace, Submodule.mem_iInf, Submodule.mem_comap] at h ⊢
     intro J
-    have hIndexJ := h J
-    rw [supportLowerBound, mem_restrictSupport_iff] at hIndexJ ⊢
+    have hRestrictSupport := h J
+    rw [supportLowerBound, mem_restrictSupport_iff] at hRestrictSupport ⊢
     intro a ha
-    refine le_trans ?_ (Set.mem_ofPred_eq ▸ hIndexJ ha)
-    have heBound2 : (1 : ℝ) ≤ e := by exact_mod_cast he
+    refine le_trans ?_ (Set.mem_ofPred_eq ▸ hRestrictSupport ha)
+    have hOneLeE : (1 : ℝ) ≤ e := by exact_mod_cast he
     have hm : (0 : ℝ) ≤ m := Nat.cast_nonneg m
     have h1 : (e : ℝ) + m + 1 ≤ 2 * (m + 1) * e := by nlinarith
     have h2 : ((e : ℝ) + m + 1) * indexWeight p 1 I ≤ 2 * (m + 1) * e * indexWeight p 1 I :=

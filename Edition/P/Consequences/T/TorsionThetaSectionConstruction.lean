@@ -117,7 +117,8 @@ variable {η : ℂ →ₗ[ℝ] ℂ} {θ : ℂ → ℂ}
 theorem analyticAt_theta_comp_mul (hθ : IsLatticeTheta Λ η θ) (x : ℂ) : AnalyticAt ℂ (fun w => θ (p * w)) x :=
   (hθ.differentiable.analyticAt _).comp (analyticAt_const.mul analyticAt_id)
 
-theorem meromorphicOn_weierstrassThetaSqRaw (hθ : IsLatticeTheta Λ η θ) (t : ℂ) : MeromorphicOn (weierstrassThetaSqRaw Λ θ p t) Set.univ := by
+theorem meromorphicOn_weierstrassThetaSqRaw (hθ : IsLatticeTheta Λ η θ) (t : ℂ) :
+    MeromorphicOn (weierstrassThetaSqRaw Λ θ p t) Set.univ := by
   intro x _
   have h1 : MeromorphicAt (fun w => Λ.weierstrassP (w + t)) x :=
     (meromorphicAt_comp_add_const_iff_meromorphicAt (c := t)).2 (Λ.meromorphic_weierstrassP (x + t))
@@ -372,7 +373,8 @@ open TorsionSectionConstruction
 theorem torsion_section_construction_holds : TorsionSectionConstruction := by
   intro Λ η θ hθ p _ A c T hp hc hA hInitial
   have hodd : p % 2 = 1 := Nat.odd_iff.1 ((Fact.out : p.Prime).odd_of_ne_two (by omega))
-  exact ⟨weightedThetaTermProductSum Λ θ p c, torsionSectionSum_mem_regular hθ c, torsionSectionSum_ne_zero hθ hc, torsionSectionSum_unit_translation hθ hA,
+  exact ⟨weightedThetaTermProductSum Λ θ p c, torsionSectionSum_mem_regular hθ c, torsionSectionSum_ne_zero hθ hc,
+      torsionSectionSum_unit_translation hθ hA,
     fun v k hk => torsionSectionSum_iteratedDeriv_zero hθ hodd hInitial v k hk⟩
 
 end ArithmeticResults.EllipticTorsionTheory

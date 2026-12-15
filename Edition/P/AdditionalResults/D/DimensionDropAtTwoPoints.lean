@@ -17,7 +17,7 @@ namespace FunctionFields
 
 variable {k F : Type} [Field k] [IsAlgClosed k] [Field F] [Algebra k F] [hasGraphSizeBound k F]
 
-theorem dim_sub_two_points_of_large_degree {D : Divisor3 k F} (hD : 2 * (genus2 k F : ℤ) + 1 ≤ D.degree) (P Q : Place2 k F) :
+theorem dimension_sub_two_points {D : Divisor3 k F} (hD : 2 * (genus2 k F : ℤ) + 1 ≤ D.degree) (P Q : Place2 k F) :
     (divisorSpaceDimension (D - point2 P - point2 Q) : ℤ) = divisorSpaceDimension D - 2 := by
   obtain ⟨ω, W, hW⟩ := exists_differential_with_divisor (k := k) (F := F)
   have hC := hW.is_canonical_divisor

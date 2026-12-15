@@ -10,7 +10,7 @@ public import P.Vojta.S.SpecializationAndVolumeBounds
 
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.HeightBoundAssembly
-open StatementData NumberField MvPolynomial Module Matrix ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.HeightBounds3
+open StatementData NumberField MvPolynomial Module Matrix ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.Main7
 
 section Val
 variable {K F : Type} [Field K] [Field F] (z : RationalPoint2 K F)

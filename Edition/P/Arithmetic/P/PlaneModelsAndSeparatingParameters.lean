@@ -55,7 +55,7 @@ private theorem separable_iff_generator_separable (htop : adjoin k {x, y} = ⊤)
 theorem IsPlaneModel.finite_dimensional (h : IsPlaneModel x y G) : FiniteDimensional k⟮x⟯ L :=
   have := adjoin.finiteDimensional (is_integral_of_monic_aeval_aeval_eq_zero h.monic h.aeval_eq_zero)
   Module.Finite.equiv
-    ((equivOfEq (adjoin_simple_adjoin_simple_eq_top h.adjoin_eq_top2)).trans topEquiv).toLinearEquiv
+    ((equivOfEq (adjoin_simple_adjoin_simple_eq_top h.heightBound22)).trans topEquiv).toLinearEquiv
 
 theorem IsPlaneModel.nat_degree_pos (h : IsPlaneModel x y G) : 0 < G.natDegree := by
   have := h.finite_dimensional
@@ -63,7 +63,7 @@ theorem IsPlaneModel.nat_degree_pos (h : IsPlaneModel x y G) : 0 < G.natDegree :
   exact Module.finrank_pos
 
 theorem IsPlaneModel.adjoin_generator_eq_top (h : IsPlaneModel x y G) : k⟮x⟯⟮y⟯ = ⊤ :=
-  adjoin_simple_adjoin_simple_eq_top h.adjoin_eq_top2
+  adjoin_simple_adjoin_simple_eq_top h.heightBound22
 
 theorem IsPlaneModel.minpoly_eq_map_aeval (h : IsPlaneModel x y G) :
     minpoly k⟮x⟯ y = G.map (aeval (AdjoinSimple.gen k x) : k[X] →ₐ[k] k⟮x⟯).toRingHom := by
@@ -72,7 +72,7 @@ theorem IsPlaneModel.minpoly_eq_map_aeval (h : IsPlaneModel x y G) :
     (minpoly.dvd _ _ ?_) ?_).symm
   · rw [aeval_map_adjoin_gen_eq_aevalAeval]
     exact h.aeval_eq_zero
-  · rw [h.monic.natDegree_map, h.natDegree_eq, nat_degree_minpoly_eq_finrank hi h.adjoin_eq_top2]
+  · rw [h.monic.natDegree_map, h.natDegree_eq, nat_degree_minpoly_eq_finrank hi h.heightBound22]
 
 theorem IsPlaneModel.exists_power_basis (h : IsPlaneModel x y G) :
     ∃ pb : PowerBasis k⟮x⟯ L, pb.gen = y ∧ pb.dim = G.natDegree := by
@@ -127,9 +127,9 @@ theorem plane_model_of_irreducible (hx : Transcendental k x) (hG : G.Monic)
   rw [← nat_degree_minpoly_eq_finrank (is_integral_of_monic_aeval_aeval_eq_zero hG h0) htop, ← hm, hG.natDegree_map]
 
 theorem IsPlaneModel.derivative_ne_zero_iff_separating (h : IsPlaneModel x y G) :
-    aevalAeval x y (derivative G) ≠ 0 ↔ isSeparatingParameter k x := by
+    aevalAeval x y (derivative G) ≠ 0 ↔ IsSeparatingElement k x := by
   have hi := is_integral_of_monic_aeval_aeval_eq_zero h.monic h.aeval_eq_zero
-  rw [isSeparatingParameter, and_iff_right h.transcendental, separable_iff_generator_separable h.adjoin_eq_top2,
+  rw [IsSeparatingElement, and_iff_right h.transcendental, separable_iff_generator_separable h.heightBound22,
     ← aeval_map_adjoin_gen_eq_aevalAeval, ← derivative_map, ← h.minpoly_eq_map_aeval]
   refine ⟨fun hd => (separable_iff_derivative_ne_zero (minpoly.irreducible hi)).2 ?_,
     fun hs => hs.aeval_derivative_ne_zero (minpoly.aeval _ _)⟩
@@ -137,7 +137,7 @@ theorem IsPlaneModel.derivative_ne_zero_iff_separating (h : IsPlaneModel x y G) 
   exact hd (by rw [hz, map_zero])
 
 theorem separating_of_finrank_ne_zero (hx : Transcendental k x) (htop : adjoin k {x, y} = ⊤)
-    (hn : (finrank k⟮x⟯ L : k) ≠ 0) : isSeparatingParameter k x := by
+    (hn : (finrank k⟮x⟯ L : k) ≠ 0) : IsSeparatingElement k x := by
   have hpos : 0 < finrank k⟮x⟯ L := Nat.pos_of_ne_zero (by rintro h; simp [h] at hn)
   have := Module.finite_of_finrank_pos hpos
   have hi : IsIntegral k⟮x⟯ y := .of_finite k⟮x⟯ y

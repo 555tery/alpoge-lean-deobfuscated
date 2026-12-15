@@ -7,9 +7,9 @@ is computable.
 import P.AdditionalResults.B.BlockHomogeneousTangentSetup
 import P.AdditionalResults.C.ComputableFunctionClosureRules
 
-namespace IteratedDegreeBounds
+namespace Bound3
 
-open WeightedHeightBounds MvPolynomial NumberField Height Module Function Set
+open HeightFunctions MvPolynomial NumberField Height Module Function Set
 
 variable {ι : Type} {e : ℕ → ℕ}
 
@@ -56,7 +56,7 @@ theorem bound_computable (he : Computable e) : Computable (bound e) := by
   have hs : Computable (exists_power_series_correction e) := by
     unfold exists_power_series_correction
     fun_prop
-  exact squareSlot.tailComplementSum.iterate (h := fun (_ : ℕ) x => exists_power_series_correction e x) (n := fun n : ℕ => n + 1) (g := fun n : ℕ => n)
+  exact Computable2.tailComplementSum.iterate (h := fun (_ : ℕ) x => exists_power_series_correction e x) (n := fun n : ℕ => n + 1) (g := fun n : ℕ => n)
     (hs.comp Computable.snd) Computable.succ Computable.id
 
-end IteratedDegreeBounds
+end Bound3

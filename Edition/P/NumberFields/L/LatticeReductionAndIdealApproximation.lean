@@ -70,7 +70,7 @@ def integralBasisConstant : ℝ := Real.exp (4 * (1 + Real.log (finrank ℚ F)) 
 
 structure IntegralBasisBounds (ω : Basis (Fin (finrank ℚ F)) ℤ (𝓞 F)) : Prop where
   house_le_of_places : ∀ j, house ((ω j : 𝓞 F) : F) ≤ integralBasisConstant F * Real.exp (logRootDiscriminant F)
-  reprBound : ∀ (a : 𝓞 F) i, |(ω.repr a i : ℝ)| ≤ integralBasisConstant F * house (a : F)
+  repr_le_house : ∀ (a : 𝓞 F) i, |(ω.repr a i : ℝ)| ≤ integralBasisConstant F * house (a : F)
 end Field
 
 def fractionalIdealApproximation : Prop :=

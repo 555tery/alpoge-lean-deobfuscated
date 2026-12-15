@@ -32,7 +32,8 @@ theorem inv2 (h : AffineCompatible g I B) : AffineCompatible g⁻¹ B I :=
   ⟨by rw [← h.exists_uniform_gram_eq, ← CoordIndex.move_mul, inv_mul_cancel, CoordIndex.move_one],
     by rw [← h.hMove4, ← CoordIndex.move_mul, inv_mul_cancel, CoordIndex.move_one]⟩
 
-theorem adapted_path_of_steps (h : AffineCompatible g I B) {x : PartitionPath CoordSlot} (hx : x.Adapted2 I) : (x.move g).Adapted2 B := hx.move h.exists_uniform_gram_eq h.hMove4
+theorem adapted_path_of_steps (h : AffineCompatible g I B) {x : PartitionPath CoordSlot} (hx : x.Adapted2 I) :
+    (x.move g).Adapted2 B := hx.move h.exists_uniform_gram_eq h.hMove4
 
 theorem agreeOn_iff_of_compatible (h : AffineCompatible g I B) {ω ω' : Config CoordSlot} :
     (∀ n ∈ B, g ω n = g ω' n) ↔ ∀ n ∈ I, ω n = ω' n := by
@@ -126,9 +127,11 @@ private theorem exists_renaming_disjoint_unions (hu : ∀ a ∈ s, AffineCompati
     rw [PartitionPath.move_mul]
     rcases Finset.mem_insert.1 hb with rfl | hb'
     · rw [hx.move_eq_of_disjoint_support reindex2, e₀ x hx]
-      exact (Finset.disjoint_biUnion_left _ _ _).2 fun c hc => (pairwise_first_rows_independent c hc).symm.mono_right Finset.subset_union_left
+      exact (Finset.disjoint_biUnion_left _ _ _).2 fun c hc =>
+          (pairwise_first_rows_independent c hc).symm.mono_right Finset.subset_union_left
     · rw [e b hb' x hx]
-      exact ((hu b hb).adapted_path_of_steps hx).move_eq_of_disjoint_support hRenameInit ((pairwise_first_rows_independent b hb').mono_right Finset.subset_union_right)
+      exact ((hu b hb).adapted_path_of_steps hx).move_eq_of_disjoint_support hRenameInit
+          ((pairwise_first_rows_independent b hb').mono_right Finset.subset_union_right)
 
 theorem exists_simultaneous_local_renaming (hu : ∀ a ∈ s, AffineCompatible (u a) (B a) (B' a)) (hB : (s : Set A).PairwiseDisjoint B)
     (hB' : (s : Set A).PairwiseDisjoint B') :
@@ -167,7 +170,8 @@ theorem comp (h' : IsLocalCopy φ' B B') (h : IsLocalCopy φ I B) : IsLocalCopy 
     rw [PartitionPath.move_mul, ← e x hx, ← e' _ (h.adapted_path_of_steps hx)]⟩
 end IsLocalCopy
 
-theorem copy_filtration (c : ℕ) (I : Finset CoordSlot) : IsLocalCopy (PartitionPath.copyFiltration c) I (I.image (CoordSlot.copyIndex c)) :=
+theorem copy_filtration (c : ℕ) (I : Finset CoordSlot) : IsLocalCopy (PartitionPath.copyFiltration c) I (I.image
+    (CoordSlot.copyIndex c)) :=
   let ⟨g, agreeOn, off, e⟩ := exists_renaming_realizing_copy c I
   ⟨g.1, g.2, ⟨agreeOn, off⟩, e⟩
 

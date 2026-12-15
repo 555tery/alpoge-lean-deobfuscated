@@ -169,14 +169,14 @@ theorem relations_vanish_on_chart (hρ : Homogeneous2 ρ) {T : ProjectiveGroupFu
     {P : T.CoordinateFamily R} {c : Fin (F.r₁ + 1)} {z : Fin (F.r₁ + 1) → R} (h : F.FieldInequalityAt T P c z) (i : Fin F.relationCount) :
     aeval z (F.indexedChartEquation i) = 0 := by
   obtain ⟨-, x, u, hx, hz⟩ := h
-  obtain ⟨-, hRhoX⟩ := T.eq_of_heightBound hx
+  obtain ⟨-, hRhoX⟩ := T.pointLift hx
   have hz' : z = u • fun d => aeval x (F.Φ d) := funext fun d => by rw [hz d, Pi.smul_apply, smul_eq_mul]
   obtain ⟨e, he⟩ := F.relation_poly_homogeneous hρ ((Fintype.equivFin F.RelationIndex4).symm i)
   change aeval z (F.chartEquation _) = 0
   rw [hz', aeval_smul_of_isHomogeneous5 he, ← aeval_aeval3,
     aeval_eq_of_sub_mem_span hRhoX (q := 0) (by rw [sub_zero]; exact F.aeval_relation_poly_mem_span hρ _), map_zero, mul_zero]
 
-theorem exists_point_of_chart_solution {T : ProjectiveGroupFunctor ρ} (hT : ∀ j, T.IsChart2 j) {R : Type} [CommRing R] [Algebra k R]
+theorem exists_point_of_chart_solution {T : ProjectiveGroupFunctor ρ} (hT : ∀ j, T.degreeBound30 j) {R : Type} [CommRing R] [Algebra k R]
     {c : Fin (F.r₁ + 1)} {z : Fin (F.r₁ + 1) → R} (hc : z c = 1) (hz : ∀ i, aeval z (F.indexedChartEquation i) = 0) :
     ∃ P, F.FieldInequalityAt T P c z := by
   have hrel : ∀ i, aeval z (F.chartEquation i) = 0 := fun i => by
@@ -207,7 +207,7 @@ theorem exists_point_of_chart_solution {T : ProjectiveGroupFunctor ρ} (hT : ∀
 theorem recover_chart_coords {T : ProjectiveGroupFunctor ρ} {R : Type} [CommRing R] [Algebra k R] {P : T.CoordinateFamily R} {c : Fin (F.r₁ + 1)}
     {z : Fin (F.r₁ + 1) → R} {x : Fin (r + 1) → R} {u : R} (hx : T.FieldInequalityAt P (F.chart2 c) x) (hc : z c = 1)
     (hz : ∀ d, z d = u * aeval x (F.Φ d)) : x = fun l => aeval z (F.coord2 c l) := by
-  obtain ⟨hxb, hRhoX⟩ := T.eq_of_heightBound hx
+  obtain ⟨hxb, hRhoX⟩ := T.pointLift hx
   have hz' : z = u • fun d => aeval x (F.Φ d) := funext fun d => by rw [hz d, Pi.smul_apply, smul_eq_mul]
   have hu : u * aeval x (F.deflatedFiber c) = 1 := by
     have := hz c

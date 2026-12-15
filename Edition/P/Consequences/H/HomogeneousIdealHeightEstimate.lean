@@ -290,7 +290,7 @@ theorem exists_homog_repr_coeffHeight_le {F ι κ : Type} [Field F] [NumberField
   have hHtBound : ∀ levelStepCount, logHeight (w levelStepCount) ≤ S := by
     intro levelStepCount
     rw [← logHeight_comp_equiv (finSuccEquiv s) (w levelStepCount)]
-    refine (ArithmeticCore.V.PairHeightApplications.log_height_le_sum_log_height_one3 _).trans ?_
+    refine (ArithmeticCore.V.Northcott3.log_height_le_sum_log_height_one3 _).trans ?_
     simp only [Function.comp_apply]
     rw [Equiv.sum_comp (finSuccEquiv s) (fun o => logHeight₁ (w levelStepCount o)), Fintype.sum_option]
     have he0 : logHeight₁ (w levelStepCount none) = 0 := by

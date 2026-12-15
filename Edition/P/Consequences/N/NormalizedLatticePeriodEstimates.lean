@@ -82,7 +82,8 @@ private lemma half_period_derivative_factor_le (hT : ComplexTorsionXBound) (hW :
     _ = 6 * ‖Λ.weierstrassP z‖ ^ 2 + ‖Λ.g₂‖ / 2 := by simp [norm_pow]
     _ ≤ 10 ^ 20 * (1 + ‖Λ.g₂‖) ^ 2 := by nlinarith
 
-private lemma pi_mul_abs_im_ratio_le_of_one_le (hS : LatticePeriodLowerBound) (hD : HalfPeriodSecondDerivativeBounds) (hT : ComplexTorsionXBound)
+private lemma pi_mul_abs_im_ratio_le_of_one_le (hS : LatticePeriodLowerBound) (hD : HalfPeriodSecondDerivativeBounds)
+    (hT : ComplexTorsionXBound)
     (hW : TorsionPointFromLattice) (hP : HalfPeriodSecondDerivProduct) (Λ : PeriodPair)
     (hΔ : Λ.g₂ ^ 3 - 27 * Λ.g₃ ^ 2 = 6 ^ 12) (hy : 1 ≤ |(Λ.ω₂ / Λ.ω₁).im|) :
     π * |(Λ.ω₂ / Λ.ω₁).im| ≤ 123 + 5 * Real.log (1 + ‖Λ.g₂‖) := by

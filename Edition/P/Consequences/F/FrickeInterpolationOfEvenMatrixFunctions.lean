@@ -182,7 +182,8 @@ private lemma fricke_monomial_sum_eq_gl_sum (g : MvPolynomial (Fin 3 × {v : Fin
     simp [MvPolynomial.aeval_monomial, MvPolynomial.eval_monomial]
   · simp
 
-theorem even_matrix_function_fricke_span (hW : frickeInvariance) (hE : frickeIntegralExpansion) (hG : frickeGaloisAction) (hS : wpDifferenceUnits) (hIndexJ : latticeJEqJ)
+theorem even_matrix_function_fricke_span (hW : frickeInvariance) (hE : frickeIntegralExpansion) (hG :
+    frickeGaloisAction) (hS : wpDifferenceUnits) (hIndexJ : latticeJEqJ)
     {τ₁ : ℍ} (h0 : modularJ τ₁ ≠ 0) (h1 : modularJ τ₁ ≠ 1728) (v : Matrix (Fin 2) (Fin 2) (ZMod p) → ℂ) (hWitness : ∀ X, v (-X) = v X) :
     ∃ (n : ℕ) (F : Fin n → Matrix (Fin 2) (Fin 2) (ZMod p) → ℍ → ℂ) (a : Fin n → ℂ), (∀ i, IsBoundedDenominatorMatrixForm (F i)) ∧
       ∀ X, ∑ i, a i * F i X τ₁ = v X := by

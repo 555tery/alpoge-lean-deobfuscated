@@ -74,7 +74,8 @@ private theorem degreeBound_intCast2 (u : CoordIndex (fun _ : LiftedVar ι φ s 
 omit [Fact p.Prime] in
 private theorem degreeBound_variable (u : CoordIndex (fun _ : LiftedVar ι φ s => n) → ℤ) (γ : ℤ) (l : ι)
     (h : ∀ j (hj : j < n), u ⟨(Sum.inl l, j), hj⟩ ≤ γ * (p : ℤ) ^ j) (m : ℕ) :
-    WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 K u) γ m (wittVariables p (fun _ : LiftedVar ι φ s => n) K (Sum.inl l)) :=
+    WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 K u) γ m (wittVariables p (fun _ :
+        LiftedVar ι φ s => n) K (Sum.inl l)) :=
   fun j _ => by
   simp only [wittVariables, WittVector.coeff_mk]
   split_ifs with hj
@@ -84,7 +85,8 @@ private theorem degreeBound_variable (u : CoordIndex (fun _ : LiftedVar ι φ s 
 omit [Fact p.Prime] in
 private theorem degreeBound_homogenizer (u : CoordIndex (fun _ : LiftedVar ι φ s => n) → ℤ) (γ : ℤ)
     (h : ∀ j (hj : 0 < j ∧ j < n), u ⟨(homogVar, j), hj.2⟩ ≤ γ * (p : ℤ) ^ j) (m : ℕ) :
-    WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 K u) γ m (homogenizingTail (ι := ι) (φ := φ) (s := s) p K n) := fun j _ => by
+    WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 K u) γ m (homogenizingTail (ι := ι) (φ :=
+        φ) (s := s) p K n) := fun j _ => by
   simp only [homogenizingTail, WittVector.coeff_mk]
   split_ifs with hj
   · exact WittAuxiliary.weightFiltration_monotone u (h j hj) (WittAuxiliary.X_mem_weightFiltration u _)
@@ -92,7 +94,8 @@ private theorem degreeBound_homogenizer (u : CoordIndex (fun _ : LiftedVar ι φ
 
 private theorem degreeBound_inverseSeries (u : CoordIndex (fun _ : LiftedVar ι φ s => n) → ℤ) {γ : ℤ}
     (hγ : 0 ≤ γ) (m j : ℕ)
-    (hν : WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 K u) γ j (homogenizingTail (ι := ι) (φ := φ) (s := s) p K n)) :
+    (hν : WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 K u) γ j (homogenizingTail (ι :=
+        ι) (φ := φ) (s := s) p K n)) :
     WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 K u) (((n : ℤ) - 1) * γ) j
       (truncatedInversePower (ι := ι) (φ := φ) (s := s) p K n m) := by
   refine WittAuxiliary.HasWittDegreeBound.sum2 fun i hi => ?_
@@ -102,8 +105,10 @@ private theorem degreeBound_inverseSeries (u : CoordIndex (fun _ : LiftedVar ι 
 
 private theorem degreeBound_scaled_variable
     (u : CoordIndex (fun _ : LiftedVar ι φ s => n) → ℤ) (baseWeight4 : ℤ) {γ : ℤ} (hγ : 0 ≤ γ) (l : ι) (m j : ℕ)
-    (hx : WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 K u) baseWeight4 j (wittVariables p (fun _ : LiftedVar ι φ s => n) K (Sum.inl l)))
-    (hν : WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 K u) γ j (homogenizingTail (ι := ι) (φ := φ) (s := s) p K n)) :
+    (hx : WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 K u) baseWeight4 j (wittVariables p (fun _ :
+        LiftedVar ι φ s => n) K (Sum.inl l)))
+    (hν : WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 K u) γ j (homogenizingTail (ι :=
+        ι) (φ := φ) (s := s) p K n)) :
     (wittVariables p (fun _ : LiftedVar ι φ s => n) K (Sum.inl l) * truncatedInversePower p K n m).coeff j ∈
       (WittAuxiliary.weightFiltration2 K u).F ((baseWeight4 + ((n : ℤ) - 1) * γ) * (p : ℤ) ^ j) :=
   (hx.mul (degreeBound_inverseSeries u hγ m j hν)) j le_rfl
@@ -119,7 +124,8 @@ private theorem substitution_monomial_mem (k : ℕ) (τ : ι → ℝ)
       (WittAuxiliary.weightFiltration2 K u).F 0 := fun c => by
     rw [MvPolynomial.algebraMap_eq]
     exact WittAuxiliary.C_mem_weightFiltration u c
-  exact WittAuxiliary.Filtration2.aeval_mem_of_weight_le (WittAuxiliary.weightFiltration2 K u) (WittAuxiliary.weightFiltration_monotone u) hC G _ _ _ (fun v _ => hG v)
+  exact WittAuxiliary.Filtration2.aeval_mem_of_weight_le (WittAuxiliary.weightFiltration2 K u)
+      (WittAuxiliary.weightFiltration_monotone u) hC G _ _ _ (fun v _ => hG v)
     fun b hb => le_of_eq (by rw [Finset.mem_singleton.1 (support_monomial_subset hb)])
 
 private theorem substitution_mem_zero_filtration (k : ℕ) (τ : ι → ℝ)

@@ -6,7 +6,7 @@ input plus 300 is at most d + 50(q + 6)²(t + 2).
 import P.Arithmetic.C.CoordinateDualTowerPrerequisites
 
 namespace ArithmeticCore.ExtendedVars.ExplicitInequalities2.BinaryFormBounds.CoordDual
-open ArithmeticCore.SquarefreeHomogeneousForm
+open ArithmeticCore.Gadget
 
 namespace TowerInputBound
 

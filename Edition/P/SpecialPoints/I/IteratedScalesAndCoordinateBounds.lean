@@ -71,7 +71,7 @@ instance scaleChain {_ : Fintype (σ ⊕ τ)} : levelPowerOperator s (Fintype.ca
 instance card_fun2 {_ : Fintype (τ → σ)} : levelPowerOperator s (Fintype.card (τ → σ)) (max i j + 1) := by classical exact isFormula_congr Fintype.card_fun
 instance opt {_ : Fintype (Option σ)} : levelPowerOperator s (Fintype.card (Option σ)) (max i 0 + 1) := isFormula_congr (a := add (b := ⟨eq_zero_of_zsmul_eq_zero s.hundred_le_lam⟩)) Fintype.card_option
 instance cardSubtype {p : σ → Prop} {_ : Fintype {x // p x}} : levelPowerOperator s (Fintype.card {x // p x}) i := ⟨(Fintype.card_subtype_le p).trans a.le⟩
-instance (priority := 100) toFinsupp2 (t : Finset σ) : levelPowerOperator s t.card i := ⟨t.card_le_univ.trans a.le⟩
+instance (priority := 100) instCardLeUniv (t : Finset σ) : levelPowerOperator s t.card i := ⟨t.card_le_univ.trans a.le⟩
 end
 instance lexKey_pi : levelPowerOperator s (lexKey K K) 0 := ⟨eq_zero_of_zsmul_eq_zero s.hundred_le_lam (k := 1)⟩
 instance lexKey_prod : levelPowerOperator s (lexKey ℝ ℂ) 0 := ⟨eq_zero_of_zsmul_eq_zero s.hundred_le_lam (k := 2)⟩
@@ -80,7 +80,7 @@ variable [FiniteCoords K α] [FiniteCoords K β] [levelPowerOperator s (lexKey K
   [levelPowerOperator s (Fintype.card τ) l]
 instance prodCoordCount : levelPowerOperator s (lexKey K (α × β)) (max i j + 1) := isFormula_congr (m := lexKey K α + lexKey K β) Fintype.card_sum
 instance funCoordCount : levelPowerOperator s (lexKey K (σ → α)) (max k i + 1) := isFormula_congr (m := Fintype.card σ * lexKey K α) (Fintype.card_prod _ _)
-instance succ_sub_ceil_div_self : levelPowerOperator s (lexKey K (Matrix σ τ α)) (max k (max l i + 1) + 1) := funCoordCount (α := τ → α)
+instance complementDigitSum_mono : levelPowerOperator s (lexKey K (Matrix σ τ α)) (max k (max l i + 1) + 1) := funCoordCount (α := τ → α)
 end levelPowerOperator
 
 variable [Field K] [FiniteCoords K α] [FiniteCoords K β] [FiniteCoords K γ] [FiniteCoords K E]

@@ -112,7 +112,7 @@ private lemma exists_close_root_of_unity {K : Type*} [Field K] [IsAlgClosed K] (
 
 end Helpers
 
-section Reduction2
+section AlgebraicIntegers3
 
 variable (K : Type*) [NormedField K] [IsUltrametricDist K]
 
@@ -169,7 +169,7 @@ private lemma finite_residue_of_frobenius {q : ℕ} (hq : 1 < q)
   change ‖((x ^ q - x : unitBallSubring K) : K)‖ < 1
   simpa using hFrob2 x x.2
 
-end Reduction2
+end AlgebraicIntegers3
 
 section Main
 

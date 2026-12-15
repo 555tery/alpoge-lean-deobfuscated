@@ -40,7 +40,8 @@ end Field
 def homogenizeAt5 (w : ℚ[X]) (A B : BinaryPolynomial2) : BinaryPolynomial2 :=
   ∑ i ∈ Finset.range (w.natDegree + 1), C (w.coeff i) * A ^ i * B ^ (w.natDegree - i)
 
-theorem map_homogenize_at_of_eq_mul {S : Type*} [CommRing S] [Algebra ℚ S] (f : BinaryPolynomial2 →ₐ[ℚ] S) (w : ℚ[X]) (A B : BinaryPolynomial2)
+theorem map_homogenize_at_of_eq_mul {S : Type*} [CommRing S] [Algebra ℚ S] (f : BinaryPolynomial2 →ₐ[ℚ] S) (w :
+    ℚ[X]) (A B : BinaryPolynomial2)
     (s : S) (h : f A = s * f B) : f (homogenizeAt5 w A B) = f B ^ w.natDegree * Polynomial.aeval s w := by
   rw [Polynomial.aeval_eq_sum_range, Finset.mul_sum]
   simp only [homogenizeAt5, map_sum, map_mul, map_pow, MvPolynomial.algHom_C, h]

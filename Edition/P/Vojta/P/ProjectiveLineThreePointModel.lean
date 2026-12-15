@@ -44,7 +44,7 @@ noncomputable def projectiveLineModel : SmoothProjModel ℚ where
   algebraMap_eq := rfl
   M := 1
   coord := lineCoordinates
-  coord_ne_zero5 i := by
+  coordNeZero i := by
     have ht : (affineCoordinate : projectiveLine.functionField) ≠ 0 := affine_coord_ne_zero
     fin_cases i
     · simp [lineCoordinates]

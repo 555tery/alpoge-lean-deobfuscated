@@ -326,8 +326,8 @@ open ArithmeticCore.SquarefreeHomogeneousForm (initialNumeratorDegree numeratorP
 open ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData (RootConstraintClosedUnderWeightedComponents)
 
 theorem second_stage_membership_of_inputs (hSat2 : RootConstraintClosedUnderWeightedComponents) (hSecondInput : BetaDiscountedApproximation) (hEvalEq13 : ReducedProductMembership) (hLiftAux22 : frobeniusRelationsMembership)
-    (hAux10 : LeadPowerDecomposition) (hFirstStage4 : MainMembershipStatement2) (hInitialColumn : BoundedMonomialDecomposition) (hEnergy : NumeratorPowerMembership)
-    (hScoreBound : NumeratorPowerWeightBounds) : FrobeniusPowerInWittNullSpace := by
+    (hAux10 : LeadPowerDecomposition) (hFirstStage4 : MainMembershipStatement2) (hBoundedMono : BoundedMonomialDecomposition) (hNumPowMem : NumeratorPowerMembership)
+    (hNumWeight : NumeratorPowerWeightBounds) : FrobeniusPowerInWittNullSpace := by
   intro q s l m κ r k hC hq hr hl hk p _ hp g₀ θ s₀ n₀ M hg hθ hs hn hM τ hτ
   have hX : 0 < 100 * 1 * q * r ^ 4 :=
     Nat.mul_pos (Nat.mul_pos (by norm_num) (by omega)) (by positivity)
@@ -336,7 +336,7 @@ theorem second_stage_membership_of_inputs (hSat2 : RootConstraintClosedUnderWeig
   have hSB : annihilatingPolynomialDegreeBound 1 q r s l m κ =
       100 * 1 * q * r ^ 4 * (numeratorPower q m + depthScaledWeightBound s l m + initialNumeratorDegree q s l m + stageVanishingOrder 1 q s l m κ
           (1 + 1)) := rfl
-  have hR5 : r ^ 2 < p := by
+  have hSqLtP : r ^ 2 < p := by
     have h1 : r ^ 2 ≤ r ^ 4 := Nat.pow_le_pow_right (by omega) (by omega)
     have h2 : r ^ 4 ≤ 100 * 1 * q * r ^ 4 := Nat.le_mul_of_pos_left _ (by
       exact Nat.mul_pos (Nat.mul_pos (by norm_num) (by omega)) (by omega))
@@ -350,14 +350,14 @@ theorem second_stage_membership_of_inputs (hSat2 : RootConstraintClosedUnderWeig
     have h3 := Nat.le_mul_of_pos_left (numeratorPower q m + depthScaledWeightBound s l m + initialNumeratorDegree q s l m + stageVanishingOrder 1 q s
         l m κ (1 + 1)) hX
     omega
-  obtain ⟨h, δ, hhNonneg2, hhom, hδ, hmem⟩ := hC p (PrimeCoordinates.PrimeFieldClosure p) θ (r ^ 2) hθ hR5 hκ
+  obtain ⟨h, δ, hHPoly, hhom, hδ, hmem⟩ := hC p (PrimeCoordinates.PrimeFieldClosure p) θ (r ^ 2) hθ hSqLtP hκ
   refine ⟨initialNumeratorDegree q s l m + δ, ?_⟩
-  have hKLe : 2 * (annihilatingPolynomialDegreeBound 1 q r s l m κ / 2) ≤ k := by omega
+  have hHalfLe : 2 * (annihilatingPolynomialDegreeBound 1 q r s l m κ / 2) ≤ k := by omega
   have h0 := hFirstStage4 hSat2 hSecondInput hEvalEq13 hLiftAux22 hAux10 q s l m κ r k hq hr hl hk p hp g₀ θ s₀ n₀ M hg hθ hs
       hn hM h δ hhom hδ
     hmem τ hτ
-  have h1 := hEnergy hLiftAux22 hInitialColumn q s l m κ r k hq hr hk p hp g₀ θ s₀ n₀ M hM h δ hhNonneg2 hhom hδ
-  obtain ⟨h2, h3⟩ := hScoreBound q s l m κ r hq hr p (PrimeCoordinates.PrimeFieldClosure p) δ hδ τ hτ
+  have h1 := hNumPowMem hLiftAux22 hBoundedMono q s l m κ r k hq hr hk p hp g₀ θ s₀ n₀ M hM h δ hHPoly hhom hδ
+  obtain ⟨h2, h3⟩ := hNumWeight q s l m κ r hq hr p (PrimeCoordinates.PrimeFieldClosure p) δ hδ τ hτ
   have key := ArithmeticCore.A.mem_null_of_iterated_decompositions (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (n := m + 1) (k := k) (φ := Unit)
     (rr := fun i => eval₂ (WittVector.map C) (wittVariables p (fun _ : Constraint r => m + 1) (PrimeCoordinates.PrimeFieldClosure p))
       (auxiliaryPolynomialSystem r (numeratorPower q m) (splitBinaryForm g₀ θ) s₀ n₀ M i)) (τ := τ)
@@ -367,7 +367,7 @@ theorem second_stage_membership_of_inputs (hSat2 : RootConstraintClosedUnderWeig
       wittFrobeniusSubstitution p (auxVarDepth r m) (PrimeCoordinates.PrimeFieldClosure p)
               (X Constraint.denominatorVar ^ initialNumeratorDegree q s l m * aeval ![X Constraint.denominatorVar, X Constraint.numeratorVar] h)
       else wittFrobeniusSubstitution p (auxVarDepth r m) (PrimeCoordinates.PrimeFieldClosure p) (X Constraint.denominatorVar ^ (initialNumeratorDegree q s l m + δ)))
-    (d := 1) le_rfl hKLe ?_ ?_ ?_
+    (d := 1) le_rfl hHalfLe ?_ ?_ ?_
   · exact key
   · exact h0
   · intro j hj f

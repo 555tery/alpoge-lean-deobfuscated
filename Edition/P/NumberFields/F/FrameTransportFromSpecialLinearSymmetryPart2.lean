@@ -34,16 +34,20 @@ theorem mul_padded_selection_at_image {τ σ A R : Type} [Fintype σ] [Decidable
 variable {p : ℕ} [Fact p.Prime]
 
 theorem isFrame_mul_padded_selection {τ σ A : Type} [Fintype σ] [DecidableEq A] (i : σ ↪ A)
-    {M : Matrix τ σ (ResidueClosureWittVectors p)} (hM : IsFrame2 M) : IsFrame2 (M * (paddedSelectionMatrix i).map (Int.cast : ℤ → ResidueClosureWittVectors p)) := by
-  refine LinearIndependent.of_comp (LinearMap.funLeft (PrimeCoordinates.PrimeFieldClosure p) (PrimeCoordinates.PrimeFieldClosure p) fun β => Sum.inl (i β)) ?_
+    {M : Matrix τ σ (ResidueClosureWittVectors p)} (hM : IsFrame2 M) : IsFrame2 (M * (paddedSelectionMatrix i).map
+        (Int.cast : ℤ → ResidueClosureWittVectors p)) := by
+  refine LinearIndependent.of_comp (LinearMap.funLeft (PrimeCoordinates.PrimeFieldClosure p)
+      (PrimeCoordinates.PrimeFieldClosure p) fun β => Sum.inl (i β)) ?_
   have h : (LinearMap.funLeft (PrimeCoordinates.PrimeFieldClosure p) (PrimeCoordinates.PrimeFieldClosure p) fun β => Sum.inl (i β)) ∘
-      (fun γ l => ((M * (paddedSelectionMatrix i).map (Int.cast : ℤ → ResidueClosureWittVectors p)) γ l).coeff 0) = fun γ β => (M γ β).coeff 0 := by
+      (fun γ l => ((M * (paddedSelectionMatrix i).map (Int.cast : ℤ → ResidueClosureWittVectors p)) γ l).coeff 0) =
+          fun γ β => (M γ β).coeff 0 := by
     funext γ β
     simp [LinearMap.funLeft_apply, mul_padded_selection_at_image]
   rw [h]
   exact hM
 
-theorem isFrame_mul_of_isUnit_det {τ σ A : Type} [Fintype σ] {L : Matrix τ σ (ResidueClosureWittVectors p)} {w : Matrix σ A (ResidueClosureWittVectors p)}
+theorem isFrame_mul_of_isUnit_det {τ σ A : Type} [Fintype σ] {L : Matrix τ σ (ResidueClosureWittVectors p)} {w :
+    Matrix σ A (ResidueClosureWittVectors p)}
     (hL : IsFrame2 L) (hw : IsFrame2 w) : IsFrame2 (L * w) := by
   let f : ResidueClosureWittVectors p →+* PrimeCoordinates.PrimeFieldClosure p := WittVector.constantCoeff
   have hw' : (w.map f).row = fun α l => (w α l).coeff 0 := by
@@ -70,7 +74,8 @@ theorem transport_of_det_one_label_symmetry : FrameTransportOfDetOneSymmetry := 
   let e : A ⊕ Unit ≃ Option A := (Equiv.optionEquivSumPUnit A).symm
   let g' : Matrix (A ⊕ Unit) (A ⊕ Unit) (ResidueClosureWittVectors p) := g.submatrix e e
   let P : Matrix σ (A ⊕ Unit) (ResidueClosureWittVectors p) := (paddedSelectionMatrix i).map (Int.cast : ℤ → ResidueClosureWittVectors p)
-  let Q : Matrix A (A ⊕ Unit) (ResidueClosureWittVectors p) := (paddedSelectionMatrix (Function.Embedding.refl A)).map (Int.cast : ℤ → ResidueClosureWittVectors p)
+  let Q : Matrix A (A ⊕ Unit) (ResidueClosureWittVectors p) := (paddedSelectionMatrix (Function.Embedding.refl A)).map
+      (Int.cast : ℤ → ResidueClosureWittVectors p)
   have hdet' : g'.det = 1 := by simp [g', Matrix.det_submatrix_equiv_self, hEmbeddingSpec]
   have hMatrixProductEq : P * g' = w * Q := by
     refine Matrix.ext fun α y => ?_
@@ -88,10 +93,12 @@ theorem transport_of_det_one_label_symmetry : FrameTransportOfDetOneSymmetry := 
   refine ⟨fun α => E (Sum.inl (i α)), hsub, fun ε hε => ?_⟩
   obtain ⟨Φ, Ψ, hΦ, hΨ, hinv, hN⟩ := hESpec ε hε
   refine ⟨Φ, Ψ, hΦ, hΨ, hinv, fun j => ?_⟩
-  have hSumEqSelectedRows : (fun α ω => ∑ β, ((paddedSelectionMatrix i α β : ℤ) : ZMod (p ^ n)) * E β ω) = fun α => E (Sum.inl (i α)) := by
+  have hSumEqSelectedRows : (fun α ω => ∑ β, ((paddedSelectionMatrix i α β : ℤ) : ZMod (p ^ n)) * E β ω) = fun α =>
+      E (Sum.inl (i α)) := by
     funext α ω
     exact padded_selection_apply i (fun β => E β ω) α
-  have hSumEqSelectedEntries : (fun ω α => ∑ β, ((paddedSelectionMatrix i α β : ℤ) : ZMod (p ^ n)) * E β ω) = fun ω α => E (Sum.inl (i α)) ω := by
+  have hSumEqSelectedEntries : (fun ω α => ∑ β, ((paddedSelectionMatrix i α β : ℤ) : ZMod (p ^ n)) * E β ω) =
+      fun ω α => E (Sum.inl (i α)) ω := by
     funext ω α
     exact padded_selection_apply i (fun β => E β ω) α
   have hZ' : (fun l ω => ∑ β, ((paddedSelectionMatrix (Function.Embedding.refl A) l β : ℤ) : ZMod (p ^ n)) *

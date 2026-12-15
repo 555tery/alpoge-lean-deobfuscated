@@ -78,10 +78,10 @@ def TangentFunctionalHeightBound : Prop := ∀ (ι κ : Type) [Fintype ι] [Fint
 def ExceptionalPrimeValuationBound : Prop := ∀ (ι : Type) [Fintype ι] (x : ι → ℚ) (R : ℕ), ∃ S : Finset Nat.Primes,
   (∀ q ∉ S, ∀ l, |padicValRat q (x l)| ≤ R) ∧ R * ∑ q ∈ S, Real.log (q : ℕ) ≤ 2 * ∑ l, logHeight₁ (x l)
 
-def ProjectiveLevelTransferFacts : Prop := RationalPlaces.ProductFormulaProperties → RelativeTangentHeightTransfer
-def DeterminantBoundStatement : Prop := RationalPlaces.ProductFormulaProperties → RationalLogTangentMatrixBounds → RelativeTangentHeightAdditivityBound
-def PairingDeterminantBound : Prop := RationalPlaces.ProductFormulaProperties → RelativeHeightFromBilinearBound
-def SmallCombinationOrRowTransformReduction : Prop := RationalPlaces.ProductFormulaProperties → PadicMatrixStatement → RationalLogTangentMatrixBounds → ValuationAdaptedLogJacobian → SmallCombinationOrRowTransform
-def RationalHeightTransfer : Prop := RationalPlaces.ProductFormulaProperties → RationalLogTangentMatrixBounds → TangentFunctionalHeightBound
+def ProjectiveLevelTransferFacts : Prop := stages2.ProductFormulaProperties → RelativeTangentHeightTransfer
+def DeterminantBoundStatement : Prop := stages2.ProductFormulaProperties → RationalLogTangentMatrixBounds → RelativeTangentHeightAdditivityBound
+def PairingDeterminantBound : Prop := stages2.ProductFormulaProperties → RelativeHeightFromBilinearBound
+def SmallCombinationOrRowTransformReduction : Prop := stages2.ProductFormulaProperties → PadicMatrixStatement → RationalLogTangentMatrixBounds → ValuationAdaptedLogJacobian → SmallCombinationOrRowTransform
+def RationalHeightTransfer : Prop := stages2.ProductFormulaProperties → RationalLogTangentMatrixBounds → TangentFunctionalHeightBound
 
 end ArithmeticCore.V.AtlasAssembly

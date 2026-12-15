@@ -363,50 +363,50 @@ theorem baseEmbedding_eval2 {σ : Type} (q : MvPolynomial σ ℤ)
 omit [DecidableEq ι] in
 theorem firstCoeffControlled.add {D : ℕ} {G H : MvPolynomial ι ℤ} (hG : firstCoeffControlled p D G)
     (hH : firstCoeffControlled p D H) : firstCoeffControlled p D (G + H) := by
-  obtain ⟨hGNonneg, hG2, hQMajorant, hQBound26, hGOne⟩ := hG
-  obtain ⟨hHNonneg, hHAux, hqLeH, hCoeffAbs, hOneLeH⟩ := hH
+  obtain ⟨hGEq20, hGTotDeg, hQMajorant, hGBound14, hGMap⟩ := hG
+  obtain ⟨hHEq6, hHTotDeg, hqLeH, hHBound8, hHMap2⟩ := hH
   have hWitness : (fun s => baseEmbedding2 (PrimeCoordinates.PrimeFieldClosure p)
       (![map (Int.castRingHom (PrimeCoordinates.PrimeFieldClosure p)) G, map (Int.castRingHom (PrimeCoordinates.PrimeFieldClosure p)) H] s)) =
       ![(aeval (wittVariables p (fun _ : ι => 2) (PrimeCoordinates.PrimeFieldClosure p)) G).coeff 0,
         (aeval (wittVariables p (fun _ : ι => 2) (PrimeCoordinates.PrimeFieldClosure p)) H).coeff 0] := by
     funext s; fin_cases s
-    · exact hGNonneg.symm
-    · exact hHNonneg.symm
+    · exact hGEq20.symm
+    · exact hHEq6.symm
   refine ⟨?_, ?_, hQMajorant + hqLeH + eval₂Hom (Int.castRingHom _)
     ![map (Int.castRingHom (PrimeCoordinates.PrimeFieldClosure p)) G, map (Int.castRingHom (PrimeCoordinates.PrimeFieldClosure p)) H]
     (wittAddCarry2 p), ?_, ?_⟩
-  · rw [map_add, WittVector.add_coeff_zero, hGNonneg, hHNonneg, map_add, map_add]
-  · rw [map_add]; exact (totalDegree_add _ _).trans (max_le hG2 hHAux)
+  · rw [map_add, WittVector.add_coeff_zero, hGEq20, hHEq6, map_add, map_add]
+  · rw [map_add]; exact (totalDegree_add _ _).trans (max_le hGTotDeg hHTotDeg)
   · refine (totalDegree_add _ _).trans (max_le ((totalDegree_add _ _).trans
-      (max_le hQBound26 hCoeffAbs)) ?_)
+      (max_le hGBound14 hHBound8)) ?_)
     refine (total_degree_eval_hom_le_mul _ _ D ?_).trans
       (Nat.mul_le_mul_right _ (wittAddCarry_totalDegree_le p))
     intro s; fin_cases s
-    · exact hG2
-    · exact hHAux
-  · rw [map_add, witt_add_coeff_one, hGOne, hOneLeH, map_add, map_add, baseEmbedding_eval2, hWitness]
+    · exact hGTotDeg
+    · exact hHTotDeg
+  · rw [map_add, witt_add_coeff_one, hGMap, hHMap2, map_add, map_add, baseEmbedding_eval2, hWitness]
     simp only [map_add, add_mul, Finset.sum_add_distrib]
     ring
 
 omit [DecidableEq ι] in
 theorem firstCoeffControlled.mul {D E : ℕ} {G H : MvPolynomial ι ℤ} (hG : firstCoeffControlled p D G)
     (hH : firstCoeffControlled p E H) : firstCoeffControlled p (D + E) (G * H) := by
-  obtain ⟨hGNonneg, hG2, hQMajorant, hQBound26, hGOne⟩ := hG
-  obtain ⟨hHNonneg, hHAux, hqLeH, hCoeffAbs, hOneLeH⟩ := hH
+  obtain ⟨hGEq20, hGTotDeg, hQMajorant, hGBound14, hGMap⟩ := hG
+  obtain ⟨hHEq6, hHTotDeg, hqLeH, hHBound8, hHMap2⟩ := hH
   refine ⟨?_, ?_, map (Int.castRingHom (PrimeCoordinates.PrimeFieldClosure p)) G ^ p * hqLeH +
     map (Int.castRingHom (PrimeCoordinates.PrimeFieldClosure p)) H ^ p * hQMajorant, ?_, ?_⟩
-  · rw [map_mul, WittVector.mul_coeff_zero, hGNonneg, hHNonneg, map_mul, map_mul]
-  · rw [map_mul]; exact (totalDegree_mul _ _).trans (Nat.add_le_add hG2 hHAux)
+  · rw [map_mul, WittVector.mul_coeff_zero, hGEq20, hHEq6, map_mul, map_mul]
+  · rw [map_mul]; exact (totalDegree_mul _ _).trans (Nat.add_le_add hGTotDeg hHTotDeg)
   · refine (totalDegree_add _ _).trans (max_le ?_ ?_)
     · refine (totalDegree_mul _ _).trans ?_
       have := (totalDegree_pow (map (Int.castRingHom (PrimeCoordinates.PrimeFieldClosure p)) G) p).trans
-        (Nat.mul_le_mul_left p hG2)
+        (Nat.mul_le_mul_left p hGTotDeg)
       nlinarith
     · refine (totalDegree_mul _ _).trans ?_
       have := (totalDegree_pow (map (Int.castRingHom (PrimeCoordinates.PrimeFieldClosure p)) H) p).trans
-        (Nat.mul_le_mul_left p hHAux)
+        (Nat.mul_le_mul_left p hHTotDeg)
       nlinarith
-  · rw [map_mul, witt_mul_coeff_one_of_char_p4, hGNonneg, hHNonneg, hGOne, hOneLeH, ← frobeniusLift_map_int,
+  · rw [map_mul, witt_mul_coeff_one_of_char_p4, hGEq20, hHEq6, hGMap, hHMap2, ← frobeniusLift_map_int,
       ← frobeniusLift_map_int]
     simp only [Derivation.leibniz, smul_eq_mul, map_add, map_mul, add_mul,
       Finset.sum_add_distrib, frobeniusLift_map_int]

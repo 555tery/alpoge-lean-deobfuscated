@@ -23,7 +23,8 @@ def rowEntropy (π : ρ → κ → ℝ) : ℝ := ∑ r, Real.negMulLog (∑ i, �
 
 variable {v : Matrix ρ κ ℤ} {π : ρ → κ → ℝ}
 
-theorem IsProbabilityTransport.row_sum_nonneg (h : IsProbabilityTransport v π) (r : ρ) : 0 ≤ ∑ i, π r i := sum_nonneg fun i _ => h.nonneg r i
+theorem IsProbabilityTransport.row_sum_nonneg (h : IsProbabilityTransport v π) (r : ρ) : 0 ≤ ∑ i, π r i :=
+    sum_nonneg fun i _ => h.nonneg r i
 
 theorem IsProbabilityTransport.row_sum_le_one (h : IsProbabilityTransport v π) (r : ρ) : ∑ i, π r i ≤ 1 :=
   h.total ▸ single_le_sum (f := fun r => ∑ i, π r i) (fun r _ => h.row_sum_nonneg r) (mem_univ r)
@@ -31,7 +32,8 @@ theorem IsProbabilityTransport.row_sum_le_one (h : IsProbabilityTransport v π) 
 theorem IsProbabilityTransport.entry_le_one (h : IsProbabilityTransport v π) (r : ρ) (i : κ) : π r i ≤ 1 :=
   (single_le_sum (fun i _ => h.nonneg r i) (mem_univ i)).trans (h.row_sum_le_one r)
 
-theorem IsProbabilityTransport.weighted_col_sum_le_sum_abs (h : IsProbabilityTransport v π) (β : κ → ℝ) : ∑ i, (∑ r, π r i) * β i ≤ ∑ i, |β i| := by
+theorem IsProbabilityTransport.weighted_col_sum_le_sum_abs (h : IsProbabilityTransport v π) (β : κ → ℝ) : ∑ i,
+    (∑ r, π r i) * β i ≤ ∑ i, |β i| := by
   refine sum_le_sum fun i _ => ?_
   have h0 (i : κ) : 0 ≤ ∑ r, π r i := sum_nonneg fun r _ => h.nonneg r i
   have h1 : ∑ r, π r i ≤ 1 := by

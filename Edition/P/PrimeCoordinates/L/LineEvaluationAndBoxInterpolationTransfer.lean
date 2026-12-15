@@ -60,7 +60,7 @@ theorem _root_.ArithmeticCore.canTransfer.eventually_exists_line_eval_approx (n 
     _ ≤ s.lam ^ 3 * s.lam := by gcongr
     _ = s.lam ^ 4 := by ring
 private theorem _root_.ArithmeticCore.canTransfer.eventually_of_approx_linear_shift (n : ℕ) {C₀ : ℕ} (h₀ : 10 ≤ C₀) (a : ℕ)
-    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] (hCoeffAux3 : 2 * a + 3 ≤ ArithmeticCore.canTransfer.logT.al) : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (p : PowerOfTwoConstraints C₀ s.J) (W : ResidueClosureModel p.1)
+    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] (hAlpha8 : 2 * a + 3 ≤ ArithmeticCore.canTransfer.logT.al) : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (p : PowerOfTwoConstraints C₀ s.J) (W : ResidueClosureModel p.1)
     [W.IsDense] (T : TowerConstants2 W n s.lam s.etaOfScale) (L : EvaluationTransfer W.M W.mass) (j : ℕ), j < n →
     ∀ {q' : ℕ} (X : SampleDomain → ZMod (s.budget n C₀ (ex n j + 1))) (Y : SampleDomain → ZMod q') (E : SampleDomain → ZMod ((p.1 : ℕ) ^ n)) yo (δ : ℝ)
     (y : W.M.F) (ξ : Filtration2 L.S), TaggedSlotIndex T j δ yo → Uniform2 X → Uniform2 E → Indep X (pair2 Y E) → Invariant2 E y →
@@ -85,7 +85,7 @@ private theorem _root_.ArithmeticCore.canTransfer.eventually_of_approx_linear_sh
     ArithmeticCore.canTransfer.eventually_mul_log_pow_le_lambda 2 2 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))] with s splits patchState saturated_of_lift_base
     pair_step_bound mod le_of_step_bound log ⟨_, hi⟩ ⟨_, third_joint_of_generation_and_bounds, _, hτ, _⟩ intersectionValSum ⟨hTheta13, _, _⟩ ⟨ht, hl, _⟩ hl₂ p W _ T L j hj q' X Y E yo δ y ξ
     h hX hE iX compatibility_of_successive_data hy wrap z hz hξ range
-  clear hCoeffAux3
+  clear hAlpha8
   let f : Fin (s.floorJPower C₀ + 1) → ZMod q' × ZMod ((p.1 : ℕ) ^ n) → ℤ := fun i c => ((i : ℕ) + 1 : ℕ) * (c.1.val : ℤ)
   have hYFixed : Invariant2 (pair2 Y E) y := compatibility_of_successive_data.mono snd_factors_through_pair
   have hZFixed : ∀ i, Invariant2 (pair2 X (pair2 Y E)) (z i) := fun i =>
@@ -113,7 +113,7 @@ private theorem _root_.ArithmeticCore.canTransfer.eventually_of_approx_linear_sh
       rw [normFromZero_partitionElement_sq hX'.1, hX'.H, ZMod.card, hCoeTSq]
       nlinarith
 theorem _root_.ArithmeticCore.canTransfer.eventually_box_interpolation_bound (n : ℕ) {C₀ : ℕ} (h₀ : 10 ≤ C₀) (a : ℕ)
-    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] (hCoeffAux3 : 2 * a + 3 ≤ ArithmeticCore.canTransfer.logT.al) : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (p : PowerOfTwoConstraints C₀ s.J) (target3 : ResidueClosureModel p.1)
+    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] (hAlpha8 : 2 * a + 3 ≤ ArithmeticCore.canTransfer.logT.al) : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (p : PowerOfTwoConstraints C₀ s.J) (target3 : ResidueClosureModel p.1)
     (S : ImportedHeightTransferSite target3 n s.lam s.etaOfScale) (j : ℕ), j < n → ∀ (B : Box (s.budget n C₀ (ex n j + 1)) (s.budget n C₀ (ex n j)))
     (yo : (SampleDomain → ZMod (s.budget n C₀ (ex n j + 1))) → S.W.M.F) (δ R e : ℝ) (r : ℕ) (anchor : target3.M.F),
     TaggedSlotIndex S.T j δ yo → IsBoundedBy (yo B.X) R → norm2 (yo B.X) ≤ s.t ^ 2 * s.lam → R + 3 * s.lam * s.t ≤ r * s.exceptionRateNNReal 16 →
@@ -135,7 +135,7 @@ theorem _root_.ArithmeticCore.canTransfer.eventually_box_interpolation_bound (n 
     ArithmeticCore.canTransfer.eventually_le_log n (ArithmeticCore.canTransfer.linear_approach_le_t (n : ℝ))]
     with s shadow hat patchState clip ⟨hw, hi⟩ ⟨exceptionRateNNReal, _, hThetaLower, hτ, clippedFloor⟩ ⟨hTheta13, _, hπ⟩ ⟨ht, hl, hIndexJ⟩ hn p target3 S j hj B yo δ R e r
     anchor h hR hm hr hr' hz he
-  clear hCoeffAux3
+  clear hAlpha8
   obtain ⟨E, hE, hEAux, hEBound, wrap⟩ := hat p (ex n j) (by unfold ex; omega) B
   obtain ⟨L⟩ := nonempty_evaluationTransfer S.W.M S.W.mass
   have hX := (nondegenerate_pair_iff.1 (B.exists_uniform_multiplier_of_lifts (s.two_le_budget _ _ _) (s.two_le_budget _ _ _))).1

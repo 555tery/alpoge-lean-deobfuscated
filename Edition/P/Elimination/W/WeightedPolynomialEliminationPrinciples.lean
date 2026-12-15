@@ -100,7 +100,8 @@ def TwoPolynomialElimination : Prop :=
     ∃ H ∈ Ideal.span {F, G}, H ≠ 0 ∧ H ∈ supported K (S \ {y})
 
 def NormalizationToElimination : Prop := PolynomialTranscendenceBound → ProjectionPreservingNormalization → LeadingCoefficientElimination
-def RemaindersToWeightedElimination : Prop := UniqueBoxRemainder → WeightedBoxRemainder → SupportedDivisor → LeadingCoefficientElimination → WeightedIdealPowerElimination
+def RemaindersToWeightedElimination : Prop := UniqueBoxRemainder → WeightedBoxRemainder → SupportedDivisor →
+    LeadingCoefficientElimination → WeightedIdealPowerElimination
 def NormalizationToIdealReduction : Prop := PolynomialTranscendenceBound → ProjectionPreservingNormalization → ExistsBoundedIdealReduction
 def IdealReductionToWeightBound : Prop := ExistsBoundedIdealReduction → SupportedIdealPowerReduction
 

@@ -10,18 +10,23 @@ import P.Arithmetic.P.PairHeightTransferPreliminaries
 
 noncomputable section
 namespace ArithmeticCore.ExplicitTowerBounds
-open NumberField Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.SchemeSetting2 ArithmeticCore.Complete2 ArithmeticCore.Complete2.IdealSheafHeightBounds ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds
+open NumberField Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.SchemeSetting2 ArithmeticCore.Complete2
+    ArithmeticCore.Complete2.IdealSheafHeightBounds ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds
 
 namespace FinalReduction
 
-theorem uniform_of_explicit_tower_bounds (hL : ProductFormulaProperties) (hApprox : Complete2.FiniteAtlasExistence) (hGrowth3 : BigDivisorIsBigBy) (hDual3 : DualBasisAndAlgebraicRelations)
-    (hLinearSolution : KaehlerRankEqDim) (formHeight2 : DetPairingExists) (hHeight6 : AdjoinBoundedValues) (hWeil : Complete2.LocalWeilEquationBound)
-    (hBase8 : GenericProperClosedFacts) (hRepr2 : IdealSupportAndGenerators) (hEstimateAux14 : IdealSheafHeightBounds.LocalWeilEquationBound) {G₀ : ℕ → ℕ} {E : ℕ → ℕ → ℕ}
+theorem uniform_of_explicit_tower_bounds (hL : ProductFormulaProperties) (hApprox : Complete2.FiniteAtlasExistence)
+    (hGrowth3 : BigDivisorIsBigBy) (hDual3 : DualBasisAndAlgebraicRelations)
+    (hLinearSolution : KaehlerRankEqDim) (formHeight2 : DetPairingExists) (hHeight6 : AdjoinBoundedValues)
+        (hWeil : Complete2.LocalWeilEquationBound)
+    (hBase8 : GenericProperClosedFacts) (hRepr2 : IdealSupportAndGenerators) (hEstimateAux14 :
+        IdealSheafHeightBounds.LocalWeilEquationBound) {G₀ : ℕ → ℕ} {E : ℕ → ℕ → ℕ}
     (hIteratedEstimate : AtlasCoordinateBound G₀)
     (hE : ParameterizedAtlasPlaceBound (fun g n _ => E g n) fun g n d L => E g n * (d * (1 + Real.log d) ^ E g n + L)) :
     GlobalHeightInequality3 := by
   intro k _ _ V K A p Y W c hK hA hYW ε hε
-  obtain ⟨g, hg⟩ := IdealAtlasToHeightTransfer.finite_bddAbove hL hApprox hGrowth3 hDual3 hLinearSolution formHeight2 hHeight6 hWeil hBase8 hRepr2 hEstimateAux14 hIteratedEstimate
+  obtain ⟨g, hg⟩ := IdealAtlasToHeightTransfer.finite_bddAbove hL hApprox hGrowth3 hDual3 hLinearSolution
+      formHeight2 hHeight6 hWeil hBase8 hRepr2 hEstimateAux14 hIteratedEstimate
     (e := fun g _ => E g g) (err := fun g d L => E g g * (d * (1 + Real.log d) ^ E g g + L)) (fun g => hE g g)
     k V K A p Y W c hK hA hYW ε hε
   beta_reduce at hg
@@ -52,6 +57,7 @@ end FinalReduction
 
 theorem final_reduction : FinalReduction :=
   fun hL hApprox hGrowth3 hDual3 hLinearSolution formHeight2 hHeight6 hWeil hBase8 hRepr2 hEstimateAux14 _ hIteratedEstimate h =>
-    FinalReduction.uniform_of_explicit_tower_bounds hL hApprox hGrowth3 hDual3 hLinearSolution formHeight2 hHeight6 hWeil hBase8 hRepr2 hEstimateAux14 (E := atlasTowerBound) hIteratedEstimate h
+    FinalReduction.uniform_of_explicit_tower_bounds hL hApprox hGrowth3 hDual3 hLinearSolution formHeight2
+        hHeight6 hWeil hBase8 hRepr2 hEstimateAux14 (E := atlasTowerBound) hIteratedEstimate h
 
 end ArithmeticCore.ExplicitTowerBounds

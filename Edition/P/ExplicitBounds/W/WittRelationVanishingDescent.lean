@@ -98,7 +98,8 @@ end sub
 
 section num
 private theorem kappa_sum_le (N q d t : ℕ) :
-    (importedKappa5 N t + 1) * (importedKappa14 N q d t + 1) + (importedKappa20 N q t + 1) * importedKappa12 N q d t * (1 + importedKappa20 N q t *
+    (importedKappa5 N t + 1) * (importedKappa14 N q d t + 1) + (importedKappa20 N q t + 1) * importedKappa12 N q d t *
+        (1 + importedKappa20 N q t *
         importedKappa15 N q t) +
       importedKappa12 N q d t ≤ evaluationWeightBound N q d t := by
   unfold evaluationWeightBound
@@ -144,7 +145,8 @@ private theorem one_le_primeBound (N q d t u : ℕ) : 1 ≤ importedKappa22 N q 
   unfold importedKappa22
   exact Nat.one_le_pow _ _ (by omega)
 
-private theorem exponent_le_kappa15 (N q t : ℕ) (g : MatrixMultiIndex N q (importedKappa5 N t)) : multiIndexProductExponent N q t g ≤ importedKappa15 N
+private theorem exponent_le_kappa15 (N q t : ℕ) (g : MatrixMultiIndex N q (importedKappa5 N t)) :
+    multiIndexProductExponent N q t g ≤ importedKappa15 N
     q t := by
   unfold multiIndexProductExponent importedKappa15
   have h : (∑ i, (g.2 i : ℕ)) ≤ N * importedKappa5 N t := by
@@ -164,10 +166,12 @@ variable (p : ℕ) [Fact p.Prime] (N q d t u : ℕ) {R : Type} [CommRing R]
   (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N) (i : Fin d)
 
 private theorem square_relation_mem :
-    wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (MultiIndexPresentationVariable.squareInterp,
+    wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d =>
+        importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (MultiIndexPresentationVariable.squareInterp,
             i)) -
             wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (X (MultiIndexPresentationVariable.energy, i)) *
-              ∏ g : MatrixMultiIndex N q (importedKappa5 N t), wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (X (MultiIndexPresentationVariable.u g,
+              ∏ g : MatrixMultiIndex N q (importedKappa5 N t), wittFrobeniusSubstitution p _
+                  (PrimeCoordinates.PrimeFieldClosure p) (X (MultiIndexPresentationVariable.u g,
                   i)) ^ multiIndexProductExponent N q t g ∈
       relationSpace p (PrimeCoordinates.PrimeFieldClosure p) (importedKappa10 N q t + 1) (importedKappa22 N q d t u)
         (wittRelationFamily p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (importedKappa10 N q t + 1)) := by
@@ -177,9 +181,11 @@ private theorem square_relation_mem :
   simp [specializedRelations, multiIndexRelations, map_sub, map_mul, map_prod, map_pow]
 
 private theorem bezout_relation_mem :
-    (∑ g : MatrixMultiIndex N q (importedKappa5 N t), wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1)
+    (∑ g : MatrixMultiIndex N q (importedKappa5 N t), wittFrobeniusSubstitution p (fun _ :
+        MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1)
         (PrimeCoordinates.PrimeFieldClosure p)
-        (X (MultiIndexPresentationVariable.A g, i)) * ∏ g' ∈ Finset.univ.erase g, wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (X (MultiIndexPresentationVariable.u g',
+        (X (MultiIndexPresentationVariable.A g, i)) * ∏ g' ∈ Finset.univ.erase g, wittFrobeniusSubstitution p _
+            (PrimeCoordinates.PrimeFieldClosure p) (X (MultiIndexPresentationVariable.u g',
             i)) ^ multiIndexProductExponent N q t g') -
         C ((M : PrimeCoordinates.PrimeFieldClosure p) ^ importedKappa15 N q t) ∈
       relationSpace p (PrimeCoordinates.PrimeFieldClosure p) (importedKappa10 N q t + 1) (importedKappa22 N q d t u)
@@ -262,8 +268,10 @@ private theorem ev_composite_eq (i : Fin d) (g : MatrixMultiIndex N q (importedK
     (Q : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : Fin N => importedKappa10 N q t + 1) :
     ev (PrimeCoordinates.PrimeFieldClosure p) _ (composedWittMatrixFamily p N q d t σ B M i g a) Q =
       ev (PrimeCoordinates.PrimeFieldClosure p) _ (scaledWittInputFamily p N q d t M i g a)
-        (ev (PrimeCoordinates.PrimeFieldClosure p) _ (twistFamily p (PrimeCoordinates.PrimeFieldClosure p) (importedKappa10 N q t) N fun k => (g.2 k : ℕ))
-          (ev (PrimeCoordinates.PrimeFieldClosure p) _ (matrixActionFamily p (PrimeCoordinates.PrimeFieldClosure p) (importedKappa10 N q t) N (inverseMappedMatrix p N q d σ B i
+        (ev (PrimeCoordinates.PrimeFieldClosure p) _ (twistFamily p (PrimeCoordinates.PrimeFieldClosure p)
+            (importedKappa10 N q t) N fun k => (g.2 k : ℕ))
+          (ev (PrimeCoordinates.PrimeFieldClosure p) _ (matrixActionFamily p (PrimeCoordinates.PrimeFieldClosure p)
+              (importedKappa10 N q t) N (inverseMappedMatrix p N q d σ B i
               g.1)) Q)) := by
   rw [composedWittMatrixFamily]
   simp only [AlgHom.toRingHom_eq_coe]
@@ -272,23 +280,28 @@ private theorem ev_composite_eq (i : Fin d) (g : MatrixMultiIndex N q (importedK
 private theorem ev_distinguished_var (i : Fin d) (g : MatrixMultiIndex N q (importedKappa5 N t))
     (a : Fin (N - 1) → WittVector p (PrimeCoordinates.PrimeFieldClosure p)) :
     ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin (N + 1) => importedKappa10 N q t + 1) (scaledWittInputFamily p N q d t M i g a)
-        (X ⟨(0, 0), Nat.succ_pos (importedKappa10 N q t)⟩) = X (zerothWittCoord (importedKappa10 N q t) (MultiIndexPresentationVariable.u g, i)) := by
+        (X ⟨(0, 0), Nat.succ_pos (importedKappa10 N q t)⟩) = X (zerothWittCoord (importedKappa10 N q t)
+            (MultiIndexPresentationVariable.u g, i)) := by
   refine (ev_X (K := PrimeCoordinates.PrimeFieldClosure p) (dep := fun _ : Fin (N + 1) => importedKappa10 N q t + 1) _ _).trans ?_
   simp [scaledWittInputFamily, wittVariables, zerothWittCoord]
 
 private theorem prod_frobenius_pow_mem_weight (i : Fin d) (s : Finset (MatrixMultiIndex N q (importedKappa5 N t))) :
-    (∏ g ∈ s, wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X
+    (∏ g ∈ s, wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d =>
+        importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X
         (MultiIndexPresentationVariable.u g, i)) ^
-        multiIndexProductExponent N q t g) ∈ weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 (∑ g ∈ s, (multiIndexProductExponent N q t g : ℝ)) := by
+        multiIndexProductExponent N q t g) ∈ weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 (∑ g ∈ s,
+            (multiIndexProductExponent N q t g : ℝ)) := by
   classical
   induction s using Finset.induction_on with
   | empty =>
-    simpa using (pow_mem_weight_le (frobenius_lift_X_mem_weight_at_most_one2 p (K := PrimeCoordinates.PrimeFieldClosure p) (ι := MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin
+    simpa using (pow_mem_weight_le (frobenius_lift_X_mem_weight_at_most_one2 p (K :=
+        PrimeCoordinates.PrimeFieldClosure p) (ι := MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin
         d) (importedKappa10 N q t)
       (MultiIndexPresentationVariable.energy, i)) 0 :)
   | insert g s hg ih =>
     rw [Finset.prod_insert hg, Finset.sum_insert hg]
-    have h := pow_mem_weight_le (frobenius_lift_X_mem_weight_at_most_one2 p (K := PrimeCoordinates.PrimeFieldClosure p) (ι := MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d)
+    have h := pow_mem_weight_le (frobenius_lift_X_mem_weight_at_most_one2 p (K :=
+        PrimeCoordinates.PrimeFieldClosure p) (ι := MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d)
         (importedKappa10 N q t)
       (MultiIndexPresentationVariable.u g, i)) (multiIndexProductExponent N q t g)
     rw [mul_one] at h
@@ -297,30 +310,36 @@ private theorem prod_frobenius_pow_mem_weight (i : Fin d) (s : Finset (MatrixMul
 private theorem vanishing_descends_to_relation (hAux25 : DerivativePreservesVanishing) (hM : ¬ (p : ℤ) ∣ M)
     (hDetCoeffNeZero2 : ∀ i f, (σ i (B f).det).coeff 0 ≠ 0) (i : Fin d) (a : Fin (N - 1) → WittVector p
         (PrimeCoordinates.PrimeFieldClosure p))
-    (P : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : Fin N => importedKappa10 N q t + 1) (γ : ℝ) (hP : P ∈ exactWeight p _ _ 1 γ)
+    (P : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : Fin N => importedKappa10 N q t + 1) (γ :
+        ℝ) (hP : P ∈ exactWeight p _ _ 1 γ)
     (hGammaNonneg9 : 0 ≤ γ) (hγ : γ ≤ importedKappa22 N q d t u)
     (hVanish24 : ∀ f (e : Fin N → ℕ), e ≠ 0 → (∀ j, e j ≤ importedKappa5 N t) →
       ev (PrimeCoordinates.PrimeFieldClosure p) _ (twistFamily p (PrimeCoordinates.PrimeFieldClosure p) (importedKappa10 N q t) N e)
-          (ev (PrimeCoordinates.PrimeFieldClosure p) _ (matrixActionFamily p (PrimeCoordinates.PrimeFieldClosure p) (importedKappa10 N q t) N (inverseMappedMatrix p N q d σ B i
+          (ev (PrimeCoordinates.PrimeFieldClosure p) _ (matrixActionFamily p (PrimeCoordinates.PrimeFieldClosure p)
+              (importedKappa10 N q t) N (inverseMappedMatrix p N q d σ B i
               f)) P) ∈
-        vanishingOrderSubmodule p (PrimeCoordinates.PrimeFieldClosure p) (importedKappa10 N q t) N ((importedKappa9 N q t * ((∑ j, e j : ℕ) - 1 : ℝ) - importedKappa8 N q) *
+        vanishingOrderSubmodule p (PrimeCoordinates.PrimeFieldClosure p) (importedKappa10 N q t) N
+            ((importedKappa9 N q t * ((∑ j, e j : ℕ) - 1 : ℝ) - importedKappa8 N q) *
             importedKappa12 N q d t +
           (importedKappa10 N q t + 1) * (importedKappa5 N t + 1)))
     (g : MatrixMultiIndex N q (importedKappa5 N t)) :
     ev (PrimeCoordinates.PrimeFieldClosure p) _ (wittRowCombination p N q d t (importedKappa10 N q t + 1) i a) P ∈
       Submodule.span (PrimeCoordinates.PrimeFieldClosure p)
-          {wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X
+          {wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d =>
+              importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X
               (MultiIndexPresentationVariable.u g, i)) ^
             (multiIndexProductExponent N q t g * importedKappa12 N q d t)} * weightAtMost p _ _ 1 ((importedKappa5 N t + 1) * (γ + 1)) ⊔
         relationSpace p (PrimeCoordinates.PrimeFieldClosure p) (importedKappa10 N q t + 1) (importedKappa22 N q d t u)
-          (wittRelationFamily p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (importedKappa10 N q t + 1)) * weightAtMost p _ _ 1 ((importedKappa5 N t + 1) *
+          (wittRelationFamily p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (importedKappa10 N q t + 1)) *
+              weightAtMost p _ _ 1 ((importedKappa5 N t + 1) *
               (γ + 1)) := by
   classical
   haveI : CharP (PrimeCoordinates.PrimeFieldClosure p) p :=
     charP_of_injective_algebraMap (algebraMap (ZMod p) (PrimeCoordinates.PrimeFieldClosure p)).injective p
   have hr0 : (0 : ℝ) ≤ (importedKappa5 N t : ℝ) + 1 := by positivity
   have hr1 : (0 : ℝ) ≤ (importedKappa5 N t : ℝ) := Nat.cast_nonneg _
-  have hWeightMem7 : P ∈ weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 γ := mem_weightAtMost_iff.2 fun b hb => (mem_exactWeight_iff.1 hP b hb).le
+  have hWeightMem7 : P ∈ weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 γ := mem_weightAtMost_iff.2 fun b hb =>
+      (mem_exactWeight_iff.1 hP b hb).le
   have hPx : ev (PrimeCoordinates.PrimeFieldClosure p) _ (wittRowCombination p N q d t (importedKappa10 N q t + 1) i
       a) P ∈ weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 γ := by
     have h := ev_mem_weightAtMost_of_scaled (fun _ : Fin N => importedKappa10 N q t + 1)
@@ -357,45 +376,59 @@ private theorem vanishing_descends_to_relation (hAux25 : DerivativePreservesVani
     push_cast
     ring
   have hx : ev (PrimeCoordinates.PrimeFieldClosure p) _ (wittRowCombination p N q d t (importedKappa10 N q t + 1) i a) P =
-      ev (PrimeCoordinates.PrimeFieldClosure p) _ (composedWittMatrixFamily p N q d t σ B M i g a + substitutedInverseMatrixFamily p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁
+      ev (PrimeCoordinates.PrimeFieldClosure p) _ (composedWittMatrixFamily p N q d t σ B M i g a +
+          substitutedInverseMatrixFamily p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁
           j₂ i g a) P :=
-    DFunLike.congr_fun (ev_eq_of_truncate_eq fun j => truncate_linear_family_decomposition p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ hM
+    DFunLike.congr_fun (ev_eq_of_truncate_eq fun j => truncate_linear_family_decomposition p N q d t σ B
+        matrixIndex M M₀ shiftCoeff2 j₁ j₂ hM
         hDetCoeffNeZero2 i g a j) P
   have hsplit := ev_add_sub_linear_mem_relation (k := importedKappa22 N q d t u) P hP hγ hr0
-    (composedWittMatrixFamily p N q d t σ B M i g a) (substitutedInverseMatrixFamily p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ i g a)
-    (wittRelationFamily p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (importedKappa10 N q t + 1)) (scaledInverseMatrixFamily p N q d t σ B M i g a)
+    (composedWittMatrixFamily p N q d t σ B M i g a) (substitutedInverseMatrixFamily p N q d t σ B matrixIndex
+        M M₀ shiftCoeff2 j₁ j₂ i g a)
+    (wittRelationFamily p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (importedKappa10 N q t + 1))
+        (scaledInverseMatrixFamily p N q d t σ B M i g a)
     (fun j l hl => inverse_substitution_coeff_weight_bound p N q d t σ B M i g a j hl)
     (fun j l hl => relation_linear_coeff_exact_weight p N q d t σ B M i g a j hl) (fun j => rfl)
   rw [hx, ← sub_add_cancel (ev (PrimeCoordinates.PrimeFieldClosure p) _ (composedWittMatrixFamily p N q d t σ B M i g a +
-    substitutedInverseMatrixFamily p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ i g a) P) (∑ I ∈ (wittAdditionPullback p _ (PrimeCoordinates.PrimeFieldClosure p) P).support
+    substitutedInverseMatrixFamily p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ i g a) P) (∑ I ∈
+        (wittAdditionPullback p _ (PrimeCoordinates.PrimeFieldClosure p) P).support
         with indexWeight p 1 I < 1,
-      ev (PrimeCoordinates.PrimeFieldClosure p) _ (composedWittMatrixFamily p N q d t σ B M i g a) (D p (PrimeCoordinates.PrimeFieldClosure p) I P) *
-        ev (PrimeCoordinates.PrimeFieldClosure p) _ (substitutedInverseMatrixFamily p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ i g a) (monomial I 1))]
+      ev (PrimeCoordinates.PrimeFieldClosure p) _ (composedWittMatrixFamily p N q d t σ B M i g a)
+          (D p (PrimeCoordinates.PrimeFieldClosure p) I P) *
+        ev (PrimeCoordinates.PrimeFieldClosure p) _ (substitutedInverseMatrixFamily p N q d t σ B matrixIndex
+            M M₀ shiftCoeff2 j₁ j₂ i g a) (monomial I 1))]
   refine Submodule.add_mem _ (Submodule.mem_sup_right ?_) (Submodule.mem_sup_left ?_)
   · exact mul_le_mul' le_rfl (weightAtMost_mono_le p (by nlinarith)) hsplit
   refine Submodule.sum_mem _ fun I hI => ?_
   have hI1 : indexWeight p 1 I < 1 := (Finset.mem_filter.1 hI).2
   have hI0 : 0 ≤ indexWeight p 1 I := indexWeight_nonneg (fun _ => zero_le_one) I
-  have hEvalEstimate := hAux25 p (PrimeCoordinates.PrimeFieldClosure p) N (importedKappa5 N t) (importedKappa10 N q t) 1 (inverseMappedMatrix p N q d σ B i g.1) e P _
+  have hEvalEstimate := hAux25 p (PrimeCoordinates.PrimeFieldClosure p) N (importedKappa5 N t)
+      (importedKappa10 N q t) 1 (inverseMappedMatrix p N q d σ B i g.1) e P _
     (mapped_inverse_det_coeff_zero_ne_zero (p := p) (N := N) (q := q) (d := d) σ B hDetCoeffNeZero2 i g.1) hELeKappa (hVanish24 g.1
         e he0 hELeKappa) I
     (by exact_mod_cast hI1.le)
-  have hEvalE : ev (PrimeCoordinates.PrimeFieldClosure p) _ (twistFamily p (PrimeCoordinates.PrimeFieldClosure p) (importedKappa10 N q t) N e)
-      (ev (PrimeCoordinates.PrimeFieldClosure p) _ (matrixActionFamily p (PrimeCoordinates.PrimeFieldClosure p) (importedKappa10 N q t) N (inverseMappedMatrix p N q d σ B i g.1))
+  have hEvalE : ev (PrimeCoordinates.PrimeFieldClosure p) _ (twistFamily p (PrimeCoordinates.PrimeFieldClosure p)
+      (importedKappa10 N q t) N e)
+      (ev (PrimeCoordinates.PrimeFieldClosure p) _ (matrixActionFamily p (PrimeCoordinates.PrimeFieldClosure p)
+          (importedKappa10 N q t) N (inverseMappedMatrix p N q d σ B i g.1))
         (D p (PrimeCoordinates.PrimeFieldClosure p) I P)) ∈
-      vanishingOrderSubmodule p (PrimeCoordinates.PrimeFieldClosure p) (importedKappa10 N q t) N ((multiIndexProductExponent N q t g * importedKappa12 N q d t : ℕ) : ℝ) := by
+      vanishingOrderSubmodule p (PrimeCoordinates.PrimeFieldClosure p) (importedKappa10 N q t) N
+          ((multiIndexProductExponent N q t g * importedKappa12 N q d t : ℕ) : ℝ) := by
     rw [hProdCastEq]
     convert hEvalEstimate using 2
     push_cast
     ring
-  have hExponentEstimate := power_scaled_matrix_ev_weight_bound (p := p) (N := N) (t := t) (importedKappa10 N q t) e hELeKappa (inverseMappedMatrix p N q d
+  have hExponentEstimate := power_scaled_matrix_ev_weight_bound (p := p) (N := N) (t :=
+      t) (importedKappa10 N q t) e hELeKappa (inverseMappedMatrix p N q d
       σ B i g.1)
     (mem_weightAtMost_iff.2 fun b hb => (mem_exactWeight_iff.1 (diff_mem_weight_eq I hP) b hb).le)
   obtain ⟨Q', hQ', hQEval2⟩ := factor_distinguished_power p (importedKappa10 N q t) N (multiIndexProductExponent N q t g *
       importedKappa12 N q d t)
     le_rfl hEvalE hExponentEstimate
-  have hbase : ev (PrimeCoordinates.PrimeFieldClosure p) _ (composedWittMatrixFamily p N q d t σ B M i g a) (D p (PrimeCoordinates.PrimeFieldClosure p) I P) =
-      wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (MultiIndexPresentationVariable.u
+  have hbase : ev (PrimeCoordinates.PrimeFieldClosure p) _ (composedWittMatrixFamily p N q d t σ B M i g a)
+      (D p (PrimeCoordinates.PrimeFieldClosure p) I P) =
+      wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d =>
+          importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (MultiIndexPresentationVariable.u
               g, i)) ^
               (multiIndexProductExponent N q t g * importedKappa12 N q d t) *
         ev (PrimeCoordinates.PrimeFieldClosure p) _ (scaledWittInputFamily p N q d t M i g a) Q' := by
@@ -403,20 +436,24 @@ private theorem vanishing_descends_to_relation (hAux25 : DerivativePreservesVani
   have hEvalQMem : ev (PrimeCoordinates.PrimeFieldClosure p) _ (scaledWittInputFamily p N q d t M i g a) Q' ∈
       weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 ((importedKappa5 N t + 1) * γ) := by
     have h := ev_mem_weightAtMost_of_scaled (fun _ : Fin (N + 1) => importedKappa10 N q t + 1)
-      (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (scaledWittInputFamily p N q d t M i g
+      (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1)
+          (scaledWittInputFamily p N q d t M i g
           a) zero_le_one
       (fun k l hl => by simpa using substitution_family_coeff_weight_bound p N q d t M i g a k hl) hQEval2
     refine weightAtMost_mono_le p ?_ h
     have : (0 : ℝ) ≤ ((multiIndexProductExponent N q t g * importedKappa12 N q d t : ℕ) : ℝ) := Nat.cast_nonneg _
     nlinarith
-  have hEvalMonomialMem : ev (PrimeCoordinates.PrimeFieldClosure p) _ (substitutedInverseMatrixFamily p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ i g a) (monomial I 1) ∈
+  have hEvalMonomialMem : ev (PrimeCoordinates.PrimeFieldClosure p) _ (substitutedInverseMatrixFamily p N q d
+      t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ i g a) (monomial I 1) ∈
       weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 (importedKappa5 N t + 1) := by
-    have hMonomialWeight : (monomial I (1 : PrimeCoordinates.PrimeFieldClosure p)) ∈ weightAtMost p (fun _ : Fin N => importedKappa10 N q t +
+    have hMonomialWeight : (monomial I (1 : PrimeCoordinates.PrimeFieldClosure p)) ∈ weightAtMost p (fun _ : Fin N =>
+        importedKappa10 N q t +
         1) (PrimeCoordinates.PrimeFieldClosure p) 1
         (indexWeight p 1 I) := mem_weightAtMost_iff.2 fun b hb => by
             rw [Finset.mem_singleton.1 (support_monomial_subset hb)]
     have h := ev_mem_weightAtMost_of_scaled (fun _ : Fin N => importedKappa10 N q t + 1)
-      (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (substitutedInverseMatrixFamily p N q d t σ B matrixIndex M M₀ shiftCoeff2
+      (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1)
+          (substitutedInverseMatrixFamily p N q d t σ B matrixIndex M M₀ shiftCoeff2
           j₁ j₂ i g a) hr0
       (fun j l hl => relation_correction_coeff_weight_bound p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ i g a j hl) hMonomialWeight
     exact weightAtMost_mono_le p (by nlinarith) h
@@ -447,7 +484,8 @@ theorem relation_weight_assembly : ExactWeightEvaluationReduction := by
   set D : ℝ := ((importedKappa5 N t : ℝ) + 1) * (γ + 1) with hD
   have hPx : ev (PrimeCoordinates.PrimeFieldClosure p) _ (wittRowCombination p N q d t (importedKappa10 N q t + 1) i
       a) P ∈ weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 D := by
-    have hWeightMem7 : P ∈ weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 γ := mem_weightAtMost_iff.2 fun b hb => (mem_exactWeight_iff.1 hP b hb).le
+    have hWeightMem7 : P ∈ weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 γ :=
+        mem_weightAtMost_iff.2 fun b hb => (mem_exactWeight_iff.1 hP b hb).le
     have h := ev_mem_weightAtMost_of_scaled (fun _ : Fin N => importedKappa10 N q t + 1)
       (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1)
       (wittRowCombination p N q d t (importedKappa10 N q t + 1) i a) zero_le_one
@@ -457,13 +495,17 @@ theorem relation_weight_assembly : ExactWeightEvaluationReduction := by
   have hc : ((M : PrimeCoordinates.PrimeFieldClosure p) ^ importedKappa15 N q t) ≠ 0 :=
     pow_ne_zero _ fun h => hM ((CharP.intCast_eq_zero_iff (PrimeCoordinates.PrimeFieldClosure p) p M).1 h)
   have h4 := mem_span_prod_pow_of_mem_each p J
-    (fun g => wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X
+    (fun g => wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d =>
+        importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X
         (MultiIndexPresentationVariable.u g, i)))
-    (fun g => wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X
+    (fun g => wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d =>
+        importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X
         (MultiIndexPresentationVariable.A g, i)))
-    (multiIndexProductExponent N q t) (importedKappa12 N q d t) _ hc (fun g => frobenius_lift_X_mem_weight_at_most_one2 p _ _) (fun g => frobenius_lift_X_mem_weight_at_most_one2 p _ _)
+    (multiIndexProductExponent N q t) (importedKappa12 N q d t) _ hc (fun g =>
+        frobenius_lift_X_mem_weight_at_most_one2 p _ _) (fun g => frobenius_lift_X_mem_weight_at_most_one2 p _ _)
     (bezout_relation_mem p N q d t u σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ i) hPx
-    (fun g => vanishing_descends_to_relation p N q d t u σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ hAux25 hM hDetCoeffNeZero2 i a P γ hP hGammaNonneg9
+    (fun g => vanishing_descends_to_relation p N q d t u σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ hAux25 hM
+        hDetCoeffNeZero2 i a P γ hP hGammaNonneg9
         hGammaLe hVanish24 g)
   rw [Nat.cast_sum] at h4
   have hS0 : (0 : ℝ) ≤ ∑ g : MatrixMultiIndex N q (importedKappa5 N t), (multiIndexProductExponent N q t g : ℝ) :=
@@ -481,13 +523,16 @@ theorem relation_weight_assembly : ExactWeightEvaluationReduction := by
   refine span_sup_weight_mono p _ _ ?_ h5
   have hcard : (Fintype.card (MatrixMultiIndex N q (importedKappa5 N t)) : ℝ) = importedKappa20 N q t := by
     simp [MatrixMultiIndex, importedKappa20, Fintype.card_prod, Fintype.card_fun, Fintype.card_fin]
-  have hIndexSumLe : ∑ g : MatrixMultiIndex N q (importedKappa5 N t), (multiIndexProductExponent N q t g : ℝ) ≤ importedKappa20 N q t * importedKappa15 N q t := by
-    calc ∑ g : MatrixMultiIndex N q (importedKappa5 N t), (multiIndexProductExponent N q t g : ℝ) ≤ ∑ _g : MatrixMultiIndex N q (importedKappa5 N t), (importedKappa15
+  have hIndexSumLe : ∑ g : MatrixMultiIndex N q (importedKappa5 N t), (multiIndexProductExponent N q t g :
+      ℝ) ≤ importedKappa20 N q t * importedKappa15 N q t := by
+    calc ∑ g : MatrixMultiIndex N q (importedKappa5 N t), (multiIndexProductExponent N q t g : ℝ) ≤ ∑ _g :
+        MatrixMultiIndex N q (importedKappa5 N t), (importedKappa15
            N q t : ℝ) :=
           Finset.sum_le_sum fun g _ => by exact_mod_cast exponent_le_kappa15 N q t g
       _ = importedKappa20 N q t * importedKappa15 N q t := by
           rw [Finset.sum_const, nsmul_eq_mul, Finset.card_univ, hcard]
-  have hCombinedBound : (((importedKappa5 N t + 1) * (importedKappa14 N q d t + 1) + (importedKappa20 N q t + 1) * importedKappa12 N q d t *
+  have hCombinedBound : (((importedKappa5 N t + 1) * (importedKappa14 N q d t + 1) + (importedKappa20 N q t +
+      1) * importedKappa12 N q d t *
       (1 + importedKappa20 N q t * importedKappa15 N q t) + importedKappa12 N q d t : ℕ) : ℝ) ≤ evaluationWeightBound N q d t := by
     exact_mod_cast kappa_sum_le N q d t
   push_cast at hCombinedBound
@@ -497,11 +542,13 @@ theorem relation_weight_assembly : ExactWeightEvaluationReduction := by
   have h1 : ((importedKappa5 N t : ℝ) + 1) * (γ + 1) ≤ ((importedKappa5 N t : ℝ) + 1) * (importedKappa14 N q d t + 1) := by
     have : γ ≤ importedKappa14 N q d t := hγ
     nlinarith
-  have h2 : (importedKappa20 N q t : ℝ) * importedKappa12 N q d t * (1 + ∑ g : MatrixMultiIndex N q (importedKappa5 N t), (multiIndexProductExponent N q t g
+  have h2 : (importedKappa20 N q t : ℝ) * importedKappa12 N q d t * (1 + ∑ g : MatrixMultiIndex N q (importedKappa5 N t),
+      (multiIndexProductExponent N q t g
       : ℝ)) ≤
       importedKappa20 N q t * importedKappa12 N q d t * (1 + importedKappa20 N q t * importedKappa15 N q t) :=
     mul_le_mul_of_nonneg_left (by linarith) (mul_nonneg hn hT)
-  have h3 : (importedKappa12 N q d t : ℝ) * (1 + ∑ g : MatrixMultiIndex N q (importedKappa5 N t), (multiIndexProductExponent N q t g : ℝ)) ≤
+  have h3 : (importedKappa12 N q d t : ℝ) * (1 + ∑ g : MatrixMultiIndex N q (importedKappa5 N t),
+      (multiIndexProductExponent N q t g : ℝ)) ≤
       importedKappa12 N q d t * (1 + importedKappa20 N q t * importedKappa15 N q t) := mul_le_mul_of_nonneg_left (by linarith) hT
   nlinarith
 end top

@@ -26,7 +26,8 @@ private def conjugateDerivation (σ : Ω ≃ₐ[S.E] Ω) (D : Derivation S.E Ω 
     show σ (D (σ.symm (x * y))) = x * σ (D (σ.symm y)) + y * σ (D (σ.symm x))
     simp only [map_mul, Derivation.leibniz, smul_eq_mul, map_add, AlgEquiv.apply_symm_apply]
 
-private theorem logDerivative_conjugateDerivation_map (σ : Ω ≃ₐ[S.E] Ω) (D : Derivation S.E Ω Ω) (Q : S.G.RationalPoint2 Ω) (b : Fin S.ω.g) :
+private theorem logDerivative_conjugateDerivation_map (σ : Ω ≃ₐ[S.E] Ω) (D : Derivation S.E Ω Ω) (Q :
+    S.G.RationalPoint2 Ω) (b : Fin S.ω.g) :
     S.logDerivative (conjugateDerivation σ D) (S.G.map S.homogeneous ((σ : Ω →ₐ[S.E] Ω).restrictScalars S.k) Q) b =
       σ (S.logDerivative D Q b) :=
   S.G.invariant_form_map S.homogeneous ((σ : Ω →ₐ[S.E] Ω).restrictScalars S.k) b (D.restrictScalars S.k)
@@ -43,7 +44,8 @@ end Conj
 
 open DifferentialBasisReduction in
 theorem exists_invariant_alg_parameters {G : ℕ → ℕ} (hG : Good G) (hT : QuantitativeInputs G) {S : ProductCompatibility} {g : ℕ} {θ : S.k}
-    (hS : S.DataAndLawsOfSize g θ) {Ω : Type} [Field Ω] [CharZero Ω] [IsAlgClosed Ω] [Algebra S.k Ω] [Algebra S.E Ω] [IsScalarTower S.k S.E Ω] {P : S.G.RationalPoint2 Ω} {o : Fin (S.r + 1)} {ξ : Fin (S.r + 1) → Ω}
+    (hS : S.DataAndLawsOfSize g θ) {Ω : Type} [Field Ω] [CharZero Ω] [IsAlgClosed Ω] [Algebra S.k Ω] [Algebra S.E Ω]
+        [IsScalarTower S.k S.E Ω] {P : S.G.RationalPoint2 Ω} {o : Fin (S.r + 1)} {ξ : Fin (S.r + 1) → Ω}
     {T : Finset (Fin (S.r + 1))} (hP : S.PointOfSize g P o ξ T) (hbasis : IsTranscendenceBasis S.E fun t : T => ξ t)
     {C : IntermediateField S.E Ω} (Γ : S.DifferentialBasisData (G g) θ P o ξ C) :
     ∃ (a : ℕ) (w : Fin a → Ω), AlgebraicIndependent ℚ w ∧
@@ -102,7 +104,8 @@ theorem exists_invariant_alg_parameters {G : ℕ → ℕ} (hG : Good G) (hT : Qu
     · rw [Submodule.span_le]
       rintro _ ⟨t, rfl⟩
       exact ⟨b t, by funext a; simp only [hLogDerivativeEq]⟩
-  obtain ⟨q, e, hMatrixAux8, he, hδ, homogeneous_eq_span_variable_pow⟩ := FieldDerivations.exists_coordinate_basis (LinearMap.range lowerUnit)
+  obtain ⟨q, e, hMatrixAux8, he, hδ, homogeneous_eq_span_variable_pow⟩ := FieldDerivations.exists_coordinate_basis
+      (LinearMap.range lowerUnit)
   obtain ⟨-, hY⟩ := pivot_basis_mem_and_alg_of_size hL hG hy₁ (m := G^[2] (G (G g))) K0
     (fun (t : T) a => S.logDerivative (b t) P a) (hInd2 4 (by norm_num) (by omega)) hV₁ e hMatrixAux8
     (fun s => by rw [← hrange]; exact he s) hδ (fun v hWitness => homogeneous_eq_span_variable_pow v (by rw [hrange]; exact hWitness))
@@ -131,7 +134,8 @@ theorem exists_invariant_alg_parameters {G : ℕ → ℕ} (hG : Good G) (hT : Qu
     have hu : ∀ i, D (algebraMap C Ω (Γ.u i)) = 0 := by
       intro i
       rw [← hD']
-      refine (Γ.stationary D').1 ((log_form_range_pivot_expansion S hHas4 hch e hMatrixAux8 he hδ homogeneous_eq_span_variable_pow D').2 fun s a' => ?_) i
+      refine (Γ.stationary D').1 ((log_form_range_pivot_expansion S hHas4 hch e hMatrixAux8 he hδ
+          homogeneous_eq_span_variable_pow D').2 fun s a' => ?_) i
       rw [hD']
       exact hDerivationAction D hD s a'
     exact FieldDerivations.derivation_zero_of_algebraic_adjoin D

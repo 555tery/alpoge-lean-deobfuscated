@@ -52,20 +52,23 @@ theorem liftWordBounds : exprBoundReduction := by
   set e₀ : ℝ := (18 / 5 * b + 3 / 4) / σ
   have hη : 0 ≤ η := by positivity
   have he₀ : 0 ≤ e₀ := by positivity
-  have hCoordBounds : ∀ leftElement depth4, S.X.CoordPolynomial P ≤ leftElement → S.X.CoordPolynomial P ≤ depth4 → leftElement ≤ S.X.M P → depth4 ≤ S.X.M P →
+  have hCoordBounds : ∀ leftElement depth4, S.X.CoordPolynomial P ≤ leftElement → S.X.CoordPolynomial P ≤ depth4 →
+      leftElement ≤ S.X.M P → depth4 ≤ S.X.M P →
       ValuedLattice.rel (S.Z.L.lift (leftElement ⊔ depth4)) (S.Z.L.lift leftElement ⊔ S.Z.L.lift depth4) ≤ 2 * η :=
     fun leftElement depth4 hx hy hxUpper4 hyUpper2 =>
     ((len p (CoordIndex dep) _ S.Ω S.Z.N _ η _ S.X.toGeometricPoint2 P S.Z.G (scaledCoord2 p) S.Z.L leftElement depth4 hxUpper4).1
       (hK0.trans hx) (hK0.trans hy) hyUpper2).2
   have key : ∀ x : LatticeExpression (Constraint ι (ι → ℤ)), x.everyAtom Admissible3 →
-      (S.X.CoordPolynomial P ≤ x.eval (initialNodeLabel S.X.toGeometricPoint2 P) ∧ x.eval (initialNodeLabel S.X.toGeometricPoint2 P) ≤ S.X.M P) ∧
+      (S.X.CoordPolynomial P ≤ x.eval (initialNodeLabel S.X.toGeometricPoint2 P) ∧
+          x.eval (initialNodeLabel S.X.toGeometricPoint2 P) ≤ S.X.M P) ∧
       x.eval S.Z.transportModel ≤ S.Z.L.lift (x.eval (initialNodeLabel S.X.toGeometricPoint2 P)) ∧
       ValuedLattice.dist2 (S.Z.L.lift (x.eval (initialNodeLabel S.X.toGeometricPoint2 P))) (x.eval S.Z.transportModel) + 2 * η ≤
         (e₀ + 2 * η) * atomCount x := by
     intro x hx
     induction x with
     | atom l =>
-      have hl : S.X.CoordPolynomial P ≤ initialNodeLabel S.X.toGeometricPoint2 P l ∧ initialNodeLabel S.X.toGeometricPoint2 P l ≤ S.X.M P := by
+      have hl : S.X.CoordPolynomial P ≤ initialNodeLabel S.X.toGeometricPoint2 P l ∧
+          initialNodeLabel S.X.toGeometricPoint2 P l ≤ S.X.M P := by
         cases l <;> exact ⟨le_sup_right, sup_le inf_le_left hRatioBound⟩
       refine ⟨hl, ?_⟩
       cases l with

@@ -9,7 +9,7 @@ public import Mathlib
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.coefficientRing
+namespace ArithmeticCore.AbelianHeights2.Growth4
 
 def IntegralExtensionKrullDim : Prop :=
   ∀ (S R : Type) [CommRing S] [CommRing R] [Algebra S R], Function.Injective (algebraMap S R) →
@@ -36,4 +36,4 @@ def IntegralExtensionHeightTwo : Prop :=
 def HeightTwoOfPrereqs : Prop :=
   HeightOnePrimeCodimension → IntegralExtensionKrullDim → IntegralExtensionHeightTwo
 
-end ArithmeticCore.AbelianHeights2.coefficientRing
+end ArithmeticCore.AbelianHeights2.Growth4

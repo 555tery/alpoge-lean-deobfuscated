@@ -18,7 +18,7 @@ theorem exists_nonzero_smul_of_map_proportional {y y' : ι → Q} {s t : ℂ} (s
 theorem scale2 (s : ℂ) (y : ι → Q) {n : ℕ} (w : Fin n → ι) : ∏ i, (s • (e ∘ y)) (w i) = s ^ n * e (∏ i, y (w i)) := by
   simp [Finset.prod_mul_distrib]
 theorem normalize_with_positions [Fintype ι] [AddCommGroup V] [TopologicalSpace V] [IsTopologicalAddGroup V] [AddCommGroup T] [AddCommGroup D] {F : V → ι → ℂ} (cF : Continuous F)
-    (ne : ∀ v, F v ≠ 0) {r : D → V} (relativeDimensionGain : DenseRange r) (hZero5 : ∀ a b, r (a + b) = r a + r b ∧ r (a - b) = r a - r b) (R : T → V → Prop) (jet_block_map_eq_top : ∀ t, ∃ v, R t v)
+    (ne : ∀ v, F v ≠ 0) {r : D → V} (hDense8 : DenseRange r) (hRAdd2 : ∀ a b, r (a + b) = r a + r b ∧ r (a - b) = r a - r b) (R : T → V → Prop) (jet_block_map_eq_top : ∀ t, ∃ v, R t v)
     (add : ∀ a b v v', R a v → R b v' → R (a + b) (v + v') ∧ R (a - b) (v - v')) {x : T → ι → Q} (val : ∀ t v, R t v → ∃ c : ℂ, F v = c • (e ∘ x t))
     (inj : ∀ a b v v' (s : ℂ), R a v → R b v' → F v = s • F v' → a = b) {τ : D → T} (tor : ∀ a, R (τ a) (r a)) {ξ : D → ι → Q} {c : ℂ} (hξ : ∀ a, F (r a) = c • (e ∘ ξ a)) :
     (∀ a b, (∃ c : Q, c ≠ 0 ∧ x a = c • x b) → a = b) ∧ (∀ a, ∃ c : Q, c ≠ 0 ∧ ξ a = c • x (τ a)) ∧
@@ -40,7 +40,7 @@ theorem normalize_with_positions [Fintype ι] [AddCommGroup V] [TopologicalSpace
       simp only [q, scale2, map_sum, map_mul, Finset.mul_sum, mul_left_comm]
     obtain ⟨v, u⟩ := jet_block_map_eq_top b
     obtain ⟨s, q⟩ := val b v u
-    have : ∑ w, e (p w) * ∏ i, F v (w i) = 0 := relativeDimensionGain.induction_on (p := fun v => ∑ w, e (p w) * ∏ i, F v (w i) = 0) v (isClosed_eq (by fun_prop) continuous_const) fun a => by
+    have : ∑ w, e (p w) * ∏ i, F v (w i) = 0 := hDense8.induction_on (p := fun v => ∑ w, e (p w) * ∏ i, F v (w i) = 0) v (isClosed_eq (by fun_prop) continuous_const) fun a => by
       obtain ⟨s, q⟩ := val _ _ (tor a)
       rw [k q, h, map_zero, mul_zero]
     exact (map_eq_zero e).1 ((mul_eq_zero.1 ((k q).symm.trans this)).resolve_left (pow_ne_zero n (nz q)))
@@ -58,9 +58,9 @@ theorem normalize_with_positions [Fintype ι] [AddCommGroup V] [TopologicalSpace
     obtain ⟨t, m⟩ := val _ _ (add a b v v' u u').1
     obtain ⟨t', m'⟩ := val _ _ (add a b v v' u u').2
     refine exists_nonzero_smul_of_map_proportional e (mul_ne_zero (pow_ne_zero 2 (nz p)) (pow_ne_zero 2 (nz p'))) (mul_ne_zero (pow_ne_zero 2 (nz (hξ 0))) (mul_ne_zero (nz m) (nz m'))) fun q => ?_
-    have := relativeDimensionGain.induction_on₂ (p := fun v v' => ∑ w, e (L q w) * ((∏ i, F v (w.1 i)) * ∏ i, F v' (w.2 i)) = c ^ 2 * (F (v + v') q.1 * F (v - v') q.2))
+    have := hDense8.induction_on₂ (p := fun v v' => ∑ w, e (L q w) * ((∏ i, F v (w.1 i)) * ∏ i, F v' (w.2 i)) = c ^ 2 * (F (v + v') q.1 * F (v - v') q.2))
       (isClosed_eq (by fun_prop) (by fun_prop)) (fun a b => by
-        rw [k q (hξ a) (hξ b), h, ← (hZero5 a b).1, ← (hZero5 a b).2, hξ, hξ]
+        rw [k q (hξ a) (hξ b), h, ← (hRAdd2 a b).1, ← (hRAdd2 a b).2, hξ, hξ]
         simp only [map_mul, Pi.smul_apply, smul_eq_mul, Function.comp_apply]
         ring) v v'
     rw [← k q p p', this, m, m']

@@ -25,9 +25,11 @@ import P.ExplicitBounds.K.KummerRadicalCountBound
 section
 
 namespace ArithBounds.CountingFieldsBounds2.TowerConstants2
-open ArithmeticCore ArithmeticCore.V ArithmeticCore.V.ArithmeticRigidity ArithmeticCore.Variants2.ExplicitConstants2.Torsion2 CountingFieldsBounds2.FieldCountReductions
+open ArithmeticCore ArithmeticCore.V ArithmeticCore.V.ArithmeticRigidity
+    ArithmeticCore.Variants2.ExplicitConstants2.Torsion2 CountingFieldsBounds2.FieldCountReductions
 
-theorem five_exp_counts_of_parameterized_count (k : CountingPrerequisites) (count : FieldCountReductions.BoundedGeneratorCount generatorCountThreshold) :
+theorem five_exp_counts_of_parameterized_count (k : CountingPrerequisites) (count :
+    FieldCountReductions.BoundedGeneratorCount generatorCountThreshold) :
     FiveLevelFieldAndTorsionBounds := by
   have core := FieldCountReductions.unramified_outside_of_core2 _ FieldCounting.DiscriminantTools.discr_dvd_pow_holds
       (FieldCountReductions.core_count_from_generators FieldCountReductions.generatorHeightExponent _ k.discriminant k.generated count)
@@ -44,10 +46,12 @@ theorem five_exp_counts_of_parameterized_count (k : CountingPrerequisites) (coun
               l g hl K hK).trans
         (CountingFieldsBounds2.scaled_rpow_le (five_exponential_comparisons.2 d l g) (abs_nonneg _) _)⟩
 
-theorem five_exp_counts_of_ingredients (k : CountingPrerequisites) (s : AuxiliaryEstimates3) (hProjectiveInput2 : ProjectiveEstimates.LevelBounds.LevelBoundsAllLevels) :
+theorem five_exp_counts_of_ingredients (k : CountingPrerequisites) (s : AuxiliaryEstimates3) (hProjectiveInput2 :
+    ProjectiveEstimates.LevelBounds.LevelBoundsAllLevels) :
     FiveLevelFieldAndTorsionBounds :=
   have deriveControlledColorPairs := s.deriveControlledColorPairs k.polynomialBoundLaws k.short
-      (s.frames s.cut (s.step s.regularFrameConstruction (s.auxiliary_structure_of_components k.rationalPlaceEquivalence) k.mono s.height hProjectiveInput2))
+      (s.frames s.cut (s.step s.regularFrameConstruction (s.auxiliary_structure_of_components k.rationalPlaceEquivalence)
+          k.mono s.height hProjectiveInput2))
   have linear := s.linear k.polynomialBoundLaws (s.speed k.polynomialBoundLaws k.roots.dual k.roots.product k.roots.separation
     k.roots.vector (s.deriveRootProductBound k.polynomialBoundLaws (k.roots.roots k.polynomialBoundLaws)))
   five_exp_counts_of_parameterized_count k (parameterized_minimal_count_reduction k.minimalPolynomialCoeffBound linear

@@ -129,7 +129,8 @@ private theorem height_threshold_le_of_le {a N d u : ℕ} (ha : a ≤ u) (hN : N
       _ ≤ 26 * u ^ 5 := by linarith [P 2 5 (by norm_num)]
   calc explicitHeightThreshold a N d
       = (combinedConst (combinedBound2 degreeParameter2) cubicBound a N d + 1) *
-          (combinedHeightConstant (resultantHeightConstant degreeParameter2) quarticBound a N d + D.eliminationHeightConstant degreeParameter2 a N d + 1) *
+          (combinedHeightConstant (resultantHeightConstant degreeParameter2) quarticBound a N d +
+              D.eliminationHeightConstant degreeParameter2 a N d + 1) *
           (4 * degreeBound17 a N + 4) := rfl
     _ ≤ 2733227 * u ^ 15 * (2623898 * u ^ 18) * (108 * u ^ 5) :=
       Nat.mul_le_mul (Nat.mul_le_mul (by linarith [O 15]) (by linarith [P 6 18 (by norm_num), O 18]))

@@ -35,7 +35,8 @@ structure WeightedCurveData (a N : ℕ) (G : (BinaryPolynomial F)[X]) (α β : F
   form : WeightedMonicForm a N G
   lambdaHomogeneous : lam.IsHomogeneous (a - 1)
   geometricallyIrreducible : Irreducible (G.map (MvPolynomial.map (algebraMap F (AlgebraicClosure F))))
-  R : ∀ h : BinaryPolynomial F, h ∣ normInAdjoinRoot G (derivative G) → h ∣ normInAdjoinRoot G (weightedDirectionalDerivative G α β lam) → h.totalDegree + 2 * N < a * N * (N - 1)
+  R : ∀ h : BinaryPolynomial F, h ∣ normInAdjoinRoot G (derivative G) →
+      h ∣ normInAdjoinRoot G (weightedDirectionalDerivative G α β lam) → h.totalDegree + 2 * N < a * N * (N - 1)
 
 def ProjectiveSmoothnessCondition (N : ℕ) (G : MvPolynomial (Fin 3) F) : Prop :=
   G.IsHomogeneous N ∧ ∀ P : Fin 3 → AlgebraicClosure F, P ≠ 0 →
@@ -56,7 +57,8 @@ def weightedCurveHeightBound (a N d : ℕ) (A : ℝ) : Prop :=
   ∀ (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d →
     ∀ (G : (BinaryPolynomial F)[X]) (α β : F) (lam : BinaryPolynomial F), WeightedCurveData a N G α β lam →
       ∀ s t : F, G.eval₂ (MvPolynomial.eval ![1, t]) s = 0 →
-        StatementData.ht t ≤ A * (1 + nestedCoeffHeightSum G + StatementData.ht α + StatementData.ht β + multivariateCoeffHeightSum lam + Real.log |(discr F : ℝ)|)
+        StatementData.ht t ≤ A * (1 + nestedCoeffHeightSum G + StatementData.ht α + StatementData.ht β +
+            multivariateCoeffHeightSum lam + Real.log |(discr F : ℝ)|)
 
 def weightedCurveHeightBoundExists : Prop := ∀ a N d : ℕ, ∃ A : ℝ, weightedCurveHeightBound a N d A
 
@@ -72,7 +74,8 @@ def superellipticHeightBound (N m d : ℕ) (A : ℝ) : Prop :=
 
 def superellipticHeightBoundExists : Prop := ∀ N m d : ℕ, SuperellipticDegreeCondition N m → ∃ A : ℝ, superellipticHeightBound N m d A
 
-def superellipticHeightBoundFamily (boundFn3 : ℕ → ℕ → ℕ → ℕ) : Prop := ∀ N m d, SuperellipticDegreeCondition N m → superellipticHeightBound N m d (boundFn3 N m d)
+def superellipticHeightBoundFamily (boundFn3 : ℕ → ℕ → ℕ → ℕ) : Prop := ∀ N m d, SuperellipticDegreeCondition N m →
+    superellipticHeightBound N m d (boundFn3 N m d)
 
 def computableSuperellipticHeightBound : Prop :=
   ∃ A : ℕ → ℕ → ℕ → ℕ, Computable (fun q : ℕ × ℕ × ℕ => A q.1 q.2.1 q.2.2) ∧ superellipticHeightBoundFamily A

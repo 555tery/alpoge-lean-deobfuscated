@@ -117,7 +117,8 @@ def NumberFieldPolynomialGapBound (F : Type) [Field F] [NumberField F] (G : ℕ 
     ((P.natDegree : ℝ) - 1 - 1 / ((g : ℝ) + 1)) * ht x ≤ polynomialPrimeSum P x + G g
 
 def PolynomialGapFromIntegerGap : Prop :=
-  ∀ G G', Lift G G' → PolynomialEvaluationHeightBound3 → RootHeightBound3 → BoundedSeparableIntegerMultiple G → PolynomialQuotientHeightBound G →
+  ∀ G G', Lift G G' → PolynomialEvaluationHeightBound3 → RootHeightBound3 → BoundedSeparableIntegerMultiple G →
+      PolynomialQuotientHeightBound G →
     ∀ (F : Type) [Field F] [NumberField F] (g₀ : ℕ), finrank ℚ F ≤ g₀ → UniformFixedFieldGapBound F G g₀ →
       NumberFieldPolynomialGapBound F G' g₀
 

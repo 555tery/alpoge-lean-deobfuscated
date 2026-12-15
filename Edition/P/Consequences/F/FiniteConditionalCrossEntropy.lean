@@ -65,7 +65,8 @@ theorem condEntropy_le_crossEntropy (μ : FiniteDistribution Ω) (hμ : μ.IsPro
     intro ω h
     rcases (hμ.1 ω).eq_or_lt with h0 | h0
     · simp [← h0]
-    have h1 : 0 < BinaryPolynomial2 (X ω) (Y ω) := lt_of_lt_of_le h0 (weight_le_prob_of_mem μ hμ.1 h (E := fun ω' => X ω' = X ω ∧ Y ω' = Y ω) ⟨rfl, rfl⟩)
+    have h1 : 0 < BinaryPolynomial2 (X ω) (Y ω) := lt_of_lt_of_le h0 (weight_le_prob_of_mem μ hμ.1 h (E :=
+        fun ω' => X ω' = X ω ∧ Y ω' = Y ω) ⟨rfl, rfl⟩)
     have h2 : 0 < hMulBound6 (Y ω) := lt_of_lt_of_le h0 (weight_le_prob_of_mem μ hμ.1 h (E := fun ω' => Y ω' = Y ω) rfl)
     have hq := hpos ω h h0
     have hl := Real.log_le_sub_one_of_pos

@@ -29,7 +29,8 @@ lemma half_symbol_eq_normalized_det {K F : Type} [Field K] [Field F] [Algebra K 
 
 lemma tripleForm_expansion_identity {F : Type} [Field F] (δ q DomainSizeBound : F → F) (x0 x1 z : F) (h2 : (2 : F) ≠ 0)
     (h0 : x0 ≠ 0) (h1 : x1 ≠ 0) (hz : z ≠ 0) (hs : x0 + x1 + z = 1)
-    (hD : DomainSizeBound z = -(DomainSizeBound x0 + DomainSizeBound x1)) (hUpperBound2 : DomainSizeBound (-1) = 0) (hq : q (x0 + x1 + z + -1) = 0)
+    (hD : DomainSizeBound z = -(DomainSizeBound x0 + DomainSizeBound x1)) (hUpperBound2 : DomainSizeBound (-1) =
+        0) (hq : q (x0 + x1 + z + -1) = 0)
     (hδ : δ (x0 + x1 + z + -1) = 0) :
     x0 ^ 2 * expandedTripleForm δ q DomainSizeBound x0 z + x1 ^ 2 * expandedTripleForm δ q DomainSizeBound x1 z -
         x0 * x1 * (DomainSizeBound z / z) * ((DomainSizeBound x0 / x0 - DomainSizeBound x1 / x1) + DomainSizeBound z / z) =
@@ -40,7 +41,8 @@ lemma tripleForm_expansion_identity {F : Type} [Field F] (δ q DomainSizeBound :
       - (DomainSizeBound z / z) ^ 2 * (q (x0 + x1 + z + -1) - q (x0 + x1 + z) - q (-1) -
           (x0 + x1 + z) * -1 - ((δ (x0 + x1 + z + -1) - δ (x0 + x1 + z) - δ (-1)) / 2) ^ 2)
       - (expandedTripleForm δ q DomainSizeBound (-1) z - (DomainSizeBound z / z) ^ 2)
-      - 2 * (x0 * wronskianHalf δ DomainSizeBound x0 z * (x1 * wronskianHalf δ DomainSizeBound x1 z) + x0 * wronskianHalf δ DomainSizeBound x0 z * (-1 * wronskianHalf δ DomainSizeBound (-1) z)
+      - 2 * (x0 * wronskianHalf δ DomainSizeBound x0 z * (x1 * wronskianHalf δ DomainSizeBound x1 z) + x0 *
+          wronskianHalf δ DomainSizeBound x0 z * (-1 * wronskianHalf δ DomainSizeBound (-1) z)
           + x1 * wronskianHalf δ DomainSizeBound x1 z * (-1 * wronskianHalf δ DomainSizeBound (-1) z)
           - (DomainSizeBound z / z) ^ 2 * ((δ (x0 + x1) - δ x0 - δ x1) / 2 *
               ((δ (x0 + x1 + z) - δ (x0 + x1) - δ z) / 2)
@@ -58,7 +60,8 @@ lemma tripleForm_expansion_identity {F : Type} [Field F] (δ q DomainSizeBound :
 
 lemma weighted_half_symbol_sum {F : Type} [Field F] (δ DomainSizeBound : F → F) (a b c : F) (h2 : (2 : F) ≠ 0)
     (ha : a ≠ 0) (hb : b ≠ 0) (hc : c ≠ 0) (hD : DomainSizeBound c = -(DomainSizeBound a + DomainSizeBound b)) :
-    b * wronskianHalf δ DomainSizeBound b c + a * wronskianHalf δ DomainSizeBound a c = DomainSizeBound c / c * ((δ a + δ b + δ c) / 2) := by
+    b * wronskianHalf δ DomainSizeBound b c + a * wronskianHalf δ DomainSizeBound a c = DomainSizeBound c /
+        c * ((δ a + δ b + δ c) / 2) := by
   simp only [wronskianHalf]
   rw [hD]
   field_simp
@@ -128,15 +131,18 @@ lemma tripleForm_expansion_valuation_le (U ω A1 A2 hHost E2 hyPos one_le_y hCub
       _ ≤ w 2 * R ^ 2 := mul_le_mul_right (pow_le_pow_left' hω 2) _
   have h1 : w (1 : F) ≤ 1 := by rw [map_one]
   have hee : w (e1 * e2 + e1 * e3 + e2 * e3) ≤ 1 :=
-    w.map_add_le (w.map_add_le (valuation_mul_le_of_le_one2 w he1 hESq) (valuation_mul_le_of_le_one2 w he1 hSmallE)) (valuation_mul_le_of_le_one2 w hESq hSmallE)
+    w.map_add_le (w.map_add_le (valuation_mul_le_of_le_one2 w he1 hESq) (valuation_mul_le_of_le_one2 w he1 hSmallE))
+        (valuation_mul_le_of_le_one2 w hESq hSmallE)
   have hxx : w (x0 * x1 + z * (x0 + x1)) ≤ 1 :=
     w.map_add_le (valuation_mul_le_of_le_one2 w hx0 hx1) (valuation_mul_le_of_le_one2 w hz (w.map_add_le hx0 hx1))
   have hS : w ((U * hyPos) * (U * one_le_y) * 1 + (U * hyPos) * (U * hCubeAux) * 1 + (U * one_le_y) * (U * hCubeAux) * 1
         - (U * ω) * (U * ω) * (e1 * e2 + e1 * e3 + e2 * e3) + (U * d0) * (U * d1) * posDef2
         + (U * ω) * (U * ω) * (x0 * x1 + z * (x0 + x1)) + (U * ω) * (U * d0) * x1) ≤ R ^ 2 :=
     w.map_add_le (w.map_add_le (w.map_add_le (w.map_sub_le (w.map_add_le (w.map_add_le
-      (valuation_mul_mul_le_sq w hy0 hy1 h1) (valuation_mul_mul_le_sq w hy0 hCubeBound3 h1)) (valuation_mul_mul_le_sq w hy1 hCubeBound3 h1)) (valuation_mul_mul_le_sq w hω hω hee))
-      (valuation_mul_mul_le_sq w hdNonneg hBasicBound hQ)) (valuation_mul_mul_le_sq w hω hω hxx)) (valuation_mul_mul_le_sq w hω hdNonneg hx1)
+      (valuation_mul_mul_le_sq w hy0 hy1 h1) (valuation_mul_mul_le_sq w hy0 hCubeBound3 h1))
+          (valuation_mul_mul_le_sq w hy1 hCubeBound3 h1)) (valuation_mul_mul_le_sq w hω hω hee))
+      (valuation_mul_mul_le_sq w hdNonneg hBasicBound hQ)) (valuation_mul_mul_le_sq w hω hω hxx))
+          (valuation_mul_mul_le_sq w hω hdNonneg hx1)
   have hTwoS : w (2 * ((U * hyPos) * (U * one_le_y) * 1 + (U * hyPos) * (U * hCubeAux) * 1 + (U * one_le_y) * (U * hCubeAux) * 1
         - (U * ω) * (U * ω) * (e1 * e2 + e1 * e3 + e2 * e3) + (U * d0) * (U * d1) * posDef2
         + (U * ω) * (U * ω) * (x0 * x1 + z * (x0 + x1)) + (U * ω) * (U * d0) * x1)) ≤
@@ -202,7 +208,8 @@ theorem triple_form_valuation_reduction : WeightedBoundsFromQuadraticSymbol := b
       _ = w 2 := mul_one _
   have hUpperBound2 : D (-1 : F) = 0 := by rw [map_neg, Derivation.map_one_eq_zero, neg_zero]
   have hSumBound7 : ∀ g : F, D (-g) = -D g := fun g => map_neg D g
-  have huAux6 : auxiliaryExpression D δ q u = quadraticSymbol D δ q (-(u 1 / u 3)) (-(u 2 / u 3)) := by simp only [auxiliaryExpression, neg_div]
+  have huAux6 : auxiliaryExpression D δ q u = quadraticSymbol D δ q (-(u 1 / u 3)) (-(u 2 / u 3)) := by simp only
+      [auxiliaryExpression, neg_div]
   have s2 : (swap (0 : Fin 4) 1) 2 = 2 := by decide
   have hSumEstimate3 : (swap (0 : Fin 4) 1) 3 = 3 := by decide
   have hNormAux2 : auxiliaryExpression D δ q (u ∘ swap 0 1) = quadraticSymbol D δ q (-(u 0 / u 3)) (-(u 2 / u 3)) := by
@@ -261,12 +268,14 @@ theorem triple_form_valuation_reduction : WeightedBoundsFromQuadraticSymbol := b
     triple_form_valuation_reduction.val_div_le_of_le_mul w h2 (le_trans (hμ g)
       (by rw [mul_one]; exact mul_le_mul_right hg _ |>.trans (le_of_eq (mul_one _))))
   have hSpan5 : ∀ g, g ≠ 0 → w ((δ (-g) + δ g) / 2 / g) ≤ 1 := fun g hg =>
-    triple_form_valuation_reduction.val_div_le_of_le_mul w hg (by rw [mul_one]; exact triple_form_valuation_reduction.val_div_le_of_le_mul w h2 (hμ g))
+    triple_form_valuation_reduction.val_div_le_of_le_mul w hg
+        (by rw [mul_one]; exact triple_form_valuation_reduction.val_div_le_of_le_mul w h2 (hμ g))
   refine ⟨?_, ?_⟩
   ·
     have k1_2 : u 3 * b * halfSymbol D δ b c + u 3 * a * halfSymbol D δ a c =
         u 3 * logDeriv2 D c * ((δ a + δ b + δ c) / 2) := by
-      rw [triple_form_valuation_reduction.half_symbol_eq_normalized_det, triple_form_valuation_reduction.half_symbol_eq_normalized_det, mul_assoc, mul_assoc, ← mul_add,
+      rw [triple_form_valuation_reduction.half_symbol_eq_normalized_det,
+          triple_form_valuation_reduction.half_symbol_eq_normalized_det, mul_assoc, mul_assoc, ← mul_add,
         triple_form_valuation_reduction.weighted_half_symbol_sum δ D a b c h2 ha hb hc hDSum]
       simp only [logDeriv2]; ring
     have e : δ a + δ b + δ c = -(δ (a + b) - δ a - δ b) - (δ (a + b + c) - δ (a + b) - δ c) +
@@ -288,10 +297,12 @@ theorem triple_form_valuation_reduction : WeightedBoundsFromQuadraticSymbol := b
         u 3 ^ 2 * ((-a) ^ 2 * triple_form_valuation_reduction.expandedTripleForm δ q D (-a) (-c) +
           (-b) ^ 2 * triple_form_valuation_reduction.expandedTripleForm δ q D (-b) (-c) -
           -a * -b * (D (-c) / -c) * ((D (-a) / -a - D (-b) / -b) + D (-c) / -c)) := by
-      rw [triple_form_valuation_reduction.tripleForm_eq_expanded, triple_form_valuation_reduction.tripleForm_eq_expanded, hBlockDiv]; simp only [logDeriv2, hSumBound7, neg_div_neg_eq]; ring
+      rw [triple_form_valuation_reduction.tripleForm_eq_expanded, triple_form_valuation_reduction.tripleForm_eq_expanded,
+          hBlockDiv]; simp only [logDeriv2, hSumBound7, neg_div_neg_eq]; ring
     have hs' : -a + -b + -c = 1 := by linear_combination -habc
     have hZero : -a + -b + -c + -1 = 0 := by linear_combination -habc
-    rw [coordinate_eq_one_of_equiv, triple_form_valuation_reduction.tripleForm_expansion_identity δ q D (-a) (-b) (-c) h2 (neg_ne_zero.mpr ha) (neg_ne_zero.mpr hb)
+    rw [coordinate_eq_one_of_equiv, triple_form_valuation_reduction.tripleForm_expansion_identity δ q D (-a)
+        (-b) (-c) h2 (neg_ne_zero.mpr ha) (neg_ne_zero.mpr hb)
       (neg_ne_zero.mpr hc) hs' (by rw [hSumBound7, hSumBound7, hSumBound7, hDSum]; ring) hUpperBound2 (by rw [hZero, hqPos2])
       (by rw [hZero, hDeltaNonneg])]
     have hωc : D (-c) / -c = D c / c := by rw [hSumBound7, neg_div_neg_eq]
@@ -304,13 +315,15 @@ theorem triple_form_valuation_reduction : WeightedBoundsFromQuadraticSymbol := b
       (hFa _ _ (w.map_add_le (w.map_add_le (hwn a hwa) (hwn b hwb)) (hwn c hwc)) hw1)
       (hL2 (-c) (neg_ne_zero.mpr hc))
     · rw [triple_form_valuation_reduction.conv δ D (u 3) a c h2 ha hc (hSumBound7 a) (hSumBound7 c), Valuation.map_neg]
-      exact w.map_add_le (w.map_sub_le hBallMem (triple_form_valuation_reduction.valuation_mul_le_of_le_one2 w (hMuUpper a hwa) hRInvariant))
+      exact w.map_add_le (w.map_sub_le hBallMem (triple_form_valuation_reduction.valuation_mul_le_of_le_one2 w
+          (hMuUpper a hwa) hRInvariant))
         (triple_form_valuation_reduction.valuation_mul_le_of_le_one2 w (hSpan5 c hc) hTermBound7)
     · rw [triple_form_valuation_reduction.conv δ D (u 3) b c h2 hb hc (hSumBound7 b) (hSumBound7 c), Valuation.map_neg]
       exact w.map_add_le (w.map_sub_le hRb (triple_form_valuation_reduction.valuation_mul_le_of_le_one2 w (hMuUpper b hwb) hRInvariant))
         (triple_form_valuation_reduction.valuation_mul_le_of_le_one2 w (hSpan5 c hc) hSwapDiff02Bound)
     · rw [triple_form_valuation_reduction.half_symbol_neg_one_neg δ D (u 3) c h2 hc hUpperBound2 (hSumBound7 c)]
-      exact triple_form_valuation_reduction.valuation_mul_le_of_le_one2 w (triple_form_valuation_reduction.val_div_le_of_le_mul w h2 (by rw [mul_one]; exact hSmall9)) hRInvariant
+      exact triple_form_valuation_reduction.valuation_mul_le_of_le_one2 w
+          (triple_form_valuation_reduction.val_div_le_of_le_mul w h2 (by rw [mul_one]; exact hSmall9)) hRInvariant
     · have e : u 3 * D (-a) = -(u 3 * a * (D a / a)) := by rw [hSumBound7]; field_simp
       rw [e, Valuation.map_neg]; exact hTermBound7
     · have e : u 3 * D (-b) = -(u 3 * b * (D b / b)) := by rw [hSumBound7]; field_simp

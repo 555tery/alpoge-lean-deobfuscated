@@ -90,7 +90,8 @@ section JetIndex
 variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K] {ι : Type} [Fintype ι] [DecidableEq ι] (m : ℕ)
 
 private theorem hasWittDegreeBound_wittVariables3 (l : ι) :
-    WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : ι => m + 1) K (m + 1) Finset.univ) 1 m (wittVariables p (fun _ : ι => m + 1) K l) :=
+    WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : ι => m + 1) K (m + 1) Finset.univ) 1 m
+        (wittVariables p (fun _ : ι => m + 1) K l) :=
   (genericWitt_degreeBound (p := p) (dep := fun _ : ι => m + 1) (K := K) (n := m + 1) Finset.univ l m).of_eq2 (by simp)
 
 private theorem weightFiltration_monotone2 : Monotone (weightFiltration p (fun _ : ι => m + 1) K (m + 1) Finset.univ).F :=
@@ -102,8 +103,10 @@ private theorem wittVariables_coeff_zero (l : ι) :
   rfl
 
 private theorem hasWittDegreeBound_cofactor {N : ℕ} (y : Fin (N - 1) → Fin N → ι) (j : Fin N) :
-    WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : ι => m + 1) K (m + 1) Finset.univ) ((N - 1 : ℕ) : ℤ) m (wittCofactor p K m y j) :=
-  ((hasWittDegreeBound_neg_one_pow (j : ℕ)).mul (hasWittDegreeBound_det _ fun _ _ => hasWittDegreeBound_wittVariables3 p K m _)).of_eq2 (by simp)
+    WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : ι => m + 1) K (m + 1) Finset.univ) ((N - 1 :
+        ℕ) : ℤ) m (wittCofactor p K m y j) :=
+  ((hasWittDegreeBound_neg_one_pow (j : ℕ)).mul (hasWittDegreeBound_det _ fun _ _ =>
+      hasWittDegreeBound_wittVariables3 p K m _)).of_eq2 (by simp)
 
 private theorem cofactor_coeff_zero_eq_det {N : ℕ} (y : Fin (N - 1) → Fin N → ι) (j : Fin N) :
     (wittCofactor p K m y j).coeff 0 = (-1) ^ (j : ℕ) *

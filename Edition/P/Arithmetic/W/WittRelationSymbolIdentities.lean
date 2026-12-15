@@ -18,8 +18,10 @@ theorem symbol_relation_poly (f : RelationIndex3 r) :
     Flat.symbol p (m + 1) f.constraintPolynomial =
       wittVariables p (constDepthSucc (Constraint r) m) (PrimeFieldClosure p) (.inr (f, 2)) *
               (wittVariables p (constDepthSucc (Constraint r) m) (PrimeFieldClosure p) (.inl 1) -
-                (exists_root_of_pow_eq f.1 : WittVector p (CombinationSystem p (m + 1) (Constraint r))) * wittVariables p (constDepthSucc (Constraint r) m) (PrimeFieldClosure p) (.inl 0)) -
-        wittVariables p (constDepthSucc (Constraint r) m) (PrimeFieldClosure p) (.inr (f, 0)) ^ f.e * wittVariables p (constDepthSucc (Constraint r) m) (PrimeFieldClosure p) (.inr (f, 1)) := by
+                (exists_root_of_pow_eq f.1 : WittVector p (CombinationSystem p (m + 1) (Constraint r))) *
+                    wittVariables p (constDepthSucc (Constraint r) m) (PrimeFieldClosure p) (.inl 0)) -
+        wittVariables p (constDepthSucc (Constraint r) m) (PrimeFieldClosure p) (.inr (f,
+            0)) ^ f.e * wittVariables p (constDepthSucc (Constraint r) m) (PrimeFieldClosure p) (.inr (f, 1)) := by
   rw [Flat.symbol, ← coe_eval₂Hom]
   simp only [RelationIndex3.constraintPolynomial, joinedRays, map_sub, map_mul, map_pow, map_intCast, eval₂Hom_X']
 
@@ -33,13 +35,16 @@ theorem relation_weight_balance2 (f : RelationIndex3 r) : f.e * f.lossWeight 0 +
 theorem truncate_teichmuller_mul_variable (f : RelationIndex3 r) (w : WittVector p (CombinationSystem p (m + 1) (Constraint r)))
     (hw : WittVector.truncate (m + 1) (wittVariables p (constDepthSucc (Constraint r) m) (PrimeFieldClosure p) (.inr (f, 2)) * w) =
       WittVector.truncate (m + 1)
-        (WittVector.teichmuller p ((wittVariables p (constDepthSucc (Constraint r) m) (PrimeFieldClosure p) (.inr (f, 2))).coeff 0 ^ (m + 1)))) :
+        (WittVector.teichmuller p ((wittVariables p (constDepthSucc (Constraint r) m) (PrimeFieldClosure p) (.inr (f,
+            2))).coeff 0 ^ (m + 1)))) :
     WittVector.truncate (m + 1)
-        (WittVector.teichmuller p ((wittVariables p (constDepthSucc (Constraint r) m) (PrimeFieldClosure p) (.inr (f, 2))).coeff 0 ^ (m + 1)) *
+        (WittVector.teichmuller p ((wittVariables p (constDepthSucc (Constraint r) m) (PrimeFieldClosure p) (.inr (f,
+            2))).coeff 0 ^ (m + 1)) *
           wittVariables p (constDepthSucc (Constraint r) m) (PrimeFieldClosure p) (.inl 1)) =
       WittVector.truncate (m + 1)
         (WittVector.map C (exists_root_of_pow_eq f.1 : WittVector p (PrimeFieldClosure p)) *
-            (WittVector.teichmuller p ((wittVariables p (constDepthSucc (Constraint r) m) (PrimeFieldClosure p) (.inr (f, 2))).coeff 0 ^ (m + 1)) *
+            (WittVector.teichmuller p ((wittVariables p (constDepthSucc (Constraint r) m) (PrimeFieldClosure p) (.inr (f,
+                2))).coeff 0 ^ (m + 1)) *
               wittVariables p (constDepthSucc (Constraint r) m) (PrimeFieldClosure p) (.inl 0)) +
           wittVariables p (constDepthSucc (Constraint r) m) (PrimeFieldClosure p) (.inr (f, 0)) ^ f.e *
             (wittVariables p (constDepthSucc (Constraint r) m) (PrimeFieldClosure p) (.inr (f, 1)) * w) +

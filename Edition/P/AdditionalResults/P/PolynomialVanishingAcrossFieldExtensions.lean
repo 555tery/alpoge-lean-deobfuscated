@@ -11,7 +11,7 @@ namespace HomogeneousGenericPoints
 
 open MvPolynomial
 
-theorem aeval_zero_of_vanishing_over_closure {k E L : Type} [Field k] [Field E] [IsAlgClosed E] [Algebra k E] [Field L]
+theorem aeval_eq_zero_of_vanishes_on_algClosed_zeros {k E L : Type} [Field k] [Field E] [IsAlgClosed E] [Algebra k E] [Field L]
     [Algebra k L] {N : ℕ} (S : Set (MvPolynomial (Fin N) k)) (x : Fin N → L) (hx : ∀ s ∈ S, aeval x s = 0)
     (a : MvPolynomial (Fin N) k) (ha : ∀ y : Fin N → E, (∀ s ∈ S, aeval y s = 0) → aeval y a = 0) :
     aeval x a = 0 := by

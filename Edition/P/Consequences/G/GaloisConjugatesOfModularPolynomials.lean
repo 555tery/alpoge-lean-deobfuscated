@@ -156,7 +156,7 @@ private lemma conjugate_snd_unique {x y : (ℍ → ℍ → ℂ) × (ℍ → ℍ 
 
 end WeierstrassTheory
 
-section AdmissiblePathPair
+section Estimates26
 
 variable {p : ℕ} [Fact p.Prime]
 
@@ -309,7 +309,7 @@ private lemma conjugate_esymm_eq {t : ZMod p} (R : Matrix (Fin 2) (Fin 2) (ZMod 
   have h2 := congrFun (congrFun (conjugate_snd_unique σ hmem (mvPolynomial_eval_mem σ P) h1) z₁) z₂
   exact h2.symm.trans (hRealization z₁ z₂ (RingHom.snd _ _))
 
-end AdmissiblePathPair
+end Estimates26
 
 theorem ModularExpansionData.exists_monic_galois_polynomial {p : ℕ} [Fact p.Prime] {t : ZMod p} {N A r : ℕ}
     {b : Fin r → ℍ → ℂ} {β : Fin r → ℕ → cyclotomicIntegers p} {n : ℕ}

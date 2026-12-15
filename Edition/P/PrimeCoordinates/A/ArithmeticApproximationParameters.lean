@@ -29,21 +29,27 @@ structure _root_.ArithmeticCore.Scales.ParameterSet (s : Sc) (n C₀ p : ℕ) : 
   budgetGrowth : ∀ k, 2 * (p : ℝ) ^ (n + 1) * s.J ^ 5 ≤ s.budget n C₀ (k + 1)
   hOneLeP : 1 ≤ p
 theorem _root_.ArithmeticCore.Scales.eventually_scaled_bound_le_exception (c : ℕ)
-    (hBeLower : 4 * c + 1 ≤ ArithmeticCore.Scales.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, s.lam ^ c * ackermannBound2 s ≤ s.invLambdaPow c := by
+    (hBeLower : 4 * c + 1 ≤ ArithmeticCore.Scales.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter,
+        s.lam ^ c * ackermannBound2 s ≤ s.invLambdaPow c := by
   filter_upwards [ArithmeticCore.Scales.eventually_entropy_error_le c (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_le_J 0 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))] with s h h0
   clear hBeLower
   exact h _ _ (by positivity) le_rfl le_rfl
 theorem _root_.ArithmeticCore.Scales.eventually_good_prime_parameters (n : ℕ) {C₀ : ℕ} (h₀ : 10 ≤ C₀)
-    [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ p : PowerOfTwoConstraints C₀ s.J, ArithmeticCore.Scales.ParameterSet s n C₀ p.1 := by
+    [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] : ∀ᶠ s :
+        Sc in ArithmeticCore.Scales.scaleFilter, ∀ p : PowerOfTwoConstraints C₀ s.J,
+        ArithmeticCore.Scales.ParameterSet s n C₀ p.1 := by
   filter_upwards [ArithmeticCore.Scales.eventually_le_J 10 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scales.eventually_scale_pos,
     ArithmeticCore.Scales.eventually_le_log (n + 1) (ArithmeticCore.Scales.nat_succ_le_T n),
-    ArithmeticCore.Scales.eventually_mul_log_pow_le_lambda 1 2 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
+    ArithmeticCore.Scales.eventually_mul_log_pow_le_lambda 1 2 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))
+        (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_scaled_bound_le_exception 3 (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_le_lambda 16 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scales.eventually_size_and_log_bounds n (by omega : 1 ≤ C₀),
-    ArithmeticCore.Scales.eventually_mul_log_pow_le_lambda ((2 * n + 52) * ((n + 4) * C₀ + 21)) 1 (ArithmeticCore.Scales.prod_bound_le_T n C₀) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
+    ArithmeticCore.Scales.eventually_mul_log_pow_le_lambda ((2 * n + 52) * ((n + 4) * C₀ +
+        21)) 1 (ArithmeticCore.Scales.prod_bound_le_T n C₀) (ArithmeticCore.Scales.affineLineGrading
+        (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_le_log ((n + 4) * C₀ + 21) (ArithmeticCore.Scales.n_add_four_mul_add_le_T n C₀)]
     with s hIndexJ ⟨ht, hLe3, hLamPowLeJ⟩ hn hsq hκ hKappa11 ⟨_, hSecond8, hbase⟩ hLogBound28 hc p
   set b : ℝ := (s.base_proof n C₀ : ℝ) with hb
@@ -91,10 +97,12 @@ namespace ParameterSet
 variable {s : Sc} {n C₀ p : ℕ} (h : ArithmeticCore.Scales.ParameterSet s n C₀ p)
 include h
 theorem _root_.ArithmeticCore.Scales.ParameterSet.two_le_J : 2 ≤ s.J := by linarith [h.powerBound3]
-theorem _root_.ArithmeticCore.Scales.ParameterSet.log_card_prime_power_le_J [NeZero p] : Real.log (Fintype.card (ZMod (p ^ n))) ≤ s.J := by
+theorem _root_.ArithmeticCore.Scales.ParameterSet.log_card_prime_power_le_J [NeZero p] : Real.log (Fintype.card
+    (ZMod (p ^ n))) ≤ s.J := by
   rw [ZMod.card]
   exact h.hLogLeSq.trans h.sq_le
-theorem _root_.ArithmeticCore.Scales.ParameterSet.exists_rounded_average (a : ℕ) : 0 ≤ s.J⁻¹ ^ (a + 1) ∧ 10 * s.J⁻¹ ^ (a + 1) ≤ s.J⁻¹ ^ a := by
+theorem _root_.ArithmeticCore.Scales.ParameterSet.exists_rounded_average (a : ℕ) : 0 ≤ s.J⁻¹ ^ (a + 1) ∧
+    10 * s.J⁻¹ ^ (a + 1) ≤ s.J⁻¹ ^ a := by
   have hIndexJ : 0 < s.J := by linarith [h.powerBound3]
   refine ⟨by positivity, ?_⟩
   rw [pow_succ, mul_left_comm]

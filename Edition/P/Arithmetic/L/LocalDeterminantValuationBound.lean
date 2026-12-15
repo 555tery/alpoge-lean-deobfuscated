@@ -11,7 +11,7 @@ public import P.Arithmetic.N.NormalizedValuationArithmetic
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 open ArithmeticCore ArithmeticCore.UniformSelection.Core NumberField IsDedekindDomain
 
 namespace LocalDeterminantProof
@@ -80,7 +80,7 @@ theorem local_determinant_bound_holds : LocalDeterminantInputsImply := by
   have P0 := Finset.prod_ne_zero_iff.2 fun a (_ : a ∈ Finset.univ) => p0 a
   obtain ⟨κ, hG, hWitness⟩ := hPick2 L w (fun a k => (unshiftedOrbitIndex π (u a) (A a) k).orbitDerivativeRow ζ x g) (hsum ▸ mul_ne_zero P0 hDetAux4)
   set H : Fin s → OrbitIndex d := fun a => unshiftedOrbitIndex π (u a) (A a) (κ a) with hH
-  have prodB : ∀ a, (H a).base_proof ζ x ≠ 0 := fun a => hgen.baseNeZero _ fun h =>
+  have prodB : ∀ a, (H a).base_proof ζ x ≠ 0 := fun a => hgen.base_ne_zero _ fun h =>
     hG (Matrix.det_eq_zero_of_row_eq_zero a fun j => congrFun h j)
   have hrZeroCond : ∀ a, (d.factorial : L) / (H a).base_proof ζ x ≠ 0 := fun a => div_ne_zero hPos13 (prodB a)
   have hRNonneg3 := Finset.prod_ne_zero_iff.2 fun a (_ : a ∈ Finset.univ) => hrZeroCond a
@@ -136,4 +136,4 @@ theorem local_determinant_bound_holds : LocalDeterminantInputsImply := by
   simp only [hStep8, Finset.sum_add_distrib, Finset.sum_sub_distrib] at key ⊢
   linarith
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

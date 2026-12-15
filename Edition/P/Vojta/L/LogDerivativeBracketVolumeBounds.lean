@@ -9,8 +9,8 @@ public import P.Vojta.R.RationalPlacesVolumeExcessReduction
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.AbcCriteria.RationalPlaces.ComputableBound
-open Module StatementData Filter ArithmeticCore.V.AbcCriteria.ArithmeticFoundations
+namespace ArithmeticCore.V.AbcCriteria.stages2.ComputableBound
+open Module StatementData Filter ArithmeticCore.V.AbcCriteria.Assumptions2
 
 section Algebra
 variable {K : Type} [Field K] [CharZero K]
@@ -208,10 +208,10 @@ theorem normalized_log_volume_sq_eq_twice (X : ScaledEmbedding 𝒮) {κ : Type}
 
 end Values
 
-end ArithmeticCore.V.AbcCriteria.RationalPlaces.ComputableBound
+end ArithmeticCore.V.AbcCriteria.stages2.ComputableBound
 
-namespace ArithmeticCore.V.AbcCriteria.RationalPlaces
-open Module StatementData Filter ArithmeticCore.V.AbcCriteria.ArithmeticFoundations ComputableBound
+namespace ArithmeticCore.V.AbcCriteria.stages2
+open Module StatementData Filter ArithmeticCore.V.AbcCriteria.Assumptions2 ComputableBound
 
 theorem contact_approximation_reduction_holds : ContactApproximationReduction := by
   intro values slot_optional_label_card_le limitData productFormula forms2 exists_stage_bound bracket 𝒮 X Φ n r c r' f₀ g₀ b v t μ 𝒯 hΦ hb hWitness ht hSpan
@@ -452,4 +452,4 @@ theorem contact_approximation_reduction_holds : ContactApproximationReduction :=
   push_cast at lin exists_biadditive_polarization
   linarith
 
-end ArithmeticCore.V.AbcCriteria.RationalPlaces
+end ArithmeticCore.V.AbcCriteria.stages2

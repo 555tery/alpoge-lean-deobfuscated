@@ -153,7 +153,7 @@ end local_differential_generators
 theorem local_differential_generators : LocalDifferentialGenerators := by
   intro G PowerOfTwoConstraints k K _ _ _ _ hK A W hA hAAux4
   obtain ⟨hfin, ⟨t, ht⟩, hbij⟩ := G.hExtension12 k K hK
-  have hOBound := ((G.hNormalize4 K A.toSubring hA.dedekind hA.fraction).2.2 W hAAux4).1
+  have hOBound := ((G.hNormalize4 K A.toSubring hA.isDedekind hA.fraction).2.2 W hAAux4).1
   obtain ⟨z, hAnalyticAux, hZero, hz⟩ := local_differential_generators.exists_generating_elements t (hbij t ht) A W hA hAAux4 hOBound
   have hsep := local_differential_generators.separating_of_differential_ne_zero hfin t (hbij t ht) z hZero
   refine ⟨z, hAnalyticAux, hsep, fun m s => ?_⟩

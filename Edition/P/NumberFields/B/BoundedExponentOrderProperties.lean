@@ -38,7 +38,7 @@ private def exponentRank {r : ℕ} (m : ℕ) (i₁ i₂ : Fin r) (μ : Fin r →
 private lemma exponentRank_lt_of_precedes {r m : ℕ} {i₁ i₂ : Fin r} {μ ν : Fin r →₀ ℕ} (hμ : μ ∈ positiveDegreeIndicesBelow r m)
     (hν : ν ∈ positiveDegreeIndicesBelow r m) (h : RefinedMonomialOrder i₁ i₂ ν μ) : exponentRank m i₁ i₂ ν < exponentRank m i₁ i₂ μ := by
   have hμm := (mem_positive_exponents_iff.1 hμ).2
-  have hNu := (mem_positive_exponents_iff.1 hν).2
+  have hNuSpec := (mem_positive_exponents_iff.1 hν).2
   have hμ₁ := apply_le_degree2 μ i₁
   have hμ₂ := apply_le_degree2 μ i₂
   have hν₁ := apply_le_degree2 ν i₁
@@ -99,20 +99,20 @@ private lemma card_exponentsAtMost_le (r k : ℕ) : (exponentsAtMost r k).card �
       rw [mem_image]
       by_cases hk : μ.degree ≤ k
       · exact ⟨(none, μ), mem_product.2 ⟨mem_univ _, mem_exponentsAtMost_iff.2 hk⟩, by simp⟩
-      · have hNonzero : ∃ i, μ i ≠ 0 := by
-          by_contra imported_bound_spec
-          simp only [not_exists, not_not] at imported_bound_spec
-          rw [Finsupp.degree_eq_sum, sum_eq_zero fun i _ => imported_bound_spec i] at hk
+      · have hExistsNonzeroEntry : ∃ i, μ i ≠ 0 := by
+          by_contra hZeroComp
+          simp only [not_exists, not_not] at hZeroComp
+          rw [Finsupp.degree_eq_sum, sum_eq_zero fun i _ => hZeroComp i] at hk
           omega
-        obtain ⟨i, hi⟩ := hNonzero
+        obtain ⟨i, hi⟩ := hExistsNonzeroEntry
         have hle : Finsupp.single i 1 ≤ μ := Finsupp.single_le_iff.2 (Nat.one_le_iff_ne_zero.2 hi)
-        have hAdd2 : μ - Finsupp.single i 1 + Finsupp.single i 1 = μ := tsub_add_cancel_of_le hle
-        have hdeg : (μ - Finsupp.single i 1).degree + 1 = μ.degree := by
-          conv_rhs => rw [← hAdd2]
+        have hSubAddSingle : μ - Finsupp.single i 1 + Finsupp.single i 1 = μ := tsub_add_cancel_of_le hle
+        have hDegreeSucc : (μ - Finsupp.single i 1).degree + 1 = μ.degree := by
+          conv_rhs => rw [← hSubAddSingle]
           rw [map_add, Finsupp.degree_single]
         have hν : μ - Finsupp.single i 1 ∈ exponentsAtMost r k := mem_exponentsAtMost_iff.2 (by omega)
         refine ⟨(some i, μ - Finsupp.single i 1), mem_product.2 ⟨mem_univ _, hν⟩, ?_⟩
-        simpa using hAdd2
+        simpa using hSubAddSingle
     calc (exponentsAtMost r (k + 1)).card ≤ _ := card_le_card hsub
       _ ≤ _ := card_image_le
       _ = (r + 1) * (exponentsAtMost r k).card := by simp [card_product]
@@ -136,25 +136,25 @@ theorem bounded_exponent_order_properties : monomialRankingAndCountStatement := 
   · classical
     let E := positiveDegreeIndicesBelow r m
     let code : (Fin r →₀ ℕ) → ℕ := fun μ => if h : μ ∈ E then (E.equivFin ⟨μ, h⟩ : ℕ) else 0
-    have hRep2 : ∀ μ ∈ E, code μ < E.card := by
+    have hCodeLtCard : ∀ μ ∈ E, code μ < E.card := by
       intro μ hμ
       simp only [code, hμ, ↓reduceDIte]
       exact (E.equivFin ⟨μ, hμ⟩).isLt
     refine ⟨fun μ => exponentRank m i₁ i₂ μ * E.card + code μ, ?_, ?_⟩
     · intro μ hμ ν hν h
-      have hAux : exponentRank m i₁ i₂ μ = exponentRank m i₁ i₂ ν := by
+      have hCodeEq : exponentRank m i₁ i₂ μ = exponentRank m i₁ i₂ ν := by
         rcases lt_trichotomy (exponentRank m i₁ i₂ μ) (exponentRank m i₁ i₂ ν) with hlt | heq | hgt
-        · exact absurd h (ne_of_lt (mul_add_lt_of_digit_lt hlt (hRep2 μ hμ)))
+        · exact absurd h (ne_of_lt (mul_add_lt_of_digit_lt hlt (hCodeLtCard μ hμ)))
         · exact heq
-        · exact absurd h (ne_of_gt (mul_add_lt_of_digit_lt hgt (hRep2 ν hν)))
+        · exact absurd h (ne_of_gt (mul_add_lt_of_digit_lt hgt (hCodeLtCard ν hν)))
       have hc : code μ = code ν := by
-        simp only [hAux] at h
+        simp only [hCodeEq] at h
         omega
       simp only [code, show μ ∈ E from hμ, show ν ∈ E from hν, ↓reduceDIte] at hc
       have := E.equivFin.injective (Fin.ext hc)
       exact congrArg Subtype.val this
     · intro μ hμ ν hν h
-      exact mul_add_lt_of_digit_lt (exponentRank_lt_of_precedes hμ hν h) (hRep2 ν hν)
+      exact mul_add_lt_of_digit_lt (exponentRank_lt_of_precedes hμ hν h) (hCodeLtCard ν hν)
   · simp only [mul_sub, sum_sub_distrib, sub_eq_zero]
     refine sum_nbij' (swapExponents i₁ i₂) (swapExponents i₁ i₂) ?_ ?_ ?_ ?_ ?_
     · intro μ hμ
@@ -177,11 +177,11 @@ theorem bounded_exponent_order_properties : monomialRankingAndCountStatement := 
         (Ico 1 m).image fun k => Finsupp.single i₁ k := by
       intro μ hμ
       rw [mem_filter] at hμ
-      obtain ⟨hMuLt, hdeg⟩ := hμ
+      obtain ⟨hMuMem, hDegreeSucc⟩ := hμ
       rw [mem_image]
-      refine ⟨μ i₁, ?_, (eq_single_of_degree_eq_coord hdeg).symm⟩
-      rw [mem_Ico, ← hdeg]
-      exact mem_positive_exponents_iff.1 hMuLt
+      refine ⟨μ i₁, ?_, (eq_single_of_degree_eq_coord hDegreeSucc).symm⟩
+      rw [mem_Ico, ← hDegreeSucc]
+      exact mem_positive_exponents_iff.1 hMuMem
     calc _ ≤ _ := card_le_card hsub
       _ ≤ (Ico 1 m).card := card_image_le
       _ ≤ m := by simp

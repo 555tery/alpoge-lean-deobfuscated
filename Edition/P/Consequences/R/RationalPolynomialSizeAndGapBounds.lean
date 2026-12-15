@@ -36,7 +36,8 @@ theorem RationalPolynomialSize.mono {P : ℚ[X]} {e e' H H' : ℕ} (h : Rational
   obtain ⟨m, hm0, hHAux10, hz⟩ := h
   exact ⟨m, hm0, hHAux10.trans hH, hz.mono he hH⟩
 
-theorem IntegralPolynomialSize.to_rational_polynomial_size {P : ℚ[X]} {e H : ℕ} (h : IntegralPolynomialSize P e H) (hH : 1 ≤ H) : RationalPolynomialSize P e H :=
+theorem IntegralPolynomialSize.to_rational_polynomial_size {P : ℚ[X]} {e H : ℕ} (h : IntegralPolynomialSize P e H)
+    (hH : 1 ≤ H) : RationalPolynomialSize P e H :=
   ⟨1, one_pos, hH, by simpa using h⟩
 
 theorem integral_size_of_int_polynomial (f : ℤ[X]) {H : ℕ} (h : ∀ i, |f.coeff i| ≤ (H : ℤ)) :

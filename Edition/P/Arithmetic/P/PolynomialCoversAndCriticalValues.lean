@@ -127,7 +127,7 @@ theorem IsPlaneModel.good_at_away_from_critical_values (h : IsPlaneModel x y G) 
     simpa using (congrArg (aeval x) hu).symm
   have hu1 : P.1 (aeval x u) = 1 := one u (by rw [hUpperBound7]; exact homogeneous_eq_span_variable_pow.2)
   have hx1 : P.ord2 (x - algebraMap k L b) = 1 :=
-    hGood.ord_sub_ev_eq_one h.monic h.aeval_eq_zero h.adjoin_eq_top2
+    hGood.ord_sub_ev_eq_one h.monic h.aeval_eq_zero h.heightBound22
   have hx0 : x - algebraMap k L b ≠ 0 := fun e => by simp [e, Place2.ord2] at hx1
   have hu0 : aeval x u ≠ 0 := fun e => by simp [e] at hu1
   rw [hRealization, hfac, P.order_mul3 hx0 hu0, hx1, Place2.ord2, hu1]
@@ -148,7 +148,7 @@ theorem IsPlaneModel.iterated_critical_cover_properties {F : Type} [Field F] [Ch
   have : FiniteDimensional k⟮x⟯ L := finite_dimensional_over_parameter h.transcendental
   have hGStep : (G₀.map (mapRingHom (algebraMap F k))).natDegree = n := by
     rw [natDegree_map_eq_of_injective (map_injective _ (algebraMap F k).injective), hn]
-  have hsep : isSeparatingParameter k x := separating_of_finrank_ne_zero h.transcendental h.adjoin_eq_top2
+  have hsep : IsSeparatingElement k x := separating_of_finrank_ne_zero h.transcendental h.heightBound22
     (Nat.cast_ne_zero.2 Module.finrank_pos.ne')
   have hN : derivativeResultant2 n G₀ ≠ 0 := by
     have h0 := h.derivative_resultant_ne_zero2 hsep

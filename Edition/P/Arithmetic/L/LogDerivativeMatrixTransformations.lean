@@ -20,7 +20,8 @@ def logDerivMatrix {K L : Type} [Field K] [Field L] [CharZero L] [Algebra K L] {
   Matrix.of fun a j => F j (algebraMap K L (w a)) / algebraMap K L (w a)
 
 theorem derivation_eq_sum_shift_deriv (ext : LogJacobianBounds.DerivationBasisExtensionality) {g : ℕ} {P : Pair}
-    {T : Fin P.n → Fin (P.M + 1)} (hP : PairBounded2 g P T) (hT : ExplicitBoundsAndTwoVarietyInputs.IsAdmissiblePair2 P T) {L : Type} [Field L]
+    {T : Fin P.n → Fin (P.M + 1)} (hP : PairBounded2 g P T) (hT : ExplicitBoundsAndTwoVarietyInputs.IsAdmissiblePair2 P T)
+        {L : Type} [Field L]
     [CharZero L] [Algebra P.K L] (F : Derivation ℚ L L) (w : P.K) :
     F (algebraMap P.K L w) = ∑ c, F (algebraMap P.K L (P.x (T c))) * algebraMap P.K L (P.shiftDerivation c w) := by
   classical
@@ -55,7 +56,8 @@ theorem derivation_eq_sum_shift_deriv (ext : LogJacobianBounds.DerivationBasisEx
     · intro hb
       exact absurd (Finset.mem_univ b) hb
 
-theorem exists_dual_log_deriv_expansion (dual : LogJacobianBounds.DualDerivationsExist2) (ext : LogJacobianBounds.DerivationBasisExtensionality)
+theorem exists_dual_log_deriv_expansion (dual : LogJacobianBounds.DualDerivationsExist2) (ext :
+    LogJacobianBounds.DerivationBasisExtensionality)
     {M ι : Type} [Field M] [CharZero M] [Fintype ι] [DecidableEq ι] (ξ : ι → M)
     (hξ : IsTranscendenceBasis ℚ ξ) :
     ∃ F : ι → Derivation ℚ M M, (∀ j k, F j (ξ k) = if j = k then ξ k else 0) ∧
@@ -88,7 +90,8 @@ theorem exists_dual_log_deriv_expansion (dual : LogJacobianBounds.DualDerivation
   rw [LogJacobianBounds.ChangeOfDerivations.sum_smul_derivation_apply]
 
 theorem det_log_deriv_matrix_factorization (ext : LogJacobianBounds.DerivationBasisExtensionality) {g : ℕ} {P : Pair}
-    {T : Fin P.n → Fin (P.M + 1)} (hP : PairBounded2 g P T) (hT : ExplicitBoundsAndTwoVarietyInputs.IsAdmissiblePair2 P T) {L : Type} [Field L]
+    {T : Fin P.n → Fin (P.M + 1)} (hP : PairBounded2 g P T) (hT : ExplicitBoundsAndTwoVarietyInputs.IsAdmissiblePair2 P T)
+        {L : Type} [Field L]
     [CharZero L] [Algebra P.K L] (F : Fin P.n → Derivation ℚ L L) (w : Fin P.n → P.K) :
     (logDerivMatrix F w).det = algebraMap P.K L (P.logJacobian2 w) *
       (∏ c, algebraMap P.K L (P.x (T c))) * (logDerivMatrix F (P.x ∘ T)).det := by
@@ -108,7 +111,8 @@ theorem det_log_deriv_matrix_factorization (ext : LogJacobianBounds.DerivationBa
 
 theorem det_dual_log_deriv_eq_jacobian_ratio {P : Pair} (u : Fin P.n → P.K) (hu : P.logJacobian2 u ≠ 0) {L : Type}
     [Field L] [CharZero L] [Algebra P.K L] (D : Fin P.n → Derivation ℚ L L)
-    (hD : ∀ l a, D l (algebraMap P.K L a) = algebraMap P.K L (EffectiveDerivationBounds.HasBoundedGaussianWitness.dualLogDerivation P u l a))
+    (hD : ∀ l a, D l (algebraMap P.K L a) = algebraMap P.K L
+        (EffectiveDerivationBounds.HasBoundedGaussianWitness.dualLogDerivation P u l a))
     (w : Fin P.n → P.K) :
     (logDerivMatrix D w).det = algebraMap P.K L (P.logJacobian2 w / P.logJacobian2 u) := by
   have h : logDerivMatrix D w = (algebraMap P.K L).mapMatrix

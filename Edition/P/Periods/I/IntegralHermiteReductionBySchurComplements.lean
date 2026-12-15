@@ -9,7 +9,7 @@ import P.ExplicitBounds.T.ThetaSeriesBoundsAndShiftedProductLaws
 section
 
 open ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix Complex
 
@@ -27,13 +27,13 @@ def RationalPairAbove (K : ℕ) (Ω : Matrix ν ν ℂ) : Prop := ∀ x : ν →
 
 def IsExpBounded2 (p : (ν → ℝ) → ℂ) : Prop := ∀ x, ‖p x‖ ≤ Real.exp (∑ i, |x i|)
 
-noncomputable def gaussianPhase (Ω : Matrix ν ν ℂ) (s x : ν → ℝ) : ℂ :=
+noncomputable def quadraticPhase (Ω : Matrix ν ν ℂ) (s x : ν → ℝ) : ℂ :=
   expPiI (complexifyVector x ⬝ᵥ Ω *ᵥ complexifyVector x + 2 * (complexifyVector x ⬝ᵥ complexifyVector s))
 
 noncomputable def latticeThetaSum (N : ℕ) (Ω : Matrix ν ν ℂ) (s v : ν → ℝ) (p : (ν → ℝ) → ℂ) : ℂ :=
-  ∑' n : ν → ℤ, p (fun i => v i + N * n i) * gaussianPhase Ω s fun i => v i + N * n i
+  ∑' n : ν → ℤ, p (fun i => v i + N * n i) * quadraticPhase Ω s fun i => v i + N * n i
 
-noncomputable def rootMomentVector (Ω : Matrix ν ν ℂ) (a : RealCoordinatePair ν) (p : (ν → ℝ) → ℂ) : ℂ :=
+noncomputable def twistedThetaValue (Ω : Matrix ν ν ℂ) (a : RealCoordinatePair ν) (p : (ν → ℝ) → ℂ) : ℂ :=
   expPiI (-(complexifyVector a.1 ⬝ᵥ complexifyVector a.2)) * latticeThetaSum 1 Ω a.2 a.1 p
 
 end
@@ -48,20 +48,20 @@ structure IsHermiteReduced (Y : Matrix (Fin g) (Fin g) ℝ) : Prop where
   size : ∀ i j, |Y i j| ≤ g * Y j j
   form : ∀ x : Fin g → ℝ, ∑ i, Y i i * x i ^ 2 ≤ (g + 1).factorial * (x ⬝ᵥ Y *ᵥ x)
 
-structure LatticeBasisCoordinateBound (Ω : Matrix (Fin g) (Fin g) ℂ) : Prop where
+structure IsSiegelReduced3 (Ω : Matrix (Fin g) (Fin g) ℂ) : Prop where
   symm : Ω.IsSymm
   reBound : ∀ i j, |(Ω i j).re| ≤ 1 / 2
   half_sum_le : ∀ i, 1 / 2 ≤ (Ω i i).im
   hermite : IsHermiteReduced (Ω.map im)
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 
 open ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix Complex
 
@@ -107,26 +107,26 @@ theorem exists_minimal_congruence_diagonal (h : Y.PosDef) (k : ν) :
   set q : (ν → ℤ) → ℝ := fun c => (fun a => (c a : ℝ)) ⬝ᵥ Y *ᵥ fun a => (c a : ℝ) with hq
   have hfin : {c | (∃ W : GL ν ℤ, c = fun a => W a k) ∧ q c ≤ q fun a => U₀ a k}.Finite :=
     (finite_integral_quadratic_sublevel h _).subset fun c hc => hc.2
-  obtain ⟨c, ⟨⟨U, rfl⟩, hU⟩, hMin2⟩ := Set.exists_min_image _ q hfin ⟨_, ⟨U₀, rfl⟩, le_rfl⟩
+  obtain ⟨c, ⟨⟨U, rfl⟩, hU⟩, hMin⟩ := Set.exists_min_image _ q hfin ⟨_, ⟨U₀, rfl⟩, le_rfl⟩
   refine ⟨U, fun W i => ?_⟩
   rw [congruence_diag_eq_column_form, congruence_diag_eq_column_form]
   change q (fun a => U a k) ≤ q fun a => W a i
   by_cases hW : q (fun a => W a i) ≤ q fun a => U₀ a k
-  · refine hMin2 _ ⟨⟨W * GeneralLinearGroup.swap ℤ k i, funext fun a => ?_⟩, hW⟩
+  · refine hMin _ ⟨⟨W * GeneralLinearGroup.swap ℤ k i, funext fun a => ?_⟩, hW⟩
     exact (mul_swap_apply_left k i a (W : Matrix ν ν ℤ)).symm
   · exact hU.trans (not_le.1 hW).le
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix Complex
 
 variable {g : ℕ} {Y : Matrix (Fin (g + 1)) (Fin (g + 1)) ℝ}
 
-private theorem quadratic_form_complete_square (h : Y.IsSymm) (h0 : Y 0 0 ≠ 0) (x : Fin (g + 1) → ℝ) :
+private theorem quadForm_complete_square2 (h : Y.IsSymm) (h0 : Y 0 0 ≠ 0) (x : Fin (g + 1) → ℝ) :
     x ⬝ᵥ Y *ᵥ x = Y 0 0 * (x 0 + ∑ i : Fin g, Y 0 i.succ / Y 0 0 * x i.succ) ^ 2 +
       Fin.tail x ⬝ᵥ schurComplement2 Y *ᵥ Fin.tail x := by
   have hs : ∀ i : Fin g, Y i.succ 0 = Y 0 i.succ := fun i => h.apply 0 i.succ
@@ -163,7 +163,7 @@ theorem schur_complement_pos_def (h : Y.PosDef) : (schurComplement2 Y).PosDef :=
   · let y : Fin (g + 1) → ℝ := Fin.cons (-∑ i : Fin g, Y 0 i.succ / Y 0 0 * x i) x
     have hy : y ≠ 0 := fun e => hx (funext fun i => by simpa [y] using congrFun e i.succ)
     have p := h.dotProduct_mulVec_pos hy
-    rw [star_trivial, quadratic_form_complete_square hY h0.ne'] at p
+    rw [star_trivial, quadForm_complete_square2 hY h0.ne'] at p
     simpa [y] using p
 
 theorem IsHermiteReduced.of_schur_complement (h : Y.IsSymm) (h0 : 0 < Y 0 0) (least : ∀ i,
@@ -203,7 +203,7 @@ theorem IsHermiteReduced.of_schur_complement (h : Y.IsSymm) (h0 : 0 < Y 0 0) (le
       linarith [abs_add_le (schurComplement2 Y i j) (Y 0 i.succ * Y 0 j.succ / Y 0 0), k.size i j,
         hq i j]
   · have form := k.form (Fin.tail x)
-    rw [quadratic_form_complete_square h h0.ne', Fin.sum_univ_succ]
+    rw [quadForm_complete_square2 h h0.ne', Fin.sum_univ_succ]
     change ∑ i : Fin g, schurComplement2 Y i i * x i.succ ^ 2 ≤ _ at form
     set c := ∑ i : Fin g, Y 0 i.succ / Y 0 0 * x i.succ with hc
     set s := ∑ i : Fin g, schurComplement2 Y i i * x i.succ ^ 2 with hs
@@ -222,30 +222,30 @@ theorem IsHermiteReduced.of_schur_complement (h : Y.IsSymm) (h0 : 0 < Y 0 0) (le
         nlinarith [size i, abs_nonneg (Y 0 i.succ)]
       refine (Finset.sum_le_sum fun i _ => b i).trans (le_of_eq ?_)
       simp [div_eq_mul_inv]
-    have hMulLeftLe : Y 0 0 * c ^ 2 ≤ g / 4 * d := by
+    have hYcSq : Y 0 0 * c ^ 2 ≤ g / 4 * d := by
       have := mul_le_mul_of_nonneg_left a3 h0.le
       have := mul_le_mul_of_nonneg_left a2 (by positivity : (0 : ℝ) ≤ g / 4)
       linarith
     have d0 : 0 ≤ d := le_trans (by positivity) a2
-    have hMulRightLe : g * (3 * d) ≤ g * (4 * s) := mul_le_mul_of_nonneg_left a1 hg
-    have hGrowth10 : 0 ≤ g * s := mul_nonneg hg (by linarith)
+    have hGdLe : g * (3 * d) ≤ g * (4 * s) := mul_le_mul_of_nonneg_left a1 hg
+    have hGsNonneg : 0 ≤ g * s := mul_nonneg hg (by linarith)
     have a7 := mul_le_mul_of_nonneg_left form (by positivity : (0 : ℝ) ≤ g + 2)
-    have hNext2 : (2 : ℝ) ≤ (g + 1 + 1).factorial := by
+    have hTwoLeFact : (2 : ℝ) ≤ (g + 1 + 1).factorial := by
       exact_mod_cast le_trans (by omega) (Nat.self_le_factorial (g + 1 + 1))
-    have ground_dominates_nine_ack_iterates := mul_le_mul_of_nonneg_right hNext2 (by positivity : 0 ≤ Y 0 0 * (x 0 + c) ^ 2)
-    have prodB : Y 0 0 * x 0 ^ 2 ≤ 2 * (Y 0 0 * (x 0 + c) ^ 2) + 2 * (Y 0 0 * c ^ 2) := by
+    have hMulLe := mul_le_mul_of_nonneg_right hTwoLeFact (by positivity : 0 ≤ Y 0 0 * (x 0 + c) ^ 2)
+    have hYxSq : Y 0 0 * x 0 ^ 2 ≤ 2 * (Y 0 0 * (x 0 + c) ^ 2) + 2 * (Y 0 0 * c ^ 2) := by
       nlinarith [mul_nonneg h0.le (sq_nonneg (x 0 + 2 * c))]
-    have b1 : (((g + 1 + 1).factorial : ℕ) : ℝ) = (g + 2) * (g + 1).factorial := by
+    have hFactSucc : (((g + 1 + 1).factorial : ℕ) : ℝ) = (g + 2) * (g + 1).factorial := by
       rw [Nat.factorial_succ (g + 1)]
       push_cast
       ring
     rw [mul_add]
-    nth_rewrite 2 [b1]
+    nth_rewrite 2 [hFactSucc]
     linarith
 
-end PeriodLatticeRealization
+end Reduction24
 
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix Complex
 
@@ -276,10 +276,10 @@ theorem nonempty_lift_int {Y : Matrix (Fin (g + 1)) (Fin (g + 1)) ℝ} (h : Y.Is
       schurComplement2 (unimodularConj U Y) = unimodularConj W (schurComplement2 Y) := by
   set c : Fin g → ℝ := fun j => ∑ k, Y 0 k.succ * (W : Matrix (Fin g) (Fin g) ℤ) k j with hc
   set r : Fin g → ℤ := fun j => -round (c j / Y 0 0) with hr
-  have hDetAux4 : IsUnit (borderMatrix r (W : Matrix (Fin g) (Fin g) ℤ)) := by
+  have hWIsUnit : IsUnit (borderMatrix r (W : Matrix (Fin g) (Fin g) ℤ)) := by
     rw [isUnit_iff_isUnit_det, det_borderMatrix, ← isUnit_iff_isUnit_det]
     exact W.isUnit
-  obtain ⟨U, hU⟩ := hDetAux4
+  obtain ⟨U, hU⟩ := hWIsUnit
   have hs : ∀ k : Fin g, Y k.succ 0 = Y 0 k.succ := fun k => h.apply _ _
   have e0 : unimodularConj U Y 0 0 = Y 0 0 := by
     simp [unimodularConj_apply, hU, borderMatrix, Fin.sum_univ_succ]
@@ -305,13 +305,13 @@ theorem nonempty_lift_int {Y : Matrix (Fin (g + 1)) (Fin (g + 1)) ℝ} (h : Y.Is
     rw [e1, this, abs_mul, abs_of_pos h0, div_eq_mul_one_div (Y 0 0) 2]
     exact mul_le_mul_of_nonneg_left (abs_sub_round _) h0.le
   · ext i j
-    have e3 : unimodularConj W (schurComplement2 Y) i j = ∑ a, ∑ b,
+    have hEntrySum : unimodularConj W (schurComplement2 Y) i j = ∑ a, ∑ b,
       (W : Matrix (Fin g) (Fin g) ℤ) a i * Y a.succ b.succ *
         (W : Matrix (Fin g) (Fin g) ℤ) b j - c i * c j / Y 0 0 := by
       simp only [unimodularConj_apply, schurComplement2, of_apply, hc, Finset.sum_mul_sum, Finset.sum_div,
         ← Finset.sum_sub_distrib]
       exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
-    rw [e3, schurComplement2, of_apply, e0, e1, e1, e2]
+    rw [hEntrySum, schurComplement2, of_apply, e0, e1, e1, e2]
     field_simp
     ring
 
@@ -334,4 +334,4 @@ theorem exists_reduced_conjugate {Y : Matrix (Fin g) (Fin g) ℝ} (h : Y.PosDef)
     rw [e0, ← integral_congruence_mul]
     exact hU _ i
 
-end PeriodLatticeRealization
+end Reduction24

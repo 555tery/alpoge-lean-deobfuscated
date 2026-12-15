@@ -37,7 +37,7 @@ theorem homogeneous_bivariate_support_card_le2 {K : Type} [Field K] {c : MvPolyn
   simpa using h
 
 theorem norm_eval_homogeneous_le {K : Type} [Field K] [NumberField K] {c : MvPolynomial (Fin 2) K} {n : ℕ}
-    (hc : c.IsHomogeneous n) {B M : ℝ} (hB : 0 ≤ B) (hM : 1 ≤ M) (hCoeffBound : ∀ m, house (c.coeff m) ≤ B)
+    (hc : c.IsHomogeneous n) {B M : ℝ} (hB : 0 ≤ B) (hM : 1 ≤ M) (hCoeffHouseLe3 : ∀ m, house (c.coeff m) ≤ B)
     (v : Fin 2 → K) (φ : K →+* ℂ) (hWitness : ∀ i, ‖φ (v i)‖ ≤ M) :
     ‖φ (MvPolynomial.eval v c)‖ ≤ (n + 1) * B * M ^ n := by
   rw [MvPolynomial.eval_eq, map_sum]
@@ -49,7 +49,7 @@ theorem norm_eval_homogeneous_le {K : Type} [Field K] [NumberField K] {c : MvPol
       simp only [Finsupp.weight_apply, Pi.one_apply, smul_eq_mul, mul_one] at h
       simpa only [Finsupp.sum] using h
     rw [map_mul, norm_mul, map_prod, norm_prod]
-    refine mul_le_mul ((ArithmeticCore.F.LogHouse.norm_embedding_le_house4 _ φ).trans (hCoeffBound m)) ?_
+    refine mul_le_mul ((ArithmeticCore.F.LogHouse.norm_embedding_le_house4 _ φ).trans (hCoeffHouseLe3 m)) ?_
       (Finset.prod_nonneg fun _ _ => norm_nonneg _) hB
     calc ∏ i ∈ m.support, ‖φ (v i ^ m i)‖ ≤ ∏ i ∈ m.support, M ^ m i := by
           gcongr with i
@@ -77,15 +77,15 @@ theorem total_degree_embedding_le {R : Type} [CommRing R] [Nontrivial R] {a N : 
   unfold embedCurvePolynomial
   rw [eval₂_eq_sum_range, hG.deg]
   refine (MvPolynomial.totalDegree_finset_sum _ _).trans (Finset.sup_le fun i hi => ?_)
-  have upperScaleNN : i ≤ N := Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)
+  have hILeN : i ≤ N := Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)
   refine (MvPolynomial.totalDegree_mul _ _).trans ?_
   have h1 : (MvPolynomial.rename ![(0 : Fin 5), 2] (G.coeff i)).totalDegree ≤ a * (N - i) :=
-    (MvPolynomial.totalDegree_rename_le _ _).trans (hG.hom i upperScaleNN).totalDegree_le
+    (MvPolynomial.totalDegree_rename_le _ _).trans (hG.hom i hILeN).totalDegree_le
   have h2 : ((MvPolynomial.X (1 : Fin 5) : MvPolynomial (Fin 5) R) ^ i).totalDegree ≤ i :=
     (MvPolynomial.totalDegree_pow _ _).trans (by
       rw [MvPolynomial.totalDegree_X]; omega)
   have h3 : a * (N - i) + i ≤ a * N := by
-    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le upperScaleNN
+    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hILeN
     rw [Nat.add_sub_cancel_left]
     nlinarith
   simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe] at h1 ⊢
@@ -155,7 +155,7 @@ theorem log_house_le_of_house_le_exp3 (v : 𝓞 F) {b : ℝ} (hb : 0 ≤ b) (h :
 theorem discriminant_factor_le_exp {d : ℕ} {D Y : ℝ} (hD : 1 ≤ |D|) (hY : 1 + Real.log |D| ≤ Y) :
     (d : ℝ) * (Real.sqrt |D| * 2 ^ d + 2) ^ d ≤ Real.exp (((d : ℝ) + 2) ^ 2 * Y) := by
   have hl : 0 ≤ Real.log |D| := Real.log_nonneg hD
-  have hYBound : 1 ≤ Y := by linarith
+  have hOneLeY10 : 1 ≤ Y := by linarith
   have hs : Real.sqrt |D| ≤ |D| := by
     have h1 := Real.sq_sqrt (le_trans zero_le_one hD)
     have h2 := Real.sqrt_nonneg |D|
@@ -165,10 +165,10 @@ theorem discriminant_factor_le_exp {d : ℕ} {D Y : ℝ} (hD : 1 ≤ |D|) (hY : 
   have hTwoPowLeExp : (2 : ℝ) ^ d ≤ Real.exp d := by
     rw [← Real.exp_one_pow]
     exact pow_le_pow_left₀ (by norm_num) he1 d
-  have hExpLog : |D| = Real.exp (Real.log |D|) := (Real.exp_log (by linarith)).symm
+  have hAbsExpLog : |D| = Real.exp (Real.log |D|) := (Real.exp_log (by linarith)).symm
   have hM : Real.sqrt |D| * 2 ^ d + 2 ≤ Real.exp (d + 2 + Real.log |D|) := by
     have h1 : Real.sqrt |D| * 2 ^ d ≤ Real.exp (Real.log |D| + d) := by
-      rw [Real.exp_add, ← hExpLog]
+      rw [Real.exp_add, ← hAbsExpLog]
       exact mul_le_mul hs hTwoPowLeExp (by positivity) (by linarith)
     have h2 : (1 : ℝ) ≤ Real.exp (Real.log |D| + d) := Real.one_le_exp (by positivity)
     calc Real.sqrt |D| * 2 ^ d + 2 ≤ 3 * Real.exp (Real.log |D| + d) := by linarith
@@ -188,18 +188,18 @@ theorem discriminant_factor_le_exp {d : ℕ} {D Y : ℝ} (hD : 1 ≤ |D|) (hY : 
 
 theorem exists_bounded_ideal_representation (x z m : 𝓞 F) (hx : x ≠ 0) {h Y : ℝ} (hh : 0 ≤ h)
     (hY : 1 + Real.log |(discr F : ℝ)| ≤ Y) (hxh : house (x : F) ≤ Real.exp (h + Y))
-    (hEvalZero5 : house (z : F) ≤ Real.exp (h + 2 * Y)) (hDecomp3 : house (m : F) ≤ Real.exp (finrank ℚ F * Y))
+    (hHouseZ2 : house (z : F) ≤ Real.exp (h + 2 * Y)) (hHouseM2 : house (m : F) ≤ Real.exp (finrank ℚ F * Y))
     (hN : Real.exp (finrank ℚ F * h - finrank ℚ F) ≤ |((Algebra.norm ℤ x : ℤ) : ℝ)|)
     (hm : m ∈ Ideal.span {z, x}) :
     ∃ u₁ secondVolume : 𝓞 F, u₁ * x + secondVolume * z = m ∧
       house (secondVolume : F) ≤ Real.exp (h + (((finrank ℚ F : ℝ) + 2) ^ 2 + 1) * Y) ∧
       house (u₁ : F) ≤ Real.exp (h + (((finrank ℚ F : ℝ) + 2) ^ 2 + 2 * finrank ℚ F + 4) * Y) := by
   set d := finrank ℚ F with hd
-  have hBasicBound : 1 ≤ d := Module.finrank_pos
-  have hTranslatedDist : (1 : ℝ) ≤ d := by exact_mod_cast hBasicBound
+  have hOneLeD : 1 ≤ d := Module.finrank_pos
+  have hOneLeDReal : (1 : ℝ) ≤ d := by exact_mod_cast hOneLeD
   have hD : (1 : ℝ) ≤ |(discr F : ℝ)| := by exact_mod_cast Int.one_le_abs (discr_ne_zero F)
   have hl : 0 ≤ Real.log |(discr F : ℝ)| := Real.log_nonneg hD
-  have hYBound : 1 ≤ Y := by linarith
+  have hOneLeY10 : 1 ≤ Y := by linarith
   obtain ⟨v₂, v₁, hWitness⟩ := Ideal.mem_span_pair.1 hm
   obtain ⟨q, hq⟩ := exists_remainder_house_le x v₂ hx
   have hu₂ : house ((v₂ - q * x : 𝓞 F) : F) ≤ Real.exp (h + (((d : ℝ) + 2) ^ 2 + 1) * Y) := by
@@ -221,29 +221,29 @@ theorem exists_bounded_ideal_representation (x z m : 𝓞 F) (hx : x ≠ 0) {h Y
               rw [sub_eq_add_neg]; exact house_add_le _ _
           _ = house (m : F) + house ((secondVolume : F) * z) := by simp only [NumberField.house, map_neg, norm_neg]
           _ ≤ house (m : F) + house (secondVolume : F) * house (z : F) := by gcongr; exact house_mul_le _ _
-      have h2 : house (m : F) ≤ Real.exp A := hDecomp3.trans (Real.exp_le_exp.2 (by
+      have h2 : house (m : F) ≤ Real.exp A := hHouseM2.trans (Real.exp_le_exp.2 (by
         have : (d : ℝ) ≤ ((d : ℝ) + 2) ^ 2 + 3 := by nlinarith
         nlinarith))
       have h3 : house (secondVolume : F) * house (z : F) ≤ Real.exp A := by
         calc house (secondVolume : F) * house (z : F) ≤ Real.exp (h + (((d : ℝ) + 2) ^ 2 + 1) * Y) * Real.exp (h + 2 * Y) :=
-              mul_le_mul hu₂ hEvalZero5 (house_nonneg _) (Real.exp_pos _).le
+              mul_le_mul hu₂ hHouseZ2 (house_nonneg _) (Real.exp_pos _).le
           _ = Real.exp A := by rw [← Real.exp_add]; congr 1; ring
       linarith
-    have hMaxBound : max 1 (house (x : F)) ^ (d - 1) ≤ Real.exp (((d : ℝ) - 1) * (h + Y)) := by
+    have hHousePow : max 1 (house (x : F)) ^ (d - 1) ≤ Real.exp (((d : ℝ) - 1) * (h + Y)) := by
       have : max 1 (house (x : F)) ≤ Real.exp (h + Y) := max_le (Real.one_le_exp (by linarith)) hxh
       calc max 1 (house (x : F)) ^ (d - 1) ≤ Real.exp (h + Y) ^ (d - 1) := by gcongr
         _ = Real.exp (((d : ℝ) - 1) * (h + Y)) := by
-            rw [← Real.exp_nat_mul, Nat.cast_sub hBasicBound, Nat.cast_one]
+            rw [← Real.exp_nat_mul, Nat.cast_sub hOneLeD, Nat.cast_one]
     refine ArithmeticCore.F.LogHouse.house_le_of_embeddings_le _ (Real.exp_pos _).le fun φ => ?_
     have key := norm_embedding_mul_abs_norm_le (u₁ : F) x φ
-    have hNPos : 0 < Real.exp ((d : ℝ) * h - d) := Real.exp_pos _
+    have hExpPos : 0 < Real.exp ((d : ℝ) * h - d) := Real.exp_pos _
     have hbound : ‖φ (u₁ : F)‖ * Real.exp ((d : ℝ) * h - d) ≤
         2 * Real.exp A * Real.exp (((d : ℝ) - 1) * (h + Y)) :=
       calc ‖φ (u₁ : F)‖ * Real.exp ((d : ℝ) * h - d) ≤ ‖φ (u₁ : F)‖ * |((Algebra.norm ℤ x : ℤ) : ℝ)| := by
             gcongr
         _ ≤ house ((u₁ : F) * x) * max 1 (house (x : F)) ^ (d - 1) := key
         _ ≤ 2 * Real.exp A * Real.exp (((d : ℝ) - 1) * (h + Y)) :=
-            mul_le_mul hHouseBound hMaxBound (by positivity) (by positivity)
+            mul_le_mul hHouseBound hHousePow (by positivity) (by positivity)
     have he1 : (2 : ℝ) ≤ Real.exp 1 := by linarith [Real.add_one_le_exp (1 : ℝ)]
     have hfin : 2 * Real.exp A * Real.exp (((d : ℝ) - 1) * (h + Y)) ≤
         Real.exp (h + (((d : ℝ) + 2) ^ 2 + 2 * d + 4) * Y) * Real.exp ((d : ℝ) * h - d) := by
@@ -256,7 +256,7 @@ theorem exists_bounded_ideal_representation (x z m : 𝓞 F) (hx : x ≠ 0) {h Y
             nlinarith
         _ = _ := by rw [Real.exp_add]
     have := hbound.trans hfin
-    exact le_of_mul_le_mul_right this hNPos
+    exact le_of_mul_le_mul_right this hExpPos
 
 end TranscendenceBasisAlgSize
 
@@ -274,52 +274,52 @@ theorem exists_integral_scaled_root {F : Type} [Field F] [NumberField F] {a N : 
     (hG : HomogeneousMonicForm a N ParameterInputIndex) (hN : 1 ≤ N) {Λ : ℝ}
     (hc : ∀ i m, Real.log (max 1 (house (((ParameterInputIndex.coeff i).coeff m : 𝓞 F) : F))) ≤ Λ) {s t : F}
     (hCoeffBound15 : (chartTransform ParameterInputIndex).eval₂ (MvPolynomial.eval ![1, t]) s = 0) (x z : 𝓞 F) (hzx : (z : F) = t * x)
-    {M : ℝ} (hM : 1 ≤ M) (hxM : house (x : F) ≤ M) (hzM : house (z : F) ≤ M) :
+    {M : ℝ} (hM : 1 ≤ M) (hHouseXLe2 : house (x : F) ≤ M) (hHouseZLe2 : house (z : F) ≤ M) :
     ∃ y : 𝓞 F, (y : F) = s * (x : F) ^ a ∧ ParameterInputIndex.eval₂ (MvPolynomial.eval ![x, z]) y = 0 ∧
       house (y : F) ≤ N * ((a * N + 1) * Real.exp Λ * M ^ a) := by
   have hF := form_of_integral_form hG
-  have hGNonneg := eval_scaled_root_eq_zero hF (x : F) hCoeffBound15
+  have hxBound := eval_scaled_root_eq_zero hF (x : F) hCoeffBound15
   have hWitness : (![(x : F), (x : F) * t] : Fin 2 → F) = ![(x : F), (z : F)] := by rw [hzx, mul_comm]
-  rw [hWitness] at hGNonneg
+  rw [hWitness] at hxBound
   have hcomm := algebra_map_comp_eval_pair x z
   have hint : IsIntegral (𝓞 F) (s * (x : F) ^ a) := by
     refine ⟨ParameterInputIndex.map (MvPolynomial.eval ![x, z]), hG.monic.map _, ?_⟩
     rw [eval₂_map, hcomm, ← eval₂_map]
-    exact hGNonneg
+    exact hxBound
   obtain ⟨y, hy⟩ := IsIntegrallyClosed.isIntegral_iff.1 hint
   refine ⟨y, hy, ?_, ?_⟩
   · apply IsFractionRing.injective (𝓞 F) F
     rw [map_zero, Polynomial.hom_eval₂, hcomm, ← eval₂_map, hy]
-    exact hGNonneg
+    exact hxBound
   · have hΛ : ∀ i m, house ((chartTransform ParameterInputIndex).coeff i |>.coeff m) ≤ Real.exp Λ := by
       intro i m
       rw [coeff_map, MvPolynomial.coeff_map]
       have h1 := hc i m
       rw [Real.log_le_iff_le_exp (by positivity)] at h1
       exact (le_max_right _ _).trans h1
-    have hvAux5 : ∀ φ : F →+* ℂ, ∀ j, ‖φ ((![(x : F), (z : F)] : Fin 2 → F) j)‖ ≤ M := by
+    have hEmbNormLe : ∀ φ : F →+* ℂ, ∀ j, ‖φ ((![(x : F), (z : F)] : Fin 2 → F) j)‖ ≤ M := by
       intro φ j
       fin_cases j
-      · exact (ArithmeticCore.F.LogHouse.norm_embedding_le_house4 _ φ).trans hxM
-      · exact (ArithmeticCore.F.LogHouse.norm_embedding_le_house4 _ φ).trans hzM
+      · exact (ArithmeticCore.F.LogHouse.norm_embedding_le_house4 _ φ).trans hHouseXLe2
+      · exact (ArithmeticCore.F.LogHouse.norm_embedding_le_house4 _ φ).trans hHouseZLe2
     have he : 1 ≤ Real.exp Λ * ((a * N + 1 : ℝ)) := by
       have := Real.one_le_exp (le_trans (Real.log_nonneg (le_max_left 1 _)) (hc 0 0))
       nlinarith [(by positivity : (0 : ℝ) ≤ a * N)]
     have hy' : ((y : 𝓞 F) : F) = s * (x : F) ^ a := hy
     refine ArithmeticCore.F.LogHouse.house_le_of_embeddings_le _ (by positivity) fun φ => ?_
     rw [hy', map_mul, map_pow]
-    rw [eval₂_eq_sum_range, hF.deg, Finset.sum_range_succ] at hGNonneg
+    rw [eval₂_eq_sum_range, hF.deg, Finset.sum_range_succ] at hxBound
     have hlead : (chartTransform ParameterInputIndex).coeff N = 1 := by
       have := hF.monic.coeff_natDegree
       rwa [hF.deg] at this
-    rw [hlead, map_one, one_mul] at hGNonneg
-    have hφ := congrArg φ hGNonneg
+    rw [hlead, map_one, one_mul] at hxBound
+    have hφ := congrArg φ hxBound
     rw [map_add, map_sum, map_zero, map_pow] at hφ
     simp only [map_mul, map_pow] at hφ
     refine norm_monic_root_le hN (by positivity)
       (fun i => φ (MvPolynomial.eval ![(x : F), (z : F)] ((chartTransform ParameterInputIndex).coeff i))) _ (fun i hi => ?_)
       (by rw [add_comm]; exact hφ)
-    have hb := norm_eval_homogeneous_le (hF.hom i hi.le) (Real.exp_pos Λ).le hM (hΛ i) _ φ (hvAux5 φ)
+    have hb := norm_eval_homogeneous_le (hF.hom i hi.le) (Real.exp_pos Λ).le hM (hΛ i) _ φ (hEmbNormLe φ)
     refine hb.trans ?_
     obtain ⟨k, hk⟩ : ∃ k, N - i = k + 1 := ⟨N - i - 1, by omega⟩
     have h1 : ((a * (N - i) : ℕ) : ℝ) + 1 ≤ a * N + 1 := by

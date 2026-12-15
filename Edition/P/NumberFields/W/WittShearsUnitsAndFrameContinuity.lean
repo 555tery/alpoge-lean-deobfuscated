@@ -318,11 +318,11 @@ noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2
 open ArithmeticCore.NumberFields
 
-theorem frame_continuity_of_row_estimates (digits : teichmullerExpansionModPow) (hMoment3 : ExpandedFrameAveraging) (leaf : AuxiliaryWittRowDistanceBound)
+theorem frame_continuity_of_row_estimates (digits : teichmullerExpansionModPow) (limStep : ExpandedFrameAveraging) (leaf : AuxiliaryWittRowDistanceBound)
     (rowMatrix : SingleRowBoundOfAveraging) (reduce : FrameDistanceOfSingleRow) : FrameContinuityOfCombinationLaws := by
   intro lim p _ _ W n ζ ξ κ hn hp ex rule fr κ₁ l hz
   exact reduce p W n ζ ξ κ hn hp ex rule fr l
-    (rowMatrix lim digits hMoment3 leaf p W n ζ ξ κ hn hp ex rule fr κ₁ l hz)
+    (rowMatrix lim digits limStep leaf p W n ζ ξ κ hn hp ex rule fr κ₁ l hz)
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2
 
@@ -350,7 +350,7 @@ theorem dist_single_weight_le (rule : WittFrameCombinationLaws ζ ξ κ) {l : �
     dist (ξ Z w (Pi.single x 1)) (ξ Z' w (Pi.single x 1)) ≤
       4 * (l * n) * ∑ α, √(PrimeCoordinates.H fun ω => Z α ω - Z' α ω) := by
   let i : Unit ↪ σ := ⟨fun _ => x.1, fun _ _ _ => rfl⟩
-  have compatibleSet : ∀ q : σ × Fin n, q.1 ∉ Set.range i → (Pi.single x 1 : σ × Fin n → ℝ≥0) q = 0 := by
+  have hSingleOff : ∀ q : σ × Fin n, q.1 ∉ Set.range i → (Pi.single x 1 : σ × Fin n → ℝ≥0) q = 0 := by
     intro q hq
     have hNonzero : q ≠ x := fun h => hq ⟨(), (congrArg Prod.fst h).symm⟩
     exact Pi.single_eq_of_ne hNonzero 1
@@ -363,7 +363,7 @@ theorem dist_single_weight_le (rule : WittFrameCombinationLaws ζ ξ κ) {l : �
     rw [Pi.single_apply, Pi.single_apply]
     exact if_congr (by simp [Prod.ext_iff]) rfl rfl
   have frame : IsFrame2 (w.submatrix i id) := hw.comp i i.injective
-  rw [rule.sub Z w i _ hDataZ hw compatibleSet, rule.sub Z' w i _ hZ' hw compatibleSet, restrict]
+  rw [rule.sub Z w i _ hDataZ hw hSingleOff, rule.sub Z' w i _ hZ' hw hSingleOff, restrict]
   exact one Z Z' _ x.2 hDataZ hZ' frame
 
 theorem combination_zero_eq_zero_smul (rule : WittFrameCombinationLaws ζ ξ κ) {A σ : Type} [Fintype A] [DecidableEq A] [Fintype σ]

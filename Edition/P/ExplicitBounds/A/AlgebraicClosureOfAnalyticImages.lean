@@ -121,7 +121,7 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensiona
 
 theorem locally_surjective_onto_zero_set (hκ : Fintype.card κ ≤ Module.finrank ℂ E) {u : E}
     (hUControl : ∀ᶠ w in 𝓝 u, w ∈ U) (A_le_next_scale : AnalyticAt ℂ f u)
-    (theta_tangent_eq_zero_of_proportional : Function.Injective (fderiv ℂ f u))
+    (vanishing4 : Function.Injective (fderiv ℂ f u))
     {Ψ : (ι → ℂ) → (κ → ℂ) × ℂ} (hΨ : AnalyticAt ℂ Ψ (f u)) {q : (κ → ℂ) × ℂ → ℂ}
     (hq : AnalyticAt ℂ q (Ψ (f u))) (hq' : fderiv ℂ q (Ψ (f u)) (0, 1) ≠ 0)
     {Φ : (κ → ℂ) × ℂ → ι → ℂ} (hΦ : DifferentiableAt ℂ Φ (Ψ (f u)))
@@ -146,12 +146,12 @@ theorem locally_surjective_onto_zero_set (hκ : Fintype.card κ ≤ Module.finra
     rw [injective_iff_map_eq_zero]
     intro t e
     have k : Γ' t = (0, (Γ' t).2) := Prod.ext e rfl
-    have k1_2 := DFunLike.congr_fun e1 t
-    rw [ContinuousLinearMap.comp_apply, k, lin] at k1_2
-    rw [(mul_eq_zero.1 k1_2).resolve_right hq'] at k
+    have hEval65 := DFunLike.congr_fun e1 t
+    rw [ContinuousLinearMap.comp_apply, k, lin] at hEval65
+    rw [(mul_eq_zero.1 hEval65).resolve_right hq'] at k
     have k2 := DFunLike.congr_fun e2 t
     rw [ContinuousLinearMap.comp_apply, k, Prod.mk_zero_zero, map_zero] at k2
-    exact theta_tangent_eq_zero_of_proportional (k2.symm.trans (map_zero _).symm)
+    exact vanishing4 (k2.symm.trans (map_zero _).symm)
   have sj := (LinearMap.injective_iff_surjective_of_finrank_eq_finrank (le_antisymm
     (LinearMap.finrank_le_finrank_of_injective inj) (by simpa using hκ))).1 inj
   have op := ((ContinuousLinearMap.fst ℂ _ _).hasStrictFDerivAt.comp u hPsiStrictDeriv).map_nhds_eq_of_surj
@@ -160,20 +160,20 @@ theorem locally_surjective_onto_zero_set (hκ : Fintype.card κ ≤ Module.finra
   rw [nhds_prod_eq, eventually_prod_iff] at lo
   obtain ⟨pa, a, pb, b, lo⟩ := lo
   have W := image_mem_map (m := fun w => (Ψ (f w)).1) (hUControl.and (hPsiAnalytic.continuousAt.eventually b))
-  filter_upwards [a, continuousAt_fst.eventually (op.ge W)] with p p1 ⟨w, ⟨hWidthBound, two_mul_dist_le_of_geodesics⟩, e⟩ p0
+  filter_upwards [a, continuousAt_fst.eventually (op.ge W)] with p p1 ⟨w, ⟨hWidthBound, hNotMemRange⟩, e⟩ p0
   refine ⟨_, ⟨_, hWidthBound, rfl⟩, ?_⟩
-  have k := lo p1 two_mul_dist_le_of_geodesics
+  have k := lo p1 hNotMemRange
   have z := h₁ _ ⟨_, hWidthBound, rfl⟩
   generalize Ψ (f w) = p' at k e z
-  have k1_2 : p - p' = (0, p.2 - p'.2) := Prod.ext (sub_eq_zero.2 e.symm) rfl
-  simp only [p0, z, k1_2] at k
+  have hEval65 : p - p' = (0, p.2 - p'.2) := Prod.ext (sub_eq_zero.2 e.symm) rfl
+  simp only [p0, z, hEval65] at k
   rw [lin, sub_self, zero_sub, norm_neg, norm_mul, Prod.norm_mk, norm_zero,
     max_eq_right (norm_nonneg _)] at k
   refine Prod.ext e (sub_eq_zero.1 (norm_le_zero_iff.1 ?_)).symm
   nlinarith [norm_pos_iff.2 hq', norm_nonneg (p.2 - p'.2)]
 
 theorem exists_principal_open_in_image (o : IsOpen U) (hAnalytic2 : AnalyticOnNhd ℂ f U)
-    (theta_tangent_eq_zero_of_proportional : ∀ u ∈ U, Function.Injective (fderiv ℂ f u)) {I : Ideal (MvPolynomial ι ℂ)}
+    (vanishing4 : ∀ u ∈ U, Function.Injective (fderiv ℂ f u)) {I : Ideal (MvPolynomial ι ℂ)}
     (hI : ∀ P, P ∈ I ↔ ∀ z ∈ f '' U, eval z P = 0) {x : MvPolynomial ι ℂ} (x₀ : x ∉ I)
     (hc : ∀ z ∈ closure (f '' U), eval z x ≠ 0 → z ∈ f '' U) {s : ℕ}
     (hs : Fintype.card (Fin s) ≤ Module.finrank ℂ E)
@@ -181,13 +181,13 @@ theorem exists_principal_open_in_image (o : IsOpen U) (hAnalytic2 : AnalyticOnNh
       ∃ D : MvPolynomial (Fin s) ℂ, D ≠ 0 ∧
       ∀ z, (∀ P ∈ I, eval z P = 0) → eval (fun j => eval z (y j)) D ≠ 0 → z ∈ f '' U := by
   obtain ⟨d1, d2, ⟨g, d3⟩, twice_combined_width_bound⟩ := hy
-  have IsIntegerValued : ∀ z ∈ f '' U, ∀ P ∈ I, eval z P = 0 := fun z hz P hP => (hI P).1 hP z hz
-  obtain ⟨Q, hPowLe14, IsGoodPlace2, DiagonalRestrictionFormulas, JacobianCertificateFormulas⟩ := d2 g
+  have hVanish52 : ∀ z ∈ f '' U, ∀ P ∈ I, eval z P = 0 := fun z hz P hP => (hI P).1 hP z hz
+  obtain ⟨Q, hPowLe14, IsGoodPlace2, hRootOf, JacobianCertificateFormulas⟩ := d2 g
   obtain ⟨D₁, D1, sp⟩ := exists_discriminant_separable_specialization hPowLe14 IsGoodPlace2
   obtain ⟨D₂, D2, frameZeroSet⟩ := twice_combined_width_bound x x₀
   choose D₃ G ThetaBoundsFromHalfPeriods hG using fun i => d3 (X i)
   obtain ⟨D, hD⟩ : ∃ D, D = D₁ * D₂ * ∏ i, D₃ i := ⟨_, rfl⟩
-  have D_one_pos : D ≠ 0 :=
+  have hDNeZero7 : D ≠ 0 :=
     hD ▸ mul_ne_zero (mul_ne_zero D1 D2) (Finset.prod_ne_zero_iff.2 fun i _ => ThetaBoundsFromHalfPeriods i)
   have fac : ∀ η, eval η D ≠ 0 → eval η D₁ ≠ 0 ∧ eval η D₂ ≠ 0 ∧ ∀ i, eval η (D₃ i) ≠ 0 :=
     fun η e => by
@@ -219,39 +219,39 @@ theorem exists_principal_open_in_image (o : IsOpen U) (hAnalytic2 : AnalyticOnNh
     refine ⟨isClosed_of_closure_subset ?_, isOpen_iff_mem_nhds.2 ?_⟩
     · rintro ⟨p, p1, p2⟩ hp
       refine hc _ (height_bound_of_offdiag.closure_preimage_subset (f '' U) hp) fun e => ?_
-      obtain ⟨z, hOneLeZ2, topGram, three_term_ratio_bound⟩ := JacobianCertificateFormulas _ _ p2
-      obtain rfl : Ψ z = p := Prod.ext topGram three_term_ratio_bound
+      obtain ⟨z, hOneLeZ2, hMulVec8, three_term_ratio_bound⟩ := JacobianCertificateFormulas _ _ p2
+      obtain rfl : Ψ z = p := Prod.ext hMulVec8 three_term_ratio_bound
       exact (fac _ p1).2.1 (frameZeroSet z hOneLeZ2 (inv z hOneLeZ2 p1 ▸ e))
     rintro ⟨p, p1, p2⟩ hp
-    obtain ⟨z, hOneLeZ2, topGram, three_term_ratio_bound⟩ := JacobianCertificateFormulas _ _ p2
-    obtain rfl : Ψ z = p := Prod.ext topGram three_term_ratio_bound
+    obtain ⟨z, hOneLeZ2, hMulVec8, three_term_ratio_bound⟩ := JacobianCertificateFormulas _ _ p2
+    obtain rfl : Ψ z = p := Prod.ext hMulVec8 three_term_ratio_bound
     obtain ⟨u, hu, rfl⟩ : z ∈ f '' U := inv z hOneLeZ2 p1 ▸ hp
-    have := locally_surjective_onto_zero_set hs (o.mem_nhds hu) (hAnalytic2 u hu) (theta_tangent_eq_zero_of_proportional u hu) (hAnalytic16 _)
+    have := locally_surjective_onto_zero_set hs (o.mem_nhds hu) (hAnalytic2 u hu) (vanishing4 u hu) (hAnalytic16 _)
       (analyticAt_eval_polynomial_pair Q _) (by
       rw [fderiv_eval_vertical_eq_derivative]
       exact (sp _ (fac _ p1).1).eval₂_derivative_ne_zero (RingHom.id ℂ)
         ((Polynomial.eval_map _ _).trans p2)) (analyticAt_chart _ p1).differentiableAt
-      (fun z hz => DiagonalRestrictionFormulas z (IsIntegerValued z hz)) (by
+      (fun z hz => hRootOf z (hVanish52 z hz)) (by
         filter_upwards [((linearCombo4 D _).comp (hAnalytic16 _)).continuousAt.eventually_ne p1] with z a b
-        exact inv z (IsIntegerValued z b) a)
+        exact inv z (hVanish52 z b) a)
     filter_upwards [continuousAt_subtype_val.eventually this] with p hp
-    obtain ⟨z, hOneLeZ2, topGram⟩ := hp p.2.2
+    obtain ⟨z, hOneLeZ2, hMulVec8⟩ := hp p.2.2
     show Φ p.1 ∈ f '' U
-    rwa [← topGram, inv z (IsIntegerValued z hOneLeZ2) (topGram ▸ p.2.1)]
-  refine ⟨D, D_one_pos, fun z hz e => ?_⟩
+    rwa [← hMulVec8, inv z (hVanish52 z hOneLeZ2) (hMulVec8 ▸ p.2.1)]
+  refine ⟨D, hDNeZero7, fun z hz e => ?_⟩
   have ne : ∃ z ∈ f '' U, eval (Ψ z).1 D ≠ 0 := by
     by_contra c
     push Not at c
-    exact D_one_pos (d1 D ((hI _).2 fun z hz => (eval_aeval_eq_eval_comp7 y z D).trans (c z hz)))
-  obtain ⟨z₀, hOneLeZ2, topGram⟩ := ne
-  have := cl.eq_univ ⟨⟨Ψ z₀, topGram, DiagonalRestrictionFormulas z₀ (IsIntegerValued z₀ hOneLeZ2)⟩, by
+    exact hDNeZero7 (d1 D ((hI _).2 fun z hz => (eval_aeval_eq_eval_comp7 y z D).trans (c z hz)))
+  obtain ⟨z₀, hOneLeZ2, hMulVec8⟩ := ne
+  have := cl.eq_univ ⟨⟨Ψ z₀, hMulVec8, hRootOf z₀ (hVanish52 z₀ hOneLeZ2)⟩, by
     show Φ (Ψ z₀) ∈ f '' U
-    rwa [inv z₀ (IsIntegerValued z₀ hOneLeZ2) topGram]⟩
-  exact inv z hz e ▸ Set.eq_univ_iff_forall.1 this ⟨Ψ z, e, DiagonalRestrictionFormulas z hz⟩
+    rwa [inv z₀ (hVanish52 z₀ hOneLeZ2) hMulVec8]⟩
+  exact inv z hz e ▸ Set.eq_univ_iff_forall.1 this ⟨Ψ z, e, hRootOf z hz⟩
 
 theorem mem_closure_of_vanishing_ideal (o : IsOpen U) (c : IsPreconnected U)
     (hAnalytic2 : AnalyticOnNhd ℂ f U)
-    (theta_tangent_eq_zero_of_proportional : ∀ u ∈ U, Function.Injective (fderiv ℂ f u))
+    (vanishing4 : ∀ u ∈ U, Function.Injective (fderiv ℂ f u))
     (dim : ∀ y : Fin (Module.finrank ℂ E + 1) → ι, ∃ P, P ≠ 0 ∧ ∀ u ∈ U,
       eval (f u) (rename y P) = 0)
     {x : MvPolynomial ι ℂ} (x₀ : ∃ u ∈ U, eval (f u) x ≠ 0)
@@ -261,7 +261,7 @@ theorem mem_closure_of_vanishing_ideal (o : IsOpen U) (c : IsPreconnected U)
   obtain ⟨u₀, hAux4, x₁⟩ := x₀
   obtain ⟨I, hFactorPos2, hI⟩ := exists_prime_ideal_of_analytic o c ⟨u₀, hAux4⟩ hAnalytic2
   have hIVanish : ∀ P ∈ I, eval v P = 0 := fun P hP => h P ((hI P).1 hP)
-  have IsIntegerValued : ∀ z ∈ closure (f '' U), ∀ P ∈ I, eval z P = 0 := fun z hz P hP =>
+  have hVanish52 : ∀ z ∈ closure (f '' U), ∀ P ∈ I, eval z P = 0 := fun z hz P hP =>
     closure_minimal (t := {z | eval z P = 0}) (Set.forall_mem_image.2 ((hI P).1 hP))
       (isClosed_eq (MvPolynomial.continuous_eval P) continuous_const) hz
   obtain ⟨s, y, hy⟩ := exists_noether_normalization2 I
@@ -276,11 +276,11 @@ theorem mem_closure_of_vanishing_ideal (o : IsOpen U) (c : IsPreconnected U)
       refine q₀ (rename_injective _ (Fin.castLE_injective l) ((a _ ?_).trans (map_zero _).symm))
       rw [rename_rename]
       exact (hI _).2 q
-  obtain ⟨D, D_one_pos, hD⟩ := exists_principal_open_in_image o hAnalytic2 theta_tangent_eq_zero_of_proportional (fun P => (hI P).trans (by simp))
+  obtain ⟨D, hDNeZero7, hD⟩ := exists_principal_open_in_image o hAnalytic2 vanishing4 (fun P => (hI P).trans (by simp))
     (fun e => x₁ ((hI x).1 e u₀ hAux4)) cl hs hy
   clear c
   obtain ⟨baseMap, hη⟩ : ∃ baseMap, baseMap = fun j => eval v (y j) := ⟨_, rfl⟩
-  choose Q hPowLe14 _ DiagonalRestrictionFormulas JacobianCertificateFormulas using hy.2.1
+  choose Q hPowLe14 _ hRootOf JacobianCertificateFormulas using hy.2.1
   have hFixedCone : Continuous fun z : ι → ℂ => fun j => eval z (y j) :=
     continuous_pi fun j => MvPolynomial.continuous_eval _
   have cp : IsCompact (closure (f '' U) ∩ {z | (fun j =>
@@ -288,7 +288,7 @@ theorem mem_closure_of_vanishing_ideal (o : IsOpen U) (c : IsPreconnected U)
     choose C hC using fun i => exists_root_bound_monic_near (hPowLe14 (X i)) baseMap
     refine (isCompact_univ_pi fun i => isCompact_closedBall (0 : ℂ) (C i)).of_isClosed_subset
       (isClosed_closure.inter (Metric.isClosed_closedBall.preimage hFixedCone)) fun z hz i _ => ?_
-    have := DiagonalRestrictionFormulas (X i) z (IsIntegerValued z hz.1)
+    have := hRootOf (X i) z (hVanish52 z hz.1)
     rw [eval_X] at this
     exact mem_closedBall_zero_iff.2 (hC i _ hz.2 _ this)
   have lim : ∀ g, ∃ z ∈ closure (f '' U), (fun j => eval z (y j)) = baseMap ∧ eval z g = eval v g :=
@@ -300,11 +300,11 @@ theorem mem_closure_of_vanishing_ideal (o : IsOpen U) (c : IsPreconnected U)
         have height_bound_of_offdiag : ContinuousAt (fun η : Fin s → ℂ => ‖(Q g).eval₂ (eval η) (eval v g)‖) baseMap :=
           ((analyticAt_eval_polynomial_pair (Q g) (baseMap, eval v g)).continuousAt.comp_of_eq
             (continuous_id.prodMk continuous_const).continuousAt rfl).norm
-        obtain ⟨η, a, b, c⟩ := ((frequently_eval_ne_zero2 D_one_pos baseMap).and_eventually (Eventually.and
+        obtain ⟨η, a, b, c⟩ := ((frequently_eval_ne_zero2 hDNeZero7 baseMap).and_eventually (Eventually.and
           (show ∀ᶠ η in 𝓝 baseMap, η ∈ Metric.ball baseMap (min ε 1) from Metric.ball_mem_nhds baseMap δ0)
             (height_bound_of_offdiag.eventually_lt_const (u := min ε 1 ^ (Q g).natDegree) (by
             beta_reduce
-            rw [hη, DiagonalRestrictionFormulas g v hIVanish, norm_zero]; positivity)))).exists
+            rw [hη, hRootOf g v hIVanish, norm_zero]; positivity)))).exists
         obtain ⟨r, r1, r2⟩ :=
           exists_root_near_of_small_value ((hPowLe14 g).map (eval η)) (t := eval v g) δ0.le
           (by rwa [Polynomial.eval_map, (hPowLe14 g).natDegree_map])
@@ -317,15 +317,15 @@ theorem mem_closure_of_vanishing_ideal (o : IsOpen U) (c : IsPreconnected U)
   have fin : {z ∈ closure (f '' U) | (fun j => eval z (y j)) = baseMap}.Finite :=
     (Set.Finite.pi' fun i => (((Q (X i)).map (eval baseMap)).roots.toFinset).finite_toSet).subset
       fun z hz i => by
-        have := DiagonalRestrictionFormulas (X i) z (IsIntegerValued z hz.1)
+        have := hRootOf (X i) z (hVanish52 z hz.1)
         rw [eval_X, hz.2, ← Polynomial.eval_map] at this
         exact Multiset.mem_toFinset.2 ((Polynomial.mem_roots ((hPowLe14 _).map _).ne_zero).2 this)
   by_contra c
   have ne : ∀ z : fin.toFinset, ∃ i, v i ≠ z.1 i := fun z => Function.ne_iff.1 fun e =>
     c (e ▸ (fin.mem_toFinset.1 z.2).1 : v ∈ closure (f '' U))
   choose i hi using ne
-  obtain ⟨z, hOneLeZ2, topGram, three_term_ratio_bound⟩ := lim (∏ z : fin.toFinset, (X (i z) - C (z.1 (i z))))
-  rw [map_prod, map_prod, Finset.prod_eq_zero (Finset.mem_univ ⟨z, fin.mem_toFinset.2 ⟨hOneLeZ2, topGram⟩⟩)
+  obtain ⟨z, hOneLeZ2, hMulVec8, three_term_ratio_bound⟩ := lim (∏ z : fin.toFinset, (X (i z) - C (z.1 (i z))))
+  rw [map_prod, map_prod, Finset.prod_eq_zero (Finset.mem_univ ⟨z, fin.mem_toFinset.2 ⟨hOneLeZ2, hMulVec8⟩⟩)
     (by simp)] at three_term_ratio_bound
   exact Finset.prod_ne_zero_iff.2 (fun z _ => by simpa [sub_eq_zero] using hi z) three_term_ratio_bound.symm
 

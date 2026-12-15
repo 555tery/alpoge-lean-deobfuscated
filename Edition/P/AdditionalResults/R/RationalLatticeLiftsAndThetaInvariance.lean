@@ -11,7 +11,7 @@ import P.AdditionalResults.A.AlgebraicityOfThetaTorsionValues
 
 namespace ThetaArithmetic.T
 
-open CategoryTheory AlgebraicGeometry Matrix AbelianVarietyArithmetic Transcendence.K flagWeightsSatisfy Filter Topology
+open CategoryTheory AlgebraicGeometry Matrix AbelianVarietyArithmetic Transcendence.K Torsion5 Filter Topology
 variable {g : ℕ} {I : Type} [Fintype I] {Λ : AddSubgroup (Fin g → ℂ)}
   {R : Set (Fin g → ℂ) → ((Fin g → ℂ) → I → ℂ) → Prop} {Ω H N : Matrix (Fin g) (Fin g) ℂ}
   {s : Matrix (Fin g) (Fin g) ℤ} {M : ComplexSubfield} {e : AlgNumbers →+* ℂ} {B : AbelianVariety3 M} {w : B.X ⟶ B.X}

@@ -9,7 +9,7 @@ set_option autoImplicit false
 
 namespace UniformBounds2.DerivationValuationDichotomy
 open Matrix
-theorem sector_and_auxiliary_inputs {A κ : Type} [CommRing A] [IsDomain A] [CharZero A] [CommRing κ] (φ : A →+* κ) (inj : Function.Injective φ) (x : κ) (n : ℕ) :
+theorem exists_separable_vanishing_poly {A κ : Type} [CommRing A] [IsDomain A] [CharZero A] [CommRing κ] (φ : A →+* κ) (inj : Function.Injective φ) (x : κ) (n : ℕ) :
     ∀ P : Polynomial A, P.natDegree = n → P ≠ 0 → P.eval₂ φ x = 0 → ∃ Q : Polynomial A, Q.eval₂ φ x = 0 ∧ Q.derivative.eval₂ φ x ≠ 0 := by
   induction n using Nat.strong_induction_on with
   | _ n ih =>
@@ -23,7 +23,7 @@ theorem sector_and_auxiliary_inputs {A κ : Type} [CommRing A] [IsDomain A] [Cha
     · exact ⟨P, h, q⟩
 section
 variable {k K σ : Type} [Field k] [Field K] [Algebra k K]
-theorem chain_of_normal {A : Type} [CommRing A] (δ : Derivation k K K) (f : A →+* K) (h : ∀ c, δ (f c) = 0) (u : K) (Q : Polynomial A) :
+theorem derivation_eval2_2 {A : Type} [CommRing A] (δ : Derivation k K K) (f : A →+* K) (h : ∀ c, δ (f c) = 0) (u : K) (Q : Polynomial A) :
     δ (Q.eval₂ f u) = Q.derivative.eval₂ f u * δ u := by
   induction Q using Polynomial.induction_on' with
   | add p q a b => rw [Polynomial.eval₂_add, map_add, map_add, Polynomial.eval₂_add, a, b, add_mul]
@@ -31,7 +31,7 @@ theorem chain_of_normal {A : Type} [CommRing A] (δ : Derivation k K K) (f : A �
     rw [Polynomial.derivative_monomial, Polynomial.eval₂_monomial, Polynomial.eval₂_monomial, δ.leibniz, δ.leibniz_pow, h]
     simp only [smul_eq_mul, nsmul_eq_mul, map_mul, map_natCast]
     ring
-theorem map_filter_compl {ι : Type} (δ : Derivation k K K) (w : ι → K) (h : ∀ i, δ (w i) = 0) (c : MvPolynomial ι k) : δ (MvPolynomial.aeval w c) = 0 := by
+theorem derivation_aeval_eq_zero2 {ι : Type} (δ : Derivation k K K) (w : ι → K) (h : ∀ i, δ (w i) = 0) (c : MvPolynomial ι k) : δ (MvPolynomial.aeval w c) = 0 := by
   induction c using MvPolynomial.induction_on <;> simp [*]
 variable [Fintype σ]
 theorem shiftDerivation {ι : Type} [Fintype ι] (D : σ → Derivation k K K) (x : ι → K) (lt : Fintype.card ι < Fintype.card σ) :
@@ -43,7 +43,7 @@ theorem shiftDerivation {ι : Type} [Fintype ι] (D : σ → Derivation k K K) (
     | empty => rfl
     | cons a s m ih => rw [Finset.sum_cons, Finset.sum_cons, ← ih]; rfl
   exact ⟨_, c, i, hi, e _, fun o => by simpa [e] using congrFun h o⟩
-theorem boundedStepPoints [DecidableEq σ] (O : ValuationSubring K) (z : σ → K) (D : σ → Derivation k K K) (du : ∀ a b, D a (z b) = if a = b then 1 else 0) (δ : Derivation k K K) (c : σ → K) (i : σ)
+theorem derivation_nonzero_and_bounded [DecidableEq σ] (O : ValuationSubring K) (z : σ → K) (D : σ → Derivation k K K) (du : ∀ a b, D a (z b) = if a = b then 1 else 0) (δ : Derivation k K K) (c : σ → K) (i : σ)
     (ci : c i ≠ 0) (e : ∀ y, δ y = ∑ a, c a * D a y) (a : K) (h : ∀ u : σ → K, (∀ i, u i ∈ O) → O.valuation (Matrix.of fun a j => D a (u j)).det ≤ O.valuation a) :
     (∃ b ∈ O, δ b ≠ 0) ∧ ∃ t, ∀ b ∈ O, O.valuation (δ b) ≤ O.valuation t := by
   have ex : ∀ j, ∃ y ∈ O, ∃ s : K, s ≠ 0 ∧ ∀ a, D a y = if a = j then s else 0 := fun j => by
@@ -83,7 +83,7 @@ theorem boundedStepPoints [DecidableEq σ] (O : ValuationSubring K) (z : σ → 
     split_ifs
     exacts [hb, hy l]
 end
-theorem no_maximal_derivative_valuation {K : Type} [Field K] (O : ValuationSubring K) [IsDiscreteValuationRing O] {π : O} (hπ : Irreducible π) (δ : K → K) {b t : K} (hb : b ∈ O) (prodB : δ b ≠ 0)
+theorem no_maximal_derivative_valuation {K : Type} [Field K] (O : ValuationSubring K) [IsDiscreteValuationRing O] {π : O} (hπ : Irreducible π) (δ : K → K) {b t : K} (hb : b ∈ O) (hDerivNe18 : δ b ≠ 0)
     (h : ∀ b ∈ O, O.valuation (δ b) ≤ O.valuation t) (st : ∀ u ∈ O, ∃ b ∈ O, O.valuation (δ u) = O.valuation π * O.valuation (δ b)) : False := by
   have le : ∀ (j : ℕ), ∀ b ∈ O, O.valuation (δ b) ≤ O.valuation π ^ j * O.valuation t := fun j => by
     induction j with
@@ -93,21 +93,21 @@ theorem no_maximal_derivative_valuation {K : Type} [Field K] (O : ValuationSubri
       obtain ⟨b, hb, e⟩ := st u hu
       rw [e, pow_succ', mul_assoc]
       exact mul_le_mul' le_rfl (ih b hb)
-  have t0 : 0 < O.valuation t := (zero_lt_iff.2 ((map_ne_zero _).2 prodB)).trans_le (h b hb)
+  have t0 : 0 < O.valuation t := (zero_lt_iff.2 ((map_ne_zero _).2 hDerivNe18)).trans_le (h b hb)
   have m : δ b / t ∈ O := (O.valuation_le_one_iff _).1 (by rw [map_div₀]; exact div_le_one_of_le₀ (h b hb) t0.le)
   obtain ⟨n, u, e⟩ := IsDiscreteValuationRing.eq_unit_mul_pow_irreducible (x := ⟨_, m⟩)
-    (fun q => div_ne_zero prodB ((map_ne_zero _).1 t0.ne') (congrArg Subtype.val q)) hπ
+    (fun q => div_ne_zero hDerivNe18 ((map_ne_zero _).1 t0.ne') (congrArg Subtype.val q)) hπ
   have e' : δ b / t = (u : O) * (π : K) ^ n := congrArg Subtype.val e
   have q := le (n + 1) b hb
   have p0 : 0 < O.valuation π := zero_lt_iff.2 ((map_ne_zero _).2 fun q => hπ.ne_zero (Subtype.ext q))
   rw [← div_le_iff₀ t0, ← map_div₀, e', map_mul, map_pow, O.valuation_unit, one_mul] at q
   exact q.not_gt (pow_lt_pow_right_of_lt_one₀ p0 ((O.valuation_lt_one_iff π).1 hπ.not_isUnit) n.lt_succ_self)
 theorem normalize_with_positions {k K σ : Type} [Field k] [CharZero k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ] (z : σ → K) (D : σ → Derivation k K K)
-    (tb : IsTranscendenceBasis k z) (du : ∀ a b, D a (z b) = if a = b then 1 else 0) (O : ValuationSubring K) [IsDiscreteValuationRing O] (valuation_condition_algebraic_iff : ∀ c, algebraMap k K c ∈ O) :
+    (tb : IsTranscendenceBasis k z) (du : ∀ a b, D a (z b) = if a = b then 1 else 0) (O : ValuationSubring K) [IsDiscreteValuationRing O] (hAlgebraMem : ∀ c, algebraMap k K c ∈ O) :
     (∀ a, ∃ u : σ → K, (∀ i, u i ∈ O) ∧ O.valuation a ≤ O.valuation (Matrix.of fun a j => D a (u j)).det) ∨ ∃ (u : σ → K) (i : σ),
       (IsTranscendenceBasis k u ∧ O.valuation (u i) < 1 ∧ ∀ P : MvPolynomial σ k, P ≠ 0 → i ∉ P.vars → O.valuation (MvPolynomial.aeval u P) = 1) ∧
         u i ≠ 0 ∧ O.valuation (u i) < 1 ∧ ∀ a, O.valuation a < 1 → O.valuation a ≤ O.valuation (u i) := by
-  let _ : Algebra k O := ((algebraMap k K).codRestrict O valuation_condition_algebraic_iff).toAlgebra
+  let _ : Algebra k O := ((algebraMap k K).codRestrict O hAlgebraMem).toAlgebra
   let ι : O →ₐ[k] K := ⟨O.subtype, fun _ => rfl⟩
   let ρ : O →ₐ[k] IsLocalRing.ResidueField O := ⟨IsLocalRing.residue O, fun _ => rfl⟩
   obtain ⟨π, hπ⟩ := IsDiscreteValuationRing.exists_irreducible O
@@ -147,21 +147,21 @@ theorem normalize_with_positions {k K σ : Type} [Field k] [CharZero k] [Field K
     have : Finite (Option s) := Cardinal.lt_aleph0_iff_finite.1 (q.trans (Cardinal.lt_aleph0_of_finite σ))
     have := Fintype.ofFinite (Option s)
     obtain ⟨δ, c, i, ci, e, h⟩ := shiftDerivation D (ι ∘ fun o : Option s => o.elim π w) (by rwa [Cardinal.mk_fintype, Cardinal.mk_fintype, Nat.cast_lt] at q)
-    obtain ⟨⟨b, hb, prodB⟩, t, ht⟩ := boundedStepPoints O z D du δ c i ci e a fun u hu => le_of_not_ge fun q => n ⟨u, hu, q⟩
-    refine no_maximal_derivative_valuation O hπ δ hb prodB ht fun u hu => ?_
+    obtain ⟨⟨b, hb, hDerivNe18⟩, t, ht⟩ := derivation_nonzero_and_bounded O z D du δ c i ci e a fun u hu => le_of_not_ge fun q => n ⟨u, hu, q⟩
+    refine no_maximal_derivative_valuation O hπ δ hb hDerivNe18 ht fun u hu => ?_
     obtain ⟨P, P0, hP⟩ := hs.isAlgebraic.isAlgebraic (ρ ⟨u, hu⟩)
     obtain ⟨P, rfl⟩ := Polynomial.map_surjective (hs.1.aevalEquiv : MvPolynomial s k →+* _) hs.1.aevalEquiv.surjective P
     rw [Polynomial.aeval_def, Polynomial.eval₂_map] at hP
     have hCoeffEq7 : (algebraMap (Algebra.adjoin k (Set.range ((↑) : s → IsLocalRing.ResidueField O))) (IsLocalRing.ResidueField O)).comp hs.1.aevalEquiv =
         (ρ : O →+* _).comp (MvPolynomial.aeval w : MvPolynomial s k →ₐ[k] O) := RingHom.ext fun Q => (hs.1.algebraMap_aevalEquiv Q).trans (netParams Q).symm
     rw [hCoeffEq7] at hP
-    obtain ⟨Q, q0, hFirstProduct⟩ := sector_and_auxiliary_inputs ((ρ : O →+* IsLocalRing.ResidueField O).comp (MvPolynomial.aeval w : MvPolynomial s k →ₐ[k] O))
+    obtain ⟨Q, q0, hFirstProduct⟩ := exists_separable_vanishing_poly ((ρ : O →+* IsLocalRing.ResidueField O).comp (MvPolynomial.aeval w : MvPolynomial s k →ₐ[k] O))
       ((injective_iff_map_eq_zero _).2 fun Q q => hs.1.eq_zero_of_aeval_eq_zero Q ((netParams Q).symm.trans q)) _ _ P rfl (fun q => P0 (by rw [q, Polynomial.map_zero])) hP
     have he := fun Q : Polynomial (MvPolynomial s k) => Polynomial.hom_eval₂ Q (MvPolynomial.aeval w : MvPolynomial s k →ₐ[k] O) (ρ : O →+* IsLocalRing.ResidueField O) ⟨u, hu⟩
     obtain ⟨y, hy⟩ := coordWeight _ ((he Q).trans q0)
     have v := (O.valuation_eq_one_iff _).1 (un _ fun q => hFirstProduct ((he _).symm.trans q))
-    have ch := chain_of_normal δ ((ι : O →+* K).comp (MvPolynomial.aeval w : MvPolynomial s k →ₐ[k] O)) (fun c => by
-      have := map_filter_compl δ (fun j => ι (w j)) (fun j => h (some j)) c
+    have ch := derivation_eval2_2 δ ((ι : O →+* K).comp (MvPolynomial.aeval w : MvPolynomial s k →ₐ[k] O)) (fun c => by
+      have := derivation_aeval_eq_zero2 δ (fun j => ι (w j)) (fun j => h (some j)) c
       rwa [← MvPolynomial.comp_aeval] at this) ((ι : O →+* K) ⟨u, hu⟩) Q
     rw [← Polynomial.hom_eval₂, ← Polynomial.hom_eval₂, hy, map_mul, δ.leibniz, show δ ((ι : O →+* K) π) = 0 from h none, smul_zero, add_zero] at ch
     refine ⟨y, y.2, ?_⟩

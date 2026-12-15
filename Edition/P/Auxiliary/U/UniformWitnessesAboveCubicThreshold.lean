@@ -15,13 +15,15 @@ namespace AuxiliaryTheory.SignedSumProduct
 open Finset FiniteConstructions Classical
 open TensorRestrictions (BinaryVector)
 open W (F)
-open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow binaryEncode_injective binaryEncode_eq_sum)
+open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow
+    binaryEncode_injective binaryEncode_eq_sum)
 open Fintype (card)
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
 noncomputable section
 
-theorem exists_witness_above_cubic_threshold (h : DiagonalApproximationHypothesis) (x : ℕ) : ∃ n₀ β K : ℕ, 0 < K ∧ ∀ C C' n : ℕ, 1 ≤ C → 32 * (x + 1) * (C + β) ≤ C' →
+theorem exists_witness_above_cubic_threshold (h : DiagonalApproximationHypothesis) (x : ℕ) : ∃ n₀ β K : ℕ, 0 < K ∧
+    ∀ C C' n : ℕ, 1 ≤ C → 32 * (x + 1) * (C + β) ≤ C' →
     n₀ * (C + C') ^ 3 ≤ n → ∃ φ, UniformFourVertexRepresentation x K C C' β n φ := by
   obtain ⟨n₁, β, H⟩ := h (6 * (x + 1)) (by omega)
   obtain ⟨b₀, hb⟩ := @exists_pow_le_two_pow Val.empty2 (2 * (6 * (x + 1)) * β) 1

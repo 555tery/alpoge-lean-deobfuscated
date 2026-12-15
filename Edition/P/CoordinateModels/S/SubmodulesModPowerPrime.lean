@@ -78,10 +78,13 @@ private theorem low_eq_diagonal (d : ℕ) : low p m d = diagonal2 1 fun _ : Fin 
   rw [CoordinateBoxes.full_diagonal_eq_initial_span, low, Finsupp.supported_eq_span_single]
   rfl
 
-private theorem isCompl_diagonal_tail_aux (g : LinearGroup p m) (d : ℕ) : IsCompl (diagonal2 g fun _ : Fin d => m + 1) (eventually_low_gap_top g d) := by
-  simpa only [CoordinateBoxes.full_diagonal_eq_initial_span, eventually_low_gap_top, Set.compl_Iio] using CoordinateBoxes.is_compl_basis_spans g (Set.Iio d)
+private theorem isCompl_diagonal_tail_aux (g : LinearGroup p m) (d : ℕ) : IsCompl (diagonal2 g fun _ : Fin d =>
+    m + 1) (eventually_low_gap_top g d) := by
+  simpa only [CoordinateBoxes.full_diagonal_eq_initial_span, eventually_low_gap_top,
+      Set.compl_Iio] using CoordinateBoxes.is_compl_basis_spans g (Set.Iio d)
 
-private theorem isCompl_low_tail_aux (d : ℕ) : IsCompl (low p m d) (eventually_low_gap_top 1 d) := low_eq_diagonal (p := p) (m := m) d ▸ isCompl_diagonal_tail_aux 1 d
+private theorem isCompl_low_tail_aux (d : ℕ) : IsCompl (low p m d) (eventually_low_gap_top 1 d) :=
+    low_eq_diagonal (p := p) (m := m) d ▸ isCompl_diagonal_tail_aux 1 d
 
 theorem eq_low_sup_tail (h : ∀ l, d ≤ l → basisVector l ∈ C) : C = C ⊓ low p m d ⊔ eventually_low_gap_top 1 d := by
   have le : eventually_low_gap_top 1 d ≤ C := Submodule.span_le.2 (by rintro _ ⟨l, hl, rfl⟩; exact h l hl)
@@ -133,7 +136,8 @@ theorem act_cofinite_iff : isCofinite (modularAction g N) ↔ isCofinite N := by
 
 theorem isTame.modularAction (h : isTame N) (g : LinearGroup p m) : isTame (modularAction g N) := h.imp act_fg_iff.2 act_cofinite_iff.2
 
-theorem compatibleAt.modularAction {l : ℕ} (h : compatibleAt g' l N) (g : LinearGroup p m) : compatibleAt (g * g') l (modularAction g N) := by
+theorem compatibleAt.modularAction {l : ℕ} (h : compatibleAt g' l N) (g : LinearGroup p m) : compatibleAt (g *
+    g') l (modularAction g N) := by
   refine h.imp (fun h => ⟨act_fg_iff.2 h.1, ?_⟩) fun h => ⟨act_cofinite_iff.2 h.1, _, h.2, rfl⟩
   rw [← act_hyp]
   exact Submodule.map_mono h.2
@@ -145,7 +149,8 @@ private theorem act_low_le (h : finitaryLinearGroup.Support2 g d) : modularActio
   exact Finset.mem_range.1 (h.2 l hl hk)
 
 theorem eventually_act_low (g : LinearGroup p m) : ∀ᶠ d in atTop,
-    modularAction g (low p m d) = low p m d ∧ eventually_low_gap_top g d = eventually_low_gap_top 1 d ∧ (diagonal2 g fun _ : Fin d => m + 1) = low p m d := by
+    modularAction g (low p m d) = low p m d ∧ eventually_low_gap_top g d = eventually_low_gap_top 1 d ∧
+        (diagonal2 g fun _ : Fin d => m + 1) = low p m d := by
   filter_upwards [finitaryLinearGroup.eventually_supportedOn g, finitaryLinearGroup.eventually_supportedOn g⁻¹] with d h h'
   have hLowFixed : modularAction g (low p m d) = low p m d := by
     refine le_antisymm (act_low_le h) ?_
@@ -191,7 +196,8 @@ theorem mem_diagonal_iff (hj : ∀ l, j l ≤ m + 1) {a : LevelVector p m} : a �
     · simpa only [dite_eq_left hl] using h.1 ⟨l, hl⟩
     · simpa only [dite_eq_right hl, CoordinateBoxes.modulus_pow_dvd_iff_zero] using h.2 l (not_lt.1 hl)
 
-theorem linePoint_le_diagonal_iff (hj : ∀ l, j l ≤ m + 1) {a : LevelVector p m} {i : ℕ} (hi : i ≤ m + 1) : linearCombo a i ≤ diagonal2 g j ↔
+theorem linePoint_le_diagonal_iff (hj : ∀ l, j l ≤ m + 1) {a : LevelVector p m} {i : ℕ} (hi : i ≤ m + 1) :
+    linearCombo a i ≤ diagonal2 g j ↔
     (∀ l : Fin d, (p : ZMod (p ^ (m + 1))) ^ (i - j l) ∣ g.1.symm a l) ∧
       ∀ l, d ≤ l → (p : ZMod (p ^ (m + 1))) ^ i ∣ g.1.symm a l := by
   rw [linearCombo, Submodule.span_singleton_le_iff_mem, mem_diagonal_iff hj]
@@ -211,7 +217,8 @@ theorem diagonal_pad_zero {d' : ℕ} (h : d ≤ d') :
 
 theorem diagonal_tail_pad {d' : ℕ} (h : d ≤ d') : diagonal2 g j ⊔ eventually_low_gap_top g d =
     (diagonal2 g fun l : Fin d' => if hl : (l : ℕ) < d then j ⟨l, hl⟩ else m + 1) ⊔ eventually_low_gap_top g d' := by
-  rw [CoordinateBoxes.diagonal_eq_box, CoordinateBoxes.diagonal_eq_box, CoordinateBoxes.tail_span_eq_box, CoordinateBoxes.tail_span_eq_box, CoordinateBoxes.box_sup_box, CoordinateBoxes.box_sup_box]
+  rw [CoordinateBoxes.diagonal_eq_box, CoordinateBoxes.diagonal_eq_box, CoordinateBoxes.tail_span_eq_box,
+      CoordinateBoxes.tail_span_eq_box, CoordinateBoxes.box_sup_box, CoordinateBoxes.box_sup_box]
   refine congrArg _ (funext fun l => ?_)
   by_cases hl : l < d
   · simp [hl, hl.trans_le h]
@@ -231,23 +238,28 @@ private theorem diagonal_succ (j : Fin (d + 1) → ℕ) :
   · exact le_iSup (fun l : Fin (d + 1) => linearCombo (PrimeCoordinates.survives g l) (j l)) l.castSucc
   · exact le_iSup (fun l : Fin (d + 1) => linearCombo (PrimeCoordinates.survives g l) (j l)) (Fin.last d)
 
-private theorem diagonal_pair (i i' : ℕ) : diagonal2 g ![i, i'] = linearCombo (PrimeCoordinates.survives g 0) i ⊔ linearCombo (PrimeCoordinates.survives g 1) i' := by
+private theorem diagonal_pair (i i' : ℕ) : diagonal2 g ![i, i'] = linearCombo (PrimeCoordinates.survives g 0) i ⊔
+    linearCombo (PrimeCoordinates.survives g 1) i' := by
   refine le_antisymm (iSup_le fun l => ?_) (sup_le (le_iSup_of_le 0 le_rfl) (le_iSup_of_le 1 le_rfl))
   induction l using Fin.cases with
   | zero => exact le_sup_left
   | succ l => exact Subsingleton.elim 0 l ▸ le_sup_right
 
-theorem exists_shear_diagonal (g : LinearGroup p m) (s) : ∃ g' : LinearGroup p m, PrimeCoordinates.survives g' 0 = PrimeCoordinates.survives g 0 + s • PrimeCoordinates.survives g 1 ∧
+theorem exists_shear_diagonal (g : LinearGroup p m) (s) : ∃ g' : LinearGroup p m, PrimeCoordinates.survives g' 0 =
+    PrimeCoordinates.survives g 0 + s • PrimeCoordinates.survives g 1 ∧
     (∀ l, l ≠ 0 → PrimeCoordinates.survives g' l = PrimeCoordinates.survives g l) ∧ skewLattice g s = diagonal2 g' ![m + 1, m] := by
   obtain ⟨t, zero, off⟩ := CoordinateBoxes.exists_move_weighted_copies (p := p) (m := m) s
   have zero' : PrimeCoordinates.survives (g * t) 0 = PrimeCoordinates.survives g 0 + s • PrimeCoordinates.survives g 1 := by
     rw [← map_smul, ← map_add, ← zero]
     rfl
-  have hSurvivesEqOffZero : ∀ l, l ≠ 0 → PrimeCoordinates.survives (g * t) l = PrimeCoordinates.survives g l := fun l hl => congrArg g.1 (off l hl)
+  have hSurvivesEqOffZero : ∀ l, l ≠ 0 → PrimeCoordinates.survives (g * t) l = PrimeCoordinates.survives g l :=
+      fun l hl => congrArg g.1 (off l hl)
   refine ⟨g * t, zero', hSurvivesEqOffZero, ?_⟩
-  rw [diagonal_pair, linePoint_full, zero', hSurvivesEqOffZero 1 one_ne_zero, linearCombo, Nat.add_sub_cancel_left, pow_one, skewLattice, Submodule.span_insert]
+  rw [diagonal_pair, linePoint_full, zero', hSurvivesEqOffZero 1 one_ne_zero, linearCombo, Nat.add_sub_cancel_left,
+      pow_one, skewLattice, Submodule.span_insert]
 
-theorem span_two_eq_diagonal (g : LinearGroup p m) : (.span _ {PrimeCoordinates.survives g 0, PrimeCoordinates.survives g 1} : Condition p m) = diagonal2 g ![m + 1, m + 1] := by
+theorem span_two_eq_diagonal (g : LinearGroup p m) : (.span _ {PrimeCoordinates.survives g 0,
+    PrimeCoordinates.survives g 1} : Condition p m) = diagonal2 g ![m + 1, m + 1] := by
   rw [diagonal_pair, linePoint_full, linePoint_full, Submodule.span_insert]
 
 theorem relIndex_ne_zero2 (h : A.FG ∨ isCofinite N) : N.toAddSubgroup.relIndex A.toAddSubgroup ≠ 0 := by
@@ -281,12 +293,14 @@ theorem logIndex_tower {N'' : Condition p m} (h₁ : N'' ≤ N') (h₂ : N' ≤ 
   rw [logRelIndex, ← mul, Nat.cast_mul, Real.logb_mul (Nat.cast_ne_zero.2 ne.1) (Nat.cast_ne_zero.2 ne.2), add_comm]
   rfl
 
-theorem logIndex_sup_inf (h : N.FG) (h' : N'.FG) : logRelIndex (N ⊔ N') ⊥ + logRelIndex (N ⊓ N') ⊥ = logRelIndex N ⊥ + logRelIndex N' ⊥ := by
+theorem logIndex_sup_inf (h : N.FG) (h' : N'.FG) : logRelIndex (N ⊔ N') ⊥ + logRelIndex (N ⊓ N') ⊥ =
+    logRelIndex N ⊥ + logRelIndex N' ⊥ := by
   rw [logIndex_tower bot_le le_sup_right (.inl (h.sup h')), logIndex_tower (N := N) bot_le inf_le_left (.inl h), logIndex_sup,
     logIndex_inf]
   ring
 
-private theorem logIndex_basis_line (g : LinearGroup p m) (l : ℕ) {i : ℕ} (hi : i ≤ m + 1) : logRelIndex (linearCombo (PrimeCoordinates.survives g l) i) ⊥ = i := by
+private theorem logIndex_basis_line (g : LinearGroup p m) (l : ℕ) {i : ℕ} (hi : i ≤ m + 1) :
+    logRelIndex (linearCombo (PrimeCoordinates.survives g l) i) ⊥ = i := by
   have hSpan3 : ∀ x : LevelVector p m, (Submodule.span (ZMod (p ^ (m + 1))) {x}).toAddSubgroup = .zmultiples x := fun x => by
     refine le_antisymm (fun y hy => ?_) (AddSubgroup.zmultiples_le_of_mem (Submodule.mem_span_singleton_self x))
     obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hy
@@ -312,12 +326,14 @@ theorem logIndex_diagonal (hj : ∀ l, j l ≤ m + 1) : logRelIndex (diagonal2 g
       iSup_mono fun l => linePoint_mono _ (hj _)
     have high : linearCombo (PrimeCoordinates.survives g d) (j (Fin.last d)) ≤ eventually_low_gap_top g d :=
       ((linePoint_mono _ (hj _)).trans (linePoint_full _).le).trans (Submodule.span_mono (by simpa using ⟨d, le_rfl, rfl⟩))
-    have hSurvivesLastAux := logIndex_sup_inf (diagonal_fg g fun l : Fin d => j l.castSucc) (linePoint_fg (PrimeCoordinates.survives g d) (j (Fin.last d)))
+    have hSurvivesLastAux := logIndex_sup_inf (diagonal_fg g fun l : Fin d => j l.castSucc) (linePoint_fg
+        (PrimeCoordinates.survives g d) (j (Fin.last d)))
     rw [((isCompl_diagonal_tail_aux g d).disjoint.mono low high).eq_bot, logIndex_eq_zero_of_le le_rfl, add_zero, ← diagonal_succ,
       ih fun l => hj _, logIndex_basis_line g d (hj _)] at hSurvivesLastAux
     rw [hSurvivesLastAux, Fin.sum_univ_castSucc]
 
-theorem logIndex_primitive_line {a : LevelVector p m} (ha : IsPrimitive2 a) {i : ℕ} (hi : i ≤ m + 1) : logRelIndex (linearCombo a i) ⊥ = i := by
+theorem logIndex_primitive_line {a : LevelVector p m} (ha : IsPrimitive2 a) {i : ℕ} (hi : i ≤ m + 1) :
+    logRelIndex (linearCombo a i) ⊥ = i := by
   obtain ⟨g, rfl⟩ := ha
   exact logIndex_basis_line g 0 hi
 

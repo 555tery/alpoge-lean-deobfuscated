@@ -63,7 +63,8 @@ private theorem tv_shift_by_box_le {α τ : Type} [MeasurableSpace α] [Discrete
     totalVariationDistance (((Measure.pi fun β => box_estimate_of_components (w β)).prod μ).map fun c => (c.1 + c.2.2, c.2))
              ((Measure.pi fun β => box_estimate_of_components (w β)).prod μ) ≤
       (∑ β, 2 * N β / Real.exp (w β)) + μ.real {v | ∃ β, N β < |(v.2 β : ℝ)|} := by
-  refine tvDist_skew_prod_le (Measure.pi fun β => box_estimate_of_components (w β)) (Measure.pi fun β => box_estimate_of_components (w β)) μ
+  refine tvDist_skew_prod_le (Measure.pi fun β => box_estimate_of_components (w β)) (Measure.pi fun β =>
+      box_estimate_of_components (w β)) μ
     (fun v x => x + v.2) _
     (Finset.sum_nonneg fun β _ => by have := hN β; positivity) fun v hVMem => ?_
   have e : (Measure.pi fun β => box_estimate_of_components (w β)).map (fun x => x + v.2) =

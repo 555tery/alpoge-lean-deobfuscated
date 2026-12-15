@@ -57,7 +57,8 @@ theorem tensor_pow_bounded_monomial {r : ℕ} (hr : 1 ≤ r) (v : Fin 3) : IsBou
     fun j _ => ((bounded_monomial_X _).pow _).mono (by rw [mul_one]; exact (ex_bounds hr j).2)
   rwa [Finset.card_univ, Fintype.card_fin] at this
 
-theorem energy_bounded_monomial {r : ℕ} (hr : 1 ≤ r) : IsBoundedMonomial2 (auxiliary_structure_of_components r) (3 * ((r ^ 2 + 1) * r ^ 2)) := by
+theorem energy_bounded_monomial {r : ℕ} (hr : 1 ≤ r) : IsBoundedMonomial2 (auxiliary_structure_of_components r)
+    (3 * ((r ^ 2 + 1) * r ^ 2)) := by
   have := bounded_monomial_prod (n := (r ^ 2 + 1) * r ^ 2) Finset.univ
     (F := fun v : Fin 3 => ∏ j, (X (AuxVar2.u v j) : MvPolynomial (AuxVar2 r) ℤ) ^ (ex r j - 1)) fun v _ => by
       have := bounded_monomial_prod (n := r ^ 2) Finset.univ
@@ -81,17 +82,20 @@ theorem relation_degree_coeff_bound {r : ℕ} (hr : 2 ≤ r) (i : Fin 7) : Contr
     convert this.mono (c' := 3) (by norm_num) using 1
     simp only [rel, Fin.zero_eta, Matrix.cons_val_zero]
     ring
-  · have := (hDegreeSpec AuxVar2.base_specialization).sub2 ((((scale2 1).mul ((scale2 2).mul (x (AuxVar2.q 0)))).rowSchedule (n' := 6 * r ^ 4) (by omega)).sub2
+  · have := (hDegreeSpec AuxVar2.base_specialization).sub2 ((((scale2 1).mul ((scale2 2).mul (x
+      (AuxVar2.q 0)))).rowSchedule (n' := 6 * r ^ 4) (by omega)).sub2
       (((scale2 1).mul ((((x AuxVar2.unitA).pow r).mul (scale2 0)).mul (x (AuxVar2.q 2)))).rowSchedule (by omega)))
     convert this.mono (c' := 3) (by norm_num) using 1
     simp only [rel, Fin.mk_one, Matrix.cons_val_one, Matrix.cons_val_zero]
     ring
   · exact ((hDegreeSpec AuxVar2.a).sub2 ((((x AuxVar2.unitA).pow r).mul (x AuxVar2.prodA)).rowSchedule (by omega))).mono (by norm_num)
-  · exact ((hDegreeSpec AuxVar2.b).sub2 ((((x AuxVar2.unitB).pow r).mul (x AuxVar2.base_specialization)).rowSchedule (by omega))).mono (by norm_num)
+  · exact ((hDegreeSpec AuxVar2.b).sub2 ((((x AuxVar2.unitB).pow r).mul (x AuxVar2.base_specialization)).rowSchedule
+      (by omega))).mono (by norm_num)
   · have := ((hDegreeSpec AuxVar2.c).sub2 (hDegreeSpec AuxVar2.a)).sub2 (hDegreeSpec AuxVar2.b)
     rw [sub_sub] at this
     exact this
-  · have := ((hDegreeSpec AuxVar2.m).sub2 (((x AuxVar2.s).mul (x AuxVar2.b)).rowSchedule (by omega))).sub2 (((x AuxVar2.t).mul (x AuxVar2.a)).rowSchedule (by omega))
+  · have := ((hDegreeSpec AuxVar2.m).sub2 (((x AuxVar2.s).mul (x AuxVar2.b)).rowSchedule (by omega))).sub2
+      (((x AuxVar2.t).mul (x AuxVar2.a)).rowSchedule (by omega))
     rw [sub_sub] at this
     exact this
   · exact ((hDegreeSpec AuxVar2.energy).sub2 (hRewritten.rowSchedule (by omega))).mono (by norm_num)

@@ -25,7 +25,8 @@ theorem dim_comap_selection_matrix (e : κ ≃ ι) (X : M.Sub κ) : size2 (M := 
     simp only [mem_map_reindex, mem_comap_reindex]
     exact ⟨fun ⟨x, hx, h⟩ => h ▸ hx, fun hy => ⟨y ∘ e.symm, by simpa [Function.comp_assoc] using hy,
       by simp [Function.comp_assoc]⟩⟩
-  have h₂ : X.comap2 (selectionMatrix R e) ⊓ SubmoduleModel.Sub.comap2 (selectionMatrix R e) ⊥ = ⊥ := bot_unique fun x hx => mem_bot2.2 <| by
+  have h₂ : X.comap2 (selectionMatrix R e) ⊓ SubmoduleModel.Sub.comap2 (selectionMatrix R e) ⊥ = ⊥ :=
+      bot_unique fun x hx => mem_bot2.2 <| by
     have : x ∘ e = 0 := mem_bot2.1 (mem_comap_reindex.1 hx.2)
     funext i
     simpa using congrFun this (e.symm i)

@@ -15,7 +15,7 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomi
 open ArithmeticCore.UniformSelection.Core (ImportedModel WittCoeffAgreement)
 
 namespace FiltrationLiftExists
-open WeightBounds2
+open Final3
 
 section Main
 variable {γ Φ B : Type} {s : ℕ} (𝓜 : ImportedModel γ s Φ B)
@@ -151,7 +151,7 @@ end Main
 
 end FiltrationLiftExists
 
-open FiltrationLiftExists WeightBounds2 in
+open FiltrationLiftExists Final3 in
 theorem taylor_quotient_of_lift_and_clearing : TaylorFromLift := by
   intro hUniformBound clear γ Φ B _ s 𝓜 I hModelCondition hcomp n t hn
   obtain ⟨N, hN⟩ := hUniformBound γ Φ B s 𝓜 I hModelCondition hcomp

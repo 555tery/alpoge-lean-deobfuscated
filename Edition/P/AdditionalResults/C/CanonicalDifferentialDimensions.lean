@@ -17,18 +17,18 @@ namespace FunctionFields
 
 variable {k F : Type} [Field k] [IsAlgClosed k] [Field F] [Algebra k F] [hasGraphSizeBound k F]
 
-theorem differential_divisor_is_canonical {x : F} (hx : isSeparatingParameter k x) : IsCanonicalDivisor (differentialDivisor k x) := by
-  obtain ⟨ω, hω, -⟩ := exists_residue_sum_differential hx
+theorem isCanonicalDivisor_differentialDivisor {x : F} (hx : IsSeparatingElement k x) : IsCanonicalDivisor (differentialDivisor k x) := by
+  obtain ⟨ω, hω, -⟩ := exists_differential_canonical hx
   exact hω.is_canonical_divisor
 
-theorem canonical_degree_and_dimension {x : F} (hx : isSeparatingParameter k x) :
+theorem degree_and_dimension_differentialDivisor {x : F} (hx : IsSeparatingElement k x) :
     (differentialDivisor k x).degree = 2 * (genus2 k F : ℤ) - 2 ∧ divisorSpaceDimension (differentialDivisor k x) = genus2 k F :=
-  (differential_divisor_is_canonical hx).indexWeight
+  (isCanonicalDivisor_differentialDivisor hx).indexWeight
 
-theorem pluricanonical_finrank {x : F} (hx : isSeparatingParameter k x) {n : ℕ} (hn : 2 ≤ n) (hg : 2 ≤ genus2 k F) :
+theorem finrank_pluricanonicalSpace {x : F} (hx : IsSeparatingElement k x) {n : ℕ} (hn : 2 ≤ n) (hg : 2 ≤ genus2 k F) :
     (Module.finrank k (pluricanonicalSpace k x n) : ℤ) = (2 * n - 1) * ((genus2 k F : ℤ) - 1) := by
-  obtain ⟨hXSpec, -⟩ := canonical_degree_and_dimension hx
-  have hIntSmulSpec := differential_divisor_is_canonical hx ((n : ℤ) • differentialDivisor k x)
+  obtain ⟨hXSpec, -⟩ := degree_and_dimension_differentialDivisor hx
+  have hIntSmulSpec := isCanonicalDivisor_differentialDivisor hx ((n : ℤ) • differentialDivisor k x)
   have hsub : differentialDivisor k x - (n : ℤ) • differentialDivisor k x = (1 - (n : ℤ)) • differentialDivisor k x := by
     rw [sub_smul, one_smul]
   have hneg : (differentialDivisor k x - (n : ℤ) • differentialDivisor k x).degree < 0 := by

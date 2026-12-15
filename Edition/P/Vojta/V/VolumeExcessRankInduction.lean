@@ -13,7 +13,7 @@ public import P.Arithmetic.S.SpecializationBoundMonotonicity
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3
+namespace ArithmeticCore.V.Main7
 open ArithmeticCore.V.Vojta ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.HeightBoundAssembly
 
 private theorem iterate_le_two_stage_bounds {G G₁ H G' : ℕ → ℕ} (hA : TwoStageLift G G₁ H G') {i b x : ℕ} (hx : x ≤ G^[i] b)
@@ -33,7 +33,7 @@ private theorem iterate_le_admissible_height {G G₁ H G' : ℕ → ℕ} (hA : T
 private theorem derivation_rank_le_dimension (X : GaussianRayAgreement) {g r : ℕ} {v : Fin r → Derivation ℚ X.K X.K} (hWitness : X.IndependentVerticalDerivations g v) :
     r ≤ X.s := by
   classical
-  have hExp := (ArithmeticCore.V.AbcCriteria.ArithmeticFoundations.derivation_consequences_of_uniqueness ArithmeticCore.V.LogJacobianBounds.derivation_eq_zero_of_basis).1
+  have hExp := (ArithmeticCore.V.AbcCriteria.Assumptions2.derivation_consequences_of_uniqueness ArithmeticCore.V.LogJacobianBounds.derivation_eq_zero_of_basis).1
   have hDual : ArithmeticCore.V.LogJacobianBounds.IsDualDerivationFamily X.κ X.D X.T := ⟨fun i x hx => X.vertical i x hx, X.dual⟩
   have hSpan : ∀ a, v a ∈ Submodule.span X.K ((Finset.univ.image X.D : Finset _) : Set _) := by
     intro a
@@ -133,4 +133,4 @@ theorem volume_excess_induction_step : SymmetricTowerExcessBoundInductionStep :=
     div_le_div_of_nonneg_left hIndexJ (by positivity) (by exact_mod_cast Nat.succ_le_succ hgLeThree)
   linarith
 
-end ArithmeticCore.V.HeightBounds3
+end ArithmeticCore.V.Main7

@@ -135,7 +135,8 @@ theorem segment_valuation_holds : Interpolation.segmentValuationBound := by
     have hT := (hValProp _ hB0).2 F w.1 hw1
     have hRatNormEqPadicPow : ∀ t : ℚ, w.1 (t : F) = ((padicNorm (p : ℕ) t : ℚ) : ℝ) ^ placeExponent w := hValEq14
     have hΛ : ∀ f, Bounded2 (G (g + 2)) f →
-        w.1 (segmentPoint (Interpolation.constraintCoeffs z) (Interpolation.coefficientVariation z β) f) ≤ ((1 : ℚ) : ℝ) ^ placeExponent w * w.1
+        w.1 (segmentPoint (Interpolation.constraintCoeffs z) (Interpolation.coefficientVariation z β) f) ≤ ((1 :
+            ℚ) : ℝ) ^ placeExponent w * w.1
             (aeval (Interpolation.constraintCoeffs z) f) := by
       intro f hf
       rw [he, hWitness]
@@ -194,7 +195,8 @@ theorem segment_valuation_holds : Interpolation.segmentValuationBound := by
     set Λ : ℝ := (((p : ℕ) : ℚ) : ℝ) ^ placeExponent w' with hLambdaDef
     have hLambdaPos : 0 < Λ := pow_pos (by exact_mod_cast p.2.pos) _
     have hΛ : ∀ f, Bounded2 (G (g + 2)) f →
-        w'.1 (segmentPoint (Interpolation.constraintCoeffs z) (Interpolation.coefficientVariation z β) f) ≤ Λ * w'.1 (aeval (Interpolation.constraintCoeffs z) f) := by
+        w'.1 (segmentPoint (Interpolation.constraintCoeffs z) (Interpolation.coefficientVariation z β) f) ≤
+            Λ * w'.1 (aeval (Interpolation.constraintCoeffs z) f) := by
       intro f hf
       rw [he, hWitness]
       have h := hIdealEq3 f (bounded_mono3 additionLawsExistIff hLeftBound hf) p p.2

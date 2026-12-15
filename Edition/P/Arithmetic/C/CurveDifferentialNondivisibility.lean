@@ -99,7 +99,7 @@ private theorem derivative_ne_x_pow_pred_mul_pow_char {K : Type} [Field K] (p : 
   exact pow_ne_zero p (leadingCoeff_ne_zero.2 hm) h1.symm
 
 private theorem frobenius_basis_and_inverse_mod_irreducible {K : Type} [Field K] (p : ℕ) [Fact p.Prime] [CharP K p] (N : ℕ)
-    (G : K[X][X]) (hMon : G.Monic) (hIndexWeightEq : G.natDegree = N) (hirr : Irreducible G) (hN : 0 < N)
+    (G : K[X][X]) (hMonic44 : G.Monic) (hIndexWeightEq : G.natDegree = N) (hirr : Irreducible G) (hN : 0 < N)
     (hg : derivative G ≠ 0) :
     (∀ u : K[X][X], ∃ h : K[X], h ≠ 0 ∧ ∃ f : ℕ → K[X],
       G ∣ C h * u - ∑ i ∈ Finset.range N, C (f i) * X ^ (p * i)) ∧
@@ -112,44 +112,44 @@ private theorem frobenius_basis_and_inverse_mod_irreducible {K : Type} [Field K]
   let φ : K[X] →+* F := algebraMap K[X] F
   have hφ : Function.Injective φ := IsFractionRing.injective K[X] F
   let mappedG : F[X] := G.map φ
-  have hMonicMap : mappedG.Monic := hMon.map φ
-  have hPolyDegree : mappedG.natDegree = N := by rw [hMon.natDegree_map]; exact hIndexWeightEq
-  have hMappedGIrreducible : Irreducible mappedG := (hMon.irreducible_iff_irreducible_map_fraction_map (K := F)).1 hirr
+  have hMonic : mappedG.Monic := hMonic44.map φ
+  have hNatDeg : mappedG.natDegree = N := by rw [hMonic44.natDegree_map]; exact hIndexWeightEq
+  have hMappedGIrreducible : Irreducible mappedG := (hMonic44.irreducible_iff_irreducible_map_fraction_map (K := F)).1 hirr
   have : Fact (Irreducible mappedG) := ⟨hMappedGIrreducible⟩
-  have hPolyNeZero2 : mappedG ≠ 0 := hMonicMap.ne_zero
+  have hNeZero : mappedG ≠ 0 := hMonic.ne_zero
   let L := AdjoinRoot mappedG
   let ι : K[X][X] →+* L := (AdjoinRoot.mk mappedG).comp (mapRingHom φ)
   have hι : ∀ w, ι w = 0 ↔ G ∣ w := by
     intro w
     change AdjoinRoot.mk mappedG (w.map φ) = 0 ↔ _
     rw [AdjoinRoot.mk_eq_zero]
-    exact map_dvd_map φ hφ hMon
-  have hMapC : ∀ h : K[X], ι (C h) = algebraMap F L (φ h) := by
+    exact map_dvd_map φ hφ hMonic44
+  have hIotaC : ∀ h : K[X], ι (C h) = algebraMap F L (φ h) := by
     intro h
     change AdjoinRoot.mk mappedG ((C h).map φ) = _
     rw [map_C, AdjoinRoot.mk_C, AdjoinRoot.algebraMap_eq]
-  have hIotaAux : ι X = AdjoinRoot.root mappedG := by
+  have hIotaX : ι X = AdjoinRoot.root mappedG := by
     change AdjoinRoot.mk mappedG ((X : K[X][X]).map φ) = _
     rw [map_X, AdjoinRoot.mk_X]
-  have hDerivative : derivative mappedG ≠ 0 := by
+  have hDerivNeZero : derivative mappedG ≠ 0 := by
     rw [derivative_map]; exact (Polynomial.map_ne_zero_iff hφ).2 hg
-  have hsep : mappedG.Separable := (separable_iff_derivative_ne_zero hMappedGIrreducible).2 hDerivative
+  have hsep : mappedG.Separable := (separable_iff_derivative_ne_zero hMappedGIrreducible).2 hDerivNeZero
   let s : L := AdjoinRoot.root mappedG
-  have hMin2 : minpoly F s = mappedG :=
-    (minpoly.eq_of_irreducible_of_monic hMappedGIrreducible (by rw [AdjoinRoot.aeval_eq, AdjoinRoot.mk_self]) hMonicMap).symm
-  have hSSeparable : IsSeparable F s := by unfold IsSeparable; rw [hMin2]; exact hsep
+  have hMinpoly : minpoly F s = mappedG :=
+    (minpoly.eq_of_irreducible_of_monic hMappedGIrreducible (by rw [AdjoinRoot.aeval_eq, AdjoinRoot.mk_self]) hMonic).symm
+  have hSep : IsSeparable F s := by unfold IsSeparable; rw [hMinpoly]; exact hsep
   have htop : IntermediateField.adjoin F {s ^ p} = ⊤ := by
-    rw [← IntermediateField.adjoin_simple_eq_adjoin_pow_expChar_of_isSeparable F L hSSeparable p]
+    rw [← IntermediateField.adjoin_simple_eq_adjoin_pow_expChar_of_isSeparable F L hSep p]
     exact IntermediateField.adjoin_root_eq_top mappedG
-  let pb := AdjoinRoot.powerBasis hPolyNeZero2
+  let pb := AdjoinRoot.powerBasis hNeZero
   have : FiniteDimensional F L := pb.finite
-  have hfin : Module.finrank F L = N := by rw [pb.finrank, AdjoinRoot.powerBasis_dim, hPolyDegree]
-  have hPowerIntegral : IsIntegral F (s ^ p) := IsIntegral.of_finite F _
-  have hProdNonneg : (minpoly F (s ^ p)).natDegree = N := by
-    rw [← IntermediateField.adjoin.finrank hPowerIntegral, htop, IntermediateField.finrank_top', hfin]
+  have hfin : Module.finrank F L = N := by rw [pb.finrank, AdjoinRoot.powerBasis_dim, hNatDeg]
+  have hIntPow : IsIntegral F (s ^ p) := IsIntegral.of_finite F _
+  have hMinpolyPowDeg : (minpoly F (s ^ p)).natDegree = N := by
+    rw [← IntermediateField.adjoin.finrank hIntPow, htop, IntermediateField.finrank_top', hfin]
   have hli : LinearIndependent F (fun i : Fin N => (s ^ p) ^ (i : ℕ)) := by
     have := linearIndependent_pow (K := F) (s ^ p)
-    rw [hProdNonneg] at this; exact this
+    rw [hMinpolyPowDeg] at this; exact this
   have hcard : Fintype.card (Fin N) = Module.finrank F L := by rw [Fintype.card_fin, hfin]
   have : Nonempty (Fin N) := ⟨⟨0, hN⟩⟩
   let B := basisOfLinearIndependentOfCardEqFinrank hli hcard
@@ -160,8 +160,8 @@ private theorem frobenius_basis_and_inverse_mod_irreducible {K : Type} [Field K]
     intro f
     rw [map_sum, Finset.sum_range]
     refine Finset.sum_congr rfl (fun i _ => ?_)
-    rw [map_mul, map_pow, hMapC, hIotaAux, Algebra.smul_def, pow_mul]
-  have hSpan : ∀ y : L, ∃ b : K[X], b ≠ 0 ∧ ∃ f : ℕ → K[X],
+    rw [map_mul, map_pow, hIotaC, hIotaX, Algebra.smul_def, pow_mul]
+  have hExistsPolyRep : ∀ y : L, ∃ b : K[X], b ≠ 0 ∧ ∃ f : ℕ → K[X],
       algebraMap F L (φ b) * y = ι (∑ i ∈ Finset.range N, C (f i) * X ^ (p * i)) := by
     intro y
     obtain ⟨⟨b, hb⟩, hint⟩ :=
@@ -178,29 +178,29 @@ private theorem frobenius_basis_and_inverse_mod_irreducible {K : Type} [Field K]
     ring
   refine ⟨?_, ?_, ?_⟩
   · intro u
-    obtain ⟨b, hb, f, hf⟩ := hSpan (ι u)
+    obtain ⟨b, hb, f, hf⟩ := hExistsPolyRep (ι u)
     refine ⟨b, hb, f, (hι _).1 ?_⟩
-    rw [map_sub, map_mul, hMapC, hf, sub_self]
+    rw [map_sub, map_mul, hIotaC, hf, sub_self]
   · intro f hf i hi
     rw [← hι, hIotaPowSum] at hf
     have := Fintype.linearIndependent_iff.1 hli _ hf ⟨i, hi⟩
     exact hφ (this.trans (map_zero φ).symm)
   · intro R' hR'
-    have hNonzero : ι R' ≠ 0 := fun h => hR' ((hι _).1 h)
-    obtain ⟨b, hb, f, hf⟩ := hSpan (ι R')⁻¹
+    have hIotaRNeZero : ι R' ≠ 0 := fun h => hR' ((hι _).1 h)
+    obtain ⟨b, hb, f, hf⟩ := hExistsPolyRep (ι R')⁻¹
     refine ⟨∑ i ∈ Finset.range N, C (f i) * X ^ (p * i), b, hb, (hι _).1 ?_⟩
-    rw [map_sub, map_mul, hMapC, ← hf, mul_left_comm, mul_inv_cancel₀ hNonzero, mul_one, sub_self]
+    rw [map_sub, map_mul, hIotaC, ← hf, mul_left_comm, mul_inv_cancel₀ hIotaRNeZero, mul_one, sub_self]
 
 theorem differential_nondivisibility : differentialNondivisibility := by
-  intro K _ _ p _ _ a N G b c Δ hA hp R R' hR' hDivEq2
+  intro K _ _ p _ _ a N G b c Δ hA hp R R' hR' hIota
   have hpp : p.Prime := Fact.out
-  have hNBound : 0 < N := by have := hA.N2; omega
-  have hpBound : N < p := by
+  have hNPos : 0 < N := by have := hA.N2; omega
+  have hNLtP : N < p := by
     have h1 := hA.a1
     have h2 : N ≤ 12 * a * N ^ 2 := by
       calc N = 1 * 1 * N := by ring
         _ ≤ 12 * a * (N * N) := by
-          apply Nat.mul_le_mul (Nat.mul_le_mul (by norm_num) h1) (Nat.le_mul_of_pos_left N hNBound)
+          apply Nat.mul_le_mul (Nat.mul_le_mul (by norm_num) h1) (Nat.le_mul_of_pos_left N hNPos)
         _ = 12 * a * N ^ 2 := by ring
     omega
   have hg : derivative G ≠ 0 := by
@@ -211,34 +211,34 @@ theorem differential_nondivisibility : differentialNondivisibility := by
     have hc : ((N - 1 : ℕ) : K[X]) + 1 = (N : K[X]) := by rw [← Nat.cast_succ]; exact congrArg Nat.cast hN1
     rw [hN1, hc, ← hA.deg, hA.monic.coeff_natDegree, one_mul, hA.deg] at h1
     have hdvd : p ∣ N := (CharP.cast_eq_zero_iff K[X] p N).1 h1
-    exact absurd (Nat.le_of_dvd hNBound hdvd) (by omega)
-  have hgGrowth : ¬ G ∣ derivative G := by
+    exact absurd (Nat.le_of_dvd hNPos hdvd) (by omega)
+  have hNotDvdDeriv : ¬ G ∣ derivative G := by
     intro h
     have := natDegree_le_of_dvd h hg
     have := natDegree_derivative_lt (p := G) (by rw [hA.deg]; omega)
     omega
-  have hPowPos : Prime G := UniqueFactorizationMonoid.irreducible_iff_prime.1 hA.exists_torsion_mul_eval_ne_zero
-  obtain ⟨hSpan, hind, hinv⟩ := frobenius_basis_and_inverse_mod_irreducible p N G hA.monic hA.deg hA.exists_torsion_mul_eval_ne_zero hNBound hg
+  have hGPrime : Prime G := UniqueFactorizationMonoid.irreducible_iff_prime.1 hA.exists_torsion_mul_eval_ne_zero
+  obtain ⟨hExistsPolyRep, hind, hinv⟩ := frobenius_basis_and_inverse_mod_irreducible p N G hA.monic hA.deg hA.exists_torsion_mul_eval_ne_zero hNPos hg
   obtain ⟨S, n, hn, hSn⟩ := hinv R' hR'
   obtain ⟨k, hk⟩ : ∃ k, p = k + 2 := ⟨p - 2, by have := hpp.two_le; omega⟩
-  have hkBound5 : p - 1 = k + 1 := by omega
+  have hPredEq : p - 1 = k + 1 := by omega
   have hcast : ((k + 1 : ℕ) : K[X][X]) + 1 = 0 := by
     have h0 : ((p : ℕ) : K[X][X]) = 0 := CharP.cast_eq_zero _ p
     rw [hk] at h0; push_cast at h0 ⊢; linear_combination h0
   set u := R * R' ^ (p - 1) * S ^ p with hu
   have hdu : cast_finrank_pos G u = S ^ p * R' ^ k * (R' * cast_finrank_pos G R - R * cast_finrank_pos G R') := by
-    rw [hu, hkBound5, wronskian_bracket_mul2, wronskian_bracket_pow_char p, wronskian_bracket_mul2, wronskian_bracket_pow_succ2]
+    rw [hu, hPredEq, wronskian_bracket_mul2, wronskian_bracket_pow_char p, wronskian_bracket_mul2, wronskian_bracket_pow_succ2]
     linear_combination (R * R' ^ k * cast_finrank_pos G R' * S ^ p) * hcast
-  have hGDivSub : G ∣ cast_finrank_pos G u - derivative G * htPos2 p * C n ^ p := by
+  have hGDvd : G ∣ cast_finrank_pos G u - derivative G * htPos2 p * C n ^ p := by
     have e : cast_finrank_pos G u - derivative G * htPos2 p * C n ^ p =
         S ^ p * R' ^ k * (R' * cast_finrank_pos G R - R * cast_finrank_pos G R' - derivative G * htPos2 p * R' ^ 2) +
           derivative G * htPos2 p * ((R' * S) ^ p - C n ^ p) := by
-      have hAux3 : R' ^ p = R' ^ k * R' ^ 2 := by rw [hk, pow_add]
-      rw [hdu, mul_pow, hAux3]; ring
+      have hPowSplit : R' ^ p = R' ^ k * R' ^ 2 := by rw [hk, pow_add]
+      rw [hdu, mul_pow, hPowSplit]; ring
     rw [e]
-    exact dvd_add (dvd_mul_of_dvd_right hDivEq2 _)
+    exact dvd_add (dvd_mul_of_dvd_right hIota _)
       (dvd_mul_of_dvd_right (dvd_trans hSn (sub_dvd_pow_sub_pow _ _ p)) _)
-  obtain ⟨h, hh, f, hf⟩ := hSpan u
+  obtain ⟨h, hh, f, hf⟩ := hExistsPolyRep u
   let f' : ℕ → K[X] := fun i => h ^ (p - 1) * f i
   have hGDvdScaledUSubSum : G ∣ C (h ^ p) * u - ∑ i ∈ Finset.range N, C (f' i) * X ^ (p * i) := by
     have e : C (h ^ p) * u - ∑ i ∈ Finset.range N, C (f' i) * X ^ (p * i) =
@@ -249,11 +249,11 @@ theorem differential_nondivisibility : differentialNondivisibility := by
       refine congrArg (C (h ^ p) * u - ·) (Finset.sum_congr rfl (fun i _ => ?_))
       simp only [f', map_mul]; ring
     rw [e]; exact dvd_mul_of_dvd_right hf _
-  have hThetaAux : G ∣ C (h ^ p) * cast_finrank_pos G u -
+  have hGDvdSum : G ∣ C (h ^ p) * cast_finrank_pos G u -
       ∑ i ∈ Finset.range N, derivative G * C (derivative (f' i)) * X ^ (p * i) := by
-    have hDegZero : cast_finrank_pos G (C (h ^ p)) = 0 := by rw [map_pow]; exact wronskian_bracket_pow_char p G _
+    have hEvalZero : cast_finrank_pos G (C (h ^ p)) = 0 := by rw [map_pow]; exact wronskian_bracket_pow_char p G _
     have := dvd_wronskian_bracket_of_dvd2 G _ hGDvdScaledUSubSum
-    rwa [wronskian_bracket_sub, wronskian_bracket_mul2, wronskian_bracket_sum, hDegZero, zero_mul, zero_add,
+    rwa [wronskian_bracket_sub, wronskian_bracket_mul2, wronskian_bracket_sum, hEvalZero, zero_mul, zero_add,
       Finset.sum_congr rfl (fun i _ => wronskian_bracket_const_mul_x_pow_char_mul p G (f' i) i)] at this
   have hGDvdDerivativeMulDiff : G ∣ derivative G * (∑ i ∈ Finset.range N, C (derivative (f' i)) * X ^ (p * i) -
       C (h ^ p * X ^ (p - 1) * n ^ p)) := by
@@ -265,8 +265,8 @@ theorem differential_nondivisibility : differentialNondivisibility := by
           derivative G * ∑ i ∈ Finset.range N, C (derivative (f' i)) * X ^ (p * i) := by
         rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun i _ => mul_assoc _ _ _
       rw [hs]; simp only [htPos2, map_mul, map_pow]; ring
-    rw [e]; exact dvd_sub (dvd_mul_of_dvd_right hGDivSub _) hThetaAux
-  have hGDvdDiff := (hPowPos.dvd_or_dvd hGDvdDerivativeMulDiff).resolve_left hgGrowth
+    rw [e]; exact dvd_sub (dvd_mul_of_dvd_right hGDvd _) hGDvdSum
+  have hGDvdDiff := (hGPrime.dvd_or_dvd hGDvdDerivativeMulDiff).resolve_left hNotDvdDeriv
   obtain ⟨M, hM⟩ : ∃ M, N = M + 1 := ⟨N - 1, by omega⟩
   let e : ℕ → K[X] := fun i => if i = 0 then derivative (f' 0) - h ^ p * X ^ (p - 1) * n ^ p
     else derivative (f' i)
@@ -275,10 +275,10 @@ theorem differential_nondivisibility : differentialNondivisibility := by
     rw [hM, Finset.sum_range_succ', Finset.sum_range_succ']
     simp only [e, ↓reduceIte, Nat.add_one_ne_zero, mul_zero, pow_zero, mul_one, map_sub]
     ring
-  have h0 := hind e (he ▸ hGDvdDiff) 0 hNBound
+  have h0 := hind e (he ▸ hGDvdDiff) 0 hNPos
   simp only [e, ↓reduceIte] at h0
-  have hAtZero : derivative (f' 0) = X ^ (p - 1) * (h * n) ^ p := by
+  have hDerivFZero : derivative (f' 0) = X ^ (p - 1) * (h * n) ^ p := by
     rw [mul_pow]; linear_combination h0
-  exact derivative_ne_x_pow_pred_mul_pow_char p (h * n) (mul_ne_zero hh hn) (f' 0) hAtZero
+  exact derivative_ne_x_pow_pred_mul_pow_char p (h * n) (mul_ne_zero hh hn) (f' 0) hDerivFZero
 
 end ArithmeticCore.D

@@ -11,7 +11,7 @@ noncomputable section
 namespace ArithmeticCore.NumberFields
 open AuxiliaryTheory NumberField Module HeightElimination
 
-namespace PairedScalarRestriction
+namespace TensorPowerLemmas
 
 abbrev DoubleIntegralBasisIndex (F : Type) [Field F] [NumberField F] : Type := Fin (finrank ℚ F) ⊕ Fin (finrank ℚ F)
 
@@ -119,7 +119,7 @@ theorem pair_expansion_mulVec_injective {g : Matrix κ ι (𝓞 F)} (hg : Functi
   have hfac : pairExpansion2 e g = splitToPairMatrix ω e κ * Matrix.fromBlocks (restrictScalarsMatrix ω g) 0 0 (restrictScalarsMatrix ω g) *
       pairToSplitMatrix ω e ι := by
     rw [splitToPair_mul_block_expansion, Matrix.mul_assoc, splitToPair_mul_pairToSplit, Matrix.mul_one]
-  have hR : Function.Injective (restrictScalarsMatrix ω g).mulVec := IntegralMatrixExpansion.expandIntegralMatrix_injective ω hg
+  have hR : Function.Injective (restrictScalarsMatrix ω g).mulVec := FieldBounds2.expandIntegralMatrix_injective ω hg
   have hB : Function.Injective (Matrix.fromBlocks (restrictScalarsMatrix ω g) 0 0 (restrictScalarsMatrix ω g)).mulVec := by
     intro v w h
     rw [Matrix.fromBlocks_mulVec, Matrix.fromBlocks_mulVec] at h
@@ -142,6 +142,6 @@ theorem abs_pair_expansion_entry_le (he : isHouseBoundedBasis e) (t : Matrix κ 
     |(pairExpansion2 e t k i : ℝ)| ≤ Real.exp (8 * (1 + Real.log (finrank ℚ F)) ^ 2) * house (t k.1 i.1 : F) :=
   he _ _ _
 
-end PairedScalarRestriction
+end TensorPowerLemmas
 
 end ArithmeticCore.NumberFields

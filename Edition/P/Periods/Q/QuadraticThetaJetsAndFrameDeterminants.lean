@@ -13,7 +13,7 @@ open Transcendence.K Matrix Complex ArithmeticCore.AbelianHeights2
 
 variable {g M : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ}
 
-theorem direction_quadratic_admissible (t : Option (SymmetricIndex g)) : IsExpBounded2 (directionQuadraticPolynomial t) := by
+theorem direction_quadratic_admissible (t : Option (SymmetricIndex g)) : IsExpBounded2 (quadraticMonomial t) := by
   cases t with
   | none => exact exp_bound_option_coord (none : Option (Fin g))
   | some p =>
@@ -21,13 +21,13 @@ theorem direction_quadratic_admissible (t : Option (SymmetricIndex g)) : IsExpBo
     have h := exp_bound_quadratic_form (D := single p.1.1 p.1.2 (1 : ℂ)) (fun i j => by
       rw [single_apply]
       split_ifs <;> simp) x
-    simpa [directionQuadraticPolynomial, single_mulVec, hcLe2, dotProduct, Function.update_apply] using h
+    simpa [quadraticMonomial, single_mulVec, hcLe2, dotProduct, Function.update_apply] using h
 
 theorem quadratic_jet_eq_tsum (a : V (Fin g)) (t : Option (SymmetricIndex g)) : quadraticThetaJet Ω a t =
-    ∑' l, (t.elim 1 fun p => parameterTimesShear a l p.1.1 * parameterTimesShear a l p.1.2) * term Ω a l := by
-  rw [quadraticThetaJet, weighted_theta_eq_tsum]
+    ∑' l, (t.elim 1 fun p => characteristicShift a l p.1.1 * characteristicShift a l p.1.2) * term Ω a l := by
+  rw [quadraticThetaJet, weightedThetaConstant_eq_tsum]
   refine tsum_congr fun l => ?_
-  cases t <;> simp [directionQuadraticPolynomial, parameterTimesShear]
+  cases t <;> simp [quadraticMonomial, characteristicShift]
 
 theorem quadratic_jet_none_eq_theta_char (h : Ω.IsSymm) (a : V (Fin g)) : quadraticThetaJet Ω a none = thetaChar Ω a := by
   rw [quadratic_jet_eq_tsum, ← jets_none_eq_theta h, jet_eq_truncatedFamily_split]
@@ -36,10 +36,10 @@ theorem quadratic_jet_none_eq_theta_char (h : Ω.IsSymm) (a : V (Fin g)) : quadr
 theorem quadratic_jet_add_lattice (a : V (Fin g)) (l : (Fin g → ℤ) × (Fin g → ℤ)) (t : Option (SymmetricIndex g)) :
     quadraticThetaJet Ω (a + localShiftPoint l) t = ex ((l.1 ⬝ᵥ l.2 : ℤ) + sym a (localShiftPoint l)) * quadraticThetaJet Ω a t := by
   rw [quadratic_jet_eq_tsum, quadratic_jet_eq_tsum, ← (Equiv.addRight l.1).tsum_eq (fun n =>
-    (t.elim 1 fun p => parameterTimesShear a n p.1.1 * parameterTimesShear a n p.1.2) * term Ω a n), ← tsum_mul_left]
+    (t.elim 1 fun p => characteristicShift a n p.1.1 * characteristicShift a n p.1.2) * term Ω a n), ← tsum_mul_left]
   refine tsum_congr fun n => ?_
-  have e : parameterTimesShear (a + localShiftPoint l) n = parameterTimesShear a (n + l.1) := by
-    funext i; simp [parameterTimesShear, localShiftPoint]; ring
+  have e : characteristicShift (a + localShiftPoint l) n = characteristicShift a (n + l.1) := by
+    funext i; simp [characteristicShift, localShiftPoint]; ring
   have e' : (fun i => 2 * (n i : ℂ) + (a + localShiftPoint l).1 i) ⬝ᵥ hcLe2 (a + localShiftPoint l).2 =
       ((l.1 ⬝ᵥ l.2 : ℤ) + sym a (localShiftPoint l)) + (fun i => 2 * ((n + l.1) i : ℂ) + a.1 i) ⬝ᵥ hcLe2 a.2 +
         2 * (n ⬝ᵥ l.2 : ℤ) := by
@@ -76,13 +76,13 @@ private theorem theta_constant_eq_phase_mul_jet (b : LayeredIndex (Fin g) M) :
     thetaConstant M Ω b = thetaCharacteristicPhase b * jets Ω (point2 b) none := by
   rw [jet_eq_truncatedFamily_split, thetaConstant, thetaSeries, ← tsum_mul_left]
   refine tsum_congr fun l => ?_
-  have e : (fun j => (l j : ℂ) + ((b.1 j : ℕ) : ℂ) / M) = parameterTimesShear (point2 b) l := by
-    funext j; simp [parameterTimesShear, point2]
+  have e : (fun j => (l j : ℂ) + ((b.1 j : ℕ) : ℂ) / M) = characteristicShift (point2 b) l := by
+    funext j; simp [characteristicShift, point2]
   simp only [e]
   rw [Option.elim_none, one_mul, thetaCharacteristicPhase, term, ← ex_add2, ex, mul_add, mul_add, add_left_comm, ← mul_add,
     mul_assoc 2, mul_right_comm 2, mul_comm _ (Real.pi * I : ℂ)]
   congr 3
-  simp only [dotProduct, parameterTimesShear, hcLe2, point2, Finset.mul_sum, ← Finset.sum_add_distrib]
+  simp only [dotProduct, characteristicShift, hcLe2, point2, Finset.mul_sum, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun i _ => by push_cast; simp; ring
 
 theorem theta_constant_eq_phase_mul_char (h : Ω.IsSymm) (b : LayeredIndex (Fin g) M) :

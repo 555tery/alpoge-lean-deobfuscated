@@ -18,7 +18,8 @@ theorem witt_eval_const : CertificateEvaluationOnConstants := by
     map_intCast (WittVector.constantCoeff (p := p) (R := ResidueFieldClosure p)) (x i)
   simp only [evalAuxiliaryAtIntegerWittPoint, copyIndex, Polynomial.coe_eval₂RingHom, Polynomial.eval₂_C, AlgHom.toRingHom_eq_coe,
     RingHom.coe_coe, lo, ev, aeval_rename]
-  rw [show (fun i => (x i : ResidueFieldClosure p)) = fun i => (integerWittPoint p (ResidueFieldClosure p) x (depthTwoCoordIdx i 0).1.1).coeff (depthTwoCoordIdx i 0).1.2 from
+  rw [show (fun i => (x i : ResidueFieldClosure p)) = fun i => (integerWittPoint p (ResidueFieldClosure p) x
+      (depthTwoCoordIdx i 0).1.1).coeff (depthTwoCoordIdx i 0).1.2 from
     funext fun i => (hz i).symm]
   rfl
 

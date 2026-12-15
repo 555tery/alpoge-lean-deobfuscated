@@ -8,7 +8,8 @@ import P.Arithmetic.W.WeightedScalingAndLogHouseBounds
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.Flat
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField HeightElimination ArithmeticCore.NumberFields Module IsDedekindDomain
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField HeightElimination
+    ArithmeticCore.NumberFields Module IsDedekindDomain
 
 set_option maxHeartbeats 1600000 in
 open ValuesReduction in
@@ -133,7 +134,8 @@ theorem values_reduction : ValuesReduction := by
       (10 * k ^ 3 - c.E - c.lam f + min (c.mu f ψ) (k ^ 2)) * i := fun f ψ => by rw [he]; rfl
   have eA : ∀ f ψ, e (.inr (.inr (.inr (f, ψ, true)))) =
       eT - c.lam f * i + min (c.mu f ψ) (k ^ 2) * i - coordValue := fun f ψ => by rw [he]; rfl
-  refine ⟨Y, e, fun l => ⟨formula_eq_zero l, hSplit5 l⟩, parameterSlot, hYM, hBezout3, fun f ψ => ⟨secondStandardForm f ψ, fun h => by rw [blockInputVar, if_pos h]⟩, ?_, ?_⟩
+  refine ⟨Y, e, fun l => ⟨formula_eq_zero l, hSplit5 l⟩, parameterSlot, hYM, hBezout3, fun f ψ =>
+      ⟨secondStandardForm f ψ, fun h => by rw [blockInputVar, if_pos h]⟩, ?_, ?_⟩
   ·
     have hTheta7 : c.θ ≤ i * L + L := by linarith only [hDivUpper]
     have hCoordLeET : coordValue ≤ eT := by rw [heTDef]; exact hCoordLeZeroExp.trans (Nat.le_add_right _ _)
@@ -176,7 +178,8 @@ theorem values_reduction : ValuesReduction := by
         refine ⟨by rw [hU']; exact hDeltaMap U', by linarith only [hCoordMulLe, hU, hiBound, hi1, hNormSq, hPartition3, hTheta],
           by linarith only [hLogHouseLe2, hCubeMulLower, hL]⟩
       · rw [hYM, hBezout3]
-        refine ⟨by rw [hM']; exact hDeltaMap M', by linarith only [hi1, hPartition3, hTheta], by linarith only [hM, hTheta7, hCubeMulLower, hL]⟩
+        refine ⟨by rw [hM']; exact hDeltaMap M', by linarith only [hi1, hPartition3, hTheta], by linarith only [hM,
+            hTheta7, hCubeMulLower, hL]⟩
       · rw [vectorToMatrix, em]
         have hN : logHouse ((((q : ℤ) ^ e0 : ℤ) : 𝓞 F)) ≤ e0 * L := by
           have hc : (((((q : ℤ) ^ e0 : ℤ) : 𝓞 F) : F)) = (((q : ℤ) ^ e0 : ℤ) : F) := by simp
@@ -191,7 +194,8 @@ theorem values_reduction : ValuesReduction := by
           have : m' * H.Δ * H.U = β - (((q : ℤ) ^ e0 : ℤ) : 𝓞 F) := by rw [hBetaDef]; ring
           rw [this]
           exact logHouse_sub_le heZeroLNonneg hRecovery hN
-        have hm := logHouse_le_mul (x := m' * H.Δ) (Y := Real.log 2 + e0 * L      - logHouse H.U) H.place.1 hU3 (by linarith only [hUHeight, hLogTwoGt]) (by rw [sub_add_cancel]; exact hmAux3)
+        have hm := logHouse_le_mul (x := m' * H.Δ) (Y := Real.log 2 + e0 * L      - logHouse H.U) H.place.1 hU3
+            (by linarith only [hUHeight, hLogTwoGt]) (by rw [sub_add_cancel]; exact hmAux3)
         have hExpFactor : ((e0 - coordValue : ℕ) : ℝ) = e0 - coordValue := Nat.cast_sub hCoordLeZeroExp
         refine ⟨by rw [mul_comm]; exact hDeltaMap m', ?_, ?_⟩ <;> rw [hExpFactor]
         · linarith only [he0, hMulBound4, hCoordAux4, hPartition3, hTheta]
@@ -223,8 +227,10 @@ theorem values_reduction : ValuesReduction := by
         have hLogCard : Real.log (Fintype.card Φ + 1) ≤ k := by
           have t := Real.log_le_sub_one_of_pos (by positivity : (0 : ℝ) < Fintype.card Φ + 1)
           linarith only [t, hPhiAux7]
-        have hLogNonneg8 : 0 ≤ Real.log (Fintype.card Φ + 1) := Real.log_nonneg (by linarith [(Nat.cast_nonneg _ : (0 : ℝ) ≤ Fintype.card Φ)])
-        have hA := logHouse_le_mul (x := hEstimate14) (Y := Real.log (Fintype.card Φ + 1) + (Real.log 2 + (e0 * L + (1 + (k : ℝ) ^ 2) * c.θ)) - logHouse H.U)
+        have hLogNonneg8 : 0 ≤ Real.log (Fintype.card Φ + 1) := Real.log_nonneg (by linarith [(Nat.cast_nonneg _ :
+            (0 : ℝ) ≤ Fintype.card Φ)])
+        have hA := logHouse_le_mul (x := hEstimate14) (Y := Real.log (Fintype.card Φ + 1) + (Real.log 2 + (e0 *
+            L + (1 + (k : ℝ) ^ 2) * c.θ)) - logHouse H.U)
           H.place.1 hU3 (by linarith only [hLogNonneg8, hLogTwoGt, hUHeight, hThetaMulBound]) (by linarith only [hSumBound21])
         have hP1 : (1 + (k : ℝ) ^ 2) * c.θ ≤ (1 + (k : ℝ) ^ 2) * (i * L) + (1 + (k : ℝ) ^ 2) * L := by
           rw [← mul_add]; exact mul_le_mul_of_nonneg_left hTheta7 (by positivity)
@@ -232,7 +238,8 @@ theorem values_reduction : ValuesReduction := by
         have hCLogT : ((eT - coordValue : ℕ) : ℝ) = eT - coordValue := Nat.cast_sub hCoordLeET
         refine ⟨by rw [hCoeffAux16]; exact hDeltaMap _, ?_, ?_⟩ <;> rw [hCLogT]
         · linarith only [hScaleBound17, hCoordAux4, hPartition3, hTheta]
-        · linarith only [hA, hEOverT, hCoordMulLe, hP1, hP2, hLogCard, hKL, hLogThree, hL2, hThreeMulLeSq, hThreeSqMulLe, hCubeMulLower, hL, hLogTwoGt]
+        · linarith only [hA, hEOverT, hCoordMulLe, hP1, hP2, hLogCard, hKL, hLogThree, hL2, hThreeMulLeSq,
+            hThreeSqMulLe, hCubeMulLower, hL, hLogTwoGt]
     ·
       rw [hvLe, hScale8]
       obtain ⟨y'', hTransformed⟩ := hy' f
@@ -320,7 +327,8 @@ theorem values_reduction : ValuesReduction := by
         have hA := logHouse_le_mul H.place.1 hU3 (add_nonneg hTheta (mul_nonneg (Nat.cast_nonneg _) hTheta)) hl
         refine ⟨hDeltaMap _, ?_, ?_⟩ <;> rw [hcast]
         · linarith only [h5, h3, hCoordAux4, hScaleBound17, hNormSq, hB9, hPartition3, hTheta]
-        · linarith only [hA, h6, h4, hCoordMulLe, hU, hSizeBound30, hmt, hNormSq, hB9, hPartition3, hTheta, hLogThree, hL2, hCubeMulLower, hL]
+        · linarith only [hA, h6, h4, hCoordMulLe, hU, hSizeBound30, hmt, hNormSq, hB9, hPartition3, hTheta,
+            hLogThree, hL2, hCubeMulLower, hL]
       · refine ⟨hZero15, ?_, ?_⟩ <;> rw [hcast]
         · linarith only [h5, h3, hCoordAux4, hScaleBound17, hNormSq, hB9, hPartition3, hTheta]
         · rw [hHeightZero]; linarith only [h6, h4, hCoordMulLe, hU, hSizeBound30, hNormSq, hPartition3, hTheta, hCubeMulLower, hL]
@@ -351,7 +359,8 @@ theorem values_reduction : ValuesReduction := by
           (((aeval c.z (c.Λ f) : 𝓞 F) : F) / (q : F) ^ (c.lam f * i)) =
           ((B f * aeval c.z (c.Λ f) : 𝓞 F) : F) / (q : F) ^ eT := fun f => by
         rw [div_pow_mul_div_pow _ _ (Nat.sub_add_cancel (hLamLe f))]; push_cast; ring
-      have hEstimate13 : (hEstimate14 : F) / (q : F) ^ (eT - coordValue) * ((H.U : F) / (q : F) ^ coordValue) = ((hEstimate14 * H.U : 𝓞 F) : F) / (q : F) ^ eT := by
+      have hEstimate13 : (hEstimate14 : F) / (q : F) ^ (eT - coordValue) * ((H.U : F) / (q : F) ^ coordValue) =
+          ((hEstimate14 * H.U : 𝓞 F) : F) / (q : F) ^ eT := by
         rw [div_pow_mul_div_pow _ _ (Nat.sub_add_cancel hCoordLeET)]; push_cast; ring
       rw [Finset.mul_sum]
       simp only [t1, t2, hEstimate13]
@@ -370,7 +379,8 @@ theorem values_reduction : ValuesReduction := by
         have hmAux : c.mu f ψ ≤ k ^ 2 := hμ.2.2.2
         simp only [map_sub, map_mul, map_add, map_one, aeval_X, aeval_rename, hBoxOrth,
           aeval_div_pow_of_weighted_homogeneous c.w c.z (q : F) i _ hμ.2.2.1]
-        simp only [vectorToMatrix, em, parameterSlot, hUEq2, blockInputVar, secondStandardForm, hvLe, hScale8, if_pos h, min_eq_left hmAux]
+        simp only [vectorToMatrix, em, parameterSlot, hUEq2, blockInputVar, secondStandardForm, hvLe, hScale8,
+            if_pos h, min_eq_left hmAux]
         have hMemFilter : e0 + (10 * k ^ 3 - c.E - c.lam f) * i + c.mu f ψ * i =
             e0 + (10 * k ^ 3 - c.E - c.lam f + c.mu f ψ) * i := by ring
         rw [div_pow_mul_div_pow _ _ (Nat.sub_add_cancel hCoordLeZeroExp), div_pow_mul_div_pow _ _ hMemFilter, pow_add]

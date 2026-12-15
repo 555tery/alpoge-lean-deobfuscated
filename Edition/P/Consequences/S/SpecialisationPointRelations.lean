@@ -50,7 +50,8 @@ private theorem aeval_aeval_eq_aeval_bind {A : Type} [CommRing A] [Algebra S.k A
     aeval (fun l => aeval z (a l)) F = aeval z (bind₁ a (map (algebraMap S.k S.E) F)) := by
   rw [aeval_bind₁, aeval_map_algebraMap]
 
-theorem stabilizer_eq_of_specialisations_eq {P : S.G.RationalPoint2 K} {H : AddSubgroup (S.G.RationalPoint2 S.E)} (h : S.specialisations P = H) :
+theorem stabilizer_eq_of_specialisations_eq {P : S.G.RationalPoint2 K} {H : AddSubgroup (S.G.RationalPoint2 S.E)}
+    (h : S.specialisations P = H) :
     S.specialisationStabilizer P = H := by
   ext b
   rw [S.mem_stabilizer_iff2 P b]
@@ -64,7 +65,8 @@ theorem stabilizer_eq_of_specialisations_eq {P : S.G.RationalPoint2 K} {H : AddS
     rw [h] at hp ⊢
     exact H.add_mem hp hb
 
-theorem eval_eq_zero_of_specialises {Z : S.G.RationalPoint2 K₀} {p : S.G.RationalPoint2 S.E} {ζ : Fin (S.r + 1) → K₀} {x : Fin (S.r + 1) → S.E}
+theorem eval_eq_zero_of_specialises {Z : S.G.RationalPoint2 K₀} {p : S.G.RationalPoint2 S.E} {ζ : Fin (S.r + 1) →
+    K₀} {x : Fin (S.r + 1) → S.E}
     {o : Fin (S.r + 1)} (hDataZ : Z.Has2 ζ) (hp : p.Has2 x) (hζ : ζ o = 1) (hx : x o = 1) (h : Z.Specialises2 S.E p)
     {F : MvPolynomial (Fin (S.r + 1)) S.E} (hF : aeval ζ F = 0) : eval x F = 0 := by
   rw [eval_eq_aeval_self]

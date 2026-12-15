@@ -25,8 +25,8 @@ private theorem apply_supSupport_succ_eq_zero (v : WittCoordinates3 p) : v (v.su
   exact Nat.not_succ_le_self _ (Finset.le_sup (f := id) (Finsupp.mem_support_iff.2 h))
 
 theorem orbitLines_of_orbitPoints (digits : teichmullerExpansionModPow) (zero : ZeroDistanceEq) (cancel : ShiftCancellation) (carry2 : OverClosedUnderLimits)
-    (cmFieldPropertiesProof : TeichmullerDigitsGiveWords) (exists_galois_lift : OrbitPointCompatInvariance) (base : OrbitLineBaseCase) (move : LineLawGeneratorMove) (torusElement : LineLawTorusMove)
-    (hSwapFixesLine : SwapFixesLineZeta) (hSwapComm : SwapCommutation) (integratedMass : SwapFixesTorusLimit) (hPrimitiveClosure : PrimitiveClosureCriterion) : OrbitLinesOfOrbitPoints := by
+    (cmFieldPropertiesProof : TeichmullerDigitsGiveWords) (exists_galois_lift : OrbitPointCompatInvariance) (base : OrbitLineBaseCase) (move : LineLawGeneratorMove) (lim_mem : LineLawTorusMove)
+    (hSwapFixesLine : SwapFixesLineZeta) (hSwapComm : SwapCommutation) (hLimitStep : SwapFixesTorusLimit) (hPrimitiveClosure : PrimitiveClosureCriterion) : OrbitLinesOfOrbitPoints := by
   intro lim hEvalSingle toPoint p _ m Ω κ X _ ⟨O⟩
   have uniq : ∀ v j y y', lineLawHolds O v j y → lineLawHolds O v j y' → y = y' := fun v j y y' hy hy' =>
     zero _ y y' (cancel p m Ω κ X y y' (m + 1 - j) 0 (Nat.sub_le _ _) hy.1 hy'.1
@@ -59,8 +59,8 @@ theorem orbitLines_of_orbitPoints (digits : teichmullerExpansionModPow) (zero : 
       obtain ⟨y, hy, hs⟩ := hWitness (hInSet2 0 hZeroMemPair) (hInSet2 i hIMemPair) j hj
       have ha0 : a ≠ 0 := fun e => ha (e ▸ hZeroMemPair)
       have hai : a ≠ i := fun e => ha (e ▸ hIMemPair)
-      obtain ⟨y', hy', ht⟩ := torusElement lim cancel carry2 p m Ω κ X O a t v j y ha0 (hInSet2 0 hZeroMemPair) hj hy
-      exact ⟨y', hy', fun s hs' => integratedMass lim p m Ω κ X s i a t y y' hs' ha0 hai (hs s hs') ht⟩
+      obtain ⟨y', hy', ht⟩ := lim_mem lim cancel carry2 p m Ω κ X O a t v j y ha0 (hInSet2 0 hZeroMemPair) hj hy
+      exact ⟨y', hy', fun s hs' => hLimitStep lim p m Ω κ X s i a t y y' hs' ha0 hai (hs s hs') ht⟩
     · intro f hf
       rcases Finset.mem_insert.1 hf with rfl | hf
       · exact h0
@@ -88,7 +88,7 @@ theorem orbitLines_of_orbitPoints (digits : teichmullerExpansionModPow) (zero : 
   · intro g v j h0 hu hj hg0 hgh
     exact (hLineEq (move p m Ω κ X O g v j _ h0 hg0 hgh (good v j h0 hu hj))).symm
   · intro a t v j ha h0 hu hj
-    obtain ⟨y', hy', ht⟩ := torusElement lim cancel carry2 p m Ω κ X O a t v j _ ha h0 hj (good v j h0 hu hj)
+    obtain ⟨y', hy', ht⟩ := lim_mem lim cancel carry2 p m Ω κ X O a t v j _ ha h0 hj (good v j h0 hu hj)
     rw [hLineEq hy']
     exact ht
   · intro g i v j h0 hi hu hj hg

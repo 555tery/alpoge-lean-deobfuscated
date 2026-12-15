@@ -11,7 +11,8 @@ public import P.Consequences.I.IntegralPointAndThueBoundStatements
 noncomputable section
 namespace ArithmeticResults.Integral
 open NumberField Height Module Polynomial ArithmeticCore.V StatementData ArithmeticResults.Curves2
-theorem scaled_log_inequality_rearrange {r r' : ℕ} {L u₀ secondVolume v₀ v₁ v₂ lm hNe3 : ℝ} (hr' : 1 ≤ r') (hrPrimeLower : 2 * r * v₁ ≤ r')
+theorem scaled_log_inequality_rearrange {r r' : ℕ} {L u₀ secondVolume v₀ v₁ v₂ lm hNe3 : ℝ} (hr' : 1 ≤ r')
+    (hrPrimeLower : 2 * r * v₁ ≤ r')
     (hv₂ : 0 ≤ v₂) (hlm : 0 ≤ lm) (hlH : 0 ≤ hNe3)
     (h : r' * L ≤ 2 * r' * (u₀ + secondVolume * hNe3) + 2 * (v₀ + v₁ * lm + v₂ * hNe3)) :
     r * L ≤ 2 * r * (u₀ + |v₀|) + lm + 2 * r * (secondVolume + v₂) * hNe3 := by

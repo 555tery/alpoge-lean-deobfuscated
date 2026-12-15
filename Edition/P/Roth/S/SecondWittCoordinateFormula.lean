@@ -85,7 +85,8 @@ theorem C_mul_frobenius_difference_quotient (p : ℕ) [Fact p.Prime] (Φ : MvPol
   rw [C_mul_monomial, Int.mul_ediv_cancel' (prime_dvd_expand_sub_pow_coeff p Φ m)]
 
 theorem lo_map_int_eq_aeval (p : ℕ) [Fact p.Prime] (g : MvPolynomial (Fin 2) ℤ) :
-    lo p (map (Int.castRingHom (ResidueFieldClosure p)) g) = aeval (fun i => (X (depthTwoCoordIdx i 0) : CoordPolynomial (ResidueFieldClosure p) binaryDepthTwo)) g := by
+    lo p (map (Int.castRingHom (ResidueFieldClosure p)) g) = aeval (fun i => (X (depthTwoCoordIdx i 0) :
+        CoordPolynomial (ResidueFieldClosure p) binaryDepthTwo)) g := by
   induction g using MvPolynomial.induction_on
   · rename_i c
     simp [lo]
@@ -104,11 +105,13 @@ theorem ghost_component_one_eq (p : ℕ) [Fact p.Prime] {A : Type*} [CommRing A]
   simp [WittVector.ghostComponent_apply, aeval_wittPolynomial, Finset.sum_range_succ] <;> ring
 
 theorem witt_variables_first_two_coeffs (p : ℕ) [Fact p.Prime] {K : Type} [CommRing K] (i : Fin 2) :
-    (wittVariables p binaryDepthTwo K i).coeff 0 = X (depthTwoCoordIdx i 0) ∧ (wittVariables p binaryDepthTwo K i).coeff 1 = X (depthTwoCoordIdx i 1) := by
+    (wittVariables p binaryDepthTwo K i).coeff 0 = X (depthTwoCoordIdx i 0) ∧
+        (wittVariables p binaryDepthTwo K i).coeff 1 = X (depthTwoCoordIdx i 1) := by
   constructor <;> simp [wittVariables, depthTwoCoordIdx, binaryDepthTwo]
 
 theorem map_ev_wittVariables (p : ℕ) [Fact p.Prime] {K L : Type} [CommRing K] [CommRing L] (φ : K →+* L) (i : Fin 2) :
-    WittVector.map (map φ : CoordPolynomial K binaryDepthTwo →+* CoordPolynomial L binaryDepthTwo) (wittVariables p binaryDepthTwo K i) = wittVariables p binaryDepthTwo L i := by
+    WittVector.map (map φ : CoordPolynomial K binaryDepthTwo →+* CoordPolynomial L binaryDepthTwo)
+        (wittVariables p binaryDepthTwo K i) = wittVariables p binaryDepthTwo L i := by
   ext j : 1
   rw [WittVector.map_coeff]
   simp only [wittVariables, WittVector.coeff_mk]
@@ -119,39 +122,50 @@ theorem map_ev_wittVariables (p : ℕ) [Fact p.Prime] {K L : Type} [CommRing K] 
 theorem witt_lift_coeff_one_eq (p : ℕ) [hp : Fact p.Prime] (Φ : MvPolynomial (Fin 2) ℤ) :
     (wittLiftOfForm p Φ).coeff 1 = lo p (pderiv 0 (reducePolynomial p Φ)) ^ p * X (depthTwoCoordIdx 0 1) +
       lo p (pderiv 1 (reducePolynomial p Φ)) ^ p * X (depthTwoCoordIdx 1 1) + lo p (reducedFrobeniusQuotient p Φ) := by
-  have huni : (fun i => WittVector.map (map (Int.castRingHom (ResidueFieldClosure p)) : CoordPolynomial ℤ binaryDepthTwo →+* CoordPolynomial (ResidueFieldClosure p) binaryDepthTwo)
+  have huni : (fun i => WittVector.map (map (Int.castRingHom (ResidueFieldClosure p)) :
+      CoordPolynomial ℤ binaryDepthTwo →+* CoordPolynomial (ResidueFieldClosure p) binaryDepthTwo)
       (wittVariables p binaryDepthTwo ℤ i)) = wittVariables p binaryDepthTwo (ResidueFieldClosure p) := by
     funext i
     exact map_ev_wittVariables p _ i
-  rw [show wittLiftOfForm p Φ = aeval (wittVariables p binaryDepthTwo (ResidueFieldClosure p)) Φ from rfl, ← huni, ← map_aeval_int11 (WittVector.map (map (Int.castRingHom (ResidueFieldClosure p)) : CoordPolynomial ℤ binaryDepthTwo →+* CoordPolynomial (ResidueFieldClosure p) binaryDepthTwo))
+  rw [show wittLiftOfForm p Φ = aeval (wittVariables p binaryDepthTwo (ResidueFieldClosure p)) Φ from rfl,
+      ← huni, ← map_aeval_int11 (WittVector.map (map (Int.castRingHom (ResidueFieldClosure p)) :
+      CoordPolynomial ℤ binaryDepthTwo →+* CoordPolynomial (ResidueFieldClosure p) binaryDepthTwo))
     (wittVariables p binaryDepthTwo ℤ) Φ, WittVector.map_coeff]
-  have hg0 : (aeval (wittVariables p binaryDepthTwo ℤ) Φ).coeff 0 = aeval (fun i => (X (depthTwoCoordIdx i 0) : CoordPolynomial ℤ binaryDepthTwo)) Φ := by
+  have hg0 : (aeval (wittVariables p binaryDepthTwo ℤ) Φ).coeff 0 = aeval (fun i => (X (depthTwoCoordIdx i 0) :
+      CoordPolynomial ℤ binaryDepthTwo)) Φ := by
     rw [← ghost_component_zero_eq_coeff p, map_aeval_int11]
     simp only [ghost_component_zero_eq_coeff, (witt_variables_first_two_coeffs p _).1]
-  have hg1 : (aeval (wittVariables p binaryDepthTwo ℤ) Φ).coeff 0 ^ p + (p : CoordPolynomial ℤ binaryDepthTwo) * (aeval (wittVariables p binaryDepthTwo ℤ) Φ).coeff 1 =
-      aeval ((fun i => (X (depthTwoCoordIdx i 0) : CoordPolynomial ℤ binaryDepthTwo) ^ p) + (p : CoordPolynomial ℤ binaryDepthTwo) • fun i => X (depthTwoCoordIdx i 1)) Φ := by
+  have hg1 : (aeval (wittVariables p binaryDepthTwo ℤ) Φ).coeff 0 ^ p + (p : CoordPolynomial ℤ binaryDepthTwo) *
+      (aeval (wittVariables p binaryDepthTwo ℤ) Φ).coeff 1 =
+      aeval ((fun i => (X (depthTwoCoordIdx i 0) : CoordPolynomial ℤ binaryDepthTwo) ^ p) + (p :
+          CoordPolynomial ℤ binaryDepthTwo) • fun i => X (depthTwoCoordIdx i 1)) Φ := by
     rw [← ghost_component_one_eq p, map_aeval_int11]
     refine congrArg (fun F => aeval F Φ) ?_
     funext i
     simp only [ghost_component_one_eq, (witt_variables_first_two_coeffs p _).1, (witt_variables_first_two_coeffs p _).2, Pi.add_apply,
       Pi.smul_apply, smul_eq_mul]
   rw [hg0] at hg1
-  obtain ⟨r, hr⟩ := sq_dvd_aeval_taylor_remainder (fun i => (X (depthTwoCoordIdx i 0) : CoordPolynomial ℤ binaryDepthTwo) ^ p) (fun i => X (depthTwoCoordIdx i 1))
+  obtain ⟨r, hr⟩ := sq_dvd_aeval_taylor_remainder (fun i => (X (depthTwoCoordIdx i 0) :
+      CoordPolynomial ℤ binaryDepthTwo) ^ p) (fun i => X (depthTwoCoordIdx i 1))
     (p : CoordPolynomial ℤ binaryDepthTwo) Φ
   have hExp := aeval_expand_eq_aeval_pow p (fun i => (X (depthTwoCoordIdx i 0) : CoordPolynomial ℤ binaryDepthTwo)) Φ
-  have hc := congrArg (aeval (fun i => (X (depthTwoCoordIdx i 0) : CoordPolynomial ℤ binaryDepthTwo))) (C_mul_frobenius_difference_quotient p Φ)
+  have hc := congrArg (aeval (fun i => (X (depthTwoCoordIdx i 0) : CoordPolynomial ℤ binaryDepthTwo)))
+      (C_mul_frobenius_difference_quotient p Φ)
   rw [map_mul, aeval_C, map_sub, map_pow] at hc
   simp only [algebraMap_int_eq, eq_intCast, Int.cast_natCast] at hc
   have hq : (p : CoordPolynomial ℤ binaryDepthTwo) ≠ 0 := Nat.cast_ne_zero.mpr hp.out.ne_zero
-  have key : (aeval (wittVariables p binaryDepthTwo ℤ) Φ).coeff 1 = aeval (fun i => (X (depthTwoCoordIdx i 0) : CoordPolynomial ℤ binaryDepthTwo)) (frobeniusDifferenceQuotient p Φ) +
+  have key : (aeval (wittVariables p binaryDepthTwo ℤ) Φ).coeff 1 = aeval (fun i => (X (depthTwoCoordIdx i 0) :
+      CoordPolynomial ℤ binaryDepthTwo)) (frobeniusDifferenceQuotient p Φ) +
       (X (depthTwoCoordIdx 0 1) * aeval (fun i => (X (depthTwoCoordIdx i 0) : CoordPolynomial ℤ binaryDepthTwo) ^ p) (pderiv 0 Φ) +
-        X (depthTwoCoordIdx 1 1) * aeval (fun i => (X (depthTwoCoordIdx i 0) : CoordPolynomial ℤ binaryDepthTwo) ^ p) (pderiv 1 Φ)) + (p : CoordPolynomial ℤ binaryDepthTwo) * r := by
+        X (depthTwoCoordIdx 1 1) * aeval (fun i => (X (depthTwoCoordIdx i 0) : CoordPolynomial ℤ binaryDepthTwo) ^ p)
+            (pderiv 1 Φ)) + (p : CoordPolynomial ℤ binaryDepthTwo) * r := by
     refine mul_left_cancel₀ hq ?_
     linear_combination hg1 + hr - hExp - hc
   rw [key]
   simp only [map_add, map_mul, map_natCast, CharP.cast_eq_zero, zero_mul, add_zero, map_aeval_int11,
     map_X, map_pow]
-  rw [reducedFrobeniusQuotient, lo_map_int_eq_aeval, reducePolynomial, pderiv_map, pderiv_map, lo_map_int_eq_aeval, lo_map_int_eq_aeval, aeval_pow_p_eq_aeval_frobenius p,
+  rw [reducedFrobeniusQuotient, lo_map_int_eq_aeval, reducePolynomial, pderiv_map, pderiv_map, lo_map_int_eq_aeval,
+      lo_map_int_eq_aeval, aeval_pow_p_eq_aeval_frobenius p,
     aeval_pow_p_eq_aeval_frobenius p]
   ring
 

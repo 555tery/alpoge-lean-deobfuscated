@@ -30,7 +30,7 @@ structure _root_.ArithmeticCore.Scales.GridApproximation (d : DegreeTheory A) (C
   red : ForMostGoodPrimes (s.invLambdaPow 16) fun p : PowerOfTwoConstraints C₀ s.J =>
     dist (A.restrictValue p.1 z₀) (A.restrictValue p.1 y ⊞₂ upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam • A.restrictValue p.1 G) ≤ 3 * s.invLambdaPow 16
 theorem _root_.ArithmeticCore.Scales.exists_grid_approximation2 (hA : DegreeEstimates d C) (h₀ : 10 ≤ C₀) (c : ℕ)
-    [ArithmeticCore.Scales.Control (C : ℝ)] (hOffNe : c + 2 ≤ ArithmeticCore.Scales.logT.be) : ∃ C₁ : ℕ, C₁ = c + 52 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (y G : A.M.F) (R D : ℝ),
+    [ArithmeticCore.Scales.Control (C : ℝ)] (hBeLower2 : c + 2 ≤ ArithmeticCore.Scales.logT.be) : ∃ C₁ : ℕ, C₁ = c + 52 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (y G : A.M.F) (R D : ℝ),
     IsRat d y R D → IsRat d G ((ArithmeticCore.Scales.encoding_of_combined_input s) + 1) (s.lam ^ c) → R ≤ s.lam ^ 3 → D ≤ s.J →
     ∃ r z₀, ArithmeticCore.Scales.GridApproximation d C₀ s y G R (D + s.lam ^ C₁) r z₀) := by
   obtain ⟨C', hCMem, box⟩ := ArithmeticCore.Scales.exists_rat_approx_add_reduction hA h₀ 16 (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
@@ -43,7 +43,7 @@ theorem _root_.ArithmeticCore.Scales.exists_grid_approximation2 (hA : DegreeEsti
     ArithmeticCore.Scales.eventually_le_J 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scales.eventually_invPowers_pos_antitone]
     with s box ht hl hRange2 hIndexJ hJ₁ anti y G R D hy hG hR hD
-  clear hOffNe hCMem
+  clear hBeLower2 hCMem
   have l₁ : 1 ≤ s.lam := by linarith
   have ϱ := ArithmeticCore.Scales.upperScaleNN_le_two_mul (zero_le_one.trans l₁) (by linarith)
   have hLamMono : ∀ {a b : ℕ}, a ≤ b → s.lam ^ a ≤ s.lam ^ b := fun h => pow_le_pow_right₀ l₁ h

@@ -18,7 +18,7 @@ def boundedTraceSpan (τ : R →+ ℤ) (s : ℕ) : Submodule ℤ R := Submodule.
 private theorem bounded_trace_span_mono : Monotone (boundedTraceSpan τ) :=
   fun _ _ h => Submodule.span_mono fun _ hy => le_trans (α := ℤ) hy (Nat.cast_le.2 h)
 
-theorem IsPositiveSubmultiplicativeTrace.mul_mem_endomorphisms (hτ : IsPositiveSubmultiplicativeTrace τ) {s : ℕ} {x y : R} (hx : x ∈ boundedTraceSpan τ s)
+theorem IsPositiveSubmultiplicativeTrace.mul_mem_boundedTraceSpan_sq (hτ : IsPositiveSubmultiplicativeTrace τ) {s : ℕ} {x y : R} (hx : x ∈ boundedTraceSpan τ s)
     (hy : y ∈ boundedTraceSpan τ s) :
     x * y ∈ boundedTraceSpan τ (s ^ 2) := by
   have := Submodule.mul_mem_mul hx hy
@@ -40,11 +40,11 @@ theorem IsPositiveSubmultiplicativeTrace.star_mem_bounded_trace_span (hτ : IsPo
   | add y z _ _ hy hz => simpa using add_mem hy hz
   | smul a y _ hy => simpa only [star_zsmul] using Submodule.smul_mem _ a hy
 
-def IsPositiveSubmultiplicativeTrace.saturatedIdeal (hτ : IsPositiveSubmultiplicativeTrace τ) {s n : ℕ} (h1 : τ 1 ≤ s) (hn : n ≠ 0)
+def IsPositiveSubmultiplicativeTrace.boundedSpanSubalgebra (hτ : IsPositiveSubmultiplicativeTrace τ) {s n : ℕ} (h1 : τ 1 ≤ s) (hn : n ≠ 0)
     (h : ∀ x ∈ boundedTraceSpan τ (s ^ 2), n • x ∈ boundedTraceSpan τ s) : StarSubalgebra ℤ R where
   carrier := {x | ∃ m : ℕ, m ≠ 0 ∧ m • x ∈ boundedTraceSpan τ s}
   mul_mem' := fun ⟨a, ha, hx⟩ ⟨b, hb, hy⟩ => ⟨n * (a * b), by positivity, by
-    simpa only [smul_mul_smul_comm, smul_smul] using h _ (hτ.mul_mem_endomorphisms hx hy)⟩
+    simpa only [smul_mul_smul_comm, smul_smul] using h _ (hτ.mul_mem_boundedTraceSpan_sq hx hy)⟩
   add_mem' := fun ⟨a, ha, hx⟩ ⟨b, hb, hy⟩ => ⟨a * b, by positivity, by
     simpa only [smul_add, smul_smul, mul_comm b] using add_mem (nsmul_mem hx b) (nsmul_mem hy a)⟩
   algebraMap_mem' r := ⟨1, one_ne_zero, by
@@ -102,9 +102,9 @@ theorem mem_of_saturated_and_divisible {S : Submodule ℤ M} (hS : ∀ n : ℕ, 
 
 end
 
-theorem GoodReductionFinitenessBound.exists_smul_mem_of_finiteIndex [Module.Free ℤ R] [Module.Finite ℤ R] (hτ : IsPositiveSubmultiplicativeTrace τ)
+theorem HasEquivalentPair.exists_nsmul_mem_closure_of_small_trace [Module.Free ℤ R] [Module.Finite ℤ R] (hτ : IsPositiveSubmultiplicativeTrace τ)
     (h1 : τ 1 ≤ N)
-    (hr : finrank ℤ R ≤ N ^ 2) (h : GoodReductionFinitenessBound R (Fin 4) N) (x : R) :
+    (hr : finrank ℤ R ≤ N ^ 2) (h : HasEquivalentPair R (Fin 4) N) (x : R) :
     ∃ n : ℕ, n ≠ 0 ∧ n • x ∈ AddSubgroup.closure {y | τ (star y * y) ≤ traceGenerationBound N} := by
   have : IsAddTorsionFree R := .of_isTorsionFree ℤ R
   set t := Nat.fermatNumber (N + 1) ^ 2 * (N + 1) with ht
@@ -114,7 +114,7 @@ theorem GoodReductionFinitenessBound.exists_smul_mem_of_finiteIndex [Module.Free
     Nat.pow_le_pow_right (by omega) (Nat.pow_le_pow_right two_pos hk)
   obtain ⟨k, hk, n, hn, hs⟩ := exists_smul_le_of_monotone ((bounded_trace_span_mono (τ := τ)).comp mono)
   have hStrictAtK : t ≤ t ^ 2 ^ k := Nat.le_self_pow (by positivity) t
-  let S := hτ.saturatedIdeal (s := t ^ 2 ^ k) (h1.trans (Nat.cast_le.2 (by omega))) hn (by
+  let S := hτ.boundedSpanSubalgebra (s := t ^ 2 ^ k) (h1.trans (Nat.cast_le.2 (by omega))) hn (by
     rw [← pow_mul, ← pow_succ]
     exact hs)
   have sat : ∀ d : ℕ, d ≠ 0 → ∀ x, d • x ∈ S → x ∈ S := fun d hd x ⟨m, hm, hx⟩ =>
@@ -122,13 +122,13 @@ theorem GoodReductionFinitenessBound.exists_smul_mem_of_finiteIndex [Module.Free
   obtain ⟨m, hm, hx⟩ : x ∈ S :=
     mem_of_saturated_and_divisible (S := Subalgebra.toSubmodule S.toSubalgebra) sat
     (fun α => by
-      obtain ⟨a, a', ha, u, hu⟩ := (h.equiv_reindex (finSumFinEquiv (m := 2) (n := 2))).exists_graph_congruence_similitude
+      obtain ⟨a, a', ha, u, hu⟩ := (h.of_equiv4 (finSumFinEquiv (m := 2) (n := 2))).exists_graph_congruence_similitude
         (d := fun k => Nat.fermatNumber (k + 1)) (b := fun k => 2 ^ (2 ^ (k : ℕ) - 1)) (fun k => by
           have := Nat.two_pow_pos k
           rw [Nat.fermatNumber, ← pow_mul, show 4 = 2 ^ 2 from rfl, ← pow_add]
           congr 2
           omega) (σ := !![0, α; -star α, 0]) (by ext i j; fin_cases i <;> fin_cases j <;> simp)
-      refine ⟨_, hF (a + 1), hu.exists_sub_smul_mem_of_covBy hτ S (sat _ (ne_zero_of_lt (hF _)))
+      refine ⟨_, hF (a + 1), hu.exists_entry_sub_smul_mem hτ S (sat _ (ne_zero_of_lt (hF _)))
         (ne_zero_of_lt (hF _))
         (ne_zero_of_lt (hF _)) (Nat.coprime_fermatNumber_fermatNumber fun h => ha (Fin.ext (by
           omega)))
@@ -147,7 +147,7 @@ theorem GoodReductionFinitenessBound.exists_smul_mem_of_finiteIndex [Module.Free
 
 end EndomorphismBounds
 
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix EndomorphismBounds
 
@@ -156,25 +156,25 @@ variable {κ : Type} [Fintype κ] [DecidableEq κ] {j : Matrix κ κ ℝ} {E : M
 section
 variable {ι S : Type} [Fintype ι] [DecidableEq ι] [CommRing S]
 
-private def flattenEquiv (M : Matrix ι ι (Matrix κ κ S)) : Matrix (κ × ι) (κ × ι) S :=
+private def flattenBlockMatrix (M : Matrix ι ι (Matrix κ κ S)) : Matrix (κ × ι) (κ × ι) S :=
   of fun p q => M p.2 q.2 p.1 q.1
 
 omit [DecidableEq κ] [DecidableEq ι] in
 private theorem flatten_mul2 (M M' : Matrix ι ι (Matrix κ κ S)) :
-    flattenEquiv (M * M') = flattenEquiv M * flattenEquiv M' := by
+    flattenBlockMatrix (M * M') = flattenBlockMatrix M * flattenBlockMatrix M' := by
   ext p q
-  simp [flattenEquiv, mul_apply, Fintype.sum_prod_type_right, Matrix.sum_apply]
+  simp [flattenBlockMatrix, mul_apply, Fintype.sum_prod_type_right, Matrix.sum_apply]
 
 omit [Fintype κ] [DecidableEq κ] [Fintype ι] [DecidableEq ι] [CommRing S] in
-private theorem flatten_bijective : Function.Bijective (flattenEquiv : Matrix ι ι (Matrix κ κ S) → _) :=
+private theorem flatten_bijective : Function.Bijective (flattenBlockMatrix : Matrix ι ι (Matrix κ κ S) → _) :=
   ⟨fun _ _ e => by ext i k a b; exact congrFun₂ e (a, i) (b, k),
     fun T => ⟨of fun i k => of fun a b => T (a, i) (b, k), rfl⟩⟩
 
 omit [Fintype κ] [DecidableEq κ] [Fintype ι] in
 private theorem flatten_diagonal_eq_block_diagonal (A : Matrix κ κ S) :
-    flattenEquiv (diagonal fun _ : ι => A) = blockDiagonal fun _ => A := by
+    flattenBlockMatrix (diagonal fun _ : ι => A) = blockDiagonal fun _ => A := by
   ext p q
-  simp only [flattenEquiv, of_apply, diagonal_apply, blockDiagonal_apply]
+  simp only [flattenBlockMatrix, of_apply, diagonal_apply, blockDiagonal_apply]
   split_ifs <;> rfl
 
 private theorem mem_endomorphisms_iff_commute {T : Matrix κ κ ℤ} :
@@ -184,8 +184,8 @@ private theorem mem_endomorphisms_iff_commute {T : Matrix κ κ ℤ} :
   rfl
 
 private theorem flatten_mem_endomorphisms_iff {M : Matrix ι ι (Matrix κ κ ℤ)} :
-    flattenEquiv M ∈ endomorphismRing (blockDiagonal fun _ : ι => j) ↔ ∀ i k, M i k ∈ endomorphismRing j := by
-  have e : (flattenEquiv M).map ((↑) : ℤ → ℝ) = flattenEquiv (M.map fun A => A.map (↑)) := rfl
+    flattenBlockMatrix M ∈ endomorphismRing (blockDiagonal fun _ : ι => j) ↔ ∀ i k, M i k ∈ endomorphismRing j := by
+  have e : (flattenBlockMatrix M).map ((↑) : ℤ → ℝ) = flattenBlockMatrix (M.map fun A => A.map (↑)) := rfl
   rw [mem_endomorphisms_iff_commute, e, ← flatten_diagonal_eq_block_diagonal, ← flatten_mul2, ← flatten_mul2, flatten_bijective.1.eq_iff,
     ← ext_iff]
   simp only [diagonal_mul, mul_diagonal, map_apply, mem_endomorphisms_iff_commute]
@@ -202,7 +202,7 @@ private theorem pos_def_block_diagonal {P : Matrix κ κ ℝ} (h : P.PosDef) :
   exact Finset.sum_pos' (fun _ _ => h.posSemidef.dotProduct_mulVec_nonneg _)
     ⟨p.2, Finset.mem_univ _, h.dotProduct_mulVec_pos (Function.ne_iff.2 ⟨p.1, hp⟩)⟩
 
-private theorem IsPrincipalPolarization.power2 (h : IsPrincipalPolarization j E) :
+private theorem IsPrincipalPolarization.blockDiagonal4 (h : IsPrincipalPolarization j E) :
     IsPrincipalPolarization (blockDiagonal fun _ : ι => j) (blockDiagonal fun _ : ι => E) where
   square := by
     rw [← blockDiagonal_mul, ← blockDiagonal_one, ← blockDiagonal_neg]
@@ -215,13 +215,13 @@ private theorem IsPrincipalPolarization.power2 (h : IsPrincipalPolarization j E)
   positive := by
     rw [blockDiagonal_transpose, blockDiagonal_map _ _ Int.cast_zero, ← blockDiagonal_mul]
     exact pos_def_block_diagonal h.positive
-  hDetUnit := by
+  detIsUnit := by
     rw [det_blockDiagonal]
-    exact IsUnit.prod_univ_iff.2 fun _ => h.hDetUnit
+    exact IsUnit.prod_univ_iff.2 fun _ => h.detIsUnit
 
 end
 
-private theorem IsPrincipalPolarization.of_scalar (h : IsPrincipalPolarization j E) {F Γ : Matrix κ κ ℤ} {d : ℕ} (hd : d ≠ 0)
+private theorem IsPrincipalPolarization.of_scaled_congruence (h : IsPrincipalPolarization j E) {F Γ : Matrix κ κ ℤ} {d : ℕ} (hd : d ≠ 0)
     (hΓ : Γ ∈ endomorphismRing j) (hF : IsUnit F.det) (alt : Fᵀ = -F) (e : d • F = Γᵀ * E * Γ) :
       IsPrincipalPolarization j F := by
   refine ⟨h.square, alt, ?_, hF⟩
@@ -248,11 +248,11 @@ theorem FinitelyManyPolarizations.hermitian_finiteness_bound {ι : Type} [Fintyp
     [StarRing (endomorphismRing j)]
     (hs : ∀ x : endomorphismRing j, E * (star x).1 = x.1ᵀ * E) (hN : FinitelyManyPolarizations (blockDiagonal fun _ : ι =>
       j) N) :
-    GoodReductionFinitenessBound (endomorphismRing j) ι N := by
+    HasEquivalentPair (endomorphismRing j) ι N := by
   intro q hq
   let Ψ : Matrix ι ι (endomorphismRing j) → Matrix (κ × ι) (κ × ι) ℤ :=
-    fun x => flattenEquiv (x.map (endomorphismRing j).subtype)
-  have hP : IsPrincipalPolarization (blockDiagonal fun _ : ι => j) (blockDiagonal fun _ : ι => E) := h.power2
+    fun x => flattenBlockMatrix (x.map (endomorphismRing j).subtype)
+  have hP : IsPrincipalPolarization (blockDiagonal fun _ : ι => j) (blockDiagonal fun _ : ι => E) := h.blockDiagonal4
   set D : Matrix (κ × ι) (κ × ι) ℤ := blockDiagonal fun _ : ι => E with hD
   have hmul : ∀ x y, Ψ (x * y) = Ψ x * Ψ y :=
     fun x y => by simp only [Ψ, Matrix.map_mul, flatten_mul2]
@@ -262,7 +262,7 @@ theorem FinitelyManyPolarizations.hermitian_finiteness_bound {ι : Type} [Fintyp
   have hmem : ∀ x, Ψ x ∈ endomorphismRing (blockDiagonal fun _ : ι => j) :=
     fun x => flatten_mem_endomorphisms_iff.2 fun i k => (x i k).2
   have hStarEq : ∀ x, D * Ψ xᴴ = (Ψ x)ᵀ * D := fun x => by
-    have e : (Ψ x)ᵀ = flattenEquiv (of fun i k => (x k i).1ᵀ) := rfl
+    have e : (Ψ x)ᵀ = flattenBlockMatrix (of fun i k => (x k i).1ᵀ) := rfl
     rw [e, hD, ← flatten_diagonal_eq_block_diagonal, ← flatten_mul2, ← flatten_mul2]
     congr 1
     ext1 i k
@@ -271,9 +271,9 @@ theorem FinitelyManyPolarizations.hermitian_finiteness_bound {ι : Type} [Fintyp
   obtain ⟨a, b, hab, U, hU, e⟩ := hN (fun k => D * Ψ (q k)) fun k => by
     obtain ⟨hu, hh, d, γ, hd, e⟩ := hq k
     obtain ⟨y, hy⟩ := hu.exists_right_inv
-    refine hP.of_scalar hd (hmem γ) ?_ ?_ ?_
+    refine hP.of_scaled_congruence hd (hmem γ) ?_ ?_ ?_
     · rw [det_mul]
-      refine hP.hDetUnit.mul (IsUnit.of_mul_eq_one (Ψ y).det ?_)
+      refine hP.detIsUnit.mul (IsUnit.of_mul_eq_one (Ψ y).det ?_)
       rw [← det_mul, ← hmul, hy, hBase4, det_one]
     · rw [transpose_mul, hP.alternating, Matrix.mul_neg, ← hStarEq, hh]
     · rw [← hStarEq, mul_assoc, ← hmul, ← e, ← mul_smul_comm]
@@ -281,13 +281,13 @@ theorem FinitelyManyPolarizations.hermitian_finiteness_bound {ι : Type} [Fintyp
   obtain ⟨M, rfl⟩ := flatten_bijective.2 U
   let u : Matrix ι ι (endomorphismRing j) := of fun i k => ⟨M i k, flatten_mem_endomorphisms_iff.1 hU i k⟩
   refine ⟨a, b, hab, u, ?_⟩
-  rw [show flattenEquiv M = Ψ u from rfl, ← mul_assoc, ← hStarEq, mul_assoc, mul_assoc, ← hmul, ← hmul,
-    ((isUnit_iff_isUnit_det D).2 hP.hDetUnit).mul_right_inj, ← mul_assoc] at e
+  rw [show flattenBlockMatrix M = Ψ u from rfl, ← mul_assoc, ← hStarEq, mul_assoc, mul_assoc, ← hmul, ← hmul,
+    ((isUnit_iff_isUnit_det D).2 hP.detIsUnit).mul_right_inj, ← mul_assoc] at e
   exact map_injective Subtype.val_injective (flatten_bijective.1 e)
 
-end PeriodLatticeRealization
+end Reduction24
 
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix EndomorphismBounds
 
@@ -298,11 +298,11 @@ private theorem mem_endomorphisms_iff_mul_eq {x : Matrix κ κ ℤ} :
   simp [endomorphismRing, Subring.mem_centralizer_iff]
 
 omit [DecidableEq κ] in
-private theorem map_zmod_SL2_mul (x y : Matrix κ κ ℤ) :
+private theorem map_intCast_mul6 (x y : Matrix κ κ ℤ) :
     (x * y).map ((↑) : ℤ → ℝ) = x.map (↑) * y.map (↑) :=
   Matrix.map_mul (f := Int.castRingHom ℝ)
 
-private theorem IsPrincipalPolarization.fiberPerm (h : IsPrincipalPolarization j E) :
+private theorem IsPrincipalPolarization.transpose_mul_eq_neg_mul (h : IsPrincipalPolarization j E) :
     jᵀ * E.map ((↑) : ℤ → ℝ) = -(E.map ((↑) : ℤ → ℝ) * j) := by
   have h1 : (jᵀ * E.map ((↑) : ℤ → ℝ))ᵀ = jᵀ * E.map ((↑) : ℤ → ℝ) := by
     rw [← conjTranspose_eq_transpose_of_trivial]
@@ -316,17 +316,17 @@ private theorem IsPrincipalPolarization.fiberPerm (h : IsPrincipalPolarization j
 omit [DecidableEq κ] in
 private theorem cast_adjoint_identity {x s : Matrix κ κ ℤ} (hs : E * s = xᵀ * E) :
     E.map ((↑) : ℤ → ℝ) * s.map (↑) = (x.map ((↑) : ℤ → ℝ))ᵀ * E.map (↑) := by
-  rw [← map_zmod_SL2_mul, hs, map_zmod_SL2_mul, transpose_map]
+  rw [← map_intCast_mul6, hs, map_intCast_mul6, transpose_map]
 
 private theorem IsPrincipalPolarization.exists_adjoint_endomorphism (h : IsPrincipalPolarization j E) (x : endomorphismRing j) :
     ∃ s : endomorphismRing j, E * s.1 = x.1ᵀ * E := by
-  have hs : E * (E⁻¹ * (x.1ᵀ * E)) = x.1ᵀ * E := mul_nonsing_inv_cancel_left _ _ h.hDetUnit
+  have hs : E * (E⁻¹ * (x.1ᵀ * E)) = x.1ᵀ * E := mul_nonsing_inv_cancel_left _ _ h.detIsUnit
   refine ⟨⟨_, mem_endomorphisms_iff_mul_eq.2 ?_⟩, hs⟩
   have hE : IsUnit (E.map ((↑) : ℤ → ℝ)) :=
-    ((isUnit_iff_isUnit_det E).2 h.hDetUnit).map (Int.castRingHom ℝ).mapMatrix
+    ((isUnit_iff_isUnit_det E).2 h.detIsUnit).map (Int.castRingHom ℝ).mapMatrix
   have h1 := cast_adjoint_identity hs
   have h2 := congrArg transpose (mem_endomorphisms_iff_mul_eq.1 x.2)
-  have h3 : E.map ((↑) : ℤ → ℝ) * j = -(jᵀ * E.map (↑)) := by rw [h.fiberPerm, neg_neg]
+  have h3 : E.map ((↑) : ℤ → ℝ) * j = -(jᵀ * E.map (↑)) := by rw [h.transpose_mul_eq_neg_mul, neg_neg]
   rw [transpose_mul, transpose_mul] at h2
   refine hE.mul_left_cancel ?_
   generalize (E⁻¹ * (x.1ᵀ * E)).map ((↑) : ℤ → ℝ) = S at h1 ⊢
@@ -336,7 +336,7 @@ private theorem IsPrincipalPolarization.exists_adjoint_endomorphism (h : IsPrinc
 
 theorem IsPrincipalPolarization.exists_adjoint_star_ring (h : IsPrincipalPolarization j E) :
     ∃ _ : StarRing (endomorphismRing j), ∀ x : endomorphismRing j, E * (star x).1 = x.1ᵀ * E := by
-  have hE : IsUnit E := (isUnit_iff_isUnit_det E).2 h.hDetUnit
+  have hE : IsUnit E := (isUnit_iff_isUnit_det E).2 h.detIsUnit
   choose s hs using h.exists_adjoint_endomorphism
   have ext : ∀ x y : endomorphismRing j, E * x.1 = E * y.1 → x = y :=
     fun x y e => Subtype.ext (hE.mul_left_cancel e)
@@ -369,7 +369,7 @@ private theorem trace_gram_mul_le (A B : Matrix κ κ ℝ) :
   exact Finset.sum_le_sum fun a _ => Finset.sum_mul_sq_le_sq_mul_sq _ _ _
 
 open scoped MatrixOrder in
-private theorem IsPrincipalPolarization.exists_nearby_uniform_residue (h : IsPrincipalPolarization j E) [StarRing (endomorphismRing j)]
+private theorem IsPrincipalPolarization.exists_injective_positive_trace (h : IsPrincipalPolarization j E) [StarRing (endomorphismRing j)]
     (hs : ∀ x : endomorphismRing j, E * (star x).1 = x.1ᵀ * E) :
     ∃ φ : endomorphismRing j →+* Matrix κ κ ℝ, Function.Injective φ ∧
       ∀ x, (((star x * x).1.trace : ℤ) : ℝ) = ((φ x)ᵀ * φ x).trace := by
@@ -386,7 +386,7 @@ private theorem IsPrincipalPolarization.exists_nearby_uniform_residue (h : IsPri
   have hStarEq : ∀ x, φ (star x) = (φ x)ᵀ := fun x => by
     have h1 : C.1ᵀ * C.1 * (star x).1.map ((↑) : ℤ → ℝ) = (x.1.map ((↑) : ℤ → ℝ))ᵀ *
       (C.1ᵀ * C.1) := by
-      rw [← hC, h.fiberPerm, Matrix.neg_mul, Matrix.mul_assoc, mem_endomorphisms_iff_mul_eq.1 (star x).2,
+      rw [← hC, h.transpose_mul_eq_neg_mul, Matrix.neg_mul, Matrix.mul_assoc, mem_endomorphisms_iff_mul_eq.1 (star x).2,
         ← Matrix.mul_assoc,
         cast_adjoint_identity (hs x), Matrix.mul_neg, Matrix.mul_assoc]
     have h2 : (C⁻¹).1ᵀ * C.1ᵀ = 1 := by rw [← transpose_mul, Units.mul_inv, transpose_one]
@@ -401,7 +401,7 @@ private theorem IsPrincipalPolarization.exists_nearby_uniform_residue (h : IsPri
 theorem IsPrincipalPolarization.is_positive_submultiplicative_trace (h : IsPrincipalPolarization j E) [StarRing (endomorphismRing j)]
     (hs : ∀ x : endomorphismRing j, E * (star x).1 = x.1ᵀ * E) :
     IsPositiveSubmultiplicativeTrace ((traceAddMonoidHom κ ℤ).comp (endomorphismRing j).subtype.toAddMonoidHom) := by
-  obtain ⟨φ, hφ, hτ⟩ := h.exists_nearby_uniform_residue hs
+  obtain ⟨φ, hφ, hτ⟩ := h.exists_injective_positive_trace hs
   refine ⟨fun x y => trace_mul_comm x.1 y.1, fun x hx => ?_, fun x y => ?_⟩
   · have h0 : φ x ≠ 0 := fun e => hx (hφ (e.trans (map_zero φ).symm))
     have h1 : 0 ≤ ((φ x)ᵀ * φ x).trace := by
@@ -416,4 +416,4 @@ theorem IsPrincipalPolarization.is_positive_submultiplicative_trace (h : IsPrinc
     rw [← map_mul, ← hτ, ← hτ, ← hτ] at h3
     exact_mod_cast h3
 
-end PeriodLatticeRealization
+end Reduction24

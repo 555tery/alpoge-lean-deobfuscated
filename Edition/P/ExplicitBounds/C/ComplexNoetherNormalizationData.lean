@@ -185,14 +185,14 @@ theorem exists_normalization_of_finite_injection {ι R : Type} [CommRing R] [IsD
       exists_primitive_element_rational_rep (A := MvPolynomial (Fin s) ℂ) (R := R)
     obtain ⟨h, rfl⟩ := hπ h
     refine ⟨h, fun x => ?_⟩
-    obtain ⟨D, G, D_one_pos, e⟩ := hh (π x)
-    refine ⟨D, G, D_one_pos, fun z hz => ?_⟩
+    obtain ⟨D, G, hDNeZero7, e⟩ := hh (π x)
+    refine ⟨D, G, hDNeZero7, fun z hz => ?_⟩
     obtain ⟨ψ, h1, h2⟩ := pt z hz
     rw [← h2, ← h1, ← h1, ← Polynomial.hom_eval₂, ← Polynomial.aeval_def, ← e, map_mul]
     rfl
-  · obtain ⟨D, D_one_pos, c, e⟩ := (Algebra.IsAlgebraic.isAlgebraic (R := MvPolynomial (Fin s) ℂ)
+  · obtain ⟨D, hDNeZero7, c, e⟩ := (Algebra.IsAlgebraic.isAlgebraic (R := MvPolynomial (Fin s) ℂ)
       (π x)).exists_nonzero_dvd (mem_nonZeroDivisors_of_ne_zero hx)
-    refine ⟨D, D_one_pos, fun z hz h0 => ?_⟩
+    refine ⟨D, hDNeZero7, fun z hz h0 => ?_⟩
     obtain ⟨ψ, h1, h2⟩ := pt z hz
     rw [← h2, RingHom.comp_apply, e, map_mul, h1, h0, zero_mul]
 

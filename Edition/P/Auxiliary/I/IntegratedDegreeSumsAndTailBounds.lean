@@ -36,10 +36,12 @@ theorem integrable_centered_step_of_finite {f : L → ℝ} (h0 : f ⊥ = 0) {x :
   simp only [Pi.add_apply, top_inf_eq, hc]
   split_ifs <;> ring
 
-theorem integratedDegree_le_of_step_le {f g : L → ℝ} (hAtZero3 : f ⊥ = 0) (hStepAux5 : g ⊥ = 0) {x : Filtration2 L} (hx : (range x.step).Finite)
+theorem integratedDegree_le_of_step_le {f g : L → ℝ} (hAtZero3 : f ⊥ = 0) (hStepAux5 : g ⊥ = 0) {x :
+    Filtration2 L} (hx : (range x.step).Finite)
     (pos : ∀ a > 0, f (x.step a) ≤ g (x.step a)) (neg : ∀ a ≤ 0, f (x.step a) - f ⊤ ≤ g (x.step a) - g ⊤) :
     integratedDegree f x ≤ integratedDegree g x := by
-  rw [integratedDegree_eq_integral_of_int (integrable_centered_step_of_finite hAtZero3 hx), integratedDegree_eq_integral_of_int (integrable_centered_step_of_finite hStepAux5 hx)]
+  rw [integratedDegree_eq_integral_of_int (integrable_centered_step_of_finite hAtZero3 hx),
+      integratedDegree_eq_integral_of_int (integrable_centered_step_of_finite hStepAux5 hx)]
   refine integral_mono (integrable_centered_step_of_finite hAtZero3 hx) (integrable_centered_step_of_finite hStepAux5 hx) fun a => ?_
   dsimp only
   split_ifs with h
@@ -53,7 +55,8 @@ theorem integratedDegree_boolIndicator {f : L → ℝ} (h0 : f ⊥ = 0) (S : L) 
     funext a
     rw [step_indicator]
     by_cases h₀ : a ≤ 0 <;> by_cases h₁ : a ≤ 1 <;> simp [indicator, h₀, h₁, h0, not_le.1, not_lt.2]
-  rw [integratedDegree_eq_integral_of_int (integrable_centered_step_of_finite h0 (finite_range_boolIndicator S)), e, integral_indicator_const _ measurableSet_Ioc]
+  rw [integratedDegree_eq_integral_of_int (integrable_centered_step_of_finite h0 (finite_range_boolIndicator S)),
+      e, integral_indicator_const _ measurableSet_Ioc]
   simp
 
 private theorem step_value_eq_sum_indicators {x : Filtration2 L} {n : ℕ} {β : Fin (n + 1) → ℝ} (hβ : StrictMono β)
@@ -76,7 +79,8 @@ private theorem step_value_eq_sum_indicators {x : Filtration2 L} {n : ℕ} {β :
     congr 1
     exact le_bot_iff.1 (iSup₂_le fun i hi => absurd hi (high i).not_ge)
 
-theorem integratedDegree_eq_sum_of_breakpoints {x : Filtration2 L} {n : ℕ} {β : Fin (n + 1) → ℝ} (hβ : StrictMono β) (top : x.step (β 0) = ⊤)
+theorem integratedDegree_eq_sum_of_breakpoints {x : Filtration2 L} {n : ℕ} {β : Fin (n + 1) →
+    ℝ} (hβ : StrictMono β) (top : x.step (β 0) = ⊤)
     (hx : ∀ a, x.step a = ⨆ i, ⨆ _ : a ≤ β i, x.step (β i)) (fin : (range x.step).Finite) {f : L → ℝ}
     (h0 : f ⊥ = 0) :
     integratedDegree f x = β 0 * f ⊤ + ∑ i : Fin n, (β i.succ - β i.castSucc) * f (x.step (β i.succ)) := by
@@ -93,7 +97,8 @@ theorem integratedDegree_eq_sum_of_breakpoints {x : Filtration2 L} {n : ℕ} {β
       by_cases h₀ : a ≤ 0 <;> simp [indicator, h₀, h, h.not_ge, sub_eq_neg_add]
   rw [integratedDegree_eq_integral_of_int (integrable_centered_step_of_finite h0 fin)]
   simp only [e]
-  have hIndicatorDiffIntegrable : Integrable fun a => (Ioc 0 (β 0)).indicator (fun _ => f ⊤) a - (Ioc (β 0) 0).indicator (fun _ => f ⊤) a :=
+  have hIndicatorDiffIntegrable : Integrable fun a => (Ioc 0 (β 0)).indicator (fun _ =>
+      f ⊤) a - (Ioc (β 0) 0).indicator (fun _ => f ⊤) a :=
     (int _ _ _).sub (int _ _ _)
   rw [integral_add hIndicatorDiffIntegrable (integrable_finsetSum _ fun i _ => int _ _ _),
     integral_sub (int _ _ _) (int _ _ _), integral_finsetSum _ fun i _ => int _ _ _]

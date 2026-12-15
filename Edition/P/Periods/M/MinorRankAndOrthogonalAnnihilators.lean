@@ -10,13 +10,13 @@ import Mathlib.RingTheory.RegularLocalRing.Defs
 import Mathlib.RingTheory.SimpleRing.Principal
 import P.Periods.F.FinitePeriodCertificateTests
 
-namespace PeriodLatticeRealization.PeriodEncodingEnumeration
+namespace Reduction24.PeriodEncodingEnumeration
 
 open Finset Matrix
 
 variable {α β : Type} [Fintype α] [Fintype β]
 
-private theorem exists_independent_torsion_coords {K : Type} [Field K] {A : Matrix α β K} {r : ℕ} (h : A.rank = r) :
+private theorem exists_linearIndependent_rows_of_rank {K : Type} [Field K] {A : Matrix α β K} {r : ℕ} (h : A.rank = r) :
     ∃ i : Fin r → α, LinearIndependent K (A.submatrix i id).row := by
   obtain ⟨κ, a, ha, span, ind⟩ := exists_linearIndependent' K A.row
   have := Fintype.ofInjective a ha
@@ -41,8 +41,8 @@ theorem minor_rank_eq_finrank_row_span {K : Type} [Field K] [DecidableEq K] (A :
       rw [Fintype.card_fin] at this
       exact this.ge.trans (rank_submatrix_le (of A) i j)
     · exact Nat.zero_le _
-  · obtain ⟨i, hi⟩ := exists_independent_torsion_coords (A := of A) rfl
-    obtain ⟨j, hj⟩ := exists_independent_torsion_coords (A := ((of A).submatrix i id)ᵀ)
+  · obtain ⟨i, hi⟩ := exists_linearIndependent_rows_of_rank (A := of A) rfl
+    obtain ⟨j, hj⟩ := exists_linearIndependent_rows_of_rank (A := ((of A).submatrix i id)ᵀ)
       ((rank_transpose _).trans (hi.rank_matrix.trans (Fintype.card_fin _)))
     refine le_sup_of_le (mem_range_succ_iff.2 (of A).rank_le_card_width) (ite_eq_left ⟨i, j, ?_⟩).ge
     rw [← det_transpose]
@@ -68,4 +68,4 @@ theorem mem_span_iff_dot_product_zero {K : Type} [Field K] (v : β → K) (A : �
   · obtain ⟨c, rfl⟩ := (dotProductEquiv K β).surjective φ
     exact h c fun a => (Submodule.mem_dualAnnihilator _).1 hφ _ (Submodule.subset_span ⟨a, rfl⟩)
 
-end PeriodLatticeRealization.PeriodEncodingEnumeration
+end Reduction24.PeriodEncodingEnumeration

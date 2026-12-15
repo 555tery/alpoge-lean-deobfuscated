@@ -1,0 +1,32 @@
+/- Reading edition
+Combines filtration estimates, weight bounds, block matrix transfers and stage coefficient
+bounds to establish the uniform stage chain filtration result.
+-/
+
+import P.Arithmetic.S.StageChainAndShiftEstimateAssembly
+import P.Arithmetic.S.StageFiltrationFromGenerators
+import P.Arithmetic.W.WittWeightBoundRelaxation
+import P.Arithmetic.W.WittShiftEvaluationIdentity
+import P.Arithmetic.S.SegmentBlockCoefficientTransfer
+import P.Arithmetic.W.WittWeightFromSlotDegrees
+import P.Arithmetic.W.WittUnitWeightSlotDegreeFormula
+import P.Arithmetic.R.RescalingFormulaBoundMonotonicity
+import P.Arithmetic.S.SegmentCoefficientFiltration
+import P.Arithmetic.W.WittFilteredSpanReindexing
+import P.Arithmetic.T.TerminalStageWeightedSpanReduction
+import P.Arithmetic.L.LocalStageCoefficientBound
+import P.Arithmetic.C.ChartTailBoundReduction
+import P.Arithmetic.S.StageBetaFiltrationBounds
+import P.Arithmetic.W.WittStageInverseSpanBounds
+import P.Arithmetic.S.StageTailWeightedSpanReduction
+import P.Arithmetic.A.ActiveKeyStageIndexBounds
+import P.Arithmetic.R.RowInterpolationFiltrationReduction
+import P.Arithmetic.G.GlobalStageEstimateFromBound
+import P.Arithmetic.S.StageSequenceAndFilteredSpanBounds
+
+namespace ArithmeticCore.FixedDegree2
+
+theorem uniform_component : StageChainFiltrationAssembly :=
+  assemble_chain_and_shift_estimates span_filtration_exists weight_bound_relax ev_constant_lift segment_block_matrix_transfer weight_bound_of_slot_degree_sum unit_weight_slot_degree_formula rescaling_formula_bound_mono segment_coefficient_filtration_bound filtered_span_reindex_mono terminal_stage_bound_reduction local_stage_coefficient_bound chart_tail_bound_reduction stage_beta_bound_reduction stage_inverse_reduction stage_tail_bound_reduction active_key_bound_reduction row_interpolation_reduction stage_estimate_of_global_bound stage_sequence_component
+
+end ArithmeticCore.FixedDegree2

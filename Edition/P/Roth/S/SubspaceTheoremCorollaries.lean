@@ -52,7 +52,8 @@ noncomputable section
 namespace ArithmeticCore.Roth2.Subspace2
 open NumberField
 
-theorem recursive_bound_of_quantitative {A : ℕ → ℕ → ℕ → ℕ → ℕ} (hQ : IntegerSubspaceGapWith A) : UniformCountingBounds (linearFormRecursiveBound A) :=
+theorem recursive_bound_of_quantitative {A : ℕ → ℕ → ℕ → ℕ → ℕ} (hQ : IntegerSubspaceGapWith A) :
+    UniformCountingBounds (linearFormRecursiveBound A) :=
   linear_form_lower_bound_all_dims hQ exp_neg_degree_mul_height_le_norm form_height_int_linear_comb_le reduce_linear_form_of_int_relation
     coordinate_replacement_bounds height_basic_bounds
 
@@ -90,11 +91,13 @@ theorem computable_polynomial_bound (h : IntegerSubspaceGapEffective) : Computab
 
 theorem explicit_constant_of_subspace {A : ℕ → ℕ → ℕ → ℕ} (hS : UniformZeroSumProximityBound A) :
     UniformZeroSumRadicalBound (kappa40_2 A) :=
-  uniform_zero_sum_radical_bound_of_proximity hS zero_sum_frame_proximity_bound zero_sum_tail_height_bounds sum_coordinate_forms_discriminant_identity
+  uniform_zero_sum_radical_bound_of_proximity hS zero_sum_frame_proximity_bound zero_sum_tail_height_bounds
+      sum_coordinate_forms_discriminant_identity
     list_height_and_log_bounds
 
 theorem unit_equation_bound_of_subspace {A : ℕ → ℕ → ℕ → ℕ} (hS : UniformZeroSumProximityBound A)
-    (hU : UnitEquationHeightRadicalReduction) (h1 : SingleTermUnitEquationHeightBound) : UnitEquationHeightBounds (unitEquationBoundConstant (kappa40_2 A)) :=
+    (hU : UnitEquationHeightRadicalReduction) (h1 : SingleTermUnitEquationHeightBound) : UnitEquationHeightBounds
+        (unitEquationBoundConstant (kappa40_2 A)) :=
   binary_bound_of_explicit_constant (explicit_constant_of_subspace hS) hU h1 height_basic_bounds
     list_height_and_log_bounds
 
@@ -102,20 +105,23 @@ theorem exists_unit_equation_bound {A : ℕ → ℕ → ℕ → ℕ} (hS : Unifo
     (hU : UnitEquationHeightRadicalReduction) (h1 : SingleTermUnitEquationHeightBound) : UnitEquationBoundExistence :=
   fun n d => ⟨_, unit_equation_bound_of_subspace hS hU h1 n d⟩
 
-theorem computable_unit_equation_bound (h : ComputableZeroSumProximityBound) (hU : UnitEquationHeightRadicalReduction) (h1 : SingleTermUnitEquationHeightBound) :
+theorem computable_unit_equation_bound (h : ComputableZeroSumProximityBound) (hU : UnitEquationHeightRadicalReduction)
+    (h1 : SingleTermUnitEquationHeightBound) :
     ComputableUnitEquationHeightBounds := by
   obtain ⟨A, hA, hW⟩ := h
   exact ⟨_, (computable_binary_and_unary_bounds _ (computable_derived_ternary_bound A hA)).1, unit_equation_bound_of_subspace hW hU h1⟩
 
 theorem abc_bound_of_subspace {A : ℕ → ℕ → ℕ → ℕ} (hS : UniformZeroSumProximityBound A)
-    (hDataZ : PrimitiveIntegerHeightRadicalBounds) (h2 : PrimitivePairAndDiscriminantFacts) : ZeroSumRadicalBounds (integerRadicalBoundConstant (kappa40_2 A)) :=
+    (hDataZ : PrimitiveIntegerHeightRadicalBounds) (h2 : PrimitivePairAndDiscriminantFacts) :
+        ZeroSumRadicalBounds (integerRadicalBoundConstant (kappa40_2 A)) :=
   unary_bound_of_explicit_constant (explicit_constant_of_subspace hS) hDataZ h2
 
 theorem exists_abc_bound {A : ℕ → ℕ → ℕ → ℕ} (hS : UniformZeroSumProximityBound A)
     (hDataZ : PrimitiveIntegerHeightRadicalBounds) (h2 : PrimitivePairAndDiscriminantFacts) : ZeroSumRadicalBoundExistence :=
   fun n => ⟨_, abc_bound_of_subspace hS hDataZ h2 n⟩
 
-theorem computable_abc_bound2 (h : ComputableZeroSumProximityBound) (hDataZ : PrimitiveIntegerHeightRadicalBounds) (h2 : PrimitivePairAndDiscriminantFacts) :
+theorem computable_abc_bound2 (h : ComputableZeroSumProximityBound) (hDataZ : PrimitiveIntegerHeightRadicalBounds)
+    (h2 : PrimitivePairAndDiscriminantFacts) :
     ComputableZeroSumRadicalBounds := by
   obtain ⟨A, hA, hW⟩ := h
   exact ⟨_, (computable_binary_and_unary_bounds _ (computable_derived_ternary_bound A hA)).2, abc_bound_of_subspace hW hDataZ h2⟩

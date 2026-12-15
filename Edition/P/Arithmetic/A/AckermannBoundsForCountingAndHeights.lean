@@ -16,7 +16,7 @@ import P.Consequences.H.HeightBoundLiftImplications
 import P.Vojta.E.ExplicitAtlasBoundConclusionsPart2
 
 namespace ArithmeticCore.AckermannEstimates
-open ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticResults ArithmeticResults.Curves2 ArithmeticResults.RelativeHeightBounds
+open ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticResults ArithmeticResults.Curves2 ArithmeticResults.RelativeHeightBounds
 
 structure CountingAndHeightBounds (A B C : ℕ → ℕ) : Prop where
   bound14 : Integral.integralPointBoundWith A

@@ -257,7 +257,8 @@ theorem card_support_le_of_total_degree_le9 {E ι : Type} [CommRing E] [Fintype 
             rwa [min_eq_left (Nat.le_of_lt_succ (hle α hα i)), min_eq_left (Nat.le_of_lt_succ (hle β hβ i))] at this)
     _ = (n + 1) ^ Fintype.card ι := by simp
 
-theorem norm_embedding_aeval_le_of_abs_le_one {E ι : Type} [Field E] [CharZero E] [Fintype ι] {n : ℕ} (P : MvPolynomial ι E) (hP : P.totalDegree ≤ n)
+theorem norm_embedding_aeval_le_of_abs_le_one {E ι : Type} [Field E] [CharZero E] [Fintype ι] {n : ℕ} (P :
+    MvPolynomial ι E) (hP : P.totalDegree ≤ n)
     (y : Set E) (hy : ∀ α, P.coeff α ∈ insert 0 y) (τ : E →+* ℂ) {R : ℝ} (hSizePos2 : 0 ≤ R) (hR : ∀ x ∈ y, ‖τ x‖ ≤ R)
     (ρ : ι → ℚ) (hρ : ∀ i, |(ρ i : ℝ)| ≤ 1) :
     ‖τ (aeval (fun i => algebraMap ℚ E (ρ i)) P)‖ ≤ (n + 1) ^ Fintype.card ι * R := by
@@ -283,7 +284,8 @@ theorem norm_embedding_aeval_le_of_abs_le_one {E ι : Type} [Field E] [CharZero 
         refine mul_le_mul_of_nonneg_right ?_ hSizePos2
         exact_mod_cast card_support_le_of_total_degree_le9 P hP
 
-theorem is_integral_den_prod_pow_mul_aeval {E ι : Type} [Field E] [CharZero E] [Fintype ι] {n : ℕ} (P : MvPolynomial ι E) (hP : P.totalDegree ≤ n)
+theorem is_integral_den_prod_pow_mul_aeval {E ι : Type} [Field E] [CharZero E] [Fintype ι] {n : ℕ} (P :
+    MvPolynomial ι E) (hP : P.totalDegree ≤ n)
     (y : Set E) (hy : ∀ α, P.coeff α ∈ insert 0 y) (D : ℕ) (hD : ∀ x ∈ y, IsIntegral ℤ ((D : E) * x)) (ρ : ι → ℚ) :
     IsIntegral ℤ (((∏ i, (ρ i).den : ℕ) : E) ^ n * D * aeval (fun i => algebraMap ℚ E (ρ i)) P) := by
   classical

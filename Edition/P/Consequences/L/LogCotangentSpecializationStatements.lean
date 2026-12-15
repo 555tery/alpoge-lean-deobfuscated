@@ -43,15 +43,15 @@ def IntegralDifferentialLift : Prop :=
     ∀ (o : Fin (r + 1)) (β : Fin (r + 1) → K), ω.InChart2 o β →
     (∀ (D : Derivation E K K) i, ∑ a, lam i a • ω.value2 a o β D = 0) →
     (∀ j, ∃ D : Derivation E K K, ∀ a, ω.value2 a o β D = algebraMap E K (e j a)) →
-    ∀ (pt0 : Fin (r + 1)) (ζ : Fin (r + 1) → K₀), ω.InChart2 pt0 ζ → IntermediateField.adjoin E (Set.range ζ) = ⊤ →
+    ∀ (chartIndex4 : Fin (r + 1)) (ζ : Fin (r + 1) → K₀), ω.InChart2 chartIndex4 ζ → IntermediateField.adjoin E (Set.range ζ) = ⊤ →
     ∃ q : MvPolynomial (Fin (r + 1)) E, aeval ζ q ≠ 0 ∧
       ∀ (L : Type) [Field L] [IsAlgClosed L] [Algebra k L] [Algebra E L] [IsScalarTower k E L]
         (x : Fin (r + 1) → L), SpecializesPolynomialRelations E ζ x → aeval x q ≠ 0 →
         ∃ (o' : Fin (r + 1)) (η : Fin (r + 1) → L), ω.InChart2 o' η ∧
           (∀ O : ValuationSubring L, (∀ c, algebraMap E L c ∈ O) → (∀ l, x l ∈ O) → (aeval x q)⁻¹ ∈ O →
             ∀ l, η l ∈ O) ∧
-          ∀ D : Derivation E L L, (∀ i, ∑ a, lam i a • ω.value2 a o' η D = ∑ a, lam i a • ω.value2 a pt0 x D) ∧
-            ((∀ i, ∑ a, lam i a • ω.value2 a pt0 x D = 0) → ∀ l, D (η l) = 0)
+          ∀ D : Derivation E L L, (∀ i, ∑ a, lam i a • ω.value2 a o' η D = ∑ a, lam i a • ω.value2 a chartIndex4 x D) ∧
+            ((∀ i, ∑ a, lam i a • ω.value2 a chartIndex4 x D = 0) → ∀ l, D (η l) = 0)
 
 def DifferentialRelationSpecialisation : Prop := ValuationControlledExtension → IntegralDifferentialLift
 
@@ -61,8 +61,8 @@ def GenericPointTranslateCover : Prop :=
     (E K : Type) [Field E] [IsAlgClosed E] [Field K] [Algebra k E] [Algebra E K] [Algebra k K] [IsScalarTower k E K]
     (o : Fin (r + 1)) (ξ : Fin (r + 1) → K) (P : G.RationalPoint2 K), ω.InChart2 o ξ → P.Has2 ξ →
     IntermediateField.adjoin E (Set.range ξ) = ⊤ →
-    ∃ (K₀ : Type) (_ : Field K₀) (_ : Algebra E K₀) (_ : Algebra k K₀) (_ : IsScalarTower k E K₀) (pt0 : Fin (r + 1))
-      (ζ : Fin (r + 1) → K₀), ω.InChart2 pt0 ζ ∧ IntermediateField.adjoin E (Set.range ζ) = ⊤ ∧
+    ∃ (K₀ : Type) (_ : Field K₀) (_ : Algebra E K₀) (_ : Algebra k K₀) (_ : IsScalarTower k E K₀) (chartIndex4 : Fin (r + 1))
+      (ζ : Fin (r + 1) → K₀), ω.InChart2 chartIndex4 ζ ∧ IntermediateField.adjoin E (Set.range ζ) = ⊤ ∧
       ∀ q : MvPolynomial (Fin (r + 1)) E, aeval ζ q ≠ 0 → ∃ (N : ℕ) (s : Fin N → G.RationalPoint2 E)
         (x : Fin N → Fin (r + 1) → K),
         (∀ j, (P - G.map hρ (IsScalarTower.toAlgHom k E K) (s j)).Has2 (x j) ∧ SpecializesPolynomialRelations E ζ (x j) ∧

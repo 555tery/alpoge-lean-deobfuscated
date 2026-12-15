@@ -10,7 +10,7 @@ public import P.Arithmetic.R.RegularLiftExtensionCriteria
 
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.RegularSystemPrimeLifting
-open StatementData MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.HeightBounds3 ArithmeticCore.V.HeightBounds3.RationalExtensions
+open StatementData MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.Main7 ArithmeticCore.V.Main7.SubstMap
 open Fintype (card)
 
 namespace LiftedChartOfBasisAndDuals
@@ -72,7 +72,7 @@ def liftedChart (htop : gen (Sum.elim (extendedParameters X S x') (extendedGener
     (hd : ∀ i j, D i ((combinedPoint2 X S x' ∘ S.T.equivFin.symm) j) = if i = j then 1 else 0) : DerivationFrame where
   K := K'
   κ := gen (extendedParameters X S x')
-  fg2 := IntermediateField.fg_adjoin_of_finite (Set.finite_range _)
+  finiteSet := IntermediateField.fg_adjoin_of_finite (Set.finite_range _)
   fg := by
     refine ⟨(Set.finite_range (Sum.elim (extendedParameters X S x') (extendedGenerators X S x'))).toFinset, ?_⟩
     rw [Set.Finite.coe_toFinset, eq_top_iff]

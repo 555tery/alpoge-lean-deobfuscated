@@ -18,7 +18,8 @@ private theorem logHeight_nonneg_aux (x : ℤ) : 0 ≤ ArithmeticCore.integerLog
 private theorem integerLogHeight_zero2 : ArithmeticCore.integerLogHeight 0 = 0 := by
   simp [ArithmeticCore.integerLogHeight]
 
-private theorem integerLogHeight_sub_le (x y : ℤ) : ArithmeticCore.integerLogHeight (x - y) ≤ ArithmeticCore.integerLogHeight x + ArithmeticCore.integerLogHeight y + Real.log 2 := by
+private theorem integerLogHeight_sub_le (x y : ℤ) : ArithmeticCore.integerLogHeight (x - y) ≤
+    ArithmeticCore.integerLogHeight x + ArithmeticCore.integerLogHeight y + Real.log 2 := by
   unfold ArithmeticCore.integerLogHeight
   have hu : (1 : ℝ) ≤ max 1 |(x : ℝ)| := le_max_left _ _
   have hWitness : (1 : ℝ) ≤ max 1 |(y : ℝ)| := le_max_left _ _

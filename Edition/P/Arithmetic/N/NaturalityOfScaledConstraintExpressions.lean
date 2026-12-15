@@ -47,7 +47,7 @@ theorem map_stage_datum_of_y_eq_zero (a : G.StageDatum dep V) (ha : a.y = 0) :
   rw [ha, hf]
 
 theorem map_M2 : (G.InfiniteDepthScaling.M dep s (V := V)).map (G.StageDatum.map f) = G.InfiniteDepthScaling.M dep s (V := V') := by
-  have hBetaMem : ∀ b, (G.InfiniteDepthScaling.slotCell dep s b : LatticeExpression (G.StageDatum dep V)).map (G.StageDatum.map f) = G.InfiniteDepthScaling.slotCell dep s b := fun b =>
+  have hMapEq : ∀ b, (G.InfiniteDepthScaling.slotCell dep s b : LatticeExpression (G.StageDatum dep V)).map (G.StageDatum.map f) = G.InfiniteDepthScaling.slotCell dep s b := fun b =>
     congrArg₂ LatticeExpression.inf (congrArg LatticeExpression.atom (map_stage_datum_of_y_eq_zero f hf _ rfl))
       (congrArg LatticeExpression.atom (map_stage_datum_of_y_eq_zero f hf _ rfl))
   unfold G.InfiniteDepthScaling.M
@@ -55,8 +55,8 @@ theorem map_M2 : (G.InfiniteDepthScaling.M dep s (V := V)).map (G.StageDatum.map
   cases L with
   | nil => exact congrArg LatticeExpression.atom (map_stage_datum_of_y_eq_zero f hf _ rfl)
   | cons b l =>
-    rw [map_inf_list, hBetaMem, List.map_map, show (LatticeExpression.map (G.StageDatum.map f) ∘ G.InfiniteDepthScaling.slotCell dep s) = G.InfiniteDepthScaling.slotCell dep s from
-      funext hBetaMem]
+    rw [map_inf_list, hMapEq, List.map_map, show (LatticeExpression.map (G.StageDatum.map f) ∘ G.InfiniteDepthScaling.slotCell dep s) = G.InfiniteDepthScaling.slotCell dep s from
+      funext hMapEq]
 
 theorem map_witt_coordinate_polynomial2 : (G.InfiniteDepthScaling.CoordPolynomial dep s (V := V)).map (G.StageDatum.map f) = G.InfiniteDepthScaling.CoordPolynomial dep s (V := V') := by
   unfold G.InfiniteDepthScaling.CoordPolynomial

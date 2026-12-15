@@ -35,7 +35,8 @@ def SignedRegionResidueCount : Prop :=
       8 * (Z ^ ((1 : ℝ) / 3) + V ^ ((1 : ℝ) / 2) + V * Z ^ (-(1 : ℝ) / 6))
 
 def SignedCountFromSliceEstimates : Prop :=
-  VerticalResidueCountBound → SignedSliceBoundsAndUnimodality → UnimodalResidueSumBound → SliceSumVolumeBound → DiscriminantVolumeScaling → DiscriminantVolumeTailBound →
+  VerticalResidueCountBound → SignedSliceBoundsAndUnimodality → UnimodalResidueSumBound → SliceSumVolumeBound →
+      DiscriminantVolumeScaling → DiscriminantVolumeTailBound →
     TruncatedLatticeFiniteness → SignedRegionResidueCount
 
 def UnsignedRegionResidueCount : Prop :=

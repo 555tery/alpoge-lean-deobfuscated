@@ -49,7 +49,7 @@ def ThreeTermComparison : Prop :=
     InterlacingTails (fun j => a (α, j)) (fun j => a (γ, j)) → 0 < k → 2 * k + 8 ≤ S.pmin ∧ 2 * H < S.pmin → F.withinBounds s →
     ht s + Real.log (H + 1) ≤ T →
     let δ := k * e + √(4 * (k * ρ) * S.η)
-    let μ := mass2 n S.κ (fun j => a (α, j)) - mass2 n S.κ (fun j => a (γ, j)) + S.rhoRight2 k (∑ x, (a x : ℝ))
+    let μ := mass2 n S.κ (fun j => a (α, j)) - mass2 n S.κ (fun j => a (γ, j)) + S.scaled_bound k (∑ x, (a x : ℝ))
     let m' := m + 4 * (k * ρ) * F.UpperStack S / S.η + 2 * (k + 1) * T
     IsWittRepresentation S (transvectionElem Z α γ s.2 s.1) a ((k : ℝ≥0)⁻¹ • F.eval2 s) (δ / k + √(2 * μ / k)) (p - π') m' ∧
       ∀ m'', StructuralData S Z (p - π') m'' → m' + m'' < S.W.card →

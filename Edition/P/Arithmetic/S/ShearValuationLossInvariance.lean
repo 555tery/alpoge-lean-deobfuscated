@@ -6,7 +6,7 @@ to deduce preservation of normalized valuation loss.
 import P.Arithmetic.B.BinaryFormHeightAndShearStatements
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget
 open MvPolynomial NumberField IsDedekindDomain
 
 namespace ShearLossFromIdentities
@@ -35,4 +35,4 @@ theorem loss_shear_of_shear_identities : ShearLossFromIdentities := by
   unfold normalizedValuationLoss
   simp only [hPair, max_valuation_shear_eq]
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Gadget

@@ -10,7 +10,7 @@ open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.PositivelyHomogeneous
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
-open ArithmeticCore.E.PositivelyHomogeneous.GradingFacts
+open ArithmeticCore.E.PositivelyHomogeneous.Auxiliary40
 
 namespace HomogenizedRelationExactWeights
 

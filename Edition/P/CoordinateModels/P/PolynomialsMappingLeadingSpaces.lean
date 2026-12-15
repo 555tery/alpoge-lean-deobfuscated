@@ -35,8 +35,8 @@ theorem restrict_support_le_of_monomials {K : Type} [Field K] {s : Set (WittPoly
   have := U.smul_mem (φ.coeff a) (h a (hφ ha))
   rwa [MvPolynomial.smul_monomial, smul_eq_mul, mul_one] at this
 
-theorem rat_indicator_eq_indicator_weight (T : Finset ι) (β : WittPolynomials.CoordIndex dep) : (ratIndicator (four_point_height_bound dep T) β : ℝ) = WittPolynomials.indicatorWeight2 T β.1.1 := by
-  by_cases h : β.1.1 ∈ T <;> simp [ratIndicator, four_point_height_bound, WittPolynomials.indicatorWeight2, h]
+theorem rat_indicator_eq_indicator_weight (T : Finset ι) (β : WittPolynomials.CoordIndex dep) : (ratIndicator (coordinatesOverSlots dep T) β : ℝ) = WittPolynomials.indicatorWeight2 T β.1.1 := by
+  by_cases h : β.1.1 ∈ T <;> simp [ratIndicator, coordinatesOverSlots, WittPolynomials.indicatorWeight2, h]
 
 theorem sum_indicator_mul_eq {B : Type} [Fintype B] [DecidableEq B] (T : Finset B) (f : B → ℝ) :
     ∑ β, (ratIndicator T β : ℝ) * f β = ∑ β ∈ T, f β := by
@@ -74,14 +74,14 @@ theorem card_mul_delta_le_hundredth : Fintype.card (WittPolynomials.CoordIndex d
   nlinarith
 
 variable {S} {t : WittPolynomials.CoordIndex dep → ℕ} {C₀ : ℝ}
-theorem relative_gain_bounds_of_mem (h : S.GeneralPosition2 t C₀) {s : WittPolynomials.WittMultiIndex dep} {d : WittPolynomials.CoordIndex dep → ℕ} (hd : d ∈ S.degreeBlock (t + s)) (β : WittPolynomials.CoordIndex dep) :
+theorem relative_gain_bounds_of_mem (h : S.GoodDegreeBlock t C₀) {s : WittPolynomials.WittMultiIndex dep} {d : WittPolynomials.CoordIndex dep → ℕ} (hd : d ∈ S.degreeBlock (t + s)) (β : WittPolynomials.CoordIndex dep) :
     2 * S.P.Δ + s β / (S.p : ℝ) ^ β.1.2 ≤ S.relativeDimensionGain d β ∧ S.relativeDimensionGain d β ≤ 3 * S.P.Δ + 1 + s β / (S.p : ℝ) ^ β.1.2 := by
   have hd := S.mem_degreeBlock_iff_scaledDegree.1 hd β
   have one : 1 / (S.p : ℝ) ^ β.1.2 ≤ 1 := div_le_one_of_le₀ (one_le_prime_pow S _) (pow_pos (prime_cast_pos S) _).le
   simp only [Pi.add_apply, Nat.cast_add, add_div] at hd
   constructor <;> linarith [h.low β, h.high β, hd.1, hd.2]
 
-theorem low_degree_le_maps_into_core (h : S.GeneralPosition2 t C₀) : WittPolynomials.dualWeightGE S.p dep (PrimeFieldClosure2 S.p) 1 S.P.N ≤ polysMappingInto S t (S.m.lift (S.X.CoordPolynomial S.P)) := by
+theorem low_degree_le_maps_into_core (h : S.GoodDegreeBlock t C₀) : WittPolynomials.dualWeightGE S.p dep (PrimeFieldClosure2 S.p) 1 S.P.N ≤ polysMappingInto S t (S.m.lift (S.X.CoordPolynomial S.P)) := by
   refine restrict_support_le_of_monomials fun a (ha : S.P.N ≤ _) => ?_
   refine (S.rho_monomial_map_le_weight_blocks a t).trans (le_trans (S.m.a.G.sub_mono_on_support ?_) S.high_degrees_le_lift_exceptional)
   rintro d ⟨s, hs, hd⟩ -
@@ -118,18 +118,18 @@ theorem graded_piece_map_le {f : S.m.N.toSubmoduleModel.endomorphismAlgebra} (hf
   simp only [relative_gain_add, Finset.sum_add_distrib]
   linarith [card_mul_delta_le_hundredth S, S.cut, S.ok.five_mul_N_le_R, S.eight_le_delta, S.N_pos]
 
-theorem graded_map_le_of_low_weight (h : S.GeneralPosition2 t C₀) (z : WittPolynomials.CoordIndex dep → ℤ) (T : Finset ι) {θ : ℝ} {a : WittPolynomials.WittMultiIndex dep}
+theorem graded_map_le_of_low_weight (h : S.GoodDegreeBlock t C₀) (z : WittPolynomials.CoordIndex dep → ℤ) (T : Finset ι) {θ : ℝ} {a : WittPolynomials.WittMultiIndex dep}
     (ha : WittPolynomials.dualIndexWeight S.p (WittPolynomials.indicatorWeight2 T) a ≤ θ - 3 * Fintype.card (WittPolynomials.CoordIndex dep) * S.P.Δ) {J : S.m.N.toSubmoduleModel.endomorphismAlgebra}
     (hIndexJ : J ∈ WittPolynomials.gradedPiece S.p (PrimeFieldClosure2 S.p) (dep := WittPolynomials.slotLengths dep) S.m.a.T fun w => ∀ β, w β ≤ 2 * S.p ^ (S.linearSubstitution + β.1.2)) :
     (S.leadingCoefficientSpace t).mapEnd
         (WittPolynomials.val (dep := WittPolynomials.slotLengths dep) S.m.a.T (WittPolynomials.integerWittPoint S.p (PrimeFieldClosure2 S.p) z) * J * S.h.ϱ (MvPolynomial.monomial a 1)) ≤
-      S.m.lift (S.X.Y z (ratIndicator (four_point_height_bound dep T)) 0 ((four_point_height_bound dep T).card * S.P.A - θ)) := by
+      S.m.lift (S.X.Y z (ratIndicator (coordinatesOverSlots dep T)) 0 ((coordinatesOverSlots dep T).card * S.P.A - θ)) := by
   rw [Sub.mapEnd_mul, Sub.mapEnd_mul]
   refine (Sub.map_end_mono _ ((Sub.map_end_mono J (S.rho_monomial_map_le_weight_blocks a t)).trans (S.graded_piece_shift_bound hIndexJ _))).trans ?_
   refine S.m.a.G.endoMap_sub_le_sup ?_
   rintro _ ⟨d, ⟨s, hs, hd⟩, w, hw, rfl⟩
   refine S.m.move z _ _ _ ?_
-  have hUniformLower : ∀ β ∈ four_point_height_bound dep T, S.P.A - (2 * S.P.Δ + 6) - s β / (S.p : ℝ) ^ β.1.2 ≤
+  have hUniformLower : ∀ β ∈ coordinatesOverSlots dep T, S.P.A - (2 * S.P.Δ + 6) - s β / (S.p : ℝ) ^ β.1.2 ≤
       S.P.A + S.P.Δ - 3 - S.relativeDimensionGain (d + w) β := fun β _ => by
     have two : w β / (S.p : ℝ) ^ (S.linearSubstitution + β.1.2) ≤ 2 :=
       (div_le_iff₀ (pow_pos (prime_cast_pos S) _)).2 (by exact_mod_cast hw β)
@@ -137,13 +137,13 @@ theorem graded_map_le_of_low_weight (h : S.GeneralPosition2 t C₀) (z : WittPol
   refine le_trans ?_ (Finset.sum_le_sum hUniformLower)
   rw [← hs, weighted_degree_eq_sum] at ha
   simp only [← rat_indicator_eq_indicator_weight, sum_indicator_mul_eq] at ha
-  have card : ((four_point_height_bound dep T).card : ℝ) * (2 * S.P.Δ + 6) ≤ Fintype.card (WittPolynomials.CoordIndex dep) * (3 * S.P.Δ) :=
+  have card : ((coordinatesOverSlots dep T).card : ℝ) * (2 * S.P.Δ + 6) ≤ Fintype.card (WittPolynomials.CoordIndex dep) * (3 * S.P.Δ) :=
     mul_le_mul (Nat.cast_le.2 (Finset.card_le_univ _)) (by linarith [S.eight_le_delta]) (by linarith [S.eight_le_delta])
       (Nat.cast_nonneg _)
   rw [Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul]
   linarith
 
-theorem shifted_low_weight_le_maps_into (h : S.GeneralPosition2 t C₀) (z : ι → ℤ) (T : Finset ι) (θ : ℝ) :
+theorem shifted_low_weight_le_maps_into (h : S.GoodDegreeBlock t C₀) (z : ι → ℤ) (T : Finset ι) (θ : ℝ) :
     (WittPolynomials.dualWeightLE S.p dep (PrimeFieldClosure2 S.p) (WittPolynomials.indicatorWeight2 T) (θ - 3 * Fintype.card (WittPolynomials.CoordIndex dep) * S.P.Δ)).map
       (LinearMap.mulLeft (PrimeFieldClosure2 S.p) (S.h.e z)) ≤ polysMappingInto S t (S.m.lift (S.translatedThresholdSub z T θ)) := by
   refine Submodule.map_le_iff_le_comap.2 (restrict_support_le_of_monomials fun a ha => ?_)
@@ -159,7 +159,7 @@ theorem shifted_low_weight_le_maps_into (h : S.GeneralPosition2 t C₀) (z : ι 
 theorem measurable_set_ratio_ge {B : Type} [Fintype B] (s t : B → ℝ≥0) (c : ℝ) :
     MeasurableSet {ω : logT B | c ≤ ratio_scalar_descends s t ω} := measurableSet_le measurable_const (measurable_weightedSum s t)
 
-theorem high_weight_le_maps_into (h : S.GeneralPosition2 t C₀) (ω : ι → ℝ≥0) (γ : ℝ) :
+theorem high_weight_le_maps_into (h : S.GoodDegreeBlock t C₀) (ω : ι → ℝ≥0) (γ : ℝ) :
     WittPolynomials.dualWeightGE S.p dep (PrimeFieldClosure2 S.p) (fun l => ω l) γ ≤ polysMappingInto S t (S.m.lift (S.weightedThresholdSub ω γ)) := by
   refine restrict_support_le_of_monomials fun a (ha : γ ≤ _) => ?_
   refine (S.rho_monomial_map_le_weight_blocks a t).trans (S.m.a.G.scheme_sub_le_sum_pair ?_)

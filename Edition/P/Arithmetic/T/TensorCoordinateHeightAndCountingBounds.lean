@@ -160,9 +160,9 @@ private theorem exists_homogeneous_integer_lifts (d : V.ArithmeticData D) {R : �
     have hTheta : algebraMap k V.K (d.θ : k) ≠ 0 :=
       (map_ne_zero _).2 (by exact_mod_cast d.hThetaNe3)
     funext i
-    have h0 := V.coord_ne_zero5 0
-    have h1 := V.coord_ne_zero5 ⟨j / 2, by have := j.isLt; omega⟩
-    have h2 := V.coord_ne_zero5 ⟨i / 2, by have := i.isLt; omega⟩
+    have h0 := V.coordNeZero 0
+    have h1 := V.coordNeZero ⟨j / 2, by have := j.isLt; omega⟩
+    have h2 := V.coordNeZero ⟨i / 2, by have := i.isLt; omega⟩
     simp only [thetaInterleavedCoords, interleaveWithTheta, u, map_inv₀, map_pow]
     field_simp
   have hmem : (R : V.K) * (algebraMap k V.K u *
@@ -385,11 +385,11 @@ private theorem tensor_truncCount_le (d : V.ArithmeticData D) {R L : ℕ} (hSize
       sum_log_absNorm_le hSizePos2.ne' _ fun v hWitness => (Set.Finite.mem_toFinset hShiftedFinite).mp hWitness
     linarith
   rw [hNondeg, hCount]
-  have hAlgK : (finrank ℚ F : ℝ) = finrank ℚ k * finrank k F := by
+  have hFinrankMul : (finrank ℚ F : ℝ) = finrank ℚ k * finrank k F := by
     exact_mod_cast (Module.finrank_mul_finrank ℚ k F).symm
   have hk : (0 : ℝ) < finrank ℚ k := by exact_mod_cast Module.finrank_pos
   have hF : (0 : ℝ) < finrank k F := by exact_mod_cast Module.finrank_pos
-  rw [hAlgK] at hsum ⊢
+  rw [hFinrankMul] at hsum ⊢
   rw [mul_div_assoc', mul_div_mul_left _ _ hk.ne', div_add' _ _ _ hF.ne',
     div_le_div_iff_of_pos_right hF]
   nlinarith

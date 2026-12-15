@@ -33,7 +33,7 @@ theorem derive_weighted_rule_inequality : deriveWeightedRuleInequality := by
   obtain ⟨-, -, hThird, -, -, hlen, -⟩ := hAux T hH.wf T.k le_rfl r hr
   have hN := s.N_pos
   have hm1 : (1 : ℝ) ≤ m := by
-    have h1 := hH.one_le_mul_N
+    have h1 := hH.hOneLeMulN2
     have h2 := hH.N
     have h0 : (0 : ℝ) ≤ m := Nat.cast_nonneg _
     nlinarith [mul_nonneg h0 (sub_nonneg.2 h2)]
@@ -64,7 +64,7 @@ theorem derive_weighted_rule_inequality : deriveWeightedRuleInequality := by
       ValuedLattice.rel (L.ev T true r.S) (L.ev T false (r.K T.o)) ≤
       (r.pl.map fun f => L.finiteIndex r f (L.ev T true r.S) (L.ev T false (r.K T.o))).sum -
         L.Ψ (some r.z) (L.ev T true r.S) - L.Ψ none (L.ev T false (r.K T.o)) + ε :=
-    L.liouvilleBound r hr _ _ (hSAtoms.mono fun _ h => h.1) (hKAtoms.mono fun _ h => h.1) (hSAtoms.mono fun _ h => h.2)
+    L.hRuleConsistent r hr _ _ (hSAtoms.mono fun _ h => h.1) (hKAtoms.mono fun _ h => h.1) (hSAtoms.mono fun _ h => h.2)
       (hKAtoms.mono fun _ h => h.2) hAtomCountSumLe
       (fun β => (hUp T s L.val true r.S).trans (hML T s L.val β)) hEvalSupInf
   have hTS : -((3 * (atomCount (up T s true r.S) : ℝ) - 2) * ε) ≤ L.Ψ (some r.z) (L.ev T true r.S) :=

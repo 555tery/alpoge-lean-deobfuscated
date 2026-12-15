@@ -20,7 +20,7 @@ import P.Arithmetic.C.ComputabilityOfAckermannHeightBounds
 noncomputable section
 namespace ArithmeticCore.EffectiveHeights
 
-open ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 StatementData
+open ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 StatementData
 
 theorem computable_height_and_count_of_weak_bound (alg_of_size_finite_card_le2 : HeightTransfer2.AlgebraicSizeCountReduction) (transfer : HeightTransfer2.AbsoluteValueTransferReduction)
     (sections : Lang2.CoordinateHeightReduction2) (computable_amplify_growth : GrowthAmplificationComputable)
@@ -41,7 +41,7 @@ theorem assemble_sharp_discriminant_bound (good : Good sharpHeightConstant) (h :
   (height_bound_specialization log_form_bounded_presentation sharpHeightConstant).2.1 good h.2.1
 
 theorem height_result_of_weighted_elimination (named : WeightedCopyFamily.ExplicitInequalities2) (bound : WeightedCopyFamily.EmptySetBoundReduction)
-    (h : WeightedHeightBounds.EliminationBound ackermannGrowth fun g d => ackermannGrowth (g + d)) : computableHeightBound :=
+    (h : HeightFunctions.EliminationBound ackermannGrowth fun g d => ackermannGrowth (g + d)) : computableHeightBound :=
   ⟨computable_scaled_height_bound2, computable_scaled_degree_bound, explicit_height_bound_holds scaled_bounds_one_and_zero named bound h⟩
 
 end ArithmeticCore.EffectiveHeights

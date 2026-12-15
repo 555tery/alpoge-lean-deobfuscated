@@ -16,16 +16,20 @@ namespace ArithmeticResults.ConductorCount2
 open StatementData ArithmeticResults.DiscriminantCounting
 
 theorem main_count_of_components {C₁ C₂ : ℕ → ℕ} (h₁ : LargeHeightCountFamily C₁)
-    (h₂ : ConductorCountFamily C₂) (hProj7 : ZeroCoefficientCountBound) (hSupportInput2 : DistinctPrimePowerBound) (truncatedSupportFiber : TruncatedLatticeFiniteness)
-    (hErrorCard : DiscriminantFactorizationIdentities) (hAssume : PointwiseSieveTruncationBound) (hSieveEstimate : FixedIndexSieveSumEstimate)
-    (hReduced : SieveTailPrimitiveReduction) (hTailContraction : LargeQuotientCountFromPairBounds) (hPathInput : TailCountFromPrimitiveReduction) (hTailWeight : TailWeightFromPrimitiveReduction)
+    (h₂ : ConductorCountFamily C₂) (hProj7 : ZeroCoefficientCountBound) (hSupportInput2 : DistinctPrimePowerBound)
+        (truncatedSupportFiber : TruncatedLatticeFiniteness)
+    (hErrorCard : DiscriminantFactorizationIdentities) (hAssume : PointwiseSieveTruncationBound) (hSieveEstimate :
+        FixedIndexSieveSumEstimate)
+    (hReduced : SieveTailPrimitiveReduction) (hTailContraction : LargeQuotientCountFromPairBounds) (hPathInput :
+        TailCountFromPrimitiveReduction) (hTailWeight : TailWeightFromPrimitiveReduction)
     (hCount4 : TruncatedCountFromSieveBounds) : TruncatedConductorCountEstimate C₁ C₂ :=
   hCount4 hAssume hSieveEstimate truncatedSupportFiber (hTailWeight hReduced hSupportInput2) C₁ C₂
     (hPathInput hReduced C₁ C₂ (hTailContraction hErrorCard hProj7 C₁ C₂ h₁ h₂))
 
 theorem uniform_count_bound_assembly (h₁ : ExplicitLargeHeightCountReduction) (h₂ : ExplicitConductorCountReduction)
     (hUnfoldBound : ∀ C₁ C₂, LargeHeightCountFamily C₁ → ConductorCountFamily C₂ → TruncatedConductorCountEstimate C₁ C₂)
-    (hProj7 : ZeroCoefficientCountBound) (hCases4 : DiscriminantVolumeScaling) (hCoeff : EulerProductApproximation) (hCut : LargeACountFromAxisAndTailBounds)
+    (hProj7 : ZeroCoefficientCountBound) (hCases4 : DiscriminantVolumeScaling) (hCoeff : EulerProductApproximation)
+        (hCut : LargeACountFromAxisAndTailBounds)
     (hCount4 : CountEstimateFromEulerProduct) : ConditionalModelCountFamily :=
   fun K C hK hC => hCount4 hCoeff hCases4 _ _ (h₂ K C hK hC) (hCut hProj7 _ (h₁ K C hK hC))
     (hUnfoldBound _ _ (h₁ K C hK hC) (h₂ K C hK hC))
@@ -45,7 +49,8 @@ theorem asymptotic_of_conductor_bound (h : ConditionalClassCountFamily) : Condit
   obtain ⟨K, hK⟩ := abc_family_of_abc hA
   obtain ⟨C, hC⟩ := count_family_of_hypothesis hC
   obtain ⟨n, hn⟩ := exists_nat_one_div_lt hε
-  refine ⟨explicitCountingErrorBound (largeHeightCountConstant K C) (augmentedCountingBound (largeHeightCountConstant K C)) n, fun X hX => ?_⟩
+  refine ⟨explicitCountingErrorBound (largeHeightCountConstant K C) (augmentedCountingBound (largeHeightCountConstant K C)) n,
+      fun X hX => ?_⟩
   obtain ⟨hfin, hb⟩ := h K C hK hC n X hX
   refine ⟨hfin, hb.trans ?_⟩
   gcongr

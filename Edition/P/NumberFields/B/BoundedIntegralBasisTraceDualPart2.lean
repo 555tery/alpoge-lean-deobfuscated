@@ -240,7 +240,7 @@ theorem exists_bounded_trace_dual_basis : boundedTraceDualBasisStatement := by
     exact trace_dual_mul_basis ω k j
   · refine house_le_twice_of_trace_bound _ _ (Real.exp_pos _).le fun a => ?_
     rw [trace_dual_mul_int_eq_repr]
-    have h := hω.reprBound a k
+    have h := hω.repr_le_house a k
     push_cast
     exact h
 

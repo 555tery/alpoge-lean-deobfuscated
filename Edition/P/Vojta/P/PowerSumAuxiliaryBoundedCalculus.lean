@@ -15,7 +15,7 @@ public import P.Arithmetic.S.SmallPolynomialClosure
 noncomputable section
 namespace ArithmeticCore.V.Vojta.TransferCertificate
 open AuxiliaryTheory ArithmeticCore.V ArithmeticCore.V.PeriodRepresentation ArithmeticCore.V.PeriodRepresentation.DenominatorClearing2 MvPolynomial
-open ArithmeticCore.UniformSelection.HeightDescent (coeffNatAbsSum5 coeff_l1_norm_mul_le coeff_l1_norm_pow_le coeff_l1_norm_prod_le coeff_l1_norm_sum_le coeff_l1_norm_monomial
+open ArithmeticCore.UniformSelection.PolyNorms (coeffNatAbsSum5 coeff_l1_norm_mul_le coeff_l1_norm_pow_le coeff_l1_norm_prod_le coeff_l1_norm_sum_le coeff_l1_norm_monomial
   coeff_l1_norm_zero coeff_l1_norm_neg)
 open Fintype (card)
 

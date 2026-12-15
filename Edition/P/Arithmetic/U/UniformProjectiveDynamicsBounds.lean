@@ -42,7 +42,8 @@ def UniformTorsionBoundForProjectiveModels : Prop := ∀ M q β d : ℕ, 2 ≤ q
   ∀ (F : Type) [Field F] [NumberField F], finrank ℚ F = d →
     ∀ f : Fin (M + 1) → MvPolynomial (Fin (M + 1)) F, (∀ l, (f l).IsHomogeneous q) →
       ∀ (G : Type) [AddCommGroup G] (ι : G → Projectivization F (Fin (M + 1) → F)) (n : ℤ), Function.Injective ι →
-        (∀ g, MapsToProjectivePoint f (ι g) (ι (n • g))) → HasHomogeneousCoordinatePowerIdentities f q β (Set.range ι) → {g : G | IsOfFinAddOrder g}.encard ≤ B
+        (∀ g, MapsToProjectivePoint f (ι g) (ι (n • g))) → HasHomogeneousCoordinatePowerIdentities f q β (Set.range ι) →
+            {g : G | IsOfFinAddOrder g}.encard ≤ B
 
 def UniformCoordinatePowerGeneration : Prop := ∀ N q : ℕ, 1 ≤ q → ∃ β, q ≤ β ∧ ∀ (F : Type) [Field F] [CharZero F]
   (f : Fin (N + 1) → MvPolynomial (Fin (N + 1)) F), (∀ l, (f l).IsHomogeneous q) →

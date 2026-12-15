@@ -48,7 +48,8 @@ theorem locus_map_eq (f : K →ₐ[S.E] L) (P : S.G.RationalPoint2 K) :
     S.specialisations (S.G.map S.homogeneous (f.restrictScalars S.k) P) = S.specialisations P := by
   exact SpecialisationLemmas.locus_map_eq S f P
 
-theorem Generates2.exists_algHom_of_mutual_specialisation {P : S.G.RationalPoint2 K} (h : S.Generates2 P) {Q : S.G.RationalPoint2 L} (hPQ : P.Specialises2 S.E Q)
+theorem Generates2.exists_algHom_of_mutual_specialisation {P : S.G.RationalPoint2 K} (h : S.Generates2 P) {Q :
+    S.G.RationalPoint2 L} (hPQ : P.Specialises2 S.E Q)
     (hQP : Q.Specialises2 S.E P) : ∃ f : K →ₐ[S.E] L, S.G.map S.homogeneous (f.restrictScalars S.k) P = Q := by
   exact SpecialisationLemmas.Generates2.exists_algHom_of_mutual_specialisation S h hPQ hQP
 
@@ -61,7 +62,8 @@ theorem Generates2.exists_stabilizer_galois_action {P : S.G.RationalPoint2 K} (h
       S.G.map S.homogeneous ((τ (.ofAdd b) : K →ₐ[S.E] K).restrictScalars S.k) P = P + S.const K b := by
   exact TranslationStabilizer.Generates2.exists_stabilizer_galois_action S h
 
-theorem _root_.ArithmeticResults.LogCotangent2.isDivisibleSubgroup.fixed_of_finite_orbit {A M X : Type} [AddCommGroup A] [Group M] [MulAction M X]
+theorem _root_.ArithmeticResults.LogCotangent2.isDivisibleSubgroup.fixed_of_finite_orbit {A M X : Type}
+    [AddCommGroup A] [Group M] [MulAction M X]
     {H : AddSubgroup A} (hH : isDivisibleSubgroup H) (τ : Multiplicative H →* M) {x : X}
     (hx : (Set.range fun b => τ b • x).Finite) (b : Multiplicative H) : τ b • x = x := by
   exact ArithmeticAction.fixed_of_finite_orbit2 hH τ hx b
@@ -99,7 +101,8 @@ theorem integral_iff_integralAt (O : ValuationSubring S.E) {p : S.G.RationalPoin
     S.Integral O p ↔ HasIntegralChartWithEmptyBoundary S.ω.Λ O x := by
   exact ArithmeticAction.integral_iff_integralAt S O h
 
-theorem isGenericDivisibleSubgroup.exists_smul_mem_of_finiteIndex {H₀ H : AddSubgroup (S.G.RationalPoint2 S.E)} (h : S.isGenericDivisibleSubgroup H₀ H) :
+theorem isGenericDivisibleSubgroup.exists_smul_mem_of_finiteIndex {H₀ H : AddSubgroup (S.G.RationalPoint2 S.E)}
+    (h : S.isGenericDivisibleSubgroup H₀ H) :
     ∃ n : ℕ, n ≠ 0 ∧ ∀ p ∈ H, n • p ∈ H₀ := by
   exact ArithmeticAction.isGenericDivisibleSubgroup.exists_smul_mem_of_finiteIndex S h
 

@@ -29,12 +29,14 @@ theorem bounded_of_expansion (d : p.natDegree ≤ g) (c : ∀ i, (p.coeff i).nat
   have e : ∀ n : ℕ, (n + 1) * n ≤ 2 ^ (n + 2) := fun n => by
     induction n with
     | zero => simp
-    | succ n ih => have := (n + 1).lt_two_pow_self; rw [pow_succ 2 (n + 1)] at ih; rw [pow_succ 2 (n + 1 + 1), pow_succ 2 (n + 1)]; nlinarith
+    | succ n ih => have := (n + 1).lt_two_pow_self; rw [pow_succ 2 (n + 1)] at ih; rw [pow_succ 2 (n + 1 + 1),
+        pow_succ 2 (n + 1)]; nlinarith
   exact ((Finset.sum_le_card_nsmul _ _ _ fun i _ => c i).trans
     (Nat.mul_le_mul_right _ ((card_supp_le_succ_natDegree p).trans (Nat.succ_le_succ d)))).trans (e g)
 theorem norm_leading_coeff_le_coeff_abs_sum (p0 : p ≠ 0) : ‖(p.leadingCoeff : ℂ)‖ ≤ coeffAbsSum2 p := by
   rw [Complex.norm_intCast, ← Int.cast_abs, ← Nat.cast_natAbs]
-  exact Nat.cast_le.2 (Finset.single_le_sum (f := fun i => (p.coeff i).natAbs) (fun _ _ => Nat.zero_le _) (natDegree_mem_support_of_nonzero p0))
+  exact Nat.cast_le.2 (Finset.single_le_sum (f := fun i => (p.coeff i).natAbs) (fun _ _ =>
+      Nat.zero_le _) (natDegree_mem_support_of_nonzero p0))
 theorem exists_root_of_pow_eq (p0 : p ≠ 0) {z : ℂ} (h : aeval z p = 0) : ‖(p.leadingCoeff : ℂ) * z‖ ≤ coeffAbsSum2 p := by
   rw [norm_mul]
   rcases le_or_gt ‖z‖ 1 with l | l
@@ -46,11 +48,13 @@ theorem exists_root_of_pow_eq (p0 : p ≠ 0) {z : ℂ} (h : aeval z p = 0) : ‖
   rw [mul_right_comm, show ‖(p.leadingCoeff : ℂ)‖ * _ = _ from this, coeffAbsSum2, Nat.cast_sum, Finset.sum_mul]
   refine (mul_le_mul_of_nonneg_right (norm_sum_le _ _) (norm_nonneg _)).trans ?_
   rw [Finset.sum_mul]
-  refine (Finset.sum_le_sum fun i m => ?_).trans (Finset.sum_le_sum_of_subset_of_nonneg (Finset.erase_subset _ _) fun _ _ _ => by positivity)
+  refine (Finset.sum_le_sum fun i m => ?_).trans (Finset.sum_le_sum_of_subset_of_nonneg
+      (Finset.erase_subset _ _) fun _ _ _ => by positivity)
   rw [norm_mul, norm_pow, eq_intCast, Complex.norm_intCast, ← Int.cast_abs, ← Nat.cast_natAbs, mul_assoc, ← pow_succ]
   exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ l.le (lt_of_le_of_ne (le_natDegree_of_mem_supp _ (Finset.mem_of_mem_erase m))
     (Finset.ne_of_mem_erase m))) (Nat.cast_nonneg _)
-theorem exists_basis_rank_le_card_sq {L : Type} [Field L] [Algebra ℚ L] (s : Finset L) (h : ∀ z ∈ s, ∃ q : ℚ[X], q ≠ 0 ∧ q.natDegree ≤ g ∧ aeval z q = 0) :
+theorem exists_basis_rank_le_card_sq {L : Type} [Field L] [Algebra ℚ L] (s : Finset L) (h : ∀ z ∈ s, ∃ q : ℚ[X],
+    q ≠ 0 ∧ q.natDegree ≤ g ∧ aeval z q = 0) :
     finrank ℚ (adjoin ℚ (s : Set L)) ≤ g ^ s.card := by
   classical
   induction s using Finset.induction_on with
@@ -74,14 +78,16 @@ theorem ht (p0 : p ≠ 0) (h : aeval x p = 0) (l : coeffAbsSum2 p ≤ 2 ^ g) : l
   have b : mulHeight₁ x ≤ (2 ^ g) ^ finrank ℚ K := by
     rw [← mul_div_cancel_left₀ x c0, mulHeight₁_div_eq_mulHeight, NumberField.mulHeight_eq (Function.ne_iff.2 ⟨1, c0⟩),
       ← InfinitePlace.sum_mult_eq, ← Finset.prod_pow_eq_pow_sum]
-    have n : ∀ v : InfinitePlace K, 0 ≤ ⨆ i, v (![p.leadingCoeff * x, p.leadingCoeff] i) := fun v => Real.iSup_nonneg fun _ => apply_nonneg _ _
+    have n : ∀ v : InfinitePlace K, 0 ≤ ⨆ i, v (![p.leadingCoeff * x, p.leadingCoeff] i) := fun v =>
+        Real.iSup_nonneg fun _ => apply_nonneg _ _
     have u1 : ∀ (v : FinitePlace K) i, v (![p.leadingCoeff * x, p.leadingCoeff] i) ≤ 1 := fun v i => by
       fin_cases i
       exacts [f v _ (int h), f v (p.leadingCoeff : K) (isIntegral_algebraMap (x := p.leadingCoeff))]
     have hLeMul3 : ∀ (v : InfinitePlace K) i, v (![p.leadingCoeff * x, p.leadingCoeff] i) ≤ 2 ^ g := fun v i => by
       rw [← v.norm_embedding_eq]
       fin_cases i
-      exacts [(conj p0 h _).trans l', (congrArg norm (map_intCast v.embedding p.leadingCoeff)).trans_le ((norm_leading_coeff_le_coeff_abs_sum p0).trans l')]
+      exacts [(conj p0 h _).trans l', (congrArg norm (map_intCast v.embedding p.leadingCoeff)).trans_le
+          ((norm_leading_coeff_le_coeff_abs_sum p0).trans l')]
     exact (mul_le_of_le_one_right (Finset.prod_nonneg fun v _ => pow_nonneg (n v) _) (finprod_induction (fun t : ℝ => 0 ≤ t ∧ t ≤ 1)
       ⟨zero_le_one, le_rfl⟩ (fun _ _ a b => ⟨mul_nonneg a.1 b.1, (mul_le_of_le_one_right a.1 b.2).trans a.2⟩) fun v =>
         ⟨Real.iSup_nonneg fun _ => apply_nonneg _ _, ciSup_le (u1 v)⟩).2).trans
@@ -90,8 +96,10 @@ theorem ht (p0 : p ≠ 0) (h : aeval x p = 0) (l : coeffAbsSum2 p ≤ 2 ^ g) : l
   refine (Real.log_le_log (mulHeight₁_pos x) b).trans ?_
   rw [Real.log_pow, Real.log_pow, mul_comm]
   exact mul_le_mul_of_nonneg_right (by nlinarith [Real.log_two_lt_d9, g.cast_nonneg (α := ℝ)]) (Nat.cast_nonneg _)
-theorem additional_joint_input_proof {N h t : ℕ} (w : Fin N → K) (i : ∀ j, IsIntegral ℤ (w j)) (sep : ∀ φ ψ : K →ₐ[ℚ] ℂ, (∀ j, φ (w j) = ψ (w j)) → φ = ψ)
-    (b : ∀ (φ : K →+* ℂ) j, ‖φ (w j)‖ ≤ h) (t0 : 14 ≤ t) (n : N ≤ t) (l : h ≤ t) (r : finrank ℚ K ≤ t) : (discr K).natAbs ≤ 2 ^ t ^ 5 := by
+theorem additional_joint_input_proof {N h t : ℕ} (w : Fin N → K) (i : ∀ j, IsIntegral ℤ (w j)) (sep : ∀ φ ψ :
+    K →ₐ[ℚ] ℂ, (∀ j, φ (w j) = ψ (w j)) → φ = ψ)
+    (b : ∀ (φ : K →+* ℂ) j, ‖φ (w j)‖ ≤ h) (t0 : 14 ≤ t) (n : N ≤ t) (l : h ≤ t) (r : finrank ℚ K ≤ t) :
+        (discr K).natAbs ≤ 2 ^ t ^ 5 := by
   obtain ⟨ζ, zLast, top, anchor⟩ := PureShimuraBounds2.K.AuxiliaryGaloisFields.exists_scalar_mul_integral_poly w i sep b
   have a : ∀ {u}, u ≤ t → u ≤ 2 ^ t := fun u => u.trans t.lt_two_pow_self.le
   have m : ∀ {u v e f}, u ≤ 2 ^ e → v ≤ 2 ^ f → u * v ≤ 2 ^ (e + f) := fun u v => (Nat.mul_le_mul u v).trans_eq (pow_add _ _ _).symm
@@ -108,7 +116,8 @@ theorem additional_joint_input_proof {N h t : ℕ} (w : Fin N → K) (i : ∀ j,
       exact (pow_le_pow_left₀ (norm_nonneg _) (anchor φ) _).trans (by exact_mod_cast q B (j.2.le.trans r))
   have d := d2.trans d1
   rw [← Int.natCast_natAbs, Nat.cast_le] at d
-  refine d.trans ((m (pb.dim.factorial_le_pow.trans (q (a r) r)) (q (m (a r) (m le_rfl le_rfl)) r)).trans (Nat.pow_le_pow_right two_pos ?_))
+  refine d.trans ((m (pb.dim.factorial_le_pow.trans (q (a r) r)) (q (m (a r) (m le_rfl le_rfl)) r)).trans
+      (Nat.pow_le_pow_right two_pos ?_))
   have hLeMul3 : t ^ 2 ≤ t ^ 4 := Nat.pow_le_pow_right (by omega) (by omega)
   have hLeU : t ^ 3 ≤ t ^ 4 := Nat.pow_le_pow_right (by omega) (by omega)
   nlinarith [Nat.mul_le_mul_right (t ^ 4) t0]

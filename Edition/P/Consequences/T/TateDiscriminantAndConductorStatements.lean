@@ -66,7 +66,7 @@ def MinimalModelConductorExponentBounds : Prop :=
 def ConductorBoundsOfTateData : Prop :=
   TateConductorComponentFormula → TateNormalFormExists → AdditiveDiscValuationBound → MinimalModelConductorExponentBounds
 
-def ConsequencesOfConductorBounds : Prop := MinimalModelConductorExponentBounds → RadicalDividesConductor ∧ ConductorDividesRadical
+def ConsequencesOfConductorBounds : Prop := MinimalModelConductorExponentBounds → PositiveConductorAndWeightedRadicalDvd ∧ ConductorDivides1728WeightedRadical
 
 def ExampleConductorEleven : Prop := importedConductor (⟨0, -1, 1, -10, -20⟩ : WeierstrassCurve ℚ) = 11
 

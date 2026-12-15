@@ -9,7 +9,8 @@ import P.Arithmetic.E.ExplicitGrowthAndCutoffReductions
 
 noncomputable section
 namespace ArithmeticCore.ExplicitTowerBounds
-open StatementData AlgebraicGeometry NumberField Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.SchemeSetting2 ArithmeticCore.V.AtlasAssembly ArithmeticCore.Complete2
+open StatementData AlgebraicGeometry NumberField Module ArithmeticCore.V ArithmeticCore.V.Vojta
+    ArithmeticCore.V.SchemeSetting2 ArithmeticCore.V.AtlasAssembly ArithmeticCore.Complete2
 open ArithmeticCore.Complete2.IdealSheafHeightBounds ArithmeticCore.EffectiveTranscendence Variety2 Real
 
 def importedProjectiveLevelBound (g : ℕ) : ℕ := 10 ^ 10 * (g + 2) ^ 2
@@ -17,10 +18,13 @@ def projectiveSizeBound (g : ℕ) : ℕ := size (importedProjectiveLevelBound g 
 def adjustedLevel (g n : ℕ) : ℕ := projectiveSizeBound g + (Nat.log 2 (n + 1) + 1)
 def exists_basis_rank_le_card_sq (g : ℕ) : ℕ := 2 ^ (projectiveSizeBound g + 1)
 def initialTransferCost (g : ℕ) : ℕ+ := transferCost 1 (size (g + 1 + endpointCutWeight (g + 1) 5))
-def combinedTransferCost (g : ℕ) : ℕ+ := transferCost (initialTransferCost g) (size (exists_basis_rank_le_card_sq g + endpointCutWeight (exists_basis_rank_le_card_sq g) 4)) *
-  (initialTransferCost g ^ (g + 1) * transferCost (initialTransferCost g) (size (exists_basis_rank_le_card_sq g + endpointCutWeight (exists_basis_rank_le_card_sq g) 5))) *
+def combinedTransferCost (g : ℕ) : ℕ+ := transferCost (initialTransferCost g) (size (exists_basis_rank_le_card_sq g +
+    endpointCutWeight (exists_basis_rank_le_card_sq g) 4)) *
+  (initialTransferCost g ^ (g + 1) * transferCost (initialTransferCost g) (size (exists_basis_rank_le_card_sq g +
+      endpointCutWeight (exists_basis_rank_le_card_sq g) 5))) *
     transferCost (initialTransferCost g) (size (g + 1 + endpointCutWeight (g + 1) 5))
-def finalTowerBound (g n : ℕ) : ℕ := expTower 3 (10 ^ 15 * (powerDegreeBound (FourPointHypotheses.baseGrowth 0)^[9] g (adjustedLevel g n) + 1) ^ 5)
+def finalTowerBound (g n : ℕ) : ℕ := expTower 3 (10 ^ 15 * (powerDegreeBound (FourPointHypotheses.baseGrowth 0)^[9] g
+    (adjustedLevel g n) + 1) ^ 5)
 
 def HasValuationJacobianWitnesses {K : Type} [Field K] [CharZero K] {n s r : ℕ} (D : Fin n → Derivation ℚ K K) (Φ : Set K)
     (t : Fin s → K) (φ κ : K) (c : ℚ≥0) (h j : Fin r → K) : Prop :=
@@ -44,28 +48,39 @@ def LocalHeightTransferOfWitnesses : Prop := ∀ (F : Type) [Field F] [NumberFie
       (-(c : ℝ) * log (⨆ i, w.norm (𝒢.z.val (h i))) + log (⨆ i, w.norm (𝒢.z.val (j i))) - w.logNorm2))
 
 def AtlasHeightEstimateTransfer : Prop := ∀ e err, GermLogJacobianPlaceSumBound e err →
-  ExplicitTowerBounds.ParameterizedAtlasPlaceBound (fun g n d => e g (adjustedLevel g n) d + size (exists_basis_rank_le_card_sq g + endpointCutWeight (exists_basis_rank_le_card_sq g) 3))
+  ExplicitTowerBounds.ParameterizedAtlasPlaceBound (fun g n d => e g (adjustedLevel g n) d +
+      size (exists_basis_rank_le_card_sq g + endpointCutWeight (exists_basis_rank_le_card_sq g) 3))
     fun g n d L => err g (adjustedLevel g n) d L + d * (1 + 2 * log (combinedTransferCost g : ℕ))
 
-def TowerBoundsForTransferCosts : Prop := ∀ g n d, let c := size (exists_basis_rank_le_card_sq g + endpointCutWeight (exists_basis_rank_le_card_sq g) 3) + 2 * Nat.log 2 (combinedTransferCost g) + 4
-  finalTowerBound g n + c ≤ atlasTowerBound g n ∧ tangentMinorTowerBound (g + d) (adjustedLevel g n) + (d + 1) * c ≤ atlasTowerBound (g + d) n ∧
+def TowerBoundsForTransferCosts : Prop := ∀ g n d, let c := size (exists_basis_rank_le_card_sq g +
+    endpointCutWeight (exists_basis_rank_le_card_sq g) 3) + 2 * Nat.log 2 (combinedTransferCost g) + 4
+  finalTowerBound g n + c ≤ atlasTowerBound g n ∧ tangentMinorTowerBound (g + d) (adjustedLevel g n) + (d +
+      1) * c ≤ atlasTowerBound (g + d) n ∧
     atlasTowerBound (g + d) g ≤ uniformTowerBound (g + d)
 
 def FrameMatrixEstimate : Prop := IdealLogJacobianValuationBound → ProofSteps.TranscendenceBasisAlgSize → IteratedShiftChainCondition →
-  (∀ g, BoundedFrameJacobianCriterion (g + 1) (card_weightLevel_sqrt_growth (g + 1))^[99 ^ 2 * (2 * (g + 1) + 1)]) → BoundedJacobianWitnessExistence
-def HeightComparisonInput : Prop := ProductFormulaProperties → GermBasicProperties → AtlasAssembly.ValuationToNormLowerBound → LocalHeightTransferOfWitnesses
-def ValuationMatrixEstimate : Prop := ProductFormulaProperties → DualBasisAndAlgebraicRelations → GermBasicProperties → VarietyPointLocalRealization → AtlasValuationProperties → SizedMembershipOfGenerators →
-  EffectiveTranscendence.BoundedAlgebraicElementCount → ValuationCoverPlaceTransfer → AtlasAssembly.LogJacobianWitnessTransfer → AtlasAssembly.ParameterHeightFromSections → BoundedJacobianWitnessExistence → LocalHeightTransferOfWitnesses →
+  (∀ g, BoundedFrameJacobianCriterion (g + 1) (card_weightLevel_sqrt_growth (g + 1))^[99 ^ 2 * (2 * (g + 1) + 1)]) →
+      BoundedJacobianWitnessExistence
+def HeightComparisonInput : Prop := ProductFormulaProperties → GermBasicProperties →
+    AtlasAssembly.ValuationToNormLowerBound → LocalHeightTransferOfWitnesses
+def ValuationMatrixEstimate : Prop := ProductFormulaProperties → DualBasisAndAlgebraicRelations → GermBasicProperties →
+    VarietyPointLocalRealization → AtlasValuationProperties → SizedMembershipOfGenerators →
+  EffectiveTranscendence.BoundedAlgebraicElementCount → ValuationCoverPlaceTransfer →
+      AtlasAssembly.LogJacobianWitnessTransfer → AtlasAssembly.ParameterHeightFromSections →
+      BoundedJacobianWitnessExistence → LocalHeightTransferOfWitnesses →
   AtlasHeightEstimateTransfer
 def TowerParameterBounds : Prop := FourPointHypotheses.GrowthIterationProperties → TowerBoundsForTransferCosts
 def InequalityConsequences : Prop := TowerBoundsForTransferCosts →
-  ((ExplicitTowerBounds.ParameterizedAtlasPlaceBound (fun g n d => tangentMinorTowerBound (g + d) (adjustedLevel g n) + size (exists_basis_rank_le_card_sq g + endpointCutWeight (exists_basis_rank_le_card_sq g) 3))
+  ((ExplicitTowerBounds.ParameterizedAtlasPlaceBound (fun g n d => tangentMinorTowerBound (g + d)
+      (adjustedLevel g n) + size (exists_basis_rank_le_card_sq g + endpointCutWeight (exists_basis_rank_le_card_sq g) 3))
       fun g n d L => L + tangentMinorTowerBound (g + d) (adjustedLevel g n) + d * (1 + 2 * log (combinedTransferCost g : ℕ))) →
     ExplicitTowerBounds.ExplicitAtlasPlaceBound ∧ SharpIdealAtlasInequality uniformTowerBound) ∧
-  ((ExplicitTowerBounds.ParameterizedAtlasPlaceBound (fun g n _ => finalTowerBound g n + size (exists_basis_rank_le_card_sq g + endpointCutWeight (exists_basis_rank_le_card_sq g) 3)) fun g n d L =>
+  ((ExplicitTowerBounds.ParameterizedAtlasPlaceBound (fun g n _ => finalTowerBound g n +
+      size (exists_basis_rank_le_card_sq g + endpointCutWeight (exists_basis_rank_le_card_sq g) 3)) fun g n d L =>
       finalTowerBound g n * (d * (1 + log d) ^ finalTowerBound g n + L) + d + d * (1 + 2 * log (combinedTransferCost g : ℕ))) →
     DegreeUniformAtlasHeightBound)
-def FinalReduction : Prop := ProductFormulaProperties → Complete2.FiniteAtlasExistence → BigDivisorIsBigBy → DualBasisAndAlgebraicRelations → KaehlerRankEqDim →
+def FinalReduction : Prop := ProductFormulaProperties → Complete2.FiniteAtlasExistence → BigDivisorIsBigBy →
+    DualBasisAndAlgebraicRelations → KaehlerRankEqDim →
   DetPairingExists → AdjoinBoundedValues → Complete2.LocalWeilEquationBound → GenericProperClosedFacts → IdealSupportAndGenerators →
   IdealSheafHeightBounds.LocalWeilEquationBound → ∀ G₀, AtlasCoordinateBound G₀ → DegreeUniformAtlasHeightBound → GlobalHeightInequality3
 def LevelGrowthBound : Prop := FourPointHypotheses.GrowthIterationProperties → ∀ g j, auxiliaryBound5 g j ≤ atlasPlaceTowerBound g j

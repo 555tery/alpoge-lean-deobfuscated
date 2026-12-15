@@ -26,7 +26,7 @@ def IteratedShiftChainCondition : Prop := ∀ a i, 0 < i → ShiftChainCondition
 def IterateTowerBound : Prop := ∀ g, let G := (card_weightLevel_sqrt_growth (g + 1))^[99 ^ 9 * (2 * (g + 1) + 1)]
   G^[(2 * G (G g) + 1) * G g] g ≤ size (depth g)
 def SpecialisationPointExists : Prop := ∀ (K F ι : Type) [Field K] [CharZero K] [Field F] [CharZero F] (x : ι → K) (y : ι → F),
-  gen x = ⊤ → Specialises2 x y → ∃ z : RationalPoint2 K F, (∀ b, x b ∈ z.A) ∧ z.val ∘ x = y ∧ HeightBounds3.InvMemOfValNeZero z ∧
+  gen x = ⊤ → Specialises2 x y → ∃ z : RationalPoint2 K F, (∀ b, x b ∈ z.A) ∧ z.val ∘ x = y ∧ Main7.InvMemOfValNeZero z ∧
     Subfield.closure (z.A : Set K) = ⊤
 def PlaceSumToLeftBaseCondition : Prop := ∀ e err, GermLogJacobianPlaceSumBound e err → SpecializationOrPointHeightTransfer (fun g => size (depth g)) specializationTransferCost
   (fun g d => e (g + 1) (auxiliarySizeBound2 g) d + size (count2 g + 1)) fun g => err (g + 1) (auxiliarySizeBound2 g)

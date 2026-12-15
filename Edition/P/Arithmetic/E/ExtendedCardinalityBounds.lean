@@ -12,7 +12,7 @@ theorem cardinality_bounds : CardinalityBounds := by
   have hk : 1 ≤ k := by omega
   have hKSqLeKEighth : k ^ 2 ≤ k ^ 8 := Nat.pow_le_pow_right hk (by norm_num)
   have h12 : k ≤ k ^ 2 := by rw [sq]; exact Nat.le_mul_of_pos_left k hk
-  have hSurj : s * Fintype.card φ ≤ k ^ 2 := by rw [sq]; exact Nat.mul_le_mul hsk hφ
+  have hCardMulLe : s * Fintype.card φ ≤ k ^ 2 := by rw [sq]; exact Nat.mul_le_mul hsk hφ
   simp only [hSecondCoord, Fintype.card_sum, Fintype.card_prod, Fintype.card_fin, Fintype.card_unit]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, hk⟩ <;> nlinarith
 

@@ -36,7 +36,7 @@ attribute [instance] TorusExtension.group
 def ImportedGroupLawExistence : Prop :=
   ∀ (k : Type) [Field k] (r : ℕ) (ι : Type) (ρ : ι → MvPolynomial (Fin (r + 1)) k), Homogeneous2 ρ →
     ∀ (T : ProjectiveGroupFunctor ρ) (o : Fin (r + 1)) (e : Fin (r + 1) → k), T.FieldInequalityAt (0 : T.CoordinateFamily k) o e →
-    ∀ (ω : importedLogForms ρ) (h : ω.g = r + 1), (∀ b, ω.Λ b = ∅ ↔ T.IsChart2 b) →
+    ∀ (ω : importedLogForms ρ) (h : ω.g = r + 1), (∀ b, ω.Λ b = ∅ ↔ T.degreeBound30 b) →
       T.DescribesInfinitesimalDifference o e (fun a => ω.c (a.cast h.symm)) →
       ∃ G : ω.importedGroupLaw, ω.Spanning2 ∧ ω.Closed2 ∧ ∀ (L : Type) [Field L] [Algebra k L],
         ∃ e : T.CoordinateFamily L ≃+ G.RationalPoint2 L, ∀ P x, (e P).Has2 x ↔ T.Has2 P x
@@ -45,13 +45,13 @@ def DeriveImportedGroupLaw : Prop := InfinitesimalFormExistence → Infinitesima
 
 def TorusExtensionModelExistence : Prop :=
   ∀ (k : Type) [Field k] (r : ℕ) (ι : Type) (ρ : ι → MvPolynomial (Fin (r + 1)) k), Homogeneous2 ρ →
-    ∀ T : ProjectiveGroupFunctor ρ, (∀ j, T.IsChart2 j) → ∀ (t : ℕ) (X : TorusExtension T t),
+    ∀ T : ProjectiveGroupFunctor ρ, (∀ j, T.degreeBound30 j) → ∀ (t : ℕ) (X : TorusExtension T t),
     ∃ (r' n : ℕ) (ρ' : Fin n → MvPolynomial (Fin (r' + 1)) k) (T' : ProjectiveGroupFunctor ρ')
       (φ : ∀ (R : Type) [CommRing R] [Algebra k R], X.CoordinateFamily R ≃+ T'.CoordinateFamily R) (o : Fin (r' + 1)) (e : Fin (r' + 1) → k)
       (ω : importedLogForms ρ') (h : ω.g = r' + 1), Homogeneous2 ρ' ∧
       (∀ (R S : Type) [CommRing R] [Algebra k R] [CommRing S] [Algebra k S] (f : R →ₐ[k] S) (P : X.CoordinateFamily R),
         φ S (X.map f P) = T'.map f (φ R P)) ∧
-      T'.FieldInequalityAt (0 : T'.CoordinateFamily k) o e ∧ (∀ b, ω.Λ b = ∅ ↔ T'.IsChart2 b) ∧ T'.DescribesInfinitesimalDifference o e fun a => ω.c (a.cast h.symm)
+      T'.FieldInequalityAt (0 : T'.CoordinateFamily k) o e ∧ (∀ b, ω.Λ b = ∅ ↔ T'.degreeBound30 b) ∧ T'.DescribesInfinitesimalDifference o e fun a => ω.c (a.cast h.symm)
 
 def DeriveTorusExtensionModel : Prop := InfinitesimalFormExistence → TorusExtensionModelExistence
 

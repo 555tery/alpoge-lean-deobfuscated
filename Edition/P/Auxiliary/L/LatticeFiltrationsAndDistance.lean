@@ -35,8 +35,10 @@ structure IsFiltration {L : Type*} [CompleteValuedLattice L] (step : ℝ → L) 
 
 namespace Filtration2
 variable {L : Type*} [CompleteValuedLattice L]
-@[reducible] def of_dist_le2 (s : ℝ → L) (h : IsFiltration s) : Filtration2 L := ⟨s, h.anti, h.left, h.top, h.bot, h.lowerIntegrable, h.upperIntegrable⟩
-theorem isFiltration_step (x : Filtration2 L) : IsFiltration x.step := ⟨x.anti, x.left, x.top, x.bot, x.lowerIntegrable, x.upperIntegrable⟩
+@[reducible] def of_dist_le2 (s : ℝ → L) (h : IsFiltration s) : Filtration2 L := ⟨s, h.anti, h.left, h.top,
+    h.bot, h.lowerIntegrable, h.upperIntegrable⟩
+theorem isFiltration_step (x : Filtration2 L) : IsFiltration x.step := ⟨x.anti, x.left, x.top, x.bot,
+    x.lowerIntegrable, x.upperIntegrable⟩
 def shiftOverlap (x y : Filtration2 L) (r : ℝ) : ℝ := ∫ a, ValuedLattice.rel (x.step a) (y.step (a - r))
 def filtrationDist (x y : Filtration2 L) : ℝ := √(2 * ∫ r in Set.Ioi (0:ℝ), (shiftOverlap x y r + shiftOverlap y x r))
 end Filtration2

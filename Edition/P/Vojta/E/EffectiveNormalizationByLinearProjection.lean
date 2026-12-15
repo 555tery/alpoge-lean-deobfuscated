@@ -148,7 +148,8 @@ theorem exists_projection_integral_last {F K : Type*} [Field F] [CharZero F] [Fi
       exact (Polynomial.natDegree_C_mul_le _ _).trans Polynomial.natDegree_X_le
     | cast j =>
       simp only [v, Fin.lastCases_castSucc]
-      exact (Polynomial.natDegree_add_le _ _).trans (max_le (by simp) ((Polynomial.natDegree_C_mul_le _ _).trans Polynomial.natDegree_X_le))
+      exact (Polynomial.natDegree_add_le _ _).trans (max_le (by simp) ((Polynomial.natDegree_C_mul_le _ _).trans
+          Polynomial.natDegree_X_le))
   have hv1 : (fun i => (v i).coeff 1) = fun i => algebraMap F S (u i : F) := by
     funext i
     induction i using Fin.lastCases with
@@ -192,7 +193,8 @@ theorem alg_of_size_mono2 {τ K : Type} [CommRing K] {y : τ → K} {x : K} {g g
   obtain ⟨H, hH, ⟨hd, hs⟩, he⟩ := hx
   exact ⟨H, hH, ⟨hd.trans h, hs.trans (Nat.pow_le_pow_right two_pos h)⟩, he⟩
 
-theorem graded_family_mono5 (E : IndependentParameterField) {g g' : ℕ} (h : g ≤ g') {ι : Type} [Fintype ι] {w : ι → E.K} (hw : E.StructuralData g w) :
+theorem graded_family_mono5 (E : IndependentParameterField) {g g' : ℕ} (h : g ≤ g') {ι : Type} [Fintype ι] {w : ι →
+    E.K} (hw : E.StructuralData g w) :
     E.StructuralData g' w :=
   ⟨hw.1.trans h, hw.2.1.trans h, fun l => alg_of_size_mono2 h (hw.2.2 l)⟩
 
@@ -202,7 +204,8 @@ theorem self_le_growth8 (hG : Good G) (b : ℕ) : b ≤ G b :=
 theorem growth_iterate_mono10 (hG : Good G) {i j : ℕ} (hij : i ≤ j) (b : ℕ) : G^[i] b ≤ G^[j] b :=
   Function.monotone_iterate_of_id_le (fun b => self_le_growth8 hG b) hij b
 
-theorem alg_of_size_scaled_sub (hG : Good G) (hA : ArithmeticSizeBounds G) (E : IndependentParameterField) {h : ℕ} {a b : E.K} (ha : AlgOfSize2 h E.y a)
+theorem alg_of_size_scaled_sub (hG : Good G) (hA : ArithmeticSizeBounds G) (E : IndependentParameterField) {h :
+    ℕ} {a b : E.K} (ha : AlgOfSize2 h E.y a)
     (hb : AlgOfSize2 h E.y b) {t s : ℕ} (ht : t ≤ 2 ^ G h) (hs : s ≤ 2 ^ G h) :
     AlgOfSize2 (G^[4] h) E.y ((t : E.K) * a - (s : E.K) * b) := by
   have h1 := self_le_growth8 hG h
@@ -219,7 +222,8 @@ theorem alg_of_size_scaled_sub (hG : Good G) (hA : ArithmeticSizeBounds G) (E : 
   rw [heq] at hsum
   exact hsum
 
-theorem normalization_of_independent2 (E : IndependentParameterField) {γ : Type} (c : γ → E.K) {m h h' : ℕ} (hh : h ≤ h') (w : Fin m → E.K)
+theorem normalization_of_independent2 (E : IndependentParameterField) {γ : Type} (c : γ → E.K) {m h h' :
+    ℕ} (hh : h ≤ h') (w : Fin m → E.K)
     (hw : ∀ j, AlgOfSize2 h E.y (w j)) (hi : AlgebraicIndependent (gen c) w) :
     ∃ (r : ℕ) (ℓ : Fin r → Fin m → ℤ), r ≤ m ∧ (∀ k, AlgOfSize2 h' E.y (∑ j, ℓ k j * w j)) ∧
       AlgebraicIndependent (gen c) (fun k => ∑ j, ℓ k j * w j) ∧
@@ -236,7 +240,8 @@ theorem normalization_of_independent2 (E : IndependentParameterField) {γ : Type
   exact ⟨fun k => alg_of_size_mono2 hh (hw k), hi, fun j =>
     isIntegral_algebraMap (R := Algebra.adjoin (gen c) (Set.range w)) (x := ⟨w j, Algebra.subset_adjoin ⟨j, rfl⟩⟩)⟩
 
-theorem exists_bounded_integral_normalization (hG : Good G) (hA : ArithmeticSizeBounds G) (hD : RelativeSimpleRelationBound G) (E : IndependentParameterField) {γ : Type} [Fintype γ]
+theorem exists_bounded_integral_normalization (hG : Good G) (hA : ArithmeticSizeBounds G) (hD :
+    RelativeSimpleRelationBound G) (E : IndependentParameterField) {γ : Type} [Fintype γ]
     (c : γ → E.K) : ∀ (m h : ℕ) (w : Fin m → E.K), E.StructuralData h c → m ≤ h → (∀ j, AlgOfSize2 h E.y (w j)) →
       ∃ (r : ℕ) (ℓ : Fin r → Fin m → ℤ), r ≤ m ∧ (∀ k, AlgOfSize2 (G^[4 * m] h) E.y (∑ j, ℓ k j * w j)) ∧
         AlgebraicIndependent (gen c) (fun k => ∑ j, ℓ k j * w j) ∧
@@ -329,7 +334,8 @@ theorem effective_noether_normalization : NormalizationOfRelativeRelation := by
   classical
   have hG := hIndexJ.1
   let e := Fintype.equivFin ι
-  obtain ⟨r, ℓ, hr, hAtomCount2, hind, hint⟩ := exists_bounded_integral_normalization hG hA hD E c (Fintype.card ι) g (z ∘ e.symm) hc hz.2.1
+  obtain ⟨r, ℓ, hr, hAtomCount2, hind, hint⟩ := exists_bounded_integral_normalization hG hA hD E c (Fintype.card ι) g (z ∘
+      e.symm) hc hz.2.1
     (fun j => hz.2.2 _)
   have hEvalEq6 : (fun k => ∑ i, ((ℓ k (e i) : ℤ) : E.K) * z i) =
       fun k => ∑ j, (ℓ k j : E.K) * (z ∘ e.symm) j := by

@@ -97,7 +97,8 @@ def FactorHeightFromDerivativeBounds : Prop := ∀ a G G', ForwardStep a G G' �
 def ForwardStepReduction : Prop := ∀ a G G', ForwardStep a G G' → ArithmeticCore.V.Vojta.QuotientHeightBound G →
     RegularSystemElimination a G →
     NormalizedFactorHeightBound a G → BoundedMonicGenerator a G'
-def PointModelFromMonicGenerator : Prop := DifferentialSpecialization.RationalExtensions.RegularSystemLift → ArithBounds.FrameSpecialization.IndependentVariableSpecialization →
+def PointModelFromMonicGenerator : Prop := DifferentialSpecialization.RationalExtensions.RegularSystemLift →
+    ArithBounds.FrameSpecialization.IndependentVariableSpecialization →
     ArithBounds.FrameSpecialization.RootRelationSpecialization → ∀ a G G',
   ForwardStep a G G' → ArithmeticCore.V.Vojta.QuotientHeightBound G → RegularSystemElimination a G → BoundedMonicGenerator a G →
       BoundedInverseAtRoot G →

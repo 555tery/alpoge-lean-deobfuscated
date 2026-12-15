@@ -8,7 +8,7 @@ public import P.AbelianHeights.A.AlgebraicInputStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.isDetControlled
+namespace ArithmeticCore.AbelianHeights2.SlotRelation
 
 private theorem decompose_graded_scaling {k T : Type} [Field k] [CommRing T] [Algebra k T]
     (𝒜 : ℕ → Submodule k T) [GradedAlgebra 𝒜] (t : k) (σ : T →ₐ[k] T)
@@ -18,9 +18,9 @@ private theorem decompose_graded_scaling {k T : Type} [Field k] [CommRing T] [Al
   | zero => simp
   | @homogeneous i m =>
     rw [hσ i m m.2, DirectSum.decompose_smul]
-    obtain rfl | auxiliaryBlockCompatibility := eq_or_ne i d
+    obtain rfl | hNe41 := eq_or_ne i d
     · simp [DirectSum.smul_apply]
-    · simp [DirectSum.smul_apply, DirectSum.of_eq_of_ne _ _ _ auxiliaryBlockCompatibility.symm]
+    · simp [DirectSum.smul_apply, DirectSum.of_eq_of_ne _ _ _ hNe41.symm]
   | add x y hx hy => simp [DirectSum.decompose_add, hx, hy, smul_add]
 
 private theorem finite_roots_of_unity {k : Type} [Field k] {n : ℤ} (hn : n ≠ 0) :
@@ -59,12 +59,12 @@ theorem homogeneous_of_scaling_eigenvector : TorusEigenvectorGrading := by
     refine .inr ⟨d, rfl, ?_⟩
     rw [← hc]
     refine Submodule.sum_mem _ fun i _ => ?_
-    obtain rfl | auxiliaryBlockCompatibility := eq_or_ne i d
+    obtain rfl | hNe41 := eq_or_ne i d
     · exact SetLike.coe_mem _
-    · rw [decompose_eq_zero_of_weight_ne 𝒜 hU h (by exact_mod_cast auxiliaryBlockCompatibility)]
+    · rw [decompose_eq_zero_of_weight_ne 𝒜 hU h (by exact_mod_cast hNe41)]
       exact zero_mem _
   · left
     rw [← hc]
     exact Finset.sum_eq_zero fun i _ => decompose_eq_zero_of_weight_ne 𝒜 hU h fun hi => he ⟨i, hi⟩
 
-end ArithmeticCore.AbelianHeights2.isDetControlled
+end ArithmeticCore.AbelianHeights2.SlotRelation

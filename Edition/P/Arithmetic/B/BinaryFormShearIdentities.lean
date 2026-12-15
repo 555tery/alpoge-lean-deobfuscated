@@ -6,7 +6,7 @@ evaluations predictably and is inverted by the shear with opposite parameter.
 import P.Arithmetic.B.BinaryFormHeightAndShearStatements
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget
 open MvPolynomial
 
 namespace ShearIdentities
@@ -85,9 +85,9 @@ lemma shear_neg_shear (j : R) (G : MvPolynomial (Fin 2) R) : shearMatrix (-j) (s
 end ShearIdentities
 
 open ShearIdentities in
-theorem shear_identities : ArithmeticCore.SquarefreeHomogeneousForm.ShearIdentities := by
+theorem shear_identities : ArithmeticCore.Gadget.ShearIdentities := by
   intro R _ j G
   exact ⟨shear_is_homogeneous j G, eval_shear_add_mul j G, eval_shear_zero_one j G,
     fun S _ f => map_shear f j G, shear_neg_shear j G⟩
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Gadget

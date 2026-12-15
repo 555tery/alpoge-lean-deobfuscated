@@ -31,6 +31,7 @@ def EstimatesToFactorialPrimeBound : Prop :=
   RadicalFourPowLargestPrimeBound → LogFactorialLowerBound → (∃ K, ShiftedFactorialRadicalInequalityAt 1 K) →
     ShiftedFactorialLargestPrimeBound
 
-def RadicalToShiftedPowerPrimeBound : Prop := RadicalFourPowLargestPrimeBound → ShiftedPowerRadicalLowerBound → ShiftedPowerLargestPrimeBound
+def RadicalToShiftedPowerPrimeBound : Prop := RadicalFourPowLargestPrimeBound → ShiftedPowerRadicalLowerBound →
+    ShiftedPowerLargestPrimeBound
 
 end ArithmeticCore.ExplicitTowerInstances

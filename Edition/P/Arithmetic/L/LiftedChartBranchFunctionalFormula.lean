@@ -157,14 +157,14 @@ theorem normalized_bound_branch_at_infinity (y : β.BranchParameterIndex → Wit
   · rw [hrw]
     exact inv_ne_zero hXiNeZero
   · rw [hrw, ← zpow_neg_one, P.order_zpow2]
-    have := hA.exists_bad_primes P
+    have := hA.degreeEq2 P
     linarith
 
 theorem functional_eq_sum_branch_values (hk : NonzeroNatCastsThrough k (σ.chartDegree2 * β.d)) (F : RegularLiftFamily M (evaluatedSection x M.coord z))
     {f : K} (hf : f ∈ pluricanonicalSpace k M.base_proof (p + 1)) :
     F.liftFunctional f = ∑ i, residueSum k (aeval M.base_proof (branchPolynomial (firstCoeffs y)))
       (fiberSupportedValue (aeval M.base_proof (branchPolynomial (firstCoeffs y))) (firstCoeff (branchValue y i))
-        (f / derivWithRespectTo k M.base_proof (aeval M.base_proof (branchPolynomial (firstCoeffs y))) ^ (p + 1) *
+        (f / derivativeWrt k M.base_proof (aeval M.base_proof (branchPolynomial (firstCoeffs y))) ^ (p + 1) *
           wittShiftCorrection (branchValue y i) (aeval M.base_proof (branchPolynomial (firstCoeffs y))))) := by
   have hB := h.branch_conditions hy
   have hdNonneg := β.d_pos
@@ -196,9 +196,9 @@ theorem functional_eq_sum_branch_values (hk : NonzeroNatCastsThrough k (σ.chart
     push_cast
     exact neg_ne_zero.2 this
   · exact Algebra.adjoin_le (Set.singleton_subset_iff.2 (h.coord_mem_regular_subalgebra (hξ P hP))) (aeval_mem_adjoin_singleton _ _)
-  · have hs : isSeparatingParameter k (M.red (aeval M.coord (branchPolynomial y))) := by rw [red_aeval_branch_polynomial]; exact hB.is_separating_parameter2
-    rw [differential_divisor_apply hs P, red_aeval_branch_polynomial]
-    refine hB.exists_bad_primes P (hξ P hP) fun i => ?_
+  · have hs : IsSeparatingElement k (M.red (aeval M.coord (branchPolynomial y))) := by rw [red_aeval_branch_polynomial]; exact hB.is_separating_parameter2
+    rw [differentialDivisor_apply hs P, red_aeval_branch_polynomial]
+    refine hB.degreeEq2 P (hξ P hP) fun i => ?_
     have := (h1 i).ge
     rw [red_aeval_branch_polynomial] at this
     exact not_lt.2 this

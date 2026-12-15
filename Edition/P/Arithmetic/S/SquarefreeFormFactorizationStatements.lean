@@ -11,7 +11,7 @@ public import P.Arithmetic.S.SquarefreeFormWittConstraints
 
 open scoped BigOperators
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField ArithmeticCore.HeightElimination
 
 def nullMembershipStatement : Prop :=
@@ -27,8 +27,8 @@ def dehomogenizeAtFirstOne {R : Type} [CommRing R] (G : MvPolynomial (Fin 2) R) 
 def WittFormSplitting : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (q : ℕ) (G : MvPolynomial (Fin 2) (WittVector p (PrimeCoordinates.PrimeFieldClosure p))), 1 ≤ q →
     G.IsHomogeneous q → IsUnit (evalBinaryForm G 0 1) →
-    ∀ (Target2 : WittVector p (PrimeCoordinates.PrimeFieldClosure p)) (u w : Polynomial (WittVector p (PrimeCoordinates.PrimeFieldClosure p))), IsUnit Target2 →
-      u * dehomogenizeAtFirstOne G + w * Polynomial.derivative (dehomogenizeAtFirstOne G) = Polynomial.C Target2 →
+    ∀ (resultant4 : WittVector p (PrimeCoordinates.PrimeFieldClosure p)) (u w : Polynomial (WittVector p (PrimeCoordinates.PrimeFieldClosure p))), IsUnit resultant4 →
+      u * dehomogenizeAtFirstOne G + w * Polynomial.derivative (dehomogenizeAtFirstOne G) = Polynomial.C resultant4 →
       ∃ θ : Fin q → WittVector p (PrimeCoordinates.PrimeFieldClosure p), Function.Injective (fun v => (θ v).coeff 0) ∧
         G = C (evalBinaryForm G 0 1) * ∏ v, (X 1 - C (θ v) * X 0)
 
@@ -38,10 +38,10 @@ variable {F : Type} [Field F] [NumberField F]
 structure FactorizationDataConditions (d q r K' : ℕ) (G : MvPolynomial (Fin 2) (𝓞 F)) (s₀ n₀ M : ℤ) (Δ : 𝓞 F) (h o A N : ℝ)
     (z : Constraint r → 𝓞 F) : Prop where
   rel : ∀ i, eval z (constraintPolynomial (𝓞 F) r K' G s₀ n₀ M i) = 0
-  of_le_const_level : G.IsHomogeneous q
+  baseData20 : G.IsHomogeneous q
   coeff : ∀ i, logHouse (G.coeff i) ≤ o
-  additional_joint_input_proof : ∃ (Target2 : 𝓞 F) (u w : Polynomial (𝓞 F)), Δ = evalBinaryForm G 0 1 * Target2 ∧
-    u * dehomogenizeAtFirstOne G + w * Polynomial.derivative (dehomogenizeAtFirstOne G) = Polynomial.C Target2
+  additional_joint_input_proof : ∃ (resultant4 : 𝓞 F) (u w : Polynomial (𝓞 F)), Δ = evalBinaryForm G 0 1 * resultant4 ∧
+    u * dehomogenizeAtFirstOne G + w * Polynomial.derivative (dehomogenizeAtFirstOne G) = Polynomial.C resultant4
   ne : s₀ ≠ 0 ∧ n₀ ≠ 0 ∧ M ≠ 0 ∧ Δ ≠ 0 ∧ z Constraint.denominatorVar ≠ 0
   const : r * integerLogHeight s₀ ≤ o ∧ integerLogHeight n₀ ≤ o ∧ integerLogHeight M ≤ o ∧ logHouse Δ ≤ o
   small : 0 ≤ o ∧ o ≤ h
@@ -64,4 +64,4 @@ def IntegralTupleConstruction (cF : ℕ → ℕ → ℕ → ℕ) : Prop :=
         StatementData.ht ((a : F) / b) ≤ h ∧
         FactorizationDataConditions d q r K' G' s₀ n₀ M Δ h (cF d q r * (onePlusLogAbsDiscriminant F + B)) A (normalizedValuationLoss q G a b) z
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Gadget

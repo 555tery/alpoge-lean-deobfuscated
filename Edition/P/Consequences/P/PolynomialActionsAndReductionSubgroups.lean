@@ -92,9 +92,9 @@ theorem polynomial_action_of_reduction_data : ReductionPolynomialActionStatement
   have hWLe2 : W ≤ H := fun w hw => (hH w).2 (hTorsion2 w (hTorsion8 w hw))
   have hWStable : ∀ w ∈ W, S.act2 σ w ∈ W := fun w hw => by
     obtain ⟨u, hu, rfl⟩ := (hWMem2 w).1 hw
-    obtain ⟨N, hN, hNSpec2⟩ := (isOfFinAddOrder_iff_nsmul_eq_zero).1 hu
+    obtain ⟨N, hN, hNsmulZero3⟩ := (isOfFinAddOrder_iff_nsmul_eq_zero).1 hu
     refine (hWMem2 _).2 ⟨S.act2 σ u, (isOfFinAddOrder_iff_nsmul_eq_zero).2 ⟨N, hN, ?_⟩, (map_nsmul _ _ _).symm⟩
-    rw [← map_nsmul, hNSpec2, map_zero]
+    rw [← map_nsmul, hNsmulZero3, map_zero]
   let s : Module.End ℤ W :=
     (((S.act2 σ).toAddMonoidHom.comp W.subtype).codRestrict W fun w => hWStable w w.2).toIntLinearMap
   let f : W →+ (H ⧸ H₁.addSubgroupOf H) := (QuotientAddGroup.mk' _).comp (AddSubgroup.inclusion hWLe2)
@@ -104,13 +104,13 @@ theorem polynomial_action_of_reduction_data : ReductionPolynomialActionStatement
     obtain ⟨u, hu, hw⟩ := (hWMem2 w).1 w.2
     obtain ⟨t, -, hmt⟩ := hDivEq2 (m * n) (mul_ne_zero hm hnNonneg) (n • u) (hn u (AddSubgroup.mem_top u))
     have hTMul : IsOfFinAddOrder t := by
-      obtain ⟨N, hN, hNSpec2⟩ := (isOfFinAddOrder_iff_nsmul_eq_zero).1 hu
+      obtain ⟨N, hN, hNsmulZero3⟩ := (isOfFinAddOrder_iff_nsmul_eq_zero).1 hu
       refine (isOfFinAddOrder_iff_nsmul_eq_zero).2 ⟨N * (m * n), Nat.mul_pos hN
         (Nat.mul_pos (Nat.pos_of_ne_zero hm) (Nat.pos_of_ne_zero hnNonneg)), ?_⟩
       calc (N * (m * n)) • t = N • ((m * n) • t) := (smul_smul _ _ _).symm
         _ = N • (n • u) := by rw [hmt]
         _ = n • (N • u) := smul_comm _ _ _
-        _ = 0 := by rw [hNSpec2, smul_zero]
+        _ = 0 := by rw [hNsmulZero3, smul_zero]
     refine ⟨⟨n • t, (hWMem2 _).2 ⟨t, hTMul, rfl⟩⟩, AddSubgroup.mem_top _, Subtype.ext ?_⟩
     change m • n • t = (w : S.G.RationalPoint2 S.E)
     rw [smul_smul, hmt, hw]

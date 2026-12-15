@@ -79,7 +79,7 @@ lemma iter_pderiv_eq_zero_of_le (i : Fin 2) (k m : ℕ) (p : BinaryPolynomial2) 
 lemma degreeBelow_of_degreeOf_lt (i : Fin 2) (k : ℕ) (p : BinaryPolynomial2) (hk : degreeOf i p < k) : HasDegreeBelow i k p :=
   fun _ hs => (monomial_le_degreeOf i hs).trans_lt hk
 
-lemma exists_pderiv_zero_val_bound_off_curve (hIndexJ : jacobianMatrix2) (ε : ℝ) (hε : 0 < ε) (g : BinaryPolynomial2) : ∃ (H : BinaryPolynomial2) (C : ℝ), H ≠ 0 ∧
+lemma exists_pderiv_zero_val_bound_off_curve (hIndexJ : BinaryJacobianDeterminantBound) (ε : ℝ) (hε : 0 < ε) (g : BinaryPolynomial2) : ∃ (H : BinaryPolynomial2) (C : ℝ), H ≠ 0 ∧
     ∀ z, val H z ≠ 0 →
       |(val (pderiv 0 g) z : ℝ)| ≤ C * budget z ^ ε * (|(z.2 : ℝ)| * |(val g z : ℝ)|) := by
   obtain ⟨H, C, hH, hb⟩ := hIndexJ g (X 1) ε hε
@@ -90,7 +90,7 @@ lemma exists_pderiv_zero_val_bound_off_curve (hIndexJ : jacobianMatrix2) (ε : �
   calc _ ≤ _ := h
     _ = _ := by push_cast; rw [abs_mul]; ring
 
-lemma exists_pderiv_one_val_bound_off_curve (hIndexJ : jacobianMatrix2) (ε : ℝ) (hε : 0 < ε) (g : BinaryPolynomial2) : ∃ (H : BinaryPolynomial2) (C : ℝ), H ≠ 0 ∧
+lemma exists_pderiv_one_val_bound_off_curve (hIndexJ : BinaryJacobianDeterminantBound) (ε : ℝ) (hε : 0 < ε) (g : BinaryPolynomial2) : ∃ (H : BinaryPolynomial2) (C : ℝ), H ≠ 0 ∧
     ∀ z, val H z ≠ 0 →
       |(val (pderiv 1 g) z : ℝ)| ≤ C * budget z ^ ε * (|(z.1 : ℝ)| * |(val g z : ℝ)|) := by
   obtain ⟨H, C, hH, hb⟩ := hIndexJ (X 0) g ε hε

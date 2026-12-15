@@ -14,10 +14,12 @@ open Bornology Real
 noncomputable section
 namespace AuxiliaryTheory.PlanarValuation.PlanarSupport
 
-theorem directional_projection_add (θ : ℝ) (p q : EuclideanPlane) : directionalProjection θ (p + q) = directionalProjection θ p + directionalProjection θ q := by
+theorem directional_projection_add (θ : ℝ) (p q : EuclideanPlane) : directionalProjection θ (p + q) =
+    directionalProjection θ p + directionalProjection θ q := by
   simp only [directionalProjection, PiLp.add_apply]; ring
 
-theorem directional_projection_sub (θ : ℝ) (p q : EuclideanPlane) : directionalProjection θ (p - q) = directionalProjection θ p - directionalProjection θ q := by
+theorem directional_projection_sub (θ : ℝ) (p q : EuclideanPlane) : directionalProjection θ (p - q) =
+    directionalProjection θ p - directionalProjection θ q := by
   simp only [directionalProjection, PiLp.sub_apply]; ring
 
 theorem directional_projection_smul (θ t : ℝ) (p : EuclideanPlane) : directionalProjection θ (t • p) = t * directionalProjection θ p := by
@@ -25,7 +27,8 @@ theorem directional_projection_smul (θ t : ℝ) (p : EuclideanPlane) : directio
 
 theorem directional_projection_zero (θ : ℝ) : directionalProjection θ 0 = 0 := by simp [directionalProjection]
 
-theorem directional_projection_coords (θ a b : ℝ) : directionalProjection θ !₂[a, b] = a * cos θ + b * sin θ := by simp [directionalProjection]
+theorem directional_projection_coords (θ a b : ℝ) : directionalProjection θ !₂[a, b] = a * cos θ + b *
+    sin θ := by simp [directionalProjection]
 
 theorem directional_projection_add_pi (θ : ℝ) (p : EuclideanPlane) : directionalProjection (θ + π) p = -directionalProjection θ p := by
   simp only [directionalProjection, cos_add_pi, sin_add_pi]; ring
@@ -52,7 +55,8 @@ theorem continuous_projection_angle (p : EuclideanPlane) : Continuous fun θ => 
 theorem continuous_projection_point (θ : ℝ) : Continuous (directionalProjection θ) := by
   unfold directionalProjection; fun_prop
 
-theorem projection_le_add_angle_error (θ θ' : ℝ) (p : EuclideanPlane) : directionalProjection θ p ≤ directionalProjection θ' p + 2 * ‖p‖ * dist θ θ' := by
+theorem projection_le_add_angle_error (θ θ' : ℝ) (p : EuclideanPlane) : directionalProjection θ p ≤
+    directionalProjection θ' p + 2 * ‖p‖ * dist θ θ' := by
   have key : ∀ (i : Fin 2) (x : ℝ), |x| ≤ |θ - θ'| → p i * x ≤ ‖p‖ * |θ - θ'| := fun i x hx =>
     (le_abs_self _).trans <| (abs_mul _ _).trans_le <|
       mul_le_mul (PiLp.norm_apply_le p i) hx (abs_nonneg _) (norm_nonneg _)
@@ -70,10 +74,12 @@ theorem bdd_above_projection_image (hK : IsBounded K) (θ : ℝ) : BddAbove (dir
   rintro _ ⟨p, hp, rfl⟩
   exact (le_abs_self _).trans ((abs_directional_projection_le_norm θ p).trans (hR p hp))
 
-theorem projection_le_support (hK : IsBounded K) {p : EuclideanPlane} (hp : p ∈ K) (θ : ℝ) : directionalProjection θ p ≤ supportFunction K θ :=
+theorem projection_le_support (hK : IsBounded K) {p : EuclideanPlane} (hp : p ∈ K) (θ : ℝ) :
+    directionalProjection θ p ≤ supportFunction K θ :=
   le_csSup (bdd_above_projection_image hK θ) ⟨p, hp, rfl⟩
 
-theorem support_le_of_projection_le (hNonzero : K.Nonempty) {c : ℝ} (h : ∀ p ∈ K, directionalProjection θ p ≤ c) : supportFunction K θ ≤ c :=
+theorem support_le_of_projection_le (hNonzero : K.Nonempty) {c : ℝ} (h : ∀ p ∈ K, directionalProjection θ p ≤ c) :
+    supportFunction K θ ≤ c :=
   csSup_le (hNonzero.image _) (by rintro _ ⟨p, hp, rfl⟩; exact h p hp)
 
 theorem support_empty : supportFunction ∅ = fun _ => 0 := by
@@ -108,7 +114,8 @@ theorem support_add2 (hK : IsBounded K) (hK' : IsBounded K') (h : K.Nonempty) (h
   rfl
 
 open Pointwise in
-theorem support_nonneg_smul (K : Set EuclideanPlane) {t : ℝ} (ht : 0 ≤ t) (θ : ℝ) : supportFunction (t • K) θ = t * supportFunction K θ := by
+theorem support_nonneg_smul (K : Set EuclideanPlane) {t : ℝ} (ht : 0 ≤ t) (θ : ℝ) : supportFunction (t • K) θ =
+    t * supportFunction K θ := by
   have himage : directionalProjection θ '' (t • K) = t • directionalProjection θ '' K := by
     rw [← Set.image_smul, ← Set.image_smul, Set.image_image, Set.image_image]
     exact Set.image_congr fun p _ => directional_projection_smul θ t p
@@ -131,7 +138,8 @@ variable {V : Type} [Fintype V] {θ : ℝ}
 
 theorem bounded_finite_range (y : V → EuclideanPlane) : IsBounded (Set.range y) := (Set.finite_range y).isBounded
 
-theorem projection_le_range_support (y : V → EuclideanPlane) (v : V) (θ : ℝ) : directionalProjection θ (y v) ≤ supportFunction (Set.range y) θ :=
+theorem projection_le_range_support (y : V → EuclideanPlane) (v : V) (θ : ℝ) : directionalProjection θ (y v) ≤
+    supportFunction (Set.range y) θ :=
   projection_le_support (bounded_finite_range y) ⟨v, rfl⟩ θ
 
 omit [Fintype V] in
@@ -165,13 +173,15 @@ theorem range_support_option [Nonempty V] (y : V → EuclideanPlane) (b : Euclid
   · exact projection_le_range_support (fun o : Option V => o.elim b y) none θ
   · exact projection_le_range_support (fun o : Option V => o.elim b y) (some v) θ
 
-theorem support_pair (p q : EuclideanPlane) (θ : ℝ) : supportFunction (Set.range ![p, q]) θ = max (directionalProjection θ p) (directionalProjection θ q) := by
+theorem support_pair (p q : EuclideanPlane) (θ : ℝ) : supportFunction (Set.range ![p, q]) θ =
+    max (directionalProjection θ p) (directionalProjection θ q) := by
   refine le_antisymm (range_support_le fun i => ?_)
     (max_le (projection_le_range_support ![p, q] 0 θ) (projection_le_range_support ![p, q] 1 θ))
   fin_cases i <;> simp
 
 theorem support_triple (p q r : EuclideanPlane) (θ : ℝ) :
-    supportFunction (Set.range ![p, q, r]) θ = max (directionalProjection θ p) (max (directionalProjection θ q) (directionalProjection θ r)) := by
+    supportFunction (Set.range ![p, q, r]) θ = max (directionalProjection θ p) (max (directionalProjection θ q)
+        (directionalProjection θ r)) := by
   refine le_antisymm (range_support_le fun i => ?_) (max_le (projection_le_range_support ![p, q, r] 0 θ)
     (max_le (projection_le_range_support ![p, q, r] 1 θ) (projection_le_range_support ![p, q, r] 2 θ)))
   fin_cases i <;> simp

@@ -16,7 +16,7 @@ set_option maxSynthPendingDepth 3
 
 namespace CyclicIsogenyBounds.V
 
-theorem coordinates_nonvanishing_proof : CyclicIsogenyBounds.V.JacobianDropOnSurfaces := CyclicIsogenyBounds.V.CoordinateDetermination.nonvanishing_of_cubic_identity CyclicIsogenyBounds.V.shiftedX_cubic_identity_proof
+theorem coordinates_nonvanishing_proof : CyclicIsogenyBounds.V.MainBoundStatement := CyclicIsogenyBounds.V.CoordinateDetermination.nonvanishing_of_cubic_identity CyclicIsogenyBounds.V.shiftedX_cubic_identity_proof
 
 theorem subgroup_coordinate_growth_proof : CyclicIsogenyBounds.V.SubgroupCoordinateGrowth := CyclicIsogenyBounds.V.CoordinateDetermination.coordinate_growth_of_cubic_identity CyclicIsogenyBounds.V.shiftedX_cubic_identity_proof
 

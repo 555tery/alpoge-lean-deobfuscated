@@ -123,7 +123,8 @@ theorem pow_sub_dvd_of_sum_aeval_mul_eq_zero (hStepError : Transcendental F t) (
     rw [hQ i, pow_succ]
     exact mul_dvd_mul_left _ (dvd_iff_isRoot.2 (eval_eq_zero_of_sum_aeval_mul_eq_zero hO ht hPowAux4 hx1 hx0 hsum i))
 
-theorem polynomial_eq_zero_of_sum_aeval_mul_eq_zero (hStepError : Transcendental F t) (hO : ∀ i, ContainsConstants F K (O i)) (ht : ∀ i, t ∈ O i)
+theorem polynomial_eq_zero_of_sum_aeval_mul_eq_zero (hStepError : Transcendental F t) (hO : ∀ i,
+    ContainsConstants F K (O i)) (ht : ∀ i, t ∈ O i)
     (hPowAux4 : ∀ i, (O i).valuation (t - algebraMap F K a) < 1) (hx1 : ∀ i, (O i).valuation (x i - 1) < 1)
     (hx0 : ∀ i j, j ≠ i → (O j).valuation (x i) < 1) {P : Fin r → F[X]}
     (hP : ∑ i, aeval t (P i) * x i = 0) (i : Fin r) : P i = 0 :=
@@ -182,7 +183,8 @@ theorem valuation_fiber_bound_reduction : ValuationFiberBoundReduction := by
   have hIncomparable : ∀ i j, i ≠ j → ¬ O i ≤ O j := fun i j hij hle =>
     hij (e.symm.injective (Subtype.ext (hPush F K hC _ _ (hmem i).1 (hmem j).1 hle)))
   choose x hx1 hx0 using hsep K (Fintype.card T) O hIncomparable
-  have hli := ValuationFiberBoundReduction.linear_independent_of_residue_conditions hStepError (fun i => (hmem i).1.1) (fun i => (hmem i).2.1)
+  have hli := ValuationFiberBoundReduction.linear_independent_of_residue_conditions hStepError (fun i =>
+      (hmem i).1.1) (fun i => (hmem i).2.1)
     (fun i => (hmem i).2.2) hx1 hx0
   have hle := hli.fintype_card_le_finrank
   rw [Fintype.card_fin] at hle

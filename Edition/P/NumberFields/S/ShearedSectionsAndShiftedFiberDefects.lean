@@ -7,7 +7,7 @@ import P.NumberFields.Z.ZeroEvaluationDegreeAndDefectBounds
 
 open scoped NNReal ENNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
+namespace ArithmeticCore.NumberFields.BoxEstimates.Inputs3
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 def SectionsLeShearedFiberSteps : Prop :=
@@ -23,4 +23,4 @@ def ShiftedFiberRelDefectBound : Prop :=
         A.B.op ℓ (Matrix.of fun _ _ : Unit => u ^ G) (A.bracket2 ℓ).T.o) ≤
       A.B.localMapDefect ℓ (EvaluationDefects.ev 0 (j + 1)) (E.product_le_sections (j + 1))
 
-end ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
+end ArithmeticCore.NumberFields.BoxEstimates.Inputs3

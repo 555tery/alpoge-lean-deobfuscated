@@ -34,7 +34,7 @@ theorem prod_mul_mem_pluricanonical_space {x : F} {n j m : ℕ} {f : Fin m → F
     rw [Fin.prod_univ_succ, mul_assoc, show n * (m + 1) + j = n + (n * m + j) by ring]
     exact mul_mem_pluricanonical_space (hf 0) (ih fun s => hf s.succ)
 
-theorem pluricanonical_le_span_products {x : F} (hx : isSeparatingParameter k x) (hg : 2 ≤ genus2 k F) {n j : ℕ}
+theorem pluricanonical_le_span_products {x : F} (hx : IsSeparatingElement k x) (hg : 2 ≤ genus2 k F) {n j : ℕ}
     (hn : 2 ≤ n) (hj : n + 2 ≤ j) {ι κ : Type} {f : ι → F} {η : κ → F}
     (hf : pluricanonicalSpace k x n ≤ Submodule.span k (Set.range f))
     (hη : pluricanonicalSpace k x j ≤ Submodule.span k (Set.range η)) (m : ℕ) :

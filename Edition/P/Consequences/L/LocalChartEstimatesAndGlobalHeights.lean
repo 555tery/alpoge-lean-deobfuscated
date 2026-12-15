@@ -99,8 +99,8 @@ private lemma sum_bad_log_norms_le {F : Type} [Field F] [NumberField F] {ι : Ty
   classical
   have hE : (⋃ j, (Function.support (fun w : FinitePlace F => Real.posLog (w (c j))) ∪
       Function.support (fun w : FinitePlace F => Real.posLog (w (c j)⁻¹)))).Finite :=
-    Set.finite_iUnion fun j => (ArithmeticResults.GeneratedCotangent2.Vojta.FinitePlace4.finite_support_pos_log_abs _).union
-      (ArithmeticResults.GeneratedCotangent2.Vojta.FinitePlace4.finite_support_pos_log_abs _)
+    Set.finite_iUnion fun j => (ArithmeticResults.GeneratedCotangent2.Vojta.FinitePlaceExt.finite_support_pos_log_abs _).union
+      (ArithmeticResults.GeneratedCotangent2.Vojta.FinitePlaceExt.finite_support_pos_log_abs _)
   set S := V ∪ hE.toFinset
   have hout : ∀ w ∉ S, w ∉ V ∧ ∀ j, Real.posLog (w (c j)) = 0 ∧ Real.posLog (w (c j)⁻¹) = 0 := by
     intro w hw
@@ -129,11 +129,11 @@ private lemma sum_bad_log_norms_le {F : Type} [Field F] [NumberField F] {ι : Ty
           · have h1 : 1 < w (c j)⁻¹ := by
               rw [map_inv₀]
               exact (one_lt_inv₀ ((FinitePlace.pos_iff (w := w)).2 (hc j))).2 hlt
-            have h2 := ArithmeticResults.GeneratedCotangent2.Vojta.FinitePlace4.log_norm_le_log_of_one_lt w h1
+            have h2 := ArithmeticResults.GeneratedCotangent2.Vojta.FinitePlaceExt.log_norm_le_log_of_one_lt w h1
             have h3 : Real.log (w (c j)⁻¹) ≤ Real.posLog (w (c j)⁻¹) := le_max_right _ _
             have h4 : 0 ≤ Real.posLog (w (c j)) := Real.posLog_nonneg
             linarith
-          · have h2 := ArithmeticResults.GeneratedCotangent2.Vojta.FinitePlace4.log_norm_le_log_of_one_lt w hgt
+          · have h2 := ArithmeticResults.GeneratedCotangent2.Vojta.FinitePlaceExt.log_norm_le_log_of_one_lt w hgt
             have h3 : Real.log (w (c j)) ≤ Real.posLog (w (c j)) := le_max_right _ _
             have h4 : 0 ≤ Real.posLog (w (c j)⁻¹) := Real.posLog_nonneg
             linarith
@@ -378,7 +378,7 @@ theorem global_bound_of_chart_expansions {F : Type} [Field F] [NumberField F]
   choose a ha using hA
   choose logChordalDist hbw using hB
   have hE : (⋃ j, Function.support (fun w : FinitePlace F => Real.posLog (w (c j)))).Finite :=
-    Set.finite_iUnion fun j => ArithmeticResults.GeneratedCotangent2.Vojta.FinitePlace4.finite_support_pos_log_abs _
+    Set.finite_iUnion fun j => ArithmeticResults.GeneratedCotangent2.Vojta.FinitePlaceExt.finite_support_pos_log_abs _
   set S := hE.toFinset
   have hout : ∀ w ∉ S, ∀ j, Real.posLog (w (c j)) = 0 := by
     intro w hw j

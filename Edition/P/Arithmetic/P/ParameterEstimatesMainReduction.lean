@@ -27,7 +27,7 @@ structure AuxiliaryParameterEstimates : Prop where
 
 theorem main_reduction_of_parameters (p : AuxiliaryParameterEstimates) : AtlasHeightEstimateTransfer :=
   have k := absolute_value_and_basis_data
-  p.levelData4 k.slot_optional_label_card_le k.dual jump_iterate_property.reg variety_point_local_realization (k.hAssemblyAux atlas_local_integrality) arithmetic_proof_inputs.regular p.frames.alg_of_size_finite_card_le2
+  p.levelData4 k.slot_optional_label_card_le k.dual jump_iterate_property.reg variety_point_local_realization (k.logNorm3 atlas_local_integrality) arithmetic_proof_inputs.regular p.frames.alg_of_size_finite_card_le2
     (local_place_bounds_of_reduction k.slot_optional_label_card_le jump_iterate_property.reg arithmetic_proof_inputs.transfer) (assemble_log_jacobian_witness k.slot_optional_label_card_le jump_iterate_property.reg jump_iterate_property.linear arithmetic_proof_inputs.transfer)
     (assemble_parameter_height_bound k.slot_optional_label_card_le bounded_parameter_data.growth_properties_hold3 bounded_parameter_data.bounded bounded_parameter_data.root jump_iterate_property.reg jump_iterate_property.dependent arithmetic_proof_inputs.transfer)
     (p.inputData2 (derive_ideal_jacobian_valuation_bound affine_valuation_center rank_differentials_eq_dim det_pairing_exists arithmetic_proof_inputs.base)

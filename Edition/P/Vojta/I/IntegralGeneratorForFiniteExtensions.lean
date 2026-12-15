@@ -9,7 +9,7 @@ public import P.Vojta.D.DifferentialModelAssembly
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.FrameSpecialization
+namespace ArithmeticCore.V.Derivations2
 
 variable {K : Type} [Field K] [CharZero K] {γ ι : Type} (c : γ → K) (x : ι → K)
 
@@ -78,8 +78,8 @@ theorem exists_common_denominator_of_coeffs (p : Polynomial K)
     | empty => exact ⟨1, 0, by simp, by simp⟩
     | insert j s hj ih =>
       obtain ⟨q, a, hq, ha⟩ := ih
-      obtain ⟨hj3, hBij, hbj, hj'⟩ := hp j
-      refine ⟨q * hBij, Polynomial.C hBij * a + Polynomial.C (q * hj3) * Polynomial.X ^ j,
+      obtain ⟨aCoeff, bCoeff, hbj, hj'⟩ := hp j
+      refine ⟨q * bCoeff, Polynomial.C bCoeff * a + Polynomial.C (q * aCoeff) * Polynomial.X ^ j,
         by rw [map_mul]; exact mul_ne_zero hq hbj, ?_⟩
       rw [Finset.sum_insert hj]
       simp only [Polynomial.map_add, Polynomial.map_mul, Polynomial.map_C, Polynomial.map_pow, Polynomial.map_X, ha,
@@ -100,22 +100,22 @@ theorem exists_integral_generator_and_reprs : HasSimpleRootGenerator := by
   intro K _ _ γ ι c x hfin
   set L := IntermediateField.adjoin ℚ (Set.range (Sum.elim c x)) with hL
   have := hfin
-  have hVal2 : ∀ z : L, ∃ a b, evaluationHom2 c x b ≠ 0 ∧ evaluationHom2 c x b * (z : K) = evaluationHom2 c x a :=
+  have hRatRepr : ∀ z : L, ∃ a b, evaluationHom2 c x b ≠ 0 ∧ evaluationHom2 c x b * (z : K) = evaluationHom2 c x a :=
     fun z => exists_fraction_of_mem_adjoin c x z.2
   obtain ⟨α, hα⟩ := Field.exists_primitive_element L K
-  have hAlphaIntegral : IsIntegral L α := IsIntegral.of_finite L α
-  have hMon : (minpoly L α).Monic := minpoly.monic hAlphaIntegral
-  set legendrePointEmbedding := (minpoly L α).map (algebraMap L K) with hmAux2
-  have hMonic8 : legendrePointEmbedding.Monic := hMon.map _
-  obtain ⟨q, a, hq, ha⟩ := exists_common_denominator_of_coeffs c x legendrePointEmbedding (fun k => by rw [hmAux2, Polynomial.coeff_map]; exact hVal2 _)
+  have hIntAlpha : IsIntegral L α := IsIntegral.of_finite L α
+  have hMinpolyMonic : (minpoly L α).Monic := minpoly.monic hIntAlpha
+  set minpolyMap := (minpoly L α).map (algebraMap L K) with hPolyDef5
+  have hMonic8 : minpolyMap.Monic := hMinpolyMonic.map _
+  obtain ⟨q, a, hq, ha⟩ := exists_common_denominator_of_coeffs c x minpolyMap (fun k => by rw [hPolyDef5, Polynomial.coeff_map]; exact hRatRepr _)
   set d := evaluationHom2 c x q with hd
   set θ := d * α with hθ
-  have hlift : legendrePointEmbedding.scaleRoots d ∈ Polynomial.lifts (evaluationHom2 c x) := by
+  have hlift : minpolyMap.scaleRoots d ∈ Polynomial.lifts (evaluationHom2 c x) := by
     rw [Polynomial.lifts_iff_coeff_lifts]
     intro i
     rw [Polynomial.coeff_scaleRoots]
-    rcases lt_or_ge i legendrePointEmbedding.natDegree with hi | hi
-    · obtain ⟨j, hj⟩ : ∃ j, legendrePointEmbedding.natDegree - i = j + 1 := ⟨legendrePointEmbedding.natDegree - i - 1, by omega⟩
+    rcases lt_or_ge i minpolyMap.natDegree with hi | hi
+    · obtain ⟨j, hj⟩ : ∃ j, minpolyMap.natDegree - i = j + 1 := ⟨minpolyMap.natDegree - i - 1, by omega⟩
       refine ⟨a.coeff i * q ^ j, ?_⟩
       rw [hj, map_mul, map_pow, ← Polynomial.coeff_map, ha, Polynomial.coeff_C_mul, pow_succ, ← hd]
       ring
@@ -124,36 +124,36 @@ theorem exists_integral_generator_and_reprs : HasSimpleRootGenerator := by
         rw [← hi, Nat.sub_self, pow_zero, mul_one, hMonic8.coeff_natDegree, map_one]
       · refine ⟨0, ?_⟩
         rw [Polynomial.coeff_eq_zero_of_natDegree_lt hi, zero_mul, map_zero]
-  have hScaleMonic : (legendrePointEmbedding.scaleRoots d).Monic := (Polynomial.monic_scaleRoots_iff d).2 hMonic8
-  obtain ⟨W, hWLift, hTotalDegLe, hWMonic⟩ := Polynomial.lifts_and_degree_eq_and_monic hlift hScaleMonic
-  have hWMonic3 : W.Monic := hWMonic
-  have hRoot5 : evalCoeffPoly c x θ W = 0 := by
+  have hScaleMonic : (minpolyMap.scaleRoots d).Monic := (Polynomial.monic_scaleRoots_iff d).2 hMonic8
+  obtain ⟨W, hWLift, hDegEq, hWMonic⟩ := Polynomial.lifts_and_degree_eq_and_monic hlift hScaleMonic
+  have hWMonic2 : W.Monic := hWMonic
+  have hWEval : evalCoeffPoly c x θ W = 0 := by
     rw [eval_at_root_eq_eval_map, hWLift]
-    have h := Polynomial.scaleRoots_eval₂_mul (p := legendrePointEmbedding) (RingHom.id K) α d
+    have h := Polynomial.scaleRoots_eval₂_mul (p := minpolyMap) (RingHom.id K) α d
     simp only [RingHom.id_apply] at h
-    change Polynomial.eval (d * α) (legendrePointEmbedding.scaleRoots d) = 0
-    rw [show Polynomial.eval (d * α) (legendrePointEmbedding.scaleRoots d) = Polynomial.eval₂ (RingHom.id K) (d * α) (legendrePointEmbedding.scaleRoots d)
+    change Polynomial.eval (d * α) (minpolyMap.scaleRoots d) = 0
+    rw [show Polynomial.eval (d * α) (minpolyMap.scaleRoots d) = Polynomial.eval₂ (RingHom.id K) (d * α) (minpolyMap.scaleRoots d)
       from rfl, h]
-    rw [show Polynomial.eval₂ (RingHom.id K) α legendrePointEmbedding = legendrePointEmbedding.eval α from rfl, hmAux2, Polynomial.eval_map,
+    rw [show Polynomial.eval₂ (RingHom.id K) α minpolyMap = minpolyMap.eval α from rfl, hPolyDef5, Polynomial.eval_map,
       ← Polynomial.aeval_def, minpoly.aeval, mul_zero]
-  have hDegreeBound : d⁻¹ ∈ L := inv_mem (eval_params_and_vars_mem_adjoin c x q)
-  have hAdjoinTop7 : IntermediateField.adjoin L {θ} = ⊤ := by
+  have hDInvMem : d⁻¹ ∈ L := inv_mem (eval_params_and_vars_mem_adjoin c x q)
+  have hAdjoinTop : IntermediateField.adjoin L {θ} = ⊤ := by
     rw [eq_top_iff, ← hα, IntermediateField.adjoin_simple_le_iff]
-    have hdNonneg : d ≠ 0 := hq
-    have hAlpha4 : α = algebraMap L K ⟨d⁻¹, hDegreeBound⟩ * θ := by
+    have hDNe : d ≠ 0 := hq
+    have hAlphaEq : α = algebraMap L K ⟨d⁻¹, hDInvMem⟩ * θ := by
       change α = d⁻¹ * (d * α)
       field_simp
-    rw [hAlpha4]
+    rw [hAlphaEq]
     exact mul_mem (IntermediateField.algebraMap_mem _ _) (IntermediateField.mem_adjoin_simple_self L θ)
-  have hThetaInt : IsIntegral L θ := IsIntegral.of_finite L θ
-  have hdeg : (minpoly L θ).natDegree = (minpoly L α).natDegree := by
-    rw [← IntermediateField.adjoin.finrank hThetaInt, ← IntermediateField.adjoin.finrank hAlphaIntegral, hAdjoinTop7, hα]
-  have hDegreeW : W.degree = (minpoly L θ).degree := by
-    rw [hTotalDegLe, Polynomial.degree_scaleRoots, hmAux2, Polynomial.degree_map,
-      Polynomial.degree_eq_natDegree (minpoly.ne_zero hAlphaIntegral), Polynomial.degree_eq_natDegree (minpoly.ne_zero hThetaInt),
-      hdeg]
-  have hMin2 : IsMinimalForEvaluation c x θ W := by
-    intro b hb hbRoot k
+  have hIntTheta : IsIntegral L θ := IsIntegral.of_finite L θ
+  have hNatDegEq : (minpoly L θ).natDegree = (minpoly L α).natDegree := by
+    rw [← IntermediateField.adjoin.finrank hIntTheta, ← IntermediateField.adjoin.finrank hIntAlpha, hAdjoinTop, hα]
+  have hWDegree : W.degree = (minpoly L θ).degree := by
+    rw [hDegEq, Polynomial.degree_scaleRoots, hPolyDef5, Polynomial.degree_map,
+      Polynomial.degree_eq_natDegree (minpoly.ne_zero hIntAlpha), Polynomial.degree_eq_natDegree (minpoly.ne_zero hIntTheta),
+      hNatDegEq]
+  have hWProp : IsMinimalForEvaluation c x θ W := by
+    intro b hb hbEval k
     have hbl : b.map (evaluationHom2 c x) ∈ Polynomial.lifts (algebraMap L K) := by
       rw [Polynomial.lifts_iff_coeff_lifts]
       intro n
@@ -164,41 +164,41 @@ theorem exists_integral_generator_and_reprs : HasSimpleRootGenerator := by
     by_cases h0 : bL = 0
     · rw [h0, Polynomial.map_zero, Polynomial.coeff_zero]
     · exfalso
-      have hEvalAux21 : Polynomial.aeval θ bL = 0 := by
-        rw [Polynomial.aeval_def, ← Polynomial.eval_map, hbL, ← eval_at_root_eq_eval_map, hbRoot]
-      have hle := minpoly.degree_le_of_ne_zero L θ h0 hEvalAux21
+      have hAevalZero : Polynomial.aeval θ bL = 0 := by
+        rw [Polynomial.aeval_def, ← Polynomial.eval_map, hbL, ← eval_at_root_eq_eval_map, hbEval]
+      have hle := minpoly.degree_le_of_ne_zero L θ h0 hAevalZero
       have h1 : bL.degree ≤ b.degree := by
         rw [← Polynomial.degree_map bL (algebraMap L K), hbL]
         exact Polynomial.degree_map_le
-      exact lt_irrefl _ (hle.trans_lt (h1.trans_lt (hb.trans_eq hDegreeW)))
-  refine ⟨θ, W, hWMonic3, hRoot5, ?_, hMin2, ?_⟩
+      exact lt_irrefl _ (hle.trans_lt (h1.trans_lt (hb.trans_eq hWDegree)))
+  refine ⟨θ, W, hWMonic2, hWEval, ?_, hWProp, ?_⟩
   ·
-    intro hDerivative
+    intro hProp
     have hN : 0 < W.natDegree := by
       rcases Nat.eq_zero_or_pos W.natDegree with h | h
       · exfalso
-        have h1 : W = 1 := Polynomial.eq_one_of_monic_natDegree_zero hWMonic3 h
-        rw [h1, eval_at_root_eq_eval_map, Polynomial.map_one, Polynomial.eval_one] at hRoot5
-        exact one_ne_zero hRoot5
+        have h1 : W = 1 := Polynomial.eq_one_of_monic_natDegree_zero hWMonic2 h
+        rw [h1, eval_at_root_eq_eval_map, Polynomial.map_one, Polynomial.eval_one] at hWEval
+        exact one_ne_zero hWEval
       · exact h
-    have hlt : (Polynomial.derivative W).degree < W.degree := Polynomial.degree_derivative_lt hWMonic3.ne_zero
-    have h := hMin2 _ hlt hDerivative (W.natDegree - 1)
-    rw [Polynomial.coeff_derivative, Nat.sub_add_cancel hN, hWMonic3.coeff_natDegree] at h
+    have hlt : (Polynomial.derivative W).degree < W.degree := Polynomial.degree_derivative_lt hWMonic2.ne_zero
+    have h := hWProp _ hlt hProp (W.natDegree - 1)
+    rw [Polynomial.coeff_derivative, Nat.sub_add_cancel hN, hWMonic2.coeff_natDegree] at h
     rw [map_mul, map_one, one_mul, map_add, map_natCast, map_one] at h
-    have hNonzero : ((W.natDegree - 1 : ℕ) : K) + 1 ≠ 0 := by exact_mod_cast Nat.succ_ne_zero (W.natDegree - 1)
-    exact hNonzero h
+    have hCastNe : ((W.natDegree - 1 : ℕ) : K) + 1 ≠ 0 := by exact_mod_cast Nat.succ_ne_zero (W.natDegree - 1)
+    exact hCastNe h
   ·
     intro y
-    have hy : y ∈ IntermediateField.adjoin L {θ} := by rw [hAdjoinTop7]; exact IntermediateField.mem_top
+    have hy : y ∈ IntermediateField.adjoin L {θ} := by rw [hAdjoinTop]; exact IntermediateField.mem_top
     have hy' : y ∈ Algebra.adjoin L {θ} := by
-      rw [← IntermediateField.adjoin_simple_toSubalgebra_of_isAlgebraic hThetaInt.isAlgebraic]
+      rw [← IntermediateField.adjoin_simple_toSubalgebra_of_isAlgebraic hIntTheta.isAlgebraic]
       exact hy
     rw [Algebra.adjoin_singleton_eq_range_aeval] at hy'
     obtain ⟨p, rfl⟩ := (AlgHom.mem_range _).1 hy'
     obtain ⟨q', a', hq', ha'⟩ := exists_common_denominator_of_coeffs c x (p.map (algebraMap L K))
-      (fun k => by rw [Polynomial.coeff_map]; exact hVal2 _)
+      (fun k => by rw [Polynomial.coeff_map]; exact hRatRepr _)
     refine ⟨q', a', hq', ?_⟩
     rw [eval_at_root_eq_eval_map, ha', Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_map,
       ← Polynomial.aeval_def]
 
-end ArithmeticCore.V.FrameSpecialization
+end ArithmeticCore.V.Derivations2

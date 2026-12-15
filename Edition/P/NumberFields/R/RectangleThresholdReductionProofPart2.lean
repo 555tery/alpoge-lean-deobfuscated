@@ -43,7 +43,7 @@ private theorem weight_insert_of_not_mem {ι : Type} [DecidableEq ι] {dep : ι 
       r c • G.wt (n := n) dep 0 (Pi.single c 1) +
         G.wt (n := n) dep 0 (fun b => if b ∈ s then r b else 0) := by
   funext q
-  obtain ⟨⟨β, hRescale2⟩, j⟩ := q
+  obtain ⟨⟨β, hBeta21⟩, j⟩ := q
   by_cases hβ : β = c
   · subst hβ
     simp only [G.wt, Finset.mem_insert, true_or, ite_true, hc, ite_false, Pi.add_apply,
@@ -97,7 +97,7 @@ private theorem sum_abs_scaled_weight_sub_floor_le_one {ι : Type} {dep : ι →
       (G.wt dep 0 (fun b => ((⌊(N : ℝ) * t b⌋₊ : ℕ) : ℝ≥0)) (α, j) : ℝ)| ≤ 1 := by
   classical
   refine le_trans (Finset.sum_le_sum fun j _ => ?_) (sum_fin_indicator_le_one n (G.SignedDigitExpansion.depth3 α.1))
-  obtain ⟨β, hRescale2⟩ := α
+  obtain ⟨β, hBeta21⟩ := α
   simp only [G.wt, Pi.smul_apply, smul_eq_mul, Pi.zero_apply]
   split_ifs with hj hb
   · have h₀ : 0 ≤ (N : ℝ) * t β := by positivity

@@ -45,11 +45,16 @@ private def kernel (x : ∀ s : GridBoundary V m, Ξ s.1.2) (w : ∀ s : (V → 
   (∏ s : GridBoundary V m, if w s.1 = x s then 1 else 0) *
     ∏ q, ∑ a, θ q a * if ∀ v, w (gridEmbedding q v, v) = r q a v then 1 else 0
 
-private theorem grid_kernel_local : GradedValuationTheory.Loc (fun s : GridBoundary V m => gridLabel y s.1) (gridLabel y) (kernel r θ) := by
+private theorem grid_kernel_local : GradedValuationTheory.Loc (fun s : GridBoundary V m =>
+    gridLabel y s.1) (gridLabel y) (kernel r θ) := by
   classical
   unfold kernel
-  refine GradedValuationTheory.Loc.mul (GradedValuationTheory.Loc.abelianProd _ fun s _ => GradedValuationTheory.DependsOnlyOnLabel.compare_of_coordinate_dependence (p := gridLabel y s.1) fun x x' w w' hx hw => ?_)
-    (GradedValuationTheory.Loc.abelianProd _ fun q _ => GradedValuationTheory.DependsOnlyOnLabel.compare_of_coordinate_dependence (p := ∑ u, (((q u : ℕ) : ℝ) + 1) • y u) fun x x' w w' _ hw => ?_)
+  refine GradedValuationTheory.Loc.mul (GradedValuationTheory.Loc.abelianProd _ fun s _ =>
+      GradedValuationTheory.DependsOnlyOnLabel.compare_of_coordinate_dependence (p :=
+      gridLabel y s.1) fun x x' w w' hx hw => ?_)
+    (GradedValuationTheory.Loc.abelianProd _ fun q _ =>
+        GradedValuationTheory.DependsOnlyOnLabel.compare_of_coordinate_dependence (p := ∑ u, (((q u : ℕ) :
+        ℝ) + 1) • y u) fun x x' w w' _ hw => ?_)
   · rw [hx s rfl, hw s.1 rfl]
   · refine sum_congr rfl fun a _ => congrArg _ (if_congr (forall_congr' fun v => ?_) rfl rfl)
     rw [hw (gridEmbedding q v, v) (position_eq_sum_succ_smul y q v)]

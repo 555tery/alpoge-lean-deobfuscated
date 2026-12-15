@@ -13,22 +13,22 @@ namespace ArithmeticResults
 
 open StatementData
 
-theorem abc_exists_natural_const_ge_one (hMono : NaturalInequalityMonotone) (habc : AbcConjecture) (ε : ℝ) (hε : 0 < ε) :
+theorem abc_exists_natural_const_ge_one (hMono : NaturalInequalityMonotone) (habc : ExplicitEstimateStatements) (ε : ℝ) (hε : 0 < ε) :
     ∃ K : ℝ, 1 ≤ K ∧ AbcInequalityAt ε K := by
   obtain ⟨K, hK⟩ := habc ε hε
   exact ⟨max K 1, le_max_right K 1, hMono ε K (max K 1) (le_max_left K 1) hK⟩
 
 theorem abc_exists_refined_const (hSplitData : NaturalRadicalProperties) (hRadicalAux : IntegerAbcOfNaturalAbc)
-    (habc : AbcConjecture) (ε : ℝ) (hε : 0 < ε) : ∃ K : ℝ, IntegerAbcInequalityAt ε K :=
+    (habc : ExplicitEstimateStatements) (ε : ℝ) (hε : 0 < ε) : ∃ K : ℝ, IntegerAbcInequalityAt ε K :=
   (habc ε hε).imp fun K hK => hRadicalAux hSplitData ε K hε hK
 
 theorem abc_exists_twice_refined_const (hSplitData : NaturalRadicalProperties) (hRadicalAux : IntegerAbcOfNaturalAbc)
-    (hPowerGapBound : WeightedPowerGapOfIntegerAbc) (habc : AbcConjecture) (ε : ℝ) (hε : 0 < ε) :
+    (hPowerGapBound : WeightedPowerGapOfIntegerAbc) (habc : ExplicitEstimateStatements) (ε : ℝ) (hε : 0 < ε) :
     ∃ K : ℝ, WeightedPowerGapInequalityAt ε K :=
   (abc_exists_refined_const hSplitData hRadicalAux habc ε hε).imp fun K hK => hPowerGapBound hSplitData ε K hε hK
 
 theorem abc_exists_powerful_refined_const (hSplitData : NaturalRadicalProperties) (hFullOfEq : KFullRadicalPowerBound)
-    (hRadicalAux : IntegerAbcOfNaturalAbc) (hBCEqA : WeightedFullTripleOfIntegerAbc) (habc : AbcConjecture) (ε : ℝ)
+    (hRadicalAux : IntegerAbcOfNaturalAbc) (hBCEqA : WeightedFullTripleOfIntegerAbc) (habc : ExplicitEstimateStatements) (ε : ℝ)
     (hε : 0 < ε) : ∃ K : ℝ, WeightedFullTripleInequalityAt ε K :=
   (abc_exists_refined_const hSplitData hRadicalAux habc ε hε).imp fun K hK => hBCEqA hSplitData hFullOfEq ε K hε hK
 

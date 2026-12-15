@@ -22,20 +22,20 @@ theorem definitions_eq :
     @UniformMordellCount.Arithmetic.SmoothCurve.localRing = @_root_.ArithmeticCore.SmoothCurveData.localRing2 :=
   ⟨rfl, rfl, rfl, rfl⟩
 
-abbrev stepsOfSaturatedFiltration {F : Type} [Field F] (C : UniformMordellCount.Arithmetic.SmoothCurve F) : _root_.ArithmeticCore.SmoothCurveData F :=
+abbrev toProofSmoothCurve {F : Type} [Field F] (C : UniformMordellCount.Arithmetic.SmoothCurve F) : _root_.ArithmeticCore.SmoothCurveData F :=
   @_root_.ArithmeticCore.SmoothCurveData.mk F _ C.X C.hom C.smooth C.proper C.integral
 
-abbrev saturatedFiltrationOfSteps {F : Type} [Field F] (C : _root_.ArithmeticCore.SmoothCurveData F) : UniformMordellCount.Arithmetic.SmoothCurve F :=
+abbrev toStatementSmoothCurve {F : Type} [Field F] (C : _root_.ArithmeticCore.SmoothCurveData F) : UniformMordellCount.Arithmetic.SmoothCurve F :=
   @UniformMordellCount.Arithmetic.SmoothCurve.mk F _ C.X C.hom C.smooth C.proper C.integral
 
 theorem inverse {F : Type} [Field F] :
-    (∀ C : UniformMordellCount.Arithmetic.SmoothCurve F, saturatedFiltrationOfSteps (stepsOfSaturatedFiltration C) = C ∧ (stepsOfSaturatedFiltration C).genus2 = C.genus) ∧
-    ∀ C : _root_.ArithmeticCore.SmoothCurveData F, stepsOfSaturatedFiltration (saturatedFiltrationOfSteps C) = C :=
+    (∀ C : UniformMordellCount.Arithmetic.SmoothCurve F, toStatementSmoothCurve (toProofSmoothCurve C) = C ∧ (toProofSmoothCurve C).genus2 = C.genus) ∧
+    ∀ C : _root_.ArithmeticCore.SmoothCurveData F, toProofSmoothCurve (toStatementSmoothCurve C) = C :=
   ⟨fun _ => ⟨rfl, rfl⟩, fun _ => rfl⟩
 
 theorem points (G : ℕ → ℕ) :
-    UniformMordellCount.Arithmetic.SmoothCurve.UniformPoints G ↔ _root_.ArithmeticCore.SmoothCurveData.ImportedUniformPoints G :=
-  ⟨fun h F one_le_I_two alpha_add_three_le_two_pow_I_two C => @h F one_le_I_two alpha_add_three_le_two_pow_I_two (saturatedFiltrationOfSteps C), fun h F one_le_I_two alpha_add_three_le_two_pow_I_two C => @h F one_le_I_two alpha_add_three_le_two_pow_I_two (stepsOfSaturatedFiltration C)⟩
+    UniformMordellCount.Arithmetic.SmoothCurve.UniformPoints G ↔ _root_.ArithmeticCore.SmoothCurveData.RationalPointBoundByGenusAndDegree G :=
+  ⟨fun h F one_le_I_two alpha_add_three_le_two_pow_I_two C => @h F one_le_I_two alpha_add_three_le_two_pow_I_two (toStatementSmoothCurve C), fun h F one_le_I_two alpha_add_three_le_two_pow_I_two C => @h F one_le_I_two alpha_add_three_le_two_pow_I_two (toProofSmoothCurve C)⟩
 
 end PointData2
 

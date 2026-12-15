@@ -140,7 +140,8 @@ theorem first_form_bounds (f : RelationIndex3 r) : f.selectedLinearForm.totalDeg
   have hSecondAux6 : (X (.inl 1) : MvPolynomial (Constraint r) ℤ).IsWeightedHomogeneous (lossWeight r) 1 := first_index_card_le_two_pow_T
   exact forall_fin_three_of_entries (fun g => g.totalDegree ≤ 1 ∧ coeffL1Norm4 g ≤ 2 ∧ g.IsWeightedHomogeneous (lossWeight r) 1)
     ⟨a1, by linarith, hFirstAux7⟩ ⟨b1, by linarith, hSecondAux6⟩
-    ⟨(totalDegree_add _ _).trans (max_le a1 b1), (coeff_l1_norm_add_le6 _ _).trans (by linarith), hFirstAux7.add hSecondAux6⟩ f.eventual_base_mem
+    ⟨(totalDegree_add _ _).trans (max_le a1 b1), (coeff_l1_norm_add_le6 _ _).trans (by linarith),
+        hFirstAux7.add hSecondAux6⟩ f.eventual_base_mem
 
 theorem second_form_bounds (f : RelationIndex3 r) : f.snd.totalDegree ≤ 1 ∧ coeffL1Norm4 f.snd ≤ 1 ∧
     f.snd.IsWeightedHomogeneous (lossWeight r) 1 := by
@@ -151,7 +152,8 @@ theorem second_form_bounds (f : RelationIndex3 r) : f.snd.totalDegree ≤ 1 ∧ 
   exact forall_fin_three_of_entries (fun g => g.totalDegree ≤ 1 ∧ coeffL1Norm4 g ≤ 1 ∧ g.IsWeightedHomogeneous (lossWeight r) 1)
     ⟨b1, b2, hSecondAux6⟩ ⟨a1, a2, hFirstAux7⟩ ⟨a1, a2, hFirstAux7⟩ f.eventual_base_mem
 
-theorem auxiliary_variable_bounds (f : RelationIndex3 r) (i : Fin 5) : (f.constraintVariable i).totalDegree ≤ 1 ∧ coeffL1Norm4 (f.constraintVariable i) ≤ 1 ∧
+theorem auxiliary_variable_bounds (f : RelationIndex3 r) (i : Fin 5) : (f.constraintVariable i).totalDegree ≤ 1 ∧
+    coeffL1Norm4 (f.constraintVariable i) ≤ 1 ∧
     (f.constraintVariable i).IsWeightedHomogeneous (lossWeight r) (f.lossWeight i) :=
   variable_form_bounds (.inr (f, i))
 
@@ -180,7 +182,8 @@ theorem top_form_bounds (f : RelationIndex3 r) : f.top.totalDegree ≤ 2 ∧ coe
     obtain ⟨d1, d2, d3⟩ := auxiliary_variable_bounds f 4
     rw [auxiliary_weight_three_eq_seven] at finiteness_branch_of_auxiliary_results
     rw [auxiliary_weight_four_eq_seven] at d3
-    refine ⟨(totalDegree_sub _ _).trans (max_le ?_ ?_), ?_, (finiteness_branch_of_auxiliary_results.mul a3).sub (d3.mul first_index_card_le_two_pow_T)⟩
+    refine ⟨(totalDegree_sub _ _).trans (max_le ?_ ?_), ?_, (finiteness_branch_of_auxiliary_results.mul a3).sub
+        (d3.mul first_index_card_le_two_pow_T)⟩
     · exact total_degree_mul_le_of_le2 c1 a1
     · exact total_degree_mul_le_of_le2 d1 b1
     · have h1 := coeff_norm_mul_le_of_le3 c2 a2
@@ -195,9 +198,12 @@ theorem six_form_bounds (f : RelationIndex3 r) (s : Fin 6) : (f.tripleForm s).to
       g.totalDegree ≤ 2 ∧ coeffL1Norm4 g ≤ 3 ∧ g.IsWeightedHomogeneous (lossWeight r) m :=
     fun ha hb h => ⟨h.1.trans ha, h.2.1.trans hb, h.2.2⟩
   fin_cases s
-  exacts [theta_transport_of_fixes_level_eight (by norm_num) (by norm_num) (first_form_bounds f), theta_transport_of_fixes_level_eight (by norm_num) (by norm_num) (second_form_bounds f),
-    theta_transport_of_fixes_level_eight (by norm_num) (by norm_num) (top_form_bounds f), theta_transport_of_fixes_level_eight (by norm_num) (by norm_num) (auxiliary_variable_bounds f 0),
-    theta_transport_of_fixes_level_eight (by norm_num) (by norm_num) (auxiliary_variable_bounds f 1), theta_transport_of_fixes_level_eight (by norm_num) (by norm_num) (auxiliary_variable_bounds f 2)]
+  exacts [theta_transport_of_fixes_level_eight (by norm_num) (by norm_num) (first_form_bounds f),
+      theta_transport_of_fixes_level_eight (by norm_num) (by norm_num) (second_form_bounds f),
+    theta_transport_of_fixes_level_eight (by norm_num) (by norm_num) (top_form_bounds f),
+        theta_transport_of_fixes_level_eight (by norm_num) (by norm_num) (auxiliary_variable_bounds f 0),
+    theta_transport_of_fixes_level_eight (by norm_num) (by norm_num) (auxiliary_variable_bounds f 1),
+        theta_transport_of_fixes_level_eight (by norm_num) (by norm_num) (auxiliary_variable_bounds f 2)]
 
 theorem exponent_pos_and_le_cube (f : RelationIndex3 r) : 1 ≤ f.e ∧ f.e ≤ (r + 1) ^ 3 := by
   have hM : (r + 1) ^ 3 = r ^ 3 + 3 * r ^ 2 + 3 * r + 1 := by ring

@@ -9,17 +9,21 @@ import P.Arithmetic.U.UniformGoodPrimeStatement
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.Flat
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField HeightElimination ArithmeticCore.NumberFields Module IsDedekindDomain
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField HeightElimination
+    ArithmeticCore.NumberFields Module IsDedekindDomain
 
 section CombinationSystem
 variable (p : ℕ) [Fact p.Prime] (n : ℕ) {ι κ Ψ : Type}
 abbrev CombinationSystem (ι : Type) : Type := CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n
 def symbol (f : MvPolynomial ι ℤ) : WittVector p (CombinationSystem p n ι) :=
   eval₂ (Int.castRingHom _) (wittVariables p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p)) f
-def frobeniusSymbol (f : MvPolynomial ι ℤ) : CombinationSystem p n ι := wittFrobeniusSubstitution p _ _ (map (Int.castRingHom (PrimeCoordinates.PrimeFieldClosure p)) f)
-def truncatedRelationSpace (k : ℕ) (ρ : κ → MvPolynomial ι ℤ) : Submodule (PrimeCoordinates.PrimeFieldClosure p) (CombinationSystem p n ι) :=
+def frobeniusSymbol (f : MvPolynomial ι ℤ) : CombinationSystem p n ι := wittFrobeniusSubstitution p _ _ (map
+    (Int.castRingHom (PrimeCoordinates.PrimeFieldClosure p)) f)
+def truncatedRelationSpace (k : ℕ) (ρ : κ → MvPolynomial ι ℤ) : Submodule (PrimeCoordinates.PrimeFieldClosure p)
+    (CombinationSystem p n ι) :=
   relationSpace p (PrimeCoordinates.PrimeFieldClosure p) n k (fun i => symbol p n (ρ i)) * weightAtMost p _ _ 1 k
-def InWeightedSpanModuloRelations (k : ℕ) (ρ : κ → MvPolynomial ι ℤ) (w : ι → ℕ) (Λ : MvPolynomial ι ℤ) (μ : Ψ → MvPolynomial ι ℤ) (m : Ψ → ℕ)
+def InWeightedSpanModuloRelations (k : ℕ) (ρ : κ → MvPolynomial ι ℤ) (w : ι → ℕ) (Λ : MvPolynomial ι ℤ) (μ : Ψ →
+    MvPolynomial ι ℤ) (m : Ψ → ℕ)
     (use : Finset Ψ) (E : ℕ) (P : CombinationSystem p n ι) : Prop :=
   frobeniusSymbol p n Λ * P ∈ (⨆ ψ ∈ use, Submodule.span (PrimeCoordinates.PrimeFieldClosure p) {frobeniusSymbol p n (μ ψ)} *
     (weightAtMost p _ _ 1 k ⊓ weightAtMost p _ _ (fun l => (w l : ℝ)) ((E : ℝ) - m ψ))) ⊔ truncatedRelationSpace p n k ρ
@@ -59,7 +63,8 @@ structure WeightedPolynomialPlaceData (F : Type) [Field F] [NumberField F] (n k 
   importedHeightGapProof : finrank ℚ F * ((E + 4) * θ) ≤
     ∑ v ∈ S, ((up v : ℝ) - primeMultiplicity2 v (aeval z (Λ (fin v)))) * mass2 v + ∑ v : InfinitePlace F, v.mult * V v
 
-def WeightedPolynomialPlaceData.admitsExpansions {F : Type} [Field F] [NumberField F] {n k : ℕ} {ι κ Φ Ψ : Type} (c : WeightedPolynomialPlaceData F n k ι κ Φ Ψ) (p : ℕ)
+def WeightedPolynomialPlaceData.admitsExpansions {F : Type} [Field F] [NumberField F] {n k : ℕ} {ι κ Φ Ψ :
+    Type} (c : WeightedPolynomialPlaceData F n k ι κ Φ Ψ) (p : ℕ)
     [Fact p.Prime] (P : CombinationSystem p n ι) : Prop :=
   P ∈ weightAtMost p _ _ 1 k ∧ ∀ f, InWeightedSpanModuloRelations p n k c.ρ c.w (c.Λ f) (c.μ f) (c.mu f) (c.use f) (c.E + c.lam f) P
 
@@ -70,7 +75,8 @@ def vanishingModPrimeStatement (E n a : ℕ) (C : ℕ → ℕ) : Prop :=
   ∀ (F : Type) [Field F] [NumberField F] (ι κ Φ Ψ : Type) [Fintype ι] [Fintype κ] [Fintype Φ] [Fintype Ψ] (k : ℕ)
     (c : WeightedPolynomialPlaceData F n k ι κ Φ Ψ) (M : 𝓞 F), Fintype.card ι ≤ a → Fintype.card κ ≤ a → Fintype.card Φ ≤ a →
     Fintype.card Ψ ≤ a → a ≤ k → M ≠ 0 → logNorm2 M ≤ k * c.θ → C k * (1 + Real.log (finrank ℚ F)) ^ E ≤ c.θ →
-    ∃ (p : ℕ) (_ : Fact p.Prime) (σ : 𝓞 F →+* ResidueClosureWittVectors p) (u : ResidueClosureWittVectors p), IsUnit u ∧ IsUnit (σ M) ∧ k < p ∧
+    ∃ (p : ℕ) (_ : Fact p.Prime) (σ : 𝓞 F →+* ResidueClosureWittVectors p) (u : ResidueClosureWittVectors p),
+        IsUnit u ∧ IsUnit (σ M) ∧ k < p ∧
       ∀ P, c.admitsExpansions p P → ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) (fun l => u ^ c.w l * σ (c.z l)) P = 0
 
 def QuadraticParameterReduction : Prop := ∀ (E n a : ℕ) (B : ℕ → ℕ), 0 < n → 3 ≤ a → uniformGoodPrimeStatement E n (5 * a ^ 2) B →

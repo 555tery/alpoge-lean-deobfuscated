@@ -38,7 +38,8 @@ end AdmissibleRowAdditionInvariance
 theorem admissible_row_addition_invariance : AdmissibleRowAdditionInvariance := by
   intro hN hSqrtBound hSB p _ _ W n ζ ξ κ hn hp hex hPushforward hT hU A σ _ _ _ _ Z w a α γ i χ hPowNeZero fibreInterpInt hw hComp
   rw [AdmissibleRowAdditionInvariance.updateRow_eq_rowShearMatrix_mul]
-  refine hSqrtBound hN p W n ζ ξ κ hn hp hex hPushforward hT (AdmissibleRowAdditionInvariance.rowShearMatrix α γ ((p : ResidueClosureWittVectors p) ^ i * χ)) a ?_ ?_ Z w fibreInterpInt hw
+  refine hSqrtBound hN p W n ζ ξ κ hn hp hex hPushforward hT (AdmissibleRowAdditionInvariance.rowShearMatrix α γ ((p :
+      ResidueClosureWittVectors p) ^ i * χ)) a ?_ ?_ Z w fibreInterpInt hw
   · rw [AdmissibleRowAdditionInvariance.det_rowShearMatrix hPowNeZero]
     exact isUnit_one
   · intro E hE

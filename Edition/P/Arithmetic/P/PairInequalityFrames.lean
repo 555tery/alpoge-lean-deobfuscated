@@ -12,7 +12,7 @@ public import P.Arithmetic.S.SizeBoundsForCoordinatesAndJacobians
 
 noncomputable section
 namespace ArithmeticCore.Complete2.PairInequalityTransfer
-open StatementData NumberField Height Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.V.HeightBounds3.HeightTransfer2 ArithmeticCore.EffectiveHeights
+open StatementData NumberField Height Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.V.Main7.HeightTransfer2 ArithmeticCore.EffectiveHeights
 
 variable {G : ℕ → ℕ} {g : ℕ} {P : Pair} {T : Fin P.n → Fin (P.M + 1)}
 
@@ -70,7 +70,7 @@ theorem quot_of_size_of_alg (hS : Size2.BoxEstimates G) (hP : PairBounded2 g P T
   · rw [Fintype.card_fin]
     omega
   · change f ∈ IntermediateField.adjoin ℚ (Set.range P.x)
-    rw [P.adjoin_eq_top]
+    rw [P.auxProof]
     exact IntermediateField.mem_top
 
 theorem frame_values_ne_zero (hG : Good G) (hS : Size2.BoxEstimates G) (hP : PairBounded2 g P T) (hD : ExplicitBoundsAndTwoVarietyInputs.IsAdmissiblePair2 P T)

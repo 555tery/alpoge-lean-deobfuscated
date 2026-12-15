@@ -29,8 +29,10 @@ private theorem weight_bound_sum_self_zero {A : LocalExpansionData} {n : ℕ} (S
 private theorem adapted_self_zero {τ : Type} [Fintype τ] (Z : τ → IntegerObservable) : IsAdapted Z Z 0 := by
   simp [IsAdapted, PrimeCoordinates.prob]
 
-private theorem compatible_sum_of_compatible2 {A : LocalExpansionData} {𝒜 𝒜' σ σ' : Type} (P : A.pairConsistencyIndicator) (w : σ → 𝒜 → A.CoordPolynomial)
-    (w' : σ' → 𝒜' → A.CoordPolynomial) (hw : IsFrameAtPrime P w) (hw' : IsFrameAtPrime P w') : IsFrameAtPrime P (blockDiagWeights w w') := by
+private theorem compatible_sum_of_compatible2 {A : LocalExpansionData} {𝒜 𝒜' σ σ' : Type} (P :
+    A.pairConsistencyIndicator) (w : σ → 𝒜 → A.CoordPolynomial)
+    (w' : σ' → 𝒜' → A.CoordPolynomial) (hw : IsFrameAtPrime P w) (hw' : IsFrameAtPrime P w') :
+        IsFrameAtPrime P (blockDiagWeights w w') := by
   unfold IsFrameAtPrime IsFrame2 at *
   let f := (LinearEquiv.sumArrowLequivProdArrow 𝒜 𝒜' (PrimeCoordinates.PrimeFieldClosure (P.1 : ℕ))
     (PrimeCoordinates.PrimeFieldClosure (P.1 : ℕ))).symm.toLinearMap
@@ -45,17 +47,20 @@ private theorem shared_weights_restrict_inr {R 𝒮 𝒜 σ : Type} [Zero R] (w 
   funext α l
   rcases α with α | α <;> rcases l with l | l <;> rfl
 
-private theorem is_frame_shared_weights_restrict_inr {A : LocalExpansionData} {𝒮 𝒜 σ : Type} (P : A.pairConsistencyIndicator) (w : σ → 𝒮 ⊕ 𝒜 → A.CoordPolynomial)
+private theorem is_frame_shared_weights_restrict_inr {A : LocalExpansionData} {𝒮 𝒜 σ : Type} (P :
+    A.pairConsistencyIndicator) (w : σ → 𝒮 ⊕ 𝒜 → A.CoordPolynomial)
     (h : IsFrameAtPrime P fun α => w α ∘ Sum.inr) : IsFrameAtPrime P fun α => splitDoubledWeights w α ∘ Sum.inr := by
   rw [shared_weights_restrict_inr]
   exact compatible_sum_of_compatible2 P _ _ h h
 
-private theorem is_frame_shared_weights {A : LocalExpansionData} {𝒮 𝒜 σ : Type} (P : A.pairConsistencyIndicator) (w : σ → 𝒮 ⊕ 𝒜 → A.CoordPolynomial)
+private theorem is_frame_shared_weights {A : LocalExpansionData} {𝒮 𝒜 σ : Type} (P : A.pairConsistencyIndicator) (w : σ →
+    𝒮 ⊕ 𝒜 → A.CoordPolynomial)
     (h : IsFrameAtPrime P fun α => w α ∘ Sum.inr) : IsFrameAtPrime P (splitDoubledWeights w) := by
   have h2 := is_frame_shared_weights_restrict_inr P w h
   unfold IsFrameAtPrime IsFrame2 at h2 ⊢
   exact LinearIndependent.of_comp
-    (LinearMap.funLeft (PrimeCoordinates.PrimeFieldClosure (P.1 : ℕ)) (PrimeCoordinates.PrimeFieldClosure (P.1 : ℕ)) (Sum.inr : 𝒜 ⊕ 𝒜 → 𝒮 ⊕ 𝒜 ⊕ 𝒜)) h2
+    (LinearMap.funLeft (PrimeCoordinates.PrimeFieldClosure (P.1 : ℕ)) (PrimeCoordinates.PrimeFieldClosure (P.1 :
+        ℕ)) (Sum.inr : 𝒜 ⊕ 𝒜 → 𝒮 ⊕ 𝒜 ⊕ 𝒜)) h2
 
 private theorem compatible_first_copy_projection {R 𝒮 𝒜 σ : Type} [CommRing R] [Fintype 𝒮] [Fintype 𝒜] (w : σ → 𝒮 ⊕ 𝒜 → R) :
     IsRowFormPullback (fun v : 𝒮 ⊕ 𝒜 ⊕ 𝒜 → ℤ => Sum.elim (fun s => v (.inl s)) (fun α => v (.inr (.inl α))))
@@ -103,7 +108,8 @@ theorem disjoint_scale_transfer_reduction : heightTransferConsequence2 := by
     Finset.disjoint_union_right.2 ⟨hConeMeasurable, hDisjNew.mono_left Finset.subset_union_left⟩
   have hCancels : CancelsOnSteps I₀ g :=
     PrimeCoordinates.Renaming.rename_eq_of_disjoint hRename hDisjoint18.symm (PrimeCoordinates.Locality.restrict_dependsOn I₀)
-  have hkReal : ∀ s, rename2 g (Z₀ s) = Z₀ s := fun s => PrimeCoordinates.Renaming.rename_eq_of_disjoint hRename hDisjoint18.symm (hSumNonneg21 s)
+  have hkReal : ∀ s, rename2 g (Z₀ s) = Z₀ s := fun s =>
+      PrimeCoordinates.Renaming.rename_eq_of_disjoint hRename hDisjoint18.symm (hSumNonneg21 s)
   have hDepends7 : ∀ α, DependsOn (Sum.elim Z V α) ((I ∪ I'' : Finset CoordSlot) : Set CoordSlot) := by
     rintro (α | α)
     · exact (hGenEq5 α).mono (Finset.coe_subset.2 Finset.subset_union_left)
@@ -116,7 +122,8 @@ theorem disjoint_scale_transfer_reduction : heightTransferConsequence2 := by
   have hLaws := bounded_filtration_laws K hK
   have hGY : K.HasScaledBounds c (g • y) := (hLaws.mv g y hyBase.1).2.2.1 c hyBase
   have ht := transfer K.S y (g • y) (hLaws.low c y hyBase hQ) (hLaws.low c (g • y) hGY hQ)
-  refine ⟨g, V, I ∪ I'', hCancels, hDisjoint18, hDepends7, fun P => DisjointScaleTransfer.is_frame_shared_weights_restrict_inr P w (hFApplied P), hBaseRelation, ⟨?_, ?_⟩,
+  refine ⟨g, V, I ∪ I'', hCancels, hDisjoint18, hDepends7, fun P =>
+      DisjointScaleTransfer.is_frame_shared_weights_restrict_inr P w (hFApplied P), hBaseRelation, ⟨?_, ?_⟩,
     DisjointScaleTransfer.weight_bound_sum_self_zero K.S a⟩
   · have h := hLaws.box c c y (g • y) hyBase hGY (by omega)
     rwa [show c + c + 1 = 2 * c + 1 by omega] at h
@@ -131,9 +138,11 @@ theorem disjoint_scale_transfer_reduction : heightTransferConsequence2 := by
             (Sum.elim Z₀ (Sum.elim Z V)) = Sum.elim Z₀ Z := by
           funext β ω; rcases β with s | α <;> rfl
         have := mk.carry (Sum.elim Z₀ (Sum.elim Z V)) _ _ 1 0 hDataZ.1
-          (by rw [hOneApply, happ]; exact DisjointScaleTransfer.adapted_self_zero _) (DisjointScaleTransfer.compatible_first_copy_projection w)
+          (by rw [hOneApply, happ]; exact DisjointScaleTransfer.adapted_self_zero _)
+              (DisjointScaleTransfer.compatible_first_copy_projection w)
         simpa only [one_smul, sub_zero] using this
-      have hr : K.S.IsFrameApproximationAtPrime P (Sum.elim Z₀ (Sum.elim Z V)) (splitDoubledWeights w ∘ Sum.inr) a (g • y) e (i * K.π) := by
+      have hr : K.S.IsFrameApproximationAtPrime P (Sum.elim Z₀ (Sum.elim Z V)) (splitDoubledWeights w ∘
+          Sum.inr) a (g • y) e (i * K.π) := by
         have hAdapted : IsAdapted (renameFamily2 g (Sum.elim Z₀ Z))
             (map_mem2 (fun v : 𝒮 ⊕ 𝒜 ⊕ 𝒜 → ℤ => Sum.elim (fun s => v (.inl s)) (fun α => v (.inr (.inr α))))
               (Sum.elim Z₀ (Sum.elim Z V))) 0 := by
@@ -151,7 +160,8 @@ theorem disjoint_scale_transfer_reduction : heightTransferConsequence2 := by
           unfold IsAdapted
           rw [hRealization]
           exact hoff
-        have := mk.carry (Sum.elim Z₀ (Sum.elim Z V)) _ _ g 0 hDataZ.1 hAdapted (DisjointScaleTransfer.compatible_second_copy_projection w)
+        have := mk.carry (Sum.elim Z₀ (Sum.elim Z V)) _ _ g 0 hDataZ.1 hAdapted
+            (DisjointScaleTransfer.compatible_second_copy_projection w)
         simpa only [sub_zero] using this
       have hL : K.S.IsFrameApproximationAtPrime P (Sum.elim Z₀ (Sum.elim Z V)) (splitDoubledWeights w)
           (sumWeightVector a (0 : σ × Fin n → ℝ≥0)) y e (i * K.π) := by

@@ -76,45 +76,45 @@ theorem triple_iterate_add_pow_le_forward_growth {a : ℕ} {G G' : ℕ → ℕ} 
     _ ≤ G' g := h1.trans h2
 
 theorem certificate_bound_le_two_pow_quartic (M Q : ℕ) (hQ : M + 4 ≤ Q) :
-    Nullstellensatz2.certificateBound M M ≤ 2 ^ (8 * Q ^ 4) := by
-  unfold Nullstellensatz2.certificateBound
+    HeightGrowth.certificateBound M M ≤ 2 ^ (8 * Q ^ 4) := by
+  unfold HeightGrowth.certificateBound
   refine (pow_le_two_pow_mul _ _).trans (Nat.pow_le_pow_right (by norm_num) ?_)
   have := Nat.pow_le_pow_left (show M + 2 ≤ Q by omega) 3
   calc (M + M + 3) * (4 * (M + 2) ^ 3) ≤ (2 * Q) * (4 * Q ^ 3) := Nat.mul_le_mul (by omega) (by omega)
     _ = 8 * Q ^ 4 := by ring
 
 theorem exceptional_bound_le_two_pow_forward {a : ℕ} {G G' : ℕ → ℕ} (h : ForwardStep a G G') (g : ℕ) :
-    Nullstellensatz2.exceptionalRelationBound2 (G (G (G g))) (G (G (G g))) ≤ 2 ^ G' g := by
+    HeightGrowth.exceptionalRelationBound2 (G (G (G g))) (G (G (G g))) ≤ 2 ^ G' g := by
   set M := G (G (G g)) with hMDef
   set Q := a + M + 4 with hQDef
   have hM : 1000 ≤ M := thousand_le_iterate h.1 _
   have hQBound14 : Q ^ 8 ≤ G' g := triple_iterate_add_pow_le_forward_growth h g
   refine le_trans ?_ (Nat.pow_le_pow_right (by norm_num) hQBound14)
-  have hEraseSumLe := certificate_bound_le_two_pow_quartic M Q (by omega)
-  have hTwoLeS : 2 ≤ Nullstellensatz2.certificateBound M M := by
-    unfold Nullstellensatz2.certificateBound
+  have hCertLe := certificate_bound_le_two_pow_quartic M Q (by omega)
+  have hTwoLeS : 2 ≤ HeightGrowth.certificateBound M M := by
+    unfold HeightGrowth.certificateBound
     exact le_trans (by omega) (Nat.le_self_pow (by positivity) _)
   have hq4 : Q ≤ Q ^ 4 := Nat.le_self_pow (by norm_num) Q
-  have hEightBound : 36 * Q ^ 7 ≤ Q ^ 8 := by
+  have hPowLe57 : 36 * Q ^ 7 ≤ Q ^ 8 := by
     rw [pow_succ, mul_comm]
     exact Nat.mul_le_mul_left _ (by omega)
   have hQPowBound : (8 * Q ^ 4 + (M + 4)) * (4 * Q ^ 3) ≤ Q ^ 8 :=
     calc (8 * Q ^ 4 + (M + 4)) * (4 * Q ^ 3) ≤ (9 * Q ^ 4) * (4 * Q ^ 3) :=
           Nat.mul_le_mul_right _ (by omega)
       _ = 36 * Q ^ 7 := by ring
-      _ ≤ Q ^ 8 := hEightBound
-  have hbase : Nullstellensatz2.certificateBound M M + (M + 1) + 3 ≤ 2 ^ (8 * Q ^ 4 + (M + 4)) :=
-    calc Nullstellensatz2.certificateBound M M + (M + 1) + 3 ≤ Nullstellensatz2.certificateBound M M * (M + 4) := by
+      _ ≤ Q ^ 8 := hPowLe57
+  have hbase : HeightGrowth.certificateBound M M + (M + 1) + 3 ≤ 2 ^ (8 * Q ^ 4 + (M + 4)) :=
+    calc HeightGrowth.certificateBound M M + (M + 1) + 3 ≤ HeightGrowth.certificateBound M M * (M + 4) := by
           have := add_le_mul_of_two_le hTwoLeS (show 2 ≤ M + 4 by omega)
           omega
-      _ ≤ 2 ^ (8 * Q ^ 4) * 2 ^ (M + 4) := Nat.mul_le_mul hEraseSumLe Nat.lt_two_pow_self.le
+      _ ≤ 2 ^ (8 * Q ^ 4) * 2 ^ (M + 4) := Nat.mul_le_mul hCertLe Nat.lt_two_pow_self.le
       _ = 2 ^ (8 * Q ^ 4 + (M + 4)) := (pow_add _ _ _).symm
   have e2 : 4 * (M + 1 + 2) ^ 3 ≤ 4 * Q ^ 3 := by
     have := Nat.pow_le_pow_left (show M + 1 + 2 ≤ Q by omega) 3
     omega
-  unfold Nullstellensatz2.exceptionalRelationBound2
-  conv_lhs => unfold Nullstellensatz2.certificateBound
-  calc (Nullstellensatz2.certificateBound M M + (M + 1) + 3) ^ (4 * (M + 1 + 2) ^ 3)
+  unfold HeightGrowth.exceptionalRelationBound2
+  conv_lhs => unfold HeightGrowth.certificateBound
+  calc (HeightGrowth.certificateBound M M + (M + 1) + 3) ^ (4 * (M + 1 + 2) ^ 3)
         ≤ (2 ^ (8 * Q ^ 4 + (M + 4))) ^ (4 * (M + 1 + 2) ^ 3) := Nat.pow_le_pow_left hbase _
     _ ≤ (2 ^ (8 * Q ^ 4 + (M + 4))) ^ (4 * Q ^ 3) := Nat.pow_le_pow_right (by positivity) e2
     _ = 2 ^ ((8 * Q ^ 4 + (M + 4)) * (4 * Q ^ 3)) := by rw [← pow_mul]
@@ -122,17 +122,17 @@ theorem exceptional_bound_le_two_pow_forward {a : ℕ} {G G' : ℕ → ℕ} (h :
 
 theorem certificate_bound_le_two_pow_forward_growth {a : ℕ} {G G' : ℕ → ℕ} (h : ForwardStep a G G') (g m r s : ℕ) (hs : s ≤ m)
     (ha : (m + r + 1) ^ (m + 1) ≤ a) :
-    G g * (1 + ((Nullstellensatz2.certificateBound (G (G (G g))) (G (G (G g)))) ^ G (G (G g)) + G (G (G g)) +
+    G g * (1 + ((HeightGrowth.certificateBound (G (G (G g))) (G (G (G g)))) ^ G (G (G g)) + G (G (G g)) +
       (G (G g) + 1) ^ ((m + r) ^ s + 1) + 2) ^ 6 *
-      Nullstellensatz2.certificateBound (G (G (G g))) (G (G (G g))) ^ 3 * (1 + G g ^ 2)) ≤ 2 ^ G' g := by
+      HeightGrowth.certificateBound (G (G (G g))) (G (G (G g))) ^ 3 * (1 + G g ^ 2)) ≤ 2 ^ G' g := by
   have hGLeG3 : G g ≤ G (G (G g)) := le_growth_iterate h.1 2 (G g)
   have hG2LeG3 : G (G g) ≤ G (G (G g)) := le_growth_iterate h.1 1 (G (G g))
   have hQBound14 := triple_iterate_add_pow_le_forward_growth h g
   set M := G (G (G g)) with hMDef
   set Q := a + M + 4 with hQDef
   have hM : 1000 ≤ M := thousand_le_iterate h.1 _
-  set hEqS := Nullstellensatz2.certificateBound M M with hSDef4
-  have hEraseSumLe : hEqS ≤ 2 ^ (8 * Q ^ 4) := certificate_bound_le_two_pow_quartic M Q (by omega)
+  set certBound := HeightGrowth.certificateBound M M with hSDef4
+  have hCertLe : certBound ≤ 2 ^ (8 * Q ^ 4) := certificate_bound_le_two_pow_quartic M Q (by omega)
   have hQBound : (m + r) ^ s + 1 ≤ Q := by
     have h1 : (m + r) ^ s ≤ (m + r + 1) ^ s := Nat.pow_le_pow_left (by omega) s
     have h2 : (m + r + 1) ^ s ≤ (m + r + 1) ^ (m + 1) := Nat.pow_le_pow_right (by omega) (by omega)
@@ -142,12 +142,12 @@ theorem certificate_bound_le_two_pow_forward_growth {a : ℕ} {G G' : ℕ → �
   have hq4 : Q ^ 4 ≤ Q ^ 5 := Nat.pow_le_pow_right hOneLeQ (by norm_num)
   have hQLeQ5 : Q ≤ Q ^ 5 := Nat.le_self_pow (by norm_num) Q
   have hThirteenLe : 13 ≤ Q ^ 5 := by omega
-  have hEightBound : 87 * Q ^ 5 ≤ Q ^ 8 := by
+  have hPowLe57 : 87 * Q ^ 5 ≤ Q ^ 8 := by
     have hc : 87 ≤ Q ^ 3 := le_trans (by omega) (Nat.le_self_pow (by norm_num) Q)
     calc 87 * Q ^ 5 ≤ Q ^ 3 * Q ^ 5 := Nat.mul_le_mul_right _ hc
       _ = Q ^ 8 := by ring
-  have hA : hEqS ^ M ≤ 2 ^ (8 * Q ^ 5) := by
-    calc hEqS ^ M ≤ (2 ^ (8 * Q ^ 4)) ^ M := Nat.pow_le_pow_left hEraseSumLe M
+  have hA : certBound ^ M ≤ 2 ^ (8 * Q ^ 5) := by
+    calc certBound ^ M ≤ (2 ^ (8 * Q ^ 4)) ^ M := Nat.pow_le_pow_left hCertLe M
       _ = 2 ^ (8 * Q ^ 4 * M) := by rw [← pow_mul]
       _ ≤ 2 ^ (8 * Q ^ 5) := Nat.pow_le_pow_right (by norm_num) (by
           calc 8 * Q ^ 4 * M ≤ 8 * Q ^ 4 * Q := Nat.mul_le_mul_left _ (by omega)
@@ -161,23 +161,23 @@ theorem certificate_bound_le_two_pow_forward_growth {a : ℕ} {G G' : ℕ → �
     have : Q < 2 ^ Q := Nat.lt_two_pow_self
     have : 2 ^ Q ≤ 2 ^ (8 * Q ^ 5) := Nat.pow_le_pow_right (by norm_num) (by omega)
     omega
-  have hN : hEqS ^ M + M + (G (G g) + 1) ^ ((m + r) ^ s + 1) + 2 ≤ 2 ^ (8 * Q ^ 5 + 2) := by
+  have hN : certBound ^ M + M + (G (G g) + 1) ^ ((m + r) ^ s + 1) + 2 ≤ 2 ^ (8 * Q ^ 5 + 2) := by
     have hTwoPowEq : 2 ^ (8 * Q ^ 5 + 2) = 4 * 2 ^ (8 * Q ^ 5) := by
       rw [pow_add, mul_comm, show (2 : ℕ) ^ 2 = 4 by norm_num]
     omega
-  have hSixPowBound : (hEqS ^ M + M + (G (G g) + 1) ^ ((m + r) ^ s + 1) + 2) ^ 6 ≤ 2 ^ ((8 * Q ^ 5 + 2) * 6) :=
+  have hSixPowBound : (certBound ^ M + M + (G (G g) + 1) ^ ((m + r) ^ s + 1) + 2) ^ 6 ≤ 2 ^ ((8 * Q ^ 5 + 2) * 6) :=
     (Nat.pow_le_pow_left hN 6).trans_eq (by rw [← pow_mul])
-  have h3 : hEqS ^ 3 ≤ 2 ^ (8 * Q ^ 4 * 3) := (Nat.pow_le_pow_left hEraseSumLe 3).trans_eq (by rw [← pow_mul])
+  have h3 : certBound ^ 3 ≤ 2 ^ (8 * Q ^ 4 * 3) := (Nat.pow_le_pow_left hCertLe 3).trans_eq (by rw [← pow_mul])
   have hsq : 1 + G g ^ 2 ≤ 2 ^ (Q ^ 2) := by
     have : G g ^ 2 ≤ Q ^ 2 := Nat.pow_le_pow_left (by omega) 2
     have : Q ^ 2 < 2 ^ (Q ^ 2) := Nat.lt_two_pow_self
     omega
-  set E := (8 * Q ^ 5 + 2) * 6 + 8 * Q ^ 4 * 3 + Q ^ 2 with hEEq
-  have hP : (hEqS ^ M + M + (G (G g) + 1) ^ ((m + r) ^ s + 1) + 2) ^ 6 * hEqS ^ 3 * (1 + G g ^ 2) ≤ 2 ^ E := by
+  set E := (8 * Q ^ 5 + 2) * 6 + 8 * Q ^ 4 * 3 + Q ^ 2 with hEDef16
+  have hP : (certBound ^ M + M + (G (G g) + 1) ^ ((m + r) ^ s + 1) + 2) ^ 6 * certBound ^ 3 * (1 + G g ^ 2) ≤ 2 ^ E := by
     calc _ ≤ 2 ^ ((8 * Q ^ 5 + 2) * 6) * 2 ^ (8 * Q ^ 4 * 3) * 2 ^ (Q ^ 2) :=
           Nat.mul_le_mul (Nat.mul_le_mul hSixPowBound h3) hsq
-      _ = 2 ^ E := by rw [hEEq, pow_add, pow_add]
-  have h1P : 1 + (hEqS ^ M + M + (G (G g) + 1) ^ ((m + r) ^ s + 1) + 2) ^ 6 * hEqS ^ 3 * (1 + G g ^ 2) ≤
+      _ = 2 ^ E := by rw [hEDef16, pow_add, pow_add]
+  have h1P : 1 + (certBound ^ M + M + (G (G g) + 1) ^ ((m + r) ^ s + 1) + 2) ^ 6 * certBound ^ 3 * (1 + G g ^ 2) ≤
       2 ^ (E + 1) := by
     have : 1 ≤ 2 ^ E := Nat.one_le_two_pow
     have e2 : 2 ^ (E + 1) = 2 * 2 ^ E := by rw [pow_succ, mul_comm]
@@ -186,7 +186,7 @@ theorem certificate_bound_le_two_pow_forward_growth {a : ℕ} {G G' : ℕ → �
     have : Q < 2 ^ Q := Nat.lt_two_pow_self
     omega
   have hQELe : Q + (E + 1) ≤ G' g := by
-    have : Q + (E + 1) ≤ 87 * Q ^ 5 := by rw [hEEq]; omega
+    have : Q + (E + 1) ≤ 87 * Q ^ 5 := by rw [hEDef16]; omega
     omega
   calc _ ≤ 2 ^ Q * 2 ^ (E + 1) := Nat.mul_le_mul hGLeTwoPow h1P
     _ = 2 ^ (Q + (E + 1)) := (pow_add _ _ _).symm
@@ -264,7 +264,7 @@ theorem auxiliary_alternative_holds : ScaledPointBound := by
     linarith [Finset.sum_nonneg fun k (_ : k ∈ Finset.univ) => ht_nonneg (𝓛.c k)]
   have hgg : G g ≤ G' g := growth_le_forward_growth hOcticSplit g
   have hGLeTwoPowReal : (G' g : ℝ) ≤ 2 ^ G' g := by exact_mod_cast (Nat.lt_two_pow_self).le
-  rcases hDichotomy σ r 𝓛 g x V A ρ ha' hρ hsize hApprox with hrel | ⟨γ, _, 𝒮, c, ϑ, hSizeAux5, hc, hValEq14, hreg, hCoord, hq,
+  rcases hDichotomy σ r 𝓛 g x V A ρ ha' hρ hsize hApprox with hrel | ⟨γ, _, 𝒮, c, ϑ, hCard22, hc, hValEq14, hreg, hRecon, hq,
     hCoordAux7, hlast⟩
   · exact Or.inr (Or.inl (has_small_aux_polynomial_mono8 hgg
       (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (hgg.trans Nat.lt_two_pow_self.le)) (by linarith)) hrel))
@@ -274,12 +274,12 @@ theorem auxiliary_alternative_holds : ScaledPointBound := by
   have hGMono : Monotone G := hOcticSplit.1.1
   have h1 : G g ≤ G (G g) := (Nat.le_add_right _ 2).trans (hG _)
   have h2 : G (G g) ≤ m := (Nat.le_add_right _ 2).trans (hG _)
-  have hSG2 : 𝒮.Size2 ρ (G (G g)) := size_mono25 𝒮 ρ h1 hSizeAux5
-  obtain ⟨κ, _, V', hVPrimeSpec, hV'⟩ := hSumAux γ σ 𝓛.s r (G g) 𝒮 ρ 𝓛.e ha' hSizeAux5
+  have hSG2 : 𝒮.Size2 ρ (G (G g)) := size_mono25 𝒮 ρ h1 hCard22
+  obtain ⟨κ, _, V', hVPrimeSpec, hV'⟩ := hSumAux γ σ 𝓛.s r (G g) 𝒮 ρ 𝓛.e ha' hCard22
   obtain ⟨ι, κ₂, _, _, Y, hι, hYSpec, hY⟩ := hScale γ σ 𝓛.s r (G (G g)) (G (G g)) 𝒮 ρ hs ha le_rfl hSG2
   let Y' : κ₂ → MvPolynomial ((γ ⊕ Bool) ⊕ ι) ℤ := fun i => rename (Sum.map Sum.inl id) (Y i)
   have hCardLe : card (γ ⊕ Bool) ≤ m := by
-    have := hSizeAux5.1
+    have := hCard22.1
     simp only [Fintype.card_sum, Fintype.card_bool]
     have := hG (G g)
     omega
@@ -294,44 +294,44 @@ theorem auxiliary_alternative_holds : ScaledPointBound := by
       obtain ⟨hvalid, hSpecLeft, hSpecRight⟩ := (hV' Ω t' (c' ∘ Sum.inl) (c' (.inr true))).1
         ⟨c' (.inr false), by rw [hc']; exact hV⟩
       obtain ⟨z, q, t₀, hRatePos, hw⟩ := hGinW γ σ Ω 𝓛.s r (G g) 𝒮 ρ 𝓛.e (c' ∘ Sum.inl) (t' ∘ 𝓛.e) (c' (.inr true))
-        ha' hSizeAux5 hvalid hSpecLeft (by rw [hSpecRight]; exact hind)
+        ha' hCard22 hvalid hSpecLeft (by rw [hSpecRight]; exact hind)
       obtain ⟨y, hy⟩ := (hY Ω (c' ∘ Sum.inl)).1 z q t₀ hRatePos hw
       refine ⟨y, fun i => ?_⟩
       simp only [Y', aeval_rename, Sum.elim_comp_map, Function.comp_id]
       exact hy i)
   obtain ⟨y₀, hy₀⟩ := (hV' ℚ (x ∘ Sum.inl) c ϑ).2 ⟨hValEq14, hreg, by
     show 𝒮.coord2 c t ϑ ∘ Sum.inl = x ∘ Sum.inl
-    rw [hCoord]⟩
+    rw [hRecon]⟩
   set Ω := AlgebraicClosure ℚ
   rcases hT' Ω (algebraMap ℚ Ω ∘ (x ∘ Sum.inl)) (algebraMap ℚ Ω ∘ Sum.elim c fun b => cond b ϑ y₀) (by
       intro i
-      rw [← Sum.comp_elim, aeval_algebraMap_apply, hy₀ i, map_zero]) with hErrorBound3 | ⟨hWitness14, hyImage⟩
+      rw [← Sum.comp_elim, aeval_algebraMap_apply, hy₀ i, map_zero]) with hRel18 | ⟨hWitness14, hEval38⟩
   · left
     refine exceptional_mono (exceptional_bound_le_two_pow_forward hOcticSplit g) ?_
-    obtain ⟨H, hH, hb, hz⟩ := hErrorBound3
+    obtain ⟨H, hH, hb, hz⟩ := hRel18
     refine ⟨H, hH, hb, (algebraMap ℚ Ω).injective ?_⟩
     rw [map_zero, ← aeval_algebraMap_apply]
     exact hz
-  have hAlgClosure : Nullstellensatz2.HasCommonZeroAt Y (algebraMap ℚ (AlgebraicClosure ℚ) ∘ c) := by
+  have hAlgClosure : HeightGrowth.HasCommonZeroAt Y (algebraMap ℚ (AlgebraicClosure ℚ) ∘ c) := by
     refine ⟨hWitness14, fun i => ?_⟩
-    have := hyImage i
+    have := hEval38 i
     simp only [Y', aeval_rename, Sum.elim_comp_map, Function.comp_id] at this
     exact this
   obtain ⟨E, _, _, ratAlgebra, wittVarsMapped, hHomogenizeMonic, hESize, hP2⟩ := hS γ ι κ₂ ℚ m m Y c hι (fun i => hYSpec i) hAlgClosure
   obtain rfl : ratAlgebra = DivisionRing.toRatAlgebra := Subsingleton.elim _ _
   obtain ⟨z, q, t₀, hRatePos, hw, hzy, hzyRest⟩ := (hY E (algebraMap ℚ E ∘ c)).2 wittVarsMapped hP2
   classical
-  set hEqS := Nullstellensatz2.certificateBound m m
-  set N := hEqS ^ m + m + (G (G g) + 1) ^ ((card σ + r) ^ 𝓛.s + 1)
-  set h := (hEqS : ℝ) ^ 3 * (1 + ∑ j, ht (c j))
+  set certBound := HeightGrowth.certificateBound m m
+  set N := certBound ^ m + m + (G (G g) + 1) ^ ((card σ + r) ^ 𝓛.s + 1)
+  set h := (certBound : ℝ) ^ 3 * (1 + ∑ j, ht (c j))
   have hsum : ∑ j, ht (c j) ≤ G g * (G g * 𝓛.height2) := by
     calc ∑ j, ht (c j) ≤ ∑ _j : γ, (G g * 𝓛.height2) := Finset.sum_le_sum fun j _ => hc j
       _ = card γ * (G g * 𝓛.height2) := by simp
       _ ≤ G g * (G g * 𝓛.height2) :=
-        mul_le_mul_of_nonneg_right (by exact_mod_cast hSizeAux5.1) (mul_nonneg (Nat.cast_nonneg _) (by linarith))
-  have hEraseSumLe : 1 ≤ hEqS := Nat.one_le_pow _ _ (by omega)
+        mul_le_mul_of_nonneg_right (by exact_mod_cast hCard22.1) (mul_nonneg (Nat.cast_nonneg _) (by linarith))
+  have hCertLe : 1 ≤ certBound := Nat.one_le_pow _ _ (by omega)
   have hh : 1 ≤ h := by
-    have : (1 : ℝ) ≤ (hEqS : ℝ) ^ 3 := one_le_pow₀ (by exact_mod_cast hEraseSumLe)
+    have : (1 : ℝ) ≤ (certBound : ℝ) ^ 3 := one_le_pow₀ (by exact_mod_cast hCertLe)
     have : 0 ≤ ∑ j, ht (c j) := Finset.sum_nonneg fun j _ => ht_nonneg (c j)
     nlinarith
   obtain ⟨z', m₀, m₁, h0, hFirst, hLogLt, hApproxPoint, hDSpanBot, hApproxReg⟩ := hSpanAux γ σ E 𝓛.s r (G (G g)) N 𝒮 ρ c h
@@ -339,17 +339,17 @@ theorem auxiliary_alternative_holds : ScaledPointBound := by
       simp only [Finset.card_univ, N]; omega)) (by simp only [N]; omega) hh
     (by simpa using fun l => hESize l) (fun b k => by simpa using hzy b k)
     (fun b I l k α => by simpa using hzyRest b I l k α)
-  have hK : G g * (1 + (N + 2) ^ 6 * hEqS ^ 3 * (1 + G g ^ 2)) ≤ 2 ^ G' g :=
+  have hK : G g * (1 + (N + 2) ^ 6 * certBound ^ 3 * (1 + G g ^ 2)) ≤ 2 ^ G' g :=
     certificate_bound_le_two_pow_forward_growth hOcticSplit g (card σ) r 𝓛.s hs ha
-  set K : ℕ := (N + 2) ^ 6 * hEqS ^ 3 * (1 + G g ^ 2) with hKDef7
-  have hHDef2 : h = (hEqS : ℝ) ^ 3 * (1 + ∑ j, ht (c j)) := rfl
-  clear_value K h N hEqS
+  set K : ℕ := (N + 2) ^ 6 * certBound ^ 3 * (1 + G g ^ 2) with hKDef7
+  have hHDef2 : h = (certBound : ℝ) ^ 3 * (1 + ∑ j, ht (c j)) := rfl
+  clear_value K h N certBound
   have hOneLeG : (1 : ℝ) ≤ G g := by exact_mod_cast (Nat.le_add_left 1 1).trans ((Nat.le_add_left _ _).trans (hG g))
   have hKr : (G g : ℝ) * (1 + K) ≤ ((2 ^ G' g : ℕ) : ℝ) := by exact_mod_cast hK
   have hh' : ((N : ℝ) + 2) ^ 6 * h ≤ K * 𝓛.height2 := by
     have hsum' : 1 + ∑ j, ht (c j) ≤ (1 + (G g : ℝ) ^ 2) * 𝓛.height2 := by nlinarith
-    calc ((N : ℝ) + 2) ^ 6 * h = ((N : ℝ) + 2) ^ 6 * hEqS ^ 3 * (1 + ∑ j, ht (c j)) := by rw [hHDef2]; ring
-      _ ≤ ((N : ℝ) + 2) ^ 6 * hEqS ^ 3 * ((1 + (G g : ℝ) ^ 2) * 𝓛.height2) := by gcongr
+    calc ((N : ℝ) + 2) ^ 6 * h = ((N : ℝ) + 2) ^ 6 * certBound ^ 3 * (1 + ∑ j, ht (c j)) := by rw [hHDef2]; ring
+      _ ≤ ((N : ℝ) + 2) ^ 6 * certBound ^ 3 * ((1 + (G g : ℝ) ^ 2) * 𝓛.height2) := by gcongr
       _ = K * 𝓛.height2 := by rw [hKDef7]; push_cast; ring
   have hScaledNonneg : 0 ≤ ((N : ℝ) + 2) ^ 6 * h := mul_nonneg (by positivity) (by linarith)
   have hΛ : ((N : ℝ) + 2) ^ 6 * h ≤ ((2 ^ G' g : ℕ) : ℝ) * 𝓛.height2 := by
@@ -359,7 +359,7 @@ theorem auxiliary_alternative_holds : ScaledPointBound := by
     have h4 : (G g : ℝ) * (1 + K) * 𝓛.height2 ≤ ((2 ^ G' g : ℕ) : ℝ) * 𝓛.height2 :=
       mul_le_mul_of_nonneg_right hKr (by linarith)
     linarith
-  rcases hlast E z' t₀ hRatePos _ hApproxPoint hw.2.1 hDSpanBot with hrel | hSpan
+  rcases hlast E z' t₀ hRatePos _ hApproxPoint hw.2.1 hDSpanBot with hrel | hAdmissible51
   · refine Or.inr (Or.inl (has_small_aux_polynomial_mono8 hgg ?_ hrel))
     rw [abs_of_nonneg hScaledNonneg]
     calc (G g : ℝ) * (𝓛.height2 + ((N : ℝ) + 2) ^ 6 * h) ≤ G g * (𝓛.height2 + K * 𝓛.height2) := by gcongr
@@ -368,7 +368,7 @@ theorem auxiliary_alternative_holds : ScaledPointBound := by
   refine Or.inr (Or.inr ⟨γ ⊕ (Fin (card σ) × γ), inferInstance, Sum.elim c fun p => (z' p.1 p.2 : ℚ), card σ,
     fun b l => x l * 𝒮.logDeriv4 c t ϑ (Sum.elim (fun k => (z' b k : ℚ)) 0) l, ?_, ?_, le_rfl, ?_, ?_⟩)
   · rw [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]
-    exact (quadratic_base_le_power hOcticSplit g (card γ) (card σ) r 𝓛.s hSizeAux5.1 hs ha).2
+    exact (quadratic_base_le_power hOcticSplit g (card γ) (card σ) r 𝓛.s hCard22.1 hs ha).2
   · rintro (k | ⟨b, k⟩)
     · refine (hc k).trans ?_
       push_cast
@@ -376,16 +376,16 @@ theorem auxiliary_alternative_holds : ScaledPointBound := by
       exact (Nat.cast_le.mpr hgg).trans hGLeTwoPowReal
     · exact (hApproxPoint b k).trans hΛ
   · intro b l
-    refine quot_of_size_mono (quadratic_base_le_power hOcticSplit g (card γ) (card σ) r 𝓛.s hSizeAux5.1 hs ha).1 ?_
+    refine quot_of_size_mono (quadratic_base_le_power hOcticSplit g (card γ) (card σ) r 𝓛.s hCard22.1 hs ha).1 ?_
     refine quot_of_size_scaled_log_deriv 𝒮 c t ϑ _ l _ (G g) (Sum.elim (fun k => .inl (.inl k)) fun j => .inr (.inl (𝓛.e j)))
-      ?_ (fun k => .inl (.inr (b, k))) rfl (.inr l) hSizeAux5.2.1 hSizeAux5.2.2.1 (hSizeAux5.2.2.2.1 l)
+      ?_ (fun k => .inl (.inr (b, k))) rfl (.inr l) hCard22.2.1 hCard22.2.2.1 (hCard22.2.2.2.1 l)
       (quot_of_size_of_comp2 (Sum.map Sum.inl id) ?_) hreg
     · funext k
       rcases k with k | j <;> rfl
     · convert hq using 2
       funext k
       rcases k with k | j <;> rfl
-  · exact matched_generated_of_local_bounds 𝓛 x V A hApprox ρ hρ 𝒮 c ϑ hCoord hCoordAux7 z' m₀ m₁ h0 hFirst _ (hLogLt.trans hΛ) hSpan
+  · exact matched_generated_of_local_bounds 𝓛 x V A hApprox ρ hρ 𝒮 c ϑ hRecon hCoordAux7 z' m₀ m₁ h0 hFirst _ (hLogLt.trans hΛ) hAdmissible51
       (hApproxReg t ϑ hreg)
 
 end ArithmeticCore.V.FourPointHypotheses

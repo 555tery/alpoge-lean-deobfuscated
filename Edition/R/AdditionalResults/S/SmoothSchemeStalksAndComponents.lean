@@ -37,13 +37,13 @@ private theorem lift_prime_chain_of_going_down (R S : Type*) [CommRing R] [CommR
       intro p hp Q hQ hle
       have := hQ
       have : p.last.asIdeal.IsPrime := p.last.isPrime
-      obtain ⟨P, hPQ, hP, hUnderEq⟩ := exists_prime_below_of_going_down R S p.last.asIdeal Q hle
-      exact ⟨RelSeries.singleton _ ⟨P, hP⟩, rfl, hPQ, hUnderEq⟩
+      obtain ⟨P, hPQ, hP, hLiesOver10⟩ := exists_prime_below_of_going_down R S p.last.asIdeal Q hle
+      exact ⟨RelSeries.singleton _ ⟨P, hP⟩, rfl, hPQ, hLiesOver10⟩
   | succ n ih =>
       intro p hp Q hQ hle
       have := hQ
       have : p.last.asIdeal.IsPrime := p.last.isPrime
-      obtain ⟨P, hPQ, hP, hUnderEq⟩ := exists_prime_below_of_going_down R S p.last.asIdeal Q hle
+      obtain ⟨P, hPQ, hP, hLiesOver10⟩ := exists_prime_below_of_going_down R S p.last.asIdeal Q hle
       have hlen : p.length ≠ 0 := by omega
       have hlt : p.eraseLast.last < p.last := p.eraseLast_last_rel_last hlen
       have hPenultimateLtLast : p.eraseLast.last.asIdeal < p.last.asIdeal :=
@@ -52,19 +52,19 @@ private theorem lift_prime_chain_of_going_down (R S : Type*) [CommRing R] [CommR
         have := RelSeries.eraseLast_length p
         omega
       have hle' : p.eraseLast.last.asIdeal ≤ Ideal.under R P := by
-        rw [hUnderEq]
+        rw [hLiesOver10]
         exact le_of_lt hPenultimateLtLast
-      obtain ⟨q, hqLower, hTwoLe7, hq3⟩ := ih p.eraseLast hlen' P hP hle'
+      obtain ⟨q, hQuasiCompact3, hQuasiCompact4, hq3⟩ := ih p.eraseLast hlen' P hP hle'
       have hNonzero : q.last.asIdeal ≠ P := by
         intro h
-        rw [h, hUnderEq] at hq3
+        rw [h, hLiesOver10] at hq3
         exact (ne_of_lt hPenultimateLtLast) hq3.symm
       have hrel : q.last < (⟨P, hP⟩ : PrimeSpectrum S) :=
-        (PrimeSpectrum.asIdeal_lt_asIdeal _ _).mp (lt_of_le_of_ne hTwoLe7 hNonzero)
+        (PrimeSpectrum.asIdeal_lt_asIdeal _ _).mp (lt_of_le_of_ne hQuasiCompact4 hNonzero)
       refine ⟨q.snoc ⟨P, hP⟩ hrel, ?_, ?_, ?_⟩
-      · rw [RelSeries.snoc_length, hqLower]
+      · rw [RelSeries.snoc_length, hQuasiCompact3]
       · rw [RelSeries.last_snoc]; exact hPQ
-      · rw [RelSeries.last_snoc]; exact hUnderEq
+      · rw [RelSeries.last_snoc]; exact hLiesOver10
 
 private theorem krull_dim_le_of_local_going_down (R S : Type*) [CommRing R] [CommRing S]
     [IsLocalRing R] [IsLocalRing S] [Algebra R S] [IsLocalHom (algebraMap R S)]
@@ -77,10 +77,10 @@ private theorem krull_dim_le_of_local_going_down (R S : Type*) [CommRing R] [Com
     have hp : p.last.asIdeal ≤ Ideal.under R (IsLocalRing.maximalIdeal S) := by
       intro x hx
       exact map_nonunit (algebraMap R S) x (hmax hx)
-    obtain ⟨q, hqLower, -, -⟩ :=
+    obtain ⟨q, hQuasiCompact3, -, -⟩ :=
       lift_prime_chain_of_going_down R S p.length p rfl (IsLocalRing.maximalIdeal S)
         inferInstance hp
-    calc (p.length : WithBot ℕ∞) = (q.length : WithBot ℕ∞) := by rw [hqLower]
+    calc (p.length : WithBot ℕ∞) = (q.length : WithBot ℕ∞) := by rw [hQuasiCompact3]
       _ ≤ ringKrullDim S := Order.LTSeries.length_le_krullDim q
   exact iSup_le key
 
@@ -190,9 +190,9 @@ private theorem regular_stalk_of_affine_iso {X : Scheme.{u}} (R : Type u) [CommR
   have h3 : _root_.IsRegularLocalRing ((Spec.structureSheaf R).presheaf.stalk y) :=
     IsRegularLocalRing.of_ringEquiv e2
   have h4 : IsIso (e.hom.stalkMap x) := inferInstance
-  have e3 : ((Spec.structureSheaf R).presheaf.stalk y) ≃+* (X.presheaf.stalk x) :=
+  have stalkEquiv : ((Spec.structureSheaf R).presheaf.stalk y) ≃+* (X.presheaf.stalk x) :=
     (asIso (e.hom.stalkMap x)).commRingCatIsoToRingEquiv
-  exact IsRegularLocalRing.of_ringEquiv e3
+  exact IsRegularLocalRing.of_ringEquiv stalkEquiv
 
 theorem regular_local_affine_space_stalk (k : Type u) [Field k] (n : Type u) [Finite n]
     (x : AffineSpace n (Spec (CommRingCat.of k))) :
@@ -312,13 +312,13 @@ private theorem prime_chain_comap_of_ring_equiv {R S : Type*} [CommRing R] [Comm
   obtain ⟨p, hl, hlast⟩ := h
   have hinj : Function.Injective (Ideal.comap (e : R →+* S)) :=
     Ideal.comap_injective_of_surjective _ e.surjective
-  have hOff2 : StrictMono fun Q : PrimeSpectrum S => PrimeSpectrum.comap (e : R →+* S) Q := by
+  have hSmooth31 : StrictMono fun Q : PrimeSpectrum S => PrimeSpectrum.comap (e : R →+* S) Q := by
     intro x y hxy
     have h1 : x.asIdeal < y.asIdeal := (PrimeSpectrum.asIdeal_lt_asIdeal _ _).mpr hxy
     refine (PrimeSpectrum.asIdeal_lt_asIdeal _ _).mp ?_
     show Ideal.comap (e : R →+* S) x.asIdeal < Ideal.comap (e : R →+* S) y.asIdeal
-    exact lt_of_le_of_ne (Ideal.comap_mono h1.le) fun hExpandEq => h1.ne (hinj hExpandEq)
-  refine ⟨LTSeries.map p _ hOff2, hl, ?_⟩
+    exact lt_of_le_of_ne (Ideal.comap_mono h1.le) fun hIndexEq22 => h1.ne (hinj hIndexEq22)
+  refine ⟨LTSeries.map p _ hSmooth31, hl, ?_⟩
   show Ideal.comap (e : R →+* S) p.last.asIdeal = Ideal.comap (e : R →+* S) M
   rw [hlast]
 
@@ -353,7 +353,7 @@ private theorem strict_mono_extend_prime_polynomial {B : Type*} [CommRing B] :
   refine (PrimeSpectrum.asIdeal_lt_asIdeal _ _).mp ?_
   show Ideal.map (Polynomial.C : B →+* Polynomial B) x.asIdeal
       < Ideal.map (Polynomial.C : B →+* Polynomial B) y.asIdeal
-  exact lt_of_le_of_ne (Ideal.map_mono h1.le) fun hExpandEq => h1.ne (ideal_map_polynomial_c_injective hExpandEq)
+  exact lt_of_le_of_ne (Ideal.map_mono h1.le) fun hIndexEq22 => h1.ne (ideal_map_polynomial_c_injective hIndexEq22)
 
 private theorem prime_chain_polynomial_maximal {B : Type*} [CommRing B] [IsJacobsonRing B] (N : ℕ)
     (hB : ∀ p : Ideal B, p.IsMaximal →
@@ -363,15 +363,15 @@ private theorem prime_chain_polynomial_maximal {B : Type*} [CommRing B] [IsJacob
   have := hP
   have hp4 : (Ideal.comap (Polynomial.C : B →+* Polynomial B) P).IsMaximal :=
     Polynomial.isMaximal_comap_C_of_isJacobsonRing P
-  obtain ⟨q, hqLower, hTwoLe7⟩ := hB _ hp4
+  obtain ⟨q, hQuasiCompact3, hQuasiCompact4⟩ := hB _ hp4
   have hmaple : Ideal.map (Polynomial.C : B →+* Polynomial B)
       (Ideal.comap (Polynomial.C : B →+* Polynomial B) P) ≤ P :=
     Ideal.map_le_iff_le_comap.mpr le_rfl
   have hMapConstantIdeal : Ideal.map (Polynomial.C : B →+* Polynomial B)
       (Ideal.comap (Polynomial.C : B →+* Polynomial B) P) ≠ P := by
-    intro hExpandEq
+    intro hIndexEq22
     have hX : (Polynomial.X : Polynomial B) ∉ P := by
-      rw [← hExpandEq]
+      rw [← hIndexEq22]
       intro hXMem9
       have h1 := Ideal.mem_map_C_iff.mp hXMem9 1
       rw [Polynomial.coeff_X_one] at h1
@@ -391,7 +391,7 @@ private theorem prime_chain_polynomial_maximal {B : Type*} [CommRing B] [IsJacob
     obtain ⟨a, ha, b, hb, hab⟩ := hsup
     rw [Ideal.mem_span_singleton] at hb
     obtain ⟨c, rfl⟩ := hb
-    rw [← hExpandEq] at ha
+    rw [← hIndexEq22] at ha
     have hc := Ideal.mem_map_C_iff.mp ha 0
     have h0 : a.coeff 0 = 1 := by
       have h2 : (a + Polynomial.X * c).coeff 0 = (1 : Polynomial B).coeff 0 := by rw [hab]
@@ -402,13 +402,13 @@ private theorem prime_chain_polynomial_maximal {B : Type*} [CommRing B] [IsJacob
       = Ideal.map (Polynomial.C : B →+* Polynomial B)
         (Ideal.comap (Polynomial.C : B →+* Polynomial B) P) := by
     show Ideal.map (Polynomial.C : B →+* Polynomial B) q.last.asIdeal = _
-    rw [hTwoLe7]
+    rw [hQuasiCompact4]
   have hlt : (LTSeries.map q extendPrimeToPolynomial strict_mono_extend_prime_polynomial).last
       < (⟨P, hP.isPrime⟩ : PrimeSpectrum (Polynomial B)) := by
     refine (PrimeSpectrum.asIdeal_lt_asIdeal _ _).mp ?_
     rw [hMappedLastIdeal]
     exact lt_of_le_of_ne hmaple hMapConstantIdeal
-  have hlen : (LTSeries.map q extendPrimeToPolynomial strict_mono_extend_prime_polynomial).length = N := hqLower
+  have hlen : (LTSeries.map q extendPrimeToPolynomial strict_mono_extend_prime_polynomial).length = N := hQuasiCompact3
   refine ⟨RelSeries.snoc (LTSeries.map q extendPrimeToPolynomial strict_mono_extend_prime_polynomial)
     ⟨P, hP.isPrime⟩ hlt, ?_, ?_⟩
   · rw [RelSeries.snoc_length, hlen]
@@ -436,8 +436,8 @@ private theorem prime_chain_fin_mv_polynomial (K : Type u) [Field K] :
           ((E.symm : Polynomial (MvPolynomial (Fin N) K) →+* MvPolynomial (Fin (N + 1)) K))
           M).IsMaximal :=
         Ideal.comap_isMaximal_of_surjective _ hsurj
-      obtain ⟨q, hqLower, hTwoLe7⟩ := prime_chain_polynomial_maximal N ih _ hPMaximal
-      obtain ⟨pp, hp1, hp2⟩ := prime_chain_comap_of_ring_equiv E (N + 1) _ ⟨q, hqLower, hTwoLe7⟩
+      obtain ⟨q, hQuasiCompact3, hQuasiCompact4⟩ := prime_chain_polynomial_maximal N ih _ hPMaximal
+      obtain ⟨pp, hp1, hp2⟩ := prime_chain_comap_of_ring_equiv E (N + 1) _ ⟨q, hQuasiCompact3, hQuasiCompact4⟩
       refine ⟨pp, hp1, ?_⟩
       have hcomp :
           ((E.symm : Polynomial (MvPolynomial (Fin N) K) →+* MvPolynomial (Fin (N + 1)) K).comp
@@ -459,8 +459,8 @@ private theorem prime_chain_mv_polynomial_maximal (k : Type u) [Field k] (n : Ty
   have hMaximal4 : (Ideal.comap
       ((E.symm : MvPolynomial (Fin (Nat.card n)) k →+* MvPolynomial n k)) m).IsMaximal :=
     Ideal.comap_isMaximal_of_surjective _ hsurj
-  obtain ⟨q, hqLower, hTwoLe7⟩ := prime_chain_fin_mv_polynomial k (Nat.card n) _ hMaximal4
-  obtain ⟨pp, hp1, hp2⟩ := prime_chain_comap_of_ring_equiv E (Nat.card n) _ ⟨q, hqLower, hTwoLe7⟩
+  obtain ⟨q, hQuasiCompact3, hQuasiCompact4⟩ := prime_chain_fin_mv_polynomial k (Nat.card n) _ hMaximal4
+  obtain ⟨pp, hp1, hp2⟩ := prime_chain_comap_of_ring_equiv E (Nat.card n) _ ⟨q, hQuasiCompact3, hQuasiCompact4⟩
   refine ⟨pp, hp1, ?_⟩
   have hcomp :
       ((E.symm : MvPolynomial (Fin (Nat.card n)) k →+* MvPolynomial n k).comp
@@ -484,15 +484,15 @@ private theorem krull_dim_localization_at_prime_le {A : Type*} [CommRing A] (m :
         = Ideal.map (algebraMap A (Localization.AtPrime m))
           (Ideal.comap (algebraMap A (Localization.AtPrime m)) J) := by rw [h]
     rwa [hI, hIndexJ] at h2
-  have hOff2 : StrictMono fun Q : PrimeSpectrum (Localization.AtPrime m) =>
+  have hSmooth31 : StrictMono fun Q : PrimeSpectrum (Localization.AtPrime m) =>
       PrimeSpectrum.comap (algebraMap A (Localization.AtPrime m)) Q := by
     intro x y hxy
     have h1 : x.asIdeal < y.asIdeal := (PrimeSpectrum.asIdeal_lt_asIdeal _ _).mpr hxy
     refine (PrimeSpectrum.asIdeal_lt_asIdeal _ _).mp ?_
     show Ideal.comap (algebraMap A (Localization.AtPrime m)) x.asIdeal
         < Ideal.comap (algebraMap A (Localization.AtPrime m)) y.asIdeal
-    exact lt_of_le_of_ne (Ideal.comap_mono h1.le) fun hExpandEq => h1.ne (hinj hExpandEq)
-  exact Order.krullDim_le_of_strictMono _ hOff2
+    exact lt_of_le_of_ne (Ideal.comap_mono h1.le) fun hIndexEq22 => h1.ne (hinj hIndexEq22)
+  exact Order.krullDim_le_of_strictMono _ hSmooth31
 
 private theorem chain_length_le_local_krull_dim {A : Type*} [CommRing A] (m : Ideal A)
     [m.IsPrime] (p : LTSeries (PrimeSpectrum A)) (hlast : p.last.asIdeal = m) :
@@ -528,10 +528,10 @@ private theorem chain_length_le_local_krull_dim {A : Type*} [CommRing A] (m : Id
         have h1 : (p.toFun i.castSucc).asIdeal < (p.toFun i.succ).asIdeal :=
           (PrimeSpectrum.asIdeal_lt_asIdeal _ _).mpr (p.step i)
         refine lt_of_le_of_ne (Ideal.map_mono h1.le) ?_
-        intro hExpandEq
+        intro hIndexEq22
         have hMapEq20 : Ideal.map (algebraMap A (Localization.AtPrime m))
             (p.toFun i.castSucc).asIdeal
-            = Ideal.map (algebraMap A (Localization.AtPrime m)) (p.toFun i.succ).asIdeal := hExpandEq
+            = Ideal.map (algebraMap A (Localization.AtPrime m)) (p.toFun i.succ).asIdeal := hIndexEq22
         apply h1.ne
         rw [← hcomap i.castSucc, ← hcomap i.succ, hMapEq20] }
   exact Order.LTSeries.length_le_krullDim r
@@ -585,10 +585,10 @@ private theorem stalk_krull_dim_eq_localization {X : Scheme.{u}} (R : CommRingCa
     (IsLocalization.algEquiv y.asIdeal.primeCompl (Localization.AtPrime y.asIdeal)
       ((Spec.structureSheaf ↥R).presheaf.stalk y)).toRingEquiv
   have h4 : IsIso (e.hom.stalkMap x) := inferInstance
-  have e3 : ((Spec.structureSheaf ↥R).presheaf.stalk y) ≃+* (X.presheaf.stalk x) :=
+  have stalkEquiv : ((Spec.structureSheaf ↥R).presheaf.stalk y) ≃+* (X.presheaf.stalk x) :=
     (asIso (e.hom.stalkMap x)).commRingCatIsoToRingEquiv
   have a := ringKrullDim_eq_of_ringEquiv e2
-  have b := ringKrullDim_eq_of_ringEquiv e3
+  have b := ringKrullDim_eq_of_ringEquiv stalkEquiv
   exact (a.trans b).symm
 
 theorem affine_space_closed_stalk_dim (k : Type u) [Field k] (n : Type u) [Finite n]
@@ -620,18 +620,18 @@ theorem coordinate_space_closed_stalk_dim (k : Type u) [Field k] (m : ℕ)
 
 private theorem component_eq_closure_of_irred_open {α : Type*} [TopologicalSpace α]
     {V : Set α} (hVopen : IsOpen V) (hPreimageIrreducible : IsIrreducible V) {T : Set α}
-    (hT : T ∈ irreducibleComponents α) {x : α} (hxV : x ∈ V) (hxScale : x ∈ T) : T = closure V := by
+    (hT : T ∈ irreducibleComponents α) {x : α} (hxV : x ∈ V) (hxT : x ∈ T) : T = closure V := by
   have hsub : T ⊆ closure V := by
     intro y hy
     rw [mem_closure_iff]
     intro o ho hyo
-    obtain ⟨z, -, hzEq, hzV⟩ := hT.1.2 o V ho hVopen ⟨y, hy, hyo⟩ ⟨x, hxScale, hxV⟩
+    obtain ⟨z, -, hzEq, hzV⟩ := hT.1.2 o V ho hVopen ⟨y, hy, hyo⟩ ⟨x, hxT, hxV⟩
     exact ⟨z, hzEq, hzV⟩
   exact le_antisymm hsub (hT.2 hPreimageIrreducible.closure hsub)
 
 private theorem irred_open_of_unique_component {α : Type*} [TopologicalSpace α]
     (hfin : (irreducibleComponents α).Finite) {T₀ : Set α} (hT₀ : IsIrreducible T₀) {z : α}
-    (hz5 : z ∈ T₀) (huniq : ∀ T ∈ irreducibleComponents α, z ∈ T → T = T₀) :
+    (hzT : z ∈ T₀) (huniq : ∀ T ∈ irreducibleComponents α, z ∈ T → T = T₀) :
     ∃ W : Set α, IsOpen W ∧ IsIrreducible W ∧ z ∈ W := by
   have hSFinite : Set.Finite {T : Set α | T ∈ irreducibleComponents α ∧ z ∉ T} :=
     Set.Finite.subset hfin (fun T hT => hT.1)
@@ -639,10 +639,10 @@ private theorem irred_open_of_unique_component {α : Type*} [TopologicalSpace α
     rw [Set.sUnion_eq_biUnion]
     exact Set.Finite.isClosed_biUnion hSFinite
       (fun T hT => isClosed_of_mem_irreducibleComponents _ hT.1)
-  have hzMem3 : z ∈ (⋃₀ {T : Set α | T ∈ irreducibleComponents α ∧ z ∉ T})ᶜ := by
+  have hzW : z ∈ (⋃₀ {T : Set α | T ∈ irreducibleComponents α ∧ z ∉ T})ᶜ := by
     intro hcon
-    obtain ⟨T, hTS, hzBound3⟩ := hcon
-    exact hTS.2 hzBound3
+    obtain ⟨T, hTS, hMemT10⟩ := hcon
+    exact hTS.2 hMemT10
   have hWSpec : (⋃₀ {T : Set α | T ∈ irreducibleComponents α ∧ z ∉ T})ᶜ ⊆ T₀ := by
     intro y hy
     have hc : irreducibleComponent y ∈ irreducibleComponents α :=
@@ -652,7 +652,7 @@ private theorem irred_open_of_unique_component {α : Type*} [TopologicalSpace α
       exact hy ⟨irreducibleComponent y, ⟨hc, hcon⟩, mem_irreducibleComponent⟩
     rw [← huniq _ hc hInput5]
     exact mem_irreducibleComponent
-  refine ⟨_, hScl.isOpen_compl, ⟨⟨z, hzMem3⟩, ?_⟩, hzMem3⟩
+  refine ⟨_, hScl.isOpen_compl, ⟨⟨z, hzW⟩, ?_⟩, hzW⟩
   intro u v hu hWitness hu' hv'
   obtain ⟨a, haCondition, hau⟩ := hu'
   obtain ⟨b, hProdNe3, hbv⟩ := hv'
@@ -665,7 +665,7 @@ private theorem irred_open_of_unique_component {α : Type*} [TopologicalSpace α
 
 private theorem irred_open_of_least_prime_below {A : Type u} [CommRing A]
     [IsNoetherianRing A] (P : PrimeSpectrum A) (K : Ideal A) (hK : K.IsPrime)
-    (hMin2 : ∀ q : Ideal A, q.IsPrime → q ≤ P.asIdeal → K ≤ q) :
+    (hBoundaryCard : ∀ q : Ideal A, q.IsPrime → q ≤ P.asIdeal → K ≤ q) :
     ∃ W : Set (PrimeSpectrum A), IsOpen W ∧ IsIrreducible W ∧ P ∈ W := by
   have hZeroLocusIrreducible : IsIrreducible (PrimeSpectrum.zeroLocus (K : Set A)) := by
     rw [PrimeSpectrum.isIrreducible_iff_vanishingIdeal_isPrime,
@@ -673,7 +673,7 @@ private theorem irred_open_of_least_prime_below {A : Type u} [CommRing A]
     exact hK
   have hPMemZeroLocus : P ∈ PrimeSpectrum.zeroLocus (K : Set A) := by
     rw [PrimeSpectrum.mem_zeroLocus]
-    exact fun a ha => hMin2 P.asIdeal P.isPrime le_rfl ha
+    exact fun a ha => hBoundaryCard P.asIdeal P.isPrime le_rfl ha
   have hcomp : ∀ T ∈ irreducibleComponents (PrimeSpectrum A), P ∈ T →
       T = PrimeSpectrum.zeroLocus (K : Set A) := by
     intro T hT hPLe
@@ -683,9 +683,9 @@ private theorem irred_open_of_least_prime_below {A : Type u} [CommRing A]
     have hTEq : PrimeSpectrum.zeroLocus ((PrimeSpectrum.vanishingIdeal T : Ideal A) : Set A)
         = T := by
       rw [PrimeSpectrum.zeroLocus_vanishingIdeal_eq_closure, hComponentClosed.closure_eq]
-    have hqAux2 : PrimeSpectrum.vanishingIdeal T ≤ P.asIdeal := fun a ha =>
+    have hVanishLe : PrimeSpectrum.vanishingIdeal T ≤ P.asIdeal := fun a ha =>
       (PrimeSpectrum.mem_vanishingIdeal T a).mp ha P hPLe
-    have hKAux5 : K ≤ PrimeSpectrum.vanishingIdeal T := hMin2 _ hq hqAux2
+    have hKAux5 : K ≤ PrimeSpectrum.vanishingIdeal T := hBoundaryCard _ hq hVanishLe
     have hNotMem22 : T ⊆ PrimeSpectrum.zeroLocus (K : Set A) := by
       rw [← hTEq]
       exact PrimeSpectrum.zeroLocus_anti_mono (SetLike.coe_subset_coe.mpr hKAux5)
@@ -740,10 +740,10 @@ private theorem domain_localization_of_domain_stalk {Y : Scheme.{u}} (R : CommRi
       (Localization.AtPrime (primeOfAffineIso R e y).asIdeal)
       ((Spec.structureSheaf ↥R).presheaf.stalk (primeOfAffineIso R e y))).toRingEquiv
   have h4 : IsIso (e.hom.stalkMap y) := inferInstance
-  have e3 : ((Spec.structureSheaf ↥R).presheaf.stalk (primeOfAffineIso R e y)) ≃+*
+  have stalkEquiv : ((Spec.structureSheaf ↥R).presheaf.stalk (primeOfAffineIso R e y)) ≃+*
       ↥(Y.presheaf.stalk y) :=
     (asIso (e.hom.stalkMap y)).commRingCatIsoToRingEquiv
-  exact (e2.trans e3).toMulEquiv.isDomain _
+  exact (e2.trans stalkEquiv).toMulEquiv.isDomain _
 
 private theorem affine_irred_open_of_domain_stalk {Y : Scheme.{u}} (R : CommRingCat.{u})
     [IsNoetherianRing ↥R] (e : Y ≅ Spec R) (y : Y)
@@ -758,10 +758,10 @@ private theorem affine_irred_open_of_domain_stalk {Y : Scheme.{u}} (R : CommRing
       (algebraMap ↥R (Localization.AtPrime (primeOfAffineIso R e y).asIdeal))
       (⊥ : Ideal (Localization.AtPrime (primeOfAffineIso R e y).asIdeal))).IsPrime :=
     Ideal.comap_isPrime _ _
-  have hMin2 : ∀ q : Ideal ↥R, q.IsPrime → q ≤ (primeOfAffineIso R e y).asIdeal →
+  have hBoundaryCard : ∀ q : Ideal ↥R, q.IsPrime → q ≤ (primeOfAffineIso R e y).asIdeal →
       Ideal.comap (algebraMap ↥R (Localization.AtPrime (primeOfAffineIso R e y).asIdeal))
         (⊥ : Ideal (Localization.AtPrime (primeOfAffineIso R e y).asIdeal)) ≤ q := by
-    intro q hq hqAux2 a ha
+    intro q hq hVanishLe a ha
     have h0 : algebraMap ↥R (Localization.AtPrime (primeOfAffineIso R e y).asIdeal) a = 0 := by
       simpa [Ideal.mem_comap, Submodule.mem_bot] using ha
     have h1 : algebraMap ↥R (Localization.AtPrime (primeOfAffineIso R e y).asIdeal) a
@@ -775,12 +775,12 @@ private theorem affine_irred_open_of_domain_stalk {Y : Scheme.{u}} (R : CommRing
       rw [hc]
       exact q.zero_mem
     rcases hq.mem_or_mem hmem with h | h
-    · exact absurd (hqAux2 h) c.2
+    · exact absurd (hVanishLe h) c.2
     · exact h
   obtain ⟨W, hWOpen, hIrredInter, hPBound2⟩ :=
     irred_open_of_least_prime_below (primeOfAffineIso R e y)
       (Ideal.comap (algebraMap ↥R (Localization.AtPrime (primeOfAffineIso R e y).asIdeal))
-        (⊥ : Ideal (Localization.AtPrime (primeOfAffineIso R e y).asIdeal))) hIndexLeZ hMin2
+        (⊥ : Ideal (Localization.AtPrime (primeOfAffineIso R e y).asIdeal))) hIndexLeZ hBoundaryCard
   refine ⟨(Scheme.homeoOfIso e).symm '' W,
     (Scheme.homeoOfIso e).symm.isOpenMap W hWOpen,
     hIrredInter.image _ (Scheme.homeoOfIso e).symm.continuous.continuousOn,
@@ -818,10 +818,10 @@ theorem smooth_component_is_clopen {X : Scheme.{u}} {k : Type u} [Field k]
   have hclosed : IsClosed T := isClosed_of_mem_irreducibleComponents _ hT
   have hopen : IsOpen T := by
     rw [isOpen_iff_forall_mem_open]
-    intro z hzBound3
-    obtain ⟨W, hWOpen, hIrredInter, hzMem3⟩ := exists_irred_open_of_smooth p z
-    refine ⟨W, ?_, hWOpen, hzMem3⟩
-    rw [component_eq_closure_of_irred_open hWOpen hIrredInter hT hzMem3 hzBound3]
+    intro z hMemT10
+    obtain ⟨W, hWOpen, hIrredInter, hzW⟩ := exists_irred_open_of_smooth p z
+    refine ⟨W, ?_, hWOpen, hzW⟩
+    rw [component_eq_closure_of_irred_open hWOpen hIrredInter hT hzW hMemT10]
     exact subset_closure
   exact ⟨hclosed, hopen⟩
 

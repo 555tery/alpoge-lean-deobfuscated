@@ -53,7 +53,8 @@ variable {T : Type} {U : Option T → M.Sub Unit} {V : Option T → N.Sub Unit} 
     size2 (M := M) (⨆ i, Sub.mapVector (fun k => t k i) (U (a i))) = size2 (M := N) (⨆ i, Sub.mapVector (fun k => t k i) (V (a i))))
 include hU hV h
 
-theorem dim_eq_on_generated_submodules {P : SubmoduleModel.{u} R} (φ : P.Hom M.toSubmoduleModel) (ψ : P.Hom N.toSubmoduleModel) {W : Option T → P.Sub Unit}
+theorem dim_eq_on_generated_submodules {P : SubmoduleModel.{u} R} (φ : P.Hom M.toSubmoduleModel) (ψ :
+    P.Hom N.toSubmoduleModel) {W : Option T → P.Sub Unit}
     (hφ : ∀ j, φ.app Unit (W j) = U j) (hψ : ∀ j, ψ.app Unit (W j) = V j) {A : P.Sub ι}
     (hA : Generated (Set.range W) ι A) : size2 (M := N) (ψ.app ι A) = size2 (M := M) (φ.app ι A) := by
   obtain ⟨n, m, S, k, p, hS, rfl⟩ := hA.exists_gaussian_dim
@@ -86,12 +87,15 @@ theorem exists_hom_of_dense_generators (hgen : ∀ (ι : Type) [Fintype ι],
     rw [rel_eq_ofReal, rel_eq_ofReal, ← ENNReal.ofReal_add (ValuedLattice.rel_nonneg ..) (ValuedLattice.rel_nonneg ..),
       ENNReal.ofReal_lt_ofReal_iff hδ, ← ValuedLattice.valDist_eq_rel_add_rel, ValuedLattice.valDist_comm]
     exact d
-  have hRelCompEq : ∀ ι [Fintype ι] A B, N.rel ((ψ.comp generatedFamily.genericFiberProjection).app ι A) ((ψ.comp generatedFamily.genericFiberProjection).app ι B) =
-      (1 : NNReal) * M.rel ((φ.comp generatedFamily.genericFiberProjection).app ι A) ((φ.comp generatedFamily.genericFiberProjection).app ι B) := fun ι _ A B => by
+  have hRelCompEq : ∀ ι [Fintype ι] A B, N.rel ((ψ.comp generatedFamily.genericFiberProjection).app ι A)
+      ((ψ.comp generatedFamily.genericFiberProjection).app ι B) =
+      (1 : NNReal) * M.rel ((φ.comp generatedFamily.genericFiberProjection).app ι A)
+          ((φ.comp generatedFamily.genericFiberProjection).app ι B) := fun ι _ A B => by
     rw [ENNReal.coe_one, one_mul, rel_eq_ofReal, rel_eq_ofReal, ValuedLattice.rel, ValuedLattice.rel, ← Hom.app_inf,
       ← Hom.app_inf]
     simp only [val_eq_dim, Hom.comp_app2, dim_eq_on_generated_submodules hU hV h φ ψ hφ hψ (word ι _)]
-  obtain ⟨χ, ⟨ext, rel⟩, -⟩ := Hom.HasDenseRange.extend2 (N := M.toStrictMeasuredSystem) (P := N.toStrictMeasuredSystem) dense (ψ.comp generatedFamily.genericFiberProjection) 1 hRelCompEq
+  obtain ⟨χ, ⟨ext, rel⟩, -⟩ := Hom.HasDenseRange.extend2 (N := M.toStrictMeasuredSystem) (P :=
+      N.toStrictMeasuredSystem) dense (ψ.comp generatedFamily.genericFiberProjection) 1 hRelCompEq
   refine ⟨χ, fun j => ?_, of_rel_eq fun ι _ A B => by rw [rel, ENNReal.coe_one, one_mul]⟩
   obtain ⟨A, hA⟩ := generatedFamily.range_projection_eq.ge (Generated.gen ⟨j, rfl⟩)
   have := ext Unit A

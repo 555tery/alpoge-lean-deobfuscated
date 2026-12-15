@@ -12,7 +12,7 @@ public import P.Vojta.E.ElementaryAlgebraicSizeOperations
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.HeightTransfer2
+namespace ArithmeticCore.V.Main7.HeightTransfer2
 open StatementData MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.TensorValuationExtension
 open Fintype (card)
 
@@ -106,9 +106,9 @@ private theorem isAlgebraic_of_algOfSize3 {E : IndependentParameterField} {ι : 
     by_contra hna
     have hind : AlgebraicIndependent ℚ fun o : Option E.τ => o.elim f E.y :=
       AlgebraicIndependent.option_iff.2 ⟨E.indep, hna⟩
-    have hMapEq12 : MvPolynomial.map (algebraMap ℤ ℚ) H = 0 :=
+    have hMapZero : MvPolynomial.map (algebraMap ℤ ℚ) H = 0 :=
       (algebraicIndependent_iff.1 hind) _ (by rw [MvPolynomial.aeval_map_algebraMap]; exact hH)
-    exact hHNonneg (MvPolynomial.map_injective _ (algebraMap ℤ ℚ).injective_int (by simpa using hMapEq12))
+    exact hHNonneg (MvPolynomial.map_injective _ (algebraMap ℤ ℚ).injective_int (by simpa using hMapZero))
   have hle : Algebra.adjoin ℚ (Set.range E.y) ≤ (gen w).toSubalgebra :=
     Algebra.adjoin_le fun _ ⟨i, hi⟩ => hi ▸ hy i
   exact IsAlgebraic.tower_top_of_subalgebra_le hle h0
@@ -164,4 +164,4 @@ theorem transfer_statement_holds : GlobalDerivationExtensionReduction := by
   exact isAlgebraic_of_algOfSize3
     (fun i => IntermediateField.subset_adjoin _ _ ⟨Sum.inr ⟨i, Finset.mem_univ i⟩, rfl⟩) hf
 
-end ArithmeticCore.V.HeightBounds3.HeightTransfer2
+end ArithmeticCore.V.Main7.HeightTransfer2

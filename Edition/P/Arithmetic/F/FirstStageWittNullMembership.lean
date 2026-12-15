@@ -10,8 +10,8 @@ public import P.CoordinateModels.R.ReindexingAndWeightFiltrations
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget.MonicPolynomialData
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.Gadget
 
 namespace AnnihilationReduction
 
@@ -63,7 +63,7 @@ theorem prod_mem_weight_at_most9 {α : Type} (S : Finset α) (f : α → CoordPo
     exact mul_mem_weightAtMost (h j (Finset.mem_insert_self _ _)) (ih fun i hi => h i (Finset.mem_insert_of_mem hi))
 
 theorem prod_weight_bounds_mod_submodule {α : Type} [DecidableEq α] (M : Submodule K (CoordPolynomial K dep)) (A : α → Submodule K (CoordPolynomial K dep))
-    (y : α → CoordPolynomial K dep) {a b c e β : ℝ} (hBetaLe : e + a ≤ β) (hbLe : b ≤ β) (hcLe4 : c ≤ β)
+    (y : α → CoordPolynomial K dep) {a b c e β : ℝ} (hEaLe : e + a ≤ β) (hbLe : b ≤ β) (hcLe4 : c ≤ β)
     (hA : ∀ i, A i ≤ weightAtMost p dep K ω e)
     (hy : ∀ i, y i ∈ A i * weightAtMost p dep K ω a ⊔ M * weightAtMost p dep K ω b) (hc : ∀ i, y i ∈ weightAtMost p dep K ω c)
     (S : Finset α) :
@@ -93,7 +93,7 @@ theorem prod_weight_bounds_mod_submodule {α : Type} [DecidableEq α] (M : Submo
     refine add_mem (add_mem (Submodule.mem_sup_left ?_) (Submodule.mem_sup_right ?_)) (Submodule.mem_sup_right ?_)
     · exact mem_mul_weight_at_most_of_le3 _ (mul_mem_product_mul_weight_at_most _ _ hy1 hx1) (by push_cast; linarith)
     · exact mem_mul_weight_at_most_of_le3 _ (right_mul_mem_submodule_mul_weight_at_most M hy2 hx1Weight)
-        (by push_cast; nlinarith [mul_le_mul_of_nonneg_left hBetaLe hn])
+        (by push_cast; nlinarith [mul_le_mul_of_nonneg_left hEaLe hn])
     · exact mem_mul_weight_at_most_of_le3 _ (left_mul_mem_submodule_mul_weight_at_most M (hc j) hx2) (by push_cast; nlinarith)
 
 theorem aeval_monomial_fin_two (U : Fin 2 → CoordPolynomial K dep) (s : Fin 2 →₀ ℕ) (c : K) :
@@ -162,14 +162,14 @@ theorem frobenius_lift_binary_eval_weight {r m δ : ℕ} (f : MvPolynomial (Fin 
   · exact frobenius_lift_X_mem_weight_at_most_one5 m Constraint.denominatorVar
   · exact frobenius_lift_X_mem_weight_at_most_one5 m Constraint.numeratorVar
 
-theorem embed_copy_scaled_polynomial (hWittInput : copyEmbeddingProperties) (d r m A : ℕ) (h : Fin d → MvPolynomial (Fin 2) K) (i : Fin d) :
+theorem embed_copy_scaled_polynomial (hInput26 : copyEmbeddingProperties) (d r m A : ℕ) (h : Fin d → MvPolynomial (Fin 2) K) (i : Fin d) :
     embedCopy p K d r m i (liftedVariable p K r m Constraint.denominatorVar ^ A *
         wittFrobeniusSubstitution p (auxVarDepth r m) K (aeval ![X Constraint.denominatorVar, X Constraint.numeratorVar] (h i))) =
       wittFrobeniusSubstitution p (constraintDepth d r m) K (scaledPolynomialCopy K d r A h i) := by
   have e1 : liftedVariable p K r m Constraint.denominatorVar ^ A * wittFrobeniusSubstitution p (auxVarDepth r m) K (aeval ![X Constraint.denominatorVar, X Constraint.numeratorVar] (h i)) =
       wittFrobeniusSubstitution p (auxVarDepth r m) K (X Constraint.denominatorVar ^ A * aeval ![X Constraint.denominatorVar, X Constraint.numeratorVar] (h i)) := by
     rw [map_mul, map_pow]; rfl
-  rw [e1, (hWittInput p K d r m 0 (fun _ _ => 0) i).2.1, scaledPolynomialCopy, evalCopyForm, map_mul, map_pow, rename_X,
+  rw [e1, (hInput26 p K d r m 0 (fun _ _ => 0) i).2.1, scaledPolynomialCopy, evalCopyForm, map_mul, map_pow, rename_X,
     alg_hom_aeval]
   congr 3
   congr 1
@@ -178,14 +178,14 @@ theorem embed_copy_scaled_polynomial (hWittInput : copyEmbeddingProperties) (d r
 
 end replicate2
 
-section BlockDiagonalEmbedding
+section WittLift
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K]
 
-theorem map_weight_at_most_embed_copy_le (hWittInput : copyEmbeddingProperties) (d r m : ℕ) (i : Fin d) (x : ℝ) :
+theorem map_weight_at_most_embed_copy_le (hInput26 : copyEmbeddingProperties) (d r m : ℕ) (i : Fin d) (x : ℝ) :
     (weightAtMost p (auxVarDepth r m) K 1 x).map (embedCopy p K d r m i).toLinearMap ≤ weightAtMost p (constraintDepth d r m) K 1 x :=
-  Submodule.map_le_iff_le_comap.2 fun Q hQ => (hWittInput p K d r m 0 (fun _ _ => 0) i).2.2 1 x Q hQ
+  Submodule.map_le_iff_le_comap.2 fun Q hQ => (hInput26 p K d r m 0 (fun _ _ => 0) i).2.2 1 x Q hQ
 
-theorem embed_copy_mem_span_sup_relations (hWittInput : copyEmbeddingProperties) (d r m k : ℕ) (ρ : Fin d → Fin 5 → MvPolynomial (Constraint r) (WittVector p K))
+theorem embed_copy_mem_span_sup_relations (hInput26 : copyEmbeddingProperties) (d r m k : ℕ) (ρ : Fin d → Fin 5 → MvPolynomial (Constraint r) (WittVector p K))
     (i : Fin d) (S : Set (CoordPolynomial K (auxVarDepth r m))) (a b : ℝ) {x : CoordPolynomial K (auxVarDepth r m)}
     (hx : x ∈ Submodule.span K S * weightAtMost p (auxVarDepth r m) K 1 a ⊔ relationSubmodule2 p K r m k (ρ i) * weightAtMost p (auxVarDepth r m) K 1 b) :
     embedCopy p K d r m i x ∈ Submodule.span K ((embedCopy p K d r m i).toLinearMap '' S) * weightAtMost p (constraintDepth d r m) K 1 a ⊔
@@ -195,19 +195,19 @@ theorem embed_copy_mem_span_sup_relations (hWittInput : copyEmbeddingProperties)
   refine add_mem (Submodule.mem_sup_left ?_) (Submodule.mem_sup_right ?_)
   · have := map_mem_mul_of_mem_mul (embedCopy p K d r m i) hu
     rw [Submodule.map_span] at this
-    exact mem_submodule_mul_of_le5 le_rfl (map_weight_at_most_embed_copy_le hWittInput d r m i a) this
-  · exact mem_submodule_mul_of_le5 (hWittInput p K d r m k ρ i).1 (map_weight_at_most_embed_copy_le hWittInput d r m i b) (map_mem_mul_of_mem_mul _ hWitness)
+    exact mem_submodule_mul_of_le5 le_rfl (map_weight_at_most_embed_copy_le hInput26 d r m i a) this
+  · exact mem_submodule_mul_of_le5 (hInput26 p K d r m k ρ i).1 (map_weight_at_most_embed_copy_le hInput26 d r m i b) (map_mem_mul_of_mem_mul _ hWitness)
 
-theorem embed_copy_mem_lead_sup_relations (hWittInput : copyEmbeddingProperties) (d r m k : ℕ) (ρ : Fin d → Fin 5 → MvPolynomial (Constraint r) (WittVector p K))
+theorem embed_copy_mem_lead_sup_relations (hInput26 : copyEmbeddingProperties) (d r m k : ℕ) (ρ : Fin d → Fin 5 → MvPolynomial (Constraint r) (WittVector p K))
     (i : Fin d) (G : ℕ) (x : ℝ) {Q : CoordPolynomial K (auxVarDepth r m)}
     (hQ : Q ∈ (Submodule.span K {liftedVariable p K r m Constraint.lead ^ G} ⊔ relationSubmodule2 p K r m k (ρ i)) *
       weightAtMost p (auxVarDepth r m) K 1 x) :
     embedCopy p K d r m i Q ∈ (Submodule.span K {wittFrobeniusSubstitution p (constraintDepth d r m) K (X (Constraint.lead, i)) ^ G} ⊔
       productRelationSpace p K d r m k ρ) * weightAtMost p (constraintDepth d r m) K 1 x := by
-  refine mem_submodule_mul_of_le5 ?_ (map_weight_at_most_embed_copy_le hWittInput d r m i x) (map_mem_mul_of_mem_mul (embedCopy p K d r m i) hQ)
+  refine mem_submodule_mul_of_le5 ?_ (map_weight_at_most_embed_copy_le hInput26 d r m i x) (map_mem_mul_of_mem_mul (embedCopy p K d r m i) hQ)
   rw [Submodule.map_sup, Submodule.map_span, Set.image_singleton]
-  refine sup_le_sup (le_of_eq ?_) (hWittInput p K d r m k ρ i).1
-  rw [AlgHom.toLinearMap_apply, map_pow, liftedVariable, (hWittInput p K d r m k ρ i).2.1, rename_X]
+  refine sup_le_sup (le_of_eq ?_) (hInput26 p K d r m k ρ i).1
+  rw [AlgHom.toLinearMap_apply, map_pow, liftedVariable, (hInput26 p K d r m k ρ i).2.1, rename_X]
 
 omit [Fact p.Prime] in
 theorem mem_null_succ3 {ι κ φ : Type} {n k : ℕ} {rr : CoordinateFamily p κ (CoordPolynomial K fun _ : ι => n)}
@@ -254,7 +254,7 @@ theorem prod_mem_constraint_null_one {d r m k : ℕ} (ρ : Fin d → Fin 5 → M
     rw [Submodule.prod_span_singleton, hU]
     exact le_sup_left.trans le_sup_left
 
-end BlockDiagonalEmbedding
+end WittLift
 
 theorem instance_size_lower_bounds {q s l m κ d r : ℕ} (hd : 1 ≤ d) (hq : 1 ≤ q) (hr : 2 ≤ r) :
     d * annihilatingPolynomialDegreeBound 1 q r s l m κ ≤ annihilatingPolynomialDegreeBound d q r s l m κ ∧
@@ -302,7 +302,7 @@ end AnnihilationReduction
 
 open AnnihilationReduction in
 theorem annihilation_reduction_of_components : AnnihilationReduction := by
-  intro _ _ _ _ _ _ _ _ hAux hSat hSecondInput hEvalEq hEvalAux hWittInput q s l m κ d r k hd hq hr hl hk p _ _ L h δ hh τ hτ
+  intro _ _ _ _ _ _ _ _ hAux hSat hSecondInput hEvalEq hEvalAux hInput26 q s l m κ d r k hd hq hr hl hk p _ _ L h δ hh τ hτ
   classical
   obtain ⟨hS, hS2, hScaleAux⟩ := instance_size_lower_bounds (s := s) (l := l) (m := m) (κ := κ) hd hq hr
   have hScaleLeK : annihilatingPolynomialDegreeBound 1 q r s l m κ ≤ k := (Nat.le_mul_of_pos_left _ hd).trans (hS.trans hk)
@@ -317,8 +317,8 @@ theorem annihilation_reduction_of_components : AnnihilationReduction := by
       relationSubmodule2 p _ r m k (ρ i) * weightAtMost p (auxVarDepth r m) _ 1 c := by
     intro i
     obtain ⟨n, CoordinateFamily, A, h1, h2⟩ := hAux hSat hSecondInput hEvalEq hEvalAux q s l m κ r k hq hr hl hScaleLeK p (PrimeCoordinates.PrimeFieldClosure p) (L.lead i)
-      (L.root i) (L.coeffs3 i 0) (L.coeffs3 i 1) (L.coeffs3 i 2) (L.isUnit_lead i) (L.rootCoeffZeroInjective i)
-      (L.valuation_algebraMap_eq_one8 i 0) (L.valuation_algebraMap_eq_one8 i 1) (L.valuation_algebraMap_eq_one8 i 2) (h i) (δ i) (hh i).1 (hh i).2.1 (hh i).2.2
+      (L.root i) (L.coeffs3 i 0) (L.coeffs3 i 1) (L.coeffs3 i 2) (L.lead_isUnit i) (L.rootCoeffZeroInjective i)
+      (L.coeff_isUnit i 0) (L.coeff_isUnit i 1) (L.coeff_isUnit i 2) (h i) (δ i) (hh i).1 (hh i).2.1 (hh i).2.2
     exact mem_aux_span_sup_relations_of_sum (frobenius_lift_X_mem_weight_at_most_one5 m Constraint.beta) CoordinateFamily A h1
       fun j => ⟨(h2 j).1, (h2 j).2.2.2, (h2 j).2.1, (h2 j).2.2.1 τ hτ⟩
   have hYMemResidue : ∀ i, y i ∈ weightAtMost p (auxVarDepth r m) (PrimeCoordinates.PrimeFieldClosure p) 1 (initialNumeratorDegree q s l m + (κ : ℝ)) := by
@@ -331,10 +331,10 @@ theorem annihilation_reduction_of_components : AnnihilationReduction := by
       Submodule.span _ ((embedCopy p _ d r m i).toLinearMap '' S i) *
         weightAtMost p (constraintDepth d r m) _ 1 (betaWeightDiscount r s l m + (κ : ℝ)) ⊔
       productRelationSpace p _ d r m k ρ * weightAtMost p (constraintDepth d r m) _ 1 c := fun i =>
-    embed_copy_mem_span_sup_relations hWittInput d r m k ρ i (S i) _ _ (hYMemSup i)
+    embed_copy_mem_span_sup_relations hInput26 d r m k ρ i (S i) _ _ (hYMemSup i)
   have hF : wittFrobeniusSubstitution p (constraintDepth d r m) _ (stageProduct2 (PrimeCoordinates.PrimeFieldClosure p) d r (initialNumeratorDegree q s l m) (stageVanishingOrder d q s l m κ) h δ 0) =
       ∏ i, embedCopy p _ d r m i (y i) := by
-    rw [Finset.prod_congr rfl fun i _ => embed_copy_scaled_polynomial hWittInput d r m (initialNumeratorDegree q s l m) h i, ← map_prod]
+    rw [Finset.prod_congr rfl fun i _ => embed_copy_scaled_polynomial hInput26 d r m (initialNumeratorDegree q s l m) h i, ← map_prod]
     congr 1
     simp [stageProduct2]
   have hc0 : 0 ≤ c := by rw [hc]; positivity
@@ -344,12 +344,12 @@ theorem annihilation_reduction_of_components : AnnihilationReduction := by
   have hPowDvdPow : (0 : ℝ) ≤ d := Nat.cast_nonneg _
   have hSpanImageLe : ∀ i, Submodule.span (PrimeCoordinates.PrimeFieldClosure p) ((embedCopy p _ d r m i).toLinearMap '' S i) ≤
       weightAtMost p (constraintDepth d r m) _ 1 c := fun i =>
-    Submodule.span_le.2 (by rintro _ ⟨Q, hQ, rfl⟩; exact (hWittInput p _ d r m k ρ i).2.2 1 c Q hQ.2.1)
+    Submodule.span_le.2 (by rintro _ ⟨Q, hQ, rfl⟩; exact (hInput26 p _ d r m k ρ i).2.2 1 c Q hQ.2.1)
   have hP := (prod_weight_bounds_mod_submodule (productRelationSpace p _ d r m k ρ)
     (fun i => Submodule.span (PrimeCoordinates.PrimeFieldClosure p) ((embedCopy p _ d r m i).toLinearMap '' S i))
     (fun i => embedCopy p _ d r m i (y i)) (β := c + betaWeightDiscount r s l m + κ + initialNumeratorDegree q s l m)
     (by linarith) (by linarith) (by linarith) hSpanImageLe hEmbedYMem
-    (fun i => (hWittInput p _ d r m k ρ i).2.2 1 _ _ (hYMemResidue i)) Finset.univ).2
+    (fun i => (hInput26 p _ d r m k ρ i).2.2 1 _ _ (hYMemResidue i)) Finset.univ).2
   simp only [Finset.card_univ, Fintype.card_fin] at hP
   have hProdSpanImageLe : ∏ i, Submodule.span (PrimeCoordinates.PrimeFieldClosure p) ((embedCopy p _ d r m i).toLinearMap '' S i) ≤
       constraintNullSubmodule p (PrimeCoordinates.PrimeFieldClosure p) d r m k ρ τ (stageThreshold d q r s l m κ τ) (stageVanishingOrder d q s l m κ) 1 := by
@@ -363,8 +363,8 @@ theorem annihilation_reduction_of_components : AnnihilationReduction := by
       rw [hc]; exact_mod_cast hN
     · obtain ⟨Q, hQ, hQEq⟩ := hg (Finset.mem_univ i)
       rw [← hQEq]
-      exact ⟨(hWittInput p _ d r m k ρ i).2.2 1 c Q hQ.2.1, (hWittInput p _ d r m k ρ i).2.2 τ γ₀ Q hQ.2.2,
-        embed_copy_mem_lead_sup_relations hWittInput d r m k ρ i _ _ hQ.1⟩
+      exact ⟨(hInput26 p _ d r m k ρ i).2.2 1 c Q hQ.2.1, (hInput26 p _ d r m k ρ i).2.2 τ γ₀ Q hQ.2.2,
+        embed_copy_mem_lead_sup_relations hInput26 d r m k ρ i _ _ hQ.1⟩
   have hN : d * (2 * stageDegreeBound q r s l m κ + betaWeightDiscount r s l m + κ + initialNumeratorDegree q s l m) ≤ annihilatingPolynomialDegreeBound d q r s l m κ / 2 :=
     (Nat.mul_le_mul_left d hS2).trans ((Nat.mul_div_le_mul_div_assoc d _ 2).trans (Nat.div_le_div_right hS))
   have hR : (d : ℝ) * (c + betaWeightDiscount r s l m + κ + initialNumeratorDegree q s l m) ≤ ((annihilatingPolynomialDegreeBound d q r s l m κ / 2 : ℕ) : ℝ) := by
@@ -375,4 +375,4 @@ theorem annihilation_reduction_of_components : AnnihilationReduction := by
     (mem_submodule_mul_of_le5 le_sup_right (weight_at_most_mono20 hR) hWitness)
   exact le_trans (mul_le_mul_of_nonneg_left (by linarith) hPowDvdPow) hR
 
-end ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
+end ArithmeticCore.Gadget.MonicPolynomialData

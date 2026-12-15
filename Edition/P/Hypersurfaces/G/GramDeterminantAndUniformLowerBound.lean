@@ -8,7 +8,7 @@ import Mathlib
 open Matrix Filter Topology
 open scoped InnerProductSpace
 
-namespace SmoothHypersurfaces2.hCoordBounds
+namespace SmoothHypersurfaces2.hData19
 variable {V T : Type} [NormedAddCommGroup V] [InnerProductSpace ℂ V] {p : ℕ} {l : Filter T} {x : Fin p → V} {y : T → Fin p → V}
   (h : ∀ a b, Tendsto (fun t => ⟪y t a, y t b⟫_ℂ) l (𝓝 ⟪x a, x b⟫_ℂ))
 include h
@@ -19,7 +19,7 @@ theorem tendsto_gram_det_re : Tendsto (fun t => (gram ℂ (y t)).det.re) l (𝓝
 theorem low (li : LinearIndependent ℂ x) : ∃ c > (0 : ℝ), ∀ᶠ t in l, ∀ v : Fin p → ℂ, c * ‖v‖ ^ 2 ≤ ‖∑ a, v a • y t a‖ ^ 2 := by
   obtain ⟨K, K0, hK⟩ := (Fintype.linearCombination ℂ x).exists_antilipschitzWith
     (LinearMap.ker_eq_bot.2 (linearIndependent_iff_injective_fintypeLinearCombination.1 li))
-  have hK6 : (0 : ℝ) < K := K0
+  have hKPos : (0 : ℝ) < K := K0
   have e : Tendsto (fun t => ∑ a, ∑ b, ‖⟪y t a, y t b⟫_ℂ - ⟪x a, x b⟫_ℂ‖) l (𝓝 0) := by
     simpa using tendsto_finsetSum Finset.univ fun a _ => tendsto_finsetSum Finset.univ fun b _ => tendsto_iff_norm_sub_tendsto_zero.1 (h a b)
   refine ⟨(K ^ 2 : ℝ)⁻¹ / 2, by positivity, (e.eventually_le_const (by positivity : (0 : ℝ) < (K ^ 2 : ℝ)⁻¹ / 2)).mono fun t q v => ?_⟩
@@ -36,4 +36,4 @@ theorem low (li : LinearIndependent ℂ x) : ∃ c > (0 : ℝ), ∀ᶠ t in l, �
   rw [inner_self_eq_norm_sq_to_K, inner_self_eq_norm_sq_to_K, ← RCLike.ofReal_pow, ← RCLike.ofReal_pow, ← RCLike.ofReal_sub, RCLike.norm_ofReal] at b
   linarith [(abs_le.1 b).1, mul_le_mul_of_nonneg_right q (sq_nonneg ‖v‖)]
 
-end SmoothHypersurfaces2.hCoordBounds
+end SmoothHypersurfaces2.hData19

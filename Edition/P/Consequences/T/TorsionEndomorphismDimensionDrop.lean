@@ -193,7 +193,8 @@ theorem exists_polynomial_dim_drop (hIndexWeightEq : rationalSubfieldDegreeBound
   have hSmulEq5 : l ^ k • t₀ = g w₀ := by rw [← map_nsmul, hwk]
   have hValEq : l ^ k < addOrderOf t₀ := by
     have hdvd : addOrderOf t₀ ∣ l ^ (k + b) :=
-      addOrderOf_dvd_of_nsmul_eq_zero (by rw [← map_nsmul]; exact (show l ^ (k + b) • theta_transport_of_fixes_level_eight = 0 from hThetaMemB).symm ▸ map_zero g)
+      addOrderOf_dvd_of_nsmul_eq_zero (by rw [← map_nsmul]; exact (show l ^ (k + b) • theta_transport_of_fixes_level_eight =
+          0 from hThetaMemB).symm ▸ map_zero g)
     obtain ⟨a, -, ha⟩ := (Nat.dvd_prime_pow hl).1 hdvd
     rw [ha]
     by_contra hle

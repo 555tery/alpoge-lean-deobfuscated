@@ -6,7 +6,7 @@ preservation of divisibility and units.
 import P.Arithmetic.B.BinaryFormHeightAndShearStatements
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget
 open MvPolynomial
 
 namespace SquarefreeShearFromIdentities
@@ -40,4 +40,4 @@ theorem squarefree_shear_of_identities : SquarefreeShearFromIdentities := by
   rw [← hinv]
   exact is_unit_shear j (hG _ hd)
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Gadget

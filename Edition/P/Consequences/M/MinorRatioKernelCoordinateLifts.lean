@@ -19,10 +19,10 @@ open NumberField Height Module MvPolynomial
 theorem exists_ratio_kernel_coordinate_lifts {k : Type} [Field k] [NumberField k] {r : ℕ} {Index3 : Type}
     {ρ : Index3 → MvPolynomial (Fin (r + 1)) k} (ω : CotangentGenerators ρ) (o : Fin (r + 1)) (Z : NormalizedFunctionField k r)
     {F : Type} [Field F] [Algebra k F] {ι : Type} [Fintype ι] (T : Finset ι)
-    (residueMap : ι → MvPolynomial ι ℤ) (x : ι → F) (hx : ArithmeticCore.V.Vojta.IsRegularSystemAt T residueMap x)
+    (polys5 : ι → MvPolynomial ι ℤ) (x : ι → F) (hx : ArithmeticCore.V.Vojta.IsRegularSystemAt T polys5 x)
     (w : ι → MvPowerSeries T F) (hw0 : ∀ l, MvPowerSeries.constantCoeff (w l) = x l)
-    (hTEstimate : ∀ t : T, w t = algebraMap F (MvPowerSeries T F) (x t) + MvPowerSeries.X t)
-    (hw : ∀ i ∉ T, aeval w (residueMap i) = 0) (indexedWittVariables : Fin (r + 1) → ι)
+    (hShiftX3 : ∀ t : T, w t = algebraMap F (MvPowerSeries T F) (x t) + MvPowerSeries.X t)
+    (hw : ∀ i ∉ T, aeval w (polys5 i) = 0) (indexedWittVariables : Fin (r + 1) → ι)
     (e : Z.K →ₐ[k] FractionRing (MvPowerSeries T F)) (ν : Fin Z.n ≃ T)
     (hZEval : ∀ (s : Fin Z.n) (y : Z.K) (Y : MvPowerSeries T F), e y = algebraMap _ _ Y →
       e (Z.D s y) = algebraMap _ _ (MvPowerSeries.pderiv (ν s) Y))
@@ -49,7 +49,7 @@ theorem exists_ratio_kernel_coordinate_lifts {k : Type} [Field k] [NumberField k
     Matrix.of fun i b => MvPowerSeries.pderiv (ν (C b)) (formalMinorRatio ω o w indexedWittVariables ν I₀ (R i))
   have hMAux8 : ∀ i b, e (A i b) = algebraMap _ _ (M i b) := fun i b => hZEval _ _ _ (hDivBound _)
   have hEntries : ∀ i b, IsRegularFraction x w (M i b) := fun i b =>
-    IsRegularFraction.pderiv2 hx hw0 hTEstimate hw (isRegularAt_formalMinorRatio ω o hx hw0 hTEstimate hw indexedWittVariables ν I₀ (R i) h₀) _
+    IsRegularFraction.pderiv2 hx hw0 hShiftX3 hw (isRegularAt_formalMinorRatio ω o hx hw0 hShiftX3 hw indexedWittVariables ν I₀ (R i) h₀) _
   let DominatesAckIterates : Matrix (Fin c) (Fin c) Z.K := Matrix.of fun i j => A i (.inl j)
   let growthProp : Matrix (Fin c) (Fin c) (MvPowerSeries T F) := Matrix.of fun i j => M i (.inl j)
   have hMapEntries : ∀ i j,

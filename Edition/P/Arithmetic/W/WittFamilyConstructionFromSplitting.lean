@@ -11,7 +11,7 @@ public import Mathlib.RingTheory.WittVector.DiscreteValuationRing
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget
 open AuxiliaryTheory MvPolynomial NumberField
 
 namespace WittFamilyFromSplitting
@@ -87,4 +87,4 @@ theorem witt_family_from_splitting : WittFamilyFromSplitting := by
     rw [← WittFamilyFromSplitting.eval_binary_form_map_zero_one]
     exact (hMapEq42 i).symm
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Gadget

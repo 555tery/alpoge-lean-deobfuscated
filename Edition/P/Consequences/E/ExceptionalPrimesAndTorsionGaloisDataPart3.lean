@@ -20,7 +20,8 @@ variable {F : Type} [Field F] [NumberField F]
 
 def exceptionalJPrimes (M p : ℕ) (j : F) : Set (HeightOneSpectrum (𝓞 F)) :=
   {v | projectiveVanishingOrder v (6 * p : F) = 0 ∧
-    ((0 < -projectiveVanishingOrder v j ∧ -projectiveVanishingOrder v j < M) ∨ (0 < projectiveVanishingOrder v j ∧ ¬ (3 : ℤ) ∣ projectiveVanishingOrder v j) ∨
+    ((0 < -projectiveVanishingOrder v j ∧ -projectiveVanishingOrder v j < M) ∨ (0 < projectiveVanishingOrder v j ∧
+        ¬ (3 : ℤ) ∣ projectiveVanishingOrder v j) ∨
       (0 < projectiveVanishingOrder v (j - 1728) ∧ ¬ (2 : ℤ) ∣ projectiveVanishingOrder v (j - 1728)))}
 
 variable {L : Type} [Field L] [NumberField L] [Algebra F L]

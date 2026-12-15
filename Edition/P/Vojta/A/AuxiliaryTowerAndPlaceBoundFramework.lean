@@ -41,13 +41,16 @@ def Admissible3 (l c W A : ℕ) : Prop := (∀ i, (κ.e i).natAbs ≤ A) ∧
     (κ.ε = 1 ∧ κ.N = W))
 
 def CoordDual (l D : ℕ) (p : ℕ) [Fact p.Prime] (n : ℕ) (c : γ → WittVector p (PrimeCoordinates.PrimeFieldClosure p))
-    (Q : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : Fin s => n) (R : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : TowerConstants2 Φ s => n) : Prop :=
-  ∀ (S : Type) [CommRing S] [Algebra (PrimeCoordinates.PrimeFieldClosure p) S] (T : CoordinateFamily p (Fin s) S) (Θ : WittVector p S) (v : CoordinateFamily p Φ S)
+    (Q : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : Fin s =>
+        n) (R : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : TowerConstants2 Φ s => n) : Prop :=
+  ∀ (S : Type) [CommRing S] [Algebra (PrimeCoordinates.PrimeFieldClosure p) S] (T : CoordinateFamily p (Fin s) S)
+      (Θ : WittVector p S) (v : CoordinateFamily p Φ S)
     (u : Bool → (WittVector p S)ˣ), let c' := fun g => WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) S) (c g)
     IsUnit (evaluationHom2 c' T 𝓜.dl) → evalCoeffPoly c' T Θ 𝓜.W = 0 →
     (∀ f, evaluationHom2 c' T 𝓜.dl * v f = evalCoeffPoly c' T Θ (𝓜.el f)) →
     ev (PrimeCoordinates.PrimeFieldClosure p) _ T Q =
-      (κ.auxiliary_structure_of_components 𝓜 l D v u).coeff 0 ^ p ^ (n - 1) * ev (PrimeCoordinates.PrimeFieldClosure p) _ (κ.expTower 𝓜 v u) R
+      (κ.auxiliary_structure_of_components 𝓜 l D v u).coeff 0 ^ p ^ (n - 1) * ev (PrimeCoordinates.PrimeFieldClosure p) _
+          (κ.expTower 𝓜 v u) R
 end FrameExponentData
 
 def IsCompatibleChart {γ Φ B Λ 𝒜 : Type} {s g ρ : ℕ} [CommRing Λ] [CommRing 𝒜] [Algebra Λ 𝒜] (𝓜 : ImportedModel γ s Φ B) (c : γ → Λ)
@@ -67,7 +70,8 @@ def frameConstructionStatement : Prop := ∀ (γ Φ B : Type) [Fintype Φ] (s : 
   ∀ (𝒜 : Type) [CommRing 𝒜] [Algebra (WittVector p (PrimeCoordinates.PrimeFieldClosure p)) 𝒜] (g ρ : ℕ)
     (M : ChartTree (WittVector p (PrimeCoordinates.PrimeFieldClosure p)) 𝒜 s g ρ Φ B), IsCompatibleChart 𝓜 c M →
   ∀ (l m D k : ℕ) (Q : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : Fin s => m + 1) (κ : FrameExponentData Φ B s),
-    M.HasWeightedReduction p (PrimeCoordinates.PrimeFieldClosure p) (RingHom.id _) l m (D * p ^ m) (k * p ^ m) Q κ.frame κ.e κ.ε (κ.N * p ^ m) →
+    M.HasWeightedReduction p (PrimeCoordinates.PrimeFieldClosure p) (RingHom.id _) l m (D * p ^ m) (k *
+        p ^ m) Q κ.frame κ.e κ.ε (κ.N * p ^ m) →
     ∃ R, R ∈ weightAtMost p _ _ 1 (D + k : ℕ) ∧ κ.CoordDual 𝓜 l D p (m + 1) c Q R
 
 def Auxiliary11 : Prop := ∀ (γ Φ B : Type) (s : ℕ) (𝓜 : ImportedModel γ s Φ B) (φ : Type) [Fintype φ] (κ : φ → FrameExponentData Φ B s)
@@ -139,6 +143,7 @@ def AuxiliaryTowerChoice : Prop := ∀ (γ Φ B : Type) [Fintype Φ] [Fintype B]
 def ramifiedUniformizerReduction : Prop := finitePlacePrimeAndLogBound → ramifiedPlaceUniformizerBound
 
 def auxiliaryPlaceSumReduction : Prop :=
-  selectedPlaceHeightBound → finitePlaceNormPowerStatement → ramifiedPlaceUniformizerBound → localTowerNormalizationStatement → natCastAndInverseHeightBound → AuxiliaryTowerChoice
+  selectedPlaceHeightBound → finitePlaceNormPowerStatement → ramifiedPlaceUniformizerBound →
+      localTowerNormalizationStatement → natCastAndInverseHeightBound → AuxiliaryTowerChoice
 
 end ArithmeticCore.V.AuxiliaryTower

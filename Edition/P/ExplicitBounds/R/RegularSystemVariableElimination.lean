@@ -271,6 +271,7 @@ theorem relation_or_regular_elimination : RegularSystemCut := by
     h | ⟨j, hj, hjNotMemRange, R, hR, hVarsSubset2, hSizePos2, hR1⟩
   · exact Or.inl h
   · exact Or.inr ⟨j, hHT hj, hjNotMemRange, R, hR,
-      CountingFieldsBounds2.TowerConstants2.RegularSystemCut.regular_system_erase_update hE (hHT hj) (hVarsSubset2.trans hHT) hSizePos2 hR1⟩
+      CountingFieldsBounds2.TowerConstants2.RegularSystemCut.regular_system_erase_update hE (hHT hj)
+          (hVarsSubset2.trans hHT) hSizePos2 hR1⟩
 
 end ArithBounds.CountingFieldsBounds2.TowerConstants2

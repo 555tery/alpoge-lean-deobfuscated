@@ -33,8 +33,10 @@ private lemma phi_add_aux_size_le {a d g e residueChartPoly Uc : ℕ} (hΦ : res
 open CopyEvaluationBounds in
 public theorem lifted_curve_bound_of_aux_estimates : DerivativeAndSpecializationAssembly := by
   unfold DerivativeAndSpecializationAssembly LocalBoundsAssembly LocalBoundsReduction
-  intro hInv hSizeG hDegreeWitness hSelect hValuationData hInput hPowerInput3 hPow hSpecialization11 hWeightedLogSumBound hDual3 hDualAux4 hExcludedExists
-  intro hPG hPGAux hB2 hDetermined2 hExpMul hTLe4 hFAux hGEstimate2 hGAux3 hGAux8 G G' hLift2 hComparison2 hCoverData2 hFlow hFH hHC hExists6
+  intro hInv hSizeG hDegreeWitness hSelect hValuationData hInput hPowerInput3 hPow hSpecialization11
+      hWeightedLogSumBound hDual3 hDualAux4 hExcludedExists
+  intro hPG hPGAux hB2 hDetermined2 hExpMul hTLe4 hFAux hGEstimate2 hGAux3 hGAux8 G G' hLift2 hComparison2
+      hCoverData2 hFlow hFH hHC hExists6
   unfold LocalSpecializationBoundsData
   intro F K _ _ _ _ 𝓑 P₀ y g k H₀ H q M _ _ P j hSizeAux5 hH hq hPBound9 hIdx hM
   classical
@@ -53,29 +55,34 @@ public theorem lifted_curve_bound_of_aux_estimates : DerivativeAndSpecialization
     have := hlt (g + k'); omega)
   have hAuxiliaryBound : InvariantHomogeneousSystem ⊥ (D₁.factorial ^ 2) (hankelPowerFamily stepBound rankDistanceChartPoint D₀ D₁) :=
     hPowerInput3 hTLe4 G hFlow F K 𝓑 P₀ y g D₀ H q stepBound rankDistanceChartPoint hBasisBound5 hq hPBound9 hzBound hDZeroPos
-  obtain ⟨Γ, hGammaCard, hGammaRep, hGammaSpec10⟩ := hHC F K 𝓑 P₀ y g H q stepBound rankDistanceChartPoint hBasisBound5 hq hPBound9 hzBound
+  obtain ⟨Γ, hGammaCard, hGammaRep, hGammaSpec10⟩ := hHC F K 𝓑 P₀ y g H q stepBound rankDistanceChartPoint
+      hBasisBound5 hq hPBound9 hzBound
   obtain ⟨e₀, he₀, D, hDSpec10, hDBound20, hφ⟩ :=
-    hDegreeWitness hSelect hTLe4 G hFlow F K 𝓑 P₀ y g D₀ H q stepBound rankDistanceChartPoint hBasisBound5 hq hPBound9 hzBound hIdx hDZeroPos
+    hDegreeWitness hSelect hTLe4 G hFlow F K 𝓑 P₀ y g D₀ H q stepBound rankDistanceChartPoint hBasisBound5 hq
+        hPBound9 hzBound hIdx hDZeroPos
   set jetNorm : MvPolynomial 𝓑.Index2 F := projectiveForm2 rankDistanceChartPoint (taylorHankelDet stepBound e₀ D) with hHeightAux17
   set φ : K := MvPolynomial.aeval 𝓑.s jetNorm with hPhiEq4
   set p : ℕ := D₁.factorial ^ 2 / D ^ 2 with hp
   have hDPos : 1 ≤ D := hDZeroPos.trans hDSpec10
   have hpAux : D ^ 2 * p = D₁.factorial ^ 2 :=
     Nat.mul_div_cancel' (pow_dvd_pow_of_dvd (Nat.dvd_factorial hDPos hDBound20) 2)
-  have hHomog : jetNorm.IsHomogeneous (D ^ 2) := projective_form_homogeneous rankDistanceChartPoint ((hTLe4 F K 𝓑 Empty stepBound).2 e₀ D).1
+  have hHomog : jetNorm.IsHomogeneous (D ^ 2) := projective_form_homogeneous rankDistanceChartPoint
+      ((hTLe4 F K 𝓑 Empty stepBound).2 e₀ D).1
   have hPowMemFamily : jetNorm ^ p ∈ hankelPowerFamily stepBound rankDistanceChartPoint D₀ D₁ := by
     unfold hankelPowerFamily
     exact Finset.mem_image.2 ⟨(e₀, D), Finset.mem_product.2 ⟨Finset.mem_range.2 (Nat.lt_succ_of_le he₀),
       Finset.mem_Icc.2 ⟨hDSpec10, hDBound20⟩⟩, rfl⟩
   obtain ⟨excludedPoints, hExcludedCard, hExcludedSpec, hSetSpec5⟩ :=
-    hExcludedExists hSelect hTLe4 G G' hLift2 hComparison2 F K 𝓑 P₀ y g H q stepBound rankDistanceChartPoint hBasisBound5 hq hPBound9 hzBound
+    hExcludedExists hSelect hTLe4 G G' hLift2 hComparison2 F K 𝓑 P₀ y g H q stepBound rankDistanceChartPoint
+        hBasisBound5 hq hPBound9 hzBound
   set L : ℕ := 4 * D₁ with hL
   set g'' : ℕ := D₁.factorial ^ 2 + (g + 1) * (D₁ + 1) + 2 * g +
     D₁.factorial ^ 2 * (G (g + D₁) + (D₁ ^ 2 + 1) * g) with hGBound5
   set lambdaNNReal : ℕ := G g'' with hLevelParam
   set N : ℕ := 2 ^ lambdaNNReal * L.factorial ^ lambdaNNReal with hN
   have hCardBound5 : Fintype.card 𝓑.Index2 ≤ g := hSizeAux5.card_le
-  obtain ⟨importedConstantZero, hBOne, hMonoParams, hInitialBound3, SubstitutionDerivativeSystem, DerivationAnnihilatorDescent⟩ := weight_test_cost_bound hB2 hLift2 g k (Fintype.card 𝓑.Index2) hCardBound5
+  obtain ⟨importedConstantZero, hBOne, hMonoParams, hInitialBound3, SubstitutionDerivativeSystem,
+      DerivationAnnihilatorDescent⟩ := weight_test_cost_bound hB2 hLift2 g k (Fintype.card 𝓑.Index2) hCardBound5
   have hGrowthLe8 : G (g + D₁) + 2 * g + 1 ≤ G' (g + k) := hInitialBound3
   have hHNonneg : 0 ≤ H := by
     obtain ⟨b₀⟩ := hIdx
@@ -107,7 +114,8 @@ public theorem lifted_curve_bound_of_aux_estimates : DerivativeAndSpecialization
   have hPhiCover : ∀ f, f ∈ testFunctions → ∃ f', Φ f' = f := fun f hf => ⟨testFunctions.equivFin ⟨f, hf⟩, by simp [hΦ]⟩
   have hPhiMem12 : ∀ f', Φ f' ∈ testFunctions := fun f' => (testFunctions.equivFin.symm f').2
   set hh : M → P.L := fun i => P.x (.inr i) φ ^ p with hHeightBound3
-  set hNeg : Finset P.L := (Finset.univ ×ˢ gammaDerivatives.filter (· ≠ 0)).image fun isFormula_iff2 => P.x (.inr isFormula_iff2.1) isFormula_iff2.2
+  set hNeg : Finset P.L := (Finset.univ ×ˢ gammaDerivatives.filter (· ≠ 0)).image fun isFormula_iff2 =>
+      P.x (.inr isFormula_iff2.1) isFormula_iff2.2
   set hSq2 : Finset P.L := (Finset.univ ×ˢ JacobianControl).image fun isFormula_iff2 => P.x (.inr isFormula_iff2.1) isFormula_iff2.2
   set ScaledFormElimination : Finset P.L := ((Finset.univ : Finset (M × M)).filter fun interleave2 => interleave2.1 ≠ interleave2.2).image
     fun interleave2 => P.x (.inr interleave2.1) 𝓑.t - P.x (.inr interleave2.2) 𝓑.t
@@ -116,7 +124,8 @@ public theorem lifted_curve_bound_of_aux_estimates : DerivativeAndSpecialization
   set Ξ : M → Finset P.L := fun i =>
     ((Γ ×ˢ Finset.range L).filter fun coordForm => 𝓑.D^[coordForm.2 + 1] coordForm.1 ≠ 0).image
       (fun coordForm => P.x (.inr i) (𝓑.D^[coordForm.2] coordForm.1)) ∪ JacobianControl.image (P.x (.inr i)) with hFiltrationRelation
-  refine ⟨testFunctions.card, Φ, Γ, 𝒰, excludedPoints, Ξ, hh, D₁.factorial ^ 2, N, ∅, ?_, ?_, ?_, ?_, ?_, hExcludedCard, hExcludedSpec, ?_, ?_,
+  refine ⟨testFunctions.card, Φ, Γ, 𝒰, excludedPoints, Ξ, hh, D₁.factorial ^ 2, N, ∅, ?_, ?_, ?_, ?_, ?_,
+      hExcludedCard, hExcludedSpec, ?_, ?_,
     by positivity, by positivity, ?_, by simp, ?_⟩
   ·
     have hCombinedBound5 : (3 * g + 3) * ((G g + 2 * g + 2) * (4 * D₁ + 2) + (D₁ ^ 2 + 1) ^ g) + g ^ 2 + 2 ≤ G' (g + k) := hBOne
@@ -228,7 +237,8 @@ public theorem lifted_curve_bound_of_aux_estimates : DerivativeAndSpecialization
   ·
     have hPolyBounds3 : PolynomialBoundProperties := polynomial_bound_properties
     have hOneLe30 : 1 ≤ G' (g + k) := by omega
-    have hFactorialBound3 : D₁.factorial ^ 2 * (1 + g * D₁ ^ 2 + (D₁ ^ 2 + 1) ^ g) + g * (g + 1) + 2 ≤ G' (g + k) := SubstitutionDerivativeSystem
+    have hFactorialBound3 : D₁.factorial ^ 2 * (1 + g * D₁ ^ 2 + (D₁ ^ 2 + 1) ^ g) + g * (g + 1) + 2 ≤ G' (g + k) :=
+        SubstitutionDerivativeSystem
     set W : M × Fin testFunctions.card → P.L := fun p => P.x (.inr p.1) (Φ p.2) with hCast2
     have hW : ∀ i f (hf : f ∈ testFunctions), W (i, testFunctions.equivFin ⟨f, hf⟩) = P.x (.inr i) f := fun i f hf => by
       simp [hCast2, hΦ]
@@ -295,7 +305,8 @@ public theorem lifted_curve_bound_of_aux_estimates : DerivativeAndSpecialization
         simp only [hCoeffClosure, Finset.mem_union]; exact Or.inr (Finset.mem_image.2 ⟨β, hβ, rfl⟩)
       let comp_injective2 : (𝓑.Index2 →₀ ℕ) → M × Fin testFunctions.card := fun β =>
         if h : β ∈ jetNorm.support then (i, testFunctions.equivFin ⟨_, hExpFactor β h⟩) else (i, testFunctions.equivFin ⟨_, hs a₀⟩)
-      have h := quotOfSize_pow_aeval_homogeneous hPolyBounds3 (P.x (.inr i)) 𝓑.s jetNorm hHomog W (fun a => (i, testFunctions.equivFin ⟨_, hs a⟩)) comp_injective2
+      have h := quotOfSize_pow_aeval_homogeneous hPolyBounds3 (P.x (.inr i)) 𝓑.s jetNorm hHomog W (fun a =>
+          (i, testFunctions.equivFin ⟨_, hs a⟩)) comp_injective2
         (fun a => hW i _ _) (fun β hβ => by simp only [comp_injective2, dif_pos hβ]; exact hW i _ _) p
       refine quotOfSize_mono2 h ?_
       have hp1 : p ≤ D₁.factorial ^ 2 := Nat.div_le_self _ _
@@ -451,8 +462,10 @@ public theorem lifted_curve_bound_of_aux_estimates : DerivativeAndSpecialization
         rwa [hsub] at this
       · exact hTs w μ hMapXiB i _ (hValueMemCs b)
       · exact hTs w μ hMapXiB i _ (hNatCastMemCs e he)
-    obtain ⟨c, m, e, hCmLe, hb⟩ := nonarch_inverse_eval_bound hPG hWeightedLogSumBound hSpecialization11 hSelect hPow hGAux3 hGAux8 hTLe4 hDual3 G hGrowth9.1 hExists6 𝓑 y H
-      q stepBound rankDistanceChartPoint Γ g k k' D₀ D₁ g'' lambdaNNReal hGammaSpec10 le_rfl hDZeroPos hkPrimeCast hAuxiliaryBound hg1 hg2 le_rfl M P j hM hMg x z
+    obtain ⟨c, m, e, hCmLe, hb⟩ := nonarch_inverse_eval_bound hPG hWeightedLogSumBound hSpecialization11 hSelect
+        hPow hGAux3 hGAux8 hTLe4 hDual3 G hGrowth9.1 hExists6 𝓑 y H
+      q stepBound rankDistanceChartPoint Γ g k k' D₀ D₁ g'' lambdaNNReal hGammaSpec10 le_rfl hDZeroPos hkPrimeCast
+          hAuxiliaryBound hg1 hg2 le_rfl M P j hM hMg x z
       (fun i => (hx i).2.1) hz hsx hDetAux4
     have hLambdaOneLe : 1 ≤ lambdaNNReal := Nat.one_le_iff_ne_zero.2 (by have := hlt g''; omega)
     have hLocalData8 : L.factorial ∣ N := Dvd.dvd.mul_left (dvd_pow_self _ (by omega)) _
@@ -462,7 +475,8 @@ public theorem lifted_curve_bound_of_aux_estimates : DerivativeAndSpecialization
       obtain ⟨θ, hThetaLe, hGAux6, hThetaCoeff, hThetaMulLower⟩ := hWeightedLogSumBound F w L lambdaNNReal hw
       have hgAux16 : Fintype.card Unit ≤ g := by
         have := Fintype.card_pos (α := 𝓑.Index2); simp; omega
-      obtain ⟨S, hS, hSetSpec6⟩ := subst_form_coeff_mem_restriction hPG hSpecialization11 hSelect hPow hGAux3 hGAux8 hTLe4 G hGrowth9.1 𝓑 q stepBound rankDistanceChartPoint Γ g k' D₀ D₁
+      obtain ⟨S, hS, hSetSpec6⟩ := subst_form_coeff_mem_restriction hPG hSpecialization11 hSelect hPow hGAux3
+          hGAux8 hTLe4 G hGrowth9.1 𝓑 q stepBound rankDistanceChartPoint Γ g k' D₀ D₁
         hGammaSpec10 le_rfl hDZeroPos Unit (fun _ => x i) hgAux16 (fun _ => hstab i) w (fun _ => μ i) ν θ
         (fun _ => hμ i) hν hThetaLe hGAux6 hThetaCoeff (fun _ => hValueBound w μ ν hΛ hMapXiB hμ i) (by
           intro u c hc

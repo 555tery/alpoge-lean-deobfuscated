@@ -8,7 +8,8 @@ import P.ExplicitBounds.P.PrimeFrameEstimateParameters
 open scoped NNReal
 noncomputable section
 namespace ArithBounds
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+    AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
 
 private lemma binEntropy_le_mul_log_inv {q : ℝ} (hqLtOne : q < 1) :
     Real.binEntropy q ≤ q * (Real.log q⁻¹ + 1) := by

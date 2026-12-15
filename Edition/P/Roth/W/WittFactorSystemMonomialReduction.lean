@@ -25,7 +25,8 @@ private theorem ev_coord_eq_coeff {S : Type} [CommRing S] [Algebra K S] {n : ℕ
     ev K (fun _ : ι => n) z (X (⟨(l, j), h⟩ : CoordIndex fun _ : ι => n)) = (z l).coeff j :=
   aeval_X _ _
 
-private theorem X_mem_exact_weight_one {dep : ι → ℕ} (v : CoordIndex dep) : (X v : CoordPolynomial K dep) ∈ exactWeight p dep K 1 (coordWeight p v) := by
+private theorem X_mem_exact_weight_one {dep : ι → ℕ} (v : CoordIndex dep) : (X v : CoordPolynomial K dep) ∈
+    exactWeight p dep K 1 (coordWeight p v) := by
   refine mem_exactWeight_iff.2 fun a ha => ?_
   have ha' : a ∈ (monomial (Finsupp.single v 1) (1 : K)).support := ha
   rw [Finset.mem_singleton.1 (support_monomial_subset ha'), indexWeight, Finsupp.weight_single]
@@ -61,7 +62,8 @@ private theorem prod_mem_exact_weight_one {dep : ι → ℕ} {β : Type} (s : Fi
     rw [Finset.prod_insert hi, Finset.sum_insert hi]
     exact weightedHomog_mul_mem (h i (by simp)) (ih fun j hj => h j (by simp [hj]))
 
-private theorem mem_weight_at_most_one_of_le {dep : ι → ℕ} {Q : CoordPolynomial K dep} {γ γ' : ℝ} (h : Q ∈ weightAtMost p dep K 1 γ) (hγ : γ ≤ γ') :
+private theorem mem_weight_at_most_one_of_le {dep : ι → ℕ} {Q : CoordPolynomial K dep} {γ γ' : ℝ} (h :
+    Q ∈ weightAtMost p dep K 1 γ) (hγ : γ ≤ γ') :
     Q ∈ weightAtMost p dep K 1 γ' :=
   mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 h a ha).trans hγ
 
@@ -134,12 +136,16 @@ private theorem pow_succ_div_pow_eq {p : ℕ} [Fact p.Prime] {n : ℕ} (hn : 1 �
 
 private theorem weighted_monomial_factor_reduction (hW : wittProductCoeffDivisibility) {p : ℕ} [Fact p.Prime] {n k R : ℕ}
     (F : MvPolynomial (Fin 2) ℤ) (g : ℕ) (e : Fin R) (E : ℝ) (hn : 1 ≤ n) (hExpPow2 : ((e : ℕ) + 1 : ℝ) * E ≤ k)
-    (a : WittMultiIndex fun _ : FactorSystemVar R => n) (hAMem2 : indexWeight p 1 a ≤ E) (haAux : (g : ℝ) + 1 ≤ indexWeight p (valueSlotWeight R) a) :
-    (monomial a (1 : PrimeCoordinates.PrimeFieldClosure p) : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : FactorSystemVar R => n) ∈
+    (a : WittMultiIndex fun _ : FactorSystemVar R => n) (hAMem2 : indexWeight p 1 a ≤ E) (haAux : (g :
+        ℝ) + 1 ≤ indexWeight p (valueSlotWeight R) a) :
+    (monomial a (1 : PrimeCoordinates.PrimeFieldClosure p) : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ :
+        FactorSystemVar R => n) ∈
       (Submodule.span (PrimeCoordinates.PrimeFieldClosure p)
-          {wittFrobeniusSubstitution p _ _ (MvPolynomial.map (Int.castRingHom _) (X (Sum.inr (e, 0)) : MvPolynomial (FactorSystemVar R) ℤ)) ^
+          {wittFrobeniusSubstitution p _ _ (MvPolynomial.map (Int.castRingHom _) (X (Sum.inr (e,
+              0)) : MvPolynomial (FactorSystemVar R) ℤ)) ^
             (((e : ℕ) - (n - 1)) * g)} ⊔
-        relationSpace p (PrimeCoordinates.PrimeFieldClosure p) n k (wittFactorRelations p n R F)) * weightAtMost p (fun _ : FactorSystemVar R => n) (PrimeCoordinates.PrimeFieldClosure p) 1 k := by
+        relationSpace p (PrimeCoordinates.PrimeFieldClosure p) n k (wittFactorRelations p n R F)) *
+            weightAtMost p (fun _ : FactorSystemVar R => n) (PrimeCoordinates.PrimeFieldClosure p) 1 k := by
   have hp0 : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
   have hs0 : (0 : ℝ) < (p : ℝ) ^ (n - 1) := pow_pos hp0 _
   set W := (wittVariables p (fun _ : FactorSystemVar R => n) (PrimeCoordinates.PrimeFieldClosure p) (Sum.inr (e, 0))) ^ (e : ℕ) *
@@ -182,7 +188,8 @@ private theorem weighted_monomial_factor_reduction (hW : wittProductCoeffDivisib
     have h1 := (le_div_iff₀ hs0).1 hgEq2
     exact_mod_cast h1
   have hMulMem10 : ∀ b' : Fin n → ℕ, ∏ i : Fin n, W.coeff i ^ b' i ∈ weightAtMost p (fun _ : FactorSystemVar R => n)
-      (PrimeCoordinates.PrimeFieldClosure p) 1 (((e : ℕ) + 1 : ℝ) * (((∑ i : Fin n, b' i * p ^ (i : ℕ) : ℕ) : ℝ) / (p : ℝ) ^ (n - 1))) := by
+      (PrimeCoordinates.PrimeFieldClosure p) 1 (((e : ℕ) + 1 : ℝ) * (((∑ i : Fin n, b' i * p ^ (i : ℕ) : ℕ) :
+          ℝ) / (p : ℝ) ^ (n - 1))) := by
     intro b'
     refine mem_weight_at_most_one_of_le (prod_mem_weight_at_most_one Finset.univ _ (fun i : Fin n => (b' i : ℝ) *
       ((((e : ℕ) : ℝ) + 1) * (p : ℝ) ^ ((i : ℕ) + 1) / (p : ℝ) ^ n))
@@ -193,7 +200,8 @@ private theorem weighted_monomial_factor_reduction (hW : wittProductCoeffDivisib
     simp only [mul_div_assoc, pow_succ_div_pow_eq hn]
     ring
   have hProdWeight3 : ∀ c' : Fin n → ℕ, ∏ i : Fin n, ρ.coeff i ^ c' i ∈ weightAtMost p (fun _ : FactorSystemVar R => n)
-      (PrimeCoordinates.PrimeFieldClosure p) 1 (((e : ℕ) + 1 : ℝ) * (((∑ i : Fin n, c' i * p ^ (i : ℕ) : ℕ) : ℝ) / (p : ℝ) ^ (n - 1))) := by
+      (PrimeCoordinates.PrimeFieldClosure p) 1 (((e : ℕ) + 1 : ℝ) * (((∑ i : Fin n, c' i * p ^ (i : ℕ) : ℕ) :
+          ℝ) / (p : ℝ) ^ (n - 1))) := by
     intro c'
     refine mem_weight_at_most_one_of_le (prod_mem_weight_at_most_one Finset.univ _ (fun i : Fin n => (c' i : ℝ) *
       ((((e : ℕ) : ℝ) + 1) * (p : ℝ) ^ ((i : ℕ) + 1) / (p : ℝ) ^ n))
@@ -206,8 +214,10 @@ private theorem weighted_monomial_factor_reduction (hW : wittProductCoeffDivisib
   set weightedSections := ∏ v : {v : CoordIndex (fun _ : FactorSystemVar R => n) // ¬ v.1.1 = Sum.inl 2},
     (X v.1 : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : FactorSystemVar R => n) ^ a v.1 with hSumEq25
   have hRStep : weightedSections ∈ weightAtMost p (fun _ : FactorSystemVar R => n) (PrimeCoordinates.PrimeFieldClosure p) 1 minScale :=
-    prod_mem_weight_at_most_one _ _ _ fun v _ => pow_mem_weight_le (mem_weightAtMost_iff.2 fun b hb => (mem_exactWeight_iff.1 (X_mem_exact_weight_one v.1) b hb).le) (a v.1)
-  have hmono : (monomial a (1 : PrimeCoordinates.PrimeFieldClosure p) : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : FactorSystemVar R => n) =
+    prod_mem_weight_at_most_one _ _ _ fun v _ => pow_mem_weight_le (mem_weightAtMost_iff.2 fun b hb =>
+        (mem_exactWeight_iff.1 (X_mem_exact_weight_one v.1) b hb).le) (a v.1)
+  have hmono : (monomial a (1 : PrimeCoordinates.PrimeFieldClosure p) : CoordPolynomial
+      (PrimeCoordinates.PrimeFieldClosure p) fun _ : FactorSystemVar R => n) =
       (∏ j : Fin n, (W + ρ).coeff j ^ a ⟨(Sum.inl 2, (j : ℕ)), j.2⟩) * weightedSections := by
     rw [hWRho, hSumEq25]
     exact monomial_split_witt_coeffs n (Sum.inl 2) a
@@ -254,13 +264,15 @@ private theorem weighted_monomial_factor_reduction (hW : wittProductCoeffDivisib
       refine Submodule.mul_mem_mul (Submodule.mem_sup_right ?_) ?_
       · set leftExponent := ∏ i : Fin n, (X (⟨(Sum.inr e, (i : ℕ)), i.2⟩ : CoordIndex fun _ : FactorRelationIdx R => n) :
           CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : FactorRelationIdx R => n) ^ c i with hProdEq12
-        have hRealization : ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : FactorRelationIdx R => n) (wittFactorRelations p n R F) leftExponent =
+        have hRealization : ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : FactorRelationIdx R =>
+            n) (wittFactorRelations p n R F) leftExponent =
             ∏ i : Fin n, ρ.coeff i ^ c i := by
           rw [hProdEq12, map_prod]
           refine Finset.prod_congr rfl fun i _ => ?_
           rw [map_pow, ev_coord_eq_coeff, hrel]
         have hrm := prod_mem_exact_weight_one (p := p) Finset.univ (fun i : Fin n => (X (⟨(Sum.inr e, (i : ℕ)), i.2⟩ :
-          CoordIndex fun _ : FactorRelationIdx R => n) : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : FactorRelationIdx R => n) ^ c i)
+          CoordIndex fun _ : FactorRelationIdx R => n) : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ :
+              FactorRelationIdx R => n) ^ c i)
           (fun i => (c i : ℝ) * coordWeight p (dep := fun _ : FactorRelationIdx R => n) ⟨(Sum.inr e, (i : ℕ)), i.2⟩)
           fun i _ => weightedHomog_pow_mem (X_mem_exact_weight_one _) (c i)
         have hγ : ∑ i : Fin n, (c i : ℝ) * coordWeight p (dep := fun _ : FactorRelationIdx R => n) ⟨(Sum.inr e, (i : ℕ)), i.2⟩ =
@@ -291,7 +303,8 @@ private theorem weighted_monomial_factor_reduction (hW : wittProductCoeffDivisib
       push_neg at hc
       have hwb : g * p ^ (n - 1) ≤ ∑ i : Fin n, b i * p ^ (i : ℕ) := by nlinarith
       set v0 : CoordIndex (fun _ : FactorSystemVar R => n) := ⟨(Sum.inr (e, 0), 0), hNz2⟩ with hv0
-      have hdvd : (X v0 : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : FactorSystemVar R => n) ^ (p ^ (n - 1) * (((e : ℕ) - (n - 1)) * g)) ∣
+      have hdvd : (X v0 : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : FactorSystemVar R =>
+          n) ^ (p ^ (n - 1) * (((e : ℕ) - (n - 1)) * g)) ∣
           ∏ i : Fin n, W.coeff i ^ b i := by
         by_cases hμ : (e : ℕ) ≤ n - 1
         · rw [Nat.sub_eq_zero_of_le hμ, zero_mul, mul_zero, pow_zero]
@@ -334,6 +347,7 @@ theorem factor_system_weight_reduction (hW : wittProductCoeffDivisibility) : fro
     rw [smul_monomial, smul_eq_mul, mul_one]
   rw [hm]
   exact Submodule.smul_mem _ _
-    (weighted_monomial_factor_reduction hW F g e E hn hExpPow2 a (mem_weightAtMost_iff.1 hDetermined2 a ha) (mem_weightedDegGeOne.1 hgPower a ha))
+    (weighted_monomial_factor_reduction hW F g e E hn hExpPow2 a (mem_weightAtMost_iff.1 hDetermined2 a ha)
+        (mem_weightedDegGeOne.1 hgPower a ha))
 
 end ArithmeticCore.Roth2

@@ -36,7 +36,7 @@ private lemma mul_charpoly_map_quotient (I : Ideal ℤ) (S : Type*) [CommRing S]
   rw [LinearMap.mul_apply', map_mul]
 
 theorem generator_is_simple_charpoly_root (P : Nat.Primes) (ψ : 𝓞 𝔽 →+* algClosureZMod P) (J : Ideal (𝓞 𝔽)) (θ : 𝓞 𝔽)
-    (hIndexJ : Ideal.span {((P : ℕ) : 𝓞 𝔽)} = RingHom.ker ψ * J) (hJNotLeKer : ¬ J ≤ RingHom.ker ψ) (hθ : θ ∈ J) (hThetaMap : ψ θ ≠ 0)
+    (hIndexJ : Ideal.span {((P : ℕ) : 𝓞 𝔽)} = RingHom.ker ψ * J) (hNotLe5 : ¬ J ≤ RingHom.ker ψ) (hθ : θ ∈ J) (hNe25 : ψ θ ≠ 0)
     (hgen : ∀ x, ∃ q : ℤ[X], ψ x = ψ (aeval θ q)) :
     ((LinearMap.mul ℤ (𝓞 𝔽) θ).charpoly.map (Int.castRingHom (algClosureZMod P))).IsRoot (ψ θ) ∧
       ((LinearMap.mul ℤ (𝓞 𝔽) θ).charpoly.map (Int.castRingHom (algClosureZMod P))).derivative.eval (ψ θ) ≠ 0 := by
@@ -60,7 +60,7 @@ theorem generator_is_simple_charpoly_root (P : Nat.Primes) (ψ : 𝓞 𝔽 →+*
     rwa [h, Ideal.mem_bot] at hPMem
   have hsup : 𝔭 ⊔ J = ⊤ := by
     by_contra h
-    exact hJNotLeKer ((hMaximal.eq_of_le h le_sup_left) ▸ le_sup_right)
+    exact hNotLe5 ((hMaximal.eq_of_le h le_sup_left) ▸ le_sup_right)
   have hcop : IsCoprime 𝔭 J := Ideal.isCoprime_iff_sup_eq.mpr hsup
   have hIS : I.map (algebraMap ℤ (𝓞 𝔽)) = 𝔭 ⊓ J := by
     rw [hI, Ideal.map_span, Set.image_singleton, map_natCast, hIndexJ, Ideal.mul_eq_inf_of_coprime hsup]
@@ -83,7 +83,7 @@ theorem generator_is_simple_charpoly_root (P : Nat.Primes) (ψ : 𝓞 𝔽 →+*
     Module.Finite.of_surjective (LinearMap.snd (ℤ ⧸ I) (𝓞 𝔽 ⧸ 𝔭) _) Prod.snd_surjective
   let : Field (𝓞 𝔽 ⧸ 𝔭) := Ideal.Quotient.field 𝔭
   set t : 𝓞 𝔽 ⧸ 𝔭 := Ideal.Quotient.mk 𝔭 θ with ht
-  have ht0 : t ≠ 0 := fun h => hThetaMap <| by
+  have ht0 : t ≠ 0 := fun h => hNe25 <| by
     rwa [ht, Ideal.Quotient.eq_zero_iff_mem, hWithinBounds3, RingHom.mem_ker] at h
   have htJ : Ideal.Quotient.mk J θ = 0 := Ideal.Quotient.eq_zero_iff_mem.mpr hθ
   have hint : IsIntegral (ℤ ⧸ I) t := IsIntegral.of_finite _ t

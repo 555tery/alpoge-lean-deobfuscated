@@ -24,7 +24,8 @@ def hasDegreeAndHeightBound {F : Type} [Field F] [NumberField F] {ι : Type} (k 
 
 def wittNullSpace (p : ℕ) [Fact p.Prime] {ι κ : Type} (n k : ℕ) (ρ : κ → MvPolynomial ι (ResidueClosureWittVectors p))
     (u : ℕ → ι) (g : ℕ → ℕ)
-    (τ : ι → ℝ) (γ : ℕ → ℝ) : ℕ → Submodule (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n) :=
+    (τ : ι → ℝ) (γ : ℕ → ℝ) : ℕ → Submodule (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial
+        (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n) :=
   null (φ := Unit) p (PrimeCoordinates.PrimeFieldClosure p) n k
     (fun i => eval₂ (WittVector.map C) (wittVariables p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p)) (ρ i)) τ γ
     fun j _ => wittFrobeniusSubstitution p _ _ (X (u j)) ^ g j
@@ -69,7 +70,8 @@ end Calculus
 section Mirror
 variable {ι V : Type} [Fintype ι] [DecidableEq ι] (p : ℕ) [Fact p.Prime] (dep : ι → ℕ) (N : ℝ)
   (y : V → ι → ResidueClosureWittVectors p)
-def constraintAnnihilator : Constraint ι V → Submodule (PrimeCoordinates.PrimeFieldClosure p) (TruncatedDual p dep (PrimeCoordinates.PrimeFieldClosure p) N)
+def constraintAnnihilator : Constraint ι V → Submodule (PrimeCoordinates.PrimeFieldClosure p)
+    (TruncatedDual p dep (PrimeCoordinates.PrimeFieldClosure p) N)
   | .t z T θ => truncatedAnnihilator p dep _ N (translatedWeightAbove dep _ (y z) (indicatorWeight2 T) (θ * N))
   | .c ω γ => truncatedAnnihilator p dep _ N (weightBelow p dep _ (fun l => (ω l : ℝ)) (γ * N))
 def normalizedDimensionGain (x x' : LatticeExpression (Constraint ι V)) : ℝ :=

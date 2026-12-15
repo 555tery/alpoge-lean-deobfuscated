@@ -17,7 +17,8 @@ section
 variable (p : ℕ) [Fact p.Prime]
 
 def renameBinaryToExtended (n : ℕ) :
-    CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) →ₐ[PrimeCoordinates.PrimeFieldClosure p] CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Option (Fin 3) => n) :=
+    CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) →ₐ[PrimeCoordinates.PrimeFieldClosure
+        p] CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Option (Fin 3) => n) :=
   rename fun v => (⟨(some (Fin.castSucc v.1.1), v.1.2), v.2⟩ : CoordIndex (fun _ : Option (Fin 3) => n))
 
 def wittValueDifference (n : ℕ) : WittVector p (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Option (Fin 3) => n)) :=
@@ -104,7 +105,8 @@ theorem graph_relation_weightedHomogeneous (R d : ℕ) (F : MvPolynomial (Fin 2)
 
 theorem graph_substitution_X_exactWeight (n R d : ℕ) (F : MvPolynomial (Fin 2) ℤ) (hF : F.IsHomogeneous d)
     (v : CoordIndex (fun _ : Option (Fin 3) => n)) :
-    substitutionHom p n R F (X v) ∈ exactWeight p (fun _ : FactorSystemVar R => n) (PrimeCoordinates.PrimeFieldClosure p) (fun l => (extendedGraphWeight R d l : ℝ))
+    substitutionHom p n R F (X v) ∈ exactWeight p (fun _ : FactorSystemVar R =>
+        n) (PrimeCoordinates.PrimeFieldClosure p) (fun l => (extendedGraphWeight R d l : ℝ))
       (degreeWeights d v.1.1 * coordWeight p v) := by
   obtain ⟨⟨l, j⟩, hj⟩ := v
   cases l with
@@ -129,7 +131,8 @@ theorem graph_substitution_X_exactWeight (n R d : ℕ) (F : MvPolynomial (Fin 2)
       rw [hw]
       rfl
     have hx : substitutionHom p n R F (X ⟨(some i, j), hj⟩) =
-        X (R := PrimeCoordinates.PrimeFieldClosure p) (σ := CoordIndex (fun _ : FactorSystemVar R => n)) ⟨(baseCoordIndex R i, j), hj⟩ := by
+        X (R := PrimeCoordinates.PrimeFieldClosure p) (σ := CoordIndex (fun _ : FactorSystemVar R =>
+            n)) ⟨(baseCoordIndex R i, j), hj⟩ := by
       exact aeval_X _ _
     rw [e, hx]
     exact X_mem_exact_weight p (K := PrimeCoordinates.PrimeFieldClosure p) (fun l => (extendedGraphWeight R d l : ℝ))
@@ -152,19 +155,22 @@ section
 variable (p : ℕ) [Fact p.Prime]
 
 theorem witt_map_binary_rename (n R : ℕ) (i : Fin 2) :
-    WittVector.map (renameBinaryToFactorSystem p n R).toRingHom (wittVariables p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) i) =
+    WittVector.map (renameBinaryToFactorSystem p n R).toRingHom (wittVariables p (binaryDepth n)
+        (PrimeCoordinates.PrimeFieldClosure p) i) =
       wittVariables p (fun _ : FactorSystemVar R => n) (PrimeCoordinates.PrimeFieldClosure p) (binaryVarEmbedding R i) := by
   refine WittVector.ext fun j => ?_
   rw [WittVector.map_coeff]
   by_cases h : j < n
-  · rw [witt_variables_coeff_of_lt2 p (binaryDepth n) _ i h, witt_variables_coeff_of_lt2 p (fun _ : FactorSystemVar R => n) _ (binaryVarEmbedding R i) h]
+  · rw [witt_variables_coeff_of_lt2 p (binaryDepth n) _ i h, witt_variables_coeff_of_lt2 p (fun _ : FactorSystemVar R =>
+      n) _ (binaryVarEmbedding R i) h]
     simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe]
     exact rename_X (R := PrimeCoordinates.PrimeFieldClosure p) _ _
   · rw [wittVariables_coeff_of_not_lt p (binaryDepth n) _ i h,
       wittVariables_coeff_of_not_lt p (fun _ : FactorSystemVar R => n) _ (binaryVarEmbedding R i) h, map_zero]
 
 theorem witt_map_graph_value_variable (n R : ℕ) (F : MvPolynomial (Fin 2) ℤ) :
-    WittVector.map (substitutionHom p n R F).toRingHom (wittVariables p (fun _ : Option (Fin 3) => n) (PrimeCoordinates.PrimeFieldClosure p) (some 2)) =
+    WittVector.map (substitutionHom p n R F).toRingHom (wittVariables p (fun _ : Option (Fin 3) =>
+        n) (PrimeCoordinates.PrimeFieldClosure p) (some 2)) =
       wittVariables p (fun _ : FactorSystemVar R => n) (PrimeCoordinates.PrimeFieldClosure p) (Sum.inl 2) := by
   refine WittVector.ext fun j => ?_
   rw [WittVector.map_coeff]
@@ -177,7 +183,8 @@ theorem witt_map_graph_value_variable (n R : ℕ) (F : MvPolynomial (Fin 2) ℤ)
       wittVariables_coeff_of_not_lt p (fun _ : FactorSystemVar R => n) _ (Sum.inl 2) h, map_zero]
 
 theorem graph_substitution_difference_coeff (n R : ℕ) (F : MvPolynomial (Fin 2) ℤ) {j : ℕ} (hj : j < n) :
-    substitutionHom p n R F ((wittValueDifference p n).coeff j) = renameBinaryToFactorSystem p n R ((binaryFormWittEval p n F).coeff j) := by
+    substitutionHom p n R F ((wittValueDifference p n).coeff j) = renameBinaryToFactorSystem p n R
+        ((binaryFormWittEval p n F).coeff j) := by
   set U := wittVariables p (fun _ : FactorSystemVar R => n) (PrimeCoordinates.PrimeFieldClosure p)
   have hg : WittVector.truncate n (WittVector.map (substitutionHom p n R F).toRingHom
       (wittVariables p (fun _ : Option (Fin 3) => n) (PrimeCoordinates.PrimeFieldClosure p) none)) =
@@ -190,7 +197,8 @@ theorem graph_substitution_difference_coeff (n R : ℕ) (F : MvPolynomial (Fin 2
   have hrel : wittFactorRelations p n R F (Sum.inl 0) = U (Sum.inl 2) - aeval (fun i => U (binaryVarEmbedding R i)) F := by
     simp only [wittFactorRelations, factorRelations, Sum.elim_inl, Matrix.cons_val_zero, map_sub, aeval_X, aeval_rename]
     rfl
-  have hEvalEq6 : WittVector.map (renameBinaryToFactorSystem p n R).toRingHom (binaryFormWittEval p n F) = aeval (fun i => U (binaryVarEmbedding R i)) F := by
+  have hEvalEq6 : WittVector.map (renameBinaryToFactorSystem p n R).toRingHom (binaryFormWittEval p n F) =
+      aeval (fun i => U (binaryVarEmbedding R i)) F := by
     rw [binaryFormWittEval, witt_map_aeval_int2]
     simp only [witt_map_binary_rename, U]
   calc substitutionHom p n R F ((wittValueDifference p n).coeff j)
@@ -213,7 +221,8 @@ variable (p : ℕ) [Fact p.Prime]
 
 theorem difference_coeff_mem_exactWeight (n : ℕ) {j : ℕ} (hj : j < n) :
     (wittValueDifference p n).coeff j ∈
-      exactWeight p (fun _ : Option (Fin 3) => n) (PrimeCoordinates.PrimeFieldClosure p) fiberWeights ((p : ℝ) ^ (j + 1) / (p : ℝ) ^ n) := by
+      exactWeight p (fun _ : Option (Fin 3) => n) (PrimeCoordinates.PrimeFieldClosure p) fiberWeights ((p :
+          ℝ) ^ (j + 1) / (p : ℝ) ^ n) := by
   have h1 : IsWeightedHomogeneous differenceSlotWeight (X (some 2) : MvPolynomial (Option (Fin 3)) ℤ) 1 := by
     simpa [differenceSlotWeight] using isWeightedHomogeneous_X ℤ differenceSlotWeight (some 2 : Option (Fin 3))
   have h2 : IsWeightedHomogeneous differenceSlotWeight (X none : MvPolynomial (Option (Fin 3)) ℤ) 1 := by
@@ -229,7 +238,8 @@ theorem difference_coeff_mem_exactWeight (n : ℕ) {j : ℕ} (hj : j < n) :
   rw [e1, e2, Nat.cast_one, one_mul] at h
   exact h
 
-theorem nonempty_lift_int (n R t : ℕ) (F : MvPolynomial (Fin 2) ℤ) {B : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)}
+theorem nonempty_lift_int (n R t : ℕ) (F : MvPolynomial (Fin 2) ℤ) {B : CoordPolynomial
+    (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)}
     (hB : B ∈ weightIdeal2 p (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) n (binaryFormWittEval p n F) t) :
     ∃ Q ∈ weightAtLeast p (fun _ : Option (Fin 3) => n) (PrimeCoordinates.PrimeFieldClosure p) fiberWeights t,
       substitutionHom p n R F Q = renameBinaryToFactorSystem p n R B := by
@@ -242,7 +252,8 @@ theorem nonempty_lift_int (n R t : ℕ) (F : MvPolynomial (Fin 2) ℤ) {B : Coor
     refine ⟨ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Unit => n) (fun _ => wittValueDifference p n) quadRelation, ?_, ?_⟩
     · rw [quadRelation.as_sum, map_sum]
       refine Submodule.sum_mem _ fun a ha => ?_
-      have hm := map_monomial_mem_exactWeight p (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Unit => n) (fun _ => wittValueDifference p n))
+      have hm := map_monomial_mem_exactWeight p (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Unit =>
+          n) (fun _ => wittValueDifference p n))
         (ω := 1) (ω' := fiberWeights) (fun v => by
           have e : ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Unit => n) (fun _ => wittValueDifference p n) (X v) =
               (wittValueDifference p n).coeff v.1.2 := aeval_X _ _
@@ -252,8 +263,10 @@ theorem nonempty_lift_int (n R t : ℕ) (F : MvPolynomial (Fin 2) ℤ) {B : Coor
       intro b hb
       rw [mem_exactWeight_iff.1 hm b hb]
       exact mem_weightedDegGeOne.1 hPairAux3 a ha
-    · have hc : (substitutionHom p n R F).comp (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Unit => n) (fun _ => wittValueDifference p n)) =
-          (renameBinaryToFactorSystem p n R).comp (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Unit => n) (fun _ => binaryFormWittEval p n F)) := by
+    · have hc : (substitutionHom p n R F).comp (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Unit =>
+        n) (fun _ => wittValueDifference p n)) =
+          (renameBinaryToFactorSystem p n R).comp (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Unit =>
+              n) (fun _ => binaryFormWittEval p n F)) := by
         apply MvPolynomial.algHom_ext
         intro v
         rw [AlgHom.comp_apply, AlgHom.comp_apply]
@@ -268,7 +281,8 @@ theorem nonempty_lift_int (n R t : ℕ) (F : MvPolynomial (Fin 2) ℤ) {B : Coor
   | smul c x _ hx =>
     obtain ⟨Q, hQ, hQx⟩ := hx
     refine ⟨renameBinaryToExtended p n c * Q, ?_, ?_⟩
-    · have h0 : renameBinaryToExtended p n c ∈ weightAtLeast p (fun _ : Option (Fin 3) => n) (PrimeCoordinates.PrimeFieldClosure p) fiberWeights 0 :=
+    · have h0 : renameBinaryToExtended p n c ∈ weightAtLeast p (fun _ : Option (Fin 3) =>
+        n) (PrimeCoordinates.PrimeFieldClosure p) fiberWeights 0 :=
         mem_weightedDegGeOne.2 fun b _ => indexWeight_nonneg hnn b
       simpa using mul_mem_weight_ge h0 hQ
     · rw [map_mul, ← AlgHom.comp_apply, graph_substitution_comp_binary_rename, hQx, smul_eq_mul, map_mul]
@@ -279,7 +293,8 @@ theorem exists_homogeneous_witt_lift : LiftExistsStatement := by
   intro p _ n d t R F A E hF hA hApprox
   classical
   obtain ⟨Q, hQLe2, hQLeAux⟩ := nonempty_lift_int p n R t F hApprox
-  set PolynomialNormalForm := ∑ a ∈ Q.support.filter (fun a => indexWeight p (degreeWeights d) a = E), monomial a (Q.coeff a) with hQEstimate2
+  set PolynomialNormalForm := ∑ a ∈ Q.support.filter (fun a => indexWeight p (degreeWeights d) a = E),
+      monomial a (Q.coeff a) with hQEstimate2
   set scaleVal := ∑ a ∈ Q.support.filter (fun a => ¬ indexWeight p (degreeWeights d) a = E), monomial a (Q.coeff a) with hQReal
   have hsplit : Q = PolynomialNormalForm + scaleVal := by
     rw [hQEstimate2, hQReal, Finset.sum_filter_add_sum_filter_not]
@@ -288,14 +303,16 @@ theorem exists_homogeneous_witt_lift : LiftExistsStatement := by
   have hsupp : ∀ (a : WittMultiIndex (fun _ : Option (Fin 3) => n)) (c : PrimeCoordinates.PrimeFieldClosure p),
       ∀ b ∈ (monomial a c : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Option (Fin 3) => n)).support, b = a :=
     fun a c b hb => Finset.mem_singleton.1 (support_monomial_subset hb)
-  have hWeightE : PolynomialNormalForm ∈ exactWeight p (fun _ : Option (Fin 3) => n) (PrimeCoordinates.PrimeFieldClosure p) (degreeWeights d) E := by
+  have hWeightE : PolynomialNormalForm ∈ exactWeight p (fun _ : Option (Fin 3) =>
+      n) (PrimeCoordinates.PrimeFieldClosure p) (degreeWeights d) E := by
     rw [hQEstimate2]
     refine Submodule.sum_mem _ fun a ha => ?_
     rw [mem_exactWeight_iff]
     intro b hb
     rw [hsupp a _ b hb]
     exact (Finset.mem_filter.1 ha).2
-  have hWeightMem8 : PolynomialNormalForm ∈ weightAtLeast p (fun _ : Option (Fin 3) => n) (PrimeCoordinates.PrimeFieldClosure p) fiberWeights t := by
+  have hWeightMem8 : PolynomialNormalForm ∈ weightAtLeast p (fun _ : Option (Fin 3) =>
+      n) (PrimeCoordinates.PrimeFieldClosure p) fiberWeights t := by
     rw [hQEstimate2]
     refine Submodule.sum_mem _ fun a ha => ?_
     rw [mem_weightedDegGeOne]
@@ -304,13 +321,15 @@ theorem exists_homogeneous_witt_lift : LiftExistsStatement := by
     exact mem_weightedDegGeOne.1 hQLe2 a (Finset.mem_filter.1 ha).1
   refine ⟨PolynomialNormalForm, Submodule.mem_inf.2 ⟨hWeightE, hWeightMem8⟩, ?_⟩
   have hAuxBound3 : renameBinaryToFactorSystem p n R A ∈
-      exactWeight p (fun _ : FactorSystemVar R => n) (PrimeCoordinates.PrimeFieldClosure p) (fun l => (extendedGraphWeight R d l : ℝ)) E := by
+      exactWeight p (fun _ : FactorSystemVar R => n) (PrimeCoordinates.PrimeFieldClosure p) (fun l =>
+          (extendedGraphWeight R d l : ℝ)) E := by
     refine map_mem_exactWeight_of_X p (renameBinaryToFactorSystem p n R) (ω := 1) (fun v => ?_) hA
     obtain ⟨⟨i, j⟩, hj⟩ := v
     have hw : (extendedGraphWeight R d (binaryVarEmbedding R i) : ℝ) = 1 := by
       fin_cases i <;> simp [extendedGraphWeight, binaryVarEmbedding, Fin.ext_iff]
     have hx : renameBinaryToFactorSystem p n R (X ⟨(i, j), hj⟩) =
-        X (R := PrimeCoordinates.PrimeFieldClosure p) (σ := CoordIndex (fun _ : FactorSystemVar R => n)) ⟨(binaryVarEmbedding R i, j), hj⟩ :=
+        X (R := PrimeCoordinates.PrimeFieldClosure p) (σ := CoordIndex (fun _ : FactorSystemVar R =>
+            n)) ⟨(binaryVarEmbedding R i, j), hj⟩ :=
       rename_X (R := PrimeCoordinates.PrimeFieldClosure p) _ _
     have key := X_mem_exact_weight p (K := PrimeCoordinates.PrimeFieldClosure p) (fun l => (extendedGraphWeight R d l : ℝ))
       (dep := fun _ : FactorSystemVar R => n) ⟨(binaryVarEmbedding R i, j), hj⟩
@@ -320,7 +339,8 @@ theorem exists_homogeneous_witt_lift : LiftExistsStatement := by
     rw [hw]
     rfl
   have hMappedExactWeight : substitutionHom p n R F PolynomialNormalForm ∈
-      exactWeight p (fun _ : FactorSystemVar R => n) (PrimeCoordinates.PrimeFieldClosure p) (fun l => (extendedGraphWeight R d l : ℝ)) E :=
+      exactWeight p (fun _ : FactorSystemVar R => n) (PrimeCoordinates.PrimeFieldClosure p) (fun l =>
+          (extendedGraphWeight R d l : ℝ)) E :=
     map_mem_exactWeight_of_X p (substitutionHom p n R F) hgr hWeightE
   have hMappedSupport : substitutionHom p n R F scaleVal ∈ restrictSupport (PrimeCoordinates.PrimeFieldClosure p)
       {b | indexWeight p (fun l => (extendedGraphWeight R d l : ℝ)) b ≠ E} := by
@@ -333,11 +353,13 @@ theorem exists_homogeneous_witt_lift : LiftExistsStatement := by
     exact (Finset.mem_filter.1 ha).2
   have hsum : substitutionHom p n R F PolynomialNormalForm + substitutionHom p n R F scaleVal = renameBinaryToFactorSystem p n R A := by
     rw [← map_add, ← hsplit, hQLeAux]
-  have hDataZ : substitutionHom p n R F PolynomialNormalForm - renameBinaryToFactorSystem p n R A = -substitutionHom p n R F scaleVal := by
+  have hDataZ : substitutionHom p n R F PolynomialNormalForm - renameBinaryToFactorSystem p n R A =
+      -substitutionHom p n R F scaleVal := by
     rw [← hsum]
     ring
   have hOneLeZ := sub_mem hMappedExactWeight hAuxBound3
-  have hZ2 : substitutionHom p n R F PolynomialNormalForm - renameBinaryToFactorSystem p n R A ∈ restrictSupport (PrimeCoordinates.PrimeFieldClosure p)
+  have hZ2 : substitutionHom p n R F PolynomialNormalForm - renameBinaryToFactorSystem p n R A ∈ restrictSupport
+      (PrimeCoordinates.PrimeFieldClosure p)
       {b | indexWeight p (fun l => (extendedGraphWeight R d l : ℝ)) b ≠ E} := by
     rw [hDataZ]
     exact neg_mem hMappedSupport
@@ -345,7 +367,8 @@ theorem exists_homogeneous_witt_lift : LiftExistsStatement := by
     ext b
     rw [MvPolynomial.coeff_zero]
     by_contra hNonzero
-    have hb : b ∈ (substitutionHom p n R F PolynomialNormalForm - renameBinaryToFactorSystem p n R A).support := mem_support_iff.2 hNonzero
+    have hb : b ∈ (substitutionHom p n R F PolynomialNormalForm - renameBinaryToFactorSystem p n R A).support :=
+        mem_support_iff.2 hNonzero
     exact ((mem_restrictSupport_iff _).1 hZ2 (Finset.mem_coe.2 hb)) (mem_exactWeight_iff.1 hOneLeZ b hb)
   exact sub_eq_zero.1 hZPos
 

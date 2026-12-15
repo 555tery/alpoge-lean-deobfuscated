@@ -55,7 +55,8 @@ theorem window_threshold_log_bounds : WindowThresholdLogBounds := by
       mul_nonneg hA (sub_nonneg.mpr hr'), mul_le_mul_of_nonneg_left h3.le (mul_nonneg (by linarith : (0:ℝ) ≤ r) hA),
       mul_nonneg (mul_nonneg hA (by linarith : (0:ℝ) ≤ r)) (by linarith : (0:ℝ) ≤ 0.7 - L2),
       mul_pos (by linarith : (0:ℝ) < r) (by linarith : (0:ℝ) < hCoordBounds)]
-  · nlinarith [mul_nonneg hP (sub_nonneg.mpr hr'), mul_nonneg (mul_nonneg hA (by linarith : (0:ℝ) ≤ r)) (by linarith : (0:ℝ) ≤ hCoordBounds + productCompat),
+  · nlinarith [mul_nonneg hP (sub_nonneg.mpr hr'), mul_nonneg (mul_nonneg hA (by linarith : (0:ℝ) ≤ r))
+      (by linarith : (0:ℝ) ≤ hCoordBounds + productCompat),
       mul_le_mul_of_nonneg_left h3.le (by linarith : (0:ℝ) ≤ r)]
 
 end ArithmeticCore.PolynomialValues2.ExplicitInequalities2

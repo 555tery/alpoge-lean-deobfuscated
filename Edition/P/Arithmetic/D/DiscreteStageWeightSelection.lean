@@ -46,23 +46,23 @@ theorem growth_scale_step_bounds2 (k s j : ℕ) (hk : 1 ≤ k) (hj1 : 1 ≤ j) (
         rw [this]; unfold growthScale; simp
       rw [h0]
       exact ⟨le_refl 0, mul_nonneg hcpos.le hr0.le⟩
-  have hProd : errorThreshold2 k s = growthScale k s 1 * (1 / (12 * (k : ℝ) ^ 4)) / 20 := by
+  have hRateLe3 : errorThreshold2 k s = growthScale k s 1 * (1 / (12 * (k : ℝ) ^ 4)) / 20 := by
     unfold errorThreshold2; rw [← hr]; ring
   have hOffsetMono : growthScale k s 1 ≤ growthScale k s j := by
     rw [hc1, hcj]
     exact mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one hr0.le hr1 (by omega)) hq.le
   refine ⟨hcpos, hOffsetStep.1, hOffsetStep.2, ?_, ?_⟩
-  · rw [hProd]; exact div_nonneg (mul_nonneg hOffsetPos.le hr0.le) (by norm_num)
-  · rw [hProd]
+  · rw [hRateLe3]; exact div_nonneg (mul_nonneg hOffsetPos.le hr0.le) (by norm_num)
+  · rw [hRateLe3]
     have := mul_le_mul_of_nonneg_right hOffsetMono hr0.le
     linarith
 
-theorem weighted_threshold_add_errors_le2 (K R w c e c1 margin2 mu ga gaErr S : ℝ) (hK : 1 ≤ K) (hR : 100 * K ^ 3 ≤ R) (hw : 0 ≤ w)
+theorem weighted_threshold_add_errors_le2 (K R w c e c1 margin2 mu ga gaBound S : ℝ) (hK : 1 ≤ K) (hR : 100 * K ^ 3 ≤ R) (hw : 0 ≤ w)
     (hc : c = 12 * K ^ 4 * w) (he : e = 1 / (12 * K ^ 2)) (hCoeffNonneg5 : 0 ≤ c1) (hc1 : c1 ≤ w)
-    (hMarginNonneg : 0 ≤ margin2) (hProd : margin2 ≤ w / 20) (hmAux : mu ≤ (1 + 2 * K) * margin2) (hGaNonneg : 0 ≤ ga)
-    (hga : ga ≤ K ^ 2 / 4) (hGcdDvd : gaErr ≤ ga + 2 * e + 1 / R)
+    (hMarginNonneg : 0 ≤ margin2) (hRateLe3 : margin2 ≤ w / 20) (hMuLe7 : mu ≤ (1 + 2 * K) * margin2) (hGaNonneg : 0 ≤ ga)
+    (hga : ga ≤ K ^ 2 / 4) (hGaLe : gaBound ≤ ga + 2 * e + 1 / R)
     (hS : (c - 2 * c1 - 4 * margin2) * (ga + 1 / K - K ^ 2 * (1 / R)) - K * margin2 ≤ S) :
-    c * gaErr + mu + margin2 + c * e ≤ S := by
+    c * gaBound + mu + margin2 + c * e ≤ S := by
   subst hc he
   have hK0 : 0 < K := by linarith
   have hOneLeCube : 1 ≤ K ^ 3 := one_le_pow₀ hK
@@ -88,11 +88,11 @@ theorem weighted_threshold_add_errors_le2 (K R w c e c1 margin2 mu ga gaErr S : 
   have hCoeffScaleNonneg : 0 ≤ c1 * (K ^ 2 * (1 / R)) := mul_nonneg hCoeffNonneg5 (mul_nonneg (by positivity) hInvRNonneg)
   have hRateScaleNonneg : 0 ≤ margin2 * (K ^ 2 * (1 / R)) := mul_nonneg hMarginNonneg (mul_nonneg (by positivity) hInvRNonneg)
   have hCoeffGaBound : c1 * ga ≤ w * (K ^ 2 / 4) := mul_le_mul hc1 hga hGaNonneg hw
-  have hRateGaBound : margin2 * ga ≤ w / 20 * (K ^ 2 / 4) := mul_le_mul hProd hga hGaNonneg (by linarith)
-  have hKRateBound : K * margin2 ≤ K * (w / 20) := mul_le_mul_of_nonneg_left hProd hK0.le
+  have hRateGaBound : margin2 * ga ≤ w / 20 * (K ^ 2 / 4) := mul_le_mul hRateLe3 hga hGaNonneg (by linarith)
+  have hKRateBound : K * margin2 ≤ K * (w / 20) := mul_le_mul_of_nonneg_left hRateLe3 hK0.le
   have hRateLeKRate : margin2 ≤ K * margin2 := le_mul_of_one_le_left hMarginNonneg hK
-  have hScaledErrorBound : 12 * K ^ 4 * w * gaErr ≤ 12 * K ^ 4 * w * (ga + 2 * (1 / (12 * K ^ 2)) + 1 / R) :=
-    mul_le_mul_of_nonneg_left hGcdDvd (mul_nonneg (by positivity) hw)
+  have hScaledErrorBound : 12 * K ^ 4 * w * gaBound ≤ 12 * K ^ 4 * w * (ga + 2 * (1 / (12 * K ^ 2)) + 1 / R) :=
+    mul_le_mul_of_nonneg_left hGaLe (mul_nonneg (by positivity) hw)
   have M0 : K ≤ K ^ 2 := by nlinarith
   have hKSqLeCube : K ^ 2 ≤ K ^ 3 := by nlinarith
   have M2 : K ^ 2 * w ≤ K ^ 3 * w := mul_le_mul_of_nonneg_right hKSqLeCube hw
@@ -265,11 +265,11 @@ theorem balanced_tuple_selection : ExistsAdmissibleRuleParameters := by
         apply one_div_le_one_div_of_le (by norm_num)
         have : (1 : ℝ) ≤ (k : ℝ) ^ 4 := one_le_pow₀ hK
         linarith
-      have hmAux : stageError k s (↑i + 1) ≤ (1 + 2 * (k : ℝ)) * errorThreshold2 k s := by
+      have hMuLe7 : stageError k s (↑i + 1) ≤ (1 + 2 * (k : ℝ)) * errorThreshold2 k s := by
         unfold stageError
         have : ((s - (↑i + 1) : ℕ) : ℝ) ≤ k := by exact_mod_cast (by omega : s - (↑i + 1) ≤ k)
         exact mul_le_mul_of_nonneg_right (by linarith) hRatioBound9
-      have hGcdDvd : (⌈(γ ↑i + 2 * hEvalAux7 k) * (Size2.sz k : ℝ)⌉₊ : ℝ) / (Size2.sz k : ℝ) ≤
+      have hGaLe : (⌈(γ ↑i + 2 * hEvalAux7 k) * (Size2.sz k : ℝ)⌉₊ : ℝ) / (Size2.sz k : ℝ) ≤
           γ ↑i + 2 * hEvalAux7 k + 1 / (Size2.sz k : ℝ) := by
         have h5 : (γ ↑i + 2 * hEvalAux7 k + 1 / (Size2.sz k : ℝ)) * (Size2.sz k : ℝ) =
             (γ ↑i + 2 * hEvalAux7 k) * (Size2.sz k : ℝ) + 1 := by
@@ -278,8 +278,8 @@ theorem balanced_tuple_selection : ExistsAdmissibleRuleParameters := by
         exact (Nat.ceil_lt_add_one (mul_nonneg (by linarith [hi.2.1]) hSizePos2.le)).le
       refine weighted_threshold_add_errors_le2 (k : ℝ) (Size2.sz k : ℝ) (growthScale k s (↑i + 1) * (1 / (12 * (k : ℝ) ^ 4))) _ _
         (growthScale k s (↑i + 1 - 1)) _ _ (γ ↑i) _ _ hK hR hw
-        (by linear_combination (-growthScale k s (↑i + 1)) * h12) heC hCoeffBound16 hCoeffAux2 hRatioBound9 hParamBound hmAux hi.2.1
-        (hGammaBound i i.isLt) hGcdDvd ?_
+        (by linear_combination (-growthScale k s (↑i + 1)) * h12) heC hCoeffBound16 hCoeffAux2 hRatioBound9 hParamBound hMuLe7 hi.2.1
+        (hGammaBound i i.isLt) hGaLe ?_
       refine le_weighted_sum_max_zero2 _ (k : ℝ) (Size2.sz k : ℝ) _ (errorThreshold2 k s) (γ ↑i) (fun f => g ↑i f)
         (fun f => hg2 ↑i f) hK0.le hSizePos2 (by linarith) hRatioBound9 hCardPhiLeK (fun f => ⟨(hi.1 f).2.1, (hi.1 f).2.2⟩)
         (fun f => by exact_mod_cast (hi.1 f).1) (fun f hf => ?_) hi.2.2

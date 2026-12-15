@@ -11,7 +11,7 @@ public import P.Vojta.W.WittShiftAndTriangularSubstitution
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses.AdaptedRescalingRepresentation
 open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.UniformSelection.AuxVar ArithmeticCore.UniformSelection.Approximation3 ArithmeticCore.V.Vojta
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex evalWittPolynomial)
 open ArithmeticCore.UniformSelection.Core (WittCoeffAgreement)
 open Fintype (card)
 

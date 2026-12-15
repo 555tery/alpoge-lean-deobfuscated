@@ -13,7 +13,7 @@ public import P.AbelianHeights.G.GenericRegularityStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.coefficientRing
+namespace ArithmeticCore.AbelianHeights2.Growth4
 
 open TensorProduct
 
@@ -72,4 +72,4 @@ theorem generic_localization_of_parts (h₁ : GenericRegularPair) (h₂ : Regula
   obtain ⟨h1, h2, h3⟩ := hF F hu
   exact h₂ (F ⊗[D] A) _ _ h1 h2 h3
 
-end ArithmeticCore.AbelianHeights2.coefficientRing
+end ArithmeticCore.AbelianHeights2.Growth4

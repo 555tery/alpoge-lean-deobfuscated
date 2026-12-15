@@ -45,7 +45,7 @@ theorem exists_mul_mem_span_of_etale_jacobian [IsNoetherianRing A]
         (Ideal.Quotient.mk I (X v))) :
       MvPolynomial {v // v ∉ b} A →ₐ[A] Localization.Away (Ideal.Quotient.mk I t)).toRingHom.Etale)
     (q : Ideal (MvPolynomial V A)) [q.IsPrime] (hq : I ≤ q) (ht : t ∉ q)
-    (eqn : b → MvPolynomial V A) (hVPrimeSq : ∀ i, eqn i ∈ I)
+    (eqn : b → MvPolynomial V A) (hEqnMem3 : ∀ i, eqn i ∈ I)
     (hDetOne5 : (Matrix.of fun i j : b ↦ pderiv (j : V) (eqn i)).det ∉ q) :
     ∃ u ∉ q, ∀ G ∈ I, u * G ∈ Ideal.span (Set.range eqn) := by
   set J := Ideal.span (Set.range eqn) with hIndexJ
@@ -121,7 +121,7 @@ theorem exists_mul_mem_span_of_etale_jacobian [IsNoetherianRing A]
       (fun j : b ↦ baseMap (X (j : V)) - g₁ (X (j : V))) = 0 := by
     funext i
     have e := sub_eq_sum_pderiv_of_square_zero baseMap g₁ K hK hConstEq (fun v ↦ hdiff _) (eqn i)
-    rw [hEqnZero i, hgOneVanishes _ (hVPrimeSq i), sub_zero, ← Finset.sum_subset (Finset.subset_univ b)
+    rw [hEqnZero i, hgOneVanishes _ (hEqnMem3 i), sub_zero, ← Finset.sum_subset (Finset.subset_univ b)
       fun v _ hWitness ↦ by rw [hout v hWitness, mul_zero], ← Finset.sum_coe_sort b] at e
     simpa [Matrix.mulVec, dotProduct] using e.symm
   have hJacobianDetUnit : IsUnit ((Matrix.of fun i j : b ↦ pderiv (j : V) (eqn i)).map g₁).det := by

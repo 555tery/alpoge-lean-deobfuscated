@@ -66,16 +66,20 @@ theorem bounded_normal_of_exceptional_subspace {A : ℕ → ℕ → ℕ → ℕ 
       _ = 4 ^ n * ((n : ℝ) + 1) ^ 2 * (1 + listHeight2 L) := by ring
 
 theorem subspace_theorem_of_inputs {growthFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ} {C₃ degreeBound9 C₇ Cₛ : ℕ → ℕ → ℕ → ℕ}
-    {pointScalingFactor : ℕ → ℕ} (hH : OrthogonalHeightBoundWith growthFn) (deriveWedgeHeightBound : GapBoundFromIngredients) (deriveExceptionalSubspace : ExceptionalSubspaceAssembly) (h₁ :
+    {pointScalingFactor : ℕ → ℕ} (hH : OrthogonalHeightBoundWith growthFn) (deriveWedgeHeightBound :
+        GapBoundFromIngredients) (deriveExceptionalSubspace : ExceptionalSubspaceAssembly) (h₁ :
              SuccessiveMinimaExist2)
     (h₃ : SecondMinkowskiBound C₃) (h₄ : AlmostOrthogonalBasisExists degreeBound9) (hCB : CompoundMatrixFunctorial) (hArchimedeanDet :
         ArchimedeanDetBound)
-    (hUltrametricDet : UltrametricDetBound) (hWedgeComplementBasis : WedgeOrthogonalComplementBasis) (h₇ : LargeGapForcesRigidWedge C₇) (hRigidSubspaceHeight :
+    (hUltrametricDet : UltrametricDetBound) (hWedgeComplementBasis : WedgeOrthogonalComplementBasis) (h₇ :
+        LargeGapForcesRigidWedge C₇) (hRigidSubspaceHeight :
         RigidSubspaceHeightStatement)
     (hN : OrthogonalVectorSmallHeight) (hS : IntegralRowScalingExists Cₛ) (hP : IntegralRescalingWithNormBounds
         pointScalingFactor) (hHeightFacts : HeightBasicFacts) :
     UniformSubspaceTwoConstantBound (assembledSubspaceThreshold growthFn C₃ degreeBound9 C₇ Cₛ pointScalingFactor) normalHeightFactor :=
-  bounded_normal_of_exceptional_subspace (deriveExceptionalSubspace _ C₃ C₇ Cₛ pointScalingFactor h₁ h₃ h₇ hS hP (deriveWedgeHeightBound growthFn C₃ degreeBound9 hH h₃ h₄ hCB hArchimedeanDet hUltrametricDet hWedgeComplementBasis))
+  bounded_normal_of_exceptional_subspace (deriveExceptionalSubspace _ C₃ C₇ Cₛ pointScalingFactor h₁ h₃ h₇ hS hP
+      (deriveWedgeHeightBound growthFn C₃ degreeBound9 hH h₃ h₄ hCB hArchimedeanDet hUltrametricDet
+      hWedgeComplementBasis))
     hRigidSubspaceHeight hN hHeightFacts
 
 theorem computable_subspace_theorem {growthFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ} {C₃ degreeBound9 C₇ Cₛ : ℕ → ℕ → ℕ → ℕ}
@@ -85,10 +89,12 @@ theorem computable_subspace_theorem {growthFn : ℕ → ℕ → ℕ → ℕ → 
     (hC3Comp : Computable fun p : ℕ × ℕ × ℕ => degreeBound9 p.1 p.2.1 p.2.2)
     (hC7Comp : Computable fun p : ℕ × ℕ × ℕ => C₇ p.1 p.2.1 p.2.2)
     (hCsComp : Computable fun p : ℕ × ℕ × ℕ => Cₛ p.1 p.2.1 p.2.2) (hExpComp : Computable pointScalingFactor)
-    (hH : OrthogonalHeightBoundWith growthFn) (deriveWedgeHeightBound : GapBoundFromIngredients) (deriveExceptionalSubspace : ExceptionalSubspaceAssembly) (h₁ : SuccessiveMinimaExist2)
+    (hH : OrthogonalHeightBoundWith growthFn) (deriveWedgeHeightBound : GapBoundFromIngredients)
+        (deriveExceptionalSubspace : ExceptionalSubspaceAssembly) (h₁ : SuccessiveMinimaExist2)
     (h₃ : SecondMinkowskiBound C₃) (h₄ : AlmostOrthogonalBasisExists degreeBound9) (hCB : CompoundMatrixFunctorial) (hArchimedeanDet :
         ArchimedeanDetBound)
-    (hUltrametricDet : UltrametricDetBound) (hWedgeComplementBasis : WedgeOrthogonalComplementBasis) (h₇ : LargeGapForcesRigidWedge C₇) (hRigidSubspaceHeight :
+    (hUltrametricDet : UltrametricDetBound) (hWedgeComplementBasis : WedgeOrthogonalComplementBasis) (h₇ :
+        LargeGapForcesRigidWedge C₇) (hRigidSubspaceHeight :
         RigidSubspaceHeightStatement)
     (hN : OrthogonalVectorSmallHeight) (hS : IntegralRowScalingExists Cₛ) (hP : IntegralRescalingWithNormBounds
         pointScalingFactor) (hHeightFacts : HeightBasicFacts) :
@@ -97,8 +103,10 @@ theorem computable_subspace_theorem {growthFn : ℕ → ℕ → ℕ → ℕ → 
     computable_bound_with_degree_bound hGrowthComp c₃ hC3Comp hC7Comp hCsComp hExpComp Computable.fst (Computable.fst.comp Computable.snd)
       (Computable.fst.comp (Computable.snd.comp Computable.snd))
       (Computable.snd.comp (Computable.snd.comp Computable.snd)),
-    (computable_nat_mul (computable_nat_pow (computable_nat_const 4) Computable.id) (computable_nat_pow (computable_nat_add Computable.id (computable_nat_const 1)) (computable_nat_const 2))).of_eq
+    (computable_nat_mul (computable_nat_pow (computable_nat_const 4) Computable.id) (computable_nat_pow
+        (computable_nat_add Computable.id (computable_nat_const 1)) (computable_nat_const 2))).of_eq
       fun _ => rfl,
-    subspace_theorem_of_inputs hH deriveWedgeHeightBound deriveExceptionalSubspace h₁ h₃ h₄ hCB hArchimedeanDet hUltrametricDet hWedgeComplementBasis h₇ hRigidSubspaceHeight hN hS hP hHeightFacts⟩
+    subspace_theorem_of_inputs hH deriveWedgeHeightBound deriveExceptionalSubspace h₁ h₃ h₄ hCB hArchimedeanDet
+        hUltrametricDet hWedgeComplementBasis h₇ hRigidSubspaceHeight hN hS hP hHeightFacts⟩
 
 end ArithBounds.SubspaceTheorem2

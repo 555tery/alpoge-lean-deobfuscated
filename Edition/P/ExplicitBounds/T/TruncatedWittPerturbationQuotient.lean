@@ -74,7 +74,8 @@ def truncationIdeal : Ideal (CoordPolynomial S fun _ : Fin s => n) :=
 
 abbrev TruncatedRing : Type := CoordPolynomial S (fun _ : Fin s => n) ⧸ truncationIdeal p S s n t
 
-def truncatedWittVariables : CoordinateFamily p (Fin s) (TruncatedRing p S s n t) := CoordinateFamily.map (Ideal.Quotient.mk _) (wittVariables p _ S)
+def truncatedWittVariables : CoordinateFamily p (Fin s) (TruncatedRing p S s n t) :=
+    CoordinateFamily.map (Ideal.Quotient.mk _) (wittVariables p _ S)
 
 def truncatedWittMap : WittVector p S →+* WittVector p (TruncatedRing p S s n t) :=
   WittVector.map (algebraMap S _)

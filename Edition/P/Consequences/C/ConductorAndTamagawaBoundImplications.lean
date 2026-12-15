@@ -10,8 +10,8 @@ public import P.Consequences.T.TamagawaConductorStatements
 
 namespace ArithmeticResults
 
-def CombinedBoundsOfRadicalAndTamagawa : Prop := RadicalDividesConductor → TamagawaDivisorBound → AbcCurveSizeBounds
+def CombinedBoundsOfRadicalAndTamagawa : Prop := PositiveConductorAndWeightedRadicalDvd → TamagawaDivisorBound → AbcCurveSizeBounds
 
-def SecondaryBoundsOfMutualDivisibility : Prop := RadicalDividesConductor → ConductorDividesRadical → ModularParametrizationBound
+def SecondaryBoundsOfMutualDivisibility : Prop := PositiveConductorAndWeightedRadicalDvd → ConductorDivides1728WeightedRadical → ConditionalModularFiberBound
 
 end ArithmeticResults

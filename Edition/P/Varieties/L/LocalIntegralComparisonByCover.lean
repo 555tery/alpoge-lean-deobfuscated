@@ -10,28 +10,28 @@ set_option autoImplicit false
 
 open MeasureTheory Set
 
-namespace ProjectiveVarieties2.OperatorModel.BinaryPolynomial2
+namespace ProjectiveVarieties2.OperatorModel.harmonicTransfer
 
 theorem setIntegral_congr_of_open_superset {X F : Type} [TopologicalSpace X] [MeasurableSpace X] [BorelSpace X] [NormedAddCommGroup F] [NormedSpace ℝ F]
     {μ : Measure X} {A T : Set X} (hT : IsOpen T) (h : A ⊆ T) {f g : X → F} (e : ∀ y ∈ T, f y = g y) :
     ∫ y in A, f y ∂μ = ∫ y in A, g y ∂μ :=
   integral_congr_ae (ae_restrict_of_ae_restrict_of_subset h ((ae_restrict_mem hT.measurableSet).mono e))
 
-theorem pow_bound_le_counting_bound {ι : Type} [Fintype ι] {a s C : ℝ} {J D : ι → ℝ} (hs : 0 ≤ s) (hJ8 : ∀ l, 0 ≤ J l) (D_one_pos : ∀ l, 0 ≤ D l)
+theorem le_sqrt_mul_of_sq_le_sum {ι : Type} [Fintype ι] {a s C : ℝ} {J D : ι → ℝ} (hs : 0 ≤ s) (hJNonneg7 : ∀ l, 0 ≤ J l) (hDNonneg12 : ∀ l, 0 ≤ D l)
     (h : a ^ 2 ≤ C * ∑ l, J l) (h' : ∀ l, J l ≤ D l * s ^ 2) : a ≤ Real.sqrt (|C| * ∑ l, D l) * s := by
-  have p : 0 ≤ |C| * ∑ l, D l := mul_nonneg (abs_nonneg C) (Finset.sum_nonneg fun l _ => D_one_pos l)
+  have p : 0 ≤ |C| * ∑ l, D l := mul_nonneg (abs_nonneg C) (Finset.sum_nonneg fun l _ => hDNonneg12 l)
   have h1 : ∑ l, J l ≤ (∑ l, D l) * s ^ 2 := by
     rw [Finset.sum_mul]
     exact Finset.sum_le_sum fun l _ => h' l
-  have h2 : C * ∑ l, J l ≤ |C| * ∑ l, J l := mul_le_mul_of_nonneg_right (le_abs_self C) (Finset.sum_nonneg fun l _ => hJ8 l)
+  have h2 : C * ∑ l, J l ≤ |C| * ∑ l, J l := mul_le_mul_of_nonneg_right (le_abs_self C) (Finset.sum_nonneg fun l _ => hJNonneg7 l)
   have h3 : |C| * ∑ l, J l ≤ |C| * ((∑ l, D l) * s ^ 2) := mul_le_mul_of_nonneg_left h1 (abs_nonneg C)
   refine le_trans (le_abs_self a) (abs_le_of_sq_le_sq ?_ (mul_nonneg (Real.sqrt_nonneg _) hs))
   rw [mul_pow, Real.sq_sqrt p, mul_assoc]
   exact h.trans (h2.trans h3)
 
-theorem gradedRepresentative {X Y ι : Type} [TopologicalSpace X] [TopologicalSpace Y] [CompactSpace X] [CompactSpace Y] [MeasurableSpace X]
+theorem integral_eq_of_local_setIntegral_eq {X Y ι : Type} [TopologicalSpace X] [TopologicalSpace Y] [CompactSpace X] [CompactSpace Y] [MeasurableSpace X]
     [BorelSpace X] [MeasurableSpace Y] [BorelSpace Y] [Fintype ι] (μ : Measure X) (ν : Measure Y) [IsFiniteMeasure μ]
-    [IsFiniteMeasure ν] (Φ : X → Y) (hΦ : Continuous Φ) (U : ι → Set Y) (hU : ∀ l, IsOpen (U l)) (cast_val_of_dvd : ∀ y, ∃ l, y ∈ U l)
+    [IsFiniteMeasure ν] (Φ : X → Y) (hΦ : Continuous Φ) (U : ι → Set Y) (hU : ∀ l, IsOpen (U l)) (hCover53 : ∀ y, ∃ l, y ∈ U l)
     {F : X → ℂ} {F' : Y → ℂ} (hF : Continuous F) (hF' : Continuous F')
     (h : ∀ l, ∀ A ⊆ U l, MeasurableSet A → ∫ x in Φ ⁻¹' A, F x ∂μ = ∫ y in A, F' y ∂ν) : ∫ x, F x ∂μ = ∫ y, F' y ∂ν := by
   classical
@@ -60,7 +60,7 @@ theorem gradedRepresentative {X Y ι : Type} [TopologicalSpace X] [TopologicalSp
       rw [← inter_union_compl A (U j), preimage_union,
         setIntegral_union (d.preimage Φ) (hΦ.measurable (iter_le_of_le_nine.inter m.compl)) i.integrableOn i.integrableOn,
         setIntegral_union d (iter_le_of_le_nine.inter m.compl) i'.integrableOn i'.integrableOn, a, b]
-  have k := key Finset.univ univ MeasurableSet.univ fun y _ => (cast_val_of_dvd y).imp fun l hl => ⟨Finset.mem_univ l, hl⟩
+  have k := key Finset.univ univ MeasurableSet.univ fun y _ => (hCover53 y).imp fun l hl => ⟨Finset.mem_univ l, hl⟩
   rwa [preimage_univ, Measure.restrict_univ, Measure.restrict_univ] at k
 
-end ProjectiveVarieties2.OperatorModel.BinaryPolynomial2
+end ProjectiveVarieties2.OperatorModel.harmonicTransfer

@@ -18,12 +18,14 @@ def FiniteRuleSystemVanishingReduction (ι κ φ : Type) [Fintype ι] [Fintype �
   Fintype.card ι ≤ k → Fintype.card κ ≤ k → Fintype.card φ ≤ k → 0 < n → n ≤ k → s ≤ k →
     ∃ 𝒯 : List RuleSystem, (∀ T ∈ 𝒯, T.WellFormed ∧ k < T.k ∧ T.k ≤ importedConstantSizeC k) ∧
       ∀ (Q : ℕ) (J : ℝ) (z : ι → ℤ) (ρ : κ → MvPolynomial ι ℤ) (u : ℕ → φ → MvPolynomial ι ℤ) (g : ℕ → φ → ℕ)
-        (τ : ι → ℝ) (γ : ℕ → ℝ), (((Q + 1) * importedConstantSizeC k : ℕ) : ℝ) ≤ J → arithmeticHypotheses s k ((Q + 1) * importedConstantSizeC k) J z ρ u g τ γ →
+        (τ : ι → ℝ) (γ : ℕ → ℝ), (((Q + 1) * importedConstantSizeC k : ℕ) : ℝ) ≤ J →
+            arithmeticHypotheses s k ((Q + 1) * importedConstantSizeC k) J z ρ u g τ γ →
         ∃ T ∈ 𝒯, ∃ y : T.V → T.ι → ℤ, T.Val Q J y ∧
           ∀ (p : ℕ) [Fact p.Prime] (N : ℝ), T.k < p → T.k ≤ N → N ^ 3 ≤ p →
             T.rulesInequality p N y (fun v l => integerLogHeight (y v l) / J) → wittVanishingCondition n s k p z ρ u g τ γ
 
-theorem integer_vanishing_of_finite_systems (h : ∀ (ι κ φ : Type) [Fintype ι] [Fintype κ] [Fintype φ] (n s k : ℕ), FiniteRuleSystemVanishingReduction ι κ φ n s k) :
+theorem integer_vanishing_of_finite_systems (h : ∀ (ι κ φ : Type) [Fintype ι] [Fintype κ] [Fintype φ] (n s k : ℕ),
+    FiniteRuleSystemVanishingReduction ι κ φ n s k) :
     IntegerVanishingReduction importedConstantSizeC := by
   intro ι κ φ _ _ _ n s k h1 h2 h3 h4 h5 hInputCondition
   obtain ⟨𝒯, hwf, hTreeSpec⟩ := h ι κ φ n s k h1 h2 h3 h4 h5 hInputCondition

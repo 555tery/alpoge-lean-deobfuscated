@@ -20,7 +20,8 @@ theorem bound_pair_holds {growthFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
     (hdu : UltrametricDetBound) (hw : WedgeOrthogonalComplementBasis) (h7 : LargeGapForcesRigidWedge C₇) (hBounds6 :
         RigidSubspaceHeightStatement) (hn : OrthogonalVectorSmallHeight)
     (hs : IntegralRowScalingExists Cₛ) (hp : IntegralRescalingWithNormBounds
-        exponentFn) : UniformSplitSubspaceBound (assembledSubspaceThreshold growthFn C₃ degreeBound9 C₇ Cₛ exponentFn) rigidExponentConstant :=
+        exponentFn) : UniformSplitSubspaceBound (assembledSubspaceThreshold growthFn C₃ degreeBound9 C₇ Cₛ
+            exponentFn) rigidExponentConstant :=
   hE _ C₃ C₇ Cₛ exponentFn h1 h3 h7 hBounds6 hn hs hp (hG growthFn C₃ degreeBound9 hH h3 he hcb hdm hdu hw)
 
 theorem holds_max {A : ℕ → ℕ → ℕ → ℕ → ℕ} {B : ℕ → ℕ} (h : UniformSplitSubspaceBound A B)
@@ -49,7 +50,8 @@ theorem max_holds {growthFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ} {C₃
     (hdu : UltrametricDetBound) (hw : WedgeOrthogonalComplementBasis) (h7 : LargeGapForcesRigidWedge C₇) (hBounds6 :
         RigidSubspaceHeightStatement) (hn : OrthogonalVectorSmallHeight)
     (hs : IntegralRowScalingExists Cₛ) (hp : IntegralRescalingWithNormBounds exponentFn) (hF : HeightBasicFacts) :
-    UniformSubspaceBound fun n R d t => max (assembledSubspaceThreshold growthFn C₃ degreeBound9 C₇ Cₛ exponentFn n R d t) (rigidExponentConstant n) :=
+    UniformSubspaceBound fun n R d t => max (assembledSubspaceThreshold growthFn C₃ degreeBound9 C₇ Cₛ exponentFn n R d t)
+        (rigidExponentConstant n) :=
   holds_max
     (bound_pair_holds hH hG hE h1 h3 he hcb hdm hdu hw h7 hBounds6 hn hs hp) hF
 

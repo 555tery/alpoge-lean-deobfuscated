@@ -134,7 +134,7 @@ theorem exists_valuation_extension_algClosure {K : Type} [Field K] (valuationRin
   obtain ⟨hle, hloc⟩ := LocalSubring.le_def.1 hO
   refine ⟨O, fun g => ⟨fun hg => ?_, fun hg => hle (Subring.mem_map.2 ⟨g, hg, rfl⟩)⟩⟩
   by_contra hg₀
-  have hNonzero : g ≠ 0 := by
+  have hgNeZero : g ≠ 0 := by
     rintro rfl
     exact hg₀ valuationRing4.zero_mem
   have hinv : g⁻¹ ∈ valuationRing4 := (valuationRing4.mem_or_inv_mem g).resolve_left hg₀
@@ -142,7 +142,7 @@ theorem exists_valuation_extension_algClosure {K : Type} [Field K] (valuationRin
   have hu : IsUnit (Subring.inclusion hle x) := by
     refine IsUnit.of_mul_eq_one ⟨f g, hg⟩ (Subtype.ext ?_)
     show f g⁻¹ * f g = 1
-    rw [← map_mul, inv_mul_cancel₀ hNonzero, map_one]
+    rw [← map_mul, inv_mul_cancel₀ hgNeZero, map_one]
   obtain ⟨y, hy⟩ := (IsUnit.of_map (Subring.inclusion hle) x hu).exists_right_inv
   have h₁ : f g⁻¹ * (y : AlgebraicClosure K) = 1 := congrArg Subtype.val hy
   have h₂ : (y : AlgebraicClosure K) = f g := by

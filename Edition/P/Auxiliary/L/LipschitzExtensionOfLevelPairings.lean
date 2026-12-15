@@ -39,11 +39,13 @@ theorem sqrt_dist_triangle {L : Type*} [Lattice L] [ValuedLattice L] (x y w : L)
 
 variable [Infinite K]
 
-theorem pairing_sub_le_norm_mul_sqrt_dist {f g : ℕ} {𝔞 𝔟 : SaturatedFamily M} (ha : 𝔞.HasFiniteDegree) (hb : 𝔟.HasFiniteDegree) (s : OnePoint K) (z : M.F) :
+theorem pairing_sub_le_norm_mul_sqrt_dist {f g : ℕ} {𝔞 𝔟 : SaturatedFamily M} (ha : 𝔞.HasFiniteDegree) (hb :
+    𝔟.HasFiniteDegree) (s : OnePoint K) (z : M.F) :
     𝔞.normalizedEvalAt Λ f s z - 𝔟.normalizedEvalAt Λ g s z ≤ norm2 z * √(dist2 (gen Λ f 𝔞 ha) (gen Λ g 𝔟 hb)) := by
   obtain ⟨liftedA, ha', hLiftA, -, hLiftAProperty⟩ := nonempty_lift_int (Λ := Λ) ha (le_max_left f g)
   obtain ⟨otherFamily2, hb', hLiftB, -, hLiftBProperty⟩ := nonempty_lift_int (Λ := Λ) hb (le_max_right f g)
-  rw [← hLiftA, ← hLiftB, ← hLiftAProperty, ← hLiftBProperty, dist_eq_val_sub_two_inf, ← gen_inf, val_gen, val_gen, val_gen, SaturatedFamily.normalizedEvalAt, SaturatedFamily.normalizedEvalAt, ← sub_div,
+  rw [← hLiftA, ← hLiftB, ← hLiftAProperty, ← hLiftBProperty, dist_eq_val_sub_two_inf, ← gen_inf, val_gen,
+      val_gen, val_gen, SaturatedFamily.normalizedEvalAt, SaturatedFamily.normalizedEvalAt, ← sub_div,
     div_le_iff₀' (coe_Q_pos Λ _), ← mul_assoc, ← normOf_smul]
   exact SaturatedFamily.extension_sub_le (chartMatrix_det_ne_zero _) _ _ ha' hb' _
 
@@ -55,7 +57,8 @@ theorem exists_pairing_extension (s : OnePoint K) (z : M.F) : ∃ c : Approximab
   obtain ⟨c, ext, distBound2⟩ := exists_extension_of_sub_le_dist (ρ := fun x y : ApproximableFamily Λ M => norm2 z * √(dist2 x y))
     (fun x => by rw [valDist_self, Real.sqrt_zero, mul_zero])
     (fun x y w => (mul_le_mul_of_nonneg_left (sqrt_dist_triangle x y w) (normOf_nonneg z)).trans_eq (mul_add ..))
-    (g := fun i : ℕ × {𝔟 : SaturatedFamily M // 𝔟.HasFiniteDegree} => gen Λ i.1 i.2.1 i.2.2) (v := fun i => i.2.1.normalizedEvalAt Λ i.1 s z)
+    (g := fun i : ℕ × {𝔟 : SaturatedFamily M // 𝔟.HasFiniteDegree} => gen Λ i.1 i.2.1 i.2.2) (v := fun i =>
+        i.2.1.normalizedEvalAt Λ i.1 s z)
     fun i j => pairing_sub_le_norm_mul_sqrt_dist i.2.2 j.2.2 s z
   exact ⟨c, fun f 𝔟 h => ext (f, ⟨𝔟, h⟩), distBound2⟩
 
@@ -71,12 +74,14 @@ theorem tendsto_val_of_dist_tendsto_zero {L : Type*} [Lattice L] [ValuedLattice 
   tendsto_iff_dist_tendsto_zero.2 (squeeze_zero (fun _ => dist_nonneg)
     (fun _ => (abs_val_sub_le_valDist _ _).trans_eq (valDist_comm _ x)) h)
 
-theorem exists_gen_approx_of_le {x y : ApproximableFamily Λ M} (h : y ≤ x) : ∃ (f : ℕ → ℕ) (𝔞 𝔟 : ℕ → SaturatedFamily M) (ha : ∀ n, (𝔞 n).HasFiniteDegree)
+theorem exists_gen_approx_of_le {x y : ApproximableFamily Λ M} (h : y ≤ x) : ∃ (f : ℕ → ℕ) (𝔞 𝔟 : ℕ →
+    SaturatedFamily M) (ha : ∀ n, (𝔞 n).HasFiniteDegree)
     (hb : ∀ n, (𝔟 n).HasFiniteDegree), (∀ n, 𝔟 n ≤ 𝔞 n) ∧ Tendsto (fun n => dist2 x (gen Λ (f n) (𝔞 n) (ha n))) atTop (𝓝 0) ∧
       Tendsto (fun n => dist2 y (gen Λ (f n) (𝔟 n) (hb n))) atTop (𝓝 0) := by
   choose f 𝔞 𝔟 ha hb hxPolar ny using fun n : ℕ => exists_gen_approx_pair x y (Nat.one_div_pos_of_nat (α := ℝ) (n := n))
   have lim : Tendsto (fun n : ℕ => 1 / ((n : ℝ) + 1)) atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
-  refine ⟨f, 𝔞, fun n => (𝔞 n).inf2 (𝔟 n), ha, fun n => (ha n).inf2 (hb n), fun n => SaturatedFamily.le_iff_pointwise.2 fun _ => inf_le_left,
+  refine ⟨f, 𝔞, fun n => (𝔞 n).inf2 (𝔟 n), ha, fun n => (ha n).inf2 (hb n), fun n =>
+      SaturatedFamily.le_iff_pointwise.2 fun _ => inf_le_left,
     squeeze_zero (fun _ => valDist_nonneg _ _) hxPolar lim,
     squeeze_zero (fun _ => valDist_nonneg _ _) (fun n => ?_) (by simpa using lim.const_mul 2)⟩
   simpa only [inf_eq_right.2 h, one_div] using (dist_sup_inf_gen_le (hxPolar n) (ny n)).2
@@ -102,12 +107,15 @@ theorem pairing_zero : 𝔟.normalizedEvalAt Λ f s 0 = 0 := by
 theorem pairing_shift (z : M.F) (a : ℝ) : 𝔟.normalizedEvalAt Λ f s (z.translate2 a) = 𝔟.normalizedEvalAt Λ f s z + a * 𝔟.growthRate := by
   have hQ := (coe_Q_pos Λ f).ne'
   have e : Λ.Q f • z.translate2 a = (Λ.Q f • z).translate2 (Λ.Q f * a) := Filtration2.ext (funext fun b => by
-    rw [Filtration2.step_translate, Filtration2.smul_step_of_ne_zero (Λ.qpow_pos f).ne', Filtration2.smul_step_of_ne_zero (Λ.qpow_pos f).ne', Filtration2.step_translate, sub_div,
+    rw [Filtration2.step_translate, Filtration2.smul_step_of_ne_zero (Λ.qpow_pos f).ne',
+        Filtration2.smul_step_of_ne_zero (Λ.qpow_pos f).ne', Filtration2.step_translate, sub_div,
       mul_div_cancel_left₀ _ hQ])
-  rw [SaturatedFamily.normalizedEvalAt, SaturatedFamily.normalizedEvalAt, e, SaturatedFamily.extension_shift (chartMatrix_det_ne_zero _), add_div, mul_assoc, mul_div_cancel_left₀ _ hQ]
+  rw [SaturatedFamily.normalizedEvalAt, SaturatedFamily.normalizedEvalAt, e, SaturatedFamily.extension_shift
+      (chartMatrix_det_ne_zero _), add_div, mul_assoc, mul_div_cancel_left₀ _ hQ]
 
 theorem pairing_sub_mono {otherFamily2 : SaturatedFamily M} (h : otherFamily2 ≤ 𝔟) {z z' : M.F} (hz : ∀ a, z.step a ≤ z'.step a) :
-    𝔟.normalizedEvalAt Λ f s z - otherFamily2.normalizedEvalAt Λ f s z ≤ 𝔟.normalizedEvalAt Λ f s z' - otherFamily2.normalizedEvalAt Λ f s z' := by
+    𝔟.normalizedEvalAt Λ f s z - otherFamily2.normalizedEvalAt Λ f s z ≤ 𝔟.normalizedEvalAt Λ f s z' -
+        otherFamily2.normalizedEvalAt Λ f s z' := by
   simp only [SaturatedFamily.normalizedEvalAt, ← sub_div]
   refine div_le_div_of_nonneg_right (SaturatedFamily.extension_sub_mono (chartMatrix_det_ne_zero _) _ _ h fun a => ?_) (coe_Q_pos Λ f).le
   rw [Filtration2.smul_step_of_ne_zero (Λ.qpow_pos f).ne', Filtration2.smul_step_of_ne_zero (Λ.qpow_pos f).ne']
@@ -120,13 +128,15 @@ theorem eval_neg_point_eq_eval_point : 𝔟.eval2 (kernelVector (chartMatrix s))
 
 theorem pairing_eq_inner_of_bounded {z : M.F} {a : ℝ} (h₀ : z.step a = ⊤) (h₁ : ∀ b > a + 1, z.step b = ⊥) :
     𝔟.normalizedEvalAt (FrobeniusData.one2 K) f s z = pairing2 (Filtration2.indicator2 (𝔟.at (FrobeniusData.one2 K) f s)) z := by
-  rw [pairing_trivial_lattice, SaturatedFamily.extension_of_step_window (chartMatrix_det_ne_zero _) _ h₀ h₁, eval_neg_point_eq_eval_point, SaturatedFamily.at, FrobeniusData.one_down]
+  rw [pairing_trivial_lattice, SaturatedFamily.extension_of_step_window (chartMatrix_det_ne_zero _) _ h₀ h₁,
+      eval_neg_point_eq_eval_point, SaturatedFamily.at, FrobeniusData.one_down]
 end Level
 
 namespace IsPairingExtension
 variable {s : OnePoint K} {z z' : M.F} {c c' : ApproximableFamily Λ M → ℝ}
 
-theorem tendsto_pairing (h : IsPairingExtension s z c) {x : ApproximableFamily Λ M} {f : ℕ → ℕ} {𝔞 : ℕ → SaturatedFamily M} {ha : ∀ n, (𝔞 n).HasFiniteDegree}
+theorem tendsto_pairing (h : IsPairingExtension s z c) {x : ApproximableFamily Λ M} {f : ℕ → ℕ} {𝔞 : ℕ →
+    SaturatedFamily M} {ha : ∀ n, (𝔞 n).HasFiniteDegree}
     (lim : Tendsto (fun n => dist2 x (gen Λ (f n) (𝔞 n) (ha n))) atTop (𝓝 0)) :
     Tendsto (fun n => (𝔞 n).normalizedEvalAt Λ (f n) s z) atTop (𝓝 (c x)) := by
   simpa only [h.1] using tendsto_of_sub_le_mul_sqrt_dist h.2 lim
@@ -144,22 +154,28 @@ theorem translate2 {a : ℝ} (h : IsPairingExtension s z c) (h' : IsPairingExten
   refine tendsto_nhds_unique (h'.tendsto_pairing lim) ?_
   simpa only [pairing_shift, val_gen] using (h.tendsto_pairing lim).add ((tendsto_val_of_dist_tendsto_zero lim).const_mul a)
 
-theorem sub_le_sub_of_step_le (h : IsPairingExtension s z c) (h' : IsPairingExtension s z' c') {x y : ApproximableFamily Λ M} (hxy : y ≤ x)
+theorem sub_le_sub_of_step_le (h : IsPairingExtension s z c) (h' : IsPairingExtension s z' c') {x y :
+    ApproximableFamily Λ M} (hxy : y ≤ x)
     (hz : ∀ a, z.step a ≤ z'.step a) : c x - c y ≤ c' x - c' y := by
   obtain ⟨f, 𝔞, 𝔟, ha, hb, le, lx, ly⟩ := exists_gen_approx_of_le hxy
-  exact le_of_tendsto_of_tendsto' ((h.tendsto_pairing lx).sub (h.tendsto_pairing ly)) ((h'.tendsto_pairing lx).sub (h'.tendsto_pairing ly))
+  exact le_of_tendsto_of_tendsto' ((h.tendsto_pairing lx).sub (h.tendsto_pairing ly)) ((h'.tendsto_pairing lx).sub
+      (h'.tendsto_pairing ly))
     fun n => pairing_sub_mono _ _ _ (le n) hz
 
-theorem eq_inner_of_bounded {c : ApproximableFamily (FrobeniusData.one2 K) M → ℝ} (h : IsPairingExtension s z c) {a : ℝ} (h₀ : z.step a = ⊤)
-    (h₁ : ∀ b > a + 1, z.step b = ⊥) (x : ApproximableFamily (FrobeniusData.one2 K) M) : c x = pairing2 (Filtration2.indicator2 (x.1 s)) z := by
+theorem eq_inner_of_bounded {c : ApproximableFamily (FrobeniusData.one2 K) M → ℝ} (h : IsPairingExtension s z c)
+    {a : ℝ} (h₀ : z.step a = ⊤)
+    (h₁ : ∀ b > a + 1, z.step b = ⊥) (x : ApproximableFamily (FrobeniusData.one2 K) M) : c x =
+        pairing2 (Filtration2.indicator2 (x.1 s)) z := by
   obtain ⟨f, 𝔞, ha, lim⟩ := exists_gen_approx x
-  have distBound2 : ∀ S T : M.Sub Unit, pairing2 (Filtration2.indicator2 S) z - pairing2 (Filtration2.indicator2 T) z ≤ norm2 z * √(dist2 S T) := fun S T => by
+  have distBound2 : ∀ S T : M.Sub Unit, pairing2 (Filtration2.indicator2 S) z - pairing2 (Filtration2.indicator2 T) z ≤
+      norm2 z * √(dist2 S T) := fun S T => by
     rw [inner_comm _ z, inner_comm _ z, ← Filtration2.dist_indicator_sq, Real.sqrt_sq dist_nonneg]
     exact inner_sub_le_norm_mul_dist ..
   have fib : Tendsto (fun n => dist2 (x.1 s) ((𝔞 n).at (FrobeniusData.one2 K) (f n) s)) atTop (𝓝 0) :=
     squeeze_zero (fun _ => valDist_nonneg _ _) (fun n => (dist_le_iff_forall x (gen _ (f n) (𝔞 n) (ha n)) _).1 le_rfl s) lim
   refine tendsto_nhds_unique (h.tendsto_pairing lim) ?_
-  simpa only [pairing_eq_inner_of_bounded _ _ _ h₀ h₁] using tendsto_of_sub_le_mul_sqrt_dist (c := fun S => pairing2 (Filtration2.indicator2 S) z) distBound2 fib
+  simpa only [pairing_eq_inner_of_bounded _ _ _ h₀ h₁] using tendsto_of_sub_le_mul_sqrt_dist (c := fun S =>
+      pairing2 (Filtration2.indicator2 S) z) distBound2 fib
 end IsPairingExtension
 
 end LipschitzPairing

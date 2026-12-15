@@ -40,7 +40,8 @@ structure OrderedLevels (x : Filtration2 L) {n : ℕ} (β : Fin (n + 1) → ℝ)
   next : ∀ a, x.step a = ⊥ ∨ ∃ i, a ≤ β i ∧ x.step a = x.step (β i)
   high : ∀ a, β (Fin.last n) < a → x.step a = ⊥
 
-theorem exists_lp_isometry_of_opposite_pairs {x : Filtration2 L} (hx : (range x.step).Finite) : ∃ (n : ℕ) (β : Fin (n + 1) → ℝ), OrderedLevels x β := by
+theorem exists_lp_isometry_of_opposite_pairs {x : Filtration2 L} (hx : (range x.step).Finite) : ∃ (n : ℕ) (β :
+    Fin (n + 1) → ℝ), OrderedLevels x β := by
   obtain ⟨n, β, strict, top, step⟩ := exists_finite_step_representation hx
   have none : ∀ a, (∀ i, ¬ a ≤ β i) → x.step a = ⊥ := fun a h => by
     rw [step a]
@@ -59,7 +60,8 @@ theorem exists_lp_isometry_of_opposite_pairs {x : Filtration2 L} (hx : (range x.
 theorem OrderedLevels.map_const_bot {x : Filtration2 L} {n : ℕ} {β : Fin (n + 1) → ℝ} (h : OrderedLevels x β) : ∃ a, x.step a = ⊥ :=
   ⟨_, h.high _ (lt_add_one _)⟩
 
-theorem OrderedLevels.iSup_inf_step_eq_finset_sup {x : Filtration2 L} {n : ℕ} {β : Fin (n + 1) → ℝ} (h : OrderedLevels x β) (y : Filtration2 L) (c : ℝ) :
+theorem OrderedLevels.iSup_inf_step_eq_finset_sup {x : Filtration2 L} {n : ℕ} {β : Fin (n + 1) →
+    ℝ} (h : OrderedLevels x β) (y : Filtration2 L) (c : ℝ) :
     ⨆ a, x.step a ⊓ y.step (c - a) = Finset.univ.sup fun i => x.step (β i) ⊓ y.step (c - β i) := by
   refine le_antisymm (iSup_le fun a => ?_) (Finset.sup_le fun i _ => le_iSup_of_le (β i) le_rfl)
   rcases h.next a with e | ⟨i, hi, e⟩

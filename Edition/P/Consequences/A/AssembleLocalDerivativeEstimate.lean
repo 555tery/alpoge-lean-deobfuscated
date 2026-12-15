@@ -44,8 +44,8 @@ theorem derive_local_derivative_estimate : LocalDerivativeReduction := by
   haveI : CharZero K := charZero_of_injective_algebraMap (algebraMap k K).injective
   have := Fintype.ofFinite B
   obtain ⟨lam, hLamBound⟩ := exists_dual_derivations Φ.e Φ.independent
-  have hXiBase : ξ o = 1 := Φ.renameToChartVariables.2.1
-  have hLambdaEmpty : ω.Λ o = ∅ := Φ.renameToChartVariables.1
+  have hXiBase : ξ o = 1 := Φ.inChart.2.1
+  have hLambdaEmpty : ω.Λ o = ∅ := Φ.inChart.1
   set P := rationalFramePair ξ o hXiBase Φ.adjoin Φ.D with hP
   have hPJ : ∀ y : Fin Φ.n → K, P.logJacobian2 y = logJacobian3 Φ y := fun y =>
     rational_frame_log_jacobian_eq_det ξ o hXiBase Φ.adjoin Φ.D y

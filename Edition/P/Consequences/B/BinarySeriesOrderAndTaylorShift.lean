@@ -19,13 +19,16 @@ variable {R R' : Type} [CommRing R] [CommRing R']
 
 theorem degree_eq_add (μ : Fin 2 →₀ ℕ) : μ.degree = μ 0 + μ 1 := by rw [degree_eq_sum, Fin.sum_univ_two]
 
-theorem le_order_iff_low_coeff_zero {F : BivariatePowerSeries R} {T : ℕ} : (T : ℕ∞) ≤ F.order ↔ ∀ μ : Fin 2 →₀ ℕ, μ 0 + μ 1 < T → coeff μ F = 0 :=
+theorem le_order_iff_low_coeff_zero {F : BivariatePowerSeries R} {T : ℕ} : (T : ℕ∞) ≤ F.order ↔ ∀ μ : Fin 2 →₀ ℕ,
+    μ 0 + μ 1 < T → coeff μ F = 0 :=
   ⟨fun h μ hμ => coeff_of_lt_order (lt_of_lt_of_le (by rw [degree_eq_add]; exact_mod_cast hμ) h),
     fun h => nat_le_order fun μ hμ => h μ (degree_eq_add μ ▸ hμ)⟩
 
-theorem exists_decomposition_of_constant_coeff_zero {F : BivariatePowerSeries R} (h : constantCoeff F = 0) : ∃ A B : BivariatePowerSeries R, F = X 0 * A + X 1 * B ∧
+theorem exists_decomposition_of_constant_coeff_zero {F : BivariatePowerSeries R} (h : constantCoeff F =
+    0) : ∃ A B : BivariatePowerSeries R, F = X 0 * A + X 1 * B ∧
     (∀ μ, coeff μ A = coeff (μ + single 0 1) F) ∧ ∀ μ, coeff μ B = if μ 0 = 0 then coeff (μ + single 1 1) F else 0 := by
-  obtain ⟨A, hA⟩ : ∃ A : BivariatePowerSeries R, ∀ μ, coeff μ A = coeff (μ + single 0 1) F := ⟨fun μ => coeff (μ + single 0 1) F, fun _ => rfl⟩
+  obtain ⟨A, hA⟩ : ∃ A : BivariatePowerSeries R, ∀ μ, coeff μ A = coeff (μ + single 0 1) F := ⟨fun μ =>
+      coeff (μ + single 0 1) F, fun _ => rfl⟩
   obtain ⟨B, hB⟩ : ∃ B : BivariatePowerSeries R, ∀ μ, coeff μ B = if μ 0 = 0 then coeff (μ + single 1 1) F else 0 :=
     ⟨fun μ => if μ 0 = 0 then coeff (μ + single 1 1) F else 0, fun _ => rfl⟩
   refine ⟨A, B, MvPowerSeries.ext fun μ => ?_, hA, hB⟩
@@ -39,7 +42,8 @@ theorem exists_decomposition_of_constant_coeff_zero {F : BivariatePowerSeries R}
     · obtain rfl : μ = 0 := Finsupp.ext (Fin.forall_fin_two.2 ⟨e₀, by simpa using h₁⟩)
       simpa using h
 
-theorem le_order_iff_mem_span_vars_pow {F : BivariatePowerSeries R} {T : ℕ} : (T : ℕ∞) ≤ F.order ↔ F ∈ Ideal.span {(X 0 : BivariatePowerSeries R), X 1} ^ T := by
+theorem le_order_iff_mem_span_vars_pow {F : BivariatePowerSeries R} {T : ℕ} : (T : ℕ∞) ≤ F.order ↔
+    F ∈ Ideal.span {(X 0 : BivariatePowerSeries R), X 1} ^ T := by
   induction T generalizing F with
   | zero => simp
   | succ T ih =>
@@ -88,7 +92,8 @@ def mapCoefficients5 (D : R →+ R') : BivariatePowerSeries R →+ BivariatePowe
   map_zero' := funext fun _ => D.map_zero
   map_add' _ _ := funext fun _ => D.map_add _ _
 
-theorem coeff_mapCoefficients2 (D : R →+ R') (F : BivariatePowerSeries R) (μ : Fin 2 →₀ ℕ) : coeff μ (mapCoefficients5 D F) = D (coeff μ F) := rfl
+theorem coeff_mapCoefficients2 (D : R →+ R') (F : BivariatePowerSeries R) (μ : Fin 2 →₀ ℕ) :
+    coeff μ (mapCoefficients5 D F) = D (coeff μ F) := rfl
 
 def SatisfiesLeibniz (D : R →+ R) : Prop := ∀ a b, D (a * b) = a * D b + D a * b
 
@@ -128,7 +133,8 @@ theorem SatisfiesLeibniz.map_mem_radical {D : R →+ R} (h : SatisfiesLeibniz D)
     ring
 end Ring
 
-def pderivAddHom (i : Fin 2) : BivariatePowerSeries ℂ →+ BivariatePowerSeries ℂ := (pderiv i : Derivation ℂ (BivariatePowerSeries ℂ) (BivariatePowerSeries ℂ)).toLinearMap.toAddMonoidHom
+def pderivAddHom (i : Fin 2) : BivariatePowerSeries ℂ →+ BivariatePowerSeries ℂ :=
+    (pderiv i : Derivation ℂ (BivariatePowerSeries ℂ) (BivariatePowerSeries ℂ)).toLinearMap.toAddMonoidHom
 
 theorem pderivAddHom_apply (i : Fin 2) (F : BivariatePowerSeries ℂ) : pderivAddHom i F = pderiv i F := rfl
 
@@ -147,7 +153,8 @@ theorem mixed_partial_add_single (i : Fin 2) (μ : Fin 2 →₀ ℕ) (F : Bivari
   · rw [pderiv_mixed_partial_comm]
     simp [mixedPartial]
 
-theorem binary_multiindex_induction {P : (Fin 2 →₀ ℕ) → Prop} (h₀ : P 0) (h : ∀ μ i, P μ → P (μ + single i 1)) (μ : Fin 2 →₀ ℕ) : P μ := by
+theorem binary_multiindex_induction {P : (Fin 2 →₀ ℕ) → Prop} (h₀ : P 0) (h : ∀ μ i, P μ →
+    P (μ + single i 1)) (μ : Fin 2 →₀ ℕ) : P μ := by
   have step : ∀ ν i k, P ν → P (ν + single i k) := fun ν i k hν => by
     induction k with
     | zero => simpa using hν
@@ -161,21 +168,26 @@ theorem coeff_shift_eq_inv_factorial_smul (μ : Fin 2 →₀ ℕ) (F : Bivariate
 theorem constant_coeff_shift (F : BivariatePowerSeries ℂ) : constantCoeff (shift F) = F := by
   simp [← coeff_zero_eq_constantCoeff_apply, coeff_shift_eq_inv_factorial_smul, mixedPartial]
 
-theorem map_pderiv_shift_eq_shift_pderiv (i : Fin 2) (F : BivariatePowerSeries ℂ) : mapCoefficients5 (pderivAddHom i) (shift F) = shift (pderiv i F) := by
+theorem map_pderiv_shift_eq_shift_pderiv (i : Fin 2) (F : BivariatePowerSeries ℂ) : mapCoefficients5 (pderivAddHom i)
+    (shift F) = shift (pderiv i F) := by
   refine MvPowerSeries.ext fun μ => ?_
-  rw [coeff_mapCoefficients2, coeff_shift_eq_inv_factorial_smul, coeff_shift_eq_inv_factorial_smul, pderivAddHom_apply, Derivation.map_smul, pderiv_mixed_partial_comm]
+  rw [coeff_mapCoefficients2, coeff_shift_eq_inv_factorial_smul, coeff_shift_eq_inv_factorial_smul,
+      pderivAddHom_apply, Derivation.map_smul, pderiv_mixed_partial_comm]
 
-theorem pderiv_shift_eq_map_coeff (i : Fin 2) (F : BivariatePowerSeries ℂ) : pderiv i (shift F) = mapCoefficients5 (pderivAddHom i) (shift F) := by
+theorem pderiv_shift_eq_map_coeff (i : Fin 2) (F : BivariatePowerSeries ℂ) : pderiv i (shift F) =
+    mapCoefficients5 (pderivAddHom i) (shift F) := by
   refine MvPowerSeries.ext fun μ => ?_
   have e : ((μ + single i 1 : Fin 2 →₀ ℕ) 0).factorial * ((μ + single i 1 : Fin 2 →₀ ℕ) 1).factorial =
       (μ i + 1) * ((μ 0).factorial * (μ 1).factorial) := by
     revert i
     refine Fin.forall_fin_two.2 ⟨?_, ?_⟩ <;> simp [Nat.factorial_succ] <;> ring
-  rw [coeff_pderiv, coeff_mapCoefficients2, coeff_shift_eq_inv_factorial_smul, coeff_shift_eq_inv_factorial_smul, pderivAddHom_apply, Derivation.map_smul, mixed_partial_add_single, e,
+  rw [coeff_pderiv, coeff_mapCoefficients2, coeff_shift_eq_inv_factorial_smul, coeff_shift_eq_inv_factorial_smul,
+      pderivAddHom_apply, Derivation.map_smul, mixed_partial_add_single, e,
     ← Nat.cast_succ, mul_comm, ← nsmul_eq_mul, ← Nat.cast_smul_eq_nsmul ℂ, smul_smul, Nat.cast_mul (_ + 1), mul_inv,
     mul_inv_cancel_left₀ (Nat.cast_ne_zero.2 (μ i).succ_ne_zero)]
 
-theorem shift_constantCoeff_of_pderiv_eq {y : BivariatePowerSeries (BivariatePowerSeries ℂ)} (h : ∀ i, pderiv i y = mapCoefficients5 (pderivAddHom i) y) : shift (constantCoeff y) = y := by
+theorem shift_constantCoeff_of_pderiv_eq {y : BivariatePowerSeries (BivariatePowerSeries ℂ)} (h : ∀ i,
+    pderiv i y = mapCoefficients5 (pderivAddHom i) y) : shift (constantCoeff y) = y := by
   refine MvPowerSeries.ext (binary_multiindex_induction (by simp [constant_coeff_shift]) fun μ i ih => ?_)
   have : ((μ i : BivariatePowerSeries ℂ) + 1) ≠ 0 := fun e => by
     have := congrArg constantCoeff e
@@ -192,11 +204,13 @@ def shiftRingHom : BivariatePowerSeries ℂ →+* BivariatePowerSeries (Bivariat
       rw [this, pderiv_one])
     map_mul' := fun a b => by
       rw [← shift_constantCoeff_of_pderiv_eq (y := shift a * shift b) fun i => by
-        rw [(pderiv_satisfies_leibniz i).mapCoefficients5, pderiv_mul2, pderiv_shift_eq_map_coeff, pderiv_shift_eq_map_coeff], map_mul, constant_coeff_shift,
+        rw [(pderiv_satisfies_leibniz i).mapCoefficients5, pderiv_mul2, pderiv_shift_eq_map_coeff,
+            pderiv_shift_eq_map_coeff], map_mul, constant_coeff_shift,
         constant_coeff_shift] }
   fun a b => by
     change shift _ = shift a + shift b
-    rw [← shift_constantCoeff_of_pderiv_eq (y := shift a + shift b) fun i => by rw [pderiv_add, map_add, pderiv_shift_eq_map_coeff, pderiv_shift_eq_map_coeff], map_add,
+    rw [← shift_constantCoeff_of_pderiv_eq (y := shift a + shift b) fun i => by rw [pderiv_add, map_add,
+        pderiv_shift_eq_map_coeff, pderiv_shift_eq_map_coeff], map_add,
       constant_coeff_shift, constant_coeff_shift]
 
 theorem constantCoeff_mixed_partial (μ : Fin 2 →₀ ℕ) (F : BivariatePowerSeries ℂ) :
@@ -206,7 +220,8 @@ theorem constantCoeff_mixed_partial (μ : Fin 2 →₀ ℕ) (F : BivariatePowerS
   simp [Nat.one_ascFactorial, mul_assoc]
 
 theorem binary_series_order_criteria : PowerSeriesOrderCriteria := by
-  refine fun F T => ⟨⟨fun h v k hk => ?_, fun h => le_order_iff_low_coeff_zero.2 fun μ hμ => ?_⟩, maximalIdeal_eq_span_variables ℂ ▸ le_order_iff_mem_span_vars_pow⟩
+  refine fun F T => ⟨⟨fun h v k hk => ?_, fun h => le_order_iff_low_coeff_zero.2 fun μ hμ =>
+      ?_⟩, maximalIdeal_eq_span_variables ℂ ▸ le_order_iff_mem_span_vars_pow⟩
   · induction k generalizing F T with
     | zero => exact le_order_iff_low_coeff_zero.1 h 0 hk
     | succ k ih =>
@@ -214,7 +229,8 @@ theorem binary_series_order_criteria : PowerSeriesOrderCriteria := by
       simp only [directionalDeriv3, Fin.sum_univ_two, map_add, map_smul, coeff_pderiv]
       rw [le_order_iff_low_coeff_zero.1 h _ (by simp; omega), le_order_iff_low_coeff_zero.1 h _ (by simp; omega)]
       simp
-  · let D : Fin 2 → Module.End ℂ (BivariatePowerSeries ℂ) := fun i => (pderiv i : Derivation ℂ (BivariatePowerSeries ℂ) (BivariatePowerSeries ℂ)).toLinearMap
+  · let D : Fin 2 → Module.End ℂ (BivariatePowerSeries ℂ) := fun i => (pderiv i : Derivation ℂ (BivariatePowerSeries ℂ)
+      (BivariatePowerSeries ℂ)).toLinearMap
     let P : Polynomial ℂ := ∑ j ∈ Finset.range (μ 0 + μ 1 + 1), Polynomial.monomial j
       (((μ 0 + μ 1).choose j : ℂ) * constantCoeff ((pderiv 0)^[j] ((pderiv 1)^[μ 0 + μ 1 - j] F)))
     have hP : P = 0 := Polynomial.funext fun t => by

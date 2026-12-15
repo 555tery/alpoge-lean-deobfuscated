@@ -21,7 +21,8 @@ variable {V V' : Type} [Fintype V] [Fintype V']
 theorem halfSupport_eq_halfPerimeter (y : V → EuclideanPlane) : halfSupportIntegral y = halfSupportIntegral2 (Set.range y) := by
   simp only [halfSupportIntegral, halfSupportIntegral2, PlanarSupport.range_support_eq_iSup]
 
-theorem upper_add_lower_eq (y : V → EuclideanPlane) : upperHalfSupportIntegral y + lowerHalfSupportIntegral y = halfSupportIntegral y := by
+theorem upper_add_lower_eq (y : V → EuclideanPlane) : upperHalfSupportIntegral y + lowerHalfSupportIntegral y =
+    halfSupportIntegral y := by
   have hc := PlanarSupport.continuous_range_support y
   rw [halfSupport_eq_halfPerimeter, upperHalfSupportIntegral, lowerHalfSupportIntegral, halfSupportIntegral2, ← add_div,
     intervalIntegral.integral_add_adjacent_intervals (hc.intervalIntegrable _ _) (hc.intervalIntegrable _ _)]
@@ -58,7 +59,8 @@ private theorem halfPerimeter_pair (p q : EuclideanPlane) : halfSupportIntegral2
   simp only [halfSupportIntegral2, PlanarSupport.support_pair, PlanarSupport.integral_max_projection_full_period]
   ring
 
-theorem dist_le_halfPerimeter (hK : Bornology.IsBounded K) {p q : EuclideanPlane} (hp : p ∈ K) (hq : q ∈ K) : dist p q ≤ halfSupportIntegral2 K := by
+theorem dist_le_halfPerimeter (hK : Bornology.IsBounded K) {p q : EuclideanPlane} (hp : p ∈ K) (hq : q ∈ K) :
+    dist p q ≤ halfSupportIntegral2 K := by
   rw [← halfPerimeter_pair]
   refine halfPerimeter_mono ?_ hK
   rintro _ ⟨i, rfl⟩
@@ -73,7 +75,8 @@ theorem halfPerimeter_add (hK : Bornology.IsBounded K) (hK' : Bornology.IsBounde
     ((continuous_supportFun hK').intervalIntegrable _ _), add_div]
 
 open Pointwise in
-theorem halfPerimeter_smul (hK : Bornology.IsBounded K) {t : ℝ} (ht : 0 ≤ t) : halfSupportIntegral2 (t • K) = t * halfSupportIntegral2 K := by
+theorem halfPerimeter_smul (hK : Bornology.IsBounded K) {t : ℝ} (ht : 0 ≤ t) : halfSupportIntegral2 (t • K) =
+    t * halfSupportIntegral2 K := by
   have _ := hK
   simp only [halfSupportIntegral2, PlanarSupport.support_nonneg_smul K ht, intervalIntegral.integral_const_mul, mul_div_assoc]
 
@@ -84,7 +87,8 @@ theorem halfPerimeter_le_of_near (hK' : Bornology.IsBounded K') {δ : ℝ} (hδ 
   have hK : Bornology.IsBounded K := (hK'.cthickening (δ := δ)).subset fun p hp =>
     let ⟨q, hq, hpq⟩ := h p hp
     Metric.mem_cthickening_of_dist_le p q δ K' hq hpq
-  refine PlanarSupport.half_support_le_of_projection_error hK hK' 0 δ fun θ => PlanarSupport.support_le_of_projection_le hNonzero fun p hp => ?_
+  refine PlanarSupport.half_support_le_of_projection_error hK hK' 0 δ fun θ =>
+      PlanarSupport.support_le_of_projection_le hNonzero fun p hp => ?_
   obtain ⟨q, hq, hpq⟩ := h p hp
   rw [PlanarSupport.directional_projection_zero]
   linarith [PlanarSupport.projection_le_add_dist θ p q, PlanarSupport.projection_le_support hK' hq θ]
@@ -107,20 +111,25 @@ theorem exists_finite_approx2 (hK : Bornology.IsBounded K) (hNonzero : K.Nonempt
 
 end sets
 
-theorem halfSupport_nonneg (y : V → EuclideanPlane) : 0 ≤ halfSupportIntegral y := halfSupport_eq_halfPerimeter y ▸ halfPerimeter_nonneg (PlanarSupport.bounded_finite_range y)
+theorem halfSupport_nonneg (y : V → EuclideanPlane) : 0 ≤ halfSupportIntegral y :=
+    halfSupport_eq_halfPerimeter y ▸ halfPerimeter_nonneg (PlanarSupport.bounded_finite_range y)
 
 theorem halfSupport_mono_hull (y : V → EuclideanPlane) (y' : V' → EuclideanPlane) (h : ∀ v, y v ∈ convexHull ℝ (Set.range y')) :
     halfSupportIntegral y ≤ halfSupportIntegral y' := by
   rw [halfSupport_eq_halfPerimeter, halfSupport_eq_halfPerimeter, ← halfPerimeter_convexHull (PlanarSupport.bounded_finite_range y')]
   exact halfPerimeter_mono (Set.range_subset_iff.2 h) (isBounded_convexHull.2 (PlanarSupport.bounded_finite_range y'))
 
-theorem halfSupport_congr_range (y : V → EuclideanPlane) (y' : V' → EuclideanPlane) (h : Set.range y = Set.range y') : halfSupportIntegral y = halfSupportIntegral y' := by
+theorem halfSupport_congr_range (y : V → EuclideanPlane) (y' : V' → EuclideanPlane) (h : Set.range y =
+    Set.range y') : halfSupportIntegral y = halfSupportIntegral y' := by
   rw [halfSupport_eq_halfPerimeter, halfSupport_eq_halfPerimeter, h]
 
-theorem halfSupport_smul (y : V → EuclideanPlane) {t : ℝ} (ht : 0 ≤ t) : halfSupportIntegral (fun v => t • y v) = t * halfSupportIntegral y := by
-  rw [halfSupport_eq_halfPerimeter, halfSupport_eq_halfPerimeter, ← halfPerimeter_smul (PlanarSupport.bounded_finite_range y) ht, Set.smul_set_range]
+theorem halfSupport_smul (y : V → EuclideanPlane) {t : ℝ} (ht : 0 ≤ t) : halfSupportIntegral (fun v =>
+    t • y v) = t * halfSupportIntegral y := by
+  rw [halfSupport_eq_halfPerimeter, halfSupport_eq_halfPerimeter,
+      ← halfPerimeter_smul (PlanarSupport.bounded_finite_range y) ht, Set.smul_set_range]
 
-theorem halfSupport_translate (y : V → EuclideanPlane) (c : EuclideanPlane) : halfSupportIntegral (fun v => y v + c) = halfSupportIntegral y := by
+theorem halfSupport_translate (y : V → EuclideanPlane) (c : EuclideanPlane) : halfSupportIntegral (fun v =>
+    y v + c) = halfSupportIntegral y := by
   rcases isEmpty_or_nonempty V with hV | hV
   · exact halfSupport_congr_range _ _ (by rw [Set.range_eq_empty, Set.range_eq_empty])
   simp only [halfSupport_eq_halfPerimeter, halfSupportIntegral2, PlanarSupport.range_support_translate]
@@ -139,7 +148,8 @@ theorem halfSupport_le_of_close (y y' : V → EuclideanPlane) {δ : ℝ} (hδ : 
   rintro _ ⟨v, rfl⟩
   exact ⟨y' v, ⟨v, rfl⟩, h v⟩
 
-theorem halfSupport_pair (p q : EuclideanPlane) : halfSupportIntegral ![p, q] = dist p q := by rw [halfSupport_eq_halfPerimeter, halfPerimeter_pair]
+theorem halfSupport_pair (p q : EuclideanPlane) : halfSupportIntegral ![p, q] =
+    dist p q := by rw [halfSupport_eq_halfPerimeter, halfPerimeter_pair]
 
 theorem halfSupport_triple (p q r : EuclideanPlane) : halfSupportIntegral ![p, q, r] = (dist p q + dist q r + dist r p) / 2 := by
   have hint : ∀ d : EuclideanPlane, IntervalIntegrable (fun θ => |directionalProjection θ d|) MeasureTheory.volume 0 (0 + Real.pi) :=
@@ -147,7 +157,8 @@ theorem halfSupport_triple (p q r : EuclideanPlane) : halfSupportIntegral ![p, q
   have h := PlanarSupport.twice_half_support_eq_width_integral (PlanarSupport.bounded_finite_range ![p, q, r])
   simp only [PlanarSupport.triangle_width_eq_half_edge_sum] at h
   rw [intervalIntegral.integral_div, intervalIntegral.integral_add ((hint _).add (hint _)) (hint _),
-    intervalIntegral.integral_add (hint _) (hint _), PlanarSupport.integral_abs_projection_half_period, PlanarSupport.integral_abs_projection_half_period,
+    intervalIntegral.integral_add (hint _) (hint _), PlanarSupport.integral_abs_projection_half_period,
+        PlanarSupport.integral_abs_projection_half_period,
     PlanarSupport.integral_abs_projection_half_period] at h
   rw [halfSupport_eq_halfPerimeter, dist_eq_norm, dist_eq_norm, dist_eq_norm]
   linarith
@@ -162,12 +173,14 @@ theorem halfSupport_trapezoid {a a' c c' L : ℝ} (ha : a ≤ a') (hc : c ≤ c'
       ((a' - a) + (c' - c) + √(L ^ 2 + (a - c) ^ 2) + √(L ^ 2 + (a' - c') ^ 2)) / 2 := by
   have _ := hL
   have hπ := Real.pi_pos
-  have h := PlanarSupport.twice_half_support_split (PlanarSupport.bounded_finite_range ![!₂[a, 0], !₂[a', 0], !₂[c, L], !₂[c', L]]) (-(Real.pi / 2))
+  have h := PlanarSupport.twice_half_support_split (PlanarSupport.bounded_finite_range ![!₂[a, 0], !₂[a', 0],
+      !₂[c, L], !₂[c', L]]) (-(Real.pi / 2))
   rw [PlanarSupport.interval_integral_congr_on_Icc (by linarith) fun θ hθ => PlanarSupport.support_two_levels_cos_nonneg (L := L) ha hc
       (Real.cos_nonneg_of_mem_Icc ⟨hθ.1, by linarith [hθ.2]⟩),
     PlanarSupport.interval_integral_congr_on_Icc (by linarith) fun θ hθ => PlanarSupport.support_two_levels_cos_nonpos (L := L) ha hc
       (Real.cos_nonpos_of_pi_div_two_le_of_le (by linarith [hθ.1]) (by linarith [hθ.2])),
-    PlanarSupport.integral_max_projection_half_period, PlanarSupport.integral_max_projection_half_period, dist_plane_eq_sqrt, dist_plane_eq_sqrt, Real.sin_add_pi, Real.cos_add_pi] at h
+    PlanarSupport.integral_max_projection_half_period, PlanarSupport.integral_max_projection_half_period,
+        dist_plane_eq_sqrt, dist_plane_eq_sqrt, Real.sin_add_pi, Real.cos_add_pi] at h
   simp only [Real.sin_neg, Real.cos_neg, Real.sin_pi_div_two, Real.cos_pi_div_two, sub_zero,
     Matrix.cons_val_zero] at h
   rw [halfSupport_eq_halfPerimeter]
@@ -193,7 +206,8 @@ theorem sqrt_sq_add_bounds {L x : ℝ} (hL : 0 < L) :
   constructor <;> linarith
 
 theorem coord_le_upper (k : V → EuclideanPlane) (i : V) : k i 1 ≤ upperHalfSupportIntegral k := by
-  have h := PlanarSupport.interval_integral_mono_of_continuous Real.pi_pos.le (PlanarSupport.continuous_projection_angle (k i)) (PlanarSupport.continuous_range_support k)
+  have h := PlanarSupport.interval_integral_mono_of_continuous Real.pi_pos.le (PlanarSupport.continuous_projection_angle
+      (k i)) (PlanarSupport.continuous_range_support k)
     fun θ _ => PlanarSupport.projection_le_range_support k i θ
   rw [PlanarSupport.integral_projection_zero_pi] at h
   unfold upperHalfSupportIntegral
@@ -201,12 +215,14 @@ theorem coord_le_upper (k : V → EuclideanPlane) (i : V) : k i 1 ≤ upperHalfS
 
 theorem neg_coord_le_lower (k : V → EuclideanPlane) (i : V) : -k i 1 ≤ lowerHalfSupportIntegral k := by
   have h := PlanarSupport.interval_integral_mono_of_continuous (a := Real.pi) (b := 2 * Real.pi) (by linarith [Real.pi_pos])
-    (PlanarSupport.continuous_projection_angle (k i)) (PlanarSupport.continuous_range_support k) fun θ _ => PlanarSupport.projection_le_range_support k i θ
+    (PlanarSupport.continuous_projection_angle (k i)) (PlanarSupport.continuous_range_support k) fun θ _ =>
+        PlanarSupport.projection_le_range_support k i θ
   rw [PlanarSupport.integral_projection_pi_two_pi] at h
   unfold lowerHalfSupportIntegral
   linarith
 
-theorem upper_translate [Nonempty V] (k : V → EuclideanPlane) (c : EuclideanPlane) : upperHalfSupportIntegral (fun v => k v + c) = upperHalfSupportIntegral k + c 1 := by
+theorem upper_translate [Nonempty V] (k : V → EuclideanPlane) (c : EuclideanPlane) : upperHalfSupportIntegral (fun v =>
+    k v + c) = upperHalfSupportIntegral k + c 1 := by
   simp only [upperHalfSupportIntegral, PlanarSupport.range_support_translate]
   rw [intervalIntegral.integral_add ((PlanarSupport.continuous_range_support k).intervalIntegrable _ _)
     ((PlanarSupport.continuous_projection_angle c).intervalIntegrable _ _), PlanarSupport.integral_projection_zero_pi]
@@ -218,19 +234,23 @@ theorem halfSupport_add_base (k : V → EuclideanPlane) {a a' d : ℝ} (h : ∀ 
   have hπ := Real.pi_pos
   have haLe : a ≤ a' := (h ha.choose).1.trans (h ha.choose).2.1
   have hUpperIntegralEq : upperHalfSupportIntegral (Sum.elim k ![!₂[a, -d], !₂[a', -d]]) = upperHalfSupportIntegral k := by
-    rw [upperHalfSupportIntegral, upperHalfSupportIntegral, PlanarSupport.interval_integral_congr_on_Icc hπ.le fun θ hθ => PlanarSupport.support_add_base_sin_nonneg k (fun i => (h i).2.2) ha ha'
+    rw [upperHalfSupportIntegral, upperHalfSupportIntegral, PlanarSupport.interval_integral_congr_on_Icc hπ.le fun θ hθ =>
+        PlanarSupport.support_add_base_sin_nonneg k (fun i => (h i).2.2) ha ha'
       (Real.sin_nonneg_of_mem_Icc hθ)]
   have affine_height_le_projection_add_const : lowerHalfSupportIntegral (Sum.elim k ![!₂[a, -d], !₂[a', -d]]) = d + (a' - a) / 2 := by
     have hSinNonpos : ∀ θ ∈ Set.Icc Real.pi (Real.pi + Real.pi), Real.sin θ ≤ 0 := fun θ hθ => by
       have := Real.sin_nonneg_of_nonneg_of_le_pi (x := θ - Real.pi) (by linarith [hθ.1]) (by linarith [hθ.2])
       rwa [Real.sin_sub_pi, neg_nonneg] at this
-    rw [lowerHalfSupportIntegral, two_mul Real.pi, PlanarSupport.interval_integral_congr_on_Icc (by linarith) fun θ hθ => PlanarSupport.support_add_base_sin_nonpos k h (hSinNonpos θ hθ),
-      PlanarSupport.integral_max_projection_half_period, dist_plane_eq_sqrt, sub_self, zero_pow two_ne_zero, zero_add, Real.sqrt_sq_eq_abs,
+    rw [lowerHalfSupportIntegral, two_mul Real.pi, PlanarSupport.interval_integral_congr_on_Icc (by linarith) fun θ hθ =>
+        PlanarSupport.support_add_base_sin_nonpos k h (hSinNonpos θ hθ),
+      PlanarSupport.integral_max_projection_half_period, dist_plane_eq_sqrt, sub_self, zero_pow two_ne_zero,
+          zero_add, Real.sqrt_sq_eq_abs,
       abs_of_nonpos (sub_nonpos.2 haLe)]
     simp; ring
   rw [← upper_add_lower_eq, hUpperIntegralEq, affine_height_le_projection_add_const, add_assoc]
 
-theorem halfSupport_lift_lower_bound (base : V → EuclideanPlane) (k : V' → EuclideanPlane) {ϖ Y H δ : ℝ} (hH : 0 < H) (hϖ : 0 ≤ ϖ) (hY : 0 ≤ Y)
+theorem halfSupport_lift_lower_bound (base : V → EuclideanPlane) (k : V' → EuclideanPlane) {ϖ Y H δ : ℝ} (hH :
+    0 < H) (hϖ : 0 ≤ ϖ) (hY : 0 ≤ Y)
     (hb : ∀ v, base v 1 = 0 ∧ -ϖ ≤ base v 0 ∧ base v 0 ≤ Y) (h0 : ∃ i, k i = 0)
     (hk : ∀ i, k i 0 ≤ 0 ∧ ‖k i‖ ≤ δ) :
     halfSupportIntegral (fun o : Option V => o.elim !₂[0, H] base) + upperHalfSupportIntegral k - δ * (Y / H) ^ 2 - δ * (ϖ / H) ≤
@@ -257,18 +277,23 @@ theorem halfSupport_lift_lower_bound (base : V → EuclideanPlane) (k : V' → E
   have hNegScaled := PlanarSupport.const_mul_length_le_integral (c := -(δ * (Y / H))) hPhiNonneg hcf fun θ hθ => by
     linarith [hmono θ, PlanarSupport.range_support_le_small_angle hk hθ.1 (hθ.2.trans hφ1) (hθ.2.trans hφ2)]
   have hAngle := PlanarSupport.const_mul_length_le_integral (a := φ) (b := Real.pi - ψ) (c := 0) (by linarith) hcf fun θ hθ => by
-    linarith [PlanarSupport.support_add_le_translated_union base k !₂[0, H] fun v => PlanarSupport.base_projection_le_apex hH hϖ hY (hb v) hθ.1 hθ.2]
+    linarith [PlanarSupport.support_add_le_translated_union base k !₂[0, H] fun v =>
+        PlanarSupport.base_projection_le_apex hH hϖ hY (hb v) hθ.1 hθ.2]
   have hNegDelta := PlanarSupport.const_mul_length_le_integral (a := Real.pi - ψ) (b := Real.pi) (c := -δ) (by linarith) hcf fun θ _ => by
     linarith [hmono θ, PlanarSupport.range_support_le_norm_bound (fun i => (hk i).2) θ]
-  have hsum : ∫ θ in (0 : ℝ)..Real.pi, f θ = 2 * (upperHalfSupportIntegral B - upperHalfSupportIntegral A - upperHalfSupportIntegral k) := by
-    rw [intervalIntegral.integral_sub ((hSupportBCont.fun_sub hSupportACont).intervalIntegrable _ _) (hSupportKCont.intervalIntegrable _ _),
-      intervalIntegral.integral_sub (hSupportBCont.intervalIntegrable _ _) (hSupportACont.intervalIntegrable _ _), upperHalfSupportIntegral, upperHalfSupportIntegral, upperHalfSupportIntegral]
+  have hsum : ∫ θ in (0 : ℝ)..Real.pi, f θ = 2 * (upperHalfSupportIntegral B - upperHalfSupportIntegral A -
+      upperHalfSupportIntegral k) := by
+    rw [intervalIntegral.integral_sub ((hSupportBCont.fun_sub hSupportACont).intervalIntegrable _ _)
+        (hSupportKCont.intervalIntegrable _ _),
+      intervalIntegral.integral_sub (hSupportBCont.intervalIntegrable _ _) (hSupportACont.intervalIntegrable _ _),
+          upperHalfSupportIntegral, upperHalfSupportIntegral, upperHalfSupportIntegral]
     ring
   rw [← intervalIntegral.integral_add_adjacent_intervals (hcf.intervalIntegrable 0 φ) (hcf.intervalIntegrable _ _),
     ← intervalIntegral.integral_add_adjacent_intervals (hcf.intervalIntegrable φ (Real.pi - ψ))
       (hcf.intervalIntegrable _ _)] at hsum
   have affine_height_le_projection_add_const : lowerHalfSupportIntegral A ≤ lowerHalfSupportIntegral B :=
-    div_le_div_of_nonneg_right (PlanarSupport.interval_integral_mono_of_continuous (by linarith) hSupportACont hSupportBCont fun θ _ => hmono θ) zero_le_two
+    div_le_div_of_nonneg_right (PlanarSupport.interval_integral_mono_of_continuous (by linarith) hSupportACont
+        hSupportBCont fun θ _ => hmono θ) zero_le_two
   have e1 : φ * (δ * (Y / H)) ≤ Y / H * (δ * (Y / H)) :=
     mul_le_mul_of_nonneg_right hφ1 (mul_nonneg hδ (hPhiNonneg.trans hφ1))
   have e2 : ψ * δ ≤ ϖ / H * δ := mul_le_mul_of_nonneg_right hPsiLeRatio hδ
@@ -287,9 +312,11 @@ theorem halfSupport_option_sub (y : V → EuclideanPlane) {u v : V} {H : ℝ} (h
   conv_rhs => enter [2]; rw [← hVerticalLength]
   simp only [halfSupport_eq_halfPerimeter]
   exact le_antisymm
-    (PlanarSupport.half_support_sub_le_of_support_sub_le (PlanarSupport.bounded_finite_range _) (PlanarSupport.bounded_finite_range _) (PlanarSupport.bounded_finite_range _)
+    (PlanarSupport.half_support_sub_le_of_support_sub_le (PlanarSupport.bounded_finite_range _)
+        (PlanarSupport.bounded_finite_range _) (PlanarSupport.bounded_finite_range _)
       (PlanarSupport.bounded_finite_range _) fun θ => (h θ).le)
-    (PlanarSupport.half_support_sub_le_of_support_sub_le (PlanarSupport.bounded_finite_range _) (PlanarSupport.bounded_finite_range _) (PlanarSupport.bounded_finite_range _)
+    (PlanarSupport.half_support_sub_le_of_support_sub_le (PlanarSupport.bounded_finite_range _)
+        (PlanarSupport.bounded_finite_range _) (PlanarSupport.bounded_finite_range _)
       (PlanarSupport.bounded_finite_range _) fun θ => (h θ).ge)
 
 theorem exists_flat_restriction (F : Flat) (h : F.PositivelyHomogeneous) : ∃ G : Flat, G.PositivelyHomogeneous ∧

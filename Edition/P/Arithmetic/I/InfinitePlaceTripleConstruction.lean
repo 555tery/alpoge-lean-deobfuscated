@@ -80,9 +80,9 @@ private theorem exists_multiple_in_place_intervals (hB : fractionalIdealPlaceBou
     ∃ u : 𝓞 F, c ∣ u ∧ u ≠ 0 ∧ ∀ v : InfinitePlace F, T v / 3 ≤ v (u : F) ∧ v (u : F) ≤ T v := by
   have hμ : 0 < idealApproximationConstant F := by linarith [(ArithmeticCore.NumberFields.CoordDual.Data2.number_field_constant_bounds F).2.1]
   have h3μ : (0 : ℝ) < 3 * idealApproximationConstant F := by positivity
-  set N : InfinitePlace F → ℝ := fun v => T v / (3 * idealApproximationConstant F) with hNSpec
+  set N : InfinitePlace F → ℝ := fun v => T v / (3 * idealApproximationConstant F) with hConstDef7
   have hN : ∀ v, 0 < N v := fun v => div_pos (hT v) h3μ
-  have hMult : (∑ w : InfinitePlace F, (w.mult : ℝ)) = finrank ℚ F := by
+  have hSumMult5 : (∑ w : InfinitePlace F, (w.mult : ℝ)) = finrank ℚ F := by
     exact_mod_cast InfinitePlace.sum_mult_eq
   have hI : Ideal.span {c} ≠ ⊥ := by rwa [Ne, Ideal.span_singleton_eq_bot]
   have hnorm : ((Ideal.absNorm (Ideal.span {c}) : ℕ) : ℝ) = Real.exp (finrank ℚ F * logNorm2 c) := by
@@ -96,7 +96,7 @@ private theorem exists_multiple_in_place_intervals (hB : fractionalIdealPlaceBou
       rw [Real.exp_nat_mul, Real.exp_log (hN w)]
     have h2 : ∑ w, (w.mult : ℝ) * Real.log (N w) =
         ∑ w, (w.mult : ℝ) * Real.log (T w) - finrank ℚ F * Real.log (3 * idealApproximationConstant F) := by
-      simp only [hNSpec, Real.log_div (hT _).ne' h3μ.ne', mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hMult]
+      simp only [hConstDef7, Real.log_div (hT _).ne' h3μ.ne', mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hSumMult5]
     rw [hnorm, h1, h2]
     exact Real.exp_le_exp.2 (by linarith)
   obtain ⟨u, hu, hw⟩ := hB F ((Ideal.span {c} : Ideal (𝓞 F)) : FractionalIdeal (𝓞 F)⁰ F) N
@@ -106,8 +106,8 @@ private theorem exists_multiple_in_place_intervals (hB : fractionalIdealPlaceBou
   have hb : ∀ v : InfinitePlace F, T v / 3 ≤ v (y : F) ∧ v (y : F) ≤ T v := by
     intro v
     have hWitness := hw v
-    have e1 : idealApproximationConstant F * N v = T v / 3 := by simp only [hNSpec]; field_simp
-    have e2 : 3 * idealApproximationConstant F * N v = T v := by simp only [hNSpec]; field_simp
+    have e1 : idealApproximationConstant F * N v = T v / 3 := by simp only [hConstDef7]; field_simp
+    have e2 : 3 * idealApproximationConstant F * N v = T v := by simp only [hConstDef7]; field_simp
     exact ⟨e1 ▸ hWitness.1, e2 ▸ hWitness.2⟩
   refine ⟨y, Ideal.mem_span_singleton.1 hy, ?_, hb⟩
   rintro rfl
@@ -137,7 +137,7 @@ theorem infinite_place_triple_reduction : InfinitePlaceTripleReduction := by
   have hL : ∀ v : InfinitePlace F, Real.log (v ((joinedRays j a b : 𝓞 F) : F)) ≤ θ := fun v =>
     (Real.log_le_iff_le_exp (infinite_place_pos_of_ne_zero2 hl v)).2 (place_le_exp_of_log_house_le (hll j) v)
   have hListSum := sum_mult_mul_log_infinite_place_nonneg hl
-  have hMult : (∑ w : InfinitePlace F, (w.mult : ℝ)) = finrank ℚ F := by
+  have hSumMult5 : (∑ w : InfinitePlace F, (w.mult : ℝ)) = finrank ℚ F := by
     exact_mod_cast InfinitePlace.sum_mult_eq
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
   have hDeltaAux5 := ArithmeticCore.NumberFields.CoordDual.Data2.log_norm_properties F Δ Δ hΔ hΔ
@@ -154,7 +154,7 @@ theorem infinite_place_triple_reduction : InfinitePlaceTripleReduction := by
     have e : ∀ v : InfinitePlace F, (v.mult : ℝ) * s v =
         ((v.mult : ℝ) * (((r : ℝ) - 1) * θ) + (v.mult : ℝ) * Real.log (v ((joinedRays j a b : 𝓞 F) : F))) / r :=
       fun v => by simp only [hs]; ring
-    rw [Finset.sum_congr rfl fun v _ => e v, ← Finset.sum_div, Finset.sum_add_distrib, ← Finset.sum_mul, hMult,
+    rw [Finset.sum_congr rfl fun v _ => e v, ← Finset.sum_div, Finset.sum_add_distrib, ← Finset.sum_mul, hSumMult5,
       le_div_iff₀ (by linarith)]
     have hX : Real.log (3 * idealApproximationConstant F) + logNorm2 Δ ≤ θ / 32 := by linarith [hDeltaAux5.2.1]
     have h1 : (Real.log (3 * idealApproximationConstant F) + logNorm2 Δ) * r ≤ ((r : ℝ) - 1) * θ := by
@@ -169,7 +169,7 @@ theorem infinite_place_triple_reduction : InfinitePlaceTripleReduction := by
   have hNGrowthBound := ArithmeticCore.NumberFields.CoordDual.Data2.log_norm_properties F Y Y hYNonneg hYNonneg
   obtain ⟨n, hComparison5, hnNonneg, hnb⟩ := exists_multiple_in_place_intervals hB hc0
     (fun _ => Real.exp (((r : ℝ) + 1) * θ - r * Real.log 3)) (fun _ => Real.exp_pos _) (by
-      simp only [Real.log_exp, ← Finset.sum_mul, hMult]
+      simp only [Real.log_exp, ← Finset.sum_mul, hSumMult5]
       rw [hNY.2.2.1, hNGrowthBound.2.2.2.1 r]
       have h2 : (r : ℝ) * Real.log 3 ≤ r * 2 :=
         mul_le_mul_of_nonneg_left (by linarith) (by linarith)

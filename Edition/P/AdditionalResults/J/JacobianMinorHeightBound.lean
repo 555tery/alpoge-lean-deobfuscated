@@ -9,7 +9,7 @@ public import P.AdditionalResults.E.EffectiveWeightedTangentHeightBounds
 
 @[expose] public section
 
-namespace WeightedHeightBounds
+namespace HeightFunctions
 
 open NumberField Height MvPolynomial Module
 
@@ -26,4 +26,4 @@ def MatrixHeightBound (d : ℕ) (e C : ℕ → ℕ) : Prop :=
 
 def MatrixHeightBoundExists : Prop := ∀ d, ∃ e C, MatrixHeightBound d e C
 
-end WeightedHeightBounds
+end HeightFunctions

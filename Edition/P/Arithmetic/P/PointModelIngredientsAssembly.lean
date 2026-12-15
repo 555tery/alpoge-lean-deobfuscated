@@ -28,7 +28,8 @@ theorem point_model_ingredients_of_growth_properties (additionLawsExistIff : Gro
   inverse := bounded_inverse_at_root_after_forward_step
   parameters := parameter_relation_from_kernel
   factor := divisor_height_bound
-  generator := effective_monic_relation2 linear_form_relation_of_system_elimination linear_form_derivative_recovery exists_minimal_relation_divisor
+  generator := effective_monic_relation2 linear_form_relation_of_system_elimination linear_form_derivative_recovery
+      exists_minimal_relation_divisor
   model := ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds.point_model_from_relative_height_bounds
 
 end ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds

@@ -147,10 +147,10 @@ variable {s : WeightedBasisSetup} {k : Type} [Field k] [IsAlgClosed k] {b : Char
 private theorem exists_common_coordinate_scale (A : s.σ.Γ) : ∃ lam : C.K, lam ≠ 0 ∧ ∀ c j,
     aevalAeval (b.chartX2 C A) (b.chartY2 C A) (b.chartNumerator A (s.σ.s c j)) = b.chartTriple2 C c j * lam := by
   have hpc := C.realizes_atlas_of_plane_model.toIsPlaneAtlas.to_chart_system
-  have hD : derivWithRespectTo k C.ξ (b.chartX2 C A) ≠ 0 := (separating_iff_deriv_ne_zero (b.base_parameter_separating C)).1 (hpc.is_separating_parameter2 A)
+  have hD : derivativeWrt k C.ξ (b.chartX2 C A) ≠ 0 := (isSeparating_iff_derivative_ne_zero (b.base_parameter_separating C)).1 (hpc.is_separating_parameter2 A)
   have hg := b.chart_derivative_ne_zero C A
   refine ⟨aevalAeval (b.chartX2 C A) (b.chartY2 C A) (derivative (b.equation2 A)) ^ (4 * s.σ.chartDegree2) /
-    derivWithRespectTo k C.ξ (b.chartX2 C A) ^ 4, div_ne_zero (pow_ne_zero _ hg) (pow_ne_zero _ hD), fun c j => ?_⟩
+    derivativeWrt k C.ξ (b.chartX2 C A) ^ 4, div_ne_zero (pow_ne_zero _ hg) (pow_ne_zero _ hD), fun c j => ?_⟩
   have hWitness := C.realizes_atlas_of_plane_model.value A (s.σ.s c j)
   simp only [RectangleRepresentation.sectionValue3, s.σ.sectionWeight] at hWitness
   have e : b.chartTriple2 C c j = s.σ.chartSectionEval C.ξ C.υ (RectangleRepresentation.equation2 b.core) (RectangleRepresentation.baseNumerator b.core) A 4
@@ -231,7 +231,7 @@ theorem RationalEquationData.Valid2.good_reduction_second_of_first_fails (he : 0
   · have hreg : ∀ p : k[X], Q.1 (aeval (b.chartX2 C A) p) ≤ 1 := fun p => by
       simpa only [aevalAeval_C] using valuation_aevalAeval_le_one Q hx hx (Polynomial.C p)
     have hnx : Q.1 (aeval (b.chartX2 C A) P.n) < 1 := lt_of_le_of_ne (hreg _) fun e => hQ ⟨hx, e⟩
-    obtain ⟨r, hr⟩ := h.hBezout4
+    obtain ⟨r, hr⟩ := h.hCoeffDvd2
     have e1 := congrArg (aeval (b.chartX2 C A)) hr
     rw [map_sub, map_one, map_mul, map_mul, map_pow] at e1
     have hv1 : Q.1 (1 - aeval (b.chartX2 C A) P.a * aeval (b.chartX2 C A) P.n) = 1 :=
@@ -268,7 +268,7 @@ theorem RationalEquationData.Valid2.good_reduction_second_of_first_fails (he : 0
       rw [← pow_mul, Nat.mul_comm s.σ.chartDegree2]
       exact valuation_normalized_aeval_le_one Q hx1 (h.coeffDegreeBound j)
     have hl : P.lcInv * (P.χ.coeff 0).coeff (s.σ.chartDegree2 * s.σ.chartDegree2) = 1 := by
-      have h2 := h.resultantDet.1
+      have h2 := h.chartCoeff2.1
       rwa [RationalEquationData.normalizedConstantCoeff, coeff_C_mul] at h2
     have h0 : Q.1 (aeval (b.chartX2 C A) (P.χ.coeff 0) /
         (b.chartX2 C A ^ s.σ.chartDegree2) ^ (s.σ.chartDegree2 - 0)) = 1 := by

@@ -8,7 +8,7 @@ import P.Arithmetic.C.CoordinateApproximationTowerCutoff
 import P.PrimeSelection.I.IntermediateScaleAndCutoffBoundsPart2
 
 namespace ArithmeticCore.NumberFields.ExplicitAbc
-open E E.TowerArith HeightElimination SquarefreeHomogeneousForm SquarefreeHomogeneousForm.LocalCertificateExistence NumberField
+open E E.TowerArith HeightElimination Gadget Gadget.LocalCertificateExistence NumberField
 open StatementData (expTower)
 
 open HasUniformCoordinateApproximation (below_absorb_offset imported_below_of_le_two_pow_of_le)
@@ -121,13 +121,13 @@ theorem abc_exponent_le_pow (t : ℕ) : abcExponent t ≤ 2 ^ (2 ^ 13 * (t + 2))
   le_trans (abc_parameter_bounds rfl).1 (Nat.pow_le_pow_right two_pos (by omega))
 
 theorem abc_constant_le_tower (t : ℕ) : ternaryBound t ≤ expTower 2 (2 ^ 16 * (t + 2)) :=
-  le_trans (abc_parameter_bounds rfl).2 (tower_mono_input 2 (by omega))
+  le_trans (abc_parameter_bounds rfl).2 (tower_mono10 2 (by omega))
 
 theorem abc_discr_factor_le_tower (t : ℕ) : auxiliaryBound5 t ≤ expTower 2 (2 ^ 16 * (t + 2)) := by
   obtain ⟨E, C⟩ := abc_parameter_bounds (t := t) rfl
   have E' : ImportedBelow 0 (36 * (1488 * (t + 2)) + 784) 0 (abcExponent t).factorial := below_absorb_offset
     ((imported_below_pow_of_le_two_pow (imported_below_of_le_two_pow_of_le E le_rfl) E).of_le2 (Nat.factorial_le_pow _)) (by omega)
-  exact le_trans ((((tower_bound_of_le_two_pow_twenty (by omega) 9).mul C).mul E').mono (c' := 20) (by decide)) (tower_mono_input 2 (by omega))
+  exact le_trans ((((tower_bound_of_le_two_pow_twenty (by omega) 9).mul C).mul E').mono (c' := 20) (by decide)) (tower_mono10 2 (by omega))
 
 theorem explicit_abc_of_slope (slope : LatticeRealizationOfStageHypotheses) (t : ℕ) :
     heightRadicalBound (1 / (t + 1)) (2 ^ (2 ^ 13 * (t + 2))) (expTower 2 (2 ^ 16 * (t + 2))) := by

@@ -28,7 +28,8 @@ theorem translated_weight_above_mono {dep : ι → ℕ} {y : CoordinateFamily p 
 
 theorem translatedWeightAbove_congr [CharP K p] {dep : ι → ℕ} {y y' : ι → ℤ} {T : Finset ι} {θ : ℝ}
     (h : ∀ l ∈ T, y l ≡ y' l [ZMOD (p : ℤ) ^ dep l]) :
-    translatedWeightAbove dep K (integerWittPoint p K y) (indicatorWeight2 T) θ = translatedWeightAbove dep K (integerWittPoint p K y') (indicatorWeight2 T) θ := by
+    translatedWeightAbove dep K (integerWittPoint p K y) (indicatorWeight2 T) θ = translatedWeightAbove dep K
+        (integerWittPoint p K y') (indicatorWeight2 T) θ := by
   refine vanishing_eq_of_truncate_eq fun l hl => truncate_integer_family_of_mod_eq ?_
   have hT : l ∈ T := by
     by_contra h'

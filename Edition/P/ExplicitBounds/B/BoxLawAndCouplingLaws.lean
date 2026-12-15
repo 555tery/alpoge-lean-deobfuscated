@@ -42,7 +42,8 @@ def CoupledTrans : Prop := ∀ {σ : Type} [Fintype σ] (Z Z' Z'' : σ → IntRa
   FamilyDisagreementBound Z Z' π → FamilyDisagreementBound Z' Z'' π' → FamilyDisagreementBound Z Z'' (π + π')
 
 def ModApproxMono : Prop := ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (q : ℕ) [NeZero q]
-  (Z : σ → IntRandomVariable) (E : σ → SampleDomain → ZMod q) (p p' : ℝ), NondegenerateModApprox q Z E p → p ≤ p' → NondegenerateModApprox q Z E p'
+  (Z : σ → IntRandomVariable) (E : σ → SampleDomain → ZMod q) (p p' : ℝ), NondegenerateModApprox q Z E p →
+      p ≤ p' → NondegenerateModApprox q Z E p'
 
 def CoupledRename : Prop := ∀ {σ : Type} [Fintype σ] (Z Z' : σ → IntRandomVariable) (π : ℝ)
   (g : finiteRenamingGroup), (∀ α, Loc (Z α)) → (∀ α, Loc (Z' α)) → FamilyDisagreementBound Z Z' π →

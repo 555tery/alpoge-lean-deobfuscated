@@ -30,7 +30,8 @@ private theorem partial_sum_val_le_of_exp_bound (hG : F.g y ≤ G) (hGPos3 : 0 <
   rw [← Real.exp_add, ← add_div, Real.exp_le_exp]
   exact div_le_div_of_nonneg_right (by linarith [hs j hj]) hGPos3.le
 
-theorem PadicDecompBound.eventually_exists_integral_approx (hG : F.g y ≤ G) (hGPos3 : 0 < G) (h : PadicDecompBound F ℓ G y S r) (hS : Integral S) (B : ℝ) :
+theorem PadicDecompBound.eventually_exists_integral_approx (hG : F.g y ≤ G) (hGPos3 : 0 < G) (h :
+    PadicDecompBound F ℓ G y S r) (hS : Integral S) (B : ℝ) :
     ∃ (b : ℕ) (U : (∀ v, X v) → ℚ), Integral U ∧ (∀ x, ∃ k : ℤ, S x - U x = ℓ ^ b * k) ∧ B ≤ b ∧
       (U ≠ 0 → F.val (mkLabeled U y) ≤ r + B) := by
   classical
@@ -47,7 +48,8 @@ theorem PadicDecompBound.eventually_exists_integral_approx (hG : F.g y ≤ G) (h
     rw [show R = S - E by rw [hsplit, add_sub_cancel_left]]
     exact (PadicTensorBound.of_integral2 hS).sub2 (hE.mono (Int.natCast_nonneg _))
   obtain ⟨M, hM, hMultipleSpec⟩ := hR.exists_integral_scaling ⌈B⌉₊
-  refine ⟨⌈B⌉₊, (M : ℚ) • R, hM, PadicTensorBound.exists_prime_pow_mul_of_integral (S := S - (M : ℚ) • R) ?_ fun x => ?_, Nat.le_ceil B, fun hU => ?_⟩
+  refine ⟨⌈B⌉₊, (M : ℚ) • R, hM, PadicTensorBound.exists_prime_pow_mul_of_integral (S := S - (M : ℚ) • R) ?_ fun x =>
+      ?_, Nat.le_ceil B, fun hU => ?_⟩
   · rw [hsplit, add_sub_assoc]
     exact hE.add hMultipleSpec
   · obtain ⟨a, ha⟩ := hS x

@@ -102,7 +102,8 @@ def LogHeightBudgetInequality : Prop :=
     d * Real.log (7 * p ^ 10 * (14 * T ^ 2) ^ T) + torsionHeightBound d h p / 10 * (T + 3) ≤ torsionHeightBound d h p ^ 2 * T / 10
 
 def LowerBoundAssemblyStep : Prop :=
-  WeierstrassDerivativePolynomials → PeriodAndPolynomialValueBounds → DerivativeAsPolynomialValue → DerivPolynomialDegreeLengthBound → DerivValueInField →
+  WeierstrassDerivativePolynomials → PeriodAndPolynomialValueBounds → DerivativeAsPolynomialValue →
+      DerivPolynomialDegreeLengthBound → DerivValueInField →
     LogHeightBudgetInequality → AuxiliaryDerivativeLowerBound
 
 end ArithmeticResults.EllipticTorsionTheory.AuxiliaryLowerBoundProof

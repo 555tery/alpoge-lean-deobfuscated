@@ -17,13 +17,13 @@ open coordinateData.V FunctionFields IntermediateField Module Polynomial
 
 namespace FrobeniusPointReduction
 
-variable {k L hFirstCoord2 ExtendedLabel : Type} [Field k] [Field L] [Algebra k L] [Field hFirstCoord2] [Field ExtendedLabel] [Algebra hFirstCoord2 ExtendedLabel]
-  {R : FrobeniusPointReduction k L hFirstCoord2 ExtendedLabel}
-variable [IsAlgClosed k] [hasGraphSizeBound k L] [IsAlgClosed hFirstCoord2] [hasGraphSizeBound hFirstCoord2 ExtendedLabel]
+variable {k L residueField6 boundedField : Type} [Field k] [Field L] [Algebra k L] [Field residueField6] [Field boundedField] [Algebra residueField6 boundedField]
+  {R : FrobeniusPointReduction k L residueField6 boundedField}
+variable [IsAlgClosed k] [hasGraphSizeBound k L] [IsAlgClosed residueField6] [hasGraphSizeBound residueField6 boundedField]
 
-variable {sp : Place2 k L → Place2 hFirstCoord2 ExtendedLabel}
+variable {sp : Place2 k L → Place2 residueField6 boundedField}
 
-omit [IsAlgClosed k] [hasGraphSizeBound k L] [IsAlgClosed hFirstCoord2] [hasGraphSizeBound hFirstCoord2 ExtendedLabel] in
+omit [IsAlgClosed k] [hasGraphSizeBound k L] [IsAlgClosed residueField6] [hasGraphSizeBound residueField6 boundedField] in
 private theorem prod_exp_eq_exp_sum {ι : Type} (s : Finset ι) (x : ι → ℤ) :
     ∏ i ∈ s, WithZero.exp (x i) = WithZero.exp (∑ i ∈ s, x i) := by
   classical
@@ -31,20 +31,20 @@ private theorem prod_exp_eq_exp_sum {ι : Type} (s : Finset ι) (x : ι → ℤ)
   | empty => simp
   | insert i s hi ih => rw [Finset.prod_insert hi, Finset.sum_insert hi, ih, WithZero.exp_add]
 
-omit [IsAlgClosed k] [hasGraphSizeBound k L] [IsAlgClosed hFirstCoord2] [hasGraphSizeBound hFirstCoord2 ExtendedLabel] in
+omit [IsAlgClosed k] [hasGraphSizeBound k L] [IsAlgClosed residueField6] [hasGraphSizeBound residueField6 boundedField] in
 private theorem valuation_pow_le_exp_neg {P : Place2 k L} {a : L} (ha : P.1 a < 1) (n : ℕ) :
     P.1 (a ^ n) ≤ WithZero.exp (-(n : ℤ)) := by
   rw [map_pow, show -(n : ℤ) = n • (-1 : ℤ) by simp, WithZero.exp_nsmul]
   exact pow_le_pow_left₀ zero_le (DivisorTheory.lt_one_iff_le_exp_neg_one.1 ha) n
 
-omit [IsAlgClosed k] [hasGraphSizeBound k L] [IsAlgClosed hFirstCoord2] [hasGraphSizeBound hFirstCoord2 ExtendedLabel] in
-private theorem map_domain_apply_eq_fiber_sum (D : Divisor3 k L) (Q : Place2 hFirstCoord2 ExtendedLabel) [DecidableEq (Place2 hFirstCoord2 ExtendedLabel)] :
+omit [IsAlgClosed k] [hasGraphSizeBound k L] [IsAlgClosed residueField6] [hasGraphSizeBound residueField6 boundedField] in
+private theorem map_domain_apply_eq_fiber_sum (D : Divisor3 k L) (Q : Place2 residueField6 boundedField) [DecidableEq (Place2 residueField6 boundedField)] :
     D.mapDomain sp Q = ∑ P ∈ D.support, if sp P = Q then D P else 0 := by
   simp [Finsupp.mapDomain, Finsupp.single_apply, Finsupp.sum]
 
-theorem reduction_mem_stage_of_effective (hg : genus2 k L = genus2 hFirstCoord2 ExtendedLabel) (homogeneous_eq_span_variable_pow : ∀ Q : Place2 hFirstCoord2 ExtendedLabel, ∃ t : L,
-      R.IsGoodReductionParameter t ∧ Q.1 (R.localBallFamily t) ≤ 1 ∧ ∀ P, R.IsCompatiblePointReduction t P Q → sp P = Q)
-    {D : Divisor3 k L} (hD : 0 ≤ D) {f : L} (hf : f ∈ combinedStageValue D) : R.localBallFamily f ∈ combinedStageValue (D.mapDomain sp) := by
+theorem reduction_mem_stage_of_effective (hg : genus2 k L = genus2 residueField6 boundedField) (homogeneous_eq_span_variable_pow : ∀ Q : Place2 residueField6 boundedField, ∃ t : L,
+      R.IsGoodReductionParameter t ∧ Q.1 (R.residueMap8 t) ≤ 1 ∧ ∀ P, R.IsCompatiblePointReduction t P Q → sp P = Q)
+    {D : Divisor3 k L} (hD : 0 ≤ D) {f : L} (hf : f ∈ combinedStageValue D) : R.residueMap8 f ∈ combinedStageValue (D.mapDomain sp) := by
   classical
   by_cases hResult3 : f ∈ R.W
   swap
@@ -53,8 +53,8 @@ theorem reduction_mem_stage_of_effective (hg : genus2 k L = genus2 hFirstCoord2 
   refine mem_riemann_roch_iff_valuation_le.2 fun Q => ?_
   obtain ⟨t, ht, hQ, hApproxDist⟩ := homogeneous_eq_span_variable_pow Q
   set S := D.support.filter fun P => P.1 t ≤ 1 with hS
-  have hloc : ∀ P ∈ S, ∃ a ∈ affineRegularRing k t, a ∈ R.W ∧ P.1 a < 1 ∧ R.localBallFamily a ≠ 0 ∧
-      Q.ord2 (R.localBallFamily a) = if R.IsCompatiblePointReduction t P Q then 1 else 0 := fun P hP =>
+  have hloc : ∀ P ∈ S, ∃ a ∈ affineRegularRing k t, a ∈ R.W ∧ P.1 a < 1 ∧ R.residueMap8 a ≠ 0 ∧
+      Q.ord2 (R.residueMap8 a) = if R.IsCompatiblePointReduction t P Q then 1 else 0 := fun P hP =>
     ht.exists_regular_order_indicator hg (Finset.mem_filter.1 hP).2 hQ
   choose! a hAbsLe haCondition haAux4 ha0 hQEstimate using hloc
   have hEstimate20 : ∀ P, ((D P).toNat : ℤ) = D P := fun P => Int.toNat_of_nonneg (hD P)
@@ -83,7 +83,7 @@ theorem reduction_mem_stage_of_effective (hg : genus2 k L = genus2 hFirstCoord2 
   have hDivCancel := mem_affine_regular_ring.1 (ht.reduce_mem_integral_closure hgA) Q hQ
   rw [reduce_mul3 hResult3 (prod_mem hpW), reduce_prod hpW, map_mul, map_prod] at hDivCancel
   let c : Place2 k L → ℤ := fun P => if R.IsCompatiblePointReduction t P Q then D P else 0
-  have hfac : ∀ P ∈ S, Q.1 (R.localBallFamily (a P ^ (D P).toNat)) = WithZero.exp (-c P) := by
+  have hfac : ∀ P ∈ S, Q.1 (R.residueMap8 (a P ^ (D P).toNat)) = WithZero.exp (-c P) := by
     intro P hP
     rw [reduce_pow2, map_pow, Q.v_eq_sum_V (ha0 P hP), hQEstimate P hP, ← WithZero.exp_nsmul]
     congr 1
@@ -105,14 +105,14 @@ theorem reduction_mem_stage_of_effective (hg : genus2 k L = genus2 hFirstCoord2 
             split_ifs
             · exact hD P
             · exact le_rfl
-  calc Q.1 (R.localBallFamily f)
-      = Q.1 (R.localBallFamily f) * WithZero.exp (-∑ P ∈ S, c P) * WithZero.exp (∑ P ∈ S, c P) := by
+  calc Q.1 (R.residueMap8 f)
+      = Q.1 (R.residueMap8 f) * WithZero.exp (-∑ P ∈ S, c P) * WithZero.exp (∑ P ∈ S, c P) := by
         rw [mul_assoc, ← WithZero.exp_add, neg_add_cancel, WithZero.exp_zero, mul_one]
     _ ≤ 1 * WithZero.exp (∑ P ∈ S, c P) := mul_le_mul' hDivCancel le_rfl
     _ ≤ WithZero.exp (D.mapDomain sp Q) := by rw [one_mul]; exact WithZero.exp_le_exp.2 hc
 
 theorem IsGoodReduction.preserves_stage_values_of_effective (h : R.IsGoodReduction)
-    (homogeneous_eq_span_variable_pow : ∀ D : Divisor3 k L, 0 ≤ D → ∀ f ∈ combinedStageValue D, R.localBallFamily f ∈ combinedStageValue (D.mapDomain sp)) : R.preservesStageValues sp := by
+    (homogeneous_eq_span_variable_pow : ∀ D : Divisor3 k L, 0 ≤ D → ∀ f ∈ combinedStageValue D, R.residueMap8 f ∈ combinedStageValue (D.mapDomain sp)) : R.preservesStageValues sp := by
   intro D f hf
   by_cases hResult3 : f ∈ R.W
   swap
@@ -137,13 +137,13 @@ theorem IsGoodReduction.preserves_stage_values_of_effective (h : R.IsGoodReducti
   have hres : R.reducedSubmodule (combinedStageValue E) = combinedStageValue (E.mapDomain sp) := by
     refine ht.reduced_submodule_eq_of_finrank_le (homogeneous_eq_span_variable_pow E hENonneg) ?_
     have h1 := riemann_roch_eq_of_degree_ge (k := k) (L := L) (D := E) (by omega)
-    have h2 := riemann_roch_eq_of_degree_ge (k := hFirstCoord2) (L := ExtendedLabel) (D := E.mapDomain sp) (by rw [hMapDegree, ← h.genus_eq_sum_basis_degrees_sub_one]; omega)
-    rw [← h.genus_eq_sum_basis_degrees_sub_one, hMapDegree] at h2
+    have h2 := riemann_roch_eq_of_degree_ge (k := residueField6) (L := boundedField) (D := E.mapDomain sp) (by rw [hMapDegree, ← h.genusEq]; omega)
+    rw [← h.genusEq, hMapDegree] at h2
     unfold divisorSpaceDimension at h1 h2
     omega
   refine mem_riemann_roch_iff_valuation_le.2 fun Q => ?_
-  obtain ⟨ub, hUpperBound7, hubNe, hUpperSpec⟩ := exists_section_attaining_orders (k := hFirstCoord2) (L := ExtendedLabel) (D := E.mapDomain sp)
-    (by rw [hMapDegree, ← h.genus_eq_sum_basis_degrees_sub_one]; exact hWeightEq11) {Q}
+  obtain ⟨ub, hUpperBound7, hubNe, hUpperSpec⟩ := exists_section_attaining_orders (k := residueField6) (L := boundedField) (D := E.mapDomain sp)
+    (by rw [hMapDegree, ← h.genusEq]; exact hWeightEq11) {Q}
   obtain ⟨u, huMem, hMemW3, rfl⟩ := mem_reducedSubmodule_iff.1 (hres ▸ hUpperBound7)
   have hfu := homogeneous_eq_span_variable_pow (D + E) hDE (f * u) (mul_mem_combinedStageValue hf huMem)
   rw [reduce_mul3 hResult3 hMemW3, Finsupp.mapDomain_add] at hfu
@@ -154,7 +154,7 @@ theorem IsGoodReduction.preserves_stage_values_of_effective (h : R.IsGoodReducti
 
 theorem IsGoodReduction.exists_preserving_specialization (h : R.IsGoodReduction) : ∃ sp, R.preservesStageValues sp := by
   obtain ⟨sp, homogeneous_eq_span_variable_pow⟩ := h.exists_specialization_map
-  exact ⟨sp, h.preserves_stage_values_of_effective fun _ hD _ hf => reduction_mem_stage_of_effective h.genus_eq_sum_basis_degrees_sub_one homogeneous_eq_span_variable_pow hD hf⟩
+  exact ⟨sp, h.preserves_stage_values_of_effective fun _ hD _ hf => reduction_mem_stage_of_effective h.genusEq homogeneous_eq_span_variable_pow hD hf⟩
 
 end FrobeniusPointReduction
 

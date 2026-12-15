@@ -49,7 +49,8 @@ theorem exists_pair_det_eq_vanishingProduct {K V σ : Type} [Field K] [AddCommGr
 variable {p : ℕ} [Fact p.Prime] {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ}
 variable {K : Type} [Field K] [Infinite K] {E : Type} [Ring E] [Algebra K E] {t : WittPolynomials.WittMultiIndex dep →₀ E}
 
-theorem graded_pieces_commute (h : WittPolynomials.IsWittRepresentation p K t) {Q Q' : (ι → ℕ) → Prop} {x y : E} (hx : x ∈ WittPolynomials.gradedPiece p K t Q)
+theorem graded_pieces_commute (h : WittPolynomials.IsWittRepresentation p K t) {Q Q' : (ι → ℕ) →
+    Prop} {x y : E} (hx : x ∈ WittPolynomials.gradedPiece p K t Q)
     (hy : y ∈ WittPolynomials.gradedPiece p K t Q') : Commute x y := by
   refine Commute.span_right ?_ y hy
   rintro _ ⟨J, -, rfl⟩
@@ -65,7 +66,9 @@ theorem alg_hom_monomial_eq_prod (μ : WittPolynomials.CoordPolynomial K dep →
   exact congrArg List.prod (List.map_congr_left fun β _ => map_pow μ _ _)
 
 omit [Fact p.Prime] in
-theorem weighted_degree_eq_sum (ω : ι → ℝ) (a : WittPolynomials.WittMultiIndex dep) : WittPolynomials.dualIndexWeight p ω a = ∑ l, ω l * WittPolynomials.dualIndexWeight p (WittPolynomials.indicatorWeight2 {l}) a := by
+theorem weighted_degree_eq_sum (ω : ι → ℝ) (a : WittPolynomials.WittMultiIndex dep) :
+    WittPolynomials.dualIndexWeight p ω a = ∑ l, ω l * WittPolynomials.dualIndexWeight p
+    (WittPolynomials.indicatorWeight2 {l}) a := by
   simp only [WittPolynomials.dualIndexWeight, Finsupp.weight_apply, Finsupp.sum, Finset.mul_sum]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun β _ => ?_
@@ -74,7 +77,9 @@ theorem weighted_degree_eq_sum (ω : ι → ℝ) (a : WittPolynomials.WittMultiI
   ring
 
 omit [Fact p.Prime] in
-theorem weighted_degree_eq_of_single_eq {s a : WittPolynomials.WittMultiIndex dep} (h : ∀ l, WittPolynomials.dualIndexWeight p (WittPolynomials.indicatorWeight2 {l}) s = WittPolynomials.dualIndexWeight p (WittPolynomials.indicatorWeight2 {l}) a) (ω : ι → ℝ) :
+theorem weighted_degree_eq_of_single_eq {s a : WittPolynomials.WittMultiIndex dep} (h : ∀ l,
+    WittPolynomials.dualIndexWeight p (WittPolynomials.indicatorWeight2 {l}) s =
+    WittPolynomials.dualIndexWeight p (WittPolynomials.indicatorWeight2 {l}) a) (ω : ι → ℝ) :
     WittPolynomials.dualIndexWeight p ω s = WittPolynomials.dualIndexWeight p ω a := by
   simp only [weighted_degree_eq_sum ω, h]
 

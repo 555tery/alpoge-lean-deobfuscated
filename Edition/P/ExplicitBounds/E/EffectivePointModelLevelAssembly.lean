@@ -27,7 +27,8 @@ structure PointModelIngredients : Prop where
 variable (s : PointModelIngredients) (a : ℕ)
 include s
 
-theorem holds_at_successor_level {P : (ℕ → ℕ) → Prop} (h : holdsAfterForwardStep P) (j : ℕ) : P (importedProjectiveLevelBound a (j + 1)) :=
+theorem holds_at_successor_level {P : (ℕ → ℕ) → Prop} (h : holdsAfterForwardStep P) (j : ℕ) :
+    P (importedProjectiveLevelBound a (j + 1)) :=
   h a _ _ (forward_step_of_level_lt s.additionLawsExistIff j.succ_pos)
 
 theorem parameter_relation_at_level_add_two (j : ℕ) : RegularSystemElimination a (importedProjectiveLevelBound a (j + 2)) :=
@@ -41,7 +42,8 @@ theorem monic_generator_at_level_three : BoundedMonicGenerator a (importedProjec
 
 theorem point_model_above_level_four (lift : DifferentialSpecialization.RationalExtensions.RegularSystemLift)
     (free : ArithBounds.FrameSpecialization.IndependentVariableSpecialization)
-    (covers : ArithBounds.FrameSpecialization.RootRelationSpecialization) : HoldsAbove (importedProjectiveLevelBound a 4) (EffectivePointModel a) := fun _ h =>
+    (covers : ArithBounds.FrameSpecialization.RootRelationSpecialization) : HoldsAbove (importedProjectiveLevelBound a 4)
+        (EffectivePointModel a) := fun _ h =>
   s.model lift free covers a _ _ (step_eq_top_of_le_neg s.additionLawsExistIff h) (holds_at_successor_level s a s.height 2)
       (parameter_relation_at_level_add_two s a 1)
     (monic_generator_at_level_three s a) (holds_at_successor_level s a s.inverse 2)

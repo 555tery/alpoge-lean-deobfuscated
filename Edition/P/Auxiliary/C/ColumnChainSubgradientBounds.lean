@@ -58,8 +58,10 @@ theorem column_step_le_shifted_span (v : Matrix ρ κ ℤ) (y : κ → M.F) (β 
     ((y i).step (a - β i)).mapVector (fun j => (v j i : K)) ≤ towerSpan v y β a :=
   mapVector_le_columnSpan (intMatrixCast K v) (fun i => (y i).step (a - β i)) i
 
-theorem shift_bound_of_subgradient [DecidableEq ρ] (hm : M.mass2 = 1) {v : Matrix ρ κ ℤ} (hWitness : HasStandardBasisColumns v) {y : κ → M.F}
-    {β sh : κ → ℝ} (hShiftLift2 : ∀ β', integratedStepDimension v y β + ∑ i, sh i * (β' i - β i) ≤ integratedStepDimension v y β') (k : κ) {g : ℝ → ℝ}
+theorem shift_bound_of_subgradient [DecidableEq ρ] (hm : M.mass2 = 1) {v : Matrix ρ κ ℤ} (hWitness :
+    HasStandardBasisColumns v) {y : κ → M.F}
+    {β sh : κ → ℝ} (hShiftLift2 : ∀ β', integratedStepDimension v y β + ∑ i, sh i * (β' i - β i) ≤
+        integratedStepDimension v y β') (k : κ) {g : ℝ → ℝ}
     (hg : Antitone g) (hStepAux5 : ∀ a, 0 ≤ g a) {c δ : ℝ} (hδ : 0 < δ)
     (h₁ : ∀ a, a ≤ c → ((y k).step (a - δ - β k)).mapVector (fun j => (v j k : K)) ≤ towerSpan v y β a)
     (h₂ : ∀ a, c < a → FiniteRankModel.size2 (M := M) (towerSpan v y β a ⊔ ((y k).step (a - δ - β k)).mapVector fun j => (v j k : K)) -
@@ -162,11 +164,13 @@ theorem chain_le_shifted_span {k : ℕ} (hk : k ≤ n) {a : ℝ} (ha : a ≤ -(�
     rw [ite_eq_left (by linarith)]
 
 variable (hm : M.mass2 = 1) {sh : ρ ⊕ Fin n → ℝ}
-  (hShiftLift2 : ∀ β', integratedStepDimension (Matrix.fromCols 1 v) (scaledExtendedFiltrations n y ξ) (importedMixedShimuraHeightsProof n b ξ ϑ) + ∑ i, sh i * (β' i - importedMixedShimuraHeightsProof n b ξ ϑ i) ≤
+  (hShiftLift2 : ∀ β', integratedStepDimension (Matrix.fromCols 1 v) (scaledExtendedFiltrations n y ξ)
+      (importedMixedShimuraHeightsProof n b ξ ϑ) + ∑ i, sh i * (β' i - importedMixedShimuraHeightsProof n b ξ ϑ i) ≤
     integratedStepDimension (Matrix.fromCols 1 v) (scaledExtendedFiltrations n y ξ) β')
 include hm hShiftLift2
 
-theorem right_subgradient_le_dim_increment (i : Fin n) : sh (.inr i) ≤ FiniteRankModel.size2 (S (i + 1)) - FiniteRankModel.size2 (S i) := by
+theorem right_subgradient_le_dim_increment (i : Fin n) : sh (.inr i) ≤ FiniteRankModel.size2 (S (i + 1)) -
+    FiniteRankModel.size2 (S i) := by
   have hC : 0 ≤ FiniteRankModel.size2 (S (i + 1)) - FiniteRankModel.size2 (S i) := sub_nonneg.2 (FiniteRankModel.dim_mono (h.le_succ2 i))
   set C := FiniteRankModel.size2 (S (i + 1)) - FiniteRankModel.size2 (S i) with hSum14
   set c : ℝ := -(ϑ * ((i : ℕ) + 1)) with hc
@@ -176,12 +180,15 @@ theorem right_subgradient_le_dim_increment (i : Fin n) : sh (.inr i) ≤ FiniteR
     · simp only [h', ite_false]
       split_ifs
       exacts [hC, le_rfl]
-  have key := shift_bound_of_subgradient hm (fromCols_one_has_basis_columns v) hShiftLift2 (.inr i) hg (fun a => by split_ifs; exacts [hC, le_rfl])
+  have key := shift_bound_of_subgradient hm (fromCols_one_has_basis_columns v) hShiftLift2 (.inr i) hg
+      (fun a => by split_ifs; exacts [hC, le_rfl])
     (c := c) hTheta13 (fun a ha => ?_) fun a ha => ?_
   · rwa [ite_eq_left (by linarith)] at key
-  · exact (vectorImage_mono _ le_top).trans ((h.column_le_succ i).trans (h.chain_le_shifted_span hξ hTheta13 i.2 (by push_cast; exact ha)))
+  · exact (vectorImage_mono _ le_top).trans ((h.column_le_succ i).trans (h.chain_le_shifted_span hξ hTheta13 i.2
+      (by push_cast; exact ha)))
   · rw [ite_eq_right ha.not_ge, sub_zero]
-    simp only [scaledExtendedFiltrations, Sum.elim_inr, Filtration2.zero_step, show importedMixedShimuraHeightsProof n b ξ ϑ (.inr i) = c from rfl, sub_nonpos]
+    simp only [scaledExtendedFiltrations, Sum.elim_inr, Filtration2.zero_step,
+        show importedMixedShimuraHeightsProof n b ξ ϑ (.inr i) = c from rfl, sub_nonpos]
     split_ifs with ha'
     · refine (dim_sup_sub_antitone (h.chain_le_shifted_span hξ hTheta13 i.2.le (by linarith)) _).trans ?_
       rw [hSum14, h.succ i]
@@ -190,10 +197,12 @@ theorem right_subgradient_le_dim_increment (i : Fin n) : sh (.inr i) ≤ FiniteR
 
 theorem left_subgradient_le_shifted_dim (j : ρ) : sh (.inl j) ≤ FiniteRankModel.size2 ((y j).step (b j - (ϑ * n + 1) / ξ)) := by
   have hXiNonzero : (ξ : ℝ) ≠ 0 := NNReal.coe_ne_zero.2 hξ
-  have hanti : Antitone fun a => (scaledExtendedFiltrations n y ξ (.inl j)).step (a - importedMixedShimuraHeightsProof n b ξ ϑ (.inl j)) :=
+  have hanti : Antitone fun a => (scaledExtendedFiltrations n y ξ (.inl j)).step (a -
+      importedMixedShimuraHeightsProof n b ξ ϑ (.inl j)) :=
     fun _ _ haLe => (scaledExtendedFiltrations n y ξ (.inl j)).anti (sub_le_sub_right haLe _)
   have key := shift_bound_of_subgradient hm (fromCols_one_has_basis_columns v) hShiftLift2 (.inl j)
-    (g := fun a => FiniteRankModel.size2 ((scaledExtendedFiltrations n y ξ (.inl j)).step (a - importedMixedShimuraHeightsProof n b ξ ϑ (.inl j))))
+    (g := fun a => FiniteRankModel.size2 ((scaledExtendedFiltrations n y ξ (.inl j)).step (a -
+        importedMixedShimuraHeightsProof n b ξ ϑ (.inl j))))
     (fun _ _ haLe => FiniteRankModel.dim_mono (hanti haLe)) (fun _ => FiniteRankModel.dim_nonneg _) (c := -(ϑ * n)) one_pos
     (fun a ha => le_top.trans (h.last ▸ h.chain_le_shifted_span hξ hTheta13 le_rfl ha))
     fun a _ => dim_sup_mapVector_sub_le _ (hanti (sub_le_self a zero_le_one)) (column_step_le_shifted_span _ _ _ a _)

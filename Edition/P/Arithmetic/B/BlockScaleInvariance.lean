@@ -9,7 +9,7 @@ import P.Vojta.B.BlockScalingAndNormalization
 
 noncomputable section
 namespace ArithmeticCore.WeightedCopyFamily
-open WeightedHeightBounds NumberField Height MvPolynomial Module V V.CenteredGaussianCombinations V.CenteredGaussianCombinations.BlockScaling
+open HeightFunctions NumberField Height MvPolynomial Module V V.CenteredGaussianCombinations V.CenteredGaussianCombinations.BlockScaling
 
 namespace BlockScaleReduction
 
@@ -85,7 +85,7 @@ theorem stage_hypotheses_block_scale (S : System) {F : Type} [Field F] {c : S.B 
     {v : S.σ → S.σ ⊕ S.ν → F} (hx : S.satisfiesStageHypotheses x v) :
     S.satisfiesStageHypotheses (fun l => c (S.β l) * x l) (fun s l => c (S.β l) / c (S.β (.inl s)) * v s l) := by
   choose k hk using S.homogeneous
-  have hDerivative : ∀ i l, aeval (fun l => c (S.β l) * x l) (pderiv l (S.ρ i)) =
+  have hPderivScale : ∀ i l, aeval (fun l => c (S.β l) * x l) (pderiv l (S.ρ i)) =
       (c (S.β l))⁻¹ * (blockPowerProduct c (k i) * aeval x (pderiv l (S.ρ i))) := fun i l =>
     (eq_inv_mul_iff_mul_eq₀ (hc _)).mpr (aeval_pderiv_block_scale (hk i) c x l)
   obtain ⟨h1, h2, h3, h4⟩ := hx
@@ -95,7 +95,7 @@ theorem stage_hypotheses_block_scale (S : System) {F : Type} [Field F] {c : S.B 
         Matrix.diagonal (fun i => blockPowerProduct c (k i)) * (Matrix.of fun i j => aeval x (pderiv (.inr j) (S.ρ i))) *
           Matrix.diagonal (fun j => (c (S.β (.inr j)))⁻¹) := by
       ext i j
-      simp only [Matrix.of_apply, Matrix.mul_diagonal, Matrix.diagonal_mul, hDerivative]
+      simp only [Matrix.of_apply, Matrix.mul_diagonal, Matrix.diagonal_mul, hPderivScale]
       ring
     rw [hM, Matrix.det_mul, Matrix.det_mul, Matrix.det_diagonal, Matrix.det_diagonal]
     exact mul_ne_zero (mul_ne_zero (Finset.prod_ne_zero_iff.mpr fun i _ => block_power_product_ne_zero hc _) h2)
@@ -107,20 +107,20 @@ theorem stage_hypotheses_block_scale (S : System) {F : Type} [Field F] {c : S.B 
       simp [hc]
     · simp
   · beta_reduce
-    have hPointwise : ∀ l, c (S.β l) / c (S.β (.inl s)) * v s l * aeval (fun l => c (S.β l) * x l) (pderiv l (S.ρ i)) =
+    have hTermScale : ∀ l, c (S.β l) / c (S.β (.inl s)) * v s l * aeval (fun l => c (S.β l) * x l) (pderiv l (S.ρ i)) =
         ((c (S.β (.inl s)))⁻¹ * blockPowerProduct c (k i)) * (v s l * aeval x (pderiv l (S.ρ i))) := fun l => by
-      rw [hDerivative]
+      rw [hPderivScale]
       have := hc (S.β l)
       field_simp
-    rw [Finset.sum_congr rfl fun l _ => hPointwise l, ← Finset.mul_sum, h4, mul_zero]
+    rw [Finset.sum_congr rfl fun l _ => hTermScale l, ← Finset.mul_sum, h4, mul_zero]
 
 theorem exceptional_of_block_scale (S : System) {F : Type} [Field F] {c : S.B → F} (hc : ∀ b, c b ≠ 0) {e e' : ℕ}
     (he : e ≤ e') {x : S.σ ⊕ S.ν → F} (h : S.Exceptional2 e (fun l => c (S.β l) * x l)) : S.Exceptional2 e' x := by
   obtain ⟨H, hHNonneg, hHs, hEstimate11⟩ := h
   refine ⟨H, hHNonneg, small_mono8 he hHs, ?_⟩
-  obtain ⟨hSecondCoord, hkAux⟩ := hHs.1
-  have hs := aeval_block_smul_of_weighted_homogeneous (β := S.β ∘ Sum.inl) hkAux c (x ∘ Sum.inl)
-  have hs' : aeval ((fun l => c (S.β l) * x l) ∘ Sum.inl) H = blockPowerProduct c hSecondCoord * aeval (x ∘ Sum.inl) H := hs
+  obtain ⟨hHsLeft, hHsRight⟩ := hHs.1
+  have hs := aeval_block_smul_of_weighted_homogeneous (β := S.β ∘ Sum.inl) hHsRight c (x ∘ Sum.inl)
+  have hs' : aeval ((fun l => c (S.β l) * x l) ∘ Sum.inl) H = blockPowerProduct c hHsLeft * aeval (x ∘ Sum.inl) H := hs
   rw [hEstimate11] at hs'
   exact (mul_eq_zero.mp hs'.symm).resolve_left (block_power_product_ne_zero hc _)
 
@@ -158,12 +158,12 @@ theorem block_scale_reduction_holds : BlockScaleReduction := by
   push Not at hz
   set c : S.B → F := fun k => (x (.inl (lead k)))⁻¹ with hcEq8
   have hc : ∀ k, c k ≠ 0 := fun k => inv_ne_zero (hz _)
-  have hGSize : S.isNormalized lead (fun l => c (S.β l) * x l) := by
+  have hLeadScaled : S.isNormalized lead (fun l => c (S.β l) * x l) := by
     refine ⟨fun s => mul_ne_zero (hc _) (hz s), fun s => ?_⟩
     simp only [hL s, hcEq8]
     exact inv_mul_cancel₀ (hz _)
   have hLambdaBound : ∀ l ∈ Λ, c (S.β l) * x l ≠ 0 := fun l hl => mul_ne_zero (hc _) (hΛ l hl)
-  rcases hB F _ _ hd hLambdaBound (stage_hypotheses_block_scale S hc hx) hGSize with hE | hle
+  rcases hB F _ _ hd hLambdaBound (stage_hypotheses_block_scale S hc hx) hLeadScaled with hE | hle
   · exact Or.inl (exceptional_of_block_scale S hc (le_max_left e 1) hE)
   · right
     simp only [det_log_height_block_scale S Λ hc x v, block_log_height_block_scale S hc x, defect_log_sum_block_scale S.β Λ x hc] at hle

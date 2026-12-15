@@ -125,15 +125,15 @@ theorem lift_bound_using_good_reduction : TorsionReductionAnnihilatorStatement :
     obtain ⟨u, hu, rfl⟩ := (hWMem2 w).1 hw
     obtain ⟨t, -, hmt⟩ := hRes3 m hm u (AddSubgroup.mem_top u)
     have hTMul : IsOfFinAddOrder t := by
-      obtain ⟨N, hN, hNSpec2⟩ := (isOfFinAddOrder_iff_nsmul_eq_zero).1 hu
+      obtain ⟨N, hN, hNsmulZero3⟩ := (isOfFinAddOrder_iff_nsmul_eq_zero).1 hu
       refine (isOfFinAddOrder_iff_nsmul_eq_zero).2 ⟨N * m, Nat.mul_pos hN (Nat.pos_of_ne_zero hm), ?_⟩
-      rw [mul_nsmul', hmt, hNSpec2]
+      rw [mul_nsmul', hmt, hNsmulZero3]
     exact ⟨φ t, (hWMem2 _).2 ⟨t, hTMul, rfl⟩, by rw [← map_nsmul, hmt]⟩
   have hPiMem8 : ∀ w ∈ W, π w ∈ W := fun w hw => by
     obtain ⟨u, hu, rfl⟩ := (hWMem2 w).1 hw
-    obtain ⟨N, hN, hNSpec2⟩ := (isOfFinAddOrder_iff_nsmul_eq_zero).1 hu
+    obtain ⟨N, hN, hNsmulZero3⟩ := (isOfFinAddOrder_iff_nsmul_eq_zero).1 hu
     refine (hWMem2 _).2 ⟨S.act2 σ u, (isOfFinAddOrder_iff_nsmul_eq_zero).2 ⟨N, hN, ?_⟩, hφ u⟩
-    rw [← map_nsmul, hNSpec2, map_zero]
+    rw [← map_nsmul, hNsmulZero3, map_zero]
   let s : Module.End ℤ W :=
     ((π.toAddMonoidHom.comp W.subtype).codRestrict W fun w => hPiMem8 w w.2).toIntLinearMap
   have hTopDivisible : isDivisibleSubgroup (⊤ : AddSubgroup W) := fun m hm w _ => by
@@ -141,9 +141,9 @@ theorem lift_bound_using_good_reduction : TorsionReductionAnnihilatorStatement :
     exact ⟨⟨w', hw'⟩, AddSubgroup.mem_top _, Subtype.ext h⟩
   have hFiniteOrder2 : ∀ w : W, IsOfFinAddOrder w := fun w => by
     obtain ⟨u, hu, hw⟩ := (hWMem2 w).1 w.2
-    obtain ⟨N, hN, hNSpec2⟩ := (isOfFinAddOrder_iff_nsmul_eq_zero).1 hu
+    obtain ⟨N, hN, hNsmulZero3⟩ := (isOfFinAddOrder_iff_nsmul_eq_zero).1 hu
     refine (isOfFinAddOrder_iff_nsmul_eq_zero).2 ⟨N, hN, Subtype.ext ?_⟩
-    rw [AddSubgroup.coe_nsmul, ← hw, ← map_nsmul, hNSpec2, map_zero, AddSubgroup.coe_zero]
+    rw [AddSubgroup.coe_nsmul, ← hw, ← map_nsmul, hNsmulZero3, map_zero, AddSubgroup.coe_zero]
   obtain ⟨C, hC⟩ := divisible_subgroup_torsion_card_bound c hdeg W hDivisible
   have hg : 2 ≤ g := hq.trans hqAux14
   have hL : lawDegree law ≤ g :=

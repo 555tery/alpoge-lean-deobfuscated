@@ -56,7 +56,8 @@ theorem eval_lift_polynomials_inverse (p : UnimodularSectorPiece) (k : ℕ) (y :
   · linear_combination y 1 * cast_det_mul_det_eq_one (R := ℝ) p
 
 theorem eq_zero_of_vanish_on_lifts (p : UnimodularSectorPiece) (k : ℕ) (D : MvPolynomial (Fin 2) ℝ)
-    (hD : ∀ x y : ℕ, eval ![((inverseShearedLatticePoint p k x y).1 : ℝ), ((inverseShearedLatticePoint p k x y).2 : ℝ)] D = 0) : D = 0 := by
+    (hD : ∀ x y : ℕ, eval ![((inverseShearedLatticePoint p k x y).1 : ℝ), ((inverseShearedLatticePoint p k x y).2 :
+        ℝ)] D = 0) : D = 0 := by
   set E := aeval (liftPolynomials p k) D with hE
   have hENonneg : E = 0 := by
     set d := E.totalDegree

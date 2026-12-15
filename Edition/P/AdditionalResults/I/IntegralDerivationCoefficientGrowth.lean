@@ -31,13 +31,13 @@ lemma cubic_derivative_coeff_norm_le (i : Fin 4) : mvPolynomialCoeffNorm (hFixed
     have := Bounds20.coeff_norm_pow_le3 (xVar i) 2
     rw [xVar, coeffNorm_X, one_pow] at this
     rw [xVar]; simpa using Nat.mul_le_mul_left 3 this
-  have h2 : mvPolynomialCoeffNorm (C 2 * rootDataVar (IsIntertwining i) * xVar i) ≤ 2 := by
+  have h2 : mvPolynomialCoeffNorm (C 2 * rootDataVar (coordIndex5 i) * xVar i) ≤ 2 := by
     refine (coeff_norm_mul_three_le _ _ _).trans ?_
     rw [Bounds20.coeff_norm_const, rootDataVar, xVar, coeffNorm_X, coeffNorm_X]; simp
   have h3 : mvPolynomialCoeffNorm (rootDataVar (linearCoeffIndex i)) ≤ 1 := by rw [rootDataVar, coeffNorm_X]
   unfold hFixedPair
-  refine (Bounds20.mv_coeff_norm_add_le _ _).trans ?_
-  refine (Nat.add_le_add_right (Bounds20.mv_coeff_norm_add_le _ _) _).trans ?_
+  refine (Bounds20.coeffNorm_add_le9 _ _).trans ?_
+  refine (Nat.add_le_add_right (Bounds20.coeffNorm_add_le9 _ _) _).trans ?_
   omega
 
 lemma cubic_derivative_total_degree_le (i : Fin 4) : (hFixedPair i).totalDegree ≤ 2 := by
@@ -79,7 +79,7 @@ lemma integral_derivation_bounds (v : Fin 4 → ℤ) (P : IsRootOfBoundedPoly) :
         6 * (P.totalDegree * mvPolynomialCoeffNorm P) :=
       (Bounds20.coeff_norm_mul_le4 _ _).trans
         (Nat.mul_le_mul (cubic_derivative_coeff_norm_le i) (hp _ (Sum.inl (Fin.natAdd 4 i)) P).1)
-    have := Nat.mul_le_mul_left (v i).natAbs ((Bounds20.mv_coeff_norm_add_le _ _).trans (Nat.add_le_add ha hb))
+    have := Nat.mul_le_mul_left (v i).natAbs ((Bounds20.coeffNorm_add_le9 _ _).trans (Nat.add_le_add ha hb))
     calc (v i).natAbs * mvPolynomialCoeffNorm _ ≤ (v i).natAbs * (2 * (P.totalDegree * mvPolynomialCoeffNorm P) +
           6 * (P.totalDegree * mvPolynomialCoeffNorm P)) := this
       _ = 8 * (v i).natAbs * P.totalDegree * mvPolynomialCoeffNorm P := by ring
@@ -97,7 +97,7 @@ lemma integral_derivation_bounds (v : Fin 4 → ℤ) (P : IsRootOfBoundedPoly) :
       have := cubic_derivative_total_degree_le i
       omega
 
-lemma iterate_pderiv_norm_le (v : Fin 4 → ℤ) (P : IsRootOfBoundedPoly) (j : ℕ) :
+lemma iterate_bounds (v : Fin 4 → ℤ) (P : IsRootOfBoundedPoly) (j : ℕ) :
     ((⇑(integralDirectionalDerivation v))^[j] P).totalDegree ≤ P.totalDegree + 2 * j ∧
       mvPolynomialCoeffNorm ((⇑(integralDirectionalDerivation v))^[j] P) ≤
         mvPolynomialCoeffNorm P * (8 * (∑ i, (v i).natAbs) * (P.totalDegree + 2 * j)) ^ j := by
@@ -132,12 +132,12 @@ lemma bind_coeff_norm_and_degree_le {σ τ : Type} (lam : σ → MvPolynomial τ
 
 lemma rename_x_vars_bounds (D T : ℕ) (F : MvPolynomial (Fin 4) ℤ) (hdeg : ∀ i, F.degreeOf i < D)
     (hc : ∀ m, |F.coeff m| ≤ 2 ^ T) :
-    (rename chartCoordInclusion F).totalDegree ≤ 4 * D ∧ mvPolynomialCoeffNorm (rename chartCoordInclusion F) ≤ D ^ 4 * 2 ^ T := by
-  have hr : rename chartCoordInclusion F = bind₁ (fun i => X (chartCoordInclusion i)) F := by
-    have := bind₁_rename (X : Fin 8 ⊕ Fin 9 → IsRootOfBoundedPoly) chartCoordInclusion F
+    (rename firstEmbed F).totalDegree ≤ 4 * D ∧ mvPolynomialCoeffNorm (rename firstEmbed F) ≤ D ^ 4 * 2 ^ T := by
+  have hr : rename firstEmbed F = bind₁ (fun i => X (firstEmbed i)) F := by
+    have := bind₁_rename (X : Fin 8 ⊕ Fin 9 → IsRootOfBoundedPoly) firstEmbed F
     rw [bind₁_X_left, AlgHom.id_apply] at this
     exact this
-  obtain ⟨hn, hd⟩ := bind_coeff_norm_and_degree_le (fun i => (X (chartCoordInclusion i) : IsRootOfBoundedPoly))
+  obtain ⟨hn, hd⟩ := bind_coeff_norm_and_degree_le (fun i => (X (firstEmbed i) : IsRootOfBoundedPoly))
     (fun s => by rw [coeffNorm_X, totalDegree_X]; simp) F
   rw [hr]
   have hm : ∀ m ∈ F.support, ∀ i, m i < D := fun m hm i =>
@@ -175,12 +175,12 @@ lemma rename_x_vars_bounds (D T : ℕ) (F : MvPolynomial (Fin 4) ℤ) (hdeg : �
 theorem substituted_iterate_derivation_bounds (D T k : ℕ) (F : MvPolynomial (Fin 4) ℤ) (hdeg : ∀ i, F.degreeOf i < D)
     (hc : ∀ m, |F.coeff m| ≤ 2 ^ T) (v : Fin 4 → ℤ) (lam : Fin 8 ⊕ Fin 9 → MvPolynomial (Fin 9) ℤ)
     (hl : ∀ s, IsVariableOrZero (lam s)) :
-    (bind₁ lam ((⇑(integralDirectionalDerivation v))^[k] (rename chartCoordInclusion F))).totalDegree ≤ 4 * D + 2 * k ∧
-      mvPolynomialCoeffNorm (bind₁ lam ((⇑(integralDirectionalDerivation v))^[k] (rename chartCoordInclusion F))) ≤
+    (bind₁ lam ((⇑(integralDirectionalDerivation v))^[k] (rename firstEmbed F))).totalDegree ≤ 4 * D + 2 * k ∧
+      mvPolynomialCoeffNorm (bind₁ lam ((⇑(integralDirectionalDerivation v))^[k] (rename firstEmbed F))) ≤
         D ^ 4 * 2 ^ T * (8 * (∑ i, (v i).natAbs) * (4 * D + 2 * k)) ^ k := by
   obtain ⟨hDT, hDTSecond⟩ := rename_x_vars_bounds D T F hdeg hc
-  obtain ⟨hN0, hn1⟩ := iterate_pderiv_norm_le v (rename chartCoordInclusion F) k
-  obtain ⟨hn2, hN2Second⟩ := bind_coeff_norm_and_degree_le lam (fun s => zero_or_var_bounds (hl s)) ((⇑(integralDirectionalDerivation v))^[k] (rename chartCoordInclusion F))
+  obtain ⟨hN0, hn1⟩ := iterate_bounds v (rename firstEmbed F) k
+  obtain ⟨hn2, hN2Second⟩ := bind_coeff_norm_and_degree_le lam (fun s => zero_or_var_bounds (hl s)) ((⇑(integralDirectionalDerivation v))^[k] (rename firstEmbed F))
   refine ⟨hN2Second.trans (by omega), hn2.trans (hn1.trans (Nat.mul_le_mul hDTSecond (Nat.pow_le_pow_left ?_ _)))⟩
   exact Nat.mul_le_mul_left _ (by omega)
 

@@ -63,7 +63,8 @@ private lemma large_prime_exponent_le_two : largePrimeConductorExponent p A B �
 
 private lemma local_support_conditions_of_modEq {e : ℕ} [Fact p.Prime] (he : 2 ≤ e)
     (hA : A ≡ A' [ZMOD (p : ℤ) ^ (6 * e)]) (hB : B ≡ B' [ZMOD (p : ℤ) ^ (6 * e)])
-    (h : discriminantForm A B ≠ 0 ∧ IsLocalCorrectionPrime p A B ∧ IsLocallyFourthSixthPrimitive p A B ∧ excessDiscriminantExponent p A B + 2 = e) :
+    (h : discriminantForm A B ≠ 0 ∧ IsLocalCorrectionPrime p A B ∧ IsLocallyFourthSixthPrimitive p A B ∧
+        excessDiscriminantExponent p A B + 2 = e) :
     discriminantForm A' B' ≠ 0 ∧ IsLocalCorrectionPrime p A' B' ∧ IsLocallyFourthSixthPrimitive p A' B' ∧
       excessDiscriminantExponent p A' B' + 2 = e := by
   obtain ⟨hD, hs, hr, hi⟩ := h

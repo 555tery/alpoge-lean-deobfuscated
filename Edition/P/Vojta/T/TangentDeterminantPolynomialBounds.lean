@@ -17,7 +17,7 @@ open MvPolynomial
 
 namespace TangentBoundsOfLift
 
-open ArithmeticCore.UniformSelection.HeightDescent (coeffNatAbsSum5 coeff_l1_norm_mul_le coeff_l1_norm_sum_le coeff_l1_norm_prod_le coeff_l1_norm_neg coeff_l1_norm_monomial coeff_l1_norm_one)
+open ArithmeticCore.UniformSelection.PolyNorms (coeffNatAbsSum5 coeff_l1_norm_mul_le coeff_l1_norm_sum_le coeff_l1_norm_prod_le coeff_l1_norm_neg coeff_l1_norm_monomial coeff_l1_norm_one)
 
 section TranscendenceBasisAlgSize
 
@@ -66,21 +66,21 @@ theorem bounded_prod16 {ι : Type} (s : Finset ι) (f : ι → MvPolynomial σ �
 
 theorem bounded_pderiv {g : ℕ} {P : MvPolynomial σ ℤ} (h : Bounded2 g P) (i : σ) :
     Bounded2 (2 * g) (pderiv i P) := by
-  refine ⟨(ArithmeticCore.UniformSelection.HeightDescent.JacobianRelations.total_degree_pderiv_le i P).trans (h.1.trans (by omega)), ?_⟩
-  calc coeffNatAbsSum5 (pderiv i P) ≤ P.totalDegree * coeffNatAbsSum5 P := ArithmeticCore.UniformSelection.HeightDescent.JacobianRelations.coeff_l1_norm_pderiv_le5 i P
+  refine ⟨(ArithmeticCore.UniformSelection.PolyNorms.JacobianRelations.total_degree_pderiv_le i P).trans (h.1.trans (by omega)), ?_⟩
+  calc coeffNatAbsSum5 (pderiv i P) ≤ P.totalDegree * coeffNatAbsSum5 P := ArithmeticCore.UniformSelection.PolyNorms.JacobianRelations.coeff_l1_norm_pderiv_le5 i P
     _ ≤ 2 ^ g * 2 ^ g := Nat.mul_le_mul (h.1.trans Nat.lt_two_pow_self.le) h.2
     _ = 2 ^ (2 * g) := by rw [← pow_add, two_mul]
 
 theorem bounded_det {ι : Type} [Fintype ι] [DecidableEq ι] (M : Matrix ι ι (MvPolynomial σ ℤ)) {g : ℕ}
     (h : ∀ i j, Bounded2 g (M i j)) : Bounded2 (Fintype.card ι * (g + Fintype.card ι)) M.det := by
-  have hPointwise : ∀ π : Equiv.Perm ι, Bounded2 (Fintype.card ι * g) (Equiv.Perm.sign π • ∏ i, M (π i) i) :=
+  have hSignTerm : ∀ π : Equiv.Perm ι, Bounded2 (Fintype.card ι * g) (Equiv.Perm.sign π • ∏ i, M (π i) i) :=
     fun π => bounded_int_unit_smul _ (by simpa using bounded_prod16 Finset.univ _ fun i _ => h (π i) i)
   rw [Matrix.det_apply]
-  refine ⟨(totalDegree_finsetSum _ _).trans (Finset.sup_le fun π _ => (hPointwise π).1.trans ?_), ?_⟩
+  refine ⟨(totalDegree_finsetSum _ _).trans (Finset.sup_le fun π _ => (hSignTerm π).1.trans ?_), ?_⟩
   · exact Nat.mul_le_mul_left _ (Nat.le_add_right _ _)
   calc coeffNatAbsSum5 (∑ π : Equiv.Perm ι, Equiv.Perm.sign π • ∏ i, M (π i) i)
       ≤ ∑ π : Equiv.Perm ι, coeffNatAbsSum5 (Equiv.Perm.sign π • ∏ i, M (π i) i) := coeff_l1_norm_sum_le _ _
-    _ ≤ ∑ projMap : Equiv.Perm ι, 2 ^ (Fintype.card ι * g) := Finset.sum_le_sum fun π _ => (hPointwise π).2
+    _ ≤ ∑ perm8 : Equiv.Perm ι, 2 ^ (Fintype.card ι * g) := Finset.sum_le_sum fun π _ => (hSignTerm π).2
     _ = (Fintype.card ι).factorial * 2 ^ (Fintype.card ι * g) := by simp [Fintype.card_perm]
     _ ≤ 2 ^ (Fintype.card ι * Fintype.card ι) * 2 ^ (Fintype.card ι * g) := by
         refine Nat.mul_le_mul_right _ ((Nat.factorial_le_pow _).trans ?_)
@@ -127,10 +127,10 @@ theorem jacobian_det_mul_tangent_eq_aeval {ρ : ν → MvPolynomial (σ ⊕ ν) 
       simp only [Matrix.mulVec, dotProduct, hA, hc, Matrix.of_apply, Pi.neg_apply]
       rw [eq_neg_iff_add_eq_zero, add_comm]
       simpa [mul_comm] using h
-    have hUpper2 : A.det • (fun j => v s (.inr j)) = -A.cramer c := by
+    have hCramer : A.det • (fun j => v s (.inr j)) = -A.cramer c := by
       rw [← map_neg, Matrix.cramer_eq_adjugate_mulVec, ← hw, Matrix.mulVec_mulVec, Matrix.adjugate_mul,
         Matrix.smul_mulVec, Matrix.one_mulVec]
-    have h := congrFun hUpper2 j
+    have h := congrFun hCramer j
     simp only [Pi.smul_apply, smul_eq_mul, Pi.neg_apply, Matrix.cramer_apply] at h
     rw [aeval_dependent_jacobian_det, h]
     simp only [numerator6, replacedJacobianDet, map_neg, AlgHom.map_det]
@@ -167,15 +167,15 @@ theorem cleared_log_minor_eq_aeval_det {ρ : ν → MvPolynomial (σ ⊕ ν) ℤ
     aeval x (∏ t, (jacobian5 ρ).det * X (I t)) * tangentLogMinor x v I =
       aeval x (Matrix.of fun s t => numerator6 ρ s (I t)).det := by
   have hD : aeval x (jacobian5 ρ).det ≠ 0 := by rw [aeval_dependent_jacobian_det]; exact hT.2.1
-  have hMapEq2 : (Matrix.of fun s t => v s (I t) / x (I t)) = Matrix.of fun s t =>
+  have hMatEq : (Matrix.of fun s t => v s (I t) / x (I t)) = Matrix.of fun s t =>
       (aeval x (jacobian5 ρ).det * x (I t))⁻¹ * aeval x (numerator6 ρ s (I t)) := by
     ext s t
     rw [Matrix.of_apply, Matrix.of_apply, ← jacobian_det_mul_tangent_eq_aeval hT, div_eq_mul_inv, mul_inv]
     field_simp
-  have hAction4 := Matrix.det_mul_row (fun t => (aeval x (jacobian5 ρ).det * x (I t))⁻¹)
+  have hDetMulRow := Matrix.det_mul_row (fun t => (aeval x (jacobian5 ρ).det * x (I t))⁻¹)
     (Matrix.of fun s t => aeval x (numerator6 ρ s (I t)))
-  simp only [Matrix.of_apply] at hAction4
-  rw [tangentLogMinor, hMapEq2, hAction4, map_prod, ← mul_assoc, ← Finset.prod_mul_distrib]
+  simp only [Matrix.of_apply] at hDetMulRow
+  rw [tangentLogMinor, hMatEq, hDetMulRow, map_prod, ← mul_assoc, ← Finset.prod_mul_distrib]
   simp only [map_mul, aeval_X]
   rw [Finset.prod_eq_one fun t _ => mul_inv_cancel₀ (mul_ne_zero hD (hx t)), one_mul, AlgHom.map_det]
   congr 1
@@ -202,12 +202,12 @@ theorem tangent_minor_bounds_of_lift : TangentBoundsOfLift := by
   have hh : Fintype.card ν * (2 * g + Fintype.card ν) ≤ 3 * g ^ 2 := by
     calc Fintype.card ν * (2 * g + Fintype.card ν) ≤ g * (3 * g) := Nat.mul_le_mul (by omega) (by omega)
       _ = 3 * g ^ 2 := by ring
-  have hSizeBound3 : Fintype.card ν * (2 * g + Fintype.card ν) ≤ G' g := by
+  have hCardProductLeGPrime : Fintype.card ν * (2 * g + Fintype.card ν) ≤ G' g := by
     refine hh.trans (le_trans ?_ hB)
     calc 3 * g ^ 2 ≤ 3 * g ^ 2 + (4 * g ^ 3 + g ^ 2 + 4 * g) := Nat.le_add_right _ _
       _ = 4 * g ^ 3 + 4 * g ^ 2 + 4 * g := by ring
-  refine ⟨fun v' hT' => ?_, fun s l => ⟨_, _, bounded_mono108 hSizeBound3 (bounded_tangent_numerator hρ s l),
-    bounded_mono108 hSizeBound3 (bounded_dependent_jacobian_det hρ), hD, jacobian_det_mul_tangent_eq_aeval hT s l⟩, fun I => ?_⟩
+  refine ⟨fun v' hT' => ?_, fun s l => ⟨_, _, bounded_mono108 hCardProductLeGPrime (bounded_tangent_numerator hρ s l),
+    bounded_mono108 hCardProductLeGPrime (bounded_dependent_jacobian_det hρ), hD, jacobian_det_mul_tangent_eq_aeval hT s l⟩, fun I => ?_⟩
   · funext s l
     exact mul_left_cancel₀ hD ((jacobian_det_mul_tangent_eq_aeval hT' s l).trans (jacobian_det_mul_tangent_eq_aeval hT s l).symm)
   by_cases hz : ∃ t, x (I t) = 0

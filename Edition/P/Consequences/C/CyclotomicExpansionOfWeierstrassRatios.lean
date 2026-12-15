@@ -45,7 +45,8 @@ theorem scaled_wp_ratio_integral_expansion (p : ℕ) [Fact (1 < p)] (a b : Fin 2
   set D := torsionVectorSeries p a - torsionVectorSeries p b with hDDef2
   obtain ⟨d, hdNonneg, hd⟩ := inv_discriminant_integral_qSeries p hp
   set hInvol := PowerSeries.map (Int.castRingHom ℂ) d with hSeriesMap
-  have hS := ((torsionWeierstrassP_series_expansion p a ha).sub2 (torsionWeierstrassP_series_expansion p b hb)).const_mul2 ((p : ℂ) ^ 2 / c)
+  have hS := ((torsionWeierstrassP_series_expansion p a ha).sub2 (torsionWeierstrassP_series_expansion p b hb)).const_mul2
+      ((p : ℂ) ^ 2 / c)
   have hFactorEq11 : PowerSeries.C ((p : ℂ) ^ 2 / c) *
       (PowerSeries.C c * torsionVectorSeries p a - PowerSeries.C c * torsionVectorSeries p b) =
       PowerSeries.C ((p : ℂ) ^ 2) * D := by

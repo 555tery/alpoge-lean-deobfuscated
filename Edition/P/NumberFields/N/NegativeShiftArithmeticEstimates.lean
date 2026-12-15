@@ -19,8 +19,8 @@ namespace NegativeShiftEstimate
 variable {A : LocalExpansionData} {k R H : ℕ} {N : Fin k → ℤ} {z : Fin k → A.M.F}
 
 theorem coordinate_at_nat_point (C : A.SaturatedFiltration k R H N z) (u : ℕ) (v : Fin k) :
-    TowerAuxiliary.supportLinearForm C.E v ((u : ℤ), 1) = u - N v := by
-  simp [TowerAuxiliary.supportLinearForm, C.mappedLift v, ClassWordReduction.branchSpace, sub_eq_add_neg]
+    Inputs3.supportLinearForm C.E v ((u : ℤ), 1) = u - N v := by
+  simp [Inputs3.supportLinearForm, C.mappedLift v, ClassWordReduction.branchSpace, sub_eq_add_neg]
 
 theorem norm_le_of_boundedBy {y : A.M.F} {R : ℕ} (hy : LocalModels.IsIntegerStep y R) : norm2 y ≤ R :=
   (grid_bounded_one_iff_integer_step.2 hy).bounded2.norm_le_of_boundedBy R.cast_nonneg A.mass2.le
@@ -46,9 +46,9 @@ theorem centered_norm_sq_lower_estimate2 {E : A.B.IntegralSupportData k} {q : A.
       (E.degree2 + (E.eval2 q).mean2) * ∑ v, (E.R v - (E.z v).mean2) * ln v := by
   have degree2 : (E.degree2 : ℝ) = k * R := by simp [LocalModels.Data2.degree2, hR]
   have hCover18 : LocalModels.IsIntegerStep (E.eval2 q) E.degree2 := E.supportFiltration_eval_of_adapted hp ▸ E.supportFiltration_eval_boundedBy hp.1
-  have hIntegralZero : (E.eval2 q).mean2 = ∑ v, (E.z v).mean2 := E.supportFiltration_eval_of_adapted hp ▸ E.supportFiltration_degree_eq_sum hp.1
+  have hGenericFiberSum : (E.eval2 q).mean2 = ∑ v, (E.z v).mean2 := E.supportFiltration_eval_of_adapted hp ▸ E.supportFiltration_degree_eq_sum hp.1
   have inner : t * (E.degree2 - (E.eval2 q).mean2) - 2 * R * ∑ v, δ v ≤ ∑ v, (E.R v - (E.z v).mean2) * ln v := by
-    rw [hIntegralZero, LocalModels.Data2.degree2, Nat.cast_sum, ← Finset.sum_sub_distrib, Finset.mul_sum, Finset.mul_sum,
+    rw [hGenericFiberSum, LocalModels.Data2.degree2, Nat.cast_sum, ← Finset.sum_sub_distrib, Finset.mul_sum, Finset.mul_sum,
       ← Finset.sum_sub_distrib]
     refine Finset.sum_le_sum fun v _ => ?_
     obtain ⟨low, high⟩ := abs_le.1 (abs_degree_le (E.int v))
@@ -84,17 +84,17 @@ theorem exists_disjoint_primes_for_integer_shifts (hN : Function.Injective N) (h
   obtain ⟨𝔓, 𝔔, hd, h⟩ :=
     IntegralEvaluation.exists_disjoint_prime_factor_split hu (Real.log_natCast_nonneg (2 * H) |>.trans_eq (by push_cast; rfl)) det
   refine ⟨𝔓, hd, fun v => ?_⟩
-  obtain ⟨hDisjoint7, mem, levelBounds3⟩ := h v
+  obtain ⟨primeWitness, mem, hPrimeWitnessSpec⟩ := h v
   have all : ∀ ℓ : Nat.Primes, ((ℓ : ℕ) : ℤ) ∣ u - N v → ℓ ∈ 𝔓 v ∪ 𝔔 v := fun ℓ hℓ =>
     Finset.mem_union.2 ((mem ℓ).1 hℓ)
-  rw [← IntegralEvaluation.factor_log_sum_eq all, Finset.sum_union hDisjoint7]
+  rw [← IntegralEvaluation.factor_log_sum_eq all, Finset.sum_union primeWitness]
   linarith
 
-theorem log_abs_sub_le_of_neg {u : ℕ} {n : ℤ} (hu : 0 < u) (hH : 1 ≤ H) (hn : n < 0) (hAbsBound3 : |n| ≤ H) :
+theorem log_abs_sub_le_of_neg {u : ℕ} {n : ℤ} (hu : 0 < u) (hH : 1 ≤ H) (hn : n < 0) (hAbsLe10 : |n| ≤ H) :
     Real.log |((u - n : ℤ) : ℝ)| ≤ Real.log u + Real.log (2 * H) := by
   have hu' : (1 : ℝ) ≤ u := by exact_mod_cast hu
-  have hHReal : (1 : ℝ) ≤ H := by exact_mod_cast hH
-  have hn' : (-n : ℝ) ≤ H := by have := (abs_le.1 hAbsBound3).1; exact_mod_cast (by omega : -n ≤ (H : ℤ))
+  have hOneLeH : (1 : ℝ) ≤ H := by exact_mod_cast hH
+  have hn' : (-n : ℝ) ≤ H := by have := (abs_le.1 hAbsLe10).1; exact_mod_cast (by omega : -n ≤ (H : ℤ))
   have pos : (0 : ℝ) < ((u - n : ℤ) : ℝ) := by exact_mod_cast (by omega : (0 : ℤ) < u - n)
   rw [abs_of_pos pos, ← Real.log_mul (by positivity) (by positivity)]
   refine Real.log_le_log pos ?_
@@ -113,7 +113,7 @@ theorem height_nat_point_eq_log {u : ℕ} (hu : 0 < u) : ht ((u : ℤ), 1) = Rea
 end NegativeShiftEstimate
 
 open NegativeShiftEstimate in
-theorem negative_shift_estimate_holds (hPAux : TowerAuxiliary.AdaptedEvalTowerInequality) (hSections : TowerAuxiliary.SectionDegreeLowerBound) : PositiveEvaluationDegreeBound := by
+theorem negative_shift_estimate_holds (hTowerIneq : Inputs3.AdaptedEvalTowerInequality) (hSectionBound2 : Inputs3.SectionDegreeLowerBound) : PositiveEvaluationDegreeBound := by
   intro A k R H N z C u hu hneg
   set E := C.E
   set p : ℤ × ℤ := ((u : ℤ), 1)
@@ -123,25 +123,25 @@ theorem negative_shift_estimate_holds (hPAux : TowerAuxiliary.AdaptedEvalTowerIn
     have : (u : ℤ) = N v := by exact_mod_cast h'
     have := hneg v
     omega
-  have hPoint4 : ((p.1 : A.F), (p.2 : A.F)) = (((u : A.CoordPolynomial) : A.F), 1) := by simp [p]
-  have hp : E.IsAdapted ((p.1 : A.F), (p.2 : A.F)) := hPoint4 ▸ GenericFiberDegreeEstimates.GenericFiberFiniteIntegerStep.agreeOff C hs
-  have hFiberSum : C.eval2 u = E.eval2 ((p.1 : A.F), (p.2 : A.F)) := by rw [hPoint4]; rfl
-  have hRadius : (E.degree2 : ℝ) = k * R := by simp [E, LocalModels.Data2.degree2, C.range]
+  have hCastPairEq : ((p.1 : A.F), (p.2 : A.F)) = (((u : A.CoordPolynomial) : A.F), 1) := by simp [p]
+  have hp : E.IsAdapted ((p.1 : A.F), (p.2 : A.F)) := hCastPairEq ▸ Lengths.GenericFiberFiniteIntegerStep.agreeOff C hs
+  have hGenericFiberEq : C.eval2 u = E.eval2 ((p.1 : A.F), (p.2 : A.F)) := by rw [hCastPairEq]; rfl
+  have hTotalRadiusEq : (E.degree2 : ℝ) = k * R := by simp [E, LocalModels.Data2.degree2, C.range]
   have hCover18 : LocalModels.IsIntegerStep (E.eval2 ((p.1 : A.F), (p.2 : A.F))) E.degree2 := E.supportFiltration_eval_of_adapted hp ▸ E.supportFiltration_eval_boundedBy hp.1
   have hz : 0 ≤ ∑ v, A.D (z v) := Finset.sum_nonneg fun v _ => A.D_nonneg (C.component2 v ▸ C.E.fin v)
   have hL : 0 ≤ Real.log (2 * (H : ℝ)) := by exact_mod_cast Real.log_natCast_nonneg (2 * H)
   have hM : 0 ≤ Real.log (2 * (k : ℝ) * R) := by exact_mod_cast Real.log_natCast_nonneg (2 * k * R)
-  have hSumLe : 0 ≤ evaluationError 2000 k R H := by unfold evaluationError; positivity
-  have hErrorLeMul : evaluationError 2000 k R H ≤ (k + 1) * evaluationError 2000 k R H := by
-    nlinarith [mul_nonneg (Nat.cast_nonneg k : (0 : ℝ) ≤ k) hSumLe]
+  have hEvalErrorNonneg : 0 ≤ evaluationError 2000 k R H := by unfold evaluationError; positivity
+  have hEvalErrorLeScaled : evaluationError 2000 k R H ≤ (k + 1) * evaluationError 2000 k R H := by
+    nlinarith [mul_nonneg (Nat.cast_nonneg k : (0 : ℝ) ≤ k) hEvalErrorNonneg]
   have hny := norm_truncation_le hCover18
-  have hNormYNonneg2 := normOf_nonneg (E.eval2 ((p.1 : A.F), (p.2 : A.F))).center2
-  rw [hFiberSum]
+  have hGenericFiberEstimate := normOf_nonneg (E.eval2 ((p.1 : A.F), (p.2 : A.F))).center2
+  rw [hGenericFiberEq]
   rcases Nat.eq_zero_or_pos E.degree2 with h0 | hR1
-  · have hD := TowerAuxiliary.degree_eq_neg_sum_index_weight A _ E.degree2 (hFiberSum ▸ GenericFiberDegreeEstimates.GenericFiberFiniteIntegerStep.fin C hs) hCover18
+  · have hD := Inputs3.degree_eq_neg_sum_index_weight A _ E.degree2 (hGenericFiberEq ▸ Lengths.GenericFiberFiniteIntegerStep.fin C hs) hCover18
     rw [h0] at hD hny
     simp only [CharP.cast_eq_zero, neg_zero, Finset.Ioc_self, Finset.sum_empty] at hD hny
-    have : norm2 (E.eval2 ((p.1 : A.F), (p.2 : A.F))).center2 = 0 := le_antisymm hny hNormYNonneg2
+    have : norm2 (E.eval2 ((p.1 : A.F), (p.2 : A.F))).center2 = 0 := le_antisymm hny hGenericFiberEstimate
     rw [hD, this]
     nlinarith
   have hk : 1 ≤ k := by
@@ -155,13 +155,13 @@ theorem negative_shift_estimate_holds (hPAux : TowerAuxiliary.AdaptedEvalTowerIn
     have : (1 : ℤ) ≤ H := by rw [abs_of_neg (by assumption)] at *; omega
     exact_mod_cast this
   have hk' : (1 : ℝ) ≤ k := by exact_mod_cast hk
-  have hR' : (1 : ℝ) ≤ k * R := by rw [← hRadius]; exact_mod_cast hR1
+  have hR' : (1 : ℝ) ≤ k * R := by rw [← hTotalRadiusEq]; exact_mod_cast hR1
   have hnz : ∀ v, norm2 (E.z v).center2 ≤ R := fun v => (norm_truncation_le (E.int v)).trans_eq (by rw [C.range])
   obtain ⟨𝔓, hd, share⟩ := exists_disjoint_primes_for_integer_shifts (u := (u : ℤ)) C.inj C.le fun v => by have := hneg v; omega
-  have binaryEncode : ∀ v, TowerAuxiliary.supportLinearForm E v p = u - N v := coordinate_at_nat_point C u
-  have main := hPAux A E p 𝔓 isCoprime_one_right hp hd
-  have sec := hSections A E (2 * E.degree2) (by omega) hR1
-  simp only [binaryEncode] at main
+  have hEvalEqSub : ∀ v, Inputs3.supportLinearForm E v p = u - N v := coordinate_at_nat_point C u
+  have main := hTowerIneq A E p 𝔓 isCoprime_one_right hp hd
+  have sec := hSectionBound2 A E (2 * E.degree2) (by omega) hR1
+  simp only [hEvalEqSub] at main
   rw [height_nat_point_eq_log hu] at main
   set y := E.eval2 ((p.1 : A.F), (p.2 : A.F)) with hy
   set t := Real.log u
@@ -172,13 +172,13 @@ theorem negative_shift_estimate_holds (hPAux : TowerAuxiliary.AdaptedEvalTowerIn
       have := log_le_log_abs_sub_of_neg hu (hneg v)
       linarith
   simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at mid
-  have hLocalSum : ∑ v, ∑ ℓ ∈ 𝔓 v, Real.log ℓ * (A.bracket2 ℓ).b y ((A.bracket2 ℓ).nu2 ((padicValInt ℓ (u - N v) : ℝ≥0) • E.z v)) ≤
+  have hPrimeSumLe : ∑ v, ∑ ℓ ∈ 𝔓 v, Real.log ℓ * (A.bracket2 ℓ).b y ((A.bracket2 ℓ).nu2 ((padicValInt ℓ (u - N v) : ℝ≥0) • E.z v)) ≤
       t * (norm2 y.center2 * ∑ v, norm2 (E.z v).center2) + L * (norm2 y.center2 * ∑ v, norm2 (E.z v).center2) := by
     have one : ∀ v, ∑ ℓ ∈ 𝔓 v, Real.log ℓ * (A.bracket2 ℓ).b y ((A.bracket2 ℓ).nu2 ((padicValInt ℓ (u - N v) : ℝ≥0) • E.z v)) ≤
         (t + L) * (norm2 (E.z v).center2 * norm2 y.center2) := fun v => by
       refine (Finset.sum_le_sum fun ℓ _ => log_mul_pairing_le_norm_mul ℓ _ y (E.z v)).trans ?_
       rw [← Finset.sum_mul]
-      refine mul_le_mul_of_nonneg_right ?_ (mul_nonneg (normOf_nonneg _) hNormYNonneg2)
+      refine mul_le_mul_of_nonneg_right ?_ (mul_nonneg (normOf_nonneg _) hGenericFiberEstimate)
       exact (IntegralEvaluation.factor_log_sum_le _ _).trans (log_abs_sub_le_of_neg hu hH (hneg v) (C.le v))
     refine (Finset.sum_le_sum fun v _ => one v).trans_eq ?_
     rw [← Finset.mul_sum, ← Finset.sum_mul]
@@ -188,29 +188,29 @@ theorem negative_shift_estimate_holds (hPAux : TowerAuxiliary.AdaptedEvalTowerIn
     simpa using this
   have hS0 : 0 ≤ ∑ v, norm2 (E.z v).center2 := Finset.sum_nonneg fun v _ => normOf_nonneg _
   have prod : L * (norm2 y.center2 * ∑ v, norm2 (E.z v).center2) ≤ L * ((k * R) * (k * R)) :=
-    mul_le_mul_of_nonneg_left (mul_le_mul (hny.trans_eq hRadius) hS hS0 (by positivity)) hL
-  have hLogRadiusLe2 : Real.log (2 * E.H * E.degree2) ≤ L + Real.log (2 * (k : ℝ) * R) := by
-    rw [C.H_eq_map_weight, hRadius, show (2 : ℝ) * H * (k * R) = (2 * H) * (k * R) by ring,
+    mul_le_mul_of_nonneg_left (mul_le_mul (hny.trans_eq hTotalRadiusEq) hS hS0 (by positivity)) hL
+  have hLogHeightRadiusLe : Real.log (2 * E.H * E.degree2) ≤ L + Real.log (2 * (k : ℝ) * R) := by
+    rw [C.H_eq_map_weight, hTotalRadiusEq, show (2 : ℝ) * H * (k * R) = (2 * H) * (k * R) by ring,
       Real.log_mul (by positivity) (by positivity)]
     have : Real.log ((k : ℝ) * R) ≤ Real.log (2 * (k : ℝ) * R) := Real.log_le_log (by positivity) (by linarith)
     linarith
-  have hLogTwoRadius : Real.log (2 * (E.degree2 : ℝ)) = Real.log (2 * (k : ℝ) * R) := by rw [hRadius, mul_assoc]
-  rw [hLogTwoRadius, hRadius] at main
-  rw [hRadius] at mid sec hLogRadiusLe2
+  have hLogRadiusEq : Real.log (2 * (E.degree2 : ℝ)) = Real.log (2 * (k : ℝ) * R) := by rw [hTotalRadiusEq, mul_assoc]
+  rw [hLogRadiusEq, hTotalRadiusEq] at main
+  rw [hTotalRadiusEq] at mid sec hLogHeightRadiusLe
   simp only [← hy] at mid
   have component2 : ∀ v, A.D (E.z v) = A.D (z v) := fun v => by rw [C.component2]
-  have hCenteredNormEq : ∀ v, norm2 (E.z v).center2 = norm2 (z v).center2 := fun v => by rw [C.component2]
+  have hFiberInvariantEq : ∀ v, norm2 (E.z v).center2 = norm2 (z v).center2 := fun v => by rw [C.component2]
   simp only [Finset.sum_neg_distrib, component2] at sec
-  simp only [hCenteredNormEq] at hLocalSum prod hS0 ⊢
-  have ResidueVector : (k : ℝ) ^ 2 * R ^ 2 * L ≤ k ^ 3 * R ^ 2 * L := by
+  simp only [hFiberInvariantEq] at hPrimeSumLe prod hS0 ⊢
+  have hKSqTermLeCube : (k : ℝ) ^ 2 * R ^ 2 * L ≤ k ^ 3 * R ^ 2 * L := by
     have : (k : ℝ) ^ 2 ≤ k ^ 3 := by nlinarith
     have := mul_le_mul_of_nonneg_right this (mul_nonneg (sq_nonneg (R : ℝ)) hL)
     linarith
-  have hLogTerm2 : 0 ≤ ((k : ℝ) * R) ^ 2 * Real.log (2 * (k : ℝ) * R) := by positivity
-  have hScaledLogLe := mul_le_mul_of_nonneg_right hLogRadiusLe2 (sq_nonneg ((k : ℝ) * R))
-  have hEvaluationErrorEq : evaluationError 2000 k R H =
+  have hRadiusLogTermNonneg : 0 ≤ ((k : ℝ) * R) ^ 2 * Real.log (2 * (k : ℝ) * R) := by positivity
+  have hLogBoundMulSq := mul_le_mul_of_nonneg_right hLogHeightRadiusLe (sq_nonneg ((k : ℝ) * R))
+  have hEvalErrorExpansion : evaluationError 2000 k R H =
       2000 * (k ^ 3 * R ^ 2 * L) + 2000 * (((k : ℝ) * R) ^ 2 * Real.log (2 * (k : ℝ) * R)) := by
     unfold evaluationError; ring
-  have ad_pow_three_eq_zero : 0 ≤ (k : ℝ) ^ 3 * R ^ 2 * L := by positivity
+  have hCubeTermNonneg : 0 ≤ (k : ℝ) ^ 3 * R ^ 2 * L := by positivity
   linarith
 end ArithmeticCore.NumberFields.BoxEstimates

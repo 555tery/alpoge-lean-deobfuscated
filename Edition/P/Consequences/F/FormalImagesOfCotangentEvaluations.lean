@@ -86,10 +86,10 @@ theorem map_minor_ratio_eq_formal_ratio {k : Type} [Field k] [NumberField k] {r 
 theorem lift_coeff_identity_of_commuting {k : Type} [Field k] [NumberField k] {r : ℕ} (Z : NormalizedFunctionField k r)
     {F : Type} [Field F] [Algebra k F] {ι : Type} (T : Finset ι) (w : ι → MvPowerSeries T F)
     (indexedWittVariables : Fin (r + 1) → ι) (e : Z.K →ₐ[k] FractionRing (MvPowerSeries T F))
-    (hXiCoords : ∀ l, e (Z.ξ l) = algebraMap _ _ (w (indexedWittVariables l))) {d : ℕ} (thetaParam : ι)
-    (hcov : ∀ i, i = thetaParam ∨ ∃ l, i = indexedWittVariables l) (x : ι → F)
-    (hTEstimate : ∀ t : T, w t = algebraMap F (MvPowerSeries T F) (x t) + MvPowerSeries.X t)
-    (hwAux11 : w thetaParam = algebraMap F (MvPowerSeries T F) (x thetaParam)) (V : Fin d → Derivation ℚ Z.K Z.K)
+    (hXiCoords : ∀ l, e (Z.ξ l) = algebraMap _ _ (w (indexedWittVariables l))) {d : ℕ} (baseIndex12 : ι)
+    (hcov : ∀ i, i = baseIndex12 ∨ ∃ l, i = indexedWittVariables l) (x : ι → F)
+    (hShiftX3 : ∀ t : T, w t = algebraMap F (MvPowerSeries T F) (x t) + MvPowerSeries.X t)
+    (hwBase : w baseIndex12 = algebraMap F (MvPowerSeries T F) (x baseIndex12)) (V : Fin d → Derivation ℚ Z.K Z.K)
     (cLift : Fin d → T → MvPowerSeries T F)
     (hV : ∀ j (y : Z.K) (Y : MvPowerSeries T F), e y = algebraMap _ _ Y →
       e (V j y) = algebraMap _ _ (∑ t, cLift j t * MvPowerSeries.pderiv t Y))
@@ -99,14 +99,14 @@ theorem lift_coeff_identity_of_commuting {k : Type} [Field k] [NumberField k] {r
   classical
   have hX : ∀ t' : T, MvPowerSeries.pderiv t' (w t) = if t' = t then 1 else 0 := by
     intro t'
-    rw [hTEstimate t, map_add, Derivation.map_algebraMap, zero_add]
+    rw [hShiftX3 t, map_add, Derivation.map_algebraMap, zero_add]
     by_cases h : t' = t
     · subst h
       simp [MvPowerSeries.pderiv_X_self]
     · simp [h, MvPowerSeries.pderiv_X_of_ne (Ne.symm h)]
   rcases hcov t with h | ⟨l, hl⟩
   · have h1 := hX t
-    rw [h, hwAux11, Derivation.map_algebraMap] at h1
+    rw [h, hwBase, Derivation.map_algebraMap] at h1
     simp at h1
   · have hy : e (Z.ξ l) = algebraMap _ _ (w t) := by rw [hXiCoords l, ← hl]
     have hEvalLift3 : ∀ j', e (V j' (Z.ξ l)) = algebraMap _ _ (cLift j' t) := fun j' => by

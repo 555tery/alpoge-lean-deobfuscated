@@ -15,7 +15,8 @@ namespace AuxiliaryTheory.SignedSumProduct.WeightClassCompression
 open Finset FiniteConstructions Classical
 open TensorRestrictions (BinaryVector)
 open W (F)
-open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow binaryEncode_injective binaryEncode_eq_sum)
+open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow
+    binaryEncode_injective binaryEncode_eq_sum)
 open Fintype (card)
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -35,11 +36,13 @@ lemma scatter_apply_active (h : Set.InjOn ν {i | S i = 1}) {i : J} (hi : S i = 
 lemma scatter_eq_zero_of_unhit {p : P} (h : ¬ ∃ i, S i = 1 ∧ ν i = p) (v : J → F) : maskedPushforward S ν v p = 0 :=
   sum_eq_zero fun i _ => mul_eq_zero_of_left (bool_indicator_of_false fun o => h ⟨i, o⟩) _
 
-lemma pairConsistency_eq_one_of_inactive {x : P × ComplexSubfield CodeBit Kv → F} (h : ∀ i, x (i, act2) ≠ 1) : pairConsistencyIndicator x = 1 :=
+lemma pairConsistency_eq_one_of_inactive {x : P × ComplexSubfield CodeBit Kv → F} (h : ∀ i, x (i, act2) ≠ 1) :
+    pairConsistencyIndicator x = 1 :=
   bool_indicator_of_true ⟨fun i m => absurd m (h i), fun i _ m => absurd m.1 (h i)⟩
 
 lemma pairConsistency_scatter (x : J × ComplexSubfield CodeBit Kv → F) (hS : ∀ i, S i = x (i, act2)) (h : Set.InjOn ν {i | S i = 1}) :
-    pairConsistencyIndicator (fun p : P × ComplexSubfield CodeBit Kv => maskedPushforward S ν (fun i => x (i, p.2)) p.1) = pairConsistencyIndicator x := by
+    pairConsistencyIndicator (fun p : P × ComplexSubfield CodeBit Kv => maskedPushforward S ν (fun i =>
+        x (i, p.2)) p.1) = pairConsistencyIndicator x := by
   have q : ∀ i, x (i, act2) = 1 → ∀ c, maskedPushforward S ν (fun i => x (i, c)) (ν i) = x (i, c) :=
     fun i m c => scatter_apply_active h ((hS i).trans m) _
   refine (pair_indicator_eq_prod_of_embedding (K := Unit) (fun _ => x) _ (fun _ => ν) (fun p m => ?_) fun _ i m => ⟨fun _ => q i m _,
@@ -59,7 +62,8 @@ end
 
 lemma exists_weight_class_compression : ∃ c, ∀ (a j k κ : ℕ) (J CodeBit Kv : Type) [Fintype J] [Fintype CodeBit] [Fintype Kv],
     card J ≤ 2 ^ j * a → a ≤ 2 ^ k → 0 < a → κ ≤ j →
-    ∃ (J₁ : Type) (_ : Fintype J₁) (Y : (J × ComplexSubfield CodeBit Kv → F) → J₁ × ComplexSubfield CodeBit Kv → F), card J₁ ≤ c * (j + 1) * 2 ^ κ * a ∧
+    ∃ (J₁ : Type) (_ : Fintype J₁) (Y : (J × ComplexSubfield CodeBit Kv → F) → J₁ × ComplexSubfield CodeBit Kv →
+        F), card J₁ ≤ c * (j + 1) * 2 ^ κ * a ∧
       (∀ x, InThresholdInterval a κ (wt fun i => x (i, act2)) → pairConsistencyIndicator (Y x) = pairConsistencyIndicator x) ∧
       hasGraphSizeBound (c * (j + 1) ^ 2 * 2 ^ j * a * (card CodeBit + card Kv + k + 1))
         fun x => Sum.elim (fun _ : Unit => indicator2 (InThresholdInterval a κ (wt fun i => x (i, act2)))) (Y x) := by
@@ -73,7 +77,8 @@ lemma exists_weight_class_compression : ∃ c, ∀ (a j k κ : ℕ) (J CodeBit K
     c1.trans (by rw [mul_assoc (_ * _)]; gcongr <;> omega), fun x h => ?_, ?_⟩
   · simp only [h, ite_true]
     exact pairConsistency_scatter x (fun _ => rfl) (c2 _ h.le)
-  have fl : DependsOnOneCoord fun x : J × ComplexSubfield CodeBit Kv ⊕ Unit ⊕ J₁ × ComplexSubfield CodeBit Kv → F => x (.inr (.inl ())) := .coord3 _
+  have fl : DependsOnOneCoord fun x : J × ComplexSubfield CodeBit Kv ⊕ Unit ⊕ J₁ × ComplexSubfield CodeBit Kv →
+      F => x (.inr (.inl ())) := .coord3 _
   refine ((auxSpace_weightClass_indicator (act := fun x i => x (.inl (i, act2))) (fun _ => .coord3 _) fl hJ hk hκ).mul (circuit_ite fl
     (reindex_vars hNuSpec (Sum.elim (fun i => .inl (i, act2)) fun p =>
       p.1.elim (fun i => .inl (i, p.2)) fun i => .inr (.inr (i, p.2))))

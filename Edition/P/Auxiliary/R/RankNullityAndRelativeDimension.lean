@@ -45,7 +45,8 @@ theorem eq_of_injective_left_projection (X : M.Sub (ι ⊕ κ)) (A : M.Sub ι) (
     | inr k => exact congrFun (hX x hx e) k
 
 theorem blockSum (A : M.Sub ι) (B : M.Sub κ) : l (A.blockSum B) = l A + l B := by
-  have hMemIffRightZero : ∀ x : ι ⊕ κ → M.W, x ∈ (SubmoduleModel.Sub.comap2 (selectionMatrix R Sum.inr) (⊥ : M.Sub κ)).1 ↔ x ∘ Sum.inr = 0 :=
+  have hMemIffRightZero : ∀ x : ι ⊕ κ → M.W, x ∈ (SubmoduleModel.Sub.comap2 (selectionMatrix R Sum.inr) (⊥ :
+      M.Sub κ)).1 ↔ x ∘ Sum.inr = 0 :=
     fun x => SubmoduleModel.Sub.mem_comap_reindex
   rw [h.rank_nullity (selectionMatrix R Sum.inr) (A.blockSum B)]
   congr 1

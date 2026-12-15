@@ -40,7 +40,8 @@ private theorem derivation_div_chain_rule (d : Derivation F K K) (R : F[X][Y]) :
 
 omit hE hSpecialized in
 private theorem bounded_expr_derivative_of_poly (d : Derivation F K K) {j : ℕ} {R : F[X][Y]}
-    (hR : (scaledHeightSize F J).importedPlaneHeightTheorem.size R ≤ G^[j] b) (hy : HasBoundedRationalExpression2 F J x y (G^[j + 18] b) (d y / d x)) :
+    (hR : (scaledHeightSize F J).importedPlaneHeightTheorem.size R ≤ G^[j] b) (hy :
+        HasBoundedRationalExpression2 F J x y (G^[j + 18] b) (d y / d x)) :
     HasBoundedRationalExpression2 F J x y (G^[j + 20] b) (d (aevalAeval x y R) / d x) := by
   rw [derivation_div_chain_rule]
   have hProduct5 : HasBoundedRationalExpression2 F J x y (G^[j + 18] b) (aevalAeval x y (partialX2 R)) :=
@@ -69,10 +70,12 @@ theorem IsPlaneModel.bounded_expr_derivative (d : Derivation F K K) {w : K}
   have hDetermined : HasBoundedRationalExpression2 F J x y (G^[i + 16] b) (aevalAeval x y (partialX2 E)) :=
     HasBoundedRationalExpression2.eval ((scaledHeightSize F J).partial_x_size_le hG hSpecialized)
   have hDerivativeBound3 : HasBoundedRationalExpression2 F J x y (G^[i + 16] b) (aevalAeval x y (derivative E)) :=
-    HasBoundedRationalExpression2.eval (hG.up ((scaledHeightSize F J).doubleCoverPoly.size_derivative_le_iterate hG hSpecialized) (by omega))
+    HasBoundedRationalExpression2.eval (hG.up ((scaledHeightSize F J).doubleCoverPoly.size_derivative_le_iterate
+        hG hSpecialized) (by omega))
   have hy : HasBoundedRationalExpression2 F J x y (G^[i + 18] b) (d y / d x) := by
     rw [hdy]
-    exact HasBoundedRationalExpression2.mul hG (HasBoundedRationalExpression2.neg2 (HasBoundedRationalExpression2.isBetweenAt_of_affine hG hDetermined hDerivativeBound3))
+    exact HasBoundedRationalExpression2.mul hG (HasBoundedRationalExpression2.neg2
+        (HasBoundedRationalExpression2.isBetweenAt_of_affine hG hDetermined hDerivativeBound3))
       (bounded_expr_dx_div_dx d _)
   obtain ⟨P, Q, hP, hQ, hQNonneg, hQuotientRepr⟩ := hw
   have hw' : HasBoundedRationalExpression2 F J x y (G^[i] b) w := ⟨P, Q, hP, hQ, hQNonneg, hQuotientRepr⟩
@@ -82,8 +85,10 @@ theorem IsPlaneModel.bounded_expr_derivative (d : Derivation F K K) {w : K}
     rw [eq_div_iff hQNonneg, ← hQuotientRepr, Derivation.leibniz, smul_eq_mul, smul_eq_mul]
     ring
   rw [hAux]
-  have hsub := HasBoundedRationalExpression2.sub2 hG (hdP.up hG (j := i + 21) (by omega)) (HasBoundedRationalExpression2.mul hG (hw'.up hG (j := i + 20) (by omega)) hDvd2)
+  have hsub := HasBoundedRationalExpression2.sub2 hG (hdP.up hG (j := i + 21) (by omega))
+      (HasBoundedRationalExpression2.mul hG (hw'.up hG (j := i + 20) (by omega)) hDvd2)
   have hQs : HasBoundedRationalExpression2 F J x y (G^[i] b) (aevalAeval x y Q) := HasBoundedRationalExpression2.eval hQ
-  exact (HasBoundedRationalExpression2.isBetweenAt_of_affine hG (hsub.up hG (j := i + 22) (by omega)) (hQs.up hG (by omega))).up hG (by omega)
+  exact (HasBoundedRationalExpression2.isBetweenAt_of_affine hG (hsub.up hG (j := i + 22) (by omega))
+      (hQs.up hG (by omega))).up hG (by omega)
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

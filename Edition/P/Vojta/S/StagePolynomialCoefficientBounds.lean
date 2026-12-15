@@ -42,8 +42,8 @@ theorem univariateCoefficientBound_mono8 {a b : ℕ} {P : Polynomial (MvPolynomi
 theorem bounded_sum_range {a c N : ℕ} (f : ℕ → MvPolynomial σ ℤ) (hf : ∀ i, Bounded2 a (f i)) (hN : N + 1 ≤ 2 ^ c) :
     Bounded2 (a + c) (∑ i ∈ Finset.range (N + 1), f i) := by
   refine ⟨(MvPolynomial.totalDegree_finsetSum _ _).trans (Finset.sup_le fun i _ => (hf i).1.trans (by omega)), ?_⟩
-  refine (ArithmeticCore.UniformSelection.HeightDescent.coeff_l1_norm_sum_le _ f).trans ?_
-  calc ∑ i ∈ Finset.range (N + 1), ArithmeticCore.UniformSelection.HeightDescent.coeffNatAbsSum5 (f i) ≤ ∑ _i ∈ Finset.range (N + 1), 2 ^ a :=
+  refine (ArithmeticCore.UniformSelection.PolyNorms.coeff_l1_norm_sum_le _ f).trans ?_
+  calc ∑ i ∈ Finset.range (N + 1), ArithmeticCore.UniformSelection.PolyNorms.coeffNatAbsSum5 (f i) ≤ ∑ _i ∈ Finset.range (N + 1), 2 ^ a :=
         Finset.sum_le_sum fun i _ => (hf i).2
     _ = (N + 1) * 2 ^ a := by simp
     _ ≤ 2 ^ c * 2 ^ a := Nat.mul_le_mul_right _ hN

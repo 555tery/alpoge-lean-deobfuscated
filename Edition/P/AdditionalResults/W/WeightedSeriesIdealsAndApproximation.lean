@@ -17,11 +17,11 @@ noncomputable section
 
 variable {m : ℕ}
 
-theorem weight_eq_sum_fintype (w : Fin m → ℕ) (μ : Fin m →₀ ℕ) : Finsupp.weight w μ = ∑ j, μ j * w j := by
+theorem weight_eq_sum5 (w : Fin m → ℕ) (μ : Fin m →₀ ℕ) : Finsupp.weight w μ = ∑ j, μ j * w j := by
   rw [Finsupp.weight_apply, Finsupp.sum_fintype _ _ (by simp)]
   simp [smul_eq_mul]
 
-def HasRankAtMost (w : Fin m → ℕ) (n : ℕ) : Ideal (MvPowerSeries (Fin m) ℂ) where
+def weightedOrderIdeal (w : Fin m → ℕ) (n : ℕ) : Ideal (MvPowerSeries (Fin m) ℂ) where
   carrier := {f | ∀ μ, Finsupp.weight w μ < n → coeff μ f = 0}
   add_mem' := by
     intro a b ha hb μ hμ
@@ -39,9 +39,9 @@ def HasRankAtMost (w : Fin m → ℕ) (n : ℕ) : Ideal (MvPowerSeries (Fin m) �
     rw [hf p.2 (by omega), mul_zero]
 
 theorem mem_weighted_order_ideal_iff {w : Fin m → ℕ} {n : ℕ} {f : MvPowerSeries (Fin m) ℂ} :
-    f ∈ HasRankAtMost w n ↔ ∀ μ, Finsupp.weight w μ < n → coeff μ f = 0 := Iff.rfl
+    f ∈ weightedOrderIdeal w n ↔ ∀ μ, Finsupp.weight w μ < n → coeff μ f = 0 := Iff.rfl
 
-theorem weighted_order_ideal_mul_le (w : Fin m → ℕ) (a b : ℕ) : HasRankAtMost w a * HasRankAtMost w b ≤ HasRankAtMost w (a + b) := by
+theorem weighted_order_ideal_mul_le (w : Fin m → ℕ) (a b : ℕ) : weightedOrderIdeal w a * weightedOrderIdeal w b ≤ weightedOrderIdeal w (a + b) := by
   rw [Ideal.mul_le]
   intro f hf g hg μ hμ
   classical
@@ -53,12 +53,12 @@ theorem weighted_order_ideal_mul_le (w : Fin m → ℕ) (a b : ℕ) : HasRankAtM
   · rw [hf _ h1, zero_mul]
   · rw [hg _ (by omega), mul_zero]
 
-theorem constant_ideal_le_weighted_order_one (w : Fin m → ℕ) (hw : ∀ j, 1 ≤ w j) : hSupportCond m ≤ HasRankAtMost w 1 := by
+theorem constant_ideal_le_weighted_order_one (w : Fin m → ℕ) (hw : ∀ j, 1 ≤ w j) : hSupportCond m ≤ weightedOrderIdeal w 1 := by
   intro f hf μ hμ
   have h0 : μ = 0 := by
     ext j
     by_contra hj
-    rw [weight_eq_sum_fintype] at hμ
+    rw [weight_eq_sum5] at hμ
     have h1 : μ j * w j ≤ ∑ i, μ i * w i :=
       Finset.single_le_sum (f := fun i => μ i * w i) (fun _ _ => Nat.zero_le _) (Finset.mem_univ j)
     have h2 : 1 ≤ μ j * w j := Nat.mul_le_mul (Nat.one_le_iff_ne_zero.mpr hj) (hw j)
@@ -67,7 +67,7 @@ theorem constant_ideal_le_weighted_order_one (w : Fin m → ℕ) (hw : ∀ j, 1 
   rw [h0, coeff_zero_eq_constantCoeff_apply]
   exact hf
 
-theorem constant_ideal_pow_le_weighted_order (w : Fin m → ℕ) (hw : ∀ j, 1 ≤ w j) (n : ℕ) : hSupportCond m ^ n ≤ HasRankAtMost w n := by
+theorem constant_ideal_pow_le_weighted_order (w : Fin m → ℕ) (hw : ∀ j, 1 ≤ w j) (n : ℕ) : hSupportCond m ^ n ≤ weightedOrderIdeal w n := by
   induction n with
   | zero =>
     intro f _ μ h
@@ -101,7 +101,7 @@ theorem coeff_X_mul_first_index_quotient (f : MvPowerSeries (Fin m) ℂ) (j : Fi
     · rw [if_neg (fun h => h2 fun i hi => (hsub i hi).symm.trans (h i hi)), if_neg (fun h => h2 h.2)]
   · rw [if_neg (fun h => h1 (Finsupp.single_le_iff.mp h)), if_neg (fun h => h1 h.1)]
 
-theorem factor_of_even_negative_char_orders (f : MvPowerSeries (Fin m) ℂ) (h0 : constantCoeff f = 0) :
+theorem eq_sum_X_mul (f : MvPowerSeries (Fin m) ℂ) (h0 : constantCoeff f = 0) :
     f = ∑ j, X j * coordinateSubmodule f j := by
   classical
   ext μ
@@ -140,7 +140,7 @@ theorem factor_of_even_negative_char_orders (f : MvPowerSeries (Fin m) ℂ) (h0 
 
 theorem mem_ideal_sq_of_zero_constant_linear (f : MvPowerSeries (Fin m) ℂ) (h0 : constantCoeff f = 0)
     (h1 : ∀ k, coeff (Finsupp.single k 1) f = 0) : f ∈ hSupportCond m ^ 2 := by
-  rw [factor_of_even_negative_char_orders f h0, pow_two]
+  rw [eq_sum_X_mul f h0, pow_two]
   refine Ideal.sum_mem _ fun j _ => Ideal.mul_mem_mul ?_ ?_
   · show X j ∈ RingHom.ker constantCoeff
     rw [RingHom.mem_ker, constantCoeff_X]
@@ -153,10 +153,10 @@ theorem mem_ideal_sq_of_zero_constant_linear (f : MvPowerSeries (Fin m) ℂ) (h0
 
 theorem approximate_of_span_mod_ideal_sq {P : Type} [CommRing P] [Algebra ℂ P] (Φ : P →+* MvPowerSeries (Fin m) ℂ)
     (hΦ : ∀ (c : ℂ) (q : P), Φ (c • q) = c • Φ q) (E : ℕ → Submodule ℂ P)
-    (hEBound : (1 : P) ∈ E 0) (hEvalAux14 : Monotone E)
+    (hOneMem11 : (1 : P) ∈ E 0) (hEvalAux14 : Monotone E)
     (hStep30 : ∀ (a b : ℕ) (x y : P), x ∈ E a → y ∈ E b → x * y ∈ E (a + b))
-    {ι : Type} (s : Finset ι) (ℓ : ι → P) (hEll2 : ∀ i ∈ s, ℓ i ∈ E 2)
-    (hEllLeM : ∀ i ∈ s, Φ (ℓ i) ∈ hSupportCond m)
+    {ι : Type} (s : Finset ι) (ℓ : ι → P) (hEllMem6 : ∀ i ∈ s, ℓ i ∈ E 2)
+    (hPhiMem13 : ∀ i ∈ s, Φ (ℓ i) ∈ hSupportCond m)
     (hSpan : ∀ r ∈ hSupportCond m, ∃ c : ι → ℂ, r - ∑ i ∈ s, c i • Φ (ℓ i) ∈ hSupportCond m ^ 2) :
     ∀ (n : ℕ) (f : MvPowerSeries (Fin m) ℂ), ∃ q ∈ E (2 * n), f - Φ q ∈ hSupportCond m ^ n := by
   have hD : ∀ (k : ℕ) (g : MvPowerSeries (Fin m) ℂ), g ∈ hSupportCond m ^ k →
@@ -165,7 +165,7 @@ theorem approximate_of_span_mod_ideal_sq {P : Type} [CommRing P] [Algebra ℂ P]
     induction k with
     | zero =>
       intro g _
-      refine ⟨constantCoeff g • (1 : P), Submodule.smul_mem _ _ hEBound, by simp, ?_⟩
+      refine ⟨constantCoeff g • (1 : P), Submodule.smul_mem _ _ hOneMem11, by simp, ?_⟩
       rw [hΦ, map_one, zero_add, pow_one]
       show _ ∈ RingHom.ker constantCoeff
       rw [RingHom.mem_ker, map_sub, smul_eq_C_mul, mul_one, constantCoeff_C, sub_self]
@@ -177,13 +177,13 @@ theorem approximate_of_span_mod_ideal_sq {P : Type} [CommRing P] [Algebra ℂ P]
         obtain ⟨hDefinable2, hDefinable, hPredBound, hG1Spec⟩ := ih g1 hg1
         obtain ⟨c, hc⟩ := hSpan r hr
         set l' : P := ∑ i ∈ s, c i • ℓ i with hl'
-        have hLMem4 : l' ∈ E 2 := Submodule.sum_mem _ fun i hi => Submodule.smul_mem _ _ (hEll2 i hi)
+        have hLMem4 : l' ∈ E 2 := Submodule.sum_mem _ fun i hi => Submodule.smul_mem _ _ (hEllMem6 i hi)
         have hPhiEq10 : Φ l' = ∑ i ∈ s, c i • Φ (ℓ i) := by
           rw [hl', map_sum]
           exact Finset.sum_congr rfl fun i _ => hΦ _ _
         have hPhiMem5 : Φ l' ∈ hSupportCond m := by
           rw [hPhiEq10]
-          exact Ideal.sum_mem _ fun i hi => Submodule.smul_of_tower_mem _ _ (hEllLeM i hi)
+          exact Ideal.sum_mem _ fun i hi => Submodule.smul_of_tower_mem _ _ (hPhiMem13 i hi)
         refine ⟨hDefinable2 * l', ?_, ?_, ?_⟩
         · have := hStep30 _ _ _ _ hDefinable hLMem4
           rwa [show 2 * k + 2 = 2 * (k + 1) by ring] at this
@@ -212,10 +212,10 @@ theorem approximate_of_span_mod_ideal_sq {P : Type} [CommRing P] [Algebra ℂ P]
     rw [map_add, show f - (Φ q + Φ q') = f - Φ q - Φ q' by ring]
     exact hq'
 
-theorem succ_pow_le_self_pow_mul_two_pow (b : ℕ) : ∀ k : ℕ, (b + 1) ^ k ≤ b ^ k + k * (b + 1) ^ (k - 1)
+theorem succ_pow_le (b : ℕ) : ∀ k : ℕ, (b + 1) ^ k ≤ b ^ k + k * (b + 1) ^ (k - 1)
   | 0 => by simp
   | k + 1 => by
-    have ih := succ_pow_le_self_pow_mul_two_pow b k
+    have ih := succ_pow_le b k
     have hb : b ^ k ≤ (b + 1) ^ k := Nat.pow_le_pow_left (Nat.le_succ b) k
     rcases k with _ | k
     · simp
@@ -242,7 +242,7 @@ theorem le_pow_of_scaled_pow_bounds (X A C m : ℕ) (hC : 1 ≤ C) (h : ∀ k, 1
   set n := (m + 1) * (A + 1) ^ m + 1 with hn
   have hn1 : 1 ≤ n := by omega
   have e1 := h2 n hn1
-  have e2 := succ_pow_le_self_pow_mul_two_pow (A * n) (m + 1)
+  have e2 := succ_pow_le (A * n) (m + 1)
   simp only [Nat.add_sub_cancel] at e2
   have hPowMono : (A * n + 1) ^ m ≤ ((A + 1) * n) ^ m := Nat.pow_le_pow_left (by nlinarith) m
   have hMulLeX : (A ^ (m + 1) + 1) * n ^ (m + 1) ≤ X * n ^ (m + 1) := Nat.mul_le_mul_right _ hX

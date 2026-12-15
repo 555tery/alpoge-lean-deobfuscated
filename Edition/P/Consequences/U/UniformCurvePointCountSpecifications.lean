@@ -23,7 +23,8 @@ def BoundedModelOfManyPoints (G : ℕ → ℕ) : Prop := ∀ (F : Type) [Field F
       height2 P ≤ G (genus2 F K + finrank ℚ F) * (1 + Real.log |(discr F : ℝ)|)
 
 def UniformAffineZeroCountBound (G : ℕ → ℕ) : Prop := ∀ (n : ℕ) (F : Type) [Field F] [NumberField F] (K : Type) [Field K]
-  [Algebra F K] (P : F[X][X]) (t y : K), IsCurveFunctionField F K → 2 ≤ genus2 F K → importedIsModel P t y → DegreeLe2 P n → P.IsPrimitive →
+  [Algebra F K] (P : F[X][X]) (t y : K), IsCurveFunctionField F K → 2 ≤ genus2 F K → importedIsModel P t y →
+      DegreeLe2 P n → P.IsPrimitive →
     {p : F × F | P.evalEval p.1 p.2 = 0}.encard ≤ G (n + finrank ℚ F)
 
 def DiscriminantAndHeightCountBound (G : ℕ → ℕ) : Prop := ∀ (F : Type) [Field F] [NumberField F],
@@ -34,6 +35,7 @@ def DiscriminantAndHeightCountBound (G : ℕ → ℕ) : Prop := ∀ (F : Type) [
 def DiscriminantNorthcottStatement : Prop := ∀ G G' : ℕ → ℕ, Lift G G' → DiscriminantAndHeightCountBound G'
 
 def QuantitativeIntegralAndThueBounds : Prop := ∀ G G' : ℕ → ℕ, IteratedLift 5 G G' →
-  (UnrestrictedDenseHeightBound G → BoundedModelOfManyPoints G') ∧ (BoundedDegreeDenseHeightBound G → UniformPointCountBound G' ∧ UniformAffineZeroCountBound G')
+  (UnrestrictedDenseHeightBound G → BoundedModelOfManyPoints G') ∧ (BoundedDegreeDenseHeightBound G →
+      UniformPointCountBound G' ∧ UniformAffineZeroCountBound G')
 
 end ArithmeticResults.Curves2

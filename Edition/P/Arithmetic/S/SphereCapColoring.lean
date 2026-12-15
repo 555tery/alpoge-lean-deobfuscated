@@ -70,7 +70,8 @@ theorem abs_sub_le_of_sq_sum_eq {a b p q u v ρ : ℝ} (hsum : a ^ 2 + p ^ 2 + u
     calc |u - v| * |u + v| ≤ ρ * |u + v| := mul_le_mul_of_nonneg_right huv.le (abs_nonneg _)
       _ ≤ ρ * (|a| + |b|) := mul_le_mul_of_nonneg_left (by linarith) hρ.le
   have e3 : |a - b| * (|a| + |b|) ≤ 2 * ρ * (|a| + |b|) := by
-    rw [show |a - b| * (|a| + |b|) = |(a - b) * (a + b)| by rw [abs_mul, hs], show (a - b) * (a + b) = (q ^ 2 - p ^ 2) + (v ^ 2 - u ^ 2) by linear_combination hsum]
+    rw [show |a - b| * (|a| + |b|) = |(a - b) * (a + b)| by rw [abs_mul, hs], show (a - b) * (a + b) =
+        (q ^ 2 - p ^ 2) + (v ^ 2 - u ^ 2) by linear_combination hsum]
     calc |(q ^ 2 - p ^ 2) + (v ^ 2 - u ^ 2)| ≤ |q ^ 2 - p ^ 2| + |v ^ 2 - u ^ 2| := abs_add_le _ _
       _ = |p ^ 2 - q ^ 2| + |u ^ 2 - v ^ 2| := by rw [abs_sub_comm (q ^ 2), abs_sub_comm (v ^ 2)]
       _ ≤ 2 * ρ * (|a| + |b|) := by linarith

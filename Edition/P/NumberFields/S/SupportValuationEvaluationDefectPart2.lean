@@ -9,7 +9,7 @@ import P.Auxiliary.I.IntegralEvaluationAndFiltrationNorms
 
 open scoped NNReal ENNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
+namespace ArithmeticCore.NumberFields.BoxEstimates.Inputs3
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 namespace LocalEvalDefectLowerBound
@@ -110,4 +110,4 @@ theorem local_eval_defect_lower_bound : LocalEvalDefectLowerBound := by
   congr 1
   ring
 
-end ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
+end ArithmeticCore.NumberFields.BoxEstimates.Inputs3

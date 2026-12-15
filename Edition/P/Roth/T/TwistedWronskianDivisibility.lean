@@ -116,7 +116,8 @@ theorem linear_expansion_pad {R : Type*} [CommRing R] [IsDomain R] (u v : R) (hu
     · simp [hjn]
   rw [e1, e2 (max n T) (le_max_left _ _), e3 (max n T) (le_max_right _ _)]
 
-theorem wronskian_divisible_by_power (hInput16 : DivisibleExpansionDerivativeStep) (hReduction29 : TwistedDerivativeLaws) : TwistedDeterminantDivisibility := by
+theorem wronskian_divisible_by_power (hInput16 : DivisibleExpansionDerivativeStep) (hReduction29 :
+    TwistedDerivativeLaws) : TwistedDeterminantDivisibility := by
   classical
   intro p _ a b T r m h om Q hom hQ hind hm
   haveI : DecompositionMonoid (BivariatePolynomial p) := by
@@ -128,13 +129,15 @@ theorem wronskian_divisible_by_power (hInput16 : DivisibleExpansionDerivativeSte
   by_cases hu0 : u = 0
   · have hh : IsUnit h := hu (hu0 ▸ dvd_zero h) dvd_rfl
     exact (hh.pow m).dvd
-  have hAction4 : ∀ k : ℕ, HasDivisibleExpansion p a b h (Polynomial.C u * Polynomial.X + Polynomial.C v) (r - k) ((twistedDerivative p b)^[k] Q) ∧
+  have hAction4 : ∀ k : ℕ, HasDivisibleExpansion p a b h (Polynomial.C u * Polynomial.X + Polynomial.C v)
+      (r - k) ((twistedDerivative p b)^[k] Q) ∧
       ((twistedDerivative p b)^[k] Q).natDegree ≤ T := by
     intro k
     induction k with
     | zero => exact ⟨by simpa using hind, by simpa using hQ⟩
     | succ k ih =>
-      rw [show (twistedDerivative p b)^[k + 1] Q = twistedDerivative p b ((twistedDerivative p b)^[k] Q) from Function.iterate_succ_apply' _ _ _,
+      rw [show (twistedDerivative p b)^[k + 1] Q = twistedDerivative p b ((twistedDerivative p b)^[k]
+          Q) from Function.iterate_succ_apply' _ _ _,
         show r - (k + 1) = r - k - 1 by omega]
       exact ⟨hInput16 p a b (r - k) h _ _ hom ih.1, ((hReduction29 p a b 0 ((twistedDerivative p b)^[k] Q) 0).2.1).trans ih.2⟩
   have hrep : ∀ k : Fin (T + 1), ∃ (s : BivariatePolynomial p) (c : ℕ → BivariatePolynomial p), IsRelPrime s h ∧

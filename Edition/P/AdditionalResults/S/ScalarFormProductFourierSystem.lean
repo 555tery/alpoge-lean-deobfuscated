@@ -6,7 +6,7 @@ of a scalar form, and proves the product coordinates detect tangent directions.
 import P.AdditionalResults.S.ScalarBihomogeneousFourierSystem
 import P.AdditionalResults.B.BoundedFourierExpansionArithmetic
 
-namespace BoundedFourierSystems
+namespace HeightConstants
 
 variable {σ α β γ S : Type} [Fintype σ] [Fintype α] [Fintype β] [Fintype γ] [Fintype S] {k m : ℕ}
   (X : ScalarBihomogeneousSystem σ α β γ S k m)
@@ -33,7 +33,7 @@ private theorem HasBoundedFourierExpansion.differentiableAt_line_zero {H : Set (
   obtain ⟨a, ha, -⟩ := h
   exact DifferentiableAt.comp (g := F) 0 (by simpa using (ha.analytic_on_nhd hH ξ hξ).differentiableAt) (by fun_prop)
 
-private theorem hasDerivAt_of_mul_eq_scalar_mul {G f : ℂ → ℂ} {c : ℂ} (hG : DifferentiableAt ℂ G 0) (hG7 : G 0 ≠ 0)
+private theorem hasDerivAt_of_mul_eq_scalar_mul {G f : ℂ → ℂ} {c : ℂ} (hG : DifferentiableAt ℂ G 0) (hGZeroNe3 : G 0 ≠ 0)
     (hf : DifferentiableAt ℂ f 0) (h : HasDerivAt (fun t => G t * f t) (c * (G 0 * f 0)) 0) :
     HasDerivAt f ((c - deriv G 0 / G 0) * f 0) 0 := by
   have e := (hG.hasDerivAt.fun_mul hf.hasDerivAt).unique h
@@ -46,11 +46,11 @@ private theorem ScalarBihomogeneousSystem.exists_bound_scaled_product_coordinate
     ∃ B, HasBoundedFourierExpansion X.domain B fun ξ => X.abelian_unit_and_product_data (k * e) (m * e) e s ξ o := by
   cases o with
   | none =>
-    obtain ⟨B, h⟩ := X.bounded_fourier_scaled_frame_form s
+    obtain ⟨B, h⟩ := X.hasBoundedFourierExpansion_frame s
     exact ⟨_, (h.pow e).congr fun ξ _ => by simp [ScalarBihomogeneousSystem.abelian_unit_and_product_data, mul_pow, pow_mul]⟩
   | some u =>
-    obtain ⟨A, h₁⟩ := exists_bounded_fourier_expansion_prod fun i => X.baseBound4 s (u.1 i)
-    obtain ⟨B, h₂⟩ := exists_bounded_fourier_expansion_prod fun i => X.unitBound2 s (u.2 i)
+    obtain ⟨A, h₁⟩ := exists_bounded_fourier_expansion_prod fun i => X.leftFourier s (u.1 i)
+    obtain ⟨B, h₂⟩ := exists_bounded_fourier_expansion_prod fun i => X.rightFourier s (u.2 i)
     exact ⟨_, (h₁.mul h₂).congr fun ξ _ => by simp [ScalarBihomogeneousSystem.abelian_unit_and_product_data, Finset.prod_mul_distrib, mul_left_comm]⟩
 
 omit [Fintype γ] [Fintype S] in
@@ -109,12 +109,12 @@ theorem ScalarBihomogeneousSystem.exists_system_of_scaled_products (e A : ℕ) :
       reduced := X.reduced
       value := X.abelian_unit_and_product_data (k * e) (m * e) e
       pos := by omega
-      card_sym2_le := by omega
-      hCardFinite := by omega
+      hCard19 := by omega
+      cardBound3 := by omega
       isOpen := X.isOpen
       isPreconnected := X.isPreconnected
-      siegel := X.siegel
-      floor_scaled_dim_mem_Icc := X.floor_scaled_dim_mem_Icc
+      hSiegel4 := X.hSiegel4
+      hPeriodShift := X.hPeriodShift
       exists_bound_comp_null_form := fun s o => (hE (s, o)).mono ((hEZero _).trans (by omega))
       conjugate := fun s s' ξ hξ => (X.conjugate s s' ξ hξ).imp fun _ h => ⟨h.1, X.exists_smul_product_data_of_proportional e h.2⟩
       reduce := fun s ξ hξ => (X.reduce s ξ hξ).imp fun _ h => h.imp fun _ h => ⟨h.1, X.exists_smul_product_data_of_proportional e h.2⟩
@@ -145,7 +145,7 @@ theorem ScalarBihomogeneousSystem.eq_zero_of_product_deriv_proportional {K L : �
   obtain ⟨K, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hK
   obtain ⟨L, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hL
   obtain ⟨⟨a₀, ha⟩, b₀, hb⟩ := X.lower s ξ hξ
-  have mem := X.siegel hξ
+  have mem := X.hSiegel4 hξ
   have a0 : X.base s ξ a₀ ≠ 0 := norm_pos_iff.1 (one_half_pos.trans_le ha)
   have prodB : X.fibre s ξ b₀ ≠ 0 := norm_pos_iff.1 (one_half_pos.trans_le hb)
   have n := fourier_monomial_ne_zero X.denominator
@@ -153,10 +153,10 @@ theorem ScalarBihomogeneousSystem.eq_zero_of_product_deriv_proportional {K L : �
     unfold fourierMonomial
     fun_prop
   have dA (a) : DifferentiableAt ℂ (fun t : ℂ => X.base s (ξ + t • v) a) 0 :=
-    (X.baseBound4 s a).choose_spec.differentiableAt_line_zero X.isOpen mem v
+    (X.leftFourier s a).choose_spec.differentiableAt_line_zero X.isOpen mem v
   have hMAux (b) : DifferentiableAt ℂ (fun t : ℂ => X.fibre s (ξ + t • v) b) 0 := by
     simpa only [mul_div_cancel_left₀ _ (n _)] using
-      ((X.unitBound2 s b).choose_spec.differentiableAt_line_zero X.isOpen mem v).fun_div standardPencil (n _)
+      ((X.rightFourier s b).choose_spec.differentiableAt_line_zero X.isOpen mem v).fun_div standardPencil (n _)
   have key (i j : ℕ) {f : ℂ → ℂ} (hf : DifferentiableAt ℂ f 0) := hasDerivAt_of_mul_eq_scalar_mul (c := c)
     (((standardPencil.fun_pow (L + 1)).fun_mul ((dA a₀).fun_pow i)).fun_mul ((hMAux b₀).fun_pow j)) (by simp [n, a0, prodB]) hf
   have hA (a) := key K (L + 1) (dA a) (by
@@ -168,6 +168,6 @@ theorem ScalarBihomogeneousSystem.eq_zero_of_product_deriv_proportional {K L : �
     · simp [ScalarBihomogeneousSystem.abelian_unit_and_product_data, Fin.prod_univ_succ]
       ring)
   simp only [zero_smul, add_zero] at hA hB
-  exact X.coordBound s ξ hξ _ _ v hA hB
+  exact X.phaseBound s ξ hξ _ _ v hA hB
 
-end BoundedFourierSystems
+end HeightConstants

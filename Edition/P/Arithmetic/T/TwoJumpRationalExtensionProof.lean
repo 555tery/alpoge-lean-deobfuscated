@@ -7,7 +7,7 @@ import P.Arithmetic.E.ExplicitJumpThresholdsForHeightBounds
 import P.Arithmetic.H.HeightBoundsFromEffectiveGate
 
 namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds
-open ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3
+open ArithmeticCore.V.Vojta ArithmeticCore.V.Main7
 
 theorem two_jump_rational_extension_holds : TwoJumpBoundedRationalExtension := by
   intro A hA G hG hGrowth9 G' hG'

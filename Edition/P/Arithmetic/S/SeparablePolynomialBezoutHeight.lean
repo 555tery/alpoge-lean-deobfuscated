@@ -6,7 +6,7 @@ of a nonzero integral Bézout constant for a separable polynomial.
 import P.Arithmetic.B.BinaryFormHeightAndShearStatements
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget
 open Polynomial NumberField ArithmeticCore.HeightElimination
 
 private def embeddingAbsoluteValue {K : Type} [Field K] (σ : K →+* ℂ) : AbsoluteValue K ℝ where
@@ -34,7 +34,7 @@ private theorem factorial_mul_pow_le_exp (q : ℕ) (B' : ℝ) (hq : 1 ≤ q) (hB
   have hN2 : (N : ℝ) ≤ 2 * q := by
     have : N ≤ 2 * q := by omega
     exact_mod_cast this
-  have hQPos3 : (1 : ℝ) ≤ q := by exact_mod_cast hq
+  have hOneLeQ9 : (1 : ℝ) ≤ q := by exact_mod_cast hq
   have hfac : (N.factorial : ℝ) ≤ (2 * q : ℝ) ^ N := by
     calc (N.factorial : ℝ) ≤ ((N ^ N : ℕ) : ℝ) := by exact_mod_cast Nat.factorial_le_pow N
       _ = (N : ℝ) ^ N := by push_cast; ring
@@ -58,13 +58,13 @@ theorem separable_bezout_height_bound : SeparableBezoutHeightBound := by
   intro F _ _ q f B' hq hDegEq hsep hB hHouseBound2
   set φ := algebraMap (𝓞 F) F
   have hφ : Function.Injective φ := RingOfIntegers.coe_injective
-  set fF := f.map φ with hFSpec
-  have hFDeg : fF.natDegree = q := by rw [hFSpec, natDegree_map_eq_of_injective hφ, hDegEq]
+  set fF := f.map φ with hFDef6
+  have hFDeg : fF.natDegree = q := by rw [hFDef6, natDegree_map_eq_of_injective hφ, hDegEq]
   have hDerivDeg : (derivative fF).natDegree = q - 1 := by rw [natDegree_derivative, hFDeg]
   obtain ⟨u, w, -, -, hBezout⟩ := exists_mul_add_mul_eq_C_resultant (m := q) (n := q - 1) f (derivative f)
     hDegEq.le ((natDegree_derivative_le f).trans (by rw [hDegEq])) (Or.inl (by omega))
   have hMapRes : φ (resultant f (derivative f) q (q - 1)) = resultant fF (derivative fF) q (q - 1) := by
-    rw [hFSpec, derivative_map, resultant_map_map]
+    rw [hFDef6, derivative_map, resultant_map_map]
   refine ⟨resultant f (derivative f) q (q - 1), u, w, ?_, ?_, ?_⟩
   · intro h0
     have hResNeZero := resultant_ne_zero fF (derivative fF) hsep
@@ -78,13 +78,13 @@ theorem separable_bezout_height_bound : SeparableBezoutHeightBound := by
       rw [logHouse, Real.log_le_iff_le_exp (by positivity)] at h1
       exact (le_max_right _ _).trans h1
     set x : ℝ := q * Real.exp B' with hx
-    have hQPos3 : (1 : ℝ) ≤ q := by exact_mod_cast hq
-    have hx1 : 1 ≤ x := one_le_mul_of_one_le_of_one_le hQPos3 (Real.one_le_exp hB)
+    have hOneLeQ9 : (1 : ℝ) ≤ q := by exact_mod_cast hq
+    have hx1 : 1 ≤ x := one_le_mul_of_one_le_of_one_le hOneLeQ9 (Real.one_le_exp hB)
     have hcf : ∀ k, house (fF.coeff k) ≤ x := by
       intro k
-      rw [hFSpec, coeff_map]
+      rw [hFDef6, coeff_map]
       calc house (φ (f.coeff k)) ≤ 1 * Real.exp B' := by rw [one_mul]; exact hc k
-        _ ≤ x := mul_le_mul_of_nonneg_right hQPos3 (Real.exp_pos _).le
+        _ ≤ x := mul_le_mul_of_nonneg_right hOneLeQ9 (Real.exp_pos _).le
     have hcd : ∀ k, house ((derivative fF).coeff k) ≤ x := by
       intro k
       rw [coeff_derivative]
@@ -93,7 +93,7 @@ theorem separable_bezout_height_bound : SeparableBezoutHeightBound := by
         rw [hcast, mul_comm, house_nat_mul]
         have hk' : ((k + 1 : ℕ) : ℝ) ≤ q := by exact_mod_cast hk
         calc ((k + 1 : ℕ) : ℝ) * house (fF.coeff (k + 1)) ≤ q * Real.exp B' :=
-              mul_le_mul hk' (by rw [hFSpec, coeff_map]; exact hc (k + 1)) (house_nonneg _) (by positivity)
+              mul_le_mul hk' (by rw [hFDef6, coeff_map]; exact hc (k + 1)) (house_nonneg _) (by positivity)
           _ = x := rfl
       · rw [coeff_eq_zero_of_natDegree_lt (by omega), zero_mul]
         simp only [house, map_zero, norm_zero]
@@ -114,4 +114,4 @@ theorem separable_bezout_height_bound : SeparableBezoutHeightBound := by
     · exact Real.one_le_exp (by positivity)
     · exact hHouseLe.trans (factorial_mul_pow_le_exp q B' hq hB)
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Gadget

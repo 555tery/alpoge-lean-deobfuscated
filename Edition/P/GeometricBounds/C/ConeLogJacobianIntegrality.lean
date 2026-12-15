@@ -32,15 +32,15 @@ theorem aeval_mem_of_algebra_map_mem (hK : ∀ a, algebraMap K Ω a ∈ O) {w : 
   | monomial k c => rw [Polynomial.aeval_monomial]; exact mul_mem (hK c) (pow_mem hw k)
 
 theorem deriv_aeval_mem (D : Derivation ℚ Ω Ω) (hK : ∀ a, algebraMap K Ω a ∈ O)
-    (hDAux4 : ∀ a, D (algebraMap K Ω a) ∈ O) {w : Ω} (hw : w ∈ O) (hDiffAux : D w ∈ O) (P : K[X]) :
+    (hDConst : ∀ a, D (algebraMap K Ω a) ∈ O) {w : Ω} (hw : w ∈ O) (hDwMem : D w ∈ O) (P : K[X]) :
     D (aeval w P) ∈ O := by
   induction P using Polynomial.induction_on' with
   | add p q hp hq => rw [map_add, map_add]; exact add_mem hp hq
   | monomial k c =>
     rw [Polynomial.aeval_monomial, Derivation.leibniz, Derivation.leibniz_pow, smul_eq_mul,
       smul_eq_mul, nsmul_eq_mul, smul_eq_mul]
-    refine add_mem (mul_mem (hK c) (mul_mem (natCast_mem _ k) (mul_mem (pow_mem hw _) hDiffAux)))
-      (mul_mem (pow_mem hw k) (hDAux4 c))
+    refine add_mem (mul_mem (hK c) (mul_mem (natCast_mem _ k) (mul_mem (pow_mem hw _) hDwMem)))
+      (mul_mem (pow_mem hw k) (hDConst c))
 
 omit [CharZero Ω] in
 theorem valuation_algebra_map_eq_one_of_ne_zero4 (hK : ∀ a, algebraMap K Ω a ∈ O) {c : K} (hc : c ≠ 0) :
@@ -94,8 +94,8 @@ theorem log_deriv_mem_of_valuation_one2 (D : Derivation ℚ Ω Ω) {x : Ω} (hx 
   exact hD
 
 theorem log_deriv_aeval_mem (D : Derivation ℚ Ω Ω) (hK : ∀ a, algebraMap K Ω a ∈ O)
-    (hDAux4 : ∀ a, D (algebraMap K Ω a) ∈ O) {w : Ω} (hw : O.valuation w < 1) (hw0 : w ≠ 0)
-    (hDiffAux : D w ∈ O) (hdAux : D w / w ∈ O) (P : K[X]) (hP : aeval w P ≠ 0) :
+    (hDConst : ∀ a, D (algebraMap K Ω a) ∈ O) {w : Ω} (hw : O.valuation w < 1) (hw0 : w ≠ 0)
+    (hDwMem : D w ∈ O) (hLogDeriv5 : D w / w ∈ O) (P : K[X]) (hP : aeval w P ≠ 0) :
     D (aeval w P) / aeval w P ∈ O := by
   have hWMem3 : w ∈ O := (O.valuation_le_one_iff _).1 hw.le
   have hP0 : P ≠ 0 := by rintro rfl; simp at hP
@@ -106,12 +106,12 @@ theorem log_deriv_aeval_mem (D : Derivation ℚ Ω Ω) (hK : ∀ a, algebraMap K
   have hqPos2 : aeval w q ≠ 0 := by
     intro h; rw [h, map_zero] at hqLower; exact zero_ne_one hqLower
   rw [hPrimeBound, map_mul, map_pow, Polynomial.aeval_X, log_deriv_mul8 D (pow_ne_zero _ hw0) hqPos2, log_deriv_pow3 D hw0]
-  exact add_mem (mul_mem (natCast_mem _ _) hdAux)
-    (log_deriv_mem_of_valuation_one2 O D hqLower (deriv_aeval_mem O D hK hDAux4 hWMem3 hDiffAux q))
+  exact add_mem (mul_mem (natCast_mem _ _) hLogDeriv5)
+    (log_deriv_mem_of_valuation_one2 O D hqLower (deriv_aeval_mem O D hK hDConst hWMem3 hDwMem q))
 
 theorem log_deriv_mem_of_small_generator (D : Derivation ℚ Ω Ω) (hK : ∀ a, algebraMap K Ω a ∈ O)
-    (hDAux4 : ∀ a, D (algebraMap K Ω a) ∈ O) {w : Ω} (hw : O.valuation w < 1) (hw0 : w ≠ 0)
-    (hDiffAux : D w ∈ O) (hdAux : D w / w ∈ O) (hgen : ∀ x : Ω, ∃ r s : K[X], x = aeval w r / aeval w s)
+    (hDConst : ∀ a, D (algebraMap K Ω a) ∈ O) {w : Ω} (hw : O.valuation w < 1) (hw0 : w ≠ 0)
+    (hDwMem : D w ∈ O) (hLogDeriv5 : D w / w ∈ O) (hgen : ∀ x : Ω, ∃ r s : K[X], x = aeval w r / aeval w s)
     (x : Ω) : D x / x ∈ O := by
   by_cases hx : x = 0
   · rw [hx, div_zero]; exact zero_mem _
@@ -119,11 +119,11 @@ theorem log_deriv_mem_of_small_generator (D : Derivation ℚ Ω Ω) (hK : ∀ a,
   have hr : aeval w r ≠ 0 := fun h => hx (by rw [h, zero_div])
   have hs : aeval w s ≠ 0 := fun h => hx (by rw [h, div_zero])
   rw [log_deriv_div11 D hr hs]
-  exact sub_mem (log_deriv_aeval_mem O D hK hDAux4 hw hw0 hDiffAux hdAux r hr)
-    (log_deriv_aeval_mem O D hK hDAux4 hw hw0 hDiffAux hdAux s hs)
+  exact sub_mem (log_deriv_aeval_mem O D hK hDConst hw hw0 hDwMem hLogDeriv5 r hr)
+    (log_deriv_aeval_mem O D hK hDConst hw hw0 hDwMem hLogDeriv5 s hs)
 
 theorem log_deriv_unit_mem_of_generator_mem (D : Derivation ℚ Ω Ω) (hK : ∀ a, algebraMap K Ω a ∈ O)
-    (hDAux4 : ∀ a, D (algebraMap K Ω a) ∈ O) {w : Ω} (hWMem3 : w ∈ O) (hDiffAux : D w ∈ O)
+    (hDConst : ∀ a, D (algebraMap K Ω a) ∈ O) {w : Ω} (hWMem3 : w ∈ O) (hDwMem : D w ∈ O)
     (hgen : ∀ x : Ω, ∃ r s : K[X], x = aeval w r / aeval w s)
     (x : Ω) (hx : O.valuation x = 1) : D x / x ∈ O := by
   classical
@@ -166,8 +166,8 @@ theorem log_deriv_unit_mem_of_generator_mem (D : Derivation ℚ Ω Ω) (hK : ∀
   have hValOne7 : O.valuation hSizeBound8 = 1 := hRS.trans hValSOne
   have hR1 : hSizeBound8 ≠ 0 := by intro h; rw [h, map_zero] at hValOne7; exact zero_ne_one hValOne7
   rw [hxe, log_deriv_div11 D hR1 hS1]
-  exact sub_mem (log_deriv_mem_of_valuation_one2 O D hValOne7 (deriv_aeval_mem O D hK hDAux4 hWMem3 hDiffAux _))
-    (log_deriv_mem_of_valuation_one2 O D hValSOne (deriv_aeval_mem O D hK hDAux4 hWMem3 hDiffAux _))
+  exact sub_mem (log_deriv_mem_of_valuation_one2 O D hValOne7 (deriv_aeval_mem O D hK hDConst hWMem3 hDwMem _))
+    (log_deriv_mem_of_valuation_one2 O D hValSOne (deriv_aeval_mem O D hK hDConst hWMem3 hDwMem _))
 
 end
 
@@ -176,7 +176,7 @@ end cone_volume_integral_over_base
 theorem cone_volume_integral_over_base : ConeVolumeIntegralOverBase := by
   intro n X R O ξ hK hu
   have hu0 : R.u ≠ 0 := fun h => R.free (h ▸ isAlgebraic_zero)
-  have hDAux4 : ∀ a c, R.D a (algebraMap X.K R.Ω c) ∈ O := by
+  have hDConst : ∀ a c, R.D a (algebraMap X.K R.Ω c) ∈ O := by
     intro a c
     refine Fin.cases ?_ (fun j => ?_) a
     · rw [R.euler.2]; exact zero_mem _
@@ -199,28 +199,28 @@ theorem cone_volume_integral_over_base : ConeVolumeIntegralOverBase := by
         rcases hEst a with e | e <;> rw [e]
         · rw [div_self hu0]; exact one_mem _
         · rw [zero_div]; exact zero_mem _
-      exact cone_volume_integral_over_base.log_deriv_mem_of_small_generator O (R.D a) hK (hDAux4 a) h hu0 hDuMem2 hdu hgen (ξ i)
+      exact cone_volume_integral_over_base.log_deriv_mem_of_small_generator O (R.D a) hK (hDConst a) h hu0 hDuMem2 hdu hgen (ξ i)
     · have huMem2 : R.u ∈ O := (O.valuation_le_one_iff _).1 h.le
       have hDuMem2 : R.D a R.u ∈ O := by
         rcases hEst a with e | e <;> rw [e]
         · exact huMem2
         · exact zero_mem _
-      exact cone_volume_integral_over_base.log_deriv_unit_mem_of_generator_mem O (R.D a) hK (hDAux4 a) huMem2 hDuMem2 hgen (ξ i) (hu h i)
+      exact cone_volume_integral_over_base.log_deriv_unit_mem_of_generator_mem O (R.D a) hK (hDConst a) huMem2 hDuMem2 hgen (ξ i) (hu h i)
     · have hw : O.valuation R.u⁻¹ < 1 := by
         rw [map_inv₀]; exact inv_lt_one_of_one_lt₀ h
       have hw0 : R.u⁻¹ ≠ 0 := inv_ne_zero hu0
       have hWMem3 : R.u⁻¹ ∈ O := (O.valuation_le_one_iff _).1 hw.le
-      have hDiffAux : R.D a R.u⁻¹ = -R.u⁻¹ ∨ R.D a R.u⁻¹ = 0 := by
+      have hDwMem : R.D a R.u⁻¹ = -R.u⁻¹ ∨ R.D a R.u⁻¹ = 0 := by
         rw [Derivation.leibniz_inv, smul_eq_mul]
         rcases hEst a with e | e <;> rw [e]
         · left; field_simp
         · right; simp
       have hDInvMem : R.D a R.u⁻¹ ∈ O := by
-        rcases hDiffAux with e | e <;> rw [e]
+        rcases hDwMem with e | e <;> rw [e]
         · exact neg_mem hWMem3
         · exact zero_mem _
-      have hdAux : R.D a R.u⁻¹ / R.u⁻¹ ∈ O := by
-        rcases hDiffAux with e | e <;> rw [e]
+      have hLogDeriv5 : R.D a R.u⁻¹ / R.u⁻¹ ∈ O := by
+        rcases hDwMem with e | e <;> rw [e]
         · rw [neg_div, div_self hw0]; exact neg_mem (one_mem _)
         · rw [zero_div]; exact zero_mem _
       have htop : IntermediateField.adjoin X.K {R.u⁻¹} = ⊤ := by
@@ -232,7 +232,7 @@ theorem cone_volume_integral_over_base : ConeVolumeIntegralOverBase := by
           x = Polynomial.aeval R.u⁻¹ r / Polynomial.aeval R.u⁻¹ s := fun x =>
         (IntermediateField.mem_adjoin_simple_iff X.K x).1
           (by rw [htop]; exact IntermediateField.mem_top)
-      exact cone_volume_integral_over_base.log_deriv_mem_of_small_generator O (R.D a) hK (hDAux4 a) hw hw0 hDInvMem hdAux hGenAux2 (ξ i)
+      exact cone_volume_integral_over_base.log_deriv_mem_of_small_generator O (R.D a) hK (hDConst a) hw hw0 hDInvMem hLogDeriv5 hGenAux2 (ξ i)
   unfold placeVolumeSum
   rw [Matrix.det_apply]
   refine sum_mem fun σ _ => ?_

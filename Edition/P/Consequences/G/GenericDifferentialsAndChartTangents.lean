@@ -14,12 +14,12 @@ public import P.Consequences.D.DualNumberDirectionalDerivatives
 
 noncomputable section
 namespace ArithmeticResults.LogCotangent2.GenericRelationsOnTangentsReduction
-open MvPolynomial importedLogForms DerivePolynomialDerivativeExpansion ArithmeticCore.AmpleCotangent2
+open MvPolynomial importedLogForms DerivePolynomialDerivativeExpansion ArithmeticCore.Specialization16
 
 private theorem exists_independent_coeff_expansion {E L σ : Type} [Field E] [Field L] [Algebra E L] (Q : MvPolynomial σ L) :
-    ∃ (h : ℕ) (l : Fin h → L) (quadRelation : Fin h → MvPolynomial σ E), LinearIndependent E l ∧
+    ∃ (h : ℕ) (l : Fin h → L) (polys6 : Fin h → MvPolynomial σ E), LinearIndependent E l ∧
       ∀ (A : Type) [CommRing A] [Algebra E A] (f : L →+* A), (∀ a : E, f (algebraMap E L a) = algebraMap E A a) →
-        ∀ z : σ → A, eval₂ f z Q = ∑ u, f (l u) * aeval z (quadRelation u) := by
+        ∀ z : σ → A, eval₂ f z Q = ∑ u, f (l u) * aeval z (polys6 u) := by
   classical
   let V : Submodule E L := Submodule.span E (Set.range fun α : Q.support => Q.coeff α)
   haveI : Module.Finite E V := FiniteDimensional.span_of_finite E (Set.finite_range _)
@@ -78,21 +78,21 @@ private theorem eval_eq_zero_of_base_chart_vanishing (S : ProductCompatibility) 
     eval₂ (i : L →+* M) (fun s => i' (w s)) G = 0 := by
   classical
   haveI : IsAlgClosed S.E := IsAlgClosure.isAlgClosed S.k
-  obtain ⟨h, l, quadRelation, hl, hExp⟩ := exists_independent_coeff_expansion (E := S.E) G
+  obtain ⟨h, l, polys6, hl, hExp⟩ := exists_independent_coeff_expansion (E := S.E) G
   rw [hExp M (i : L →+* M) (fun a => i.commutes a)]
   refine Finset.sum_eq_zero fun u _ => ?_
-  have hQ : ∀ (P : S.G.RationalPoint2 S.E) (z : Fin (S.r + 1) → S.E), P.Has2 z → z o₁ = 1 → aeval z (quadRelation u) = 0 := by
+  have hQ : ∀ (P : S.G.RationalPoint2 S.E) (z : Fin (S.r + 1) → S.E), P.Has2 z → z o₁ = 1 → aeval z (polys6 u) = 0 := by
     intro P z hP hz
     have h1 := hExp L (RingHom.id L) (fun _ => rfl) (fun s => algebraMap S.E L (z s))
     rw [hG P z hP hz] at h1
-    have h2 : ∑ u, aeval z (quadRelation u) • l u = 0 := by
+    have h2 : ∑ u, aeval z (polys6 u) • l u = 0 := by
       rw [h1]
       refine Finset.sum_congr rfl fun u _ => ?_
-      have hz := SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 (Algebra.ofId S.E L) z (quadRelation u)
+      have hz := SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 (Algebra.ofId S.E L) z (polys6 u)
       simp only [Algebra.ofId_apply] at hz
       rw [Algebra.smul_def, hz, RingHom.id_apply, mul_comm]
     exact (Fintype.linearIndependent_iff.1 hl) _ h2 u
-  obtain ⟨q, hq, hqBound2⟩ := exists_homogeneous_chart_extension (quadRelation u) o₁ _ le_rfl
+  obtain ⟨q, hq, hqBound2⟩ := exists_homogeneous_chart_extension (polys6 u) o₁ _ le_rfl
   have hWitness : ∀ p ∈ (Set.univ : Set (S.G.RationalPoint2 S.E)), aeval p.1.rep (X o₁ * q) = 0 := by
     intro p _
     by_cases h0 : p.1.rep o₁ = 0

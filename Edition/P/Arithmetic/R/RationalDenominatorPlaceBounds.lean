@@ -9,7 +9,7 @@ noncomputable section
 
 namespace ArithmeticCore.TangentBounds.LocalRowLiftBound
 
-open StatementData ArithmeticCore.V.AbcCriteria ArithmeticCore.V.HeightBounds3
+open StatementData ArithmeticCore.V.AbcCriteria ArithmeticCore.V.Main7
 
 theorem rat_ht_eq_log_max (q : ℚ) : ht q = Real.log (max q.num.natAbs q.den : ℕ) := by
   unfold ht; rw [Module.finrank_self, Nat.cast_one, div_one, Rat.logHeight₁_eq_log_max]

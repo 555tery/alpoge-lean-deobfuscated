@@ -31,7 +31,7 @@ private theorem one_and_arity_le_scale {F : Type} [Field F] [NumberField F] {r :
     have h1 : (1 : ℝ) ≤ 3 * (2 * (finrank ℚ F : ℝ) ^ 2 * Real.exp (logRootDiscriminant F)) := by
       nlinarith
     linarith [Real.log_nonneg h1]
-  have hTotalBound2 : 4 ≤ Real.log (integralBasisConstant F) := by
+  have hFourLeLog : 4 ≤ Real.log (integralBasisConstant F) := by
     unfold integralBasisConstant
     rw [Real.log_exp]
     nlinarith [Real.log_nonneg hd]
@@ -92,18 +92,18 @@ private theorem exp_step_le_exp_quadratic_mul {m a r : ℕ} {Λ C : ℝ} (ham : 
     (hΛ : 1 ≤ Λ) (hC : 1 ≤ C) :
     C + Real.exp (2 * ((4 * a + 1 : ℕ) : ℝ) * r) * (Real.exp (70 * ((a : ℝ) + 1) ^ 2 * Λ) * C) ≤
       Real.exp (80 * (m : ℝ) ^ 2 * Λ) * C := by
-  have hAddLeM : (a : ℝ) + 1 ≤ m := by exact_mod_cast ham
+  have hSuccLeM : (a : ℝ) + 1 ≤ m := by exact_mod_cast ham
   have hm1 : (1 : ℝ) ≤ m := by linarith [(Nat.cast_nonneg a : (0 : ℝ) ≤ a)]
   have ha0 : (0 : ℝ) ≤ a := Nat.cast_nonneg a
   have hr0 : (0 : ℝ) ≤ r := Nat.cast_nonneg r
   set X := 2 * ((4 * a + 1 : ℕ) : ℝ) * r + 70 * ((a : ℝ) + 1) ^ 2 * Λ with hX
   clear_value X
-  have hXZero : 0 ≤ X := by rw [hX]; push_cast; positivity
+  have hXNonneg : 0 ≤ X := by rw [hX]; push_cast; positivity
   have hmul : Real.exp (2 * ((4 * a + 1 : ℕ) : ℝ) * r) * (Real.exp (70 * ((a : ℝ) + 1) ^ 2 * Λ) * C)
       = Real.exp X * C := by rw [hX, Real.exp_add]; ring
   rw [hmul]
   have h2 : (2 : ℝ) ≤ Real.exp Λ := by linarith [Real.add_one_le_exp 1, Real.exp_le_exp.mpr hΛ]
-  have hSizeBound2 : X + Λ ≤ 80 * (m : ℝ) ^ 2 * Λ := by
+  have hXAddLambdaLe : X + Λ ≤ 80 * (m : ℝ) ^ 2 * Λ := by
     rw [hX]; push_cast
     have h1 : 2 * (4 * (a : ℝ) + 1) * r ≤ 8 * m * Λ := by
       have : 2 * (4 * (a : ℝ) + 1) ≤ 8 * m := by linarith
@@ -118,7 +118,7 @@ private theorem exp_step_le_exp_quadratic_mul {m a r : ℕ} {Λ C : ℝ} (ham : 
       nlinarith
     nlinarith
   have hCNonneg : 0 ≤ C := by linarith
-  have he1 : 1 ≤ Real.exp X := Real.one_le_exp hXZero
+  have he1 : 1 ≤ Real.exp X := Real.one_le_exp hXNonneg
   calc C + Real.exp X * C ≤ 2 * Real.exp X * C := by nlinarith
     _ ≤ Real.exp Λ * Real.exp X * C := by gcongr
     _ = Real.exp (X + Λ) * C := by rw [Real.exp_add]; ring
@@ -142,33 +142,33 @@ private theorem iterated_taylor_elimination (hN : weightedPolynomialEstimates) (
     rw [hQ μ hμ]
     simp [taylorExpansion]
   | succ n ih =>
-    intro a ha Q C hC hQ hQCAux
+    intro a ha Q C hC hQ hQCondition
     have ham : a + 1 ≤ m := by omega
-    obtain ⟨P', hPEq4, hCoeffValLeOne⟩ := hS F r a s ℓ Λ C hs hC Q hQ (weighted_coeff_bound_mono ham le_rfl hQCAux)
-    have hInitial := (hN F r (4 * a + 1) 0 m s ℓ (Real.exp (70 * ((a : ℝ) + 1) ^ 2 * Λ) * C) 0
-      hs.house_le_of_places).1 P' hCoeffValLeOne
+    obtain ⟨P', hApproxBound, hApproxSpec⟩ := hS F r a s ℓ Λ C hs hC Q hQ (weighted_coeff_bound_mono ham le_rfl hQCondition)
+    have hNormEstimate := (hN F r (4 * a + 1) 0 m s ℓ (Real.exp (70 * ((a : ℝ) + 1) ^ 2 * Λ) * C) 0
+      hs.house_le_of_places).1 P' hApproxSpec
     have hQ' : hasWeightedJetBound ℓ m (taylorExpansion s (Q - P')) (Real.exp (80 * (m : ℝ) ^ 2 * Λ) * C) := by
       rw [subst_taylor_sub]
-      exact weighted_coeff_bound_mono le_rfl (exp_step_le_exp_quadratic_mul ham hr hΛ hC) (weighted_coeff_bound_sub hQCAux hInitial)
-    have hVanishShift : congrBelowDegree (a + 1) (taylorExpansion s (Q - P')) 0 := by
+      exact weighted_coeff_bound_mono le_rfl (exp_step_le_exp_quadratic_mul ham hr hΛ hC) (weighted_coeff_bound_sub hQCondition hNormEstimate)
+    have hTaylorDiffVanish : congrBelowDegree (a + 1) (taylorExpansion s (Q - P')) 0 := by
       intro μ hμ
-      rw [subst_taylor_sub, coeff_sub, hPEq4 μ hμ, sub_self]
+      rw [subst_taylor_sub, coeff_sub, hApproxBound μ hμ, sub_self]
       simp
-    obtain ⟨R, hREq5, hRBound3⟩ := ih (a + 1) (by omega) (Q - P') _
-      (one_le_mul_of_one_le_of_one_le hD hC) hVanishShift hQ'
-    refine ⟨R + P', fun μ hμ => ?_, bounded_int_polynomial_add hRBound3 hCoeffValLeOne le_rfl (by omega) ?_⟩
+    obtain ⟨R, hCoeffZero26, hRemainderBound2⟩ := ih (a + 1) (by omega) (Q - P') _
+      (one_le_mul_of_one_le_of_one_le hD hC) hTaylorDiffVanish hQ'
+    refine ⟨R + P', fun μ hμ => ?_, bounded_int_polynomial_add hRemainderBound2 hApproxSpec le_rfl (by omega) ?_⟩
     · have hc : (taylorExpansion s R + taylorExpansion s P').coeff μ
           = (taylorExpansion s R).coeff μ + (taylorExpansion s P').coeff μ := by simp
-      rw [taylor_add, hc, hREq5 μ hμ, subst_taylor_sub, coeff_sub, sub_add_cancel]
+      rw [taylor_add, hc, hCoeffZero26 μ hμ, subst_taylor_sub, coeff_sub, sub_add_cancel]
     · have hE : Real.exp (70 * ((a : ℝ) + 1) ^ 2 * Λ) ≤ Real.exp (80 * (m : ℝ) ^ 2 * Λ) := by
-        have hAddLeM : (a : ℝ) + 1 ≤ m := by exact_mod_cast ham
+        have hSuccLeM : (a : ℝ) + 1 ≤ m := by exact_mod_cast ham
         have : ((a : ℝ) + 1) ^ 2 ≤ (m : ℝ) ^ 2 := by gcongr
         gcongr
         norm_num
-      have hSumBound7 : Real.exp (80 * (m : ℝ) ^ 2 * Λ) ≤ Real.exp (80 * (m : ℝ) ^ 2 * Λ) ^ (n + 1) :=
+      have hExpLePowSucc : Real.exp (80 * (m : ℝ) ^ 2 * Λ) ≤ Real.exp (80 * (m : ℝ) ^ 2 * Λ) ^ (n + 1) :=
         le_self_pow₀ hD (by omega)
       have hCNonneg : 0 ≤ C := by linarith
-      have hChartInv := mul_le_mul_of_nonneg_right (hE.trans hSumBound7) hCNonneg
+      have hScaledExpLe := mul_le_mul_of_nonneg_right (hE.trans hExpLePowSucc) hCNonneg
       calc (n : ℝ) * Real.exp (80 * (m : ℝ) ^ 2 * Λ) ^ n * (Real.exp (80 * (m : ℝ) ^ 2 * Λ) * C)
             + Real.exp (70 * ((a : ℝ) + 1) ^ 2 * Λ) * C
           ≤ (n : ℝ) * Real.exp (80 * (m : ℝ) ^ 2 * Λ) ^ (n + 1) * C
@@ -187,9 +187,9 @@ private theorem exp_sum_le_exp_cubic {m : ℕ} {Λ : ℝ} (hΛ : 1 ≤ Λ) :
   · subst hm; simp
   have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast hm
   have hLambdaNonneg : 0 ≤ Λ := by linarith
-  have hPowBound8 : Real.exp (80 * (m : ℝ) ^ 2 * Λ) ^ m = Real.exp (80 * (m : ℝ) ^ 3 * Λ) := by
+  have hExpPowEq : Real.exp (80 * (m : ℝ) ^ 2 * Λ) ^ m = Real.exp (80 * (m : ℝ) ^ 3 * Λ) := by
     rw [← Real.exp_nat_mul]; ring_nf
-  have hMul1 : (m : ℝ) ≤ Real.exp (m * Λ) := by
+  have hMLeExp : (m : ℝ) ≤ Real.exp (m * Λ) := by
     have := Real.add_one_le_exp (m * Λ)
     nlinarith
   have h2 : (2 : ℝ) ≤ Real.exp (m * Λ) := by
@@ -200,7 +200,7 @@ private theorem exp_sum_le_exp_cubic {m : ℕ} {Λ : ℝ} (hΛ : 1 ≤ Λ) :
   have hA : Real.exp (3 * m * Λ) ≤ Real.exp Y := by
     rw [hY]; gcongr; nlinarith [pow_nonneg (Nat.cast_nonneg m : (0 : ℝ) ≤ m) 3]
   have hB : (m : ℝ) * Real.exp (80 * (m : ℝ) ^ 2 * Λ) ^ m * Real.exp (10 * m * Λ) ≤ Real.exp Y := by
-    rw [hPowBound8, hY, show 80 * (m : ℝ) ^ 3 * Λ + 11 * m * Λ
+    rw [hExpPowEq, hY, show 80 * (m : ℝ) ^ 3 * Λ + 11 * m * Λ
       = m * Λ + 80 * (m : ℝ) ^ 3 * Λ + 10 * m * Λ by ring, Real.exp_add, Real.exp_add]
     gcongr
   have hC : Y + m * Λ ≤ 200 * (m : ℝ) ^ 3 * Λ := by
@@ -214,18 +214,18 @@ private theorem exp_sum_le_exp_cubic {m : ℕ} {Λ : ℝ} (hΛ : 1 ≤ Λ) :
     _ ≤ Real.exp (200 * (m : ℝ) ^ 3 * Λ) := by gcongr
 
 theorem taylor_lift_of_elimination_steps : exactJetLiftReduction := by
-  intro hN hS hNLe2 F _ _ r m s ℓ Λ B hs hB P hP
+  intro hN hS hAuxEstimate F _ _ r m s ℓ Λ B hs hB P hP
   obtain ⟨hΛ, -⟩ := one_and_arity_le_scale hs
-  obtain ⟨P₀, hP0Mem3, hP0Le⟩ := hNLe2 F r m s ℓ Λ B hs hB (taylorExpansion s P) hP
+  obtain ⟨P₀, hInitialPolyBound, hInitialPolySpec⟩ := hAuxEstimate F r m s ℓ Λ B hs hB (taylorExpansion s P) hP
   have hQ : hasWeightedJetBound ℓ m (taylorExpansion s (P - P₀)) (Real.exp (10 * m * Λ)) := by
-    rw [subst_taylor_sub]; exact hP0Mem3
-  have hAux2 : 1 ≤ Real.exp (10 * m * Λ) := Real.one_le_exp (by positivity)
-  obtain ⟨R, hREq5, hRBound3⟩ := iterated_taylor_elimination hN hS hs m 0 (zero_add m) (P - P₀) _ hAux2
+    rw [subst_taylor_sub]; exact hInitialPolyBound
+  have hOneLeExp : 1 ≤ Real.exp (10 * m * Λ) := Real.one_le_exp (by positivity)
+  obtain ⟨R, hCoeffZero26, hRemainderBound2⟩ := iterated_taylor_elimination hN hS hs m 0 (zero_add m) (P - P₀) _ hOneLeExp
     (fun μ hμ => absurd hμ (Nat.not_lt_zero _)) hQ
-  refine ⟨P₀ + R, fun μ hμ => ?_, bounded_int_polynomial_add hP0Le hRBound3 (by omega) le_rfl ?_⟩
+  refine ⟨P₀ + R, fun μ hμ => ?_, bounded_int_polynomial_add hInitialPolySpec hRemainderBound2 (by omega) le_rfl ?_⟩
   · have hc : (taylorExpansion s P₀ + taylorExpansion s R).coeff μ
         = (taylorExpansion s P₀).coeff μ + (taylorExpansion s R).coeff μ := by simp
-    rw [taylor_add, hc, hREq5 μ hμ, subst_taylor_sub, coeff_sub, add_sub_cancel]
+    rw [taylor_add, hc, hCoeffZero26 μ hμ, subst_taylor_sub, coeff_sub, add_sub_cancel]
   · linarith [exp_sum_le_exp_cubic (m := m) hΛ]
 
 theorem bounded_taylor_lift_assembly : exactJetLiftReduction := taylor_lift_of_elimination_steps

@@ -22,14 +22,14 @@ theorem lift (ι : A →+* L) {D : L} {q : MvPolynomial σ L} (h : ∀ α, ∃ x
   rw [map_sum]
   exact Finset.sum_congr rfl fun α _ => by rw [map_monomial, hx, C_mul_monomial]
 
-theorem map_algebraMap_self_eq [Fintype J] {ι : A →+* L} (inj : Function.Injective ι) (D : A) {H q : J → MvPolynomial σ L} {H₁ : J → MvPolynomial σ A} {f : MvPolynomial σ A}
+theorem sq_denominator_mul_mem_span [Fintype J] {ι : A →+* L} (inj : Function.Injective ι) (D : A) {H q : J → MvPolynomial σ L} {H₁ : J → MvPolynomial σ A} {f : MvPolynomial σ A}
     (hq : ∀ j α, ∃ x, ι x = ι D * (q j).coeff α) (hH : ∀ j, map ι (H₁ j) = C (ι D) * H j) (e : map ι f = ∑ j, q j * H j) : C (D ^ 2) * f ∈ Ideal.span (Set.range H₁) := by
   choose q₀ h using fun j => lift ι (hq j)
   refine Ideal.mem_span_range_iff_exists_fun.2 ⟨q₀, map_injective ι inj ?_⟩
   rw [map_sum, map_mul, e, map_C, map_pow, map_pow, Finset.mul_sum]
   exact Finset.sum_congr rfl fun j _ => by rw [map_mul, h, hH]; ring
 
-theorem degree_le_of_bounded_shear (O : ValuationSubring L) {D t : L} {e : ℕ} {a : Fin (e + 1) → L} (hD : D ∈ O) (ha : ∀ k, D * a k ∈ O) (h : t ^ (e + 1) = ∑ k, a k * t ^ (k : ℕ)) : D * t ∈ O := by
+theorem mul_mem_of_integral_equation (O : ValuationSubring L) {D t : L} {e : ℕ} {a : Fin (e + 1) → L} (hD : D ∈ O) (ha : ∀ k, D * a k ∈ O) (h : t ^ (e + 1) = ∑ k, a k * t ^ (k : ℕ)) : D * t ∈ O := by
   refine (O.valuation_le_one_iff _).1 (not_lt.1 fun l => ?_)
   have t1 : 1 < O.valuation t := l.trans_le ((map_mul _ _ _).trans_le (mul_le_of_le_one_left' ((O.valuation_le_one_iff _).2 hD)))
   have p : 0 < O.valuation t ^ e := pow_pos (one_pos.trans t1) e

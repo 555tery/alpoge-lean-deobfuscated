@@ -43,7 +43,8 @@ theorem g_eq_volume {S : Finset P} (hS : S.Nonempty) : (G.g fun v : S => y v) = 
   rw [G.g_eq_half_support_integral, half_support_restrict_eq_volume]
 
 private theorem refine_singleton_value_le {S : Finset P} (hS : S.Nonempty) (h : ∀ u ∈ S, κ u ≤ σ) (q : P) :
-    quotientValue G w y (refineOn κ {q} σ) ≤ quotientValue G w y κ + (imageHalfSupportIntegral y (insert q S) - imageHalfSupportIntegral y S) * logQuotientCard σ := by
+    quotientValue G w y (refineOn κ {q} σ) ≤ quotientValue G w y κ + (imageHalfSupportIntegral y (insert q S) -
+        imageHalfSupportIntegral y S) * logQuotientCard σ := by
   classical
   have tell := G.val_colorConstraint_le (fiberSumTensor w fun p => Quotient.mk (κ p)) y S hS (fun _ a => Quotient.mk σ a.out)
     (fun z hz u hu v hVMem => by
@@ -64,7 +65,8 @@ private theorem refine_singleton_value_le {S : Finset P} (hS : S.Nonempty) (h : 
     simp [hp]
 
 theorem refine_value_le {S : Finset P} (hS : S.Nonempty) (h : ∀ u ∈ S, κ u ≤ σ) (N : Finset P) :
-    quotientValue G w y (refineOn κ N σ) ≤ quotientValue G w y κ + (imageHalfSupportIntegral y (N ∪ S) - imageHalfSupportIntegral y S) * logQuotientCard σ := by
+    quotientValue G w y (refineOn κ N σ) ≤ quotientValue G w y κ + (imageHalfSupportIntegral y (N ∪ S) -
+        imageHalfSupportIntegral y S) * logQuotientCard σ := by
   induction N using Finset.induction_on with
   | empty => simp [refine_on_empty]
   | insert q N _ ih =>
@@ -87,7 +89,8 @@ theorem IsInvariant2.inf2 {s s' : Setoid Ω} (h : IsInvariant2 Γ s) (h' : IsInv
   fun g x x' hx => ⟨h g x x' hx.1, h' g x x' hx.2⟩
 
 omit [Fintype Ω] [Fintype P] in
-theorem IsInvariant2.refineOn (h : ∀ p, IsInvariant2 Γ (κ p)) (hσ : IsInvariant2 Γ σ) (N : Finset P) (p : P) : IsInvariant2 Γ (refineOn κ N σ p) := by
+theorem IsInvariant2.refineOn (h : ∀ p, IsInvariant2 Γ (κ p)) (hσ : IsInvariant2 Γ σ) (N : Finset P) (p : P) :
+    IsInvariant2 Γ (refineOn κ N σ p) := by
   unfold SupportQuotientGeometry.refineOn
   split_ifs
   exacts [(h p).inf2 hσ, h p]
@@ -114,12 +117,14 @@ variable {w}
 private theorem le_refine_singleton_value (hw : ∀ (g : Γ) x, w (g • x) = w x) (h0 : w ≠ 0) (hκ : ∀ p, IsInvariant2 Γ (κ p))
     (hsep : ∀ x x', (∀ p, κ p x x') → x = x') (hσ : IsInvariant2 Γ σ) (hσ' : IsTransitiveMod Γ σ) {S : Finset P}
     (hS : ∀ p ∉ S, κ p = ⊤) {u : P} (hu : u ∈ S) (h : κ u ≤ σ) (q : P) :
-    quotientValue G w y κ + (imageHalfSupportIntegral y (insert q S) - imageHalfSupportIntegral y S) * logQuotientCard σ ≤ quotientValue G w y (refineOn κ {q} σ) := by
+    quotientValue G w y κ + (imageHalfSupportIntegral y (insert q S) - imageHalfSupportIntegral y S) *
+        logQuotientCard σ ≤ quotientValue G w y (refineOn κ {q} σ) := by
   classical
   let := hσ.quotientAction
   have : MulAction.IsPretransitive Γ (Quotient σ) := ⟨fun a b => Quotient.inductionOn₂ a b fun x x' =>
     (hσ' x x').imp fun _ hg => Quotient.sound hg⟩
-  have key := equivariant_coordinate_value_gain G (I := Quotient σ) (fun p => (hκ p).perm_matrix) (fiberSumTensor w fun p => Quotient.mk (κ p))
+  have key := equivariant_coordinate_value_gain G (I := Quotient σ) (fun p => (hκ p).perm_matrix)
+      (fiberSumTensor w fun p => Quotient.mk (κ p))
     (fiber_sum_ne_zero_of_injective h0 fun x x' hx => hsep x x' fun p => Quotient.exact (hx p)) (fun g z => ?_) S (fun p hp z a => ?_)
     hu (fun _ a => Quotient.mk σ a.out) (fun g a => ?_) y q
   · rw [half_support_restrict_eq_volume, half_support_restrict_eq_volume, ← Nat.card_eq_fintype_card] at key
@@ -146,7 +151,8 @@ private theorem le_refine_singleton_value (hw : ∀ (g : Γ) x, w (g • x) = w 
 theorem le_refine_value (hw : ∀ (g : Γ) x, w (g • x) = w x) (h0 : w ≠ 0) (hκ : ∀ p, IsInvariant2 Γ (κ p))
     (hsep : ∀ x x', (∀ p, κ p x x') → x = x') (hσ : IsInvariant2 Γ σ) (hσ' : IsTransitiveMod Γ σ) {S : Finset P}
     (hS : ∀ p ∉ S, κ p = ⊤) {u : P} (hu : u ∈ S) (h : κ u ≤ σ) (N : Finset P) :
-    quotientValue G w y κ + (imageHalfSupportIntegral y (N ∪ S) - imageHalfSupportIntegral y S) * logQuotientCard σ ≤ quotientValue G w y (refineOn κ N σ) := by
+    quotientValue G w y κ + (imageHalfSupportIntegral y (N ∪ S) - imageHalfSupportIntegral y S) * logQuotientCard σ ≤
+        quotientValue G w y (refineOn κ N σ) := by
   induction N using Finset.induction_on with
   | empty => simp [refine_on_empty]
   | insert q N _ ih =>

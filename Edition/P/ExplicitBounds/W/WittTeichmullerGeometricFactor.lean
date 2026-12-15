@@ -71,7 +71,8 @@ theorem truncate_geometric_factor_congr {m : ℕ} (hm : 0 < m) (n : ℕ) {D D' :
   simp only [teichmullerGeometricFactor, map_sum, map_mul, map_pow, map_sub, map_neg, map_one, h, h0]
 
 theorem geometric_factor_witt_degree_bound {Φ : WittAuxiliary.Filtration2 S} {m : ℕ} (n : ℕ) {D : WittVector p S}
-    (hD : WittAuxiliary.HasWittDegreeBound Φ 1 m D) : WittAuxiliary.HasWittDegreeBound Φ ((n : ℤ) - 1) m (teichmullerGeometricFactor n D) := by
+    (hD : WittAuxiliary.HasWittDegreeBound Φ 1 m D) : WittAuxiliary.HasWittDegreeBound Φ ((n :
+        ℤ) - 1) m (teichmullerGeometricFactor n D) := by
   have ht : WittAuxiliary.HasWittDegreeBound Φ 1 m (WittVector.teichmuller p (D.coeff 0)) :=
     WittAuxiliary.HasWittDegreeBound.teichmuller2 (by simpa using hD 0 (Nat.zero_le _))
   have hs : WittAuxiliary.HasWittDegreeBound Φ 1 m (D - WittVector.teichmuller p (D.coeff 0)) := by

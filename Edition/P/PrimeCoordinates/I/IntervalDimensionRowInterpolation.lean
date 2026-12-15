@@ -33,7 +33,7 @@ structure IntervalDimensionModel (D : WeightedSupportSystem W) (n : ℕ) (η l :
   generator_le_smul_partition : ∀ j ≤ n, Le (G j) (partitionValue W)
   gram_partition_generator : ∀ j ≤ n, ∀ E, Uniform2 E → pairing2 (partitionValue W E) (G j E) = j * dyadicScale η ∧ norm2 (G j E) ^ 2 = j * dyadicScale η
   generator_controlled_by_digit_sum : ∀ j ≤ n, ∀ E, Uniform2 E →
-    ControlledApprox (prefixPartitionSum W n E) (G j E) (weighted_digit_sum_mem D n (fun i => if i < j then windowIndicator η l else 0) E)
+    ControlledApprox (prefixPartitionSum W n E) (G j E) (weightedDigitConeSum D n (fun i => if i < j then windowIndicator η l else 0) E)
   shiftAdd : ∀ j < n, ∀ L L', Uniform2 (pair2 L L') →
     G (j + 1) (fun ω => L ω + p * L' ω) ⊞₂ G j L' = G (j + 1) L ⊞₂ G j L'
   prepend_digit_symmetric : ∀ j < n, EquivariantPolarFamily (f j)

@@ -10,7 +10,8 @@ public import P.Arithmetic.P.PowerFreeSieveEstimateDefinitions
 
 namespace ArithmeticCore.PolynomialValues2.ExplicitInequalities2
 
-theorem root_count_le_of_prime_factor_bound (hR : SquarefreeModulusRootCountBound) (hO : OmegaPowerBound) : RootCountHundredthPowerBound := by
+theorem root_count_le_of_prime_factor_bound (hR : SquarefreeModulusRootCountBound) (hO : OmegaPowerBound) :
+    RootCountHundredthPowerBound := by
   intro f H k hsep hdeg hH hk d hd
   have hBasicBound : 1 ≤ d := Nat.one_le_iff_ne_zero.mpr hd.ne_zero
   have hρ : (rootCountMod2 f (d ^ k) : ℝ) ≤

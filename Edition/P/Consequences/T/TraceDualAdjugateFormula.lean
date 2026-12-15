@@ -25,7 +25,7 @@ private lemma trace_basis_eq (𝓑 : IntegralBasisData k K) (a : Fin (𝓑.m + 1
   split_ifs with h
   · subst h
     have : Module.Finite k⟮𝓑.t⟯ K := Module.Finite.of_basis 𝓑.ω
-    rw [𝓑.s_zero, ← map_one (algebraMap k⟮𝓑.t⟯ K), Algebra.trace_algebraMap,
+    rw [𝓑.atZero, ← map_one (algebraMap k⟮𝓑.t⟯ K), Algebra.trace_algebraMap,
       Module.finrank_eq_card_basis 𝓑.ω]
     simp
   · exact 𝓑.trace_pow_eq a h

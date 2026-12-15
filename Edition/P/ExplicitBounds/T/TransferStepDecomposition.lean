@@ -145,7 +145,8 @@ theorem approxRealizes_transfer (h : K.NumericalBounds3) (hs : DepthWeightBounds
         (v (chainIndex K dep β (i + 1)) + u * v (chainIndex K dep β i))) p δ) :
     realizesMove Z pt (chainPrefixTransform K dep τ u) ((K.Q : ℝ) ^ 15 * p) ((K.Q : ℝ) ^ 15 * δ) := by
   have hN : ∑ β : SignedDigitExpansion dep, chainLength2 K τ (G.SignedDigitExpansion.slot β) ≤ K.Q ^ 15 :=
-    calc ∑ β : SignedDigitExpansion dep, chainLength2 K τ (G.SignedDigitExpansion.slot β) ≤ ∑ _β : SignedDigitExpansion dep, (K.Q ^ 13 + 1) :=
+    calc ∑ β : SignedDigitExpansion dep, chainLength2 K τ (G.SignedDigitExpansion.slot β) ≤ ∑ _β :
+        SignedDigitExpansion dep, (K.Q ^ 13 + 1) :=
           Finset.sum_le_sum fun β _ => (stepCount_bounds hs _).2.1
       _ = Fintype.card (ChainPosition K dep) := by simp [Fintype.card_prod]
       _ ≤ K.Q ^ 15 := (card_indexTypes_le_pow h hs).2.1

@@ -17,12 +17,12 @@ theorem eval_smul_of_homogeneous13 {K : Type} [Field K] {P : MvPolynomial (Fin 2
     MvPolynomial.eval (fun i => c * v i) P = c ^ n * MvPolynomial.eval v P := by
   rw [MvPolynomial.eval_eq, MvPolynomial.eval_eq, Finset.mul_sum]
   refine Finset.sum_congr rfl fun m hm => ?_
-  have hdeg : ∑ i ∈ m.support, m i = n := by
+  have hSumExponents : ∑ i ∈ m.support, m i = n := by
     have h := hP (MvPolynomial.mem_support_iff.mp hm)
     simp only [Finsupp.weight_apply, Pi.one_apply, smul_eq_mul, mul_one] at h
     simpa only [Finsupp.sum] using h
   have hp : ∏ i ∈ m.support, (c * v i) ^ m i = c ^ n * ∏ i ∈ m.support, v i ^ m i := by
-    rw [← hdeg, ← Finset.prod_pow_eq_pow_sum, ← Finset.prod_mul_distrib]
+    rw [← hSumExponents, ← Finset.prod_pow_eq_pow_sum, ← Finset.prod_mul_distrib]
     simp_rw [mul_pow]
   rw [hp]
   ring
@@ -43,14 +43,14 @@ theorem coprime_derivative_of_rescaling {K : Type} [Field K] {g g₁ : K[X]} {s 
   have hc : u.comp q * g₁.comp q + v.comp q * (derivative g₁).comp q = 1 := by
     have := congrArg (fun p => p.comp q) huv
     simpa only [add_comp, mul_comp, one_comp] using this
-  have k1_2 : C e⁻¹ * C e = (1 : K[X]) := by rw [← C_mul, inv_mul_cancel₀ he, C_1]
-  have k2 : C (e⁻¹ * s) * C e * C s⁻¹ = (1 : K[X]) := by
+  have hCInvMul : C e⁻¹ * C e = (1 : K[X]) := by rw [← C_mul, inv_mul_cancel₀ he, C_1]
+  have hCProductOne : C (e⁻¹ * s) * C e * C s⁻¹ = (1 : K[X]) := by
     rw [← C_mul, ← C_mul]
     have : e⁻¹ * s * e * s⁻¹ = 1 := by field_simp
     rw [this, C_1]
   refine ⟨u.comp q * C e⁻¹, v.comp q * C (e⁻¹ * s), ?_⟩
   rw [hg, derivative_mul, derivative_C, zero_mul, zero_add, derivative_comp, derivative_C_mul_X]
-  linear_combination (u.comp q * g₁.comp q) * k1_2 + (v.comp q * (derivative g₁).comp q) * k2 + hc
+  linear_combination (u.comp q * g₁.comp q) * hCInvMul + (v.comp q * (derivative g₁).comp q) * hCProductOne + hc
 
 theorem coprime_of_adjoin_root_norm_ne_zero {K : Type} [Field K] {g h : K[X]} (hg : g.Monic)
     (hn : Algebra.norm K (AdjoinRoot.mk g h) ≠ 0) : IsCoprime g h := by
@@ -111,15 +111,15 @@ theorem eval_scaled_root_eq_zero {K : Type} [Field K] {a N : ℕ} {G : (BinaryPo
   have hWitness : (![x, x * t] : Fin 2 → K) = fun i => x * (![1, t] : Fin 2 → K) i := by
     funext i; fin_cases i <;> simp
   rw [eval₂_eq_sum_range, hG.deg] at h ⊢
-  have hPointwise : ∀ i ∈ Finset.range (N + 1), MvPolynomial.eval ![x, x * t] (G.coeff i) * (s * x ^ a) ^ i =
+  have hEvalCoeffMulPow : ∀ i ∈ Finset.range (N + 1), MvPolynomial.eval ![x, x * t] (G.coeff i) * (s * x ^ a) ^ i =
       x ^ (a * N) * (MvPolynomial.eval ![1, t] (G.coeff i) * s ^ i) := by
     intro i hi
-    have upperScaleNN : i ≤ N := Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)
-    rw [hWitness, eval_smul_of_homogeneous13 (hG.hom i upperScaleNN)]
-    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le upperScaleNN
+    have hILeN : i ≤ N := Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)
+    rw [hWitness, eval_smul_of_homogeneous13 (hG.hom i hILeN)]
+    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hILeN
     rw [Nat.add_sub_cancel_left]
     ring
-  rw [Finset.sum_congr rfl hPointwise, ← Finset.mul_sum, h, mul_zero]
+  rw [Finset.sum_congr rfl hEvalCoeffMulPow, ← Finset.mul_sum, h, mul_zero]
 
 theorem norm_monic_root_le {N : ℕ} (hN : 1 ≤ N) {μ : ℝ} (hμ : 0 ≤ μ) (c : ℕ → ℂ) (y : ℂ)
     (hc : ∀ i < N, ‖c i‖ ≤ μ ^ (N - i)) (hy : y ^ N + ∑ i ∈ Finset.range N, c i * y ^ i = 0) :
@@ -127,9 +127,9 @@ theorem norm_monic_root_le {N : ℕ} (hN : 1 ≤ N) {μ : ℝ} (hμ : 0 ≤ μ) 
   by_contra hlt
   push_neg at hlt
   have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hN
-  have hyBound5 : μ < ‖y‖ := lt_of_le_of_lt (le_mul_of_one_le_left hμ hN1) hlt
-  have hMuLeNorm : μ ≤ ‖y‖ := hyBound5.le
-  have hy0 : 0 < ‖y‖ := lt_of_le_of_lt hμ hyBound5
+  have hMuLtNormY : μ < ‖y‖ := lt_of_le_of_lt (le_mul_of_one_le_left hμ hN1) hlt
+  have hMuLeNorm : μ ≤ ‖y‖ := hMuLtNormY.le
+  have hy0 : 0 < ‖y‖ := lt_of_le_of_lt hμ hMuLtNormY
   have hsum : ‖y‖ ^ N ≤ ∑ i ∈ Finset.range N, μ * ‖y‖ ^ (N - 1) := by
     have h1 : y ^ N = -∑ i ∈ Finset.range N, c i * y ^ i := eq_neg_of_add_eq_zero_left hy
     rw [← norm_pow, h1, norm_neg]
@@ -143,9 +143,9 @@ theorem norm_monic_root_le {N : ℕ} (hN : 1 ≤ N) {μ : ℝ} (hμ : 0 ≤ μ) 
       _ ≤ μ * ‖y‖ ^ k * ‖y‖ ^ i := by gcongr
       _ = μ * ‖y‖ ^ (N - 1) := by rw [hk', pow_add]; ring
   rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul] at hsum
-  have hPowBound8 : ‖y‖ ^ N = ‖y‖ * ‖y‖ ^ (N - 1) := by
+  have hNormYPowSplit : ‖y‖ ^ N = ‖y‖ * ‖y‖ ^ (N - 1) := by
     rw [← pow_succ']; congr 1; omega
-  rw [hPowBound8] at hsum
+  rw [hNormYPowSplit] at hsum
   have hpos : 0 < ‖y‖ ^ (N - 1) := pow_pos hy0 _
   nlinarith
 
@@ -156,7 +156,7 @@ theorem norm_embedding_mul_abs_norm_le {F : Type} [Field F] [NumberField F] (w :
   have hN := ArithmeticCore.F.LogHouse.prod_embedding_norm_eq_abs_norm2 x
   have hs := Finset.mul_prod_erase (Finset.univ : Finset (F →ₐ[ℚ] ℂ)) (fun τ => ‖τ (x : F)‖)
     (Finset.mem_univ σ)
-  have hRest : ∏ τ ∈ (Finset.univ : Finset (F →ₐ[ℚ] ℂ)).erase σ, ‖τ (x : F)‖ ≤
+  have hOtherEmbeddingsProdLe : ∏ τ ∈ (Finset.univ : Finset (F →ₐ[ℚ] ℂ)).erase σ, ‖τ (x : F)‖ ≤
       max 1 (house (x : F)) ^ (finrank ℚ F - 1) := by
     calc _ ≤ ∏ τ ∈ (Finset.univ : Finset (F →ₐ[ℚ] ℂ)).erase σ, max 1 (house (x : F)) := by
           gcongr with τ
@@ -170,12 +170,12 @@ theorem norm_embedding_mul_abs_norm_le {F : Type} [Field F] [NumberField F] (w :
   calc ‖φ w‖ * |((Algebra.norm ℤ x : ℤ) : ℝ)| =
         ‖σ w‖ * ‖σ (x : F)‖ * ∏ τ ∈ (Finset.univ : Finset (F →ₐ[ℚ] ℂ)).erase σ, ‖τ (x : F)‖ := by
         rw [e, ← hN, ← hs, mul_assoc]
-    _ ≤ _ := mul_le_mul hwx hRest (Finset.prod_nonneg fun _ _ => norm_nonneg _) (house_nonneg _)
+    _ ≤ _ := mul_le_mul hwx hOtherEmbeddingsProdLe (Finset.prod_nonneg fun _ _ => norm_nonneg _) (house_nonneg _)
 
 theorem exists_remainder_house_le {F : Type} [Field F] [NumberField F] (x u : 𝓞 F) (hx : x ≠ 0) :
     ∃ q : 𝓞 F, house ((u - q * x : 𝓞 F) : F) ≤
       house (x : F) * (finrank ℚ F * (Real.sqrt |(discr F : ℝ)| * 2 ^ finrank ℚ F + 2) ^ finrank ℚ F) := by
-  obtain ⟨θ, hθ, hHeightBound5⟩ := ArithmeticCore.F.exists_integral_generator_house_le F
+  obtain ⟨θ, hθ, hThetaSpec⟩ := ArithmeticCore.F.exists_integral_generator_house_le F
   obtain ⟨pb, hpb⟩ := ArithmeticCore.F.exists_power_basis_of_adjoin_eq_top (θ : F) hθ
   set M : ℝ := Real.sqrt |(discr F : ℝ)| * 2 ^ finrank ℚ F + 2 with hMDef
   have hM1 : 1 ≤ M := by
@@ -216,7 +216,7 @@ theorem exists_remainder_house_le {F : Type} [Field F] [NumberField F] (x u : �
           rw [Complex.norm_ratCast]
           rw [abs_of_nonneg (by exact_mod_cast Int.fract_nonneg (r k))]
           exact_mod_cast (Int.fract_lt_one (r k)).le
-        have hCommute2 : ‖φ (θ : F)‖ ≤ M :=
+        have hNormPhiThetaLe : ‖φ (θ : F)‖ ≤ M :=
           (ArithmeticCore.F.LogHouse.norm_embedding_le_house4 _ φ).trans (by rw [hMDef]; linarith)
         have hk : (k : ℕ) ≤ finrank ℚ F := by rw [pb.finrank]; exact k.2.le
         calc ‖((Int.fract (r k) : ℚ) : ℂ)‖ * ‖φ (θ : F)‖ ^ (k : ℕ) ≤ 1 * M ^ (k : ℕ) := by

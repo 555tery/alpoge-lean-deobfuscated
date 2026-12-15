@@ -45,7 +45,8 @@ private lemma commute_of_mem_cartan {g h : Matrix (Fin 2) (Fin 2) (ZMod p)} (hg 
   obtain ⟨s, t, rfl⟩ := hg
   exact ((Commute.one_left h).smul_left s).add_left ((commute_J_of_mem_pencil hh).smul_left t)
 
-private lemma det_ne_zero_of_ne_zero_linear_combination (hIndexJ : IsAnisotropicTraceless J) {s t : ZMod p} (h : s • (1 : Matrix (Fin 2) (Fin 2) (ZMod p)) + t • J ≠ 0) :
+private lemma det_ne_zero_of_ne_zero_linear_combination (hIndexJ : IsAnisotropicTraceless J) {s t : ZMod p} (h :
+    s • (1 : Matrix (Fin 2) (Fin 2) (ZMod p)) + t • J ≠ 0) :
     (s • (1 : Matrix (Fin 2) (Fin 2) (ZMod p)) + t • J).det ≠ 0 := by
   have hEleven := entry11_eq_neg_entry00 hIndexJ
   rw [det_fin_two]
@@ -88,7 +89,8 @@ private lemma exists_pencil_vecMul_eq_basis (hIndexJ : IsAnisotropicTraceless J)
   fin_cases i <;> simp [basisVecFirst, vecMul, dotProduct, Fin.sum_univ_two, entry11_eq_neg_entry00 hIndexJ] <;>
     field_simp <;> rw [hScoreEq] <;> ring
 
-private lemma isUnit_of_pencil_vecMul_basis (hIndexJ : IsAnisotropicTraceless J) {v : Fin 2 → ZMod p} {k : Matrix (Fin 2) (Fin 2) (ZMod p)}
+private lemma isUnit_of_pencil_vecMul_basis (hIndexJ : IsAnisotropicTraceless J) {v : Fin 2 →
+    ZMod p} {k : Matrix (Fin 2) (Fin 2) (ZMod p)}
     (hk : k ∈ matrixPencil J) (hRepr3 : v ᵥ* k = basisVecFirst p) : IsUnit k := by
   obtain ⟨s, t, rfl⟩ := hk
   rw [isUnit_iff_isUnit_det, isUnit_iff_ne_zero]
@@ -100,7 +102,8 @@ private lemma isUnit_of_pencil_vecMul_basis (hIndexJ : IsAnisotropicTraceless J)
 private noncomputable def normalizedGenerator2 (J : Matrix (Fin 2) (Fin 2) (ZMod p)) : Matrix (Fin 2) (Fin 2) (ZMod p) :=
   (J 0 1)⁻¹ • (J - J 0 0 • 1)
 
-private lemma basis_vecMul_normalizedJ (hIndexJ : IsAnisotropicTraceless J) : basisVecFirst p ᵥ* normalizedGenerator2 J = Pi.single 1 1 := by
+private lemma basis_vecMul_normalizedJ (hIndexJ : IsAnisotropicTraceless J) : basisVecFirst p ᵥ* normalizedGenerator2 J =
+    Pi.single 1 1 := by
   have h := entry01_ne_zero hIndexJ
   ext i
   fin_cases i <;> simp [basisVecFirst, normalizedGenerator2, vecMul, dotProduct, Fin.sum_univ_two, h]
@@ -176,7 +179,8 @@ theorem pencil_singleton_family_holds : PencilSingletonFamilies := by
   choose k hCast hk using fun v : {v : Fin 2 → ZMod p // v ≠ 0} => exists_pencil_vecMul_eq_basis hIndexJ v.2
   have hunit : ∀ v, IsUnit (k v) := fun v => isUnit_of_pencil_vecMul_basis hIndexJ (hCast v) (hk v)
   refine ⟨fun v m => ({pencilResidue J m ᵥ* k v} : Finset _).erase 0, fun w => secondRowMatrix w.1,
-    matrixPencil_ncard hIndexJ, fun v m => Finset.notMem_erase 0 _, fun v m a ha => by dsimp only; rw [pencilResidue_add_pencil hIndexJ m ha],
+    matrixPencil_ncard hIndexJ, fun v m => Finset.notMem_erase 0 _,
+        fun v m a ha => by dsimp only; rw [pencilResidue_add_pencil hIndexJ m ha],
     fun v m g hg _ => ?_, fun v w w' hww' => ?_, fun v => ?_⟩
   · dsimp only
     rw [image_singleton_erase_zero (vecMul_injective_of_isUnit ‹IsUnit g›) (zero_vecMul g), pencilResidue_mul m hg,

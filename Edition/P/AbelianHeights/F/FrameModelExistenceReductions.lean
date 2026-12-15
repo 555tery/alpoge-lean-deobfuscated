@@ -12,7 +12,7 @@ public import P.AbelianHeights.W.WeightedNormalizationStatements
 
 noncomputable section
 
-namespace ArithmeticCore.AbelianHeights2.coefficientRing
+namespace ArithmeticCore.AbelianHeights2.Growth4
 
 open MvPolynomial
 
@@ -26,8 +26,8 @@ def extendedThetaFunctions (M : ℕ) (E : ε → Matrix (Fin g) (Fin g) ℂ → 
     ThetaCharacteristic g M ⊕ (Frame g M ⊕ ε) → Matrix (Fin g) (Fin g) ℂ → ℂ :=
   Sum.elim (fun c τ => thetaConstant M τ c) (Sum.elim (fun f τ => thetaFrameDeterminant M τ f) E)
 
-def extendedVariableWeight (g M : ℕ) (gens : ε → ℕ) : ThetaCharacteristic g M ⊕ (Frame g M ⊕ ε) → ℕ :=
-  Sum.elim (fun _ => 1) (Sum.elim (fun _ => thetaFrameExponent g) gens)
+def extendedVariableWeight (g M : ℕ) (extraWeight2 : ε → ℕ) : ThetaCharacteristic g M ⊕ (Frame g M ⊕ ε) → ℕ :=
+  Sum.elim (fun _ => 1) (Sum.elim (fun _ => thetaFrameExponent g) extraWeight2)
 
 abbrev extendedThetaRelationIdeal (M : ℕ) (E : ε → Matrix (Fin g) (Fin g) ℂ → ℂ) :
     Ideal (MvPolynomial (ThetaCharacteristic g M ⊕ (Frame g M ⊕ ε)) ℚ) :=
@@ -36,10 +36,10 @@ abbrev extendedThetaRelationIdeal (M : ℕ) (E : ε → Matrix (Fin g) (Fin g) �
 abbrev ExtendedThetaRing (M : ℕ) (E : ε → Matrix (Fin g) (Fin g) ℂ → ℂ) : Type :=
   MvPolynomial (ThetaCharacteristic g M ⊕ (Frame g M ⊕ ε)) ℚ ⧸ extendedThetaRelationIdeal M E
 
-def IsGradedIntegralThetaExtension (g M : ℕ) (E : ε → Matrix (Fin g) (Fin g) ℂ → ℂ) (gens : ε → ℕ) : Prop :=
+def IsGradedIntegralThetaExtension (g M : ℕ) (E : ε → Matrix (Fin g) (Fin g) ℂ → ℂ) (extraWeight2 : ε → ℕ) : Prop :=
   ∃ _ : (extendedThetaRelationIdeal M E).IsPrime,
     (∀ P ∈ extendedThetaRelationIdeal M E, ∀ m,
-      weightedHomogeneousComponent (extendedVariableWeight g M gens) m P ∈ extendedThetaRelationIdeal M E) ∧
+      weightedHomogeneousComponent (extendedVariableWeight g M extraWeight2) m P ∈ extendedThetaRelationIdeal M E) ∧
     (∀ y, ∃ q : Polynomial (MvPolynomial (ThetaCharacteristic g M) ℚ), q.Monic ∧
       q.eval₂ (rename Sum.inl).toRingHom (X (Sum.inr y)) ∈ extendedThetaRelationIdeal M E) ∧
     (∀ s, ContinuousOn (extendedThetaFunctions M E s) {τ | sourceSiegel τ}) ∧
@@ -75,20 +75,20 @@ def IntegralFrameModel (g M : ℕ) : Prop :=
 
 def RationalFrameModel (g M : ℕ) : Prop :=
   ∃ (η : Type) (_ : Fintype η) (_ : DecidableEq η) (wt : η → ℕ)
-    (J : Ideal (MvPolynomial (ThetaCharacteristic g M ⊕ η) ℚ)) (chartGenerator : Frame g M → η)
+    (J : Ideal (MvPolynomial (ThetaCharacteristic g M ⊕ η) ℚ)) (frameVar : Frame g M → η)
     (value : η → Matrix (Fin g) (Fin g) ℂ → ℂ), J.IsPrime ∧
     (∀ G ∈ J, ∀ m, weightedHomogeneousComponent (Sum.elim (fun _ => 1) wt) m G ∈ J) ∧
     (∀ y, ∃ q : Polynomial (MvPolynomial (ThetaCharacteristic g M) ℚ), q.Monic ∧
       q.eval₂ (rename Sum.inl).toRingHom (X (Sum.inr y)) ∈ J) ∧
-    (∀ f, wt (chartGenerator f) = thetaFrameExponent g) ∧
+    (∀ f, wt (frameVar f) = thetaFrameExponent g) ∧
     (∀ G, G ∈ J ↔ ∀ τ, sourceSiegel τ →
       aeval (Sum.elim (fun a => thetaConstant M τ a) fun y => value y τ) G = 0) ∧
-    (∀ τ, sourceSiegel τ → ∀ f, value (chartGenerator f) τ = thetaFrameDeterminant M τ f) ∧
+    (∀ τ, sourceSiegel τ → ∀ f, value (frameVar f) τ = thetaFrameDeterminant M τ f) ∧
     IsIntegrallyClosed (MvPolynomial (ThetaCharacteristic g M ⊕ η) ℚ ⧸ J)
 
 def RationalModelOfAnalyticData : Prop :=
   WeightedNormalizationPresentation → ∀ (g M : ℕ) (ε : Type) [Finite ε]
-    (E : ε → Matrix (Fin g) (Fin g) ℂ → ℂ) (gens : ε → ℕ), IsGradedIntegralThetaExtension g M E gens →
+    (E : ε → Matrix (Fin g) (Fin g) ℂ → ℂ) (extraWeight2 : ε → ℕ), IsGradedIntegralThetaExtension g M E extraWeight2 →
     RationalFrameModel g M
 
 def IntegralModelOfRational : Prop :=
@@ -96,8 +96,8 @@ def IntegralModelOfRational : Prop :=
 
 theorem integralFrameModel_of_analytic (h₁ : RationalModelOfAnalyticData) (h₂ : IntegralModelOfRational)
     (hN : WeightedNormalizationPresentation) (g M : ℕ) (ε : Type) [Finite ε]
-    (E : ε → Matrix (Fin g) (Fin g) ℂ → ℂ) (gens : ε → ℕ) (hA : IsGradedIntegralThetaExtension g M E gens) :
+    (E : ε → Matrix (Fin g) (Fin g) ℂ → ℂ) (extraWeight2 : ε → ℕ) (hA : IsGradedIntegralThetaExtension g M E extraWeight2) :
     IntegralFrameModel g M :=
-  h₂ g M (h₁ hN g M ε E gens hA)
+  h₂ g M (h₁ hN g M ε E extraWeight2 hA)
 
-end ArithmeticCore.AbelianHeights2.coefficientRing
+end ArithmeticCore.AbelianHeights2.Growth4

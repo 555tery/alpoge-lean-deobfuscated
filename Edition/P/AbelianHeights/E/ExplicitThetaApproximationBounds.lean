@@ -50,14 +50,14 @@ theorem IsReducedSiegel.lower_left_trace_eq_zero {g : ℕ} {c c' : ℝ} (h : c' 
 
 theorem WeightedThetaTailBound.mono {g M : ℕ} {c δ δ' : ℝ} (h : WeightedThetaTailBound g c δ M) (hδ : δ ≤ δ') :
     WeightedThetaTailBound g c δ' M := by
-  intro τ hτ v hWitness s hs
-  refine (h τ hτ v hWitness s hs).trans ?_
+  intro τ hτ v hV s hs
+  refine (h τ hτ v hV s hs).trans ?_
   gcongr
 
 theorem UniformThetaEstimates.mono {g g' M : ℕ} {c c' : ℝ} (h : UniformThetaEstimates g c M) (hg : g' ≤ g) (hc : c ≤ c') :
     UniformThetaEstimates g' c' M := by
-  intro g'' hGBound5
-  obtain ⟨h₁, h₂⟩ := h g'' (hGBound5.trans hg)
+  intro g'' hGLe
+  obtain ⟨h₁, h₂⟩ := h g'' (hGLe.trans hg)
   exact ⟨fun τ hτ => h₁ τ (IsReducedSiegel.lower_left_trace_eq_zero hc hτ), fun τ hτ => h₂ τ (IsReducedSiegel.lower_left_trace_eq_zero hc hτ)⟩
 
 theorem two_le_theta_error_denominator (g : ℕ) : 2 ≤ thetaErrorDenominator g := by

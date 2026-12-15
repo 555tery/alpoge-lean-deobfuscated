@@ -113,20 +113,20 @@ theorem exists_monomial_pow_combination {c : κ →₀ ℕ} (h : c ∈ χ) : ∃
   obtain ⟨N, u⟩ := (vanishingIdeal_zeroLocus_eq_radical (K := ℂ) (Ideal.span (Set.range v) ⊔ (RingHom.ker (aeval (R := Q) ξ)).map
     (map (algebraMap Q ℂ)))).le (show monomial c 1 ∈ _ from fun w z => by_contra fun n => (nz w ((p w).2 ⟨⟨c, h, eval_monomial_ne_zero_iff.1 n⟩, fun P a =>
       (e w P).symm.trans (z _ (Ideal.mem_sup_right (Ideal.mem_map_of_mem _ a)))⟩)).elim fun i b => b (z _ (Ideal.mem_sup_left (Ideal.subset_span ⟨i, rfl⟩))))
-  obtain ⟨a, a1, b, b1, u⟩ := Submodule.mem_sup.1 u
+  obtain ⟨a, a1, b, hbMem, u⟩ := Submodule.mem_sup.1 u
   obtain ⟨μ, rfl⟩ := Ideal.mem_span_range_iff_exists_fun.1 a1
   refine ⟨N, μ, fun w z => ?_⟩
   rw [← map_pow, ← u, map_add, show eval w b = 0 from (Ideal.map_le_iff_le_comap (K := RingHom.ker (eval w))).2
-    (fun P a => (e w P).trans (((p w).1 z).2 P a)) b1]
+    (fun P a => (e w P).trans (((p w).1 z).2 P a)) hbMem]
   simp
 theorem eval_mem_valuation_of_ratio_descent {l : ι} (H : ∀ x, Y x → (∀ i, x i ∈ Q) → eval x (P * v l) ≠ 0 → ∀ i, eval x (v i) / eval x (v l) ∈ Q) (a : Y y) (ay : ∀ i, y i ∈ Q)
-    (a1 : eval y (v l) = 1) (a2 : eval y P ≠ 0) (b : Y w) (q : Q ≤ k) (logChordalDist : ∀ i, w i ∈ k) (V : ValuationSubring ℂ) (hCone2 : ∀ a ∈ k, a ∈ V) (i : ι) :
+    (a1 : eval y (v l) = 1) (a2 : eval y P ≠ 0) (b : Y w) (q : Q ≤ k) (hMemK3 : ∀ i, w i ∈ k) (V : ValuationSubring ℂ) (hSubV2 : ∀ a ∈ k, a ∈ V) (i : ι) :
     eval w (v i) ∈ V := by_contra fun n => by
-  obtain ⟨φ, f1, f2⟩ := exists_functional_min_valuation V hCone2 (a := eval w (v i)) fun z => n (z ▸ zero_mem V)
+  obtain ⟨φ, f1, f2⟩ := exists_functional_min_valuation V hSubV2 (a := eval w (v i)) fun z => n (z ▸ zero_mem V)
   obtain ⟨⟨c, c1, c2⟩, -⟩ := (p y).1 a
   obtain ⟨N, μ, e⟩ := exists_monomial_pow_combination p nz c1
   have m0 := pow_ne_zero N (eval_monomial_ne_zero_iff.2 c2)
-  obtain ⟨ψ, g1, g2⟩ := exists_functional_min_valuation (k := Q) V (fun a u => hCone2 a (q u)) m0
+  obtain ⟨ψ, g1, g2⟩ := exists_functional_min_valuation (k := Q) V (fun a u => hSubV2 a (q u)) m0
   have m : ∀ x : κ → ℂ, (∀ i, x i ∈ Q) → eval x (monomial c 1) ^ N ∈ k := fun x u => pow_mem (by
     rw [eval_monomial, one_mul]; exact prod_mem fun i _ => pow_mem (q (u i)) _) N
   have E : ∀ x, Y x → (∀ i, x i ∈ Q) → eval x (P * v l) ≠ 0 → eval x (∑ i, map (algebraMap Q ℂ) (coeffProject ψ (μ i)) * v i) =
@@ -137,20 +137,20 @@ theorem eval_mem_valuation_of_ratio_descent {l : ι} (H : ∀ x, Y x → (∀ i,
       show _ * eval x (μ i) = (⟨_, H x u u' z i⟩ : Q) • eval x (μ i) from rfl, map_smul]
     show _ = _ / _ * _ * _
     rw [mul_right_comm, div_mul_cancel₀ _ (right_ne_zero_of_mul (map_mul (eval x) P _ ▸ z)), mul_comm]
-  have hyPos : eval y (P * v l) ≠ 0 := by rwa [map_mul, a1, mul_one]
-  obtain ⟨x, x1, scaled_C_zero_add_beta_le_C_zero_aux, cubic_constant_bound_le_n, Delta_le_v_zero_mul_two_pow_T⟩ := exists_common_nonvanishing_point p (P := map (algebraMap k ℂ) (coeffProject φ (v i))) (P' := P * v l * ∑ i, map (algebraMap Q ℂ) (coeffProject ψ (μ i)) * v i) b a
-    (by rw [eval_map, ← aeval_def, aeval_projected_coefficients φ logChordalDist]; exact fun z => f1 (Subtype.ext z)) (by
-      rw [map_mul, E y a ay hyPos, a1, div_one, mul_one]; exact mul_ne_zero hyPos fun z => g1 (Subtype.ext z))
-  rw [map_mul] at Delta_le_v_zero_mul_two_pow_T
-  have z := left_ne_zero_of_mul Delta_le_v_zero_mul_two_pow_T
+  have hEvalProductNeZero : eval y (P * v l) ≠ 0 := by rwa [map_mul, a1, mul_one]
+  obtain ⟨x, x1, hTorsionCondition, hEvalCondition, hEvalNeZero⟩ := exists_common_nonvanishing_point p (P := map (algebraMap k ℂ) (coeffProject φ (v i))) (P' := P * v l * ∑ i, map (algebraMap Q ℂ) (coeffProject ψ (μ i)) * v i) b a
+    (by rw [eval_map, ← aeval_def, aeval_projected_coefficients φ hMemK3]; exact fun z => f1 (Subtype.ext z)) (by
+      rw [map_mul, E y a ay hEvalProductNeZero, a1, div_one, mul_one]; exact mul_ne_zero hEvalProductNeZero fun z => g1 (Subtype.ext z))
+  rw [map_mul] at hEvalNeZero
+  have z := left_ne_zero_of_mul hEvalNeZero
   have z' : eval x (v l) ≠ 0 := right_ne_zero_of_mul (map_mul (eval x) P _ ▸ z)
-  rw [eval_map, ← aeval_def, aeval_projected_coefficients φ fun i => q (scaled_C_zero_add_beta_le_C_zero_aux i)] at cubic_constant_bound_le_n
-  rw [E x x1 scaled_C_zero_add_beta_le_C_zero_aux z] at Delta_le_v_zero_mul_two_pow_T
-  obtain ⟨r, hr⟩ := (V.valuation_le_iff _ _).1 (f2 _ (mt (congrArg Subtype.val) cubic_constant_bound_le_n))
-  obtain ⟨s, hs⟩ := (V.valuation_le_iff _ _).1 (g2 (eval x (monomial c 1) ^ N / eval x (v l)) fun z => Delta_le_v_zero_mul_two_pow_T (by rw [z]; simp))
+  rw [eval_map, ← aeval_def, aeval_projected_coefficients φ fun i => q (hTorsionCondition i)] at hEvalCondition
+  rw [E x x1 hTorsionCondition z] at hEvalNeZero
+  obtain ⟨r, hr⟩ := (V.valuation_le_iff _ _).1 (f2 _ (mt (congrArg Subtype.val) hEvalCondition))
+  obtain ⟨s, hs⟩ := (V.valuation_le_iff _ _).1 (g2 (eval x (monomial c 1) ^ N / eval x (v l)) fun z => hEvalNeZero (by rw [z]; simp))
   refine n ?_
   have : eval x (v l) = s * (eval x (monomial c 1) ^ N / eval y (monomial c 1) ^ N) := by
     rw [← mul_div_assoc, eq_div_iff m0, ← hs]; field_simp
   rw [← hr, ← div_mul_cancel₀ (eval x (v i)) z']
-  exact mul_mem r.2 (mul_mem (hCone2 _ (q (H x x1 scaled_C_zero_add_beta_le_C_zero_aux z i))) (this ▸ mul_mem s.2 (hCone2 _ (div_mem (m x scaled_C_zero_add_beta_le_C_zero_aux) (m y ay)))))
+  exact mul_mem r.2 (mul_mem (hSubV2 _ (q (H x x1 hTorsionCondition z i))) (this ▸ mul_mem s.2 (hSubV2 _ (div_mem (m x hTorsionCondition) (m y ay)))))
 end PureShimuraBounds2.M.PolynomialValueDescent

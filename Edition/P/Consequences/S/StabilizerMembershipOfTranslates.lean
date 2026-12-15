@@ -35,7 +35,7 @@ private theorem aeval_lawAtConstant {L : Type} [Field L] [Algebra S.k L] [Algebr
   funext s
   cases s <;> simp
 
-theorem mem_stabilizer_of_translate_mem_locus {G : ℕ → ℕ} (hG : Good G) (hT : QuantitativeInputs G) (hRpowLe : SpecialisationSizeBound G)
+theorem mem_stabilizer_of_translate_mem_locus {G : ℕ → ℕ} (hG : Good G) (hT : QuantitativeInputs G) (lowerBound10 : SpecialisationSizeBound G)
     {g m : ℕ} {θ : S.k} (hS : S.DataAndLawsOfSize g θ) (hgm : g ≤ m) {Ω : Type} [Field Ω] [CharZero Ω]
         [Algebra S.k Ω]
     [Algebra S.E Ω] [IsScalarTower S.k S.E Ω] {P : S.G.RationalPoint2 Ω} {o : Fin (S.r + 1)} {ξ : Fin
@@ -95,7 +95,7 @@ theorem mem_stabilizer_of_translate_mem_locus {G : ℕ → ℕ} (hG : Good G) (h
     rw [← Function.iterate_succ_apply' G 3 m]
     exact hG.iterate_growth_le_tower (by norm_num) le_rfl
   have hTranslate3 : P.Specialises2 S.E (P + S.const Ω u) :=
-    hRpowLe S (G^[3] m) Ω Ω P o ξ T hr' (hP.mono (hgm.trans (hG.le_growth_iterate 3 m))) (Fin (S.r + 1)) ξ T w
+    lowerBound10 S (G^[3] m) Ω Ω P o ξ T hr' (hP.mono (hgm.trans (hG.le_growth_iterate 3 m))) (Fin (S.r + 1)) ξ T w
       (by simpa using hr') hP.2.2.1 (hgen.mono hle) (P + S.const Ω u) (x + u)
       (fun l => lawAtConstant S j c' l) b hη hAddHas hb hbs hxu
   rw [S.mem_stabilizer_iff2]

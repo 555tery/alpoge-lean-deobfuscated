@@ -182,7 +182,8 @@ private theorem split_off_binary_monomial (h12 : j₁ ≠ j₂) (α : WittMultiI
   congr 2
   rw [C_mul_monomial, mul_one]
 
-private theorem binary_coefficient_eq_sum_support (h12 : j₁ ≠ j₂) (b : WittMultiIndex fun _ : Fin N => m + 1) (P : CoordPolynomial K fun _ : Fin N => m + 1) :
+private theorem binary_coefficient_eq_sum_support (h12 : j₁ ≠ j₂) (b : WittMultiIndex fun _ : Fin N =>
+    m + 1) (P : CoordPolynomial K fun _ : Fin N => m + 1) :
     pairSplitCoeff m j₁ j₂ K b P = ∑ α ∈ P.support,
       if outsidePart m j₁ j₂ α = b then monomial (binaryPart m j₁ j₂ α) (P.coeff α) else 0 := by
   unfold pairSplitCoeff

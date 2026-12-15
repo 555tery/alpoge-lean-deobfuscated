@@ -24,7 +24,8 @@ lemma bound_of_zero (t : Prop) (l : Λ) : 𝓦.FieldInequalityAt Λ fun a => ind
 
 lemma zero_constraint_realizable (en : P → Bool → V) (T : S → Prop) (v : S → V) (l : S → Λ) :
     HasLocalFactorNetwork (card S) en (fun _ => 0) fun x : V → Λ → 𝓦.W => indicator2 (∀ s, T s → x (v s) (l s) = 0) :=
-  ((HasLocalFactorNetwork.abelianProd (N := fun _ => 1) (n := fun _ _ => 0) fun s => HasLocalFactorNetwork.compare_of_coordinate_dependence (v s) (bound_of_zero (T s) (l s))).mono
+  ((HasLocalFactorNetwork.abelianProd (N := fun _ => 1) (n := fun _ _ => 0) fun s =>
+      HasLocalFactorNetwork.compare_of_coordinate_dependence (v s) (bound_of_zero (T s) (l s))).mono
     (by simp) (by simp)).congr fun x => (prod_boolIndicator _).symm
 
 lemma stepwise_shift_realizable [AddCommGroup H] (g : G → H) {pos : ℕ → E → H} {mv : ℕ → E → Option G}
@@ -34,7 +35,8 @@ lemma stepwise_shift_realizable [AddCommGroup H] (g : G → H) {pos : ℕ → E 
   induction i with
   | zero => exact (CanRouteEqualities.incidentEdge (fun _ => none) fun _ => rfl).mono (by simp) (by simp)
   | succ i ih =>
-    have edge := CanRouteEqualities.incidentEdge (𝓦 := 𝓦) (en := permutationEdgeEndpoint fun o => Equiv.addRight (g o)) (a := pos i) (b := pos (i + 1))
+    have edge := CanRouteEqualities.incidentEdge (𝓦 := 𝓦) (en := permutationEdgeEndpoint fun o =>
+        Equiv.addRight (g o)) (a := pos i) (b := pos (i + 1))
       (fun e => (mv i e).map fun o => (pos i e, o)) fun e => by
         rw [step]
         cases mv i e

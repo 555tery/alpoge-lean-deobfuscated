@@ -12,7 +12,8 @@ namespace ArithmeticCore.AmpleCotangent2.TangentHeightLowerBound
 
 open Matrix MvPolynomial
 
-theorem det_pow_subst_mul_of_det_pow (hMul : HomogeneousSubstitutionComposition) {K : Type} [Field K] {n N : ℕ} (A B : Matrix (Fin n) (Fin n) K)
+theorem det_pow_subst_mul_of_det_pow (hMul : HomogeneousSubstitutionComposition) {K : Type} [Field K] {n N :
+    ℕ} (A B : Matrix (Fin n) (Fin n) K)
     (hA : LinearMap.det (homogeneousSubstitution5 A N) ^ n =
       A.det ^ (N * Module.finrank K (homogeneousSubmodule (Fin n) K N)))
     (hB : LinearMap.det (homogeneousSubstitution5 B N) ^ n =

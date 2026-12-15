@@ -25,7 +25,7 @@ theorem localDivision : w895858 :=
 section
 variable {ι V : Type}
 
-private def readConstraints :
+def readConstraints :
     w689164 (w667447 ι V) → LatticeExpression (Constraint ι V)
   | .atom (.t z T θ) => .atom (.atPoint z T θ)
   | .atom (.c ω γ) => .atom (.weightCut ω γ)

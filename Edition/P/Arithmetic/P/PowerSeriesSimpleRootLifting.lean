@@ -58,7 +58,7 @@ theorem power_series_simple_root_lifting : PowerSeriesSimpleRootLifting := by
     ring
   set S : PowerSeries L → PowerSeries L := fun z => -(v * (Q.coeff 0 + z ^ 2 * P.eval z))
   have hXDvdConst : X ∣ Q.coeff 0 := X_dvd_iff.mpr hQa
-  have hSIdentity : ∀ z, X ∣ z → X ∣ S z := fun z hz =>
+  have hDvdS : ∀ z, X ∣ z → X ∣ S z := fun z hz =>
     dvd_neg.mpr (dvd_mul_of_dvd_right (dvd_add hXDvdConst (dvd_mul_of_dvd_left (dvd_pow hz two_ne_zero) _)) _)
   have hSd : ∀ z₁ z₂ n, X ∣ z₁ → X ∣ z₂ → X ^ n ∣ z₁ - z₂ → X ^ (n + 1) ∣ S z₁ - S z₂ := by
     intro z₁ z₂ n h₁ h₂ h
@@ -71,7 +71,7 @@ theorem power_series_simple_root_lifting : PowerSeriesSimpleRootLifting := by
     intro n
     induction n with
     | zero => exact dvd_zero _
-    | succ n ih => rw [hzs]; exact hSIdentity _ ih
+    | succ n ih => rw [hzs]; exact hDvdS _ ih
   have hStepDvd : ∀ n, X ^ n ∣ z (n + 1) - z n := by
     intro n
     induction n with

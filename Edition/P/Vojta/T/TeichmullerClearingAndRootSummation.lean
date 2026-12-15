@@ -195,11 +195,11 @@ theorem ev_teichmuller_monomial (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (n
 theorem clearInverseWeight_holds : TeichmullerInverseWeightClearing := by
   intro p _ K _ _ n η S _ _ x v u c k hn hvu hWitness y hy
   obtain ⟨Q, hQ, rfl⟩ := Submodule.mem_map.1 hy
-  obtain ⟨P, hP, hPApply⟩ := Submodule.mem_map.1 (hWitness 0 hn)
-  rw [AlgHom.toLinearMap_apply, WittVector.teichmuller_coeff_zero] at hPApply
+  obtain ⟨P, hP, hMapPEq⟩ := Submodule.mem_map.1 (hWitness 0 hn)
+  rw [AlgHom.toLinearMap_apply, WittVector.teichmuller_coeff_zero] at hMapPEq
   have hp : (0 : ℝ) < p := Nat.cast_pos.2 (Fact.out : p.Prime).pos
   have hq : (0 : ℝ) < (p : ℝ) / p ^ n := div_pos hp (pow_pos hp n)
-  have hqBound3 : ((k * p ^ (n - 1) : ℕ) : ℝ) * ((p : ℝ) / p ^ n) = k := by
+  have hScaledPowCancel : ((k * p ^ (n - 1) : ℕ) : ℝ) * ((p : ℝ) / p ^ n) = k := by
     obtain ⟨n, rfl⟩ : ∃ n', n = n' + 1 := ⟨n - 1, by omega⟩
     rw [Nat.add_sub_cancel]
     push_cast
@@ -216,10 +216,10 @@ theorem clearInverseWeight_holds : TeichmullerInverseWeightClearing := by
   · rw [h, mul_zero]
     exact Submodule.zero_mem _
   have hb : 0 ≤ indexWeight p 1 b := indexWeight_nonneg (fun _ => zero_le_one) b
-  have hRatioBound5 : 0 ≤ (m : ℝ) * ((p : ℝ) / p ^ n) := mul_nonneg (Nat.cast_nonneg m) hq.le
+  have hScaledMNonneg : 0 ≤ (m : ℝ) * ((p : ℝ) / p ^ n) := mul_nonneg (Nat.cast_nonneg m) hq.le
   have hm : m ≤ k * p ^ (n - 1) := by
     have : (m : ℝ) * ((p : ℝ) / p ^ n) ≤ ((k * p ^ (n - 1) : ℕ) : ℝ) * ((p : ℝ) / p ^ n) := by
-      rw [hqBound3]
+      rw [hScaledPowCancel]
       linarith
     exact_mod_cast le_of_mul_le_mul_right this hq
   rw [h, show v ^ (k * p ^ (n - 1)) * (u ^ m * ev K _ x (monomial b 1)) =
@@ -231,19 +231,19 @@ theorem clearInverseWeight_holds : TeichmullerInverseWeightClearing := by
     rw [Finset.mem_singleton.1 (support_monomial_subset ha')]
   refine Submodule.mem_map.2 ⟨P ^ (k * p ^ (n - 1) - m) * monomial b 1,
       mem_weightAtMost_iff.2 fun a' ha' => ?_, by
-    rw [AlgHom.toLinearMap_apply, map_mul, map_pow, hPApply]⟩
+    rw [AlgHom.toLinearMap_apply, map_mul, map_pow, hMapPEq]⟩
   refine (mem_weightAtMost_iff.1 (mul_mem_weightAtMost (pow_mem_weight_le hP (k * p ^ (n - 1) - m)) hMon) a' ha').trans ?_
   have e1 : (c : ℝ) * (p : ℝ) ^ (0 + 1) / p ^ n = c * ((p : ℝ) / p ^ n) := by
     rw [zero_add, pow_one, mul_div_assoc]
   have e2 : (((k * p ^ (n - 1) : ℕ) : ℝ) - m) * (c * ((p : ℝ) / p ^ n)) =
       c * k - c * (m * ((p : ℝ) / p ^ n)) := by
-    rw [← hqBound3]
+    rw [← hScaledPowCancel]
     ring
-  have e3 : (((c + 1) * k : ℕ) : ℝ) = c * k + k := by
+  have hCastSuccMul : (((c + 1) * k : ℕ) : ℝ) = c * k + k := by
     push_cast
     ring
-  rw [e1, Nat.cast_sub hm, e2, e3]
-  nlinarith [mul_nonneg (Nat.cast_nonneg c : (0 : ℝ) ≤ c) hRatioBound5]
+  rw [e1, Nat.cast_sub hm, e2, hCastSuccMul]
+  nlinarith [mul_nonneg (Nat.cast_nonneg c : (0 : ℝ) ≤ c) hScaledMNonneg]
 
 end ArithmeticCore.V.PeriodRepresentation
 
@@ -257,7 +257,7 @@ noncomputable section
 namespace ArithmeticCore.V.PeriodRepresentation
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials Polynomial
 
-namespace LocalConcentration
+namespace FinalProof
 
 theorem eval_mem_of_filtered_coeffs {K R σ : Type} [Field K] [CommRing R] [Algebra K R]
     (F : ℝ → Submodule K R)
@@ -265,7 +265,7 @@ theorem eval_mem_of_filtered_coeffs {K R σ : Type} [Field K] [CommRing R] [Alge
     (hmul : ∀ a b (y z : R), y ∈ F a → z ∈ F b → y * z ∈ F (a + b))
     (w : σ → ℝ) (f : σ → R) (hf : ∀ v, f v ∈ F (w v)) (Q : MvPolynomial σ K) (γ : ℝ)
     (hQ : ∀ m ∈ Q.support, Finsupp.weight w m ≤ γ) : MvPolynomial.aeval f Q ∈ F γ := by
-  have hPowBound8 : ∀ v (k : ℕ), f v ^ k ∈ F (k * w v) := by
+  have hPowMem : ∀ v (k : ℕ), f v ^ k ∈ F (k * w v) := by
     intro v k
     induction k with
     | zero => simpa using h1
@@ -282,7 +282,7 @@ theorem eval_mem_of_filtered_coeffs {K R σ : Type} [Field K] [CommRing R] [Alge
         Finsupp.prod_single_index (h := fun x k => f x ^ k) (pow_zero _), map_add,
             Finsupp.weight_single,
         nsmul_eq_mul]
-      exact hmul _ _ _ _ (hPowBound8 v k) ih
+      exact hmul _ _ _ _ (hPowMem v k) ih
   rw [Q.as_sum, map_sum]
   refine Submodule.sum_mem _ fun m hm => ?_
   rw [MvPolynomial.aeval_monomial, ← Algebra.smul_def]
@@ -331,17 +331,17 @@ theorem aeval_esymm_mem_eval_space {N : ℕ} (e : Fin N → S) (hn : 0 < n)
   rw [MvPolynomial.aeval_esymm_eq_multiset_esymm]
   set s := Multiset.map e Finset.univ.val with hs
   have hcard : Multiset.card s = N := by simp [hs]
-  rcases lt_or_ge N b with hbAux | hbAux
-  · rw [Multiset.esymm, Multiset.powersetCard_eq_empty _ (by rw [hcard]; exact hbAux)]
+  rcases lt_or_ge N b with hNB | hNB
+  · rw [Multiset.esymm, Multiset.powersetCard_eq_empty _ (by rw [hcard]; exact hNB)]
     simp
-  · have hProdBound : (s.map fun t => X - C t).prod = ∏ i, (X - C (e i)) := by
+  · have hProdEq : (s.map fun t => X - C t).prod = ∏ i, (X - C (e i)) := by
       rw [hs, Multiset.map_map]; rfl
     have hc := Multiset.prod_X_sub_C_coeff s (k := N - b) (by omega)
-    rw [hProdBound, hcard, Nat.sub_sub_self hbAux] at hc
+    rw [hProdEq, hcard, Nat.sub_sub_self hNB] at hc
     obtain ⟨l, hl⟩ := he (N - b) (by omega)
-    have hsb : s.esymm b = (-1) ^ b * (x l).coeff 0 := by
+    have hEsymmEq : s.esymm b = (-1) ^ b * (x l).coeff 0 := by
       rw [← hl, hc, ← mul_assoc, ← pow_add, Even.neg_one_pow ⟨b, rfl⟩, one_mul]
-    rw [hsb]
+    rw [hEsymmEq]
     have hWitness : (x l).coeff 0 ∈ evalSpace p K n x ((p : ℝ) / p ^ n) := by
       simpa [coordWeight] using coeff_mem_coord_filtration (K := K) x (⟨(l, 0), hn⟩ : CoordIndex fun _ : η => n)
     rcases neg_one_pow_eq_or S b with h | h <;> rw [h]
@@ -370,9 +370,9 @@ theorem power_sum_mem_eval_space {N : ℕ} (e : Fin N → S) (hn : 0 < n)
         nlinarith
       · obtain ⟨hc1, hcFilter⟩ := Finset.mem_filter.1 hc
         rw [Finset.HasAntidiagonal.mem_antidiagonal] at hc1
-        have hcBound2 : 0 < c.1 ∧ c.1 < a := by simpa using hcFilter
+        have hCBounds : 0 < c.1 ∧ c.1 < a := by simpa using hcFilter
         have h := intCast_mul_mem x ((-1) ^ c.1)
-          (mul_mem_filtration x (aeval_esymm_mem_eval_space (K := K) x e hn he hcBound2.1) (ih c.2 (by omega)))
+          (mul_mem_filtration x (aeval_esymm_mem_eval_space (K := K) x e hn he hCBounds.1) (ih c.2 (by omega)))
         push_cast at h
         rw [← mul_assoc] at h
         refine eval_space_monotone (K := K) (n := n) x ?_ h
@@ -426,9 +426,9 @@ theorem sum_mem_eval_space_of_mem_power_span {N : ℕ} (e : Fin N → S) (hn : 0
 
 end
 
-end LocalConcentration
+end FinalProof
 
-open LocalConcentration in
+open FinalProof in
 theorem root_sum_mem_evaluatedFiltration : rootSumWeightStatement := by
   intro p _ K _ _ n N η S _ _ x e k hn he y hy
   obtain ⟨Q, hQ, rfl⟩ := Submodule.mem_map.1 hy

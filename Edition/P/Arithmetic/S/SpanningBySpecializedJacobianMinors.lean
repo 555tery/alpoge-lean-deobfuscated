@@ -73,16 +73,16 @@ def logDerivDenominator {S : Type} [Field S] (c : γ → S) (t : Fin s → S) (�
 omit [Fintype γ] [Fintype σ] [DecidableEq σ] in
 theorem log_deriv_denominator_ne_zero_of_regular {S : Type} [Field S] {c : γ → S} {t : Fin s → S} {ϑ : S} (hreg : 𝒮.Regular2 c t ϑ)
     (l : σ ⊕ Fin r) : logDerivDenominator 𝒮 c t ϑ l ≠ 0 := by
-  obtain ⟨-, hW, hSelection⟩ := hreg
-  have h := div_ne_zero_iff.1 (hSelection l)
+  obtain ⟨-, hW, hNonzero32⟩ := hreg
+  have h := div_ne_zero_iff.1 (hNonzero32 l)
   exact mul_ne_zero (mul_ne_zero h.1 h.2) hW
 
 omit [Fintype σ] [DecidableEq σ] in
 theorem log_deriv_eq_sum_div_denominator {S : Type} [Field S] {c : γ → S} {t : Fin s → S} {ϑ : S} (hreg : 𝒮.Regular2 c t ϑ)
     (w : γ ⊕ Fin s → S) (l : σ ⊕ Fin r) :
     𝒮.logDeriv4 c t ϑ w l = (∑ k, w k * evalCoeffPoly c t ϑ (logDerivPartialNumerator 𝒮 k l)) / logDerivDenominator 𝒮 c t ϑ l := by
-  obtain ⟨-, hW, hSelection⟩ := hreg
-  obtain ⟨hA, hB⟩ := div_ne_zero_iff.1 (hSelection l)
+  obtain ⟨-, hW, hNonzero32⟩ := hreg
+  obtain ⟨hA, hB⟩ := div_ne_zero_iff.1 (hNonzero32 l)
   rw [DerivationSpanning.log_deriv_direction_eq_sum_partials, Finset.sum_div]
   refine Finset.sum_congr rfl fun k _ => ?_
   simp only [DerivationSpanning.implicitPartialDeriv, logDerivPartialNumerator, logDerivDenominator, evalCoeffPoly, Polynomial.eval₂_mul, Polynomial.eval₂_sub,
@@ -159,7 +159,7 @@ def logDerivMinorPolynomial {n : ℕ} (J : σ → Fin n ⊕ Fin s) : Polynomial 
 theorem eval_minor_poly_eq_det {S : Type} [Field S] {n : ℕ} (c : γ → S) (z : Fin n → γ → S) (t : Fin s → S) (ϑ : S)
     (J : σ → Fin n ⊕ Fin s) :
     evalCoeffPoly (Sum.elim c fun p => z p.1 p.2) t ϑ (logDerivMinorPolynomial 𝒮 J) = ((logDerivNumeratorMatrix 𝒮 c t ϑ z).submatrix id J).det := by
-  rw [logDerivMinorPolynomial, RelativeHeightBounds.InverseConstruction.aeval_option_eq2, AlgHom.map_det]
+  rw [logDerivMinorPolynomial, RelativeHeightBounds.DegreeBounds8.aeval_option_eq2, AlgHom.map_det]
   congr 1
   ext i j
   have hCompEq : (fun o : Option ((γ ⊕ (Fin n × γ)) ⊕ Fin s) => o.elim ϑ (Sum.elim (Sum.elim c fun p => z p.1 p.2) t)) ∘
@@ -168,7 +168,7 @@ theorem eval_minor_poly_eq_det {S : Type} [Field S] {n : ℕ} (c : γ → S) (z 
     rcases o with _ | k | k <;> rfl
   simp only [AlgHom.mapMatrix_apply, Matrix.map_apply, Matrix.of_apply, Matrix.submatrix_apply, id]
   rcases J j with b | j' <;>
-    simp [int_matrix_ext_of_mod_mul_vec, logDerivNumeratorMatrix, aeval_rename, hCompEq, RelativeHeightBounds.InverseConstruction.eval_at_root_eq_aeval]
+    simp [int_matrix_ext_of_mod_mul_vec, logDerivNumeratorMatrix, aeval_rename, hCompEq, RelativeHeightBounds.DegreeBounds8.eval_at_root_eq_aeval]
 
 theorem univariate_coefficient_bound_map_rename {τ τ' : Type} {g : ℕ} (e : τ → τ') {f : Polynomial (MvPolynomial τ ℤ)}
     (hf : UnivariateCoefficientBound g f) : UnivariateCoefficientBound g (f.map (rename e).toRingHom) :=
@@ -182,10 +182,10 @@ theorem bounded_log_deriv_partial_numerator {g : ℕ} {ρ : Fin r → MvPolynomi
   obtain ⟨-, hW, hB, hA, -⟩ := hsize
   have hCoeffTransfer : ∀ f : Polynomial (MvPolynomial (γ ⊕ Fin s) ℤ), UnivariateCoefficientBound (2 * g) f →
       Bounded2 (4 * g + 1) ((optionEquivLeft ℤ _).symm f) := fun f hf =>
-    polynomial_bound_mono (by omega) (RelativeHeightBounds.InverseConstruction.aeval_of_bounded hf)
-  have hDerivW := hCoeffTransfer _ (RelativeHeightBounds.InverseConstruction.univariate_coefficient_bound_derivative5 hW)
-  have hDerivA := hCoeffTransfer _ (RelativeHeightBounds.InverseConstruction.univariate_coefficient_bound_derivative5 (hA l))
-  have hDerivB := hCoeffTransfer _ (RelativeHeightBounds.InverseConstruction.univariate_coefficient_bound_derivative5 hB)
+    polynomial_bound_mono (by omega) (RelativeHeightBounds.DegreeBounds8.aeval_of_bounded hf)
+  have hDerivW := hCoeffTransfer _ (RelativeHeightBounds.DegreeBounds8.univariate_coefficient_bound_derivative5 hW)
+  have hDerivA := hCoeffTransfer _ (RelativeHeightBounds.DegreeBounds8.univariate_coefficient_bound_derivative5 (hA l))
+  have hDerivB := hCoeffTransfer _ (RelativeHeightBounds.DegreeBounds8.univariate_coefficient_bound_derivative5 hB)
   have hCoeffW := hCoeffTransfer _ (univariate_bound_coeff_partial_deriv hW k)
   have hCoeffA := hCoeffTransfer _ (univariate_bound_coeff_partial_deriv (hA l) k)
   have hCoeffB := hCoeffTransfer _ (univariate_bound_coeff_partial_deriv hB k)
@@ -231,41 +231,41 @@ theorem eval_coeff_poly_rename_extra_params {S : Type} [CommRing S] {n : ℕ} (c
 
 omit [Fintype γ] in
 theorem minimal_at_root_add_int_params {S : Type} [CommRing S] {n : ℕ} (z : Fin n → γ → ℤ) {c : γ → S} {t : Fin s → S} {Θ : S}
-    {W : Polynomial (MvPolynomial (γ ⊕ Fin s) ℤ)} (hW : W.Monic) (hBelowFind : FrameSpecialization.IsMinimalForEvaluation c t Θ W) :
-    FrameSpecialization.IsMinimalForEvaluation (Sum.elim c fun p : Fin n × γ => (z p.1 p.2 : S)) t Θ (W.map (rename (Sum.map Sum.inl id)).toRingHom) := by
-  intro f hf hRoot5 k
+    {W : Polynomial (MvPolynomial (γ ⊕ Fin s) ℤ)} (hW : W.Monic) (hBelowFind : Derivations2.IsMinimalForEvaluation c t Θ W) :
+    Derivations2.IsMinimalForEvaluation (Sum.elim c fun p : Fin n × γ => (z p.1 p.2 : S)) t Θ (W.map (rename (Sum.map Sum.inl id)).toRingHom) := by
+  intro f hf hEvalZero48 k
   have hcomp := eval_params_comp_specialise z c t
   have h1 := hBelowFind (f.map (specialize4 z)) (Polynomial.degree_map_le.trans_lt (hf.trans_eq (hW.degree_map _)))
-    (by rw [evalCoeffPoly, Polynomial.eval₂_map, hcomp]; exact hRoot5) k
+    (by rw [evalCoeffPoly, Polynomial.eval₂_map, hcomp]; exact hEvalZero48) k
   rwa [Polynomial.coeff_map, ← RingHom.comp_apply, hcomp] at h1
 
 theorem generic_ne_zero_of_specialized_ne_zero {τ K E : Type} [Field K] [CharZero K] [Field E] [CharZero E] (c : τ → ℚ)
     {W : Polynomial (MvPolynomial (τ ⊕ Fin s) ℤ)} (f : Polynomial (MvPolynomial (τ ⊕ Fin s) ℤ)) (hW : W.Monic)
-    {T : Fin s → K} {Θ : K} (hT : AlgebraicIndependent ℚ T) (hRoot5 : evalCoeffPoly (algebraMap ℚ K ∘ c) T Θ W = 0)
-    (hBelowFind : FrameSpecialization.IsMinimalForEvaluation (algebraMap ℚ K ∘ c) T Θ W) {t₀ : Fin s → E} {hRatePos : E}
+    {T : Fin s → K} {Θ : K} (hT : AlgebraicIndependent ℚ T) (hEvalZero48 : evalCoeffPoly (algebraMap ℚ K ∘ c) T Θ W = 0)
+    (hBelowFind : Derivations2.IsMinimalForEvaluation (algebraMap ℚ K ∘ c) T Θ W) {t₀ : Fin s → E} {hRatePos : E}
     (hMonic10 : evalCoeffPoly (algebraMap ℚ E ∘ c) t₀ hRatePos W = 0) (hf₀ : evalCoeffPoly (algebraMap ℚ E ∘ c) t₀ hRatePos f ≠ 0) :
     evalCoeffPoly (algebraMap ℚ K ∘ c) T Θ f ≠ 0 := by
   intro hf
   have hModDiv := Polynomial.modByMonic_add_div f W
   have hR : evalCoeffPoly (algebraMap ℚ K ∘ c) T Θ (f %ₘ W) = 0 := by
     have h1 := congrArg (evalCoeffPoly (algebraMap ℚ K ∘ c) T Θ) hModDiv
-    simp only [evalCoeffPoly, Polynomial.eval₂_add, Polynomial.eval₂_mul] at h1 hRoot5 hf ⊢
-    rw [hRoot5, hf, zero_mul, add_zero] at h1
+    simp only [evalCoeffPoly, Polynomial.eval₂_add, Polynomial.eval₂_mul] at h1 hEvalZero48 hf ⊢
+    rw [hEvalZero48, hf, zero_mul, add_zero] at h1
     exact h1
-  have hSpecialize : VanishesOnIdeal (FrameSpecialization.differenceChartEquations c) (algebraMap ℚ E ∘ c) := fun q hq => by
+  have hSpecialize : VanishesOnIdeal (Derivations2.differenceChartEquations c) (algebraMap ℚ E ∘ c) := fun q hq => by
     have h0 : aeval c q = 0 := RingHom.mem_ker.1 hq
     have h1 := congrArg (algebraMap ℚ E) h0
     rw [map_zero] at h1
     rw [← h1, ← AlgHom.coe_toRingHom, ← AlgHom.coe_toRingHom, ← RingHom.comp_apply]
     congr 1
     exact MvPolynomial.ringHom_ext (fun m => by simp) fun i => by simp
-  have hCoeffBound : ∀ k, evaluationHom2 (algebraMap ℚ E ∘ c) t₀ ((f %ₘ W).coeff k) = 0 := fun k =>
-    RelativeHeightBounds.InverseConstruction.algebraic_independence_lift c T hT _ t₀ hSpecialize
+  have hCoeffZero28 : ∀ k, evaluationHom2 (algebraMap ℚ E ∘ c) t₀ ((f %ₘ W).coeff k) = 0 := fun k =>
+    RelativeHeightBounds.DegreeBounds8.algebraic_independence_lift c T hT _ t₀ hSpecialize
       (hBelowFind _ (Polynomial.degree_modByMonic_lt f hW) hR k)
   have hRE : evalCoeffPoly (algebraMap ℚ E ∘ c) t₀ hRatePos (f %ₘ W) = 0 := by
     unfold evalCoeffPoly
     rw [Polynomial.eval₂_eq_sum_range]
-    exact Finset.sum_eq_zero fun k _ => by rw [hCoeffBound k, zero_mul]
+    exact Finset.sum_eq_zero fun k _ => by rw [hCoeffZero28 k, zero_mul]
   apply hf₀
   have h2 := congrArg (evalCoeffPoly (algebraMap ℚ E ∘ c) t₀ hRatePos) hModDiv
   simp only [evalCoeffPoly, Polynomial.eval₂_add, Polynomial.eval₂_mul] at h2 hMonic10 hRE ⊢
@@ -286,7 +286,7 @@ theorem minor_degree_bound_le_base_growth {a g n : ℕ} (hn : n ≤ a) : n * (13
 
 theorem iterate_growth_le_tower {a : ℕ} {G : ℕ → ℕ} (hG : IsGrowthFunction a G) (g : ℕ) : G^[3] (G g) ≤ G^[6] g := by
   have hGInflate : ∀ b, b ≤ G b := fun b => by
-    have := RelativeHeightBounds.InverseConstruction.thousand_mul_succ_sq_le_growth2 hG b
+    have := RelativeHeightBounds.DegreeBounds8.thousand_mul_succ_sq_le_growth2 hG b
     nlinarith
   calc G^[3] (G g) = G^[4] g := (Function.iterate_succ_apply G 3 g).symm
     _ ≤ G^[4] (G^[2] g) := (hG.1.iterate 4) ((hGInflate g).trans (hGInflate (G g)))
@@ -296,7 +296,7 @@ end SpanningSpecialization
 
 open SpanningSpecialization in
 theorem spanning_of_nonvanishing_transfer : SpanningSpecializationAssembly := by
-  intro a G hG hnorm γ σ _ _ _ s r g 𝒮 ρ c t ϑ H K _ _ T Θ hcard hsize hH hc hreg hT hRoot5 hBelowFind E _ _ z t₀ hRatePos h hz
+  intro a G hG hnorm γ σ _ _ _ s r g 𝒮 ρ c t ϑ H K _ _ T Θ hcard hsize hH hc hreg hT hEvalZero48 hBelowFind E _ _ z t₀ hRatePos h hz
     hRegular10 hSpanEq7
   set combinedCoeffs : γ ⊕ (Fin (card σ) × γ) → ℚ := Sum.elim c fun p => (z p.1 p.2 : ℚ) with hLe
   have hMapComp : ∀ (F : Type) [Field F] [CharZero F], algebraMap ℚ F ∘ combinedCoeffs =
@@ -313,8 +313,8 @@ theorem spanning_of_nonvanishing_transfer : SpanningSpecializationAssembly := by
   set W' := 𝒮.W.map (rename (Sum.map Sum.inl id : γ ⊕ Fin s → (γ ⊕ (Fin (card σ) × γ)) ⊕ Fin s)).toRingHom
   have hEvalZeroK : evalCoeffPoly (algebraMap ℚ K ∘ combinedCoeffs) T Θ W' = 0 := by
     rw [hMapComp K, eval_coeff_poly_rename_extra_params]
-    exact hRoot5
-  have hSpecK : FrameSpecialization.IsMinimalForEvaluation (algebraMap ℚ K ∘ combinedCoeffs) T Θ W' := by
+    exact hEvalZero48
+  have hSpecK : Derivations2.IsMinimalForEvaluation (algebraMap ℚ K ∘ combinedCoeffs) T Θ W' := by
     rw [hMapComp K]
     exact minimal_at_root_add_int_params z 𝒮.monic hBelowFind
   have hEvalZeroE : evalCoeffPoly (algebraMap ℚ E ∘ combinedCoeffs) t₀ hRatePos W' = 0 := by
@@ -341,9 +341,9 @@ theorem spanning_of_nonvanishing_transfer : SpanningSpecializationAssembly := by
   rcases hnorm _ s (G g) W' (logDerivMinorPolynomial 𝒮 J) combinedCoeffs (H + |h|) K T Θ t ϑ hCardLe (𝒮.monic.map _) hWBound2 hfb hOneLe hc' hT hEvalZeroK
     hSpecK hK hEvalZero with hrel | hNonzero
   · left
-    obtain ⟨P, hP, hHomogMonic, hCoeffBound, hEval⟩ := hrel
+    obtain ⟨P, hP, hHomogMonic, hCoeffZero28, hEval⟩ := hrel
     have hGrowth3 := iterate_growth_le_tower hG g
-    refine ⟨P, hP, hHomogMonic.trans hGrowth3, fun α => (hCoeffBound α).trans ?_, hEval⟩
+    refine ⟨P, hP, hHomogMonic.trans hGrowth3, fun α => (hCoeffZero28 α).trans ?_, hEval⟩
     exact mul_le_mul_of_nonneg_right (by exact_mod_cast hGrowth3) (by linarith)
   · right
     exact (spanning_iff_exists_nonzero_minor 𝒮 hreg _).2 ⟨J, (eval_minor_poly_eq_det 𝒮 c (fun b k => (z b k : ℚ)) t ϑ J).symm.trans_ne hNonzero⟩

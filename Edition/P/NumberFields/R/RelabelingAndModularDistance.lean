@@ -47,30 +47,30 @@ theorem slope_estimate_of_combined_bounds : ModApproxDisjointSupport := by
   intro σ _ _ q _ V I I' E₀ p hVAux hSeparation hEZero
   obtain ⟨⟨J, hBound⟩, -⟩ := hEZero.1
   obtain ⟨g, K, hK, hex⟩ := PrimeCoordinates.exists_involutive_swap_disjoint (J \ I') (I ∪ I')
-  have hRename := (PrimeCoordinates.isInvolutiveSwap.renaming hex).1
+  have hRenaming := (PrimeCoordinates.isInvolutiveSwap.renaming hex).1
   have hdisj : Disjoint (J \ I' ∪ K) I' := by
     rw [Finset.disjoint_left] at hK ⊢
     intro x hx hx'
     rcases Finset.mem_union.1 hx with hx | hx
     · exact (Finset.mem_sdiff.1 hx).2 hx'
     · exact hK hx (Finset.mem_union_right _ (Finset.mem_union_right _ hx'))
-  have hfix : renameFamily2 g V = V := funext fun α => PrimeCoordinates.Renaming.rename_eq_of_disjoint hRename hdisj (hVAux α)
+  have hfix : renameFamily2 g V = V := funext fun α => PrimeCoordinates.Renaming.rename_eq_of_disjoint hRenaming hdisj (hVAux α)
   have hRenamedEvent := hComponent2 q V E₀ p hEZero (fun α => ⟨I', hVAux α⟩) g
   rw [hfix] at hRenamedEvent
   have hJ' : DependsOn (fun ω α => E₀ α ω) (((J ∩ I' ∪ J \ I' : Finset CoordSlot)) : Set CoordSlot) := by
     have e : J ∩ I' ∪ J \ I' = J := by
       ext x; simp only [Finset.mem_union, Finset.mem_inter, Finset.mem_sdiff]; tauto
     rw [e]; exact hBound
-  have hJAux2 : Disjoint (J ∩ I') (J \ I' ∪ K) := by
+  have hInterDisjoint : Disjoint (J ∩ I') (J \ I' ∪ K) := by
     rw [Finset.disjoint_left] at hK ⊢
     intro x hx hx'
-    have hxPrimeMem := (Finset.mem_inter.1 hx).2
+    have hXMemI := (Finset.mem_inter.1 hx).2
     rcases Finset.mem_union.1 hx' with hx' | hx'
-    · exact (Finset.mem_sdiff.1 hx').2 hxPrimeMem
-    · exact hK hx' (Finset.mem_union_right _ (Finset.mem_union_right _ hxPrimeMem))
-  have hOneLe : DependsOn (fun ω α => rename2 g (E₀ α) ω) (((J ∩ I' ∪ K : Finset CoordSlot)) : Set CoordSlot) :=
-    PrimeCoordinates.isInvolutiveSwap.depends_on_rename hex hJAux2 hJ'
-  refine ⟨fun α => rename2 g (E₀ α), J ∩ I' ∪ K, hRenamedEvent, ?_, fun α ω ω' e => congrFun (hOneLe e) α⟩
+    · exact (Finset.mem_sdiff.1 hx').2 hXMemI
+    · exact hK hx' (Finset.mem_union_right _ (Finset.mem_union_right _ hXMemI))
+  have hDependsOnInterUnion : DependsOn (fun ω α => rename2 g (E₀ α) ω) (((J ∩ I' ∪ K : Finset CoordSlot)) : Set CoordSlot) :=
+    PrimeCoordinates.isInvolutiveSwap.depends_on_rename hex hInterDisjoint hJ'
+  refine ⟨fun α => rename2 g (E₀ α), J ∩ I' ∪ K, hRenamedEvent, ?_, fun α ω ω' e => congrFun (hDependsOnInterUnion e) α⟩
   rw [Finset.disjoint_left] at hK hSeparation ⊢
   intro x hxI hx
   rcases Finset.mem_union.1 hx with hx | hx

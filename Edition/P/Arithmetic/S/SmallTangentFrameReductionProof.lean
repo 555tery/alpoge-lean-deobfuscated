@@ -12,7 +12,7 @@ noncomputable section
 
 namespace ArithmeticCore.TangentBounds
 
-open StatementData NumberField MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3
+open StatementData NumberField MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7
 open Fintype (card)
 
 namespace DerivationExtension2

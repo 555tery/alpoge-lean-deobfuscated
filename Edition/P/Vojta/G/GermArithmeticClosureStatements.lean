@@ -12,7 +12,7 @@ public import P.Vojta.G.GermSizeAndExtensionStatements
 noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly
 open MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.AbcCriteria
-open ArithmeticCore.UniformSelection.HeightDescent (Small2)
+open ArithmeticCore.UniformSelection.PolyNorms (Small2)
 open Fintype (card)
 
 def GermArithmeticProperties : Prop := ∀ (F : Type) [Field F] [CharZero F] (𝒢 : Germ F) (a X L : ℕ),

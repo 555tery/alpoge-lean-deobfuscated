@@ -13,7 +13,8 @@ namespace AuxiliaryTheory.SignedSumProduct
 open Finset FiniteConstructions Classical
 open TensorRestrictions (BinaryVector)
 open W (F)
-open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow binaryEncode_injective binaryEncode_eq_sum)
+open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow
+    binaryEncode_injective binaryEncode_eq_sum)
 open Fintype (card)
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -22,7 +23,8 @@ noncomputable section
 namespace LayeredLayout
 variable (𝓛 : LayeredLayout)
 
-def chain_of_normal (A B : 𝓛.CellAssignment) (t : Fin (𝓛.H + 2)) : 𝓛.CellAssignment := fun g p => if p.1.1.val < t.val then B g p else A g p
+def chain_of_normal (A B : 𝓛.CellAssignment) (t : Fin (𝓛.H + 2)) : 𝓛.CellAssignment := fun g p =>
+    if p.1.1.val < t.val then B g p else A g p
 
 lemma complement_eq_iff_agree_off_block (c : Fin (𝓛.H + 1)) (s s' : 𝓛.CellAssignment) :
     (𝓛.splitCellAssignment c s).2 = (𝓛.splitCellAssignment c s').2 ↔ ∀ g p, p.1.1 ≠ c → s g p = s' g p := by
@@ -36,7 +38,8 @@ lemma complement_eq_iff_agree_off_block (c : Fin (𝓛.H + 1)) (s s' : 𝓛.Cell
 
 lemma valid_path_iff_replacement_path (A B : 𝓛.CellAssignment) (sg : Fin (𝓛.H + 2) → 𝓛.CellAssignment) :
     ((sg 0 = A ∧ sg (.last _) = B) ∧
-      ∀ c : Fin (𝓛.H + 1), (𝓛.splitCellAssignment c (sg c.castSucc)).2 = (𝓛.splitCellAssignment c (sg c.succ)).2) ↔ sg = 𝓛.chain_of_normal A B := by
+      ∀ c : Fin (𝓛.H + 1), (𝓛.splitCellAssignment c (sg c.castSucc)).2 = (𝓛.splitCellAssignment c (sg c.succ)).2) ↔
+          sg = 𝓛.chain_of_normal A B := by
   simp only [complement_eq_iff_agree_off_block]
   constructor
   · rintro ⟨⟨rfl, rfl⟩, h⟩

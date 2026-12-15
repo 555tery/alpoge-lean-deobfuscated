@@ -12,7 +12,7 @@ public import Mathlib.FieldTheory.Normal.Basic
 
 noncomputable section
 namespace ArithmeticResults.LogCotangent2.GenericRelationsOnTangentsReduction
-open MvPolynomial ArithmeticCore.AmpleCotangent2
+open MvPolynomial ArithmeticCore.Specialization16
 
 section Preliminaries6
 variable {R L n : Type} [CommRing R] [Field L] [Algebra R L] [Fintype n] (x y : n → L)

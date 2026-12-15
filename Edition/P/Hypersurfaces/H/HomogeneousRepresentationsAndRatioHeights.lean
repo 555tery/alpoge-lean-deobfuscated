@@ -11,12 +11,12 @@ namespace SmoothHypersurfaces2.hXLe2
 open MvPolynomial Set
 variable {k K ι σ : Type} [Field k] [Field K] [Algebra k K] {p : ℕ} {Y : σ → K} {o : σ}
 
-theorem forms2 [Finite ι] (h : Y o = 1) (hNormSmul : IntermediateField.adjoin k (range Y) = ⊤) (g : ι → K) : ∃ (e : ℕ) (q : ι → MvPolynomial σ k) (c : K), c ≠ 0 ∧
+theorem forms2 [Finite ι] (h : Y o = 1) (hAdjoinTop25 : IntermediateField.adjoin k (range Y) = ⊤) (g : ι → K) : ∃ (e : ℕ) (q : ι → MvPolynomial σ k) (c : K), c ≠ 0 ∧
     ∀ i, (q i).IsHomogeneous e ∧ aeval Y (q i) = c * g i := by
   classical
   have := Fintype.ofFinite ι
   have fr : ∀ i, ∃ r s : MvPolynomial σ k, aeval Y s ≠ 0 ∧ aeval Y r = aeval Y s * g i := fun i => by
-    obtain ⟨r, s, e⟩ := (IntermediateField.mem_adjoin_range_iff k Y (g i)).1 (hNormSmul.ge IntermediateField.mem_top)
+    obtain ⟨r, s, e⟩ := (IntermediateField.mem_adjoin_range_iff k Y (g i)).1 (hAdjoinTop25.ge IntermediateField.mem_top)
     by_cases z : aeval Y s = 0
     · exact ⟨0, 1, by simp, by simp [e, z]⟩
     · exact ⟨r, s, z, by rw [e, mul_div_cancel₀ _ z]⟩
@@ -32,7 +32,7 @@ theorem forms2 [Finite ι] (h : Y o = 1) (hNormSmul : IntermediateField.adjoin k
   refine ⟨_, q, ∏ j, aeval Y (s j), Finset.prod_ne_zero_iff.2 fun j _ => s0 j, fun i => ⟨a i, ?_⟩⟩
   rw [b, map_mul, map_prod, e, ← mul_assoc, Finset.prod_erase_mul _ (fun j => aeval Y (s j)) (Finset.mem_univ i)]
 theorem pull {x : ι → K} {π : σ → MvPolynomial ι k} (h : π o = 1) (hY : ∀ b, Y b = aeval x (π b)) {τ : Fin p → K} {q : Fin (p + 1) → MvPolynomial σ k} {c f : K}
-    (c0 : c ≠ 0) (hAtZero3 : f ≠ 0) (hq : ∀ i, aeval Y (q i) = c * (f * (Fin.cons 1 τ : Fin (p + 1) → K) i)) {G : MvPolynomial σ k} (hStepAux5 : aeval Y G ≠ 0) :
+    (c0 : c ≠ 0) (hAtZero3 : f ≠ 0) (hq : ∀ i, aeval Y (q i) = c * (f * (Fin.cons 1 τ : Fin (p + 1) → K) i)) {G : MvPolynomial σ k} (hGNe16 : aeval Y G ≠ 0) :
     ∃ (u : MvPolynomial ι k) (w : Fin p → MvPolynomial ι k), aeval x u ≠ 0 ∧ (∀ a, aeval x (w a) = aeval x u * τ a) ∧
       ∀ (F : Type) [Field F] [Algebra k F] (y : ι → F) (y' : σ → F), (y' = fun b => aeval y (π b)) → (∀ P : MvPolynomial ι k, aeval x P = 0 → aeval y P = 0) → aeval y u ≠ 0 →
         y' ≠ 0 ∧ (∀ P : MvPolynomial σ k, aeval Y P = 0 → aeval y' P = 0) ∧ aeval y' G ≠ 0 ∧ aeval y' (q 0) ≠ 0 ∧
@@ -40,7 +40,7 @@ theorem pull {x : ι → K} {π : σ → MvPolynomial ι k} (h : π o = 1) (hY :
   obtain rfl : Y = fun b => aeval x (π b) := _root_.funext hY
   refine ⟨aeval π (q 0 * G), fun a => aeval π (q a.succ * G), ?_, fun a => ?_, fun F _ _ y y' e on n => ?_⟩
   · rw [comp_aeval_apply, map_mul, hq]
-    exact mul_ne_zero (mul_ne_zero c0 (mul_ne_zero hAtZero3 one_ne_zero)) hStepAux5
+    exact mul_ne_zero (mul_ne_zero c0 (mul_ne_zero hAtZero3 one_ne_zero)) hGNe16
   · rw [comp_aeval_apply, comp_aeval_apply, map_mul, map_mul, hq, hq, Fin.cons_succ, Fin.cons_zero]
     ring
   · have t : ∀ P : MvPolynomial σ k, aeval y (aeval π P) = aeval y' P := fun P => by rw [comp_aeval_apply, e]

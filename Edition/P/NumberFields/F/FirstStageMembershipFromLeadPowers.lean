@@ -9,14 +9,14 @@ import P.Arithmetic.F.FirstStageWittNullMembership
 noncomputable section
 namespace ArithmeticCore.NumberFields.CoordDual.MonicPolynomialData
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.CoordDual
-open ArithmeticCore.SquarefreeHomogeneousForm (rootAuxiliaryProductSpace initialNumeratorDegree betaWeightDiscount auxiliaryDegreeAllowance initialVanishingOrder numeratorPower annihilatingPolynomialDegreeBound stageThreshold)
-open ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData (stageDegreeBound)
-open ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData.AnnihilationReduction (mem_weight_at_most_of_le21 mem_submodule_mul_of_le5 weight_at_most_mono20 frobenius_lift_X_mem_weight_at_most_one5 mem_null_succ3 instance_size_lower_bounds)
+open ArithmeticCore.Gadget (rootAuxiliaryProductSpace initialNumeratorDegree betaWeightDiscount auxiliaryDegreeAllowance initialVanishingOrder numeratorPower annihilatingPolynomialDegreeBound stageThreshold)
+open ArithmeticCore.Gadget.MonicPolynomialData (stageDegreeBound)
+open ArithmeticCore.Gadget.MonicPolynomialData.AnnihilationReduction (mem_weight_at_most_of_le21 mem_submodule_mul_of_le5 weight_at_most_mono20 frobenius_lift_X_mem_weight_at_most_one5 mem_null_succ3 instance_size_lower_bounds)
 
 private theorem stage_weight_zero_eq_discounted (q r s l m κ : ℕ) (τ : Constraint r → ℝ) :
     stageThreshold 1 q r s l m κ (τ ∘ embedSquarefreeConstraint r) 0 =
       (initialNumeratorDegree q s l m + auxiliaryDegreeAllowance s l m) * binaryWeightBound q r τ - betaWeightDiscount r s l m * τ Constraint.beta := by
-  simp only [stageThreshold, ArithmeticCore.SquarefreeHomogeneousForm.binaryWeightBound, binaryWeightBound, Function.comp_apply, Nat.cast_one, one_mul]
+  simp only [stageThreshold, ArithmeticCore.Gadget.binaryWeightBound, binaryWeightBound, Function.comp_apply, Nat.cast_one, one_mul]
   rfl
 
 theorem first_stage_membership2 : MainMembershipStatement := by

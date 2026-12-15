@@ -14,7 +14,7 @@ namespace TwoEmbeddingInterpolation
 
 namespace C
 
-theorem twisted_block_rational_rep : TwoEmbeddingInterpolation.HasLocalProductExpansion.exists_rational_fiber_discrepancy := by
+theorem twisted_block_rational_rep : TwoEmbeddingInterpolation.Resultant3.exists_rational_fiber_discrepancy := by
   intro L _ m O₁ O₂ h1 h2
   exact TwoEmbeddingInterpolation.exists_rational_fiber_discrepancy h1 h2
 

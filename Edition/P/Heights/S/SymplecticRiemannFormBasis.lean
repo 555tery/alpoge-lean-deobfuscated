@@ -32,7 +32,7 @@ theorem exists_symplectic_lattice_basis (k : IsFullLattice2 Λ) {B : (Fin g → 
   obtain ⟨β, hβ⟩ : ∃ β : Λ.toIntSubmodule →ₗ[ℤ] Λ.toIntSubmodule →ₗ[ℤ] ℤ, ∀ u v, B u.1 v.1 = β u v :=
     ⟨LinearMap.mk₂ ℤ n (fun a b c => j (by simp [← hn])) (fun r a b => j (by rw [← hn, Submodule.coe_smul, map_zsmul, LinearMap.smul_apply, hn, zsmul_eq_mul, smul_eq_mul, Int.cast_mul]))
       (fun a b c => j (by simp [← hn])) fun r a b => j (by rw [← hn, Submodule.coe_smul, map_zsmul, hn, zsmul_eq_mul, smul_eq_mul, Int.cast_mul]), hn⟩
-  obtain ⟨e, f, d, d0, hIdem4, decodeCentered, decodeShift, sp⟩ := BoundedRepresentation.J.exists_symplectic_basis_of_nondegenerate (β := β) (g := g) (fun u v => j (by rw [Int.cast_neg, ← hβ, ← hβ, alt]))
+  obtain ⟨e, f, d, d0, hIdem4, decodeCentered, decodeShift, sp⟩ := Jacobian2.J.exists_symplectic_basis_of_nondegenerate (β := β) (g := g) (fun u v => j (by rw [Int.cast_neg, ← hβ, ← hβ, alt]))
     (fun u o => Subtype.ext (nd _ (LinearMap.ext_on k.2 fun v m => (hβ u ⟨v, m⟩).trans (by simp [o]))))
     (by rw [ZLattice.rank ℝ, finrank_real_of_complex, Module.finrank_fin_fun])
   refine ⟨fun i => e i, fun i => f i, d, fun i => ⟨(e i).2, (f i).2, d0 i⟩, fun i j => ⟨by simp [hβ, hIdem4], by simp [hβ, decodeCentered], by simp [hβ, decodeShift]⟩, fun w m => ?_⟩

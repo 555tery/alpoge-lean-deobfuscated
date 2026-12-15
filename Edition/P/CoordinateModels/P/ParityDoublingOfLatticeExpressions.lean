@@ -28,15 +28,18 @@ theorem double_block_sup (G G' : Condition p m) : doubleBlock (G ⊔ G') = doubl
 def doublingHom (y : LevelVector p m) : LevelVector p m →ₗ[ZMod (p ^ (m + 1))] LevelVector p m :=
   (Finsupp.lapply 0).smulRight (reindex2 p m (2 * · + 1) y) + (Finsupp.lapply 1).smulRight (reindex2 p m (2 * ·) y)
 
-theorem doubling_hom_apply (y v : LevelVector p m) : doublingHom y v = v 0 • reindex2 p m (2 * · + 1) y + v 1 • reindex2 p m (2 * ·) y := rfl
+theorem doubling_hom_apply (y v : LevelVector p m) : doublingHom y v = v 0 • reindex2 p m (2 * · + 1) y + v 1 •
+    reindex2 p m (2 * ·) y := rfl
 
-theorem map_doubling_hom_eq_double_line (y : LevelVector p m) : (twistedBlock 0 0 1 (-1)).map (doublingHom y) = doubleBlock (toFamily2 y) := by
+theorem map_doubling_hom_eq_double_line (y : LevelVector p m) : (twistedBlock 0 0 1 (-1)).map (doublingHom y) =
+    doubleBlock (toFamily2 y) := by
   simp only [twistedBlock, doubleBlock, Submodule.map_sup, Submodule.map_span, Set.image_singleton]
   congr 3
   · simp [doubling_hom_apply, sub_eq_add_neg]
   · simp [doubling_hom_apply, Nat.cast_smul_eq_nsmul]
 
-theorem doubling_hom_respects_parity (y : LevelVector p m) : respectsWeights (doublingHom y) (Finsupp.single (0 : ℕ) (1 : ℤ)) fun l => (l % 2 : ℕ) := by
+theorem doubling_hom_respects_parity (y : LevelVector p m) : respectsWeights (doublingHom y) (Finsupp.single (0 :
+    ℕ) (1 : ℤ)) fun l => (l % 2 : ℕ) := by
   intro l
   rcases l with _ | _ | l
   · simpa [doubling_hom_apply] using
@@ -60,7 +63,8 @@ theorem double_block_parity {G : Condition p m} (hG : G.FG) : X.LatticeExpr (fun
     rw [Finset.coe_insert, Submodule.span_insert, double_block_sup]
     exact (map_doubling_hom_eq_double_line y ▸ base.map (doubling_hom_respects_parity y)).sup2 ih
 
-theorem double_block_lift_weight {w : ℕ → ℤ} {G : Condition p m} (h : X.LatticeExpr w G) : X.LatticeExpr (fun l => w (l / 2)) (doubleBlock G) := by
+theorem double_block_lift_weight {w : ℕ → ℤ} {G : Condition p m} (h : X.LatticeExpr w G) : X.LatticeExpr (fun l =>
+    w (l / 2)) (doubleBlock G) := by
   have g₀ : respectsWeights (reindex2 p m (2 * ·)) w fun l => w (l / 2) := respectsWeights_reindex fun l => congrArg w (by omega)
   have g₁ : respectsWeights (reindex2 p m (2 * · + 1)) w fun l => w (l / 2) := respectsWeights_reindex fun l => congrArg w (by omega)
   exact (h.map (g₁.sub2 g₀)).sup2 (h.map (g₀.smul _))

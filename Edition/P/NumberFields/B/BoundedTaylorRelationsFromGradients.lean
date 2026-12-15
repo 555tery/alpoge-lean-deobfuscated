@@ -11,7 +11,7 @@ noncomputable section
 namespace ArithmeticCore.NumberFields
 open NumberField Module MvPolynomial
 
-section CombinationSystem
+section RingSections
 variable {R : Type} [CommRing R] {r : ℕ}
 
 private lemma eq_zero_or_single_of_degree_lt_two {μ : Fin r →₀ ℕ} (h : μ.degree < 2) :
@@ -56,7 +56,7 @@ private lemma coeff_single_one_X (i j : Fin r) :
   · simp
   · simp [h, Finsupp.single_left_inj one_ne_zero, Ne.symm h]
 
-end CombinationSystem
+end RingSections
 
 section Taylor
 variable {F : Type} [Field F] {r : ℕ} (s : Fin r → 𝓞 F)
@@ -172,32 +172,32 @@ end Modules
 section Local
 variable {F : Type} [Field F] [NumberField F]
 
-private lemma maximal_le_span_sup_square {P : Ideal (𝓞 F)} [hPm : P.IsMaximal] (hP : P ≠ ⊥) {θ : 𝓞 F}
-    (hNormGen : θ ∈ P) (hGAux6 : θ ∉ P ^ 2) : P ≤ Ideal.span {θ} ⊔ P ^ 2 := by
-  have hprime : Prime P := Ideal.prime_of_isPrime hP hPm.isPrime
+private lemma maximal_le_span_sup_square {P : Ideal (𝓞 F)} [hMax10 : P.IsMaximal] (hP : P ≠ ⊥) {θ : 𝓞 F}
+    (hMem85 : θ ∈ P) (hNotMemSq3 : θ ∉ P ^ 2) : P ≤ Ideal.span {θ} ⊔ P ^ 2 := by
+  have hprime : Prime P := Ideal.prime_of_isPrime hP hMax10.isPrime
   have hdvd : Ideal.span {θ} ⊔ P ^ 2 ∣ P ^ 2 := Ideal.dvd_iff_le.2 le_sup_right
-  obtain ⟨i, hi, hRes2⟩ := (dvd_prime_pow hprime 2).1 hdvd
-  rw [associated_iff_eq] at hRes2
+  obtain ⟨i, hi, hDvdEq⟩ := (dvd_prime_pow hprime 2).1 hdvd
+  rw [associated_iff_eq] at hDvdEq
   have hmem : θ ∈ Ideal.span {θ} ⊔ P ^ 2 := Ideal.mem_sup_left (Ideal.mem_span_singleton_self θ)
   interval_cases i
   · exfalso
     have hle : Ideal.span {θ} ⊔ P ^ 2 ≤ P :=
-      sup_le ((Ideal.span_singleton_le_iff_mem _).2 hNormGen) (Ideal.pow_le_self two_ne_zero)
-    rw [hRes2, pow_zero, Ideal.one_eq_top, top_le_iff] at hle
-    exact hPm.ne_top hle
-  · rw [hRes2, pow_one]
-  · rw [hRes2] at hmem
-    exact absurd hmem hGAux6
+      sup_le ((Ideal.span_singleton_le_iff_mem _).2 hMem85) (Ideal.pow_le_self two_ne_zero)
+    rw [hDvdEq, pow_zero, Ideal.one_eq_top, top_le_iff] at hle
+    exact hMax10.ne_top hle
+  · rw [hDvdEq, pow_one]
+  · rw [hDvdEq] at hmem
+    exact absurd hmem hNotMemSq3
 
 variable {r : ℕ} (s : Fin r → 𝓞 F)
 
 private lemma gradient_span_with_single_mod_maximal
     (hs : Function.Surjective (aeval s : MvPolynomial (Fin r) ℤ → 𝓞 F)) {i₁ : Fin r} {θ : 𝓞 F}
-    {v : ℤ} (hθ : s i₁ = θ + v) {P : Ideal (𝓞 F)} [hPm : P.IsMaximal] (hP : P ≠ ⊥) (hNormGen : θ ∈ P)
-    (hGAux6 : θ ∉ P ^ 2) :
+    {v : ℤ} (hθ : s i₁ = θ + v) {P : Ideal (𝓞 F)} [hMax10 : P.IsMaximal] (hP : P ≠ ⊥) (hMem85 : θ ∈ P)
+    (hNotMemSq3 : θ ∉ P ^ 2) :
     ⊤ ≤ ((𝓞 F) ∙ (Pi.single i₁ 1 : Fin r → 𝓞 F) ⊔ relationGradientSpan s) ⊔ P • ⊤ := by
   set K' := ((𝓞 F) ∙ (Pi.single i₁ 1 : Fin r → 𝓞 F) ⊔ relationGradientSpan s) ⊔ P • ⊤ with hK'
-  have hSmulCompat : ∀ a ∈ P, ∀ g : Fin r → 𝓞 F, a • g ∈ K' := fun a ha g =>
+  have hSmulMem : ∀ a ∈ P, ∀ g : Fin r → 𝓞 F, a • g ∈ K' := fun a ha g =>
     Submodule.mem_sup_right (Submodule.smul_mem_smul ha Submodule.mem_top)
   have inv : ∀ Q Q', aeval s Q = aeval s Q' → evalGradient2 s Q' ∈ K' → evalGradient2 s Q ∈ K' := by
     intro Q Q' h h'
@@ -216,23 +216,23 @@ private lemma gradient_span_with_single_mod_maximal
       obtain ⟨B, rfl⟩ := hs b
       refine inv Q (A * B) (by rw [hQ, map_mul]) ?_
       rw [gradientAt_mul]
-      exact K'.add_mem (hSmulCompat _ ha _) (hSmulCompat _ hb _)
+      exact K'.add_mem (hSmulMem _ ha _) (hSmulMem _ hb _)
     · intro x y hx hy Q hQ
       obtain ⟨A, rfl⟩ := hs x
       obtain ⟨B, rfl⟩ := hs y
       refine inv Q (A + B) (by rw [hQ, map_add]) ?_
       rw [gradientAt_add]
       exact K'.add_mem (hx A rfl) (hy B rfl)
-  have hThetaAux5 : aeval s (X i₁ - C v) = θ := by simp [hθ]
+  have hAevalEq : aeval s (X i₁ - C v) = θ := by simp [hθ]
   have hP1 : ∀ y ∈ P, ∀ Q, aeval s Q = y → evalGradient2 s Q ∈ K' := by
     intro y hy Q hQ
-    obtain ⟨a, ha, b, hb, hab⟩ := Submodule.mem_sup.1 (maximal_le_span_sup_square hP hNormGen hGAux6 hy)
+    obtain ⟨a, ha, b, hb, hab⟩ := Submodule.mem_sup.1 (maximal_le_span_sup_square hP hMem85 hNotMemSq3 hy)
     obtain ⟨z, rfl⟩ := Ideal.mem_span_singleton'.1 ha
     obtain ⟨Z, rfl⟩ := hs z
     obtain ⟨B, rfl⟩ := hs b
-    refine inv Q (Z * (X i₁ - C v) + B) (by rw [hQ, ← hab, map_add, map_mul, hThetaAux5]) ?_
-    rw [gradientAt_add, gradientAt_mul, gradientAt_X_sub_C, hThetaAux5]
-    refine K'.add_mem (K'.add_mem ?_ (hSmulCompat _ hNormGen _)) (hsq _ hb B rfl)
+    refine inv Q (Z * (X i₁ - C v) + B) (by rw [hQ, ← hab, map_add, map_mul, hAevalEq]) ?_
+    rw [gradientAt_add, gradientAt_mul, gradientAt_X_sub_C, hAevalEq]
+    refine K'.add_mem (K'.add_mem ?_ (hSmulMem _ hMem85 _)) (hsq _ hb B rfl)
     exact Submodule.mem_sup_left (Submodule.mem_sup_left
       (Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _)))
   have := Ring.HasFiniteQuotients.finiteQuotient hP
@@ -241,22 +241,22 @@ private lemma gradient_span_with_single_mod_maximal
   have hq : ((Fintype.card (𝓞 F ⧸ P) : ℕ) : 𝓞 F) ∈ P := by
     rw [← Ideal.Quotient.eq_zero_iff_mem, map_natCast]
     exact FiniteField.cast_card_eq_zero _
-  have hPowBound8 : ∀ x : 𝓞 F, x - x ^ Fintype.card (𝓞 F ⧸ P) ∈ P := by
+  have hFrobMem : ∀ x : 𝓞 F, x - x ^ Fintype.card (𝓞 F ⧸ P) ∈ P := by
     intro x
     rw [← Ideal.Quotient.eq_zero_iff_mem, map_sub, map_pow, FiniteField.pow_card, sub_self]
-  have imported_bound_spec : ∀ Q, evalGradient2 s Q ∈ K' := by
+  have hMem : ∀ Q, evalGradient2 s Q ∈ K' := by
     intro Q
     have hsplit : evalGradient2 s Q =
         evalGradient2 s (Q - Q ^ Fintype.card (𝓞 F ⧸ P)) + evalGradient2 s (Q ^ Fintype.card (𝓞 F ⧸ P)) := by
       rw [gradientAt_sub, sub_add_cancel]
     rw [hsplit, gradientAt_pow]
-    exact K'.add_mem (hP1 _ (hPowBound8 (aeval s Q)) _ (by simp)) (hSmulCompat _ (P.mul_mem_right _ hq) _)
-  exact top_le_of_single_mem fun i => gradientAt_X s i ▸ imported_bound_spec (X i)
+    exact K'.add_mem (hP1 _ (hFrobMem (aeval s Q)) _ (by simp)) (hSmulMem _ (P.mul_mem_right _ hq) _)
+  exact top_le_of_single_mem fun i => gradientAt_X s i ▸ hMem (X i)
 
 private lemma gradient_span_with_single_eq_top
     (hs : Function.Surjective (aeval s : MvPolynomial (Fin r) ℤ → 𝓞 F)) {i₁ : Fin r} {θ δ : 𝓞 F}
-    {v : ℤ} (hθ : s i₁ = θ + v) (hDeltaNonneg : δ ≠ 0)
-    (hThetaDelta : ∀ P : Ideal (𝓞 F), P.IsMaximal → δ ∈ P → θ ∈ P ∧ θ ∉ P ^ 2)
+    {v : ℤ} (hθ : s i₁ = θ + v) (hDeltaNe9 : δ ≠ 0)
+    (hUniformizer6 : ∀ P : Ideal (𝓞 F), P.IsMaximal → δ ∈ P → θ ∈ P ∧ θ ∉ P ^ 2)
     (hδ : ∀ i, δ • (Pi.single i 1 : Fin r → 𝓞 F) ∈ relationGradientSpan s) :
     ⊤ ≤ (𝓞 F) ∙ (Pi.single i₁ 1 : Fin r → 𝓞 F) ⊔ relationGradientSpan s := by
   set K := (𝓞 F) ∙ (Pi.single i₁ 1 : Fin r → 𝓞 F) ⊔ relationGradientSpan s with hK
@@ -266,17 +266,17 @@ private lemma gradient_span_with_single_eq_top
     · intro h
       exfalso
       have : δ ∈ (0 : Ideal (𝓞 F)) := h (Ideal.mem_span_singleton_self δ)
-      exact hDeltaNonneg (by simpa using this)
+      exact hDeltaNe9 (by simpa using this)
     · intro x hx _
       rw [Ideal.isUnit_iff.1 hx, Submodule.top_smul]
       exact le_sup_right
     · intro a p _ hp ih h
       have hpb : p ≠ ⊥ := hp.ne_zero
       have : p.IsMaximal := (Ideal.isPrime_of_prime hp).isMaximal hpb
-      have hDeltaLtP : δ ∈ p := (h.trans Ideal.mul_le_left) (Ideal.mem_span_singleton_self δ)
-      obtain ⟨h1, h2⟩ := hThetaDelta p inferInstance hDeltaLtP
+      have hDeltaMem : δ ∈ p := (h.trans Ideal.mul_le_left) (Ideal.mem_span_singleton_self δ)
+      obtain ⟨h1, h2⟩ := hUniformizer6 p inferInstance hDeltaMem
       exact top_le_sup_mul_smul_top (gradient_span_with_single_mod_maximal s hs hθ hpb h1 h2) (ih (h.trans Ideal.mul_le_right))
-  have hRestriction6 : Ideal.span {δ} • (⊤ : Submodule (𝓞 F) (Fin r → 𝓞 F)) ≤ K := by
+  have hSpanSmulLe : Ideal.span {δ} • (⊤ : Submodule (𝓞 F) (Fin r → 𝓞 F)) ≤ K := by
     refine Submodule.smul_le.2 fun c hc x _ => ?_
     obtain ⟨a, rfl⟩ := Ideal.mem_span_singleton'.1 hc
     refine Submodule.mem_sup_right ?_
@@ -284,7 +284,7 @@ private lemma gradient_span_with_single_eq_top
     refine Submodule.smul_mem _ _ ?_
     rw [eq_sum_smul_single_one2 x, Finset.smul_sum]
     exact Submodule.sum_mem _ fun i _ => by rw [smul_comm]; exact Submodule.smul_mem _ _ (hδ i)
-  exact (key _ le_rfl).trans (sup_le le_rfl hRestriction6)
+  exact (key _ le_rfl).trans (sup_le le_rfl hSpanSmulLe)
 
 private lemma infinite_place_le_house16 (w : InfinitePlace F) (x : F) : w x ≤ house x := by
   rw [← InfinitePlace.mk_embedding w, InfinitePlace.apply]
@@ -303,49 +303,49 @@ private lemma exists_bounded_local_uniformizer (δ : 𝓞 F) (hδ : δ ≠ 0) :
     ∃ θ : 𝓞 F, house (θ : F) ≤ idealApproximationConstant F * house (δ : F) ^ 2 ∧
       ∀ P : Ideal (𝓞 F), P.IsMaximal → δ ∈ P → θ ∈ P ∧ θ ∉ P ^ 2 := by
   classical
-  have hSpan : Ideal.span {δ} ≠ ⊥ := by simpa [Ideal.span_singleton_eq_bot] using hδ
+  have hSpanNe : Ideal.span {δ} ≠ ⊥ := by simpa [Ideal.span_singleton_eq_bot] using hδ
   set S := (UniqueFactorizationMonoid.normalizedFactors (Ideal.span {δ})).toFinset with hS
   have hmem : ∀ P : Ideal (𝓞 F), P ∈ S ↔ P.IsPrime ∧ Ideal.span {δ} ≤ P := fun P => by
-    rw [hS, Multiset.mem_toFinset, Ideal.mem_normalizedFactors_iff hSpan]
-  have hNonzero : ∀ P ∈ S, P ≠ ⊥ := fun P hP h => hSpan (le_bot_iff.1 (h ▸ ((hmem P).1 hP).2))
+    rw [hS, Multiset.mem_toFinset, Ideal.mem_normalizedFactors_iff hSpanNe]
+  have hNeBot : ∀ P ∈ S, P ≠ ⊥ := fun P hP h => hSpanNe (le_bot_iff.1 (h ▸ ((hmem P).1 hP).2))
   have hx : ∀ P : S, ∃ t, t ∈ (P : Ideal (𝓞 F)) ∧ t ∉ (P : Ideal (𝓞 F)) ^ 2 := by
     intro ⟨P, hP⟩
     have := ((hmem P).1 hP).1
-    have hlt := Ideal.pow_succ_lt_pow (hNonzero P hP) 1
+    have hlt := Ideal.pow_succ_lt_pow (hNeBot P hP) 1
     rw [pow_one] at hlt
     exact SetLike.exists_of_lt hlt
   choose x hxP hx2 using hx
   obtain ⟨y, hy⟩ := IsDedekindDomain.exists_forall_sub_mem_ideal (s := S) id (fun _ => 2)
-    (fun P hP => Ideal.prime_of_isPrime (hNonzero P hP) ((hmem P).1 hP).1) (fun _ _ _ _ h => h) x
+    (fun P hP => Ideal.prime_of_isPrime (hNeBot P hP) ((hmem P).1 hP).1) (fun _ _ _ _ h => h) x
   obtain ⟨c, hc⟩ := principal_ideal_approximation F y (δ ^ 2) (pow_ne_zero 2 hδ)
-  refine ⟨y - c * δ ^ 2, ?_, fun P hPm hDeltaInv => ?_⟩
+  refine ⟨y - c * δ ^ 2, ?_, fun P hMax10 hPrimeDvd => ?_⟩
   · have hμ : 0 ≤ idealApproximationConstant F := by unfold idealApproximationConstant; positivity
     have h := house_le_of_forall_place_le ((y          - c * δ ^ 2 : 𝓞 F) : F) fun w =>
       (hc w).trans (mul_le_mul_of_nonneg_left (infinite_place_le_house16 w _) hμ)
     simpa [house_pow] using h
-  · have hPIn : P ∈ S := (hmem P).2 ⟨hPm.isPrime, (Ideal.span_singleton_le_iff_mem _).2 hDeltaInv⟩
-    have h1 : y - x ⟨P, hPIn⟩ ∈ P ^ 2 := hy P hPIn
-    have hDistLe5 : c * δ ^ 2 ∈ P ^ 2 := Ideal.mul_mem_left _ _ (Ideal.pow_mem_pow hDeltaInv 2)
-    have hdiff : (y - c * δ ^ 2) - x ⟨P, hPIn⟩ ∈ P ^ 2 := by
-      have := Ideal.sub_mem _ h1 hDistLe5
+  · have hPMem : P ∈ S := (hmem P).2 ⟨hMax10.isPrime, (Ideal.span_singleton_le_iff_mem _).2 hPrimeDvd⟩
+    have h1 : y - x ⟨P, hPMem⟩ ∈ P ^ 2 := hy P hPMem
+    have hMulMem : c * δ ^ 2 ∈ P ^ 2 := Ideal.mul_mem_left _ _ (Ideal.pow_mem_pow hPrimeDvd 2)
+    have hdiff : (y - c * δ ^ 2) - x ⟨P, hPMem⟩ ∈ P ^ 2 := by
+      have := Ideal.sub_mem _ h1 hMulMem
       convert this using 1
       ring
     constructor
-    · have := P.add_mem (Ideal.pow_le_self two_ne_zero hdiff) (hxP ⟨P, hPIn⟩)
+    · have := P.add_mem (Ideal.pow_le_self two_ne_zero hdiff) (hxP ⟨P, hPMem⟩)
       simpa using this
     · intro hθ
-      exact hx2 ⟨P, hPIn⟩ (by simpa using Ideal.sub_mem _ hθ hdiff)
+      exact hx2 ⟨P, hPMem⟩ (by simpa using Ideal.sub_mem _ hθ hdiff)
 
 end Local
 
 theorem linear_taylor_relations_of_gradients : distinguishedCoordinateStatement := by
   intro F _ _ δ hδ
-  obtain ⟨θ, hHeightBound5, hθ⟩ := exists_bounded_local_uniformizer δ hδ
-  refine ⟨θ, hHeightBound5, fun r s i₁ v hs hsurj hInitial i => ?_⟩
-  have hAevalSurj := aeval_surjective_of_value_surjective s hsurj
+  obtain ⟨θ, hThetaSpec, hθ⟩ := exists_bounded_local_uniformizer δ hδ
+  refine ⟨θ, hThetaSpec, fun r s i₁ v hs hsurj hSurjAux i => ?_⟩
+  have hSpanEq := aeval_surjective_of_value_surjective s hsurj
   have hN : ∀ i, δ • (Pi.single i 1 : Fin r → 𝓞 F) ∈ relationGradientSpan s := by
     intro i
-    obtain ⟨P, hP⟩ := hInitial i
+    obtain ⟨P, hP⟩ := hSurjAux i
     refine Submodule.subset_span ⟨P, ?_, ?_⟩
     · have h := hP.coeff_zero_eq2
       rw [substTaylor_coeff_zero] at h
@@ -356,10 +356,10 @@ theorem linear_taylor_relations_of_gradients : distinguishedCoordinateStatement 
       rw [gradientAt_apply, h, coeff_C_mul, coeff_single_one_X]
       simp
   have hi : (Pi.single i 1 : Fin r → 𝓞 F) ∈ (𝓞 F) ∙ (Pi.single i₁ 1 : Fin r → 𝓞 F) ⊔ relationGradientSpan s :=
-    gradient_span_with_single_eq_top s hAevalSurj hs hδ hθ hN Submodule.mem_top
+    gradient_span_with_single_eq_top s hSpanEq hs hδ hθ hN Submodule.mem_top
   obtain ⟨y, hy, z, hz, hyz⟩ := Submodule.mem_sup.1 hi
   obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.1 hy
-  obtain ⟨P, hP0, rfl⟩ := exists_relation_of_mem_gradientSpan s hAevalSurj hz
+  obtain ⟨P, hP0, rfl⟩ := exists_relation_of_mem_gradientSpan s hSpanEq hz
   refine ⟨a, P, agree_two_of_constant_and_linear ?_ fun j => ?_⟩
   · rw [substTaylor_coeff_zero, hP0]
     simp

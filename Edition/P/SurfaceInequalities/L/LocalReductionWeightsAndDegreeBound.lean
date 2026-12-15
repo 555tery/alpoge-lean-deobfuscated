@@ -17,7 +17,8 @@ def nodeSupport2 : ℕ∞ := ⨅ (ν : ℕ) (_ : HasBoundedNodalModel C (l.valua
 
 def cappedLocalBound : ℕ := (min ((2 * C.genus2 - 2 : ℕ) : ℕ∞) (3 * nodeSupport2 C l)).toNat
 
-def ReductionIndexSupportAndVanishing : Prop := ∀ (F : Type) [Field F] [NumberField F] (C : SmoothCurveData F), {l | nodeSupport2 C l ≠ 0}.Finite ∧
+def ReductionIndexSupportAndVanishing : Prop := ∀ (F : Type) [Field F] [NumberField F] (C : SmoothCurveData F),
+    {l | nodeSupport2 C l ≠ 0}.Finite ∧
   ∀ l, nodeSupport2 C l = 0 ↔ C.HasGoodReduction2 (l.valuation F).valuationSubring
 
 def IsAdmissibleZeta : Prop := ∀ (g d : ℕ) (ε : ℝ), 2 ≤ g → 0 < ε → ∃ A : ℝ, ∀ (F : Type) [Field F] [NumberField F]

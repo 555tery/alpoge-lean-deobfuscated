@@ -13,7 +13,7 @@ import P.AdditionalResults.M.MultihomogeneousPolynomialEval
 import P.AdditionalResults.P.ProductsOfProjectiveTorsionMaps
 import P.AdditionalResults.E.EtaleIdentityChartsAndDimension
 
-namespace flagWeightsSatisfy
+namespace Torsion5
 
 open CategoryTheory AlgebraicGeometry Limits MvPolynomial AbelianVarietyArithmetic Hypotheses
 variable {E E' : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
@@ -66,28 +66,28 @@ theorem aut_conjugate_map_of_torsion (h : ThetaCoordinateProperties e Λ f) {T :
     fun z hz => hT _ (hz ())).congr (β := ℂˣ × E) (x' := fun b _ => (b.1 : ℂ) • f b.2)
     (y' := fun b => f (T b.2)) (fun b => ⟨fun _ => b.2, fun _ => ⟨b.1, b.1.ne_zero, rfl⟩, 1,
       (one_smul _ _).symm⟩) (1, z)
-  have powAct : ∀ (y : (Σ _ : Unit, ι) → ℂ) i, σ (eval₂ e y (p i)) =
+  have hSigmaEval : ∀ (y : (Σ _ : Unit, ι) → ℂ) i, σ (eval₂ e y (p i)) =
       eval₂ (e.comp g.toRingHom) (fun s => σ (y s)) (p i) := fun y i =>
     (eval₂_comp_left σ.toRingHom e y (p i)).trans (by
       rw [show σ.toRingHom.comp e = e.comp g.toRingHom from RingHom.ext hσ]; rfl)
   obtain ⟨c, hc⟩ := a
   have all : ∀ i j w, eval₂ (e.comp g.toRingHom) (fun s => c * f w s.2) (p i) * f (T w) j =
       eval₂ (e.comp g.toRingHom) (fun s => c * f w s.2) (p j) * f (T w) i := fun i j => by
-    have height_bound_of_offdiag : ∀ i, Continuous fun w =>
+    have hContinuous : ∀ i, Continuous fun w =>
         eval₂ (e.comp g.toRingHom) (fun s : Σ _ : Unit, ι => c * f w s.2) (p i) := fun i => by
       simp only [eval₂_eq_eval_map]
       exact (MvPolynomial.continuous_eval _).comp (continuous_pi fun s =>
         continuous_const.mul ((continuous_apply _).comp h.diff.continuous))
     have cf : ∀ i, Continuous fun w => f (T w) i := fun i =>
       (continuous_apply i).comp (h.diff.continuous.comp T.continuous)
-    refine congrFun (Continuous.ext_on h.dense_torsion ((height_bound_of_offdiag i).mul (cf j)) ((height_bound_of_offdiag j).mul (cf i)) ?_)
+    refine congrFun (Continuous.ext_on h.dense_torsion ((hContinuous i).mul (cf j)) ((hContinuous j).mul (cf i)) ?_)
     rintro w ⟨n, n0, hn⟩
     obtain ⟨z, ⟨a, ha⟩, b, hb⟩ := k w n n0 hn
     have a0 := aut_scale_ne_zero h ha
     obtain ⟨t, ht⟩ := p2 (Units.mk0 _ ((map_ne_zero σ.symm).2 (div_ne_zero (aut_scale_ne_zero h hc) a0)), z)
     have v : ∀ i, eval₂ (e.comp g.toRingHom) (fun s : Σ _ : Unit, ι => c * f w s.2) (p i) =
         σ t * (b * f (T w) i) := fun i => by
-      have := (powAct _ i).symm.trans (congrArg σ (congrFun ht i))
+      have := (hSigmaEval _ i).symm.trans (congrArg σ (congrFun ht i))
       simp only [Pi.smul_apply, smul_eq_mul, map_mul, Units.val_mk0, RingEquiv.apply_symm_apply,
         congrFun ha, congrFun hb, ← mul_assoc, div_mul_cancel₀ _ a0] at this
       rw [this, mul_assoc]
@@ -97,7 +97,7 @@ theorem aut_conjugate_map_of_torsion (h : ThetaCoordinateProperties e Λ f) {T :
   have v : ∀ i, eval₂ (e.comp g.toRingHom) (fun s : Σ _ : Unit, ι => c * f w s.2) (p i) =
       σ t * σ (f (T z) i) := fun i => by
     simpa only [Pi.smul_apply, smul_eq_mul, map_mul, Units.val_one, map_one, one_mul, congrFun hc]
-      using (powAct _ i).symm.trans (congrArg σ (congrFun ht i))
+      using (hSigmaEval _ i).symm.trans (congrArg σ (congrFun ht i))
   have t0 : σ t ≠ 0 := (map_ne_zero σ).2 (by
     rintro rfl
     exact p1 (ht.trans (zero_smul _ _)))
@@ -108,4 +108,4 @@ theorem aut_conjugate_map_of_torsion (h : ThetaCoordinateProperties e Λ f) {T :
   rw [Pi.smul_apply, smul_eq_mul, div_mul_eq_mul_div, eq_div_iff hj]
   exact mul_left_cancel₀ t0 this
 
-end flagWeightsSatisfy
+end Torsion5

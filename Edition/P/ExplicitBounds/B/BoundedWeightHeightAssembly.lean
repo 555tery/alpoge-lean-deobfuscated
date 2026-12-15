@@ -14,9 +14,11 @@ open ArithmeticCore ArithmeticCore.Roth2 ArithmeticCore.Roth2.Subspace2
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial _root_.NumberField ArithmeticCore
 
 theorem bounded_weight_height_of_prime_bounds {B cF : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ}
-    (hO : ∀ N q d t u, 2 ≤ N → 1 ≤ d → NumberFieldPrimeSelectionBound d (PresentationVariable N q d) (PresentationEquation N q d) (wittOrder N q t + 1) (d + 1)
+    (hO : ∀ N q d t u, 2 ≤ N → 1 ≤ d → NumberFieldPrimeSelectionBound d (PresentationVariable N q d)
+        (PresentationEquation N q d) (wittOrder N q t + 1) (d + 1)
       (5 * complexityBound N q d t u ^ 2) (B N q d t u) (B N q d t u))
-    (hW : PrimeSelectionTransferFiveMulSq) (hP : AuxiliaryComplexityBounds) (hD : DiscriminantHeightBounds) (hF : IntegralSolutionExistence cF) (hA : AuxiliaryNullMembership) :
+    (hW : PrimeSelectionTransferFiveMulSq) (hP : AuxiliaryComplexityBounds) (hD : DiscriminantHeightBounds) (hF :
+        IntegralSolutionExistence cF) (hA : AuxiliaryNullMembership) :
     boundedWeightOrthogonalHeightBound fun N q d t u => (B N q d t u + 1) * (cF N q d t u + 1) := by
   intro N q d t u hN F _ _ hd basisData hB T fI fF y hy c a J hc hW2 hV hLogAux hLogLt hLogBound hPolyWitness hValEq hvol hBound
       hT ξ hξ hOrth
@@ -55,20 +57,25 @@ theorem bounded_weight_height_of_prime_bounds {B cF : ℕ → ℕ → ℕ → �
   rw [← ho] at fd
   have hOBound := hO N q d t u hN hOneLeD
   rw [← hQ] at hOBound
-  obtain ⟨p, hp, σ, hPNotDvdProduct, hkp, hσ, hSigmaAux⟩ := hW d (PresentationVariable N q d) (PresentationEquation N q d) (wittOrder N q t + 1) (d + 1)
+  obtain ⟨p, hp, σ, hPNotDvdProduct, hkp, hσ, hSigmaAux⟩ := hW d (PresentationVariable N q d) (PresentationEquation N q d)
+      (wittOrder N q t + 1) (d + 1)
       (complexityBound N q d t u) Q Q
-    hParamPos hOBound F hd J z (auxiliaryRelations N q d t (𝓞 F) basisData hZ M M₀ hMAux j₁ j₂) distinguishedVariable (nullExponent N q d t u)
+    hParamPos hOBound F hd J z (auxiliaryRelations N q d t (𝓞 F) basisData hZ M M₀ hMAux j₁ j₂) distinguishedVariable
+        (nullExponent N q d t u)
     (variableWeight N q d t c' h') (nullWeightThreshold N q d t u h') (normProduct z basisData M M₀) hQLeJ hDiscrTermLeJ
         (fun l => ⟨fd.size l, fd.weight l⟩)
     (fun i => ⟨hWeight _ _ _ _ _ _ _ _ i,
       fun a => (mul_le_mul_of_nonneg_left (fd.coeff i a) hQNonneg).trans hQOLeJ, fd.rel i⟩)
-    (fun j hj => ⟨hgk j (by omega), (fd.sum_product_of_injective_placement j (by omega)).1, (fd.sum_product_of_injective_placement j (by omega)).2.1,
+    (fun j hj => ⟨hgk j (by omega), (fd.sum_product_of_injective_placement j (by omega)).1,
+        (fd.sum_product_of_injective_placement j (by omega)).2.1,
       (fd.sum_product_of_injective_placement j (by omega)).2.2⟩) fd.ne fd.small
-  have hNoDivisorMultipleOfP : ∀ {x : ℤ}, (p : ℤ) ∣ x → (x ∣ normProduct z basisData M M₀) → False := fun h1 h2 => hPNotDvdProduct (h1.trans h2)
+  have hNoDivisorMultipleOfP : ∀ {x : ℤ}, (p : ℤ) ∣ x → (x ∣ normProduct z basisData M M₀) → False := fun h1 h2 =>
+      hPNotDvdProduct (h1.trans h2)
   have hPNotDvdM : ¬ (p : ℤ) ∣ M := fun h => hNoDivisorMultipleOfP h ((dvd_mul_left _ _).mul_right _ |>.mul_right _)
   have hPNotDvdMZero : ¬ (p : ℤ) ∣ M₀ := fun h => hNoDivisorMultipleOfP h ((dvd_mul_left _ _).mul_right _)
   have hDetConstCoeffNeZero : ∀ i f, (σ i (basisData f).det).coeff 0 ≠ 0 := fun i f =>
-    HeightElimination.coeff_zero_ne_zero_of_prod_eq_int (hσ (basisData f).det) (fun h => hNoDivisorMultipleOfP h (Dvd.dvd.mul_left (Finset.dvd_prod_of_mem _
+    HeightElimination.coeff_zero_ne_zero_of_prod_eq_int (hσ (basisData f).det) (fun h =>
+        hNoDivisorMultipleOfP h (Dvd.dvd.mul_left (Finset.dvd_prod_of_mem _
       (Finset.mem_univ f)) _)) i
   obtain ⟨ex, hmem⟩ := hA N q d t u hN hOneLeD p hkp
       (𝓞 F) σ basisData hZ M M₀ hMAux j₁ j₂ fd.hShiftLe3 fd.hIndexNe4 hPNotDvdM hPNotDvdMZero hDetConstCoeffNeZero
@@ -78,7 +85,8 @@ theorem bounded_weight_height_of_prime_bounds {B cF : ℕ → ℕ → ℕ → �
     (((((dvd_mul_right _ _).mul_right _).mul_right _).mul_right _).mul_right _))
   have hSigmaZG := HeightElimination.coeff_zero_ne_zero_of_prod_eq_int (hσ (z PresentationVariable.g)) (fun h => hNoDivisorMultipleOfP h
     (((((dvd_mul_left _ _).mul_right _).mul_right _).mul_right _).mul_right _))
-  have hSigmaZAux := HeightElimination.coeff_zero_ne_zero_of_prod_eq_int (hσ (z PresentationVariable.fifthSingleton)) (fun h => hNoDivisorMultipleOfP h
+  have hSigmaZAux := HeightElimination.coeff_zero_ne_zero_of_prod_eq_int (hσ (z PresentationVariable.fifthSingleton))
+      (fun h => hNoDivisorMultipleOfP h
     ((((dvd_mul_left _ _).mul_right _).mul_right _).mul_right _))
   simp only [map_prod, map_mul, map_pow, HeightElimination.ev_frobenius_lift_X] at hz
   exact Finset.prod_ne_zero_iff.2 (fun i _ =>

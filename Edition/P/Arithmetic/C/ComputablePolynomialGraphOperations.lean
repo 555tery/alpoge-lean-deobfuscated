@@ -51,7 +51,7 @@ include D
 theorem interp_tree_reindex {φ : β → (ℕ → ℂ) → ℂ} {f : α → β} {v : α × ℕ → ℕ} (hφ : HasDefinableGraph φ) (hf : Computable f)
     (hWitness : Computable v) : HasDefinableGraph fun a x => φ (f a) fun i => x (v (a, i)) := by
   have hv' : Computable fun q : α × ℕ => if q.2 = 0 then 0 else v (q.1, q.2 - 1) + 1 :=
-    squareSlot.tailComplementSum.ite_guard (squareSlot.tailComplementSum.pred_eq Computable.snd (Computable.const 0)) (Computable.const 0) (by fun_prop)
+    Computable2.tailComplementSum.ite_guard (Computable2.tailComplementSum.pred_eq Computable.snd (Computable.const 0)) (Computable.const 0) (by fun_prop)
   exact diophantine_congr (D.comp hφ hf hv') fun a x => by simp
 
 theorem interp_tree_shift {φ : β → (ℕ → ℂ) → ℂ} (hφ : HasDefinableGraph φ) : HasDefinableGraph fun b x => φ b fun i => x (i + 1) :=
@@ -68,7 +68,7 @@ theorem interp_tree_ite {φ ψ : α → (ℕ → ℂ) → ℂ} {b : α → Prop}
 theorem interp_tree_bool_choice {φ ψ : α → (ℕ → ℂ) → ℂ} (hφ : HasDefinableGraph φ) (hψ : HasDefinableGraph ψ) :
     HasDefinableGraph fun (p : α × Bool) x => bif p.2 then φ p.1 x else ψ p.1 x := by
   refine interp_congr2 (interp_tree_ite D (b := fun p : α × Bool => p.2 = true)
-    (squareSlot.tailComplementSum.pred_eq Computable.snd (Computable.const true))
+    (Computable2.tailComplementSum.pred_eq Computable.snd (Computable.const true))
     (interp_tree_reindex D (f := (Prod.fst : α × Bool → α)) (v := Prod.snd) hφ Computable.fst Computable.snd)
     (interp_tree_reindex D (f := (Prod.fst : α × Bool → α)) (v := Prod.snd) hψ Computable.fst Computable.snd)) fun p x => ?_
   obtain ⟨a, _ | _⟩ := p <;> rfl
@@ -77,7 +77,7 @@ theorem definable_exists_values {φ : α × β → (ℕ → ℂ) → ℂ} {l : �
     (hl : Computable l) (hQ : IsDiophantineRel Q) :
     IsDiophantineRel fun a x => ∃ y : ℕ → ℂ, (∀ b ∈ l a, y (encode b) = φ (a, b) x) ∧ Q a (interleave6 x y) := by
   have hWitness : Computable fun q : (α × β) × ℕ => if q.2 = 0 then 2 * encode q.1.2 + 1 else 2 * (q.2 - 1) :=
-    squareSlot.tailComplementSum.ite_guard (squareSlot.tailComplementSum.pred_eq Computable.snd (Computable.const 0)) (by fun_prop) (by fun_prop)
+    Computable2.tailComplementSum.ite_guard (Computable2.tailComplementSum.pred_eq Computable.snd (Computable.const 0)) (by fun_prop) (by fun_prop)
   have h1 : IsDiophantineRel fun (p : α × β) z => z (2 * encode p.2 + 1) = φ p fun j => z (2 * j) :=
     diophantine_congr (D.comp (f := id) hφ Computable.id hWitness) fun p z => by simp
   have h2 : IsDiophantineRel fun a z => (∀ b ∈ l a, z (2 * encode b + 1) = φ (a, b) fun j => z (2 * j)) ∧ Q a z :=
@@ -95,13 +95,13 @@ theorem interp_tree_of_auxiliary_values {φ : α × β → (ℕ → ℂ) → ℂ
 theorem representable_code_eq_zero {P : α → SearchProcedure2} (hP : Computable P) : IsDiophantineRel fun a z => (P a).val z = 0 :=
   diophantine_congr (D.zero (p := fun a => (P a).val X) ⟨P, hP, fun _ => rfl⟩).1 fun a z => by rw [aeval_val_X]
 
-theorem representable_aeval_eq_zero (hCMul : SignedPolynomialCorrectness) (P : MvPolynomial ℕ ℤ) : IsDiophantineRel fun (_ : α) z => aeval z P = 0 := by
-  obtain ⟨r, hr, -⟩ := (hCMul [] []).2.2.2.2.2.2 P
+theorem representable_aeval_eq_zero (correctness : SignedPolynomialCorrectness) (P : MvPolynomial ℕ ℤ) : IsDiophantineRel fun (_ : α) z => aeval z P = 0 := by
+  obtain ⟨r, hr, -⟩ := (correctness [] []).2.2.2.2.2.2 P
   exact (D.zero (p := fun _ => P) ⟨fun _ => r, Computable.const r, fun _ => hr⟩).1
 
-theorem representable_aeval_ne_zero (hCMul : SignedPolynomialCorrectness) (P : MvPolynomial ℕ ℤ) :
+theorem representable_aeval_ne_zero (correctness : SignedPolynomialCorrectness) (P : MvPolynomial ℕ ℤ) :
     IsDiophantineRel fun (_ : α) z => ¬ aeval z P = 0 := by
-  obtain ⟨r, hr, -⟩ := (hCMul [] []).2.2.2.2.2.2 P
+  obtain ⟨r, hr, -⟩ := (correctness [] []).2.2.2.2.2.2 P
   exact (D.zero (p := fun _ => P) ⟨fun _ => r, Computable.const r, fun _ => hr⟩).2
 
 end FunctionClosureStep

@@ -10,7 +10,7 @@ public import P.Arithmetic.U.UniformBoundsFromCompatibleLeads
 
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.ExplicitInequalities2.MatrixHeightBoundExists
-open WeightedHeightBounds StatementData NumberField Height MvPolynomial Module ArithmeticCore.V.CenteredGaussianCombinations ArithmeticCore.V.MatrixHeightBoundExists
+open HeightFunctions StatementData NumberField Height MvPolynomial Module ArithmeticCore.V.CenteredGaussianCombinations ArithmeticCore.V.MatrixHeightBoundExists
 
 private theorem uniform_bounds_of_isEmpty (S : System) (hσ : IsEmpty S.σ) (d : ℕ) {ε : ℝ} (hε : 0 < ε) (e : ℕ) {C : ℝ}
     (hC : 0 ≤ C) : UniformCoordinateBounds S d ε e C := by
@@ -44,18 +44,18 @@ theorem uniform_bounds_of_lead_bounds : UniformBoundsOfCompatibleLeads2 := by
   set c : S.B → F := fun b => (x (.inl (lead b)))⁻¹ with hcEq8
   have hc : ∀ b, c b ≠ 0 := fun b => inv_ne_zero (hz _)
   choose k hk using S.homogeneous
-  have hDerivative : ∀ i l, aeval (fun l => c (S.β l) * x l) (pderiv l (S.ρ i)) =
+  have hPderivScale : ∀ i l, aeval (fun l => c (S.β l) * x l) (pderiv l (S.ρ i)) =
       (c (S.β l))⁻¹ * (blockPowerProduct c (k i) * aeval x (pderiv l (S.ρ i))) := fun i l =>
     (eq_inv_mul_iff_mul_eq₀ (hc _)).mpr (aeval_pderiv_block_scale (hk i) c x l)
   obtain ⟨h1, h2, h3, h4⟩ := hx
-  have hStage2 : S.satisfiesStageHypotheses (fun l => c (S.β l) * x l) (fun s l => c (S.β l) / c (S.β (.inl s)) * v s l) := by
+  have hScaledSol : S.satisfiesStageHypotheses (fun l => c (S.β l) * x l) (fun s l => c (S.β l) / c (S.β (.inl s)) * v s l) := by
     refine ⟨fun i => ?_, ?_, fun s t => ?_, fun s i => ?_⟩
     · rw [aeval_block_smul_of_weighted_homogeneous (hk i), h1, mul_zero]
     · have hM : (Matrix.of fun i j => aeval (fun l => c (S.β l) * x l) (pderiv (.inr j) (S.ρ i))) =
           Matrix.diagonal (fun i => blockPowerProduct c (k i)) * (Matrix.of fun i j => aeval x (pderiv (.inr j) (S.ρ i))) *
             Matrix.diagonal (fun j => (c (S.β (.inr j)))⁻¹) := by
         ext i j
-        simp only [Matrix.of_apply, Matrix.mul_diagonal, Matrix.diagonal_mul, hDerivative]
+        simp only [Matrix.of_apply, Matrix.mul_diagonal, Matrix.diagonal_mul, hPderivScale]
         ring
       rw [hM, Matrix.det_mul, Matrix.det_mul, Matrix.det_diagonal, Matrix.det_diagonal]
       exact mul_ne_zero (mul_ne_zero (Finset.prod_ne_zero_iff.mpr fun i _ => block_power_product_ne_zero hc _) h2)
@@ -67,23 +67,23 @@ theorem uniform_bounds_of_lead_bounds : UniformBoundsOfCompatibleLeads2 := by
         simp [hc]
       · simp
     · beta_reduce
-      have hPointwise : ∀ l, c (S.β l) / c (S.β (.inl s)) * v s l * aeval (fun l => c (S.β l) * x l) (pderiv l (S.ρ i)) =
+      have hTermScale : ∀ l, c (S.β l) / c (S.β (.inl s)) * v s l * aeval (fun l => c (S.β l) * x l) (pderiv l (S.ρ i)) =
           ((c (S.β (.inl s)))⁻¹ * blockPowerProduct c (k i)) * (v s l * aeval x (pderiv l (S.ρ i))) := fun l => by
-        rw [hDerivative]
+        rw [hPderivScale]
         have := hc (S.β l)
         field_simp
-      rw [Finset.sum_congr rfl fun l _ => hPointwise l, ← Finset.mul_sum, h4, mul_zero]
-  have hGSize : S.isNormalized lead (fun l => c (S.β l) * x l) := by
+      rw [Finset.sum_congr rfl fun l _ => hTermScale l, ← Finset.mul_sum, h4, mul_zero]
+  have hLeadScaled : S.isNormalized lead (fun l => c (S.β l) * x l) := by
     refine ⟨fun s => mul_ne_zero (hc _) (hz s), fun s => ?_⟩
     simp only [hL s, hcEq8]
     exact inv_mul_cancel₀ (hz _)
-  rcases hB F hd _ _ hStage2 hGSize with hE | hle
+  rcases hB F hd _ _ hScaledSol hLeadScaled with hE | hle
   ·
     obtain ⟨H, hHNonneg, hHs, hEstimate11⟩ := hE
     refine Or.inl ⟨H, hHNonneg, hHs, ?_⟩
-    obtain ⟨hSecondCoord, hkAux⟩ := hHs.1
-    have hs := aeval_block_smul_of_weighted_homogeneous (β := S.β ∘ Sum.inl) hkAux c (x ∘ Sum.inl)
-    have hs' : aeval ((fun l => c (S.β l) * x l) ∘ Sum.inl) H = blockPowerProduct c hSecondCoord * aeval (x ∘ Sum.inl) H := hs
+    obtain ⟨hHsLeft, hHsRight⟩ := hHs.1
+    have hs := aeval_block_smul_of_weighted_homogeneous (β := S.β ∘ Sum.inl) hHsRight c (x ∘ Sum.inl)
+    have hs' : aeval ((fun l => c (S.β l) * x l) ∘ Sum.inl) H = blockPowerProduct c hHsLeft * aeval (x ∘ Sum.inl) H := hs
     rw [hEstimate11] at hs'
     exact (mul_eq_zero.mp hs'.symm).resolve_left (block_power_product_ne_zero hc _)
   · right

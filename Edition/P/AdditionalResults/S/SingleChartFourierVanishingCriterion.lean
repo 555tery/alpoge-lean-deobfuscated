@@ -151,7 +151,7 @@ theorem System.vanishes_on_cone_iff_low_coeffs_eq_zero {σ ι S : Type} [Fintype
     {G : MvPolynomial ι ℂ} {k : ℕ} (hG : G.IsHomogeneous k) : (∀ q ∈ X.cone2, eval q G = 0) ↔
       ∀ d : σ →₀ ℕ, d.degree ≤ B ^ 3 * k → MvPowerSeries.coeff d (aeval a G) = 0 := by
   have hs : ∀ η ∈ X.domain, ∀ t : ℝ, (fun j => η j + t) ∈ X.domain :=
-    fun η hη t => X.floor_scaled_dim_mem_Icc η hη t (by simp)
+    fun η hη t => X.stageCompat η hη t (by simp)
   refine ⟨fun h d _ => ?_, fun h => ?_⟩
   · rw [HasFourierExpansion.eq_zero_of_represents_zero (a := aeval a G) (fun η hη => ?_) X.isOpen hNonzero hs, map_zero]
     simpa only [h _ ⟨o, η, hη, 1, one_ne_zero, (one_smul _ _).symm⟩] using HasFourierExpansion.aeval ha G η
@@ -171,7 +171,7 @@ theorem System.vanishes_on_cone_iff_low_coeffs_eq_zero {σ ι S : Type} [Fintype
     refine fourier_expansion_unique (HasFourierExpansion.aeval (X.has_fourier_expansion_value s) (P s)) (fun ξ hξ =>
       ?_) X.isOpen hNonzero hs
     simpa only [h₁ s ξ hξ] using HasFourierExpansion.aeval ha G ξ hξ
-  have h₃ := X.hEvalZero7 (IsHomogeneous.prod Finset.univ P (fun _ => k) fun s _ =>
+  have h₃ := X.eval_eq_zero (IsHomogeneous.prod Finset.univ P (fun _ => k) fun s _ =>
     hP s) fun s d hd => by
     rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ s), map_mul, h₂, MvPowerSeries.coeff_mul]
     refine Finset.sum_eq_zero fun p hp => ?_
@@ -179,7 +179,7 @@ theorem System.vanishes_on_cone_iff_low_coeffs_eq_zero {σ ι S : Type} [Fintype
     · rw [← Finset.HasAntidiagonal.mem_antidiagonal.1 hp, map_add]
       exact Nat.le_add_right _ _
     · rw [Finset.sum_const, smul_eq_mul, pow_succ B 2, mul_assoc]
-      exact Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ X.hCardFinite)
+      exact Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ X.cardBound3)
   obtain ⟨pZero, h₀⟩ := hNonzero
   have h₄ := X.aeval_expansion_eq_zero_of_vanishes_on_cone ⟨_, o, pZero, h₀, 1, one_ne_zero, rfl⟩ h₃ o
   rw [map_prod, Finset.prod_eq_zero_iff] at h₄

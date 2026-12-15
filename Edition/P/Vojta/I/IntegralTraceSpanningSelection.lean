@@ -133,7 +133,7 @@ theorem integral_trace_spanning_selection : IntegralTraceSpanningSelection := by
   ·
     have hStepError : |((Algebra.trace ℚ E (ω' p * z (i' p) k) : ℚ) : ℝ)| ≤ N * (Real.exp (N * b) * Real.exp b) := by
       refine (TraceSpanReconstruction.abs_trace_le_sum_norm_embeddings _).trans ?_
-      calc ∑ τ : E →ₐ[ℚ] ℂ, ‖τ (ω' p * z (i' p) k)‖ ≤ ∑ tau3 : E →ₐ[ℚ] ℂ, Real.exp (N * b) * Real.exp b :=
+      calc ∑ τ : E →ₐ[ℚ] ℂ, ‖τ (ω' p * z (i' p) k)‖ ≤ ∑ embedding7 : E →ₐ[ℚ] ℂ, Real.exp (N * b) * Real.exp b :=
             Finset.sum_le_sum fun τ _ => by
               rw [map_mul, norm_mul]
               exact mul_le_mul ((hOmega p).2 (τ : E →+* ℂ)) ((hz _ k).2 (τ : E →+* ℂ)) (norm_nonneg _)

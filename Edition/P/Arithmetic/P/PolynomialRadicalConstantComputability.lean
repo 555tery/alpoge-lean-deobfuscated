@@ -19,9 +19,11 @@ theorem computable_nat_mul2 : Computable₂ fun a b : ℕ => a * b := Primrec.na
 
 theorem computable_nat_add2 : Computable₂ fun a b : ℕ => a + b := Primrec.nat_add.to_comp
 
-theorem computable_nat_pow2 : Computable₂ fun a n : ℕ => a ^ n := ArithmeticCore.UniformSelection.ExplicitInequalities2.primrec_nat_pow.to_comp
+theorem computable_nat_pow2 : Computable₂ fun a n : ℕ => a ^ n :=
+    ArithmeticCore.UniformSelection.ExplicitInequalities2.primrec_nat_pow.to_comp
 
-theorem computable_factorial : Computable Nat.factorial := ArithmeticCore.UniformSelection.ExplicitInequalities2.primrec_factorial12.to_comp
+theorem computable_factorial : Computable Nat.factorial :=
+    ArithmeticCore.UniformSelection.ExplicitInequalities2.primrec_factorial12.to_comp
 
 theorem computable_poly_radical_const_comp {T : ℕ → ℕ → ℕ} (hT : Computable₂ T) {d H j : α → ℕ}
     (hd : Computable d) (hH : Computable H) (hj : Computable j) :

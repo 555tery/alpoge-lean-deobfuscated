@@ -58,6 +58,15 @@ The script runs `lake build RationalAbc` and checks the axioms of the conditiona
 
 For the [weighted-count index](data/weighted-count.tsv), run `python3 scripts/check_abc.py ARCHIVE_DIR --all-weights`. This also replays the 44 source modules with the standalone imports and selected original dependencies. It checks the full names and line numbers on both sides and compares each declaration type and definition by Lean definitional equality. It also checks [fifteen integration files](Integration/README.md#checking-the-integration) against the replayed declarations, omitting their imports, and assembles both membership stages in the order used in P.M51623. This does not build the full integration. The replay shares the filtration structure after checking that the only textual change is its name. For the local estimate, the replay keeps the original records and checks the [numerical](Integration/LocalParameters.lean) and [Gaussian](Integration/LocalGeometry.lean) inputs at their original types. For [division and congruence](Integration/LocalArithmetic.lean) the replay uses the original constraint and expression types and checks both interpretations of the tree by induction. [TranslatedSpan](Integration/TranslatedSpan.lean) transfers the five duality hypotheses from the original record. The archived proofs can emit deprecation warnings.
 
+For [grid shifts](RationalAbc/LocalEstimate/GridShifts.md), [lift length and low-weight projection](RationalAbc/LocalEstimate/Projection.md), run `python3 scripts/check_local_lifts.py ARCHIVE_DIR` on the same two parts. It replays three original proofs in a separate Lean process and compares the inputs in [GridShifts](Integration/GridShifts.lean) and [LowWeightProjection](Integration/LowWeightProjection.lean) by definitional equality. Their standalone versions separate the operator and lattice hypotheses from the original lift records. These three comparisons are outside the weighted-count index.
+
+For [Effective Roth](EffectiveRoth.lean), use the same archives. The proof reuses the prime selection and weighted point definitions from rational abc. The replay imports `Mathlib.Computability.Partrec` for the original excerpts. Omit `ARCHIVE_DIR` to build and inspect the standalone reductions alone.
+
+```sh
+lake exe cache get Mathlib.Computability.Partrec $(grep -rh '^import Mathlib\.' EffectiveRoth RationalAbc | cut -d' ' -f2 | sort -u)
+python3 scripts/check_roth.py ARCHIVE_DIR
+```
+
 Give the revision, commands and outcome in your pull request. If a build failed, include the first error. Clearly marked uncompiled drafts and documentation changes are welcome. A successful build of a conditional result still leaves its hypotheses to prove.
 
 Keep original author credit and link the exact upstream declaration. See [NOTICE](NOTICE) for the scope of Apache-2.0.

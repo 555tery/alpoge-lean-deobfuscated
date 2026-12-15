@@ -30,11 +30,11 @@ private theorem algOfSize_map_reindex {τ τ' K F : Type} [CommRing K] [CommRing
     rw [hc, ← comp_aeval_apply, hz, map_zero]
 
 theorem sum_rep_algOfSize_bound {G : ℕ → ℕ} (hG : Good G) (hT : QuantitativeInputs G) {g : ℕ} {θ : S.k} (hS : S.DataAndLawsOfSize g θ)
-    (Z : S.G.RationalPoint2 K₀) (pt0 : Fin (S.r + 1)) (ζ : Fin (S.r + 1) → K₀) (T₀ : Finset (Fin (S.r + 1)))
-    (hDataZ : S.PointOfSize g Z pt0 ζ T₀) (δ : S.G.RationalPoint2 L) (o : Fin (S.r + 1)) (b : Fin (S.r + 1) → L)
+    (Z : S.G.RationalPoint2 K₀) (chartIndex4 : Fin (S.r + 1)) (ζ : Fin (S.r + 1) → K₀) (T₀ : Finset (Fin (S.r + 1)))
+    (hDataZ : S.PointOfSize g Z chartIndex4 ζ T₀) (δ : S.G.RationalPoint2 L) (o : Fin (S.r + 1)) (b : Fin (S.r + 1) → L)
     (T : Finset (Fin (S.r + 1))) (hδ : S.PointOfSize g δ o b T) (i₀ : K₀ →ₐ[S.E] Ω) (i₁ : L →ₐ[S.E] Ω)
     (indexedWittVariables : Fin (S.r + 1) → Ω) (hxh : (S.G.map S.homogeneous (i₀.restrictScalars S.k) Z +
-      S.G.map S.homogeneous (i₁.restrictScalars S.k) δ).Has2 indexedWittVariables) (hxo : indexedWittVariables pt0 = 1)
+      S.G.map S.homogeneous (i₁.restrictScalars S.k) δ).Has2 indexedWittVariables) (hxo : indexedWittVariables chartIndex4 = 1)
     (hyi : AlgebraicIndependent ℚ (Sum.elim (fun s : T₀ => i₀ (ζ s)) fun s : T => i₁ (b s))) :
     let y := Sum.elim (fun s : T₀ => i₀ (ζ s)) fun s : T => i₁ (b s)
     (∀ l, AlgOfSize2 (G^[4] g) y (i₀ (ζ l))) ∧ (∀ l, AlgOfSize2 (G^[4] g) y (i₁ (b l))) ∧
@@ -54,11 +54,11 @@ theorem sum_rep_algOfSize_bound {G : ℕ → ℕ} (hG : Good G) (hT : Quantitati
       (S.G.map_has_coords S.homogeneous (i₁.restrictScalars S.k) hδ.2.1) hζ hb
     obtain ⟨u, -, hu⟩ := hPz.exists_finite_approx_smul hxh
     have hxl : ∀ m, indexedWittVariables m = u * z m := fun m => by simpa using congrFun hu m
-    have hZero : z pt0 ≠ 0 := fun h => by simpa [h] using (hxl pt0).symm.trans hxo
-    have hu' : u = (z pt0)⁻¹ := eq_inv_of_mul_eq_one_left ((hxl pt0).symm.trans hxo)
+    have hZero : z chartIndex4 ≠ 0 := fun h => by simpa [h] using (hxl chartIndex4).symm.trans hxo
+    have hu' : u = (z chartIndex4)⁻¹ := eq_inv_of_mul_eq_one_left ((hxl chartIndex4).symm.trans hxo)
     have h1 : 1 ≤ G^[3] g := (Nat.le_add_left 1 g).trans (by have := hG.add_le_iterate 3 g; omega)
-    have hd := ProductCompatibility.alg_of_size_aeval_div_aeval hR hyi z hzs (a := X l) (b := X pt0) ((bounded_X l).mono h1)
-      ((bounded_X pt0).mono h1) (by simpa using hZero)
+    have hd := ProductCompatibility.alg_of_size_aeval_div_aeval hR hyi z hzs (a := X l) (b := X chartIndex4) ((bounded_X l).mono h1)
+      ((bounded_X chartIndex4).mono h1) (by simpa using hZero)
     rw [hxl, hu', inv_mul_eq_div]
     have e : G^[4] g = G (G^[3] g) := Function.iterate_succ_apply' G 3 g
     rw [e]

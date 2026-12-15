@@ -222,7 +222,8 @@ theorem with_split_torsion_products {F : Type} [Field F] [NumberField F] (W : We
     (k : ∀ (L : Type) [Field L] [NumberField L] [Algebra F L] (r : Fin 2 → L), (∀ i, r i ≠ 0) →
       algebraMap F L x = r 0 + r 1 → algebraMap F L y = r 0 * r 1 →
       (∀ (P : HeightOneSpectrum (𝓞 L)) (i : Fin 2),
-        (0 ≤ projectiveVanishingOrder P (algebraMap F L (jInv2 W)) → projectiveVanishingOrder P (r i) ≤ 12 * (p - 1) * projectiveVanishingOrder P (6 : L)) ∧
+        (0 ≤ projectiveVanishingOrder P (algebraMap F L (jInv2 W)) → projectiveVanishingOrder P (r i) ≤ 12 *
+            (p - 1) * projectiveVanishingOrder P (6 : L)) ∧
         (projectiveVanishingOrder P (algebraMap F L (jInv2 W)) < 0 →
           projectiveVanishingOrder P (r i) ≤ (p - 1) * projectiveVanishingOrder P (algebraMap F L (jInv2 W)) ∨
           p * projectiveVanishingOrder P (r i) = -(p - 1) * projectiveVanishingOrder P (algebraMap F L (jInv2 W)))) → goal) : goal := by

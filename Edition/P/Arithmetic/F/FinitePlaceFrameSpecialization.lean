@@ -88,8 +88,8 @@ structure LocalPolynomialData.SchemeMapAgreement {B B' R η ζ : Type} [CommRing
   e : 𝒞.e.map χ = 𝒞'.e.map χ'
   y : ∀ j, (𝒞.y j).map χ = (𝒞'.y j).map χ'
   exceptionRateNNReal : ∀ i, (𝒞.exceptionRateNNReal i).map χ = (𝒞'.exceptionRateNNReal i).map χ'
-  hMemSet : ∀ i, (𝒞.hMemSet i).map χ = (𝒞'.hMemSet i).map χ'
-  traceOrthogonalCenter : ∀ i, (𝒞.traceOrthogonalCenter i).map χ = (𝒞'.traceOrthogonalCenter i).map χ'
+  secondaryRate : ∀ i, (𝒞.secondaryRate i).map χ = (𝒞'.secondaryRate i).map χ'
+  extraSets : ∀ i, (𝒞.extraSets i).map χ = (𝒞'.extraSets i).map χ'
   θ : ∀ i, (𝒞.θ i).map χ = (𝒞'.θ i).map χ'
   e' : ∀ i, (𝒞.e' i).map χ = (𝒞'.e' i).map χ'
 
@@ -102,7 +102,7 @@ def LocalPolynomialData.SplittingData.transportSplitting (h : 𝒞.SchemeMapAgre
   ρ := S.ρ
   s := S.s
   inj := S.inj
-  exists_iterated_contraction := ⟨by rw [h.W]; exact S.exists_iterated_contraction.1, fun i => by rw [h.hMemSet i]; exact S.exists_iterated_contraction.2 i⟩
+  exists_iterated_contraction := ⟨by rw [h.W]; exact S.exists_iterated_contraction.1, fun i => by rw [h.secondaryRate i]; exact S.exists_iterated_contraction.2 i⟩
   exceptionRateNNReal i a := (eval2_eq_of_map_eq (h.exceptionRateNNReal i) _).trans (S.exceptionRateNNReal i a)
 
 theorem LocalPolynomialData.SplittingData.generalPosition_transportSplitting (h : 𝒞.SchemeMapAgreement χ 𝒞' χ') (S : 𝒞'.SplittingData χ' A E) {k₂ : ℕ}
@@ -120,7 +120,7 @@ theorem LocalPolynomialData.SplittingData.admissible_of_transportSplitting (h : 
   refine ⟨h1, h2.trans h.vp, h3.trans h.β, fun i σ => ⟨?_, ?_, ?_⟩, fun a => ⟨?_, ?_, fun j => ?_⟩⟩
   · exact (h4 i σ).1.trans (eval2_eq_of_map_eq (h.θ i) _)
   · exact (h4 i σ).2.1.trans (eval2_eq_of_map_eq (h.e' i) _)
-  · rw [← h.D]; exact (h4 i σ).2.2.trans (eval2_eq_of_map_eq (h.traceOrthogonalCenter i) _)
+  · rw [← h.D]; exact (h4 i σ).2.2.trans (eval2_eq_of_map_eq (h.extraSets i) _)
   · exact (h5 a).1.trans (eval2_eq_of_map_eq h.e _)
   · rw [← h.D]; exact (h5 a).2.1.trans (eval2_eq_of_map_eq h.be _)
   · rw [← h.D]; exact ((h5 a).2.2 j).trans (eval2_eq_of_map_eq (h.y j) _)
@@ -141,7 +141,7 @@ theorem finite_place_frame_reduction : finitePlaceFrameReduction := by
     ⟨fun n => if h : n.Prime then w ⟨n, h⟩ else w ⟨2, Nat.prime_two⟩, fun p => dite_eq_left p.2⟩
   have hx : ∀ i, S.ρ i (S.s i a₀) = 𝒜.evaluatedRoot c t ϑ g i := fun i => by
     rw [← S.exceptionRateNNReal i a₀, hΘ]; exact eval_map_eval_parameters c t (𝒜.exceptionRateNNReal g i) ϑ
-  obtain ⟨θ, e', e, vp, β, hS3, hRepr2, hq⟩ := hN L η ζ A E (specializeLocalPolynomialData 𝒜 g c t) S a₀ (𝒜.badPrime g)
+  obtain ⟨θ, e', e, vp, β, hS3, hRepr2, hq⟩ := hN L η ζ A E (specializeLocalPolynomialData 𝒜 g c t) S a₀ (𝒜.isActive2 g)
     (Ps.image fun p : Nat.Primes => (p : ℕ)) w' (fun q => padicValNat q V) hPoint4.field.1 hA hE
     hPoint4.published_result.2.1 (by
       intro q hq
@@ -153,7 +153,7 @@ theorem finite_place_frame_reduction : finitePlaceFrameReduction := by
       · show (w p).valuation L (aeval (S.Θ a₀) ((𝒜.y g j).map (evalParameters c t)) / ((evalParameters c t 𝒜.D : ℚ) : L)) ≤
           (w p).valuation L (((p : ℕ) : L) ^ (0 : ℤ))
         rw [hΘ, aeval_map_div_parameterEval, zpow_zero, map_one]; exact hyv j
-      · show (w p).valuation L (aeval (S.ρ i (S.s i a₀)) ((𝒜.traceOrthogonalCenter g i).map (evalParameters c t)) /
+      · show (w p).valuation L (aeval (S.ρ i (S.s i a₀)) ((𝒜.extraSets g i).map (evalParameters c t)) /
           ((evalParameters c t 𝒜.D : ℚ) : L)) ≤ (w p).valuation L (((p : ℕ) : L) ^ (0 : ℤ))
         rw [hx i, aeval_map_div_parameterEval, zpow_zero, map_one]; exact hValNe i
       · rw [hx i]; exact (hUpper2 hc).2 i)
@@ -201,8 +201,8 @@ theorem finite_place_frame_reduction : finitePlaceFrameReduction := by
           e (hdeg e (by simp)) fun k => (parameterEval_frame_variable c t' (some g) (.inr (.inl k))).trans (by rw [hY]; rfl)
         y := fun j => map_rename_primary_parameterEval c t t' ht (𝒜.y g j)
         exceptionRateNNReal := fun i => map_rename_primary_parameterEval c t t' ht (𝒜.exceptionRateNNReal g i)
-        hMemSet := fun i => map_rename_primary_parameterEval c t t' ht (𝒜.hMemSet g i)
-        traceOrthogonalCenter := fun i => map_rename_primary_parameterEval c t t' ht (𝒜.traceOrthogonalCenter g i)
+        secondaryRate := fun i => map_rename_primary_parameterEval c t t' ht (𝒜.secondaryRate g i)
+        extraSets := fun i => map_rename_primary_parameterEval c t t' ht (𝒜.extraSets g i)
         θ := fun i => map_sum_coeff_mul_pow_eq_map _ _
           (fun k => MvPolynomial.X (Sum.inr (auxiliaryVariable (σ := σ) (some g) (.inl (i, 0, k))))) (θ i) (hdeg _ (by simp))
           fun k => (parameterEval_frame_variable c t' (some g) (.inl (i, 0, k))).trans (by rw [hY]; rfl)

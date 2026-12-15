@@ -11,7 +11,8 @@ public import P.Arithmetic.L.LocalRingsAndPointEvaluation
 
 noncomputable section
 namespace ArithmeticCore.Complete2.AtlasMainInequalityReduction
-open NumberField Module TopologicalSpace ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.SchemeSetting2 ArithmeticCore.Complete2 Variety2
+open NumberField Module TopologicalSpace ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.SchemeSetting2
+    ArithmeticCore.Complete2 Variety2
 
 private theorem place_bound_le_bound_prod (hL : ProductFormulaProperties) {F : Type} [Field F] [NumberField F] (w : IndexSet F) {ι : Type}
     [Fintype ι] [DecidableEq ι] (M : ι → ℕ+) (i : ι) : w.bound (M i) ≤ w.bound (∏ j, M j) := by
@@ -21,7 +22,8 @@ private theorem place_bound_le_bound_prod (hL : ProductFormulaProperties) {F : T
   have h2 := (hB (∏ j ∈ Finset.univ.erase i, M j) 1).1
   nlinarith
 
-theorem uniform_atlas_weil_function_error (hL : ProductFormulaProperties) (hW : LocalWeilEquationBound) {k : Type} [Field k] [NumberField k] {V : Variety2 k}
+theorem uniform_atlas_weil_function_error (hL : ProductFormulaProperties) (hW : LocalWeilEquationBound) {k :
+    Type} [Field k] [NumberField k] {V : Variety2 k}
     {q s : ℕ} (𝒜 : V.Atlas2 q s) (D : V.Divisor2) (l : V.LocalHeight2) (f : Fin (q + 1) → V.K)
     (hl : D.IsWeilFunction2 l) (hf : ∀ i, D.IsEquationOn2 (𝒜.U i) (f i)) (N : ℕ+) :
     ∃ N' : ℕ+, ∀ (F : Type) [Field F] [NumberField F] [Algebra k F] (P : V.RationalPoint2 F) (w : IndexSet F) (i : Fin (q + 1)),

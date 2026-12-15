@@ -46,7 +46,7 @@ structure WeightedShiftFlag {F : Type} [Field F] [NumberField F] {r : ℕ} (s : 
   rank : NonemptySmallSubsets m r → ℕ
   rank_inj : Function.Injective rank
   step : NonemptySmallSubsets m r → 𝓞 F
-  bound15 : ∀ I, step I ≠ 0 ∧ house ((step I : 𝓞 F) : F) ≤ Real.exp H
+  step_bound2 : ∀ I, step I ≠ 0 ∧ house ((step I : 𝓞 F) : F) ≤ Real.exp H
   wt : NonemptySmallSubsets m r → ℝ
   weaken_factorial_parameter : ∀ I, |wt I| ≤ H
   shift : ∀ I (N : ℤ), ∃ c, value2 s c = 0 ∧ transformedTaylorCoeff s g I c = N * step I ∧

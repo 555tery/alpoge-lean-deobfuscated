@@ -10,7 +10,8 @@ import P.Arithmetic.V.VanishingPolynomialFinitenessArgument
 
 namespace ArithmeticCore.ConstantTuple2.CoordinateVanishing
 
-theorem spanning_of_gridBound (a : ℕ) (h : PolynomialElimination.GridExtension PolynomialElimination.gridBound) : @hTwoLeC (amplifiedSize3 a) := by
+theorem spanning_of_gridBound (a : ℕ) (h : PolynomialElimination.GridExtension PolynomialElimination.gridBound) :
+    @hTwoLeC (amplifiedSize3 a) := by
   intro d n M
   show ∀ (p : ℕ) [Fact p.Prime], min _ _ < p → _
   rcases le_total (PolynomialElimination.gridBound d n M) (dimensionDepthBound d n M) with hle | hle

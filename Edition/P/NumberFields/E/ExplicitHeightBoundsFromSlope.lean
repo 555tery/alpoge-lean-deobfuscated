@@ -39,7 +39,7 @@ theorem nonzero_vanishing_bound_of_slope : nonzeroVanishingBound vanishingBoundP
     (projective_constant_growth (by omega) hn (hnk.trans one) one (HasUniformCoordinateApproximation.imported_below_of_le_two_pow_of_le one (by omega))) hundred_le_lam
   have exponent : projectiveExponent n ≤ vanishingBoundParameter k :=
     HasUniformCoordinateApproximation.imported_below_of_le_two_pow_of_le (y := 2 ^ (4 * k + 160)) (projective_exponent_le_pow hn (hnk.trans one)) (by omega)
-  refine PeriodBounds.ExplicitInequalities2.PrimeSelectionGrowthOfVanishing.nonzero_witt_vanishing_mono (projective_estimate_of_slope slope hn hnk F ι κ s k J hι hκ hs le_rfl ?_) factor
+  refine Constants2.ExplicitInequalities2.PrimeSelectionGrowthOfVanishing.nonzero_witt_vanishing_mono (projective_estimate_of_slope slope hn hnk F ι κ s k J hι hκ hs le_rfl ?_) factor
   exact (((imported_projective_level_bound_properties _ F).2.1 _ _ factor).trans ((height_recursion_properties F).2.2.2.1 _ _ exponent)).trans hIndexJ
 
 theorem uniform_curve_height_of_slope : uniformCurveHeightBound curveHeightParameter :=
@@ -51,14 +51,14 @@ theorem plane_point_height_of_slope : planePointHeightBound planePointHeightPara
     (adapted_generator_reduction finite_place_bounds_and_integrality local_derivative_estimate (pole_clearing_from_local_derivative local_derivative_estimate) ramified_place_uniformizer_representation numerator6) bounded_integral_generator_equation
     exists_shift_large_norm_denominator planeModelNormBound_holds
 
-theorem ackermann_height_bounds_of_slope : PeriodBounds.ExplicitInequalities2.EffectiveHeightBounds2 fun g => ack 12 (g + 5) :=
-  (ExtendedVars.ArithmeticHeightEstimates.explicit_bound_of_growth (nonzero_vanishing_bound_of_slope slope)).mono (imported_vojta_bound_le_ack fun j => by
+theorem ackermann_height_bounds_of_slope : Constants2.ExplicitInequalities2.EffectiveHeightBounds2 fun g => ack 12 (g + 5) :=
+  (ExtendedVars.Arithmetic7.explicit_bound_of_growth (nonzero_vanishing_bound_of_slope slope)).mono (imported_vojta_bound_le_ack fun j => by
     have h : 4 * j + 160 ≤ 2 ^ (j + 180) := by
       have := Nat.lt_two_pow_self (n := j)
       rw [pow_add]
       omega
-    exact tower_mono_input 3 (h.trans (Nat.pow_le_pow_right two_pos (le_tower 4 _))))
+    exact tower_mono10 3 (h.trans (Nat.pow_le_pow_right two_pos (le_tower 4 _))))
 
-theorem uniform_pair_estimate_of_slope : polylogSpecializationBound := (ExtendedVars.ArithmeticHeightEstimates.uniform_pair_estimate (nonzero_vanishing_bound_of_slope slope)).1
+theorem uniform_pair_estimate_of_slope : polylogSpecializationBound := (ExtendedVars.Arithmetic7.uniform_pair_estimate (nonzero_vanishing_bound_of_slope slope)).1
 
 end ArithmeticCore.NumberFields.Bounded2

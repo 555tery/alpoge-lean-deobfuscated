@@ -35,7 +35,8 @@ private theorem differential_order_eq_neg_deriv_order {x : F} (hx : isSeparating
   rw [differentialOrder]
   omega
 
-theorem differential_divisor_apply {x : F} (hx : isSeparatingParameter k x) (P : Place2 k F) : differentialDivisor k x P = differentialOrder k x P := by
+theorem differential_divisor_apply {x : F} (hx : isSeparatingParameter k x) (P : Place2 k F) : differentialDivisor k x P =
+    differentialOrder k x P := by
   have hd : dualDerivation k x ≠ 0 := fun e => by
     simpa [e] using deriv_self_of_separating hx
   obtain ⟨W, hW⟩ := exists_derivation_divisor hd
@@ -49,7 +50,8 @@ theorem differential_divisor_change_variable {x t : F} (hx : isSeparatingParamet
   ext P
   have h1 : dualDerivation k P.u x ≠ 0 := left_ne_zero_of_mul_eq_one (uniformizer_deriv_mul_reciprocal hx P)
   have h2 : dualDerivation k x t ≠ 0 := (separating_iff_deriv_ne_zero hx).1 ht
-  rw [Finsupp.add_apply, differential_divisor_apply hx, differential_divisor_apply ht, principal_divisor_apply, differentialOrder, differentialOrder,
+  rw [Finsupp.add_apply, differential_divisor_apply hx, differential_divisor_apply ht, principal_divisor_apply,
+      differentialOrder, differentialOrder,
     normalized_deriv_chain_rule (uniformizer_is_separating P) hx, P.order_mul3 h1 h2]
 
 omit [IsAlgClosed k] [hasGraphSizeBound k F] in

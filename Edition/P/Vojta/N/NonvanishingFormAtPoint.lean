@@ -47,7 +47,7 @@ theorem nonvanishing_form_at_point : NonvanishingPointReduction := by
     IsFractionRing.injective _ _
   have hv' : ∀ i, V.coord i = algebraMap _ V.K (a i) * w := fun i => by
     simpa [smul_eq_mul] using hWitness i
-  have hSumNe : algebraMap _ V.K (a b) ≠ 0 := fun h => V.coord_ne_zero5 b (by rw [hv' b, h, zero_mul])
+  have hSumNe : algebraMap _ V.K (a b) ≠ 0 := fun h => V.coordNeZero b (by rw [hv' b, h, zero_mul])
   have hDivBound : ∀ i, V.coord i / V.coord b =
       (algebraMap _ V.K (a b))⁻¹ * algebraMap _ V.K (a i) := fun i => by
     rw [hv', hv', mul_div_mul_right _ _ hw, div_eq_inv_mul]

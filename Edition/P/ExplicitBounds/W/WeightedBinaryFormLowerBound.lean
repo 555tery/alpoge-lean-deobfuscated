@@ -16,7 +16,8 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomi
 
 namespace Liouville
 
-theorem integer_log_height_mul_le4 (u v : ℤ) : ArithmeticCore.integerLogHeight (u * v) ≤ ArithmeticCore.integerLogHeight u + ArithmeticCore.integerLogHeight v := by
+theorem integer_log_height_mul_le4 (u v : ℤ) : ArithmeticCore.integerLogHeight (u * v) ≤
+    ArithmeticCore.integerLogHeight u + ArithmeticCore.integerLogHeight v := by
   unfold ArithmeticCore.integerLogHeight
   rw [← Real.log_mul (by positivity) (by positivity)]
   apply Real.log_le_log (by positivity)
@@ -236,7 +237,8 @@ theorem small_eval_contradiction_of_max_coord {a b δ k K J₀ Q : ℕ} {e μ β
     (hExpLe13 : e + 4 * ((max δ b : ℕ) : ℝ) / k ≤ μ * (weightedDysonLoss a b δ + β))
     (hN : AuxiliaryConstructionExists a b δ k K e μ) (hC : PrimeSelectionBound (Fin 3) Unit Unit 2 1 k J₀ Q)
     {Φ : MvPolynomial (Fin 2) ℤ} (hΦ : WeightedFormHypotheses a b δ Φ) {x y : ℤ} (hx : x ≠ 0) (hy : y ≠ 0)
-    (hm : evalBinaryPoly Φ x y ≠ 0) (hOneLe27 : 1 ≤ binaryPolyCoeffL1Norm Φ) (hJLe8 : (J₀ : ℝ) + 1 ≤ Real.log (weightedPointHeight a b x y))
+    (hm : evalBinaryPoly Φ x y ≠ 0) (hOneLe27 : 1 ≤ binaryPolyCoeffL1Norm Φ) (hJLe8 : (J₀ : ℝ) + 1 ≤
+        Real.log (weightedPointHeight a b x y))
     (hQ : (Q : ℝ) * Real.log (binaryPolyCoeffL1Norm Φ) ≤ Real.log (weightedPointHeight a b x y))
     (hLogLe23 : 1 + Real.log (binaryPolyCoeffL1Norm Φ) ≤ Real.log (weightedPointHeight a b x y))
     (i : Fin 2) (hai : a ≤ wt a b i) (hib : wt a b i ≤ b)
@@ -271,8 +273,10 @@ theorem small_eval_contradiction_of_max_coord {a b δ k K J₀ Q : ℕ} {e μ β
   have hAbsEvalLePow : |(evalBinaryPoly Φ x y : ℝ)| ≤ X ^ δ := by
     rw [← Real.rpow_natCast]
     exact hSmall17.trans (Real.rpow_le_rpow_of_exponent_le hX1 (by linarith))
-  have hLogHeightEvalLe : ArithmeticCore.integerLogHeight (evalBinaryPoly Φ x y) ≤ δ * logX := hLogXEq ▸ integer_log_height_le_mul_log hX1 hAbsEvalLePow
-  have hLogHeightEvalRefinedLe : ArithmeticCore.integerLogHeight (evalBinaryPoly Φ x y) ≤ ((δ : ℝ) - weightedDysonLoss a b δ - β) * logX := by
+  have hLogHeightEvalLe : ArithmeticCore.integerLogHeight (evalBinaryPoly Φ x y) ≤ δ * logX :=
+      hLogXEq ▸ integer_log_height_le_mul_log hX1 hAbsEvalLePow
+  have hLogHeightEvalRefinedLe : ArithmeticCore.integerLogHeight (evalBinaryPoly Φ x y) ≤ ((δ :
+      ℝ) - weightedDysonLoss a b δ - β) * logX := by
     rw [integer_log_height_eq_log_abs_of_ne_zero hm, hLogXEq, ← Real.log_rpow hXPos3]
     exact Real.log_le_log hAbsEvalPos hSmall17
   obtain ⟨B, hBEq⟩ : ∃ B : ℝ, B = ((max δ b : ℕ) : ℝ) := ⟨_, rfl⟩
@@ -293,7 +297,8 @@ theorem small_eval_contradiction_of_max_coord {a b δ k K J₀ Q : ℕ} {e μ β
   obtain ⟨τ, hTauEq⟩ : ∃ τ : Fin 3 → ℝ, τ = fun l => ArithmeticCore.integerLogHeight (graphPoint Φ x y l) / J := ⟨_, rfl⟩
   obtain ⟨γ, hGammaEq⟩ : ∃ γ : ℝ, γ = s * ((wt a b i : ℝ) * K + e) - (s * δ - τ 2) * μ := ⟨_, rfl⟩
   have hsMulJ : s * J = logX := by rw [hsEq, div_mul_cancel₀ _ hJNeZero]
-  have hTauMulJ : ∀ l, τ l * J = ArithmeticCore.integerLogHeight (graphPoint Φ x y l) := fun l => by rw [hTauEq, div_mul_cancel₀ _ hJNeZero]
+  have hTauMulJ : ∀ l, τ l * J = ArithmeticCore.integerLogHeight (graphPoint Φ x y l) := fun l => by rw [hTauEq,
+      div_mul_cancel₀ _ hJNeZero]
   have hzZero : graphPoint Φ x y 0 = x := rfl
   have hzOne : graphPoint Φ x y 1 = y := rfl
   have hz2 : graphPoint Φ x y 2 = evalBinaryPoly Φ x y := rfl
@@ -442,7 +447,8 @@ theorem parameters_imply_lower_bound : AuxiliaryConstructionImpliesWeightedBound
     have := Real.log_nonpos hXPos3.le hc
     linarith
   have hSqrtNonneg6 : 0 ≤ weightedDysonLoss a b δ := Real.sqrt_nonneg _
-  have hlt : weightedPointHeight a b x y ^ ((δ : ℝ) - weightedDysonLoss a b δ - 1 / ((n : ℝ) + 1)) < weightedPointHeight a b x y ^ (δ : ℝ) :=
+  have hlt : weightedPointHeight a b x y ^ ((δ : ℝ) - weightedDysonLoss a b δ - 1 / ((n : ℝ) + 1)) <
+      weightedPointHeight a b x y ^ (δ : ℝ) :=
     Real.rpow_lt_rpow_of_exponent_lt hX1 (by linarith)
   by_cases hx0 : x = 0
   · subst hx0
@@ -454,13 +460,15 @@ theorem parameters_imply_lower_bound : AuxiliaryConstructionImpliesWeightedBound
   push_neg at hcon
   by_cases hxy : |(y : ℝ)| ^ ((1 : ℝ) / b) ≤ |(x : ℝ)| ^ ((1 : ℝ) / a)
   · have hHeightEqXPow : weightedPointHeight a b x y = |(x : ℝ)| ^ ((1 : ℝ) / a) := max_eq_left hxy
-    refine small_eval_contradiction_of_max_coord ha hab hSumLt hDeltaLe10 hKLe10 hμ hβ hDeltaMuLe hExpLe13 hN hC hΦ hx0 hy0 hm hOneLe27 hJLe8 hQ
+    refine small_eval_contradiction_of_max_coord ha hab hSumLt hDeltaLe10 hKLe10 hμ hβ hDeltaMuLe hExpLe13 hN
+        hC hΦ hx0 hy0 hm hOneLe27 hJLe8 hQ
         hLogLe23 0
       le_rfl hab ?_ hcon
     show |(x : ℝ)| = weightedPointHeight a b x y ^ a
     rw [hHeightEqXPow, one_div, Real.rpow_inv_natCast_pow (abs_nonneg _) ha.ne']
   · have hHeightEqYPow : weightedPointHeight a b x y = |(y : ℝ)| ^ ((1 : ℝ) / b) := max_eq_right (not_le.1 hxy).le
-    refine small_eval_contradiction_of_max_coord ha hab hSumLt hDeltaLe10 hKLe10 hμ hβ hDeltaMuLe hExpLe13 hN hC hΦ hx0 hy0 hm hOneLe27 hJLe8 hQ
+    refine small_eval_contradiction_of_max_coord ha hab hSumLt hDeltaLe10 hKLe10 hμ hβ hDeltaMuLe hExpLe13 hN
+        hC hΦ hx0 hy0 hm hOneLe27 hJLe8 hQ
         hLogLe23 1
       hab le_rfl ?_ hcon
     show |(y : ℝ)| = weightedPointHeight a b x y ^ b

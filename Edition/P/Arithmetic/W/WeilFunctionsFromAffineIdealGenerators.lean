@@ -178,7 +178,7 @@ theorem value_sum5 (P : V.RationalPoint2 F) {ι : Type} (S : Finset ι) {u : ι 
 
 end Values
 
-theorem generator_sup_bound_on_overlap (hL : ProductFormulaProperties) (hBControl : AdjoinBoundedValues) (hC : AffineValuationCenter)
+theorem generator_sup_bound_on_overlap (hL : ProductFormulaProperties) (hRegularLift2 : AdjoinBoundedValues) (hC : AffineValuationCenter)
     (hU : ValuativeCenterUnique) (hS : RegularFractionOnAffine) {k : Type} [Field k] [NumberField k] {V : Variety2 k}
     {Y : V.X.IdealSheafData} {U U' : V.X.affineOpens} {s s' n n' : ℕ} {t : Fin s → V.K}
     {t' : Fin s' → V.K} {h : Fin n → V.K} {h' : Fin n' → V.K} (ht : AffineCoordinates U t)
@@ -189,41 +189,41 @@ theorem generator_sup_bound_on_overlap (hL : ProductFormulaProperties) (hBContro
         (∀ j, w.norm (P.value2 (t' j)) ≤ w.bound N) →
           (⨆ j, w.norm (P.value2 (h' j))) ≤ w.bound M * ⨆ l, w.norm (P.value2 (h l)) := by
   choose a ha hsum using exists_adjoin_coeffs_generator_combination hC hU hS ht ht' hNonzero hne' hh hh'
-  choose idealNorm haAux3 using fun j l => hBControl k V _ (Sum.elim t t') (a j l) (ha j l) N
-  refine ⟨2 ^ n * ∏ j, ∏ l, idealNorm j l, fun F _ _ _ P w hP hP' hb hb' => ?_⟩
-  have hDistEq := (hL F).1 w
+  choose denoms3 hDenomSpec3 using fun j l => hRegularLift2 k V _ (Sum.elim t t') (a j l) (ha j l) N
+  refine ⟨2 ^ n * ∏ j, ∏ l, denoms3 j l, fun F _ _ _ P w hP hP' hb hb' => ?_⟩
+  have hLocalBound34 := (hL F).1 w
   have hreg : ∀ i, IsRegularAt2 P.pt (Sum.elim t t' i) := by
     rintro (i | i)
     · exact isRegularAt_of_affineCoordinates2 ht i hP
     · exact isRegularAt_of_affineCoordinates2 ht' i hP'
-  have hBounded3 : ∀ i, w.norm (P.value2 (Sum.elim t t' i)) ≤ w.bound N := by
+  have hNormLe50 : ∀ i, w.norm (P.value2 (Sum.elim t t' i)) ≤ w.bound N := by
     rintro (i | i)
     · exact hb i
     · exact hb' i
   have hRegularAtPt : ∀ l, IsRegularAt2 P.pt (h l) := fun l =>
     regular_of_mem_ideal_germs (generator_mem_ideal_germs hh hP l)
   set S := ⨆ l, w.norm (P.value2 (h l))
-  have hS0 : 0 ≤ S := Real.iSup_nonneg fun l => (hDistEq _ 0).2.2.1
+  have hS0 : 0 ≤ S := Real.iSup_nonneg fun l => (hLocalBound34 _ 0).2.2.1
   have hle : ∀ l, w.norm (P.value2 (h l)) ≤ S := fun l =>
     le_ciSup (Set.finite_range fun l => w.norm (P.value2 (h l))).bddAbove l
-  have hM1 := ((hL F).2.1 w (∏ j, ∏ l, idealNorm j l) 1).1
+  have hM1 := ((hL F).2.1 w (∏ j, ∏ l, denoms3 j l) 1).1
   refine Real.iSup_le (fun j => ?_) (mul_nonneg (zero_le_one.trans ((hL F).2.1 w _ 1).1) hS0)
-  rw [hsum j, value_sum5 P _ fun l => (localRing2 P.pt).mul_mem (haAux3 j l F P w hreg hBounded3).1 (hRegularAtPt l),
+  rw [hsum j, value_sum5 P _ fun l => (localRing2 P.pt).mul_mem (hDenomSpec3 j l F P w hreg hNormLe50).1 (hRegularAtPt l),
     ← bound_two_pow_mul hL, mul_assoc]
   have := norm_finset_sum_le_bound_two_pow hL w univ (fun l => P.value2 (a j l * h l))
     (mul_nonneg (zero_le_one.trans hM1) hS0) fun l _ => by
-      rw [P.value_mul7 (haAux3 j l F P w hreg hBounded3).1 (hRegularAtPt l), (hDistEq _ _).1]
-      refine mul_le_mul ((haAux3 j l F P w hreg hBounded3).2.trans (bound_le_bound_of_dvd5 hL w ?_)) (hle l)
-        (hDistEq _ 0).2.2.1 (zero_le_one.trans hM1)
-      exact (dvd_prod_of_mem (fun l => idealNorm j l) (mem_univ l)).trans
-        (dvd_prod_of_mem (fun j => ∏ l, idealNorm j l) (mem_univ j))
+      rw [P.value_mul7 (hDenomSpec3 j l F P w hreg hNormLe50).1 (hRegularAtPt l), (hLocalBound34 _ _).1]
+      refine mul_le_mul ((hDenomSpec3 j l F P w hreg hNormLe50).2.trans (bound_le_bound_of_dvd5 hL w ?_)) (hle l)
+        (hLocalBound34 _ 0).2.2.1 (zero_le_one.trans hM1)
+      exact (dvd_prod_of_mem (fun l => denoms3 j l) (mem_univ l)).trans
+        (dvd_prod_of_mem (fun j => ∏ l, denoms3 j l) (mem_univ j))
   simpa using this
 
 end finiteWeilFromAtlas
 
 open finiteWeilFromAtlas in
 theorem weil_function_exists_reduction : finiteWeilFromAtlas := by
-  intro hL hApprox hBControl hRepr2 k _ _ V Y
+  intro hL hApprox hRegularLift2 hRepr2 k _ _ V Y
   obtain ⟨q, s, 𝒜, hNonzero, -⟩ := hApprox k V Empty Empty.elim
   choose n₀ g hg₀ hgen using fun i => (hRepr2 k V Y).2 (𝒜.U i)
   clear hg₀
@@ -236,25 +236,25 @@ theorem weil_function_exists_reduction : finiteWeilFromAtlas := by
     fun x => ?_⟩
   obtain ⟨i₀, hx⟩ := 𝒜.covers x
   refine ⟨𝒜.U i₀, _, H i₀, s, 𝒜.t i₀, hx, hH i₀, 𝒜.embedCoordVars i₀, fun N => ?_⟩
-  choose M hM using fun i => generator_sup_bound_on_overlap hL hBControl affine_valuation_center valuative_center_unique
+  choose M hM using fun i => generator_sup_bound_on_overlap hL hRegularLift2 affine_valuation_center valuative_center_unique
     regular_fraction_on_affine (𝒜.embedCoordVars i₀) (𝒜.embedCoordVars i) (hNonzero i₀) (hNonzero i) (hH i₀) (hH i) N
-  choose M' hM' using fun i => generator_sup_bound_on_overlap hL hBControl affine_valuation_center valuative_center_unique
+  choose M' hM' using fun i => generator_sup_bound_on_overlap hL hRegularLift2 affine_valuation_center valuative_center_unique
     regular_fraction_on_affine (𝒜.embedCoordVars i) (𝒜.embedCoordVars i₀) (hNonzero i) (hNonzero i₀) (hH i) (hH i₀) N
-  refine ⟨∏ i, M i * M' i, fun F _ _ _ P w hP _ hBounded3 => ?_⟩
+  refine ⟨∏ i, M i * M' i, fun F _ _ _ P w hP _ hNormLe50 => ?_⟩
   obtain ⟨hc, hLocalSpec11⟩ := (hLocal3 F P w).choose_spec
   set c := (hLocal3 F P w).choose
   have hNormBound19 : ∀ j, w.norm (P.value2 (𝒜.t c j)) ≤ w.bound N :=
-    hLocalSpec11 i₀ hP _ ((hL F).2.1 w N 1).1 hBounded3
-  have hDistEq := (hL F).1 w
+    hLocalSpec11 i₀ hP _ ((hL F).2.1 w N 1).1 hNormLe50
+  have hLocalBound34 := (hL F).1 w
   have hdvd : ∀ {m : ℕ+}, m ∣ M c * M' c → w.bound m ≤ w.bound (∏ i, M i * M' i) := fun hm =>
     bound_le_bound_of_dvd5 hL w (hm.trans (dvd_prod_of_mem (fun i => M i * M' i) (mem_univ c)))
-  have h₁ := hM c F P w hP hc hBounded3 hNormBound19
-  have h₂ := hM' c F P w hc hP hNormBound19 hBounded3
-  refine abs_log_diff_le_of_mutual_bounds (Real.iSup_nonneg fun l => (hDistEq _ 0).2.2.1)
-    (Real.iSup_nonneg fun l => (hDistEq _ 0).2.2.1) ((hL F).2.1 w _ 1).1 ?_ ?_
+  have h₁ := hM c F P w hP hc hNormLe50 hNormBound19
+  have h₂ := hM' c F P w hc hP hNormBound19 hNormLe50
+  refine abs_log_diff_le_of_mutual_bounds (Real.iSup_nonneg fun l => (hLocalBound34 _ 0).2.2.1)
+    (Real.iSup_nonneg fun l => (hLocalBound34 _ 0).2.2.1) ((hL F).2.1 w _ 1).1 ?_ ?_
   · exact h₁.trans (mul_le_mul_of_nonneg_right (hdvd (dvd_mul_right _ _))
-      (Real.iSup_nonneg fun l => (hDistEq _ 0).2.2.1))
+      (Real.iSup_nonneg fun l => (hLocalBound34 _ 0).2.2.1))
   · exact h₂.trans (mul_le_mul_of_nonneg_right (hdvd (dvd_mul_left _ _))
-      (Real.iSup_nonneg fun l => (hDistEq _ 0).2.2.1))
+      (Real.iSup_nonneg fun l => (hLocalBound34 _ 0).2.2.1))
 
 end ArithmeticCore.Complete2.IdealSheafHeightBounds

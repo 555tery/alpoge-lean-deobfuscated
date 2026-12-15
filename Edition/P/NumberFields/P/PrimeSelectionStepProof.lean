@@ -9,7 +9,7 @@ import P.Arithmetic.P.PrimeSelectionByParameterRescaling
 import P.Arithmetic.R.RelationDegreeAndHouseBounds
 
 noncomputable section
-namespace ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
+namespace ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module
 open ArithmeticCore.HeightElimination (logHouse)
 open Fintype (card)
@@ -102,4 +102,4 @@ theorem prime_selection_step : primeSelectionStep := by
   exact ⟨p, hp, σ, hpM, lt_of_le_of_lt hKLe hkp, fun P hP =>
     hMeasureZero P (ArithmeticCore.UniformSelection.Core.null_mono_of_rescale p _ n hKLe hcpos _ _ γ _ s hP)⟩
 
-end ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
+end ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2

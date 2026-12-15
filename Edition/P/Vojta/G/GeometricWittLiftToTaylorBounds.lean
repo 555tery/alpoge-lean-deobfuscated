@@ -11,7 +11,8 @@ public import P.Vojta.P.PerturbedTowerFiltration
 
 noncomputable section
 namespace ArithmeticCore.V.Vojta.TransferCertificate
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V.AuxiliaryTower ArithmeticCore.V.WittConstruction
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V.AuxiliaryTower
+    ArithmeticCore.V.WittConstruction
   ArithmeticCore.V.Vojta.TransferCertificate.PerturbedTowerFiltration
 open ArithmeticCore.UniformSelection.Core (ImportedModel WittCoeffAgreement)
 
@@ -68,8 +69,10 @@ theorem taylor_bound_of_geometric_witt_lift : derivativeCoordStabilityStep := by
     rw [ev_truncated_witt_variables, map_monomial, map_one]
     exact Ideal.Quotient.eq_zero_iff_mem.2
       (Ideal.subset_span ⟨J', by push_cast at hJ'; exact hJ', rfl⟩)
-  obtain ⟨coefficients, v', hThetaAux, hv'⟩ := hRhoResult (WeightTruncatedRing p S s n t) (fun i => wittVectorToTruncatedRing p S s n t (T i))
-    (truncatedWittVariables2 p S s n t) (wittVectorToTruncatedRing p S s n t Θ) (fun f => wittVectorToTruncatedRing p S s n t (v f)) hSpecializedResult hHighWeight
+  obtain ⟨coefficients, v', hThetaAux, hv'⟩ := hRhoResult (WeightTruncatedRing p S s n t) (fun i =>
+      wittVectorToTruncatedRing p S s n t (T i))
+    (truncatedWittVariables2 p S s n t) (wittVectorToTruncatedRing p S s n t Θ) (fun f =>
+        wittVectorToTruncatedRing p S s n t (v f)) hSpecializedResult hHighWeight
   have hFEval := hF (WeightTruncatedRing p S s n t)
     ((fun i => wittVectorToTruncatedRing p S s n t (T i)) + truncatedWittVariables2 p S s n t) coefficients v'
     (fun b => Units.map (wittVectorToTruncatedRing p S s n t) (u b)) hThetaAux.1 hThetaAux.2.1 hThetaAux.2.2
@@ -84,7 +87,8 @@ theorem taylor_bound_of_geometric_witt_lift : derivativeCoordStabilityStep := by
           evalPerturbation ρ (fun f => wittVectorToTruncatedRing p S s n t (v f)) (truncatedWittVariables2 p S s n t))
           (fun b => Units.map (wittVectorToTruncatedRing p S s n t) (u b))).coeff 0 := by
       rw [auxiliary_structure_coeff_zero, auxiliary_structure_coeff_zero, hv'' _ 0 hn, hv'' _ 0 hn]
-    rw [e, auxiliary_structure_mul, auxiliary_structure_map_ringHom, WittVector.mul_coeff_zero, wittVectorToTruncatedRing, WittVector.map_coeff]
+    rw [e, auxiliary_structure_mul, auxiliary_structure_map_ringHom, WittVector.mul_coeff_zero,
+        wittVectorToTruncatedRing, WittVector.map_coeff]
   have hEvalMappedUnits : ev (PrimeCoordinates.PrimeFieldClosure p) _
       (κ.expTower 𝓜 v' (fun b => Units.map (wittVectorToTruncatedRing p S s n t) (u b))) R =
       ev (PrimeCoordinates.PrimeFieldClosure p) _ (fun i => wittVectorToTruncatedRing p S s n t (κ.expTower 𝓜 v u i) *
@@ -109,9 +113,11 @@ theorem taylor_bound_of_geometric_witt_lift : derivativeCoordStabilityStep := by
       funext fun f => trunc_tower_eval_perturbed 𝓜 κ v u ρ f
     have hUnitsMapEq : (fun b => Units.map
         (WittVector.map (p := p) (truncTowerEvalHom (K := PrimeCoordinates.PrimeFieldClosure p) (n := n) 𝓜 t κ v u).toRingHom :
-          WittVector p (CoordPolynomial (CoordPolynomial (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : Φ => n) fun _ : TowerConstants2 Φ s => n)
+          WittVector p (CoordPolynomial (CoordPolynomial (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ :
+              Φ => n) fun _ : TowerConstants2 Φ s => n)
             fun _ : Fin s => n) →* WittVector p (WeightTruncatedRing p S s n t))
-        ((1 : Bool → (WittVector p (CoordPolynomial (CoordPolynomial (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : Φ => n)
+        ((1 : Bool → (WittVector p (CoordPolynomial (CoordPolynomial (CoordPolynomial
+            (PrimeCoordinates.PrimeFieldClosure p) fun _ : Φ => n)
           fun _ : TowerConstants2 Φ s => n) fun _ : Fin s => n))ˣ) b)) = 1 := funext fun b => by simp
     have e1 : truncTowerEvalHom 𝓜 t κ v u ((κ.auxiliary_structure_of_components 𝓜 l E (perturbedUnits p n ρ) 1).coeff 0) =
         (WittVector.map (truncTowerEvalHom (K := PrimeCoordinates.PrimeFieldClosure p) (n := n) 𝓜 t κ v u).toRingHom
@@ -125,7 +131,8 @@ theorem taylor_bound_of_geometric_witt_lift : derivativeCoordStabilityStep := by
     rw [truncate_trunc_tower_eval, ← tower_map_ringHom 𝓜 κ
       (WittVector.map (truncTowerEvalHom (K := PrimeCoordinates.PrimeFieldClosure p) (n := n) 𝓜 t κ v u).toRingHom)
       (perturbedUnits p n ρ) 1, hw, hUnitsMapEq]
-  have hL : ev (PrimeCoordinates.PrimeFieldClosure p) _ ((fun i => wittVectorToTruncatedRing p S s n t (T i)) + truncatedWittVariables2 p S s n t) Q =
+  have hL : ev (PrimeCoordinates.PrimeFieldClosure p) _ ((fun i => wittVectorToTruncatedRing p S s n t (T i)) +
+      truncatedWittVariables2 p S s n t) Q =
       Ideal.Quotient.mk _ (ev (PrimeCoordinates.PrimeFieldClosure p) _ (CoordinateFamily.map C T + wittVariables p _ S) Q) := by
     have e : (fun i => wittVectorToTruncatedRing p S s n t (T i)) + truncatedWittVariables2 p S s n t =
         CoordinateFamily.map (Ideal.Quotient.mkₐ (PrimeCoordinates.PrimeFieldClosure p) (highWeightIdeal2 p S s n t) :
@@ -136,7 +143,8 @@ theorem taylor_bound_of_geometric_witt_lift : derivativeCoordStabilityStep := by
   have hJRel : (ev (PrimeCoordinates.PrimeFieldClosure p) _ (CoordinateFamily.map C T + wittVariables p _ S) Q).coeff J =
       ev (PrimeCoordinates.PrimeFieldClosure p) _ T (D p _ J Q) := by
     classical
-    rw [ev_add_taylor (CoordinateFamily.map C T) (wittVariables p _ S) Q (s := insert J (wittAdditionPullback p _ (PrimeCoordinates.PrimeFieldClosure p) Q).support)
+    rw [ev_add_taylor (CoordinateFamily.map C T) (wittVariables p _ S) Q (s :=
+        insert J (wittAdditionPullback p _ (PrimeCoordinates.PrimeFieldClosure p) Q).support)
       (Finset.subset_insert _ _), coeff_sum, Finset.sum_eq_single J]
     · rw [ev_witt_variables_eq_map2, map_monomial, map_one, ev_map_C, coeff_C_mul, coeff_monomial, ite_eq_left rfl,
         mul_one]
@@ -153,7 +161,8 @@ theorem taylor_bound_of_geometric_witt_lift : derivativeCoordStabilityStep := by
     congr 1
     rw [← hTruncEval]
     rfl
-  have hcoeff : ev (PrimeCoordinates.PrimeFieldClosure p) _ T (D p _ J Q) = (κ.auxiliary_structure_of_components 𝓜 l E v u).coeff 0 ^ p ^ (n - 1) *
+  have hcoeff : ev (PrimeCoordinates.PrimeFieldClosure p) _ T (D p _ J Q) =
+      (κ.auxiliary_structure_of_components 𝓜 l E v u).coeff 0 ^ p ^ (n - 1) *
       aevalTower (ev (PrimeCoordinates.PrimeFieldClosure p) _ v) (fun x => (κ.expTower 𝓜 v u x.1.1).coeff x.1.2)
         ((perturbedTransferPoly p 𝓜 κ n l E ρ R).coeff J) := by
     have := coeff_eq_of_quotient_eq_of_weight_le hQuotientEval hIndexJ

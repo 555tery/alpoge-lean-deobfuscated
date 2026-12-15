@@ -70,8 +70,8 @@ theorem aeval_base_mem_intermediateField {K : Type} [Field K] [Algebra S.k K] [A
   | add p q hp hq => rw [map_add]; exact add_mem hp hq
   | mul_X p i hp => rw [map_mul, aeval_X]; exact mul_mem hp (hWitness i)
 
-theorem exists_disjoint_sum_extension {g : ℕ} (Z : S.G.RationalPoint2 K₀) (pt0 : Fin (S.r + 1)) (ζ : Fin (S.r + 1) → K₀)
-    (T₀ : Finset (Fin (S.r + 1))) (hZc : S.ω.InChart2 pt0 ζ) (hDataZ : Z.Has2 ζ)
+theorem exists_disjoint_sum_extension {g : ℕ} (Z : S.G.RationalPoint2 K₀) (chartIndex4 : Fin (S.r + 1)) (ζ : Fin (S.r + 1) → K₀)
+    (T₀ : Finset (Fin (S.r + 1))) (hZc : S.ω.InChart2 chartIndex4 ζ) (hDataZ : Z.Has2 ζ)
     (hZInv : AlgebraicIndependent S.E fun t : T₀ => ζ t) (hSizeBound19 : ∀ l, AlgOfSize2 g (fun t : T₀ => ζ t) (ζ l))
     (hZNondeg : S.specialisations Z = Set.univ) (δ : S.G.RationalPoint2 L) (o : Fin (S.r + 1)) (b : Fin (S.r + 1) → L)
     (T : Finset (Fin (S.r + 1))) (hbc : S.ω.InChart2 o b) (hb : δ.Has2 b)
@@ -80,7 +80,7 @@ theorem exists_disjoint_sum_extension {g : ℕ} (Z : S.G.RationalPoint2 K₀) (p
       (_ : IsScalarTower S.k S.E Ω) (i₀ : K₀ →ₐ[S.E] Ω) (i₁ : L →ₐ[S.E] Ω) (indexedWittVariables : Fin (S.r + 1) → Ω)
       (t : Finset (Fin (S.r + 1))),
       (S.G.map S.homogeneous (i₀.restrictScalars S.k) Z + S.G.map S.homogeneous (i₁.restrictScalars S.k) δ).Has2 indexedWittVariables ∧
-      indexedWittVariables pt0 = 1 ∧ SpecializesPolynomialRelations S.E ζ indexedWittVariables ∧ SpecializesPolynomialRelations S.E indexedWittVariables ζ ∧ t ⊆ T₀ ∧ T.card ≤ t.card ∧
+      indexedWittVariables chartIndex4 = 1 ∧ SpecializesPolynomialRelations S.E ζ indexedWittVariables ∧ SpecializesPolynomialRelations S.E indexedWittVariables ζ ∧ t ⊆ T₀ ∧ T.card ≤ t.card ∧
       AlgebraicIndependent S.E (Sum.elim (fun s : T₀ => indexedWittVariables s) fun s : t => i₀ (ζ s)) ∧
       (∀ l, IsAlgebraic (IntermediateField.adjoin S.E
           (Set.range (Sum.elim (fun s : T₀ => indexedWittVariables s) fun s : t => i₀ (ζ s)))) (i₀ (ζ l)) ∧
@@ -114,11 +114,11 @@ theorem exists_disjoint_sum_extension {g : ℕ} (Z : S.G.RationalPoint2 K₀) (p
   have hxu : S.specialisations (Z' + δ') = Set.univ := Set.eq_univ_of_forall hSpecialises8
   have hXBound4 : (Z' + δ').Specialises2 S.E Z := specialises_of_witt_subst_family_eq_univ S hxu K₀ Z
   have hXPowLeZ : Z.Specialises2 S.E (Z' + δ') := specialises_of_witt_subst_family_eq_univ S hZNondeg _ _
-  have hx0 : (Z' + δ').1.rep pt0 ≠ 0 :=
+  have hx0 : (Z' + δ').1.rep chartIndex4 ≠ 0 :=
     hXBound4.ne_zero_of_ne_zero (RationalPoint2.has_rep _) hDataZ (by rw [hZc.2.1]; exact one_ne_zero)
-  set indexedWittVariables := ((Z' + δ').1.rep pt0)⁻¹ • (Z' + δ').1.rep with hRepDef
+  set indexedWittVariables := ((Z' + δ').1.rep chartIndex4)⁻¹ • (Z' + δ').1.rep with hRepDef
   have hxh : (Z' + δ').Has2 indexedWittVariables := (RationalPoint2.has_rep _).smul (inv_ne_zero hx0)
-  have hxo : indexedWittVariables pt0 = 1 := by simp [indexedWittVariables, hx0]
+  have hxo : indexedWittVariables chartIndex4 = 1 := by simp [indexedWittVariables, hx0]
   have hSpecializes5 : SpecializesPolynomialRelations S.E ζ indexedWittVariables := (RationalPoint2.specialises_iff_normalized_aeval hDataZ hxh hZc.2.1 hxo).1 hXPowLeZ
   have hZetaSpec9 : SpecializesPolynomialRelations S.E indexedWittVariables ζ := (RationalPoint2.specialises_iff_normalized_aeval hxh hDataZ hxo hZc.2.1).1 hXBound4
   have hyi := UsesStepsOfStabilizerClosure.algIndep_sum_of_productMap_inj i₀ i₁ hProductMapInj hZInv hbIntegrable

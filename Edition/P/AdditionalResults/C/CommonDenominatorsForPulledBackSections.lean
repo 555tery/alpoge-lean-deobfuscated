@@ -9,13 +9,13 @@ import P.AdditionalResults.A.AlgebraicDependenceOfQuasiPeriodicMaps
 
 namespace ThetaArithmetic.T
 
-open CategoryTheory AlgebraicGeometry Matrix AbelianVarietyArithmetic Transcendence.K flagWeightsSatisfy Filter Topology
+open CategoryTheory AlgebraicGeometry Matrix AbelianVarietyArithmetic Transcendence.K Torsion5 Filter Topology
 variable {g : ℕ} {I : Type} [Fintype I] {Λ : AddSubgroup (Fin g → ℂ)}
   {R : Set (Fin g → ℂ) → ((Fin g → ℂ) → I → ℂ) → Prop} {Ω H N : Matrix (Fin g) (Fin g) ℂ}
   {s : Matrix (Fin g) (Fin g) ℤ} {M : ComplexSubfield} {e : AlgNumbers →+* ℂ} {B : AbelianVariety3 M} {w : B.X ⟶ B.X}
   {j : V (Fin g) →+ Hypotheses.CoordinateFamily B (e.comp (algebraMap M AlgNumbers))} {σ : RingAut ℂ}
 section
-open Filter Topology Hypotheses flagWeightsSatisfy.HomogeneousSelfMap
+open Filter Topology Hypotheses Torsion5.EndoMap
 variable {i : M →+* ℂ} {U : B.X.left.Opens} {t : Fin g → Γ(B.X.left, U)} {u}
   (hu : Hypotheses.IsNormalizedExponential (σ := i) t u)
 include hu
@@ -26,9 +26,9 @@ theorem frequently_preimage_nonempty_open {O : B.X.left.Opens} (hO : (O : Set B.
   have op : IsOpen {z | ∀ᶠ w in 𝓝 z, ¬ ⊤ ≤ (u w).exists_morphism_of_point_map ⁻¹ᵁ O} := isOpen_setOfPred_eventually_nhds
   have cl : IsClosed {z | ∀ᶠ w in 𝓝 z, ¬ ⊤ ≤ (u w).exists_morphism_of_point_map ⁻¹ᵁ O} := by
     refine isClosed_of_closure_subset fun x hx => ?_
-    obtain ⟨W, hW, hWidthBound, -⟩ := exists_isAffineOpen_mem_and_subset (X := B.X.left) (U := ⊤)
+    obtain ⟨W, hW, hMem115, -⟩ := exists_isAffineOpen_mem_and_subset (X := B.X.left) (U := ⊤)
       (x := (u x).exists_morphism_of_point_map default) trivial
-    obtain ⟨ε, ε0, hε⟩ := Metric.isOpen_iff.1 (hu.holomorphic W 0).1 x (top_le_preimage_iff_default_mem.2 hWidthBound)
+    obtain ⟨ε, ε0, hε⟩ := Metric.isOpen_iff.1 (hu.holomorphic W 0).1 x (top_le_preimage_iff_default_mem.2 hMem115)
     obtain ⟨y, one_le_y, y2⟩ := mem_closure_iff.1 hx _ Metric.isOpen_ball (Metric.mem_ball_self ε0)
     refine Eventually.mono (Metric.ball_mem_nhds x ε0) fun v hWitness c => ?_
     obtain ⟨s, s1, s2⟩ := hW.exists_basicOpen_le ⟨_, top_le_preimage_iff_default_mem.1 c⟩ (top_le_preimage_iff_default_mem.1 (hε hWitness))
@@ -49,16 +49,16 @@ theorem exists_local_common_denominator (x : Fin g → ℂ) : ∃ (V : Set (Fin 
     DifferentiableOn ℂ b V ∧ DifferentiableOn ℂ p V ∧ (∀ z ∈ V, ∃ᶠ w in 𝓝 z, b w ≠ 0) ∧
     ∀ z ∈ V, b z ≠ 0 → ⊤ ≤ (u z).exists_morphism_of_point_map ⁻¹ᵁ U ∧ p z = b z • fun k => Hypotheses.ev (u z).exists_morphism_of_point_map U (t k) := by
   have : IsIntegral B.X.left := GeometricallyIntegral.isIntegral_of_subsingleton B.X.hom
-  obtain ⟨W, hW, hWidthBound, -⟩ := exists_isAffineOpen_mem_and_subset (X := B.X.left) (U := ⊤)
+  obtain ⟨W, hW, hMem115, -⟩ := exists_isAffineOpen_mem_and_subset (X := B.X.left) (U := ⊤)
     (x := (u x).exists_morphism_of_point_map default) trivial
-  obtain ⟨q, hFirstProduct, hSecondProduct⟩ := nonempty_preirreducible_inter W.2 U.2 ⟨_, hWidthBound⟩ ⟨_, top_le_preimage_iff_default_mem.1 hu.mem⟩
+  obtain ⟨q, hFirstProduct, hSecondProduct⟩ := nonempty_preirreducible_inter W.2 U.2 ⟨_, hMem115⟩ ⟨_, top_le_preimage_iff_default_mem.1 hu.mem⟩
   obtain ⟨s, s1, s2⟩ := hW.exists_basicOpen_le (V := U) ⟨q, hSecondProduct⟩ hFirstProduct
   have := hW.isLocalization_basicOpen s
   choose n p hp using fun k => IsLocalization.Away.surj s
     (B.X.left.presheaf.map (homOfLE s1).op (t k))
   have o := (hu.holomorphic W 0).1
   refine ⟨_, fun z => Hypotheses.ev (u z).exists_morphism_of_point_map W s ^ (∑ k, n k + 1), fun z k => Hypotheses.ev (u z).exists_morphism_of_point_map W (p k) *
-    Hypotheses.ev (u z).exists_morphism_of_point_map W s ^ (∑ k, n k + 1 - n k), o, top_le_preimage_iff_default_mem.2 hWidthBound, (hu.holomorphic W s).2.pow _,
+    Hypotheses.ev (u z).exists_morphism_of_point_map W s ^ (∑ k, n k + 1 - n k), o, top_le_preimage_iff_default_mem.2 hMem115, (hu.holomorphic W s).2.pow _,
     differentiableOn_pi.2 fun k => (hu.holomorphic W _).2.mul ((hu.holomorphic W s).2.pow _), fun z hz =>
       (frequently_preimage_nonempty_open hu ⟨q, s2⟩ z).mono fun w hw => pow_ne_zero _
         ((preimage_basic_open_iff_ev_ne_zero (fun a ha => B.X.left.basicOpen_le s (hw ha)) s).1 hw), fun z hz h0 => ?_⟩

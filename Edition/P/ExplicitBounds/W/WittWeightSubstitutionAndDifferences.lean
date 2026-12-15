@@ -91,7 +91,8 @@ theorem aeval_monomial_mem_weight_at_most (φ : CoordIndex dep → CoordPolynomi
     (hφ : ∀ v, φ v ∈ weightAtMost p depPrime K ω (c v.1.1 * coordWeight p v)) (a : WittMultiIndex dep) (x : K) :
     aeval φ (monomial a x) ∈ weightAtMost p depPrime K ω (indexWeight p c a) := by
   rw [aeval_monomial, index_weight_eq_support_sum, Finsupp.prod, algebraMap_eq]
-  have h := mul_mem_weightAtMost (mem_weight_at_most_of_exact_weight_of_le (const_mem_exact_weight_zero (p := p) ω x) le_rfl) (prod_mem_weight_at_most3 a.support
+  have h := mul_mem_weightAtMost (mem_weight_at_most_of_exact_weight_of_le (const_mem_exact_weight_zero (p :=
+      p) ω x) le_rfl) (prod_mem_weight_at_most3 a.support
     (fun v => φ v ^ a v) (fun v => (a v : ℝ) * (c v.1.1 * coordWeight p v)) fun v _ => pow_mem_weight_le (hφ v) (a v))
   rwa [zero_add] at h
 
@@ -215,22 +216,27 @@ theorem ternary_weights_nonneg {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (l : Fi
 section relation
 variable (p : ℕ) [Fact p.Prime] (n : ℕ) (F : MvPolynomial (Fin 2) ℤ)
 
-def embedBinaryInExtended : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n) →ₐ[PrimeCoordinates.PrimeFieldClosure p] CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (extendedDepth
+def embedBinaryInExtended : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
+    (constDepth n) →ₐ[PrimeCoordinates.PrimeFieldClosure p] CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
+    (extendedDepth
     n) :=
   rename (SevenSlotEmbedding.mapCoordIndex (dep := extendedDepth n) (depPrime := constDepth n)
       (fun i => some (Fin.castSucc i)) fun _ => rfl)
 
-def embedDifferenceInExtended : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin 2 => n) →ₐ[PrimeCoordinates.PrimeFieldClosure p] CoordPolynomial (PrimeCoordinates.PrimeFieldClosure
+def embedDifferenceInExtended : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin 2 =>
+    n) →ₐ[PrimeCoordinates.PrimeFieldClosure p] CoordPolynomial (PrimeCoordinates.PrimeFieldClosure
     p)
     (extendedDepth n) :=
   rename (SevenSlotEmbedding.mapCoordIndex (dep := extendedDepth n) (depPrime := fun _ : Fin 2 => n)
     (fun i => if i = 0 then some 2 else none) fun _ => rfl)
 
 def binaryWittDifference : WittVector p (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin 2 => n)) :=
-  wittVariables p (fun _ : Fin 2 => n) (PrimeCoordinates.PrimeFieldClosure p) 0 - wittVariables p (fun _ : Fin 2 => n) (PrimeCoordinates.PrimeFieldClosure p) 1
+  wittVariables p (fun _ : Fin 2 => n) (PrimeCoordinates.PrimeFieldClosure p) 0 - wittVariables p (fun _ : Fin 2 =>
+      n) (PrimeCoordinates.PrimeFieldClosure p) 1
 
 def extendedWittDifference : WittVector p (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (extendedDepth n)) :=
-  wittVariables p (extendedDepth n) (PrimeCoordinates.PrimeFieldClosure p) (some 2) - wittVariables p (extendedDepth n) (PrimeCoordinates.PrimeFieldClosure p) none
+  wittVariables p (extendedDepth n) (PrimeCoordinates.PrimeFieldClosure p) (some 2) - wittVariables p (extendedDepth n)
+      (PrimeCoordinates.PrimeFieldClosure p) none
 
 def embeddedWittForm : WittVector p (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : Fin 3 => n) :=
   WittVector.map (embedTwoIntoThree p n).toRingHom (wittEvalForm p n F)
@@ -241,14 +247,18 @@ def extraFactorCoord (v : CoordIndex (extendedDepth n)) : CoordPolynomial (Prime
 def specializeNoneToOne (v : CoordIndex (extendedDepth n)) : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : Fin 3 => n :=
   v.1.1.elim 1 fun l => X ⟨(l, v.1.2), v.2⟩
 
-def extendedSubstitutionCoord (v : CoordIndex (extendedDepth n)) : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : Fin 3 => n :=
-  ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Unit => n) (graphWittFamily p n F) (extraFactorCoord p n v) * specializeNoneToOne p n v
+def extendedSubstitutionCoord (v : CoordIndex (extendedDepth n)) : CoordPolynomial
+    (PrimeCoordinates.PrimeFieldClosure p) fun _ : Fin 3 => n :=
+  ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Unit => n) (graphWittFamily p n F) (extraFactorCoord p n v) *
+      specializeNoneToOne p n v
 
-def extendedSubstitution : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (extendedDepth n) →ₐ[PrimeCoordinates.PrimeFieldClosure p] CoordPolynomial
+def extendedSubstitution : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
+    (extendedDepth n) →ₐ[PrimeCoordinates.PrimeFieldClosure p] CoordPolynomial
     (PrimeCoordinates.PrimeFieldClosure p) fun _ : Fin 3 => n :=
   aeval (extendedSubstitutionCoord p n F)
 
-def differenceSubstitution : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin 2 => n) →ₐ[PrimeCoordinates.PrimeFieldClosure p] CoordPolynomial
+def differenceSubstitution : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin 2 =>
+    n) →ₐ[PrimeCoordinates.PrimeFieldClosure p] CoordPolynomial
     (PrimeCoordinates.PrimeFieldClosure p) fun _ : Fin 3 => n :=
   aeval fun v => if v.1.1 = 0 then X ⟨(2, v.1.2), v.2⟩ else (embeddedWittForm p n F).coeff v.1.2
 
@@ -269,7 +279,8 @@ theorem embed_binary_in_ternary_X (v : CoordIndex (constDepth n)) :
         (X ⟨(Fin.castSucc v.1.1, v.1.2), v.2⟩ : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : Fin 3 => n) :=
   rename_X _ _
 
-theorem extended_substitution_embed_binary (q : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n)) : extendedSubstitution p n F
+theorem extended_substitution_embed_binary (q : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
+    (constDepth n)) : extendedSubstitution p n F
     (embedBinaryInExtended p n q) = embedTwoIntoThree p n q := by
   have h : (extendedSubstitution p n F).comp (embedBinaryInExtended p n) = embedTwoIntoThree p n := by
     refine MvPolynomial.algHom_ext fun v => ?_
@@ -291,7 +302,8 @@ theorem witt_relation_eq_sub_embedded_form : graphWittFamily p n F () = wittVari
 
 theorem extended_substitution_difference_coeff {j : ℕ} (hj : j < n) :
     extendedSubstitution p n F ((extendedWittDifference p n).coeff j) = (embeddedWittForm p n F).coeff j := by
-  have hm : WittVector.map (extendedSubstitution p n F).toRingHom (wittVariables p (extendedDepth n) (PrimeCoordinates.PrimeFieldClosure p) (some
+  have hm : WittVector.map (extendedSubstitution p n F).toRingHom (wittVariables p (extendedDepth n)
+      (PrimeCoordinates.PrimeFieldClosure p) (some
       2)) =
       wittVariables p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) 2 := by
     ext1 i
@@ -310,7 +322,8 @@ theorem extended_substitution_difference_coeff {j : ℕ} (hj : j < n) :
       = (WittVector.map (extendedSubstitution p n F).toRingHom (extendedWittDifference p n)).coeff j :=
         (WittVector.map_coeff (extendedSubstitution p n F).toRingHom (extendedWittDifference p n) j).symm
     _ = (wittVariables p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) 2 -
-          WittVector.map (extendedSubstitution p n F).toRingHom (wittVariables p (extendedDepth n) (PrimeCoordinates.PrimeFieldClosure p) none)).coeff
+          WittVector.map (extendedSubstitution p n F).toRingHom (wittVariables p (extendedDepth n)
+              (PrimeCoordinates.PrimeFieldClosure p) none)).coeff
               j := by
         rw [extendedWittDifference, map_sub, hm]
     _ = (wittVariables p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) 2 - graphWittFamily p n F ()).coeff j :=
@@ -325,7 +338,8 @@ theorem witt_relation_coeff_exact_weight (hW : wittEvaluationExactWeight) {d : �
               ((d : ℝ) * (p : ℝ) ^ (j + 1) / (p : ℝ) ^ n) := by
   have hD := hW p (Fin 2) (fun _ => d) n d j (X 0 - X 1) (sub_vars_weighted_homogeneous d) hj
   rw [map_sub, aeval_X, aeval_X] at hD
-  have h0 : WittVector.map (differenceSubstitution p n F).toRingHom (wittVariables p (fun _ : Fin 2 => n) (PrimeCoordinates.PrimeFieldClosure p)
+  have h0 : WittVector.map (differenceSubstitution p n F).toRingHom (wittVariables p (fun _ : Fin 2 =>
+      n) (PrimeCoordinates.PrimeFieldClosure p)
       0) =
       wittVariables p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) 2 := by
     ext1 i
@@ -350,7 +364,8 @@ theorem witt_relation_coeff_exact_weight (hW : wittEvaluationExactWeight) {d : �
             WittVector.map (differenceSubstitution p n F).toRingHom
                 (wittVariables p (fun _ : Fin 2 => n) (PrimeCoordinates.PrimeFieldClosure p) 1)).coeff j :=
           (sub_coeff_eq_of_coeff_eq_below _ _ _ h1 hj).symm
-      _ = (WittVector.map (differenceSubstitution p n F).toRingHom (wittVariables p (fun _ : Fin 2 => n) (PrimeCoordinates.PrimeFieldClosure p) 0 -
+      _ = (WittVector.map (differenceSubstitution p n F).toRingHom (wittVariables p (fun _ : Fin 2 =>
+          n) (PrimeCoordinates.PrimeFieldClosure p) 0 -
             wittVariables p (fun _ : Fin 2 => n) (PrimeCoordinates.PrimeFieldClosure p) 1)).coeff j := by rw [map_sub, h0]
       _ = _ := WittVector.map_coeff _ _ _
   rw [hr, differenceSubstitution]

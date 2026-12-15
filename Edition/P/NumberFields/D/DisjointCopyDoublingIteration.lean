@@ -34,10 +34,10 @@ namespace DisjointCopySystem
 structure admissibleDefect (A : LocalExpansionData) (n : ℕ) where
   V : Type
   R : Type
-  instFintype2 : Fintype V
-  instDecEq : DecidableEq V
-  hNeTop : Fintype R
-  instFintype8 : DecidableEq R
+  fintypeV : Fintype V
+  decEqV : DecidableEq V
+  fintypeR : Fintype R
+  decEqR : DecidableEq R
   Z : V → IntegerObservable
   z : V → ℝ
   w : R → V → A.CoordPolynomial
@@ -46,7 +46,7 @@ structure admissibleDefect (A : LocalExpansionData) (n : ℕ) where
   e : ℝ
   c : ℕ
 
-attribute [local instance] admissibleDefect.instFintype2 admissibleDefect.instDecEq admissibleDefect.hNeTop admissibleDefect.instFintype8
+attribute [local instance] admissibleDefect.fintypeV admissibleDefect.decEqV admissibleDefect.fintypeR admissibleDefect.decEqR
 
 variable {A : LocalExpansionData} {n : ℕ}
 
@@ -70,10 +70,10 @@ theorem chosen_doubling_witness_spec {K : ValueContext A n} {s : admissibleDefec
 def next (K : ValueContext A n) (s : admissibleDefect A n) : admissibleDefect A n where
   V := s.V ⊕ s.V
   R := s.R ⊕ s.R
-  instFintype2 := inferInstance
-  instDecEq := inferInstance
-  hNeTop := inferInstance
-  instFintype8 := inferInstance
+  fintypeV := inferInstance
+  decEqV := inferInstance
+  fintypeR := inferInstance
+  decEqR := inferInstance
   Z := Sum.elim s.Z (representativeOrZero K s).2
   z := Sum.elim s.z s.z
   w := blockDiagWeights s.w s.w
@@ -109,8 +109,8 @@ theorem doubling_invariant_next {K : ValueContext A n} (hK : K.Admissible6) (hD 
     have h₂ := hK.hundred_mul_pow_le_pow_nat (i := 42) (j := 60) (by norm_num)
     have h₃ : 2 ^ (l + 1 + 1) = 2 * 2 ^ (l + 1) := by rw [pow_succ, mul_comm]
     linarith [I.left_independent_input_proof]
-  obtain ⟨g', Z', hBaseRelation, hrep, hEstimate2⟩ := hD K hK s.Z s.z s.w s.a s.y s.e 100 s.c I.hCoordFamily I.rep hc
-  obtain ⟨h₁, h₂, h₃⟩ := chosen_doubling_witness_spec ⟨(g', Z'), hBaseRelation, hrep, hEstimate2⟩
+  obtain ⟨g', Z', hBaseRelation, hrep, hZSpec⟩ := hD K hK s.Z s.z s.w s.a s.y s.e 100 s.c I.hCoordFamily I.rep hc
+  obtain ⟨h₁, h₂, h₃⟩ := chosen_doubling_witness_spec ⟨(g', Z'), hBaseRelation, hrep, hZSpec⟩
   refine ⟨h₁, ?_, ?_, h₂, ?_, ?_, ?_⟩
   · rintro (α | α) <;> exact I.size α
   · change Fintype.card (s.V ⊕ s.V) ≤ 2 ^ (l + 1) * N
@@ -136,10 +136,10 @@ theorem scaled_bounds_and_centered_norm_le {K : ValueContext A n} (hK : K.Admiss
     (I : DoublingInvariant K N g l s) :
     K.HasScaledBounds (K.Q ^ 43) s.y ∧ norm2 s.y.center2 ≤ √2 ^ l * g + 2 ^ l * (2 * K.invLogPow 60) := by
   have h₄ := two_pow_succ_le_four_mul_pow hK hl
-  have hIndepPair15 := hK.hundred_mul_pow_le_pow_nat (i := 42) (j := 43) (by norm_num)
-  have hPairBound4 := hK.hundred_mul_pow_le_pow_nat (i := 42) (j := 59) (by norm_num)
-  have hPairEstimate5 := hK.hundred_mul_pow_le_pow_nat (i := 57) (j := 60) (by norm_num)
-  have hCount2 := I.left_independent_input_proof
+  have hMomentLow := hK.hundred_mul_pow_le_pow_nat (i := 42) (j := 43) (by norm_num)
+  have hMomentMid := hK.hundred_mul_pow_le_pow_nat (i := 42) (j := 59) (by norm_num)
+  have hMomentHigh := hK.hundred_mul_pow_le_pow_nat (i := 57) (j := 60) (by norm_num)
+  have hIProp := I.left_independent_input_proof
   refine ⟨(hM K hK).mono s.c _ s.y I.rep.1 (by linarith), ?_⟩
   have hcard : Fintype.card s.V ≤ K.Q ^ 60 * 2 ^ K.r := by
     have h₁ : 2 ^ l ≤ 2 ^ K.j₀ := Nat.pow_le_pow_right (by norm_num) hl
@@ -148,15 +148,15 @@ theorem scaled_bounds_and_centered_norm_le {K : ValueContext A n} (hK : K.Admiss
       _ ≤ 2 * K.Q ^ 42 * (K.Q ^ 15 * 2 ^ K.r) := Nat.mul_le_mul_right _ hK.depth.2.1
       _ = 2 * K.Q ^ 57 * 2 ^ K.r := by ring
       _ ≤ K.Q ^ 60 * 2 ^ K.r := Nat.mul_le_mul_right _ (by linarith [Nat.zero_le (K.Q ^ 57)])
-  have hFrameCond := ((hB K hK).1 s.Z s.z 10 I.hCoordFamily I.size hcard (by norm_num)).1
-  have hNormBound := (hR K hK s.Z s.w s.a s.a s.y s.y s.e s.e 100 100 s.c s.c hFrameCond I.rep I.rep
+  have hBCard := ((hB K hK).1 s.Z s.z 10 I.hCoordFamily I.size hcard (by norm_num)).1
+  have hRSelf := (hR K hK s.Z s.w s.a s.a s.y s.y s.e s.e 100 100 s.c s.c hBCard I.rep I.rep
     (by norm_num) (by norm_num) (by linarith)).2.2.1
-  have preliminary_input_proof := hK.one_le_invLogPow (i := 60) le_rfl
+  have hKBound := hK.one_le_invLogPow (i := 60) le_rfl
   have h2 : (0 : ℝ) ≤ 2 ^ l := by positivity
-  have hmul := mul_le_mul_of_nonneg_left preliminary_input_proof h2
-  have hSumLe := I.err
-  rw [I.gram] at hNormBound
-  linarith [(abs_sub_le_iff.1 hNormBound).1]
+  have hmul := mul_le_mul_of_nonneg_left hKBound h2
+  have hErr := I.err
+  rw [I.gram] at hRSelf
+  linarith [(abs_sub_le_iff.1 hRSelf).1]
 
 end DisjointCopySystem
 
@@ -291,31 +291,31 @@ private theorem act_on_sub_inv_cancel {A : LocalExpansionData} (g : finiteRenami
   rw [← A.act2.mul g g⁻¹ Unit S, mul_inv_cancel, A.act2.one]
 
 theorem local_liouville_inequality_holds : localLiouvilleStatement := by
-  intro A C J c coordValue eL eg q Λ p g x x' S K slotDegree hS hK hp hIndexJ hc hx' hU hL hg
+  intro A C J c param eL eg q Λ p g x x' S K hSpec hS hK hp hIndexJ hc hx' hU hL hg
   have hm : AuxiliaryTheory.mass2 (A.M.Sub Unit) = 1 := A.mass2
-  have hSBasic : A.actOnSub g (A.actOnSub g⁻¹ S) = S := act_on_sub_inv_cancel g S
-  have hGenerated10 : A.Generated (A.actOnSub g⁻¹ S) := hS.act2 g⁻¹
-  have zilber_pink_of_orthogonal_to_both := (slotDegree.lines_mem_family q p S K hS hK).2
-  have hSup5 := hU (S ⊔ K) (Or.inl rfl)
-  have hInf2 := hU (S ⊓ K) (Or.inr rfl)
-  have lK2 := hL K
-  have hRestrict8 := hL (A.actOnSub g⁻¹ S)
-  have hSlotP := (slotDegree.inv q g p).1 _ hGenerated10
-  have hSlotLambda := (slotDegree.inv q g Λ).1 _ hGenerated10
-  rw [hSBasic] at hSlotP hSlotLambda
+  have hActInvCancel : A.actOnSub g (A.actOnSub g⁻¹ S) = S := act_on_sub_inv_cancel g S
+  have hSInvAct : A.Generated (A.actOnSub g⁻¹ S) := hS.act2 g⁻¹
+  have hSKProp := (hSpec.pairingNonneg q p S K hS hK).2
+  have hUSup := hU (S ⊔ K) (Or.inl rfl)
+  have hUInf := hU (S ⊓ K) (Or.inr rfl)
+  have hLK := hL K
+  have hLInvActS := hL (A.actOnSub g⁻¹ S)
+  have hInvP := (hSpec.inv q g p).1 _ hSInvAct
+  have hInvLambda := (hSpec.inv q g Λ).1 _ hSInvAct
+  rw [hActInvCancel] at hInvP hInvLambda
   have hgp : (A.bracket2 q).volume3 (g • p) = 0 := by rw [(A.height_smul_origin_fixed q g p).1]; exact hp
-  have t2 := (slotDegree.distBound2 q (g • p) p hgp hp).1 S
-  have hUpper20 := (abs_le.1 t2).2
+  have t2 := (hSpec.distBound2 q (g • p) p hgp hp).1 S
+  have hLeOfAbs := (abs_le.1 t2).2
   have e1 : ∀ T : A.M.Sub Unit, pairing2 (Filtration2.indicator2 T).center2 x.center2 = pairing2 (Filtration2.indicator2 T) x - val T * x.mean2 :=
       fun T => by
     rw [Filtration2.inner_truncation hm, Filtration2.degree_indicator]
-  have hGramCentered : pairing2 (Filtration2.indicator2 (A.actOnSub g⁻¹ S)).center2 x.center2 = pairing2 (Filtration2.indicator2 S) (g • x) - val S * x.mean2 := by
-    rw [← A.toEquivariantModel.inner_actOn g, modular_action_centered, modular_action_centered, modular_action_indicator, hSBasic, Filtration2.inner_truncation hm,
+  have hActEvalEq : pairing2 (Filtration2.indicator2 (A.actOnSub g⁻¹ S)).center2 x.center2 = pairing2 (Filtration2.indicator2 S) (g • x) - val S * x.mean2 := by
+    rw [← A.toEquivariantModel.inner_actOn g, modular_action_centered, modular_action_centered, modular_action_indicator, hActInvCancel, Filtration2.inner_truncation hm,
         Filtration2.degree_indicator,
       A.toEquivariantModel.degree_actOn]
     rfl
-  have hSupStep := Filtration2.gram_diff_le_of_inf_step_le (le_sup_right : K ≤ S ⊔ K) hc
-  have hInfStep := Filtration2.le_gram_diff_of_le_step (inf_le_left : S ⊓ K ≤ S) hx'
+  have hMonoSup := Filtration2.gram_diff_le_of_inf_step_le (le_sup_right : K ≤ S ⊔ K) hc
+  have hMonoInf := Filtration2.le_gram_diff_of_le_step (inf_le_left : S ⊓ K ≤ S) hx'
   have n1 := inner_sub_le_norm_mul_dist (Filtration2.indicator2 S) x' x
   have hInfInnerDist := inner_sub_le_norm_mul_dist (Filtration2.indicator2 (S ⊓ K)) x x'
   have hActionInnerDist := inner_sub_le_norm_mul_dist (Filtration2.indicator2 S) x (g • x)
@@ -333,7 +333,7 @@ theorem local_liouville_inequality_holds : localLiouvilleStatement := by
       (Filtration2.indicator2 K).center2 x.center2 -
       pairing2 (Filtration2.indicator2 (A.actOnSub g⁻¹ S)).center2 x.center2 ≤
                c * ValuedLattice.rel S K + (dist (g • x) x + 2 * dist x x') := by
-    rw [e1, e1, e1, hGramCentered, hrel]
+    rw [e1, e1, e1, hActEvalEq, hrel]
     linarith
   have hJB := mul_le_mul_of_nonneg_left hB hIndexJ
   linarith
@@ -366,48 +366,48 @@ private theorem threshold_le_combined_weight {A : LocalExpansionData} {n : ℕ} 
   exact (hz l.1).trans (le_add_of_nonneg_right hoff)
 
 theorem bounded_product_expansion_exists : BoundedProductExpansionReduction := by
-  intro initialInput hStepStage hBaseStage replicate2 A n ι _ _ K dep τ hDerivAux3 hKey6
-  obtain ⟨box_approx_restrict, -, -, -, -, -, -, exists_disjoint_box_family, box_approx_extend_shifted_family, -⟩ := ArithmeticCore.E.witt_coordinate_laws
-  have additionLawsExistIff := initialInput K dep τ hDerivAux3.num hKey6
-  obtain ⟨hInj2, I₁, -, hYAux4⟩ := exists_disjoint_box_family (∅ : Finset CoordSlot) (K.shiftedHeight (budget K dep ∘ Sum.inl))
-  obtain ⟨hZeroSum, I₂, hdisj, hFinrank⟩ := exists_disjoint_box_family I₁ (K.shiftedHeight (budget K dep ∘ Sum.inr))
-  have hGeodesic := box_approx_extend_shifted_family hInj2 (K.shiftedHeight (budget K dep ∘ Sum.inl)) 0 0 hZeroSum (fun _ _ => 0)
-    (K.shiftedHeight (budget K dep ∘ Sum.inr)) (fun _ => 0) I₁ I₂ hFinrank hdisj (by intro b x y h; rfl) hYAux4.1
-    (isGeodesicProfile_of_hasEntropyCost hYAux4) (fun _ => le_rfl) (by simp [AuxiliaryTheory.PrimeCoordinates.prob])
-  set Z : LayeredIndex K dep × K.C → IntegerObservable := Sum.elim hInj2 hZeroSum ∘ Equiv.sumProdDistrib _ _ _ with hDataZ
+  intro initialInput hStepStage hBaseStage replicate A n ι _ _ K dep τ hDerivAux hKey
+  obtain ⟨hEmbedBound, -, -, -, -, -, -, hDisjointBoxes, hBoxCombine, -⟩ := ArithmeticCore.E.witt_coordinate_laws
+  have hInitial := initialInput K dep τ hDerivAux.num hKey
+  obtain ⟨firstBox, I₁, -, hFirstBox⟩ := hDisjointBoxes (∅ : Finset CoordSlot) (K.shiftedHeight (budget K dep ∘ Sum.inl))
+  obtain ⟨secondBox, I₂, hdisj, hSecondBox⟩ := hDisjointBoxes I₁ (K.shiftedHeight (budget K dep ∘ Sum.inr))
+  have hCombined := hBoxCombine firstBox (K.shiftedHeight (budget K dep ∘ Sum.inl)) 0 0 secondBox (fun _ _ => 0)
+    (K.shiftedHeight (budget K dep ∘ Sum.inr)) (fun _ => 0) I₁ I₂ hSecondBox hdisj (by intro b x y h; rfl) hFirstBox.1
+    (isGeodesicProfile_of_hasEntropyCost hFirstBox) (fun _ => le_rfl) (by simp [AuxiliaryTheory.PrimeCoordinates.prob])
+  set Z : LayeredIndex K dep × K.C → IntegerObservable := Sum.elim firstBox secondBox ∘ Equiv.sumProdDistrib _ _ _ with hDataZ
   have hBaseRelation : JointLawApproximation Z (K.shiftedHeight (budget K dep)) 0 := by
-    have := box_approx_restrict _ _ _ hGeodesic (Equiv.sumProdDistrib (ChainLayerIndex K dep) (IsPlaneNorm dep) K.C).toEmbedding
+    have := hEmbedBound _ _ _ hCombined (Equiv.sumProdDistrib (ChainLayerIndex K dep) (IsPlaneNorm dep) K.C).toEmbedding
     convert this using 1
     · funext l ω
       rcases l with ⟨x | x, c⟩ <;> simp [hDataZ]
     · funext l
       rcases l with ⟨x | x, c⟩ <;> rfl
     · simp
-  have hLeftGeodesic : JointLawApproximation (Z ∘ Prod.map Sum.inl id) (K.shiftedHeight (budget K dep ∘ Sum.inl)) 0 :=
-    box_approx_restrict _ _ _ hBaseRelation ⟨Prod.map Sum.inl id, Sum.inl_injective.prodMap Function.injective_id⟩
-  have hGeodesicFlip : JointLawApproximation (Z ∘ Prod.map (base_proof K dep τ) id) (K.shiftedHeight (budget K dep ∘ base_proof K dep τ)) 0 :=
-    box_approx_restrict _ _ _ hBaseRelation ⟨Prod.map (base_proof K dep τ) id, additionLawsExistIff.three_injective.prodMap Function.injective_id⟩
-  obtain ⟨y₀, -, hy₀, -⟩ := hStepStage K hDerivAux3 (Z ∘ Prod.map Sum.inl id) (budget K dep ∘ Sum.inl) (activeLayerWeight K dep τ)
-    hLeftGeodesic (fun x => (additionLawsExistIff.size (.inl x)).1) additionLawsExistIff.card.2.1 additionLawsExistIff.sum.1
-  obtain ⟨yp, hSubseq, hyp, -⟩ := hStepStage K hDerivAux3 Z (budget K dep) (action2 K dep τ) hBaseRelation
-    (fun x => (additionLawsExistIff.size x).1) additionLawsExistIff.card.1 additionLawsExistIff.sum.2.1
-  have hSize20 : ∀ α : IsPlaneNorm dep, K.Size2 (IndexIntegrality.int α) ((budget K dep ∘ base_proof K dep τ) α) := fun α => by
-    rw [← additionLawsExistIff.kind.2 α]
-    exact (additionLawsExistIff.size _).1
-  choose Θ hΘ using fun ω => hStepStage K hDerivAux3 (Z ∘ Prod.map (base_proof K dep τ) id) (budget K dep ∘ base_proof K dep τ)
-    (exceptionRateNNReal K dep τ ω) hGeodesicFlip hSize20 additionLawsExistIff.card.2.2 (additionLawsExistIff.sum.2.2 ω)
+  have hGeodesicLeft : JointLawApproximation (Z ∘ Prod.map Sum.inl id) (K.shiftedHeight (budget K dep ∘ Sum.inl)) 0 :=
+    hEmbedBound _ _ _ hBaseRelation ⟨Prod.map Sum.inl id, Sum.inl_injective.prodMap Function.injective_id⟩
+  have hGeodesicTau : JointLawApproximation (Z ∘ Prod.map (base_proof K dep τ) id) (K.shiftedHeight (budget K dep ∘ base_proof K dep τ)) 0 :=
+    hEmbedBound _ _ _ hBaseRelation ⟨Prod.map (base_proof K dep τ) id, hInitial.injective8.prodMap Function.injective_id⟩
+  obtain ⟨y₀, -, hy₀, -⟩ := hStepStage K hDerivAux (Z ∘ Prod.map Sum.inl id) (budget K dep ∘ Sum.inl) (activeLayerWeight K dep τ)
+    hGeodesicLeft (fun x => (hInitial.size (.inl x)).1) hInitial.card.2.1 hInitial.sum.1
+  obtain ⟨yp, hYpSpec, hyp, -⟩ := hStepStage K hDerivAux Z (budget K dep) (action2 K dep τ) hBaseRelation
+    (fun x => (hInitial.size x).1) hInitial.card.1 hInitial.sum.2.1
+  have hIntAtom : ∀ α : IsPlaneNorm dep, K.Size2 (IndexIntegrality.int α) ((budget K dep ∘ base_proof K dep τ) α) := fun α => by
+    rw [← hInitial.kind.2 α]
+    exact (hInitial.size _).1
+  choose Θ hΘ using fun ω => hStepStage K hDerivAux (Z ∘ Prod.map (base_proof K dep τ) id) (budget K dep ∘ base_proof K dep τ)
+    (exceptionRateNNReal K dep τ ω) hGeodesicTau hIntAtom hInitial.card.2.2 (hInitial.sum.2.2 ω)
   have ha0 : ∀ x : LayeredIndex K dep × Fin n, x.1 ∉ Set.range Sum.inl → initialWeight2 K dep τ x = 0 := by
     rintro ⟨x | x, j⟩ h
     · exact absurd ⟨x, rfl⟩ h
     · rfl
-  have hInit : K.WittRepresentable Z (K.importedIteratedJumpAckermannBound _) (initialWeight2 K dep τ) y₀ (K.invLogPow 60) 100 1 :=
-    hBaseStage K hDerivAux3.num Sum.inl Z _ _ _ _ _ _ hBaseRelation.1 Sum.inl_injective (fun _ => rfl)
+  have hZBound : K.WittRepresentable Z (K.importedIteratedJumpAckermannBound _) (initialWeight2 K dep τ) y₀ (K.invLogPow 60) 100 1 :=
+    hBaseStage K hDerivAux.num Sum.inl Z _ _ _ _ _ _ hBaseRelation.1 Sum.inl_injective (fun _ => rfl)
       (fun _ _ => rfl) ha0 hy₀
   have hcard : Fintype.card (LayeredIndex K dep × K.C) ≤ K.Q ^ 15 * 2 ^ K.r := by
     rw [Fintype.card_prod, Fintype.card_finset, Fintype.card_fin]
-    exact Nat.mul_le_mul_right _ additionLawsExistIff.card.1
-  obtain ⟨U, h, hU⟩ := replicate2 K hDerivAux3.num Z (K.shiftedHeight (budget K dep)) (K.importedIteratedJumpAckermannBound _) (initialWeight2 K dep τ) y₀ hBaseRelation
-    (threshold_le_combined_weight hDerivAux3.num fun x => (additionLawsExistIff.size x).2) hcard hInit
+    exact Nat.mul_le_mul_right _ hInitial.card.1
+  obtain ⟨U, h, hU⟩ := replicate K hDerivAux.num Z (K.shiftedHeight (budget K dep)) (K.importedIteratedJumpAckermannBound _) (initialWeight2 K dep τ) y₀ hBaseRelation
+    (threshold_le_combined_weight hDerivAux.num fun x => (hInitial.size x).2) hcard hZBound
   exact ⟨{
     I := I₁
     I' := I₂
@@ -418,17 +418,17 @@ theorem bounded_product_expansion_exists : BoundedProductExpansionReduction := b
     U := U
     h := h
     hDisjoint7 := hdisj
-    split2 := fun x c => hYAux4.1 (x, c)
-    compat3 := fun x c => hFinrank.1 (x, c)
+    split2 := fun x c => hFirstBox.1 (x, c)
+    compat3 := fun x c => hSecondBox.1 (x, c)
     hCoordFamily := hBaseRelation
-    geodesicProfile := hGeodesicFlip
+    hFrameFixed2 := hGeodesicTau
     hInitial2 := hy₀
-    initial2 := hInit
-    valid4 := ⟨hSubseq, hyp⟩
+    initial2 := hZBound
+    hYp := ⟨hYpSpec, hyp⟩
     nonneg3 := fun ω => (hΘ ω).2.1
-    extend4 := fun ω => hBaseStage K hDerivAux3.num (base_proof K dep τ) Z _ _ _ _ _ _ hBaseRelation.1 additionLawsExistIff.three_injective
-      additionLawsExistIff.kind.2 (additionLawsExistIff.extendSpec ω).1 (additionLawsExistIff.extendSpec ω).2 (hΘ ω).2.1
-    replicate2 := hU }⟩
+    extend4 := fun ω => hBaseStage K hDerivAux.num (base_proof K dep τ) Z _ _ _ _ _ _ hBaseRelation.1 hInitial.injective8
+      hInitial.kind.2 (hInitial.weightSpec3 ω).1 (hInitial.weightSpec3 ω).2 (hΘ ω).2.1
+    replicate := hU }⟩
 
 end ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
 

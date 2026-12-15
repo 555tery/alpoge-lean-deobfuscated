@@ -25,7 +25,7 @@ theorem card_active_top_le_sum {σ B : Type} [Fintype σ] [Fintype B] {top : B �
 
 theorem most_primes_witt_reduction_close (primeDensityFilter : ForMostGoodPrimesLawsHold) (house : LogNormAndHouseBounds) {A : LocalExpansionData} {n : ℕ} {L : LiftParameters A n} (hN : L.ParameterConditions) {K k : ℕ}
     (un : CutParameters L K k) {N : Fin (K + 2) → ℤ} {u : Fin (K + 2) → A.M.F} (C : A.SaturatedFiltration (K + 2) L.ρ (K + 2) N u) {s : A.CoordPolynomial}
-    {q m : ℕ} (hq : 0 < q) (hEvalQ2 : Real.log q ≤ L.x) (hu : ∑ v, A.D (u v) ≤ k * L.top) (hs : logHouse s ≤ 2 * L.J)
+    {q m : ℕ} (hq : 0 < q) (hLogLe45 : Real.log q ≤ L.x) (hu : ∑ v, A.D (u v) ≤ k * L.top) (hs : logHouse s ≤ 2 * L.J)
     (ne : ∀ v, s ≠ N v * (q ^ m : ℕ)) (le : ∀ v, |((N v * (q ^ m : ℕ) : ℤ) : ℝ)| ≤ Real.exp (2 * L.J)) :
     L.S.ForMostGoodPrimes L.μ₁ fun P => ∃ t : ResidueClosureWittVectors P.1, IsUnit ((q ^ m : ℕ) : ResidueClosureWittVectors P.1) ∧ (q ^ m : ℕ) * t = P.2 s ∧
       (∀ v, IsUnit (t - (N v : ResidueClosureWittVectors P.1))) ∧ dist (A.restrictValue P (vectorJet C s (q ^ m)))
@@ -43,10 +43,10 @@ theorem most_primes_witt_reduction_close (primeDensityFilter : ForMostGoodPrimes
       linarith))
   have prime := M.unit (q : A.CoordPolynomial) L.J (by exact_mod_cast hq.ne') ((house _ 0).2.1.trans (by
     have := int q L.J (by linarith) (by
-      simpa using (Real.log_le_iff_le_exp (by exact_mod_cast hq)).1 (hEvalQ2.trans un.range.2.2.2.2))
+      simpa using (Real.log_le_iff_le_exp (by exact_mod_cast hq)).1 (hLogLe45.trans un.range.2.2.2.2))
     rwa [Int.cast_natCast] at this))
-  refine M.mono (M.and (M.of_bound2 below ⟨sum.1, fun 𝒮 => (sum.2 𝒮).trans (mul_le_mul_of_nonneg_left
-    ((add_le_add hu le_rfl).trans un.height.2.2.2.2.2.1) (by positivity))⟩ L.S.etaPos) (M.and units prime))
+  refine M.mono (M.and (M.bound_of_rel below ⟨sum.1, fun 𝒮 => (sum.2 𝒮).trans (mul_le_mul_of_nonneg_left
+    ((add_le_add hu le_rfl).trans un.height.2.2.2.2.2.1) (by positivity))⟩ L.S.inv_sq_pos) (M.and units prime))
     (by rw [Finset.card_fin]; exact un.levelBounds3.1) fun P hP ⟨small, nodes, hq'⟩ => ?_
   rw [map_natCast] at hq'
   have unit : IsUnit ((q ^ m : ℕ) : ResidueClosureWittVectors P.1) := by rw [Nat.cast_pow]; exact hq'.pow m
@@ -64,7 +64,7 @@ open CutParameterBounds
 set_option maxHeartbeats 600000 in
 theorem long_chain_step : longChainStep := by
   intro primeDensityFilter house point move hBoxOfIntervalBounds metric gram hCellsFromWires finish order hPlaneHeight full aux hAuxInput A n L hN 𝒜 σ _ _ _ _ B _ z w o top
-    bot s Y D c width_params_exist hLocalNames exists_uniform_gram_eq hs hY off lift Z hCoordFamily
+    bot s Y D c width_params_exist hInjective29 exists_uniform_gram_eq hs hY off lift Z hCoordFamily
   obtain ⟨y, ⟨fin, hyCond, hD⟩, rep⟩ := lift Z hCoordFamily
   obtain ⟨K, k, un⟩ : ∃ K k, CutParameters L K k := ⟨_, _, parameter_estimates2 hN⟩
   have M := primeDensityFilter L.S
@@ -72,19 +72,19 @@ theorem long_chain_step : longChainStep := by
   obtain ⟨h0, hHeightAux, hT, below, errs, -, hHeightEstimate, hHeightBound⟩ := un.height
   obtain ⟨-, hSpaceCond, hSpaceAux, space⟩ := un.levelBounds3
   obtain ⟨hRangeCond, hRangeAux, hUPowLeExp, x1, hRangeUpper⟩ := un.range
-  have sep : SeparatedByPoints top bot := ⟨fun β β' h => Sum.inl_injective (hLocalNames.1 (a₁ := .inl β) (a₂ := .inl β') h),
-    fun β β' h => Sum.inl_ne_inr (hLocalNames.1 (a₁ := .inl β) (a₂ := .inr β') h)⟩
+  have sep : SeparatedByPoints top bot := ⟨fun β β' h => Sum.inl_injective (hInjective29.1 (a₁ := .inl β) (a₂ := .inl β') h),
+    fun β β' h => Sum.inl_ne_inr (hInjective29.1 (a₁ := .inl β) (a₂ := .inr β') h)⟩
   have hCAddTenLeU : (c : ℝ) + 10 ≤ L.U := by exact_mod_cast width_params_exist.left_independent_input_proof
   have hSumLeU : ∑ α, o α ≤ L.U := le_of_add_le_left width_params_exist.sum
   have card : Fintype.card 𝒜 ≤ L.N := le_of_add_le_left width_params_exist.card
-  have hNCond := hN.hProb2.1
+  have hNCond := hN.piBound2.1
   have hUnitCond := un.hPointwiseEstimate4.1
   have hMuOneNonneg : 0 ≤ L.μ₁ := by linarith
   have hEpsSumLe : c * L.ε + 10 * L.ε ≤ L.U * L.ε := (add_mul _ _ _).symm.trans_le (mul_le_mul_of_nonneg_right hCAddTenLeU (by linarith))
   have hMuOneSumLe : c * L.μ₁ + 10 * L.μ₁ ≤ L.U * L.μ₁ := (add_mul _ _ _).symm.trans_le (mul_le_mul_of_nonneg_right hCAddTenLeU hMuOneNonneg)
   have hBoxForLargeP : ∀ p, L.π ≤ p → L.S.StructuralData Z p := fun p hp P hP => ((hBoxOfIntervalBounds Z _ L.x hCoordFamily).1 L.S width_params_exist.hundred_le_lam P hP).imp fun E h =>
     ⟨h.1, h.2.trans (((mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (Nat.cast_le.2 card) zero_le_two)
-      (Real.exp_pos _).le).trans un.hProb2).trans hp)⟩
+      (Real.exp_pos _).le).trans un.piBound2).trans hp)⟩
   have frames : ∀ P ∈ L.S.W, IsFrameAtPrime P w → ∀ t, IsFrameAtPrime P (addRowsWithCoefficients top bot (fun _ => t) w) := fun P hP f t =>
     let ⟨E, hE⟩ := hBoxForLargeP _ le_rfl P hP
     ((point L.S P w E hP f hE.1).shearMatrix top bot _ sep).1
@@ -94,7 +94,7 @@ theorem long_chain_step : longChainStep := by
       ⟨frames P hP h.1 s, fun E hE => ?_⟩⟩
     rw [((point L.S P w E hP h.1 hE.1).shearMatrix top bot _ sep).2 _ fun β => .inr fun l => by rw [levels, levels, none, none]]
     exact (h.2 E hE).trans (by push_cast; linarith)
-  have hKappaNonneg2 := L.S.hKappaNonneg
+  have hKappaNonneg2 := L.S.kappa_nonneg3
   have hCastSumLeU : ((∑ α, o α : ℕ) : ℝ) ≤ L.U := Nat.cast_le.2 hSumLeU
   have hMulKappaLeSq : activeTopCount top o * L.S.κ ≤ hRelation3 L.S (orderIndicator o) 0 ^ 2 :=
     sq ▸ mul_le_mul_of_nonneg_right (Nat.cast_le.2 (card_active_top_le_sum sep.1 o)) hKappaNonneg2
@@ -126,7 +126,7 @@ theorem long_chain_step : longChainStep := by
     rw [← Int.cast_abs, abs_neg, abs_of_nonneg (by omega)]
     exact_mod_cast h
   have hCastUPowLeExp : ((L.U ^ 13 : ℕ) : ℝ) ≤ Real.exp L.x := by exact_mod_cast hUPowLeExp
-  obtain ⟨C₀, hC₀⟩ := full L hN Z w o top bot y (fun v => g (-((v : ℕ) + 1))) c _ width_params_exist.order hSumLeU hLocalNames obj
+  obtain ⟨C₀, hC₀⟩ := full L hN Z w o top bot y (fun v => g (-((v : ℕ) + 1))) c _ width_params_exist.order hSumLeU hInjective29 obj
     (M.mono rep le_rfl fun P hP h => ⟨h.1, fun v => label P hP h _
       ((node v.2).trans (hCastUPowLeExp.trans (Real.exp_le_exp.2 (by linarith))))⟩)
   obtain ⟨hShiftCond, hShiftAux⟩ := hC₀ s (by linarith) fun v hv => off _ (by exact_mod_cast node hv)
@@ -142,7 +142,7 @@ theorem long_chain_step : longChainStep := by
   have sne : s ≠ 0 := by simpa using off 0 (by positivity)
   obtain ⟨q, hqCond, qx, hqAux, twist⟩ := aux L hN Z z w o top bot y y' g (fun v : Fin (K + 2) => -((v : ℕ) + 1)) s Y c hCoordFamily
     ⟨width_params_exist.card, width_params_exist.hundred_le_lam, width_params_exist.order, width_params_exist.sum, le_trans (by simp) width_params_exist.ht, le_of_add_le_right width_params_exist.left_independent_input_proof⟩
-    (le_of_add_le_left width_params_exist.left_independent_input_proof) hLocalNames obj rep hgSpec hY (by simpa using un.weight.2.2.1) (fun v =>
+    (le_of_add_le_left width_params_exist.left_independent_input_proof) hInjective29 obj rep hgSpec hY (by simpa using un.weight.2.2.1) (fun v =>
       ⟨neg_dvd.2 (by exact_mod_cast Nat.dvd_factorial (Nat.succ_pos v) (le_trans v.2 un.weight.2.2.1)), by
         refine (mul_le_mul ((node (v.2.trans_le un.weight.2.2.1)).trans hCastUPowLeExp) hUPowLeExp (by positivity) (Real.exp_pos _).le).trans ?_
         rw [← Real.exp_add, Real.exp_le_exp]
@@ -170,7 +170,7 @@ theorem long_chain_step : longChainStep := by
     exact hNodeMulPowLeExp v
   choose p gradedPiece close using exists_graded_approx_scaled_filtration fin hyCond un.weight.2.2.2 (K := K)
   obtain ⟨G, hG⟩ : ∃ G : Fin (K + 2) → finiteRenamingGroup, G = fun v => g (N v * ((q : ℕ) ^ m : ℕ)) := ⟨_, rfl⟩
-  obtain ⟨C⟩ := L.S.additionLawsExistIff.saturated_of_lift_base.of_dense (K + 2) L.ρ (K + 2) N (fun v => G v • p v)
+  obtain ⟨C⟩ := L.S.additionLawsExistIff.saturated_of_lift_base.exists_of_lt_card (K + 2) L.ρ (K + 2) N (fun v => G v • p v)
     (fun v v' h => Fin.ext (by rw [hNDef] at h; simp only at h; omega)) (fun v => by rw [hNDef]; exact_mod_cast node v.2) (by omega)
     fun v => ⟨(gradedPiece v).1.modularAction _, FiltrationApproximation.isIntegerStep_modularAction (gradedPiece v).2.1 _⟩
   have hSumDLe : ∑ v, A.D (G v • p v) ≤ k * A.D y := by
@@ -202,18 +202,18 @@ theorem long_chain_step : longChainStep := by
       ((k : ℝ≥0) * (c * L.ε + L.ε / 2)) (90 * L.π) (c * L.μ₁ + L.μ₁) :=
     M.mono good le_rfl fun P hP ⟨h, t, unit, ht, nodes, hx⟩ => ⟨frames P hP h.1 s, fun E hE => by
       obtain ⟨inj, l₁, l₂⟩ := hLabelTransfer P hP h E hE
-      have := dist_le_of_exact_fiber_bound l₁ l₂ hx inj (((hPlaneHeight L.S P w E top bot o hP h.1 hE.1 hLocalNames width_params_exist.order).fibre K _ N exists_rounded_average s t
+      have := dist_le_of_exact_fiber_bound l₁ l₂ hx inj (((hPlaneHeight L.S P w E top bot o hP h.1 hE.1 hInjective29 width_params_exist.order).fibre K _ N exists_rounded_average s t
         unit ht inj nodes (if_pos (by simp)) (if_pos (by simp)) fun v => by unfold exists_rounded_average; split_ifs <;> norm_num).trans
         (Real.sqrt_le_sqrt (mul_le_mul_of_nonneg_left (hMulKappaLeSq.trans hSqLeUMulKappa) zero_le_two)))
       rw [hWeightsSumEqK, ← hWeightSum] at this
       rw [IntervalDimensionModel.point2, (L.S.cont P hP).spanningFamily.smul E _ k _ hE.1 (frames P hP h.1 s), NNReal.coe_natCast]
       exact this.trans (by linarith [un.hPointwiseEstimate4.2.2])⟩
-  obtain ⟨P, hP, ⟨⟨h, t, unit, ht, nodes, hx⟩, h'⟩, us⟩ := M.of_dense (M.and (M.and good hFinishSpec)
+  obtain ⟨P, hP, ⟨⟨h, t, unit, ht, nodes, hx⟩, h'⟩, us⟩ := M.exists_of_lt_card (M.and (M.and good hFinishSpec)
     (M.unit s (2 * L.J) sne ((house s 0).2.1.trans (by linarith)))) (by linarith)
   obtain ⟨E, hE⟩ := hBoxForLargeP (90 * L.π) (by linarith) P hP
   have hRelaxedE : ModApprox ((P.1 : ℕ) ^ n) Z E (100 * L.π) := ⟨hE.1, hE.2.trans (by linarith)⟩
   obtain ⟨inj, l₁, l₂⟩ := hLabelTransfer P hP h E hE
-  have additionLawsExistIff := hPlaneHeight L.S P w E top bot o hP h.1 hE.1 hLocalNames width_params_exist.order
+  have additionLawsExistIff := hPlaneHeight L.S P w E top bot o hP h.1 hE.1 hInjective29 width_params_exist.order
   have hr := fun t => ((point L.S P _ E hP (frames P hP h.1 t) hE.1).metric (orderIndicator o) (orderIndicator o)).2
   have hm : AuxiliaryTheory.mass2 (A.M.Sub Unit) = 1 := A.mass2
   have hNormSmul : ∀ (a : finiteRenamingGroup) (x : A.M.F), norm2 (a • x) = norm2 x := fun a x =>

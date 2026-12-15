@@ -69,7 +69,8 @@ variable {σ : Type} [Fintype σ] [DecidableEq σ] {s r r' : ℕ} {𝓛 : Ration
   {V : Matrix σ (σ ⊕ Fin r) ℚ} {A : Matrix (Fin 𝓛.s) (σ ⊕ Fin r) ℚ}
   {ν : Matrix (Fin r') (σ ⊕ Fin r) ℚ}
 
-theorem local_model_log_estimate (hLocalModel4 : 𝓛.FieldInequalityAt x V A) (w : AbsoluteValue ℚ ℝ) (integerShift : GaussianRayAgreement σ s 𝓛.s r)
+theorem local_model_log_estimate (hLocalModel4 : 𝓛.FieldInequalityAt x V A) (w : AbsoluteValue ℚ ℝ) (integerShift :
+    GaussianRayAgreement σ s 𝓛.s r)
     (u : Bool × Bool → ℚˣ) (D l' : ℕ)
     {W : ℕ} (coordinateSetoid : integerShift.isAdmissibleKind W) (hu : ∀ b, w (u (b, integerShift.real)) ≤ 1)
     (hw : if integerShift.real then w 2 = 2 else IsNonarchimedean w)
@@ -449,7 +450,8 @@ theorem chartSelection_holds : localModelReduction := by
         (κ₂ none i)
   · exact (((he w).2 _).trans (RationalHeights.RationalPlaces.rational_places_facts_holds.1 _ _).symm).trans_le (κ₂ _ i)
   clear κ₂ hU₁ fin u₁ hTrueFalseEq u₃ u₄ M₁ M₂ M₃ nN hIndexJ hΛ n0 hLambdaBounds
-  obtain ⟨β, hβ⟩ : ∃ β : GaussianRayAgreement σ s 𝓛.s r → ℚ, β = fun κ => differenceQuotient u κ.real (κ.auxiliary_structure_of_components z D W l') :=
+  obtain ⟨β, hβ⟩ : ∃ β : GaussianRayAgreement σ s 𝓛.s r → ℚ, β = fun κ => differenceQuotient u κ.real
+      (κ.auxiliary_structure_of_components z D W l') :=
       ⟨_, rfl⟩
   simp only [← congrFun hβ] at κ₃ ⊢
   have fβ : (Function.support fun w => log (RationalHeights.RationalPlaces.stageFactor w (β (κ w)))).Finite :=

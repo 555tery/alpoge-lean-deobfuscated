@@ -31,7 +31,7 @@ private theorem two_pow_add_two_le_exp {u : ℕ} (hu : 5 ≤ u) :
     _ ≤ Real.exp u := Real.exp_le_exp.2 hle
 
 private theorem sqrt_bin_entropy_add_error_le {u N x t q : ℝ} (hu : 100 ≤ u) (hN : 1 ≤ N)
-    (hNSpec2 : N ≤ Real.exp u) (hx : 1 ≤ x) (hxu : x ≤ u) (hut : u ^ 20 ≤ t) (h2u : 2 * u ≤ t)
+    (hNLe26 : N ≤ Real.exp u) (hx : 1 ≤ x) (hxu : x ≤ u) (hut : u ^ 20 ≤ t) (h2u : 2 * u ≤ t)
     (hxt : 2 + 11 * x * t ≤ t ^ 2)
     (hQNonneg2 : 0 ≤ q) (hq : q ≤ 300 * Real.exp (-10 * t)) :
     √(Real.binEntropy q + q * (x * (11 * t))) ≤ 1 / (40 * u ^ 6 * N * x) := by
@@ -137,10 +137,10 @@ theorem parameter_consequence_step : parameterConsequenceStep := by
   intro hB A n S₀ S b C Q V U p j₀ J t G Ω hP
   obtain ⟨hLamBound, hLamJ, -, ⟨hBaseCondition, -, -⟩, -, hDim, hKParam, hStepError, hcard, hSize, hBoundTail, hnt⟩ := hB hP
   obtain ⟨⟨hQ, hn, hnLeQ, hVGe8, hUt⟩, -, -, ⟨hEAux, hHomogRel⟩, ⟨-, -, -, hAtomCount⟩, -⟩ := hP.par
-  have hTowerData := hP.hundred_le_lam.log_two_le
+  have hTowerData := hP.hundred_le_lam.hLogLe46
   obtain ⟨hAevalTower, hNormEq, hAbove, hDegEq, castEquiv, -, hEtaEq, eη⟩ := hP.above.eq
   have hN := hP.num
-  have hJLower : (20 : ℝ) ≤ J := hP.hundred_le_lam.powerBound3
+  have hTwentyLeJ : (20 : ℝ) ≤ J := hP.hundred_le_lam.powerBound3
   have hJNonneg : 0 ≤ J := by linarith
   set w : ℝ := J ^ (1 / 20 : ℝ)
   have hRpowEq := rpow_one_div_twenty_pow hJNonneg
@@ -219,7 +219,7 @@ theorem parameter_consequence_step : parameterConsequenceStep := by
     have hx : 1 ≤ (U : ℝ) ^ 9 * S.lam := one_le_mul_of_one_le_of_one_le (one_le_pow₀ hu1) hOneLeLam
     have hc : (⌈(U : ℝ) ^ 9 * S.lam⌉₊ : ℝ) ≤ 2 * ((U : ℝ) ^ 9 * S.lam) := by
       linarith [Nat.ceil_lt_add_one (by linarith : 0 ≤ (U : ℝ) ^ 9 * S.lam)]
-    have hTwentyFour : 2 * (U : ℝ) ^ 24 ≤ t ^ 29 :=
+    have hPowLe54 : 2 * (U : ℝ) ^ 24 ≤ t ^ 29 :=
       calc 2 * (U : ℝ) ^ 24 ≤ U * (U : ℝ) ^ 24 := by gcongr; linarith
         _ = (U : ℝ) ^ 25 := by ring
         _ ≤ t := hUPowLe 25 (by norm_num)
@@ -268,7 +268,7 @@ theorem parameter_consequence_step : parameterConsequenceStep := by
   · change (U : ℝ) ^ 15 * S.levelBounds3 ≤ J ^ (11 / 2 : ℝ)
     rw [hJPowElevenHalf]
     have hl' : S.levelBounds3 ≤ 24 * (w ^ 20) ^ 5 := by rw [hwPowTwenty]; exact hKParam
-    have hTwentyFour := hmul 24 15 (by norm_num) (by norm_num)
+    have hPowLe54 := hmul 24 15 (by norm_num) (by norm_num)
     calc (U : ℝ) ^ 15 * S.levelBounds3 ≤ (U : ℝ) ^ 15 * (24 * (w ^ 20) ^ 5) := by gcongr
       _ = (24 * (U : ℝ) ^ 15) * w ^ 100 := by ring
       _ ≤ w * w ^ 100 := by gcongr
@@ -305,9 +305,9 @@ theorem parameter_consequence_step : parameterConsequenceStep := by
   · change Real.exp (-10 * t) ≤ 1 / 1000
     rw [show -10 * t = -(10 * t) by ring, Real.exp_neg, one_div]
     exact inv_anti₀ (by norm_num) h1000LeExp
-  · change (U : ℝ) ^ 20 * ((2 ^ (U + 2) : ℕ) : ℝ) * Real.exp (n * S.linearTerm - t ^ 2) ≤
+  · change (U : ℝ) ^ 20 * ((2 ^ (U + 2) : ℕ) : ℝ) * Real.exp (n * S.logP2 - t ^ 2) ≤
       Real.exp (-10 * t)
-    rw [hAbove, hN.linearTerm]
+    rw [hAbove, hN.logP2]
     have hLinNeg : n * (11 * t) - t ^ 2 ≤ -20 * t := by linarith
     have hA : (U : ℝ) ^ 20 * ((2 ^ (U + 2) : ℕ) : ℝ) ≤ Real.exp (10 * t) :=
       calc (U : ℝ) ^ 20 * ((2 ^ (U + 2) : ℕ) : ℝ) ≤ t * Real.exp U := by
@@ -319,8 +319,8 @@ theorem parameter_consequence_step : parameterConsequenceStep := by
     calc (U : ℝ) ^ 20 * ((2 ^ (U + 2) : ℕ) : ℝ) * Real.exp (n * (11 * t) - t ^ 2)
         ≤ Real.exp (10 * t) * Real.exp (-20 * t) := by gcongr
       _ = Real.exp (-10 * t) := by rw [← Real.exp_add]; ring_nf
-  · change 0 ≤ S.linearTerm
-    rw [hAbove, hN.linearTerm]
+  · change 0 ≤ S.logP2
+    rw [hAbove, hN.logP2]
     linarith
   · change 1 ≤ 2 ^ (U + 2)
     exact Nat.one_le_two_pow
@@ -332,11 +332,11 @@ theorem parameter_consequence_step : parameterConsequenceStep := by
       have := mul_le_mul_of_nonneg_right hu hu0.le
       linarith [hUPowLe 2 (by norm_num)]
     have hs := sqrt_bin_entropy_add_error_le hu hN1 hNe hn1 hnLeU (hUPowLe 20 (by norm_num)) h2u hxt hQNonneg2 hq
-    rw [← hN.linearTerm, ← hAbove] at hs
+    rw [← hN.logP2, ← hAbove] at hs
     have hc0 : (0 : ℝ) < 40 * (U : ℝ) ^ 6 * ((2 ^ (U + 2) : ℕ) : ℝ) * n := by positivity
     unfold IntervalDimensionModel.conditionalEntropy_le_error_bound
     calc (U : ℝ) * ((2 ^ (U + 2) : ℕ) : ℝ) *
-          (4 * ((S.lam : ℝ) * n) * √(Real.binEntropy q + q * (n * S.linearTerm)))
+          (4 * ((S.lam : ℝ) * n) * √(Real.binEntropy q + q * (n * S.logP2)))
         ≤ (U : ℝ) * ((2 ^ (U + 2) : ℕ) : ℝ) *
           (4 * ((S.lam : ℝ) * n) * (1 / (40 * (U : ℝ) ^ 6 * ((2 ^ (U + 2) : ℕ) : ℝ) * n))) := by
           gcongr
@@ -356,7 +356,7 @@ theorem parameter_consequence_step : parameterConsequenceStep := by
       _ = J := hwPowTwenty
   · change degreeErrorConstant A.F ≤ V * J
     refine le_trans ?_ hJLeVMulJ
-    have hEvalAux2 : 0 ≤ presentationLiftBound A.F n := by unfold presentationLiftBound; positivity
+    have hFieldTermNonneg : 0 ≤ presentationLiftBound A.F n := by unfold presentationLiftBound; positivity
     have hdiff := hP.par.size.2.1
     have hOneLeQPow : (1 : ℝ) ≤ (Q : ℝ) ^ 100 := one_le_pow₀ (by exact_mod_cast (by omega : 1 ≤ Q))
     rcases le_or_gt 0 (degreeErrorConstant A.F) with h0 | h0

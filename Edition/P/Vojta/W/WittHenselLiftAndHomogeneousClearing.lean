@@ -79,13 +79,13 @@ theorem perturbationWeight_nonneg {ι : Type} {dep : ι → ℕ} (a : WittMultiI
 theorem one_le_weight_of_ne_zero {ι : Type} {dep : ι → ℕ} {a : WittMultiIndex dep} (ha : a ≠ 0) :
     1 ≤ Finsupp.weight (perturbationWeight p) a := by
   obtain ⟨v, hmem⟩ := Finsupp.support_nonempty_iff.2 ha
-  have hWitness := Finsupp.mem_support_iff.1 hmem
+  have hCoeffNe := Finsupp.mem_support_iff.1 hmem
   rw [Finsupp.weight_apply, Finsupp.sum]
   have hnn : ∀ w ∈ a.support, 0 ≤ a w • perturbationWeight p w := fun w _ => by
     simp only [perturbationWeight, nsmul_eq_mul]; positivity
   refine le_trans ?_ (Finset.single_le_sum hnn hmem)
   simp only [perturbationWeight, nsmul_eq_mul]
-  have h1 : (1 : ℤ) ≤ a v := by exact_mod_cast Nat.one_le_iff_ne_zero.2 hWitness
+  have h1 : (1 : ℤ) ≤ a v := by exact_mod_cast Nat.one_le_iff_ne_zero.2 hCoeffNe
   have h2 : (1 : ℤ) ≤ (p : ℤ) ^ v.1.2 :=
       one_le_pow₀ (by exact_mod_cast (Fact.out : p.Prime).one_lt.le)
   nlinarith
@@ -222,8 +222,8 @@ theorem coeff_ev_add_wittVariables {ι : Type} {dep : ι → ℕ} {B : Type} [Co
       (Finset.subset_insert _ _),
     coeff_sum, Finset.sum_eq_single I]
   · rw [ev_map_C, ev_wittVariables_monomial, coeff_C_mul, coeff_monomial, if_pos rfl, mul_one]
-  · intro J _ hIndexJ
-    rw [ev_map_C, ev_wittVariables_monomial, coeff_C_mul, coeff_monomial, if_neg hIndexJ, mul_zero]
+  · intro J _ hJNe
+    rw [ev_map_C, ev_wittVariables_monomial, coeff_C_mul, coeff_monomial, if_neg hJNe, mul_zero]
   · intro h
     exact absurd (Finset.mem_insert_self _ _) h
 
@@ -328,9 +328,9 @@ theorem henselStep_spec [CharP A p] (g : Polynomial (WittVector p A)) {j : ℕ} 
     {θ : WittVector p A}
     (h0 : WittCoeffAgreement2 j (g.eval θ) 0) (hu : IsUnit (((Polynomial.derivative g).eval θ).coeff 0)) :
     WittCoeffAgreement2 (j + 1) (g.eval (exists_power_series_correction g j θ)) 0 ∧ WittCoeffAgreement2 j (exists_power_series_correction g j θ) θ := by
-  have hAtZero : ∀ i < j, (g.eval θ).coeff i = 0 := fun i hi => (h0 i hi).trans (by simp)
+  have hCoeffZero2 : ∀ i < j, (g.eval θ).coeff i = 0 := fun i hi => (h0 i hi).trans (by simp)
   obtain ⟨k, hk⟩ := exists_eval_shift_correction g j θ (WittVector.teichmuller p
-    (-(g.eval θ).coeff j * Ring.inverse (((Polynomial.derivative g).eval θ).coeff 0) ^ p ^ j)) hAtZero
+    (-(g.eval θ).coeff j * Ring.inverse (((Polynomial.derivative g).eval θ).coeff 0) ^ p ^ j)) hCoeffZero2
   refine ⟨fun i hi => ?_, ?_⟩
   · rw [exists_power_series_correction, hk, WittVector.zero_coeff]
     rcases Nat.lt_or_ge i j with hij | hij
@@ -419,8 +419,8 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomi
 open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex QuantitativeInputs HomogenizationProperty)
 
 theorem clearing_of_quantitative_inputs : ClearingFromInputs := by
-  intro jump_iterate_property p _ K ζ _ _ _ n k R hn hR
-  obtain ⟨R', hRPrime, -, hRealization⟩ := (jump_iterate_property p K n).2.2.2.2 k R hn hR
+  intro hHomogenize p _ K ζ _ _ _ n k R hn hR
+  obtain ⟨R', hRPrime, -, hRelBound⟩ := (hHomogenize p K n).2.2.2.2 k R hn hR
   refine ⟨R', hRPrime, ?_⟩
   let u : CoordinateFamily p (Option ζ) (JetCoeffIndex K n (Option ζ)) := wittVariables p (fun _ : Option ζ => n) K
   let Y : CoordinateFamily p ζ (JetCoeffIndex K n (Option ζ)) := fun w => u (some w)
@@ -460,7 +460,7 @@ theorem clearing_of_quantitative_inputs : ClearingFromInputs := by
           WittVector.map (φ : JetCoeffIndex K n (Option ζ) →+* FractionRing (JetCoeffIndex K n (Option ζ))) (Y w)
       rw [hxn, map_mul, mul_comm]
     apply hφ
-    rw [ev_map_eq, hRealization _ _ _ h0 hx, e0, map_mul, map_pow, map_pow, ev_map_eq]
+    rw [ev_map_eq, hRelBound _ _ _ h0 hx, e0, map_mul, map_pow, map_pow, ev_map_eq]
   intro S _ _ x y
   let z : CoordinateFamily p (Option ζ) S := fun o => o.elim x y
   let ψ := ev K (fun _ : Option ζ => n) z
@@ -486,10 +486,10 @@ theorem clearing_of_quantitative_inputs : ClearingFromInputs := by
       rfl
   have e2 : ev K _ (CoordinateFamily.map (ψ : JetCoeffIndex K n (Option ζ) →+* S) Y) R = ev K _ y R :=
     congrArg (fun f : JetCoeffIndex K n ζ →ₐ[K] S => f R) (ev_eq_of_truncate_eq fun w => hu (some w))
-  have e3 : ψ ((u none).coeff 0) = x.coeff 0 := by
+  have hCoeffZero : ψ ((u none).coeff 0) = x.coeff 0 := by
     rw [hu0]
     exact ev_X z _
-  rw [e1, e2, e3] at h1
+  rw [e1, e2, hCoeffZero] at h1
   exact h1
 
 end ArithmeticCore.V.WittConstruction

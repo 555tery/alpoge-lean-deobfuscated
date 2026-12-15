@@ -235,7 +235,8 @@ private theorem strip_inter_forall_eq_pi (P : Orthogonal2) {B : Type} (Q : B →
       Set.univ.pi fun β => {q : ℝ × ℝ | P.A ≤ q.1 + q.2 ∧ q.1 + q.2 < P.A + P.Δ ∧ 0 ≤ q.2 ∧
         q.2 < P.R ∧ Q β (P.A + P.Δ - q.1)} := by
   ext ω
-  simp only [Orthogonal2.boundedStrip, Orthogonal2.sumStrip, AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.lowerUnit, Orthogonal2.y, Set.mem_inter_iff,
+  simp only [Orthogonal2.boundedStrip, Orthogonal2.sumStrip, AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.lowerUnit,
+      Orthogonal2.y, Set.mem_inter_iff,
     Set.mem_ofPred_eq, Set.mem_univ_pi]
   constructor
   · rintro ⟨⟨h₁, h₂⟩, h₃⟩ β
@@ -353,7 +354,8 @@ theorem boxMeasureBounds : scaleToStripMass := by
           have := Real.exp_one_lt_d9
           have := Real.exp_le_exp.2 (by norm_num : (1 / 2 : ℝ) ≤ 1)
           linarith
-  · refine (AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.GaussianDensities.measure_tail_second_coord_le (coordLevel dep) (by positivity)
+  · refine (AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.GaussianDensities.measure_tail_second_coord_le
+      (coordLevel dep) (by positivity)
       (by rw [hR]; positivity)).trans ?_
     have hsum : ∑ β : CoordIndex dep, ((coordLevel dep β : ℝ) + 1) ≤ b * n := by
       calc ∑ β : CoordIndex dep, ((coordLevel dep β : ℝ) + 1) ≤ ∑ _β : CoordIndex dep, (n : ℝ) :=

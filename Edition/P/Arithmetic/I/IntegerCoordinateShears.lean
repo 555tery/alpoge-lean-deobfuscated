@@ -12,7 +12,8 @@ import P.Arithmetic.I.InfiniteDepthConstraintLatticeModel
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible
+    ArithmeticCore.E.IsAdmissibleZeta
 
 def map_mem2 {σ τ : Type} (φ : (σ → ℤ) → τ → ℤ) (Z : σ → IntegerObservable) : τ → IntegerObservable :=
   fun β ω => φ (fun α => Z α ω) β

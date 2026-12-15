@@ -105,13 +105,15 @@ private theorem ev_witt_variables {ι K : Type} [CommRing K] (dep : ι → ℕ) 
   simp only [ev, h, MvPolynomial.aeval_X_left_apply]
 
 private theorem truncate_mv_eval_eq_map_universal_eval {γ ι : Type} (n : ℕ)
-    (c : γ → WittVector p (PrimeCoordinates.PrimeFieldClosure p)) {S : Type} [CommRing S] [Algebra (PrimeCoordinates.PrimeFieldClosure p) S]
+    (c : γ → WittVector p (PrimeCoordinates.PrimeFieldClosure p)) {S : Type} [CommRing S]
+        [Algebra (PrimeCoordinates.PrimeFieldClosure p) S]
     (x : CoordinateFamily p ι S) (P : MvPolynomial (γ ⊕ ι) ℤ) :
     WittVector.truncate n
         (evalParamsAndVars (fun g => WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) S) (c g)) x P) =
       WittVector.truncate n (WittVector.map (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) x : _ →+* S)
         (evalParamsAndVars (fun g => WittVector.map
-            (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n)) (c g))
+            (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ :
+                ι => n)) (c g))
           (wittVariables p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p)) P)) := by
   rw [witt_map_mv_eval_algebra_map]
   refine truncate_mv_eval_congr n _ (fun l => truncate_eq_iff_coeff_eq.2 fun j hj => ?_) P
@@ -123,7 +125,8 @@ theorem witt_coordinate_polynomial_construction : trivialChartDescentStatement :
   classical
   obtain ⟨witnessD, hdU⟩ : ∃ d : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : σ ⊕ ν => n),
       (evalParamsAndVars (fun g => WittVector.map
-          (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : σ ⊕ ν => n)) (c g))
+          (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ :
+              σ ⊕ ν => n)) (c g))
         (wittVariables p (fun _ : σ ⊕ ν => n) (PrimeCoordinates.PrimeFieldClosure p)) 𝒜.D).coeff 0 = d := ⟨_, rfl⟩
   have hD0 (S : Type) [CommRing S] [Algebra (PrimeCoordinates.PrimeFieldClosure p) S] (x : CoordinateFamily p (σ ⊕ ν) S) :
       (evalParamsAndVars
@@ -138,7 +141,8 @@ theorem witt_coordinate_polynomial_construction : trivialChartDescentStatement :
   have : IsDomain (Localization.Away witnessD) := IsLocalization.isDomain_localization hPowersLe
   have : CharP (Localization.Away witnessD) p :=
     charP_of_injective_algebraMap (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (Localization.Away witnessD)).injective p
-  let i₀ := IsScalarTower.toAlgHom (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : σ ⊕ ν => n)
+  let i₀ := IsScalarTower.toAlgHom (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial
+      (PrimeCoordinates.PrimeFieldClosure p) fun _ : σ ⊕ ν => n)
     (Localization.Away witnessD)
   have hi₀ : Function.Injective i₀ := by
     simpa [i₀, IsScalarTower.coe_toAlgHom'] using
@@ -183,7 +187,8 @@ theorem witt_coordinate_polynomial_construction : trivialChartDescentStatement :
   have hEvalEq (Q) :
       ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : σ ⊕ ν => n) (CoordinateFamily.map (j₀ : _ →+* Ω₀) x₀) Q = j₀ (i₀ Q) := by
     rw [ev_map_witt_family]
-    change j₀ (ev _ _ (CoordinateFamily.map (i₀ : _ →+* _) (wittVariables p (fun _ : σ ⊕ ν => n) (PrimeCoordinates.PrimeFieldClosure p))) Q) =
+    change j₀ (ev _ _ (CoordinateFamily.map (i₀ : _ →+* _) (wittVariables p (fun _ : σ ⊕ ν =>
+        n) (PrimeCoordinates.PrimeFieldClosure p))) Q) =
       _
     rw [ev_map_witt_family, ev_witt_variables]
   have hinj : Function.Injective
@@ -241,7 +246,8 @@ theorem witt_coordinate_polynomial_construction : trivialChartDescentStatement :
     exact truncate_mv_eval_congr n _ hx P
   have hZS (i) : WittVector.truncate n (Z i) =
       WittVector.truncate n (WittVector.map (liftHom : _ →+* S) (Z₀ i)) :=
-    truncate_eq_of_mul_eq_of_unit n hD (hTruncEval 𝒜.D) (hTruncEval _) ((hSecondCond i).trans (poly_eval_zero_eq_mv_eval_coeff_zero _ _ _))
+    truncate_eq_of_mul_eq_of_unit n hD (hTruncEval 𝒜.D) (hTruncEval _) ((hSecondCond i).trans
+        (poly_eval_zero_eq_mv_eval_coeff_zero _ _ _))
       (by rw [← map_mul, hMulZ i])
   have hTruncBeta :
       WittVector.truncate n β = WittVector.truncate n (WittVector.map (liftHom : _ →+* S) β₀) :=

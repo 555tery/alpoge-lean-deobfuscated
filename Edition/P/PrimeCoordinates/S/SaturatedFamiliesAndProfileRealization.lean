@@ -24,7 +24,8 @@ variable {K : Type} [Field K] {p : ℕ} [Fact p.Prime] [Infinite K] [CharP K p] 
 variable [IsAlgClosed K]
 open EquivariantFiltrationPair
 theorem exists_saturated_compatible_family (O : AdmissibleData K (finitaryGL p)) (X : EquivariantFiltrationPair O.a) :
-    ∃ (O' : AdmissibleData K (finitaryGL p)) (d : EquivariantDimensionMap O.a O'.a) (X' : EquivariantFiltrationPair O'.a) (𝒟 : Set (EquivariantFiltrationPair O'.a)), d.AffineCompatible X X' ∧
+    ∃ (O' : AdmissibleData K (finitaryGL p)) (d : EquivariantDimensionMap O.a O'.a) (X' : EquivariantFiltrationPair O'.a)
+        (𝒟 : Set (EquivariantFiltrationPair O'.a)), d.AffineCompatible X X' ∧
       X' ∈ 𝒟 ∧ (∀ Y ∈ 𝒟, ∀ Z ∈ 𝒟, Compatible3 Y Z) ∧
       (∀ Y ∈ 𝒟, ∀ Z ∈ 𝒟, ∀ s t : ℚ≥0, ∃ W ∈ 𝒟, IsCompatibleDecomposition ((s : ℝ≥0) • Y) ((t : ℝ≥0) • Z) W) ∧
       ∀ Y ∈ 𝒟, ∃ P ∈ 𝒟, IsExtremalWitness Y P := by
@@ -49,16 +50,20 @@ section Mono
 variable {M : FiniteRankModel.{0} K} {a : GroupAction2 (finitaryGL p) M} (hM : M.mass2 = 1) {X Y P P' : EquivariantFiltrationPair a}
 include hM
 private theorem extremal_witness_congr_left (h : IsExtremalWitness X P) (e : Eqv X Y) : IsExtremalWitness Y P :=
-  ⟨h.compat.congr e ⟨rfl, rfl⟩, h.hPreservesExtremal, by rw [← e.S hM, h.eq, importedHeightGapProof, importedHeightGapProof, e.coordinateSetoid]⟩
-private theorem smul_witness_le_of_scale_eq {l l' c c' : ℝ≥0} (h : IsExtremalWitness (l • X) P) (h' : IsExtremalWitness (l' • X) P') (hc : Compatible3 P P')
+  ⟨h.compat.congr e ⟨rfl, rfl⟩, h.hPreservesExtremal, by rw [← e.S hM, h.eq, importedHeightGapProof,
+      importedHeightGapProof, e.coordinateSetoid]⟩
+private theorem smul_witness_le_of_scale_eq {l l' c c' : ℝ≥0} (h : IsExtremalWitness (l • X) P) (h' :
+    IsExtremalWitness (l' • X) P') (hc : Compatible3 P P')
     (e : c * (p * l) = c' * l') : Le (c • P) (c' • P') := by
   have h₁ := (h.le hM).2.smul c
   have h₂ := (h'.le hM).1.smul c'
   rw [EquivariantFiltrationPair.smul_smul2, EquivariantFiltrationPair.smul_smul2, mul_assoc, e] at h₁
   rw [EquivariantFiltrationPair.smul_smul2] at h₂
   exact h₁.trans h₂ (hc.smul c c')
-private theorem witness_order_bounds_of_scale_gap {l l' : ℝ≥0} (h : IsExtremalWitness (l • X) P) (h' : IsExtremalWitness (l' • X) P') (hc : Compatible3 P P')
-    (sat : ∀ s t : ℚ≥0, ∃ Y Q : EquivariantFiltrationPair a, IsCompatibleDecomposition ((s : ℝ≥0) • P) ((t : ℝ≥0) • P') Y ∧ IsExtremalWitness Y Q ∧
+private theorem witness_order_bounds_of_scale_gap {l l' : ℝ≥0} (h : IsExtremalWitness (l • X) P) (h' :
+    IsExtremalWitness (l' • X) P') (hc : Compatible3 P P')
+    (sat : ∀ s t : ℚ≥0, ∃ Y Q : EquivariantFiltrationPair a, IsCompatibleDecomposition ((s : ℝ≥0) • P) ((t :
+        ℝ≥0) • P') Y ∧ IsExtremalWitness Y Q ∧
       Compatible3 P Q ∧ Compatible3 P' Q)
     (h0 : 0 < l) (h₁ : l < l') (h₂ : l' < p * l) : Le P P' ∧ Le P' ((p : ℝ≥0) • P) := by
   have hp : (p : ℝ≥0) ≠ 0 := Nat.cast_ne_zero.2 (Fact.out : p.Prime).ne_zero
@@ -70,7 +75,8 @@ private theorem witness_order_bounds_of_scale_gap {l l' : ℝ≥0} (h : IsExtrem
     · rwa [← mul_div_assoc, mul_div_mul_left _ _ hp, one_lt_div h0]
     · simpa only [EquivariantFiltrationPair.one_smul3] using smul_witness_le_of_scale_eq hM h h' hc (c := l' / (p * l)) (c' := 1)
         (by rw [div_mul_cancel₀ _ (mul_ne_zero hp h0.ne'), one_mul])
-  · refine le_of_smul_le_of_saturated_extremals hM ((extremal_smul_p_iff hM).2 h.hPreservesExtremal) h'.hPreservesExtremal (right hc).symm (fun s t => ?_) (θ := l / l') ?_ ?_
+  · refine le_of_smul_le_of_saturated_extremals hM ((extremal_smul_p_iff hM).2 h.hPreservesExtremal) h'.hPreservesExtremal
+      (right hc).symm (fun s t => ?_) (θ := l / l') ?_ ?_
     · obtain ⟨Y, Q, hY, hQ, c, c'⟩ := sat (t * p) s
       refine ⟨Y, Q, ?_, hQ, c', right c⟩
       rw [EquivariantFiltrationPair.smul_smul2]
@@ -78,7 +84,8 @@ private theorem witness_order_bounds_of_scale_gap {l l' : ℝ≥0} (h : IsExtrem
     · rwa [← mul_div_assoc, one_lt_div hLPrimePos]
     · exact smul_witness_le_of_scale_eq hM h' h hc.symm (by field_simp)
 end Mono
-theorem nonempty_of_saturated_family {M : FiniteRankModel.{0} K} {a : GroupAction2 (finitaryGL p) M} (hM : M.mass2 = 1) {X : EquivariantFiltrationPair a} {𝒟 : Set (EquivariantFiltrationPair a)}
+theorem nonempty_of_saturated_family {M : FiniteRankModel.{0} K} {a : GroupAction2 (finitaryGL p) M} (hM : M.mass2 =
+    1) {X : EquivariantFiltrationPair a} {𝒟 : Set (EquivariantFiltrationPair a)}
     (hX : X ∈ 𝒟) (hc : ∀ Y ∈ 𝒟, ∀ Z ∈ 𝒟, Compatible3 Y Z)
     (hs : ∀ Y ∈ 𝒟, ∀ Z ∈ 𝒟, ∀ s t : ℚ≥0, ∃ W ∈ 𝒟, IsCompatibleDecomposition ((s : ℝ≥0) • Y) ((t : ℝ≥0) • Z) W)
     (hP : ∀ Y ∈ 𝒟, ∃ P ∈ 𝒟, IsExtremalWitness Y P) : Nonempty (DenseScaleApproximation X) := by
@@ -99,7 +106,8 @@ theorem nonempty_of_saturated_family {M : FiniteRankModel.{0} K} {a : GroupActio
   obtain ⟨Q, hQ, hQWitness⟩ := hP W hW
   exact ⟨W, Q, sum, hQWitness, hc _ (mem l) _ hQ, hc _ (mem l') _ hQ⟩
 theorem exists_affine_profile_realization (O : AdmissibleData K (finitaryGL p)) (X : EquivariantFiltrationPair O.a) :
-    ∃ (O' : AdmissibleData K (finitaryGL p)) (d : EquivariantDimensionMap O.a O'.a) (X' : EquivariantFiltrationPair O'.a), d.AffineCompatible X X' ∧ Nonempty (ProfileRealization X') := by
+    ∃ (O' : AdmissibleData K (finitaryGL p)) (d : EquivariantDimensionMap O.a O'.a) (X' : EquivariantFiltrationPair O'.a),
+        d.AffineCompatible X X' ∧ Nonempty (ProfileRealization X') := by
   obtain ⟨O', d, X', 𝒟, h, hX, hc, hs, hP⟩ := exists_saturated_compatible_family O X
   obtain ⟨P⟩ := nonempty_of_saturated_family O'.one hX hc hs hP
   exact ⟨O', d, X', h, P.coordinateTransport O'.one⟩

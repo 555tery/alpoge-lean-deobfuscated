@@ -7,7 +7,7 @@ mixed space.
 import P.NumberFields.P.PeriodBoundStatementInterfaces
 
 noncomputable section
-namespace ArithmeticCore.NumberFields.PeriodBounds
+namespace ArithmeticCore.NumberFields.Constants2
 open AuxiliaryTheory NumberField Module ArithmeticCore.V ArithmeticCore.UniformSelection.WittPolynomialInputs HeightElimination
 
 private def diagonalMixedPoint {F : Type} [Field F] [NumberField F] (g : InfinitePlace F → ℝ) :

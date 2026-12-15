@@ -48,8 +48,10 @@ def subspaceIndicatorTerm (U : Sub p) (j : ℕ) : ℕ × ModMatrix p →₀ ℚ 
   if j % 2 = 0 then determinantIndicator (· ∈ U) (j / 2 + 1) else determinantIndicator (OrthogonalToSubspace U) (j / 2 + 1)
 def interleavedWeight (p i y j : ℕ) : ℝ := if j % 2 = 0 then haMem2 y (j / 2 + 1) else dualWeight p i y (j / 2 + 1)
 
-theorem interleaved_indicator_even (U : Sub p) (k : ℕ) : subspaceIndicatorTerm U (2 * k) = determinantIndicator (· ∈ U) (k + 1) := by simp [subspaceIndicatorTerm]
-theorem interleaved_indicator_odd (U : Sub p) (k : ℕ) : subspaceIndicatorTerm U (2 * k + 1) = determinantIndicator (OrthogonalToSubspace U) (k + 1) := by
+theorem interleaved_indicator_even (U : Sub p) (k : ℕ) : subspaceIndicatorTerm U (2 * k) =
+    determinantIndicator (· ∈ U) (k + 1) := by simp [subspaceIndicatorTerm]
+theorem interleaved_indicator_odd (U : Sub p) (k : ℕ) : subspaceIndicatorTerm U (2 * k + 1) =
+    determinantIndicator (OrthogonalToSubspace U) (k + 1) := by
   rw [subspaceIndicatorTerm, ite_eq_right (by omega)]; congr 1; omega
 theorem interleaved_weight_even (p i y k : ℕ) : interleavedWeight p i y (2 * k) = haMem2 y (k + 1) := by simp [interleavedWeight]
 theorem interleaved_weight_odd (p i y k : ℕ) : interleavedWeight p i y (2 * k + 1) = dualWeight p i y (k + 1) := by
@@ -78,7 +80,8 @@ theorem sum_range_twice_eq_even_add_odd {A : Type*} [AddCommMonoid A] (f : ℕ �
   | zero => simp
   | succ M ih => rw [mul_add, mul_one, Finset.sum_range_succ, Finset.sum_range_succ, ih, Finset.sum_range_succ, add_assoc]
 
-theorem exists_modular_form_with_principal_part (hL : MatrixFourierIdentities) (hT : RationalWeightApproximation) [FiniteDimensional ℚ (MatrixPrincipalPartQuotient p)]
+theorem exists_modular_form_with_principal_part (hL : MatrixFourierIdentities) (hT : RationalWeightApproximation)
+    [FiniteDimensional ℚ (MatrixPrincipalPartQuotient p)]
     (hDual : ∀ lam : (ℕ × ModMatrix p →₀ ℚ) →ₗ[ℚ] ℚ, (∀ P ∈ matrixPrincipalPartSpan p ⊔ matrixIndexRelationSpan p, lam P = 0) →
       ∃ G, IsDualWeightTwoMatrixForm G (dualCoeff lam)) {i y : ℕ} (hi : i ≤ 4) (hy : 1 ≤ y) :
     ∃ (M : ℕ) (a b : ℕ → ℚ), p ^ 2 ≤ M ∧ a 0 = 1 ∧ b 0 = y / p ^ (4 - i) ∧ (∀ m, M < m → a m = 0 ∧ b m = 0) ∧
@@ -97,7 +100,8 @@ theorem exists_modular_form_with_principal_part (hL : MatrixFourierIdentities) (
     unfold interleavedWeight haMem2 dualWeight
     split_ifs <;> positivity
   obtain ⟨m₀, hm₀, ⟨M, hM⟩, w, hw, hrel⟩ := hT (I → MatrixPrincipalPartQuotient p)
-    (fun U => mk (determinantIndicator (· ∈ U.1) 0 + (y / p ^ (4 - i) : ℚ) • determinantIndicator (OrthogonalToSubspace U.1) 0)) (fun j U => mk (subspaceIndicatorTerm U.1 j))
+    (fun U => mk (determinantIndicator (· ∈ U.1) 0 + (y / p ^ (4 - i) : ℚ) • determinantIndicator
+        (OrthogonalToSubspace U.1) 0)) (fun j U => mk (subspaceIndicatorTerm U.1 j))
     (interleavedWeight p i y) hpos (fun f => by
       have e : ∀ v : I → MatrixPrincipalPartQuotient p, (f v : ℝ) = ∑ U, (f (Pi.single U (v U)) : ℝ) := fun v => by
         conv_lhs => rw [← Finset.univ_sum_single v, map_sum]
@@ -128,8 +132,10 @@ theorem exists_modular_form_with_principal_part (hL : MatrixFourierIdentities) (
     rw [interleaved_weight_odd] at h2 h4
     simp only [Nat.succ_ne_zero, hmM, ite_true, ite_false, Nat.add_sub_cancel]
     refine ⟨⟨?_, ?_⟩, ?_, ?_⟩ <;> linarith [h1.1, h1.2, h2.1, h2.2]
-  · set P : ℕ × ModMatrix p →₀ ℚ := determinantIndicator (· ∈ U) 0 + (y / p ^ (4 - i) : ℚ) • determinantIndicator (OrthogonalToSubspace U) 0 +
-      ∑ k ∈ Finset.range M, (w (2 * k) • determinantIndicator (· ∈ U) (k + 1) + w (2 * k + 1) • determinantIndicator (OrthogonalToSubspace U) (k + 1)) with hP
+  · set P : ℕ × ModMatrix p →₀ ℚ := determinantIndicator (· ∈ U) 0 + (y / p ^ (4 - i) : ℚ) • determinantIndicator
+      (OrthogonalToSubspace U) 0 +
+      ∑ k ∈ Finset.range M, (w (2 * k) • determinantIndicator (· ∈ U) (k + 1) + w (2 * k + 1) •
+          determinantIndicator (OrthogonalToSubspace U) (k + 1)) with hP
     have hmem : P ∈ matrixPrincipalPartSpan p ⊔ matrixIndexRelationSpan p := by
       have h := congrFun hrel ⟨U, hU⟩
       rw [hM, sum_range_twice_eq_even_add_odd] at h

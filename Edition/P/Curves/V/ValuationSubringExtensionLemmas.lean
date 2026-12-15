@@ -28,13 +28,13 @@ theorem isUnit_of_inv_mem {L : Type} [Field L] (W : ValuationSubring L) (y : W)
 theorem isAlgClosed_of_surjective_residue {k E : Type} [Field k] [IsAlgClosed k] [Field E]
     (A : ValuationSubring k) (τ : A →+* E) (hτ : Function.Surjective τ) : IsAlgClosed E := by
   refine IsAlgClosed.of_exists_root _ fun p hMon hirr => ?_
-  obtain ⟨q, hq, hdeg, hqm⟩ := Polynomial.lifts_and_natDegree_eq_and_monic
+  obtain ⟨q, hq, hDegEq22, hqm⟩ := Polynomial.lifts_and_natDegree_eq_and_monic
     ((Polynomial.lifts_iff_coeff_lifts _).2 fun n => hτ _) hMon
   have hp1 : p.natDegree ≠ 0 := fun h =>
     hirr.not_isUnit (by rw [hMon.natDegree_eq_zero.1 h]; exact isUnit_one)
   have hd : (q.map A.subtype).degree ≠ 0 := by
     rw [Polynomial.degree_map_eq_of_injective Subtype.val_injective]
-    exact Polynomial.degree_ne_of_natDegree_ne (hdeg ▸ hp1)
+    exact Polynomial.degree_ne_of_natDegree_ne (hDegEq22 ▸ hp1)
   obtain ⟨x, hx⟩ := IsAlgClosed.exists_root _ hd
   have hx0 : Polynomial.eval₂ A.subtype x q = 0 := by
     rw [Polynomial.IsRoot, Polynomial.eval_map] at hx; exact hx
@@ -91,12 +91,12 @@ end ValuationExtensionExists
 theorem valuation_extension_of_inputs : ReductionBoundsOfGenusInvariance := by
   intro hE hFG hEF hELe6 hDL _
   intro F K k L _ _ _ _ _ _ _ _ _ _ _ _ _ g w hadj hgen hReductionBound
-  obtain ⟨V, κ, hNonneg2, _, _, _, hRhoPositive, φ, hV, hRhoPos, hcon, hGen10, hφ, hdeg⟩ := hReductionBound
+  obtain ⟨V, κ, hNonneg2, _, _, _, hRhoPositive, φ, hV, hRhoPos, hcon, hGen10, hφ, hDegEq22⟩ := hReductionBound
   have hfin : Finite κ := by
     let D : MilnorWood2.Field.FrobeniusPointReduction F K g :=
       { w := w, O := (V.comap (algebraMap F K)).toSubring, V := V, κ := κ, L := hNonneg2, ρ := hRhoPositive,
         φ := φ, mem := fun a => ⟨hV a, hV a⟩, surjective_to_field := hRhoPos, constants := hcon,
-        genus2 := ⟨hgen, hGen10⟩, regular := ⟨hφ, hdeg⟩ }
+        genus2 := ⟨hgen, hGen10⟩, regular := ⟨hφ, hDegEq22⟩ }
     exact (hE.regular F K g D).1
   have : PerfectField κ := PerfectField.ofFinite
   have hFunctionField : IsFunctionField2 F K := (((hFG F K).1 g).1 hgen).1
@@ -281,7 +281,7 @@ theorem valuation_extension_of_inputs : ReductionBoundsOfGenusInvariance := by
     · exact (IntermediateField.lift_adjoin_simple residueField2 K' y').symm
     · exact (IntermediateField.lift_top residueField2 K').symm
   have hmul := IntermediateField.relfinrank_mul_finrank_top hLeK3
-  rw [hrel, hExtensionDegree, hdeg] at hmul
+  rw [hrel, hExtensionDegree, hDegEq22] at hmul
   have hN : 0 < Module.finrank (IntermediateField.adjoin F {φ.1}) K := by
     have := hPhiNonvanish.2.1; exact Module.finrank_pos
   have hpos : 0 < Module.finrank (IntermediateField.adjoin residueField2 {ψ (hRhoPositive φ)})

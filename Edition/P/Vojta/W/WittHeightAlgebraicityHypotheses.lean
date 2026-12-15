@@ -130,11 +130,11 @@ def holdsAfterForwardStep (P : (ℕ → ℕ) → Prop) : Prop := ∀ a G G', For
 
 structure ArithmeticBoundInputs : Prop where
   height : holdsAfterForwardStep QuotientHeightBound
-  importedLogarithmicSpecialBound : holdsAfterForwardStep SpecializationDegreeAndLogHouseBounds
+  specializationHeight : holdsAfterForwardStep SpecializationDegreeAndLogHouseBounds
   residue : holdsAfterForwardStep ReducedRepresentativeLogHouseBound
   short : holdsAfterForwardStep smallIndependentRowsBound
   algebra : holdsAfterForwardStep WittDeterminantCoeffZeroVanishing
-  hForward : holdsAfterForwardStep WeightedCopyAuxiliarySubspaceBound
+  wittMembership : holdsAfterForwardStep WeightedCopyAuxiliarySubspaceBound
   merge : holdsAfterForwardStep AuxiliaryLinearCombinationNormBound
   jacobianMatrix : holdsAfterForwardStep LinearPeriodPolynomialEncodingBound
   weights : holdsAfterForwardStep RootDerivativePowerSumBound

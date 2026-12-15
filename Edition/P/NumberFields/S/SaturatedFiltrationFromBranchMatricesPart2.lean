@@ -8,7 +8,8 @@ import P.NumberFields.S.SaturatedFiltrationFiberBoundsPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+    ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 namespace IntegralSupportDataExist
 
@@ -23,7 +24,8 @@ theorem branch_matrix_height_le {N : ℤ} {H : ℕ} (hN : |N| ≤ H) (hH : 1 ≤
   all_goals first | exact hH | (rw [Int.abs_eq_natAbs] at hN; exact_mod_cast hN)
 
 theorem branch_first_rows_pairwise_independent {F : Type} [Field F] [CharZero F] {k : ℕ} {N : Fin k → ℤ} (hN : Function.Injective N) :
-    Pairwise fun v w => intMatrixCast F (ClassWordReduction.branchSpace (N v)) 0 0 * intMatrixCast F (ClassWordReduction.branchSpace (N w)) 0 1 ≠
+    Pairwise fun v w => intMatrixCast F (ClassWordReduction.branchSpace (N v)) 0 0 * intMatrixCast F
+        (ClassWordReduction.branchSpace (N w)) 0 1 ≠
       intMatrixCast F (ClassWordReduction.branchSpace (N v)) 0 1 * intMatrixCast F (ClassWordReduction.branchSpace (N w)) 0 0 := by
   intro v w hvw h
   simp [ClassWordReduction.branchSpace, intMatrixCast] at h

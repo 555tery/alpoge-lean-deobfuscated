@@ -11,7 +11,7 @@ import P.Arithmetic.V.ValuationJacobianBounds
 
 noncomputable section
 namespace ArithmeticCore.EffectiveTranscendence
-open StatementData MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.V.SchemeSetting2 ArithmeticCore.Complete2 ArithmeticCore.ProofSteps
+open StatementData MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.V.SchemeSetting2 ArithmeticCore.Complete2 ArithmeticCore.ProofSteps
 open ArithmeticCore.EffectiveHeights ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds
 
 namespace ValuationJacobianBound
@@ -23,7 +23,7 @@ theorem valuation_bound_mono5 {a g g' : ℕ} {K : Type} [Field K] [CharZero K] {
 
 theorem generatedBasis_of_pairBounded {a g : ℕ} {P : Pair} {T : Fin P.n → Fin (P.M + 1)} (hT : IsBoundedCoordinateBasis a P T)
     (h : PairBounded2 g P T) : HasBoundedFieldGenerators2 a g (P.x ∘ T) :=
-  ⟨hT.1, hT.2.1, P.M + 1, hT.2.2, P.x, h.2.2.1, P.adjoin_eq_top⟩
+  ⟨hT.1, hT.2.1, P.M + 1, hT.2.2, P.x, h.2.2.1, P.auxProof⟩
 
 end ValuationJacobianBound
 
@@ -35,7 +35,7 @@ theorem valuation_jacobian_bound : EffectiveTranscendence.ValuationJacobianBound
   have hT := hG.1
   have hInd2 : ∀ i, g ≤ G^[i] g := fun i => hT.le_growth_iterate i g
   have law := hT.field P.K P.n (P.x ∘ T) hFAuxiliary.1 hFAuxiliary.2.1
-  have am := hT.arithmetic ⟨P.K, Fin P.n, P.x ∘ T, hFAuxiliary.1.1⟩
+  have am := hT.independence3 ⟨P.K, Fin P.n, P.x ∘ T, hFAuxiliary.1.1⟩
   have hInputNeZero : jacobianDet4 P.shiftDerivation u ≠ 0 := fun h => hJNonneg (by rw [log_jacobian_eq_jacobian_div_prod2, h, zero_div])
   obtain ⟨hind, D, hDStep, hchain⟩ := (hRefinement P.K P.n P.shiftDerivation u).2 hInputNeZero
   have hUpdate := (hRefinement P.K P.n D u).1 hDStep

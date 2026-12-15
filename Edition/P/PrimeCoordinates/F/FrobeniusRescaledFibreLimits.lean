@@ -27,7 +27,8 @@ theorem scale_smul_inv_smul (f : ℕ) (x : TriBits M) : Λ.Q f • (Λ.Q f)⁻¹
 theorem inv_Q_smul_Q_smul (f : ℕ) (x : TriBits M) : (Λ.Q f)⁻¹ • Λ.Q f • x = x := by
   rw [← mul_smul, inv_mul_cancel₀ (frobeniusScale_ne_zero Λ f), one_smul]
 
-theorem frobIter_add (f e : ℕ) (s : OnePoint K) : Λ.exists_root_of_pow_eq (f + e) s = Λ.exists_root_of_pow_eq f (Λ.exists_root_of_pow_eq e s) := by
+theorem frobIter_add (f e : ℕ) (s : OnePoint K) : Λ.exists_root_of_pow_eq (f + e) s =
+    Λ.exists_root_of_pow_eq f (Λ.exists_root_of_pow_eq e s) := by
   cases s with
   | infty => rfl
   | coe a => exact congrArg _ (Function.iterate_add_apply _ f e a)
@@ -41,12 +42,14 @@ def component2 (f : ℕ) (x : TriBits M) : TriBits M := (Λ.Q f)⁻¹ • normal
 
 def ExtendedGridPoint (f : ℕ) (w : Fin k → TriBits M) (R : ℕ) : Prop := ∀ v, IsIntegerStep (Λ.Q f • w v) R
 
-theorem gridPoint_shiftedStep (f : ℕ) (y : Fin k → TriBits M) : ExtendedGridPoint Λ f (fun v => component2 Λ f (y v)) (f * Λ.q ^ f) := fun v => by
+theorem gridPoint_shiftedStep (f : ℕ) (y : Fin k → TriBits M) : ExtendedGridPoint Λ f (fun v =>
+    component2 Λ f (y v)) (f * Λ.q ^ f) := fun v => by
   simp only [component2, scale_smul_inv_smul]
   exact boundedBy_rounded_truncation _ _
 
 variable {Λ} in
-theorem ExtendedGridPoint.lift {f R : ℕ} {w : Fin k → TriBits M} (h : ExtendedGridPoint Λ f w R) (e : ℕ) : ExtendedGridPoint Λ (f + e) w (Λ.q ^ e * R) :=
+theorem ExtendedGridPoint.lift {f R : ℕ} {w : Fin k → TriBits M} (h : ExtendedGridPoint Λ f w R) (e : ℕ) :
+    ExtendedGridPoint Λ (f + e) w (Λ.q ^ e * R) :=
   fun v => by
     rw [frobeniusScale_add, mul_smul]
     exact (h v).smul _
@@ -56,7 +59,8 @@ theorem dist_shiftedStep_le (f : ℕ) (x : TriBits M) : dist x (component2 Λ f 
     rw [← Filtration2.truncate_smul (frobeniusScale_ne_zero Λ f), Nat.cast_mul, mul_comm]
     rfl
   have round : dist (x.truncate2 f) (component2 Λ f x) ≤ √M.mass2 / Λ.Q f := by
-    rw [← inv_Q_smul_Q_smul Λ f (x.truncate2 f), component2, MetricCone.dist_smul_smul, normalizeTrunc, clip, NNReal.coe_inv, div_eq_inv_mul]
+    rw [← inv_Q_smul_Q_smul Λ f (x.truncate2 f), component2, MetricCone.dist_smul_smul, normalizeTrunc, clip,
+        NNReal.coe_inv, div_eq_inv_mul]
     exact mul_le_mul_of_nonneg_left ((Filtration2.dist_discretize_le one_pos _).trans_eq (one_mul _)) (by positivity)
   linarith [dist_triangle x (x.truncate2 f) (component2 Λ f x)]
 
@@ -70,7 +74,8 @@ def approxFibre (nd : Fin k ↪ OnePoint K) (y : Fin k → TriBits M) (s : OnePo
 
 theorem approxFibre_eq_shifted (nd : Fin k ↪ OnePoint K) (y : Fin k → TriBits M) (s : OnePoint K) (f : ℕ) :
     approxFibre Λ nd y s f = binaryEquiv Λ f nd (fun v => component2 Λ f (y v)) (f * Λ.q ^ f) s := by
-  rw [approxFibre, binaryEquiv, binaryEquiv, chartInterp, genericFiber_eq_chartInterp _ _ _ _ _ (chartData_ratio_vanishes _ _ _) fun v => ?_]
+  rw [approxFibre, binaryEquiv, binaryEquiv, chartInterp, genericFiber_eq_chartInterp _ _ _ _ _
+      (chartData_ratio_vanishes _ _ _) fun v => ?_]
   rw [component2, scale_smul_inv_smul, (boundedBy_rounded_truncation _ _).normalizeTrunc]
   rfl
 
@@ -113,7 +118,8 @@ theorem scaledInterp_lift {f R : ℕ} {w : Fin k → TriBits M} (h : ExtendedGri
   rw [(h v).normalizeTrunc, ← frobeniusScale_eq_pow (K := K), ← mul_smul, ← frobeniusScale_add]
   exact (h.lift e v).normalizeTrunc
 
-theorem dist_scaledInterp_le_of_levels {f f' R R' : ℕ} {w w' : Fin k → TriBits M} (h : ExtendedGridPoint Λ f w R) (h' : ExtendedGridPoint Λ f' w' R') :
+theorem dist_scaledInterp_le_of_levels {f f' R R' : ℕ} {w w' : Fin k → TriBits M} (h : ExtendedGridPoint Λ f w R)
+    (h' : ExtendedGridPoint Λ f' w' R') :
     dist (binaryEquiv Λ f nd w R s) (binaryEquiv Λ f' nd w' R' s) ≤ ∑ v, dist (w v) (w' v) := by
   rw [← scaledInterp_lift nd s h f', ← scaledInterp_lift nd s h' f, add_comm f' f]
   exact dist_scaledInterp_le (h.lift f') (add_comm f' f ▸ h'.lift f) nd s
@@ -147,7 +153,8 @@ theorem dist_fibreLimit_scaledInterp_le {f R : ℕ} {w : Fin k → TriBits M} (h
       rw [approxFibre_eq_shifted]
       exact dist_scaledInterp_le_of_levels nd s (gridPoint_shiftedStep Λ n y) h
 
-theorem fibreLimit_eq_scaledInterp {f R : ℕ} {w : Fin k → TriBits M} (h : ExtendedGridPoint Λ f w R) : fibreLimit p nd w s = binaryEquiv Λ f nd w R s :=
+theorem fibreLimit_eq_scaledInterp {f R : ℕ} {w : Fin k → TriBits M} (h : ExtendedGridPoint Λ f w R) :
+    fibreLimit p nd w s = binaryEquiv Λ f nd w R s :=
   dist_le_zero.1 (by simpa using dist_fibreLimit_scaledInterp_le nd w s h)
 
 variable (p)

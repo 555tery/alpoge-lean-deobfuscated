@@ -23,9 +23,9 @@ private theorem log_norm_le_pos_logs_of_nonunit {F : Type} [Field F] [NumberFiel
   have h₃ : 0 ≤ Real.posLog (w x) := Real.posLog_nonneg
   have h₄ : 0 ≤ Real.posLog (w x⁻¹) := Real.posLog_nonneg
   rcases h.lt_or_gt with hlt | hgt
-  · have := ArithmeticResults.GeneratedCotangent2.Vojta.FinitePlace4.log_norm_le_neg_log_of_lt_one w hx hlt
+  · have := ArithmeticResults.GeneratedCotangent2.Vojta.FinitePlaceExt.log_norm_le_neg_log_of_lt_one w hx hlt
     linarith
-  · have := ArithmeticResults.GeneratedCotangent2.Vojta.FinitePlace4.log_norm_le_log_of_one_lt w hgt
+  · have := ArithmeticResults.GeneratedCotangent2.Vojta.FinitePlaceExt.log_norm_le_log_of_one_lt w hgt
     linarith
 
 private theorem finsum_posLog_le_logHeight2 {F : Type} [Field F] [NumberField F] (y : F) :
@@ -47,8 +47,8 @@ theorem finite_nonunit_places_and_norm_bound {F : Type} [Field F] [NumberField F
   refine ⟨hfin, ?_⟩
   set g : J → FinitePlace F → ℝ := fun j w => Real.posLog (w (x j)) + Real.posLog (w (x j)⁻¹) with hgDef2
   have hg : ∀ j, (Function.support (g j)).Finite := fun j =>
-    ((ArithmeticResults.GeneratedCotangent2.Vojta.FinitePlace4.finite_support_pos_log_abs (x j)).union
-      (ArithmeticResults.GeneratedCotangent2.Vojta.FinitePlace4.finite_support_pos_log_abs (x j)⁻¹)).subset
+    ((ArithmeticResults.GeneratedCotangent2.Vojta.FinitePlaceExt.finite_support_pos_log_abs (x j)).union
+      (ArithmeticResults.GeneratedCotangent2.Vojta.FinitePlaceExt.finite_support_pos_log_abs (x j)⁻¹)).subset
       (Function.support_add _ _)
   have hg₀ : ∀ j w, 0 ≤ g j w := fun j w => add_nonneg Real.posLog_nonneg Real.posLog_nonneg
   have hsum : (Function.support fun w => ∑ j, g j w).Finite := by
@@ -71,8 +71,8 @@ theorem finite_nonunit_places_and_norm_bound {F : Type} [Field F] [NumberField F
     _ ≤ ∑ j, (logHeight₁ (x j) + logHeight₁ (x j)⁻¹) := by
         refine Finset.sum_le_sum fun j _ => ?_
         rw [hgDef2, finsum_add_distrib
-          (ArithmeticResults.GeneratedCotangent2.Vojta.FinitePlace4.finite_support_pos_log_abs (x j))
-          (ArithmeticResults.GeneratedCotangent2.Vojta.FinitePlace4.finite_support_pos_log_abs (x j)⁻¹)]
+          (ArithmeticResults.GeneratedCotangent2.Vojta.FinitePlaceExt.finite_support_pos_log_abs (x j))
+          (ArithmeticResults.GeneratedCotangent2.Vojta.FinitePlaceExt.finite_support_pos_log_abs (x j)⁻¹)]
         exact add_le_add (finsum_posLog_le_logHeight2 _) (finsum_posLog_le_logHeight2 _)
     _ = 2 * ∑ j, logHeight₁ (x j) := by
         simp only [logHeight₁_inv, ← two_mul, Finset.mul_sum]

@@ -12,7 +12,7 @@ noncomputable section
 namespace ArithmeticCore.PrimeBounds
 open AuxiliaryTheory AuxiliaryTheory.FiniteRankModel AuxiliaryTheory.SubmoduleModel
 open AuxiliaryTheory.CoordinateModels (LatticeExpression)
-open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (PrimeFieldClosure2 logT coordinateFamily respectsWeights IntervalDimensionModel GeometricPoint2 Orthogonal2 GaussianFiltrationData ApproximateWittAction coordLevel four_point_height_bound atomCount)
+open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (PrimeFieldClosure2 logT coordinateFamily respectsWeights IntervalDimensionModel GeometricPoint2 Orthogonal2 GaussianFiltrationData ApproximateWittAction coordLevel coordinatesOverSlots atomCount)
 open AuxiliaryTheory.CoordinateModels.WittPolynomials (WittMultiIndex CoordIndex CoordPolynomial truncatedSpace integerWittPoint dualIndexWeight WittDualityData weightAtMost weightBelow translatedWeightAbove indicatorWeight2 ev)
 
 def tailPointExists : Prop := ∀ (p : ℕ) [Fact p.Prime] [NeZero p] (W : PrimeCoordinates.ResidueClosureModel p) (n : ℕ)

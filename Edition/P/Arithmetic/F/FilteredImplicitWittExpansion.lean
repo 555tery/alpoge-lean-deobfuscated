@@ -245,13 +245,13 @@ theorem weight_eval_subst (hW : SlopedWittFiltrationProperties p) (hT : Filtered
 
 end Ball
 
-section PolynomialEstimates
+section FiltrationLemmas
 variable {m g : ℕ} {Φ : filtrationScore K R s H} {y : R} {ξ : Fin s → R}
 
-theorem frobenius_step_mem [CharP (ChartPolynomial R s m) p] (hW : SlopedWittFiltrationProperties p) (hCore2 : FilteredTaylorEstimate)
+theorem frobenius_step_mem [CharP (ChartPolynomial R s m) p] (hW : SlopedWittFiltrationProperties p) (hTaylor : FilteredTaylorEstimate)
     (E : ImplicitChartRelation p K Φ g y ξ) {α : ℕ} (hα : 8 * g ≤ α) {Ψ : Filtration2 (ChartPolynomial R s m)} (hΨ : Monotone Ψ.F)
-    (hPsiMap : ∀ (D : ℕ) r, r ∈ Φ.F D → C r ∈ Ψ.F D)
-    (hPsiVar : ∀ v : Fin s × Fin m,
+    (hMapF2 : ∀ (D : ℕ) r, r ∈ Φ.F D → C r ∈ Ψ.F D)
+    (hChartVar : ∀ v : Fin s × Fin m,
       X v ∈ Ψ.F ((α * ((v.2 : ℕ) + 1) - chartRowPenalty g E.i₀ v.1 : ℤ) * (p : ℤ) ^ ((v.2 : ℕ) + 1)))
     {j : ℕ} (hj : j < m)
     (ih : ∀ k < j, rootCoeff p m E k ∈ Ψ.F ((α * (k + 1) - 3 * g : ℤ) * (p : ℤ) ^ (k + 1))) :
@@ -260,7 +260,7 @@ theorem frobenius_step_mem [CharP (ChartPolynomial R s m) p] (hW : SlopedWittFil
   classical
   set z := liftedCoords p m y ξ j (rootCoeff p m E) with hzDef
   set a : Option (Fin s) → WittVector p (ChartPolynomial R s m) := fun o => WittVector.teichmuller p ((z o).coeff 0)
-    with hA6
+    with hTeich2
   set h : Option (Fin s) → WittVector p (ChartPolynomial R s m) := fun o => wittCons p 0 (fun k => (z o).coeff (k + 1))
     with hDef2
   have hz : z = a + h := funext fun o => (teichmuller_add_tail (z o)).symm
@@ -275,15 +275,15 @@ theorem frobenius_step_mem [CharP (ChartPolynomial R s m) p] (hW : SlopedWittFil
   have hc : ∀ α' x, WittCoeffFiltrationBound2 p Ψ α' 0 m (constantLift p K (ChartPolynomial R s m) x) := by
     intro α' x k _
     rw [constantLift, WittVector.map_coeff, MvPolynomial.algebraMap_apply]
-    refine hΨ (by positivity) (hPsiMap 0 _ ?_)
+    refine hΨ (by positivity) (hMapF2 0 _ ?_)
     rw [Algebra.algebraMap_eq_smul_one]; exact Submodule.smul_mem _ _ Φ.one
   have ha : ∀ α' o, WittCoeffFiltrationBound2 p Ψ α' ((1 : ℕ) : ℤ) m (a o) := by
     intro α' o k _
     rcases k with _ | k
-    · simp only [hA6, WittVector.teichmuller_coeff_zero, hzCoeffZero]
+    · simp only [hTeich2, WittVector.teichmuller_coeff_zero, hzCoeffZero]
       have : o.elim y ξ ∈ Φ.F 1 := by rcases o with _ | i; exacts [E.mem.1, E.mem.2.1 i]
-      simpa using hPsiMap 1 _ this
-    · rw [hA6, WittVector.teichmuller_coeff_pos _ _ _ (by omega)]; exact zero_mem _
+      simpa using hMapF2 1 _ this
+    · rw [hTeich2, WittVector.teichmuller_coeff_pos _ _ _ (by omega)]; exact zero_mem _
   have hh : ∀ o, WittCoeffFiltrationBound2 p Ψ α (-((3 * g : ℕ) : ℤ)) m (h o) := by
     intro o k hk
     rcases k with _ | k
@@ -298,7 +298,7 @@ theorem frobenius_step_mem [CharP (ChartPolynomial R s m) p] (hW : SlopedWittFil
     · change truncSeq j (tailVariable m R i) k ∈ _
       simp only [truncSeq]
       split_ifs with hkj
-      · have hX := hPsiVar (i, ⟨k, by omega⟩)
+      · have hX := hChartVar (i, ⟨k, by omega⟩)
         rw [show tailVariable m R i k = X (i, ⟨k, by omega⟩) by simp [tailVariable, show k < m by omega]]
         refine hΨ ?_ hX
         have : (3 * g : ℤ) ≤ chartRowPenalty g E.i₀ i := by
@@ -317,13 +317,13 @@ theorem frobenius_step_mem [CharP (ChartPolynomial R s m) p] (hW : SlopedWittFil
   have hI : ∀ Q : MvPolynomial (Option (Fin s)) (WittVector p K), Q.totalDegree ≤ g →
       HasWittDegreeBound Ψ (g : ℤ) m (evalWittPolynomial2 p K a Q) := by
     intro Q hQ k hk
-    have := (weight_eval_subst hW hCore2 hΨ (α := 0) (constantLift p K (ChartPolynomial R s m)) (hc 0) (κ := 1) (δ := 0)
+    have := (weight_eval_subst hW hTaylor hΨ (α := 0) (constantLift p K (ChartPolynomial R s m)) (hc 0) (κ := 1) (δ := 0)
       (h := 0) (ha 0) (fun _ k _ => by simp) Q hQ).1 k hk
     simpa [evalWittPolynomial2] using this
   have hball := (hW (ChartPolynomial R s m) Ψ α m hΨ).2.1
   have hEvalCoeff : (evalWittPolynomial2 p K a E.P).coeff 0 = 0 := by
     rw [eval_witt_coeff_zero (IsScalarTower.toAlgHom K R (ChartPolynomial R s m)) a (fun o => o.elim y ξ)
-      (fun o => by simp [hA6, hzCoeffZero, MvPolynomial.algebraMap_eq]) E.P, E.zero, map_zero]
+      (fun o => by simp [hTeich2, hzCoeffZero, MvPolynomial.algebraMap_eq]) E.P, E.zero, map_zero]
   have hPa : WittCoeffFiltrationBound2 p Ψ α ((g : ℤ) - α) m (evalWittPolynomial2 p K a E.P) := (hball _ _ (hI _ hDegLe)).2 hEvalCoeff
   set b : Option (Fin s) → WittVector p (ChartPolynomial R s m) := fun o => evalWittPolynomial2 p K a (pderiv o E.P) with hbDef
   set tb : Option (Fin s) → WittVector p (ChartPolynomial R s m) := fun o => WittVector.teichmuller p ((b o).coeff 0)
@@ -342,7 +342,7 @@ theorem frobenius_step_mem [CharP (ChartPolynomial R s m) p] (hW : SlopedWittFil
     rcases k with _ | k
     · exact zero_mem _
     · rw [hStepEq7, coeff_cons_succ]; exact hI _ (hPderivDegLe o) (k + 1) hk
-  have hR := (weight_eval_subst hW hCore2 hΨ (α := α) (constantLift p K (ChartPolynomial R s m)) (hc α) (κ := 1) (δ := 3 * g)
+  have hR := (weight_eval_subst hW hTaylor hΨ (α := α) (constantLift p K (ChartPolynomial R s m)) (hc α) (κ := 1) (δ := 3 * g)
     (ha α) hh E.P hDegLe).2
   have hsplit : evalWittPolynomial2 p K z E.P = evalWittPolynomial2 p K a E.P + ∑ o, tb o * h o + ∑ o, vb o * h o +
       (eval₂ (constantLift p K (ChartPolynomial R s m)) (a + h) E.P - eval₂ (constantLift p K (ChartPolynomial R s m)) a E.P -
@@ -387,17 +387,17 @@ theorem frobenius_step_mem [CharP (ChartPolynomial R s m) p] (hW : SlopedWittFil
     (hle _ (by push_cast; linarith))
   simpa [Fin.sum_univ_four, add_assoc] using this
 
-theorem weight_extension_bound [CharP (ChartPolynomial R s m) p] (hW : SlopedWittFiltrationProperties p) (hCore2 : FilteredTaylorEstimate)
+theorem weight_extension_bound [CharP (ChartPolynomial R s m) p] (hW : SlopedWittFiltrationProperties p) (hTaylor : FilteredTaylorEstimate)
     (E : ImplicitChartRelation p K Φ g y ξ) {α : ℕ} (hα : 8 * g ≤ α) {Ψ : Filtration2 (ChartPolynomial R s m)} (hΨ : Monotone Ψ.F)
-    (hPsiMap : ∀ (D : ℕ) r, r ∈ Φ.F D → C r ∈ Ψ.F D)
-    (hPsiVar : ∀ v : Fin s × Fin m,
+    (hMapF2 : ∀ (D : ℕ) r, r ∈ Φ.F D → C r ∈ Ψ.F D)
+    (hChartVar : ∀ v : Fin s × Fin m,
       X v ∈ Ψ.F ((α * ((v.2 : ℕ) + 1) - chartRowPenalty g E.i₀ v.1 : ℤ) * (p : ℤ) ^ ((v.2 : ℕ) + 1)))
     (hg : 0 < g) (j : ℕ) (hj : j < m) :
     C (E.M' ^ p ^ (j + 1)) * rootCoeff p m E j ∈ Ψ.F ((α * (j + 1) - 4 * g : ℤ) * (p : ℤ) ^ (j + 1)) ∧
       rootCoeff p m E j ∈ Ψ.F ((α * (j + 1) - 3 * g : ℤ) * (p : ℤ) ^ (j + 1)) := by
   induction j using Nat.strong_induction_on with
   | _ j IH =>
-  have hT := frobenius_step_mem hW hCore2 E hα hΨ hPsiMap hPsiVar hj fun k hk => (IH k hk (by omega)).2
+  have hT := frobenius_step_mem hW hTaylor E hα hΨ hMapF2 hChartVar hj fun k hk => (IH k hk (by omega)).2
   have hx1 : ∀ o : Option (Fin s), o.elim y ξ ∈ Φ.F 1 := by
     rintro (_ | i); exacts [E.mem.1, E.mem.2.1 i]
   have hDerivMem : ∀ o, partialDerivValue p E o ∈ Φ.F (g - 1) := fun o =>
@@ -419,21 +419,21 @@ theorem weight_extension_bound [CharP (ChartPolynomial R s m) p] (hW : SlopedWit
     rw [Finset.mul_sum]
     refine AddSubgroup.sum_mem _ fun i _ => ?_
     rw [← mul_assoc, ← map_mul, ← mul_pow]
-    have hX := hPsiVar (i, ⟨j, hj⟩)
+    have hX := hChartVar (i, ⟨j, hj⟩)
     rw [show tailVariable m R i j = X (i, ⟨j, hj⟩) by simp [tailVariable, hj]]
     by_cases hi : i = E.i₀
     · subst hi
       have h1 : -E.u' * partialDerivValue p E (some E.i₀) = -1 := by
         have := E.hu'; simp only [partialDerivValue]; linear_combination -this
       rw [h1]
-      have hC := hPsiMap _ _ (pow_mem_space Φ (neg_mem Φ.one) q)
+      have hC := hMapF2 _ _ (pow_mem_space Φ (neg_mem Φ.one) q)
       refine hΨ (le_of_eq ?_) (Ψ.mul hC hX)
       simp [chartRowPenalty]
-    · have hC := hPsiMap _ _ (pow_mem_space Φ (Φ.mono (show 1 + (g - 1) ≤ 4 * g by omega) (Φ.mul hw (hDerivMem (some i)))) q)
+    · have hC := hMapF2 _ _ (pow_mem_space Φ (Φ.mono (show 1 + (g - 1) ≤ 4 * g by omega) (Φ.mul hw (hDerivMem (some i)))) q)
       refine hΨ (le_of_eq ?_) (Ψ.mul hC hX)
       simp only [chartRowPenalty, ite_eq_right hi, hqDef2]; push_cast; ring
   have hScaledTMem : C ((-E.u') ^ q) * T ∈ Ψ.F ((α * (j + 1) - 4 * g : ℤ) * (p : ℤ) ^ (j + 1)) := by
-    have hC := hPsiMap _ _ (pow_mem_space Φ hw q)
+    have hC := hMapF2 _ _ (pow_mem_space Φ hw q)
     refine hΨ ?_ (Ψ.mul hC hT)
     have hg' : (1 : ℤ) ≤ g := by exact_mod_cast hg
     rw [hqDef2]; push_cast; nlinarith
@@ -445,23 +445,23 @@ theorem weight_extension_bound [CharP (ChartPolynomial R s m) p] (hW : SlopedWit
   have e : rootCoeff p m E j = C (E.M ^ q) * (C (E.M' ^ q) * rootCoeff p m E j) := by
     rw [← mul_assoc, ← map_mul, ← mul_pow, hMInv, one_pow, map_one, one_mul]
   rw [e]
-  refine hΨ (le_of_eq ?_) (Ψ.mul (hPsiMap _ _ (pow_mem_space Φ hM q)) h1)
+  refine hΨ (le_of_eq ?_) (Ψ.mul (hMapF2 _ _ (pow_mem_space Φ hM q)) h1)
   rw [hqDef2]; push_cast; ring
 
-end PolynomialEstimates
+end FiltrationLemmas
 
 end ImplicitExpansionOfFiltrationInputs
 
 open ImplicitExpansionOfFiltrationInputs in
 theorem implicit_expansion_of_filtration (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] : ImplicitExpansionOfFiltrationInputs p K := by
-  intro hW hCore2 hTop exists_aux_polynomial s g H m R _ _ Φ y ξ E hg
+  intro hW hTaylor hTop exists_aux_polynomial s g H m R _ _ Φ y ξ E hg
   refine ⟨fun j => rootCoeff p m E j, fun α hα j => ?_, fun A _ _ f Y x hY hx hP j =>
     witt_component_eval_eq hTop E f Y x hY hx hP (j + 1) j.isLt j (Nat.lt_succ_self _)⟩
-  obtain ⟨Ψ, hPsiProp, hΨ, hPsiMap, hPsiVar⟩ := exists_aux_polynomial s H m g α R Φ E.i₀
+  obtain ⟨Ψ, hPsiProp, hΨ, hMapF2, hChartVar⟩ := exists_aux_polynomial s H m g α R Φ E.i₀
   rcases subsingleton_or_nontrivial R with hR | hR
   · have : Subsingleton (ChartPolynomial R s m) := ⟨fun a b => by ext; exact Subsingleton.elim _ _⟩
     exact (hΨ _ _).1 (by rw [Subsingleton.elim (C _ * _) 0]; exact zero_mem _)
   have : CharP (ChartPolynomial R s m) p := charP_of_injective_algebraMap (algebraMap K (ChartPolynomial R s m)).injective p
-  exact (hΨ _ _).1 (weight_extension_bound hW hCore2 E hα hPsiProp hPsiMap hPsiVar hg j j.isLt).1
+  exact (hΨ _ _).1 (weight_extension_bound hW hTaylor E hα hPsiProp hMapF2 hChartVar hg j j.isLt).1
 
 end ArithmeticCore.UniformSelection.AuxVar

@@ -24,10 +24,10 @@ variable {T : RuleSystem} {s : InfiniteDepthScaling} {m : ℕ} {dp : T.V → T.�
   {W : PrimeCoordinates.ResidueClosureModel p} {A : Type} [Fintype A]
 
 theorem approximate_rules_of_valuation_control (L : LatticeModel2 T s m dp (35 * m ^ 3) (1 / (1200 * (m : ℝ) ^ 6)))
-    (hH : satisfiesStageHypotheses T s m) (hDeg5 : ∀ r ∈ T.rules, ∀ f ∈ r.pl, 0 ≤ dp r.z f.ϖ ∧ dp r.z f.ϖ ≤ 1)
+    (hH : satisfiesStageHypotheses T s m) (hDpUnit : ∀ r ∈ T.rules, ∀ f ∈ r.pl, 0 ≤ dp r.z f.ϖ ∧ dp r.z f.ϖ ≤ 1)
     (ξ : WittFrameCombination W T.n) (Z : A → SampleDomain → ZMod (p ^ T.n)) (wr : G.IsPlaneNorm T.dep → A → ResidueClosureWittVectors p) (σ : ℝ)
     (Y : T.V → T.ι → ResidueClosureWittVectors p) (hY : Y T.o = 0)
-    (hWeightCondition : ∀ x ∈ cmFieldPropertiesProof T s, |ValuedLattice.val (x.eval L.val) -
+    (hEvalClose : ∀ x ∈ cmFieldPropertiesProof T s, |ValuedLattice.val (x.eval L.val) -
       ValuedLattice.val ((x.map (G.StageDatum.map fun v : CoordinateFamily T => Y v.1)).eval (stageSubmodule2 ξ Z wr σ))| ≤
         atomCount x * (1 / (1200 * (m : ℝ) ^ 6))) :
     E.approximateRuleInequalities T (fun x x' => ValuedLattice.rel (evalScaledStage ξ Z wr σ s Y x) (evalScaledStage ξ Z wr σ s Y x'))
@@ -39,14 +39,14 @@ theorem approximate_rules_of_valuation_control (L : LatticeModel2 T s m dp (35 *
   have hPl := derive_rule_piece_finite_index_bound hRuleInput hRuleResult up_false_atom_bounds_and_support up_true_t_atom_bounds_and_support atomCount_up_le rule_K_atomCount_and_piece_bounds2 isWindowWeight.rule_component_bounds_of_wellFormed isWindowWeight.rule_atoms_le_conclusion
   have hR := derive_weighted_rule_inequality hPl isWindowWeight.psi_lower_bound_of_size up_false_atom_bounds_and_support up_true_t_atom_bounds_and_support atomCount_up_le isWindowWeight.up_eval_le_max
     isWindowWeight.max_eval_le_digit_val rule_K_atomCount_and_piece_bounds2 isWindowWeight.rule_component_bounds_of_wellFormed isWindowWeight.rule_atoms_le_conclusion
-  have hrd := stage_rule_relation_error_le L hH hε le_rfl ξ Z wr σ Y hY hWeightCondition
+  have hrd := stage_rule_relation_error_le L hH hε le_rfl ξ Z wr σ Y hY hEvalClose
   obtain ⟨-, -, hk⟩ := hH.wf.card
   intro r hr
   have hRuleEstimate := hR T s m dp _ _ L hH hε hw r hr
   obtain ⟨-, -, -, hRuleLowerBound, hRuleUpperBound, hlen, hLabelBound⟩ := isWindowWeight.rule_component_bounds_of_wellFormed T hH.wf T.k le_rfl r hr
   have hc : ∀ f ∈ r.pl, 0 ≤ dp r.z f.ϖ * f.g ∧ dp r.z f.ϖ * f.g ≤ T.k := by
     intro f hf
-    obtain ⟨hFactorCond, hFactorAux⟩ := hDeg5 r hr f hf
+    obtain ⟨hFactorCond, hFactorAux⟩ := hDpUnit r hr f hf
     obtain ⟨hg0, hgk, -⟩ := hLabelBound f hf
     exact ⟨mul_nonneg hFactorCond hg0, (mul_le_mul hFactorAux hgk hg0 zero_le_one).trans_eq (one_mul _)⟩
   obtain ⟨hSumLower, hC⟩ :=
@@ -63,6 +63,6 @@ theorem approximate_rules_of_valuation_control (L : LatticeModel2 T s m dp (35 *
     (14 * (m : ℝ) * ((35 * m ^ 3 : ℕ) : ℝ) * (1 / (1200 * (m : ℝ) ^ 6)) / s.N)
     (2 * (((35 * m ^ 3 : ℕ) : ℝ) * (1 / (1200 * (m : ℝ) ^ 6)))) (by positivity)
     (fun f hf => (hc f hf).1) hr1 hRuleAux hRuleEstimate
-  exact ht.trans (add_le_add le_rfl (combined_rule_error_le_inv_m T.k m _ r.γ s.N hk hH.k hH.one_le_mul_N hSumLower hC hRuleLowerBound hRuleUpperBound))
+  exact ht.trans (add_le_add le_rfl (combined_rule_error_le_inv_m T.k m _ r.γ s.N hk hH.k hH.hOneLeMulN2 hSumLower hC hRuleLowerBound hRuleUpperBound))
 
 end ArithmeticCore.NumberFields

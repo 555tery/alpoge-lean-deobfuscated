@@ -10,12 +10,12 @@ import P.AdditionalResults.T.TorsionActionsAndPeriodMapFamilies
 import P.AdditionalResults.S.SymplecticPeriodMatrixTransformation
 import P.AdditionalResults.L.LevelTwoThetaNondegeneracy
 
-namespace BoundedRepresentation
+namespace Jacobian2
 
-open AbelianVarietyArithmetic ThetaArithmetic flagWeightsSatisfy Transcendence.K Matrix
+open AbelianVarietyArithmetic ThetaArithmetic Torsion5 Transcendence.K Matrix
 variable {n n' ι : Type} [Fintype n] [DecidableEq n] [Fintype n'] [DecidableEq n'] [Fintype ι] {M : ComplexSubfield}
-  [NumberField M] {E : ℚ → AlgNumbers} {θ : RatCharSpace n → AlgNumbers} {Φ : absoluteGaloisGroup M →* AddMonoid.End (RatCharSpace n ⧸ flagWeightsSatisfy.intLattice n)}
-  {θ' : RatCharSpace n' → AlgNumbers} {Φ' : absoluteGaloisGroup M →* AddMonoid.End (RatCharSpace n' ⧸ flagWeightsSatisfy.intLattice n')} {e : AlgNumbers →+* ℂ} {Ω : Matrix n n ℂ}
+  [NumberField M] {E : ℚ → AlgNumbers} {θ : RatCharSpace n → AlgNumbers} {Φ : absoluteGaloisGroup M →* AddMonoid.End (RatCharSpace n ⧸ Torsion5.intLattice n)}
+  {θ' : RatCharSpace n' → AlgNumbers} {Φ' : absoluteGaloisGroup M →* AddMonoid.End (RatCharSpace n' ⧸ Torsion5.intLattice n')} {e : AlgNumbers →+* ℂ} {Ω : Matrix n n ℂ}
   {Ω' : Matrix n' n' ℂ} {c c' : ℂ} {φ : ι → RatCharSpace n →ₗ[ℚ] RatCharSpace n'} {N : ℕ}
 
 omit [Fintype n] [DecidableEq n] in
@@ -41,7 +41,7 @@ theorem theta_invariant_double_lattice (h : CellAssignment Ω) (l : (n → ℤ) 
   rw [this, Prod.smul_fst, smul_dotProduct, smul_eq_mul, _root_.zpow_mul]
   simp
 
-theorem half_shift_invariant_double_lattice (h : CellAssignment Ω) {u l : RatCharSpace n} (hu : 2 • u ∈ flagWeightsSatisfy.intLattice n) (hl : l ∈ flagWeightsSatisfy.intLattice n) :
+theorem half_shift_invariant_double_lattice (h : CellAssignment Ω) {u l : RatCharSpace n} (hu : 2 • u ∈ Torsion5.intLattice n) (hl : l ∈ Torsion5.intLattice n) :
     translateWitt 1 (withTensor (2 • l)) (translateWitt 1 (withTensor u) (thetaChar Ω)) = translateWitt 1 (withTensor u) (thetaChar Ω) := by
   obtain ⟨z, hz⟩ := LatticeResidues.symplectic_pairing_integral hu hl
   obtain ⟨x, hx⟩ := RationalLattice.mem_lattice_iff_eq_shift_point.1 hl
@@ -55,8 +55,8 @@ theorem half_shift_invariant_double_lattice (h : CellAssignment Ω) {u l : RatCh
   push_cast
   ring
 
-theorem exists_holomorphic_periodic_product (h : EquivariantBasisChanges Ω Ω' φ N) (hPos22 : CellAssignment Ω) (hPeriodLower : CellAssignment Ω') : ∃ T : ι → V n → V n',
-    (∀ i a, T i (withTensor a) = withTensor (φ i a)) ∧ ∀ u : ι → RatCharSpace n', (∀ i, 2 • u i ∈ flagWeightsSatisfy.intLattice n') →
+theorem exists_holomorphic_periodic_product (h : EquivariantBasisChanges Ω Ω' φ N) (hPos22 : CellAssignment Ω) (hCellOmegaPrime : CellAssignment Ω') : ∃ T : ι → V n → V n',
+    (∀ i a, T i (withTensor a) = withTensor (φ i a)) ∧ ∀ u : ι → RatCharSpace n', (∀ i, 2 • u i ∈ Torsion5.intLattice n') →
       IsHolomorphicAtIdentity Ω 1 (fun a => ∏ i, translateWitt 1 (withTensor (u i)) (thetaChar Ω') (T i a)) ∧ ∀ l, translateWitt 1 (((2 * N : ℕ) : ℝ) • localShiftPoint l)
         (fun a => ∏ i, translateWitt 1 (withTensor (u i)) (thetaChar Ω') (T i a)) = fun a => ∏ i, translateWitt 1 (withTensor (u i)) (thetaChar Ω') (T i a) := by
   choose T hT using fun i => exists_continuous_real_extension (φ i)
@@ -66,20 +66,20 @@ theorem exists_holomorphic_periodic_product (h : EquivariantBasisChanges Ω Ω' 
     (isClosed_eq (by unfold sym; fun_prop) (by unfold sym; fun_prop)) (fun a b => by
       simp only [hT, sym_withTensor]
       exact_mod_cast h.sum a b) x y
-  refine ⟨fun i => T i, hT, fun u hu => ⟨IsHolomorphicAtIdentity.abelianProd hPos22 (l := fun _ => 1) (fun _ => hPeriodLower)
-    (fun _ => hPeriodLower.holomorphic.translateWitt hPeriodLower _) (fun i => (T i).toLinearMap) A (fun i x => denseRange_withTensor.induction_on
+  refine ⟨fun i => T i, hT, fun u hu => ⟨IsHolomorphicAtIdentity.abelianProd hPos22 (l := fun _ => 1) (fun _ => hCellOmegaPrime)
+    (fun _ => hCellOmegaPrime.holomorphic.translateWitt hCellOmegaPrime _) (fun i => (T i).toLinearMap) A (fun i x => denseRange_withTensor.induction_on
       (p := fun x => remaining_condition Ω' (T i x) = A i *ᵥ remaining_condition Ω x) x
       (isClosed_eq (by unfold remaining_condition hcLe2; fun_prop) (by unfold remaining_condition hcLe2; fun_prop)) fun a => by
         rw [hT, hA]) (by simpa using s), fun l => funext fun x => ?_⟩⟩
   obtain ⟨w, hw⟩ := RationalLattice.exists_rational_preimage (hBetaLe5.isRat_latticePoint l)
-  have hWidthBound := RationalLattice.mem_lattice_iff_eq_shift_point.2 ⟨l, hw⟩
+  have hEq := RationalLattice.mem_lattice_iff_eq_shift_point.2 ⟨l, hw⟩
   rw [translateWitt, ← s, ← hw, ← withTensor_nsmul, Complex.ofReal_sum, Finset.mul_sum,
     show ∀ f : ι → ℂ, ex (∑ i, f i) = ∏ i, ex (f i) from fun f => by
       rw [ex, Finset.mul_sum, Complex.exp_sum]; rfl, ← Finset.prod_mul_distrib]
   refine Finset.prod_congr rfl fun i _ => ?_
   beta_reduce
   rw [map_add, hT, map_nsmul, mul_smul]
-  exact congrFun (half_shift_invariant_double_lattice hPeriodLower (hu i) (h.den i w hWidthBound)) _
+  exact congrFun (half_shift_invariant_double_lattice hCellOmegaPrime (hu i) (h.den i w hEq)) _
 
 noncomputable def algebraicThetaTranslate (E : ℚ → AlgNumbers) (θ : RatCharSpace n → AlgNumbers) (b a : RatCharSpace n) : AlgNumbers := E (hyPolar b a) * θ (a + b)
 
@@ -101,7 +101,7 @@ theorem exists_nonzero_half_translate (k : termModel e Ω c E θ) (a : RatCharSp
   (Function.ne_iff.1 (k.sg.thetaTorsion_ne_zero even_two two_ne_zero _)).imp fun b h => level_two_eval_eq_theta_translate k a b ▸ h
 
 theorem EquivariantBasisChanges.left_common_of_level_four_rigidity (h : EquivariantBasisChanges Ω Ω' φ N) (hPos22 : CellAssignment Ω) (k' : termModel e Ω' c' E θ') :
-    ∃ (y : RatCharSpace n) (u : RatCharSpace n') (d : ℂ), (2 * N) • y ∈ flagWeightsSatisfy.intLattice n ∧ 2 • u ∈ flagWeightsSatisfy.intLattice n' ∧
+    ∃ (y : RatCharSpace n) (u : RatCharSpace n') (d : ℂ), (2 * N) • y ∈ Torsion5.intLattice n ∧ 2 • u ∈ Torsion5.intLattice n' ∧
       ∀ a, thetaChar Ω (withTensor a) = d * e (∑ b : LayeredIndex n (2 * N),
         let x := (2 * N) • hpq2 b
         E (x.1 ⬝ᵥ x.2 + hyPolar x a + hyPolar y (a + x)) *
@@ -152,4 +152,4 @@ theorem EquivariantBasisChanges.left_common_of_level_four_rigidity (h : Equivari
   push_cast
   ring
 
-end BoundedRepresentation
+end Jacobian2

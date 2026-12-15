@@ -67,10 +67,12 @@ theorem truncate_mul_inverse_numerator {S : Type} [CommRing S] [CharP S p] (n : 
 theorem inverse_numerator_degree_bound {S : Type} [CommRing S] {Φ : WittAuxiliary.Filtration2 S} {m : ℕ} (n : ℕ) {D : WittVector p S}
     (hD : WittAuxiliary.HasWittDegreeBound Φ 1 m D) : WittAuxiliary.HasWittDegreeBound Φ ((n : ℤ) - 1) m (wittInverseNumerator n D) := by
   have h0 : D.coeff 0 ∈ Φ.F 1 := by simpa using hD 0 (Nat.zero_le _)
-  have ht : WittAuxiliary.HasWittDegreeBound Φ 1 m (WittVector.teichmuller p (D.coeff 0)) := WittAuxiliary.HasWittDegreeBound.teichmuller2 h0
+  have ht : WittAuxiliary.HasWittDegreeBound Φ 1 m (WittVector.teichmuller p (D.coeff 0)) :=
+      WittAuxiliary.HasWittDegreeBound.teichmuller2 h0
   have hs : WittAuxiliary.HasWittDegreeBound Φ 1 m (D - WittVector.teichmuller p (D.coeff 0)) := by
     rw [sub_eq_add_neg]; exact hD.add ht.neg2
-  have hneg : WittAuxiliary.HasWittDegreeBound Φ 0 m (-1 : WittVector p S) := (WittAuxiliary.HasWittDegreeBound.one2 (Φ := Φ) (m := m)).neg2
+  have hneg : WittAuxiliary.HasWittDegreeBound Φ 0 m (-1 : WittVector p S) := (WittAuxiliary.HasWittDegreeBound.one2 (Φ :=
+      Φ) (m := m)).neg2
   refine WittAuxiliary.HasWittDegreeBound.sum2 fun i hi => ?_
   have hi' : i < n := Finset.mem_range.1 hi
   exact (((hneg.pow i).mul (ht.pow (n - 1 - i))).mul (hs.pow i)).of_eq2 (by omega)

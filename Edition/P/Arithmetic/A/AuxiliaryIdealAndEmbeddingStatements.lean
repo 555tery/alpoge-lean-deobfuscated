@@ -10,8 +10,8 @@ public import P.Arithmetic.C.CopiedWittRelationPolynomials
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget.MonicPolynomialData
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.Gadget
 
 def frobeniusRelationsMembership : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (r m k : ℕ)
@@ -36,7 +36,7 @@ def boundedMonomialDecomposition : Prop :=
         evalCopyForm K d r h i * Q₁ + X (Constraint.denominatorVar, i) ^ G * Q₂ + copiedBezoutRelation K d r c i * Q₃
 
 def finalInterpolatedProductFormula : Prop :=
-  ∀ (K : Type) [Field K] (d r mem_of_pow_mem3 : ℕ) (E : ℕ → ℕ) (h : Fin d → MvPolynomial (Fin 2) K) (δ : Fin d → ℕ),
-    stageProduct2 K d r mem_of_pow_mem3 E h δ d = ∏ i, X (Constraint.denominatorVar, i) ^ finalNumeratorExponent d mem_of_pow_mem3 E δ i
+  ∀ (K : Type) [Field K] (d r baseDegree2 : ℕ) (E : ℕ → ℕ) (h : Fin d → MvPolynomial (Fin 2) K) (δ : Fin d → ℕ),
+    stageProduct2 K d r baseDegree2 E h δ d = ∏ i, X (Constraint.denominatorVar, i) ^ finalNumeratorExponent d baseDegree2 E δ i
 
-end ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
+end ArithmeticCore.Gadget.MonicPolynomialData

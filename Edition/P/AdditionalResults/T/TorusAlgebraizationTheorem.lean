@@ -14,7 +14,7 @@ import P.AdditionalResults.L.LocalProjectiveSubtractionCoordinates
 import P.AdditionalResults.M.MultihomogeneousPolynomialEval
 import P.AdditionalResults.A.AutomorphismsExtendingFromAlgebraicNumbers
 
-namespace flagWeightsSatisfy
+namespace Torsion5
 
 open CategoryTheory AlgebraicGeometry Limits MvPolynomial AbelianVarietyArithmetic Hypotheses
 variable {E E' : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
@@ -230,7 +230,7 @@ include h t2 fl hu
 
 theorem uniformization_map_add (z w : E) : u (z + w) = u z + u w := by
   obtain ⟨y, hy⟩ := c.exists_coords_of_local_ring (u z + u w).exists_morphism_of_point_map
-  obtain ⟨p, d, p1, p2, hStep16⟩ := h.additionLawsExistIff h (.proj 0 + .proj 1 : (Fin 2 → E) →L[ℂ] E)
+  obtain ⟨p, d, p1, p2, hSurj20⟩ := h.additionLawsExistIff h (.proj 0 + .proj 1 : (Fin 2 → E) →L[ℂ] E)
     (fun z hz => add_mem (hz 0) (hz 1)) ![z, w]
   let k : (Σ _ : Fin 2, ι) → Σ _ : Fin 3, ι := fun s => ⟨s.1.castSucc, s.2⟩
   have hq : ∀ i j, IsWeightedHomogeneous (fun s : Σ _ : Fin 3, ι => Finsupp.single s.1 1)
@@ -266,14 +266,14 @@ theorem uniformization_map_add (z w : E) : u (z + w) = u z + u w := by
     fin_cases j
     exacts [hu z, hu w, hy]
   have r := fun i j => eval2_add_triple_zero c t2 (hq' i j) (eval_add_triple_zero_of_complex fl (hq' i j) fun z w => by
-    obtain ⟨a, ha⟩ := hStep16 ![z, w]
+    obtain ⟨a, ha⟩ := hSurj20 ![z, w]
     have e1 : (fun s : Σ _ : Fin 3, ι => f (![z, w, z + w] s.1) s.2) =
         fun s => ![f z, f w, f (z + w)] s.1 s.2 := by
       ext ⟨j, i⟩
       fin_cases j <;> rfl
     rw [e1, hEvalEq7 z w _ a ha]
     ring) ℂ e (u z) (u w) mulVec_coeff_eigen
-  obtain ⟨a, ha⟩ := hStep16 ![z, w]
+  obtain ⟨a, ha⟩ := hSurj20 ![z, w]
   have a0 : a ≠ 0 := by
     rintro rfl
     exact p2 (ha.trans (zero_smul _ _))
@@ -375,16 +375,16 @@ theorem ThetaCoordinateProperties.exists_abelian_variety_uniformization (h : The
     obtain ⟨c, c0, r⟩ := hx a z k
     exact ⟨c⁻¹, inv_ne_zero c0, by rw [r, inv_smul_smul₀ c0]⟩
   obtain ⟨A, c, θ, -, t2, hEstimate13⟩ := hOrderAux.exists_abelian_variety_of_sub_law fun a₀ => by
-    obtain ⟨p, d, p1, p2, hStep16⟩ := ((h.additionLawsExistIff h (.proj 0 - .proj 1 : (Fin 2 → E) →L[ℂ] E)
+    obtain ⟨p, d, p1, p2, hSurj20⟩ := ((h.additionLawsExistIff h (.proj 0 - .proj 1 : (Fin 2 → E) →L[ℂ] E)
       fun z hz => sub_mem (hz 0) (hz 1)).congr
       (x' := fun (a : G × G) (j : Fin 2) i => e (x (![a.1, a.2] j) i))
       (y' := fun a i => e (x (a.1 - a.2) i)) fun a => ⟨![a.1.1.out, a.2.1.out],
         Fin.forall_fin_two.2 ⟨flip _ _ (rep _), flip _ _ (rep _)⟩,
         (hx (a.1 - a.2) (a.1.1.out - a.2.1.out) (by
           rw [QuotientAddGroup.mk_sub, rep, rep]; rfl)).imp fun _ k => k.2⟩) a₀
-    simp only [eval2_map_eq_map_eval] at p2 hStep16
+    simp only [eval2_map_eq_map_eval] at p2 hSurj20
     exact ⟨p, d, p1, fun n => p2 (funext fun k => (congrArg e (congrFun n k)).trans (map_zero e)),
-      fun a => (hStep16 a).elim fun _ r => exists_alg_smul_of_complex_smul (x0 _) r⟩
+      fun a => (hSurj20 a).elim fun _ r => exists_alg_smul_of_complex_smul (x0 _) r⟩
   have unit : ∀ z, ∃ j, IsUnit (f z j) := fun z =>
     (Function.ne_iff.1 (h.ne z)).imp fun _ k => Ne.isUnit k
   choose u hu using fun z => (hEstimate13 ℂ (e.comp (algebraMap K AlgNumbers)) (f z) (unit z)).2 fun p d hp k => by
@@ -400,4 +400,4 @@ theorem ThetaCoordinateProperties.exists_abelian_variety_uniformization (h : The
     rw [QuotientAddGroup.mk_add, rep, rep, map_add]
     rfl
 
-end flagWeightsSatisfy
+end Torsion5

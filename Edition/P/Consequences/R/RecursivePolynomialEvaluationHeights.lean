@@ -82,7 +82,7 @@ private theorem PolynomialSizeBound.sub2 {H : ℝ} (hH : 0 ≤ H) {p q : F[X]} {
 private theorem PolynomialSizeBound.mul {H : ℝ} (hH : 0 ≤ H) {p q : F[X]} {a b : ℕ} (hp : PolynomialSizeBound H p a)
     (hq : PolynomialSizeBound H q b) : PolynomialSizeBound H (p * q) ((a + b + 1) ^ 2) := by
   have hpd := hp.1
-  have hqBound := hq.1
+  have hQFirst := hq.1
   refine ⟨?_, fun j => ?_⟩
   · calc (p * q).natDegree ≤ p.natDegree + q.natDegree := natDegree_mul_le
       _ ≤ a + b := by omega
@@ -158,9 +158,9 @@ private theorem PolynomialSizeBound.prod8 {H : ℝ} (hH : 0 ≤ H) {ι : Type} (
     refine (h1.mul hH h2).mono hH ?_
     set X := (a + 4) ^ (3 ^ s.card) with hLiftEq
     have hX : a + 4 ≤ X := Nat.le_self_pow (by positivity) _
-    have hCubeMono : (a + 4) ^ (3 ^ (s.card + 1)) = X ^ 3 := by
+    have hPowEq : (a + 4) ^ (3 ^ (s.card + 1)) = X ^ 3 := by
       rw [hLiftEq, ← pow_mul, pow_succ]
-    rw [hCubeMono]
+    rw [hPowEq]
     have h5 : a + X + 1 ≤ 2 * X := by omega
     calc (a + X + 1) ^ 2 ≤ (2 * X) ^ 2 := Nat.pow_le_pow_left h5 2
       _ = 4 * X ^ 2 := by ring
@@ -243,11 +243,11 @@ private theorem derivative_numerator_size_bound {H : ℝ} (hH : 0 ≤ H) (m : �
       nlinarith
     have t1 := ((ih a).derivative2 hH).mul hH hΔ
     have t2 := (hk.mul hH (ih a)).mul hH (hΔ.derivative2 hH)
-    have hEstimate13 := PolynomialSizeBound.sum2 hH Finset.univ
+    have hSumApply := PolynomialSizeBound.sum2 hH Finset.univ
       (fun b => dualDerivPolyCoeff m T l k b * basisDerivPolyMatrix m T b a)
       (fun b _ => (ih b).mul hH (hQ b a))
-    rw [Finset.card_univ, Fintype.card_fin] at hEstimate13
-    exact (t1.sub2 hH t2).add hH hEstimate13
+    rw [Finset.card_univ, Fintype.card_fin] at hSumApply
+    exact (t1.sub2 hH t2).add hH hSumApply
 
 private theorem derivative_size_bound_le_pow (A n s₀ K W : ℕ) (hn : n ≤ A) (hA : A + K + 2 ≤ W) (hs : s₀ ≤ W)
     (hW : 32768 ≤ W) : ∀ k ≤ K, derivativeSizeBound A n s₀ k ≤ W ^ (6 ^ k) := by

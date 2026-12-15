@@ -57,10 +57,10 @@ def TangentMinorRealization : Prop := TangentUniqueness → CharZeroFieldReducti
 
 def HeightRelationOfTangentBounds : Prop := ∀ G : ℕ → ℕ, Good G → Size2.BoxEstimates G → ChartMergeStatement G →
   ∀ (g : ℕ) (σ ν : Type) [Fintype σ] [DecidableEq σ] [Fintype ν] [DecidableEq ν] (S : SumProductState σ) (X : DerivationFrame)
-    (c' : S.γ → X.K) (x' : σ ⊕ ν → X.K) (v' : σ → σ ⊕ ν → X.K) (IsChartData : Fin X.s ≃ S.T)
+    (c' : S.γ → X.K) (x' : σ ⊕ ν → X.K) (v' : σ → σ ⊕ ν → X.K) (embed15 : Fin X.s ≃ S.T)
     (K₀ : Type) [Field K₀] [CharZero K₀] (ι : K₀ →+* X.K) (shiftDerivation : Basis (Fin (card σ)) K₀ (Derivation ℚ K₀ K₀))
     (x₀ : σ ⊕ ν → K₀) (e : Fin (card σ) ≃ σ),
-    card (σ ⊕ ν) ≤ g → (∀ i, X.T i = x' (.inl (IsChartData i))) → Sized2 (G g) X (S.linear_combination_not_torsion c' (x' ∘ .inl)) c' x' →
+    card (σ ⊕ ν) ≤ g → (∀ i, X.T i = x' (.inl (embed15 i))) → Sized2 (G g) X (S.linear_combination_not_torsion c' (x' ∘ .inl)) c' x' →
     (∀ s l, AlgOfSize2 (G^[5] g) (S.linear_combination_not_torsion c' (x' ∘ .inl)) (v' s l)) →
     (∀ I, AlgOfSize2 (G^[5] g) (S.linear_combination_not_torsion c' (x' ∘ .inl)) (tangentLogMinor x' v' I)) →
     (⊤ : IntermediateField ℚ K₀).FG → ι ∘ x₀ = x' →

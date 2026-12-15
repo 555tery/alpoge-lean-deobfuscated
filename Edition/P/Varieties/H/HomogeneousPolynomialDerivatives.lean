@@ -9,9 +9,9 @@ set_option autoImplicit false
 
 noncomputable section
 open MvPolynomial Filter Topology
-namespace ProjectiveVarieties2.OperatorModel.pointAtSix
+namespace ProjectiveVarieties2.OperatorModel.cellDecomposition
 variable {N k : ℕ}
-theorem eval_smul_of_homogeneous {P : MvPolynomial (Fin N) ℂ} {e : ℕ} (h : P.IsHomogeneous e) (c : ℂ) (x : Fin N → ℂ) : eval (c • x) P = c ^ e * eval x P := by
+theorem eval_smul_of_isHomogeneous29 {P : MvPolynomial (Fin N) ℂ} {e : ℕ} (h : P.IsHomogeneous e) (c : ℂ) (x : Fin N → ℂ) : eval (c • x) P = c ^ e * eval x P := by
   rw [eval_eq, eval_eq, Finset.mul_sum]
   refine Finset.sum_congr rfl fun α a => ?_
   have : ∑ i ∈ α.support, α i = e := by
@@ -26,7 +26,7 @@ theorem homogeneous_gradient_scaling {P : MvPolynomial (Fin N) ℂ} {e : ℕ} (h
   cases e with
   | zero => rw [totalDegree_eq_zero_iff_eq_C.1 ((totalDegree_zero_iff_isHomogeneous _).2 h), pderiv_C, map_zero, map_zero, zero_mul, zero_mul, mul_zero]
   | succ e =>
-    rw [eval_smul_of_homogeneous (h.pderiv (i := i)), Nat.add_sub_cancel, Pi.smul_apply, smul_eq_mul]
+    rw [eval_smul_of_isHomogeneous29 (h.pderiv (i := i)), Nat.add_sub_cancel, Pi.smul_apply, smul_eq_mul]
     ring
 theorem shiftDerivation {γ : ℂ → Fin N → ℂ} {w : Fin N → ℂ} (h : HasDerivAt γ w 0) (Q : MvPolynomial (Fin N) ℂ) :
     HasDerivAt (fun s => eval (γ s) Q) (∑ i, eval (γ 0) (pderiv i Q) * w i) 0 := by
@@ -52,7 +52,7 @@ theorem hom (d : ℕ) (c : (Fin N →₀ ℕ) → ℂ) : (∑ α ∈ Finset.fins
   IsHomogeneous.sum _ _ _ fun α a => isHomogeneous_monomial _ (by
     have := (Finset.mem_finsuppAntidiag.1 a).1
     rwa [Finsupp.degree_eq_sum])
-theorem weightedColumnBlocks {V : Type} [NormedAddCommGroup V] [NormedSpace ℂ V] {d : ℕ} {G : (Fin k → ℂ) → MvPolynomial (Fin N) ℂ} {P : V × (Fin k → ℂ) → Fin N → ℂ} {y : V} {t : Fin k → ℂ}
+theorem fderiv_param_eval_eq_zero {V : Type} [NormedAddCommGroup V] [NormedSpace ℂ V] {d : ℕ} {G : (Fin k → ℂ) → MvPolynomial (Fin N) ℂ} {P : V × (Fin k → ℂ) → Fin N → ℂ} {y : V} {t : Fin k → ℂ}
     (hG : ∀ᶠ s in 𝓝 t, (G s).IsHomogeneous d) (hc : ∀ α, DifferentiableAt ℂ (fun s => (G s).coeff α) t) (hP : DifferentiableAt ℂ P (y, t))
     (z : ∀ᶠ q in 𝓝 (y, t), eval (P q) (G q.2) = 0) (v : Fin k → ℂ) : ∑ i, eval (P (y, t)) (pderiv i (G t)) * fderiv ℂ P (y, t) (0, v) i +
       eval (P (y, t)) (∑ α ∈ Finset.finsuppAntidiag Finset.univ d, monomial α (fderiv ℂ (fun s => (G s).coeff α) t v)) = 0 := by
@@ -71,4 +71,4 @@ theorem weightedColumnBlocks {V : Type} [NormedAddCommGroup V] [NormedSpace ℂ 
     simp only [sub_mul, Finset.sum_sub_distrib]
     rw [q, ← exp hG.self_of_nhds, zero_sub, add_neg_cancel]))
   simpa only [← e, sub_self, zero_mul, add_zero, map_sum, eval_monomial, one_mul] using this
-end ProjectiveVarieties2.OperatorModel.pointAtSix
+end ProjectiveVarieties2.OperatorModel.cellDecomposition

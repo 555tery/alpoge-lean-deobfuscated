@@ -128,7 +128,8 @@ private theorem truncate_eval_universal_witt {γ ι : Type} (n : ℕ) (c : γ �
       WittVector.truncate n (WittVector.map (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) x : _ →+* S)
         (evalParamsAndVars
           (fun g => WittVector.map
-            (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n)) (c g))
+            (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ :
+                ι => n)) (c g))
           (wittVariables p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p)) P)) := by
   rw [map_eval_with_base_params]
   apply truncate_eval_of_truncate_eq2
@@ -180,7 +181,8 @@ theorem generic_witt_point_of_monic_eq_X {γ σ ν ζ φ : Type} (ℬ : MonicEqu
   obtain ⟨witnessD, hdU⟩ : ∃ d : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : σ ⊕ ν => n),
       (evalParamsAndVars
         (fun g => WittVector.map
-          (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : σ ⊕ ν => n)) (c g))
+          (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ :
+              σ ⊕ ν => n)) (c g))
         (wittVariables p (fun _ : σ ⊕ ν => n) (PrimeCoordinates.PrimeFieldClosure p)) ℬ.D).coeff 0 = d := ⟨_, rfl⟩
   have hD0 : ∀ (S : Type) [CommRing S] [Algebra (PrimeCoordinates.PrimeFieldClosure p) S] (x : CoordinateFamily p (σ ⊕ ν) S),
       (evalParamsAndVars
@@ -198,7 +200,8 @@ theorem generic_witt_point_of_monic_eq_X {γ σ ν ζ φ : Type} (ℬ : MonicEqu
   have : IsDomain (Localization.Away witnessD) := IsLocalization.isDomain_localization hPowersLe
   have : CharP (Localization.Away witnessD) p :=
     charP_of_injective_algebraMap (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (Localization.Away witnessD)).injective p
-  let i₀ := IsScalarTower.toAlgHom (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : σ ⊕ ν => n)
+  let i₀ := IsScalarTower.toAlgHom (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial
+      (PrimeCoordinates.PrimeFieldClosure p) fun _ : σ ⊕ ν => n)
     (Localization.Away witnessD)
   have hi₀ : Function.Injective i₀ := by
     simpa [i₀, IsScalarTower.coe_toAlgHom'] using
@@ -244,7 +247,8 @@ theorem generic_witt_point_of_monic_eq_X {γ σ ν ζ φ : Type} (ℬ : MonicEqu
       j₀ (i₀ Q) := by
     intro Q
     rw [ev_map_algHom]
-    change j₀ (ev _ _ (CoordinateFamily.map (i₀ : _ →+* _) (wittVariables p (fun _ : σ ⊕ ν => n) (PrimeCoordinates.PrimeFieldClosure p))) Q) = _
+    change j₀ (ev _ _ (CoordinateFamily.map (i₀ : _ →+* _) (wittVariables p (fun _ : σ ⊕ ν =>
+        n) (PrimeCoordinates.PrimeFieldClosure p))) Q) = _
     rw [ev_map_algHom, ev_wittVariables_self]
   refine ⟨Ω₀, inferInstance, inferInstance, alg, CoordinateFamily.map (j₀ : _ →+* Ω₀) x₀,
     fun f => CoordinateFamily.map (j₀ : _ →+* Ω₀) (Z₀ f), fun f => WittVector.map (j₀ : _ →+* Ω₀) (β₀ f),
@@ -281,7 +285,8 @@ theorem generic_witt_point_of_monic_eq_X {γ σ ν ζ φ : Type} (ℬ : MonicEqu
   have hPsiCommutes : ∀ r, ψ (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (Localization.Away witnessD) r) =
       algebraMap (PrimeCoordinates.PrimeFieldClosure p) S r := by
     intro r
-    rw [IsScalarTower.algebraMap_apply (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : σ ⊕ ν => n),
+    rw [IsScalarTower.algebraMap_apply (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial
+        (PrimeCoordinates.PrimeFieldClosure p) fun _ : σ ⊕ ν => n),
       hψ]
     exact evalX.commutes r
   let localizationMap : Localization.Away witnessD →ₐ[PrimeCoordinates.PrimeFieldClosure p] S := { ψ with commutes' := hPsiCommutes }
@@ -313,7 +318,8 @@ theorem generic_witt_point_of_monic_eq_X {γ σ ν ζ φ : Type} (ℬ : MonicEqu
         WittVector.map (localizationMap : _ →+* S) (Z₀ f i) =
         WittVector.map (localizationMap : _ →+* S) (evalParamsAndVars c₀ x₀ ((ℬ.z f i).coeff 0)) := by
       rw [← map_mul, hEvalDMulZ f i]
-    exact truncate_eq_of_mul_eq n hD (hTruncateEval ℬ.D) (hTruncateEval _) ((fibreInterpInt f i).trans (eval_at_zero_eq_eval_constant_coeff _ _ _)) h'
+    exact truncate_eq_of_mul_eq n hD (hTruncateEval ℬ.D) (hTruncateEval _) ((fibreInterpInt f i).trans
+        (eval_at_zero_eq_eval_constant_coeff _ _ _)) h'
   have hTruncateBeta : ∀ f, WittVector.truncate n (β f) =
       WittVector.truncate n (WittVector.map (localizationMap : _ →+* S) (β₀ f)) := by
     intro f

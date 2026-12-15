@@ -86,9 +86,9 @@ def gridBoundaryHeightStatement : Prop := ∀ (X : DerivationFrame) (ψ ζ : Typ
 def existsUniversalModel : Prop := ∀ (X : DerivationFrame) (γ : Type) (c : γ → X.K) (G : Finset X.K), 0 < X.s →
   X.κ = IntermediateField.adjoin ℚ (Set.range c) → ∃ (Φ : Type) (_ : Fintype Φ) (𝓜 : ImportedModel γ X.s Φ Unit) (ϑ : X.K)
     (v : Φ → X.K) (A : Subring X.K) (hc : ∀ j, c j ∈ A) (hWitness : ∀ f, v f ∈ A),
-    ModelRelationsHold 𝓜 (FrameSpecialization.differenceChartEquations c) ∧ HasCoordinateWitnesses 𝓜 (FrameSpecialization.differenceChartEquations c) ∧ WittConstruction.IsPoint2 𝓜 c X.T ϑ v ∧
+    ModelRelationsHold 𝓜 (Derivations2.differenceChartEquations c) ∧ HasCoordinateWitnesses 𝓜 (Derivations2.differenceChartEquations c) ∧ WittConstruction.IsPoint2 𝓜 c X.T ϑ v ∧
     (∀ g ∈ G, g = 0 ∨ ∃ f, v f = g) ∧
-    ∀ (S : Type) [CommRing S] (c' : γ → S) T Θ (v' : Φ → S), VanishesOnIdeal (FrameSpecialization.differenceChartEquations c) c' →
+    ∀ (S : Type) [CommRing S] (c' : γ → S) T Θ (v' : Φ → S), VanishesOnIdeal (Derivations2.differenceChartEquations c) c' →
       WittConstruction.IsPoint2 𝓜 c' T Θ v' → ∃ χ : A →+* S, (∀ j, χ ⟨c j, hc j⟩ = c' j) ∧ ∀ f, χ ⟨v f, hWitness f⟩ = v' f
 def gridBoundaryHeightReduction : Prop :=
   existsUniversalModel → modelFrobeniusRepresentation → AuxiliaryTower.selectedPlaceHeightBound → (periodBoundForDegrees fun _ => True) → gridBoundaryHeightStatement

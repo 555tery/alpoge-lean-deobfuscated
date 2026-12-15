@@ -23,10 +23,10 @@ variable {K m n : Type} [Field K] [Fintype m] [Fintype n]
 theorem exists_lin_indep_subfamily {V : Type} [AddCommGroup V] [Module K V] (v : n → V) {k : ℕ}
     (hk : k ≤ Module.finrank K (Submodule.span K (Set.range v))) :
     ∃ s : Fin k → n, LinearIndependent K (v ∘ s) := by
-  obtain ⟨κ', a, ha, homogeneous_eq_span_variable_pow, hli⟩ := exists_linearIndependent' K v
+  obtain ⟨κ', a, ha, hSpanEq, hli⟩ := exists_linearIndependent' K v
   have : Finite κ' := Finite.of_injective a ha
   have : Fintype κ' := Fintype.ofFinite κ'
-  rw [← homogeneous_eq_span_variable_pow, finrank_span_eq_card hli] at hk
+  rw [← hSpanEq, finrank_span_eq_card hli] at hk
   let e : Fin k ↪ κ' := (Fin.castLEEmb hk).trans (Fintype.equivFin κ').symm.toEmbedding
   exact ⟨a ∘ e, hli.comp e e.injective⟩
 
@@ -77,7 +77,7 @@ theorem mem_span_iff_rank_le (A : Matrix m n K) (e : m → K) :
 
 end Linear
 
-section nonvanishingMinorIndex
+section TypeSection
 variable {γ : Type}
 
 theorem bounded_mono16 {σ : Type} {g g' : ℕ} {P : MvPolynomial σ ℤ} (h : g ≤ g') (hP : Bounded2 g P) : Bounded2 g' P :=
@@ -108,19 +108,19 @@ theorem span_membership_certificate {m n : Type} [Fintype m] [Fintype n] (g : �
         ((fun i => aeval c' (e i)) ∈ Submodule.span L (Set.range (A.map (aeval c')).col) ↔
           (fun i => aeval c (e i)) ∈ Submodule.span Ω (Set.range (A.map (aeval c)).col)) := by
   classical
-  have hProdLe : ∀ i o, Bounded2 g (augmentCol A e i o) := fun i o => by cases o <;> simp [augmentCol, he, hA]
+  have hDegreeBound : ∀ i o, Bounded2 g (augmentCol A e i o) := fun i o => by cases o <;> simp [augmentCol, he, hA]
   obtain ⟨j, hj⟩ : ∃ j, (A.map (aeval c)).rank = j := ⟨_, rfl⟩
   have hjm : j ≤ card m := hj ▸ Matrix.rank_le_card_height _
   by_cases hBounds2 : (fun i => aeval c (e i)) ∈ Submodule.span Ω (Set.range (A.map (aeval c)).col)
-  · have hAugRank := (mem_span_iff_rank_le _ _).mp hBounds2
-    rw [hj] at hAugRank
+  · have hRankGe := (mem_span_iff_rank_le _ _).mp hBounds2
+    rw [hj] at hRankGe
     obtain ⟨r, s, hrs⟩ := exists_nonzero_minor (A.map (aeval c)) hj.ge
     refine ⟨(A.submatrix r s).det, Finset.univ.image fun project2 : (Fin (j + 1) → m) × (Fin (j + 1) → Option n) =>
       ((augmentCol A e).submatrix project2.1 project2.2).det, ⟨j, by omega, minor_det_bounded A hA r s⟩,
       by rwa [aeval_minor_det], ?_, ?_⟩
     · simp only [Finset.mem_image, Finset.mem_univ, true_and, forall_exists_index, Prod.exists]
       rintro _ r' s' rfl
-      refine ⟨⟨j + 1, by omega, minor_det_bounded _ hProdLe r' s'⟩, ?_⟩
+      refine ⟨⟨j + 1, by omega, minor_det_bounded _ hDegreeBound r' s'⟩, ?_⟩
       rw [aeval_minor_det, augment_map]
       by_contra h
       have := le_rank_of_minor_ne_zero _ r' s' h
@@ -137,12 +137,12 @@ theorem span_membership_certificate {m n : Type} [Fintype m] [Fintype n] (g : �
         rw [← augment_map, ← aeval_minor_det]
         exact hR _ (Finset.mem_image.mpr ⟨(r', s'), Finset.mem_univ _, rfl⟩)
       omega
-  · have hAugRank : j + 1 ≤ (augmentCol (A.map (aeval c)) fun i => aeval c (e i)).rank := by
+  · have hRankGe : j + 1 ≤ (augmentCol (A.map (aeval c)) fun i => aeval c (e i)).rank := by
       rw [mem_span_iff_rank_le, hj] at hBounds2
       omega
-    obtain ⟨r, s, hrs⟩ := exists_nonzero_minor _ hAugRank
+    obtain ⟨r, s, hrs⟩ := exists_nonzero_minor _ hRankGe
     refine ⟨((augmentCol A e).submatrix r s).det, Finset.univ.image fun project2 : (Fin (j + 1) → m) × (Fin (j + 1) → n) =>
-      (A.submatrix project2.1 project2.2).det, ⟨j + 1, by omega, minor_det_bounded _ hProdLe r s⟩,
+      (A.submatrix project2.1 project2.2).det, ⟨j + 1, by omega, minor_det_bounded _ hDegreeBound r s⟩,
       by rwa [aeval_minor_det, augment_map], ?_, ?_⟩
     · simp only [Finset.mem_image, Finset.mem_univ, true_and, forall_exists_index, Prod.exists]
       rintro _ r' s' rfl
@@ -164,9 +164,9 @@ theorem span_membership_certificate {m n : Type} [Fintype m] [Fintype n] (g : �
         exact hR _ (Finset.mem_image.mpr ⟨(r', s'), Finset.mem_univ _, rfl⟩)
       omega
 
-end nonvanishingMinorIndex
+end TypeSection
 
-section AugmentedRank
+section FintypeSection
 variable {ι κ : Type} [Fintype ι]
 
 def finToFinsupp {b : ℕ} (a : ι → Fin b) : ι →₀ ℕ := Finsupp.equivFunOnFinite.symm fun l => (a l : ℕ)
@@ -263,7 +263,7 @@ theorem cofactorPoly_of_coeffs [DecidableEq ι] {K : Type} [CommSemiring K] {N :
       rw [finToFinsupp_apply] at hl
       omega
 
-end AugmentedRank
+end FintypeSection
 
 section System
 variable {γ ι : Type}
@@ -328,7 +328,7 @@ theorem embed_coeff_bounded {g : ℕ} {Q : MvPolynomial (γ ⊕ ι) ℤ} (hQ : B
 theorem degree_budget_mono {M M' : ℕ} (h : M ≤ M') (g : ℕ) : certificateDegreeBound2 M g ≤ certificateDegreeBound2 M' g :=
   Nat.mul_le_mul (by omega) (Nat.pow_le_pow_right (by omega) (by omega))
 
-theorem solvable_iff_linear_system (hNLe2 : EffectiveWeakNullstellensatz) {Ω : Type} [Field Ω] [CharZero Ω] [IsAlgClosed Ω] {M g : ℕ}
+theorem solvable_iff_linear_system (hMain29 : EffectiveWeakNullstellensatz) {Ω : Type} [Field Ω] [CharZero Ω] [IsAlgClosed Ω] {M g : ℕ}
     (hM : card ι ≤ M) (Y : κ → MvPolynomial (γ ⊕ ι) ℤ) (hY : ∀ i, (Y i).totalDegree ≤ g) (c : γ → Ω) :
     HasCommonZeroAt Y c ↔ (fun β => aeval c (oneCoeffVector (ι := ι) (MvPolynomial γ ℤ) (certificateDegreeBound2 M g + g) β)) ∉
       Submodule.span Ω (Set.range ((coeffMatrix3 (certificateDegreeBound2 M g) (certificateDegreeBound2 M g + g)
@@ -336,12 +336,12 @@ theorem solvable_iff_linear_system (hNLe2 : EffectiveWeakNullstellensatz) {Ω : 
   set N := certificateDegreeBound2 M g
   set P : κ → MvPolynomial ι Ω := fun i => specializeParams c (Y i) with hPEq
   have hP : ∀ i, (P i).totalDegree ≤ g := fun i => (specialize_degree_le c (Y i)).trans (hY i)
-  have hMapEq2 : (coeffMatrix3 N (N + g) fun i => asPolynomialInUnknowns (Y i)).map (aeval c) = coeffMatrix3 N (N + g) P := by
+  have hMapEq : (coeffMatrix3 N (N + g) fun i => asPolynomialInUnknowns (Y i)).map (aeval c) = coeffMatrix3 N (N + g) P := by
     rw [show (⇑(aeval c) : MvPolynomial γ ℤ → Ω) = ⇑(aeval c).toRingHom from rfl, coeffMatrix_map]
     simp only [map_embed_eq_specialize, hPEq]
-  have thetaLevel : (fun β => aeval c (oneCoeffVector (ι := ι) (MvPolynomial γ ℤ) (N + g) β)) = oneCoeffVector Ω (N + g) :=
+  have hEvalEq : (fun β => aeval c (oneCoeffVector (ι := ι) (MvPolynomial γ ℤ) (N + g) β)) = oneCoeffVector Ω (N + g) :=
     funext fun β => oneCoeffVector_map (aeval c).toRingHom _ β
-  rw [hMapEq2, thetaLevel, ← Matrix.range_mulVecLin, LinearMap.mem_range]
+  rw [hMapEq, hEvalEq, ← Matrix.range_mulVecLin, LinearMap.mem_range]
   simp only [Matrix.mulVecLin_apply]
   constructor
   · rintro ⟨y, hy⟩ ⟨x, hx⟩
@@ -350,21 +350,21 @@ theorem solvable_iff_linear_system (hNLe2 : EffectiveWeakNullstellensatz) {Ω : 
   · intro hx
     by_contra hSolution
     apply hx
-    obtain ⟨H, hH, hsum⟩ := hNLe2 Ω ι κ g P hP (by
+    obtain ⟨H, hH, hsum⟩ := hMain29 Ω ι κ g P hP (by
       intro y
       by_contra imported_bound_spec
       push Not at imported_bound_spec
       apply hSolution
-      obtain ⟨hyPos, hy0⟩ : ∃ hyPos : ι → Ω, algebraMap Ω (AlgebraicClosure Ω) ∘ hyPos = y := by
-        choose hyPos hy0 using fun l => IsSepClosed.algebraMap_surjective Ω (AlgebraicClosure Ω) (y l)
-        exact ⟨hyPos, funext hy0⟩
-      have key : ∀ p : MvPolynomial ι Ω, aeval (algebraMap Ω (AlgebraicClosure Ω) ∘ hyPos) p =
-          algebraMap Ω (AlgebraicClosure Ω) (eval hyPos p) := fun p => by
+      obtain ⟨yBase, hy0⟩ : ∃ yBase : ι → Ω, algebraMap Ω (AlgebraicClosure Ω) ∘ yBase = y := by
+        choose yBase hy0 using fun l => IsSepClosed.algebraMap_surjective Ω (AlgebraicClosure Ω) (y l)
+        exact ⟨yBase, funext hy0⟩
+      have key : ∀ p : MvPolynomial ι Ω, aeval (algebraMap Ω (AlgebraicClosure Ω) ∘ yBase) p =
+          algebraMap Ω (AlgebraicClosure Ω) (eval yBase p) := fun p => by
         induction p using MvPolynomial.induction_on with
         | C a => simp
         | add p q hp hq => simp [hp, hq]
         | mul_X p v hp => simp [hp]
-      refine ⟨hyPos, fun i => ?_⟩
+      refine ⟨yBase, fun i => ?_⟩
       have h := imported_bound_spec i
       rw [← hy0, key, map_eq_zero_iff _ (algebraMap Ω (AlgebraicClosure Ω)).injective, hPEq,
         eval_specialize] at h
@@ -381,7 +381,7 @@ theorem minor_size_le_budget {M g k : ℕ} (hk : k ≤ (certificateDegreeBound2 
   unfold uniformCertificateBound
   obtain ⟨B, hB⟩ : ∃ B, B = g + M + 3 := ⟨_, rfl⟩
   rw [← hB]
-  have hPowBound8 : ∀ e, 1 ≤ B ^ e := fun e => Nat.one_le_pow _ _ (by omega)
+  have hOneLePow : ∀ e, 1 ≤ B ^ e := fun e => Nat.one_le_pow _ _ (by omega)
   have h1 : certificateDegreeBound2 M g + g + 1 ≤ B ^ (M + 4) := by
     have ha : certificateDegreeBound2 M g ≤ B ^ (M + 3) := by
       rw [certificateDegreeBound2, pow_succ' B (M + 2)]
@@ -395,17 +395,17 @@ theorem minor_size_le_budget {M g k : ℕ} (hk : k ≤ (certificateDegreeBound2 
     exact Nat.pow_le_pow_left h1 M
   have hk' : k ≤ B ^ ((M + 4) * M + 1) := by
     rw [pow_succ]
-    have := hPowBound8 ((M + 4) * M)
+    have := hOneLePow ((M + 4) * M)
     nlinarith
   have hgk : g + k ≤ B ^ ((M + 4) * M + 2) := by
     rw [pow_succ]
-    have := hPowBound8 ((M + 4) * M + 1)
+    have := hOneLePow ((M + 4) * M + 1)
     nlinarith
-  have hProdBound : k * (g + k) ≤ B ^ (2 * ((M + 4) * M) + 3) := by
+  have hProdLe2 : k * (g + k) ≤ B ^ (2 * ((M + 4) * M) + 3) := by
     calc k * (g + k) ≤ B ^ ((M + 4) * M + 1) * B ^ ((M + 4) * M + 2) := Nat.mul_le_mul hk' hgk
       _ = B ^ (2 * ((M + 4) * M) + 3) := by rw [← pow_add]; ring_nf
-  have hExp : 2 * ((M + 4) * M) + 3 < 4 * (M + 2) ^ 3 := by nlinarith [Nat.zero_le (M ^ 3), Nat.zero_le (M ^ 2)]
-  have hlt : B ^ (2 * ((M + 4) * M) + 3) < B ^ (4 * (M + 2) ^ 3) := Nat.pow_lt_pow_right (by omega) hExp
+  have hExpLt : 2 * ((M + 4) * M) + 3 < 4 * (M + 2) ^ 3 := by nlinarith [Nat.zero_le (M ^ 3), Nat.zero_le (M ^ 2)]
+  have hlt : B ^ (2 * ((M + 4) * M) + 3) < B ^ (4 * (M + 2) ^ 3) := Nat.pow_lt_pow_right (by omega) hExpLt
   omega
 
 end HasCommonZeroAt
@@ -414,7 +414,7 @@ end UniformCertificate
 
 open UniformCertificate in
 theorem uniform_nullstellensatz_certificate : UniformCertificateOfNullstellensatz := by
-  intro hNLe2 γ ι κ Ω _ _ _ _ _ M g Y c hM hY
+  intro hMain29 γ ι κ Ω _ _ _ _ _ M g Y c hM hY
   classical
   set N := certificateDegreeBound2 M g
   have hA : ∀ β ia, Bounded2 g ((coeffMatrix3 N (N + g) fun i => asPolynomialInUnknowns (Y i)) β ia) := by
@@ -430,16 +430,16 @@ theorem uniform_nullstellensatz_certificate : UniformCertificateOfNullstellensat
     · rw [← C_1]
       exact (polynomial_bound_properties_hold γ γ g g 0 0).2.2.2.1 1 (by simpa using Nat.one_le_two_pow)
     · exact (polynomial_bound_properties_hold γ γ g g 0 0).2.1
-  obtain ⟨μ, R, ⟨k, hk, hμB⟩, hMuEq4, hR, hAgreement⟩ := span_membership_certificate g _ _ hA he c
+  obtain ⟨μ, R, ⟨k, hk, hμB⟩, hRSpec, hR, hLast⟩ := span_membership_certificate g _ _ hA he c
   have hcard : card (ι → Fin (N + g + 1)) + 1 ≤ (N + g + 1) ^ M + 1 := by
     rw [Fintype.card_fun, Fintype.card_fin]
     exact Nat.add_le_add_right (Nat.pow_le_pow_right (by omega) hM) 1
-  have hYBound7 : ∀ i, (Y i).totalDegree ≤ g := fun i => (hY i).1
-  refine ⟨μ, R, bounded_mono16 (minor_size_le_budget (hk.trans hcard)) hμB, hMuEq4, fun r hr => ?_,
+  have hTotalDeg : ∀ i, (Y i).totalDegree ≤ g := fun i => (hY i).1
+  refine ⟨μ, R, bounded_mono16 (minor_size_le_budget (hk.trans hcard)) hμB, hRSpec, fun r hr => ?_,
     fun Ω' _ _ _ c' h1 h2 => ?_⟩
   · obtain ⟨⟨k', hk', hB⟩, hrc⟩ := hR r hr
     exact ⟨bounded_mono16 ((minor_size_le_budget (hk'.trans hcard)).trans (Nat.sub_le _ _)) hB, hrc⟩
-  · rw [solvable_iff_linear_system hNLe2 hM Y hYBound7 c', solvable_iff_linear_system hNLe2 hM Y hYBound7 c]
-    exact not_congr (hAgreement Ω' c' h1 h2)
+  · rw [solvable_iff_linear_system hMain29 hM Y hTotalDeg c', solvable_iff_linear_system hMain29 hM Y hTotalDeg c]
+    exact not_congr (hLast Ω' c' h1 h2)
 
 end EffectiveAlgebra.Nullstellensatz2

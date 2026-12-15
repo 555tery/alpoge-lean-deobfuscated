@@ -9,7 +9,7 @@ public import P.Vojta.D.DifferentialModelAssembly
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.FrameSpecialization
+namespace ArithmeticCore.V.Derivations2
 open MvPolynomial
 
 private theorem coeff_pderiv2 {σ R : Type} [CommRing R] (i : σ) (P : MvPolynomial σ R) (t : σ →₀ ℕ) :
@@ -87,4 +87,4 @@ theorem exists_relation_with_nonzero_partial : HasRelationWithNonzeroPartial := 
   have := hMin2 _ hQNonneg hQx
   omega
 
-end ArithmeticCore.V.FrameSpecialization
+end ArithmeticCore.V.Derivations2

@@ -83,9 +83,9 @@ theorem Valid2.map (h : P.Valid2 b A B e) (f : R →+* S) :
   · rw [hE, hN]
     simpa [RationalEquationData.filtrationRingMap, Polynomial.map_sum, RectangleRepresentation.homogenizedDerivative_map] using hD h.eqn
   · rw [normalized_constant_coeff_map]
-    exact h.resultantDet.map f
+    exact h.chartCoeff2.map f
   · rw [normalized_constant_coeff_map]
-    simpa [RationalEquationData.filtrationRingMap] using Polynomial.map_dvd f h.hBezout4
+    simpa [RationalEquationData.filtrationRingMap] using Polynomial.map_dvd f h.hCoeffDvd2
 
 theorem Valid2.of_jointly_injective_maps {Ω : Type*} {T : Ω → Type} [∀ o, CommRing (T o)] {f : ∀ o, R →+* T o}
     (hf : JointlyDetectsZero f)
@@ -97,7 +97,7 @@ theorem Valid2.of_jointly_injective_maps {Ω : Type*} {T : Ω → Type} [∀ o, 
   have hN (o : Ω) : (b.filtrationRingMap (f o)).chartNumerator A = fun t => (b.chartNumerator A t).map (mapRingHom (f o)) :=
     funext (ChartBranchData.coordinate_numerator_map b (f o) A)
   have hnorm : MonicOfDegree (s.σ.chartDegree2 * s.σ.chartDegree2) P.normalizedConstantCoeff :=
-    hf.monicOfDegree_map fun o => normalized_constant_coeff_map P (f o) ▸ (h o).resultantDet
+    hf.monicOfDegree_map fun o => normalized_constant_coeff_map P (f o) ▸ (h o).chartCoeff2
   refine ⟨hF.dvd_of_monic hG fun o => ?_, hf.coeffProduct_eq_one_map fun o => (h o).nonzero, hF.dvd_of_monic hG fun o => ?_,
     hF.dvd_of_monic hG fun o => ?_, hF.monicOfDegree_map fun o => (h o).equation3, fun j => hf.natDegree_le2 fun o => ?_,
     hF.dvd_of_monic hG fun o => ?_, hnorm, hf.dvd_of_monic (hnorm.monic3.pow e) fun o => ?_⟩
@@ -114,7 +114,7 @@ theorem Valid2.of_jointly_injective_maps {Ω : Type*} {T : Ω → Type} [∀ o, 
   · have h1 := (h o).eqn
     rw [hE, hN] at h1
     simpa [RationalEquationData.filtrationRingMap, Polynomial.map_sum, RectangleRepresentation.homogenizedDerivative_map] using h1
-  · have h1 := (h o).hBezout4
+  · have h1 := (h o).hCoeffDvd2
     rw [normalized_constant_coeff_map] at h1
     simpa [RationalEquationData.filtrationRingMap] using h1
 

@@ -10,7 +10,7 @@ public import P.AbelianHeights.A.AssociatedPrimesRegularPairs
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.coefficientRing
+namespace ArithmeticCore.AbelianHeights2.Growth4
 
 open IsLocalRing Module.associatedPrimes
 
@@ -57,4 +57,4 @@ theorem height_one_of_principal_maximal : AssociatedHeightOneOfPrincipal := by
             (mem_nonZeroDivisors_of_ne_zero ha)
       _ ≤ P.height := Ideal.height_mono (Ideal.span_le.mpr (Set.singleton_subset_iff.mpr haMemP))
 
-end ArithmeticCore.AbelianHeights2.coefficientRing
+end ArithmeticCore.AbelianHeights2.Growth4

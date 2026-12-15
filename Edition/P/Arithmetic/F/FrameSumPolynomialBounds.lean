@@ -11,7 +11,7 @@ public import P.Arithmetic.S.SmallPolynomialClosure
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 open MvPolynomial
 
 def fourMulFactorialCube (d : ℕ) : ℕ := 4 * d.factorial ^ 3
@@ -23,7 +23,7 @@ def coordinateTransformPoly (u : Fin 3) (i : Fin d) : MvPolynomial (Option (Fin 
   ![X (some (i, false)), 1 - X (some (i, false)), X (some (i, true))] u
 
 def frameValuePoly (b : OrbitIndex d) : MvPolynomial (Option (Fin d × Bool)) ℤ :=
-  (∑ j ∈ Finset.range d.factorial, X none ^ (j * (b.normalizeTransport : ℕ)) * coordinateTransformPoly b.coord ((b.perm ^ j) b.start)) +
+  (∑ j ∈ Finset.range d.factorial, X none ^ (j * (b.permIndex2 : ℕ)) * coordinateTransformPoly b.coord ((b.perm ^ j) b.start)) +
     if b.shift then 1 else 0
 
 theorem aeval_coordPoly {K : Type} [Field K] (ζ : K) (x : Fin d → K) (u : Fin 3) (i : Fin d) :
@@ -56,11 +56,11 @@ theorem coeffL1Norm_coordPoly_le (u : Fin 3) (i : Fin d) : coeffNatAbsSum5 (coor
 theorem totalDegree_frameValuePoly_le (b : OrbitIndex d) : (frameValuePoly b).totalDegree ≤ d.factorial ^ 2 := by
   refine (totalDegree_add _ _).trans (max_le ((totalDegree_finsetSum _ _).trans (Finset.sup_le fun j hj => ?_)) ?_)
   · have hj' : j < d.factorial := Finset.mem_range.1 hj
-    have hk : (b.normalizeTransport : ℕ) < d.factorial := b.normalizeTransport.2
-    have hjk : j * (b.normalizeTransport : ℕ) < d.factorial * d.factorial := Nat.mul_lt_mul'' hj' hk
+    have hk : (b.permIndex2 : ℕ) < d.factorial := b.permIndex2.2
+    have hjk : j * (b.permIndex2 : ℕ) < d.factorial * d.factorial := Nat.mul_lt_mul'' hj' hk
     refine (totalDegree_mul _ _).trans ?_
     have h1 := totalDegree_coordPoly_le b.coord ((b.perm ^ j) b.start)
-    have h2 : (X none ^ (j * (b.normalizeTransport : ℕ)) : MvPolynomial (Option (Fin d × Bool)) ℤ).totalDegree ≤ j * (b.normalizeTransport : ℕ) :=
+    have h2 : (X none ^ (j * (b.permIndex2 : ℕ)) : MvPolynomial (Option (Fin d × Bool)) ℤ).totalDegree ≤ j * (b.permIndex2 : ℕ) :=
       (totalDegree_pow _ _).trans (by simp [totalDegree_X])
     rw [sq]
     omega
@@ -68,13 +68,13 @@ theorem totalDegree_frameValuePoly_le (b : OrbitIndex d) : (frameValuePoly b).to
 
 theorem coeffL1Norm_frameValuePoly_le (b : OrbitIndex d) : coeffNatAbsSum5 (frameValuePoly b) ≤ 3 * d.factorial := by
   have hX : coeffNatAbsSum5 (X none : MvPolynomial (Option (Fin d × Bool)) ℤ) = 1 := by rw [X, coeff_l1_norm_monomial]; rfl
-  have hPointwise : ∀ j, coeffNatAbsSum5 (X none ^ (j * (b.normalizeTransport : ℕ)) * coordinateTransformPoly b.coord ((b.perm ^ j) b.start)) ≤ 2 := fun j =>
+  have hPointwise : ∀ j, coeffNatAbsSum5 (X none ^ (j * (b.permIndex2 : ℕ)) * coordinateTransformPoly b.coord ((b.perm ^ j) b.start)) ≤ 2 := fun j =>
     (coeff_l1_norm_mul_le _ _).trans (by
-      have := (coeff_l1_norm_pow_le (X none : MvPolynomial (Option (Fin d × Bool)) ℤ) (j * (b.normalizeTransport : ℕ)))
+      have := (coeff_l1_norm_pow_le (X none : MvPolynomial (Option (Fin d × Bool)) ℤ) (j * (b.permIndex2 : ℕ)))
       rw [hX, one_pow] at this
       nlinarith [coeffL1Norm_coordPoly_le b.coord ((b.perm ^ j) b.start)])
   have hsum : coeffNatAbsSum5 (∑ j ∈ Finset.range d.factorial,
-      X none ^ (j * (b.normalizeTransport : ℕ)) * coordinateTransformPoly b.coord ((b.perm ^ j) b.start)) ≤ 2 * d.factorial :=
+      X none ^ (j * (b.permIndex2 : ℕ)) * coordinateTransformPoly b.coord ((b.perm ^ j) b.start)) ≤ 2 * d.factorial :=
     (coeff_l1_norm_sum_le _ _).trans ((Finset.sum_le_sum fun j _ => hPointwise j).trans (by simp [mul_comm]))
   have hc : coeffNatAbsSum5 (if b.shift then (1 : MvPolynomial (Option (Fin d × Bool)) ℤ) else 0) ≤ 1 := by
     split_ifs <;> simp [coeff_l1_norm_one, coeff_l1_norm_zero]
@@ -120,4 +120,4 @@ theorem frame_poly_bounds_eventually : HoldsEventually BoundedBlockPolynomials :
     (small_frameValuePoly_pow b).mono19 (hG d), fun K _ ζ x =>
       ⟨aeval_frameValuePoly ζ x b, by rw [map_pow, aeval_frameValuePoly]; rfl⟩⟩⟩
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

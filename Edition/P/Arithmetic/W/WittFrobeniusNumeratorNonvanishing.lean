@@ -10,7 +10,7 @@ public import P.Arithmetic.S.SquarefreeFormHeightAssemblyInputs
 
 open scoped BigOperators
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField
 
 private theorem ev_frobenius_lift_X2 {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {ι : Type} {m : ℕ} (ζ : CoordinateFamily p ι K) (x : ι) :
@@ -35,4 +35,4 @@ theorem frobenius_numerator_nonvanishing : FrobeniusNumeratorNonvanishing := by
   simp only [map_prod, map_pow, ev_frobenius_lift_X2]
   exact Finset.prod_ne_zero_iff.2 fun i _ => pow_ne_zero _ (pow_ne_zero _ (hc i))
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Gadget

@@ -10,7 +10,7 @@ public import P.Arithmetic.R.RegularSystemPrimeLiftingCriteria
 
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.RegularSystemPrimeLifting
-open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3
+open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7
 
 namespace RegularSystemLiftReduction
 
@@ -52,13 +52,13 @@ theorem regular_system_lift_reduction : RegularSystemLiftReduction := by
   have hMapConstants : (fun k => C (z.φ (c k))) = fun k => (C ((z.val ∘ p) k) : MvPolynomial ι F) := by
     funext k
     simp [c, RationalPoint2.val, hp k]
-  have hMapSubst : (fun i => map z.φ (quotientMap i)) = fun i => RationalExtensions.subst (z.val ∘ p) (ρ i) := by
+  have hMapSubst : (fun i => map z.φ (quotientMap i)) = fun i => SubstMap.subst (z.val ∘ p) (ρ i) := by
     funext i
-    simp only [quotientMap, map_aeval_sumElim_C, hMapConstants, RationalExtensions.subst]
+    simp only [quotientMap, map_aeval_sumElim_C, hMapConstants, SubstMap.subst]
   have hAevalMap : ∀ f : MvPolynomial ι z.A, aeval x (map z.φ f) = eval₂ z.φ x f := by
     intro f
     simp [aeval_def, eval₂_map]
-  have heval : ∀ i, eval₂ z.φ x (quotientMap i) = aeval x (RationalExtensions.subst (z.val ∘ p) (ρ i)) := by
+  have heval : ∀ i, eval₂ z.φ x (quotientMap i) = aeval x (SubstMap.subst (z.val ∘ p) (ρ i)) := by
     intro i
     rw [← congrFun hMapSubst i, hAevalMap]
   set P := RingHom.ker (eval₂Hom z.φ x) with hP

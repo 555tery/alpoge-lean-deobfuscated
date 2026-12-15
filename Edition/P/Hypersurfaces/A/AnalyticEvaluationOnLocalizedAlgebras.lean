@@ -10,13 +10,17 @@ set_option autoImplicit false
 namespace SmoothHypersurfaces2.LocalizedAnalyticEvaluation
 variable {k : Type} [Field k] [Algebra k ℂ]
 
-theorem compare_of_coordinate_dependence {B E : Type} [CommRing B] [Algebra k B] [Field E] [Algebra k E] (v : B →ₐ[k] E) {c : B} (c0 : v c ≠ 0) : ∃ R : Subalgebra k E,
+theorem compare_of_coordinate_dependence {B E : Type} [CommRing B] [Algebra k B] [Field E] [Algebra k E] (v :
+    B →ₐ[k] E) {c : B} (c0 : v c ≠ 0) : ∃ R : Subalgebra k E,
     (∀ u, u ∈ R ↔ ∃ (n : ℕ) (S : B), v S = v c ^ n * u) ∧ ∀ e : B →ₐ[k] ℂ, (∀ S, v S = 0 → e S = 0) → e c ≠ 0 →
       ∃ ev : R →ₐ[k] ℂ, ∀ (u : R) (n : ℕ) (S : B), v S = v c ^ n * u → ev u = e S / e c ^ n := by
-  have ignoreExtra : ∀ {F : Type} [Field F] [Algebra k F] (e : B →ₐ[k] F), e c ≠ 0 → ∃ Λ : Localization.Away c →ₐ[k] F, ∀ S, Λ (algebraMap _ _ S) = e S := fun e h =>
-    ⟨IsLocalization.liftAlgHom (M := .powers c) (f := e) fun ⟨_, n, hn⟩ => hn ▸ map_pow e c n ▸ (pow_ne_zero n h).isUnit, fun S => IsLocalization.lift_eq _ S⟩
+  have ignoreExtra : ∀ {F : Type} [Field F] [Algebra k F] (e : B →ₐ[k] F), e c ≠ 0 → ∃ Λ : Localization.Away c →ₐ[k] F,
+      ∀ S, Λ (algebraMap _ _ S) = e S := fun e h =>
+    ⟨IsLocalization.liftAlgHom (M := .powers c) (f := e) fun ⟨_, n, hn⟩ => hn ▸ map_pow e c n ▸ (pow_ne_zero n h).isUnit,
+        fun S => IsLocalization.lift_eq _ S⟩
   obtain ⟨Λ, hΛ⟩ := ignoreExtra v c0
-  have sj : ∀ z : Localization.Away c, ∃ (n : ℕ) (S : B), ∀ {F : Type} [Field F] [Algebra k F] (e : B →ₐ[k] F) (Λ : Localization.Away c →ₐ[k] F),
+  have sj : ∀ z : Localization.Away c, ∃ (n : ℕ) (S : B), ∀ {F : Type} [Field F] [Algebra k F] (e : B →ₐ[k] F)
+      (Λ : Localization.Away c →ₐ[k] F),
       (∀ S, Λ (algebraMap _ _ S) = e S) → e S = e c ^ n * Λ z := fun z => by
     obtain ⟨n, S, h⟩ := IsLocalization.Away.surj c z
     exact ⟨n, S, fun e Λ a => by rw [← a, ← h, map_mul, map_pow, a, mul_comm]⟩
@@ -38,8 +42,10 @@ theorem compare_of_coordinate_dependence {B E : Type} [CommRing B] [Algebra k B]
     obtain ⟨z, rfl⟩ := Λ.rangeRestrict_surjective u
     exact (AlgHom.liftOfSurjective_apply _ _ _ _ z).trans (key z n S h)
 
-theorem shiftDerivation {A Y ι : Type} [CommRing A] [Algebra k A] [NormedAddCommGroup Y] [NormedSpace ℂ Y] [Fintype ι] (Φ : Y → A →ₐ[k] ℂ) (δ : ι → Derivation k A A) (c : ι → ℂ) {y : Y} (w : Y)
-    (d : ∀ a, DifferentiableAt ℂ (Φ · a) y) {s : Set A} (hs : Algebra.adjoin k s = ⊤) (h : ∀ a ∈ s, fderiv ℂ (Φ · a) y w = ∑ i, c i * Φ y (δ i a)) (a : A) :
+theorem shiftDerivation {A Y ι : Type} [CommRing A] [Algebra k A] [NormedAddCommGroup Y] [NormedSpace ℂ Y]
+    [Fintype ι] (Φ : Y → A →ₐ[k] ℂ) (δ : ι → Derivation k A A) (c : ι → ℂ) {y : Y} (w : Y)
+    (d : ∀ a, DifferentiableAt ℂ (Φ · a) y) {s : Set A} (hs : Algebra.adjoin k s = ⊤) (h : ∀ a ∈ s,
+        fderiv ℂ (Φ · a) y w = ∑ i, c i * Φ y (δ i a)) (a : A) :
     fderiv ℂ (Φ · a) y w = ∑ i, c i * Φ y (δ i a) := by
   have m : a ∈ Algebra.adjoin k s := hs ▸ trivial
   induction m using Algebra.adjoin_induction with
@@ -51,20 +57,24 @@ theorem shiftDerivation {A Y ι : Type} [CommRing A] [Algebra k A] [NormedAddCom
       Finset.sum_add_distrib, Finset.mul_sum, mul_left_comm]
 
 omit [Algebra k ℂ] in
-theorem coe_sum_mul_eq_sum_mul_swap {E ι : Type} [Field E] [Algebra k E] [Fintype ι] {R : Subalgebra k E} (a b : ι → R) : ((∑ i, a i * b i : R) : E) = ∑ i, (b i : E) * a i := by simp [mul_comm]
+theorem coe_sum_mul_eq_sum_mul_swap {E ι : Type} [Field E] [Algebra k E] [Fintype ι] {R : Subalgebra k E} (a b : ι →
+    R) : ((∑ i, a i * b i : R) : E) = ∑ i, (b i : E) * a i := by simp [mul_comm]
 
-theorem det_eval_ne_zero_of_left_inverse {E ι : Type} [Field E] [Algebra k E] [Fintype ι] [DecidableEq ι] {R : Subalgebra k E} (ev : R →ₐ[k] ℂ) (V W : ι → ι → R)
+theorem det_eval_ne_zero_of_left_inverse {E ι : Type} [Field E] [Algebra k E] [Fintype ι] [DecidableEq ι] {R :
+    Subalgebra k E} (ev : R →ₐ[k] ℂ) (V W : ι → ι → R)
     (h : ∀ i l, ∑ j, (V j l : E) * W i j = if i = l then 1 else 0) : (Matrix.of fun j i => ev (V j i)).det ≠ 0 := by
   refine Matrix.det_ne_zero_of_left_inverse (B := .of fun i j => ev (W i j)) (Matrix.ext fun i l => ?_)
   have : ∑ j, W i j * V j l = if i = l then 1 else 0 := Subtype.ext (by rw [coe_sum_mul_eq_sum_mul_swap, h]; split_ifs <;> rfl)
   simp only [Matrix.mul_apply, Matrix.of_apply, ← map_mul, ← map_sum, this, Matrix.one_apply, apply_ite ev, map_one, map_zero]
 
-theorem continuous_on_matrix_of_entries {Y ι : Type} [TopologicalSpace Y] {U : Set Y} {f : Y → ι → ι → ℂ} (h : ∀ j i, ContinuousOn (f · j i) U) : ContinuousOn (fun y => Matrix.of (f y)) U :=
+theorem continuous_on_matrix_of_entries {Y ι : Type} [TopologicalSpace Y] {U : Set Y} {f : Y → ι → ι →
+    ℂ} (h : ∀ j i, ContinuousOn (f · j i) U) : ContinuousOn (fun y => Matrix.of (f y)) U :=
   continuousOn_pi.2 fun j => continuousOn_pi.2 (h j)
 
 variable {p : ℕ}
 theorem hCoeffEq7 (S : Polynomial (MvPolynomial (Fin p) k)) (y : Fin p → ℂ) (t : ℂ) :
-    Polynomial.aevalTower (MvPolynomial.aeval y : MvPolynomial (Fin p) k →ₐ[k] ℂ) t S = (S.map (MvPolynomial.map (algebraMap k ℂ))).eval₂ (MvPolynomial.eval y) t := by
+    Polynomial.aevalTower (MvPolynomial.aeval y : MvPolynomial (Fin p) k →ₐ[k] ℂ) t S =
+        (S.map (MvPolynomial.map (algebraMap k ℂ))).eval₂ (MvPolynomial.eval y) t := by
   rw [Polynomial.eval₂_map]
   exact congrArg (S.eval₂ · t) (RingHom.ext fun g => (MvPolynomial.eval_map _ y g).symm)
 

@@ -12,7 +12,7 @@ open Transcendence.K Matrix Complex
 
 variable {g : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ} {N : ℕ} {v : Fin g → ℝ}
 
-private theorem LatticeBasisCoordinateBound.form_add_smul (h : LatticeBasisCoordinateBound Ω) (t : ℝ) (v x : Fin g → ℝ) :
+private theorem IsSiegelReduced3.quadForm_add_smul3 (h : IsSiegelReduced3 Ω) (t : ℝ) (v x : Fin g → ℝ) :
     imaginaryQuadForm Ω (fun i => v i + t * x i) =
       imaginaryQuadForm Ω v + 2 * t * (∑ i, ∑ j, v i * ((Ω i j).im * x j)) + t ^ 2 * imaginaryQuadForm Ω x := by
   have hs : ∑ i, ∑ j, x i * ((Ω i j).im * v j) = ∑ i, ∑ j, v i * ((Ω i j).im * x j) := by
@@ -26,7 +26,7 @@ private theorem LatticeBasisCoordinateBound.form_add_smul (h : LatticeBasisCoord
   simp only [imaginaryQuadForm, dotProduct, mulVec, map_apply, Finset.mul_sum, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
 
-private theorem projective_bound_le_discr_factor (hN : reductionConstant g ≤ N) : 16 * ((g : ℝ) + 2) * (g + 1).factorial ≤ N := by
+private theorem sixteen_mul_factorial_le (hN : reductionConstant g ≤ N) : 16 * ((g : ℝ) + 2) * (g + 1).factorial ≤ N := by
   have h : 16 * (g + 2) * (g + 1).factorial ≤ N := by
     refine le_trans ?_ hN
     rw [reductionConstant, Nat.factorial_succ (g + 1), mul_assoc, pow_add]
@@ -35,14 +35,14 @@ private theorem projective_bound_le_discr_factor (hN : reductionConstant g ≤ N
 
 private theorem sixteen_mul_dim_add_two_le_level (hN : reductionConstant g ≤ N) : 16 * ((g : ℝ) + 2) ≤ N := by
   have h1 : (1 : ℝ) ≤ (g + 1).factorial := by exact_mod_cast Nat.factorial_pos (g + 1)
-  exact le_trans (le_mul_of_one_le_right (by positivity) h1) (projective_bound_le_discr_factor hN)
+  exact le_trans (le_mul_of_one_le_right (by positivity) h1) (sixteen_mul_factorial_le hN)
 
-private theorem abs_le_sq (m : ℤ) : |(m : ℝ)| ≤ (m : ℝ) ^ 2 := by
+private theorem abs_le_sq_int (m : ℤ) : |(m : ℝ)| ≤ (m : ℝ) ^ 2 := by
   have h : |m| ≤ m ^ 2 := by
     rw [← sq_abs]; exact Int.le_self_sq _
   exact_mod_cast h
 
-private theorem LatticeBasisCoordinateBound.abs_bilinear_le (h : LatticeBasisCoordinateBound Ω) {r : ℝ} (hWitness : ∀ i, |v i| ≤ r) (n : Fin g → ℤ) :
+private theorem IsSiegelReduced3.abs_cross_term_le (h : IsSiegelReduced3 Ω) {r : ℝ} (hWitness : ∀ i, |v i| ≤ r) (n : Fin g → ℤ) :
     |∑ i, ∑ j, v i * ((Ω i j).im * (n j : ℝ))| ≤ g ^ 2 * r * ∑ j, (Ω j j).im * (n j : ℝ) ^ 2 := by
   calc _ ≤ ∑ i, ∑ j, |v i * ((Ω i j).im * (n j : ℝ))| :=
         (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ => Finset.abs_sum_le_sum_abs _ _)
@@ -50,28 +50,28 @@ private theorem LatticeBasisCoordinateBound.abs_bilinear_le (h : LatticeBasisCoo
         refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => ?_
         have h1 : |(Ω i j).im| ≤ g * (Ω j j).im := h.hermite.size i j
         rw [abs_mul, abs_mul]
-        exact mul_le_mul (hWitness i) (mul_le_mul h1 (abs_le_sq _) (abs_nonneg _) ((abs_nonneg _).trans h1))
+        exact mul_le_mul (hWitness i) (mul_le_mul h1 (abs_le_sq_int _) (abs_nonneg _) ((abs_nonneg _).trans h1))
           (by positivity) ((abs_nonneg _).trans (hWitness i))
     _ = _ := by
         rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Finset.mul_sum, Finset.mul_sum]
         exact Finset.sum_congr rfl fun j _ => by ring
 
-theorem LatticeBasisCoordinateBound.form_add_lattice_le (h : LatticeBasisCoordinateBound Ω) (hN : reductionConstant g ≤ N) (hWitness : ∀ i, |v i| ≤ 2 / N) (n : Fin g → ℤ) :
+theorem IsSiegelReduced3.quadForm_shift_lower_bound (h : IsSiegelReduced3 Ω) (hN : reductionConstant g ≤ N) (hWitness : ∀ i, |v i| ≤ 2 / N) (n : Fin g → ℤ) :
     imaginaryQuadForm Ω v + (g + 2) * N * ∑ i, |(n i : ℝ)| ≤ imaginaryQuadForm Ω fun i => v i + N * n i := by
-  have hL := projective_bound_le_discr_factor hN
+  have hL := sixteen_mul_factorial_le hN
   have hL' := sixteen_mul_dim_add_two_le_level hN
   have hg : (0 : ℝ) ≤ g := Nat.cast_nonneg g
   have hNPos7 : (0 : ℝ) < N := by linarith
   have hK : (0 : ℝ) < (g + 1).factorial := by exact_mod_cast Nat.factorial_pos (g + 1)
-  have hc := (abs_le.1 (h.abs_bilinear_le hWitness n)).1
+  have hc := (abs_le.1 (h.abs_cross_term_le hWitness n)).1
   have hf : ∑ j, (Ω j j).im * (n j : ℝ) ^ 2 ≤ (g + 1).factorial * imaginaryQuadForm Ω fun i => n i :=
     h.hermite.form fun i => n i
   have hS : ∑ i, |(n i : ℝ)| ≤ 2 * ∑ j, (Ω j j).im * (n j : ℝ) ^ 2 := by
     rw [Finset.mul_sum]
-    refine Finset.sum_le_sum fun j _ => (abs_le_sq _).trans ?_
-    nlinarith [h.half_sum_le j, sq_nonneg (n j : ℝ)]
+    refine Finset.sum_le_sum fun j _ => (abs_le_sq_int _).trans ?_
+    nlinarith [h.imLower j, sq_nonneg (n j : ℝ)]
   have hS0 : 0 ≤ ∑ i, |(n i : ℝ)| := Finset.sum_nonneg fun i _ => abs_nonneg _
-  rw [h.form_add_smul N v fun i => n i]
+  rw [h.quadForm_add_smul3 N v fun i => n i]
   generalize ∑ i, |(n i : ℝ)| = S at *
   generalize ∑ j, (Ω j j).im * (n j : ℝ) ^ 2 = D at *
   generalize ∑ i, ∑ j, v i * ((Ω i j).im * (n j : ℝ)) = C at *
@@ -93,14 +93,14 @@ theorem LatticeBasisCoordinateBound.form_add_lattice_le (h : LatticeBasisCoordin
     mul_le_mul_of_nonneg_right (by nlinarith) hD
   nlinarith
 
-private theorem LatticeBasisCoordinateBound.norm_term_le_energy_term (h : LatticeBasisCoordinateBound Ω) (hN : reductionConstant g ≤ N) (hWitness : ∀ i, |v i| ≤ 2 / N)
+private theorem IsSiegelReduced3.norm_tail_term_le (h : IsSiegelReduced3 Ω) (hN : reductionConstant g ≤ N) (hWitness : ∀ i, |v i| ≤ 2 / N)
     {p : (Fin g → ℝ) → ℂ} (hp : IsExpBounded2 p) (s : Fin g → ℝ) {n : Fin g → ℤ} (hn : n ≠ 0) :
     ‖p (fun i => v i + N * n i) * gaussianPhase Ω s fun i => v i + N * n i‖ ≤
       Real.exp (-((g + 2) * N)) * ‖gaussianPhase Ω s v‖ * Real.exp (-(2 * g)) * Real.exp (-∑ i, |(n i : ℝ)|) := by
   have hL := sixteen_mul_dim_add_two_le_level hN
   have hg : (0 : ℝ) ≤ g := Nat.cast_nonneg g
   have hNPos7 : (0 : ℝ) < N := by linarith
-  have h1 := h.form_add_lattice_le hN hWitness n
+  have h1 := h.quadForm_shift_lower_bound hN hWitness n
   have h2 : ∑ i, |v i + N * n i| ≤ 1 + N * ∑ i, |(n i : ℝ)| := by
     have e : (g : ℝ) * (2 / N) ≤ 1 := by
       rw [← mul_div_assoc, div_le_one hNPos7]; linarith
@@ -123,12 +123,12 @@ private theorem LatticeBasisCoordinateBound.norm_term_le_energy_term (h : Lattic
   have h4 := mul_le_mul_of_nonneg_left h1 Real.pi_pos.le
   have h5 : 3 * ((g + 2) * N * S) ≤ Real.pi * ((g + 2) * N * S) :=
     mul_le_mul_of_nonneg_right Real.pi_gt_three.le (by positivity)
-  have h6 : (g + 2) * N ≤ (g + 2) * N * S := le_mul_of_one_le_right (by positivity) h3
+  have hNLeNS : (g + 2) * N ≤ (g + 2) * N * S := le_mul_of_one_le_right (by positivity) h3
   have h7 : S ≤ N * S := le_mul_of_one_le_left (by linarith) (by linarith)
-  have hAuxBound : g * 1 ≤ g * (N * S) := mul_le_mul_of_nonneg_left (by linarith) hg
+  have hgLeMul : g * 1 ≤ g * (N * S) := mul_le_mul_of_nonneg_left (by linarith) hg
   nlinarith
 
-theorem LatticeBasisCoordinateBound.norm_weighted_theta_tail_le (h : LatticeBasisCoordinateBound Ω) (hN : reductionConstant g ≤ N) (hWitness : ∀ i, |v i| ≤ 2 / N)
+theorem IsSiegelReduced3.norm_weighted_theta_tail_le (h : IsSiegelReduced3 Ω) (hN : reductionConstant g ≤ N) (hWitness : ∀ i, |v i| ≤ 2 / N)
     {p : (Fin g → ℝ) → ℂ} (hp : IsExpBounded2 p) (s : Fin g → ℝ) :
     ‖latticeThetaSum N Ω s v p - p v * gaussianPhase Ω s v‖ ≤ Real.exp (-((g + 2) * N)) * ‖gaussianPhase Ω s v‖ := by
   have hNPos7 : N ≠ 0 := by
@@ -139,7 +139,7 @@ theorem LatticeBasisCoordinateBound.norm_weighted_theta_tail_le (h : LatticeBasi
     linarith
   have hs := summable_exp_neg_l1_shift (0 : Fin g → ℝ)
   simp only [Pi.zero_apply, zero_add, Fintype.card_fin] at hs
-  rw [latticeThetaSum, (h.four_point_height_bound.summable_log_mul_toReal hp hNPos7 s v).tsum_eq_add_tsum_ite 0]
+  rw [latticeThetaSum, (h.four_point_height_bound.summable_weighted_gaussian2 hp hNPos7 s v).tsum_eq_add_tsum_ite 0]
   simp only [Pi.zero_apply, Int.cast_zero, mul_zero, add_zero, add_sub_cancel_left]
   have h4 : Real.exp (-(2 * g)) * 4 ^ g ≤ 1 := by
     rw [show (-(2 * g) : ℝ) = g * -2 by ring, Real.exp_nat_mul, ← mul_pow]
@@ -152,7 +152,7 @@ theorem LatticeBasisCoordinateBound.norm_weighted_theta_tail_le (h : LatticeBasi
     (Real.exp (-((g + 2) * N)) * ‖gaussianPhase Ω s v‖ * Real.exp (-(2 * g)))).hasSum fun n => ?_).trans ?_
   · split_ifs with hn
     · rw [norm_zero]; positivity
-    · exact h.norm_term_le_energy_term hN hWitness hp s hn
+    · exact h.norm_tail_term_le hN hWitness hp s hn
   · rw [tsum_mul_left, mul_assoc]
     exact mul_le_of_le_one_right (by positivity)
       ((mul_le_mul_of_nonneg_left hs.2 (Real.exp_pos _).le).trans h4)

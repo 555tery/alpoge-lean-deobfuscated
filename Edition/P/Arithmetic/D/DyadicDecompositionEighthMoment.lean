@@ -137,7 +137,8 @@ theorem sum_pow_four_le_pow_four_sum {ι : Type*} (s : Finset ι) (f : ι → �
 end FullRangeEighthMomentBound
 
 open FullRangeEighthMomentBound in
-theorem full_range_eighth_moment_holds (hE : EighthMomentEnergyIdentity) (hS : EighthMomentPartitionBound) (hR : ReflectionMomentInvariance) (hM : cubicCountMonotone)
+theorem full_range_eighth_moment_holds (hE : EighthMomentEnergyIdentity) (hS : EighthMomentPartitionBound) (hR :
+    ReflectionMomentInvariance) (hM : cubicCountMonotone)
     (hL : LogFactorAbsorption) : FullRangeEighthMomentBound := by
   intro C hC ε hε N hN a
   have hε2 : 0 < ε / 2 := half_pos hε

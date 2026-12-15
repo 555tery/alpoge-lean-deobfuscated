@@ -23,11 +23,11 @@ theorem int_matrix_cast_to_field (A : LocalExpansionData) {ι κ : Type} (t : Ma
 
 theorem map_reduction_le_reduction_map (A : LocalExpansionData) (π : A.pairConsistencyIndicator) {ι κ : Type} [Fintype ι] [Fintype κ] (t : Matrix κ ι ℤ)
     (S : A.M.Sub ι) : (A.B.red π S).map (intMatrixCast _ t) ≤ A.B.red π (S.map (intMatrixCast A.F t)) := by
-  simpa only [map_int_matrix_cast_reduction, int_matrix_cast_to_field] using A.B.pairMatrixCompat π (intMatrixCast (𝓞 A.F) t) S
+  simpa only [map_int_matrix_cast_reduction, int_matrix_cast_to_field] using A.B.red_sub2 π (intMatrixCast (𝓞 A.F) t) S
 
 theorem map_frobenius_lift_le (A : LocalExpansionData) (ℓ : Nat.Primes) {ι κ : Type} [Fintype ι] [Fintype κ] (t : Matrix κ ι ℤ)
     (S : A.M.Sub ι) : (A.B.placeImage ℓ S).map t ≤ A.B.placeImage ℓ (S.map (intMatrixCast A.F t)) := by
-  simpa only [A.B.opIntMatrixCast, int_matrix_cast_to_field] using A.B.opMatrixCompat ℓ (intMatrixCast (𝓞 A.F) t) S
+  simpa only [A.B.op_intMatrix, int_matrix_cast_to_field] using A.B.op_sub ℓ (intMatrixCast (𝓞 A.F) t) S
 
 theorem int_matrix_cast_coordinate_matrix (R : Type) [CommRing R] {ι κ : Type} (f : κ → ι) : intMatrixCast R (coordinateMatrix ℤ f) = coordinateMatrix R f :=
   coordinateMatrix_map (Int.castRingHom R) f

@@ -9,7 +9,7 @@ public import P.Arithmetic.L.LocalAndGlobalDeterminantHypotheses
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 open ArithmeticCore.UniformSelection.Core
 
 theorem det_sum_rows_eq_sum_det {L : Type} [Field L] {s : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι]
@@ -32,4 +32,4 @@ theorem determinant_row_selection : DeterminantRowSelection := by
   rw [h0, map_zero] at hle
   exact (Valuation.zero_iff _).1 (le_antisymm hle zero_le)
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

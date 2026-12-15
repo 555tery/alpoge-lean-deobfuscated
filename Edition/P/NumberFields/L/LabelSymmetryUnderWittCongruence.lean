@@ -16,7 +16,8 @@ namespace LabelSymmetryCongruence
 
 variable {p : ℕ} [Fact p.Prime]
 
-theorem constantCoeff_eq_of_pow_dvd_sub {n : ℕ} (hn : 0 < n) {x y : ResidueClosureWittVectors p} (hxy : (p : ResidueClosureWittVectors p) ^ n ∣ x - y) :
+theorem constantCoeff_eq_of_pow_dvd_sub {n : ℕ} (hn : 0 < n) {x y : ResidueClosureWittVectors p} (hxy : (p :
+    ResidueClosureWittVectors p) ^ n ∣ x - y) :
     WittVector.constantCoeff x = WittVector.constantCoeff y := by
   obtain ⟨c, hc⟩ := hxy
   have hp : WittVector.constantCoeff (p : ResidueClosureWittVectors p) = 0 := by
@@ -34,7 +35,8 @@ theorem constant_coeff_det {B : Type} [Fintype B] [DecidableEq B] (g : Matrix B 
     WittVector.constantCoeff g.det = (g.map WittVector.constantCoeff).det := by
   rw [RingHom.map_det]; rfl
 
-theorem isFrame_mul_of_isUnit_det {B σ : Type} [Fintype B] [DecidableEq B] {L : Matrix σ B (ResidueClosureWittVectors p)} {g : Matrix B B (ResidueClosureWittVectors p)}
+theorem isFrame_mul_of_isUnit_det {B σ : Type} [Fintype B] [DecidableEq B] {L : Matrix σ B (ResidueClosureWittVectors p)}
+    {g : Matrix B B (ResidueClosureWittVectors p)}
     (hL : IsFrame2 L) (hg : IsUnit g.det) : IsFrame2 (L * g) := by
   set g' := g.map (WittVector.constantCoeff (p := p) (R := PrimeCoordinates.PrimeFieldClosure p))
   have hg' : IsUnit g' := by
@@ -49,7 +51,8 @@ theorem isFrame_mul_of_isUnit_det {B σ : Type} [Fintype B] [DecidableEq B] {L :
   refine LinearIndependent.map' hL _ (LinearMap.ker_eq_bot.mpr ?_)
   exact Matrix.vecMul_injective_iff_isUnit.mpr hg'
 
-theorem pow_dvd_mul_sub_mul {B σ : Type} [Fintype B] {n : ℕ} (L : Matrix σ B (ResidueClosureWittVectors p)) {g h : Matrix B B (ResidueClosureWittVectors p)}
+theorem pow_dvd_mul_sub_mul {B σ : Type} [Fintype B] {n : ℕ} (L : Matrix σ B (ResidueClosureWittVectors p))
+    {g h : Matrix B B (ResidueClosureWittVectors p)}
     (hgh : ∀ a b, (p : ResidueClosureWittVectors p) ^ n ∣ g a b - h a b) (α : σ) (l : B) :
     (p : ResidueClosureWittVectors p) ^ n ∣ (L * g) α l - (L * h) α l := by
   rw [Matrix.mul_apply, Matrix.mul_apply, ← Finset.sum_sub_distrib]

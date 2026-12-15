@@ -115,7 +115,8 @@ theorem of_ratRestricts_tensorPow (hT : T ≠ 0) {η : ℝ} (hη : 0 ≤ η) {m 
   obtain ⟨g₀, g₁, hg⟩ := exists_tensorPow_mul_add_split l m r S
   have hTensorPowComparison : IntRestricts (tensor2 (scale2 r T) (scale2 l (scale2 m T))) (scale2 (l * m + r) T) :=
     ((tensor_comm _ _).1.trans ((tensorPow_mul T l m).2.tensor2 (IntRestricts.refl2 _))).trans (tensorPow_add T _ _).2
-  refine ((((h₀.scale2 r).tensor2 (h₁.scale2 l)).trans_intRestricts hTensorPowComparison).sub2 (fun v x => (g₀ v x, g₁ v x)) hg).mono ?_ ?_
+  refine ((((h₀.scale2 r).tensor2 (h₁.scale2 l)).trans_intRestricts hTensorPowComparison).sub2 (fun v x =>
+      (g₀ v x, g₁ v x)) hg).mono ?_ ?_
   · refine mul_le_mul ((pow_le_pow_left₀ hc (by linarith) r).trans (pow_le_pow_right₀ (by linarith) hr.le)) ?_
       (by positivity) (by positivity)
     rw [Fintype.card_fin]

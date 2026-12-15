@@ -40,11 +40,11 @@ private theorem exists_weight_bounded_pow_sum_decomposition {S T C V : CoordPoly
         mem_weight_at_most_mono5 (pow_mem_weight_le hx (a + 1)) (by push_cast; linarith), by simp⟩
     | succ G hInd =>
       obtain ⟨α₁, β₁, hα₁, hβ₁, e₁⟩ := iha (G + 1)
-      obtain ⟨α₂, β₂, hα₂, hBetaTwo, e₂⟩ := hInd
+      obtain ⟨α₂, β₂, hα₂, hBetaSpec, e₂⟩ := hInd
       refine ⟨S * α₁ + C * V * α₂, S * T * β₁ + C * β₂, ?_, ?_, ?_⟩
       · refine Submodule.add_mem _ (mem_weight_at_most_mono5 (mul_mem_weightAtMost hS hα₁) ?_) (mem_weight_at_most_mono5 (mul_mem_weightAtMost hCVMem hα₂) ?_) <;>
           push_cast <;> linarith
-      · refine Submodule.add_mem _ (mem_weight_at_most_mono5 (mul_mem_weightAtMost hST hβ₁) ?_) (mem_weight_at_most_mono5 (mul_mem_weightAtMost hC hBetaTwo) ?_) <;>
+      · refine Submodule.add_mem _ (mem_weight_at_most_mono5 (mul_mem_weightAtMost hST hβ₁) ?_) (mem_weight_at_most_mono5 (mul_mem_weightAtMost hC hBetaSpec) ?_) <;>
           push_cast <;> linarith
       · have h₁ : a + (G + 1) = a + G + 1 := by omega
         have h₂ : a + 1 + G = a + G + 1 := by omega
@@ -124,18 +124,18 @@ theorem slot_bezout_identity : SlotBezoutIdentity := by
   haveI : ExpChar (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ExtendedIndex2 ι φ s => n) p := ExpChar.prime (Fact.out : p.Prime)
   let x : ExtendedIndex2 ι φ s → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ExtendedIndex2 ι φ s => n :=
     fun l => X (⟨(l, 0), hn⟩ : CoordIndex fun _ : ExtendedIndex2 ι φ s => n)
-  have hFrob : wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (X (hQBound8 j f 0)) = x (hQBound8 j f 0) ^ p ^ (n - 1) := by
+  have hEvalX : wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (X (hQBound8 j f 0)) = x (hQBound8 j f 0) ^ p ^ (n - 1) := by
     rw [wittFrobeniusSubstitution, aeval_X, wittVariables_coeff_zero3 p (PrimeCoordinates.PrimeFieldClosure p) hn]
     rfl
-  have hFrobeniusEq : pivotFrobeniusPow p (PrimeCoordinates.PrimeFieldClosure p) n hn = x pairGradingTwist ^ p ^ (n - 1) := rfl
-  have hDimDiff : relationPolys (s := s) n k τ ρ u (Sum.inr ((j, f), 1)) =
+  have hDefEq : pivotFrobeniusPow p (PrimeCoordinates.PrimeFieldClosure p) n hn = x pairGradingTwist ^ p ^ (n - 1) := rfl
+  have hSumInr : relationPolys (s := s) n k τ ρ u (Sum.inr ((j, f), 1)) =
       X (hQBound8 j f 2) * X pairGradingTwist + X (hQBound8 j f 3) * X (hQBound8 j f 0) - 1 := rfl
   have hcoeff : (relationWittFamily (s := s) p n k τ ρ u (Sum.inr ((j, f), 1))).coeff 0 =
       x (hQBound8 j f 2) * x pairGradingTwist + x (hQBound8 j f 3) * x (hQBound8 j f 0) - 1 := by
     have e : (relationWittFamily (s := s) p n k τ ρ u (Sum.inr ((j, f), 1))).coeff 0 =
         WittVector.constantCoeff (aeval (wittVariables p (fun _ : ExtendedIndex2 ι φ s => n) (PrimeCoordinates.PrimeFieldClosure p))
           (X (hQBound8 j f 2) * X pairGradingTwist + X (hQBound8 j f 3) * X (hQBound8 j f 0) - 1 : MvPolynomial (ExtendedIndex2 ι φ s) ℤ)) := by
-      rw [relationWittFamily, hDimDiff]
+      rw [relationWittFamily, hSumInr]
       rfl
     rw [e]
     simp only [map_sub, map_add, map_mul, map_one, aeval_X]
@@ -145,12 +145,12 @@ theorem slot_bezout_identity : SlotBezoutIdentity := by
   have hB : ((relationWittFamily (s := s) p n k τ ρ u (Sum.inr ((j, f), 1))).coeff 0) ^ p ^ (n - 1) =
       x (hQBound8 j f 2) ^ p ^ (n - 1) * pivotFrobeniusPow p (PrimeCoordinates.PrimeFieldClosure p) n hn +
         x (hQBound8 j f 3) ^ p ^ (n - 1) * wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (X (hQBound8 j f 0)) - 1 := by
-    rw [hcoeff, hFrob, hFrobeniusEq, sub_pow_char_pow, add_pow_char_pow, mul_pow, mul_pow, one_pow]
+    rw [hcoeff, hEvalX, hDefEq, sub_pow_char_pow, add_pow_char_pow, mul_pow, mul_pow, one_pow]
   have hx : ∀ l, x l ^ p ^ (n - 1) ∈ weightAtMost p (fun _ : ExtendedIndex2 ι φ s => n) (PrimeCoordinates.PrimeFieldClosure p) 1 1 :=
     fun l => X_pow_frobenius_mem_weightAtMost_one p (PrimeCoordinates.PrimeFieldClosure p) hn l
   have hT : pivotFrobeniusPow p (PrimeCoordinates.PrimeFieldClosure p) n hn ∈ weightAtMost p (fun _ : ExtendedIndex2 ι φ s => n) (PrimeCoordinates.PrimeFieldClosure p) 1 1 := hx pairGradingTwist
   have hV : wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (X (hQBound8 j f 0)) ∈ weightAtMost p (fun _ : ExtendedIndex2 ι φ s => n) (PrimeCoordinates.PrimeFieldClosure p) 1 1 := by
-    rw [hFrob]
+    rw [hEvalX]
     exact hx _
   exact exists_weight_bounded_one_decomposition (hx _) hT (hx _) hV hB a G
 

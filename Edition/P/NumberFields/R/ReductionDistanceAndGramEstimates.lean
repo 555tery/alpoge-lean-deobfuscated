@@ -20,11 +20,11 @@ theorem dist_sq_and_gram_le_reduction_l1 (A : LocalExpansionData) (P : A.pairCon
     dist (A.restrictValue P (y ⊞₂ z)) (A.restrictValue P y ⊞₂ A.restrictValue P z) ^ 2 ≤ 4 * R * reductionConvolutionL1 A P y z ∧
       pairing2 (A.restrictValue P y) (A.restrictValue P z) - pairing2 y z ≤ 2 * R * reductionConvolutionL1 A P y z := by
   have my : GridBounded y 1 R := grid_bounded_one_iff_integer_step.2 hy
-  have hMemSet : GridBounded z 1 R := grid_bounded_one_iff_integer_step.2 hz
-  have hAddGridBounded : GridBounded (y ⊞₂ z) 1 ((R + R : ℕ) : ℝ) := by
-    rw [Nat.cast_add]; exact my.box one_pos hMemSet
+  have hzGrid : GridBounded z 1 R := grid_bounded_one_iff_integer_step.2 hz
+  have hSumGrid : GridBounded (y ⊞₂ z) 1 ((R + R : ℕ) : ℝ) := by
+    rw [Nat.cast_add]; exact my.box one_pos hzGrid
   have m₁ : GridBounded (A.restrictValue P (y ⊞₂ z)) 1 ((R + R : ℕ) : ℝ) :=
-    grid_bounded_one_iff_integer_step.2 (A.bounded_by_reduce P (grid_bounded_one_iff_integer_step.1 hAddGridBounded))
+    grid_bounded_one_iff_integer_step.2 (A.bounded_by_reduce P (grid_bounded_one_iff_integer_step.1 hSumGrid))
   have m₂ : GridBounded (A.restrictValue P y ⊞₂ A.restrictValue P z) 1 ((R : ℝ) + R) :=
     (grid_bounded_one_iff_integer_step.2 (A.bounded_by_reduce P hy)).box one_pos (grid_bounded_one_iff_integer_step.2 (A.bounded_by_reduce P hz))
   rw [Nat.cast_add] at m₁
@@ -37,8 +37,8 @@ end ReductionDistanceGramBounds
 
 open ReductionDistanceGramBounds in
 theorem reduction_bounds_of_l1_bound (l1 : ReductionConvolutionL1Bound) : ReductionDistanceGramBounds := by
-  intro A y z R _ hFixE hFixedPair hy hz
-  have hLocalGridBound := fun (P : Nat.Primes) (s : Finset (A.CoordPolynomial →+* ResidueClosureWittVectors P)) => l1 A y z R P s hFixE hFixedPair hy hz
+  intro A y z R _ hFinFamily hPartition hy hz
+  have hLocalGridBound := fun (P : Nat.Primes) (s : Finset (A.CoordPolynomial →+* ResidueClosureWittVectors P)) => l1 A y z R P s hFinFamily hPartition hy hz
   have hR : (0 : ℝ) ≤ R := Nat.cast_nonneg R
   refine ⟨⟨fun P => sq_nonneg _, fun P s => ?_⟩, ⟨fun P => sub_nonneg.2 (A.inner_le_inner_reduce P y z), fun P s => ?_⟩⟩
   · calc ∑ τ ∈ s, dist (A.restrictValue ⟨P, τ⟩ (y ⊞₂ z)) (A.restrictValue ⟨P, τ⟩ y ⊞₂ A.restrictValue ⟨P, τ⟩ z) ^ 2

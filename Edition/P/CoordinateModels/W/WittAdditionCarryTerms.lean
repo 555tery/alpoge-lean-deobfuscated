@@ -17,15 +17,18 @@ variable {p : ℕ} [Fact p.Prime] {ι : Type} {dep : ι → ℕ} {K : Type} [Com
 def le_ack_five_factorial_add (u : CoordIndex dep) : Set (CoordIndex dep) := {t | t.1.1 = u.1.1 ∧ t.1.2 < u.1.2}
 
 variable (p K) in
-def floorMismatchSet (u : CoordIndex dep) : CoordPolynomial (CoordPolynomial K dep) dep := wittAdditionPullback p dep K (X u) - C (X u) - X u
+def floorMismatchSet (u : CoordIndex dep) : CoordPolynomial (CoordPolynomial K dep) dep :=
+    wittAdditionPullback p dep K (X u) - C (X u) - X u
 
 theorem X_mem_supported2 {σ R : Type*} [CommRing R] {T : Set σ} {t : σ} (ht : t ∈ T) :
     (X t : MvPolynomial σ R) ∈ supported R T :=
   Algebra.subset_adjoin ⟨t, ht, rfl⟩
 
 theorem carryTerm_mem_subring (u : CoordIndex dep) (A : Subring (CoordPolynomial (CoordPolynomial K dep) dep))
-    (hw : ∀ t ∈ le_ack_five_factorial_add u, C (X t) ∈ A) (he : ∀ t ∈ le_ack_five_factorial_add u, X t ∈ A) : floorMismatchSet p K u ∈ A := by
-  have h := add_coeff_sub_mem_of_low_mem (a := WittVector.map (C : CoordPolynomial K dep →+* CoordPolynomial (CoordPolynomial K dep) dep) (wittVariables p dep K u.1.1))
+    (hw : ∀ t ∈ le_ack_five_factorial_add u, C (X t) ∈ A) (he : ∀ t ∈ le_ack_five_factorial_add u, X t ∈ A) :
+        floorMismatchSet p K u ∈ A := by
+  have h := add_coeff_sub_mem_of_low_mem (a := WittVector.map (C : CoordPolynomial K dep →+* CoordPolynomial
+      (CoordPolynomial K dep) dep) (wittVariables p dep K u.1.1))
     (b := wittVariables p dep (CoordPolynomial K dep) u.1.1) A u.1.2 (fun i hi => ?_) (fun i hi => ?_)
   · rwa [WittVector.map_coeff, witt_variable_coeff_of_lt, witt_variable_coeff_of_lt, ← additionPullback_X_eq_coeff_sum] at h
   · rw [WittVector.map_coeff, wittVariables_coeff (hi.trans u.2)]
@@ -41,7 +44,8 @@ theorem carryTerm_linear_coeff_zero {u v : CoordIndex dep} (hWitness : v ∉ le_
   by_contra h0
   exact hWitness (mem_supported.1 h ((mem_vars_iff_mem_support v).2 ⟨_, mem_support_iff.2 h0, by simp⟩))
 
-theorem carryTerm_coeff_supported (u : CoordIndex dep) (I : WittMultiIndex dep) : (floorMismatchSet p K u).coeff I ∈ supported K (le_ack_five_factorial_add u) := by
+theorem carryTerm_coeff_supported (u : CoordIndex dep) (I : WittMultiIndex dep) : (floorMismatchSet p K u).coeff I ∈
+    supported K (le_ack_five_factorial_add u) := by
   obtain ⟨G, hG⟩ := carryTerm_mem_subring (p := p) u
     (MvPolynomial.map (σ := CoordIndex dep) (supported K (le_ack_five_factorial_add u)).toSubring.subtype).range
     (fun t ht => ⟨C ⟨X t, X_mem_supported2 ht⟩, map_C _ _⟩) fun t _ => ⟨X t, map_X _ _⟩

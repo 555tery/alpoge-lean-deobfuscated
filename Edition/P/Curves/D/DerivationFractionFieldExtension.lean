@@ -201,7 +201,7 @@ theorem derivation_integrality_proof : ChartReductionOfEtaleDerivations := by
     intro P hP hBTau f hf
     have hA := (hCA M c hc).1
     have hmem := (hCA M c hc).2.2
-    obtain ⟨-, -, hW⟩ := hValuationCriterion M.K (Algebra.adjoin M.F (c.1 : Set M.K)).toSubring hA.dedekind
+    obtain ⟨-, -, hW⟩ := hValuationCriterion M.K (Algebra.adjoin M.F (c.1 : Set M.K)).toSubring hA.isDedekind
       hA.fraction
     have hAAux : ((Algebra.adjoin M.F (c.1 : Set M.K)).toSubring : Set M.K) ⊆ P := fun x hx => by
       obtain ⟨a, ha, hax⟩ := (hmem x).1 hx

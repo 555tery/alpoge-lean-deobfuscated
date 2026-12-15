@@ -91,7 +91,7 @@ theorem derivative_hasseDeriv_rootOrder_eval_ne_zero [CharZero K] (g : K[X]) (z 
 end Order
 
 section TranscendenceBasisAlgSize
-open ArithmeticCore.UniformSelection.HeightDescent
+open ArithmeticCore.UniformSelection.PolyNorms
 variable {σ : Type}
 
 theorem coeffL1Norm_C_mul_le (n : ℤ) (P : MvPolynomial σ ℤ) : coeffNatAbsSum5 (MvPolynomial.C n * P) ≤ n.natAbs * coeffNatAbsSum5 P := by
@@ -117,7 +117,7 @@ theorem boundedStructure_zero {X B : ℕ} : Small2 X B (0 : MvPolynomial σ ℤ)
 end TranscendenceBasisAlgSize
 
 section State
-open ArithmeticCore.UniformSelection.HeightDescent
+open ArithmeticCore.UniformSelection.PolyNorms
 variable {X b s r d : ℕ} {a : Fin d → ℚ} (S : SumProductState X b s r a)
 
 def specializedEqn (i : Fin r) : ℚ[X] := (S.eqn i).map (MvPolynomial.aeval S.leftCoordinateMap).toRingHom
@@ -140,15 +140,15 @@ def rescaledEqn (i : Fin r) : Polynomial (MvPolynomial (Fin s) ℤ) :=
 variable (i : Fin r)
 
 theorem specializedEqn_ne_zero : specializedEqn S i ≠ 0 :=
-  ((S.compat2 i).1.map _).ne_zero
+  ((S.entries2 i).1.map _).ne_zero
 
 theorem specializedEqn_eval_eq_zero : (specializedEqn S i).eval (scaledDependentCoord S i) = 0 := by
-  rw [specializedEqn, eval_map]; exact (S.compat2 i).2.2
+  rw [specializedEqn, eval_map]; exact (S.entries2 i).2.2
 
 theorem one_le_order : 1 ≤ order S i := one_le_rootOrder_of_eval_eq_zero (specializedEqn_ne_zero S i) (specializedEqn_eval_eq_zero S i)
 
 theorem order_le_natDegree : order S i ≤ (S.eqn i).natDegree :=
-  (rootOrder_le_natDegree _ _).trans ((S.compat2 i).1.natDegree_map _).le
+  (rootOrder_le_natDegree _ _).trans ((S.entries2 i).1.natDegree_map _).le
 
 theorem one_le_reducedDegree : 1 ≤ reducedDegree S i := by
   have := one_le_order S i; have := order_le_natDegree S i; unfold reducedDegree; omega
@@ -161,7 +161,7 @@ theorem coeff_reducedEqn_reducedDegree :
     (reducedEqn S i).coeff (reducedDegree S i) = (leadingBinom S i : MvPolynomial (Fin s) ℤ) := by
   have := one_le_order S i; have := order_le_natDegree S i
   rw [coeff_reducedEqn, reducedDegree, show (S.eqn i).natDegree - (order S i - 1) + (order S i - 1) =
-    (S.eqn i).natDegree by omega, (S.compat2 i).1.coeff_natDegree, mul_one, leadingBinom]
+    (S.eqn i).natDegree by omega, (S.entries2 i).1.coeff_natDegree, mul_one, leadingBinom]
 
 theorem natDegree_reducedEqn_le : (reducedEqn S i).natDegree ≤ reducedDegree S i :=
   natDegree_le_iff_coeff_eq_zero.2 fun k hk => by
@@ -188,7 +188,7 @@ theorem otherBinomProd_pos : 0 < otherBinomProd S i := Finset.prod_pos fun j _ =
 end State
 
 section Root
-open ArithmeticCore.UniformSelection.HeightDescent
+open ArithmeticCore.UniformSelection.PolyNorms
 variable {X b s r d : ℕ} {a : Fin d → ℚ} (S : SumProductState X b s r a) (i : Fin r)
 
 theorem binomProd_pos : 0 < binomProd S := Finset.prod_pos fun j _ => leadingBinom_pos S j
@@ -218,7 +218,7 @@ theorem rescaledEqn_root_isSimple :
 end Root
 
 section Bounds
-open ArithmeticCore.UniformSelection.HeightDescent
+open ArithmeticCore.UniformSelection.PolyNorms
 variable {X b s r d : ℕ} {a : Fin d → ℚ} (S : SumProductState X b s r a) (i : Fin r)
 
 theorem pow_mul_le_pow_cube {X b : ℕ} (hX : 1 ≤ X) :
@@ -228,7 +228,7 @@ theorem pow_mul_le_pow_cube {X b : ℕ} (hX : 1 ≤ X) :
 
 theorem leadingBinom_le_pow (hX : 2 ≤ X) : leadingBinom S i ≤ X ^ b :=
   (Nat.choose_le_two_pow _ _).trans
-    ((Nat.pow_le_pow_right two_pos (S.compat2 i).2.1.1).trans (Nat.pow_le_pow_left hX b))
+    ((Nat.pow_le_pow_right two_pos (S.entries2 i).2.1.1).trans (Nat.pow_le_pow_left hX b))
 
 theorem prod_leadingBinom_le (hX : 2 ≤ X) (hr : r ≤ b) (t : Finset (Fin r)) : ∏ j ∈ t, leadingBinom S j ≤ (X ^ b) ^ b :=
   (Finset.prod_le_pow_card t _ _ fun j _ => leadingBinom_le_pow S j hX).trans
@@ -237,7 +237,7 @@ theorem prod_leadingBinom_le (hX : 2 ≤ X) (hr : r ≤ b) (t : Finset (Fin r)) 
 theorem small_coeff_rescaledEqn (hX : 2 ≤ X) (hr : r ≤ b) (k : ℕ) :
     Small2 X ((b + 2) ^ 3) ((rescaledEqn S i).coeff k) := by
   have hX1 : 1 ≤ X := by omega
-  have hComp := (S.compat2 i).2.1.1
+  have hComp := (S.entries2 i).2.1.1
   have ho := one_le_order S i
   have ho' := order_le_natDegree S i
   rw [rescaledEqn, coeff_rescale2]
@@ -251,7 +251,7 @@ theorem small_coeff_rescaledEqn (hX : 2 ≤ X) (hr : r ≤ b) (k : ℕ) :
         MvPolynomial.C (M : ℤ) * (S.eqn i).coeff (k + (order S i - 1)) := by
       rw [coeff_reducedEqn]; simp only [M, map_natCast]; push_cast; ring
     rw [hcoeff]
-    refine small_c_mul _ _ ((S.compat2 i).2.1.2 _) ((Nat.le_add_right b 2).trans (Nat.le_self_pow (by norm_num) _)) ?_
+    refine small_c_mul _ _ ((S.entries2 i).2.1.2 _) ((Nat.le_add_right b 2).trans (Nat.le_self_pow (by norm_num) _)) ?_
     rw [Int.natAbs_natCast]
     refine le_trans (Nat.mul_le_mul_right _ ?_) (pow_mul_le_pow_cube hX1)
     have hOneLeXPow2 : 1 ≤ X ^ b := Nat.one_le_pow _ _ (by omega)
@@ -268,7 +268,7 @@ end Bounds
 
 end SimpleRootReduction
 
-open SimpleRootReduction ArithmeticCore.UniformSelection.HeightDescent in
+open SimpleRootReduction ArithmeticCore.UniformSelection.PolyNorms in
 theorem sum_product_state_bounds : SimpleRootReduction := by
   intro X b s r d a S hX hr
   have hX1 : 1 ≤ X := by omega
@@ -283,16 +283,16 @@ theorem sum_product_state_bounds : SimpleRootReduction := by
       right := S.right
       inv := ⟨S.inv.1, S.inv.2.1, fun i j => (S.inv.2.2.1 i j).trans hXB, fun i j => (S.inv.2.2.2 i j).trans hXB⟩
       scale := S.scale * binomProd S
-      scaleBounds := ⟨mul_ne_zero S.scaleBounds.1 (Nat.cast_ne_zero.2 (binomProd_pos S).ne'), by
+      leadingBound := ⟨mul_ne_zero S.leadingBound.1 (Nat.cast_ne_zero.2 (binomProd_pos S).ne'), by
         rw [Int.natAbs_mul, Int.natAbs_natCast]
-        refine (Nat.mul_le_mul S.scaleBounds.2 (prod_leadingBinom_le S hX hr _)).trans (le_trans ?_ (pow_mul_le_pow_cube hX1))
+        refine (Nat.mul_le_mul S.leadingBound.2 (prod_leadingBinom_le S hX hr _)).trans (le_trans ?_ (pow_mul_le_pow_cube hX1))
         calc X ^ b * (X ^ b) ^ b = X ^ b * ((X ^ b) ^ b * 1) * 1 := by ring
           _ ≤ X ^ b * ((X ^ b) ^ b * ((X ^ b) ^ b) ^ b) * X ^ b :=
             Nat.mul_le_mul (Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ (Nat.one_le_pow _ _ (Nat.one_le_pow _ _ hOneLeXPow2))))
               hOneLeXPow2⟩
       eqn := rescaledEqn S
-      compat2 := fun i => ⟨monic_rescale _ _ _ _,
-        ⟨(natDegree_rescale_le _ _ _ _).trans ((Nat.sub_le _ _).trans ((S.compat2 i).2.1.1.trans hB)),
+      entries2 := fun i => ⟨monic_rescale _ _ _ _,
+        ⟨(natDegree_rescale_le _ _ _ _).trans ((Nat.sub_le _ _).trans ((S.entries2 i).2.1.1.trans hB)),
           small_coeff_rescaledEqn S i hX hr⟩, by rw [hRowEq]; exact (rescaledEqn_root_isSimple S i).1⟩ }
   refine ⟨S', rfl, fun i => ?_⟩
   have := (rescaledEqn_root_isSimple S i).2

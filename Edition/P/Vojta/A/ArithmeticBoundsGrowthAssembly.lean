@@ -10,8 +10,8 @@ public import P.Vojta.P.PlaceSumCompatibilityAndHeightReductions
 
 @[expose] public section
 
-namespace ArithmeticCore.V.HeightBounds3
-open ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs RationalExtensions HeightTransfer2 RationalPlaces PreliminaryHeightHypotheses Compatibility
+namespace ArithmeticCore.V.Main7
+open ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs SubstMap HeightTransfer2 stages2 Main9 Compatibility
 variable {G : ℕ → ℕ}
 
 def Inputs (G : ℕ → ℕ) : Prop := Size2.BoxEstimates G ∧ Size2.BoundedLinearSystemSolution G ∧ QuotientHeightBound G ∧ TangentUniquenessAndQuotientBounds G ∧ ChartTransferStatement G ∧
@@ -29,14 +29,14 @@ structure CountingPrerequisites : Prop where
   dual : DualDerivationsExist
   hDualDerivations : LogJacobianBounds.DualDerivationsExist2
   ext : LogJacobianBounds.DerivationBasisExtensionality
-  expansion : AbcCriteria.ArithmeticFoundations.DerivationBasisExpansion
-  primeData : AbcCriteria.ArithmeticFoundations.DualDerivationEmbeddingCompatibility
-  primeDivisors : AbcCriteria.ArithmeticFoundations.RationalFinitePlacePrimeEquivalence
-  slot_optional_label_card_le : AbcCriteria.RationalPlaces.ProductFormulaProperties
+  expansion : AbcCriteria.Assumptions2.DerivationBasisExpansion
+  selectedPrime2 : AbcCriteria.Assumptions2.DualDerivationEmbeddingCompatibility
+  primeDivisors : AbcCriteria.Assumptions2.RationalFinitePlacePrimeEquivalence
+  slot_optional_label_card_le : AbcCriteria.stages2.ProductFormulaProperties
   bracket : AbcCriteria.DerivationIndependence
   jacobianMatrix : AbcCriteria.DerivationRankStatement
   short : AbcCriteria.PadicMatrixStatement
-  wronskian : AbcCriteria.PreliminaryHeightHypotheses.WronskianCriterion2
+  wronskian : AbcCriteria.Main9.WronskianCriterion2
   simple : TensorValuationExtension.valuationSubringPrinciple
   pairwise_first_rows_independent : TensorValuationExtension.valuationRootStatement
   controlled_approx_of_same_point : TensorValuationExtension.ValuationSubringEstimate
@@ -63,18 +63,18 @@ structure LocalEstimatePrerequisites : Prop where
   alg_of_size_finite_card_le2 : AlgebraicSizeCountReduction
   root : HeightTransferFromBoxEstimates
   minpoly : MinimalPolynomialSizeReduction
-  hAlgebraic2 : AlgebraicDerivativeGrowthReduction
+  logDeriv6 : AlgebraicDerivativeGrowthReduction
   factor : GeneratorFactorizationReduction
   simple : TranscendentalExtensionReduction
   extend : GlobalDerivationExtensionReduction
   transfer : AbsoluteValueTransferReduction
   hWeightRelation2 : UnitPreferredMaximizer
-  exists_relation_nonzero_residue : LocalLogJacobianReduction
+  primal : LocalLogJacobianReduction
   expansion : KernelSeriesExpansionReduction
   pivot : PivotNormalizationStatement
   bounds2 : DeterminantBoundsStatement
   productFormula : LimitInequalityStep
-  heightBound9 : BoundedDerivationStatement
+  bridge : BoundedDerivationStatement
   limitData : LocalVolumeStatement
   symmetricTowerExcess : ExtensionMonotoneStep
   jacobianMatrix : BracketBasisStatement
@@ -104,7 +104,7 @@ structure LocalEstimatePrerequisites : Prop where
 structure GlobalReductionPrerequisites : Prop where
   level : RationalPairDescentOfExtensionAndReduction
   adjoin : RationalExtensionReduction
-  curve : DerivationFrameExtensionReduction
+  places : DerivationFrameExtensionReduction
   height : HeightCombinationStatement
   mono : SubsetBoundFromExtension
   step : RankReductionStep
@@ -115,12 +115,12 @@ structure GlobalReductionPrerequisites : Prop where
   expTower : CutoffBoundOfGrowth
   base : ExistsUniversallyAdmissibleSpecialization
   minpoly : MinpolyCoefficientHeightBound
-  charts : TangentExceptionalnessOfCutoff
+  exceptional3 : TangentExceptionalnessOfCutoff
   frames : TangentSumOfExceptionalness
   quot : RationalTangentSumOfTangentSum
   pairing_radical_bound : TupleHeightOfRationalTangentSum
   field : PairPlaceSumOfTangentSum
-  transition2 : PeriodHeightOfPairPlaceSum
+  hStepInput8 : PeriodHeightOfPairPlaceSum
   periodBounds_simplify : PeriodHeightOfAdmissibleCase
 
 theorem local_of_inputs_four_jumps (k : CountingPrerequisites) (s : LocalEstimatePrerequisites) (h₀ : Good G) (polynomial_input : HoldsAbove G^[99 ^ 0] Inputs) :
@@ -144,59 +144,59 @@ theorem local_of_inputs_four_jumps (k : CountingPrerequisites) (s : LocalEstimat
   have shiftedTeich := h₀.holds_above_succ_of_lift 0 fun _ h => s.transfer _ _ h (polynomial_input.at h₀ 0).1 (polynomial_input.at h₀ 0).2.2.2.2.2.2.1
   have curveParamPoint := h₀.holds_above_succ_of_lift 0 fun _ h => s.pivot _ _ h
   have hRescale2 := h₀.holds_above_succ_of_lift 1 fun _ h => s.bounds2 _ _ h (curveParamPoint.at h₀ 1)
-  have de := h₀.holds_above_succ_of_lift 0 fun _ h => s.heightBound9 k.expansion _ _ h (polynomial_input.at h₀ 0).1 (polynomial_input.at h₀ 0).2.1
-  have localVectors := h₀.holds_above_succ_of_lift 1 fun _ h => s.limitData k.slot_optional_label_card_le k.expansion _ _ h (polynomial_input.at h₀ 1).1 (va.at h₀ 1) (de.at h₀ 1)
+  have de := h₀.holds_above_succ_of_lift 0 fun _ h => s.bridge k.expansion _ _ h (polynomial_input.at h₀ 0).1 (polynomial_input.at h₀ 0).2.1
+  have hFirstLift := h₀.holds_above_succ_of_lift 1 fun _ h => s.limitData k.slot_optional_label_card_le k.expansion _ _ h (polynomial_input.at h₀ 1).1 (va.at h₀ 1) (de.at h₀ 1)
   have hProfileE := h₀.holds_above_succ_of_lift 2 fun _ h =>
-    s.symmetricTowerExcess k.expansion k.ext pathValue _ _ h (polynomial_input.at h₀ 2).1 (de.at h₀ 2) (localVectors.at h₀ 2) (hRescale2.at h₀ 2).2.2
+    s.symmetricTowerExcess k.expansion k.ext pathValue _ _ h (polynomial_input.at h₀ 2).1 (de.at h₀ 2) (hFirstLift.at h₀ 2) (hRescale2.at h₀ 2).2.2
   have cs := h₀.holds_above_succ_of_lift 1 fun _ h => s.jacobianMatrix k.expansion k.bracket k.jacobianMatrix _ _ h (polynomial_input.at h₀ 1).1 (de.at h₀ 1)
   have cg := h₀.holds_above_succ_of_lift 2 fun _ h => s.auxiliary_structure_of_components k.slot_optional_label_card_le pathValue k.bracket _ _ h (polynomial_input.at h₀ 2).1 (va.at h₀ 2) (de.at h₀ 2)
-    (localVectors.at h₀ 2) (hRescale2.at h₀ 2).1 (hRescale2.at h₀ 2).2.1
-  have detInvWeight := h₀.holds_above_succ_of_lift 2 fun _ h => s.dichotomy k.slot_optional_label_card_le k.short _ _ h (polynomial_input.at h₀ 2).1 (de.at h₀ 2) (localVectors.at h₀ 2)
+    (hFirstLift.at h₀ 2) (hRescale2.at h₀ 2).1 (hRescale2.at h₀ 2).2.1
+  have hDichotomy7 := h₀.holds_above_succ_of_lift 2 fun _ h => s.dichotomy k.slot_optional_label_card_le k.short _ _ h (polynomial_input.at h₀ 2).1 (de.at h₀ 2) (hFirstLift.at h₀ 2)
   have finalCost := h₀.holds_above_succ_of_lift 1 fun _ h => s.commuting k.expansion _ _ h (polynomial_input.at h₀ 1).1 (va.at h₀ 1) (de.at h₀ 1)
   have dg := h₀.holds_above_succ_of_lift 1 fun _ h => s.degree _ _ h (polynomial_input.at h₀ 1).1 (de.at h₀ 1)
   have hSignSq := h₀.holds_above_succ_of_lift 2 fun _ h => s.siegelProof _ _ h (va.at h₀ 2) (de.at h₀ 2) (dg.at h₀ 2)
-  have evalCoeffs := h₀.holds_above_succ_of_lift 2 fun _ h => s.edges2 k.slot_optional_label_card_le pathValue _ _ h (localVectors.at h₀ 2)
+  have evalCoeffs := h₀.holds_above_succ_of_lift 2 fun _ h => s.edges2 k.slot_optional_label_card_le pathValue _ _ h (hFirstLift.at h₀ 2)
   have fd := h₀.holds_above_succ_of_lift 0 fun _ h => s.hDualDerivations k.hDualDerivations k.expansion _ _ h (polynomial_input.at h₀ 0).1
   have sd := h₀.holds_above_succ_of_lift 0 fun _ h => s.split k.expansion _ _ h (polynomial_input.at h₀ 0).1
-  have sg := h₀.holds_above_succ_of_lift 3 fun _ h => s.gate s.mono k.dual k.primeData k.primeDivisors _ _ h (polynomial_input.at h₀ 3).1 (va.at h₀ 3)
+  have sg := h₀.holds_above_succ_of_lift 3 fun _ h => s.gate s.mono k.dual k.selectedPrime2 k.primeDivisors _ _ h (polynomial_input.at h₀ 3).1 (va.at h₀ 3)
     (ce.at h₀ 3) (pu.at h₀ 3) (polynomial_input.at h₀ 3).2.2.2.2.1
-  have tensor_map_ringHom := h₀.holds_above_succ_of_lift 1 fun _ h => s.expTower k.dual k.ext s.lift _ _ h (polynomial_input.at h₀ 1).1 (isAscending.at h₀ 1)
+  have hDualHolds := h₀.holds_above_succ_of_lift 1 fun _ h => s.expTower k.dual k.ext s.lift _ _ h (polynomial_input.at h₀ 1).1 (isAscending.at h₀ 1)
   have cf := h₀.holds_above_succ_of_lift 0 fun _ h =>
     s.residue2 k.dual k.ext k.compare _ _ h (polynomial_input.at h₀ 0).1 (polynomial_input.at h₀ 0).2.2.1 (polynomial_input.at h₀ 0).2.2.2.2.2.1
   have hbStep := h₀.holds_above_succ_of_lift 0 fun _ h => s.sum k.above k.rankOne _ _ h
-  have exists_fourth_roots := h₁.holds_above_jump_of_iterated_lift fun _ h => s.hAlgebraic2 k.simple k.pairwise_first_rows_independent k.controlled_approx_of_same_point _ _ h ((polynomial_input.next h₀).at h₁ 0).1
+  have exists_fourth_roots := h₁.holds_above_jump_of_iterated_lift fun _ h => s.logDeriv6 k.simple k.pairwise_first_rows_independent k.controlled_approx_of_same_point _ _ h ((polynomial_input.next h₀).at h₁ 0).1
     ((isAscending.next h₀).at h₁ 0) ((mp.next h₀).at h₁ 0)
   have wo := h₀.holds_above_jump_of_iterated_lift fun _ h => s.cmFieldPropertiesProof _ _ h (polynomial_input.at h₀ 0).1
   have i₁ := polynomial_input.next h₀
   have io := h₁.holds_above_succ_of_lift 0 fun _ h => s.support6 k.expansion wr _ _ h (i₁.at h₁ 0).1 (wo.at h₁ 0)
   have hgProfile := h₁.holds_above_succ_of_lift 0 fun _ h => s.unitEdge k.slot_optional_label_card_le s.level _ _ h (i₁.at h₁ 0).1 ((va.next h₀).at h₁ 0)
-    ((de.next h₀).at h₁ 0) ((localVectors.next h₀).at h₁ 0) (wo.at h₁ 0)
+    ((de.next h₀).at h₁ 0) ((hFirstLift.next h₀).at h₁ 0) (wo.at h₁ 0)
   have mem_family := h₁.holds_above_succ_of_lift 1 fun _ h => s.order k.slot_optional_label_card_le s.leading _ _ h (i₁.at h₁ 1).1 ((va.next h₀).at h₁ 1)
-    ((de.next h₀).at h₁ 1) ((localVectors.next h₀).at h₁ 1) (wo.at h₁ 1) (hgProfile.at h₁ 1)
+    ((de.next h₀).at h₁ 1) ((hFirstLift.next h₀).at h₁ 1) (wo.at h₁ 1) (hgProfile.at h₁ 1)
   have two : ∀ {P i}, HoldsAbove G^[99 ^ i] P → i ≤ 99 → HoldsAbove (jump2 (jump2 G))^[99 ^ 0] P := fun h hi => (h.next h₀ hi).next h₁
   have three : ∀ {P i}, HoldsAbove G^[99 ^ i] P → i ≤ 99 → HoldsAbove (jump2 (jump2 (jump2 G)))^[99 ^ 0] P :=
     fun h hi => (two h hi).next h₂
   have i₂ := i₁.next h₁
   have i₃ := i₂.next h₂
   have al := h₂.holds_above_jump_of_iterated_lift fun _ h => s.preliminary_hypotheses wr _ _ h (i₂.at h₂ 0).1 ((two va (by norm_num)).at h₂ 0)
-    ((two localVectors (by norm_num)).at h₂ 0) ((wo.next h₁).at h₂ 0) ((two finalCost (by norm_num)).at h₂ 0) ((io.next h₁).at h₂ 0)
+    ((two hFirstLift (by norm_num)).at h₂ 0) ((wo.next h₁).at h₂ 0) ((two finalCost (by norm_num)).at h₂ 0) ((io.next h₁).at h₂ 0)
     ((two hSignSq (by norm_num)).at h₂ 0) ((two evalCoeffs (by norm_num)).at h₂ 0) ((mem_family.next h₁).at h₂ 0)
   have ex := h₂.holds_above_jump_of_iterated_lift fun _ h => s.extend _ _ h (exists_fourth_roots.at h₂ 0) ((two isFormula_set_eq (by norm_num)).at h₂ 0)
   have le := h₂.holds_above_succ_of_lift 0 fun _ h => s.expansion k.ext k.closure s.hWeightRelation2 _ _ h (i₂.at h₂ 0).1
     ((two ce (by norm_num)).at h₂ 0) (exists_fourth_roots.at h₂ 0) ((two shiftedTeich (by norm_num)).at h₂ 0)
-  have lp := h₃.holds_above_succ_of_lift 0 fun _ h => s.exists_relation_nonzero_residue k.hDualDerivations k.ext k.closure s.hWeightRelation2 _ _ h (i₃.at h₃ 0).1
+  have lp := h₃.holds_above_succ_of_lift 0 fun _ h => s.primal k.hDualDerivations k.ext k.closure s.hWeightRelation2 _ _ h (i₃.at h₃ 0).1
     ((three ce (by norm_num)).at h₃ 0) (ex.at h₃ 0) ((three shiftedTeich (by norm_num)).at h₃ 0)
   have lq := h₃.holds_above_succ_of_lift 1 fun _ h => s.quotient _ _ h (i₃.at h₃ 1).1 ((three va (by norm_num)).at h₃ 1)
-    ((three de (by norm_num)).at h₃ 1) ((three localVectors (by norm_num)).at h₃ 1) ((three fd (by norm_num)).at h₃ 1)
+    ((three de (by norm_num)).at h₃ 1) ((three hFirstLift (by norm_num)).at h₃ 1) ((three fd (by norm_num)).at h₃ 1)
     ((three sd (by norm_num)).at h₃ 1) (lp.at h₃ 1)
-  have gateValues := h₃.holds_above_succ_of_lift 2 fun _ h => s.space s.mono k.slot_optional_label_card_le _ _ h ((three va (by norm_num)).at h₃ 2)
-    ((three localVectors (by norm_num)).at h₃ 2) ((three fd (by norm_num)).at h₃ 2) ((three sg (by norm_num)).at h₃ 2)
+  have hSpaceHolds := h₃.holds_above_succ_of_lift 2 fun _ h => s.space s.mono k.slot_optional_label_card_le _ _ h ((three va (by norm_num)).at h₃ 2)
+    ((three hFirstLift (by norm_num)).at h₃ 2) ((three fd (by norm_num)).at h₃ 2) ((three sg (by norm_num)).at h₃ 2)
     (lq.at h₃ 2)
   intro G' hG
   have four : ∀ {P i}, HoldsAbove G^[99 ^ i] P → i ≤ 99 → P G' := fun h hi => ((three h hi).next h₃) _ hG
   exact ⟨four polynomial_input (by norm_num), four va (by norm_num), four ch (by norm_num), four hxPolar (by norm_num),
-    four de (by norm_num), four localVectors (by norm_num), four cs (by norm_num), four hProfileE (by norm_num), four cg (by norm_num),
-    four detInvWeight (by norm_num), (al.next h₃) _ hG, (gateValues.next h₃) _ hG, four tensor_map_ringHom (by norm_num), four cf (by norm_num),
+    four de (by norm_num), four hFirstLift (by norm_num), four cs (by norm_num), four hProfileE (by norm_num), four cg (by norm_num),
+    four hDichotomy7 (by norm_num), (al.next h₃) _ hG, (hSpaceHolds.next h₃) _ hG, four hDualHolds (by norm_num), four cf (by norm_num),
     ((le.next h₂).next h₃) _ hG, four hbStep (by norm_num)⟩
 
 theorem bounded_extension_of_local (t : GlobalReductionPrerequisites) (h : Good G) (loc : HoldsAbove G Local2) : RationalExtensionExistence (jump2 G) (jump2^[3] G)^[99 ^ 0] :=
@@ -211,9 +211,9 @@ theorem two_stage_lift_of_iterate_bound (h : Good G) (i : ℕ) {G' : ℕ → ℕ
 theorem row_transform_of_local (k : CountingPrerequisites) (s : LocalEstimatePrerequisites) (t : GlobalReductionPrerequisites) (h : Good G) (loc : HoldsAbove G Local2) :
     HoldsAbove (diagonalIteratedJump G) fun G' => CoordinateRowTransformBound G' fun _ => True := by
   have step : ∀ {G}, Good G → HoldsAbove G Local2 → RankReductionOfSmallCombination G (jump2^[3] G)^[99 ^ 1] := fun h loc =>
-    have ⟨⟨la, _, he, _⟩, va, _, _, de, localVectors, cs, hProfileE, cg, _⟩ := loc _ fun _ => le_rfl
-    t.step s.mono (t.curve k.expansion k.ext) (t.height k.slot_optional_label_card_le) s.level _ _ _ _ (two_stage_lift_of_iterate_bound h 0 fun _ => le_rfl)
-      la he va de localVectors cs hProfileE cg (bounded_extension_of_local t h loc)
+    have ⟨⟨la, _, he, _⟩, va, _, _, de, hFirstLift, cs, hProfileE, cg, _⟩ := loc _ fun _ => le_rfl
+    t.step s.mono (t.places k.expansion k.ext) (t.height k.slot_optional_label_card_le) s.level _ _ _ _ (two_stage_lift_of_iterate_bound h 0 fun _ => le_rfl)
+      la he va de hFirstLift cs hProfileE cg (bounded_extension_of_local t h loc)
   have top : ∀ n b, (jump2^[3] (jump2^[4 * n] G))^[99 ^ (1 + 1)] b ≤ jump2^[4 * n + 4] G b := fun n b => by
     rw [Nat.add_comm (4 * n), Function.iterate_add_apply]
     exact ((h.jump_iterate_step_bounded _).jump_iterate_step_bounded 3).iterate_le_of_le_ninety_nine (by norm_num) b
@@ -225,12 +225,12 @@ theorem row_transform_of_local (k : CountingPrerequisites) (s : LocalEstimatePre
     induction n with
     | zero => exact fun _ _ _ _ _ _ _ hr => absurd hr (Nat.not_lt_zero _)
     | succ n ih =>
-      obtain ⟨-, va, -, -, -, -, -, hProfileE, -, detInvWeight, al, gateValues, -⟩ := up n _ fun _ => le_rfl
-      exact t.symmetricTowerExcess s.mono n _ _ _ _ (two_stage_lift_of_iterate_bound (h.jump_iterate_step_bounded _) 1 (top n)) va detInvWeight (t.mono _ hProfileE) al gateValues
+      obtain ⟨-, va, -, -, -, -, -, hProfileE, -, hDichotomy7, al, hSpaceHolds, -⟩ := up n _ fun _ => le_rfl
+      exact t.symmetricTowerExcess s.mono n _ _ _ _ (two_stage_lift_of_iterate_bound (h.jump_iterate_step_bounded _) 1 (top n)) va hDichotomy7 (t.mono _ hProfileE) al hSpaceHolds
         (step (h.jump_iterate_step_bounded _) (up n)) ih
   refine (t.diagonalIteratedJump s.mono G h).2.2 fun n => ?_
-  obtain ⟨-, va, -, -, -, -, -, -, -, detInvWeight, -⟩ := up n _ fun _ => le_rfl
-  exact t.free s.mono k.expansion n _ _ _ _ (two_stage_lift_of_iterate_bound (h.jump_iterate_step_bounded _) 1 (top n)) va detInvWeight (step (h.jump_iterate_step_bounded _) (up n)) (below n)
+  obtain ⟨-, va, -, -, -, -, -, -, -, hDichotomy7, -⟩ := up n _ fun _ => le_rfl
+  exact t.free s.mono k.expansion n _ _ _ _ (two_stage_lift_of_iterate_bound (h.jump_iterate_step_bounded _) 1 (top n)) va hDichotomy7 (step (h.jump_iterate_step_bounded _) (up n)) (below n)
 
 theorem holds_above_iterate_one {P : (ℕ → ℕ) → Prop} (h : HoldsAbove G P) : HoldsAbove G^[99 ^ 0] P := h
 
@@ -249,10 +249,10 @@ theorem cutoff_of_local_and_row_transform (k : CountingPrerequisites) (s : Local
 
 theorem exceptional_of_local_and_cutoff (k : CountingPrerequisites) (s : LocalEstimatePrerequisites) (t : GlobalReductionPrerequisites) (h : Good G) (loc : HoldsAbove G Local2)
     (expTower : CutoffBound G) : ExceptionalOfLargePlaceLogJacobianSum (jump2^[3 + 1] G) := by
-  obtain ⟨⟨la, -, -, ta, -⟩, -, -, -, -, -, -, -, -, -, -, -, tensor_map_ringHom, -⟩ := loc _ fun _ => le_rfl
+  obtain ⟨⟨la, -, -, ta, -⟩, -, -, -, -, -, -, -, -, -, -, -, hDualHolds, -⟩ := loc _ fun _ => le_rfl
   rw [Function.iterate_succ_apply']
-  exact t.charts s.mono t.base t.minpoly k.tangent _ _ _ _ (two_stage_lift_of_iterate_bound h 0 ((h.jump_iterate_step_bounded 3).iterate_le_of_le_ninety_nine (by norm_num)))
-    la ta tensor_map_ringHom expTower (bounded_extension_of_local t h loc)
+  exact t.exceptional3 s.mono t.base t.minpoly k.tangent _ _ _ _ (two_stage_lift_of_iterate_bound h 0 ((h.jump_iterate_step_bounded 3).iterate_le_of_le_ninety_nine (by norm_num)))
+    la ta hDualHolds expTower (bounded_extension_of_local t h loc)
 
 theorem cases_of_input_bound (k : CountingPrerequisites) (t : GlobalReductionPrerequisites) (h : Good G) (loc : HoldsAbove G Local2) (binaryEncode : ExceptionalOfLargePlaceLogJacobianSum G) :
     CombinedArithmeticBounds (jump2 G) := by
@@ -261,14 +261,14 @@ theorem cases_of_input_bound (k : CountingPrerequisites) (t : GlobalReductionPre
   have extendModuli := h.holds_above_succ_of_lift 1 fun _ h' => t.quot _ _ h' (polynomial_input.at h 1).2.2.1 (fr.at h 1)
   have tm := h.holds_above_succ_of_lift 2 fun _ h' => t.pairing_radical_bound _ _ h' (extendModuli.at h 2)
   have thetaPowerProducts := h.holds_above_succ_of_lift 1 fun _ h' => t.field _ _ h' (polynomial_input.at h 1).1 (polynomial_input.at h 1).2.2.2.2.2.2.2.2.1 (fr.at h 1)
-  have hOpp3 := h.holds_above_succ_of_lift 2 fun _ h' => t.transition2 k.sum k.count _ _ h' (polynomial_input.at h 2).1 (polynomial_input.at h 2).2.2.2.2.2.2.2.1
+  have hOpp3 := h.holds_above_succ_of_lift 2 fun _ h' => t.hStepInput8 k.sum k.count _ _ h' (polynomial_input.at h 2).1 (polynomial_input.at h 2).2.2.2.2.2.2.2.1
     (polynomial_input.at h 2).2.2.2.2.2.2.2.2.2 (thetaPowerProducts.at h 2)
   exact ⟨fr _ (h.iterate_le_of_le_ninety_nine (by norm_num)), tm _ (h.iterate_le_of_le_ninety_nine (by norm_num)),
     t.periodBounds_simplify k.dual k.ext _ (hOpp3 _ (h.iterate_le_of_le_ninety_nine (by norm_num)))⟩
 
 theorem combined_bounds_of_prerequisites (k : CountingPrerequisites) (s : LocalEstimatePrerequisites) (t : GlobalReductionPrerequisites) (base : PrimeSelectionGrowthOfVanishing) (height_bounds_of_growth_lift : InputsOfFourfoldLift)
-    {B importedBlockSize : ℕ → ℕ} (prime_selection_bound_holds : uniformIntegerVanishing B) (pass : numberFieldVanishingReduction importedBlockSize) : CombinedArithmeticBounds (elevenJumpBound B importedBlockSize) := by
-  obtain ⟨h₀, hc⟩ := base B importedBlockSize prime_selection_bound_holds pass
+    {B importedBlockSize : ℕ → ℕ} (hBase47 : uniformIntegerVanishing B) (pass : numberFieldVanishingReduction importedBlockSize) : CombinedArithmeticBounds (elevenJumpBound B importedBlockSize) := by
+  obtain ⟨h₀, hc⟩ := base B importedBlockSize hBase47 pass
   have quadrilateralBound_spec : ∀ {α : Type} (f : α → α) x, f^[8] x = f^[4] (f^[4] x) := fun _ _ => rfl
   have nine : ∀ {α : Type} (f : α → α) x, f^[9] x = f (f^[3 + 1] (f^[3 + 1] x)) := fun _ _ => rfl
   rw [elevenJumpBound, quadrilateralBound_spec, nine]
@@ -282,4 +282,4 @@ theorem combined_bounds_of_prerequisites (k : CountingPrerequisites) (s : LocalE
   exact cases_of_input_bound k t ((hC.jump_iterate_step_bounded _).jump_iterate_step_bounded _) (holds_above_iterated_jump (hC.jump_iterate_step_bounded _) (holds_above_iterated_jump hC loc _) _)
     (exceptional_of_local_and_cutoff k s t (hC.jump_iterate_step_bounded _) (holds_above_iterated_jump hC loc _) (cutoff_of_local_and_row_transform k s t hC loc free))
 
-end ArithmeticCore.V.HeightBounds3
+end ArithmeticCore.V.Main7

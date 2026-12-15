@@ -108,7 +108,7 @@ theorem det_block_upper_triangular {L : Type} [Field L] {p r : ℕ} (M : Matrix 
 theorem exists_jointly_surjective_system {k K : Type} [Field k] [CharZero k] [Field K] [Algebra k K] {p r : ℕ}
     (hk : (⊤ : IntermediateField ℚ k).FG) (t : Fin r → k) (ht : IsTranscendenceBasis ℚ t)
     (τ : Fin p → K) (f : Fin (p + 1) → K) (hτ : AlgebraicIndependent k τ)
-    (hf : ∀ i, IsAlgebraic (IntermediateField.adjoin k (Set.range τ)) (f i)) (hfNeZero2 : ∀ i, f i ≠ 0)
+    (hf : ∀ i, IsAlgebraic (IntermediateField.adjoin k (Set.range τ)) (f i)) (hfNe3 : ∀ i, f i ≠ 0)
     (D : Fin p → Derivation k K K) (hD : ∀ a i, D a (τ i) = if a = i then 1 else 0) :
     ∃ (P : StatementData.Pair) (ι : P.K →+* K) (t₀ : Fin r → P.K) (ext : (Fin p → P.K) → Fin P.n → P.K),
       (∀ y ∈ IntermediateField.adjoin k (Set.range τ ∪ Set.range f), y ∈ ι.range) ∧
@@ -178,7 +178,7 @@ theorem exists_jointly_surjective_system {k K : Type} [Field k] [CharZero k] [Fi
       rcases h1 with (⟨a, ha, hj⟩ | ⟨j, hj⟩) | ⟨j, hj⟩ <;> rw [← hj] at h'
       · exact ha.2 ((map_eq_zero_iff _ (algebraMap k K).injective).mp h')
       · exact hτ.ne_zero j h'
-      · exact hfNeZero2 j h'
+      · exact hfNe3 j h'
   let G := IntermediateField.adjoin ℚ (Set.range x')
   have hkLeG : ∀ a : k, algebraMap k K a ∈ G := by
     have hle : (⊤ : IntermediateField ℚ k) ≤ G.comap (IsScalarTower.toAlgHom ℚ k K) := by
@@ -215,7 +215,7 @@ theorem exists_jointly_surjective_system {k K : Type} [Field k] [CharZero k] [Fi
       x := x
       x_zero := Subtype.ext rfl
       x_ne := hNonzero
-      adjoin_eq_top := by convert hadj
+      auxProof := by convert hadj
       n := p + r
       shiftDerivation := b
       r := 1

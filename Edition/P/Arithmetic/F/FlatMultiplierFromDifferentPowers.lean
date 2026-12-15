@@ -11,7 +11,7 @@ open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.Flat
 open AuxiliaryTheory NumberField HeightElimination ArithmeticCore.NumberFields Module
-open ArithmeticCore.NumberFields.PositivelyHomogeneous.FactorExtension.BoundedFactorization (house_le_of_forall_place_le4 log_house_le_log_of_house_le)
+open ArithmeticCore.NumberFields.PositivelyHomogeneous.FactorExtension.MainProof3 (house_le_of_forall_place_le4 log_house_le_log_of_house_le)
 
 theorem flat_multiplier_reduction : FlatMultiplierReduction := by
   intro hRefinement hBE F _ _ n hn

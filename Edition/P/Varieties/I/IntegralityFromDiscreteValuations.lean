@@ -11,7 +11,7 @@ open nonZeroDivisors
 namespace ProjectiveVarieties2.DvrIntersection
 variable {B K : Type} [CommRing B] [IsDomain B] [IsNoetherianRing B] [Field K] [Algebra B K] [IsFractionRing B K]
 
-theorem embeddingPrime [IsIntegrallyClosed B] (q : K) (h : q ∉ (algebraMap B K).range) : ∃ (P : Ideal B) (π v : B), P.IsPrime ∧ P ≠ ⊥ ∧
+theorem exists_prime_of_not_mem_range [IsIntegrallyClosed B] (q : K) (h : q ∉ (algebraMap B K).range) : ∃ (P : Ideal B) (π v : B), P.IsPrime ∧ P ≠ ⊥ ∧
     π ∈ P ∧ v ∉ P ∧ (∀ a ∈ P, π ∣ a * v) ∧ ∀ a u, q * algebraMap B K a = algebraMap B K u → a ∈ P := by
   have col : ∀ (c : K) (a : B), a ∈ (⊥ : Submodule B (K ⧸ (1 : Submodule B K))).colon {Submodule.Quotient.mk c} ↔
       ∃ u, algebraMap B K u = c * algebraMap B K a := fun c a => by
@@ -24,25 +24,25 @@ theorem embeddingPrime [IsIntegrallyClosed B] (q : K) (h : q ∉ (algebraMap B K
   obtain ⟨c, rfl⟩ := Submodule.Quotient.mk_surjective _ c
   have mem : ∀ a, a ∈ P ↔ ∃ u, algebraMap B K u = c * algebraMap B K a := fun a => by rw [hc, col]
   obtain ⟨⟨x, y⟩, hx⟩ := IsLocalization.surj B⁰ c
-  have hyPos : y.1 ≠ 0 := nonZeroDivisors.ne_zero y.2
-  have lift6 : y.1 ∈ P := (mem _).2 ⟨x, hx.symm⟩
+  have hYNeZero : y.1 ≠ 0 := nonZeroDivisors.ne_zero y.2
+  have hYMemP : y.1 ∈ P := (mem _).2 ⟨x, hx.symm⟩
   obtain ⟨π, v, h1, h2, h3⟩ : ∃ π v, π ∈ P ∧ algebraMap B K v = c * algebraMap B K π ∧ v ∉ P := by
     by_contra! z
     have := isIntegral_of_smul_mem_submodule (Submodule.map (Algebra.linearMap B K) P) ((Submodule.ne_bot_iff _).2
-      ⟨_, ⟨y, lift6, rfl⟩, (map_ne_zero_iff _ (IsFractionRing.injective B K)).2 hyPos⟩)
+      ⟨_, ⟨y, hYMemP, rfl⟩, (map_ne_zero_iff _ (IsFractionRing.injective B K)).2 hYNeZero⟩)
       (Submodule.FG.map _ (IsNoetherian.noetherian _)) c (by
         rintro _ ⟨a, ha, rfl⟩
         obtain ⟨u, hu⟩ := (mem a).1 ha
         exact ⟨u, z a u ha hu, hu⟩)
     obtain ⟨u, hu⟩ := IsIntegrallyClosed.algebraMap_eq_of_integral this
     exact hp.ne_top ((Ideal.eq_top_iff_one P).2 ((mem 1).2 ⟨u, by rw [map_one, mul_one, hu]⟩))
-  refine ⟨P, π, v, hp, (Submodule.ne_bot_iff _).2 ⟨y, lift6, hyPos⟩, h1, h3, fun a ha => ?_, fun a u e => le ((col q a).2 ⟨u, e.symm⟩)⟩
+  refine ⟨P, π, v, hp, (Submodule.ne_bot_iff _).2 ⟨y, hYMemP, hYNeZero⟩, h1, h3, fun a ha => ?_, fun a u e => le ((col q a).2 ⟨u, e.symm⟩)⟩
   obtain ⟨u, hu⟩ := (mem a).1 ha
   refine ⟨u, IsFractionRing.injective B K ?_⟩
   rw [map_mul, map_mul, h2, hu]
   ring
 
-theorem isDVR_of_value_exp_neg_one (P : Ideal B) [P.IsPrime] (R : Type) [CommRing R] [IsDomain R] [Algebra B R] [IsLocalization.AtPrime R P] {π v : B}
+theorem isDiscreteValuationRing_localization (P : Ideal B) [P.IsPrime] (R : Type) [CommRing R] [IsDomain R] [Algebra B R] [IsLocalization.AtPrime R P] {π v : B}
     (h0 : P ≠ ⊥) (h1 : π ∈ P) (h2 : v ∉ P) (h3 : ∀ a ∈ P, π ∣ a * v) : IsDiscreteValuationRing R := by
   have := IsLocalization.AtPrime.isLocalRing R P
   have := IsLocalization.isNoetherianRing P.primeCompl R inferInstance
@@ -58,9 +58,9 @@ theorem mem_range_of_mem_all_dvr [IsIntegrallyClosed B] (q : K) (h : ∀ O : Val
     (∀ z, z ∈ O ↔ ∃ u v : B, O.valuation (algebraMap B K v) = 1 ∧ z * algebraMap B K v = algebraMap B K u) → q ∈ O) :
     q ∈ (algebraMap B K).range := by
   by_contra n
-  obtain ⟨P, π, v, hp, h0, h1, h2, h3, h4⟩ := embeddingPrime q n
+  obtain ⟨P, π, v, hp, h0, h1, h2, h3, h4⟩ := exists_prime_of_not_mem_range q n
   let R := Localization.subalgebra.ofField K P.primeCompl P.primeCompl_le_nonZeroDivisors
-  have d : IsDiscreteValuationRing R := isDVR_of_value_exp_neg_one P R h0 h1 h2 h3
+  have d : IsDiscreteValuationRing R := isDiscreteValuationRing_localization P R h0 h1 h2 h3
   have : IsFractionRing R K := IsFractionRing.isFractionRing_of_isDomain_of_isLocalization P.primeCompl R K
   let O : ValuationSubring K := ⟨R.toSubring, fun z => (ValuationRing.isInteger_or_isInteger R z).imp
     (fun ⟨a, e⟩ => e ▸ a.2) fun ⟨a, e⟩ => e ▸ a.2⟩

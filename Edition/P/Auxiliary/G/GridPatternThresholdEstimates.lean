@@ -39,7 +39,8 @@ theorem integral_patternTail (hY : Integral Y) (hE : Integral E) (k : ℝ) : Int
   rw [patternTail, Finset.sum_apply]
   refine (sum_int_multiples (D := 1) fun c => ?_).imp fun n hn => hn.trans (one_mul _)
   split_ifs
-  · simpa [pattern] using gridContraction_int_multiple r hθ (fun t => tensorLayer_int_multiple (N := 1) hY (fun w => by simpa using hE w) ν (c t)) x
+  · simpa [pattern] using gridContraction_int_multiple r hθ (fun t => tensorLayer_int_multiple (N :=
+      1) hY (fun w => by simpa using hE w) ν (c t)) x
   · exact ⟨0, by simp⟩
 
 theorem gridContraction_sub_tail_int_multiple (hY : Integral Y) {N : ℕ} (hE : ∀ x, ∃ n : ℤ, E x = N * n) {k : ℝ} {e : ℕ}
@@ -89,7 +90,8 @@ theorem val_patternTail_le (F : Flat) (y : V → EuclideanPlane) {β η : ℝ} (
     gcongr
   · exact absurd rfl hc
 
-theorem flat_g_eq_halfSupportIntegral {U : Type} [Fintype U] [DecidableEq U] (F : Flat) (y : U → EuclideanPlane) : F.g y = Flat.halfSupportIntegral y := by
+theorem flat_g_eq_halfSupportIntegral {U : Type} [Fintype U] [DecidableEq U] (F : Flat) (y : U →
+    EuclideanPlane) : F.g y = Flat.halfSupportIntegral y := by
   rcases isEmpty_or_nonempty U with hU | hU
   · rw [TensorValuation.g, F.preservesRelation2 _ _ fun u => hU.elim u, zero_div, Subsingleton.elim y fun _ => 0, halfSupport_const]
   · exact F.g_eq_half_support_integral y

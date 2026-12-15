@@ -32,7 +32,8 @@ def SLContainmentImpliesFullImage : Prop :=
   ∀ (F : Type) [Field F] [NumberField F] (W : WeierstrassCurve F) (p : ℕ), W.Δ ≠ 0 → p.Prime → 20 ≤ p →
     ¬ (p : ℤ) ∣ discr F → GaloisImageContainsSL W p → GaloisImageIsGL W p
 
-def GaloisTorsionReduction : Prop := ThetaTorsionGaloisRealization → ThetaWeightExists → FiniteWeilRepresentation → BoundedFundamentalDomainModulus → SLContainmentImpliesFullImage
+def GaloisTorsionReduction : Prop := ThetaTorsionGaloisRealization → ThetaWeightExists → FiniteWeilRepresentation →
+    BoundedFundamentalDomainModulus → SLContainmentImpliesFullImage
 
 def HeightInputsImplyFullImageBounds : Prop :=
   ExceptionalPrimeDiscriminantBound → SLContainmentImpliesFullImage → ∀ (c γ : ℕ) (A : ℕ → ℕ), ExceptionalPrimePolynomialBound c γ →

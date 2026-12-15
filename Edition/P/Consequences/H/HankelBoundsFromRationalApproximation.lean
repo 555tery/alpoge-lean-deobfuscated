@@ -123,7 +123,8 @@ private theorem coeff_X_pow_mul_mem {M : Type} {L : ℕ} (S : LeveledWeightedFil
   · exact hp (c - i) (by omega)
   · exact S.zero_mem _ _ _
 
-private theorem shifted_coeff_det_mem (hSumSpec3 : SumIntDetClosure) {M : Type} {L : ℕ} (S : LeveledWeightedFiltration R M L) (D l : ℕ) (ρ : ℝ)
+private theorem shifted_coeff_det_mem (hSumSpec3 : SumIntDetClosure) {M : Type} {L : ℕ} (S :
+    LeveledWeightedFiltration R M L) (D l : ℕ) (ρ : ℝ)
     (P Q : R[X]) (hP : ∀ m < 2 * D, P.coeff m ∈ S.V 0 ρ l)
     (hQ : ∀ m < 2 * D, Q.coeff m ∈ S.V 0 ρ l) :
     (Matrix.of fun r c : Fin D ⊕ Fin D =>

@@ -26,17 +26,21 @@ theorem isIntegerStep_mono (h : LocalModels.IsIntegerStep y ρ) (hρ : ρ ≤ ρ
   refine ⟨h.1, top_le_iff.1 (h.2.1 ▸ y.anti (neg_le_neg hRhoCastLe)), le_bot_iff.1 (h.2.2 ▸ y.anti ?_)⟩
   linarith
 
-theorem isIntegerStep_modularAction {A : EquivariantModel K} {y : A.M.F} (h : LocalModels.IsIntegerStep y ρ) (g : finiteRenamingGroup) : LocalModels.IsIntegerStep (A.modularAction g y) ρ := by
+theorem isIntegerStep_modularAction {A : EquivariantModel K} {y : A.M.F} (h : LocalModels.IsIntegerStep y ρ)
+    (g : finiteRenamingGroup) : LocalModels.IsIntegerStep (A.modularAction g y) ρ := by
   refine ⟨fun a => ?_, ?_, ?_⟩
   · rw [A.actOn_step, A.actOn_step, ← h.1 a]
   · rw [A.actOn_step, h.2.1]; exact map_top _
   · rw [A.actOn_step, h.2.2]; exact map_bot _
 
-theorem uniformlyBounded_mono {A : ArithmeticModel} {lam : ℕ → ℕ} {c c' : ℕ} {y : ℕ → A.M.F} (h : A.UniformlyBounded lam c y) (hc : c ≤ c') :
+theorem uniformlyBounded_mono {A : ArithmeticModel} {lam : ℕ → ℕ} {c c' : ℕ} {y : ℕ →
+    A.M.F} (h : A.UniformlyBounded lam c y) (hc : c ≤ c') :
     A.UniformlyBounded lam c' y := fun i => ⟨(h i).1, isIntegerStep_mono (h i).2 (Nat.mul_le_mul_right _ hc)⟩
 
-theorem uniformlyBounded_modularAction {A : ArithmeticModel} {lam : ℕ → ℕ} {c : ℕ} {y : ℕ → A.M.F} (h : A.UniformlyBounded lam c y) (g : ProjectiveVarieties2) :
-    A.UniformlyBounded lam c fun i => A.toEquivariantModel.modularAction (g i) (y i) := fun i => ⟨(h i).1.modularAction _, isIntegerStep_modularAction (h i).2 _⟩
+theorem uniformlyBounded_modularAction {A : ArithmeticModel} {lam : ℕ → ℕ} {c : ℕ} {y : ℕ →
+    A.M.F} (h : A.UniformlyBounded lam c y) (g : ProjectiveVarieties2) :
+    A.UniformlyBounded lam c fun i => A.toEquivariantModel.modularAction (g i) (y i) := fun i =>
+        ⟨(h i).1.modularAction _, isIntegerStep_modularAction (h i).2 _⟩
 end UniformStepBounds
 
 namespace FinitePlace2
@@ -68,7 +72,8 @@ theorem DegreeCompatible.refine_uniformlyBounded {x : S.ambientCone} {y : ℕ �
     have h₂ : (S.lam i : ℝ) ≤ ‖R.J i ^ (1 / 10 : ℝ)‖ := le_trans (by nlinarith) (hi.1.trans (le_abs_self _))
     rw [Real.norm_natCast]
     exact h₁.trans (mul_le_mul_of_nonneg_left h₂ (Nat.cast_nonneg _))
-  obtain ⟨y', adm, component2, e⟩ := exists_admissible_eventually_eq y ρ (hy.mono fun i hi => ⟨h.1.fin i, hi⟩) hRhoIsBigO h.1.mean h.1.height
+  obtain ⟨y', adm, component2, e⟩ := exists_admissible_eventually_eq y ρ (hy.mono fun i hi => ⟨h.1.fin i,
+      hi⟩) hRhoIsBigO h.1.mean h.1.height
   refine ⟨y', h.of_uniform_approx adm (tendsto_const_nhds.congr' ?_), component2,
     fun i => ⟨adm.fin i, UniformStepBounds.isIntegerStep_mono (component2 i) (hρ i)⟩, e⟩
   filter_upwards [e] with i hi
@@ -91,7 +96,8 @@ theorem exists_common_bounded_reps {x z : S.X} (hx : x ∈ ⋃ a, S.boundedStepP
   exact ⟨⌈(a : ℝ)⌉₊ + ⌈(a' : ℝ)⌉₊ + 1, y, y', by omega, h, h', hD, hD', UniformStepBounds.uniformlyBounded_mono sl (by omega),
     UniformStepBounds.uniformlyBounded_mono sl' (by omega)⟩
 
-theorem mem_iUnion_bounded_of_rep {x : S.X} {y : ℕ → S.A.M.F} {c : ℕ} (h : S.DegreeCompatible y x.1) (sl : S.A.UniformlyBounded S.lam c y) :
+theorem mem_iUnion_bounded_of_rep {x : S.X} {y : ℕ → S.A.M.F} {c : ℕ} (h : S.DegreeCompatible y x.1) (sl :
+    S.A.UniformlyBounded S.lam c y) :
     x ∈ ⋃ a, S.boundedStepPoints a := by
   refine Set.mem_iUnion.2 ⟨c, y, h, .of_forall fun i => ?_⟩
   have := (sl i).2

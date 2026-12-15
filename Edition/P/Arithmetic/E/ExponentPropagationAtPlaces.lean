@@ -30,9 +30,9 @@ theorem norm_factorial_eq_one (hC : coprimeNatAbsValueOne) (hw : IsNonarchimedea
 
 theorem exists_valuation_ratio_step [CharZero L] (hC : coprimeNatAbsValueOne) (hw : IsNonarchimedean w)
     (hq : q.Prime)
-    (hwq : w (q : L) < 1) {N : ℝ} (hN : 1 < N) {ρ : L} (hρ : w ρ ≤ 1) {a₀ y₀ a₁ y₁ : L} {hFactorEq2 f : ℚ}
-    (heProp : ¬ q ∣ hFactorEq2.den) (hf : ¬ q ∣ f.den) (hyx : w y₀ ≤ w (a₀ + y₀)) (ha : w a₀ = N ^ (-(hFactorEq2 : ℝ)))
-    (hy : w y₀ = N ^ (-(f : ℝ))) (hajNe : w (a₁ / a₀ - ρ * hFactorEq2) < 1) (hyAux5 : w (y₁ / y₀ - ρ * f) < 1) :
+    (hwq : w (q : L) < 1) {N : ℝ} (hN : 1 < N) {ρ : L} (hρ : w ρ ≤ 1) {a₀ y₀ a₁ y₁ : L} {expA3 f : ℚ}
+    (hNotDvdDen : ¬ q ∣ expA3.den) (hf : ¬ q ∣ f.den) (hyx : w y₀ ≤ w (a₀ + y₀)) (ha : w a₀ = N ^ (-(expA3 : ℝ)))
+    (hy : w y₀ = N ^ (-(f : ℝ))) (hajNe : w (a₁ / a₀ - ρ * expA3) < 1) (hYApprox2 : w (y₁ / y₀ - ρ * f) < 1) :
     ∃ e : ℚ, ¬ q ∣ e.den ∧ w (a₀ + y₀) = N ^ (-(e : ℝ)) ∧
         w ((a₁ + y₁) / (a₀ + y₀) - ρ * e) < 1 := by
   have hNBound : (0 : ℝ) < N := one_pos.trans hN
@@ -47,8 +47,8 @@ theorem exists_valuation_ratio_step [CharZero L] (hC : coprimeNatAbsValueOne) (h
     rw [add_neg_cancel_right, w.map_neg] at h
     exact h.trans (max_le le_rfl hyx)
   have key : ∀ e : L, (a₁ + y₁) / (a₀ + y₀) - ρ * e =
-      a₀ / (a₀ + y₀) * (a₁ / a₀ - ρ * hFactorEq2) + y₀ / (a₀ + y₀) * (y₁ / y₀ - ρ * f) +
-        ρ * (a₀ / (a₀ + y₀) * (hFactorEq2 - e) + y₀ / (a₀ + y₀) * (f - e)) := by
+      a₀ / (a₀ + y₀) * (a₁ / a₀ - ρ * expA3) + y₀ / (a₀ + y₀) * (y₁ / y₀ - ρ * f) +
+        ρ * (a₀ / (a₀ + y₀) * (expA3 - e) + y₀ / (a₀ + y₀) * (f - e)) := by
     intro e
     field_simp
     ring
@@ -67,22 +67,22 @@ theorem exists_valuation_ratio_step [CharZero L] (hC : coprimeNatAbsValueOne) (h
     have hu' : w (a₀ / (a₀ + y₀)) < 1 := by rw [map_div₀]; exact (div_lt_one (w.pos hx0)).mpr hlt
     refine ⟨f, hf, by rw [← hValYEqValSum]; exact hy, ?_⟩
     rw [key, sub_self, mul_zero, add_zero]
-    refine three _ _ _ (RootValuationStepOfAuxiliaryBounds.abv_mul_lt_one w hu hajNe) (RootValuationStepOfAuxiliaryBounds.abv_mul_lt_one w hRatioLeOne hyAux5)
+    refine three _ _ _ (RootValuationStepOfAuxiliaryBounds.abv_mul_lt_one w hu hajNe) (RootValuationStepOfAuxiliaryBounds.abv_mul_lt_one w hRatioLeOne hYApprox2)
       (RootValuationStepOfAuxiliaryBounds.abv_mul_lt_one w hρ ?_)
     rw [mul_comm]
-    exact RootValuationStepOfAuxiliaryBounds.abv_mul_lt_one w (hdiff hFactorEq2 f heProp hf) hu'
-  · refine ⟨hFactorEq2, heProp, by rw [← heq]; exact ha, ?_⟩
+    exact RootValuationStepOfAuxiliaryBounds.abv_mul_lt_one w (hdiff expA3 f hNotDvdDen hf) hu'
+  · refine ⟨expA3, hNotDvdDen, by rw [← heq]; exact ha, ?_⟩
     rw [key, sub_self, mul_zero, zero_add]
-    refine three _ _ _ (RootValuationStepOfAuxiliaryBounds.abv_mul_lt_one w hu hajNe) (RootValuationStepOfAuxiliaryBounds.abv_mul_lt_one w hRatioLeOne hyAux5)
+    refine three _ _ _ (RootValuationStepOfAuxiliaryBounds.abv_mul_lt_one w hu hajNe) (RootValuationStepOfAuxiliaryBounds.abv_mul_lt_one w hRatioLeOne hYApprox2)
       (RootValuationStepOfAuxiliaryBounds.abv_mul_lt_one w hρ ?_)
     rcases hyx.lt_or_eq with hylt | hValYEqValSum
     · have hv' : w (y₀ / (a₀ + y₀)) < 1 := by rw [map_div₀]; exact (div_lt_one (w.pos hx0)).mpr hylt
       rw [mul_comm]
-      exact RootValuationStepOfAuxiliaryBounds.abv_mul_lt_one w (hdiff f hFactorEq2 hf heProp) hv'
-    · have hfe : N ^ (-(f : ℝ)) = N ^ (-(hFactorEq2 : ℝ)) := by rw [← hy, ← ha, hValYEqValSum, heq]
+      exact RootValuationStepOfAuxiliaryBounds.abv_mul_lt_one w (hdiff f expA3 hf hNotDvdDen) hv'
+    · have hfe : N ^ (-(f : ℝ)) = N ^ (-(expA3 : ℝ)) := by rw [← hy, ← ha, hValYEqValSum, heq]
       have h := congrArg (Real.logb N) hfe
       rw [Real.logb_rpow hNBound hN.ne', Real.logb_rpow hNBound hN.ne', neg_inj] at h
-      have h' : f = hFactorEq2 := by exact_mod_cast h
+      have h' : f = expA3 := by exact_mod_cast h
       rw [h', sub_self, mul_zero, map_zero]
       exact one_pos
 
@@ -195,17 +195,17 @@ theorem valuation_exponent_propagation : ValuationExponentPropagation := by
     congr 1
     push_cast
     ring
-  have hyAux5 := hBound L w q (n + 1) N ρ (logDerivativeAtZero y)
+  have hYApprox2 := hBound L w q (n + 1) N ρ (logDerivativeAtZero y)
     (fun k => PowerSeries.coeff 0 ((hasseDeriv k g).eval a) * PowerSeries.coeff 0 y ^ k)
     (fun k => logDerivativeAtZero ((hasseDeriv k g).eval a)) e f hq hw hwq hN hρ hf1 hsum hWeightedSum hHasseTermBound hHasseTermNonzeroSpec hTaylorAux
   by_cases ha0 : a = 0
   · rw [hXEqAdd, ha0, zero_add]
-    exact ⟨f, hf1, hf2, hyAux5⟩
-  obtain ⟨hFactorEq2, hDenNotDvd, hValAEq, hAAux⟩ := hA ha0
+    exact ⟨f, hf1, hf2, hYApprox2⟩
+  obtain ⟨expA3, hDenNotDvd, hValAEq, hAAux⟩ := hA ha0
   have hyx' : w (PowerSeries.coeff 0 y) ≤ w (PowerSeries.coeff 0 a + PowerSeries.coeff 0 y) := by
     rw [← map_add, ← hXEqAdd]; exact hyx
   obtain ⟨ex, h1, h2, h3⟩ := exists_valuation_ratio_step w hC hw hq hwq hN hρ (a₁ := PowerSeries.coeff 1 a)
-    (y₁ := PowerSeries.coeff 1 y) hDenNotDvd hf1 hyx' hValAEq hf2 hAAux hyAux5
+    (y₁ := PowerSeries.coeff 1 y) hDenNotDvd hf1 hyx' hValAEq hf2 hAAux hYApprox2
   refine ⟨ex, h1, by rw [hXEqAdd, map_add]; exact h2, ?_⟩
   rw [logDerivativeAtZero, hXEqAdd, map_add, map_add]
   exact h3

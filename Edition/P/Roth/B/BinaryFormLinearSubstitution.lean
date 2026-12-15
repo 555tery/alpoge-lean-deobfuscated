@@ -60,7 +60,8 @@ private theorem map_linear_change_eq_aeval (a b c e : ℤ) (F : MvPolynomial (Fi
   | mul_X p i hp => simp only [map_mul, aeval_X, map_X, hp, hvw]
 
 theorem squarefree_form_linear_change_of_det_unit {d : ℕ} {a b c e : ℤ} {F : MvPolynomial (Fin 2) ℤ}
-    (hDetAux4 : a * e - b * c = 1 ∨ a * e - b * c = -1) (hF : SquarefreeHomogeneousForm d F) : SquarefreeHomogeneousForm d (linearChange a b c e F) := by
+    (hDetAux4 : a * e - b * c = 1 ∨ a * e - b * c = -1) (hF : SquarefreeHomogeneousForm d F) :
+        SquarefreeHomogeneousForm d (linearChange a b c e F) := by
   refine ⟨?_, ?_⟩
   · have hWitness : ∀ i, (integerLinearForms a b c e i).IsHomogeneous 1 := by
       intro i
@@ -81,11 +82,13 @@ theorem squarefree_form_linear_change_of_det_unit {d : ℕ} {a b c e : ℤ} {F :
       have h : (aeval (rationalLinearForms a b c e)).comp (aeval (detScaledAdjugateForms a b c e)) = AlgHom.id ℚ _ := by
         refine MvPolynomial.algHom_ext fun i => ?_
         have h0 : aeval (rationalLinearForms a b c e) (aeval (detScaledAdjugateForms a b c e) (X 0 : MvPolynomial (Fin 2) ℚ)) = X 0 := by
-          simp only [rationalLinearForms, detScaledAdjugateForms, aeval_X, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, map_add, map_sub,
+          simp only [rationalLinearForms, detScaledAdjugateForms, aeval_X, Matrix.cons_val_zero, Matrix.cons_val_one,
+              Matrix.head_cons, map_add, map_sub,
             map_mul, aeval_C, MvPolynomial.algebraMap_eq]
           linear_combination (X 0 : MvPolynomial (Fin 2) ℚ) * hD
         have h1 : aeval (rationalLinearForms a b c e) (aeval (detScaledAdjugateForms a b c e) (X 1 : MvPolynomial (Fin 2) ℚ)) = X 1 := by
-          simp only [rationalLinearForms, detScaledAdjugateForms, aeval_X, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, map_add, map_sub,
+          simp only [rationalLinearForms, detScaledAdjugateForms, aeval_X, Matrix.cons_val_zero, Matrix.cons_val_one,
+              Matrix.head_cons, map_add, map_sub,
             map_mul, aeval_C, MvPolynomial.algebraMap_eq]
           linear_combination (X 1 : MvPolynomial (Fin 2) ℚ) * hD
         fin_cases i
@@ -96,11 +99,13 @@ theorem squarefree_form_linear_change_of_det_unit {d : ℕ} {a b c e : ℤ} {F :
       have h : (aeval (detScaledAdjugateForms a b c e)).comp (aeval (rationalLinearForms a b c e)) = AlgHom.id ℚ _ := by
         refine MvPolynomial.algHom_ext fun i => ?_
         have h0 : aeval (detScaledAdjugateForms a b c e) (aeval (rationalLinearForms a b c e) (X 0 : MvPolynomial (Fin 2) ℚ)) = X 0 := by
-          simp only [rationalLinearForms, detScaledAdjugateForms, aeval_X, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, map_add, map_sub,
+          simp only [rationalLinearForms, detScaledAdjugateForms, aeval_X, Matrix.cons_val_zero, Matrix.cons_val_one,
+              Matrix.head_cons, map_add, map_sub,
             map_mul, aeval_C, MvPolynomial.algebraMap_eq]
           linear_combination (X 0 : MvPolynomial (Fin 2) ℚ) * hD
         have h1 : aeval (detScaledAdjugateForms a b c e) (aeval (rationalLinearForms a b c e) (X 1 : MvPolynomial (Fin 2) ℚ)) = X 1 := by
-          simp only [rationalLinearForms, detScaledAdjugateForms, aeval_X, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, map_add, map_sub,
+          simp only [rationalLinearForms, detScaledAdjugateForms, aeval_X, Matrix.cons_val_zero, Matrix.cons_val_one,
+              Matrix.head_cons, map_add, map_sub,
             map_mul, aeval_C, MvPolynomial.algebraMap_eq]
           linear_combination (X 1 : MvPolynomial (Fin 2) ℚ) * hD
         fin_cases i
@@ -121,7 +126,8 @@ private theorem padded_tensor_eq_sum_of_support_subset {p : MvPolynomial (Fin 2)
   rw [MvPolynomial.notMem_support_iff] at hm
   simp [hm]
 
-private theorem padded_tensor_add_le (p q : MvPolynomial (Fin 2) ℤ) : binaryCoeffNorm (p + q) ≤ binaryCoeffNorm p + binaryCoeffNorm q := by
+private theorem padded_tensor_add_le (p q : MvPolynomial (Fin 2) ℤ) : binaryCoeffNorm (p + q) ≤ binaryCoeffNorm p +
+    binaryCoeffNorm q := by
   rw [padded_tensor_eq_sum_of_support_subset (MvPolynomial.support_add : (p + q).support ⊆ p.support ∪ q.support),
     padded_tensor_eq_sum_of_support_subset (Finset.subset_union_left : p.support ⊆ p.support ∪ q.support),
     padded_tensor_eq_sum_of_support_subset (Finset.subset_union_right : q.support ⊆ p.support ∪ q.support),
@@ -143,7 +149,8 @@ private theorem padded_tensor_monomial_le (s : Fin 2 →₀ ℕ) (c : ℤ) : bin
   rw [padded_tensor_eq_sum_of_support_subset MvPolynomial.support_monomial_subset]
   simp
 
-private theorem padded_tensor_mul_le (p q : MvPolynomial (Fin 2) ℤ) : binaryCoeffNorm (p * q) ≤ binaryCoeffNorm p * binaryCoeffNorm q := by
+private theorem padded_tensor_mul_le (p q : MvPolynomial (Fin 2) ℤ) : binaryCoeffNorm (p * q) ≤ binaryCoeffNorm p *
+    binaryCoeffNorm q := by
   have hpq : p * q = ∑ i ∈ p.support, ∑ j ∈ q.support, monomial (i + j) (p.coeff i * q.coeff j) := by
     conv_lhs => rw [p.as_sum, q.as_sum]
     rw [Finset.sum_mul_sum]
@@ -180,7 +187,8 @@ private theorem padded_tensor_prod_le {ι : Type*} (s : Finset ι) (f : ι → M
     exact (padded_tensor_mul_le _ _).trans (mul_le_mul_of_nonneg_left ih (padded_tensor_nonneg3 _))
 
 private theorem padded_tensor_C_mul_le (c : ℤ) (p : MvPolynomial (Fin 2) ℤ) : binaryCoeffNorm (C c * p) ≤ |(c : ℝ)| * binaryCoeffNorm p :=
-  (padded_tensor_mul_le _ _).trans (mul_le_mul_of_nonneg_right (by rw [C_apply]; exact padded_tensor_monomial_le _ _) (padded_tensor_nonneg3 _))
+  (padded_tensor_mul_le _ _).trans (mul_le_mul_of_nonneg_right (by rw [C_apply]; exact padded_tensor_monomial_le _ _)
+      (padded_tensor_nonneg3 _))
 
 private theorem padded_tensor_linear_form_le (a b : ℤ) :
     binaryCoeffNorm (C a * X 0 + C b * X 1 : MvPolynomial (Fin 2) ℤ) ≤ |(a : ℝ)| + |(b : ℝ)| := by

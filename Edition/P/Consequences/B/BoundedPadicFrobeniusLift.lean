@@ -8,7 +8,7 @@ import P.Consequences.P.PadicFrobeniusPlaces
 noncomputable section
 namespace ArithmeticResults.LogCotangent2
 namespace PrimeAndFrobeniusLiftStatement
-open NumberField ArithBounds.importedTwoVarietyStatement frobeniusPlaceExists
+open NumberField ArithBounds.Embedding6 frobeniusPlaceExists
 
 theorem abs_norm_span_nat_cast (K : Type) [Field K] [NumberField K] (p : ℕ) :
     Ideal.absNorm (Ideal.span {(p : 𝓞 K)}) = p ^ Module.finrank ℚ K := by
@@ -48,7 +48,7 @@ theorem exists_bounded_frobenius_lift (F : Type) [Field F] [NumberField F] [Alge
   have hpP : (p : 𝓞 F) ∈ P := by
     change algebraMap (𝓞 F) (𝓞 E) p ∈ Q
     rw [map_natCast, hQ, show (((p : 𝓞 E)) : E) = p from map_natCast _ p, map_natCast,
-      ImportedEmbedding.norm_natCast_lt_one_iff_dvd]
+      torsionInput.norm_natCast_lt_one_iff_dvd]
   have hP0 : P ≠ ⊥ := fun h => (Fact.out : p.Prime).ne_zero (by
     have := h ▸ hpP
     exact_mod_cast Ideal.mem_bot.1 this)

@@ -37,15 +37,15 @@ theorem derivation_coordinate_substitution (D : Derivation k K K) : D (aeval x (
     derivative_C, sub_zero, map_mul, aeval_C, smul_eq_mul]
 
 theorem branch_ratio_eq_of_ne (h : BranchSetup.BranchParameterConditions b.branch b.core) {q : IndexQuadruple (Fin s.β.r)} (hq : q.2.2.1 ≠ q.2.2.2) :
-    b.ratio_const_of_sq_eq q = FilteredChartTree.differenceRatio b.value2 q := by
+    b.ratio_const_of_sq_eq q = Difference.differenceRatio b.value2 q := by
   have hi := h.inverse _ _ hq
   have hNonzero : b.value2 q.2.2.1 - b.value2 q.2.2.2 ≠ 0 := left_ne_zero_of_mul_eq_one hi
-  rw [ratio_const_of_sq_eq, FilteredChartTree.differenceRatio, eq_div_iff hNonzero, mul_assoc, mul_comm (b.branch _), value2, value2, hi, mul_one]
+  rw [ratio_const_of_sq_eq, Difference.differenceRatio, eq_div_iff hNonzero, mul_assoc, mul_comm (b.branch _), value2, value2, hi, mul_one]
 
 theorem branch_ratio_polynomial_eq (h : BranchSetup.BranchParameterConditions b.branch b.core) (v : MarkedBranchSet (Fin s.β.r)) :
-    markedSetPolynomial b.ratio_const_of_sq_eq v = markedSetPolynomial (FilteredChartTree.differenceRatio b.value2) v := by
+    markedSetPolynomial b.ratio_const_of_sq_eq v = markedSetPolynomial (Difference.differenceRatio b.value2) v := by
   obtain ⟨⟨T, i, j⟩, hij, hiAux2, hjT⟩ := v
-  simp only [markedSetPolynomial, FilteredChartTree.factorProduct2, FilteredChartTree.chartFactor]
+  simp only [markedSetPolynomial, Difference.factorProduct2, Difference.chartFactor]
   refine Finset.prod_congr rfl fun l _ => ?_
   split_ifs with hl
   · rw [branch_ratio_eq_of_ne h (Ne.symm hij)]
@@ -87,10 +87,10 @@ theorem Valid2.published_result {t : EquationTraceTable (ExtendedBasisIndex s.σ
     (s.line_degree_pos η) hxy (hb.denom_ne_zero3)).1 ht).2
 
 private theorem Valid2.deflated_fiber_derivative_identity :
-    aevalAeval x y (b.deflatedFiber η) * (aevalAeval x y (derivative (b.equation2 (s.lineChart η))) ^ s.σ.chartDegree2 *
+    aevalAeval x y (b.numer3 η) * (aevalAeval x y (derivative (b.equation2 (s.lineChart η))) ^ s.σ.chartDegree2 *
       aeval x (derivative (b.linePolynomial2 η))) = algebraMap k K (b.lineScale η) * aevalAeval x y (b.auxiliaryNumerator2 η) *
         aeval (aeval x (b.coordPoly3 η)) (b.denom η) := by
-  have h := map_dvd (aevalAeval x y) (hb.deflatedFiber η)
+  have h := map_dvd (aevalAeval x y) (hb.numer3 η)
   rw [hxy.aeval_eq_zero, zero_dvd_iff, map_sub, sub_eq_zero] at h
   simpa only [map_mul, map_pow, aevalAeval_C, aeval_C, aeval_comp] using h
 
@@ -104,9 +104,9 @@ theorem Valid2.aeval_auxiliary_numerator_ne_zero : aevalAeval x y (b.auxiliaryNu
   · rw [aeval_branch_auxiliary_eq]
     refine fun h0 => ?_
     have hp := transcendental_iff.1 (hb.transcendental_coordinate_substitution hxy) _ h0
-    simp only [markedSetPolynomial, FilteredChartTree.factorProduct2, Finset.prod_eq_zero_iff, Finset.mem_univ, true_and] at hp
+    simp only [markedSetPolynomial, Difference.factorProduct2, Finset.prod_eq_zero_iff, Finset.mem_univ, true_and] at hp
     obtain ⟨l, hl⟩ := hp
-    unfold FilteredChartTree.chartFactor at hl
+    unfold Difference.chartFactor at hl
     split_ifs at hl
     · exact X_sub_C_ne_zero _ hl
     · have := congrArg (coeff · 0) hl
@@ -117,7 +117,7 @@ theorem Valid2.derivation_substitution_ne_zero {D : Derivation k K K} (hD : D x 
   have hunit : b.lineScale η * b.inverseOffset η = 1 := (line_data_generator_change_conditions hb.branch (fun _ => 0) η).unit
   have hρ : b.lineScale η ≠ 0 := left_ne_zero_of_mul_eq_one hunit
   have hRhoIntegrable : b.inverseOffset η ≠ 0 := right_ne_zero_of_mul_eq_one hunit
-  have hr : aevalAeval x y (b.deflatedFiber η) * (aevalAeval x y (derivative (b.equation2 (s.lineChart η))) ^
+  have hr : aevalAeval x y (b.numer3 η) * (aevalAeval x y (derivative (b.equation2 (s.lineChart η))) ^
       s.σ.chartDegree2 * aeval x (derivative (b.linePolynomial2 η))) ≠ 0 := by
     rw [hb.deflated_fiber_derivative_identity hxy]
     exact mul_ne_zero (mul_ne_zero ((_root_.map_ne_zero _).2 hρ) (hb.aeval_auxiliary_numerator_ne_zero hxy hG))
@@ -135,7 +135,7 @@ theorem Valid2.weighted_generator_derivation_eq (D : Derivation k K K) (i : Weig
   have he := hb.deflated_fiber_derivative_identity hxy
   set DomainSizeBound := aeval (aeval x (b.coordPoly3 η)) (b.denom η)
   set degreeFactor3 := aevalAeval x y (derivative (b.equation2 (s.lineChart η)))
-  set cof := aevalAeval x y (b.deflatedFiber η)
+  set cof := aevalAeval x y (b.numer3 η)
   set P := aeval x (derivative (b.linePolynomial2 η))
   set μ := aevalAeval x y (b.auxiliaryNumerator2 η)
   have key : degreeFactor3 ^ s.σ.chartDegree2 * (cof * algebraMap k K (b.inverseOffset η) * P / DomainSizeBound) = μ := by

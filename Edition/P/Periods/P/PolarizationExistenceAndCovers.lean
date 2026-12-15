@@ -7,14 +7,14 @@ associated theta system.
 import P.Periods.P.PeriodActionsAndTorsionThetaHeights
 
 open ArithBounds.AbelianVariety2 ArithBounds.IsArithmeticSubgroup ArithBounds.ThetaUniformization
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix
 open scoped ComplexOrder
 
-theorem GaloisPreservesPolarizations.exists_infinitesimal_decomposition {κ G : Type} [Fintype κ] [DecidableEq κ] [Group G]
+theorem GaloisPreservesPolarizations.exists_invariant_polarizationForm {κ G : Type} [Fintype κ] [DecidableEq κ] [Group G]
     {j : Matrix κ κ ℝ}
-    {ρ : G →* Matrix κ κ Constructions2} {χ : G →* Constructions2} {E : Matrix κ κ ℤ} (h : GaloisPreservesPolarizations j ρ χ E) :
+    {ρ : G →* Matrix κ κ ProfiniteIntegers2} {χ : G →* ProfiniteIntegers2} {E : Matrix κ κ ℤ} (h : GaloisPreservesPolarizations j ρ χ E) :
     ∃ D k, k ≠ 0 ∧ IsPolarizationForm j D k ∧ ∀ s, ScalesPolarization (ρ s) (χ s) D D := by
   classical
   choose c alt pos conj using h.1
@@ -26,7 +26,7 @@ theorem GaloisPreservesPolarizations.exists_infinitesimal_decomposition {κ G : 
   have fin : (Set.range c).Finite :=
     ((Set.toFinite (Set.range φ)).image (c ∘ Function.invFun φ)).subset (by
     rintro _ ⟨s, rfl⟩
-    refine ⟨_, ⟨s, rfl⟩, Constructions2.mapFiltration_injective ?_⟩
+    refine ⟨_, ⟨s, rfl⟩, ProfiniteIntegers2.map_intCast_injective ?_⟩
     have e : φ (s⁻¹ * Function.invFun φ (φ s)) = 1 := by
       rw [map_mul, Function.invFun_eq (f := φ) ⟨s, rfl⟩, ← map_mul, inv_mul_cancel, map_one]
     rw [Function.comp_apply, ← mul_inv_cancel_left s (Function.invFun φ (φ s)), mul, conj, conj,
@@ -45,8 +45,8 @@ theorem GaloisPreservesPolarizations.exists_infinitesimal_decomposition {κ G : 
     exact Finset.sum_congr rfl fun D hD => (mem.1 hD).elim fun s e => e ▸ alt s
   · rw [← natCast_zsmul, Nat.cast_pow, Int.natAbs_sq, sq, mul_smul, Matrix.smul_mul, adjugate_mul]
   have step (s u) : c (s * Function.invFun c (c u)) = c (s * u) :=
-    Constructions2.mapFiltration_injective (by rw [mul, mul, Function.invFun_eq (f := c) ⟨u, rfl⟩])
-  rw [show (∑ D ∈ fin.toFinset, D).map ((↑) : ℤ → Constructions2) = _ from map_sum
+    ProfiniteIntegers2.map_intCast_injective (by rw [mul, mul, Function.invFun_eq (f := c) ⟨u, rfl⟩])
+  rw [show (∑ D ∈ fin.toFinset, D).map ((↑) : ℤ → ProfiniteIntegers2) = _ from map_sum
     (Int.castRingHom _).mapMatrix _ _, map_sum]
   refine Finset.sum_nbij' (fun D => c (s⁻¹ * Function.invFun c D)) (fun D =>
     c (s * Function.invFun c D))
@@ -58,7 +58,7 @@ theorem GaloisPreservesPolarizations.exists_infinitesimal_decomposition {κ G : 
     ((mul s _).symm.trans (by
       rw [mul_inv_cancel_left, Function.invFun_eq (f := c) ⟨u, rfl⟩]; rfl)).symm]
 
-theorem IsComplexStructure.exists_polarization_sq_exponent {g : ℕ} {κ : Type} [Fintype κ] [DecidableEq κ]
+theorem IsComplexStructure.exists_polarizationForm {g : ℕ} {κ : Type} [Fintype κ] [DecidableEq κ]
     {P : Matrix (Fin g) κ ℂ}
     {j : Matrix κ κ ℝ} (h : IsComplexStructure P j) {H : Matrix (Fin g) (Fin g) ℂ} (pos : H.PosDef)
     (int : ∀ a b, ∃ z : ℤ, (hermitianPairing H (P.col a) (P.col b)).im = z) :
@@ -95,19 +95,19 @@ theorem IsComplexStructure.exists_polarization_sq_exponent {g : ℕ} {κ : Type}
 
 variable {K : AlgebraicIntermediateField2}
 
-theorem exists_period_cover [NumberField K] (A : AbelianVariety5 K) (e : AlgebraicClosureRat →+* ℂ) :
-    ∃ (F : UniformizationData A e (dimension6 A)) (k : ℕ) (X : PeriodRepresentation (dimension6 A) k _ _),
-      F.IsAffinePairCover X := by
+theorem exists_affinePairCover [NumberField K] (A : AbelianVariety5 K) (e : AlgebraicClosureRat →+* ℂ) :
+    ∃ (F : AnalyticUniformization2 A e (dimension6 A)) (k : ℕ) (X : GaloisThetaSystem2 (dimension6 A) k _ _),
+      F.CoversSystem X := by
   obtain ⟨⟨χ, hχ⟩, h⟩ := exists_period_data_and_finite_fixers K
   obtain ⟨F⟩ := (h A e).1
-  have x : IsNormalizedComplexUniformization (X := LevelBounds.toVariety4 A) F.parameter F.exp :=
-    ⟨F.expCompat.1, F.expCompat.2, F.expCompat.3, F.expCompat.4⟩
+  have x : IsNormalizedComplexUniformization (X := Abelian2.toVariety4 A) F.parameter F.exp :=
+    ⟨F.exponential.1, F.exponential.2, F.exponential.3, F.exponential.4⟩
   obtain ⟨H, pos, int⟩ := exists_positive_integral_form x (uniformization_kernel_is_lattice _ _ _ _ _ _ x)
   have mem (a) : F.exp (F.period.col a) = 0 :=
     (F.kernel _).2 ⟨Pi.single a 1, (mulVec_single_one _ a).symm.trans
     (congrArg _ (funext fun i => by simp [Pi.single_apply]))⟩
-  obtain ⟨E, hE⟩ := F.periodCompat.exists_polarization_sq_exponent pos fun a b => int _ (mem a) _ (mem b)
-  obtain ⟨D, k, k₀, hD, inv⟩ := (polarized_period_galois_compat K A e _ F χ hχ E 0 hE).exists_infinitesimal_decomposition
-  exact ⟨F, k, F.exists_embedInterval_eq hχ hD k₀ inv⟩
+  obtain ⟨E, hE⟩ := F.riemann_form.exists_polarizationForm pos fun a b => int _ (mem a) _ (mem b)
+  obtain ⟨D, k, k₀, hD, inv⟩ := (polarized_period_galois_compat K A e _ F χ hχ E 0 hE).exists_invariant_polarizationForm
+  exact ⟨F, k, F.exists_affinePairCover2 hχ hD k₀ inv⟩
 
-end PeriodLatticeRealization
+end Reduction24

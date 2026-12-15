@@ -58,7 +58,8 @@ def IdentitiesImplyArchimedeanBound : Prop := RootDifferenceIdentities → Archi
 def LocalRootDifferenceBound : Prop :=
   ∀ (F : Type) [Field F] [NumberField F] (a b x y : ℤ) (t : Fin 4 → F), 4 * a ^ 3 + 27 * b ^ 2 ≠ 0 →
     y ^ 2 = x ^ 3 + a * x + b → IsQuarticRootSystem (a : F) x y t → ∀ v : HeightOneSpectrum (𝓞 F), ∃ σ,
-      projectiveVanishingOrder v (rootDifferenceProduct t σ) + projectiveVanishingOrder v ((abcRadical (4 * a ^ 3 + 27 * b ^ 2).natAbs : ℕ) : F) ≤
+      projectiveVanishingOrder v (rootDifferenceProduct t σ) + projectiveVanishingOrder v ((abcRadical (4 *
+          a ^ 3 + 27 * b ^ 2).natAbs : ℕ) : F) ≤
         projectiveVanishingOrder v ((4 * a ^ 3 + 27 * b ^ 2 : ℤ) : F) + 4 * projectiveVanishingOrder v (6 : F)
 
 def IdentitiesImplyLocalBound : Prop := RootDifferenceIdentities → LocalRootDifferenceBound
@@ -81,7 +82,8 @@ def ProjectivePointsHeightBound : Prop :=
   ∀ (d : ℕ) (ε : ℝ), 0 < ε → ∃ (G : MvPolynomial (Fin 4) ℤ) (e : ℕ) (C : ℝ), G.IsHomogeneous e ∧
     ¬ (∑ i, MvPolynomial.X i) ∣ G ∧ ∀ (F : Type) [Field F] [NumberField F], finrank ℚ F = d →
       ∀ t : Fin 4 → F, Function.Injective t → MvPolynomial.aeval t G ≠ 0 →
-        logHeight (rootDifferenceProduct t) ≤ crossRatioRadical (projectivePointsOfRoots t) + ε * crossRatioHeightSum (projectivePointsOfRoots t) +
+        logHeight (rootDifferenceProduct t) ≤ crossRatioRadical (projectivePointsOfRoots t) + ε *
+            crossRatioHeightSum (projectivePointsOfRoots t) +
           log |(discr F : ℝ)| + C
 
 def ConjectureImpliesProjectiveBound : Prop := SharpDiscriminantCyclicHeightBound → ProjectivePointsHeightBound
@@ -112,10 +114,12 @@ def LogHeightRootDifferenceBound : Prop :=
         log (abcRadical (4 * a ^ 3 + 27 * b ^ 2).natAbs) ≤
       logHeight (rootDifferenceProduct t) / finrank ℚ F + log |((4 * a ^ 3 + 27 * b ^ 2 : ℤ) : ℝ)| + C
 
-def LocalArchimedeanImplyHeightBound : Prop := ArchimedeanRootDifferenceBound → LocalRootDifferenceBound → RootDifferenceIdentities → LogHeightRootDifferenceBound
+def LocalArchimedeanImplyHeightBound : Prop := ArchimedeanRootDifferenceBound → LocalRootDifferenceBound →
+    RootDifferenceIdentities → LogHeightRootDifferenceBound
 
 def HypothesesImplyDiscriminantBound : Prop :=
-  ProjectivePointsHeightBound → WeightedPolynomialTransfer → BoundedDegreeRootField → DiscriminantRadicalBound → RootConfigurationBounds → LogHeightRootDifferenceBound →
+  ProjectivePointsHeightBound → WeightedPolynomialTransfer → BoundedDegreeRootField → DiscriminantRadicalBound →
+      RootConfigurationBounds → LogHeightRootDifferenceBound →
     XHeightDiscriminantBound
 
 def DiscriminantBoundImpliesXBound : Prop := XHeightDiscriminantBound → IntegralPointXBound

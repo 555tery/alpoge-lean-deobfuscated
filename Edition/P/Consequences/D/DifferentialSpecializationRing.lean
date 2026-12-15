@@ -58,7 +58,8 @@ end Values
 section Compatible
 variable [CharZero K] [CharZero K₀]
 
-private def DerivationCompatible (z : ArithmeticCore.V.RationalPoint2 K K₀) (D : Derivation ℚ K K) (D₀ : Derivation ℚ K₀ K₀) (x : K) : Prop :=
+private def DerivationCompatible (z : ArithmeticCore.V.RationalPoint2 K K₀) (D : Derivation ℚ K K) (D₀ :
+    Derivation ℚ K₀ K₀) (x : K) : Prop :=
   x ∈ z.A ∧ D x ∈ z.A ∧ z.val (D x) = D₀ (z.val x)
 
 variable {z : ArithmeticCore.V.RationalPoint2 K K₀} {D : Derivation ℚ K K} {D₀ : Derivation ℚ K₀ K₀} {x y : K}
@@ -137,7 +138,8 @@ private def specialisationSubring : Subring K where
   add_mem' := by
     rintro _ _ ⟨p, q, hq, rfl⟩ ⟨p', q', hq', rfl⟩
     exact ⟨p * q' + q * p', q * q', by rw [map_mul]; exact mul_ne_zero hq hq',
-      by rw [div_add_div _ _ (aeval_ne_zero_of_specialisation_ne_zero W w h hq) (aeval_ne_zero_of_specialisation_ne_zero W w h hq'), map_add, map_mul, map_mul,
+      by rw [div_add_div _ _ (aeval_ne_zero_of_specialisation_ne_zero W w h hq)
+          (aeval_ne_zero_of_specialisation_ne_zero W w h hq'), map_add, map_mul, map_mul,
         map_mul]⟩
   zero_mem' := ⟨0, 1, by rw [map_one]; exact one_ne_zero, by rw [map_zero, zero_div]⟩
   neg_mem' := by
@@ -180,7 +182,8 @@ private def specialisationHom : specialisationSubring W w h →+* K₀ where
     have hm : aeval w (q * q') ≠ 0 := by rw [map_mul]; exact mul_ne_zero hq hq'
     show specialiseFraction W w (aeval W p / aeval W q + aeval W p' / aeval W q') =
       specialiseFraction W w (aeval W p / aeval W q) + specialiseFraction W w (aeval W p' / aeval W q')
-    rw [div_add_div _ _ (aeval_ne_zero_of_specialisation_ne_zero W w h hq) (aeval_ne_zero_of_specialisation_ne_zero W w h hq'), ← map_mul (aeval W) p q',
+    rw [div_add_div _ _ (aeval_ne_zero_of_specialisation_ne_zero W w h hq) (aeval_ne_zero_of_specialisation_ne_zero W w h hq'),
+        ← map_mul (aeval W) p q',
       ← map_mul (aeval W) q p', ← map_add (aeval W) (p * q') (q * p'), ← map_mul (aeval W) q q',
       specialise_fraction_apply W w h hm, specialise_fraction_apply W w h hq, specialise_fraction_apply W w h hq',
       div_add_div _ _ hq hq', map_add, map_mul, map_mul, map_mul]

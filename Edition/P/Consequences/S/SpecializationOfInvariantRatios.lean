@@ -25,7 +25,8 @@ private theorem aeval_smul_of_isHomogeneous4 {R T σ : Type} [CommSemiring R] [C
   simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hdeg]
   ring
 
-theorem specialized_ratio_eq_of_translation (S : ProductCompatibility) {K : Type} [Field K] [Algebra S.k K] [Algebra S.E K] [IsScalarTower S.k S.E K] {P : S.G.RationalPoint2 K}
+theorem specialized_ratio_eq_of_translation (S : ProductCompatibility) {K : Type} [Field K] [Algebra S.k K]
+    [Algebra S.E K] [IsScalarTower S.k S.E K] {P : S.G.RationalPoint2 K}
     {o : Fin (S.r + 1)} {ξ : Fin (S.r + 1) → K} (hHas : P.Has2 ξ) (hXiBase : ξ o = 1) {s : S.G.RationalPoint2 S.E}
     (τ : K →ₐ[S.E] K) (hτ : S.G.map S.homogeneous (τ.restrictScalars S.k) P = P + S.const K s)
     {a b : MvPolynomial (Fin (S.r + 1)) S.E} (hab : τ (aeval ξ a / aeval ξ b) = aeval ξ a / aeval ξ b)

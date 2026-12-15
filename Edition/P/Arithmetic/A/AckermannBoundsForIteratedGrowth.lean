@@ -111,13 +111,16 @@ theorem arithmetic_tower_is_growth_function : Good arithmeticTowerBound := by
 
 theorem arithmetic_tower_le_ack_four_iterate (g : ℕ) : arithmeticTowerBound g ≤ (ack 4)^[5] g := by
   unfold arithmeticTowerBound
-  exact tower_cubic_le_five_iterates (ack_mono_right 4) (eight_mul_two_pow_le_ack_add_three (by norm_num)) (tower_le_ack_four 5) le_rfl (by norm_num) g
+  exact tower_cubic_le_five_iterates (ack_mono_right 4) (eight_mul_two_pow_le_ack_add_three (by norm_num))
+      (tower_le_ack_four 5) le_rfl (by norm_num) g
 
-theorem iterated_lift_jump_to_ack {G : ℕ → ℕ} (h : Good G) (small : ∀ b, G b ≤ (ack 4)^[5] b) (k i : ℕ) {m : ℕ} (hm : m = 4 + (k + i) + 1) :
+theorem iterated_lift_jump_to_ack {G : ℕ → ℕ} (h : Good G) (small : ∀ b, G b ≤ (ack 4)^[5] b) (k i : ℕ) {m :
+    ℕ} (hm : m = 4 + (k + i) + 1) :
     IteratedLift k (jump2^[i] G) fun g => ack m (g + 5) := by
   subst hm
   refine ⟨h.jump_iterate_step_bounded i, fun b => ?_⟩
   rw [← Function.iterate_add_apply]
-  exact ((iterate_jump_le_iterate_ack small (k + i) b).trans (iterate_ack_le_ack_succ _ 5 b)).trans_eq (congrArg (ack _) (Nat.add_comm 5 b))
+  exact ((iterate_jump_le_iterate_ack small (k + i) b).trans (iterate_ack_le_ack_succ _ 5 b)).trans_eq (congrArg (ack _)
+      (Nat.add_comm 5 b))
 
 end ArithmeticCore.AckermannEstimates

@@ -6,7 +6,7 @@ threshold.
 
 import Mathlib
 
-namespace EndomorphismBounds
+namespace WeilHeight
 
 open Matrix
 
@@ -29,4 +29,4 @@ def IsGraphCongruenceSimilitude (β : Matrix ι ι R) (d d' : ℕ) (u : Matrix (
 
 def traceGenerationBound (N : ℕ) : ℕ := ((2 ^ 2 ^ (N + 1) + 1) ^ 2 * (N + 1)) ^ 2 ^ N ^ 2
 
-end EndomorphismBounds
+end WeilHeight

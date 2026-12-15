@@ -75,9 +75,9 @@ def periodLogJacobianReduction : Prop := ∀ (g : ℕ) (P : Pair) (T : Fin P.n �
     ∀ (F : Type) [Field F] [NumberField F] (z : RationalPoint2 P.K F), containsBoundedQuotients (G g) P z →
       (fun i => z.val (f i)) ≠ 0 ∧ (∀ a, z.val (P.logJacobian2 (u a)) ≠ 0) ∧ (∀ a i, z.val (u a i) ≠ 0) ∧
       (∃ j, aeval (fun b => z.val (P.x b)) (P.g j) ≠ 0) ∧
-      ∃ (archChart : Fin m → InfinitePlace F → Fin n) (hLoc2 : Fin m → FinitePlace F → Fin n),
+      ∃ (infiniteIdx : Fin m → InfinitePlace F → Fin n) (finiteIdx : Fin m → FinitePlace F → Fin n),
         LocalChartBounds k R (fun i => z.val (f i)) (fun b => z.val (P.x b)) (fun a => z.val (P.logJacobian2 (u a)))
-          (fun a i => z.val (u a i)) (IsBadFinitePlace P fun b => z.val (P.x b)) archChart hLoc2
+          (fun a i => z.val (u a i)) (IsBadFinitePlace P fun b => z.val (P.x b)) infiniteIdx finiteIdx
 
 def specializedLogJacobianPlaceBound : Prop := ∀ (g : ℕ) (P : Pair) (T : Fin P.n → Fin (P.M + 1)) (B : Type) [Fintype B]
   (u : B → Fin P.n → P.K), PairBounded2 g P T → IsAdmissiblePair2 P T → card B ≤ g ^ 3 → (∀ β i, QuotOfSize2 g P.x (u β i)) →
@@ -89,7 +89,7 @@ def specializedLogJacobianPlaceBound : Prop := ∀ (g : ℕ) (P : Pair) (T : Fin
 def tangentPlaceBoundReduction : Prop := ∀ E, hasLogMinorHeightBound E → tangentLogJacobianPlaceBound fun g => E ((g + 1) ^ 3) + 1
 def gradientHeightFromTangentBounds : Prop := ∀ E G, Monotone G → SystemReduction G → tangentLogJacobianPlaceBound E →
   hypersurfaceGradientHeightBound fun g => E (4 * (g + 1) ^ 2) + G (g + 1) + 1
-def homogeneousHeightFromNullstellensatz : Prop := Nullstellensatz2.EffectiveNullstellensatz → PolynomialSystemEstimate fun g => 2 ^ (10 * (g + 2) ^ 3)
+def homogeneousHeightFromNullstellensatz : Prop := HeightGrowth.EffectiveNullstellensatz → PolynomialSystemEstimate fun g => 2 ^ (10 * (g + 2) ^ 3)
 def smoothHypersurfaceHeightReduction : Prop := GrowthIterationProperties → holdsAfterForwardStep SystemReduction → tangentPlaceBoundReduction → gradientHeightFromTangentBounds →
   (PolynomialSystemEstimate fun g => 2 ^ (10 * (g + 2) ^ 3)) → explicitLogMinorBound → smoothHypersurfaceHeightBound
 def specializationLiftingReduction : Prop := ∀ a G G', ForwardStep a G G' → pairEquationAndDerivativeBounds G → boundedAlgebraicRelation a G → specializationPointLifting a G'

@@ -16,7 +16,8 @@ namespace ArithmeticCore.ExtendedVars.RationalPlaces
 
 open ArithmeticResults
 
-theorem theta_sum_nonvanishing_at_j_pole (hSparseIndep : SparseQuadraticCharacterIndependence) (hThetaEta : ThetaEtaTransformationAndExpansion)
+theorem theta_sum_nonvanishing_at_j_pole (hSparseIndep : SparseQuadraticCharacterIndependence) (hThetaEta :
+    ThetaEtaTransformationAndExpansion)
     (hValueAux4 : NonarchimedeanModularValueBound) : ThetaSumNonvanishingAtJPole :=
   normalizer_modular_form_of_inputs hThetaEta (theta_eta_qexp_of_transformation hThetaEta) hValueAux4
     (theta_shell_reduction_of_inputs (sl2_sum_nonvanishing_of_independence hSparseIndep) weil_entries_integral_units)

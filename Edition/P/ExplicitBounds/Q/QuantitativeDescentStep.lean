@@ -27,7 +27,8 @@ def heightDescentStep (G : ℕ → ℕ) : Prop :=
             S'.isRegularAt c' (x ∘ .inl) ∧ (∀ j, ht (c' j) ≤ r * ∑ l, ht (x l)) ∧ S'.T.card < S.T.card
 
 def descentStepFromLift : Prop :=
-  ∀ G G', ArithmeticCore.V.Vojta.IteratedLift 1 G G' → ArithmeticCore.V.Vojta.RankReductionStep2 G → ReductionTrichotomy G → heightDescentStep G'
+  ∀ G G', ArithmeticCore.V.Vojta.IteratedLift 1 G G' → ArithmeticCore.V.Vojta.RankReductionStep2 G →
+      ReductionTrichotomy G → heightDescentStep G'
 
 def FinalDescentOfSingleLift : Prop :=
   ∀ G G', ArithmeticCore.V.Vojta.IteratedLift 1 G G' → heightDescentStep G → largeJacobianExceptionBound G'

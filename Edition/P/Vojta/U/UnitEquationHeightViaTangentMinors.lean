@@ -10,7 +10,7 @@ public import P.Vojta.P.PlaceSumCompatibilityAndHeightReductions
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.Compatibility
+namespace ArithmeticCore.V.Main7.Compatibility
 open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs ArithmeticCore.V.AbcCriteria.Compatibility
 open Fintype (card)
 
@@ -183,14 +183,14 @@ private theorem exists_charts_logNorm_le {F : Type} [Field F] [NumberField F] {n
       logHeight (prependOneAddSum x) - ∑ᶠ (w : FinitePlace F) (_ : w (1 + ∑ i, x i) ≠ 1 ∨ ∃ i, w (x i) ≠ 1),
         importedCharts.logNorm2 w ≤ placeLogSum (tangentLogMinor (prependOneAddSum x) augmentedIdentityEntry) (fun I s => prependOneAddSum x (I s)) a b := by
   set z := prependOneAddSum x with hDef9
-  set P := ∏ k, z k with hPEq
+  set P := ∏ k, z k with hPDef10
   have hP : P ≠ 0 := Finset.prod_ne_zero_iff.2 fun k _ => hz k
   set J : Option (Fin n) → F := fun k => z k / P with hJDef2
   have hJNeZero : ∀ k, J k ≠ 0 := fun k => div_ne_zero (hz k) hP
   have hJ' : ∀ k, tangentLogMinor z augmentedIdentityEntry (exchangeIndex k) = J k := tangent_log_minor_eq_div_prod z hz
-  choose selectedPoint hkv using fun v : InfinitePlace F => exists_eq_ciSup_of_finite (f := fun k => v (J k))
+  choose maxIndex2 hkv using fun v : InfinitePlace F => exists_eq_ciSup_of_finite (f := fun k => v (J k))
   choose kw hWeightAux2 using fun w : FinitePlace F => exists_eq_ciSup_of_finite (f := fun k => w (J k))
-  refine ⟨fun v => exchangeIndex (selectedPoint v), fun w => exchangeIndex (kw w), fun v => by rw [hJ']; exact hJNeZero _,
+  refine ⟨fun v => exchangeIndex (maxIndex2 v), fun w => exchangeIndex (kw w), fun v => by rw [hJ']; exact hJNeZero _,
     fun w => by rw [hJ']; exact hJNeZero _, ?_⟩
   have hfin := finite_nonunit_places2 x hz
   set S := hfin.toFinset with hS
@@ -205,7 +205,7 @@ private theorem exists_charts_logNorm_le {F : Type} [Field F] [NumberField F] {n
     | some i => exact hw.2 i
   have hJSupOne : ∀ w ∉ S, ⨆ k, w (J k) = 1 := by
     intro w hw
-    have hwP : w P = 1 := by rw [hPEq, map_prod]; exact Finset.prod_eq_one fun k _ => hzUnitOutside w hw k
+    have hwP : w P = 1 := by rw [hPDef10, map_prod]; exact Finset.prod_eq_one fun k _ => hzUnitOutside w hw k
     simp [hJDef2, map_div₀, hzUnitOutside w hw, hwP]
   have hInfSupPos : ∀ v : InfinitePlace F, 0 < ⨆ k, v (J k) := fun v =>
     (v.pos_iff.2 (hJNeZero none)).trans_le (le_ciSup (f := fun k => v (J k)) (Finite.bddAbove_range _) none)
@@ -316,8 +316,8 @@ theorem nonexceptional_height_bound_holds : TupleHeightOfRationalTangentSum := b
     exact ⟨H, hHNonneg, bounded_mono53 hErrorBound (apply_sq_le_lift hL g), hHx⟩
   right
   obtain ⟨a, b, ha, hb, hLow4⟩ := exists_charts_logNorm_le x hz
-  have hInd2 := imported_bound_spec a b ha hb
-  simp only [Fintype.sum_sum_type, Sum.elim_inl, Finset.univ_eq_empty, Finset.sum_empty, add_zero] at hInd2
+  have hSumEq := imported_bound_spec a b ha hb
+  simp only [Fintype.sum_sum_type, Sum.elim_inl, Finset.univ_eq_empty, Finset.sum_empty, add_zero] at hSumEq
   set Y := logHeight (Fin.cons 1 x : Fin (n + 1) → F)
   set N := ∑ᶠ (w : FinitePlace F) (_ : w (1 + ∑ i, x i) ≠ 1 ∨ ∃ i, w (x i) ≠ 1), importedCharts.logNorm2 w
   set d := finrank ℚ F
@@ -330,19 +330,19 @@ theorem nonexceptional_height_bound_holds : TupleHeightOfRationalTangentSum := b
   have hS1 : ∑ i, logHeight₁ (x i) ≤ n * Y := by
     simpa using Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => log_height_coord_le_log_height_cons_one x i
   have hc := log_height_cons_one_le x
-  have hlog : Real.log (n + 1) ≤ n + 1 := (Real.log_le_sub_one_of_pos (by positivity)).trans (by linarith)
+  have hLogLeSucc : Real.log (n + 1) ≤ n + 1 := (Real.log_le_sub_one_of_pos (by positivity)).trans (by linarith)
   have hC := twice_degree_add_growth_le_lift hL hn hDetNe6
   set C0 : ℝ := (G ((g + 2) ^ 2) : ℝ) with hCNonneg
   set α : ℝ := 1 / ((((g + 2) ^ 2 : ℕ) : ℝ) + 1) with hAlphaEq2
   have hα0 : 0 ≤ α := by positivity
-  have hNormPos8 : α * n ≤ 1 / (g + 2) := by
+  have hAlphaN : α * n ≤ 1 / (g + 2) := by
     have hng : (n : ℝ) * (g + 2) ≤ (((g + 2) ^ 2 : ℕ) : ℝ) + 1 := by
       have : n * (g + 2) ≤ (g + 2) ^ 2 + 1 := by nlinarith
       exact_mod_cast this
     rw [hAlphaEq2, one_div_mul_eq_div, div_le_div_iff₀ (by positivity) (by positivity)]
     linarith
-  have hScaledSum : α * ∑ i, logHeight₁ (x i) ≤ 1 / (g + 2) * Y :=
-    (mul_le_mul_of_nonneg_left hS1 hα0).trans (by rw [← mul_assoc]; exact mul_le_mul_of_nonneg_right hNormPos8 hY)
+  have hAlphaSum : α * ∑ i, logHeight₁ (x i) ≤ 1 / (g + 2) * Y :=
+    (mul_le_mul_of_nonneg_left hS1 hα0).trans (by rw [← mul_assoc]; exact mul_le_mul_of_nonneg_right hAlphaN hY)
   set K : ℝ := d * Real.log (n + 1) + C0 with hKEq
   have hLogNonneg : 0 ≤ Real.log (n + 1) := Real.log_nonneg (by linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)])
   have hK0 : 0 ≤ K := by positivity
@@ -350,12 +350,12 @@ theorem nonexceptional_height_bound_holds : TupleHeightOfRationalTangentSum := b
     have := hc
     linarith
   have hYAux : Y ≤ (1 + 1 / (g + 1 : ℝ)) * ((N + L) + K) := by
-    have auxiliaryBlockCompatibility : Y = (1 + 1 / (g + 1 : ℝ)) * (Y - 1 / (g + 2) * Y) := by
+    have hYEq : Y = (1 + 1 / (g + 1 : ℝ)) * (Y - 1 / (g + 2) * Y) := by
       field_simp
       ring
-    rw [auxiliaryBlockCompatibility]
+    rw [hYEq]
     exact mul_le_mul_of_nonneg_left hYLe4 (by positivity)
-  have hdAux2 : (d : ℝ) * Real.log (n + 1) ≤ d * (n + 1) := mul_le_mul_of_nonneg_left hlog (Nat.cast_nonneg d)
+  have hdAux2 : (d : ℝ) * Real.log (n + 1) ≤ d * (n + 1) := mul_le_mul_of_nonneg_left hLogLeSucc (Nat.cast_nonneg d)
   have hCAux2 : 2 * ((d : ℝ) * (n + 1) + C0) ≤ (G' g : ℝ) := by
     rw [hCNonneg]
     exact_mod_cast hC
@@ -370,4 +370,4 @@ theorem nonexceptional_height_bound_holds : TupleHeightOfRationalTangentSum := b
   rw [mul_add] at hYAux
   linarith
 
-end ArithmeticCore.V.HeightBounds3.Compatibility
+end ArithmeticCore.V.Main7.Compatibility

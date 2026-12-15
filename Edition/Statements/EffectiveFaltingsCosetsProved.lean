@@ -26,7 +26,7 @@ theorem definitions_eq :
     @EffectiveFaltingsCosets.Arithmetic.VojtaInequality.EffectiveForm.Bounded = @_root_.ArithmeticCore.V.Vojta.Bounded2 ∧
     @EffectiveFaltingsCosets.Arithmetic.VojtaInequality.EffectiveForm.Exceptional = @_root_.ArithmeticCore.V.Vojta.Exceptional2 ∧
     @EffectiveFaltingsCosets.Arithmetic.VojtaInequality.EffectiveForm.AlgOfSize = @_root_.ArithmeticCore.V.Vojta.AlgOfSize2 ∧
-    @EffectiveFaltingsCosets.Arithmetic.AmpleCotangent.Tangent = @_root_.ArithmeticCore.AmpleCotangent2.IsTangentData ∧
+    @EffectiveFaltingsCosets.Arithmetic.AmpleCotangent.Tangent = @_root_.ArithmeticCore.Specialization16.IsTangentData ∧
     @EffectiveFaltingsCosets.Corollaries.GeneratedCotangent.specialise = @_root_.ArithmeticResults.GeneratedCotangent2.specialise2 ∧
     @EffectiveFaltingsCosets.Corollaries.LogCotangent.Homogeneous = @_root_.ArithmeticResults.LogCotangent2.Homogeneous2 ∧
     @EffectiveFaltingsCosets.Corollaries.LogCotangent.Interior = @_root_.ArithmeticResults.LogCotangent2.Interior2 ∧
@@ -61,7 +61,7 @@ abbrev toImportedGroupLaw {k : Type} [Field k] {r : ℕ} {ι : Type} {ρ : ι �
 
 abbrev ofImportedLogForms {k : Type} [Field k] {r : ℕ} {ι : Type} {ρ : ι → MvPolynomial (Fin (r + 1)) k}
     (ω : _root_.ArithmeticResults.LogCotangent2.importedLogForms ρ) : EffectiveFaltingsCosets.Corollaries.LogCotangent.LogForms ρ :=
-  ⟨ω.M, ω.g, ω.c, ω.Λ, ω.homogeneous, ω.unit, ω.radial2, ω.glue⟩
+  ⟨ω.M, ω.g, ω.c, ω.Λ, ω.homogeneous, ω.unit, ω.linearRelation2, ω.glue⟩
 
 abbrev ofImportedGroupLaw {k : Type} [Field k] {r : ℕ} {ι : Type} {ρ : ι → MvPolynomial (Fin (r + 1)) k}
     {ω : _root_.ArithmeticResults.LogCotangent2.importedLogForms ρ} (G : ω.importedGroupLaw) : EffectiveFaltingsCosets.Corollaries.LogCotangent.LogForms.GroupLaw (ofImportedLogForms ω) :=

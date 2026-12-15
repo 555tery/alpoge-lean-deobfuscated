@@ -8,7 +8,7 @@ import P.NumberFields.M.MatrixVolumeAndLocalDefectAxiomsPart2
 
 open scoped NNReal ENNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates.VolumeAxioms
+namespace ArithmeticCore.NumberFields.BoxEstimates.Lengths.ClosureAxioms
 open AuxiliaryTheory NumberField ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 namespace VolumeMul
@@ -67,4 +67,4 @@ theorem volume_mul_of_local_mul (mul : LocalDefectMul) : VolumeMul := by
   simp only [mapDegreeDefect2, VolumeMul.kernel_kernel_mul, VolumeMul.map_inf_ker_mul, VolumeMul.map_mul2]
   linarith
 
-end ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates.VolumeAxioms
+end ArithmeticCore.NumberFields.BoxEstimates.Lengths.ClosureAxioms

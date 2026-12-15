@@ -51,7 +51,7 @@ open TeichmullerDiagonalSymmetry in
 theorem teichmuller_column_label_symmetry : TeichmullerDiagonalSymmetry := by
   intro p _ _ _ _ _ ξ _ _ _ _ rule _ _ _ l t
   refine ⟨isUnit_det_teichmuller_diagonal l t, fun Z I τ _ _ L a hMem hL => ⟨Z, hMem, fun ε hε => ?_⟩⟩
-  obtain ⟨N, -, hRule⟩ := rule.torusElement Z l hMem
+  obtain ⟨N, -, hRule⟩ := rule.lim_mem Z l hMem
   choose c hc using fun i => hRule (L i) (a i) t (hL i)
   obtain ⟨D, hD⟩ := ((eventually_all.2 hc).and (eventually_all.2 fun i => eventually_div_prime_pow_le (p := p) (c i) hε)).exists
   obtain ⟨Φ, hΦ, hPhiTor⟩ := exists_dim_preserving_unit_action (N.tor p D (inverseFrobeniusUnit D t))

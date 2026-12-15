@@ -77,7 +77,8 @@ theorem assemble_integral_tangent_generators : IntegralTangentGeneratorAssembly 
     · rw [h0, mul_zero]
       exact integral_with_house_bound_zero _
     · exact hD2 _ hmem
-  exact bounded_scaled_tangent_mono (hGaloisCompat F γ σ E s r n N D 𝒮 ρ c z q t₀ theta2 _ (ω p) (i p) (z' p) t ϑ hW hE hn hb hD hLogNonneg5
+  exact bounded_scaled_tangent_mono (hGaloisCompat F γ σ E s r n N D 𝒮 ρ c z q t₀ theta2 _ (ω p) (i p)
+      (z' p) t ϑ hW hE hn hb hD hLogNonneg5
     hcoeff (hz' p).1 (fun k => ((hz' p).2 k).1) hreg) (three_mul_add_three_height_le N hhNonneg2)
 
 end ArithmeticCore.V.AtlasAssembly

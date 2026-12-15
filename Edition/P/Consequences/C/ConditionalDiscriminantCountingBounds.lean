@@ -25,7 +25,7 @@ def LargeHeightCountBound : Prop :=
 def ExplicitLargeHeightCountReduction : Prop :=
   ∀ K C : ℕ → ℕ, ReciprocalNaturalInequalities K → CoprimeRadicalCountFamily C → LargeHeightCountFamily (largeHeightCountConstant K C)
 
-def LargeHeightCountFromAbc : Prop := AbcConjecture → CoprimeRadicalCountBound → LargeHeightCountBound
+def LargeHeightCountFromAbc : Prop := ExplicitEstimateStatements → CoprimeRadicalCountBound → LargeHeightCountBound
 
 def ConductorCountFamily (C : ℕ → ℕ) : Prop :=
   ∀ n : ℕ, ∀ X : ℝ, 1 ≤ X → ∀ S : Finset (ℤ × ℤ),
@@ -42,7 +42,7 @@ def MinimalPairRadicalCountingBound : Prop :=
 def ExplicitConductorCountReduction : Prop :=
   ∀ K C : ℕ → ℕ, ReciprocalNaturalInequalities K → CoprimeRadicalCountFamily C → ConductorCountFamily (augmentedCountingBound (largeHeightCountConstant K C))
 
-def ConductorCountFromAbc : Prop := AbcConjecture → CoprimeRadicalCountBound → MinimalPairRadicalCountingBound
+def ConductorCountFromAbc : Prop := ExplicitEstimateStatements → CoprimeRadicalCountBound → MinimalPairRadicalCountingBound
 
 def LargeJHeightCountFamily (C : ℕ → ℕ) : Prop :=
   ∀ n : ℕ, ∀ X Z : ℝ, 1 ≤ X → 1 ≤ Z → ∀ S : Finset (ℤ × ℤ),
@@ -60,7 +60,7 @@ def ExplicitJHeightCountReduction : Prop :=
   ∀ K C : ℕ → ℕ, ReciprocalNaturalInequalities K → CoprimeRadicalCountFamily C →
     LargeJHeightCountFamily (jHeightCountConstant (largeHeightCountConstant K C) (augmentedCountingBound (largeHeightCountConstant K C)))
 
-def JHeightCountFromAbc : Prop := AbcConjecture → CoprimeRadicalCountBound → LargeJHeightCountBound
+def JHeightCountFromAbc : Prop := ExplicitEstimateStatements → CoprimeRadicalCountBound → LargeJHeightCountBound
 
 def SignedDiscriminantCountFamily (C : ℕ → ℕ) : Prop :=
   ∀ σ : ℤ, (σ = 1 ∨ σ = -1) → ∀ n : ℕ, ∀ X : ℝ, 1 ≤ X → ∃ S : Finset (ℤ × ℤ),
@@ -79,6 +79,6 @@ def SignedDiscriminantAsymptotic : Prop :=
 def ExplicitDiscriminantCountReduction : Prop :=
   ∀ K C : ℕ → ℕ, ReciprocalNaturalInequalities K → CoprimeRadicalCountFamily C → SignedDiscriminantCountFamily (discriminantErrorConstant (largeHeightCountConstant K C))
 
-def DiscriminantAsymptoticFromAbc : Prop := AbcConjecture → CoprimeRadicalCountBound → SignedDiscriminantAsymptotic
+def DiscriminantAsymptoticFromAbc : Prop := ExplicitEstimateStatements → CoprimeRadicalCountBound → SignedDiscriminantAsymptotic
 
 end ArithmeticResults.DiscriminantCounting

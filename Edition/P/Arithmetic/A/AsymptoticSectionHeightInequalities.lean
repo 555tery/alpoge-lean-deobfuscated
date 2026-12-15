@@ -13,13 +13,16 @@ open MvPolynomial NumberField Module Height V.Vojta
 
 variable {M r N : ℕ}
 
-def ImportedHeightTransferSite.CombinedExplicitBoundsForm (X : ImportedHeightTransferSite M) (B : Fin r → MvPolynomial (Fin (M + 1)) ℤ) (m k : ℕ) (v : Fin N → X.K) : Prop :=
+def ImportedHeightTransferSite.CombinedExplicitBoundsForm (X : ImportedHeightTransferSite M) (B : Fin r →
+    MvPolynomial (Fin (M + 1)) ℤ) (m k : ℕ) (v : Fin N → X.K) : Prop :=
   ∃ (s : ℕ) (q : X.K), 0 < s ∧ q ≠ 0 ∧ ∀ i, X.CoordinateDomination B (m * s) (k * s) (v i ^ s * q)
 
-def ImportedHeightTransferSite.HasAsymptoticSections (X : ImportedHeightTransferSite M) (B : Fin r → MvPolynomial (Fin (M + 1)) ℤ) (a b : ℕ) (v : Fin N → X.K) : Prop :=
+def ImportedHeightTransferSite.HasAsymptoticSections (X : ImportedHeightTransferSite M) (B : Fin r →
+    MvPolynomial (Fin (M + 1)) ℤ) (a b : ℕ) (v : Fin N → X.K) : Prop :=
   ∀ t, X.CombinedExplicitBoundsForm B (a * t) (b * t + 1) fun i => v i ^ t
 
-def CombinedBoundsToCommonSectionMultiplier : Prop := ∀ (M r N m k : ℕ) (B : Fin r → MvPolynomial (Fin (M + 1)) ℤ) (e : Fin r → ℕ) (X : ImportedHeightTransferSite M)
+def CombinedBoundsToCommonSectionMultiplier : Prop := ∀ (M r N m k : ℕ) (B : Fin r → MvPolynomial (Fin (M +
+    1)) ℤ) (e : Fin r → ℕ) (X : ImportedHeightTransferSite M)
   (v : Fin N → X.K), (∀ j, (B j).IsHomogeneous (e j)) → (∃ j, aeval X.x (B j) ≠ 0) → X.CombinedExplicitBoundsForm B m k v →
     ∃ q ≠ (0 : X.K), ∀ i, X.CoordinateDomination B (m + 1) (k + (X.n + 1)) (v i * q)
 
@@ -41,6 +44,7 @@ def AsymptoticGlobalHeightInequality : Prop := ∀ (g M r N a b : ℕ) (B : Fin 
     logHeight (fun i => aeval y (p i)) ≤ (a + 1 / (g + 1) : ℝ) * (count2 B e y + Real.log |(discr F : ℝ)|) +
       (b + 1 / (g + 1) : ℝ) * logHeight y + G (g + finrank ℚ F)
 
-def ExplicitAsymptoticHeightBounds : Prop := Computable (jump2 const) ∧ AsymptoticExceptionalHeightInequality (jump2 const) ∧ AsymptoticGlobalHeightInequality (jump2 const)
+def ExplicitAsymptoticHeightBounds : Prop := Computable (jump2 const) ∧ AsymptoticExceptionalHeightInequality
+    (jump2 const) ∧ AsymptoticGlobalHeightInequality (jump2 const)
 
 end ArithmeticCore.HeightTransfer2

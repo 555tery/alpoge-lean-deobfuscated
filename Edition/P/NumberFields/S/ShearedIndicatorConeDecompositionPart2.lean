@@ -45,17 +45,17 @@ private theorem single_coordinate_weight_restrict (n : ℕ) (β : WittPolynomial
   simp [singleCoordinateWeight2, Pi.single_apply, Prod.ext_iff, Fin.ext_iff]
 
 theorem sheared_indicator_cone_decomposition : ShearedIndicatorConeDecomposition := by
-  intro p _ _ W n ζ ξ κ ι _ _ dep E y hj towerCombinationSystem hE hw
+  intro p _ _ W n ζ ξ κ ι _ _ dep E y hj hDepth hE hw
   have cone : ∀ T, shearedIndicatorCone ξ E y T =
       ξ E (Matrix.of (G.survives dep y fun α : G.IsPlaneNorm dep => Pi.single α (1 : ResidueClosureWittVectors p))) (G.wt dep (ratIndicator T) 0) := fun _ => rfl
   refine ⟨?_, fun β T hβ => ?_⟩
   · rw [cone, paired_weight_empty_indicator]
     calc _ = ξ E _ ((0 : ℝ≥0) • (0 : G.IsPlaneNorm dep × Fin n → ℝ≥0)) := by rw [zero_smul]
-      _ = 0 := by rw [towerCombinationSystem.smul E _ 0 0 hE hw, MetricCone.zero_smul2]
-  · rw [cone, cone, paired_weight_insert_indicator n hβ, towerCombinationSystem.add E _ _ _ hE hw]
+      _ = 0 := by rw [hDepth.smul E _ 0 0 hE hw, MetricCone.zero_smul2]
+  · rw [cone, cone, paired_weight_insert_indicator n hβ, hDepth.add E _ _ _ hE hw]
     congr 1
     let i : Unit ↪ G.IsPlaneNorm dep := ⟨fun _ => (β, false), fun _ _ _ => rfl⟩
-    rw [towerCombinationSystem.sub E _ i _ hE hw]
+    rw [hDepth.sub E _ i _ hE hw]
     · rw [← sheared_identity_row_eq_block_pair y β, ← single_coordinate_weight_restrict n β (hj β)]
       rfl
     · rintro ⟨γ, k⟩ hγ

@@ -61,7 +61,8 @@ def one2 [Preorder C] [Preorder R] (r : OrderedMatrixRank C R) (b : R) (a : C) :
 def onesRank [Preorder C] [Preorder R] (r : OrderedMatrixRank C R) {ι κ : Type} [Fintype ι] [Fintype κ] (b : κ → R) (a : ι → C) :
     ℝ := r.N b a fun _ _ => 1
 
-private theorem swapped_upper_block_le_lower [Preorder C] [Preorder R] (r : OrderedMatrixRank C R) {ι ι' κ κ' : Type} [Fintype ι] [Fintype ι']
+private theorem swapped_upper_block_le_lower [Preorder C] [Preorder R] (r : OrderedMatrixRank C R) {ι ι' κ κ' :
+    Type} [Fintype ι] [Fintype ι']
     [Fintype κ] [Fintype κ'] (b : κ → R) (b' : κ' → R) (a : ι → C) (a' : ι' → C) (t : Matrix κ ι ℚ)
     (t' : Matrix κ' ι' ℚ) (w : Matrix κ' ι ℚ) :
     r.N (Sum.elim b' b) (Sum.elim a' a) (Matrix.fromBlocks t' w 0 t) ≤
@@ -119,7 +120,8 @@ end OrderedMatrixRank
 section FiniteMatrixIndices
 variable {M : SubmoduleModel.{0} ℚ} {ι κ μ : Type} [Fintype ι] [Fintype κ] [Fintype μ]
 def span2 (q : Matrix μ ι ℚ) (U : ι → M.Sub Unit) : M.Sub μ := univ.sup fun i => SubmoduleModel.Sub.mapVector (fun m => q m i) (U i)
-def importedIteratedJumpAckermannBound (p : Matrix κ μ ℚ) (K : κ → M.Sub Unit) : M.Sub μ := univ.inf fun k => (K k).comap2 fun _ m => p k m
+def importedIteratedJumpAckermannBound (p : Matrix κ μ ℚ) (K : κ → M.Sub Unit) : M.Sub μ := univ.inf fun k =>
+    (K k).comap2 fun _ m => p k m
 end FiniteMatrixIndices
 
 structure RankRealization {C R : Type} [Preorder C] [Preorder R] (r : OrderedMatrixRank C R) where
@@ -147,7 +149,8 @@ def pull (ρ : RankRealization r) (f : C' →o C) (g : R' →o R) : RankRealizat
 def low (ρ : RankRealization r) {κ : Type} [Fintype κ] (b : κ → R) : ρ.Sub Unit := univ.inf (ρ.K ∘ b)
 def high (ρ : RankRealization r) {ι : Type} [Fintype ι] (a : ι → C) : ρ.Sub Unit := univ.sup (ρ.U ∘ a)
 
-inductive CorrespondingSubmodules (ρ : RankRealization r) (ρ' : RankRealization r') {integerShift : Type} [Fintype integerShift] (b₀ : integerShift → R) :
+inductive CorrespondingSubmodules (ρ : RankRealization r) (ρ' : RankRealization r') {integerShift : Type}
+    [Fintype integerShift] (b₀ : integerShift → R) :
     ∀ (ι : Type) [Fintype ι], ρ.Sub ι → ρ'.Sub ι → Prop
   | basic {ι κ ν μ : Type} [Fintype ι] [Fintype κ] [Fintype ν] [Fintype μ] (a : ι → C) (b : κ → R)
       (q : Matrix ν ι ℚ) (p : Matrix κ ν ℚ) (m : Matrix μ ν ℚ) :

@@ -104,22 +104,27 @@ def ScaledEmbeddingsExist : Prop := ∀ 𝒮 : ProductCompatibility, (∀ y : Fi
     X.ι.fieldRange = Subfield.closure ({x | 𝒮.𝔸.SmallHeight x} ∪ y)) ∧ ∀ X : ScaledEmbedding 𝒮, X.InvolutiveVerticalDerivations X.D
 
 open Classical in
-def JacobianDefectAsymptotics : Prop := ∀ (𝒮 : ProductCompatibility) (X : ScaledEmbedding 𝒮) (B : Type) [Fintype B] (ξ : B → Fin X.s → X.K),
+def JacobianDefectAsymptotics : Prop := ∀ (𝒮 : ProductCompatibility) (X : ScaledEmbedding 𝒮) (B : Type)
+    [Fintype B] (ξ : B → Fin X.s → X.K),
   (∀ β, logJacobianDet X.D (ξ β) ≠ 0) → ∀ ε > (0 : ℝ), ∀ᶠ i in 𝒮.U, ∀ b : Option Nat.Primes → B,
     ∑ᶠ w, (Real.log (placeNorm w (𝒮.𝔸.val i (X.ι (logJacobianDet X.D (ξ (b w)))))) -
       w.elim 0 fun q => if ∃ k, placeNorm w (𝒮.𝔸.val i (X.ι (ξ (b w) k))) ≠ 1 then Real.log (q : ℕ) else 0) ≤ ε * 𝒮.J i
 
-def TowerExcessComparison : Prop := ∀ (𝒮 : ProductCompatibility) (X : ScaledEmbedding 𝒮) (Φ Φ' : Finset X.K) (r : ℕ) (v : Fin r → Derivation ℚ X.K X.K),
-  X.RepresentsWithOpposite Φ → X.RepresentsWithOpposite Φ' → Φ ⊆ Φ' → X.IndependentVerticalDerivations v → X.symmetricTowerExcess Φ v ≤ X.symmetricTowerExcess Φ' v
+def TowerExcessComparison : Prop := ∀ (𝒮 : ProductCompatibility) (X : ScaledEmbedding 𝒮) (Φ Φ' : Finset X.K)
+    (r : ℕ) (v : Fin r → Derivation ℚ X.K X.K),
+  X.RepresentsWithOpposite Φ → X.RepresentsWithOpposite Φ' → Φ ⊆ Φ' → X.IndependentVerticalDerivations v →
+      X.symmetricTowerExcess Φ v ≤ X.symmetricTowerExcess Φ' v
 
 def FirstIntegralCriterion : Prop := ∀ (𝒮 : ProductCompatibility) (X : ScaledEmbedding 𝒮) (Φ : Finset X.K) (r : ℕ)
   (v : Fin r → Derivation ℚ X.K X.K) (lam : ℝ), 0 < lam → X.RepresentsWithOpposite Φ → X.InvolutiveVerticalDerivations v →
     (∀ Φ', X.RepresentsWithOpposite Φ' → Φ ⊆ Φ' → X.HasBoundedRowTransform Φ' v (-lam)) → X.HasIndependentFirstIntegrals v
 
-def FirstIntegralHeightBound : Prop := ∀ (𝒮 : ProductCompatibility) (X : ScaledEmbedding 𝒮) (Φ : Finset X.K) (r : ℕ) (v : Fin r → Derivation ℚ X.K X.K),
+def FirstIntegralHeightBound : Prop := ∀ (𝒮 : ProductCompatibility) (X : ScaledEmbedding 𝒮) (Φ : Finset X.K)
+    (r : ℕ) (v : Fin r → Derivation ℚ X.K X.K),
   X.RepresentsWithOpposite Φ → X.IndependentVerticalDerivations v → X.HasIndependentFirstIntegrals v → X.symmetricTowerExcess Φ v ≤ 𝒮.η
 
-def CoordinateRowTransformBound : Prop := ∀ (𝒮 : ProductCompatibility) (X : ScaledEmbedding 𝒮) (Φ : Finset X.K), X.RepresentsWithOpposite Φ →
+def CoordinateRowTransformBound : Prop := ∀ (𝒮 : ProductCompatibility) (X : ScaledEmbedding 𝒮) (Φ : Finset X.K),
+    X.RepresentsWithOpposite Φ →
   ∀ ε > (0 : ℝ), X.HasBoundedRowTransform Φ X.D (𝒮.η + ε)
 
 def JacobianDefectAsymptoticsStep : Prop := DualDerivationsExist → TransferCertificate {1} → JacobianDefectAsymptotics

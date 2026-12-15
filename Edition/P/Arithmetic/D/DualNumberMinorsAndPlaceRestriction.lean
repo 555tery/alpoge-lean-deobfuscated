@@ -78,15 +78,15 @@ theorem linear_independent_log_factors (hA : RootSeriesFactorization2) {k F L : 
     [NumberField F]
     [Algebra k F] [Field L] [CharZero L] [IsAlgClosed L] [Algebra k L] {d s : ℕ} (x₀ : F)
     (σ : Fin d ≃ (F →ₐ[k] L)) (v : Matrix (Fin s) (Fin d) k) (hd : Module.finrank k F = d)
-    (hWitness : LinearIndependent k v.row) (hAlong : ∀ b, ∃ γ, IsRootInvariantTangentLift2 (lmulCharpolyCoeffs k d x₀) (v b) γ) :
+    (hWitness : LinearIndependent k v.row) (hExistsGamma : ∀ b, ∃ γ, IsRootInvariantTangentLift2 (lmulCharpolyCoeffs k d x₀) (v b) γ) :
     LinearIndependent k (fun b => residueRatio x₀ (v b)) := by
-  have auxiliaryBlockCompatibility : ∀ b l, algebraMap k L (v b l) = -(∑ i, C (σ i (residueRatio x₀ (v b))) *
+  have hMapVEqNegSum : ∀ b l, algebraMap k L (v b l) = -(∑ i, C (σ i (residueRatio x₀ (v b))) *
       ∏ j ∈ Finset.univ.erase i, (X - C (σ j x₀))).coeff l := by
     intro b l
-    obtain ⟨γ, hγ⟩ := hAlong b
-    obtain ⟨η, hη, hHalf⟩ := hA k F L d x₀ σ (v b) γ hd hγ
-    exact coeff_variation_eq_root_sum (v b) γ (fun l => (hγ.1 l).2) η _ _ (fun i => (hHalf i).1)
-        (fun i => (hHalf i).2) hη l
+    obtain ⟨γ, hγ⟩ := hExistsGamma b
+    obtain ⟨η, hη, hEtaSpec⟩ := hA k F L d x₀ σ (v b) γ hd hγ
+    exact coeff_variation_eq_root_sum (v b) γ (fun l => (hγ.1 l).2) η _ _ (fun i => (hEtaSpec i).1)
+        (fun i => (hEtaSpec i).2) hη l
   rw [Fintype.linearIndependent_iff]
   intro g hg
   have hσ : ∀ i, ∑ b, algebraMap k L (g b) * σ i (residueRatio x₀ (v b)) = 0 := by
@@ -96,7 +96,7 @@ theorem linear_independent_log_factors (hA : RootSeriesFactorization2) {k F L : 
   have hAction4 : ∑ b, g b • v.row b = 0 := by
     funext l
     have hl : algebraMap k L (∑ b, g b * v b l) = 0 := by
-      simp_rw [map_sum, map_mul, auxiliaryBlockCompatibility]
+      simp_rw [map_sum, map_mul, hMapVEqNegSum]
       calc ∑ b, algebraMap k L (g b) * -(∑ i, C (σ i (residueRatio x₀ (v b))) *
             ∏ j ∈ Finset.univ.erase i, (X - C (σ j x₀))).coeff l
           = -∑ i, (∑ b, algebraMap k L (g b) * σ i (residueRatio x₀ (v b))) *
@@ -122,10 +122,10 @@ theorem basis_embedding_rows_independent {k F L : Type} [Field k] [Field F] [Alg
     rw [Fintype.linearIndependent_iff]
     intro c hc
     refine Fintype.linearIndependent_iff.mp hD c ?_
-    have hLin2 : (∑ i, c i • (σ i).toLinearMap : F →ₗ[k] L) = 0 := B.ext fun t => by
+    have hSumLinearMapsZero : (∑ i, c i • (σ i).toLinearMap : F →ₗ[k] L) = 0 := B.ext fun t => by
       simpa [N, Matrix.col] using congrFun hc t
     funext x
-    simpa using LinearMap.congr_fun hLin2 x
+    simpa using LinearMap.congr_fun hSumLinearMapsZero x
   have hrank : N.rank = d := by
     rw [Matrix.rank_eq_finrank_span_cols, finrank_span_eq_card hcols, Fintype.card_fin]
   rw [linearIndependent_iff_card_eq_finrank_span, (Module.finrank_eq_card_basis B).symm.trans hd]
@@ -211,19 +211,19 @@ end LogFactorMinor
 
 open LogFactorMinor in
 theorem exists_log_factor_minor : LogFactorMinor := by
-  intro hA k F _ _ _ _ _ d s x₀ v hd hWitness hAlong
+  intro hA k F _ _ _ _ _ d s x₀ v hd hWitness hExistsGamma
   have : FiniteDimensional k F := Module.Finite.of_restrictScalars_finite ℚ k F
   let σ : Fin d ≃ (F →ₐ[k] AlgebraicClosure F) :=
     (Fintype.equivFinOfCardEq ((AlgHom.card k F (AlgebraicClosure F)).trans hd)).symm
-  have hy := linear_independent_log_factors hA x₀ σ v hd hWitness hAlong
-  obtain ⟨A, hNonneg⟩ := exists_nonzero_maximal_minor _ (embedding_rows_independent σ hd _ hy)
+  have hy := linear_independent_log_factors hA x₀ σ v hd hWitness hExistsGamma
+  obtain ⟨A, hASpec⟩ := exists_nonzero_maximal_minor _ (embedding_rows_independent σ hd _ hy)
   let E := IntermediateField.normalClosure k F (AlgebraicClosure F)
   have : NumberField E := NumberField.of_module_finite k E
   let ψ : Fin s → F →ₐ[k] E := fun a =>
     (σ (A a)).codRestrict E.toSubalgebra fun x => AlgHom.fieldRange_le_normalClosure _ ⟨x, rfl⟩
   refine ⟨E, inferInstance, inferInstance, inferInstance, ψ, ?_, fun C => ?_⟩
   · intro h0
-    apply hNonneg
+    apply hASpec
     have := congrArg (algebraMap E (AlgebraicClosure F)) h0
     rw [RingHom.map_det, map_zero] at this
     convert this using 2
@@ -345,7 +345,7 @@ theorem sum_mult_above_eq_finrank_mul (v : InfinitePlace K) :
     rw [InfinitePlace.union_ramifiedPlacesOver_unramifiedPlacesOver]
     ext w
     exact comap_eq_iff_lies_over w v
-  have hRam : ∀ w ∈ InfinitePlace.ramifiedPlacesOver L v, (w.mult : ℝ) = 2 := by
+  have hRamifiedMult : ∀ w ∈ InfinitePlace.ramifiedPlacesOver L v, (w.mult : ℝ) = 2 := by
     intro w hw
     rw [InfinitePlace.IsComplex.mult_eq_two (InfinitePlace.isRamified_iff.1 hw.2).1]
     norm_num
@@ -356,7 +356,7 @@ theorem sum_mult_above_eq_finrank_mul (v : InfinitePlace K) :
   have key := InfinitePlace.unramifedPlacesOver_ncard_add_eq_finrank L v
   change ∑ᶠ w ∈ {w : InfinitePlace L | w.comap (algebraMap K L) = v}, (w.mult : ℝ) = _
   rw [hs, finsum_mem_union (InfinitePlace.disjoint_ramifiedPlacesOver_unramifiedPlacesOver L v)
-      (Set.toFinite _) (Set.toFinite _), finsum_mem_congr rfl hRam, finsum_mem_congr rfl hunr,
+      (Set.toFinite _) (Set.toFinite _), finsum_mem_congr rfl hRamifiedMult, finsum_mem_congr rfl hunr,
     finsum_mem_const_eq_ncard_mul, finsum_mem_const_eq_ncard_mul]
   rcases v.isReal_or_isComplex with hWitness | hWitness
   · have hk : (finrank K L : ℝ) = (InfinitePlace.unramifiedPlacesOver L v).ncard +
@@ -398,15 +398,15 @@ theorem place_restriction_formulas : PlaceRestrictionFormulas := by
   let _ : Algebra K L := ι.toAlgebra
   have : IsScalarTower ℚ K L := IsScalarTower.of_algebraMap_eq fun q => by
     rw [eq_ratCast (algebraMap ℚ L) q, eq_ratCast (algebraMap ℚ K) q, map_ratCast]
-  have hFinrank2 : finrank ℚ K * finrank K L = finrank ℚ L := finrank_mul_finrank ℚ K L
+  have hFinrankMul : finrank ℚ K * finrank K L = finrank ℚ L := finrank_mul_finrank ℚ K L
   refine ⟨⟨restrictFinitePlace K, localDegree K, fun W => ⟨local_degree_pos W, finite_place_algebra_map_eq_pow W⟩, fun w => ?_⟩,
       fun f => ?_⟩
   · classical
     refine ⟨(finite_places_above (L := L) w).toFinset, fun W => Set.Finite.mem_toFinset _, ?_⟩
-    rw [sum_local_degree_eq_finrank, hFinrank2]
+    rw [sum_local_degree_eq_finrank, hFinrankMul]
   · change (finrank ℚ K : ℝ) * ∑ W : InfinitePlace L,
         (W.mult : ℝ) * f (W.comap (algebraMap K L)) = _
-    rw [weighted_sum_comap_eq_finrank_mul, ← mul_assoc, ← Nat.cast_mul, hFinrank2]
+    rw [weighted_sum_comap_eq_finrank_mul, ← mul_assoc, ← Nat.cast_mul, hFinrankMul]
 
 end ArithmeticCore.UniformExplicitBoundsForm
 

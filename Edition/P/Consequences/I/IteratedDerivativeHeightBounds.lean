@@ -72,7 +72,8 @@ theorem iterate_derivation_eq_eval (hD : D t = 1) {B R : F[X]} {E A : F[X][X]} {
     simp only [eval₂_sub, eval₂_add, eval₂_mul, eval₂_C, eval₂_natCast, eval₂_one, AlgHom.toRingHom_eq_coe,
       RingHom.coe_coe] at h2 ih hR ⊢
     simp only [map_mul, map_pow] at h2 ih h4 ⊢
-    linear_combination (aeval t B * aeval t R) * h2 + (aeval t B * eval₂ ((aeval t : F[X] →ₐ[F] K) : F[X] →+* K) y (derivative (iteratedDerivativeNumerator B R E A m))) * hR -
+    linear_combination (aeval t B * aeval t R) * h2 + (aeval t B * eval₂ ((aeval t : F[X] →ₐ[F] K) :
+        F[X] →+* K) y (derivative (iteratedDerivativeNumerator B R E A m))) * hR -
       (D^[m] f) * h4 - (((m : K) + 1) * (aeval t (derivative B) * aeval t R) + m * (aeval t B * aeval t (derivative R))) * ih
 end Specialization2
 
@@ -100,7 +101,8 @@ theorem derivativeStep_degree_size {B R : F[X]} {E A : F[X][X]} {s d N m : ℕ} 
   refine ⟨?_, ?_⟩
   · unfold derivativeStep
     refine degreeLe_sub (degreeLe_add (degreeLe_mul (degreeLe_innerDerivative dA) (degreeLe_mul hMAux minScale))
-      (degreeLe_mul (degreeLe_derivative dA) (degreeLe_mul standardPencil hMAux))) (degreeLe_of_le7 (degreeLe_mul dA hNoPrimeFactor) (by omega))
+      (degreeLe_mul (degreeLe_derivative dA) (degreeLe_mul standardPencil hMAux))) (degreeLe_of_le7
+          (degreeLe_mul dA hNoPrimeFactor) (by omega))
   · have t1 := (hA.coeffDerivative4 dA).mul (hB.mul hR hMAux minScale) (degreeLe_innerDerivative dA) (degreeLe_mul hMAux minScale)
     have t2 := (hA.derivative2 dA).mul (hE.mul hB standardPencil hMAux) (degreeLe_derivative dA) (degreeLe_mul standardPencil hMAux)
     have hM : CoeffIntCombination (fun p : κ × κ => z p.1 * z p.2) ((2 * m + 1) * L ^ 3)
@@ -139,7 +141,8 @@ theorem denominator_step_degree_size {ι κ : Type} [Fintype ι] [Fintype κ] {B
   have e : C (B ^ (m + 1 + 1) * R ^ (m + 1)) = C (B ^ (m + 1) * R ^ m) * (C B * C R) := by
     rw [← map_mul, ← map_mul]; ring_nf
   rw [e]
-  refine ⟨degreeLe_mul totalCost (degreeLe_mul hMAux minScale), (hQ.mul (hB.mul hR hMAux minScale) totalCost (degreeLe_mul hMAux minScale)).mono ?_⟩
+  refine ⟨degreeLe_mul totalCost (degreeLe_mul hMAux minScale), (hQ.mul (hB.mul hR hMAux minScale) totalCost
+      (degreeLe_mul hMAux minScale)).mono ?_⟩
   set L := d + (s + s) + 1 with hL
   have hLBound2 : 1 ≤ L := by omega
   calc L * (L * (N * ((s + s + 1) * ((s + s + 1) * (1 * 1))))) ≤ L * (L * (N * (L * (L * (1 * 1))))) := by
@@ -150,17 +153,20 @@ theorem denominator_step_degree_size {ι κ : Type} [Fintype ι] [Fintype κ] {B
 
 theorem iterated_derivative_num_denom_bounds {ι₀ κ : Type} [Fintype ι₀] [Fintype κ] {B R : F[X]} {E A : F[X][X]} {g s : ℕ}
     {x₀ : ι₀ → F} {z : κ → F} (hB : CoeffIntCombination z 1 (C B)) (hR : CoeffIntCombination z 1 (C R)) (hE : CoeffIntCombination z 1 E)
-    (hMAux : DegreeLe2 (C B) s) (minScale : DegreeLe2 (C R) s) (standardPencil : DegreeLe2 E s) (hA : CoeffIntCombination x₀ 1 A) (dA : DegreeLe2 A g)
+    (hMAux : DegreeLe2 (C B) s) (minScale : DegreeLe2 (C R) s) (standardPencil : DegreeLe2 E s) (hA :
+        CoeffIntCombination x₀ 1 A) (dA : DegreeLe2 A g)
     (hB₀ : CoeffIntCombination x₀ 1 (C B)) (hDegB : DegreeLe2 (C B) g) (hx₀ : ∃ k, x₀ k = 1) (hz : ∃ k, z k = 1) (m : ℕ) :
     ∃ (ι : Type) (_ : Fintype ι) (x : ι → F),
       Fintype.card ι = Fintype.card ι₀ * (Fintype.card κ * Fintype.card κ) ^ m ∧
       logHeight x = logHeight x₀ + m * (2 * logHeight z) ∧ (∃ k, x k = 1) ∧
-      DegreeLe2 (iteratedDerivativeNumerator B R E A m) (g + m * (s + s)) ∧ CoeffIntCombination x (derivativeSizeBound2 g s m) (iteratedDerivativeNumerator B R E A m) ∧
+      DegreeLe2 (iteratedDerivativeNumerator B R E A m) (g + m * (s + s)) ∧
+          CoeffIntCombination x (derivativeSizeBound2 g s m) (iteratedDerivativeNumerator B R E A m) ∧
       DegreeLe2 (C (B ^ (m + 1) * R ^ m)) (g + m * (s + s)) ∧
       CoeffIntCombination x (derivativeSizeBound2 g s m) (C (B ^ (m + 1) * R ^ m)) := by
   induction m with
   | zero => exact ⟨ι₀, inferInstance, x₀, by simp, by simp, hx₀, by simpa [iteratedDerivativeNumerator] using dA,
-      by simpa [iteratedDerivativeNumerator, derivativeSizeBound2] using hA, by simpa using hDegB, by simpa [derivativeSizeBound2] using hB₀⟩
+      by simpa [iteratedDerivativeNumerator, derivativeSizeBound2] using hA, by simpa using hDegB, by simpa
+          [derivativeSizeBound2] using hB₀⟩
   | succ m ih =>
     obtain ⟨ι, _, x, hcard, hh, ⟨k, hk⟩, hConv4, hBetaPos2, totalCost, hQ⟩ := ih
     obtain ⟨hCompat9, hkz⟩ := hz
@@ -175,7 +181,8 @@ theorem iterated_derivative_num_denom_bounds {ι₀ κ : Type} [Fintype ι₀] [
         have := congrFun h (hCompat9, hCompat9); simp [hkz] at this
       rw [logHeight_fun_mul_eq hx0 hw0, logHeight_fun_mul_eq hZero hZero, hh]; push_cast; ring
     · rw [show g + (m + 1) * (s + s) = g + m * (s + s) + (s + s) by ring]; exact st.1
-    · simpa [iteratedDerivativeNumerator, derivativeSizeBound2, show g + m * (s + s) + (s + s) + 1 = g + m * (s + s) + (s + s) + 1 from rfl,
+    · simpa [iteratedDerivativeNumerator, derivativeSizeBound2, show g + m * (s + s) + (s + s) + 1 =
+        g + m * (s + s) + (s + s) + 1 from rfl,
         mul_assoc] using st.2
     · rw [show g + (m + 1) * (s + s) = g + m * (s + s) + (s + s) by ring]; exact sq.1
     · simpa [derivativeSizeBound2, mul_assoc] using sq.2
@@ -224,9 +231,12 @@ private lemma linear_le_sizeConst_mul_succ (g c m : ℕ) : g + m * ((g + c) + (g
   have h : g + c + 1 ≤ (g + c + 1) ^ 5 := Nat.le_self_pow (by norm_num) _
   nlinarith [Nat.mul_le_mul_right (m + 1) h]
 
-private lemma sum_errors_le_poly_bound {boundedWeightRepresentation H L m c1 c2 finiteness_branch_of_auxiliary_results : ℝ} (hS1 : 1 ≤ boundedWeightRepresentation) (hH : 0 ≤ H) (hLBound : 0 ≤ L) (hm0 : 0 ≤ m)
-    (h1 : c1 ≤ 3 * boundedWeightRepresentation ^ 2 + m * (16 * boundedWeightRepresentation ^ 4)) (h2 : c2 ≤ m * (3 + 6 * L + 15 * boundedWeightRepresentation))
-    (h3 : finiteness_branch_of_auxiliary_results ≤ 2 * boundedWeightRepresentation ^ 2 * H + m * (6 * boundedWeightRepresentation ^ 3 * (1 + H))) :
+private lemma sum_errors_le_poly_bound {boundedWeightRepresentation H L m c1 c2 finiteness_branch_of_auxiliary_results :
+    ℝ} (hS1 : 1 ≤ boundedWeightRepresentation) (hH : 0 ≤ H) (hLBound : 0 ≤ L) (hm0 : 0 ≤ m)
+    (h1 : c1 ≤ 3 * boundedWeightRepresentation ^ 2 + m * (16 * boundedWeightRepresentation ^ 4)) (h2 :
+        c2 ≤ m * (3 + 6 * L + 15 * boundedWeightRepresentation))
+    (h3 : finiteness_branch_of_auxiliary_results ≤ 2 * boundedWeightRepresentation ^ 2 * H + m * (6 *
+        boundedWeightRepresentation ^ 3 * (1 + H))) :
     c1 + c2 + finiteness_branch_of_auxiliary_results ≤ 100 * boundedWeightRepresentation ^ 5 * (m + 1) * (1 + H + L) := by
   have p2 : boundedWeightRepresentation ^ 2 ≤ boundedWeightRepresentation ^ 5 := pow_le_pow_right₀ hS1 (by norm_num)
   have hStep16 : boundedWeightRepresentation ^ 3 ≤ boundedWeightRepresentation ^ 5 := pow_le_pow_right₀ hS1 (by norm_num)
@@ -239,7 +249,8 @@ private lemma sum_errors_le_poly_bound {boundedWeightRepresentation H L m c1 c2 
   have fourCoordinateTensor : m * 1 ≤ m * boundedWeightRepresentation ^ 5 := mul_le_mul_of_nonneg_left p0 hm0
   have hWidthLe : (m * L) * 1 ≤ (m * L) * boundedWeightRepresentation ^ 5 := mul_le_mul_of_nonneg_left p0 (mul_nonneg hm0 hLBound)
   have hDepthLe : boundedWeightRepresentation ^ 2 * H ≤ boundedWeightRepresentation ^ 5 * H := mul_le_mul_of_nonneg_right p2 hH
-  have hMulBound2 : (m * H) * boundedWeightRepresentation ^ 3 ≤ (m * H) * boundedWeightRepresentation ^ 5 := mul_le_mul_of_nonneg_left hStep16 (mul_nonneg hm0 hH)
+  have hMulBound2 : (m * H) * boundedWeightRepresentation ^ 3 ≤ (m * H) * boundedWeightRepresentation ^ 5 :=
+      mul_le_mul_of_nonneg_left hStep16 (mul_nonneg hm0 hH)
   have r1 : 0 ≤ boundedWeightRepresentation ^ 5 * L := by positivity
   have r2 : 0 ≤ m * H * boundedWeightRepresentation ^ 5 := by positivity
   have hImageEq2 : 0 ≤ boundedWeightRepresentation ^ 5 * H := by positivity
@@ -270,7 +281,8 @@ theorem degreeCompatible_iterate_derivation {F K : Type} [Field F] [NumberField 
   have hR := coeffIntCombination_self ![E, C B, C R] hZAux2 2
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
     Matrix.tail_cons] at hA hB₀ hE hB hR
-  obtain ⟨ι, _, x, hcard, hh, ⟨k, hk⟩, hConv4, hBetaPos2, totalCost, hQ⟩ := iterated_derivative_num_denom_bounds hB hR hE (hZAux2 1) (hZAux2 2) (hZAux2 0) hA dA
+  obtain ⟨ι, _, x, hcard, hh, ⟨k, hk⟩, hConv4, hBetaPos2, totalCost, hQ⟩ :=
+      iterated_derivative_num_denom_bounds hB hR hE (hZAux2 1) (hZAux2 2) (hZAux2 0) hA dA
     hB₀ hDegCB ⟨none, rfl⟩ ⟨none, rfl⟩ m
   have hF : (0 : ℝ) < finrank ℚ F := by exact_mod_cast finrank_pos
   set boundedWeightRepresentation : ℝ := (s : ℝ) + 1 with hSAux4
@@ -323,7 +335,8 @@ theorem degreeCompatible_iterate_derivation {F K : Type} [Field F] [NumberField 
     fin_cases k
     · exact hAH i j
     · exact ht_coeff_C_le B hH hB8 i j
-  have hc3 : Height.logHeight x / finrank ℚ F ≤ 2 * boundedWeightRepresentation ^ 2 * H + m * (6 * boundedWeightRepresentation ^ 3 * (1 + H)) := by
+  have hc3 : Height.logHeight x / finrank ℚ F ≤ 2 * boundedWeightRepresentation ^ 2 * H + m * (6 *
+      boundedWeightRepresentation ^ 3 * (1 + H)) := by
     have a1 := logHeight_coefficientVector_le ![A, C B] g hx0
     have a2 := logHeight_coefficientVector_le ![E, C B, C R] s hData4
     rw [hh, add_div, mul_div_assoc, mul_div_assoc]
@@ -331,9 +344,11 @@ theorem degreeCompatible_iterate_derivation {F K : Type} [Field F] [NumberField 
     have b1 : 2 * ((g : ℝ) + 1) ^ 2 * H ≤ 2 * boundedWeightRepresentation ^ 2 * H := by gcongr
     have b2 : 2 * (3 * ((s : ℝ) + 1) ^ 2 * ((c + 1) * (1 + H))) ≤ 6 * boundedWeightRepresentation ^ 3 * (1 + H) := by
       rw [← hSAux4]
-      have : boundedWeightRepresentation ^ 2 * ((c + 1) * (1 + H)) ≤ boundedWeightRepresentation ^ 2 * (boundedWeightRepresentation * (1 + H)) := by gcongr
+      have : boundedWeightRepresentation ^ 2 * ((c + 1) * (1 + H)) ≤ boundedWeightRepresentation ^ 2 *
+          (boundedWeightRepresentation * (1 + H)) := by gcongr
       nlinarith
-    have first_index_card_le_two_pow_T : 2 * (Height.logHeight (coefficientVector2 ![E, C B, C R] s) / finrank ℚ F) ≤ 6 * boundedWeightRepresentation ^ 3 * (1 + H) := by linarith
+    have first_index_card_le_two_pow_T : 2 * (Height.logHeight (coefficientVector2 ![E, C B,
+        C R] s) / finrank ℚ F) ≤ 6 * boundedWeightRepresentation ^ 3 * (1 + H) := by linarith
     have first_construction_cost_le_size := mul_le_mul_of_nonneg_left first_index_card_le_two_pow_T hm0
     linarith
   have hbound : ∀ u, BoundedIntCombination x (derivativeSizeBound2 g s m) u →

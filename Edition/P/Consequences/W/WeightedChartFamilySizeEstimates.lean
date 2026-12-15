@@ -99,11 +99,11 @@ private theorem alg_of_size_derivation (hG : Good G) (hL : Size2.BoxEstimates G)
     (hD : ∀ a, D (X.v a) = 0 ∨ D (X.v a) = 1) {k : ℕ} (hk : 1 ≤ k) {x : K}
     (hx : AlgOfSize2 (G^[k] g) X.v x) : AlgOfSize2 (G^[k + 1] g) X.v (D x) := by
   have hg : g ≤ G^[k] g := hG.le_growth_iterate k g
-  have hFrameCond : (independentParameters hX).StructuralData (G^[k] g) fun a => D ((independentParameters hX).y a) :=
+  have hGraded14 : (independentParameters hX).StructuralData (G^[k] g) fun a => D ((independentParameters hX).y a) :=
     ⟨(card_independent_indices_le hX).trans hg, (card_independent_indices_le hX).trans hg,
       fun a => alg_of_size_iterate_mono hG hk (alg_of_size_zero_or_one hL hX (hD a))⟩
   rw [Function.iterate_succ_apply']
-  exact hL.2.2.2.2.2.2.2.1 (independentParameters hX) _ D x hFrameCond hx
+  exact hL.2.2.2.2.2.2.2.1 (independentParameters hX) _ D x hGraded14 hx
 
 private theorem derivation_coord_zero_or_one (hX : X.satisfiesStageHypotheses g) (t : X.T) (a : X.U ⊕ X.T) : X.D t (X.v a) = 0 ∨ X.D t (X.v a) = 1 := by
   rcases a with j | t'
@@ -112,12 +112,12 @@ private theorem derivation_coord_zero_or_one (hX : X.satisfiesStageHypotheses g)
     rw [(hX.dual t).2 t']
     split_ifs <;> simp
 
-private theorem basis_coord_zero_or_one (hX : X.satisfiesStageHypotheses g) {shiftDerivation : Basis (X.U ⊕ X.T) K (Derivation ℚ K K)} (hDerivative : X.IsAdaptedDerivationBasis shiftDerivation)
+private theorem basis_coord_zero_or_one (hX : X.satisfiesStageHypotheses g) {shiftDerivation : Basis (X.U ⊕ X.T) K (Derivation ℚ K K)} (hSelection6 : X.IsAdaptedDerivationBasis shiftDerivation)
     (a c : X.U ⊕ X.T) : shiftDerivation a (X.v c) = 0 ∨ shiftDerivation a (X.v c) = 1 := by
   rcases a with j | t
-  · rw [hDerivative.1 j c]
+  · rw [hSelection6.1 j c]
     split_ifs <;> simp
-  · rw [hDerivative.2 t]
+  · rw [hSelection6.2 t]
     exact derivation_coord_zero_or_one hX t c
 
 private theorem alg_of_size_ratio (hG : Good G) (hL : Size2.BoxEstimates G) (hX : X.satisfiesStageHypotheses g) (b l : Fin (r + 1)) :
@@ -144,13 +144,13 @@ private theorem alg_of_size_chart_tuple (hG : Good G) (hL : Size2.BoxEstimates G
   · exact alg_of_size_shifted_ratio hG hL hX b ε _
 
 private theorem alg_of_size_log_jacobian (hG : Good G) (hL : Size2.BoxEstimates G) (hX : X.satisfiesStageHypotheses g)
-    {shiftDerivation : Basis (X.U ⊕ X.T) K (Derivation ℚ K K)} (hDerivative : X.IsAdaptedDerivationBasis shiftDerivation) {inst : DecidableEq (X.U ⊕ X.T)}
+    {shiftDerivation : Basis (X.U ⊕ X.T) K (Derivation ℚ K K)} (hSelection6 : X.IsAdaptedDerivationBasis shiftDerivation) {inst : DecidableEq (X.U ⊕ X.T)}
     (b : Fin (r + 1)) (ε : Fin (r + 1) → Bool) (φ : X.T → Fin (r + 1)) :
     AlgOfSize2 (G^[6] g) X.v (ArithmeticCore.V.logJacobianDet (fun a => shiftDerivation a) (X.eventual_base_mem b ε φ)) := by
   have hEntryBound : ∀ a i, AlgOfSize2 (G^[5] g) X.v (shiftDerivation a (X.eventual_base_mem b ε φ i) / X.eventual_base_mem b ε φ i) := by
     intro a i
     have hu := alg_of_size_chart_tuple hG hL hX b ε φ i
-    have hd := alg_of_size_derivation hG hL hX (shiftDerivation a) (basis_coord_zero_or_one hX hDerivative a) (show 1 ≤ 3 by norm_num) hu
+    have hd := alg_of_size_derivation hG hL hX (shiftDerivation a) (basis_coord_zero_or_one hX hSelection6 a) (show 1 ≤ 3 by norm_num) hu
     have hi := (alg_of_size_add_mul_inv hL hX hu hu).2.2
     rw [div_eq_mul_inv]
     exact (alg_of_size_add_mul_inv hL hX hd hi).2.1
@@ -199,17 +199,17 @@ private theorem quot_of_size_of_alg_of_size (hG : Good G) (hL : Size2.BoxEstimat
     (hx : AlgOfSize2 (G^[k] g) X.v x) : QuotOfSize2 (G^[k + 1] g) X.pairCoords x := by
   have hlt : g < G^[1] g := hG.lowerTail g
   have hLeEstimate : G^[1] g ≤ G^[k] g := hG.iterate_growth_le_tower hk le_rfl
-  have hFrameCond : (independentParameters hX).StructuralData (G^[k] g) X.pairCoords :=
+  have hGraded14 : (independentParameters hX).StructuralData (G^[k] g) X.pairCoords :=
     ⟨(card_independent_indices_le hX).trans (hG.le_growth_iterate k g), by have := card_ambient_indices_le hX; simp only [Fintype.card_fin]; omega,
       fun b => alg_of_size_iterate_mono hG hk (alg_of_size_restricted_coord hG hL hX b)⟩
   have htop : IntermediateField.adjoin ℚ (Set.range X.pairCoords) = ⊤ :=
-    (CoordinateHeightReduction.adjoin_padded_coordinates_eq_gen X.W).trans hX.gen_congr
+    (CoordinateHeightReduction.adjoin_padded_coordinates_eq_gen X.W).trans hX.genTop
   have hmem : x ∈ gen X.pairCoords := by
     show x ∈ IntermediateField.adjoin ℚ (Set.range X.pairCoords)
     rw [htop]
     exact IntermediateField.mem_top
   rw [Function.iterate_succ_apply']
-  exact hL.2.2.2.2.1 (independentParameters hX) _ _ X.pairCoords x hFrameCond hx hmem
+  exact hL.2.2.2.2.1 (independentParameters hX) _ _ X.pairCoords x hGraded14 hx hmem
 
 private theorem coords_index_eq_v (hX : X.satisfiesStageHypotheses g) (a : X.U ⊕ X.T) : X.pairCoords (X.index a) = X.v a := by
   have h0 : X.v a ≠ 0 := hX.indep.ne_zero a
@@ -264,8 +264,8 @@ private theorem card_four_images_union_singleton_le {α ι₁ ι₂ ι₃ ι₄ 
 end Helpers
 
 variable {G : ℕ → ℕ} (hG : Good G) (hL : Size2.BoxEstimates G) (hX : X.satisfiesStageHypotheses g)
-  {shiftDerivation : Basis (X.U ⊕ X.T) K (Derivation ℚ K K)} (hDerivative : X.IsAdaptedDerivationBasis shiftDerivation)
-include hG hL hX hDerivative
+  {shiftDerivation : Basis (X.U ⊕ X.T) K (Derivation ℚ K K)} (hSelection6 : X.IsAdaptedDerivationBasis shiftDerivation)
+include hG hL hX hSelection6
 
 theorem evaluation_set_few_optimal : Field.IsAdmissible8 (stageSizeBound G g) X.v (X.exceptionalValues shiftDerivation) := by
   have hForty : ∀ {k}, k ≤ 40 → G^[k] g ≤ stageSizeBound G g := fun hk => hG.iterate_growth_le_tower hk le_rfl
@@ -288,7 +288,7 @@ theorem evaluation_set_few_optimal : Field.IsAdmissible8 (stageSizeBound G g) X.
     · exact alg_of_size_ambient_coord hG hX 6 i
     · exact alg_of_size_iterate_mono hG (show 1 ≤ 6 by norm_num)
         (alg_of_size_add_mul_inv hL hX (alg_of_size_ambient_coord hG hX 0 i) (alg_of_size_ambient_coord hG hX 0 i)).2.2
-    · exact alg_of_size_log_jacobian hG hL hX hDerivative _ _ _
+    · exact alg_of_size_log_jacobian hG hL hX hSelection6 _ _ _
     · exact alg_of_size_iterate_mono hG (show 4 ≤ 6 by norm_num) (alg_of_size_minor hG hL hX s)
     · exact alg_of_size_iterate_mono hG (show 5 ≤ 6 by norm_num)
         (alg_of_size_add_mul_inv hL hX (alg_of_size_minor hG hL hX none) (alg_of_size_minor hG hL hX none)).2.2

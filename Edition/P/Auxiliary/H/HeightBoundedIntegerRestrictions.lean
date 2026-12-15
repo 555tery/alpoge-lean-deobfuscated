@@ -87,7 +87,8 @@ protected theorem HeightRestricts.bigTensor {ι : Type} [Fintype ι] [DecidableE
     simp [bigTensor, prod_mul_distrib]
 
 protected theorem HeightRestricts.scale2 (h : HeightRestricts H S T) (n : ℕ) : HeightRestricts (H ^ n) (scale2 n S) (scale2 n T) := by
-  simpa [tensorPow_eq_bigTensor] using HeightRestricts.bigTensor (ι := Fin n) (X := fun _ => X) (Y := fun _ => Y) (H := fun _ => H) fun _ => h
+  simpa [tensorPow_eq_bigTensor] using HeightRestricts.bigTensor (ι := Fin n) (X := fun _ => X) (Y := fun _ =>
+      Y) (H := fun _ => H) fun _ => h
 
 theorem HeightRestricts.power_le_power [Nonempty V] (hT : Integral T) (h0 : T ≠ 0) (hH : ∀ y, |(T y : ℝ)| ≤ H) {m n : ℕ}
     (h : m ≤ n) : HeightRestricts (H ^ (n - m)) (scale2 m T) (scale2 n T) := by

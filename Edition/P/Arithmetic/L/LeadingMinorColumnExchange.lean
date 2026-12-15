@@ -66,7 +66,7 @@ theorem leading_minor_pivot_bounds : LeadingMinorPivotBounds := by
   obtain ⟨τ, hτ⟩ := Finite.exists_max fun τ : Fin n ≃ ι => toLex fun i : Fin n => w (lead M τ i.succ)
   have congr : ∀ (τ τ' : Fin n → ι) (i : Fin (n + 1)), (∀ a : Fin n, (a : ℕ) < i → τ a = τ' a) → lead M τ i = lead M τ' i :=
     fun τ τ' i h => congrArg (fun f => (M.submatrix f _).det) (funext fun a => h _ a.2)
-  have hEventuallyGe : ∀ i a : Fin n, i ≤ a → w (exists_eval_det_ne_zero_of_indep M τ i (τ a)) ≤ w (lead M τ i.succ) := fun i a hia => by
+  have hLead : ∀ i a : Fin n, i ≤ a → w (exists_eval_det_ne_zero_of_indep M τ i (τ a)) ≤ w (lead M τ i.succ) := fun i a hia => by
     have low : ∀ b < i, ((Equiv.swap i a).trans τ) b = τ b := fun b hb => by
       rw [Equiv.trans_apply, Equiv.swap_apply_of_ne_of_ne hb.ne (hb.trans_le hia).ne]
     refine not_lt.1 fun hlt => (hτ ((Equiv.swap i a).trans τ)).not_gt ⟨i, fun j hj => congrArg w
@@ -83,7 +83,7 @@ theorem leading_minor_pivot_bounds : LeadingMinorPivotBounds := by
       rcases lt_or_ge a i with ha | ha
       · rw [bordered_minor_eq_lead_mul_sum M τ i h₁ h₂ h₃, h₃ a ha, mul_zero, map_zero]
         exact w.nonneg _
-      · exact hEventuallyGe i a ha
+      · exact hLead i a ha
     refine ⟨fun e => one_ne_zero (h₁.symm.trans (congrFun (eq_zero_of_mulVec_eq_zero h₀ (v := c) (funext fun a => ?_)) i)), le⟩
     have := le (τ₀ a)
     rw [e, map_zero, bordered_minor_eq_lead_mul_sum M τ i h₁ h₂ h₃] at this
@@ -132,13 +132,13 @@ theorem translation_bound_of_small_aux_polynomial : TranslationBoundOfSmallAuxPo
   classical
   rintro s e m J t hBound ⟨H, H0, hd, hc, hHAux⟩
   have hQuotientNonneg : 0 ≤ J / ((m * (e + 1) ^ s : ℕ) + 1) := by positivity
-  obtain ⟨N, x, hPos13, hx, -, hl, -⟩ := UniformSelection.HasSmallRelation3.common_denominator_bound2 H.support (fun a => H.coeff a) _
+  obtain ⟨N, x, hx2, hx, -, hl, -⟩ := UniformSelection.HasSmallRelation3.common_denominator_bound2 H.support (fun a => H.coeff a) _
     (fun a => by simpa [StatementData.ht] using hc a) hQuotientNonneg
   let P : MvPolynomial (Fin s) ℤ := ∑ a : H.support, monomial a.1 (x a)
   have hP : P.map (Int.castRingHom ℚ) = C (N : ℚ) * H := by
     conv_rhs => rw [H.as_sum, Finset.mul_sum, ← Finset.sum_coe_sort]
     simp only [P, map_sum, map_monomial, C_mul_monomial, eq_intCast, hx]
-  have hCastNNeZero : (N : ℚ) ≠ 0 := Int.cast_ne_zero.2 hPos13.ne'
+  have hCastNNeZero : (N : ℚ) ≠ 0 := Int.cast_ne_zero.2 hx2.ne'
   have co : ∀ a, (P.coeff a : ℚ) = N * H.coeff a := fun a => by rw [← coeff_C_mul, ← hP, coeff_map, eq_intCast]
   have supp : P.support = H.support := by
     ext a
@@ -148,7 +148,7 @@ theorem translation_bound_of_small_aux_polynomial : TranslationBoundOfSmallAuxPo
   · by_cases ha : a ∈ H.support
     · have card : (Fintype.card H.support : ℝ) ≤ ((e + 1) ^ s : ℕ) := by
         rw [Fintype.card_coe, ← supp]
-        exact Nat.cast_le.2 (UniformSelection.HeightDescent.HeightBoundAssembly2.support_card_le_of_total_degree_le9 hTotalDegreeLe)
+        exact Nat.cast_le.2 (UniformSelection.PolyNorms.HeightBoundAssembly2.support_card_le_of_total_degree_le9 hTotalDegreeLe)
       rw [show P.coeff a = x ⟨a, ha⟩ from Int.cast_injective ((co a).trans (hx ⟨a, ha⟩).symm)]
       refine (mul_le_mul_of_nonneg_left ((hl _).trans (mul_le_mul_of_nonneg_right card hQuotientNonneg)) m.cast_nonneg).trans ?_
       rw [← mul_assoc, ← Nat.cast_mul, ← mul_div_assoc, div_le_iff₀ (by positivity)]

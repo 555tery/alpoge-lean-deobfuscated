@@ -27,14 +27,16 @@ def pairVertexFactor (S : ReducedFourVertexData D i p x' w s) (c : Fin (x' + 1))
   ∑ t, S.P c (cond b 1 0) (fun k => z (none, k)) (fun q => y (false, q)) (fun q => z (some (false, q.1), q.2)) t *
     S.P c (cond b 2 3) (fun k => z (none, k)) (fun q => y (true, q)) (fun q => z (some (true, q.1), q.2)) t
 
-def pairAuxFactor (S : ReducedFourVertexData D i p x' w s) (h b : Bool) (z : (Bool × Fin x') × Fin w → F) (y : Bool × BlockCoordinate x' w → F) : LaurentPoly :=
+def pairAuxFactor (S : ReducedFourVertexData D i p x' w s) (h b : Bool) (z : (Bool × Fin x') × Fin w →
+    F) (y : Bool × BlockCoordinate x' w → F) : LaurentPoly :=
   cond b (indicator2 (z = fun q => y (q.1.1, q.1.2, q.2))) (S.G h ![fun q => y (false, q), fun q => z ((false, q.1), q.2),
     fun q => z ((true, q.1), q.2), fun q => y (true, q)])
 
 variable (S : ReducedFourVertexData D i p x' w s)
 
 lemma pair_vertex_factor_bound [Nonempty ι] (hs : w ≤ s) (c : Fin (x' + 1)) (b : Bool)
-    {z : (ι → F) → Option (Bool × Fin c) × Fin w → F} {y : (ι → F) → Bool × BlockCoordinate x' w → F} (hz : ∀ k, DependsOnOneCoord (z · k))
+    {z : (ι → F) → Option (Bool × Fin c) × Fin w → F} {y : (ι → F) → Bool × BlockCoordinate x' w → F} (hz : ∀ k,
+        DependsOnOneCoord (z · k))
     (hy : ∀ k, DependsOnOneCoord (y · k)) : BoundedRepresentation D i ((2 * x' + 3) * s) fun u => pairVertexFactor S c b (z u) (y u) := by
   have k : ∀ (v : Fin 4) (e : Bool), BoundedRepresentation D i s fun u : ι ⊕ BlockCoordinate (x' + 1 - c) w → F =>
       S.P c v (fun k => z (fun j => u (.inl j)) (none, k)) (fun q => y (fun j => u (.inl j)) (e, q))
@@ -85,7 +87,8 @@ lemma sum_swap_pairs {A B : Type} [Fintype A] [Fintype B] (H : A → A → B →
   exact Fintype.sum_equiv ⟨fun u => (u.2.2.1, u.2.2.2, u.1, u.2.1), fun u => (u.2.2.1, u.2.2.2, u.1, u.2.1),
     fun _ => rfl, fun _ => rfl⟩ _ _ fun _ => rfl
 
-lemma cut_weight_hat_pair_inputs (P : SplitVertexFamily x' w) (c : Fin (x' + 1)) : CutOutInWeight2 (fun q : Bool × Bool × BlockCoordinate x' w => q.2.1)
+lemma cut_weight_hat_pair_inputs (P : SplitVertexFamily x' w) (c : Fin (x' + 1)) : CutOutInWeight2 (fun q :
+    Bool × Bool × BlockCoordinate x' w => q.2.1)
     (w + 2 * ((x' + 1 - c) * w)) fun y => hat P c (cyclicPairInputs y) := by
   refine ((cut_weight_sum_assignments fun θ => cut_weight_sum_assignments fun t₀ => cut_weight_sum_assignments fun t₁ =>
     (cut_weight_two_inputs_one_side (fun q => (false, false, q)) (fun q => (true, false, q)) false (fun _ => rfl) (fun _ => rfl)
@@ -97,7 +100,8 @@ lemma cut_weight_hat_pair_inputs (P : SplitVertexFamily x' w) (c : Fin (x' + 1))
     simp only [Fintype.sum_mul_sum, mul_assoc]
     rfl
 
-lemma cut_weight_cyclic_pair_inputs (G : (Fin 4 → BlockCoordinate x' w → F) → LaurentPoly) : CutOutInWeight2 (fun q : Bool × Bool × BlockCoordinate x' w => q.2.1) (2 * (x' * w))
+lemma cut_weight_cyclic_pair_inputs (G : (Fin 4 → BlockCoordinate x' w → F) → LaurentPoly) : CutOutInWeight2 (fun q :
+    Bool × Bool × BlockCoordinate x' w => q.2.1) (2 * (x' * w))
     fun y => G (cyclicPairInputs y) :=
   (cut_weight_substitute_one_side (fun q : Bool × BlockCoordinate x' w => (q.1, false, q.2)) false (fun _ => rfl) fun u =>
     cut_weight_two_inputs_one_side (fun q => (true, true, q)) (fun q => (false, true, q)) true (fun _ => rfl) (fun _ => rfl)
@@ -121,17 +125,22 @@ lemma pair_selector_injective : (pairSelector e e').Injective := by
 def pairFactor (b : Bool) (a : Bool ⊕ Fin (2 * x + 1) → F) (θ : (Bool ⊕ Fin (2 * x + 1)) × Fin w → F)
     (y : Bool × BlockCoordinate x' w → F) : LaurentPoly :=
   indicator2 (SupportedOnSelector a θ) * representativeOrZero (pairSelector e e') a
-    (Sum.elim (fun c => pairVertexFactor S c b (restrictSelectorSlots (e c) θ) y) fun h => pairAuxFactor S h b (restrictSelectorSlots e' θ) y)
+    (Sum.elim (fun c => pairVertexFactor S c b (restrictSelectorSlots (e c) θ) y) fun h =>
+        pairAuxFactor S h b (restrictSelectorSlots e' θ) y)
 
 lemma sum_pair_factors_eq_branch (m) (y : Bool × Bool × BlockCoordinate x' w → F) :
     ∑ θ, ∏ b, pairFactor S e e' b (pairSelector e e' m) θ (fun q => y (b, q)) =
       m.elim (hat S.P · (cyclicPairInputs y)) (S.G · (cyclicPairInputs y)) := by
-  simp only [pairFactor, representative_or_zero_at_mask (pair_selector_injective e e'), prod_mul_distrib, prod_boolIndicator, forall_const]
+  simp only [pairFactor, representative_or_zero_at_mask (pair_selector_injective e e'), prod_mul_distrib,
+      prod_boolIndicator, forall_const]
   rcases m with c | h
-  · exact (sum_supported_selector_assignments none (e c).injective fun z => ∏ b, pairVertexFactor S c b z fun q => y (b, q)).trans (sum_pair_vertex_factors_eq_hat ..)
-  · exact (sum_supported_selector_assignments (some h) e'.injective fun z => ∏ b, pairAuxFactor S h b z fun q => y (b, q)).trans (sum_pair_aux_factors_eq_G ..)
+  · exact (sum_supported_selector_assignments none (e c).injective fun z => ∏ b, pairVertexFactor S c b z fun q =>
+      y (b, q)).trans (sum_pair_vertex_factors_eq_hat ..)
+  · exact (sum_supported_selector_assignments (some h) e'.injective fun z => ∏ b, pairAuxFactor S h b z fun q =>
+      y (b, q)).trans (sum_pair_aux_factors_eq_G ..)
 
-lemma pair_factor_ne_zero_conditions {b a θ y} (h : pairFactor S e e' b a θ y ≠ 0) : SupportedOnSelector a θ ∧ ∃ m, a = pairSelector e e' m :=
+lemma pair_factor_ne_zero_conditions {b a θ y} (h : pairFactor S e e' b a θ y ≠ 0) : SupportedOnSelector a θ ∧
+    ∃ m, a = pairSelector e e' m :=
   ⟨of_indicator_ne_zero (left_ne_zero_of_mul h), mem_range_of_representative_ne_zero (right_ne_zero_of_mul h)⟩
 lemma mem_selector_range_of_pair_sum_ne {a} {y : Bool × Bool × BlockCoordinate x' w → F}
     (h : ∑ θ, ∏ b, pairFactor S e e' b a θ (fun q => y (b, q)) ≠ 0) : ∃ m, a = pairSelector e e' m :=
@@ -146,7 +155,8 @@ theorem has_pair_gadget_of_vertex_data (hx : x' ≤ x) (hs : w ≤ s) : HasPairG
   obtain ⟨e'⟩ := Function.Embedding.nonempty_of_card_le (α := Bool × Fin x') (β := Fin (2 * x + 1)) (by simp; omega)
   have hBoundForAllB : ∀ b, BoundedRepresentation D i (1000 * (x + 2) ^ 2 * (s + 1)) fun u : (_ ⊕ _) ⊕ _ → F => pairFactor S e e' b
       (fun j => u (.inl (.inl j))) (fun q => u (.inl (.inr q))) fun q => u (.inr q) := fun b => by
-    refine ((selector_support_indicator_bound (fun _ => .coord3 _) fun _ => .coord3 _).mul (representative_or_zero_bound (s := (2 * x' + 3) * s) (fun _ => .coord3 _)
+    refine ((selector_support_indicator_bound (fun _ => .coord3 _) fun _ =>
+        .coord3 _).mul (representative_or_zero_bound (s := (2 * x' + 3) * s) (fun _ => .coord3 _)
       ?_)).mono ?_ fun _ => rfl
     · rintro (c | h) <;> simp only [Sum.elim_inl, Sum.elim_inr]
       exacts [pair_vertex_factor_bound S hs c b (fun _ => .coord3 _) fun _ => .coord3 _,
@@ -165,7 +175,8 @@ theorem has_pair_gadget_of_vertex_data (hx : x' ≤ x) (hs : w ≤ s) : HasPairG
     · simp [cyclicPairInputs, funext_iff]
     · funext t
       simp only [Sum.elim_inl, Sum.elim_inr]
-      rw [sum_eq_sum_over_masks (pair_selector_injective e e') fun a h => mem_selector_range_of_pair_sum_ne S e e' (right_ne_zero_of_mul h)]
+      rw [sum_eq_sum_over_masks (pair_selector_injective e e') fun a h => mem_selector_range_of_pair_sum_ne S e e'
+          (right_ne_zero_of_mul h)]
       simp only [sum_pair_factors_eq_branch, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr]
       simp only [pairSelector, Sum.elim_inl, Sum.elim_inr, selector_mask_code_iff, sum_selector_indicators_eq_elim]
   · simp only [Sum.elim_inl, Sum.elim_inr]

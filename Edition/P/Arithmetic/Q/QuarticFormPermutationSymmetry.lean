@@ -11,7 +11,8 @@ noncomputable section
 
 namespace ArithmeticCore.PlaneOctic2
 
-open NumberField IsDedekindDomain Height Module ArithmeticCore.DiophantineExamples ArithmeticCore.DiophantineExamples.Field ArithmeticCore.PadicCubicGrowth ArithmeticCore.GaussNorm
+open NumberField IsDedekindDomain Height Module ArithmeticCore.DiophantineExamples
+    ArithmeticCore.DiophantineExamples.Field ArithmeticCore.PadicCubicGrowth ArithmeticCore.GaussNorm
 
 namespace trivial_from_quadric
 
@@ -76,11 +77,16 @@ theorem octic_relations_of_quadrics {K : Type} [Field K] (α A B C E : K) (hα :
     - 10 * P ^ 6 * Q ^ 2 * β + 2 * P ^ 4 * Q ^ 4 * β ^ 2 + 21 * P ^ 4 * Q ^ 4
     - 10 * P ^ 2 * Q ^ 6 * β + Q ^ 8 * β ^ 2 + 2 * Q ^ 8) * hβ
 
-theorem trivial_of_quartic_vanish {K : Type} [Field K] (u : Fin 4 → K) (i0 one_le_I_two alpha_add_three_le_two_pow_I_two one_le_second_constant : Fin 4) (hPair2 : i0 ≠ one_le_I_two)
-    (hNondeg9 : i0 ≠ alpha_add_three_le_two_pow_I_two) (hLt03 : i0 ≠ one_le_second_constant) (h12 : one_le_I_two ≠ alpha_add_three_le_two_pow_I_two) (h13 : one_le_I_two ≠ one_le_second_constant) (h23 : alpha_add_three_le_two_pow_I_two ≠ one_le_second_constant)
-    (hs : u i0 + u one_le_I_two + u alpha_add_three_le_two_pow_I_two + u one_le_second_constant = 0) (hF : F (u i0) (u one_le_I_two) (u alpha_add_three_le_two_pow_I_two) (u one_le_second_constant) = 0) :
+theorem trivial_of_quartic_vanish {K : Type} [Field K] (u : Fin 4 →
+    K) (i0 one_le_I_two alpha_add_three_le_two_pow_I_two one_le_second_constant : Fin 4) (hPair2 : i0 ≠ one_le_I_two)
+    (hNondeg9 : i0 ≠ alpha_add_three_le_two_pow_I_two) (hLt03 : i0 ≠ one_le_second_constant) (h12 :
+        one_le_I_two ≠ alpha_add_three_le_two_pow_I_two) (h13 : one_le_I_two ≠ one_le_second_constant) (h23 :
+        alpha_add_three_le_two_pow_I_two ≠ one_le_second_constant)
+    (hs : u i0 + u one_le_I_two + u alpha_add_three_le_two_pow_I_two + u one_le_second_constant = 0) (hF :
+        F (u i0) (u one_le_I_two) (u alpha_add_three_le_two_pow_I_two) (u one_le_second_constant) = 0) :
     OnPermutedOctic u := by
-  obtain ⟨one_le_I_one, three_le_two_pow_I_one, one_le_Co, K_mul_Co_le_first_aux_constant, first_cubic_bound_le_no, no_dvd_two_pow_l_succ, K_mul_no_le_two_pow_l_succ, first_scaled_no_le_D_one⟩ := quartic_symmetries _ _ _ _ hs hF
+  obtain ⟨one_le_I_one, three_le_two_pow_I_one, one_le_Co, K_mul_Co_le_first_aux_constant, first_cubic_bound_le_no,
+      no_dvd_two_pow_l_succ, K_mul_no_le_two_pow_l_succ, first_scaled_no_le_D_one⟩ := quartic_symmetries _ _ _ _ hs hF
   fin_cases i0 <;> fin_cases one_le_I_two <;> fin_cases alpha_add_three_le_two_pow_I_two <;> fin_cases one_le_second_constant <;>
     simp only [ne_eq, not_true_eq_false] at hPair2 hNondeg9 hLt03 h12 h13 h23 <;>
     first

@@ -24,7 +24,8 @@ private lemma is_frame_mono {n : ℕ} {X : DifferentialField n} {g g' : ℕ} {u 
     X.IsFrame2 g' u :=
   ⟨fun l => algOfSize_mono51 h (hu.1 l), hu.2⟩
 
-private lemma generic_sequence_antitone3 {n : ℕ} {X : DifferentialField n} {E : Type} [Field E] {z : ScaledPoint X.K E} {e e' : ℕ} (h : e ≤ e')
+private lemma generic_sequence_antitone3 {n : ℕ} {X : DifferentialField n} {E : Type} [Field E] {z :
+    ScaledPoint X.K E} {e e' : ℕ} (h : e ≤ e')
     (hz : X.ContainsElementsOfSize z e') : X.ContainsElementsOfSize z e :=
   fun f hf => hz f (algOfSize_mono51 h hf)
 

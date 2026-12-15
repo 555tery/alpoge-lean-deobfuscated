@@ -54,7 +54,7 @@ theorem _root_.ArithmeticCore.canTransfer.eventually_next_budget_bound
   · rw [exponent_sub_one_add_one n j]
     exact_mod_cast h.prime_pow_div_budget_le_inv_fifth _
 theorem _root_.ArithmeticCore.canTransfer.exists_scales_for_nondegenerate_pair (a' : ℕ)
-    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] (hCoeffAux3 : 6 * a' + 9 ≤ ArithmeticCore.canTransfer.logT.al) : ∃ r a : ℕ, r = 2 * a' + 2 ∧ a = 6 * a' + 8 ∧ (∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (p : PowerOfTwoConstraints C₀ s.J) (W : ResidueClosureModel p.1) [W.IsDense]
+    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] (hAlpha8 : 6 * a' + 9 ≤ ArithmeticCore.canTransfer.logT.al) : ∃ r a : ℕ, r = 2 * a' + 2 ∧ a = 6 * a' + 8 ∧ (∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (p : PowerOfTwoConstraints C₀ s.J) (W : ResidueClosureModel p.1) [W.IsDense]
     (T : TowerConstants2 W n s.lam s.etaOfScale) (j : ℕ), j < n → ∀ (yo : (SampleDomain → ZMod (s.budget n C₀ (ex n j + 1))) → W.M.F)
     (X : SampleDomain → ZMod (s.budget n C₀ (ex n j + 1))) (X' : SampleDomain → ZMod (s.budget n C₀ (ex n (j + 1) + 1))),
     TaggedSlotIndex T j (s.invLogPow a * s.lam) yo → TowerShiftBounds T j (s.invLogPow a * s.lam) (2 * s.budget n C₀ (ex n (j + 1) + 1)) yo →
@@ -72,7 +72,7 @@ theorem _root_.ArithmeticCore.canTransfer.exists_scales_for_nondegenerate_pair (
     ArithmeticCore.canTransfer.eventually_log_power_absorption 30 (2 * r + 1) r (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)),
     ArithmeticCore.canTransfer.eventually_log_power_absorption 5 0 a' (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num))]
     with s num eventually_sizeParams_of_large_radius one ⟨pos, anti, _⟩ lin normalize_to_quadric last p W _ T j hj yo X X' hS hP hu v hWitness
-  clear hCoeffAux3
+  clear hAlpha8
   have h := num p
   have hl := h.eventually_lam_pos
   have ht : 0 < s.t := by linarith [h.t_lower_bound]
@@ -96,7 +96,7 @@ theorem _root_.ArithmeticCore.canTransfer.exists_scales_for_nondegenerate_pair (
     exact mul_le_mul_of_nonneg_right (by simpa using last) hl.le
   exact ⟨yh, hM.mono fin, fun E hE => (hd E hE).trans fin⟩
 theorem _root_.ArithmeticCore.canTransfer.exists_projection_approx_next_level (a' : ℕ)
-    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] (hCoeffAux3 : 2 * a' + 3 ≤ ArithmeticCore.canTransfer.logT.al) : ∃ r : ℕ, r = 2 * a' + 2 ∧ (∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (p : PowerOfTwoConstraints C₀ s.J) (W : ResidueClosureModel p.1) [W.IsDense]
+    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] (hAlpha8 : 2 * a' + 3 ≤ ArithmeticCore.canTransfer.logT.al) : ∃ r : ℕ, r = 2 * a' + 2 ∧ (∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (p : PowerOfTwoConstraints C₀ s.J) (W : ResidueClosureModel p.1) [W.IsDense]
     (T : TowerConstants2 W n s.lam s.etaOfScale) (j : ℕ), j < n → ∀ (X' : SampleDomain → ZMod (s.budget n C₀ (ex n (j + 1) + 1))) (V : SampleDomain → ℤ),
     Uniform2 X' → Indep X' V → SizeParams s n C₀ V → (∀ ω, |(V ω : ℝ)| ≤ s.budget n C₀ (ex n (j + 1))) →
     ∃ E₀, PrimePowerApproximation s E₀ (lift2 X') ∧ ∀ E, PrimePowerApproximation s E V →
@@ -107,7 +107,7 @@ theorem _root_.ArithmeticCore.canTransfer.exists_projection_approx_next_level (a
     ArithmeticCore.canTransfer.eventually_one_le_invLogPow_mul_lambda (a' + 1) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.canTransfer.eventually_log_power_absorption 4 0 a' (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)),
     ArithmeticCore.canTransfer.eventually_mul_log_pow_le_lambda 1 (2 * (a' + 1)) (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))] with s num eventually_sizeParams_of_large_radius one last hρ p W _ T j hj X' V hX hi hV hm
-  clear hCoeffAux3
+  clear hAlpha8
   have h := num p
   obtain ⟨X₀, hXZeroSpec, hXZeroBound⟩ := (eventually_sizeParams_of_large_radius _ X' (base_le_budget_succ s n C₀ _) hX).2 p
   obtain ⟨L₀, hNondegL, hLZeroIndep⟩ := hV.2 p
@@ -129,7 +129,7 @@ theorem _root_.ArithmeticCore.canTransfer.exists_projection_approx_next_level (a
   rw [sqrt_lam_sq_div_rho_even h]
   linarith
 theorem _root_.ArithmeticCore.canTransfer.exists_pair_approx_linear_combination (c : ℕ)
-    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] (hOffNe : 4 * c + 5 ≤ ArithmeticCore.canTransfer.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (p : PowerOfTwoConstraints C₀ s.J) (W : ResidueClosureModel p.1) [W.IsDense]
+    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] (hExp3 : 4 * c + 5 ≤ ArithmeticCore.canTransfer.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (p : PowerOfTwoConstraints C₀ s.J) (W : ResidueClosureModel p.1) [W.IsDense]
     (x x' : (SampleDomain → ZMod ((p.1 : ℕ) ^ n)) → W.M.F) (X Y : SampleDomain → ℤ) (Q : ℤ) (E' : SampleDomain → ZMod ((p.1 : ℕ) ^ n)),
     EquivariantPolarFamily x → EquivariantPolarFamily x' → Le x (partitionValue W) → Le x' (partitionValue W) → Loc X → Loc Y → SizeParams s n C₀ (fun ω => X ω + Q * Y ω) →
     Uniform2 E' → Indep E' (fun ω => X ω + Q * Y ω) → prob (fun ω => E' ω ≠ project2 _ Y ω) ≤ s.J⁻¹ ^ 5 →
@@ -141,7 +141,7 @@ theorem _root_.ArithmeticCore.canTransfer.exists_pair_approx_linear_combination 
     ArithmeticCore.canTransfer.eventually_lambda_power_absorption 8 0 c (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)),
     ArithmeticCore.canTransfer.eventually_le_lambda 1 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num))]
     with s num small last hl p W _ x x' X Y Q E' hx hx' le _ _ _ eventually_sizeParams_of_large_radius hEPrimeNondegenerate hi hFourMulAddLe
-  clear hOffNe
+  clear hExp3
   obtain ⟨L₀, hNondegL, hLZeroIndep⟩ := eventually_sizeParams_of_large_radius.2 p
   obtain ⟨E₁, E₂, hu, hpr, hd⟩ := exists_pair_stabilizer_proj_dist_le (num p) hx hx' le hNondegL hLZeroIndep hEPrimeNondegenerate hi hFourMulAddLe
   refine ⟨E₁, E₂, hu, hpr, fun E hE => (hd E hE).trans ?_⟩

@@ -12,8 +12,8 @@ public import P.Consequences.N.NormalizedHeightsAndPrimeSupport
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.Compatibility
-open StatementData NumberField Module Matrix ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.AbcCriteria.Compatibility ArithmeticCore.V.HeightBounds3.HeightTransfer2
+namespace ArithmeticCore.V.Main7.Compatibility
+open StatementData NumberField Module Matrix ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.AbcCriteria.Compatibility ArithmeticCore.V.Main7.HeightTransfer2
 open Fintype (card)
 
 section Values
@@ -244,7 +244,7 @@ private theorem cutoff_growth_iterate_bounds {G : ℕ → ℕ} (hG : Good G) {g 
       4 * (g + 1) * (n * ((N + 1) * N) + G (n + N + c) + G g) ≤ G^[99] g ∧ 8 * (g + 1) * (G g * γ) ≤ G^[99] g := by
   have relativeMass : n ≤ G^[0] g := hn
   have g1 : g + 1 ≤ G^[1] g := hG.lowerTail g
-  have quadrilateralBound_spec : 8 ≤ G^[2] g := le_trans (by norm_num) (hG.thousand_le_iterate g)
+  have hEightLeIterateTwo : 8 ≤ G^[2] g := le_trans (by norm_num) (hG.thousand_le_iterate g)
   have hN1 : N ≤ G^[1] g := hN
   have hc1 : c ≤ G^[1] g := hc
   have hGOne : G g ≤ G^[1] g := le_rfl
@@ -261,7 +261,7 @@ private theorem cutoff_growth_iterate_bounds {G : ℕ → ℕ} (hG : Good G) {g 
     have s2 : n * ((N + 1) * N) + G (n + N + c) + G g ≤ G^[6] g := hG.val_add_le s1 (hG.up hGOne (by norm_num))
     have f1 : 4 * (g + 1) ≤ G^[3] g := hG.val_prod_le_add (by omega) (hG.up g1 (by norm_num))
     exact hG.up (hG.val_prod_le_add (hG.up f1 (by norm_num)) s2) (by norm_num)
-  · have e1 : 8 * (g + 1) ≤ G^[3] g := hG.val_prod_le_add quadrilateralBound_spec (hG.up g1 (by norm_num))
+  · have e1 : 8 * (g + 1) ≤ G^[3] g := hG.val_prod_le_add hEightLeIterateTwo (hG.up g1 (by norm_num))
     have e2 : G g * γ ≤ G^[2] g := hG.val_prod_le_add hGOne (hG.up (hγ.trans (le_refl (G^[0] g))) (by norm_num))
     exact hG.up (hG.val_prod_le_add e1 (hG.up e2 (by norm_num))) (by norm_num)
 
@@ -436,4 +436,4 @@ theorem cutoff_reduction_holds : CutoffBoundOfGrowth := by
         G g * (1 + ∑ k, ht (z.val (algebraMap X.K K₁ (X.c k))))) := by ring
   linarith
 
-end ArithmeticCore.V.HeightBounds3.Compatibility
+end ArithmeticCore.V.Main7.Compatibility

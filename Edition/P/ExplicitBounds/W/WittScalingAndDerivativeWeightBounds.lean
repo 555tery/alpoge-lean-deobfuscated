@@ -123,7 +123,8 @@ theorem power_substitution_derivative_bound : DerivativePreservesVanishing := by
   set τ : WittVector p (NestedWittPolynomial K m N) := WittVector.teichmuller p (ι₀ t) with hτ
   set wittMatrix : Matrix (Fin N) (Fin N) (WittVector p (NestedWittPolynomial K m N)) :=
     matrix2.map (WittVector.map (algebraMap K (NestedWittPolynomial K m N)))
-  set ε : CoordinateFamily p (Fin N) (NestedWittPolynomial K m N) := wittVariables p (fun _ : Fin N => m + 1) (ExtendedWittPolynomial K m N)
+  set ε : CoordinateFamily p (Fin N) (NestedWittPolynomial K m N) := wittVariables p (fun _ : Fin N =>
+      m + 1) (ExtendedWittPolynomial K m N)
   set ε' : Fin N → WittVector p (NestedWittPolynomial K m N) := Matrix.mulVec wittMatrix⁻¹ ε with hε'
   set Y : Fin N → WittVector p (NestedWittPolynomial K m N) := fun j =>
     wittVars j + τ ^ ((m + 1) * (r₁ - e j)) * approxInverse p (m + 1) wittParam ^ e j * ε' j with hY
@@ -132,7 +133,8 @@ theorem power_substitution_derivative_bound : DerivativePreservesVanishing := by
     WittVector.teichmuller p (C (t ^ R) : NestedWittPolynomial K m N) * wittVariables p (fun _ : Fin N => m + 1) (ExtendedWittPolynomial K
         m N) l with hη
   set evalFamily : CoordinateFamily p (Fin N) (NestedWittPolynomial K m N) :=
-    CoordinateFamily.map (ev K (fun _ : Fin N => m + 1) (CoordinateFamily.map (ι₀ : ExtendedWittPolynomial K m N →+* NestedWittPolynomial K m N) (twistFamily p K
+    CoordinateFamily.map (ev K (fun _ : Fin N => m + 1) (CoordinateFamily.map (ι₀ :
+        ExtendedWittPolynomial K m N →+* NestedWittPolynomial K m N) (twistFamily p K
         m N e)) :
       (CoordPolynomial K fun _ : Fin N => m + 1) →+* NestedWittPolynomial K m N) (matrixActionFamily p K m N matrix2) with hNormLe6
   have hParamCoeffZero : wittParam.coeff 0 = ι₀ t := by
@@ -173,7 +175,8 @@ theorem power_substitution_derivative_bound : DerivativePreservesVanishing := by
     rw [h, map_pow]
   have hTruncateEval : ∀ i, WittVector.truncate (m + 1)
       (CoordinateFamily.map (ev K (fun _ : Fin N => m + 1)
-        (CoordinateFamily.map (ev K (fun _ : Fin (N + 1) => m + 1) W : ExtendedWittPolynomial K m N →+* NestedWittPolynomial K m N) (twistFamily p
+        (CoordinateFamily.map (ev K (fun _ : Fin (N + 1) =>
+            m + 1) W : ExtendedWittPolynomial K m N →+* NestedWittPolynomial K m N) (twistFamily p
             K m N e)) :
           (CoordPolynomial K fun _ : Fin N => m + 1) →+* NestedWittPolynomial K m N) (matrixActionFamily p K m N matrix2) i) =
       WittVector.truncate (m + 1) ((evalFamily + η) i) := by

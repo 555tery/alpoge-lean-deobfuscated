@@ -115,7 +115,8 @@ private lemma quadraticTransform_support_subset {X : F} (hNeZero18 : 1 + X ≠ 0
 end Primes
 
 theorem quadraticTransform_radical_le {F : Type} [Field F] [NumberField F] (X : F) (hNeZero16 : X ≠ 0) (hX1 : X ≠ 1)
-    (hXNegOne : X ≠ -1) : StatementData.logarithmicRadical2 (quadraticTransform X) ≤ StatementData.logarithmicRadical2 X + StatementData.ht X + 2 := by
+    (hXNegOne : X ≠ -1) : StatementData.logarithmicRadical2 (quadraticTransform X) ≤ StatementData.logarithmicRadical2 X +
+        StatementData.ht X + 2 := by
   have hd : (0 : ℝ) < finrank ℚ F := Nat.cast_pos.mpr finrank_pos
   have hNeZero18 : 1 + X ≠ 0 := fun h ↦ hXNegOne (by linear_combination h)
   have hTwoMulNe : (2 : F) * (1 + X) ≠ 0 := mul_ne_zero two_ne_zero hNeZero18

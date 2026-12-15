@@ -8,16 +8,16 @@ import P.NumberFields.S.ScaledWittComparisonAndGradeExposurePart2
 open scoped NNReal
 namespace ArithmeticCore.NumberFields
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm ArithmeticCore.E
-open ArithmeticCore.E.ScaleApproximation (etaOfScale ceilLogPow)
+open ArithmeticCore.E.scaleParams (etaOfScale ceilLogPow)
 
-private theorem twenty_le_scale {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (W : ScaleApproximation.Setup2 d n) :
+private theorem twenty_le_scale {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (W : scaleParams.Setup2 d n) :
     (20 : ℝ) ≤ W.t := by
-  linarith [W.hGrowth3.t_lower_bound.2.1, Nat.cast_nonneg (α := ℝ) n]
+  linarith [W.special_linear.t_lower_bound.2.1, Nat.cast_nonneg (α := ℝ) n]
 
-private theorem scale_pow_le_J_of_le_five_hundred {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (W : ScaleApproximation.Setup2 d n) {i : ℕ}
+private theorem scale_pow_le_J_of_le_five_hundred {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (W : scaleParams.Setup2 d n) {i : ℕ}
     (hi : i ≤ 500) : W.t ^ i ≤ W.J := by
-  have hb := W.hGrowth3.hTwentyLeB
-  exact (pow_le_pow_right₀ (by linarith [twenty_le_scale W]) (by omega)).trans W.hGrowth3.hTPowLargeLeJ
+  have hb := W.special_linear.twenty_le_b
+  exact (pow_le_pow_right₀ (by linarith [twenty_le_scale W]) (by omega)).trans W.special_linear.t_pow_le_j
 
 private theorem prime_union_card_upper_bound {n : ℕ} {t J : ℝ} (ht : 0 < t) (hIndexJ : 0 < J)
     (htJ : t ^ 3 ≤ J) {𝔖 : Finset ℝ} (hc : 100 * (n : ℝ) * 𝔖.card ≤ t ^ 3)
@@ -52,17 +52,17 @@ private theorem prime_union_card_upper_bound {n : ℕ} {t J : ℝ} (ht : 0 < t) 
         rw [hbound]; ring
     _ ≤ (ScaleAssembly.primeDivisors J : ℝ) / 50 + J ^ 5 := by linarith
 
-private theorem additive_degree_error_bounds {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (W : ScaleApproximation.Setup2 d n) :
+private theorem additive_degree_error_bounds {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (W : scaleParams.Setup2 d n) :
     0 ≤ W.certificateErrorBound ∧ W.certificateErrorBound ≤ ((ceilLogPow W.b W.t : ℕ) : ℝ) ^ 2 * W.J / W.t ^ 17 := by
-  have hB := W.hGrowth3
-  have hb := hB.hTwentyLeB
-  have hTwentyLeT := twenty_le_scale W
+  have hB := W.special_linear
+  have hb := hB.twenty_le_b
+  have hTLower12 := twenty_le_scale W
   have hScalarCondition : 0 ≤ W.t := by linarith
   have hOneLeT : 1 ≤ W.t := by linarith
   have hc₀ : 0 ≤ W.c₀ := W.hA.nonneg
   have hDefEq : W.certificateErrorBound = 2 * W.t ^ 2 *
       (W.t ^ W.b * W.t ^ W.C + 2 * W.c₀ * (W.t ^ W.b * W.t ^ W.b * W.t ^ 10)) := by
-    unfold ScaleApproximation.Setup2.certificateErrorBound
+    unfold scaleParams.Setup2.certificateErrorBound
     ring
   rw [hDefEq]
   refine ⟨by positivity, ?_⟩
@@ -74,24 +74,24 @@ private theorem additive_degree_error_bounds {A : ArithmeticModel} {d : DegreeTh
     calc 8 * W.t ^ 31 ≤ W.t * W.t ^ 31 := by nlinarith [pow_nonneg hScalarCondition 31]
       _ = W.t ^ 32 := by ring
       _ ≤ W.J := scale_pow_le_J_of_le_five_hundred W (by norm_num)
-  exact ScaleApproximation.Setup2.additive_degree_error_bound W.t (W.t ^ W.b) (W.t ^ W.C) W.J W.c₀ _ hOneLeT hFourTPowLe
-    (pow_nonneg hScalarCondition _) hB.hTPowCLeJ hEightTPowLe hc₀ hB.t_lower_bound.2.2 ScaleApproximation.log_pow_le_ceil
+  exact scaleParams.Setup2.additive_degree_error_bound W.t (W.t ^ W.b) (W.t ^ W.C) W.J W.c₀ _ hOneLeT hFourTPowLe
+    (pow_nonneg hScalarCondition _) hB.t_pow_c_le hEightTPowLe hc₀ hB.t_lower_bound.2.2 scaleParams.log_pow_le_ceil
 
-theorem exists_frobenius_data_with_sizes (hAdmissible : primeIntervalSelection) (hL3 : ScaleApproximation.SingleCoordReductionApproximation) (hC2 : ScaleApproximation.InterlacingAndCoordinateGramBounds)
-    (hDataZ : ScaleApproximation.PrimeIntervalZetaLaws) (hK : ScaleApproximation.AckermannAndIntervalFirstMomentBounds)
-    {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (W : ScaleApproximation.Setup2 d n) (𝔖 : Finset ℝ)
+theorem exists_frobenius_data_with_sizes (hPrimeSel : primeIntervalSelection) (hCentered2 : scaleParams.SingleCoordReductionApproximation) (hUpdate9 : scaleParams.InterlacingAndCoordinateGramBounds)
+    (hDataZ : scaleParams.PrimeIntervalZetaLaws) (hK : scaleParams.AckermannAndIntervalFirstMomentBounds)
+    {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (W : scaleParams.Setup2 d n) (𝔖 : Finset ℝ)
     (h𝔖 : ∀ z ∈ 𝔖, W.t ^ 2 ≤ z ∧ z ≤ 2 * W.J) (hc : 100 * (n : ℝ) * 𝔖.card ≤ W.t ^ 3) :
     ∃ S : FrobeniusData d n, ParameterSet S W.b W.J W.t ∧ S.sizes = 𝔖 ∧ S.c₀ = W.c₀ ∧ S.ζ = W.ζ ∧ S.ζ' = W.ζ' ∧
       S.W ⊆ primeInterval W.J ∧ S.κ' = CoordinateModels.intervalFirstMomentSum (etaOfScale W.t) W.Λ ∧ S.lam = (ceilLogPow W.b W.t : ℝ≥0) := by
-  have hB := W.hGrowth3
-  have hb := hB.hTwentyLeB
-  have hTwentyLeT := twenty_le_scale W
+  have hB := W.special_linear
+  have hb := hB.twenty_le_b
+  have hTLower12 := twenty_le_scale W
   have hScalarCondition : 0 ≤ W.t := by linarith
   have hTPos : 0 < W.t := by linarith
   have hJPos : 0 < W.J := by linarith [hB.powerBound3]
   have hJ1 : 1 ≤ W.J := by linarith [hB.powerBound3]
   have hSqLeJ : (361 : ℝ) ^ 2 ≤ W.J := by
-    have h4 : (20 : ℝ) ^ 4 ≤ W.t ^ 4 := pow_le_pow_left₀ (by norm_num) hTwentyLeT 4
+    have h4 : (20 : ℝ) ^ 4 ≤ W.t ^ 4 := pow_le_pow_left₀ (by norm_num) hTLower12 4
     have := scale_pow_le_J_of_le_five_hundred W (i := 4) (by norm_num)
     norm_num at h4 ⊢
     linarith
@@ -100,24 +100,24 @@ theorem exists_frobenius_data_with_sizes (hAdmissible : primeIntervalSelection) 
   have hlift : ∀ (z : ℝ) (j : Fin n), ∃ (y : A.M.F) (B : Finset Nat.Primes),
       W.t ^ 2 ≤ z ∧ z ≤ 2 * W.J →
       A.isFiniteBasic y ∧ LocalModels.IsIntegerStep y W.integerStepBound ∧
-        d.D y ≤ (1 + W.sqrtSlack) * ((j : ℕ) + 1) * ScaleApproximation.ackermannBound2 W.t W.Λ * z + W.certificateErrorBound ∧
+        d.D y ≤ (1 + W.sqrtSlack) * ((j : ℕ) + 1) * scaleParams.ackermannBound2 W.t W.Λ * z + W.certificateErrorBound ∧
         (B.card : ℝ) ≤ 2 * W.t⁻¹ ^ 3 * ScaleAssembly.primeDivisors W.J + 2 * W.J ^ 4 ∧
         ∀ P ∈ primeInterval W.J, P ∉ B → ∃ E,
           ModApprox ((P : ℕ) ^ n) (fun _ : Unit => PrimeCoordinates.centeredCoord z 0) E (W.J⁻¹ ^ 4) ∧
             dist (A.restrictValue P y) (W.ζ P E (Pi.single ((), j) 1)) ≤ W.approxErrorBound := by
     intro z j
     by_cases hz : W.t ^ 2 ≤ z ∧ z ≤ 2 * W.J
-    · obtain ⟨y, B, h⟩ := hL3 W j z hz.1 hz.2
+    · obtain ⟨y, B, h⟩ := hCentered2 W j z hz.1 hz.2
       exact ⟨y, B, fun _ => h⟩
-    · obtain ⟨y, B, -⟩ := hL3 W j (W.t ^ 2) le_rfl hTSqLe
+    · obtain ⟨y, B, -⟩ := hCentered2 W j (W.t ^ 2) le_rfl hTSqLe
       exact ⟨y, B, fun h => absurd h hz⟩
-  choose y B hyMem using hlift
+  choose y B hProps4 using hlift
   set primeUnion : Finset Nat.Primes := 𝔖.biUnion fun z => Finset.univ.biUnion fun j : Fin n => B z j
   have hUnionCard : (primeUnion.card : ℝ) ≤ (ScaleAssembly.primeDivisors W.J : ℝ) / 50 + W.J ^ 5 :=
     prime_union_card_upper_bound hTPos hJPos hTCubeLe hc B fun z hz j => by
-      obtain ⟨-, -, -, hcard, -⟩ := hyMem z j (h𝔖 z hz)
+      obtain ⟨-, -, -, hcard, -⟩ := hProps4 z j (h𝔖 z hz)
       exact hcard
-  obtain ⟨hcard, hSubsetProp⟩ := hAdmissible W.J hSqLeJ primeUnion hUnionCard
+  obtain ⟨hcard, hSubsetProp⟩ := hPrimeSel W.J hSqLeJ primeUnion hUnionCard
   have hsub : primeInterval W.J \ primeUnion ⊆ primeInterval W.J := Finset.sdiff_subset
   have hKW := hK W
   refine ⟨{
@@ -125,15 +125,15 @@ theorem exists_frobenius_data_with_sizes (hAdmissible : primeIntervalSelection) 
     hA := W.hA
     W := primeInterval W.J \ primeUnion
     pmin := ⌈W.J ^ 10⌉₊
-    linearTerm := 11 * W.t
+    logP2 := 11 * W.t
     hP := fun P hP => by
       obtain ⟨-, -, hceil, hPBound⟩ := hSubsetProp P (hsub hP)
-      exact ⟨hceil, hPBound.trans (by linarith [hB.log_two_le])⟩
+      exact ⟨hceil, hPBound.trans (by linarith [hB.hLogLe46])⟩
     lam := (ceilLogPow W.b W.t : ℝ≥0)
-    κ := ScaleApproximation.ackermannBound2 W.t W.Λ
-    κ₁ := ScaleApproximation.linearBudget W.t W.Λ
+    κ := scaleParams.ackermannBound2 W.t W.Λ
+    κ₁ := scaleParams.linearBudget W.t W.Λ
     κ' := CoordinateModels.intervalFirstMomentSum (etaOfScale W.t) W.Λ
-    hKappaNonneg := le_trans (by positivity) hKW.1
+    kappa_nonneg3 := le_trans (by positivity) hKW.1
     firstStandardForm := W.gramScale
     ζ := W.ζ
     ζ' := W.ζ'
@@ -145,19 +145,19 @@ theorem exists_frobenius_data_with_sizes (hAdmissible : primeIntervalSelection) 
     controlled_approx_of_same_point := fun P hP => by
       obtain ⟨-, -, hControlledApprox, -⟩ := hDataZ W P (hsub hP)
       exact hControlledApprox
-    rhoRight2 := W.updateWeightBound
-    finalCost := fun P hP => (hC2 W).1 P (hsub hP)
+    scaled_bound := W.updateWeightBound
+    covers4 := fun P hP => (hUpdate9 W).1 P (hsub hP)
     sizes := 𝔖
-    sqLe := fun z hz => le_trans (pow_nonneg hScalarCondition 2) (h𝔖 z hz).1
-    rhoLeft := W.integerStepBound
+    sizes_nonneg := fun z hz => le_trans (pow_nonneg hScalarCondition 2) (h𝔖 z hz).1
+    step_le := W.integerStepBound
     hL := W.sqrtSlack
-    errorRate := W.certificateErrorBound
+    bounds_spec := W.certificateErrorBound
     eL := W.approxErrorBound
-    piImage := W.J⁻¹ ^ 4
+    scale25 := W.J⁻¹ ^ 4
     lift := y
-    hSizesSpec := by
+    lift_spec3 := by
       intro z hz j
-      obtain ⟨hfin, hPrimeProp, hExtraProp, -, hControlledApprox⟩ := hyMem z j (h𝔖 z hz)
+      obtain ⟨hfin, hPrimeProp, hExtraProp, -, hControlledApprox⟩ := hProps4 z j (h𝔖 z hz)
       refine ⟨hfin, hPrimeProp, hExtraProp,
         fun P hP => hControlledApprox P (hsub hP) fun hMem => (Finset.mem_sdiff.1 hP).2 ?_⟩
       exact Finset.mem_biUnion.2 ⟨z, hz, Finset.mem_biUnion.2 ⟨j, Finset.mem_univ _, hMem⟩⟩
@@ -165,39 +165,39 @@ theorem exists_frobenius_data_with_sizes (hAdmissible : primeIntervalSelection) 
     Db := W.J ^ 3
     η := W.J⁻¹ ^ 2
     one_le := Nat.le_floor (by rw [Nat.cast_one]; exact Real.one_le_rpow hJ1 (by norm_num))
-    etaPos := pow_pos (inv_pos.2 hJPos) 2 }, ?_, rfl, rfl, rfl, rfl, hsub, rfl, rfl⟩
+    inv_sq_pos := pow_pos (inv_pos.2 hJPos) 2 }, ?_, rfl, rfl, rfl, rfl, hsub, rfl, rfl⟩
   refine
     { card := hcard
       joinShiftedUnit := fun P hP => by
         obtain ⟨hlo, hhi, -, -⟩ := hSubsetProp P (hsub hP)
         exact ⟨hlo, hhi⟩
       pmin := Nat.le_ceil _
-      linearTerm := rfl
+      logP2 := rfl
       c₀ := hB.t_lower_bound.2.2
       lam := NNReal.coe_natCast _
       ackermannBound2 := ?_
       firstStandardForm := ?_
-      rhoRight2 := ?_
-      rhoLeft := Nat.floor_le (pow_nonneg hScalarCondition _)
+      scaled_bound := ?_
+      step_le := Nat.floor_le (pow_nonneg hScalarCondition _)
       hL := rfl
-      errorRate := ?_
+      bounds_spec := ?_
       eL := ?_
-      piImage := ⟨by positivity, le_rfl⟩
+      scale25 := ⟨by positivity, le_rfl⟩
       sizes := h𝔖
       depth5 := rfl
       Db := rfl
       η := rfl }
   all_goals simp only [NNReal.coe_natCast]
   · exact hKW
-  · unfold ScaleApproximation.Setup2.gramScale etaOfScale
+  · unfold scaleParams.Setup2.gramScale etaOfScale
     refine ⟨by positivity, le_of_eq ?_⟩
     ring
-  · exact (hC2 W).2
+  · exact (hUpdate9 W).2
   · exact additive_degree_error_bounds W
-  · unfold ScaleApproximation.Setup2.approxErrorBound
+  · unfold scaleParams.Setup2.approxErrorBound
     have hFiveLeB : 5 ≤ W.b := by omega
-    refine ScaleApproximation.Setup2.reduction_error_bound W.t _ (W.b - 5) hTwentyLeT (by omega) ?_
+    refine scaleParams.Setup2.reduction_error_bound W.t _ (W.b - 5) hTLower12 (by omega) ?_
     rw [← pow_add, Nat.sub_add_cancel hFiveLeB]
-    exact ScaleApproximation.log_pow_le_ceil
+    exact scaleParams.log_pow_le_ceil
 
 end ArithmeticCore.NumberFields

@@ -17,7 +17,7 @@ import P.AdditionalResults.T.ThetaTorsionAutRealization
 set_option linter.unusedSectionVars false
 namespace diagonalEqualizer.RowIndex
 
-open AbelianVarietyArithmetic Hypotheses flagWeightsSatisfy BoundedRepresentation Transcendence.K Matrix diagonalEqualizer.K
+open AbelianVarietyArithmetic Hypotheses Torsion5 Jacobian2 Transcendence.K Matrix diagonalEqualizer.K
 variable {g : ℕ} {e : AlgNumbers →+* ℂ} {ε : ℚ → AlgNumbers} {L : ComplexSubfield} {Ω : Matrix (Fin g) (Fin g) ℂ} {c : ℂ}
   {θ : RatCharSpace (Fin g) → AlgNumbers} {Φ : GaloisTorsionAction L (Fin g)}
 
@@ -60,7 +60,7 @@ theorem tor (h : termModel e Ω c ε θ) : ThetaCoordinateProperties e (periodLa
       exact ⟨l, (congrFun hP _).symm⟩
     · rintro ⟨l, t⟩
       exact AddSubgroup.subset_closure ⟨l, P.injective (hP ▸ t)⟩
-  refine ⟨k.diff, k.ne, k.inj, k.theta_tangent_eq_zero_of_proportional, k.hCompact2, fun z n n0 m => ?_⟩
+  refine ⟨k.diff, k.ne, k.inj, k.hFderivInj, k.hCompact2, fun z n n0 m => ?_⟩
   obtain ⟨a, rfl⟩ := exists_rat_period_of_torsion h.sg z n n0 m
   obtain ⟨t, -, ht⟩ := level_four_eq_smul_embedded_values h a
   exact ⟨t, _, ht⟩
@@ -74,7 +74,7 @@ theorem exists_abelian_variety_uniformization (h : termModel e Ω c ε θ) (co :
   refine exists_torsion_uniformization (tor h) (.mk' (fun a => remaining_condition Ω (withTensor a)) fun a b => by
     rw [← periodMap_add]
     refine congrArg (remaining_condition Ω) ?_
-    ext <;> simp [flagWeightsSatisfy.withTensor]) (fun a => ?_) (exists_rat_period_of_torsion h.sg) RationalLattice.exists_int_matrix_multiple Φ fun τ σ s a a' q => ?_
+    ext <;> simp [Torsion5.withTensor]) (fun a => ?_) (exists_rat_period_of_torsion h.sg) RationalLattice.exists_int_matrix_multiple Φ fun τ σ s a a' q => ?_
   · refine (exists_congr fun l => ?_).trans RationalLattice.mem_lattice_iff_eq_shift_point.symm
     change remaining_condition Ω _ = remaining_condition Ω _ ↔ _
     rw [← hP, P.injective.eq_iff, eq_comm]

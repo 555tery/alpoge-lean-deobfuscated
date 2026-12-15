@@ -32,8 +32,8 @@ theorem triple_form_linear_pow {γ Φ B : Type} {s : ℕ} (𝓜 : ImportedModel 
     {c : γ → WittVector p (PrimeCoordinates.PrimeFieldClosure p)} {Q : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : Fin s => n}
     {R : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : TowerConstants2 Φ s => n} (h : κ.CoordDual 𝓜 l E p n c Q R) (a : ℕ) :
     FrameExponentData.CoordDual 𝓜 { κ with N := a * κ.N } (a * l) (a * E) p n c (Q ^ a) (R ^ a) := by
-  intro S _ _ T Θ v u c' hdl hW hWitness
-  have key := h S T Θ v u hdl hW hWitness
+  intro S _ _ T Θ v u c' hdl hW hBound
+  have key := h S T Θ v u hdl hW hBound
   have hg : FrameExponentData.auxiliary_structure_of_components 𝓜 { κ with N := a * κ.N } (a * l) (a * E) v u = FrameExponentData.auxiliary_structure_of_components 𝓜 κ l E v u ^ a := by
     show v (𝓜.twistedBlock κ.frame) ^ (a * l) * v κ.top ^ (a * E) * (((u κ.side)⁻¹ ^ (a * κ.N) : (WittVector p S)ˣ) :
         WittVector p S) = (v (𝓜.twistedBlock κ.frame) ^ l * v κ.top ^ E * (((u κ.side)⁻¹ ^ κ.N : (WittVector p S)ˣ) :
@@ -49,14 +49,14 @@ theorem family_bound_of_taylor_and_elim : FamilyFromTaylorElim := by
   obtain ⟨D', hD'⟩ := taylor γ Φ B s 𝓜 I hM hC n (2 * (s + 1) * n) hn
   refine ⟨D', fun k a => ?_⟩
   obtain ⟨e₀, he₀⟩ := elim s n (a * k) hn
-  refine ⟨max e₀ (a * k + D'), fun p _ hp c hc Q₀ hQ3 hk => ?_⟩
-  obtain ⟨m, J, A, h, hh, hdeg, hFrob, hExists5⟩ := he₀ p (lt_of_le_of_lt (le_max_left _ _) hp) (PrimeCoordinates.PrimeFieldClosure p)
-    (Q₀ ^ a) (pow_ne_zero a hQ3) (pow_mem_weightAtMost3 hk a)
-  refine ⟨m, fun i => D p _ (J i) (Q₀ ^ a), A, h, hh, hdeg.trans (le_max_left _ _), hFrob, fun i =>
-    ⟨mem_weightAtMost_of_le (hExists5 i).2 (by exact_mod_cast le_max_left _ _), ?_⟩⟩
+  refine ⟨max e₀ (a * k + D'), fun p _ hp c hc Q₀ hQSpec hk => ?_⟩
+  obtain ⟨m, J, A, h, hh, hMonicRel, hFrob, hExists⟩ := he₀ p (lt_of_le_of_lt (le_max_left _ _) hp) (PrimeCoordinates.PrimeFieldClosure p)
+    (Q₀ ^ a) (pow_ne_zero a hQSpec) (pow_mem_weightAtMost3 hk a)
+  refine ⟨m, fun i => D p _ (J i) (Q₀ ^ a), A, h, hh, hMonicRel.trans (le_max_left _ _), hFrob, fun i =>
+    ⟨mem_weightAtMost_of_le (hExists i).2 (by exact_mod_cast le_max_left _ _), ?_⟩⟩
   intro κ l E R₀ hR₀ hF
   obtain ⟨R', hR', hF'⟩ := hD' p c hc { κ with N := a * κ.N } (a * l) (a * E) (a * k) (Q₀ ^ a) (R₀ ^ a)
-    (pow_mem_weightAtMost3 hR₀ a) (triple_form_linear_pow 𝓜 κ hF a) (J i) (hExists5 i).1
+    (pow_mem_weightAtMost3 hR₀ a) (triple_form_linear_pow 𝓜 κ hF a) (J i) (hExists i).1
   exact ⟨R', mem_weightAtMost_of_le hR' (by exact_mod_cast le_max_right _ _), hF'⟩
 
 end ArithmeticCore.V.WittConstruction

@@ -11,7 +11,7 @@ namespace ArithmeticCore.NumberFields.PositivelyHomogeneous
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField
 open ArithmeticCore.E.PositivelyHomogeneous (ExtendedIndex2 RelationIndex pairGradingTwist hQBound8 stageCount smallSlack ackermannBound2 hSecondCoord weightDenominator baseWeight3 variableWeights levelWeight3 stageChoice hQIndep)
 
-namespace ExtendedRelationEvaluation
+namespace MainProof6
 
 section Hom
 variable {ι : Type} {s : ℕ}
@@ -99,9 +99,9 @@ theorem aeval_slot_unit_relation_zero {n k q : ℕ} {J : ℝ} {τ : ι → ℝ} 
 
 end Field
 
-end ExtendedRelationEvaluation
+end MainProof6
 
-open ExtendedRelationEvaluation in
+open MainProof6 in
 theorem extended_relations_vanish : extendedRelationVanishing := by
   intro F _ _ ι κ n s k J z ρ u τ q c hq hρ
   have hqNeZero : (q : F) ≠ 0 := Nat.cast_ne_zero.mpr hq.ne_zero

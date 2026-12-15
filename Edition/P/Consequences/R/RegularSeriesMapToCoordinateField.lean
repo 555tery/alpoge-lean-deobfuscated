@@ -42,10 +42,10 @@ private theorem map_aeval_mem_coordinate_field {ι T F : Type} [Field F] {r d : 
 
 theorem exists_regular_map_to_coordinate_field {ι T F : Type} [Field F] {r d : ℕ} {x : ι → F}
     {w : ι → MvPowerSeries T F} (hw0 : ∀ i, MvPowerSeries.constantCoeff (w i) = x i)
-    (indexedWittVariables : Fin (r + 1) → ι) (thetaParam : ι) (hcov : ∀ i, i = thetaParam ∨ ∃ l, i = indexedWittVariables l)
-    (hwAux11 : w thetaParam = algebraMap F (MvPowerSeries T F) (x thetaParam))
+    (indexedWittVariables : Fin (r + 1) → ι) (baseIndex12 : ι) (hcov : ∀ i, i = baseIndex12 ∨ ∃ l, i = indexedWittVariables l)
+    (hwBase : w baseIndex12 = algebraMap F (MvPowerSeries T F) (x baseIndex12))
     (Φ : MvPowerSeries T F →ₐ[F] MvPowerSeries (Fin d) (AlgebraicClosure F))
-    (hPhi : ∀ f, MvPowerSeries.constantCoeff (Φ f) =
+    (hConstCoeff8 : ∀ f, MvPowerSeries.constantCoeff (Φ f) =
       algebraMap F (AlgebraicClosure F) (MvPowerSeries.constantCoeff f)) :
     ∃ ψ : regularSubalgebra x w →ₐ[F] formalCoordinateField Φ w indexedWittVariables,
       ∀ f, (ψ f : FormalFractionField F d) = algebraMap _ (FormalFractionField F d) (Φ f) := by
@@ -54,7 +54,7 @@ theorem exists_regular_map_to_coordinate_field {ι T F : Type} [Field F] {r d : 
   have hmem : ∀ i, algebraMap A M (Φ (w i)) ∈ formalCoordinateField Φ w indexedWittVariables := by
     intro i
     rcases hcov i with rfl | ⟨l, rfl⟩
-    · rw [hwAux11]
+    · rw [hwBase]
       exact map_constant_mem_coordinate_field _
     · exact IntermediateField.subset_adjoin _ _ ⟨l, rfl⟩
   have hreg : ∀ f : regularSubalgebra x w, algebraMap A M (Φ f) ∈ formalCoordinateField Φ w indexedWittVariables := by
@@ -62,7 +62,7 @@ theorem exists_regular_map_to_coordinate_field {ι T F : Type} [Field F] {r d : 
     have hNonzero16 : algebraMap A M (Φ (aeval w H)) ≠ 0 := by
       rw [Ne, map_eq_zero_iff _ (IsFractionRing.injective A M)]
       intro h0
-      have hc := hPhi (aeval w H)
+      have hc := hConstCoeff8 (aeval w H)
       rw [h0, map_zero, eq_comm, map_eq_zero_iff _ (algebraMap F (AlgebraicClosure F)).injective]
         at hc
       apply hH

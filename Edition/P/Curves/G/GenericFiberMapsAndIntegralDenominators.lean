@@ -231,7 +231,7 @@ theorem published_result : LocalReductionInput := by
   have _ := G.openImmersionLeft
   have hAlgebraMapEq : (spec (integralClosureAdjoin O φ).val.toRingHom ≫ G.a) ≫ G.t =
       spec (algebraMap F C.field) ≫ spec O.subtype := by
-    rw [Category.assoc, G.entry_bound]
+    rw [Category.assoc, G.leftComp]
     simp only [spec, ← Spec.map_comp]
     rfl
   set ψ := spec (integralClosureAdjoin O φ).val.toRingHom ≫ G.a with hPsiEq

@@ -25,7 +25,8 @@ theorem chart_coeff_value_mem_gen (hθ : IntermediateField.adjoin ℚ {θ} = ⊤
     ∑ a, algebraMap S.E C (lam (i, a)) * aeval (fun m => y (j, m) / y (j, b)) (S.ω.c a b l) ∈
       gen (coordinateGenerators θ lam y) :=
   sum_mem fun a _ => mul_mem (lambda_mem_gen S θ lam y _)
-    (NoNumberFieldSpecialisation.aeval_mem_subalgebra (gen (coordinateGenerators θ lam y)).toSubalgebra (algebra_map_mem_gen_of_primitive_element S θ lam y hθ)
+    (NoNumberFieldSpecialisation.aeval_mem_subalgebra (gen (coordinateGenerators θ lam y)).toSubalgebra
+        (algebra_map_mem_gen_of_primitive_element S θ lam y hθ)
       (fun m => (div_mem (coord_mem_gen S θ lam y _) (coord_mem_gen S θ lam y _) : _ ∈ gen (coordinateGenerators θ lam y))) _)
 
 def chartCoeff (hθ : IntermediateField.adjoin ℚ {θ} = ⊤) (j : Fin N) (b : Fin (S.r + 1)) (i : Fin p)
@@ -43,18 +44,22 @@ def shiftedChartRatios : Finset (gen (coordinateGenerators θ lam y)) :=
   Finset.univ.image fun q : Fin N × Fin (S.r + 1) × Fin (S.r + 1) × Fin 2 => shiftedChartRatio2 S θ lam y q.1 q.2.1 q.2.2.1 q.2.2.2
 
 def frameLogJacobian3 {d : ℕ}
-    (shiftDerivation : Basis (Fin d) (gen (coordinateGenerators θ lam y)) (Derivation ℚ (gen (coordinateGenerators θ lam y)) (gen (coordinateGenerators θ lam y))))
+    (shiftDerivation : Basis (Fin d) (gen (coordinateGenerators θ lam y)) (Derivation ℚ (gen
+        (coordinateGenerators θ lam y)) (gen (coordinateGenerators θ lam y))))
     (u : Fin d → gen (coordinateGenerators θ lam y)) : gen (coordinateGenerators θ lam y) :=
   (pairOfGenerators (coordinateGenerators θ lam y) shiftDerivation).logJacobian2 u
 
 open Classical in
-def frames {d : ℕ} (shiftDerivation : Basis (Fin d) (gen (coordinateGenerators θ lam y)) (Derivation ℚ (gen (coordinateGenerators θ lam y)) (gen (coordinateGenerators θ lam y)))) :
+def frames {d : ℕ} (shiftDerivation : Basis (Fin d) (gen (coordinateGenerators θ lam y)) (Derivation ℚ (gen
+    (coordinateGenerators θ lam y)) (gen (coordinateGenerators θ lam y)))) :
     Finset (Fin d → gen (coordinateGenerators θ lam y)) :=
-  (Fintype.piFinset fun _ => shiftedChartRatios S θ lam y).filter fun β => (pairOfGenerators (coordinateGenerators θ lam y) shiftDerivation).logJacobian2 β ≠ 0
+  (Fintype.piFinset fun _ => shiftedChartRatios S θ lam y).filter fun β =>
+      (pairOfGenerators (coordinateGenerators θ lam y) shiftDerivation).logJacobian2 β ≠ 0
 
 open Classical in
 def specialisationGenerators (hθ : IntermediateField.adjoin ℚ {θ} = ⊤) (n : Fin N → ℕ) {d : ℕ}
-    (shiftDerivation : Basis (Fin d) (gen (coordinateGenerators θ lam y)) (Derivation ℚ (gen (coordinateGenerators θ lam y)) (gen (coordinateGenerators θ lam y)))) :
+    (shiftDerivation : Basis (Fin d) (gen (coordinateGenerators θ lam y)) (Derivation ℚ (gen
+        (coordinateGenerators θ lam y)) (gen (coordinateGenerators θ lam y)))) :
     Finset (gen (coordinateGenerators θ lam y)) :=
   shiftedChartRatios S θ lam y ∪
     (Finset.univ.image fun q : Fin N × Fin (S.r + 1) × Fin p × Fin (S.r + 1) =>
@@ -63,7 +68,8 @@ def specialisationGenerators (hθ : IntermediateField.adjoin ℚ {θ} = ⊤) (n 
     (Finset.univ.image (lambdaInGen S θ lam y)) ∪
     (frames S θ lam y shiftDerivation).image (pairOfGenerators (coordinateGenerators θ lam y) shiftDerivation).logJacobian2
 
-def specialisedParameters {F : Type} [Field F] (hθ : IntermediateField.adjoin ℚ {θ} = ⊤) (z : RationalPoint2 (gen (coordinateGenerators θ lam y)) F) :
+def specialisedParameters {F : Type} [Field F] (hθ : IntermediateField.adjoin ℚ {θ} = ⊤) (z : RationalPoint2
+    (gen (coordinateGenerators θ lam y)) F) :
     Option (Fin p × Fin S.ω.g) → F :=
   fun q => q.elim (z.val (thetaInGen S θ lam y hθ)) fun ia => z.val (lambdaInGen S θ lam y ia)
 
@@ -74,7 +80,8 @@ theorem shifted_determinant_expansion2 (hθ : IntermediateField.adjoin ℚ {θ} 
     (hy : ∀ j, 0 < n j ∧ S.ω.InChart2 (o j) (fun l => y (j, l)) ∧ ∀ (D : Derivation S.E C C) i,
       ∑ b, lam (i, b) • S.ω.value2 b (o j) (fun l => y (j, l)) D = n j • w D i)
     (j₀ : Fin N) {d : ℕ}
-    (shiftDerivation : Basis (Fin d) (gen (coordinateGenerators θ lam y)) (Derivation ℚ (gen (coordinateGenerators θ lam y)) (gen (coordinateGenerators θ lam y))))
+    (shiftDerivation : Basis (Fin d) (gen (coordinateGenerators θ lam y)) (Derivation ℚ (gen
+        (coordinateGenerators θ lam y)) (gen (coordinateGenerators θ lam y))))
     (J : Fin d → Fin p) (j : Fin N) (b : Fin (S.r + 1)) (hb : y (j, b) ≠ 0) (ε : Fin (S.r + 1) → Fin 2)
     (hε0 : ∀ l ∈ S.ω.Λ b, ε l = 0) (hε : ∀ l ∉ S.ω.Λ b, shiftedChartRatio2 S θ lam y j b l (ε l) ≠ 0) :
     selectedRowDet S θ lam y hθ n o j₀ shiftDerivation J = ((n j : gen (coordinateGenerators θ lam y))⁻¹) ^ d *
@@ -86,7 +93,8 @@ theorem shifted_determinant_expansion2 (hθ : IntermediateField.adjoin ℚ {θ} 
   haveI : Algebra.IsAlgebraic ℚ S.E := Algebra.IsAlgebraic.trans ℚ S.k S.E
   have hE : ∀ e : S.E, IsAlgebraic ℚ (algebraMap S.E C e) := fun e =>
     (Algebra.IsAlgebraic.isAlgebraic e).algebraMap
-  let h : Fin p → Derivation ℚ (gen (coordinateGenerators θ lam y)) (gen (coordinateGenerators θ lam y)) → gen (coordinateGenerators θ lam y) :=
+  let h : Fin p → Derivation ℚ (gen (coordinateGenerators θ lam y)) (gen (coordinateGenerators θ lam y)) →
+      gen (coordinateGenerators θ lam y) :=
     fun i D => ∑ l, coeff S θ lam y hθ n o j₀ i l * D (trivialAbelianVariety S θ lam y j₀ l)
   have hnNonneg : (n j₀ : C) ≠ 0 := Nat.cast_ne_zero.2 (hy j₀).1.ne'
   have hHtBound : ∀ (Δ : Derivation S.E C C) (D : Derivation ℚ (gen (coordinateGenerators θ lam y)) (gen (coordinateGenerators θ lam y))),
@@ -98,12 +106,14 @@ theorem shifted_determinant_expansion2 (hθ : IntermediateField.adjoin ℚ {θ} 
       rw [h1, inv_mul_cancel_left₀ hnNonneg]
     rw [h2]
     simp only [h, IntermediateField.coe_sum, IntermediateField.coe_mul, ← hΔ]
-    simp only [coeff, normalizedCoeffValue, trivialAbelianVariety, importedLogForms.value2, Algebra.smul_def, Finset.mul_sum, Finset.sum_mul]
+    simp only [coeff, normalizedCoeffValue, trivialAbelianVariety, importedLogForms.value2, Algebra.smul_def,
+        Finset.mul_sum, Finset.sum_mul]
     rw [Finset.sum_comm]
     exact Finset.sum_congr rfl fun l _ => Finset.sum_congr rfl fun a _ => by ring
   have hx : ∀ l, y (j, l) / y (j, b) ∈ gen (coordinateGenerators θ lam y) := fun l =>
     div_mem (coord_mem_gen S θ lam y _) (coord_mem_gen S θ lam y _)
-  have hPoint4 : ∀ l, (⟨_, hx l⟩ : gen (coordinateGenerators θ lam y)) = trivialAbelianVariety S θ lam y j l / trivialAbelianVariety S θ lam y j b := fun l =>
+  have hPoint4 : ∀ l, (⟨_, hx l⟩ : gen (coordinateGenerators θ lam y)) = trivialAbelianVariety S θ lam y j l /
+      trivialAbelianVariety S θ lam y j b := fun l =>
     Subtype.ext (by simp [trivialAbelianVariety])
   let ℓ : Fin (S.r + 1) → gen (coordinateGenerators θ lam y) := fun l => shiftedChartRatio2 S θ lam y j b l (ε l)
   let scaledCoeffs : Fin p → Fin (S.r + 1) → gen (coordinateGenerators θ lam y) := fun i l =>

@@ -84,7 +84,8 @@ theorem AsympRestricts.of_double_exp_approx (hT : Integral T)
   intro η hη
   set η' := η / (2 * Fintype.card V + 3) with hEtaBound11
   have hEtaPrimePos : 0 < η' := by positivity
-  refine ((GrowthClass.HoldsAbove.scale_same_index (h η' hEtaPrimePos) one_le_two).conj2 (O.holdsAbove_const_le ((9 + 4 / η' ^ 2) / η'))).mono ?_
+  refine ((GrowthClass.HoldsAbove.scale_same_index (h η' hEtaPrimePos) one_le_two).conj2 (O.holdsAbove_const_le ((9 +
+      4 / η' ^ 2) / η'))).mono ?_
   rintro C hC n ⟨⟨hNLower, h⟩, hn⟩ θ
   obtain ⟨a, ha, hPowDecay⟩ := exists_pow_two_decay_bound hEtaPrimePos hC (by linarith) hn
   obtain ⟨J, hIndexJ, hA⟩ := (h θ).exists_signed_dyadic_approx (hT.scale2 n) a
@@ -111,6 +112,7 @@ theorem AsympRestricts.approx (h : AsympRestricts O S T) : ∃ r : ℝ, 0 ≤ r 
       BoundedExpansion θ (Real.exp (-C * n)) (Real.exp (η * n)) (Real.exp (r * n)) (scale2 n S) (scale2 n T) := by
   refine ⟨coeffAbsSum2 T, coeffAbsSum_nonneg T, fun η hη => GrowthClass.HoldsAbove.mono (h η hη) fun C _ n hn θ => ?_⟩
   obtain ⟨J, hIndexJ, hA⟩ := hn θ
-  exact (hA.to_boundedExpansion (Real.one_le_exp (mul_nonneg (coeffAbsSum_nonneg T) n.cast_nonneg)) (coeffAbsSum_tensorPow_le_exp n T)).mono le_rfl hIndexJ le_rfl
+  exact (hA.to_boundedExpansion (Real.one_le_exp (mul_nonneg (coeffAbsSum_nonneg T) n.cast_nonneg))
+      (coeffAbsSum_tensorPow_le_exp n T)).mono le_rfl hIndexJ le_rfl
 
 end AuxiliaryTheory

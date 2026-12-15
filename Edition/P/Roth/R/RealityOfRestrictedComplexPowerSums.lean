@@ -64,15 +64,15 @@ private theorem grouped_coefficient_filter {n : ℕ} (P : ℂ → Prop) [Decidab
 
 theorem real_power_sum_radius_restriction : RealPowerSumRadiusRestriction := by
   classical
-  intro n e z _ hNormProd R m
+  intro n e z _ hZ R m
   set W : Finset ℂ := Finset.univ.image z ∪ Finset.univ.image (fun s => conj (z s))
-  have hzMem3 : ∀ s, z s ∈ W := fun s =>
+  have hZMem : ∀ s, z s ∈ W := fun s =>
     Finset.mem_union_left _ (Finset.mem_image_of_mem _ (Finset.mem_univ s))
-  have hCoeff4 : ∀ s, conj (z s) ∈ W := fun s =>
+  have hConjMem : ∀ s, conj (z s) ∈ W := fun s =>
     Finset.mem_union_right _ (Finset.mem_image_of_mem (fun s => conj (z s)) (Finset.mem_univ s))
   have hconj : ∀ k : ℕ, ∑ s, conj (e s) * conj (z s) ^ k = powerSum e z k := by
     intro k
-    rw [← Complex.conj_eq_iff_im.mpr (hNormProd k)]
+    rw [← Complex.conj_eq_iff_im.mpr (hZ k)]
     simp only [powerSum, map_sum, map_mul, map_pow]
   have hAB : ∀ w ∈ W,
       groupedCoefficient e z w = groupedCoefficient (fun s => conj (e s)) (fun s => conj (z s)) w := by
@@ -80,7 +80,7 @@ theorem real_power_sum_radius_restriction : RealPowerSumRadiusRestriction := by
       (fun w => groupedCoefficient e z w - groupedCoefficient (fun s => conj (e s)) (fun s => conj (z s)) w)
       (fun k => by
         simp only [sub_mul, Finset.sum_sub_distrib]
-        rw [← power_sum_eq_grouped_sum _ _ W hzMem3, ← power_sum_eq_grouped_sum _ _ W hCoeff4, hconj,
+        rw [← power_sum_eq_grouped_sum _ _ W hZMem, ← power_sum_eq_grouped_sum _ _ W hConjMem, hconj,
           powerSum, sub_self])
     exact fun w hw => sub_eq_zero.mp (h w hw)
   have hL : modulusLayerSum e z R m =
@@ -89,7 +89,7 @@ theorem real_power_sum_radius_restriction : RealPowerSumRadiusRestriction := by
     rw [show (∑ s, if ‖z s‖ = R then e s * z s ^ m else 0) =
         ∑ s, (if ‖z s‖ = R then e s else 0) * z s ^ m from
       Finset.sum_congr rfl fun s _ => by split_ifs <;> simp]
-    rw [power_sum_eq_grouped_sum _ _ W hzMem3]
+    rw [power_sum_eq_grouped_sum _ _ W hZMem]
     exact Finset.sum_congr rfl fun w _ => by rw [grouped_coefficient_filter (fun w => ‖w‖ = R)]
   have hR : conj (modulusLayerSum e z R m) = ∑ w ∈ W,
       (if ‖w‖ = R then groupedCoefficient (fun s => conj (e s)) (fun s => conj (z s)) w else 0) *
@@ -98,7 +98,7 @@ theorem real_power_sum_radius_restriction : RealPowerSumRadiusRestriction := by
     rw [show (∑ s, conj (if ‖z s‖ = R then e s * z s ^ m else 0)) =
         ∑ s, (if ‖conj (z s)‖ = R then conj (e s) else 0) * conj (z s) ^ m from
       Finset.sum_congr rfl fun s _ => by split_ifs <;> simp_all]
-    rw [power_sum_eq_grouped_sum _ _ W hCoeff4]
+    rw [power_sum_eq_grouped_sum _ _ W hConjMem]
     exact Finset.sum_congr rfl fun w _ => by rw [grouped_coefficient_filter (fun w => ‖w‖ = R)]
   rw [← Complex.conj_eq_iff_im, hR, hL]
   exact Finset.sum_congr rfl fun w hw => by rw [hAB w hw]

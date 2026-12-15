@@ -62,11 +62,11 @@ def HomogeneousFormValueBound (d : ℕ) (β C0 C1 : ℝ) : Prop :=
 def EffectiveHomogeneousFormValueBound : Prop :=
   ∀ d : ℕ, 3 ≤ d → ∀ β : ℝ, 0 < β → β ≤ d - Real.sqrt (2 * d) → ∃ C0 C1 : ℝ, HomogeneousFormValueBound d β C0 C1
 
-def polynomialCoeffNorm (f : Polynomial ℤ) : ℝ := ∑ i ∈ f.support, |(f.coeff i : ℝ)|
+def integerPolynomialCoeffL1 (f : Polynomial ℤ) : ℝ := ∑ i ∈ f.support, |(f.coeff i : ℝ)|
 
 def DysonApproximationBound (d : ℕ) (β C0 C1 : ℝ) : Prop :=
   ∀ f : Polynomial ℤ, f.natDegree = d → Irreducible (f.map (Int.castRingHom ℚ)) →
-    ∀ α : ℝ, Polynomial.aeval α f = 0 → ∀ x y : ℤ, 0 < y → C0 + C1 * Real.log (polynomialCoeffNorm f) ≤ Real.log y →
+    ∀ α : ℝ, Polynomial.aeval α f = 0 → ∀ x y : ℤ, 0 < y → C0 + C1 * Real.log (integerPolynomialCoeffL1 f) ≤ Real.log y →
       (y : ℝ) ^ (-Real.sqrt (2 * d) - 2 * β) < |α - x / y|
 
 def EffectiveDysonApproximation : Prop :=

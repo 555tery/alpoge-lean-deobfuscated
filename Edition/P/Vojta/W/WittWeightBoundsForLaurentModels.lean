@@ -14,7 +14,7 @@ namespace ArithmeticCore.V.FourPointHypotheses
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module StatementData ArithmeticCore.V.Vojta
     ArithmeticCore.V.Vojta.TransferCertificate ArithmeticCore.V.WittConstruction
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 
 private theorem one_mem_weight_at_most_zero11 {p : ℕ} [Fact p.Prime] {ι : Type} {dep : ι → ℕ} {K : Type}
@@ -350,8 +350,8 @@ theorem generic_section_from_components : GenericSectionFromComponents := by
     rw [WittVector.coeff_truncate, WittVector.coeff_truncate, WittVector.map_coeff]
     exact hχ l j j.2
   have hEvalCond : GenericallyNonvanishing 𝓜 p n c P := by
-    intro Ω' _ _ T' thetaAux v' hW hinj
-    obtain ⟨i, χ, hχ⟩ := hcov Ω' T' thetaAux v' hW hinj
+    intro Ω' _ _ T' thetaBase2 v' hW hinj
+    obtain ⟨i, χ, hχ⟩ := hcov Ω' T' thetaBase2 v' hW hinj
     have hz : ev (PrimeFieldClosure p) (fun _ : Φ => n) (CoordinateFamily.map (χ : residueExtension i →+* Ω') (vr i)) = ev (PrimeFieldClosure p) _ v' :=
       ev_eq_of_truncate_eq fun l => hFieldEval Ω' v' i χ hχ l
     rw [← hz, ← ev_map_eq]
@@ -392,12 +392,12 @@ theorem generic_section_from_components : GenericSectionFromComponents := by
     simp only [Diff, map_sub, map_mul, map_pow, h1, h2, h3]
   refine ⟨P, hPdeg, hEvalCond, fun f => ⟨wittVec f, hWittMem f, ?_⟩⟩
   intro S _ _ T Θ v u hW
-  have hgen : ∀ (Ω' : Type) [Field Ω'] [Algebra (PrimeFieldClosure p) Ω'] T' thetaAux (v' : CoordinateFamily p Φ Ω')
-      (u' : η → (WittVector p Ω')ˣ), IsWittPoint 𝓜 p c T' thetaAux v' →
+  have hgen : ∀ (Ω' : Type) [Field Ω'] [Algebra (PrimeFieldClosure p) Ω'] T' thetaBase2 (v' : CoordinateFamily p Φ Ω')
+      (u' : η → (WittVector p Ω')ˣ), IsWittPoint 𝓜 p c T' thetaBase2 v' →
       Function.Injective (ev (PrimeFieldClosure p) (fun _ : Fin s => n) T') → ev (PrimeFieldClosure p) _ (Sum.elim v'
         (Sum.elim (fun j => u' j) fun j => ((u' j)⁻¹ : (WittVector p Ω')ˣ))) (Diff f) = 0 := by
-    intro Ω' _ _ T' thetaAux v' u' hW' hinj
-    obtain ⟨i, χ, hχ⟩ := hcov Ω' T' thetaAux v' hW' hinj
+    intro Ω' _ _ T' thetaBase2 v' u' hW' hinj
+    obtain ⟨i, χ, hχ⟩ := hcov Ω' T' thetaBase2 v' hW' hinj
     let _ : Algebra (residueExtension i) Ω' := (χ : residueExtension i →+* Ω').toAlgebra
     have : IsScalarTower (PrimeFieldClosure p) (residueExtension i) Ω' :=
       IsScalarTower.of_algebraMap_eq fun a => (χ.commutes a).symm

@@ -21,21 +21,26 @@ theorem shift_injective3 (r : K) : Function.Injective (shift r) := fun _ _ h => 
 
 theorem natDegree_shift (r : K) (p : K[X]) : (shift r p).natDegree = p.natDegree := natDegree_taylor p r
 
-theorem coeffDeriv_map_shift (r : K) (G : K[X][X]) : ArithmeticCore.D.coeffwiseDerivative2 (G.map (shift r)) = (ArithmeticCore.D.coeffwiseDerivative2 G).map (shift r) := by
+theorem coeffDeriv_map_shift (r : K) (G : K[X][X]) : ArithmeticCore.D.coeffwiseDerivative2 (G.map (shift r)) =
+    (ArithmeticCore.D.coeffwiseDerivative2 G).map (shift r) := by
   ext1 i
-  rw [ArithmeticCore.D.coeff_inner_derivative, coeff_map, coeff_map, ArithmeticCore.D.coeff_inner_derivative, shift_apply, shift_apply, taylor_apply, taylor_apply,
+  rw [ArithmeticCore.D.coeff_inner_derivative, coeff_map, coeff_map, ArithmeticCore.D.coeff_inner_derivative,
+      shift_apply, shift_apply, taylor_apply, taylor_apply,
     derivative_comp]
   simp
 
-theorem data_map_shift {a N l : ℕ} {G : K[X][X]} (hD : MonicRelationDegreeConditions a N l G) (r : K) : MonicRelationDegreeConditions a N l (G.map (shift r)) := by
+theorem data_map_shift {a N l : ℕ} {G : K[X][X]} (hD : MonicRelationDegreeConditions a N l G) (r : K) :
+    MonicRelationDegreeConditions a N l (G.map (shift r)) := by
   have hinj := shift_injective3 r
   have hMon := hD.shape.monic
   have e1 : norm2 (G.map (shift r)) (derivative (G.map (shift r))) = shift r (norm2 G (derivative G)) := by
     rw [derivative_map]
     exact (ArithmeticCore.D.map_adjoin_root_norm_mk (shift r) hMon _).symm
-  have e2 : norm2 (G.map (shift r)) ((l : K[X][X]) * derivative (G.map (shift r)) - ArithmeticCore.D.coeffwiseDerivative2 (G.map (shift r))) =
+  have e2 : norm2 (G.map (shift r)) ((l : K[X][X]) * derivative (G.map (shift r)) - ArithmeticCore.D.coeffwiseDerivative2
+      (G.map (shift r))) =
       shift r (norm2 G ((l : K[X][X]) * derivative G - ArithmeticCore.D.coeffwiseDerivative2 G)) := by
-    have e := (ArithmeticCore.D.map_adjoin_root_norm_mk (shift r) hMon ((l : K[X][X]) * derivative G - ArithmeticCore.D.coeffwiseDerivative2 G)).symm
+    have e := (ArithmeticCore.D.map_adjoin_root_norm_mk (shift r) hMon ((l : K[X][X]) * derivative G -
+        ArithmeticCore.D.coeffwiseDerivative2 G)).symm
     rw [Polynomial.map_sub, Polynomial.map_mul, Polynomial.map_natCast, ← derivative_map, ← coeffDeriv_map_shift] at e
     exact e
   have hInvSmul : ∀ x : K[X], (taylorEquiv r).symm (shift r x) = x := fun x => (taylorEquiv r).symm_apply_apply x
@@ -146,9 +151,11 @@ section ScaleParameters
 variable {K : Type} [Field K]
 
 theorem coeffDeriv_scaleRoots_comp {G : K[X][X]} {N : ℕ} (hG : G.natDegree = N) (c : K) :
-    (ArithmeticCore.D.coeffwiseDerivative2 (G.scaleRoots (C c))).comp (C (C c) * X) = C (C c ^ N) * ArithmeticCore.D.coeffwiseDerivative2 G := by
+    (ArithmeticCore.D.coeffwiseDerivative2 (G.scaleRoots (C c))).comp (C (C c) * X) =
+        C (C c ^ N) * ArithmeticCore.D.coeffwiseDerivative2 G := by
   ext1 n
-  rw [comp_C_mul_X_coeff, ArithmeticCore.D.coeff_inner_derivative, coeff_scaleRoots, coeff_C_mul, ArithmeticCore.D.coeff_inner_derivative, hG]
+  rw [comp_C_mul_X_coeff, ArithmeticCore.D.coeff_inner_derivative, coeff_scaleRoots, coeff_C_mul,
+      ArithmeticCore.D.coeff_inner_derivative, hG]
   by_cases hn : n ≤ N
   · simp only [← C_pow, derivative_mul, derivative_C, mul_zero, add_zero]
     rw [mul_assoc, ← C_mul, ← pow_add, Nat.sub_add_cancel hn]
@@ -172,14 +179,16 @@ theorem data_scaleRoots {a N l c : ℕ} {G : K[X][X]} (hD : MonicRelationDegreeC
     rw [Nat.cast_mul]
     simp
   have e2 : norm2 G' (((c * l : ℕ) : K[X][X]) * derivative G' - ArithmeticCore.D.coeffwiseDerivative2 G') =
-      Algebra.norm K[X] (AdjoinRoot.of G (C (c : K) ^ N)) * norm2 G ((l : K[X][X]) * derivative G - ArithmeticCore.D.coeffwiseDerivative2 G) := by
+      Algebra.norm K[X] (AdjoinRoot.of G (C (c : K) ^ N)) * norm2 G ((l : K[X][X]) * derivative G -
+          ArithmeticCore.D.coeffwiseDerivative2 G) := by
     show Algebra.norm K[X] _ = _
     rw [norm_mk_scaleRoots G _ hk, sub_comp, mul_comp, derivative_scaleRoots_comp hdeg, coeffDeriv_scaleRoots_comp hdeg,
       hCastMul]
     have hp : C (C (c : K) ^ N) = C (C (c : K)) * C (C (c : K) ^ (N - 1)) := by
       rw [← C_mul, ← pow_succ', Nat.sub_add_cancel hN]
     have hPolyBound4 : (C (C (c : K)) * (l : K[X][X])).comp (C (C (c : K)) * X) * (C (C (c : K) ^ (N - 1)) * derivative G) -
-        C (C (c : K) ^ N) * ArithmeticCore.D.coeffwiseDerivative2 G = C (C (c : K) ^ N) * ((l : K[X][X]) * derivative G - ArithmeticCore.D.coeffwiseDerivative2 G) := by
+        C (C (c : K) ^ N) * ArithmeticCore.D.coeffwiseDerivative2 G = C (C (c : K) ^ N) * ((l : K[X][X]) *
+            derivative G - ArithmeticCore.D.coeffwiseDerivative2 G) := by
       rw [mul_comp, C_comp, natCast_comp, hp]
       ring
     rw [hPolyBound4, norm_mk_C_mul]

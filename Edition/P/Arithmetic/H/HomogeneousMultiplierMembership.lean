@@ -11,7 +11,7 @@ public import P.Arithmetic.T.TaylorSpanAndHomogeneousAnnihilator
 
 noncomputable section
 namespace ArithmeticCore.UniformSelection.IsSplitGadget
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.WittPolynomialInputs
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.SplitGadget
 
 private theorem mul_mem_submodule_mul_weight_at_most_of_le {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {n : ℕ} {ι : Type}
     (M : Submodule K (JetCoeffIndex K n ι)) {k₁ κ k₂ : ℝ} (hk : k₁ + κ ≤ k₂) {x y : JetCoeffIndex K n ι}
@@ -27,7 +27,7 @@ private theorem mul_mem_submodule_mul_weight_at_most_of_le {p : ℕ} [Fact p.Pri
 
 end ArithmeticCore.UniformSelection.IsSplitGadget
 
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.WittPolynomialInputs in
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.SplitGadget in
 theorem ArithmeticCore.UniformSelection.IsSplitGadget.homogeneous_multiplier_membership : ArithmeticCore.UniformSelection.IsSplitGadget.HomogeneousAnnihilatorExists := by
   intro s n k θ a κ hExists6 p _ hParamBound9 K _ _ _ α β _ _ den num σ _ _ e M E k₁ k₂ Q γ hn hcard hθ he hPAux2 hQNonneg hQ hγ hk hH
   classical

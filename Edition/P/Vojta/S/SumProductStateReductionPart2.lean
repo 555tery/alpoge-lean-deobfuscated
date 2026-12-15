@@ -13,7 +13,7 @@ public import P.Arithmetic.S.SmallPolynomialClosure
 noncomputable section
 namespace ArithmeticCore.V.Vojta.QuantitativeMatrixDescent
 open StatementData NumberField MvPolynomial Module
-open ArithmeticCore.UniformSelection.HeightDescent (Small2 small_poly_closure coeffNatAbsSum5 coeff_l1_norm_sum_le coeff_l1_norm_mul_le coeff_l1_norm_monomial exponent_le_sum)
+open ArithmeticCore.UniformSelection.PolyNorms (Small2 small_poly_closure coeffNatAbsSum5 coeff_l1_norm_sum_le coeff_l1_norm_mul_le coeff_l1_norm_monomial exponent_le_sum)
 
 private theorem small_mono16 {σ : Type} {a b : ℕ} {P : MvPolynomial σ ℤ} (h : Small2 2 a P) (hab : a ≤ b) :
     Small2 2 b P :=
@@ -254,7 +254,7 @@ private theorem reduce_T_of_bounded_height_relation (hCut3 : CutOutInWeight2) {G
     · refine (totalDegree_finsetSum _ _).trans (Finset.sup_le fun m hm => ?_)
       refine (totalDegree_mul _ _).trans ?_
       have h1 := (totalDegree_rename_le (Sum.inr : S.T → (S.γ ⊕ E) ⊕ S.T) (monomial m (1 : ℤ))).trans
-        ((ArithmeticCore.UniformSelection.HeightDescent.total_degree_monomial_le2 m 1).trans ((le_totalDegree hm).trans hNatDegEq))
+        ((ArithmeticCore.UniformSelection.PolyNorms.total_degree_monomial_le2 m 1).trans ((le_totalDegree hm).trans hNatDegEq))
       rw [totalDegree_X]
       omega
     · refine (coeff_l1_norm_sum_le _ _).trans ?_

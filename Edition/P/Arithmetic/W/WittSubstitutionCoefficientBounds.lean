@@ -9,7 +9,7 @@ import P.Arithmetic.D.DirectionalWittJetReductions
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex evalWittPolynomial)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 
 private def weightFiltration (p : ℕ) (m c : ℕ) (K : Type) [Field K] {S η : Type} [CommRing S]
@@ -19,11 +19,11 @@ private def weightFiltration (p : ℕ) (m c : ℕ) (K : Type) [Field K] {S η : 
 private def coordinateWeight (p m Γ : ℕ) {κ : Type} (v : CoordIndex fun _ : κ => m + 1) : ℤ :=
   (p : ℤ) ^ v.1.2 * (Γ - 2 * v.1.2)
 
-private theorem scaled_span_filtration (hSL : PeriodRepresentation.weightedSpanLawsStatement) {p : ℕ} [Fact p.Prime] {m c : ℕ} {K S η : Type}
+private theorem scaled_span_filtration (hSLLe : PeriodRepresentation.weightedSpanLawsStatement) {p : ℕ} [Fact p.Prime] {m c : ℕ} {K S η : Type}
     [Field K] [CharP K p] [CommRing S] [Algebra K S] (w : η → WittVector p S) :
     Monotone (weightFiltration p m c K w) ∧ (1 : S) ∈ weightFiltration p m c K w 0 ∧
       ∀ a b, weightFiltration p m c K w a * weightFiltration p m c K w b ≤ weightFiltration p m c K w (a + b) := by
-  obtain ⟨hmono, h1, hmul, -⟩ := hSL p K (m + 1) η S w
+  obtain ⟨hmono, h1, hmul, -⟩ := hSLLe p K (m + 1) η S w
   have hp : (0 : ℝ) < (p : ℝ) ^ m := pow_pos (Nat.cast_pos.2 (Fact.out : p.Prime).pos) m
   refine ⟨fun a b hab => hmono ?_, by simpa [weightFiltration] using h1, fun a b => ?_⟩
   · exact div_le_div_of_nonneg_right
@@ -44,11 +44,11 @@ section Graded
 variable {p : ℕ} [Fact p.Prime] {m Γ c : ℕ} {K S η κ : Type} [Field K] [CharP K p] [CommRing S]
   [Algebra K S] {w : η → WittVector p S}
 
-private theorem WittWeightAdmissible.mono (hSL : PeriodRepresentation.weightedSpanLawsStatement) {γ γ' : ℤ} (h : γ' ≤ γ)
+private theorem WittWeightAdmissible.mono (hSLLe : PeriodRepresentation.weightedSpanLawsStatement) {γ γ' : ℤ} (h : γ' ≤ γ)
     {a : WittVector p (CoordPolynomial S fun _ : κ => m + 1)} (ha : WittWeightAdmissible p m Γ c K w γ a) :
     WittWeightAdmissible p m Γ c K w γ' a := by
   intro j hj I
-  refine (scaled_span_filtration hSL w).1 ?_ (ha j hj I)
+  refine (scaled_span_filtration hSLLe w).1 ?_ (ha j hj I)
   have : (0 : ℤ) ≤ (p : ℤ) ^ j := pow_nonneg (Int.natCast_nonneg p) j
   nlinarith
 
@@ -58,7 +58,7 @@ private theorem admissible_zero2 (γ : ℤ) :
   intro j _ I
   simp
 
-private theorem admissible_map_C (hSL : PeriodRepresentation.weightedSpanLawsStatement) {n : ℕ} {D : ℝ} (hD : D ≤ c * n)
+private theorem admissible_map_C (hSLLe : PeriodRepresentation.weightedSpanLawsStatement) {n : ℕ} {D : ℝ} (hD : D ≤ c * n)
     {s : WittVector p S} (hs : WittWeightBound p K (m + 1) w D s) :
     WittWeightAdmissible p m Γ c K w (-(n : ℤ)) (WittVector.map (C : S →+* CoordPolynomial S fun _ : κ => m + 1) s) := by
   classical
@@ -66,7 +66,7 @@ private theorem admissible_map_C (hSL : PeriodRepresentation.weightedSpanLawsSta
   rw [WittVector.map_coeff, coeff_C]
   split_ifs with hI
   · subst hI
-    refine (SetLike.le_def.1 ((hSL p K (m + 1) η S w).1 ?_)) (hs j (Nat.lt_succ_of_le hj))
+    refine (SetLike.le_def.1 ((hSLLe p K (m + 1) η S w).1 ?_)) (hs j (Nat.lt_succ_of_le hj))
     have hp : (0 : ℝ) < p := Nat.cast_pos.2 (Fact.out : p.Prime).pos
     have hPowPos7 : (0 : ℝ) < (p : ℝ) ^ m := pow_pos hp m
     simp only [map_zero, zero_sub, Int.cast_neg, Int.cast_mul, Int.cast_pow,
@@ -82,17 +82,17 @@ private theorem admissible_map_C (hSL : PeriodRepresentation.weightedSpanLawsSta
     nlinarith [mul_le_mul_of_nonneg_right hD hpj, mul_nonneg (mul_nonneg hc hpj) hj0]
   · exact Submodule.zero_mem _
 
-private theorem weighted_coeff_bound_one (hSL : PeriodRepresentation.weightedSpanLawsStatement) :
+private theorem weighted_coeff_bound_one (hSLLe : PeriodRepresentation.weightedSpanLawsStatement) :
     WittWeightAdmissible p m Γ c K w 0 (1 : WittVector p (CoordPolynomial S fun _ : κ => m + 1)) := by
   have h := admissible_map_C (p := p) (m := m) (Γ := Γ) (c := c) (K := K) (w := w) (κ := κ) (n := 0)
-    (D := 0) hSL (by simp) (s := ((1 : ℤ) : WittVector p S)) ((hSL p K (m + 1) η S w).2.2.2.2.1 1)
+    (D := 0) hSLLe (by simp) (s := ((1 : ℤ) : WittVector p S)) ((hSLLe p K (m + 1) η S w).2.2.2.2.1 1)
   simpa using h
 
-private theorem admissible_sum2 (hSL : PeriodRepresentation.weightedSpanLawsStatement) (hSub : WittFiltrationCriterion) {ι : Type} (s : Finset ι)
+private theorem admissible_sum2 (hSLLe : PeriodRepresentation.weightedSpanLawsStatement) (hSub : WittFiltrationCriterion) {ι : Type} (s : Finset ι)
     (γ : ℤ) (f : ι → WittVector p (CoordPolynomial S fun _ : κ => m + 1))
     (h : ∀ i ∈ s, WittWeightAdmissible p m Γ c K w γ (f i)) : WittWeightAdmissible p m Γ c K w γ (∑ i ∈ s, f i) := by
   classical
-  obtain ⟨hmono, h1, hmul⟩ := scaled_span_filtration (p := p) (m := m) (c := c) (K := K) hSL w
+  obtain ⟨hmono, h1, hmul⟩ := scaled_span_filtration (p := p) (m := m) (c := c) (K := K) hSLLe w
   obtain ⟨hAddRelation, -, -⟩ := hSub p m K S κ (weightFiltration p m c K w) (coordinateWeight p m Γ) hmono h1 hmul
   induction s using Finset.induction_on with
   | empty => simpa using admissible_zero2 (p := p) (m := m) (Γ := Γ) (c := c) (K := K) (w := w) γ
@@ -101,28 +101,28 @@ private theorem admissible_sum2 (hSL : PeriodRepresentation.weightedSpanLawsStat
     exact (hAddRelation _ _ _ (h a (Finset.mem_insert_self a s))
       (ih fun i hi => h i (Finset.mem_insert_of_mem hi))).1
 
-private theorem weighted_coeff_bound_prod (hSL : PeriodRepresentation.weightedSpanLawsStatement) (hSub : WittFiltrationCriterion) {ι : Type} (s : Finset ι)
+private theorem weighted_coeff_bound_prod (hSLLe : PeriodRepresentation.weightedSpanLawsStatement) (hSub : WittFiltrationCriterion) {ι : Type} (s : Finset ι)
     (γ : ι → ℤ) (f : ι → WittVector p (CoordPolynomial S fun _ : κ => m + 1))
     (h : ∀ i ∈ s, WittWeightAdmissible p m Γ c K w (γ i) (f i)) :
     WittWeightAdmissible p m Γ c K w (∑ i ∈ s, γ i) (∏ i ∈ s, f i) := by
   classical
-  obtain ⟨hmono, h1, hmul⟩ := scaled_span_filtration (p := p) (m := m) (c := c) (K := K) hSL w
-  obtain ⟨-, hProdBound, -⟩ := hSub p m K S κ (weightFiltration p m c K w) (coordinateWeight p m Γ) hmono h1 hmul
+  obtain ⟨hmono, h1, hmul⟩ := scaled_span_filtration (p := p) (m := m) (c := c) (K := K) hSLLe w
+  obtain ⟨-, hWeightSub, -⟩ := hSub p m K S κ (weightFiltration p m c K w) (coordinateWeight p m Γ) hmono h1 hmul
   induction s using Finset.induction_on with
-  | empty => simpa using weighted_coeff_bound_one (p := p) (m := m) (Γ := Γ) (c := c) (K := K) (w := w) hSL
+  | empty => simpa using weighted_coeff_bound_one (p := p) (m := m) (Γ := Γ) (c := c) (K := K) (w := w) hSLLe
   | insert a s ha ih =>
     rw [Finset.sum_insert ha, Finset.prod_insert ha]
-    exact hProdBound _ _ _ _ (h a (Finset.mem_insert_self a s))
+    exact hWeightSub _ _ _ _ (h a (Finset.mem_insert_self a s))
       (ih fun i hi => h i (Finset.mem_insert_of_mem hi))
 
-private theorem weighted_coeff_bound_pow (hSL : PeriodRepresentation.weightedSpanLawsStatement) (hSub : WittFiltrationCriterion) {γ : ℤ}
+private theorem weighted_coeff_bound_pow (hSLLe : PeriodRepresentation.weightedSpanLawsStatement) (hSub : WittFiltrationCriterion) {γ : ℤ}
     {a : WittVector p (CoordPolynomial S fun _ : κ => m + 1)} (ha : WittWeightAdmissible p m Γ c K w γ a) (e : ℕ) :
     WittWeightAdmissible p m Γ c K w (e * γ) (a ^ e) := by
-  have h := weighted_coeff_bound_prod (p := p) (m := m) (Γ := Γ) (c := c) (K := K) (w := w) hSL hSub
+  have h := weighted_coeff_bound_prod (p := p) (m := m) (Γ := Γ) (c := c) (K := K) (w := w) hSLLe hSub
     (Finset.range e) (fun _ => γ) (fun _ => a) (fun _ _ => ha)
   simpa using h
 
-private theorem admissible_wittVariables (hSL : PeriodRepresentation.weightedSpanLawsStatement) (a : κ) :
+private theorem admissible_wittVariables (hSLLe : PeriodRepresentation.weightedSpanLawsStatement) (a : κ) :
     WittWeightAdmissible p m Γ c K w (Γ : ℤ) (wittVariables p (fun _ : κ => m + 1) S a) := by
   classical
   intro j hj I
@@ -134,19 +134,19 @@ private theorem admissible_wittVariables (hSL : PeriodRepresentation.weightedSpa
       simp [Finsupp.weight_apply]
     erw [hw]
     simp only [coordinateWeight, sub_self]
-    simpa [weightFiltration] using (hSL p K (m + 1) η S w).2.1
+    simpa [weightFiltration] using (hSLLe p K (m + 1) η S w).2.1
   · exact Submodule.zero_mem _
-private theorem weighted_coeff_bound_monomial (hSL : PeriodRepresentation.weightedSpanLawsStatement) (hSub : WittFiltrationCriterion) (d : κ →₀ ℕ) :
+private theorem weighted_coeff_bound_monomial (hSLLe : PeriodRepresentation.weightedSpanLawsStatement) (hSub : WittFiltrationCriterion) (d : κ →₀ ℕ) :
     WittWeightAdmissible p m Γ c K w (Γ * d.degree : ℤ)
       (∏ i ∈ d.support, wittVariables p (fun _ : κ => m + 1) S i ^ d i) := by
-  have h := weighted_coeff_bound_prod (p := p) (m := m) (Γ := Γ) (c := c) (K := K) (w := w) hSL hSub d.support
-    (fun i => (d i : ℤ) * Γ) _ fun i _ => weighted_coeff_bound_pow hSL hSub (admissible_wittVariables hSL i) (d i)
+  have h := weighted_coeff_bound_prod (p := p) (m := m) (Γ := Γ) (c := c) (K := K) (w := w) hSLLe hSub d.support
+    (fun i => (d i : ℤ) * Γ) _ fun i _ => weighted_coeff_bound_pow hSLLe hSub (admissible_wittVariables hSLLe i) (d i)
   convert h using 1
   rw [Finsupp.degree_apply, Nat.cast_sum, Finset.mul_sum]
   exact Finset.sum_congr rfl fun i _ => by ring
 end Graded
 
-private theorem weighted_coeff_bound_shifted_eval (hSL : PeriodRepresentation.weightedSpanLawsStatement) (hSub : WittFiltrationCriterion) {p : ℕ}
+private theorem weighted_coeff_bound_shifted_eval (hSLLe : PeriodRepresentation.weightedSpanLawsStatement) (hSub : WittFiltrationCriterion) {p : ℕ}
     [Fact p.Prime] {m Γ c c' : ℕ} {K S ι η : Type} [Field K] [CharP K p] [CommRing S] [Algebra K S]
     {w : η → WittVector p S} (hΓ : 1 ≤ Γ) (hc : c' ≤ c) (x : CoordinateFamily p ι S)
     (g : ι → MvPolynomial ι (WittVector p S)) (hx : ∀ l, WittWeightBound p K (m + 1) w c' (x l))
@@ -155,22 +155,22 @@ private theorem weighted_coeff_bound_shifted_eval (hSL : PeriodRepresentation.we
     WittWeightAdmissible p m Γ c K w (-1) (WittVector.map C (x l) +
       eval₂Hom (WittVector.map C) (wittVariables p (fun _ : ι => m + 1) S) (g l)) := by
   classical
-  obtain ⟨hmono, h1, hmul⟩ := scaled_span_filtration (p := p) (m := m) (c := c) (K := K) hSL w
-  obtain ⟨hAddRelation, hProdBound, -⟩ := hSub p m K S ι (weightFiltration p m c K w) (coordinateWeight p m Γ) hmono h1 hmul
+  obtain ⟨hmono, h1, hmul⟩ := scaled_span_filtration (p := p) (m := m) (c := c) (K := K) hSLLe w
+  obtain ⟨hAddRelation, hWeightSub, -⟩ := hSub p m K S ι (weightFiltration p m c K w) (coordinateWeight p m Γ) hmono h1 hmul
   have hxl : WittWeightAdmissible p m Γ c K w (-1) (WittVector.map (C : S →+* CoordPolynomial S fun _ : ι => m + 1) (x l)) := by
     simpa using admissible_map_C (p := p) (m := m) (Γ := Γ) (K := K) (w := w) (κ := ι) (n := 1)
-      (D := c') hSL (by simpa using (Nat.cast_le.2 hc : (c' : ℝ) ≤ c)) (hx l)
+      (D := c') hSLLe (by simpa using (Nat.cast_le.2 hc : (c' : ℝ) ≤ c)) (hx l)
   refine (hAddRelation _ _ _ hxl ?_).1
   rw [coe_eval₂Hom, eval₂_eq]
-  refine admissible_sum2 hSL hSub _ _ _ fun a ha => ?_
+  refine admissible_sum2 hSLLe hSub _ _ _ fun a ha => ?_
   have ha0 : a ≠ 0 := fun h => (mem_support_iff.1 ha) (h ▸ (hg l).1)
   have hIndexWeightEq : 1 ≤ a.degree :=
     Nat.one_le_iff_ne_zero.2 fun h => ha0 ((Finsupp.degree_eq_zero_iff a).1 h)
-  have hCoeffBound := admissible_map_C (p := p) (m := m) (Γ := Γ) (K := K) (w := w) (κ := ι) (n := a.degree)
-    (D := ((c * a.degree : ℕ) : ℝ)) hSL (by push_cast; rfl) ((hg l).2 a)
-  refine WittWeightAdmissible.mono hSL ?_ (hProdBound _ _ _ _ hCoeffBound (weighted_coeff_bound_monomial hSL hSub a))
-  have hFirst : (1 : ℤ) ≤ a.degree := by exact_mod_cast hIndexWeightEq
-  have hGammaBound9 : (1 : ℤ) ≤ Γ := by exact_mod_cast hΓ
+  have hDegInstance := admissible_map_C (p := p) (m := m) (Γ := Γ) (K := K) (w := w) (κ := ι) (n := a.degree)
+    (D := ((c * a.degree : ℕ) : ℝ)) hSLLe (by push_cast; rfl) ((hg l).2 a)
+  refine WittWeightAdmissible.mono hSLLe ?_ (hWeightSub _ _ _ _ hDegInstance (weighted_coeff_bound_monomial hSLLe hSub a))
+  have hOneLeDeg : (1 : ℤ) ≤ a.degree := by exact_mod_cast hIndexWeightEq
+  have hOneLeGamma : (1 : ℤ) ≤ Γ := by exact_mod_cast hΓ
   nlinarith
 
 private theorem weight_le_mul_prime_power {p : ℕ} [Fact p.Prime] {m : ℕ} {ι : Type} {k : ℝ}
@@ -202,7 +202,7 @@ private theorem negative_weight_lower_bound {p m : ℕ} {ι : Type} (I : WittMul
   push_cast
   nlinarith [mul_nonneg h0 h1, mul_le_mul_of_nonneg_left h2 (mul_nonneg h0 h1)]
 
-private theorem eval_coeff_mem_scaled_span (hSL : PeriodRepresentation.weightedSpanLawsStatement) (hSub : WittFiltrationCriterion) {p : ℕ}
+private theorem eval_coeff_mem_scaled_span (hSLLe : PeriodRepresentation.weightedSpanLawsStatement) (hSub : WittFiltrationCriterion) {p : ℕ}
     [Fact p.Prime] {m Γ c k : ℕ} {K S ι κ η : Type} [Field K] [CharP K p] [CommRing S] [Algebra K S]
     {w : η → WittVector p S} (y : CoordinateFamily p ι (CoordPolynomial S fun _ : κ => m + 1))
     (hy : ∀ l, WittWeightAdmissible p m Γ c K w (-1) (y l)) (Q : JetCoeffIndex K (m + 1) ι) (hQ : Q ∈ weightAtMost p _ K 1 k)
@@ -210,9 +210,9 @@ private theorem eval_coeff_mem_scaled_span (hSL : PeriodRepresentation.weightedS
     (ev K _ y Q).coeff I ∈ weightFiltration p m c K w
       (Finsupp.weight (coordinateWeight p m Γ) I + (2 * m + 1 : ℕ) * k * p ^ m) := by
   classical
-  obtain ⟨hmono, h1, hmul⟩ := scaled_span_filtration (p := p) (m := m) (c := c) (K := K) hSL w
-  obtain ⟨-, -, hMon⟩ := hSub p m K S κ (weightFiltration p m c K w) (coordinateWeight p m Γ) hmono h1 hmul
-  have hm := hMon ι (fun _ => -1) _ hy
+  obtain ⟨hmono, h1, hmul⟩ := scaled_span_filtration (p := p) (m := m) (c := c) (K := K) hSLLe w
+  obtain ⟨-, -, hSubBound⟩ := hSub p m K S κ (weightFiltration p m c K w) (coordinateWeight p m Γ) hmono h1 hmul
+  have hm := hSubBound ι (fun _ => -1) _ hy
   rw [Q.as_sum, map_sum, coeff_sum]
   refine Submodule.sum_mem _ fun I' hI' => ?_
   rw [show monomial I' (Q.coeff I') = Q.coeff I' • monomial I' (1 : K) by
@@ -238,15 +238,15 @@ private theorem index_eq_coordinate_weight {p : ℕ} {m Γ : ℕ} {κ : Type} (h
   ring
 
 theorem substitution_coefficient_bound : SubstitutedJetFiltrationReduction := by
-  intro hSL hSub p _ m Γ θ c k T K S σ ν η _ _ _ _ _ _ _ _ ρ Q x g w I' hΓ hk hQ hx hg hI
+  intro hSLLe hSub p _ m Γ θ c k T K S σ ν η _ _ _ _ _ _ _ _ ρ Q x g w I' hΓ hk hQ hx hg hI
   classical
-  have hConstBound2 : c ≤ (c + k + 2) ^ 4 :=
+  have hCLePow : c ≤ (c + k + 2) ^ 4 :=
     le_trans (by omega) (Nat.le_self_pow (by norm_num) (c + k + 2))
-  have hPoint4 := weighted_coeff_bound_shifted_eval (Γ := Γ) (c := (c + k + 2) ^ 4) hSL hSub (by omega) hConstBound2 x g hx
+  have hBoundInst := weighted_coeff_bound_shifted_eval (Γ := Γ) (c := (c + k + 2) ^ 4) hSLLe hSub (by omega) hCLePow x g hx
     (fun l => ⟨(hg l).1, (hg l).2.1⟩)
-  have hmem := eval_coeff_mem_scaled_span hSL hSub _ hPoint4 Q hQ I'
+  have hmem := eval_coeff_mem_scaled_span hSLLe hSub _ hBoundInst Q hQ I'
   unfold weightFiltration at hmem
-  refine (hSL p K (m + 1) η S w).1 ?_ hmem
+  refine (hSLLe p K (m + 1) η S w).1 ?_ hmem
   have hw : (Finsupp.weight (coordinateWeight p m Γ) I' : ℤ) + (2 * m + 1 : ℕ) * k * p ^ m ≤
       ((θ + k + 1 + (2 * m + 1) * k : ℕ) : ℤ) * p ^ m := by
     rw [← index_eq_coordinate_weight (by omega)]
@@ -255,16 +255,16 @@ theorem substitution_coefficient_bound : SubstitutedJetFiltrationReduction := by
     nlinarith
   have hnum : θ + k + 1 + (2 * m + 1) * k ≤ (c + k + 2) ^ 2 := by nlinarith
   have hp : (0 : ℝ) < (p : ℝ) ^ m := pow_pos (Nat.cast_pos.2 (Fact.out : p.Prime).pos) m
-  have hW6 : (((Finsupp.weight (coordinateWeight p m Γ) I' : ℤ) + (2 * m + 1 : ℕ) * k * p ^ m : ℤ) : ℝ) ≤
+  have hWeightBound : (((Finsupp.weight (coordinateWeight p m Γ) I' : ℤ) + (2 * m + 1 : ℕ) * k * p ^ m : ℤ) : ℝ) ≤
       ((θ + k + 1 + (2 * m + 1) * k : ℕ) : ℝ) * p ^ m := by exact_mod_cast hw
-  have hNum : ((θ + k + 1 + (2 * m + 1) * k : ℕ) : ℝ) ≤ ((c + k + 2) ^ 2 : ℕ) := by
+  have hCastLeSq : ((θ + k + 1 + (2 * m + 1) * k : ℕ) : ℝ) ≤ ((c + k + 2) ^ 2 : ℕ) := by
     exact_mod_cast hnum
   rw [div_le_iff₀ hp]
   have hC : (0 : ℝ) ≤ (((c + k + 2) ^ 4 : ℕ) : ℝ) := Nat.cast_nonneg _
   calc (((c + k + 2) ^ 4 : ℕ) : ℝ) *
         (((Finsupp.weight (coordinateWeight p m Γ) I' : ℤ) + (2 * m + 1 : ℕ) * k * p ^ m : ℤ) : ℝ)
       ≤ (((c + k + 2) ^ 4 : ℕ) : ℝ) * (((c + k + 2) ^ 2 : ℕ) * p ^ m) :=
-        mul_le_mul_of_nonneg_left (hW6.trans (mul_le_mul_of_nonneg_right hNum hp.le)) hC
+        mul_le_mul_of_nonneg_left (hWeightBound.trans (mul_le_mul_of_nonneg_right hCastLeSq hp.le)) hC
     _ = (((c + k + 2) ^ 6 : ℕ) : ℝ) * p ^ m := by push_cast; ring
 
 end ArithmeticCore.FixedDegree2

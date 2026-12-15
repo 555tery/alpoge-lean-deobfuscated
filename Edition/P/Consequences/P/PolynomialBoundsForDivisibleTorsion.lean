@@ -97,7 +97,8 @@ theorem finite_ncard_le_of_finset_card_le {X : Type} {s : Set X} {B : ℕ}
   rw [Set.ncard_eq_toFinset_card s hfin]
   exact h _ (by simp)
 
-theorem divisible_subgroup_torsion_card_bound (c : ProjectiveGroupCoords law V) (hIndexWeightEq : rationalSubfieldDegreeBound) (W : AddSubgroup V)
+theorem divisible_subgroup_torsion_card_bound (c : ProjectiveGroupCoords law V) (hIndexWeightEq :
+    rationalSubfieldDegreeBound) (W : AddSubgroup V)
     (hW : ∀ m : ℕ, m ≠ 0 → ∀ w ∈ W, ∃ w' ∈ W, m • w' = w) :
     ∃ C : ℕ, ∀ m : ℕ, m ≠ 0 → {w : W | m • w = 0}.Finite ∧
       {w : W | m • w = 0}.ncard ≤ C * m ^ (4 * (lawDegree law + 2) * (r + 1)) := by

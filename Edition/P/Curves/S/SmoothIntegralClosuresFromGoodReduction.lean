@@ -41,10 +41,10 @@ theorem exists_transfer_of_equiv {k A κ L : Type} [Field k] [CommRing A] [Algeb
 theorem stableLead {O B k' L' : Type} [CommRing O] [CommRing B] [Algebra O B] (I : Ideal O)
     [I.IsPrime] [Field k'] [Field L'] [Algebra k' L'] (C : Subalgebra k' L')
     [Algebra.FormallySmooth k' C] (f : O →+* k') (hf₁ : ∀ a ∈ I, f a = 0)
-    (hf₂ : ∀ a ∉ I, f a ≠ 0) (hFrameEstimate : ∀ y : k', ∃ a b, b ∉ I ∧ f a = y * f b)
-    (psiPrime : B →+* L') (hPsiLift : ∀ a, psiPrime (algebraMap O B a) = algebraMap k' L' (f a))
-    (hBounds2 : ∀ b, psiPrime b ∈ C) (hon : ∀ y ∈ C, ∃ r ∉ I, ∃ b, psiPrime b = algebraMap k' L' (f r) * y)
-    (hKer : ∀ b, psiPrime b = 0 → (1 : I.ResidueField) ⊗ₜ[O] b = 0) :
+    (hf₂ : ∀ a ∉ I, f a ≠ 0) (hSurj27 : ∀ y : k', ∃ a b, b ∉ I ∧ f a = y * f b)
+    (ringHom2 : B →+* L') (hCompat68 : ∀ a, ringHom2 (algebraMap O B a) = algebraMap k' L' (f a))
+    (hMem157 : ∀ b, ringHom2 b ∈ C) (hon : ∀ y ∈ C, ∃ r ∉ I, ∃ b, ringHom2 b = algebraMap k' L' (f r) * y)
+    (hKernel17 : ∀ b, ringHom2 b = 0 → (1 : I.ResidueField) ⊗ₜ[O] b = 0) :
     Algebra.FormallySmooth I.ResidueField (I.Fiber B) := by
   have h1 : I ≤ RingHom.ker f := fun a ha => hf₁ a ha
   have h2 : I.primeCompl ≤ (IsUnit.submonoid k').comap f := fun a ha =>
@@ -58,25 +58,25 @@ theorem stableLead {O B k' L' : Type} [CommRing O] [CommRing B] [Algebra O B] (I
   let f1 : I.ResidueField →ₐ[O] L' :=
     { toRingHom := (algebraMap k' L').comp σ
       commutes' := fun a => by simp [hAnalytic]; rfl }
-  let f2 : B →ₐ[O] L' := { toRingHom := psiPrime, commutes' := fun a => (hPsiLift a).trans rfl }
+  let f2 : B →ₐ[O] L' := { toRingHom := ringHom2, commutes' := fun a => (hCompat68 a).trans rfl }
   let Ψ : I.Fiber B →ₐ[O] L' := Algebra.TensorProduct.lift f1 f2 (fun _ _ => .all _ _)
-  have hPsiOne2 : ∀ s, Ψ (1 ⊗ₜ s) = psiPrime s := fun s => by simp [Ψ, f1, f2]
+  have hPsiOne2 : ∀ s, Ψ (1 ⊗ₜ s) = ringHom2 s := fun s => by simp [Ψ, f1, f2]
   have hr0 : ∀ r ∉ I, algebraMap O I.ResidueField r ≠ 0 := fun r hr h =>
     hr (Ideal.algebraMap_residueField_eq_zero.1 h)
   have hSmulCompat : ∀ (r : O) (x : I.Fiber B), r • x = algebraMap O I.ResidueField r • x :=
     fun r x => (algebraMap_smul I.ResidueField r x).symm
   refine exists_transfer_of_equiv C σ ⟨σ.injective, fun y => ?_⟩ Ψ.toRingHom ?_ ?_ ?_
-  · obtain ⟨a, b, hb, e⟩ := hFrameEstimate y
+  · obtain ⟨a, b, hb, e⟩ := hSurj27 y
     refine ⟨algebraMap O I.ResidueField a * (algebraMap O I.ResidueField b)⁻¹, ?_⟩
     rw [map_mul, map_inv₀, hAnalytic, hAnalytic, e, mul_inv_cancel_right₀ (hf₂ b hb)]
   · rw [injective_iff_map_eq_zero]
     intro x hx
     obtain ⟨r, hr, s, e⟩ := Ideal.Fiber.exists_smul_eq_one_tmul I x
-    have : psiPrime s = 0 := by
+    have : ringHom2 s = 0 := by
       rw [← hPsiOne2, ← e]
       change Ψ (r • x) = 0
       rw [map_smul]; change r • Ψ x = 0; rw [show Ψ x = 0 from hx, smul_zero]
-    have h0 := hKer s this
+    have h0 := hKernel17 s this
     rw [← e, hSmulCompat] at h0
     exact (smul_eq_zero.1 h0).resolve_left (hr0 r hr)
   · intro y
@@ -86,19 +86,19 @@ theorem stableLead {O B k' L' : Type} [CommRing O] [CommRing B] [Algebra O B] (I
       refine ⟨(algebraMap O I.ResidueField r)⁻¹ ⊗ₜ b, ?_⟩
       change Ψ _ = y
       simp only [Ψ, Algebra.TensorProduct.lift_tmul]
-      change algebraMap k' L' (σ _) * psiPrime b = y
+      change algebraMap k' L' (σ _) * ringHom2 b = y
       rw [e, map_inv₀, hAnalytic, map_inv₀, ← mul_assoc, inv_mul_cancel₀, one_mul]
       exact (map_ne_zero _).2 (hf₂ r hr)
     · rintro ⟨x, rfl⟩
       obtain ⟨r, hr, s, e⟩ := Ideal.Fiber.exists_smul_eq_one_tmul I x
-      have h3 : algebraMap k' L' (f r) * Ψ x = psiPrime s := by
+      have h3 : algebraMap k' L' (f r) * Ψ x = ringHom2 s := by
         rw [← hPsiOne2, ← e, map_smul, hOff2]
-      have h4 : Ψ x = algebraMap k' L' (f r)⁻¹ * psiPrime s := by
+      have h4 : Ψ x = algebraMap k' L' (f r)⁻¹ * ringHom2 s := by
         rw [← h3, map_inv₀, ← mul_assoc, inv_mul_cancel₀, one_mul]
         exact (map_ne_zero _).2 (hf₂ r hr)
       change Ψ x ∈ C
       rw [h4]
-      exact C.mul_mem (C.algebraMap_mem _) (hBounds2 s)
+      exact C.mul_mem (C.algebraMap_mem _) (hMem157 s)
   · intro x
     change Ψ (x ⊗ₜ 1) = _
     simp only [Ψ, Algebra.TensorProduct.lift_tmul, map_one, mul_one]
@@ -125,12 +125,12 @@ theorem bound_of_specialization (hB : CurveArithmeticPrerequisites) {F K : Type}
     [Algebra κ L] (ρ : V →+* L) (φ : V) (hV : ∀ a, algebraMap F K a ∈ V ↔ w a ≤ 1)
     (hρ : Function.Surjective ρ)
     (hc : ρ '' {f | f.1 ∈ (algebraMap F K).range} = (algebraMap κ L).range)
-    (hgSpec : HasRiemannRochGenus κ L g) (hr : ρ φ ∉ (algebraMap κ L).range)
+    (hGenus2 : HasRiemannRochGenus κ L g) (hr : ρ φ ∉ (algebraMap κ L).range)
     (hd : finrank κ⟮ρ φ⟯ L = finrank F⟮φ.1⟯ K) :
     Algebra.Smooth O (integralClosureAdjoin O φ.1) ∧
       Module.Finite (Algebra.adjoin O {φ.1}) (integralClosure (Algebra.adjoin O {φ.1}) K) := by
   let D : Field.FrobeniusPointReduction F K g := ⟨w, O.toSubring, V, κ, L, ρ, φ, fun a => ⟨hO a, hV a⟩, hρ,
-    hc, ⟨hg, hgSpec⟩, ⟨hr, hd⟩⟩
+    hc, ⟨hg, hGenus2⟩, ⟨hr, hd⟩⟩
   obtain ⟨hfin, hZeroTerm, hVal2, hint⟩ := hB.regular F K g D
   obtain ⟨hAux28, hiff⟩ := hint φ.1 (by simp [D])
   have hSmallDist := hB.surjective_to_field F K g D
@@ -144,7 +144,7 @@ theorem bound_of_specialization (hB : CurveArithmeticPrerequisites) {F K : Type}
   have hHouseOne3 : IsOneVariableFunctionField F K := ⟨φ.1, hStepError, hfd⟩
   have hSAux5 : Algebra.FormallySmooth F (integralClosureAdjoin F φ.1) :=
     ((hB.hHeightAux18 F K hHouseOne3 _ (hB.hGeneratorData2 F K hHouseOne3 φ.1 hStepError).1.1).1).formallySmooth
-  obtain ⟨hRhoMem4, hFieldAux18, -⟩ := hgSpec.2 (ρ φ) hr
+  obtain ⟨hRhoMem4, hFieldAux18, -⟩ := hGenus2.2 (ρ φ) hr
   have hOneLe34 : IsOneVariableFunctionField κ L := ⟨ρ φ, hRhoMem4, hFieldAux18⟩
   have : Finite κ := hfin
   have hSL : Algebra.FormallySmooth κ (integralClosureAdjoin κ (ρ φ)) :=
@@ -185,7 +185,7 @@ theorem bound_of_specialization (hB : CurveArithmeticPrerequisites) {F K : Type}
       refine ⟨a, b, fun h => nonZeroDivisors.ne_zero hb (Ideal.mem_bot.1 h), ?_⟩
       rw [← e, div_mul_cancel₀]
       exact IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors hb
-    · obtain ⟨c, hcSpec⟩ := hVal2 y
+    · obtain ⟨c, hValue⟩ := hVal2 y
       by_cases hyV : y ∈ V
       · refine ⟨1, fun h => one_ne_zero (Ideal.mem_bot.1 h), ⟨y, (hPhiMem y).2 ⟨hyV, hy⟩⟩, ?_⟩
         rw [map_one, map_one, one_mul]
@@ -194,19 +194,19 @@ theorem bound_of_specialization (hB : CurveArithmeticPrerequisites) {F K : Type}
           rw [← not_le, ValuationSubring.valuation_le_one_iff]; exact hyV
         have hc0 : c ≠ 0 := by
           rintro rfl
-          rw [map_zero, map_zero] at hcSpec
-          rw [hcSpec] at hvy
+          rw [map_zero, map_zero] at hValue
+          rw [hValue] at hvy
           exact absurd hvy (not_lt.2 zero_le')
         have hvc : V.valuation (algebraMap F K c) ≠ 0 := by
-          rw [← hcSpec]; exact ne_of_gt (lt_trans zero_lt_one hvy)
+          rw [← hValue]; exact ne_of_gt (lt_trans zero_lt_one hvy)
         have hci : algebraMap F K c⁻¹ ∈ V := by
-          rw [← ValuationSubring.valuation_le_one_iff, map_inv₀, map_inv₀, ← hcSpec]
+          rw [← ValuationSubring.valuation_le_one_iff, map_inv₀, map_inv₀, ← hValue]
           exact inv_le_one_of_one_le₀ hvy.le
-        have hCAux8 : c⁻¹ ∈ O := (hO _).2 ((hV _).1 hci)
-        refine ⟨⟨c⁻¹, hCAux8⟩, fun h => inv_ne_zero hc0 (congrArg Subtype.val (Ideal.mem_bot.1 h)),
+        have hInvMem47 : c⁻¹ ∈ O := (hO _).2 ((hV _).1 hci)
+        refine ⟨⟨c⁻¹, hInvMem47⟩, fun h => inv_ne_zero hc0 (congrArg Subtype.val (Ideal.mem_bot.1 h)),
           ⟨algebraMap F K c⁻¹ * y, (hPhiMem _).2 ⟨?_, ?_⟩⟩, rfl⟩
-        · rw [← ValuationSubring.valuation_le_one_iff, map_mul, map_inv₀, map_inv₀, ← hcSpec,
-            inv_mul_cancel₀ (by rw [hcSpec]; exact hvc)]
+        · rw [← ValuationSubring.valuation_le_one_iff, map_mul, map_inv₀, map_inv₀, ← hValue,
+            inv_mul_cancel₀ (by rw [hValue]; exact hvc)]
         · exact (integralClosureAdjoin F φ.1).mul_mem ((integralClosureAdjoin F φ.1).algebraMap_mem _) hy
     · have : b = 0 := Subtype.ext hb
       rw [this, tmul_zero]
@@ -249,8 +249,8 @@ theorem bound_of_specialization (hB : CurveArithmeticPrerequisites) {F K : Type}
       (fun y hy => ?_) (fun b hb => ?_)
     · obtain ⟨f, ⟨c, hcf⟩, hfy⟩ : algebraMap κ L y ∈ ρ '' {f | f.1 ∈ (algebraMap F K).range} := by
         rw [hc]; exact ⟨y, rfl⟩
-      have hCAux8 : c ∈ O := (hO c).2 ((hV c).1 (hcf ▸ f.2))
-      refine ⟨⟨c, hCAux8⟩, 1, hOneLeM3, ?_⟩
+      have hInvMem47 : c ∈ O := (hO c).2 ((hV c).1 (hcf ▸ f.2))
+      refine ⟨⟨c, hInvMem47⟩, 1, hOneLeM3, ?_⟩
       rw [map_one, mul_one]
       apply (algebraMap κ L).injective
       rw [hχ, ← hfy]
@@ -263,30 +263,30 @@ theorem bound_of_specialization (hB : CurveArithmeticPrerequisites) {F K : Type}
       refine ⟨1, hOneLeM3, ⟨f.1, hf⟩, ?_⟩
       rw [map_one, map_one, one_mul, ← hfy]
       rfl
-    · by_cases hNonneg6 : b = 0
-      · rw [hNonneg6, tmul_zero]
+    · by_cases hZero48 : b = 0
+      · rw [hZero48, tmul_zero]
       have hWitness := (hZeroTerm (incl b)).1 hb
-      obtain ⟨c, hcSpec⟩ := hVal2 b.1
-      have hEvalBNe2 : (b : K) ≠ 0 := fun h => hNonneg6 (Subtype.ext h)
+      obtain ⟨c, hValue⟩ := hVal2 b.1
+      have hEvalBNe2 : (b : K) ≠ 0 := fun h => hZero48 (Subtype.ext h)
       have hvBNe : V.valuation (b : K) ≠ 0 := by simpa using hEvalBNe2
       have hc0 : c ≠ 0 := by
-        rintro rfl; apply hvBNe; rw [hcSpec, map_zero, map_zero]
+        rintro rfl; apply hvBNe; rw [hValue, map_zero, map_zero]
       have hVAux4 : algebraMap F K c ∈ V := by
-        rw [← ValuationSubring.valuation_le_one_iff, ← hcSpec]; exact hWitness.le
-      have hCAux8 : c ∈ O := (hO c).2 ((hV c).1 hVAux4)
-      have hExpFactor : (⟨c, hCAux8⟩ : O) ∈ maximalIdeal O := by
+        rw [← ValuationSubring.valuation_le_one_iff, ← hValue]; exact hWitness.le
+      have hInvMem47 : c ∈ O := (hO c).2 ((hV c).1 hVAux4)
+      have hExpFactor : (⟨c, hInvMem47⟩ : O) ∈ maximalIdeal O := by
         by_contra hn
         rw [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff, not_not] at hn
-        refine hunit _ hn ((hZeroTerm (ι ⟨c, hCAux8⟩)).2 ?_)
+        refine hunit _ hn ((hZeroTerm (ι ⟨c, hInvMem47⟩)).2 ?_)
         show V.valuation (algebraMap F K c) < 1
-        rw [← hcSpec]; exact hWitness
+        rw [← hValue]; exact hWitness
       have hb' : (algebraMap F K c)⁻¹ * b ∈ integralClosureAdjoin O φ.1 := by
         refine (hPhiMem _).2 ⟨?_, ?_⟩
-        · rw [← ValuationSubring.valuation_le_one_iff, map_mul, map_inv₀, ← hcSpec,
+        · rw [← ValuationSubring.valuation_le_one_iff, map_mul, map_inv₀, ← hValue,
             inv_mul_cancel₀ hvBNe]
         · rw [← map_inv₀]
           exact (integralClosureAdjoin F φ.1).mul_mem ((integralClosureAdjoin F φ.1).algebraMap_mem _) ((hPhiMem b.1).1 b.2).2
-      have hbSq : b = (⟨c, hCAux8⟩ : O) • (⟨_, hb'⟩ : integralClosureAdjoin O φ.1) := by
+      have hbSq : b = (⟨c, hInvMem47⟩ : O) • (⟨_, hb'⟩ : integralClosureAdjoin O φ.1) := by
         apply Subtype.ext
         rw [Subalgebra.coe_smul, Algebra.smul_def]
         change (b : K) = algebraMap F K c * ((algebraMap F K c)⁻¹ * b)
@@ -306,18 +306,18 @@ end smooth_model_of_good_reduction
 
 theorem smooth_model_of_good_reduction : LocalModelInputOfPrerequisites := by
   intro hB F K _ _ _ _ g w O j hO hg _ V φ hk ψ hψ
-  obtain ⟨κ, L, _, _, _, ρ, hV, hρ, hc, hgSpec, hr, hd⟩ := hk
+  obtain ⟨κ, L, _, _, _, ρ, hV, hρ, hc, hGenus2, hr, hd⟩ := hk
   rcases hψ with rfl | rfl
-  · exact smooth_model_of_good_reduction.bound_of_specialization hB g w O hO hg V κ L ρ φ hV hρ hc hgSpec hr hd
+  · exact smooth_model_of_good_reduction.bound_of_specialization hB g w O hO hg V κ L ρ φ hV hρ hc hGenus2 hr hd
   · have hPhiNonneg : ρ φ ≠ 0 := fun h => hr ⟨0, by rw [h, map_zero]⟩
     have hPhi2 : (φ : K) ≠ 0 := fun h => hPhiNonneg (by rw [show φ = 0 from Subtype.ext h, map_zero])
     have hInv3 : (φ : K)⁻¹ ∈ V := by
       by_contra hn
       apply hPhiNonneg
-      have hKer : RingHom.ker ρ = IsLocalRing.maximalIdeal V :=
+      have hKernel17 : RingHom.ker ρ = IsLocalRing.maximalIdeal V :=
         IsLocalRing.eq_maximalIdeal (RingHom.ker_isMaximal_of_surjective ρ hρ)
       have : φ ∈ RingHom.ker ρ := by
-        rw [hKer, IsLocalRing.mem_maximalIdeal, mem_nonunits_iff, smooth_model_of_good_reduction.preimage_basic_open_iff_is_unit]
+        rw [hKernel17, IsLocalRing.mem_maximalIdeal, mem_nonunits_iff, smooth_model_of_good_reduction.preimage_basic_open_iff_is_unit]
         exact fun h => hn h.2
       exact this
     let φ' : V := ⟨(φ : K)⁻¹, hInv3⟩
@@ -335,6 +335,6 @@ theorem smooth_model_of_good_reduction : LocalModelInputOfPrerequisites := by
         Module.finrank (IntermediateField.adjoin F {(φ : K)⁻¹}) K
       rw [hRhoBound2, smooth_model_of_good_reduction.adjoin_inv_eq_adjoin, smooth_model_of_good_reduction.adjoin_inv_eq_adjoin]
       exact hd
-    exact smooth_model_of_good_reduction.bound_of_specialization hB g w O hO hg V κ L ρ φ' hV hρ hc hgSpec hr' hd'
+    exact smooth_model_of_good_reduction.bound_of_specialization hB g w O hO hg V κ L ρ φ' hV hρ hc hGenus2 hr' hd'
 
 end ArithmeticCore.SmoothCurveData

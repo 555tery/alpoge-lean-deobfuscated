@@ -132,7 +132,8 @@ theorem bivariate_house_norm_nonneg (P : (𝓞 K)[X][X]) : 0 ≤ bivariateHouseN
 theorem house_coeff_le_bivariate_house_norm (P : (𝓞 K)[X][X]) (i j : ℕ) :
     house (((P.coeff i).coeff j : 𝓞 K) : K) ≤ bivariateHouseNorm P :=
   (coeff_le_coeff_norm integral_house_zero integral_house_nonneg (P.coeff i) j).trans
-    ((coeff_le_coeff_norm polynomial_house_norm_zero polynomial_house_norm_nonneg P i).trans_eq (bivariate_house_norm_eq_coeff_norm P).symm)
+    ((coeff_le_coeff_norm polynomial_house_norm_zero polynomial_house_norm_nonneg P i).trans_eq
+        (bivariate_house_norm_eq_coeff_norm P).symm)
 
 theorem bivariate_house_norm_C (p : (𝓞 K)[X]) :
     bivariateHouseNorm (C p) = ∑ j ∈ p.support, house ((p.coeff j : 𝓞 K) : K) := by

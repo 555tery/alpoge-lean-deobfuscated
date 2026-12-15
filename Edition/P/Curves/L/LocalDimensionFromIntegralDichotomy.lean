@@ -29,7 +29,7 @@ theorem local_dimension_of_integral_dichotomy : LocalDimensionOfIntegralDichotom
   set B := integralClosureAdjoin k t⁻¹ with hB
   have hRelation6 : (A : Set K) ⊆ Q := (hsub Q hQ).mpr hLocalAux4
   have hCover3 := hcov.1
-  have hDedekind : IsDedekindDomain A.toSubring := hCover3.dedekind
+  have hDedekind : IsDedekindDomain A.toSubring := hCover3.isDedekind
   have hFractionRing : IsFractionRing A.toSubring K := hCover3.fraction
   have truncatedSupportFiber : FiniteDimensional k (H A B) := (pairing_curve_input k K hAux10 hF3 t hTrans3).1
   have hParts : ∀ j : ℕ, ∃ f : K, f - u ^ (j + 1) ∈ Q ∧

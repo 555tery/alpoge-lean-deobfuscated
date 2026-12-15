@@ -35,15 +35,15 @@ theorem ChartExpressionBounds.numerator_mod_equation_size_le {f : WeightedBasisI
   have hu : aevalAeval (C.chartX3 A) (C.chartY3 A) N = (C.eventual_base_mem (.inl A)).triv a.1.1 (f a) := by
     have h1 := ht.chartNumerator A a
     obtain ⟨-, hinv⟩ := C.line_differential_reciprocal (.inl A)
-    change _ = f a * (C.chartDerivative2 A ^ s.σ.chartDegree2 * derivWithRespectTo X.F (C.chartX3 A) X.x) ^ a.1.1
-    change derivWithRespectTo X.F (C.chartX3 A) X.x * derivWithRespectTo X.F X.x (C.chartX3 A) = 1 at hinv
+    change _ = f a * (C.chartDerivative2 A ^ s.σ.chartDegree2 * derivativeWrt X.F (C.chartX3 A) X.x) ^ a.1.1
+    change derivativeWrt X.F (C.chartX3 A) X.x * derivativeWrt X.F X.x (C.chartX3 A) = 1 at hinv
     calc aevalAeval (C.chartX3 A) (C.chartY3 A) N
         = aevalAeval (C.chartX3 A) (C.chartY3 A) N *
-            (derivWithRespectTo X.F (C.chartX3 A) X.x * derivWithRespectTo X.F X.x (C.chartX3 A)) ^ a.1.1 := by
+            (derivativeWrt X.F (C.chartX3 A) X.x * derivativeWrt X.F X.x (C.chartX3 A)) ^ a.1.1 := by
           rw [hinv, one_pow, mul_one]
-      _ = (aevalAeval (C.chartX3 A) (C.chartY3 A) N * derivWithRespectTo X.F X.x (C.chartX3 A) ^ a.1.1) *
-            derivWithRespectTo X.F (C.chartX3 A) X.x ^ a.1.1 := by ring
-      _ = f a * C.chartDerivative2 A ^ (a.1.1 * s.σ.chartDegree2) * derivWithRespectTo X.F (C.chartX3 A) X.x ^ a.1.1 := by rw [h1]
+      _ = (aevalAeval (C.chartX3 A) (C.chartY3 A) N * derivativeWrt X.F X.x (C.chartX3 A) ^ a.1.1) *
+            derivativeWrt X.F (C.chartX3 A) X.x ^ a.1.1 := by ring
+      _ = f a * C.chartDerivative2 A ^ (a.1.1 * s.σ.chartDegree2) * derivativeWrt X.F (C.chartX3 A) X.x ^ a.1.1 := by rw [h1]
       _ = _ := by rw [mul_pow, ← pow_mul, mul_comm s.σ.chartDegree2]; ring
   have hk : a.1.1 ≤ G^[5] b := index_le_iterate2 hG (i := 0) hs.model.genus2 a.1
   have hMulLe3 : b ≤ G^[5] b := hG.le_growth_iterate 5 b
@@ -92,7 +92,7 @@ theorem ChartExpressionBounds.normalized_poly_size_le (hm : (C.normalizedConstan
     hG.le_jump_iterate_of_le_count (k := 1) (ChartExpressionBounds.size_n_le_jump hG hs h hP) (by norm_num)
   have hpn : (scaledHeightSize X.F J).doubleCoverPoly.size (P.normalizedConstantCoeff ^ s.coverExponent) ≤ (jump2^[4] G)^[1] b :=
     ChartExpressionBounds.size_constCoeff_pow_le_jump_four hG hs h hP
-  exact hG.le_next_jump_of_billion_iterates (n := 1 + 16) (by norm_num) (mod_inverse_size_le hH hMon hP.degree_lt hP.hBezout4 hpn hn)
+  exact hG.le_next_jump_of_billion_iterates (n := 1 + 16) (by norm_num) (mod_inverse_size_le hH hMon hP.degree_lt hP.hCoeffDvd2 hpn hn)
 
 end ChartFrameData
 

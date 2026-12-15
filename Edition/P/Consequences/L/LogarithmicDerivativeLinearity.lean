@@ -91,8 +91,10 @@ theorem transcendence_of_logDeriv_holds : InvariantDifferentialDecomposition := 
   classical
   haveI : CharZero S.E := charZero_of_injective_algebraMap (algebraMap S.k S.E).injective
   haveI : IsAlgClosed S.E := IsAlgClosure.isAlgClosed S.k
-  obtain ⟨Y, hYBound, hYAux⟩ := InvariantDifferentialDecomposition.exists_invariant_differential_decomp (InvariantDifferentialDecomposition.combinedLogDeriv S n p η lam)
-    (InvariantDifferentialDecomposition.combinedLogDeriv_bracket S n p η lam) (InvariantDifferentialDecomposition.derivation_eq_zero_of_combination S n p η lam)
+  obtain ⟨Y, hYBound, hYAux⟩ := InvariantDifferentialDecomposition.exists_invariant_differential_decomp
+      (InvariantDifferentialDecomposition.combinedLogDeriv S n p η lam)
+    (InvariantDifferentialDecomposition.combinedLogDeriv_bracket S n p η lam)
+        (InvariantDifferentialDecomposition.derivation_eq_zero_of_combination S n p η lam)
   have hT : ∀ D i, InvariantDifferentialDecomposition.combinedLogDeriv S n p η lam D i = w D (finProdFinEquiv.symm i) := fun _ _ => rfl
   refine ⟨Y, fun s hs => hYBound s fun D => ?_, fun μ hμ => ?_⟩
   · obtain ⟨D', hD'⟩ := hs D

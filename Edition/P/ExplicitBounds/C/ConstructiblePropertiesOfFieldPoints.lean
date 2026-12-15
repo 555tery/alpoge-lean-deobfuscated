@@ -118,8 +118,8 @@ theorem isConstructibleProp.negation (h : isConstructibleProp P) :
 theorem isConstructibleProp.conjunction (h : isConstructibleProp P)
     (k : isConstructibleProp Q) : isConstructibleProp fun Ω _ e x => P Ω e x ∧ Q Ω e x := by
   obtain ⟨C, h1, h2⟩ := h
-  obtain ⟨D, k1_2, k2⟩ := k
-  exact ⟨C ∩ D, h1.inter k1_2, fun Ω _ _ e x => and_congr (h2 Ω e x) (k2 Ω e x)⟩
+  obtain ⟨D, hDSet, hDIff⟩ := k
+  exact ⟨C ∩ D, h1.inter hDSet, fun Ω _ _ e x => and_congr (h2 Ω e x) (hDIff Ω e x)⟩
 
 theorem isConstructibleProp.forall_finite2 {α : Type} [Finite α] {P : α →
     FieldPointProperty A ι} (h : ∀ a, isConstructibleProp (P a)) :
@@ -320,9 +320,9 @@ private theorem existsNonzeroExtension_specialize {F Ω Ω' : Type} [CommRing F]
     (V : ValuationSubring Ω) (e : F →+* V) (g : V →+* Ω') (P : ∀ j, ι j → V)
     (h : existsNonzeroExtension (V.subtype.comp e) S fun j i => V.subtype (P j i)) :
     existsNonzeroExtension (g.comp e) S fun j i => g (P j i) := by
-  obtain ⟨Q, hQZero2, hQ⟩ := h
+  obtain ⟨Q, hQNe15, hQ⟩ := h
   have : ∀ k, ∃ i, Q k i ≠ 0 ∧ ∀ i', (Q k i)⁻¹ * Q k i' ∈ V := fun k => by
-    obtain ⟨i0, h0⟩ := Function.ne_iff.1 (hQZero2 k)
+    obtain ⟨i0, h0⟩ := Function.ne_iff.1 (hQNe15 k)
     have : Nonempty (κ k) := ⟨i0⟩
     obtain ⟨i, hi⟩ := Finite.exists_max fun i => V.valuation (Q k i)
     have n0 : Q k i ≠ 0 := fun z => h0 (by simpa [z] using hi i0)
@@ -378,8 +378,8 @@ theorem vanishesUnderScaling.exists_equations_for_projection {F : Type} [Field F
   · refine Iff.trans ?_ (h Ω e fun x => P x.1 x.2).symm
     erw [PrimeSpectrum.zeroLocus_span]
     rfl
-  · rintro P c ⟨Q, hQZero2, hQ⟩
-    refine ⟨Q, hQZero2, Eq.mp (congrArg _ ?_) (hQ.smul (Sum.elim c 1))⟩
+  · rintro P c ⟨Q, hQNe15, hQ⟩
+    refine ⟨Q, hQNe15, Eq.mp (congrArg _ ?_) (hQ.smul (Sum.elim c 1))⟩
     funext z
     rcases z with j | k
     · rfl

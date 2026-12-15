@@ -22,7 +22,8 @@ private theorem wittVariables_coeff4 (l : Fin 2) {j : ℕ} (hj : j ≤ m) :
 omit [Fact p.Prime] in
 private theorem wittVariables_mem_filtration (u : CoordIndex (constantDepth 2 (m + 1)) → ℤ) (γ : ℤ)
     (hu : ∀ v : CoordIndex (constantDepth 2 (m + 1)), u v = γ * (p : ℤ) ^ v.1.2) (l : Fin 2) :
-    WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 K u) γ m (wittVariables p (constantDepth 2 (m + 1)) K l) := fun j hj => by
+    WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 K u) γ m (wittVariables p (constantDepth 2 (m +
+        1)) K l) := fun j hj => by
   rw [wittVariables_coeff4 p K m l hj]
   convert WittAuxiliary.X_mem_weightFiltration (R := K) u ⟨(l, j), Nat.lt_succ_of_le hj⟩ using 2
   exact (hu ⟨(l, j), Nat.lt_succ_of_le hj⟩).symm
@@ -30,7 +31,8 @@ private theorem wittVariables_mem_filtration (u : CoordIndex (constantDepth 2 (m
 omit [Fact p.Prime] in
 private theorem wittVar_log_weight_bound (u : CoordIndex (constantDepth 2 (m + 1)) → ℤ)
     (hu : ∀ v : CoordIndex (constantDepth 2 (m + 1)), u v = v.1.2 * (p : ℤ) ^ v.1.2) (l : Fin 2) :
-    WittAuxiliary.WittFilteredShifted (WittAuxiliary.weightFiltration2 K u) 0 m (wittVariables p (constantDepth 2 (m + 1)) K l) := fun j hj => by
+    WittAuxiliary.WittFilteredShifted (WittAuxiliary.weightFiltration2 K u) 0 m (wittVariables p (constantDepth 2 (m +
+        1)) K l) := fun j hj => by
   rw [wittVariables_coeff4 p K m l hj, zero_add]
   convert WittAuxiliary.X_mem_weightFiltration (R := K) u ⟨(l, j), Nat.lt_succ_of_le hj⟩ using 2
   exact (hu ⟨(l, j), Nat.lt_succ_of_le hj⟩).symm
@@ -38,17 +40,21 @@ private theorem wittVar_log_weight_bound (u : CoordIndex (constantDepth 2 (m + 1
 private theorem action_support_weight_le (B' : Matrix (Fin 2) (Fin 2) (WittVector p K))
     (u : CoordIndex (constantDepth 2 (m + 1)) → ℤ)
     (hu : ∀ v : CoordIndex (constantDepth 2 (m + 1)),
-      (WittAuxiliary.act2 B' (wittVariables p (constantDepth 2 (m + 1)) K) v.1.1).coeff v.1.2 ∈ (WittAuxiliary.weightFiltration2 K u).F (u v))
+      (WittAuxiliary.act2 B' (wittVariables p (constantDepth 2 (m + 1)) K) v.1.1).coeff v.1.2 ∈
+          (WittAuxiliary.weightFiltration2 K u).F (u v))
     (a : WittMultiIndex (constantDepth 2 (m + 1))) :
     ∀ b ∈ (wittMatrixSubstitution p K m B' (monomial a 1)).support, Finsupp.weight u b ≤ Finsupp.weight u a :=
-  WittAuxiliary.mem_weightFiltration_iff.1 (WittAuxiliary.Filtration2.aeval_mem_of_homogeneous _ (fun c => WittAuxiliary.C_mem_weightFiltration u c) u _ _ _ (fun v _ => hu v)
+  WittAuxiliary.mem_weightFiltration_iff.1 (WittAuxiliary.Filtration2.aeval_mem_of_homogeneous _ (fun c =>
+      WittAuxiliary.C_mem_weightFiltration u c) u _ _ _ (fun v _ => hu v)
     fun c hc => by rw [Finset.mem_singleton.1 (support_monomial_subset hc)])
 
 private theorem action_coeff_mem_log_filtration [CharP K p] (B' : Matrix (Fin 2) (Fin 2) (WittVector p K))
     (u : CoordIndex (constantDepth 2 (m + 1)) → ℤ) (hu : ∀ v : CoordIndex (constantDepth 2 (m + 1)), u v = v.1.2 * (p : ℤ) ^ v.1.2)
     (v : CoordIndex (constantDepth 2 (m + 1))) :
-    (WittAuxiliary.act2 B' (wittVariables p (constantDepth 2 (m + 1)) K) v.1.1).coeff v.1.2 ∈ (WittAuxiliary.weightFiltration2 K u).F (u v) := by
-  have h := WittAuxiliary.WittFilteredShifted.act2 (S := CoordPolynomial K (constantDepth 2 (m + 1))) (WittAuxiliary.weightFiltration_monotone u) (fun c => WittAuxiliary.C_mem_weightFiltration u c) B'
+    (WittAuxiliary.act2 B' (wittVariables p (constantDepth 2 (m + 1)) K) v.1.1).coeff v.1.2 ∈
+        (WittAuxiliary.weightFiltration2 K u).F (u v) := by
+  have h := WittAuxiliary.WittFilteredShifted.act2 (S := CoordPolynomial K (constantDepth 2 (m + 1)))
+      (WittAuxiliary.weightFiltration_monotone u) (fun c => WittAuxiliary.C_mem_weightFiltration u c) B'
     (wittVar_log_weight_bound p K m u hu) v.1.1 v.1.2 (Nat.lt_succ_iff.mp v.2)
   rwa [zero_add, ← hu] at h
 
@@ -69,10 +75,12 @@ end FrameSubstitutionWeightBounds
 
 theorem linearChangeWeights : FrameSubstitutionWeightBounds := by
   intro p _ K _ _ m B' a b hb
-  have hle (u : CoordIndex (constantDepth 2 (m + 1)) → ℤ) (γ : ℤ) (hu : ∀ v : CoordIndex (constantDepth 2 (m + 1)), u v = γ * (p : ℤ) ^ v.1.2) :
+  have hle (u : CoordIndex (constantDepth 2 (m + 1)) → ℤ) (γ : ℤ) (hu : ∀ v : CoordIndex (constantDepth 2 (m + 1)),
+      u v = γ * (p : ℤ) ^ v.1.2) :
       Finsupp.weight u b ≤ Finsupp.weight u a :=
     action_support_weight_le p K m B' u (fun v => by
-      have h := WittAuxiliary.HasWittDegreeBound.act2 (fun c => WittAuxiliary.C_mem_weightFiltration u c) B' (wittVariables_mem_filtration p K m u γ hu) v.1.1 v.1.2
+      have h := WittAuxiliary.HasWittDegreeBound.act2 (fun c => WittAuxiliary.C_mem_weightFiltration u c) B'
+          (wittVariables_mem_filtration p K m u γ hu) v.1.1 v.1.2
         (Nat.lt_succ_iff.mp v.2)
       rwa [← hu] at h) a b hb
   have hLePos := hle (fun v => ((p ^ v.1.2 : ℕ) : ℤ)) 1 fun v => by push_cast; ring

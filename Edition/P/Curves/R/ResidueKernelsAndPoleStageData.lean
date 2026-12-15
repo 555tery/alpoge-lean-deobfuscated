@@ -30,7 +30,7 @@ theorem residue_surjective_and_kernel_properties (B : Subalgebra F K) (hB : IsAf
       (RingHom.ker ((residue W).comp (genericFiberProjection B W h))).IsMaximal ∧
       RingHom.ker ((residue W).comp (genericFiberProjection B W h)) ≠ ⊥ ∧
       ∀ b, b ∈ RingHom.ker ((residue W).comp (genericFiberProjection B W h)) ↔ W.valuation b.1 < 1 := by
-  have := hB.dedekind
+  have := hB.isDedekind
   set q := (residue W).comp (genericFiberProjection B W h) with hq
   have hmem : ∀ b, b ∈ RingHom.ker q ↔ W.valuation b.1 < 1 := by
     intro b
@@ -103,7 +103,7 @@ theorem valuationIdealIntersection (B : Subalgebra F K) (hB : IsAffineDedekindMo
       finrank F (B ⧸ I) = ∑ i, finrank F (B ⧸ p i) ∧
       ∀ i, ∃ ρ : W i →+* B ⧸ p i, Function.Surjective ρ ∧
         ∀ (b : B) (w : W i), w.1 = b.1 → ρ w = Ideal.Quotient.mk (p i) b := by
-  have := hB.dedekind
+  have := hB.isDedekind
   have := hB.finiteType
   let q : ∀ i, B →+* ResidueField (W i) := fun i => (residue (W i)).comp (genericFiberProjection B (W i) (h i))
   have hq := fun i => residue_surjective_and_kernel_properties B hB (W i) (htop i) (h i) (happ i)
@@ -208,7 +208,7 @@ theorem stage_data_of_pole_and_residue : StageDataOfPoleAndResidue := by
   have happ : ∀ (y : P.Δ), ∀ f ∈ W y,
       ∃ s ∈ integralClosureAdjoin F φ, (W y).valuation s = 1 ∧ s * f ∈ integralClosureAdjoin F φ := by
     intro y
-    have hO := b.hNormalize4 P.C.field (integralClosureAdjoin F φ).toSubring hB.dedekind hB.fraction
+    have hO := b.hNormalize4 P.C.field (integralClosureAdjoin F φ).toSubring hB.isDedekind hB.fraction
     exact (hO.2.2 (W y) fun f hf => hsub y ⟨f, hf⟩).1
   obtain ⟨I₀, p, hp4, hI₀, hNonzero, hMemRadical, hfin, hρ⟩ :=
     stage_data_of_pole_and_residue.valuationIdealIntersection (integralClosureAdjoin F φ) hB W hWInjective hWNeTop hsub happ

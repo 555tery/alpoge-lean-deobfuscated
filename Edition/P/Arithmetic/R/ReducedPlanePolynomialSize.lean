@@ -30,7 +30,8 @@ theorem IsPlaneModel.size_le_of_bounded_eval_of_degree_lt {x y : K} {E N : F[X][
   have := h.finite_dimensional
   have hEStep : E.natDegree ≤ G^[i] b := (scaledHeightSize F J).doubleCoverPoly.natDegree_le2 hG hE
   have hQAux6 : Q.natDegree ≤ G^[i] b := (scaledHeightSize F J).doubleCoverPoly.natDegree_le2 hG hQ
-  obtain ⟨u, v, -, -, huv, -, hWitness⟩ := (scaledHeightSize F J).doubleCoverPoly.exists_bezout_size_le hG hE hQ hEStep hQAux6 le_rfl le_rfl
+  obtain ⟨u, v, -, -, huv, -, hWitness⟩ := (scaledHeightSize F J).doubleCoverPoly.exists_bezout_size_le hG hE
+      hQ hEStep hQAux6 le_rfl le_rfl
     (Or.inl h.nat_degree_pos.ne')
   have hr0 : resultant E Q E.natDegree Q.natDegree ≠ 0 := by
     intro h0

@@ -12,18 +12,22 @@ public import P.Consequences.L.LocalBoundsForNormalizedRatios
 
 noncomputable section
 namespace ArithmeticResults.Curves2
-open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData ArithmeticResults.RelativeHeightBounds Finset
+open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData
+    ArithmeticResults.RelativeHeightBounds Finset
 open ArithmeticResults.Curves2.NormalizedRatioEstimates
 
 def heightConstant2 (towerBound4 I : ℕ) : ℝ := 100 * (1 + I * 2 ^ I) * (towerBound4 + 1)
 
 set_option maxHeartbeats 4000000 in
 open Classical ArithmeticCore.ReciprocalDifferenceHeights.Frame.Local2 ArithmeticCore.forAllCurveFunctionFields.heightsBoundedBy in
-theorem residue_ratio_height_bound (hpf : LogProductFormula2) (hFactor2 : InverseNatFiniteLogSum) (hDivBound : WeightedMixedDifferenceBound)
-    (hFactor : WeightedPositiveDifferenceBound) (weighted_log_bound : WeightedZeroSumLowerBound) (latticeUltralimit : NonarchimedeanDeterminantBound) (exists_tower_measure : LocalLogDerivativeBounds)
+theorem residue_ratio_height_bound (hpf : LogProductFormula2) (hFactor2 : InverseNatFiniteLogSum) (hDivBound :
+    WeightedMixedDifferenceBound)
+    (hFactor : WeightedPositiveDifferenceBound) (weighted_log_bound : WeightedZeroSumLowerBound) (latticeUltralimit :
+        NonarchimedeanDeterminantBound) (exists_tower_measure : LocalLogDerivativeBounds)
     {F K : Type} [Field F] [NumberField F] [Field K] [Algebra F K] {𝓑 : IntegralBasisData F K} {M : Type} [Fintype M]
     [DecidableEq M] (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ M)) (j : 𝓑.Index2 ↪ M) (o : M) (a₀ a₁ : 𝓑.Index2) (k : ℕ)
-    (ho : o ∉ Set.range j) (z : RationalPoint2 P.L F) (S Sc valSet : Finset F) (Ξ targetFiltration exceptionalSets : M → Finset P.L) (coverSet candidates : Finset K)
+    (ho : o ∉ Set.range j) (z : RationalPoint2 P.L F) (S Sc valSet : Finset F) (Ξ targetFiltration exceptionalSets : M →
+        Finset P.L) (coverSet candidates : Finset K)
     (c : 𝓑.Index2 → F) (h : M → P.L) (m : 𝓑.Index2 → ℕ) (e : 𝓑.Index2 → 𝓑.Index2 → ℕ) (r N : ℕ) (E Hc : ℝ)
     (hconst : ∀ c : F, algebraMap F P.L c ∈ z.A ∧ z.val (algebraMap F P.L c) = c)
     (hc : ∀ i, ∀ u ∈ exceptionalSets i, u ∈ Ξ i ∧ u ∈ targetFiltration i)
@@ -47,7 +51,8 @@ theorem residue_ratio_height_bound (hpf : LogProductFormula2) (hFactor2 : Invers
             w (z.val (P.x (.inr i) (𝓑.D u))) ^ 3)
     (hSplit12 : ∀ (w : AbsoluteValue F ℝ) (μ : M → ℝ), (IsNonarchimedean w ∨ ∀ n : ℕ, (n : ℝ) ≤ w n) →
       (∀ i, 0 < μ i) →
-      (∀ ν : ℝ, 1 ≤ ν → (∀ s ∈ Sc, w s ≤ ν) → (∀ s ∈ valSet, w s ≤ ν) → (∀ i, ∀ u ∈ exceptionalSets i, w (z.val (P.pd (.inr i) u / u)) ≤ μ i) →
+      (∀ ν : ℝ, 1 ≤ ν → (∀ s ∈ Sc, w s ≤ ν) → (∀ s ∈ valSet, w s ≤ ν) → (∀ i, ∀ u ∈ exceptionalSets i,
+          w (z.val (P.pd (.inr i) u / u)) ≤ μ i) →
         (∀ i, w (z.val (h i)) ≤
           max 1 (w (N : F)) * max 1 (w (N : F)⁻¹) * μ i ^ r * ν ^ ((r : ℝ) / (k + 1))) ∧
         ((∀ i l, l ≠ i → w (z.val (P.x (.inr i) 𝓑.t - P.x (.inr l) 𝓑.t))⁻¹ ≤ μ i) → ∀ a i,
@@ -104,12 +109,14 @@ theorem residue_ratio_height_bound (hpf : LogProductFormula2) (hFactor2 : Invers
     obtain ⟨a₂⟩ : Nonempty 𝓑.Index2 := ⟨a₀⟩
     exact ⟨u, hu, h1, fun a => (h2 a a₂).1, fun a b => (h2 a b).2⟩
   obtain ⟨u₀, hAux4⟩ := hDerivCompat4
-  obtain ⟨muXi, hXiMeas, hMuCastNeZero, hValRestriction2, hXiMass, hXiBound3, hXiInt, -, hEF⟩ := exists_tower_measure F P.L F M (P.pd ∘ Sum.inr) z S' Ξ E
+  obtain ⟨muXi, hXiMeas, hMuCastNeZero, hValRestriction2, hXiMass, hXiBound3, hXiInt, -, hEF⟩ :=
+      exists_tower_measure F P.L F M (P.pd ∘ Sum.inr) z S' Ξ E
     (fun i => ⟨_, (hxv i u₀ hAux4).1⟩) (fun i u hu => hZeroTerm i u (Finset.mem_union_left _ hu))
     (fun w i hw => by
       obtain ⟨u, hu, h1, -⟩ := hExistsUnit i w hw
       exact ⟨_, (hxv i u hu).1, h1⟩) hsF
-  obtain ⟨μB, hStepMeas, hμB, hStepSupp, hStepMass, hStepBound17, hStepInt, -, hTowerMono⟩ := exists_tower_measure F P.L F M (P.pd ∘ Sum.inr) z S' targetFiltration E
+  obtain ⟨μB, hStepMeas, hμB, hStepSupp, hStepMass, hStepBound17, hStepInt, -, hTowerMono⟩ :=
+      exists_tower_measure F P.L F M (P.pd ∘ Sum.inr) z S' targetFiltration E
     (fun i => ⟨_, (hxv i u₀ hAux4).2⟩) (fun i u hu => hZeroTerm i u (Finset.mem_union_right _ hu))
     (fun w i hw => by
       obtain ⟨u, hu, h1, -⟩ := hExistsUnit i w hw
@@ -315,7 +322,8 @@ theorem residue_ratio_height_bound (hpf : LogProductFormula2) (hFactor2 : Invers
   have hLoNonneg : 0 ≤ lo := by positivity
   have hMin2 : ∀ i, -lo ≤ ∑ p : IndexSet T, p.lossWeight * min (lF i p) (hBoundAux2 i p) := fun i => by
     have hhNonneg2 : z.val (h i) ∈ X := hPowAux2 i _ (Or.inl rfl)
-    have := weighted_log_bound (IndexSet T) IndexSet.lossWeight (fun p => Real.log (p.absValue (z.val (h i)))) (instMin i) badHeight exponentR r η hr'
+    have := weighted_log_bound (IndexSet T) IndexSet.lossWeight (fun p => Real.log (p.absValue (z.val (h i))))
+        (instMin i) badHeight exponentR r η hr'
       hwt (hProdFormula2 _ hhNonneg2 (hh i)) (BinaryField i)
     rw [hWeightSum5] at this
     rw [hlo]
@@ -394,7 +402,8 @@ theorem residue_ratio_height_bound (hpf : LogProductFormula2) (hFactor2 : Invers
         mul_pos (mul_pos (Finset.prod_pos fun b _ => pow_pos (hμ (j b)) _) (pow_pos (hμ i.1) _))
           (Real.rpow_pos_of_pos (Real.exp_pos _) _)
       have hl := Real.log_le_log ((AbsoluteValue.pos_iff _).2 hNz2) hBounded3
-      rw [Real.log_mul hLp.ne' hB.ne', log_prod_pow_mul_pow_mul_rpow (fun b => max (mF (j b) p) (powerFourBound (j b) p)) (e a) _ _ _ (m a)
+      rw [Real.log_mul hLp.ne' hB.ne', log_prod_pow_mul_pow_mul_rpow (fun b =>
+          max (mF (j b) p) (powerFourBound (j b) p)) (e a) _ _ _ (m a)
         (fun b => hμ (j b)) (hμ i.1) (Real.exp_pos _), Real.log_exp, hlog, hLogMax2] at hl
       simp only [hLogMax2] at hl
       have hExpRDef : exponentR p = Real.log (max 1 (p.absValue (N : F)) * max 1 (p.absValue (N : F)⁻¹)) := rfl
@@ -424,7 +433,8 @@ theorem residue_ratio_height_bound (hpf : LogProductFormula2) (hFactor2 : Invers
     simp only [ratio_const_of_sq_eq, div_eq_mul_inv, mul_inv, inv_inv]
     ring
   have hFourth2 : ∀ a, ∀ i ∉ Set.range j,
-      z.val (normalizedEvaluation P j a i * (normalizedEvaluation P j a o)⁻¹ * (normalizedEvaluation P j a₀ i)⁻¹ * normalizedEvaluation P j a₀ o) =
+      z.val (normalizedEvaluation P j a i * (normalizedEvaluation P j a o)⁻¹ * (normalizedEvaluation P j a₀ i)⁻¹ *
+          normalizedEvaluation P j a₀ o) =
       z.val (normalizedEvaluation P j a i) * (z.val (normalizedEvaluation P j a o))⁻¹ * (z.val (normalizedEvaluation P j a₀ i))⁻¹ *
         z.val (normalizedEvaluation P j a₀ o) := fun a i hi => by
     have h1 := (hUnitEval3 a i hi).1
@@ -544,7 +554,8 @@ theorem residue_ratio_height_bound (hpf : LogProductFormula2) (hFactor2 : Invers
   ·
     have hiNotRange : i ∉ Set.range j := fun h => hi (Set.mem_insert_of_mem _ h)
     rw [height_eq_weighted_sum_log_pos T _ (hTAux2 _ (hPowAux2 i _ (Or.inr (Or.inr (Or.inr ⟨a, rfl⟩)))))]
-    have hr := weighted_positive_mixed_difference_le IndexSet.lossWeight hDivBound hwt L lamRest c1_2 R rightMulAction2 Q U hmPos hSumNonneg24 hSumIdentity2 IntegralScalingHeightBound hQ hUI a a₀ ⟨i, hiNotRange⟩ o'
+    have hr := weighted_positive_mixed_difference_le IndexSet.lossWeight hDivBound hwt L lamRest c1_2 R
+        rightMulAction2 Q U hmPos hSumNonneg24 hSumIdentity2 IntegralScalingHeightBound hQ hUI a a₀ ⟨i, hiNotRange⟩ o'
     have heq : ∑ p : IndexSet T, p.lossWeight * max 0 (Real.log (p.absValue (z.val (ratio_const_of_sq_eq P j o a₀ a i)))) =
         ∑ p : IndexSet T, p.lossWeight * max 0 (L a ⟨i, hiNotRange⟩ p - L a o' p - L a₀ ⟨i, hiNotRange⟩ p + L a₀ o' p) :=
       Finset.sum_congr rfl fun p _ => by rw [hLogAux3 a ⟨i, hiNotRange⟩ p]
@@ -559,10 +570,13 @@ theorem residue_ratio_height_bound (hpf : LogProductFormula2) (hFactor2 : Invers
     have hRatioMemX : z.val (normalizedFactor2 P j o a₀ a₁ i) ∈ X := hPowAux2 i _ (Or.inr (Or.inl rfl))
     have hRatioPrimeMemX : z.val (normalizedFactor2 P j o a₀ a₁ i') ∈ X := hPowAux2 i' _ (Or.inr (Or.inl rfl))
     rw [height_eq_weighted_sum_log_pos T _ (fun w hw => ?_)]
-    · have hKeyEst := weighted_positive_omega_difference_le IndexSet.lossWeight hFactor hwt L lamRest c1_2 R rightMulAction2 Q U a₀ a₁ o' ⟨i, hiNotRange⟩ ⟨i', hiPrimeNotRange⟩
+    · have hKeyEst := weighted_positive_omega_difference_le IndexSet.lossWeight hFactor hwt L lamRest c1_2 R
+        rightMulAction2 Q U a₀ a₁ o' ⟨i, hiNotRange⟩ ⟨i', hiPrimeNotRange⟩
         (fun p => Real.log (p.absValue (z.val (normalizedFactor2 P j o a₀ a₁ i))))
-        (fun p => Real.log (p.absValue (z.val (normalizedFactor2 P j o a₀ a₁ i')))) hmPos hSumNonneg24 hSumIdentity2 IntegralScalingHeightBound hQ hUI
-        (hProdFormula2 _ hRatioMemX hs0) (hProdFormula2 _ hRatioPrimeMemX hsPos) (hFour4 ⟨i, hiNotRange⟩ hSup2) (hFour4 ⟨i', hiPrimeNotRange⟩ hiPrimeNe)
+        (fun p => Real.log (p.absValue (z.val (normalizedFactor2 P j o a₀ a₁ i')))) hmPos hSumNonneg24
+            hSumIdentity2 IntegralScalingHeightBound hQ hUI
+        (hProdFormula2 _ hRatioMemX hs0) (hProdFormula2 _ hRatioPrimeMemX hsPos) (hFour4 ⟨i, hiNotRange⟩ hSup2)
+            (hFour4 ⟨i', hiPrimeNotRange⟩ hiPrimeNe)
       have heq : ∑ p : IndexSet T, p.lossWeight * max 0 (Real.log (p.absValue
             (z.val (normalizedFactor2 P j o a₀ a₁ i) / z.val (normalizedFactor2 P j o a₀ a₁ i')))) =
           ∑ p : IndexSet T, p.lossWeight * max 0 (Real.log (p.absValue (z.val (normalizedFactor2 P j o a₀ a₁ i))) -

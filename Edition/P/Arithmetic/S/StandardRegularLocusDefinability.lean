@@ -211,9 +211,9 @@ theorem standard_locus_definable : standardLocusAssembly := by
             evalCoeffPoly (algebraMap S S' ∘ Sum.elim c u) t ϑ (P j) = 0) ↔ ∀ i, aeval (Sum.elim c u) (Y i) = 0) :=
     fun j => hRoot γ Empty s (G g) 𝒮.W (D j) (P j) 𝒮.monic
       (univariate_coefficient_bound_mono (self_le_admissible_growth hG g) hsize.2.1) (hPSpec j).1 (hPSpec j).2
-  choose κ hκ Y hTotalBound hY using hR
+  choose κ hκ Y hYSpec29 hY using hR
   refine ⟨(Σ j, κ j) ⊕ Unit ⊕ Unit ⊕ σ, inferInstance, standardEquations 𝒮 e Y,
-    fun i => polynomial_bound_mono ((growth_twice_le_iterate hG g).trans (hG' g)) (bounded_standardEquations 𝒮 ρ hG hσ hsize e Y hTotalBound i),
+    fun i => polynomial_bound_mono ((growth_twice_le_iterate hG g).trans (hG' g)) (bounded_standardEquations 𝒮 ρ hG hσ hsize e Y hYSpec29 i),
     fun S _ _ x c ϑ => ?_⟩
   constructor
   · rintro ⟨y, h⟩

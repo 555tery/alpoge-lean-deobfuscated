@@ -58,11 +58,13 @@ private theorem norm_referencePoint_le_eleven (l : Fin 2 × Bool) : ‖reference
   rw [PiLp.norm_single]
   split_ifs <;> norm_num at h ⊢ <;> linarith
 
-private theorem exists_flat_of_opposite_dist_bound {Λ Q : Type} (pos : Λ → EuclideanPlane) (e : Fin 2 × Bool → Λ) (he : ∀ l, pos (e l) = referencePoint l)
+private theorem exists_flat_of_opposite_dist_bound {Λ Q : Type} (pos : Λ → EuclideanPlane) (e : Fin 2 × Bool →
+    Λ) (he : ∀ l, pos (e l) = referencePoint l)
     (G : GeodesicValuation Q) (ι : Λ → Q) {δ ε : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1 / 2) (hε : 0 ≤ ε) (hDeltaLe9 : 816 * δ ≤ ε ^ 2)
     (hd : ∀ p q : Λ, (∀ i b, (p, q) ≠ (e (i, b), e (i, !b))) → G.d (ι p) (ι q) ≤ dist (pos p) (pos q))
     (hs : 32 - δ ^ 2 / 32 ≤ ∑ i, G.d (ι (e (i, true))) (ι (e (i, false)))) :
-    ∃ F' : Flat, (∀ O, G.AsympMonotone O → F'.AsympMonotone O) ∧ F'.PositivelyHomogeneous ∧ ∀ (x : LabeledTensor Λ) (N : ℝ), x.supportLogLe N →
+    ∃ F' : Flat, (∀ O, G.AsympMonotone O → F'.AsympMonotone O) ∧ F'.PositivelyHomogeneous ∧
+        ∀ (x : LabeledTensor Λ) (N : ℝ), x.supportLogLe N →
       (∀ v, ‖pos (x.y v)‖ ≤ 1) →
       F'.val { x with y := pos ∘ x.y } ≤ G.val { x with y := ι ∘ x.y } + (ε + 17 * δ) * N := by
   have hinj : Function.Injective e := fun l l' h => referencePoint_injective (by rw [← he, ← he, h])
@@ -73,13 +75,16 @@ private theorem exists_flat_of_opposite_dist_bound {Λ Q : Type} (pos : Λ → E
     have h0 := congrArg Prod.fst (hinj (congrArg Prod.snd h))
     exact one_ne_zero (α := Fin 2) (h1.trans h0.symm)
   rw [Fin.sum_univ_two, G.d_comm] at hs
-  obtain ⟨r, hr, θ, hθ, hab, hq, hTriangleDerivative, hTriangleEstimate⟩ := FourPointGeometry.exists_approx_right_triangle G _ _ _ _ hδ hδ1 (hDistSqLe true false) (hDistSqLe true true)
+  obtain ⟨r, hr, θ, hθ, hab, hq, hTriangleDerivative, hTriangleEstimate⟩ :=
+      FourPointGeometry.exists_approx_right_triangle G _ _ _ _ hδ hδ1 (hDistSqLe true false) (hDistSqLe true true)
     (hDistSqLe false false) (hDistSqLe false true) hs
-  obtain ⟨F', hOneLeF, hNormSq, hFlatBound⟩ := G.exists_flat_of_geodesic_deriv _ _ _ r θ hr hθ hab hq hTriangleDerivative _ _ _ !₂[0, 3] rfl rfl rfl (by simp)
+  obtain ⟨F', hOneLeF, hNormSq, hFlatBound⟩ := G.exists_flat_of_geodesic_deriv _ _ _ r θ hr hθ hab hq
+      hTriangleDerivative _ _ _ !₂[0, 3] rfl rfl rfl (by simp)
   refine ⟨F', hNormSq, hOneLeF, fun x N hN hx => ?_⟩
   choose l hl hOneLe23 hLogHeight2 using fun v => FourPointGeometry.exists_triangle_weights_of_norm_le_one _ (hx v)
   have h1 := hFlatBound { x with y := ι ∘ x.y } N ε l hN hε (fun v => ⟨hl v, hOneLe23 v⟩) fun v => by
-    refine (FourPointGeometry.weighted_sq_dist_difference_le (R := 12) (hl v) (hOneLe23 v) hTriangleEstimate (fun _ => G.d_nonneg ..) (fun i => ?_) fun i => ?_).trans
+    refine (FourPointGeometry.weighted_sq_dist_difference_le (R := 12) (hl v) (hOneLe23 v) hTriangleEstimate (fun _ =>
+        G.d_nonneg ..) (fun i => ?_) fun i => ?_).trans
       (by linarith)
     · rw [hLogHeight2, ← referencePoint_translate_triangle, dist_add_right, ← he]
       refine le_of_eq_of_le ?_ (hd _ _ fun j b h => ?_)
@@ -97,7 +102,8 @@ theorem exists_gap_for_flat_approximation (κ : ℝ) (hκ : 0 < κ) : ∃ γ > 0
     (∀ l, pos (e l) = referencePoint l) → ∀ (O : GrowthClass) (G : TensorValuation Λ), G.AsympMonotone O →
       (∀ p q : Λ, (∀ i b, (p, q) ≠ (e (i, b), e (i, !b))) → G.d p q ≤ dist (pos p) (pos q)) →
       32 - γ ≤ ∑ i, G.d (e (i, true)) (e (i, false)) →
-      ∃ F' : Flat, F'.AsympMonotone O ∧ F'.PositivelyHomogeneous ∧ ∀ (x : LabeledTensor Λ) (N : ℝ), x.supportLogLe N → (∀ v, ‖pos (x.y v)‖ ≤ 1) →
+      ∃ F' : Flat, F'.AsympMonotone O ∧ F'.PositivelyHomogeneous ∧ ∀ (x : LabeledTensor Λ) (N : ℝ), x.supportLogLe N →
+          (∀ v, ‖pos (x.y v)‖ ≤ 1) →
         F'.val { x with y := pos ∘ x.y } ≤ G.val x + κ * N := by
   obtain ⟨δ, hδ, hδ1, hδ2, hDeltaLeSquare⟩ : ∃ δ > (0 : ℝ), δ ≤ 1 / 2 ∧ δ ≤ κ / 34 ∧ δ ≤ (κ / 2) ^ 2 / 816 :=
     ⟨min (1 / 2) (min (κ / 34) ((κ / 2) ^ 2 / 816)), by positivity, min_le_left .., le_min_iff.1 (min_le_right ..)⟩

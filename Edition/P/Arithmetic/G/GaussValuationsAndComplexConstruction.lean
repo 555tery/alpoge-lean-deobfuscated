@@ -65,7 +65,8 @@ theorem eq_one_of_dim_order_zero7 {γ : Γ} (h0 : γ ≠ 0) (h1 : size2 γ = 0) 
   rw [eq_mk_dim_valuation_order γ h0, h1, h2, one_eq_mk_zero_zero]
 
 theorem valuation_order_mul23 {a b : Γ} (ha : a ≠ 0) (hb : b ≠ 0) : secondaryOrder (a * b) = secondaryOrder a + secondaryOrder b := by
-  rw [eq_mk_dim_valuation_order a ha, eq_mk_dim_valuation_order b hb, mk_mul_mk2, valuation_order_mk, valuation_order_mk, valuation_order_mk]
+  rw [eq_mk_dim_valuation_order a ha, eq_mk_dim_valuation_order b hb, mk_mul_mk2, valuation_order_mk,
+      valuation_order_mk, valuation_order_mk]
 
 theorem dim_mul19 {a b : Γ} (ha : a ≠ 0) (hb : b ≠ 0) : size2 (a * b) = size2 a + size2 b := by
   rw [eq_mk_dim_valuation_order a ha, eq_mk_dim_valuation_order b hb, mk_mul_mk2, dim_mk, dim_mk, dim_mk]
@@ -94,7 +95,8 @@ theorem valuation_eq_one_of_order_eq_zero2 {u : Valuation F Γ} (hu : IsGeometri
     (h : secondaryOrder (u g) = 0) : u g = 1 := by
   rw [eq_mk_dim_valuation_order _ ((Valuation.ne_zero_iff u).2 hg), hu.1, h, one_eq_mk_zero_zero]
 
-theorem valuation_order_sub_one_le_deriv {D : Derivation (PadicAlgCl 2) F F} (hF : RegularDerivationWithConstantKernel D) {u : Valuation F Γ}
+theorem valuation_order_sub_one_le_deriv {D : Derivation (PadicAlgCl 2) F F} (hF : RegularDerivationWithConstantKernel D)
+    {u : Valuation F Γ}
     (hu : IsGeometricValuation (PadicAlgCl 2) u) {π : F} (hπ : secondaryOrder (u π) = 1) (g : F) (hg : D g ≠ 0) :
     secondaryOrder (u g) - 1 ≤ secondaryOrder (u (D g)) := by
   have hg0 : g ≠ 0 := by rintro rfl; simp at hg
@@ -216,7 +218,8 @@ theorem gauss_norm_X_sub_C (r : K) :
       (p := Polynomial.X - Polynomial.C r) (hc := zero_le_one) (i := 0)
     rwa [c0, to_absolute_value_apply, norm_neg, pow_zero, mul_one] at this
 
-theorem exists_constant_value_linear_factor (w : Valuation F Γ) (hN : isNormCompatible K w) {t : F} (h1 : w t = 1) (hs : ∀ c : K, ¬ w (t - ι c) < 1)
+theorem exists_constant_value_linear_factor (w : Valuation F Γ) (hN : isNormCompatible K w) {t : F} (h1 : w t =
+    1) (hs : ∀ c : K, ¬ w (t - ι c) < 1)
     (r : K) : ∃ m : K, ‖m‖ = max 1 ‖r‖ ∧ w (t - ι r) = w (ι m) := by
   by_cases hr : ‖r‖ ≤ 1
   · refine ⟨1, by simp [max_eq_left hr], ?_⟩
@@ -291,14 +294,16 @@ variable {F : Type} [Field F] [Algebra (PadicAlgCl 2) F] {l : PadicAlgCl 2 → P
   {D : Derivation (PadicAlgCl 2) F F} {A : SquareStepRayCover l D}
 
 theorem direction_bound_of_place_agreement {pairing_radical_bound : (F → F) → Set F} {base' : Set F} {T : A.I × PadicAlgCl 2 → Set F}
-    (hF : RegularDerivationWithConstantKernel D) (hT : ∀ σ, pairing_radical_bound ((A.H σ.1).δ σ.2) ⊆ T σ) (N : RootedSquareComplex A base' T)
+    (hF : RegularDerivationWithConstantKernel D) (hT : ∀ σ, pairing_radical_bound ((A.H σ.1).δ σ.2) ⊆ T σ) (N :
+        RootedSquareComplex A base' T)
     (e : Σ x, (N.S x).Dir) (h : A.agreesWithPlaceOn (T (N.src e)) (N.src e) ((N.S e.1).w e.2)) :
     (N.S e.1).hasCompatibleOrderValuation (pairing_radical_bound ((N.S e.1).δ e.2)) 0 e.2 := by
   obtain ⟨hIn, hT'⟩ := h
   obtain ⟨hLabelBound, hπ⟩ := (A.H (N.src e).1).place (N.src e).2 hIn
   refine ⟨(A.H (N.src e).1).u (N.src e).2, hLabelBound.1, hLabelBound.2, fun g hg => ⟨fun h0 => ?_, ?_⟩,
     fun g => ?_, ?_⟩
-  · exact (le_one_iff_order_nonneg_of_dim_zero _ (hLabelBound.1 _)).1 (hF.reg _ hLabelBound g ((le_one_iff_order_nonneg_of_dim_zero _ (hLabelBound.1 _)).2 h0))
+  · exact (le_one_iff_order_nonneg_of_dim_zero _ (hLabelBound.1 _)).1 (hF.reg _ hLabelBound g
+      ((le_one_iff_order_nonneg_of_dim_zero _ (hLabelBound.1 _)).2 h0))
   · have := valuation_order_sub_one_le_deriv hF hLabelBound hπ g hg
     omega
   · rw [(N.upperRay e).2.1]
@@ -306,7 +311,8 @@ theorem direction_bound_of_place_agreement {pairing_radical_bound : (F → F) �
   · rw [(N.upperRay e).2.1]
     exact fun g hg => ⟨(hT' g (hT _ hg)).1, (hT' g (hT _ hg)).2.1⟩
 
-def restrictedComplex (hF : RegularDerivationWithConstantKernel D) {base base' : Set F} (hb : base ⊆ base') {pairing_radical_bound : (F → F) → Set F}
+def restrictedComplex (hF : RegularDerivationWithConstantKernel D) {base base' : Set F} (hb : base ⊆ base')
+    {pairing_radical_bound : (F → F) → Set F}
     {T : A.I × PadicAlgCl 2 → Set F} (hT : ∀ σ, pairing_radical_bound ((A.H σ.1).δ σ.2) ⊆ T σ)
     (N : RootedSquareComplex A base' T) : Complex 2 (PadicAlgCl 2) F D base pairing_radical_bound where
   V := N.V
@@ -332,7 +338,8 @@ def restrictedComplex (hF : RegularDerivationWithConstantKernel D) {base base' :
 theorem exists_mark_of_nonzero_base_order {base base' : Set F} (hb : base ⊆ base') {pairing_radical_bound : (F → F) → Set F}
     {T : A.I × PadicAlgCl 2 → Set F} (hT : ∀ σ, pairing_radical_bound ((A.H σ.1).δ σ.2) ⊆ T σ)
     (N : RootedSquareComplex A base' T) (u : Valuation F Γ) (hu : IsGeometricValuation (PadicAlgCl 2) u)
-    (hbu : ∃ g ∈ base, secondaryOrder (u g) ≠ 0) : ∃ x d, ValuationResidueCompatibility 2 (PadicAlgCl 2) (pairing_radical_bound ((N.S x).δ d)) ((N.S x).w d)
+    (hbu : ∃ g ∈ base, secondaryOrder (u g) ≠ 0) : ∃ x d, ValuationResidueCompatibility 2 (PadicAlgCl 2)
+        (pairing_radical_bound ((N.S x).δ d)) ((N.S x).w d)
       ((N.S x).δ d) u := by
   obtain ⟨g, hg, reduction_main2⟩ := hbu
   obtain ⟨i, a, hIn, hiff⟩ := A.all u hu ⟨g, reduction_main2⟩
@@ -363,13 +370,15 @@ theorem exists_mark_of_nonzero_base_order {base base' : Set F} (hb : base ⊆ ba
   intro g c hc hlt
   obtain ⟨t', ht', hnorm⟩ := ((A.H i).centre a g hIn).2 c hc (hWitness.lt_one_iff_lt_one.1 hlt)
   refine ⟨t', hWitness.lt_one_iff_lt_one.2 ht', ?_⟩
-  rw [(A.H i).constants5 a c, ← map_sub, show ((2 : ℕ) : F) = algebraMap (PadicAlgCl 2) F ((2 : ℕ) : PadicAlgCl 2) from (map_natCast _ 2).symm,
+  rw [(A.H i).constants5 a c, ← map_sub, show ((2 : ℕ) : F) = algebraMap (PadicAlgCl 2) F ((2 : ℕ) :
+      PadicAlgCl 2) from (map_natCast _ 2).symm,
     ← map_mul, ← map_mul]
   refine hRay.2.2 _ _ fun ρ _ => valuation_const_le_of_norm_le (A.H i).toHypotheses2 a ρ _ _ ?_
   rw [norm_mul]
   exact hnorm
 
-def restrictedCore (hF : RegularDerivationWithConstantKernel D) {base base' : Set F} (hb : base ⊆ base') {pairing_radical_bound : (F → F) → Set F}
+def restrictedCore (hF : RegularDerivationWithConstantKernel D) {base base' : Set F} (hb : base ⊆ base')
+    {pairing_radical_bound : (F → F) → Set F}
     {T : A.I × PadicAlgCl 2 → Set F} (hT : ∀ σ, pairing_radical_bound ((A.H σ.1).δ σ.2) ⊆ T σ)
     (N : RootedSquareComplex A base' T) : Core (restrictedComplex hF hb hT N) where
   core := N.core
@@ -940,7 +949,8 @@ theorem one_eq_coe_lex_zero :
   rfl
 
 theorem value_group_coordinate_laws (γ δ : Γ) (hγ : γ ≠ 0) (hδ : δ ≠ 0) :
-    size2 (γ * δ) = size2 γ + size2 δ ∧ secondaryOrder (γ * δ) = secondaryOrder γ + secondaryOrder δ ∧ size2 γ⁻¹ = -size2 γ ∧ secondaryOrder γ⁻¹ = -secondaryOrder γ ∧
+    size2 (γ * δ) = size2 γ + size2 δ ∧ secondaryOrder (γ * δ) = secondaryOrder γ + secondaryOrder δ ∧
+        size2 γ⁻¹ = -size2 γ ∧ secondaryOrder γ⁻¹ = -secondaryOrder γ ∧
     (γ ≤ δ ↔ size2 γ < size2 δ ∨ (size2 γ = size2 δ ∧ secondaryOrder δ ≤ secondaryOrder γ)) ∧
     (size2 γ = size2 δ → secondaryOrder γ = secondaryOrder δ → γ = δ) ∧ size2 1 = 0 ∧ secondaryOrder 1 = 0 := by
   obtain ⟨a, m, rfl⟩ := exists_lex_coords_of_ne_zero γ hγ
@@ -1094,7 +1104,8 @@ theorem ray_derivative_cross_bound {p : ℕ} [Fact p.Prime] {F : Type} [Field F]
 theorem base_derivative_cross_eq {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
     (S : DirectionalValuationSystem 2 K F D) (t : F) (hB : DiophantineExamples.IsDerivativeControlParameter2 S t) (τ : S.Dir → F)
     (hlip : ∀ d g, S.w d (D g * τ d) ≤ S.w d (g * D (τ d))) (d : S.Dir) :
-    S.projectedUnitValuation (D (τ d)) * S.projectedUnitValuation t = S.projectedUnitValuation (τ d) * S.projectedUnitValuation (D t) := by
+    S.projectedUnitValuation (D (τ d)) * S.projectedUnitValuation t = S.projectedUnitValuation (τ d) *
+        S.projectedUnitValuation (D t) := by
   have h1 := hB.2 (τ d)
   have h2 := (direction_refines_base_and_p_lt_one S d).1 _ _ (hlip d t)
   rw [map_mul] at h1
@@ -1104,9 +1115,11 @@ theorem base_derivative_cross_eq {K F : Type} [Field K] [Field F] [Algebra K F] 
   exact h2
 
 theorem deriv_ne_zero_and_order_bound {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
-    (S : DirectionalValuationSystem 2 K F D) (t : F) (hB : DiophantineExamples.IsDerivativeControlParameter2 S t) (hDNe : D t ≠ 0) (τ : S.Dir → F)
+    (S : DirectionalValuationSystem 2 K F D) (t : F) (hB : DiophantineExamples.IsDerivativeControlParameter2 S t)
+        (hDNe : D t ≠ 0) (τ : S.Dir → F)
     (hτ : ∀ d, τ d ≠ 0 ∧ D (τ d) ≠ 0) (hlip : ∀ d g, S.w d (D g * τ d) ≤ S.w d (g * D (τ d)))
-    (g : F) (hg : g ≠ 0) (heq : S.projectedUnitValuation (D g * t) = S.projectedUnitValuation g * S.projectedUnitValuation (D t)) (d : S.Dir) :
+    (g : F) (hg : g ≠ 0) (heq : S.projectedUnitValuation (D g * t) = S.projectedUnitValuation g *
+        S.projectedUnitValuation (D t)) (d : S.Dir) :
     D g ≠ 0 ∧
       secondaryOrder (S.w d g) + secondaryOrder (S.w d (D (τ d))) ≤ secondaryOrder (S.w d (D g)) + secondaryOrder (S.w d (τ d)) := by
   have ht : t ≠ 0 := by
@@ -1125,7 +1138,8 @@ theorem deriv_ne_zero_and_order_bound {K F : Type} [Field K] [Field F] [Algebra 
     have hc : S.projectedUnitValuation t ≠ 0 := (Valuation.ne_zero_iff _).2 ht
     apply mul_right_cancel₀ hc
     rw [map_mul] at heq
-    calc S.projectedUnitValuation (D g) * S.projectedUnitValuation (τ d) * S.projectedUnitValuation t = (S.projectedUnitValuation (D g) * S.projectedUnitValuation t) * S.projectedUnitValuation (τ d) := by ac_rfl
+    calc S.projectedUnitValuation (D g) * S.projectedUnitValuation (τ d) * S.projectedUnitValuation t =
+        (S.projectedUnitValuation (D g) * S.projectedUnitValuation t) * S.projectedUnitValuation (τ d) := by ac_rfl
       _ = S.projectedUnitValuation g * (S.projectedUnitValuation (τ d) * S.projectedUnitValuation (D t)) := by rw [heq]; ac_rfl
       _ = S.projectedUnitValuation g * S.projectedUnitValuation (D (τ d)) * S.projectedUnitValuation t := by rw [← hrel]; ac_rfl
   have hlg : size2 (S.w d (D g * τ d)) = size2 (S.w d (g * D (τ d))) := by
@@ -1141,10 +1155,12 @@ theorem deriv_ne_zero_and_order_bound {K F : Type} [Field K] [Field F] [Algebra 
     linarith
 
 theorem deriv_order_nonneg_of_order_zero {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
-    (S : DirectionalValuationSystem 2 K F D) (t : F) (hB : DiophantineExamples.IsDerivativeControlParameter2 S t) (hDNe : D t ≠ 0) (τ : S.Dir → F)
+    (S : DirectionalValuationSystem 2 K F D) (t : F) (hB : DiophantineExamples.IsDerivativeControlParameter2 S t)
+        (hDNe : D t ≠ 0) (τ : S.Dir → F)
     (hτ : ∀ d, τ d ≠ 0 ∧ D (τ d) ≠ 0) (hlip : ∀ d g, S.w d (D g * τ d) ≤ S.w d (g * D (τ d)))
     (h1 : ∀ d, secondaryOrder (S.w d (τ d)) - secondaryOrder (S.w d (D (τ d))) ≤ 1)
-    (g : F) (hg : g ≠ 0) (heq : S.projectedUnitValuation (D g * t) = S.projectedUnitValuation g * S.projectedUnitValuation (D t)) (d : S.Dir)
+    (g : F) (hg : g ≠ 0) (heq : S.projectedUnitValuation (D g * t) = S.projectedUnitValuation g *
+        S.projectedUnitValuation (D t)) (d : S.Dir)
     (hz : secondaryOrder (S.w d g) = 0) : 0 ≤ secondaryOrder (S.w d (D g)) := by
   have hKey := (deriv_ne_zero_and_order_bound S t hB hDNe τ hτ hlip g hg heq d).1
   have hValGNeZero : S.projectedUnitValuation g ≠ 0 := (Valuation.ne_zero_iff _).2 hg
@@ -1194,7 +1210,8 @@ theorem deriv_order_nonneg_of_order_zero {K F : Type} [Field K] [Field F] [Algeb
   have hBaseMulEq : S.projectedUnitValuation (D h * t) = S.projectedUnitValuation (D t) := by
     rw [hDEstimate, mul_assoc, map_mul, heq, ← mul_assoc, ← map_mul, hBaseOne, one_mul]
   have hBounded3 : S.projectedUnitValuation (D h * t) ≤ S.projectedUnitValuation h * S.projectedUnitValuation (D t) := hB.2 h
-  have hMulLe40 : S.projectedUnitValuation h * S.projectedUnitValuation (D t) ≤ S.projectedUnitValuation (D t) := mul_le_of_le_one_left' hValH2
+  have hMulLe40 : S.projectedUnitValuation h * S.projectedUnitValuation (D t) ≤ S.projectedUnitValuation (D t) :=
+      mul_le_of_le_one_left' hValH2
   have hBaseMul : S.projectedUnitValuation (D h * t) = S.projectedUnitValuation h * S.projectedUnitValuation (D t) :=
     le_antisymm hBounded3 (by rw [hBaseMulEq]; exact hMulLe40)
   have hBaseHOne : S.projectedUnitValuation h = 1 := by
@@ -1214,10 +1231,12 @@ theorem deriv_order_nonneg_of_order_zero {K F : Type} [Field K] [Field F] [Algeb
   linarith
 
 theorem deriv_bounds_of_direction_parameters {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
-    (S : DirectionalValuationSystem 2 K F D) (t : F) (hB : DiophantineExamples.IsDerivativeControlParameter2 S t) (hDNe : D t ≠ 0) (τ : S.Dir → F)
+    (S : DirectionalValuationSystem 2 K F D) (t : F) (hB : DiophantineExamples.IsDerivativeControlParameter2 S t)
+        (hDNe : D t ≠ 0) (τ : S.Dir → F)
     (hτ : ∀ d, τ d ≠ 0 ∧ D (τ d) ≠ 0) (hlip : ∀ d g, S.w d (D g * τ d) ≤ S.w d (g * D (τ d)))
     (X : Set S.Dir) (h1 : ∀ d, secondaryOrder (S.w d (τ d)) - secondaryOrder (S.w d (D (τ d))) ≤ 1)
-    (h0 : ∀ d ∈ X, secondaryOrder (S.w d (τ d)) - secondaryOrder (S.w d (D (τ d))) ≤ 0) : DiophantineExamples.HasAdaptedDerivativeParameter S X := by
+    (h0 : ∀ d ∈ X, secondaryOrder (S.w d (τ d)) - secondaryOrder (S.w d (D (τ d))) ≤ 0) :
+        DiophantineExamples.HasAdaptedDerivativeParameter S X := by
   refine ⟨t, hB, hDNe, fun g hg heq d => ?_⟩
   obtain ⟨-, hk⟩ := deriv_ne_zero_and_order_bound S t hB hDNe τ hτ hlip g hg heq d
   have ha : secondaryOrder (S.w d g) - 1 ≤ secondaryOrder (S.w d (D g)) := by
@@ -1239,7 +1258,8 @@ theorem atlas_coordinate_deriv_ne_zero {p : ℕ} [Fact p.Prime] {F : Type} [Fiel
   exact he.free (hc ▸ isAlgebraic_algebraMap c)
 
 
-theorem vertex_deriv_bounds_empty (hS : DiophantineExamples.ExistsControlledSquareDecomposition) {F : Type} [Field F] [Algebra (PadicAlgCl 2) F]
+theorem vertex_deriv_bounds_empty (hS : DiophantineExamples.ExistsControlledSquareDecomposition) {F : Type}
+    [Field F] [Algebra (PadicAlgCl 2) F]
     {l : PadicAlgCl 2 → PadicAlgCl 2} {D : Derivation (PadicAlgCl 2) F F} (A : SquareStepRayCover l D)
     (hA : A.HasAdmissibleFactorizations) (hF : RegularDerivationWithConstantKernel D) {base : Set F} {T : A.I × PadicAlgCl 2 → Set F}
     (N : RootedSquareComplex A base T) (x : N.V) : DiophantineExamples.HasAdaptedDerivativeParameter (N.S x) ∅ := by
@@ -1318,7 +1338,8 @@ theorem mem_of_monic_relation_degree_bound {K F : Type} [NormedField K] [Field F
   exact lt_irrefl _ hsum
 
 theorem valuation_order_mul11 {γ δ : Γ} (hγ : γ ≠ 0) (hδ : δ ≠ 0) : secondaryOrder (γ * δ) = secondaryOrder γ + secondaryOrder δ := by
-  rw [eq_mk_dim_valuation_order γ hγ, eq_mk_dim_valuation_order δ hδ, mk_mul_mk2, valuation_order_mk, valuation_order_mk, valuation_order_mk]
+  rw [eq_mk_dim_valuation_order γ hγ, eq_mk_dim_valuation_order δ hδ, mk_mul_mk2, valuation_order_mk,
+      valuation_order_mk, valuation_order_mk]
 
 theorem valuation_order_pow8 (γ : Γ) (n : ℕ) : secondaryOrder (γ ^ n) = n * secondaryOrder γ := by
   rcases eq_or_ne γ 0 with rfl | h
@@ -1929,7 +1950,8 @@ theorem finite_gauss_separators {F : Type} [Field F] [Algebra (PadicAlgCl 2) F]
   classical
   obtain ⟨⟨t₀, -, hBaseSpec⟩, -⟩ := hC
   have hfin : FiniteDimensional (IntermediateField.adjoin (PadicAlgCl 2) ({t} : Set F)) F :=
-    finite_gauss_separators.finite_dimensional_of_generator_swap hBaseSpec (finite_gauss_separators.algebraic_of_transcendental_exchange hBaseSpec ht)
+    finite_gauss_separators.finite_dimensional_of_generator_swap hBaseSpec
+        (finite_gauss_separators.algebraic_of_transcendental_exchange hBaseSpec ht)
   have hr : ∀ w ∈ gaussValuations (PadicAlgCl 2) t, ∀ g, secondaryOrder (w g) = 0 :=
     fun w hw g => finite_gauss_separators.gauss_order_zero_of_finite_extension hfin hw g
   have hn : ∀ w ∈ gaussValuations (PadicAlgCl 2) t, ∃ g : F, g ≠ 0 ∧ w g < 1 := fun w hw =>
@@ -2075,7 +2097,8 @@ theorem direction_le_one_of_zero_order {F : Type} [Field F] [Algebra (PadicAlgCl
 
 theorem direction_dichotomy_of_failed_gauss {F : Type} [Field F] [Algebra (PadicAlgCl 2) F]
     {D : Derivation (PadicAlgCl 2) F F} (S : DirectionalValuationSystem 2 (PadicAlgCl 2) F D) {t : F}
-    (homogeneous_eq_span_variable_pow : ¬ (S.projectedUnitValuation t = 1 ∧ ∀ c : PadicAlgCl 2, ¬ S.projectedUnitValuation (t - algebraMap (PadicAlgCl 2) F c) < 1)) :
+    (homogeneous_eq_span_variable_pow : ¬ (S.projectedUnitValuation t = 1 ∧ ∀ c : PadicAlgCl 2,
+        ¬ S.projectedUnitValuation (t - algebraMap (PadicAlgCl 2) F c) < 1)) :
     (∀ d, S.w d t ≤ 1) ∨ ∀ d, 1 < S.w d t := by
   rcases lt_trichotomy (S.projectedUnitValuation t) 1 with h | h | h
   · exact Or.inl fun d => (dir_lt_one_of_base_lt_one (S := S) d h).le
@@ -2090,11 +2113,13 @@ theorem direction_dichotomy_of_failed_gauss {F : Type} [Field F] [Algebra (Padic
     have := (S.w d).map_add (t - algebraMap (PadicAlgCl 2) F c) (algebraMap (PadicAlgCl 2) F c)
     rw [sub_add_cancel] at this
     exact this.trans (max_le (dir_lt_one_of_base_lt_one (S := S) d hc).le (direction_le_one_of_zero_order d hc1 (S.const d c)))
-  · exact Or.inr fun d => by simpa using dir_lt_of_base_lt2 (S := S) d (show S.projectedUnitValuation 1 < S.projectedUnitValuation t by simpa using h)
+  · exact Or.inr fun d => by simpa using dir_lt_of_base_lt2 (S := S) d (show S.projectedUnitValuation 1 <
+      S.projectedUnitValuation t by simpa using h)
 
 theorem exists_gauss_vertex2 {F : Type} [Field F] [Algebra (PadicAlgCl 2) F]
     {l : PadicAlgCl 2 → PadicAlgCl 2} {D : Derivation (PadicAlgCl 2) F F} {A : SquareStepRayCover l D}
-    {base : Set F} {T : A.I × PadicAlgCl 2 → Set F} (N : RootedSquareComplex A base T) (hF : RegularDerivationWithConstantKernel D) (t : F)
+    {base : Set F} {T : A.I × PadicAlgCl 2 → Set F} (N : RootedSquareComplex A base T) (hF :
+        RegularDerivationWithConstantKernel D) (t : F)
     (hStepError : Transcendental (PadicAlgCl 2) t) (h1 : (1 : F) ∈ base) (htBound5 : t ∈ base)
     (hT : ∀ σ, t ∈ T σ) : ∃ x, IsGaussPoint (N.S x) t := by
   have hD : D t ≠ 0 := by
@@ -2170,7 +2195,8 @@ theorem direction_dichotomy_of_not_gauss {F : Type} [Field F] [Algebra (PadicAlg
     have := (S.w d).map_add (t - algebraMap (PadicAlgCl 2) F c) (algebraMap (PadicAlgCl 2) F c)
     rw [sub_add_cancel] at this
     exact this.trans (max_le (dir_lt_one_of_base_lt_one S d hc).le (direction_le_one_of_base_and_order S d hc1 (S.const d c)))
-  · exact Or.inr fun d => by simpa using dir_lt_of_base_lt2 S d (show S.projectedUnitValuation 1 < S.projectedUnitValuation t by simpa using h)
+  · exact Or.inr fun d => by simpa using dir_lt_of_base_lt2 S d (show S.projectedUnitValuation 1 <
+      S.projectedUnitValuation t by simpa using h)
 
 theorem valuation_order_mul_neg_pow {F : Type} [Field F] (w : Valuation F Γ) {s t : F} (hs : s ≠ 0)
     (ht : t ≠ 0) (k : ℕ) : secondaryOrder (w (s * t ^ (-(k : ℤ)))) = secondaryOrder (w s) - k * secondaryOrder (w t) := by
@@ -2207,7 +2233,8 @@ theorem lam_edge_of_direction_le_one {F : Type} [Field F] [Algebra (PadicAlgCl 2
   have ex : size2 ((N.S x).projectedUnitValuation t) ≤ 0 := by rw [← (N.S x).size d t]; exact dim_nonpos_of_le_one2 h1
   have hScale8 : size2 ((N.S e'.1).projectedUnitValuation t) ≤ 0 := by
     rw [← (N.S e'.1).size e'.2 t]; exact dim_nonpos_of_le_one2 (hCube2.1 h1)
-  have hNegS : size2 ((N.S e'.1).projectedUnitValuation s) = size2 ((N.S x).projectedUnitValuation s) - len * secondaryOrder ((N.S x).w d s) := by
+  have hNegS : size2 ((N.S e'.1).projectedUnitValuation s) = size2 ((N.S x).projectedUnitValuation s) - len *
+      secondaryOrder ((N.S x).w d s) := by
     rw [← (N.S e'.1).size e'.2 s, ← (N.S x).size d s]; exact hSqrtLe4
   unfold lam
   rw [max_eq_left ex, max_eq_left hScale8, hNegS]
@@ -2229,9 +2256,11 @@ theorem lam_edge_of_direction_gt_one {F : Type} [Field F] [Algebra (PadicAlgCl 2
     rw [← (N.S x).size d t]; exact dim_nonneg_of_one_lt h1
   have hScale8 : 0 ≤ size2 ((N.S e'.1).projectedUnitValuation t) := by
     rw [← (N.S e'.1).size e'.2 t]; exact dim_nonneg_of_one_lt hFirst
-  have hNegS : size2 ((N.S e'.1).projectedUnitValuation s) = size2 ((N.S x).projectedUnitValuation s) - len * secondaryOrder ((N.S x).w d s) := by
+  have hNegS : size2 ((N.S e'.1).projectedUnitValuation s) = size2 ((N.S x).projectedUnitValuation s) - len *
+      secondaryOrder ((N.S x).w d s) := by
     rw [← (N.S e'.1).size e'.2 s, ← (N.S x).size d s]; exact hSqrtLe4
-  have intervalProjection2 : size2 ((N.S e'.1).projectedUnitValuation t) = size2 ((N.S x).projectedUnitValuation t) - len * secondaryOrder ((N.S x).w d t) := by
+  have intervalProjection2 : size2 ((N.S e'.1).projectedUnitValuation t) = size2 ((N.S x).projectedUnitValuation t) -
+      len * secondaryOrder ((N.S x).w d t) := by
     rw [← (N.S e'.1).size e'.2 t, ← (N.S x).size d t]; exact hSq
   unfold lam
   rw [max_eq_right ex, max_eq_right hScale8, hNegS, intervalProjection2]
@@ -2357,9 +2386,11 @@ end complex_existence_reduction
 
 namespace complex_existence_reduction
 
-theorem complex_existence_of_atlas (hSp : TranscendentalCoordinateSpec) (hN : LabeledRadiusGraphExistence) (hSBound2 : DiophantineExamples.ExistsControlledSquareDecomposition) {F : Type} [Field F]
+theorem complex_existence_of_atlas (hSp : TranscendentalCoordinateSpec) (hN : LabeledRadiusGraphExistence)
+    (hSBound2 : DiophantineExamples.ExistsControlledSquareDecomposition) {F : Type} [Field F]
     [Algebra (PadicAlgCl 2) F] {l : PadicAlgCl 2 → PadicAlgCl 2} {D : Derivation (PadicAlgCl 2) F F}
-    (A : SquareStepRayCover l D) (hA : A.HasAdmissibleFactorizations) (hF : RegularDerivationWithConstantKernel D) (hC : IsCurveFunctionField (PadicAlgCl 2) F) : ComplexExists D := by
+    (A : SquareStepRayCover l D) (hA : A.HasAdmissibleFactorizations) (hF : RegularDerivationWithConstantKernel D)
+        (hC : IsCurveFunctionField (PadicAlgCl 2) F) : ComplexExists D := by
   classical
   intro base pairing_radical_bound hb ht
   let ι := algebraMap (PadicAlgCl 2) F
@@ -2389,7 +2420,8 @@ theorem complex_existence_of_atlas (hSp : TranscendentalCoordinateSpec) (hN : La
   have hUpper : ∀ (x : N.V) (d : (N.S x).Dir) (c : PadicAlgCl 2), ‖c‖ < 1 → (N.S x).w d (ι c) < 1 := by
     intro x d c hc
     refine dir_lt_one_of_base_lt_one (N.S x) d ?_
-    have : ¬ (N.S x).projectedUnitValuation (ι 1) ≤ (N.S x).projectedUnitValuation (ι c) := fun h => (not_le.2 hc) (by simpa using (hn x 1 c).1 h)
+    have : ¬ (N.S x).projectedUnitValuation (ι 1) ≤ (N.S x).projectedUnitValuation (ι c) := fun h =>
+        (not_le.2 hc) (by simpa using (hn x 1 c).1 h)
     simpa [ι] using lt_of_not_ge this
   refine ⟨restrictedComplex hF hsub hSubset27 N, ⟨restrictedCore hF hsub hSubset27 N⟩,
     fun x => ⟨vertex_deriv_bounds_empty hSBound2 A hA hF N x, hn x⟩, ?_, ?_⟩

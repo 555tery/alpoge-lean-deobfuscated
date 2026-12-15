@@ -9,7 +9,7 @@ public import P.Arithmetic.F.FilteredChartTreeStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.FrobeniusProjectiveFiltration.FilteredChartTree
+namespace ArithmeticCore.FrobeniusProjectiveFiltration.Difference
 
 open Polynomial
 
@@ -36,4 +36,4 @@ theorem divided_diff_laws_of_polynomial_ops : polyOpsImplyDividedDifferenceLaws 
         simp only [List.map_cons, dividedDifference, map_divByMonic f (monic_X_sub_C b),
           Polynomial.map_sub, map_X, map_C]
 
-end ArithmeticCore.FrobeniusProjectiveFiltration.FilteredChartTree
+end ArithmeticCore.FrobeniusProjectiveFiltration.Difference

@@ -9,7 +9,7 @@ import P.ExplicitBounds.T.ThetaConeSymmetriesAndPartialInversion
 
 open Module Matrix
 noncomputable section
-namespace ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity.Cone
+namespace ArithBounds.CoordinateBoundParameters.oddChar.Cone
 
 variable {g r : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ}
 
@@ -43,14 +43,14 @@ theorem isIntegerVector_sub {x y : Fin g → ℚ} (h : isIntegerVector x) (h' : 
   obtain ⟨b, e'⟩ := h' i
   exact ⟨a - b, by simp [e, e']⟩
 
-theorem map_mul_zmod_SL2 {R : Type} [CommRing R] (A B : Matrix (Fin g) (Fin g) ℤ) :
+theorem map_intCast_mul7 {R : Type} [CommRing R] (A B : Matrix (Fin g) (Fin g) ℤ) :
     ((A * B).map Int.cast : Matrix _ _ R) = A.map Int.cast * B.map Int.cast :=
   Matrix.map_mul (f := Int.castRingHom R)
 
 theorem intCast_mul_eq_one_of_mul_eq_one {R : Type} [CommRing R] {A B : Matrix (Fin g) (Fin g) ℤ}
     (h : A * B = 1) :
     (A.map Int.cast * B.map Int.cast : Matrix _ _ R) = 1 := by
-  rw [← map_mul_zmod_SL2, h, Matrix.map_one _ Int.cast_zero Int.cast_one]
+  rw [← map_intCast_mul7, h, Matrix.map_one _ Int.cast_zero Int.cast_one]
 
 theorem isIntegerVector_iff_mulVec_of_inverse {A B : Matrix (Fin g) (Fin g) ℤ} (h : B * A = 1) {x : Fin g →
     ℚ} :
@@ -266,6 +266,6 @@ theorem thetaNull_rescaled_transform_exists (d : 2 ∣ r) (z : r ≠ 0) (s : IsP
   obtain ⟨Ω', c, s', c1, c0, k'⟩ := exists_partial_theta_inversion s i
   exact ⟨Ω', c, M, s', m, c1, c0, k Ω Ω' c s fun a => by simp [k', e, exp_pi_i_zero]⟩
 
-end ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity.Cone
+end ArithBounds.CoordinateBoundParameters.oddChar.Cone
 
 end

@@ -51,7 +51,8 @@ def hasSimpleRootsOffDenominator (I : Ideal (MvPolynomial γ ℤ)) : Prop :=
     evalAtRoot c x Θ (Polynomial.derivative 𝒜.W) ≠ 0
 
 def wittEvaluationIdentity (p : ℕ) [Fact p.Prime] (n : ℕ) (c : γ → WittVector p (PrimeCoordinates.PrimeFieldClosure p)) (f : φ)
-    (Q₀ : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : σ => n) (R : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ζ => n) : Prop :=
+    (Q₀ : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : σ =>
+        n) (R : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ζ => n) : Prop :=
   ∀ (S : Type) [Field S] [IsAlgClosed S] [Algebra (PrimeCoordinates.PrimeFieldClosure p) S] (x : CoordinateFamily p (σ ⊕ ν) S)
     (Θ β : WittVector p S) (Z : CoordinateFamily p ζ S),
     let c' := fun g => WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) S) (c g)
@@ -65,7 +66,8 @@ def hasBoundedWittRelations (I : Ideal (MvPolynomial γ ℤ)) (n k e : ℕ) : Pr
   ∀ (p : ℕ) [Fact p.Prime], k < p → ∀ c : γ → WittVector p (PrimeCoordinates.PrimeFieldClosure p),
     vanishesOnIdeal I c →
     ∃ (m : ℕ) (Q A : Fin m → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : σ => n)
-      (R : Fin m → φ → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ζ => n) (h : MvPolynomial σ (PrimeCoordinates.PrimeFieldClosure p)),
+      (R : Fin m → φ → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ζ =>
+          n) (h : MvPolynomial σ (PrimeCoordinates.PrimeFieldClosure p)),
       h ≠ 0 ∧ h.totalDegree ≤ e ∧ wittFrobeniusSubstitution p _ _ h = ∑ i, A i * Q i ∧
       ∀ i, A i ∈ weightAtMost p _ _ 1 k ∧ ∀ f, R i f ∈ weightAtMost p _ _ 1 k ∧ 𝒜.wittEvaluationIdentity p n c f (Q i) (R i f)
 

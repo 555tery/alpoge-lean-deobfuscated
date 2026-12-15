@@ -30,9 +30,9 @@ theorem dist_inv_smul_eq {A : LocalExpansionData} {k : ℕ} (hk : k ≠ 0) (x z 
 
 theorem dist_inv_smul_le_of_dist_smul_le {A : LocalExpansionData} {k : ℕ} (hk : 1 ≤ k) {e : ℝ} (he : 1 ≤ e) {x z : A.M.F}
     (h : dist ((k : ℝ≥0) • x) z ≤ k * e + k * (2 * e) + 1) : dist x ((k : ℝ≥0)⁻¹ • z) ≤ 4 * e := by
-  have hkBound5 : (1 : ℝ) ≤ k := by exact_mod_cast hk
+  have hKOne2 : (1 : ℝ) ≤ k := by exact_mod_cast hk
   rw [dist_inv_smul_eq (by omega) x z, inv_mul_le_iff₀ (by linarith)]
-  nlinarith [mul_le_mul hkBound5 he zero_le_one (by linarith : (0 : ℝ) ≤ k)]
+  nlinarith [mul_le_mul hKOne2 he zero_le_one (by linarith : (0 : ℝ) ≤ k)]
 
 theorem combined_span_mono {A : LocalExpansionData} {n : ℕ} {K : ValueContext A n} (hK : K.Admissible6) (m : ℕ) {g : ℝ}
     (hg : g ≤ K.k / (4 * (K.ρ₀ + 1))) :
@@ -67,27 +67,27 @@ end IntegralRepresentation
 open IntegralRepresentation in
 theorem integral_representation_reduction : primeSelectionInputReduction := by
   intro hSlopeInput hLogHouseBounds hFirstConseq hStageInput hStageReduction hSecondConseq hIntermediateStep A n K hK σ _ _ _ Z z α γ a y hc
-    hzSpec4 hcard hNonzero hIntValues hGapLe hSubseq hrp hIL
+    hSizeIneq hcard hNonzero hAddBound8 hGapLe hNodes2 hrp hIL
   have hM := hSlopeInput K.S
   have hStageSigma := (hStageInput K).1 σ
   have hReduced := (hStageReduction K hK).2 Z z hc hcard
   have hL := hFirstConseq K hK Z (K.importedIteratedJumpAckermannBound σ)
   have hloc : ∀ l, Loc (Z l) := hc.1
   obtain ⟨-, -, -, -, -, -, hLogBound, -, -⟩ := hLogHouseBounds (F := A.F) 0 0
-  have hkBound5 : 1 ≤ K.k := le_trans (hK.one_le_Q_pow 122) hK.nodes.1
+  have hKOne2 : 1 ≤ K.k := le_trans (hK.one_le_Q_pow 122) hK.nodes.1
   have hTwoLeK : 2 ≤ K.k := by
     have := hK.hundred_mul_pow_le_pow_nat (i := 0) (j := 122) (by norm_num)
     have := hK.nodes.1
     rw [pow_zero] at *
     omega
-  have hKPos : (0 : ℝ) < K.k := by exact_mod_cast hkBound5
+  have hKPos : (0 : ℝ) < K.k := by exact_mod_cast hKOne2
   have he1 : 1 ≤ K.invLogPow 60 := hK.one_le_invLogPow le_rfl
-  have hπ : K.π / (K.Q : ℝ) ^ 20 ≤ K.π := div_le_self hK.hProb2.1.le (hK.one_le_lam_pow 20)
+  have hπ : K.π / (K.Q : ℝ) ^ 20 ≤ K.π := div_le_self hK.piBound2.1.le (hK.one_le_lam_pow 20)
   have hcc : 1 + 2 ≤ K.Q ^ 59 := by
     have := hK.hundred_mul_pow_le_pow_nat (i := 0) (j := 59) (by norm_num)
     rw [pow_zero] at this
     omega
-  have hSTenPi : K.S.StructuralData Z ((10 : ℕ) * K.π) := hReduced.1 hzSpec4 10 (by norm_num)
+  have hSTenPi : K.S.StructuralData Z ((10 : ℕ) * K.π) := hReduced.1 hSizeIneq 10 (by norm_num)
   let N : Fin K.k → ℤ := fun v => -((v : ℕ) : ℤ) - 1
   have hNNeg : ∀ v, N v < 0 := fun v => by simp only [N]; omega
   have hNInj : Function.Injective N := fun v w h => by simp only [N] at h; exact Fin.ext (by omega)
@@ -108,8 +108,8 @@ theorem integral_representation_reduction : primeSelectionInputReduction := by
       _ ≤ Real.exp (z α) := Real.exp_le_exp.2 hGapLe
   choose g hg using fun v => hReduced.2.1 α γ (N v) hNonzero (hNExpBound v)
   obtain ⟨C, hCSpec, hCBound⟩ := hIntermediateStep K hK Z (K.importedIteratedJumpAckermannBound σ) (K.importedIteratedJumpAckermannBound σ) α γ a y N g
-    (fun v => mapFirstCoordinate (singleCoordinateShear α γ (N v))) hloc hNonzero hIL hNInj hNAbsLe hSubseq hrp hStageSigma.frame
-    fun v => ⟨le_trans (hg v) hπ, hStageSigma.add α γ (N v) hNonzero hIntValues⟩
+    (fun v => mapFirstCoordinate (singleCoordinateShear α γ (N v))) hloc hNonzero hIL hNInj hNAbsLe hNodes2 hrp hStageSigma.frame
+    fun v => ⟨le_trans (hg v) hπ, hStageSigma.add α γ (N v) hNonzero hAddBound8⟩
   obtain ⟨G, hGSpec, hGBound⟩ := K.S.additionLawsExistIff.saturated_of_lift_base.step C hTwoLeK hNNeg
   rw [hCSpec] at hGSpec
   have hRhoZeroGeOne : (1 : ℝ) ≤ K.ρ₀ := by
@@ -122,7 +122,7 @@ theorem integral_representation_reduction : primeSelectionInputReduction := by
       2 * (K.k * A.D y + boxErrorTerm K.S.c₀ K.k K.ρ₀ K.k) / (K.k / (4 * (K.ρ₀ + 1))) ≤ K.μ := by
     have hKDegBound := hK.D_pos2
     have h1 : K.k * A.D y + boxErrorTerm K.S.c₀ K.k K.ρ₀ K.k ≤ 2 * K.D₀ := by
-      have := mul_le_mul_of_nonneg_left hSubseq.2.2 hKPos.le
+      have := mul_le_mul_of_nonneg_left hNodes2.2.2 hKPos.le
       linarith [hK.nodes.2.2.1, hK.nodes.2.2.2.2.2.1, hK.low.2.2.1]
     have hKRhoLe : (K.k : ℝ) * K.ρ₀ ≤ K.ρ := by exact_mod_cast hK.nodes.2.1
     have hQPowBound : 100 * (K.Q : ℝ) ^ 0 ≤ (K.Q : ℝ) ^ 20 := hK.hundred_mul_pow_le_pow (by norm_num)
@@ -134,7 +134,7 @@ theorem integral_representation_reduction : primeSelectionInputReduction := by
       rw [pow_zero, mul_one] at hQPowBound
       nlinarith [mul_le_mul_of_nonneg_right hKRhoLe hKDegBound.le]
     rw [div_le_iff₀ hRatioPos, mul_div_assoc', le_div_iff₀ (by positivity)]
-    have hOneLeK : (1 : ℝ) ≤ K.k := by exact_mod_cast hkBound5
+    have hOneLeK : (1 : ℝ) ≤ K.k := by exact_mod_cast hKOne2
     have h4 : 16 * (K.ρ₀ + 1) * K.D₀ ≤ 32 * (K.k * K.ρ₀) * K.D₀ := by
       have : (K.ρ₀ + 1 : ℝ) ≤ 2 * (K.k * K.ρ₀) := by nlinarith
       nlinarith
@@ -152,7 +152,7 @@ theorem integral_representation_reduction : primeSelectionInputReduction := by
   obtain ⟨g', hg'⟩ := hReduced.2.1 α γ (((P.1 : ℕ) : ℤ) ^ m) hNonzero hPowExpBound
   refine ⟨g', hg', ?_⟩
   have hy : K.WittRepresentable Z (K.importedIteratedJumpAckermannBound σ) ((K.k : ℝ≥0) • a) ((K.k : ℝ≥0) • y) (K.k * K.invLogPow 60) 100 1 :=
-    hL.hCardBound4 a y (K.invLogPow 60) 100 hSubseq hrp
+    hL.hCardBound4 a y (K.invLogPow 60) 100 hNodes2 hrp
   have hsN : ∀ u : ℤ, 0 ≤ u → ∀ v, (u : A.CoordPolynomial) ≠ (N v : A.CoordPolynomial) := fun u hu v h => by
     have := Int.cast_injective h
     linarith [hNNeg v]
@@ -168,7 +168,7 @@ theorem integral_representation_reduction : primeSelectionInputReduction := by
   rw [hTrivialEq] at h0
   have d0 := hSecondConseq K hK Z _ _ _ _ _ _ _ 100 99 1 2 hSTenPi hy h0 (by norm_num) (by norm_num) hcc
   have hDistBound : dist y ((K.k : ℝ≥0)⁻¹ • C.eval2 0) ≤ 4 * K.invLogPow 60 := by
-    refine dist_inv_smul_le_of_dist_smul_le hkBound5 he1 ?_
+    refine dist_inv_smul_le_of_dist_smul_le hKOne2 he1 ?_
     have := d0.1
     rw [d0.2.2.2.2, sub_zero] at this
     exact (le_abs_self _).trans this
@@ -177,12 +177,12 @@ theorem integral_representation_reduction : primeSelectionInputReduction := by
     linarith [hK.j_pos]
   have hU := hCBound _ hPowHeight (hsN _ (by positivity))
   have hgy := hL.carry Z (mapFirstCoordinate (singleCoordinateShear α γ (((P.1 : ℕ) : ℤ) ^ m))) _ g' _ _ _ 99 1 _ hloc
-    (le_trans hg' (by rw [Nat.cast_one, one_mul]; exact hπ)) (hStageSigma.add α γ _ hNonzero hIntValues) hy
+    (le_trans hg' (by rw [Nat.cast_one, one_mul]; exact hπ)) (hStageSigma.add α γ _ hNonzero hAddBound8) hy
   have d1 := hSecondConseq K hK Z _ _ _ _ _ _ _ 99 99 1 2 hSTenPi hgy hU (by norm_num) (by norm_num) hcc
   have hcomm : g' • ((K.k : ℝ≥0) • y) = (K.k : ℝ≥0) • (g' • y) := A.toEquivariantModel.actOn_smul g' _ y
   have A1 :
       dist (g' • y) ((K.k : ℝ≥0)⁻¹ • C.eval2 (((((P.1 : ℕ) : ℤ) ^ m : ℤ)) : A.CoordPolynomial)) ≤ 4 * K.invLogPow 60 := by
-    refine dist_inv_smul_le_of_dist_smul_le hkBound5 he1 ?_
+    refine dist_inv_smul_le_of_dist_smul_le hKOne2 he1 ?_
     have := d1.1
     rw [d1.2.2.2.2, sub_zero, hcomm] at this
     exact (le_abs_self _).trans this

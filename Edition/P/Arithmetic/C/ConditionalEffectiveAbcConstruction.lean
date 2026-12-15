@@ -29,10 +29,10 @@ theorem height_conductor_bound_explicit (d n : ℕ) : StatementData.FieldInequal
 theorem natural_inequality_explicit (hN : NaturalInequalityReduction) (n : ℕ) : StatementData.AbcInequalityAt (1 / (n + 1)) (baseKernel n) :=
   hN n _ (height_conductor_bound_explicit hD hP h₁ h₂ h₃ hO hF hA hc 1 n)
 
-theorem effective_uniform_and_natural_abc (hCompatR2 : Computable UniformDimensionBounds.importedComparisonConstantDiagonal) (modelInst : vanishingThresholdComputability) (hRangeAux2 : Computable importedBlockSize) (cF : Computable₂ F.auxParamThreshold)
-    (cm : Computable LocalCertificateExistence.basePowerFourBound) (replaceActivityBit : Computable LocalCertificateExistence.auxiliaryDegreeBound) (hN : NaturalInequalityReduction) : StatementData.EffectiveUniformAbc ∧ StatementData.EffectiveAbc :=
-  have combinedOffset : Computable₂ explicitTotalBound := computable_uniform_height_threshold _ (modelInst.2 _ _ hCompatR2 modelInst.1) hRangeAux2 cF cm replaceActivityBit
-  ⟨⟨explicitTotalBound, combinedOffset, height_conductor_bound_explicit hD hP h₁ h₂ h₃ hO hF hA hc⟩, baseKernel, computable_rational_abc_constant combinedOffset, natural_inequality_explicit hD hP h₁ h₂ h₃ hO hF hA hc hN⟩
+theorem effective_uniform_and_natural_abc (hComputable10 : Computable UniformDimensionBounds.importedComparisonConstantDiagonal) (modelInst : vanishingThresholdComputability) (hBlockComputable : Computable importedBlockSize) (cF : Computable₂ F.auxParamThreshold)
+    (cm : Computable LocalCertificateExistence.basePowerFourBound) (coeffs11 : Computable LocalCertificateExistence.auxiliaryDegreeBound) (hN : NaturalInequalityReduction) : StatementData.EffectiveUniformAbc ∧ StatementData.EffectiveAbc :=
+  have hComputable : Computable₂ explicitTotalBound := computable_uniform_height_threshold _ (modelInst.2 _ _ hComputable10 modelInst.1) hBlockComputable cF cm coeffs11
+  ⟨⟨explicitTotalBound, hComputable, height_conductor_bound_explicit hD hP h₁ h₂ h₃ hO hF hA hc⟩, baseKernel, computable_rational_abc_constant hComputable, natural_inequality_explicit hD hP h₁ h₂ h₃ hO hF hA hc hN⟩
 end
 
 end ArithmeticCore.E

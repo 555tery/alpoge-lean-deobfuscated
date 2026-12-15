@@ -58,7 +58,8 @@ end ForwardStepAssembly
 
 open ForwardStepAssembly in
 theorem forward_step_of_components : ForwardStepAssembly2 := by
-  intro hTU hDet6 hSize5 hPAux hTLeG hSelect hFApplied hHeightEstimates hTB G G' hL hEstimates hPowLeT hFiniteFibre hPBound2 hSR g σ ν _ _ _ _ ρ S hcard hρ hS F _ _ g' r hg' hr x v c hT hApprox hV hdisc hc
+  intro hTU hDet6 hSize5 hPAux hTLeG hSelect hFApplied hHeightEstimates hTB G G' hL hEstimates hPowLeT
+      hFiniteFibre hPBound2 hSR g σ ν _ _ _ _ ρ S hcard hρ hS F _ _ g' r hg' hr x v c hT hApprox hV hdisc hc
   have hG := hL.1
   obtain ⟨X, c', x', IsChartData, hTLe2, hSizeAux5, hSp, hRhoPos⟩ := hFiniteFibre g σ ν F ρ S x v c hcard hρ hS hT hApprox
   by_cases hind : AlgebraicIndependent ℚ (x' ∘ .inl)
@@ -69,7 +70,8 @@ theorem forward_step_of_components : ForwardStepAssembly2 := by
     (hDet6 σ ν X.K F ρ x' x (specialises_of_sum_elim_right hSp) hT.2.1)
   obtain ⟨K₀, _, _, ι, shiftDerivation, x₀, e, hFG, hIotaX2, hJac⟩ := hFApplied hTU hTB σ ν X.K ρ x' v' hT' hind
   obtain ⟨𝒢, hFewOpt, hFamilySpec16, hrel⟩ :=
-    hHeightEstimates G hG hEstimates hSR g σ ν S X c' x' v' IsChartData K₀ ι shiftDerivation x₀ e hcard hTLe2 hSizeAux5 hv' hIndexJ hFG hIotaX2 hJac
+    hHeightEstimates G hG hEstimates hSR g σ ν S X c' x' v' IsChartData K₀ ι shiftDerivation x₀ e hcard hTLe2
+        hSizeAux5 hv' hIndexJ hFG hIotaX2 hJac
   rcases hPAux G hG hEstimates hPBound2 g σ ν S X c' x' 𝒢 hSizeAux5 hFewOpt F c x hSp with hE | ⟨z, hGeneratorsMem2, hInput5, hzx⟩
   · exact .inr (.inl (exceptional_mono hE (iterate_le_of_lift2 hL (by norm_num) g)))
   have hVal2 := hSelect hTU σ ν X.K F ρ z x' v' x v hT' hT hzx fun s l => hGeneratorsMem2 _ (hFamilySpec16 s l)

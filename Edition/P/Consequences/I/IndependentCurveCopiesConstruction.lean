@@ -213,7 +213,8 @@ private def reindexCopies {D : Derivation k K K} {α β : Type} [DecidableEq α]
     rw [P.pd_apply_x]
     by_cases h : i = j <;> simp [h]
 
-private theorem nonempty_option_copies (hE : CurveBaseChangeWithDerivations) (hK : IsCurveFunctionField k K) (D : Derivation k K K) {α : Type}
+private theorem nonempty_option_copies (hE : CurveBaseChangeWithDerivations) (hK : IsCurveFunctionField k K)
+    (D : Derivation k K K) {α : Type}
     [DecidableEq α] [DecidableEq (Option α)] (P : IndependentCurveCopies D α) : Nonempty (IndependentCurveCopies D (Option α)) := by
   obtain ⟨E, evenLinearForm, iterated_step_bound, hExtension20, scaleVar, y, -, hadj, hLin2, hDerivative⟩ := hE k K P.L hK
   choose extendDerivation2 hPdMap hRewrite28 using hDerivative

@@ -12,7 +12,7 @@ public import Mathlib.RingTheory.TensorProduct.Nontrivial
 
 noncomputable section
 namespace ArithmeticResults.LogCotangent2.NormalizedFormTransfer
-open MvPolynomial ArithmeticCore.AmpleCotangent2 TensorProduct
+open MvPolynomial ArithmeticCore.Specialization16 TensorProduct
 
 variable (S : ProductCompatibility) {m : ℕ} {ρ₁ : Fin m → MvPolynomial (Fin (S.r + 1)) S.k}
 
@@ -83,15 +83,15 @@ private theorem vanishes_on_nonzero_solutions (hΛ : ∀ b, S.ω.Λ b = ∅) {f 
   rw [hrep, aeval_smul_of_homogeneous hf, mul_eq_zero] at this
   exact this.resolve_left (pow_ne_zero _ hu)
 
-theorem solutions_iff_of_expansion (hΛ : ∀ b, S.ω.Λ b = ∅) (hRho6 : Homogeneous2 ρ₁) (hExpansion : S.DefinesVanishingIdeal ρ₁) {L : Type} [Field L]
+theorem solutions_iff_of_expansion (hΛ : ∀ b, S.ω.Λ b = ∅) (hHomog24 : Homogeneous2 ρ₁) (hVanishing20 : S.DefinesVanishingIdeal ρ₁) {L : Type} [Field L]
     [Algebra S.k L] {x : Fin (S.r + 1) → L} (hx : x ≠ 0) :
     (∀ i, aeval x (S.ρ i) = 0) ↔ ∀ i, aeval x (ρ₁ i) = 0 := by
   obtain ⟨o, ho⟩ := exists_ne_zero_coord hx
   constructor
   · intro hρ i
-    obtain ⟨e, he⟩ := hRho6 i
+    obtain ⟨e, he⟩ := hHomog24 i
     have hPeriod : ∀ P : S.G.RationalPoint2 S.E, aeval P.1.rep (ρ₁ i) = 0 :=
-      (hExpansion (ρ₁ i) e he).2 fun j => ⟨0, by rw [pow_zero, one_mul]; exact Ideal.subset_span ⟨i, rfl⟩⟩
+      (hVanishing20 (ρ₁ i) e he).2 fun j => ⟨0, by rw [pow_zero, one_mul]; exact Ideal.subset_span ⟨i, rfl⟩⟩
     have h := aeval_zero_of_vanishing_over_closure S (σ := S.ρ) (q := X o * ρ₁ i) (fun y hy => by
       by_cases hy0 : y = 0
       · simp [hy0]
@@ -100,7 +100,7 @@ theorem solutions_iff_of_expansion (hΛ : ∀ b, S.ω.Λ b = ∅) (hRho6 : Homog
     exact h.resolve_left ho
   · intro hRhoBound2 i
     obtain ⟨e, he⟩ := S.homogeneous i
-    obtain ⟨N, hN⟩ := (hExpansion (S.ρ i) e he).1 (fun P => P.2.1 i) o
+    obtain ⟨N, hN⟩ := (hVanishing20 (S.ρ i) e he).1 (fun P => P.2.1 i) o
     have hKernelEq : Ideal.span (Set.range ρ₁) ≤
         RingHom.ker (aeval x : MvPolynomial (Fin (S.r + 1)) S.k →ₐ[S.k] L) := by
       rw [Ideal.span_le]
@@ -128,13 +128,13 @@ private theorem directional_derivative_mul {L : Type} [Field L] [Algebra S.k L] 
     Finset.mul_sum]
   congr 1 <;> exact Finset.sum_congr rfl fun l _ => by ring
 
-theorem tangent_of_expansion (hExpansion : S.DefinesVanishingIdeal ρ₁) {L : Type} [Field L] [Algebra S.k L] {x y : Fin (S.r + 1) → L}
+theorem tangent_of_expansion (hVanishing20 : S.DefinesVanishingIdeal ρ₁) {L : Type} [Field L] [Algebra S.k L] {x y : Fin (S.r + 1) → L}
     (h : IsTangentData ρ₁ x y) : IsTangentData S.ρ x y := by
   obtain ⟨hx0, hx⟩ := h
   obtain ⟨o, ho⟩ := exists_ne_zero_coord hx0
   refine ⟨hx0, fun i => ?_⟩
   obtain ⟨e, he⟩ := S.homogeneous i
-  obtain ⟨N, hN⟩ := (hExpansion (S.ρ i) e he).1 (fun P => P.2.1 i) o
+  obtain ⟨N, hN⟩ := (hVanishing20 (S.ρ i) e he).1 (fun P => P.2.1 i) o
   obtain ⟨c, hc⟩ := Ideal.mem_span_range_iff_exists_fun.1 hN
   have h0 : aeval x (X o ^ N * S.ρ i) = 0 := by
     rw [← hc, map_sum]
@@ -172,9 +172,9 @@ private theorem pair_vanishing_of_closure {κ : Type} (σ : κ → MvPolynomial 
       have hs : ∀ t, aeval (Sum.elim u v) (σ t) = 0 := fun t => by simpa [T] using hz (Sum.inr t)
       by_cases hu0 : u = 0
       · simp [hu0]
-      by_cases hNz2 : v = 0
-      · simp [hNz2]
-      rw [map_mul, hF u v hu0 hNz2 hu hWitness hs, mul_zero])
+      by_cases hEvalNe48 : v = 0
+      · simp [hEvalNe48]
+      rw [map_mul, hF u v hu0 hEvalNe48 hu hWitness hs, mul_zero])
     (by
       rintro ((i | i) | t)
       · simpa [T, aeval_rename] using hx i
@@ -189,26 +189,26 @@ private theorem projective_eq_of_cross_mul {r : ℕ} {L : Type} [Field L] {v w :
   refine (Projectivization.mk_eq_mk_iff' L v w hWitness hw).2 ⟨v l / w l, funext fun c => ?_⟩
   rw [Pi.smul_apply, smul_eq_mul, div_mul_eq_mul_div, h l c, mul_div_assoc, div_self hl, mul_one]
 
-private def pointsEquivOfExpansion (hΛ : ∀ b, S.ω.Λ b = ∅) (hRho6 : Homogeneous2 ρ₁) (hExpansion : S.DefinesVanishingIdeal ρ₁) (ω₁ : importedLogForms ρ₁)
-    (hDeriv5 : ∀ b, ω₁.Λ b = ∅) (L : Type) [Field L] [Algebra S.k L] : S.ω.RationalPoint2 L ≃ ω₁.RationalPoint2 L where
-  toFun P := ⟨P.1, (solutions_iff_of_expansion S hΛ hRho6 hExpansion P.1.rep_nonzero).1 P.2.1, interior_of_empty_boundary hDeriv5 P.1.rep_nonzero⟩
-  invFun P := ⟨P.1, (solutions_iff_of_expansion S hΛ hRho6 hExpansion P.1.rep_nonzero).2 P.2.1, interior_of_empty_boundary hΛ P.1.rep_nonzero⟩
+private def pointsEquivOfExpansion (hΛ : ∀ b, S.ω.Λ b = ∅) (hHomog24 : Homogeneous2 ρ₁) (hVanishing20 : S.DefinesVanishingIdeal ρ₁) (ω₁ : importedLogForms ρ₁)
+    (hNoLambda : ∀ b, ω₁.Λ b = ∅) (L : Type) [Field L] [Algebra S.k L] : S.ω.RationalPoint2 L ≃ ω₁.RationalPoint2 L where
+  toFun P := ⟨P.1, (solutions_iff_of_expansion S hΛ hHomog24 hVanishing20 P.1.rep_nonzero).1 P.2.1, interior_of_empty_boundary hNoLambda P.1.rep_nonzero⟩
+  invFun P := ⟨P.1, (solutions_iff_of_expansion S hΛ hHomog24 hVanishing20 P.1.rep_nonzero).2 P.2.1, interior_of_empty_boundary hΛ P.1.rep_nonzero⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
-theorem exists_group_law_of_expansion (hΛ : ∀ b, S.ω.Λ b = ∅) (hRho6 : Homogeneous2 ρ₁) (hExpansion : S.DefinesVanishingIdeal ρ₁) {n : ℕ}
+theorem exists_group_law_of_expansion (hΛ : ∀ b, S.ω.Λ b = ∅) (hHomog24 : Homogeneous2 ρ₁) (hVanishing20 : S.DefinesVanishingIdeal ρ₁) {n : ℕ}
     (law : Fin n → Fin (S.r + 1) → MvPolynomial (Fin (S.r + 1) ⊕ Fin (S.r + 1)) S.k)
-    (hDistEq : ∀ (P Q : S.G.RationalPoint2 S.E) x y, P.Has2 x → Q.Has2 y → (∃ j l, aeval (Sum.elim x y) (law j l) ≠ 0) ∧
+    (hLawSpec2 : ∀ (P Q : S.G.RationalPoint2 S.E) x y, P.Has2 x → Q.Has2 y → (∃ j l, aeval (Sum.elim x y) (law j l) ≠ 0) ∧
       ∀ j l, aeval (Sum.elim x y) (law j l) ≠ 0 → (P - Q).Has2 fun l => aeval (Sum.elim x y) (law j l))
-    (ω₁ : importedLogForms ρ₁) (hDeriv5 : ∀ b, ω₁.Λ b = ∅) (κ : Fin ω₁.g → Fin S.ω.g → S.k)
+    (ω₁ : importedLogForms ρ₁) (hNoLambda : ∀ b, ω₁.Λ b = ∅) (κ : Fin ω₁.g → Fin S.ω.g → S.k)
     (hκ : ∀ (L : Type) [Field L] [Algebra S.k L] (o : Fin (S.r + 1)) (x : Fin (S.r + 1) → L), ω₁.InChart2 o x →
       ∀ a (D : Derivation S.k L L), ω₁.value2 a o x D = ∑ a', algebraMap S.k L (κ a a') * S.ω.value2 a' o x D) :
     ∃ (G₁ : ω₁.importedGroupLaw) (e : S.G.RationalPoint2 S.E ≃+ G₁.RationalPoint2 S.E),
       (∀ p : MvPolynomial (Fin (S.r + 1) ⊕ Fin (S.r + 1)) S.k → Prop, (∀ j l, p (law j l)) → ∀ j l, p (G₁.law j l)) ∧
       ∀ P x, (e P).Has2 x ↔ P.Has2 x := by
-  let normalize_permutation_endpoints := pointsEquivOfExpansion S hΛ hRho6 hExpansion ω₁ hDeriv5
+  let normalize_permutation_endpoints := pointsEquivOfExpansion S hΛ hHomog24 hVanishing20 ω₁ hNoLambda
   have hZeroTerm : ∀ {L : Type} [Field L] [Algebra S.k L] {x : Fin (S.r + 1) → L}, x ≠ 0 →
-      (∀ i, aeval x (ρ₁ i) = 0) → ∀ i, aeval x (S.ρ i) = 0 := fun hx h => (solutions_iff_of_expansion S hΛ hRho6 hExpansion hx).2 h
+      (∀ i, aeval x (ρ₁ i) = 0) → ∀ i, aeval x (S.ρ i) = 0 := fun hx h => (solutions_iff_of_expansion S hΛ hHomog24 hVanishing20 hx).2 h
   have hScale4 : ∀ {u : Fin (S.r + 1) → S.E}, u ≠ 0 → (∀ i, aeval u (S.ρ i) = 0) → ∃ P : S.G.RationalPoint2 S.E, P.Has2 u :=
     fun hu0 hu => importedLogForms.RationalPoint2.exists_point_of_equations S.homogeneous hu (interior_of_empty_boundary hΛ hu0)
   have hDet3 : ∀ {L : Type} [Field L] [Algebra S.k L] (P Q : S.G.RationalPoint2 L) (x y : Fin (S.r + 1) → L), P.Has2 x →
@@ -216,9 +216,9 @@ theorem exists_group_law_of_expansion (hΛ : ∀ b, S.ω.Λ b = ∅) (hRho6 : Ho
     intro L _ _ P Q x y hx hy j j' a b
     refine pair_vanishing_of_closure S (Empty.elim : Empty → MvPolynomial (Fin (S.r + 1) ⊕ Fin (S.r + 1)) S.k) ?_
       hx.ne_zero_of_ne_zero hy.ne_zero_of_ne_zero (hx.satisfies_equations S.homogeneous) (hy.satisfies_equations S.homogeneous) (fun t => t.elim)
-    intro u v hu0 hNz2 hu hWitness _
+    intro u v hu0 hEvalNe48 hu hWitness _
     obtain ⟨P', hP'⟩ := hScale4 hu0 hu
-    obtain ⟨Q', hQ'⟩ := hScale4 hNz2 hWitness
+    obtain ⟨Q', hQ'⟩ := hScale4 hEvalNe48 hWitness
     simp only [map_sub, map_mul]
     by_cases hV : ∀ l, aeval (Sum.elim u v) (law j l) = 0
     · rw [hV a, hV b]; ring
@@ -227,7 +227,7 @@ theorem exists_group_law_of_expansion (hΛ : ∀ b, S.ω.Λ b = ∅) (hRho6 : Ho
     push Not at hV hW
     obtain ⟨l, hl⟩ := hV
     obtain ⟨l', hl'⟩ := hW
-    have h1 := (hDistEq P' Q' u v hP' hQ').2 j l hl
+    have h1 := (hLawSpec2 P' Q' u v hP' hQ').2 j l hl
     have h2 := S.G.sound S.E P' Q' u v hP' hQ' j' l' hl'
     obtain ⟨c, -, hc⟩ := h1.exists_finite_approx_smul h2
     have hca := congrFun hc a
@@ -242,22 +242,22 @@ theorem exists_group_law_of_expansion (hΛ : ∀ b, S.ω.Λ b = ∅) (hRho6 : Ho
   · intro L _ _ P Q x y hx hy
     by_contra hNonzero
     push Not at hNonzero
-    have h := pair_vanishing_of_closure S (fun jacobian_eq_prod_mul_log_jacobian : Fin n × Fin (S.r + 1) => law jacobian_eq_prod_mul_log_jacobian.1 jacobian_eq_prod_mul_log_jacobian.2) (F := 1)
-      (fun u v hu0 hNz2 hu hWitness hs => by
+    have h := pair_vanishing_of_closure S (fun pair10 : Fin n × Fin (S.r + 1) => law pair10.1 pair10.2) (F := 1)
+      (fun u v hu0 hEvalNe48 hu hWitness hs => by
         obtain ⟨P', hP'⟩ := hScale4 hu0 hu
-        obtain ⟨Q', hQ'⟩ := hScale4 hNz2 hWitness
-        obtain ⟨j, l, hjl⟩ := (hDistEq P' Q' u v hP' hQ').1
+        obtain ⟨Q', hQ'⟩ := hScale4 hEvalNe48 hWitness
+        obtain ⟨j, l, hjl⟩ := (hLawSpec2 P' Q' u v hP' hQ').1
         exact absurd (hs (j, l)) hjl)
-      hx.ne_zero_of_ne_zero hy.ne_zero_of_ne_zero (hZeroTerm hx.ne_zero_of_ne_zero (hx.satisfies_equations hRho6)) (hZeroTerm hy.ne_zero_of_ne_zero (hy.satisfies_equations hRho6))
-      fun jacobian_eq_prod_mul_log_jacobian => hNonzero jacobian_eq_prod_mul_log_jacobian.1 jacobian_eq_prod_mul_log_jacobian.2
+      hx.ne_zero_of_ne_zero hy.ne_zero_of_ne_zero (hZeroTerm hx.ne_zero_of_ne_zero (hx.satisfies_equations hHomog24)) (hZeroTerm hy.ne_zero_of_ne_zero (hy.satisfies_equations hHomog24))
+      fun pair10 => hNonzero pair10.1 pair10.2
     simp at h
   · intro L _ _ P Q x y hx hy j l hjl
     have hx' : ((normalize_permutation_endpoints L).symm P).Has2 x := hx
     have hy' : ((normalize_permutation_endpoints L).symm Q).Has2 y := hy
     obtain ⟨j', l', hJBound4⟩ := S.G.complete L ((normalize_permutation_endpoints L).symm P) ((normalize_permutation_endpoints L).symm Q) x y hx' hy'
     have hW := S.G.sound L ((normalize_permutation_endpoints L).symm P) ((normalize_permutation_endpoints L).symm Q) x y hx' hy' j' l' hJBound4
-    have hNz2 : (fun l => aeval (Sum.elim x y) (law j l)) ≠ 0 := fun h0 => hjl (congrFun h0 l)
-    refine ⟨hNz2, (projective_eq_of_cross_mul hNz2 hW.ne_zero_of_ne_zero fun a b => ?_).trans hW.2⟩
+    have hEvalNe48 : (fun l => aeval (Sum.elim x y) (law j l)) ≠ 0 := fun h0 => hjl (congrFun h0 l)
+    refine ⟨hEvalNe48, (projective_eq_of_cross_mul hEvalNe48 hW.ne_zero_of_ne_zero fun a b => ?_).trans hW.2⟩
     have := hDet3 _ _ x y hx' hy' j j' a b
     rw [map_sub, map_mul, map_mul, sub_eq_zero] at this
     exact this

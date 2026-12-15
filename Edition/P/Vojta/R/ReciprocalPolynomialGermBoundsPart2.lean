@@ -12,7 +12,7 @@ import P.Vojta.E.EndpointWeightAndGermBasicsPart2
 noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly
 open MvPolynomial
-open ArithmeticCore.UniformSelection.HeightDescent (Small2 coeffNatAbsSum5)
+open ArithmeticCore.UniformSelection.PolyNorms (Small2 coeffNatAbsSum5)
 
 private def reverseNoneExponent2 {σ : Type} (N : ℕ) (m : Option σ →₀ ℕ) : Option σ →₀ ℕ :=
   m.update none (N - m none)
@@ -68,18 +68,18 @@ private theorem aeval_reciprocal_inv_mul_pow {K σ : Type} [Field K] {N : ℕ} (
   rw [reciprocalPolynomial, map_sum, map_sum, Finset.sum_mul]
   refine Finset.sum_congr rfl fun m hm => ?_
   rw [aeval_monomial, aeval_monomial, mul_assoc,
-    reverse_monomial_eval_inv_mul_pow f hf y m ((ArithmeticCore.UniformSelection.HeightDescent.SmallPolynomialEstimates.exponent_le_total_degree_of_mem_support8 P hm none).trans hP)]
+    reverse_monomial_eval_inv_mul_pow f hf y m ((ArithmeticCore.UniformSelection.PolyNorms.SmallPolynomialEstimates.exponent_le_total_degree_of_mem_support8 P hm none).trans hP)]
 
 private theorem coeff_reciprocal_reverse_exponent {σ : Type} {N : ℕ} (P : MvPolynomial (Option σ) ℤ)
     (hP : P.totalDegree ≤ N) {m : Option σ →₀ ℕ} (hm : m ∈ P.support) :
     (reciprocalPolynomial N P).coeff (reverseNoneExponent2 N m) = P.coeff m := by
   classical
   have hN : ∀ m' ∈ P.support, m' none ≤ N := fun m' hm' =>
-    (ArithmeticCore.UniformSelection.HeightDescent.SmallPolynomialEstimates.exponent_le_total_degree_of_mem_support8 P hm' none).trans hP
+    (ArithmeticCore.UniformSelection.PolyNorms.SmallPolynomialEstimates.exponent_le_total_degree_of_mem_support8 P hm' none).trans hP
   rw [reciprocalPolynomial, coeff_sum, Finset.sum_eq_single m]
   · simp
-  · intro m' hm' hNonzero
-    rw [coeff_monomial, ite_eq_right_iff.mpr fun h => absurd h fun h => hNonzero (reverse_none_exponent_injective_on (hN m' hm') (hN m hm) h)]
+  · intro m' hm' hMNe
+    rw [coeff_monomial, ite_eq_right_iff.mpr fun h => absurd h fun h => hMNe (reverse_none_exponent_injective_on (hN m' hm') (hN m hm) h)]
   · intro h; exact absurd hm h
 
 private theorem reciprocal_polynomial_ne_zero {σ : Type} {N : ℕ} {P : MvPolynomial (Option σ) ℤ}
@@ -105,12 +105,12 @@ private theorem small_reciprocal_polynomial {σ : Type} {X L : ℕ} (hX : 1 ≤ 
     have := (le_totalDegree hm).trans hP.1
     have := two_mul_size_le_size_succ L
     omega
-  · refine (ArithmeticCore.UniformSelection.HeightDescent.SmallPolynomialEstimates.coeff_l1_norm_sum_le _ _).trans ?_
-    simp only [ArithmeticCore.UniformSelection.HeightDescent.SmallPolynomialEstimates.coeff_l1_norm_monomial]
+  · refine (ArithmeticCore.UniformSelection.PolyNorms.SmallPolynomialEstimates.coeff_l1_norm_sum_le _ _).trans ?_
+    simp only [ArithmeticCore.UniformSelection.PolyNorms.SmallPolynomialEstimates.coeff_l1_norm_monomial]
     exact hP.2.trans (Nat.pow_le_pow_right hX (size_mono10 (Nat.le_succ L)))
 
 theorem weighted_inverse_of_val_ne_zero : WeightedInverseClosure := by
-  intro F _ 𝒢 X L f hX hf hVal2
+  intro F _ 𝒢 X L f hX hf hTarget
   obtain ⟨hA, P, hP0, hPs, hPe⟩ := hf
   by_cases h0 : f = 0
   · subst h0
@@ -118,7 +118,7 @@ theorem weighted_inverse_of_val_ne_zero : WeightedInverseClosure := by
     refine ⟨𝒢.z.A.zero_mem, MvPolynomial.X none, X_ne_zero _,
       small_mono10 hX le_rfl (Nat.one_le_iff_ne_zero.mpr (size_pos _).ne') (small_X2 hX none), ?_⟩
     simp
-  · refine ⟨𝒢.isLocal f hA (hVal2 h0), reciprocalPolynomial (size L) P, reciprocal_polynomial_ne_zero hPs.1 hP0,
+  · refine ⟨𝒢.isLocal f hA (hTarget h0), reciprocalPolynomial (size L) P, reciprocal_polynomial_ne_zero hPs.1 hP0,
       small_reciprocal_polynomial hX hPs, ?_⟩
     have := aeval_reciprocal_inv_mul_pow f h0 𝒢.T P hPs.1
     rw [hPe] at this

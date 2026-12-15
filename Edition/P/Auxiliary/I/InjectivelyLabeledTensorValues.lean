@@ -18,13 +18,15 @@ variable {V : Type} [Fintype V] [DecidableEq V]
 
 set_option linter.unusedSectionVars false
 
-theorem weighted_value_le_of_pullback (φ : WeightedValuationBounds V) {X Y : V → Type} [∀ v, Fintype (X v)] [∀ v, Fintype (Y v)] {S : (∀ v, X v) → ℚ}
+theorem weighted_value_le_of_pullback (φ : WeightedValuationBounds V) {X Y : V → Type} [∀ v, Fintype (X v)] [∀ v,
+    Fintype (Y v)] {S : (∀ v, X v) → ℚ}
     {T : (∀ v, Y v) → ℚ} (f : ∀ v, X v → Y v) (p : ∀ v, X v → Prop)
     (h1 : ∀ x, (∀ v, p v (x v)) → S x = T fun v => f v (x v)) (h2 : ∀ x, ¬(∀ v, p v (x v)) → S x = 0) (h0 : S ≠ 0)
     {ws : ∀ v, X v → ℝ} {wt : ∀ v, Y v → ℝ} (hw : ∀ v a, ws v a ≤ wt v (f v a)) : φ.weightedValue S ws ≤ φ.weightedValue T wt := by
   have h : WeightedDegeneration S (fun x => ∑ v, ws v (x v)) T fun z => ∑ v, wt v (z v) :=
     (WeightedDegeneration.refl2 _ _).comap2 f p h1 h2 fun _ _ => sum_le_sum fun _ _ => hw _ _
-  refine φ.weighted_value_le h0 fun n τ hp => φ.val_add_le_mul_weighted_value (WeightedDegeneration.coordinateSubmodule (fun _ a => a) ws ?_) hp
+  refine φ.weighted_value_le h0 fun n τ hp => φ.val_add_le_mul_weighted_value (WeightedDegeneration.coordinateSubmodule
+      (fun _ a => a) ws ?_) hp
   simpa only [sum_comm (γ := Fin n)] using h.scale2 n
 
 structure LabeledTensor2 (V : Type) : Type 1 where

@@ -19,9 +19,9 @@ def WittReduction : Prop :=
 
 def HenselLiftUnique : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (S : Type) [CommRing S] [CharP S p] (n : ℕ) (g : (WittVector p S)[X]) (a : S)
-    (Θ thetaAux : WittVector p S), IsUnit ((derivative (g.map WittVector.constantCoeff)).eval a) →
-    Θ.coeff 0 = a → thetaAux.coeff 0 = a → (∀ j < n, (g.eval Θ).coeff j = 0) → (∀ j < n, (g.eval thetaAux).coeff j = 0) →
-    ∀ j < n, Θ.coeff j = thetaAux.coeff j
+    (Θ secondRoot : WittVector p S), IsUnit ((derivative (g.map WittVector.constantCoeff)).eval a) →
+    Θ.coeff 0 = a → secondRoot.coeff 0 = a → (∀ j < n, (g.eval Θ).coeff j = 0) → (∀ j < n, (g.eval secondRoot).coeff j = 0) →
+    ∀ j < n, Θ.coeff j = secondRoot.coeff j
 
 def HenselLiftCoeffFormula : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (r n : ℕ), ∃ P : ℕ → MvPolynomial (Option (Option (Fin r × Fin n))) (ZMod p),

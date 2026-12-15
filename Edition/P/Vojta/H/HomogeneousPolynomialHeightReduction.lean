@@ -94,7 +94,7 @@ private theorem two_mul_growth_add_mul_le_lift (hG : Lift G G') (g d : ℕ) :
 
 end Bounds
 
-section PolynomialDecomposition
+section MainLemmas2
 
 variable {ι κ : Type}
 
@@ -172,7 +172,7 @@ private theorem unit_weighted_iff_homogeneous (P : MvPolynomial ι ℤ) (k : Uni
     simpa using this
   · rw [hw d, h hd]
 
-end PolynomialDecomposition
+end MainLemmas2
 
 private def augmentedIdentityRow {n : ℕ} {F : Type} [Field F] (w : Fin n → F) (s : Fin n) :
     Fin n ⊕ Unit → F :=
@@ -225,7 +225,7 @@ theorem homogeneous_bound_of_elimination : HomogeneousBoundOfElimination := by
     intro o; rw [pderiv_rename hj, aeval_rename, hxPrimeComp]
   set c := aeval x (pderiv none Φ) with hc
   let w : Fin n → F := fun s => -aeval x (pderiv (some s) Φ) / c
-  have hUpper : WeightedHeightBounds.Small2 (fun _ : Fin n ⊕ Unit => ()) (2 ^ g) (rename j Φ) := by
+  have hUpper : HeightFunctions.Small2 (fun _ : Fin n ⊕ Unit => ()) (2 ^ g) (rename j Φ) := by
     refine ⟨⟨fun _ => N, (unit_weighted_iff_homogeneous _ _).mpr hΦ.rename_isHomogeneous⟩,
       (totalDegree_rename_le j Φ).trans (hb.1.trans hg.le), fun a => ?_⟩
     exact (nat_abs_coeff_le_sum_nat_abs_coeff _ a).trans ((sum_nat_abs_coeff_rename_of_injective3 hj Φ).le.trans hb.2)
@@ -253,7 +253,7 @@ theorem homogeneous_bound_of_elimination : HomogeneousBoundOfElimination := by
     have : (1 : ℝ) ≤ |(discr F : ℝ)| := by exact_mod_cast Int.one_le_abs (discr_ne_zero F)
     have := Real.log_nonneg this
     linarith
-  have hUniform2 : ∀ b, WeightedHeightBounds.blockLogHeight (fun _ : Fin n ⊕ Unit => ()) x' b = logHeight x := by
+  have hUniform2 : ∀ b, HeightFunctions.blockLogHeight (fun _ : Fin n ⊕ Unit => ()) x' b = logHeight x := by
     intro b
     rw [← hxx']
     exact logHeight_comp_equiv (Equiv.subtypeUnivEquiv fun _ => Subsingleton.elim _ _) x'

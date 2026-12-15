@@ -37,19 +37,19 @@ private theorem aeval_substitution_zero_of_sub_on (G : ω.importedGroupLaw) {σ 
   by_cases h0 : (fun l => aeval (Sum.elim x y) (G.law j l)) = 0
   · obtain ⟨z, hz⟩ : ∃ z, (P - Q).Has2 z := ⟨_, importedLogForms.RationalPoint2.has_rep _⟩
     have h1 := aeval_smul_of_homogeneous he (0 : E) z
-    rw [zero_smul, (hz.on_iff_fixed_by_preserving_maps hσ).1 hPQ i, mul_zero] at h1
+    rw [zero_smul, (hz.isOn_iff_of_chart_coordinates hσ).1 hPQ i, mul_zero] at h1
     rw [h0]
     exact h1
   · obtain ⟨l, hl⟩ := Function.ne_iff.1 h0
     have hs : (P - Q).Has2 fun l => aeval (Sum.elim x y) (G.law j l) := G.sound E P Q x y hx hy j l hl
-    exact (hs.on_iff_fixed_by_preserving_maps hσ).1 hPQ i
+    exact (hs.isOn_iff_of_chart_coordinates hσ).1 hPQ i
 
 theorem sub_on_of_aeval_substitution_zero (hρ : Homogeneous2 ρ) (G : ω.importedGroupLaw) {σ : ι' → MvPolynomial (Fin (r + 1)) k}
     (hσ : Homogeneous2 σ) {P' Q : G.RationalPoint2 E} {x y : Fin (r + 1) → E} (hx : P'.Has2 x) (hy : Q.Has2 y)
     (h : ∀ i j, aeval x (translatePoly (σ i) (G.law j) y) = 0) : (P' - Q).On2 σ := by
   obtain ⟨j, l, hjl⟩ := G.complete E P' Q x y hx hy
   have hs : (P' - Q).Has2 fun l => aeval (Sum.elim x y) (G.law j l) := G.sound E P' Q x y hx hy j l hjl
-  refine (hs.on_iff_fixed_by_preserving_maps hσ).2 fun i => ?_
+  refine (hs.isOn_iff_of_chart_coordinates hσ).2 fun i => ?_
   have := h i j
   rw [aeval_translatePoly] at this
   simpa only [Algebra.algebraMap_self, RingHom.id_apply] using this
@@ -97,9 +97,9 @@ theorem exists_sub_on_of_map_fixing_left (hρ : Homogeneous2 ρ) (G : ω.importe
   obtain ⟨z, hz⟩ : ∃ z, (P - Q).Has2 z := ⟨_, importedLogForms.RationalPoint2.has_rep _⟩
   have hfz := G.map_has_coords hρ f hz
   rw [map_sub, hP] at hfz
-  refine (hfz.on_iff_fixed_by_preserving_maps hσ).2 fun i => ?_
+  refine (hfz.isOn_iff_of_chart_coordinates hσ).2 fun i => ?_
   have hcomp := congrArg (fun φ : MvPolynomial (Fin (r + 1)) k →ₐ[k] E => φ (σ i)) (MvPolynomial.comp_aeval z f)
   simp only [AlgHom.comp_apply] at hcomp
-  rw [← hcomp, (hz.on_iff_fixed_by_preserving_maps hσ).1 hPQ i, map_zero]
+  rw [← hcomp, (hz.isOn_iff_of_chart_coordinates hσ).1 hPQ i, map_zero]
 
 end ArithmeticResults.LogCotangent2.CoefficientHeightReduction

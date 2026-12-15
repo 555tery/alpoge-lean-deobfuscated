@@ -64,7 +64,8 @@ private theorem block_degrees_add_eq_total (s : γ ⊕ ι →₀ ℕ) :
   refine Finset.sum_congr rfl fun v _ => ?_
   cases v <;> simp
 
-private def bihomogenizedExponent (K : ℕ) (s : γ ⊕ ι →₀ ℕ) : Option γ ⊕ PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable ι φ →₀ ℕ :=
+private def bihomogenizedExponent (K : ℕ) (s : γ ⊕ ι →₀ ℕ) :
+    Option γ ⊕ PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable ι φ →₀ ℕ :=
   s.mapDomain bihomogeneousVariableEmbedding + Finsupp.single (.inl none) (K - parameterDegree s) +
     Finsupp.single (.inr (.inl none)) (K - variableDegree s)
 
@@ -86,7 +87,8 @@ private theorem block_scale_prod_eq_powers {R : Type} [CommRing R] (N M : R) (s 
   cases v <;> simp
 
 private theorem eval_bihomogenization (K : ℕ) (P : MvPolynomial (γ ⊕ ι) ℤ) (hK : P.totalDegree ≤ K)
-    {R : Type} [CommRing R] (c' : Option γ → R) (x : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable ι φ → R) (c : γ → R) (t
+    {R : Type} [CommRing R] (c' : Option γ → R) (x : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable ι φ →
+        R) (c : γ → R) (t
         : ι → R)
     (hc : ∀ g, c' (some g) = c' none * c g) (hx : ∀ l, x (.inl (some l)) = x (.inl none) * t l) :
     evalParamsAndVars c' x (liftMonomials φ K P) = (c' none * x (.inl none)) ^ K * evalParamsAndVars c t P := by
@@ -183,8 +185,10 @@ end Laws
 section System
 variable {γ ι ζ φ : Type} [Fintype φ]
 
-private def degreeOneDenominator (K A : ℕ) (leftPoly2 : MvPolynomial (Option γ ⊕ PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable ι φ) ℤ)
-    (factors2 denominators : φ → MvPolynomial (Option γ ⊕ PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable ι φ) ℤ) : MvPolynomial (Option γ ⊕
+private def degreeOneDenominator (K A : ℕ) (leftPoly2 :
+    MvPolynomial (Option γ ⊕ PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable ι φ) ℤ)
+    (factors2 denominators : φ → MvPolynomial (Option γ ⊕ PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable
+        ι φ) ℤ) : MvPolynomial (Option γ ⊕
              PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable ι φ) ℤ :=
   (X (.inl none) * X (.inr (.inl none))) ^ (K + 1) *
     (X (.inr (.inl none)) ^ A * leftPoly2 * (∏ f, factors2 f) *
@@ -194,18 +198,22 @@ private def degreeOneDenominator (K A : ℕ) (leftPoly2 : MvPolynomial (Option �
       ∑ f, X (.inr (.inr (.inl (f, 2)))) * X (.inr (PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable.sideVariable f true)) ^ A
           * denominators f)
 
-private def degreeOneCofactor (K e : ℕ) (leftPoly2 rightPoly2 : MvPolynomial (Option γ ⊕ PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable ι φ) ℤ)
-    (factors2 : φ → MvPolynomial (Option γ ⊕ PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable ι φ) ℤ) : MvPolynomial (Option γ ⊕
+private def degreeOneCofactor (K e : ℕ) (leftPoly2 rightPoly2 :
+    MvPolynomial (Option γ ⊕ PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable ι φ) ℤ)
+    (factors2 : φ → MvPolynomial (Option γ ⊕ PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable ι φ) ℤ) :
+        MvPolynomial (Option γ ⊕
              PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable ι φ) ℤ :=
   X (.inl none) * X (.inr (.inl none)) * rightPoly2 * leftPoly2 * (∏ f, factors2 f) *
     (∏ f, (X (.inr (PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable.sideVariable f true)) * X (.inr
         (PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable.sideVariable f false)))) *
     X (.inr (.inr (.inr 0))) * (X (.inl none) * X (.inr (.inl none))) ^ K * X (.inr (.inl none)) ^ e
 
-private def degreeOneNumerator (K A : ℕ) (leftPoly2 : MvPolynomial (Option γ ⊕ PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable ι φ) ℤ)
+private def degreeOneNumerator (K A : ℕ) (leftPoly2 :
+    MvPolynomial (Option γ ⊕ PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable ι φ) ℤ)
     (factors2 denominators : φ → MvPolynomial (Option γ ⊕ PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable ι φ) ℤ)
     (evalFamily3 : φ × ζ → MvPolynomial (Option γ ⊕ PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable ι φ) ℤ) :
-    PeriodBounds.QuotientAndDeterminantSizeBounds.ChartOutputIndex ζ φ → MvPolynomial (Option γ ⊕ PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable ι φ) ℤ :=
+    PeriodBounds.QuotientAndDeterminantSizeBounds.ChartOutputIndex ζ φ →
+        MvPolynomial (Option γ ⊕ PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable ι φ) ℤ :=
   fun l => Option.elim l
     ((X (.inl none) * X (.inr (.inl none))) ^ (K + 1) *
       (X (.inr (.inl none)) ^ A * leftPoly2 * (∏ f, factors2 f) *
@@ -213,60 +221,73 @@ private def degreeOneNumerator (K A : ℕ) (leftPoly2 : MvPolynomial (Option γ 
             (PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable.sideVariable f false)))) *
         X (.inr (.inr (.inr 1)))) *
       (X (.inr (.inr (.inr 1))) *
-          ∑ f, X (.inr (.inr (.inl (f, 2)))) * X (.inr (PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable.sideVariable f true))
+          ∑ f, X (.inr (.inr (.inl (f, 2)))) * X (.inr
+              (PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable.sideVariable f true))
               ^ A * denominators f -
         X (.inr (.inr (.inr 0))) *
-          ∑ f, X (.inr (.inr (.inl (f, 3)))) * X (.inr (PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable.sideVariable f false))
+          ∑ f, X (.inr (.inr (.inl (f, 3)))) * X (.inr
+              (PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable.sideVariable f false))
               ^ A * denominators f))
     fun idx => (X (.inl none) * X (.inr (.inl none))) ^ (K + 1) *
       (X (.inr (.inl none)) ^ A * (∏ f, factors2 f) *
         (∏ f, (X (.inr (PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable.sideVariable f true)) * X (.inr
             (PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable.sideVariable f false)))) *
         X (.inr (.inr (.inr 0))) * X (.inr (.inr (.inr 1))) *
-        ∑ f, X (.inr (.inr (.inl (f, 2)))) * X (.inr (PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable.sideVariable f true)) ^
+        ∑ f, X (.inr (.inr (.inl (f, 2)))) * X (.inr
+            (PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable.sideVariable f true)) ^
             A * denominators f) *
-      (X (.inr (PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable.sideVariable idx.1 idx.2.1)) * evalFamily3 (idx.1, idx.2.2))
+      (X (.inr (PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable.sideVariable idx.1 idx.2.1)) *
+          evalFamily3 (idx.1, idx.2.2))
 
 open Classical in
 private theorem degree_one_representation_identities (𝒜 : MonicEquationData γ ι ζ φ) (hW : 𝒜.W.natDegree = 1) (K A e : ℕ)
     (leftPoly2 rightPoly2 : MvPolynomial (Option γ ⊕ PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable ι φ) ℤ)
     (factors2 denominators : φ → MvPolynomial (Option γ ⊕ PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable ι φ) ℤ)
     (evalFamily3 : φ × ζ → MvPolynomial (Option γ ⊕ PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable ι φ) ℤ)
-    (hD : ∀ (R : Type) [CommRing R] (c' : Option γ → R) (x : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable ι φ → R) (c : γ
+    (hD : ∀ (R : Type) [CommRing R] (c' : Option γ →
+        R) (x : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable ι φ → R) (c : γ
         → R) (t : ι → R),
       (∀ g, c' (some g) = c' none * c g) → (∀ l, x (.inl (some l)) = x (.inl none) * t l) →
         evalParamsAndVars c' x leftPoly2 = (c' none * x (.inl none)) ^ K * evalParamsAndVars c t 𝒜.D)
-    (hP : ∀ (R : Type) [CommRing R] (c' : Option γ → R) (x : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable ι φ → R) (c : γ
+    (hP : ∀ (R : Type) [CommRing R] (c' : Option γ →
+        R) (x : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable ι φ → R) (c : γ
         → R) (t : ι → R),
       (∀ g, c' (some g) = c' none * c g) → (∀ l, x (.inl (some l)) = x (.inl none) * t l) →
         evalParamsAndVars c' x rightPoly2 =
           (c' none * x (.inl none)) ^ K * evalParamsAndVars c t (∏ f, (𝒜.β f).eval (-𝒜.W.coeff 0)))
-    (hB : ∀ (R : Type) [CommRing R] (c' : Option γ → R) (x : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable ι φ → R) (c : γ
+    (hB : ∀ (R : Type) [CommRing R] (c' : Option γ →
+        R) (x : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable ι φ → R) (c : γ
         → R) (t : ι → R),
       (∀ g, c' (some g) = c' none * c g) → (∀ l, x (.inl (some l)) = x (.inl none) * t l) →
         ∀ f, evalParamsAndVars c' x (factors2 f) =
           (c' none * x (.inl none)) ^ K * evalParamsAndVars c t ((𝒜.β f).eval (-𝒜.W.coeff 0)))
-    (hDataZ : ∀ (R : Type) [CommRing R] (c' : Option γ → R) (x : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable ι φ → R) (c : γ
+    (hDataZ : ∀ (R : Type) [CommRing R] (c' : Option γ →
+        R) (x : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable ι φ → R) (c : γ
              → R) (t : ι → R),
       (∀ g, c' (some g) = c' none * c g) → (∀ l, x (.inl (some l)) = x (.inl none) * t l) →
         ∀ index6 : φ × ζ, evalParamsAndVars c' x (evalFamily3 index6) =
           (c' none * x (.inl none)) ^ K * evalParamsAndVars c t ((𝒜.z index6.1 index6.2).eval (-𝒜.W.coeff 0)))
-    (hE : ∀ (R : Type) [CommRing R] (c' : Option γ → R) (x : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable ι φ → R) (c : γ
+    (hE : ∀ (R : Type) [CommRing R] (c' : Option γ →
+        R) (x : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable ι φ → R) (c : γ
         → R) (t : ι → R),
       (∀ g, c' (some g) = c' none * c g) → (∀ l, x (.inl (some l)) = x (.inl none) * t l) →
         ∀ f, evalParamsAndVars c' x (denominators f) = (c' none * x (.inl none)) ^ K *
           evalParamsAndVars c t (𝒜.D * ∏ f' ∈ Finset.univ.erase f, (𝒜.β f').eval (-𝒜.W.coeff 0))) :
-    PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryPresentationCondition 𝒜 A e (degreeOneDenominator K A leftPoly2 factors2 denominators) (degreeOneCofactor K e leftPoly2 rightPoly2 factors2) (degreeOneNumerator K A leftPoly2 factors2 denominators
+    PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryPresentationCondition 𝒜 A e (degreeOneDenominator
+        K A leftPoly2 factors2 denominators) (degreeOneCofactor K e leftPoly2 rightPoly2 factors2)
+        (degreeOneNumerator K A leftPoly2 factors2 denominators
         evalFamily3) := by
   intro R _ c' x
   refine ⟨fun hu => ?_, fun c t Θ hc hx hΘ => ?_⟩
-  · simp only [degreeOneDenominator, map_mul, map_pow, PeriodBounds.QuotientAndDeterminantSizeBounds.chart_eval_X, Sum.elim_inl, Sum.elim_inr] at hu
+  · simp only [degreeOneDenominator, map_mul, map_pow, PeriodBounds.QuotientAndDeterminantSizeBounds.chart_eval_X,
+      Sum.elim_inl, Sum.elim_inr] at hu
     have h := (IsUnit.mul_iff.mp hu).1
     rw [isUnit_pow_succ_iff, IsUnit.mul_iff] at h
     exact h
   · have hRecover := PeriodBounds.QuotientAndDeterminantSizeBounds.eval_at_root_of_linear_eq_substitute 𝒜 hW c t Θ hΘ
     have hEvalSum : ∀ j s, evalParamsAndVars c' x
-          (∑ f, X (.inr (.inr (.inl (f, j)))) * X (.inr (PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable.sideVariable f s)) ^
+          (∑ f, X (.inr (.inr (.inl (f, j)))) * X (.inr
+              (PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable.sideVariable f s)) ^
               A * denominators f) =
         (c' none * x (.inl none)) ^ K *
           PeriodBounds.QuotientAndDeterminantSizeBounds.clearedWeightedSum A x (evalParamsAndVars c t 𝒜.D)
@@ -277,7 +298,8 @@ private theorem degree_one_representation_identities (𝒜 : MonicEquationData �
         PeriodBounds.QuotientAndDeterminantSizeBounds.clearedWeightedSum, Finset.mul_sum]
       refine Finset.sum_congr rfl fun f _ => ?_
       ring
-    simp only [degreeOneDenominator, degreeOneCofactor, hRecover, map_mul, map_pow, map_prod, PeriodBounds.QuotientAndDeterminantSizeBounds.chart_eval_X,
+    simp only [degreeOneDenominator, degreeOneCofactor, hRecover, map_mul, map_pow, map_prod,
+        PeriodBounds.QuotientAndDeterminantSizeBounds.chart_eval_X,
         Sum.elim_inl,
       Sum.elim_inr,
       hD R c' x c t hc hx, hP R c' x c t hc hx, hB R c' x c t hc hx, hEvalSum]
@@ -344,7 +366,8 @@ variable {γ ι ζ φ : Type} [Fintype φ]
 private theorem degree_one_polynomial_bounds {g H K A e : ℕ} (hφ : card φ ≤ g) (hA : A ≤ g) (he : e ≤ g) (hK : K ≤ H)
     {leftPoly2 rightPoly2 : MvPolynomial (Option γ ⊕ PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable ι φ) ℤ}
     {factors2 denominators : φ → MvPolynomial (Option γ ⊕ PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable ι φ) ℤ}
-    {evalFamily3 : φ × ζ → MvPolynomial (Option γ ⊕ PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable ι φ) ℤ} (hD : Bounded2 H leftPoly2) (hP :
+    {evalFamily3 : φ × ζ → MvPolynomial (Option γ ⊕ PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable ι φ) ℤ}
+        (hD : Bounded2 H leftPoly2) (hP :
              Bounded2 H rightPoly2)
     (hB : ∀ f, Bounded2 H (factors2 f)) (hE : ∀ f, Bounded2 H (denominators f)) (hDataZ : ∀ index6, Bounded2 H (evalFamily3 index6)) :
     Bounded2 (4 * (g + 2) * (H + 2)) (degreeOneDenominator K A leftPoly2 factors2 denominators) ∧
@@ -441,7 +464,8 @@ private theorem exists_bounded_den_cof_num_of_degree_one {γ ι ζ φ : Type} [F
     (hCofactorBounded : ∀ f, Bounded2 K (𝒜.D * ∏ f' ∈ Finset.univ.erase f, (𝒜.β f').eval (-𝒜.W.coeff 0))) :
     ∃ den cof num, Bounded2 (4 * (g + 2) * (2 * K + 2)) den ∧
       Bounded2 (4 * (g + 2) * (2 * K + 2)) cof ∧
-      (∀ l, Bounded2 (4 * (g + 2) * (2 * K + 2)) (num l)) ∧ PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryPresentationCondition 𝒜 A e den cof
+      (∀ l, Bounded2 (4 * (g + 2) * (2 * K + 2)) (num l)) ∧
+          PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryPresentationCondition 𝒜 A e den cof
           num := by
   have hb := degree_one_polynomial_bounds (ζ := ζ) (H := 2 * K) (K := K) hφ hA he (by omega)
     (bounded_bihomogenization (φ := φ) K hDBounded3) (bounded_bihomogenization (φ := φ) K hPK)

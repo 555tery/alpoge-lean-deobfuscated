@@ -6,7 +6,7 @@ as a monomial in the copied numerator variables.
 import P.Arithmetic.A.AuxiliaryIdealAndEmbeddingStatements
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
+namespace ArithmeticCore.Gadget.MonicPolynomialData
 open MvPolynomial
 
 namespace finalInterpolatedProductFormula
@@ -40,4 +40,4 @@ theorem final_interpolated_product_formula : finalInterpolatedProductFormula := 
   rw [finalInterpolatedProductFormula.prod_erase_pow_eq_prod_pow_sum_erase2
     (fun i => (X (Constraint.denominatorVar, i) : MvPolynomial (Constraint r × Fin d) K)) (fun i : Fin d => E ((i : ℕ) + 1))]
 
-end ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
+end ArithmeticCore.Gadget.MonicPolynomialData

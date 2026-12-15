@@ -99,11 +99,11 @@ structure EtaleIdentityChart (A : AbelianVariety3 F) (n : ℕ) where
   S : Type
   [ring : CommRing S]
   [alg : Algebra F S]
-  [isAlgebraic_of_separating_polynomial : Algebra (MvPolynomial (Fin n) F) S]
-  [expTower : IsScalarTower F (MvPolynomial (Fin n) F) S]
-  [intervalProjection2 : Algebra.IsStandardEtale (MvPolynomial (Fin n) F) S]
+  [polyAlgebra6 : Algebra (MvPolynomial (Fin n) F) S]
+  [scalarTower2 : IsScalarTower F (MvPolynomial (Fin n) F) S]
+  [standardEtale : Algebra.IsStandardEtale (MvPolynomial (Fin n) F) S]
   θ : affineSpecOver F S ⟶ A.X
-  [theta_tangent_eq_zero_of_proportional : IsOpenImmersion (hasCompatibleGaloisLift θ)]
+  [hFderivInj : IsOpenImmersion (hasCompatibleGaloisLift θ)]
   o : S →ₐ[F] F
   one : 1 = translateWitt o ≫ θ
   U : A.X.left.Opens
@@ -111,7 +111,7 @@ structure EtaleIdentityChart (A : AbelianVariety3 F) (n : ℕ) where
   sec : ∀ a, ∃ s, ev (hasCompatibleGaloisLift θ) U s = a
   mem : ∀ x ∈ U, x ∈ Set.range (hasCompatibleGaloisLift θ)
 
-attribute [instance] EtaleIdentityChart.ring EtaleIdentityChart.alg EtaleIdentityChart.isAlgebraic_of_separating_polynomial EtaleIdentityChart.expTower EtaleIdentityChart.intervalProjection2 EtaleIdentityChart.theta_tangent_eq_zero_of_proportional
+attribute [instance] EtaleIdentityChart.ring EtaleIdentityChart.alg EtaleIdentityChart.polyAlgebra6 EtaleIdentityChart.scalarTower2 EtaleIdentityChart.standardEtale EtaleIdentityChart.hFderivInj
 
 theorem exists_etale_identity_chart (A : AbelianVariety3 F) : ∃ n, Nonempty (EtaleIdentityChart A n) := by
   obtain ⟨R, _, _, θ, _, w, hw⟩ := exists_affine_chart_at_point (1 : affineSpecOver F F ⟶ A.X)
@@ -158,10 +158,10 @@ theorem trdeg_localization_away_eq [IsDomain S] {f : S} (h : f ≠ 0) :
     rw [← map_pow, mul_comm] at hp
     exact .of_mul (mem_nonZeroDivisors_of_ne_zero (by
       rw [map_pow]; exact (P.hasMap.2.pow k).ne_zero)) (hi _) (hp ▸ hi p)⟩
-  have hAtZero3 : Submonoid.powers f ≤ nonZeroDivisors _ := powers_le_nonZeroDivisors_of_noZeroDivisors h
-  have := IsLocalization.isDomain_localization hAtZero3
+  have hfNe : Submonoid.powers f ≤ nonZeroDivisors _ := powers_le_nonZeroDivisors_of_noZeroDivisors h
+  have := IsLocalization.isDomain_localization hfNe
   have : FaithfulSMul S (Localization.Away f) :=
-    (faithfulSMul_iff_algebraMap_injective _ _).2 (IsLocalization.injective _ hAtZero3)
+    (faithfulSMul_iff_algebraMap_injective _ _).2 (IsLocalization.injective _ hfNe)
   have := IsLocalization.isAlgebraic (Localization.Away f) (Submonoid.powers f)
   rw [← trdeg_add_eq F S, trdeg_eq_zero (R := S), add_zero,
     ← trdeg_add_eq F (MvPolynomial (Fin n) F), trdeg_eq_zero (R := MvPolynomial _ _), add_zero,
@@ -196,8 +196,8 @@ theorem EtaleIdentityChart.affine_open_ring_krull_dim_le {A : AbelianVariety3 F}
     (hasCompatibleGaloisLift C.θ).isOpenEmbedding.isOpen_range θ.isOpenEmbedding.isOpen_range ⟨_, x, rfl⟩ ⟨_, y, rfl⟩
   obtain ⟨f, h4, h5⟩ := exists_basicOpen_subset (S := C.S)
     (θ.isOpenEmbedding.isOpen_range.preimage (hasCompatibleGaloisLift C.θ).continuous) h3
-  have hAtZero3 : f ≠ 0 := fun e => h4 (e ▸ zero_mem _)
-  have := IsLocalization.isDomain_localization (powers_le_nonZeroDivisors_of_noZeroDivisors hAtZero3)
+  have hfNe : f ≠ 0 := fun e => h4 (e ▸ zero_mem _)
+  have := IsLocalization.isDomain_localization (powers_le_nonZeroDivisors_of_noZeroDivisors hfNe)
   obtain ⟨w, hw⟩ := exists_factorization_of_range_subset θ (specMapOfRingHom (algebraMap C.S (Localization.Away f)) ≫ hasCompatibleGaloisLift C.θ) (by
     rintro _ ⟨x, rfl⟩
     exact h5 _ fun e => x.2.ne_top
@@ -210,7 +210,7 @@ theorem EtaleIdentityChart.affine_open_ring_krull_dim_le {A : AbelianVariety3 F}
     rw [RingHom.injective_iff_ker_eq_bot, eq_bot_iff, ← Ideal.zero_eq_bot, ← nilradical_eq_zero R,
       ← PrimeSpectrum.denseRange_comap_iff_ker_le_nilRadical]
     exact (specMapOfRingHom w).isOpenEmbedding.isOpen_range.dense ⟨_, ⟨⊥, Ideal.isPrime_bot⟩, rfl⟩
-  exact ring_krull_dim_le_of_trdeg_le (K := F) ((trdeg_le_of_injective u (funext hu ▸ inj)).trans_eq (trdeg_localization_away_eq hAtZero3))
+  exact ring_krull_dim_le_of_trdeg_le (K := F) ((trdeg_le_of_injective u (funext hu ▸ inj)).trans_eq (trdeg_localization_away_eq hfNe))
 
 theorem EtaleIdentityChart.dim_eq_num_coordinates {A : AbelianVariety3 F} (C : EtaleIdentityChart A n) : dim A = n := by
   have e : topologicalKrullDim A.X.left = n := by

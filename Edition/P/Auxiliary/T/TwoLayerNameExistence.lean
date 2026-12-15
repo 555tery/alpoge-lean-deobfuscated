@@ -37,18 +37,22 @@ lemma mid_one_coord [Nonempty ι] (hm : ∀ i t, DependsOnOneCoord (m · i t)) (
   simp only [mid_apply]
   exact DependsOnOneCoord.dite2 (fun _ => hm i _) fun _ => .const _
 
-def eq_zero_of_zsmul_eq_zero (col : (NodeSpace T η → BinaryVector T) → NodeSpace T η → BinaryVector η) (s : Bool) : NodeSpace T η → BinaryVector η :=
+def eq_zero_of_zsmul_eq_zero (col : (NodeSpace T η → BinaryVector T) → NodeSpace T η → BinaryVector η) (s :
+    Bool) : NodeSpace T η → BinaryVector η :=
   cond s (col (G.mid (col Prod.fst))) (col Prod.fst)
 
 lemma exists_two_layer_names (hc : BucketColoringClaim) (CodeBit : Type) [Fintype CodeBit] (hT : 5 ≤ T) (hη : η ≤ T) :
-    ∃ m : (NodeSpace T η → Bool ⊕ CodeBit → F) → Bool → NodeSpace T η → BinaryVector η, (∀ c, hasOppositePairs c → G.withinBounds c (m c)) ∧
+    ∃ m : (NodeSpace T η → Bool ⊕ CodeBit → F) → Bool → NodeSpace T η → BinaryVector η, (∀ c, hasOppositePairs c →
+        G.withinBounds c (m c)) ∧
     ∀ (ι : Type) (c : (ι → F) → NodeSpace T η → Bool ⊕ CodeBit → F) (o : (ι → F) → Bool → PureShimura2 T η → Option (Bool × Fin η) → F),
       (∀ j t, DependsOnOneCoord (c · j t)) → (∀ s p t, DependsOnOneCoord (o · s p t)) →
-      hasSizeBound (10 ^ 16 * (2 ^ T * 2 ^ η) * (card CodeBit + T) ^ 5) fun x => indicator2 (o x = G.boxRowCode2 (c x) (m (c x)) ∧ hasOppositePairs (c x)) := by
+      hasSizeBound (10 ^ 16 * (2 ^ T * 2 ^ η) * (card CodeBit + T) ^ 5) fun x => indicator2 (o x =
+          G.boxRowCode2 (c x) (m (c x)) ∧ hasOppositePairs (c x)) := by
   have hPowLe : 2 ^ T * 2 ^ η ≤ 2 ^ (2 * T) := by
     rw [← pow_add]
     exact Nat.pow_le_pow_right two_pos (by omega)
-  obtain ⟨col, h1, h2⟩ := exists_coloring_of_claim hc (NodeSpace T η) CodeBit (Fin T) (σ := 2 * T) (η := η) (card_node_space.trans_le hPowLe) (by omega)
+  obtain ⟨col, h1, h2⟩ := exists_coloring_of_claim hc (NodeSpace T η) CodeBit (Fin T) (σ := 2 * T) (η :=
+      η) (card_node_space.trans_le hPowLe) (by omega)
   have ok : ∀ c, hasOppositePairs c → G.withinBounds c (G.eq_zero_of_zsmul_eq_zero (col c)) := fun c h => by
     have n0 := (h2 c Prod.fst h).2 Prod.snd fun i j _ _ e _ e' => Prod.ext e e'
     refine ⟨?_, ?_⟩ <;> rintro (_ | _)
@@ -67,12 +71,16 @@ lemma exists_two_layer_names (hc : BucketColoringClaim) (CodeBit : Type) [Fintyp
     exacts [.const _, G.shifted_name_one_coord (lb _) _ j t]
   have hM : 3 * (2 ^ T * 2 ^ η) ≤ 2 ^ (2 * T + 2) := by rw [pow_add]; omega
   refine of_size_le (elim_unique_witness (indicator_and (indicator_and
-    (indicator_forall fun s : Bool => h1 _ _ (fun x => G.stagePosition (m x) s) (fun x => m x s) hDependsLeft (hDependsAll s) (lb (some s)))
-    (auxSpace_isLeadOutput_bound (b := 10 * (card CodeBit + T)) (component2 := fun x => G.shiftedName true (m x true)) hDependsLeft (G.shifted_name_one_coord (lb _) _)
+    (indicator_forall fun s : Bool => h1 _ _ (fun x => G.stagePosition (m x) s) (fun x =>
+        m x s) hDependsLeft (hDependsAll s) (lb (some s)))
+    (auxSpace_isLeadOutput_bound (b := 10 * (card CodeBit + T)) (component2 := fun x =>
+        G.shiftedName true (m x true)) hDependsLeft (G.shifted_name_one_coord (lb _) _)
       (lb none) (card_node_space.le.trans (by omega)) hM (by simp; omega)))
-    (indicator_forall fun s : Bool => auxSpace_isScatteredOutput_bound (b := 10 * (card CodeBit + T)) (ν := fun x => G.boxCoord (c fun i => x (.inl i)) (m x) s)
+    (indicator_forall fun s : Bool => auxSpace_isScatteredOutput_bound (b := 10 * (card CodeBit + T)) (ν :=
+        fun x => G.boxCoord (c fun i => x (.inl i)) (m x) s)
       (val := fun x i => selectNameOrWord (cond s (G.shiftedName false (m x false) i) i.2) fun t => x (.inr (none, i, t))) packNameTriple
-      (fun j => hDependsLeft j (.inl true)) (fun j => dependsOnOneCoord_packNameTriple (hDependsAll s j) (hDependsLeft j _) (G.shifted_name_one_coord (lb _) s j))
+      (fun j => hDependsLeft j (.inl true)) (fun j => dependsOnOneCoord_packNameTriple (hDependsAll s j)
+          (hDependsLeft j _) (G.shifted_name_one_coord (lb _) s j))
       (fun j => dependsOnOneCoord_selectName (lp s j) (lb none j)) (fun p t => (lo s p t).reindex2 Sum.inl)
       ((congrArg₂ (· + ·) card_node_space card_labeled_node).le.trans (by omega)) hM (by simp; omega)))
     (fun x p => p.1.elim (lead (c x) (G.shiftedName true (G.eq_zero_of_zsmul_eq_zero (col (c x)) true)) p.2.1 p.2.2)
@@ -90,9 +98,11 @@ lemma exists_two_layer_names (hc : BucketColoringClaim) (CodeBit : Type) [Fintyp
       refine ⟨funext ?_, funext fun s => ?_, h⟩
       · rintro ⟨_ | s, j, t⟩
         exacts [congrFun₂ e2 j t, congrFun₃ e s j t]
-      · simpa only [boxRowCode2, ← e2] using (isScatteredOutput_iff packNameTriple_injective ((ok _ h).eq_of_active_box_coord_eq2 s)).1 (hRest s)
+      · simpa only [boxRowCode2, ← e2] using (isScatteredOutput_iff packNameTriple_injective
+          ((ok _ h).eq_of_active_box_coord_eq2 s)).1 (hRest s)
     · rintro ⟨rfl, e, h⟩
-      refine ⟨⟨?_, rfl, h⟩, fun s => (isScatteredOutput_iff packNameTriple_injective ((ok _ h).eq_of_active_box_coord_eq2 s)).2 (congrFun e s)⟩
+      refine ⟨⟨?_, rfl, h⟩, fun s => (isScatteredOutput_iff packNameTriple_injective
+          ((ok _ h).eq_of_active_box_coord_eq2 s)).2 (congrFun e s)⟩
       rintro (_ | _) <;> rfl
   · simp only [B, Fintype.card_prod (Option Bool), Fintype.card_prod (NodeSpace T η), card_node_space, Fintype.card_bool,
       Fintype.card_fin, Fintype.card_option]

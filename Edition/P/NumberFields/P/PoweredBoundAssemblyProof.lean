@@ -9,7 +9,8 @@ import P.NumberFields.R.RelativeHeightAndJoinDefectEstimates
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates.StrictMeasuredSystem
-open AuxiliaryTheory NumberField ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates ArithmeticCore.NumberFields.BoxEstimates
+open AuxiliaryTheory NumberField ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+    ArithmeticCore.NumberFields.BoxEstimates
 
 namespace PoweredBoundAssembly
 

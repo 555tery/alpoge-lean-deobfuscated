@@ -17,7 +17,7 @@ import P.Arithmetic.U.UniformPowerFourMassEstimate
 import P.Arithmetic.W.WittMatrixAuxiliarySpecialization
 import P.Elimination.W.WittGridEliminationAndCertificates
 
-namespace ArithmeticCore.SquarefreeHomogeneousForm.LocalCertificateExistence
+namespace ArithmeticCore.Gadget.LocalCertificateExistence
 
 theorem bounded_certificate_of_large_weight (m N : ℕ) (hN : 2 * m + 3 ≤ N) : BoundedDerivativeIdealCertificate m N ((N + 1) ^ (4 * m + 2)) := by
   have le : PolynomialElimination.certificateDegreeBound 2 m N ≤ (N + 1) ^ (4 * m + 2) :=
@@ -31,8 +31,8 @@ theorem bounded_certificate_of_large_weight (m N : ℕ) (hN : 2 * m + 3 ≤ N) :
 
 theorem auxiliary_polynomial_family_exists (q : ℕ) : auxiliaryPolynomialFamilyExists q (rootAuxiliaryOffset q) (certificateDepth q) (certificateSizeBound q) :=
   auxiliary_family_exists_of_components (matrix_to_root_auxiliary_existence (exponent_bound_of_action_formula moving_coordinates_action_formula) index_weight_eq_slot_weight_div) (auxiliaryToBoundedConclusion_holds root_constraint_derivative_stability exists_exact_weight_root_component)
-    (fun q l => ArithmeticCore.E.LocalCertificateExistence.isWindowWeight.matrix_auxiliary_of_mass_gap 2 q _ _ l
-      (ArithmeticCore.E.LocalCertificateExistence.isWindowWeight.uniform_power_four_mass_gap 2 (q + 1) (firstPowerExponent q) (secondPowerExponent q) (auxiliary_power_bounds2 q).1 (auxiliary_power_bounds2 q).2 l))
+    (fun q l => ArithmeticCore.E.LocalCertificateExistence.Induction2.matrix_auxiliary_of_mass_gap 2 q _ _ l
+      (ArithmeticCore.E.LocalCertificateExistence.Induction2.uniform_power_four_mass_gap 2 (q + 1) (firstPowerExponent q) (secondPowerExponent q) (auxiliary_power_bounds2 q).1 (auxiliary_power_bounds2 q).2 l))
     bounded_certificate_of_large_weight q
 
 theorem computable_certificate_depth (q : ℕ) : Computable (certificateDepth q) := (computable_auxiliary_bounds q).1
@@ -43,4 +43,4 @@ theorem computable_root_auxiliary_family_three :
     Computable (certificateDepth 3) ∧ Computable (certificateSizeBound 3) ∧ auxiliaryPolynomialFamilyExists 3 (rootAuxiliaryOffset 3) (certificateDepth 3) (certificateSizeBound 3) :=
   ⟨computable_certificate_depth 3, computable_parameter_elimination_bound 3, auxiliary_polynomial_family_exists 3⟩
 
-end ArithmeticCore.SquarefreeHomogeneousForm.LocalCertificateExistence
+end ArithmeticCore.Gadget.LocalCertificateExistence

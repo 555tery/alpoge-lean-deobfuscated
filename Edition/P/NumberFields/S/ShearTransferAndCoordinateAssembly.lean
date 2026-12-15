@@ -24,9 +24,9 @@ variable {A : LocalExpansionData} {n : ℕ} {ι : Type} [Fintype ι] [DecidableE
 omit [DecidableEq ι] in
 private theorem base_slots_separated_by_points (hR : LayeredChainIndexLaws K dep τ) :
     SeparatedByPoints (fun β : SignedDigitExpansion dep => base_proof K dep τ (β, false)) fun β => (Sum.inr (β, true) : LayeredIndex K dep) := by
-  refine ⟨fun β β' h => congrArg Prod.fst (hR.three_injective h), fun β β' => ?_⟩
+  refine ⟨fun β β' h => congrArg Prod.fst (hR.injective8 h), fun β β' => ?_⟩
   change chainIndex K dep β (scaledCeiling K τ (G.SignedDigitExpansion.slot β)) ≠ _
-  exact hR.chainIndexNeTrue β β' _
+  exact hR.hChainNeInr β β' _
 
 omit [DecidableEq ι] in
 private theorem weight_rows_eq_of_slot_eq (hR : LayeredChainIndexLaws K dep τ) (ω : ι → ℝ≥0) (β : SignedDigitExpansion dep)
@@ -34,14 +34,14 @@ private theorem weight_rows_eq_of_slot_eq (hR : LayeredChainIndexLaws K dep τ) 
     (fun j => (initialWeight2 K dep τ + extendedEndpointWeight K dep τ ω) (base_proof K dep τ (β, false), j)) =
       fun j => (initialWeight2 K dep τ + extendedEndpointWeight K dep τ ω) (Sum.inr (β, true), j) := by
   funext j
-  have h₁ : extendedEndpointWeight K dep τ ω (base_proof K dep τ (β, false), j) = 0 := (hR.extendSpec ω).1 (β, false) j
+  have h₁ : extendedEndpointWeight K dep τ ω (base_proof K dep τ (β, false), j) = 0 := (hR.weightSpec3 ω).1 (β, false) j
   change initialWeight2 K dep τ (base_proof K dep τ (β, false), j) + extendedEndpointWeight K dep τ ω (base_proof K dep τ (β, false), j) =
     0 + exceptionRateNNReal K dep τ ω ((β, true), j)
-  rw [h₁, hR.prodABaseFalse β j]
+  rw [h₁, hR.hTauSlot β j]
   simp [exceptionRateNNReal, h]
 
 theorem tower_point_shear_reduction : shearDisplacementBoundReduction := by
-  intro initialInput firstConsequence hStageInput hStageReduction secondConsequence A n ι _ _ K dep τ hK hS R q m hg ω z g hz hoff
+  intro initialInput firstConsequence hStageInput slopeControlStep secondConsequence A n ι _ _ K dep τ hK hS R q m hg ω z g hz hoff
   have hR := initialInput K dep τ hK hS
   have L := firstConsequence K hK R.Z (K.importedIteratedJumpAckermannBound (LayeredIndex K dep))
   have hAction4 := (hStageInput K).1 (LayeredIndex K dep)
@@ -75,7 +75,7 @@ theorem tower_point_shear_reduction : shearDisplacementBoundReduction := by
     · refine Or.inl ?_
       simp [hz _ h, ValueContext.val]
   have hTenPiBound : K.S.StructuralData R.Z ((10 : ℕ) * K.π) :=
-    ((hStageReduction K hK).2 R.Z (budget K dep) R.hCoordFamily hR.card.1).1 (fun α => (hR.size α).2) 10 (by norm_num)
+    ((slopeControlStep K hK).2 R.Z (budget K dep) R.hCoordFamily hR.card.1).1 (fun α => (hR.size α).2) 10 (by norm_num)
   have hd := secondConsequence K hK R.Z _ _ _ _ _ _ _ 99 100 _ _ hTenPiBound hTranslatedNetwork hBaseNetwork (by norm_num) (by norm_num) hSixLeQPow
   have one_le := hK.one_le_invLogPow (i := 60) (by norm_num)
   have hActionDistLe : dist (g • (R.y₀ ⊞₂ R.Θ ω)) (R.y₀ ⊞₂ R.Θ ω) ≤ 7 * K.invLogPow 60 := by
@@ -134,7 +134,7 @@ private theorem tagged_scale_log_bounds (hN : K.Admissible6) (hS : RectangleRepr
   rw [hcast]
   have hlo := hg.lo
   have hhi := hg.hi
-  have hzSpec4 := hN.xs2.1
+  have hFirstBound19 := hN.xs2.1
   have hp : (100 : ℝ) ≤ (K.Q : ℝ) ^ 13 := by
     simpa using hN.hundred_mul_pow_le_pow (i := 0) (j := 13) (by norm_num)
   have hpL : (K.Q : ℝ) ^ 13 * K.L = K.J := hN.Q_pow_thirteen_mul_L
@@ -170,8 +170,8 @@ private theorem tagged_scale_log_bounds (hN : K.Admissible6) (hS : RectangleRepr
 omit [DecidableEq ι] in
 private theorem base_slots_separated_by_points2 (hR : LayeredChainIndexLaws K dep τ) :
     SeparatedByPoints (fun β : SignedDigitExpansion dep => base_proof K dep τ (β, false)) fun β => (Sum.inr (β, true) : LayeredIndex K dep) := by
-  refine ⟨fun β β' h => (Prod.mk.inj (hR.three_injective h)).1, fun β β' h => ?_⟩
-  exact Bool.false_ne_true (Prod.mk.inj (hR.three_injective
+  refine ⟨fun β β' h => (Prod.mk.inj (hR.injective8 h)).1, fun β β' h => ?_⟩
+  exact Bool.false_ne_true (Prod.mk.inj (hR.injective8
     (show base_proof K dep τ (β, false) = base_proof K dep τ (β', true) from h))).2
 
 private theorem abs_coeff_mul_exp_le_exp_budget (hN : K.Admissible6) (hR : LayeredChainIndexLaws K dep τ) {R : ReductionData4 K dep τ}
@@ -184,11 +184,11 @@ private theorem abs_coeff_mul_exp_le_exp_budget (hN : K.Admissible6) (hR : Layer
     hR.budgetChainIndex β _ (hR.mem_ker_of_span _).2.1
   rw [hX, hW]
   have hq : (0 : ℝ) < ((q : ℕ) : ℝ) := Nat.cast_pos.2 q.2.pos
-  have hzSpec4 := hN.xs2.1
+  have hFirstBound19 := hN.xs2.1
   have hzs := hN.xs2.2.2.2.1
   have hhi := hg.hi
   have hr0 : (0 : ℝ) ≤ (scaledCeiling K τ (G.SignedDigitExpansion.slot β) : ℕ) := Nat.cast_nonneg _
-  have hPowBound8 : ((q : ℕ) : ℝ) ^ (m * scaledCeiling K τ (G.SignedDigitExpansion.slot β)) ≤
+  have hQPowLe : ((q : ℕ) : ℝ) ^ (m * scaledCeiling K τ (G.SignedDigitExpansion.slot β)) ≤
       Real.exp ((scaledCeiling K τ (G.SignedDigitExpansion.slot β) : ℕ) * K.L) := by
     rw [← Real.exp_log (pow_pos hq _), Real.log_pow, Real.exp_le_exp]
     push_cast
@@ -204,7 +204,7 @@ private theorem abs_coeff_mul_exp_le_exp_budget (hN : K.Admissible6) (hR : Layer
       ≤ Real.exp K.hXAux * (Real.exp ((scaledCeiling K τ (G.SignedDigitExpansion.slot β) : ℕ) * K.L) *
           Real.exp (K.J / (K.Q : ℝ) ^ 12)) * Real.exp (K.hXAux + 2 * K.x * K.r + K.hXAux) :=
         mul_le_mul_of_nonneg_right (hz'.trans (mul_le_mul h2
-          (mul_le_mul_of_nonneg_right hPowBound8 (Real.exp_pos _).le) (by positivity)
+          (mul_le_mul_of_nonneg_right hQPowLe (Real.exp_pos _).le) (by positivity)
           (Real.exp_pos _).le)) (Real.exp_pos _).le
     _ = Real.exp (K.hXAux + (scaledCeiling K τ (G.SignedDigitExpansion.slot β) : ℕ) * K.L + K.J / (K.Q : ℝ) ^ 12 +
           (K.hXAux + 2 * K.x * K.r + K.hXAux)) := by
@@ -218,35 +218,35 @@ private theorem adapted_rename_one_front_slot_zero (hN : K.Admissible6) (Z : Lay
     funext x ω
     simp [map_mem2, zShear, addEmptyColumnMultiples]
   rw [e1, e2]
-  simp [IsAdapted, AuxiliaryTheory.PrimeCoordinates.prob, hN.hProb2.1.le]
+  simp [IsAdapted, AuxiliaryTheory.PrimeCoordinates.prob, hN.piBound2.1.le]
 
-private theorem adapted_transfer_to_paired_shear (hSSpec : ShearOperatorLaws K dep τ) {R : ReductionData4 K dep τ} {g : finiteRenamingGroup}
+private theorem adapted_transfer_to_paired_shear (hCompat44 : ShearOperatorLaws K dep τ) {R : ReductionData4 K dep τ} {g : finiteRenamingGroup}
     {z : ι → K.C → ℤ} {p : ℝ} (h : IsAdapted (renameFamily2 g R.Z) (map_mem2 (zShear K dep τ z) R.Z) p) :
     IsAdapted (renameFamily2 g R.F) (map_mem2 (pairedCoordinateShear K dep z) R.F) p := by
-  have hMapEq12 := ArithmeticCore.E.witt_coordinate_laws.2.2.2.2.1 _ _ _ h
+  have hProdMapEstimate := ArithmeticCore.E.witt_coordinate_laws.2.2.2.2.1 _ _ _ h
     (fun (α : IsPlaneNorm dep × K.C) v => v (Prod.map (base_proof K dep τ) id α))
   have e : map_mem2 (pairedCoordinateShear K dep z) R.F =
       fun α ω => map_mem2 (zShear K dep τ z) R.Z (Prod.map (base_proof K dep τ) id α) ω := by
     funext α ω
-    exact (congrFun (hSSpec.frontSlotComp z fun x => R.Z x ω) α).symm
+    exact (congrFun (hCompat44.mapComm2 z fun x => R.Z x ω) α).symm
   rw [e]
-  exact hMapEq12
+  exact hProdMapEstimate
 
 theorem exponent_and_renaming_reduction : exponentBoundsReduction := by
-  intro hRF hSAux5 hCardLeM A n ι _ _ K dep τ hN hS R q m hg
-  have hR := hRF K dep τ hN hS
-  have hSSpec := hSAux5 K dep τ hN hS
+  intro hScalingInput hBoundInput hAuxInput A n ι _ _ K dep τ hN hS R q m hg
+  have hR := hScalingInput K dep τ hN hS
+  have hCompat44 := hBoundInput K dep τ hN hS
   refine ⟨fun l => tagged_scale_log_bounds hN hS hR hg l, ?_⟩
   have hex : ∀ z : ι → K.C → ℤ, ∃ g : finiteRenamingGroup, HasScaledCoefficientBound K q (fun l => m * scaledCeiling K τ l) 2 z →
       IsAdapted (renameFamily2 g R.Z) (map_mem2 (zShear K dep τ z) R.Z) K.π := by
     intro z
     by_cases hz : HasScaledCoefficientBound K q (fun l => m * scaledCeiling K τ l) 2 z
-    · obtain ⟨g, hg'⟩ := ((hCardLeM K hN).2 R.Z (budget K dep) R.hCoordFamily hR.card.1).2.2
+    · obtain ⟨g, hg'⟩ := ((hAuxInput K hN).2 R.Z (budget K dep) R.hCoordFamily hR.card.1).2.2
         (fun β : SignedDigitExpansion dep => base_proof K dep τ (β, false)) (fun β => Sum.inr (β, true))
         (fun β => z (G.SignedDigitExpansion.slot β)) (base_slots_separated_by_points2 hR) (abs_coeff_mul_exp_le_exp_budget hN hR hg hz)
       refine ⟨g, fun _ => ?_⟩
       unfold IsAdapted at hg' ⊢
-      exact hg'.trans (by linarith [hN.hProb2.1])
+      exact hg'.trans (by linarith [hN.piBound2.1])
     · exact ⟨1, fun h => absurd h hz⟩
   classical
   refine ⟨fun z => if z = 0 then 1 else Classical.choose (hex z), by simp, fun z hz => ?_⟩
@@ -256,7 +256,7 @@ theorem exponent_and_renaming_reduction : exponentBoundsReduction := by
     · subst h0
       exact adapted_rename_one_front_slot_zero hN R.Z
     · exact Classical.choose_spec (hex z) hz
-  exact ⟨key, adapted_transfer_to_paired_shear hSSpec key⟩
+  exact ⟨key, adapted_transfer_to_paired_shear hCompat44 key⟩
 
 end ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
 
@@ -306,43 +306,43 @@ open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
 theorem expansion_weighted_stage_reduction : weightedDegreeLowerBoundReduction := by
-  intro hBaseTransfer initialInput hInitialConsequence bounded_filtration_laws _ hStageReduction secondConsequence A n ι _ _ K dep τ a hK hS N s t y
+  intro hBaseTransfer initialInput hInitialConsequence hFiltrationLaws _ slopeControlStep secondConsequence A n ι _ _ K dep τ a hK hS N s t y
     hN hst hrp
-  have hAux5 := a.auxiliary_structure_of_components N s t y hN hst hrp
-  have hmid : K.TowerSandwichBounds y := (bounded_filtration_laws K hK).mid (K.Q ^ 10) y hrp.1 le_rfl
-  have hRep3 := (hBaseTransfer K.S a.F).rep _ _ y _ _ _ hrp.2
-  have hNearFixed2 : K.S.HasModApproxInvariantApprox a.F y (N * K.invLogPow 50) (10 * K.π) ((K.Q : ℝ) ^ 10 * K.μ) := by
-    push_cast at hRep3
-    exact hRep3
+  have hAStep := a.auxiliary_structure_of_components N s t y hN hst hrp
+  have hmid : K.TowerSandwichBounds y := (hFiltrationLaws K hK).mid (K.Q ^ 10) y hrp.1 le_rfl
+  have hRep := (hBaseTransfer K.S a.F).rep _ _ y _ _ _ hrp.2
+  have hScaledRep : K.S.HasModApproxInvariantApprox a.F y (N * K.invLogPow 50) (10 * K.π) ((K.Q : ℝ) ^ 10 * K.μ) := by
+    push_cast at hRep
+    exact hRep
   have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hN
   have hIndexJ := hK.j_pos
   have hLamLowerBound := hK.eventually_one_le_lam
-  have hEntry2 := hK.errorBound_pos 10
-  have hInvPowForty := hK.errorBound_pos 40
-  have hErr50 := hK.errorBound_pos 50
-  have he0 : 0 ≤ (N : ℝ) * K.invLogPow 50 := mul_nonneg (Nat.cast_nonneg N) hErr50.le
-  have htop := a.top y (N * K.invLogPow 50) hmid he0 hNearFixed2
+  have hErr10Pos := hK.errorBound_pos 10
+  have hErr40Pos := hK.errorBound_pos 40
+  have hErr50Pos := hK.errorBound_pos 50
+  have he0 : 0 ≤ (N : ℝ) * K.invLogPow 50 := mul_nonneg (Nat.cast_nonneg N) hErr50Pos.le
+  have htop := a.top y (N * K.invLogPow 50) hmid he0 hScaledRep
   unfold LocalExpansionData.localFiltrationValue at htop
-  have hFrameCond := ((hStageReduction K hK).2 a.F a.finiteBlockFiltration a.hCoordFamily (initialInput K dep τ hK hS).card.2.2).1
+  have hStageBound := ((slopeControlStep K hK).2 a.F a.finiteBlockFiltration a.hCoordFamily (initialInput K dep τ hK hS).card.2.2).1
     (fun α => (a.size α).2) 10 (by norm_num)
   have hc : K.Q ^ 10 + K.Q ^ 10 ≤ K.Q ^ 59 := by
     calc K.Q ^ 10 + K.Q ^ 10 = 2 * K.Q ^ 10 := by ring
       _ ≤ 100 * K.Q ^ 10 := Nat.mul_le_mul_right _ (by norm_num)
       _ ≤ K.Q ^ 59 := hK.hundred_mul_pow_le_pow_nat (show 10 <        59 by norm_num)
-  have hGramBound6 := (secondConsequence K hK a.F _ _ _ y y _ _ 10 10 (K.Q ^ 10) (K.Q ^ 10) hFrameCond hrp hrp le_rfl le_rfl
+  have hGramBound6 := (secondConsequence K hK a.F _ _ _ y y _ _ 10 10 (K.Q ^ 10) (K.Q ^ 10) hStageBound hrp hrp le_rfl le_rfl
     hc).2.2.1
   have hX : norm2 y.center2 ≤ N * (9 / 10 * K.Q * K.lam) + N * K.invLogPow 50 := by
     have hw := ((hInitialConsequence K dep τ hK hS).digitWeightEstimate N s t hst).1
     have := (abs_le.1 hGramBound6).2
     linarith
   have hQe : (K.Q : ℝ) * K.invLogPow 10 = K.invLogPow 9 := hK.q_mul_invLogPow_succ 9
-  have hGrowth7 : (K.Q : ℝ) ^ 11 * K.invLogPow 50 = K.invLogPow 39 := hK.Q_pow_mul_invLogPow (by norm_num)
-  have hEtaBound : K.invLogPow 50 ≤ K.lam := by
+  have hPowMulEq : (K.Q : ℝ) ^ 11 * K.invLogPow 50 = K.invLogPow 39 := hK.Q_pow_mul_invLogPow (by norm_num)
+  have hInvLogLeLam : K.invLogPow 50 ≤ K.lam := by
     have := hK.errorBound_antitone (show 0 ≤ 50 by norm_num)
     rwa [ValueContext.Admissible6.invLogPow_zero] at this
-  have hQPowBound2 := hK.hundred_mul_invLogPow_le (show 9 < 10 by norm_num)
-  have hErrLt := hK.hundred_mul_invLogPow_le (show 9 < 39 by norm_num)
-  have hForty2 := hK.hundred_mul_invLogPow_le (show 9 < 40 by norm_num)
+  have hHundred10 := hK.hundred_mul_invLogPow_le (show 9 < 10 by norm_num)
+  have hHundred39 := hK.hundred_mul_invLogPow_le (show 9 < 39 by norm_num)
+  have hHundred40 := hK.hundred_mul_invLogPow_le (show 9 < 40 by norm_num)
   have hP0 : 0 ≤ (N : ℝ) * K.J * K.lam :=
     mul_nonneg (mul_nonneg (Nat.cast_nonneg N) hIndexJ.le) (zero_le_one.trans hLamLowerBound)
   have hP1 : K.J ≤ (N : ℝ) * K.J * K.lam := by
@@ -352,24 +352,24 @@ theorem expansion_weighted_stage_reduction : weightedDegreeLowerBoundReduction :
       _ = (N : ℝ) * K.J * K.lam := by ring
   have a1 : K.invLogPow 10 * K.J * norm2 y.center2 ≤
       K.invLogPow 10 * K.J * (N * (9 / 10 * K.Q * K.lam) + N * K.invLogPow 50) :=
-    mul_le_mul_of_nonneg_left hX (mul_nonneg hEntry2.le hIndexJ.le)
+    mul_le_mul_of_nonneg_left hX (mul_nonneg hErr10Pos.le hIndexJ.le)
   have a2 : K.invLogPow 10 * K.J * (N * K.invLogPow 50) ≤ K.invLogPow 10 * ((N : ℝ) * K.J * K.lam) :=
     calc K.invLogPow 10 * K.J * (N * K.invLogPow 50) = (K.invLogPow 10 * K.J * N) * K.invLogPow 50 := by ring
       _ ≤ (K.invLogPow 10 * K.J * N) * K.lam :=
-        mul_le_mul_of_nonneg_left hEtaBound (mul_nonneg (mul_nonneg hEntry2.le hIndexJ.le) (Nat.cast_nonneg N))
+        mul_le_mul_of_nonneg_left hInvLogLeLam (mul_nonneg (mul_nonneg hErr10Pos.le hIndexJ.le) (Nat.cast_nonneg N))
       _ = K.invLogPow 10 * ((N : ℝ) * K.J * K.lam) := by ring
   have a3 : K.invLogPow 10 * K.J * (N * (9 / 10 * K.Q * K.lam)) =
       9 / 10 * K.invLogPow 9 * ((N : ℝ) * K.J * K.lam) := by
     rw [← hQe]; ring
-  have hMulLeftLe : (K.Q : ℝ) ^ 11 * K.lam * K.J * (N * K.invLogPow 50) =
+  have hProdEq : (K.Q : ℝ) ^ 11 * K.lam * K.J * (N * K.invLogPow 50) =
       K.invLogPow 39 * ((N : ℝ) * K.J * K.lam) := by
-    rw [← hGrowth7]; ring
-  have hMulRightLe : K.invLogPow 40 * K.J ≤ K.invLogPow 40 * ((N : ℝ) * K.J * K.lam) :=
-    mul_le_mul_of_nonneg_left hP1 hInvPowForty.le
-  have hPowLeIterate := mul_le_mul_of_nonneg_right hQPowBound2 hP0
-  have hLeftMulLe := mul_le_mul_of_nonneg_right hErrLt hP0
-  have hRightMulLe := mul_le_mul_of_nonneg_right hForty2 hP0
-  have hCw := mul_nonneg (hK.errorBound_pos 9).le hP0
+    rw [← hPowMulEq]; ring
+  have hMulLe40 : K.invLogPow 40 * K.J ≤ K.invLogPow 40 * ((N : ℝ) * K.J * K.lam) :=
+    mul_le_mul_of_nonneg_left hP1 hErr40Pos.le
+  have hMul10Le := mul_le_mul_of_nonneg_right hHundred10 hP0
+  have hMul39Le := mul_le_mul_of_nonneg_right hHundred39 hP0
+  have hMul40Le := mul_le_mul_of_nonneg_right hHundred40 hP0
+  have hMul9Nonneg := mul_nonneg (hK.errorBound_pos 9).le hP0
   linarith
 
 end ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
@@ -387,30 +387,30 @@ open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone N
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
 theorem coordinate_bound_assembly : stepValueLowerBoundReduction := by
-  intro to_frame_control hCoordBounds hShiftedRoot A n ι _ _ K dep τ a hK _ w x b hx hGramBound6 hD
+  intro shift_compat hCoordBounds hShiftedRoot A n ι _ _ K dep τ a hK _ w x b hx hGramBound6 hD
   have hCoordK := hCoordBounds K hK
   have hRootK := hShiftedRoot K hK a.F (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep))
-  have SL := to_frame_control K.S a.F
-  obtain ⟨hMain3, hL2, hLower2, hKeyTerm⟩ := hK.ceil_invLogPow_bounds
+  have SL := shift_compat K.S a.F
+  obtain ⟨hLCondition, hL2, hLPos2, hLBound2⟩ := hK.ceil_invLogPow_bounds
   set L : ℕ := ⌈K.invLogPow 4⌉₊
   have hx1 : K.HasScaledBounds 1 x := hx.1
   obtain ⟨hfin, hxProp, hxRest⟩ := hx1
   obtain ⟨⟨hrf, hrAux, hrSpec⟩, hrn, -, c, hc1, hcBound, hEstimate⟩ :=
-    K.S.additionLawsExistIff.twist.parameter_bounds a.q a.Λ x (1 * K.ρ) L ⌊b⌋ a.volume3 hfin hxProp hLower2
+    K.S.additionLawsExistIff.twist.parameter_bounds a.q a.Λ x (1 * K.ρ) L ⌊b⌋ a.volume3 hfin hxProp hLPos2
   set r := EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses ((⌊b⌋ : ℤ) : ℝ) (L : ℝ≥0) x
-  have hR5 : K.HasScaledBounds 2 r := by
+  have hRAtTwo : K.HasScaledBounds 2 r := by
     unfold ValueContext.HasScaledBounds
     refine ⟨hrf, hrAux.mono (by omega), ?_⟩
     have h0 := hK.D_pos2
     push_cast at hxRest ⊢
     linarith
-  have hTwoQ : 2 ≤ K.Q ^ 10 :=
+  have hTwoLeQPowTen : 2 ≤ K.Q ^ 10 :=
     le_trans (by norm_num) (hK.Q_lower_bound.trans (Nat.le_self_pow (by norm_num) _))
-  have hrMid : K.TowerSandwichBounds r := hCoordK.mid 2 r hR5 hTwoQ
-  have hFrame := hRootK.to_frame_control w x (K.invLogPow 60) 100 1 hx
+  have hrMid : K.TowerSandwichBounds r := hCoordK.mid 2 r hRAtTwo hTwoLeQPowTen
+  have hFrame := hRootK.shift_compat w x (K.invLogPow 60) 100 1 hx
   have hComp := SL.comp x (K.invLogPow 60) ((100 : ℕ) * K.π) ((1 : ℕ) * K.μ)
     (UnitIntervalModel.foldBelow ((⌊b⌋ : ℤ) : ℝ) (L : ℝ≥0)) (UnitIntervalModel.admissible_fold _ _) (UnitIntervalModel.lipschitz_fold _ _) hFrame
-  have hπ := hK.hProb2.1
+  have hπ := hK.piBound2.1
   have hμ := hK.mu_nonneg
   have hKTen := hK.one_le_lam_pow 10
   have hSTen : K.S.HasModApproxInvariantApprox a.F r (K.invLogPow 60) (10 * K.π) ((K.Q : ℝ) ^ 10 * K.μ) :=
@@ -418,25 +418,25 @@ theorem coordinate_bound_assembly : stepValueLowerBoundReduction := by
   have htop := a.top r (K.invLogPow 60) hrMid (hK.errorBound_pos 60).le hSTen
   have hIndexJ := hK.j_pos
   have hLamLowerBound := hK.eventually_one_le_lam
-  have hLamJ : 0 ≤ K.lam * K.J := by positivity
-  have hScaleEstimate2 : (K.Q : ℝ) * K.invLogPow 10 = K.invLogPow 9 := hK.q_mul_invLogPow_succ 9
-  have hScaleEleven : (K.Q : ℝ) ^ 11 * K.invLogPow 60 = K.invLogPow 49 := hK.Q_pow_mul_invLogPow (a := 11) (i := 49) (j := 60) rfl
-  have hProduct4 : K.invLogPow 4 * K.invLogPow 4 = K.invLogPow 8 * K.lam := ValueContext.Admissible6.invLogPow_mul_invLogPow (K := K) 4 4
-  have prod_le_pow_forty := hK.hundred_mul_invLogPow_le (i := 9) (j := 40) (by norm_num)
-  have hK949 := hK.hundred_mul_invLogPow_le (i := 9) (j := 49) (by norm_num)
-  have hProductEstimate4 := hK.hundred_mul_invLogPow_le (i := 8) (j := 9) (by norm_num)
-  have hSucc := hK.errorBound_pos 4
-  have hTenPow := hK.errorBound_pos 10
-  have hErrorFortyPos := hK.errorBound_pos 40
+  have hLamJNonneg : 0 ≤ K.lam * K.J := by positivity
+  have hQMulInvLogTen : (K.Q : ℝ) * K.invLogPow 10 = K.invLogPow 9 := hK.q_mul_invLogPow_succ 9
+  have hQPowMulInvLog : (K.Q : ℝ) ^ 11 * K.invLogPow 60 = K.invLogPow 49 := hK.Q_pow_mul_invLogPow (a := 11) (i := 49) (j := 60) rfl
+  have hInvLogFourSq : K.invLogPow 4 * K.invLogPow 4 = K.invLogPow 8 * K.lam := ValueContext.Admissible6.invLogPow_mul_invLogPow (K := K) 4 4
+  have hInvLogFortyLeNine := hK.hundred_mul_invLogPow_le (i := 9) (j := 40) (by norm_num)
+  have hInvLogFortyNineLeNine := hK.hundred_mul_invLogPow_le (i := 9) (j := 49) (by norm_num)
+  have hInvLogNineLeEight := hK.hundred_mul_invLogPow_le (i := 8) (j := 9) (by norm_num)
+  have hInvLogFourPos := hK.errorBound_pos 4
+  have hInvLogTenPos := hK.errorBound_pos 10
+  have hInvLogFortyPos := hK.errorBound_pos 40
   have t1 : K.invLogPow 10 * K.J * norm2 r.center2 ≤ K.invLogPow 9 * (K.lam * K.J) := by
     calc K.invLogPow 10 * K.J * norm2 r.center2 ≤ K.invLogPow 10 * K.J * (K.Q * K.lam) :=
           mul_le_mul_of_nonneg_left (hrn.trans hGramBound6) (by positivity)
       _ = (K.Q * K.invLogPow 10) * (K.lam * K.J) := by ring
-      _ = K.invLogPow 9 * (K.lam * K.J) := by rw [hScaleEstimate2]
+      _ = K.invLogPow 9 * (K.lam * K.J) := by rw [hQMulInvLogTen]
   have t2 : (K.Q : ℝ) ^ 11 * K.lam * K.J * K.invLogPow 60 = K.invLogPow 49 * (K.lam * K.J) := by
-    rw [← hScaleEleven]; ring
-  have hEstimate13 : K.invLogPow 40 * K.J ≤ K.invLogPow 40 * (K.lam * K.J) := by
-    have := mul_le_mul_of_nonneg_left hLamLowerBound (mul_nonneg hErrorFortyPos.le hIndexJ.le)
+    rw [← hQPowMulInvLog]; ring
+  have hInvLogFortyJLe : K.invLogPow 40 * K.J ≤ K.invLogPow 40 * (K.lam * K.J) := by
+    have := mul_le_mul_of_nonneg_left hLamLowerBound (mul_nonneg hInvLogFortyPos.le hIndexJ.le)
     nlinarith
   have hInvLogSum : K.invLogPow 49 * (K.lam * K.J) + K.invLogPow 40 * (K.lam * K.J) ≤ K.invLogPow 9 * (K.lam * K.J) := by
     nlinarith
@@ -450,13 +450,13 @@ theorem coordinate_bound_assembly : stepValueLowerBoundReduction := by
   · have h1 : (c : ℝ) ≤ (⌊b⌋ : ℝ) + (L : ℝ) := by exact_mod_cast hcBound
     linarith [Int.floor_le b]
   · by_contra! hlt
-    have hLPos : (0 : ℝ) < L := by exact_mod_cast hLower2
+    have hLPos : (0 : ℝ) < L := by exact_mod_cast hLPos2
     have h1 : (L : ℝ) * A.constrainedValue a.q a.Λ (x.step c) < (L : ℝ) * (-(K.invLogPow 4 * K.J)) :=
       mul_lt_mul_of_pos_left hlt hLPos
     have h2 : (L : ℝ) * (-(K.invLogPow 4 * K.J)) ≤ K.invLogPow 4 * (-(K.invLogPow 4 * K.J)) :=
-      mul_le_mul_of_nonpos_right hMain3 (by nlinarith)
+      mul_le_mul_of_nonpos_right hLCondition (by nlinarith)
     have h3 : K.invLogPow 4 * (-(K.invLogPow 4 * K.J)) = -(K.invLogPow 8 * (K.lam * K.J)) := by
-      rw [show K.invLogPow 4 * (-(K.invLogPow 4 * K.J)) = -((K.invLogPow 4 * K.invLogPow 4) * K.J) by ring, hProduct4]; ring
+      rw [show K.invLogPow 4 * (-(K.invLogPow 4 * K.J)) = -((K.invLogPow 4 * K.invLogPow 4) * K.J) by ring, hInvLogFourSq]; ring
     linarith
 
 end ArithmeticCore.NumberFields.SlopeEstimates.Bounded2

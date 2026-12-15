@@ -48,7 +48,8 @@ theorem weighted_val_copy_color_le (h0 : T ≠ 0) (y : V → P) (wt : ∀ v, X v
     (hc : ∀ x, T x ≠ 0 → ∀ u ∈ S, ∀ v ∈ S, c u (x u) = c v (x v)) (q : V) :
     (ofFlat F y).weightedValue (copyColorToTag S q c T) (fun v a => wt v a.1) ≤ (ofFlat F y).weightedValue T wt +
       ((F.g fun v : (insert q S : Finset V) => y v) - F.g fun v : S => y v) * Real.log (Fintype.card M) := by
-  refine WeightedValuationBounds.weighted_val_le_of_slice_bounds _ ((restricts_copy_common_label hS hc q).ne_zero_of_ne_zero h0) _ fun n τ hτ => ?_
+  refine WeightedValuationBounds.weighted_val_le_of_slice_bounds _ ((restricts_copy_common_label hS hc
+      q).ne_zero_of_ne_zero h0) _ fun n τ hτ => ?_
   set b : V → ℝ := fun v => ∑ a : X v × M, wt v a.1 * τ v a
   have hres : RatRestricts (coordinateSubmodule (fun _ a => a) (copyColorToTag S q c T) n τ)
       (copyColorToTag S q (fun v a i => c v (a i)) (cut2 T wt n b)) := by

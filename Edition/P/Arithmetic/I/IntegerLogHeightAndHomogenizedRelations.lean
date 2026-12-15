@@ -217,25 +217,25 @@ end BoundLemmas
 
 section Values
 
-theorem scaled_unit_cancel_identity (q a b E : ℕ) (hq : (q : ℚ) ≠ 0) (num2 : ℤ) :
-    (((1 : ℤ) : ℚ) / (q : ℚ) ^ a) ^ E * (num2 : ℚ) -
-      (num2 : ℚ) / (q : ℚ) ^ b * ((((q : ℤ) ^ b : ℤ) : ℚ) / (q : ℚ) ^ (a * E)) = 0 := by
+theorem scaled_unit_cancel_identity (q a b E : ℕ) (hq : (q : ℚ) ≠ 0) (intCoeff3 : ℤ) :
+    (((1 : ℤ) : ℚ) / (q : ℚ) ^ a) ^ E * (intCoeff3 : ℚ) -
+      (intCoeff3 : ℚ) / (q : ℚ) ^ b * ((((q : ℤ) ^ b : ℤ) : ℚ) / (q : ℚ) ^ (a * E)) = 0 := by
   have hb : (q : ℚ) ^ b ≠ 0 := pow_ne_zero _ hq
-  rw [Int.cast_one, Int.cast_pow, Int.cast_natCast, div_mul_div_comm, mul_comm (num2 : ℚ) ((q : ℚ) ^ b),
+  rw [Int.cast_one, Int.cast_pow, Int.cast_natCast, div_mul_div_comm, mul_comm (intCoeff3 : ℚ) ((q : ℚ) ^ b),
     mul_div_mul_left _ _ hb, div_pow, one_pow, ← pow_mul]
   ring
 
-theorem div_mod_scaled_identity (q a b : ℕ) (hq : (q : ℚ) ≠ 0) (num2 : ℤ) (hu : num2 ≠ 0) :
-    ((((q : ℤ) ^ a * (q : ℤ) ^ (b + 1)) % num2 : ℤ) : ℚ) / (q : ℚ) ^ (b + 1) * (((1 : ℤ) : ℚ) / (q : ℚ) ^ a) +
-      (((((q : ℤ) ^ a * (q : ℤ) ^ (b + 1)) - ((q : ℤ) ^ a * (q : ℤ) ^ (b + 1)) % num2) / num2 : ℤ) : ℚ) /
-        (q : ℚ) ^ (a + 1) * ((num2 : ℚ) / (q : ℚ) ^ b) - 1 = 0 := by
+theorem div_mod_scaled_identity (q a b : ℕ) (hq : (q : ℚ) ≠ 0) (intCoeff3 : ℤ) (hu : intCoeff3 ≠ 0) :
+    ((((q : ℤ) ^ a * (q : ℤ) ^ (b + 1)) % intCoeff3 : ℤ) : ℚ) / (q : ℚ) ^ (b + 1) * (((1 : ℤ) : ℚ) / (q : ℚ) ^ a) +
+      (((((q : ℤ) ^ a * (q : ℤ) ^ (b + 1)) - ((q : ℤ) ^ a * (q : ℤ) ^ (b + 1)) % intCoeff3) / intCoeff3 : ℤ) : ℚ) /
+        (q : ℚ) ^ (a + 1) * ((intCoeff3 : ℚ) / (q : ℚ) ^ b) - 1 = 0 := by
   generalize hA : (q : ℤ) ^ a * (q : ℤ) ^ (b + 1) = A
   have hAEqQPowMul : (A : ℚ) = (q : ℚ) ^ a * (q : ℚ) ^ (b + 1) := by
     rw [← hA]
     push_cast
     ring
   rw [Int.emod_def, sub_sub_cancel, Int.mul_ediv_cancel_left _ hu]
-  generalize A / num2 = B
+  generalize A / intCoeff3 = B
   push_cast
   rw [hAEqQPowMul]
   field_simp
@@ -246,13 +246,13 @@ end Values
 section Main
 variable {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ]
 
-theorem relationPolys_polynomial_bound {n s k heightScale Q' : ℕ} {J : ℝ} {z : ι → ℤ} {ρ : κ → MvPolynomial ι ℤ}
+theorem relationPolys_polynomial_bound {n s k count6 Q' : ℕ} {J : ℝ} {z : ι → ℤ} {ρ : κ → MvPolynomial ι ℤ}
     {u : ℕ → φ → MvPolynomial ι ℤ} {g : ℕ → φ → ℕ} {τ : ι → ℝ} {γ : ℕ → ℝ}
-    (hk : 1 ≤ k) (hnk : n ≤ k) (hQJLe : (Q' : ℝ) ≤ J) (hQ : Q' ≤ heightScale)
-    (hC : ConstantTuple2.arithmeticHypotheses s k heightScale J z ρ u g τ γ) (i : RelationIndex κ φ s) :
+    (hk : 1 ≤ k) (hnk : n ≤ k) (hQLeJ2 : (Q' : ℝ) ≤ J) (hQ : Q' ≤ count6)
+    (hC : ConstantTuple2.arithmeticHypotheses s k count6 J z ρ u g τ γ) (i : RelationIndex κ φ s) :
     SmallHeight (hSecondCoord k) Q' (weightDenominator k * J) (relationPolys n k τ ρ u i) := by
   have hQNonneg : (0 : ℝ) ≤ Q' := Nat.cast_nonneg _
-  have hJNonneg : 0 ≤ J := hQNonneg.trans hQJLe
+  have hJNonneg : 0 ≤ J := hQNonneg.trans hQLeJ2
   have hLogTwoLeOne : Real.log 2 ≤ 1 := by
     have := Real.log_two_lt_d9
     linarith
@@ -263,15 +263,15 @@ theorem relationPolys_polynomial_bound {n s k heightScale Q' : ℕ} {J : ℝ} {z
     push_cast
     nlinarith
   have hQLogTwoLeJ : (Q' : ℝ) * Real.log 2 ≤ J := (mul_le_mul_of_nonneg_left hLogTwoLeOne hQNonneg).trans (by linarith)
-  have hErrorBound4 : ∀ l, ackermannBound2 n k τ l ≤ (n + 1) * k ^ 2 := coord_weight_le_of_le_quarter n k τ (fun l => (hC.1 l).2)
-  have hdeg := k_add_cube_le_degreeConst hk hnk
+  have hTBound : ∀ l, ackermannBound2 n k τ l ≤ (n + 1) * k ^ 2 := coord_weight_le_of_le_quarter n k τ (fun l => (hC.1 l).2)
+  have hNK := k_add_cube_le_degreeConst hk hnk
   have h2 := two_le_degreeConst hk
-  have hCoeffBound : ∀ P : MvPolynomial ι ℤ, SmallHeight k heightScale J P → ∀ a, (Q' : ℝ) * integerLogHeight (P.coeff a) ≤ J := fun P hP a =>
+  have hCoeffBound : ∀ P : MvPolynomial ι ℤ, SmallHeight k count6 J P → ∀ a, (Q' : ℝ) * integerLogHeight (P.coeff a) ≤ J := fun P hP a =>
     (mul_le_mul_of_nonneg_right (by exact_mod_cast hQ) (integerLogHeight_nonneg _)).trans (hP.2 a)
-  have hhom : ∀ P : MvPolynomial ι ℤ, SmallHeight k heightScale J P →
+  have hhom : ∀ P : MvPolynomial ι ℤ, SmallHeight k count6 J P →
       (hom (φ := φ) (s := s) (ackermannBound2 n k τ) (weightedDegree2 (ackermannBound2 n k τ) P) P).totalDegree ≤ hSecondCoord k ∧
       ∀ m, (Q' : ℝ) * integerLogHeight ((hom (φ := φ) (s := s) (ackermannBound2 n k τ) (weightedDegree2 (ackermannBound2 n k τ) P) P).coeff m) ≤ J :=
-    fun P hP => ⟨(hom_totalDegree_le _ _ _ hP.1).trans ((Nat.add_le_add_left (weightedDegree_le_mul_totalDegree _ hErrorBound4 _ hP.1) k).trans hdeg),
+    fun P hP => ⟨(hom_totalDegree_le _ _ _ hP.1).trans ((Nat.add_le_add_left (weightedDegree_le_mul_totalDegree _ hTBound _ hP.1) k).trans hNK),
       hom_coeff_logHeight_le _ _ _ hJNonneg (hCoeffBound P hP)⟩
   rcases i with i | ⟨⟨j, f⟩, a⟩
   · obtain ⟨hd, hc⟩ := hhom _ (hC.2.1 i).1
@@ -294,11 +294,11 @@ theorem relationPolys_polynomial_bound {n s k heightScale Q' : ℕ} {J : ℝ} {z
           (hQBound8 j f 2 : ExtendedIndex2 ι φ s) pairGradingTwist (hQBound8 j f 3) (hQBound8 j f 0) m) hQNonneg
         nlinarith
 
-theorem aeval_relationPolys_eq_zero {n s k heightScale : ℕ} {J : ℝ} {z : ι → ℤ} {ρ : κ → MvPolynomial ι ℤ}
+theorem aeval_relationPolys_eq_zero {n s k count6 : ℕ} {J : ℝ} {z : ι → ℤ} {ρ : κ → MvPolynomial ι ℤ}
     {u : ℕ → φ → MvPolynomial ι ℤ} {g : ℕ → φ → ℕ} {τ : ι → ℝ} {γ : ℕ → ℝ} (q : ℕ) (hq : q.Prime)
-    (hC : ConstantTuple2.arithmeticHypotheses s k heightScale J z ρ u g τ γ) (i : RelationIndex κ φ s) :
+    (hC : ConstantTuple2.arithmeticHypotheses s k count6 J z ρ u g τ γ) (i : RelationIndex κ φ s) :
     aeval (fun l => (y' n k q J z u l : ℚ) / (q : ℚ) ^ e' n k q J τ z u l) (relationPolys n k τ ρ u i) = 0 := by
-  have hqPos2 : (q : ℚ) ≠ 0 := by exact_mod_cast hq.ne_zero
+  have hqNe : (q : ℚ) ≠ 0 := by exact_mod_cast hq.ne_zero
   set x : ExtendedIndex2 ι φ s → ℚ := fun l => (y' n k q J z u l : ℚ) / (q : ℚ) ^ e' n k q J τ z u l
   have hx : ∀ i, x (Sum.inl i) = (z i : ℚ) * x pairGradingTwist ^ ackermannBound2 n k τ i := by
     intro i
@@ -314,10 +314,10 @@ theorem aeval_relationPolys_eq_zero {n s k heightScale : ℕ} {J : ℝ} {z : ι 
     · show aeval x (hom (ackermannBound2 n k τ) (weightedDegree2 (ackermannBound2 n k τ) (u j f)) (u j f) - X (hQBound8 j f 0) * X (hQBound8 j f 1)) = 0
       rw [map_sub, map_mul, aeval_X, aeval_X,
         aeval_hom_of_scaled_point _ _ _ x (fun i => (z i : ℚ)) hx (fun a ha => weight_le_weightedDegree_of_mem _ _ ha), aeval_rat_cast_eq_cast_eval]
-      exact scaled_unit_cancel_identity q (hQIndep n k q J) (evalNatLog2 q z u j f) (weightedDegree2 (ackermannBound2 n k τ) (u j f)) hqPos2 _
+      exact scaled_unit_cancel_identity q (hQIndep n k q J) (evalNatLog2 q z u j f) (weightedDegree2 (ackermannBound2 n k τ) (u j f)) hqNe _
     · show aeval x (X (hQBound8 j f 2) * X pairGradingTwist + X (hQBound8 j f 3) * X (hQBound8 j f 0) - 1) = 0
       rw [map_sub, map_add, map_mul, map_mul, aeval_X, aeval_X, aeval_X, aeval_X, map_one]
-      exact div_mod_scaled_identity q (hQIndep n k q J) (evalNatLog2 q z u j f) hqPos2 _ hu.ne'
+      exact div_mod_scaled_identity q (hQIndep n k q J) (evalNatLog2 q z u j f) hqNe _ hu.ne'
 
 theorem yPrime_at_slot_eq_eval {n k q : ℕ} {J : ℝ} {s : ℕ} (z : ι → ℤ) (u : ℕ → φ → MvPolynomial ι ℤ) {j : ℕ} (hj : j < s)
     (f : φ) : y' (s := s) n k q J z u (stageChoice s j f) = eval z (u j f) := by
@@ -327,13 +327,13 @@ theorem yPrime_at_slot_eq_eval {n k q : ℕ} {J : ℝ} {s : ℕ} (z : ι → ℤ
 end Main
 
 theorem relation_polys_bound_and_vanishing : relationPolysSpec := by
-  intro ι κ φ _ _ _ n s k _ _ _ hn hnk _ heightScale Q' J z ρ u g τ γ q hIndexJ hDenPos hC hq _
+  intro ι κ φ _ _ _ n s k _ _ _ hn hnk _ count6 Q' J z ρ u g τ γ q hIndexJ hDef hC hq _
   have hk : 1 ≤ k := by omega
   have hN : Q' ≤ (10 ^ 4 * k ^ 8 * (Q' + 1)) ^ 2 := by
     have h1 : Q' + 1 ≤ 10 ^ 4 * k ^ 8 * (Q' + 1) := Nat.le_mul_of_pos_left _ (by positivity)
     exact (Nat.le_succ _).trans (h1.trans (Nat.le_self_pow two_ne_zero _))
-  have hQJLe : (Q' : ℝ) ≤ J := le_trans (by exact_mod_cast hN) hIndexJ
-  exact ⟨fun i => ⟨relationPolys_polynomial_bound hk hnk hQJLe (by omega) hC i, aeval_relationPolys_eq_zero q hq hC i⟩,
+  have hQLeJ2 : (Q' : ℝ) ≤ J := le_trans (by exact_mod_cast hN) hIndexJ
+  exact ⟨fun i => ⟨relationPolys_polynomial_bound hk hnk hQLeJ2 (by omega) hC i, aeval_relationPolys_eq_zero q hq hC i⟩,
     fun j hj f => yPrime_at_slot_eq_eval z u hj f⟩
 
 end ArithmeticCore.E.PositivelyHomogeneous

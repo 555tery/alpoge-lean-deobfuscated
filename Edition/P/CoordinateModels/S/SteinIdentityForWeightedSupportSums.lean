@@ -26,33 +26,42 @@ variable {Ω : Type} [MeasurableSpace Ω] {ν : Measure Ω} [IsFiniteMeasure ν]
   {X : σ → Ω → ℝ} (rep : ∀ α, Φ.Rep (X α) (D.fibre_interp_indicator_eq_box_add (γ α) (E α)))
 include rep
 
-private theorem integral_coord_mul_remainder_eq_zero (j : σ) {F : ℝ → ℝ} (hF : BoundedMeasurable F) : ∫ ω, X j ω * F (∑ i, X i ω - X j ω) ∂ν = 0 := by
+private theorem integral_coord_mul_remainder_eq_zero (j : σ) {F : ℝ → ℝ} (hF : BoundedMeasurable F) : ∫ ω,
+    X j ω * F (∑ i, X i ω - X j ω) ∂ν = 0 := by
   have hIndepExceptJ := hE.reindex3 (Subtype.val_injective (p := (· ≠ j)))
   have fix := D.fixed_weighted_support_sum (fun i : {i // i ≠ j} => hγ i) hIndepExceptJ
   have hSupportAtJ := D.gram_weighted_support_eq_zero (hγ j) hE (fun i : {i // i ≠ j} => i.2) fix
-  exact D.integral_weighted_rep_mul_eq_zero (hγ j) (hE.one2 j) hIndepExceptJ.1 fix fix hSupportAtJ hSupportAtJ (rep j) (D.rep_sum_except rep j)
+  exact D.integral_weighted_rep_mul_eq_zero (hγ j) (hE.one2 j) hIndepExceptJ.1 fix fix hSupportAtJ hSupportAtJ (rep j)
+      (D.rep_sum_except rep j)
     (D.rep_sum_except rep j) (hF.measurable_coe_real.comp measurable_fst)
-    (hF.integrable_mul_comp (D.weighted_support_rep_has_all_moments (hγ j) (hE.one2 j) (rep j)).integrable2 (D.has_all_moments_sum_except hγ hE rep j).measurable_coe_real)
+    (hF.integrable_mul_comp (D.weighted_support_rep_has_all_moments (hγ j) (hE.one2 j) (rep j)).integrable2
+        (D.has_all_moments_sum_except hγ hE rep j).measurable_coe_real)
 
 private theorem integral_sq_mul_remainder (hp : 3 ≤ p) (j : σ) {F : ℝ → ℝ} (hF : BoundedMeasurable F) :
     ∫ ω, X j ω ^ 2 * F (∑ i, X i ω - X j ω) ∂ν =
       norm2 (D.fibre_interp_indicator_eq_box_add (γ j) (E j)) ^ 2 * ∫ ω, F (∑ i, X i ω - X j ω) ∂ν := by
   have others := (D.has_all_moments_sum_except hγ hE rep j).measurable_coe_real
-  exact Filtration2.Flat.integral_sq_mul_of_constant_tail_ratio (rep j) (D.rep_sum_except rep j) (fun a => D.weighted_tail_eq_val_mul_sq_norm (fun i : {i // i ≠ j} => hγ i)
+  exact Filtration2.Flat.integral_sq_mul_of_constant_tail_ratio (rep j) (D.rep_sum_except rep j) (fun a =>
+      D.weighted_tail_eq_val_mul_sq_norm (fun i : {i // i ≠ j} => hγ i)
     (hE.reindex3 (Equiv.optionSubtypeNe j).injective) a hp (hγ j)) hF.measurable_coe_real
-    (hF.integrable_mul_comp ((D.weighted_support_rep_has_all_moments (hγ j) (hE.one2 j) (rep j)).pow 2).integrable2 others) (hF.integrable2 others)
+    (hF.integrable_mul_comp ((D.weighted_support_rep_has_all_moments (hγ j) (hE.one2 j)
+        (rep j)).pow 2).integrable2 others) (hF.integrable2 others)
 
 private theorem stein_error_le_moments (hp : 3 ≤ p) {f f' : ℝ → ℝ} {L : ℝ} (h : SteinTest f f' L) :
-    |∫ ω, (∑ i, X i ω) * f (∑ i, X i ω) ∂ν - (∑ j, norm2 (D.fibre_interp_indicator_eq_box_add (γ j) (E j)) ^ 2) * ∫ ω, f' (∑ i, X i ω) ∂ν| ≤
+    |∫ ω, (∑ i, X i ω) * f (∑ i, X i ω) ∂ν - (∑ j, norm2 (D.fibre_interp_indicator_eq_box_add (γ j) (E j)) ^ 2) * ∫ ω,
+        f' (∑ i, X i ω) ∂ν| ≤
       L * ∑ j, (∫ t, |t| ^ 3 ∂(D.fibre_interp_indicator_eq_box_add (γ j) (E j)).extendedGroupLaw +
-        norm2 (D.fibre_interp_indicator_eq_box_add (γ j) (E j)) ^ 2 * ∫ t, |t| ∂(D.fibre_interp_indicator_eq_box_add (γ j) (E j)).extendedGroupLaw) := by
+        norm2 (D.fibre_interp_indicator_eq_box_add (γ j) (E j)) ^ 2 * ∫ t, |t| ∂(D.fibre_interp_indicator_eq_box_add (γ j)
+            (E j)).extendedGroupLaw) := by
   simp only [fun j => Filtration2.Flat.integral_law_eq_integral_comp (rep j) (F := fun t => |t| ^ 3) (by fun_prop),
     fun j => Filtration2.Flat.integral_law_eq_integral_comp (rep j) (F := fun t => |t|) (by fun_prop)]
   exact h.val_sum_le_log_card (fun α => D.weighted_support_rep_has_all_moments (hγ α) (hE.one2 α) (rep α)) (fun _ => sq_nonneg _)
-    (fun j => integral_coord_mul_remainder_eq_zero D hγ hE rep j h.bdd) fun j => integral_sq_mul_remainder D hγ hE rep hp j h.derivativeRegularity
+    (fun j => integral_coord_mul_remainder_eq_zero D hγ hE rep j h.bdd) fun j =>
+        integral_sq_mul_remainder D hγ hE rep hp j h.derivativeRegularity
 end Flat
 
-private theorem exists_flat_normalized_sum_representation {N q : ℕ} (hq : q = p ^ (2 * N)) : ∃ (E' : (Σ _ : σ, Fin q) → SampleDomain → ZMod p)
+private theorem exists_flat_normalized_sum_representation {N q : ℕ} (hq : q = p ^ (2 * N)) : ∃ (E' : (Σ _ : σ,
+    Fin q) → SampleDomain → ZMod p)
     (_ : Uniform2 fun ω j => E' j ω) (ν : Measure ((Σ _ : σ, Fin q) → ℝ)) (_ : IsFiniteMeasure ν)
     (Φ : Filtration2.Flat (W.M.Sub Unit) ν), (∀ j, Φ.Rep (fun ω => ω j) (D.fibre_interp_indicator_eq_box_add (γ j.1) (E' j))) ∧
       ∀ F : ℝ → ℝ, Measurable F → ∫ s, F s ∂(D.weightedSupportSum γ E).extendedGroupLaw = ∫ ω, F (((p : ℝ) ^ N)⁻¹ * ∑ j, ω j) ∂ν := by
@@ -76,9 +85,11 @@ private theorem exists_flat_normalized_sum_representation {N q : ℕ} (hq : q = 
   simp only [← Finset.mul_sum, Fintype.sum_sigma]
 
 private theorem stein_error_le_scaled_moments (hp : 3 ≤ p) {f f' : ℝ → ℝ} {L : ℝ} (h : SteinTest f f' L) (N : ℕ) :
-    |∫ s, s * f s ∂(D.weightedSupportSum γ E).extendedGroupLaw - (∑ α, norm2 (D.fibre_interp_indicator_eq_box_add (γ α) (E α)) ^ 2) * ∫ s, f' s ∂(D.weightedSupportSum γ E).extendedGroupLaw| ≤
+    |∫ s, s * f s ∂(D.weightedSupportSum γ E).extendedGroupLaw - (∑ α, norm2 (D.fibre_interp_indicator_eq_box_add (γ α)
+        (E α)) ^ 2) * ∫ s, f' s ∂(D.weightedSupportSum γ E).extendedGroupLaw| ≤
       ((p : ℝ) ^ N)⁻¹ * (L * ∑ α, (∫ t, |t| ^ 3 ∂(D.fibre_interp_indicator_eq_box_add (γ α) (E α)).extendedGroupLaw +
-        norm2 (D.fibre_interp_indicator_eq_box_add (γ α) (E α)) ^ 2 * ∫ t, |t| ∂(D.fibre_interp_indicator_eq_box_add (γ α) (E α)).extendedGroupLaw)) := by
+        norm2 (D.fibre_interp_indicator_eq_box_add (γ α) (E α)) ^ 2 * ∫ t, |t| ∂(D.fibre_interp_indicator_eq_box_add (γ α)
+            (E α)).extendedGroupLaw)) := by
   obtain ⟨q, hq⟩ : ∃ q, q = p ^ (2 * N) := ⟨_, rfl⟩
   obtain ⟨E', hRenamed, ν, _, Φ, rep, law⟩ := exists_flat_normalized_sum_representation D hγ hE hq
   obtain ⟨u, hu⟩ : ∃ u, u = ((p : ℝ) ^ N)⁻¹ := ⟨_, rfl⟩
@@ -86,26 +97,32 @@ private theorem stein_error_le_scaled_moments (hp : 3 ≤ p) {f f' : ℝ → ℝ
   have huSqMul : u ^ 2 * q = 1 := by
     rw [hu, hq, inv_pow, ← pow_mul, Nat.cast_pow, mul_comm N 2]
     exact inv_mul_cancel₀ (by positivity)
-  have hExtendedLawEq : ∀ j : Σ _ : σ, Fin q, (D.fibre_interp_indicator_eq_box_add (γ j.1) (E' j)).extendedGroupLaw = (D.fibre_interp_indicator_eq_box_add (γ j.1) (E j.1)).extendedGroupLaw := fun j =>
+  have hExtendedLawEq : ∀ j : Σ _ : σ, Fin q, (D.fibre_interp_indicator_eq_box_add (γ j.1) (E' j)).extendedGroupLaw =
+      (D.fibre_interp_indicator_eq_box_add (γ j.1) (E j.1)).extendedGroupLaw := fun j =>
     D.weighted_support_law_eq hγ j.1 (hRenamed.one2 j) (hE.one2 j.1)
   have hSumSigma : ∀ g : σ → ℝ, ∑ j : Σ _ : σ, Fin q, g j.1 = q * ∑ α, g α := fun g => by
     simp [Fintype.sum_sigma, Finset.mul_sum]
   have main := stein_error_le_moments D (fun j => hγ j.1) hRenamed rep hp (h.scale_transfer_props u)
   simp only [Filtration2.norm_sq_eq_integral_sq, hExtendedLawEq] at main
-  rw [hSumSigma fun α => ∫ a, a ^ 2 ∂(D.fibre_interp_indicator_eq_box_add (γ α) (E α)).extendedGroupLaw, hSumSigma fun α => ∫ t, |t| ^ 3 ∂(D.fibre_interp_indicator_eq_box_add (γ α) (E α)).extendedGroupLaw +
-    (∫ a, a ^ 2 ∂(D.fibre_interp_indicator_eq_box_add (γ α) (E α)).extendedGroupLaw) * ∫ t, |t| ∂(D.fibre_interp_indicator_eq_box_add (γ α) (E α)).extendedGroupLaw, integral_const_mul] at main
+  rw [hSumSigma fun α => ∫ a, a ^ 2 ∂(D.fibre_interp_indicator_eq_box_add (γ α) (E α)).extendedGroupLaw,
+      hSumSigma fun α => ∫ t, |t| ^ 3 ∂(D.fibre_interp_indicator_eq_box_add (γ α) (E α)).extendedGroupLaw +
+    (∫ a, a ^ 2 ∂(D.fibre_interp_indicator_eq_box_add (γ α) (E α)).extendedGroupLaw) * ∫ t,
+        |t| ∂(D.fibre_interp_indicator_eq_box_add (γ α) (E α)).extendedGroupLaw, integral_const_mul] at main
   rw [law (fun s => s * f s) (measurable_id'.mul h.bdd.measurable_coe_real), law _ h.derivativeRegularity.measurable_coe_real, ← hu]
   simp only [Filtration2.norm_sq_eq_integral_sq, mul_assoc u, integral_const_mul]
   have hScaled := mul_le_mul_of_nonneg_left main huPos.le
   rw [← abs_of_pos huPos, ← abs_mul, abs_of_pos huPos] at hScaled
   convert hScaled using 1
   · congr 1
-    linear_combination ((∑ α, ∫ a, a ^ 2 ∂(D.fibre_interp_indicator_eq_box_add (γ α) (E α)).extendedGroupLaw) * ∫ ω, f' (u * ∑ j, ω j) ∂ν) * huSqMul
+    linear_combination ((∑ α, ∫ a, a ^ 2 ∂(D.fibre_interp_indicator_eq_box_add (γ α) (E α)).extendedGroupLaw) * ∫ ω,
+        f' (u * ∑ j, ω j) ∂ν) * huSqMul
   · linear_combination -(u * L * ∑ α, (∫ t, |t| ^ 3 ∂(D.fibre_interp_indicator_eq_box_add (γ α) (E α)).extendedGroupLaw +
-      (∫ a, a ^ 2 ∂(D.fibre_interp_indicator_eq_box_add (γ α) (E α)).extendedGroupLaw) * ∫ t, |t| ∂(D.fibre_interp_indicator_eq_box_add (γ α) (E α)).extendedGroupLaw)) * huSqMul
+      (∫ a, a ^ 2 ∂(D.fibre_interp_indicator_eq_box_add (γ α) (E α)).extendedGroupLaw) * ∫ t,
+          |t| ∂(D.fibre_interp_indicator_eq_box_add (γ α) (E α)).extendedGroupLaw)) * huSqMul
 
 theorem weightedSupportSum_stein_identity (hp : 3 ≤ p) {f f' : ℝ → ℝ} {L : ℝ} (h : SteinTest f f' L) :
-    ∫ s, s * f s ∂(D.weightedSupportSum γ E).extendedGroupLaw = (∑ α, norm2 (D.fibre_interp_indicator_eq_box_add (γ α) (E α)) ^ 2) * ∫ s, f' s ∂(D.weightedSupportSum γ E).extendedGroupLaw := by
+    ∫ s, s * f s ∂(D.weightedSupportSum γ E).extendedGroupLaw = (∑ α, norm2 (D.fibre_interp_indicator_eq_box_add (γ α)
+        (E α)) ^ 2) * ∫ s, f' s ∂(D.weightedSupportSum γ E).extendedGroupLaw := by
   have small : Tendsto (fun N : ℕ => ((p : ℝ) ^ N)⁻¹) atTop (𝓝 0) :=
     (tendsto_pow_atTop_atTop_of_one_lt (Nat.one_lt_cast.2 (by omega))).inv_tendsto_atTop
   have le := ge_of_tendsto' (small.mul_const _) (stein_error_le_scaled_moments D hγ hE hp h)

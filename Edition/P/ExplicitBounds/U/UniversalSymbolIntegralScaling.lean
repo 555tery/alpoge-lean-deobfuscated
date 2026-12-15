@@ -29,7 +29,8 @@ theorem generic_monic_coeff_numerator_bound (D d : ℕ) (i : ℕ) :
       (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5 (g := d + (Finset.univ : Finset (Fin d)).card)
           (by simp; omega)
         (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_sum _ _ fun j _ => ?_)))
-    · exact DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_pow (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_variable (σ :=
+    · exact DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_pow
+        (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_variable (σ :=
         Option (Fin d)) none) d
     · exact DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5 (g := 1 + (j : ℕ) * 1)
         (by have := j.2; omega)
@@ -58,7 +59,8 @@ theorem reflected_monic_coeff_numerator_bound (D d : ℕ) (i : ℕ) :
             (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_variable _))
   have hQ : ArithmeticCore.V.Vojta.Bounded2 (3 * d + 2) Q := by
     refine DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5 (g := 0 + (3 * d + 2)) (by omega)
-        (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mul (g := 0) (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_const_of_nat_abs_le
+        (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mul (g :=
+            0) (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_const_of_nat_abs_le
             (by simp)) ?_)
     refine DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_add2 (g := 3 * d + 1)
         (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5 (g := d * 2) (by omega) ?_)
@@ -140,7 +142,8 @@ theorem universal_symbol_scaling : rootInvariantsSpec := by
     omega
   obtain ⟨F, hF, hb⟩ := hs.raise_order_of_vanishing ((d + 1).factorial ^ 2 - x')
   rw [Nat.add_sub_cancel' hE] at hF
-  refine ⟨F, small_of_bounded (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5 (scaled_numerator_le_symbol_bound d x')
+  refine ⟨F, small_of_bounded (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5
+      (scaled_numerator_le_symbol_bound d x')
       hb), ?_⟩
   rw [hF, MvPolynomial.smul_eq_C_mul]
 

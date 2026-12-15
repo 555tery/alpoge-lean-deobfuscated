@@ -36,7 +36,7 @@ private theorem isTranscendenceBasis_of_pair_bounded {g : ℕ} {P : Pair}
         rw [SetLike.mem_coe, IntermediateField.mem_restrictScalars]
         exact IntermediateField.subset_adjoin E _ ⟨b, rfl⟩)
     rw [← IntermediateField.mem_restrictScalars ℚ]
-    exact h (by rw [P.adjoin_eq_top]; exact IntermediateField.mem_top)
+    exact h (by rw [P.auxProof]; exact IntermediateField.mem_top)
   have hE : Algebra.IsAlgebraic E (IntermediateField.adjoin E (Set.range P.x)) :=
     (IntermediateField.isAlgebraic_adjoin_iff_isAlgebraic E P.K).2 fun _ ⟨b, hb⟩ => hb ▸ hx b
   exact ⟨fun a => IntermediateField.isAlgebraic_iff.1 (hE.isAlgebraic ⟨a, htop a⟩)⟩

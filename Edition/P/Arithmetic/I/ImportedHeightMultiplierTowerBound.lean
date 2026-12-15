@@ -6,7 +6,7 @@ and the height threshold to bound the imported height multiplier.
 import P.Arithmetic.C.CoordinateDualTowerPrerequisites
 
 namespace ArithmeticCore.ExtendedVars.ExplicitInequalities2.BinaryFormBounds.CoordDual
-open ArithmeticCore.SquarefreeHomogeneousForm ArithmeticCore.E.TowerArith
+open ArithmeticCore.Gadget ArithmeticCore.E.TowerArith
 
 private theorem twentyFour_le_auxiliaryLength (s q t : ℕ) (hq : 3 ≤ q) : 24 ≤ auxiliaryLength s q t :=
   calc 24 = 6 * 1 * 4 * 1 := rfl

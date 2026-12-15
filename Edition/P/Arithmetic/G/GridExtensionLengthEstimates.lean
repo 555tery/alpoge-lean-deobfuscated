@@ -74,7 +74,7 @@ theorem base_vanishing_of_near_integer (span : hTwoLeC) (hL : ScaleBounds3 ι κ
     (additionLawsExistIff : AdmissibleLength p (coordinateDepth ι κ φ n s) N e (Size2.sz k) y' len) (i : Fin s) {a : ℝ} (ha : a + 5 * e ≤ errorThreshold2 k s) :
     len (.atom (.t (.inr (.inl i)) (stageSlots2 κ i) a)) (product_le_sections κ n i) ≤ 1 / (Size2.sz k : ℕ) := by
   have hθ := hL.pos
-  have hThetaLe := StageExpressionBounds.complex_equality_le_one (s := s) hk
+  have hStepBound := StageExpressionBounds.complex_equality_le_one (s := s) hk
   have dep : ∀ l, coordinateDepth ι κ φ n s l ≤ n := fun l => by unfold coordinateDepth; split <;> omega
   obtain ⟨ws, hws, mem⟩ : ∃ ws, (product_le_sections κ n i : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (b_le_T2 ι n s k)))) =
       joinedThresholdExpr (.inr (.inr (i, fun _ => 0))) ws (stageSlots2 κ i) (2 * errorThreshold2 k s) ∧ ∀ g, .inr (.inr (i, extendGridIndex2 g)) ∈ ws := by
@@ -144,11 +144,11 @@ theorem stage_vanishing_of_near_integer (span : hTwoLeC) (hL : ScaleBounds3 ι �
     (importedHeightGapProof : (2 * s + 8) * e ≤ errorThreshold2 k s) (attachUnit : (8 * (k : ℝ) ^ 4 + 2) ^ s * (32 * k ^ 4 + 1 + 1 / errorThreshold2 k s) ≤ Size2.sz k)
     (additionLawsExistIff : AdmissibleLength p (coordinateDepth ι κ φ n s) N e (Size2.sz k) y' len) {x : RuleParameters ι φ s k}
     {dp : VertexInputIndex ι s (b_le_T2 ι n s k) → AuxiliaryBounds ι κ φ s → ℝ} {dq : Fin s → φ → ℝ}
-    (hDeg5 : ∀ (i : Fin s) (f : φ), dp (.inr (.inl i)) (.inr (.inr (.inl (i, f)))) = dq i f) (hGap2 : DegreeBalance x dq)
+    (hDimPos : ∀ (i : Fin s) (f : φ), dp (.inr (.inl i)) (.inr (.inr (.inl (i, f)))) = dq i f) (hGap2 : DegreeBalance x dq)
     (hR : satisfiesRuleBounds (ruleSystem ι κ φ n s k x) (vertexError e) len dp (2 * e) (1 / (Size2.sz k : ℕ))) (i : Fin s) :
     len (.atom (.t (.inr (.inl i)) (stageSlots2 κ i) (vertexError e (.inr (.inl i) : VertexInputIndex ι s (b_le_T2 ι n s k))))) (leftConstraintExpr κ n x i) < 1 := by
   have hθ := hL.pos
-  have k1_2 : (1 : ℝ) ≤ k := by exact_mod_cast hk
+  have hOneLeK : (1 : ℝ) ≤ k := by exact_mod_cast hk
   have hSzPos : (0 : ℝ) < Size2.sz k := by exact_mod_cast (show 0 < Size2.sz k by have := Size2.hundred_le_lam k; omega)
   have s0 : (0 : ℝ) ≤ s := Nat.cast_nonneg s
   obtain ⟨η, hη⟩ : ∃ η : ℝ, η = 1 / (Size2.sz k : ℕ) := ⟨_, rfl⟩
@@ -165,7 +165,7 @@ theorem stage_vanishing_of_near_integer (span : hTwoLeC) (hL : ScaleBounds3 ι �
     split_ifs
     · exact add_nonneg (additionLawsExistIff.nonneg _ _) hEtaPos.le
     · exact le_rfl
-  have hExpansion2 : ∀ i : Fin s, len (S i) (baseConstraint κ n) ≤ η := fun i => hη ▸
+  have hLenLeEta : ∀ i : Fin s, len (S i) (baseConstraint κ n) ≤ η := fun i => hη ▸
     length_t_le_inv_of_mod_eq additionLawsExistIff hN.le ⟨_, StageExpressionBounds.unit_mem_base_constraint_slots⟩ (base_constraint_slots_subset_stage_slots3 i) (by linarith [top i])
       fun l hl => near_integer_conic_param_congr hn hy (conic_param_eq_on_base_slots z ρ u i l hl)
   have hLenPairLe : ∀ i j : Fin s, j < i → len (S i) (S j) ≤ η := fun i j h => by
@@ -175,7 +175,7 @@ theorem stage_vanishing_of_near_integer (span : hTwoLeC) (hL : ScaleBounds3 ι �
     have : ((j : ℕ) : ℝ) + 1 ≤ (i : ℕ) := by exact_mod_cast (show (j : ℕ) + 1 ≤ i from h)
     show (3 + 2 * ((s : ℝ) - (i : ℕ))) * e + 2 * e ≤ (3 + 2 * ((s : ℝ) - (j : ℕ))) * e
     nlinarith
-  have hSLeG : ∀ i : Fin s, len (S i) (product_le_sections κ n i) ≤ η := fun i => hη ▸
+  have hLenIdxLeEta : ∀ i : Fin s, len (S i) (product_le_sections κ n i) ≤ η := fun i => hη ▸
     base_vanishing_of_near_integer span hL hk hn hρ hu hp hN hy he additionLawsExistIff i (top i)
   have hpre : ∀ (i : Fin s) (j : ℕ), j ≤ i → len (S i) (stageExpression2 κ n x j) ≤ ∑ j' ∈ Finset.range j, r j' + η := by
     intro i j
@@ -183,7 +183,7 @@ theorem stage_vanishing_of_near_integer (span : hTwoLeC) (hL : ScaleBounds3 ι �
     | zero =>
       intro _
       rw [Finset.sum_range_zero, zero_add]
-      exact hExpansion2 i
+      exact hLenLeEta i
     | succ j ih =>
       intro hj
       have hjs : j < s := lt_of_le_of_lt (Nat.le_of_succ_le hj) i.2
@@ -195,23 +195,23 @@ theorem stage_vanishing_of_near_integer (span : hTwoLeC) (hL : ScaleBounds3 ι �
       have h₄ := ih (by omega)
       change _ + len (S i) (leftConstraintExpr κ n x ⟨j, hjs⟩) ≤ _
       linarith
-  have hStep17 : ∀ i : Fin s, r i ≤ 8 * (k : ℝ) ^ 4 * ∑ j ∈ Finset.range i, r j + (32 * k ^ 4 + 1 + 1 / errorThreshold2 k s) * η := by
+  have hRecBound : ∀ i : Fin s, r i ≤ 8 * (k : ℝ) ^ 4 * ∑ j ∈ Finset.range i, r j + (32 * k ^ 4 + 1 + 1 / errorThreshold2 k s) * η := by
     intro i
     rw [hrj i]
     have hSumNonneg : 0 ≤ ∑ j ∈ Finset.range i, r j := Finset.sum_nonneg fun j _ => hr0 j
     have hD : len (S i) (stageExpression2 κ n x i ⊓ product_le_sections κ n i ⊓ baseConstraint κ n) ≤ ∑ j ∈ Finset.range i, r j + 3 * η := by
       linarith [additionLawsExistIff.inf_le (S i) (stageExpression2 κ n x i ⊓ product_le_sections κ n i) (baseConstraint κ n), additionLawsExistIff.inf_le (S i) (stageExpression2 κ n x i) (product_le_sections κ n i),
-        hExpansion2 i, hSLeG i, hpre i i le_rfl]
-    have hXZero := additionLawsExistIff.nonneg (S i) (leftConstraintExpr κ n x i)
+        hLenLeEta i, hLenIdxLeEta i, hpre i i le_rfl]
+    have hNonneg := additionLawsExistIff.nonneg (S i) (leftConstraintExpr κ n x i)
     have hsum : ((stageRule2 κ n x i (stageExpression2 κ n x i)).pl.map fun f =>
         dp (stageRule2 κ n x i (stageExpression2 κ n x i)).z f.ϖ * f.g).sum =
         ∑ f ∈ Finset.univ.filter (fun f => x.2.2.2 i f = true), dq i f * nonnegativeOffsetGap k s (i + 1) (x.2.2.1 i f) := by
-      simp only [stageRule2, List.map_map, Function.comp_def, hDeg5]
+      simp only [stageRule2, List.map_map, Function.comp_def, hDimPos]
       exact sum_univ_to_list_filter_eq_sum_filter _ _
     have hListBound := (hR _ (List.mem_map.2 ⟨i, List.mem_finRange i, rfl⟩)).trans (add_le_add
       (sum_map_mul_le_sum_mul _ _ _ (∑ j ∈ Finset.range i, r j + 3 * η + η) fun f hf => by
         obtain ⟨f₀, hf₀, rfl⟩ := List.mem_map.1 hf
-        refine ⟨mul_nonneg ((hGap2.1 i f₀ (List.mem_filter.1 hf₀).2).trans_eq (hDeg5 i f₀).symm) (le_max_left _ _),
+        refine ⟨mul_nonneg ((hGap2.1 i f₀ (List.mem_filter.1 hf₀).2).trans_eq (hDimPos i f₀).symm) (le_max_left _ _),
           add_le_add hD ?_⟩
         rw [hη]
         exact length_t_le_inv_of_mod_eq additionLawsExistIff hN.le (Finset.singleton_nonempty _)
@@ -221,23 +221,23 @@ theorem stage_vanishing_of_near_integer (span : hTwoLeC) (hL : ScaleBounds3 ι �
     erw [hsum] at hListBound
     change (_ - adjustedWeightThreshold k s (i + 1) (roundedThreshold x i) - 2 * e) * len (S i) (leftConstraintExpr κ n x i) ≤ _ at hListBound
     have hGapFirst := hGap2.2.1 i
-    have hParamRight := hGap2.2.2 i
+    have hOffsetComp := hGap2.2.2 i
     have hc1 : growthScale k s 1 * hEvalAux7 k = 20 * (k : ℝ) ^ 2 * errorThreshold2 k s := by unfold errorThreshold2; field_simp
     have hc : 20 * errorThreshold2 k s ≤ growthScale k s (i + 1) * hEvalAux7 k :=
       calc 20 * errorThreshold2 k s ≤ 20 * (k : ℝ) ^ 2 * errorThreshold2 k s := mul_le_mul_of_nonneg_right (by nlinarith) hθ.le
         _ ≤ _ := hc1 ▸ mul_le_mul_of_nonneg_right (auxiliary_offset_one_le2 hk (by omega)) (epsilon_nonneg k)
-    have hPowSplit : growthScale k s (i + 1) * (k : ℝ) ^ 2 / 3 = growthScale k s (i + 1) * hEvalAux7 k / 2 * (8 * k ^ 4) := by
+    have hScaleEq : growthScale k s (i + 1) * (k : ℝ) ^ 2 / 3 = growthScale k s (i + 1) * hEvalAux7 k / 2 * (8 * k ^ 4) := by
       unfold hEvalAux7; field_simp; ring
-    rw [hPowSplit] at hParamRight
+    rw [hScaleEq] at hOffsetComp
     generalize ∑ f ∈ Finset.univ.filter (fun f => x.2.2.2 i f = true), dq i f * nonnegativeOffsetGap k s (i + 1) (x.2.2.1 i f) = S₀
-      at hListBound hGapFirst hParamRight
-    generalize len (S i) (leftConstraintExpr κ n x i) = X at hListBound hXZero
+      at hListBound hGapFirst hOffsetComp
+    generalize len (S i) (leftConstraintExpr κ n x i) = X at hListBound hNonneg
     generalize ∑ j ∈ Finset.range i, r j = Condition at hListBound hSumNonneg
-    generalize growthScale k s (i + 1) * hEvalAux7 k = c at hc hGapFirst hParamRight
+    generalize growthScale k s (i + 1) * hEvalAux7 k = c at hc hGapFirst hOffsetComp
     have h₁ : c / 2 * X ≤ (S₀ - adjustedWeightThreshold k s (i + 1) (roundedThreshold x i) - 2 * e) * X :=
-      mul_le_mul_of_nonneg_right (by nlinarith) hXZero
+      mul_le_mul_of_nonneg_right (by nlinarith) hNonneg
     have h₂ : S₀ * (Condition + 3 * η + η) ≤ c / 2 * (8 * k ^ 4) * (Condition + 3 * η + η) :=
-      mul_le_mul_of_nonneg_right hParamRight (by linarith)
+      mul_le_mul_of_nonneg_right hOffsetComp (by linarith)
     have h₃ : η ≤ c / 2 * (1 / errorThreshold2 k s * η) := by
       rw [← mul_assoc, mul_one_div]
       exact le_mul_of_one_le_left hEtaPos.le ((one_le_div hθ).2 (by linarith))
@@ -245,7 +245,7 @@ theorem stage_vanishing_of_near_integer (span : hTwoLeC) (hL : ScaleBounds3 ι �
       le_of_mul_le_mul_left (a := c / 2) (by rw [mul_add, ← mul_assoc]; linarith) (by linarith)
     linarith
   have hB : 0 < (32 * (k : ℝ) ^ 4 + 1 + 1 / errorThreshold2 k s) * η := by positivity
-  have hrSumBound := sum_range_add_le_pow_mul_of_recurrence hr0 (by positivity) hB.le (fun j hj => hStep17 ⟨j, hj⟩) s le_rfl
+  have hrSumBound := sum_range_add_le_pow_mul_of_recurrence hr0 (by positivity) hB.le (fun j hj => hRecBound ⟨j, hj⟩) s le_rfl
   have one := Finset.single_le_sum (fun j _ => hr0 j) (Finset.mem_range.2 i.2)
   have last : (8 * (k : ℝ) ^ 4 + 2) ^ s * ((32 * k ^ 4 + 1 + 1 / errorThreshold2 k s) * η) ≤ 1 := by
     rw [← mul_assoc, hη, mul_one_div, div_le_one hSzPos]

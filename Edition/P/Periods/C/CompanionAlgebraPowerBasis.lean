@@ -11,15 +11,15 @@ open Polynomial
 
 variable {s : ℕ} {f : Fin (s + 1) → ℤ}
 
-private def firstVariableCoeff : Reduction2 f →ₗ[ℚ] Fin (s + 1) → ℚ where
+private def firstColumnMap : CompanionAlgebra f →ₗ[ℚ] Fin (s + 1) → ℚ where
   toFun x i := x.1 i 0
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-private theorem first_col_mul_apply (x y : Reduction2 f) (i : Fin (s + 1)) : firstVariableCoeff (x * y) i = ∑ k, x.1 i k * firstVariableCoeff y k :=
+private theorem first_col_mul_apply (x y : CompanionAlgebra f) (i : Fin (s + 1)) : firstColumnMap (x * y) i = ∑ k, x.1 i k * firstColumnMap y k :=
   Matrix.mul_apply (M := x.1) (N := y.1)
 
-private theorem first_col_gen_pow : ∀ (n : ℕ) (h : n < s + 1), firstVariableCoeff (exists_root_of_pow_eq f ^ n) = Pi.single ⟨n, h⟩ 1
+private theorem first_col_gen_pow : ∀ (n : ℕ) (h : n < s + 1), firstColumnMap (exists_root_of_pow_eq f ^ n) = Pi.single ⟨n, h⟩ 1
   | 0, _ => funext fun i => by
     rw [pow_zero, Pi.single_apply]
     exact Matrix.one_apply
@@ -28,45 +28,45 @@ private theorem first_col_gen_pow : ∀ (n : ℕ) (h : n < s + 1), firstVariable
     rw [pow_succ', first_col_mul_apply, first_col_gen_pow n (by omega)]
     simp [Pi.single_apply, exists_root_of_pow_eq, companionMatrix3, ne, Fin.ext_iff (a := i)]
 
-private theorem first_col_mul_gen_pow_apply (x : Reduction2 f) (i j : Fin (s + 1)) : firstVariableCoeff (x * exists_root_of_pow_eq f ^ j.1) i = x.1 i j := by
+private theorem first_col_mul_gen_pow_apply (x : CompanionAlgebra f) (i j : Fin (s + 1)) : firstColumnMap (x * exists_root_of_pow_eq f ^ j.1) i = x.1 i j := by
   rw [first_col_mul_apply, first_col_gen_pow _ j.2]
   simp [Pi.single_apply]
 
-private theorem first_col_injective : Function.Injective (firstVariableCoeff (f := f)) := fun x y h =>
+private theorem first_col_injective : Function.Injective (firstColumnMap (f := f)) := fun x y h =>
   Subtype.ext (Matrix.ext fun i j => by
     rw [← first_col_mul_gen_pow_apply, ← first_col_mul_gen_pow_apply, mul_comm x, mul_comm y, first_col_mul_apply, first_col_mul_apply, h])
 
-private theorem first_col_sum_smul_gen_pow (v : Fin (s + 1) → ℚ) : firstVariableCoeff (∑ i, v i • exists_root_of_pow_eq f ^ i.1) = v := by
+private theorem first_col_sum_smul_gen_pow (v : Fin (s + 1) → ℚ) : firstColumnMap (∑ i, v i • exists_root_of_pow_eq f ^ i.1) = v := by
   rw [map_sum]
   simp only [map_smul, first_col_gen_pow _ (Fin.isLt _), ← Pi.single_smul, smul_eq_mul, mul_one, Fin.eta]
   exact Finset.univ_sum_single v
 
-private noncomputable def x_transcendence_basis_of_generators : Module.Basis (Fin (s + 1)) ℚ (Reduction2 f) :=
-  .ofEquivFun (.ofBijective firstVariableCoeff ⟨first_col_injective, fun v => ⟨_, first_col_sum_smul_gen_pow v⟩⟩)
+private noncomputable def powersBasis : Module.Basis (Fin (s + 1)) ℚ (CompanionAlgebra f) :=
+  .ofEquivFun (.ofBijective firstColumnMap ⟨first_col_injective, fun v => ⟨_, first_col_sum_smul_gen_pow v⟩⟩)
 
-private theorem power_basis_repr_apply (x : Reduction2 f) (i : Fin (s + 1)) : x_transcendence_basis_of_generators.repr x i = firstVariableCoeff x i := rfl
+private theorem power_basis_repr_apply (x : CompanionAlgebra f) (i : Fin (s + 1)) : powersBasis.repr x i = firstColumnMap x i := rfl
 
-private theorem basis_eq_root_pow (i : Fin (s + 1)) : x_transcendence_basis_of_generators i = exists_root_of_pow_eq f ^ i.1 :=
+private theorem powersBasis_apply (i : Fin (s + 1)) : powersBasis i = exists_root_of_pow_eq f ^ i.1 :=
   first_col_injective (funext fun j => by
     rw [← power_basis_repr_apply, Module.Basis.repr_self, first_col_gen_pow _ i.2, Finsupp.single_eq_pi_single])
 
-private theorem first_col_gen_pow_succ_apply (i : Fin (s + 1)) : firstVariableCoeff (exists_root_of_pow_eq f ^ (s + 1)) i = f i := by
+private theorem first_col_gen_pow_succ_apply (i : Fin (s + 1)) : firstColumnMap (exists_root_of_pow_eq f ^ (s + 1)) i = f i := by
   rw [pow_succ']
   exact (first_col_mul_gen_pow_apply (exists_root_of_pow_eq f) i (Fin.last s)).trans (ite_eq_left rfl)
 
-theorem pow_mem_scaledWeightSpan : exists_root_of_pow_eq f ^ (s + 1) = ∑ i, f i • exists_root_of_pow_eq f ^ i.1 := by
+theorem root_pow_succ : exists_root_of_pow_eq f ^ (s + 1) = ∑ i, f i • exists_root_of_pow_eq f ^ i.1 := by
   refine (first_col_injective ((funext first_col_gen_pow_succ_apply).trans (first_col_sum_smul_gen_pow fun i => (f i : ℚ)).symm)).trans ?_
   exact Finset.sum_congr rfl fun i _ => by rw [Algebra.smul_def, zsmul_eq_mul, map_intCast]
 
-theorem sum_smul_tagged_basis_zero (v : Fin (s + 1) → ℚ) (j : Fin (s + 1)) : (∑ i, v i • exists_root_of_pow_eq f ^ i.1 : Reduction2 f).1 j 0 = v j :=
+theorem sum_smul_root_pow_coeff (v : Fin (s + 1) → ℚ) (j : Fin (s + 1)) : (∑ i, v i • exists_root_of_pow_eq f ^ i.1 : CompanionAlgebra f).1 j 0 = v j :=
   congrFun (first_col_sum_smul_gen_pow v) j
 
-theorem eval_at_generator (x : Reduction2 f) : quadratic_packing_normal_form (exists_root_of_pow_eq f) x = x :=
+theorem eval_at_generator (x : CompanionAlgebra f) : quadratic_packing_normal_form (exists_root_of_pow_eq f) x = x :=
   first_col_injective (first_col_sum_smul_gen_pow _)
 
-theorem exists_algHom_of_mutual_specialisation {A : Type} [CommRing A] [Algebra ℚ A] {r : A} (h : r ^ (s + 1) = ∑ i, f i • r ^ i.1) :
-    ∃ ψ : Reduction2 f →ₐ[ℚ] A, ψ (exists_root_of_pow_eq f) = r ∧ ∀ x, ψ x = ∑ i, x.1 i 0 • r ^ i.1 := by
-  let powers : PowerBasis ℚ (Reduction2 f) := ⟨exists_root_of_pow_eq f, s + 1, x_transcendence_basis_of_generators, basis_eq_root_pow⟩
+theorem exists_aeval_lift {A : Type} [CommRing A] [Algebra ℚ A] {r : A} (h : r ^ (s + 1) = ∑ i, f i • r ^ i.1) :
+    ∃ ψ : CompanionAlgebra f →ₐ[ℚ] A, ψ (exists_root_of_pow_eq f) = r ∧ ∀ x, ψ x = ∑ i, x.1 i 0 • r ^ i.1 := by
+  let powers : PowerBasis ℚ (CompanionAlgebra f) := ⟨exists_root_of_pow_eq f, s + 1, powersBasis, powersBasis_apply⟩
   have zero : aeval r (minpoly ℚ powers.gen) = 0 := by
     rw [← PowerBasis.minpolyGen_eq, PowerBasis.minpolyGen]
     simp only [map_sub, map_pow, aeval_X, map_sum, map_mul, aeval_C, ← Algebra.smul_def]
@@ -78,9 +78,9 @@ theorem exists_algHom_of_mutual_specialisation {A : Type} [CommRing A] [Algebra 
   conv_lhs => rw [← eval_at_generator x, quadratic_packing_normal_form]
   simp only [map_sum, map_smul, map_pow, gen]
 
-theorem exists_pair_det_eq_vanishingProduct : ∃ b : Module.Basis (Fin (s + 1)) ℚ (Reduction2 f), (∀ i, b i = exists_root_of_pow_eq f ^ i.1) ∧
+theorem exists_powerBasis_leftMulMatrix : ∃ b : Module.Basis (Fin (s + 1)) ℚ (CompanionAlgebra f), (∀ i, b i = exists_root_of_pow_eq f ^ i.1) ∧
     ∀ x, Algebra.leftMulMatrix b x = x.1 :=
-  ⟨x_transcendence_basis_of_generators, basis_eq_root_pow, fun x => Matrix.ext fun i j => by
-    rw [Algebra.leftMulMatrix_eq_repr_mul, power_basis_repr_apply, basis_eq_root_pow, first_col_mul_gen_pow_apply]⟩
+  ⟨powersBasis, powersBasis_apply, fun x => Matrix.ext fun i j => by
+    rw [Algebra.leftMulMatrix_eq_repr_mul, power_basis_repr_apply, powersBasis_apply, first_col_mul_gen_pow_apply]⟩
 
 end PeriodLatticeRealization.PeriodEncodingEnumeration

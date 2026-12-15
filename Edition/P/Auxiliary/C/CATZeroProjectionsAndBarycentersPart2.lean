@@ -56,7 +56,8 @@ theorem closedConvex_and_tendsto_proj_iUnion {ι : Type*} [SemilatticeSup ι] [N
     (hK : Monotone K) (x : X) : ClosedConvexSet (closure (⋃ n, K n)) ∧
       Tendsto (fun n => proj (K n) x) atTop (𝓝 (proj (closure (⋃ n, K n)) x)) :=
   ⟨MetricProjection.closedConvex_closure_iUnion h hK, MetricProjection.closedConvex_and_tendsto_proj_iUnion h hK x⟩
-theorem exists_fixedPoint_mem_of_orbit_subset {G : Type*} [Group G] [MulAction G X] [IsIsometricSMul G X] {K : Set X} (hK : ClosedConvexSet K)
+theorem exists_fixedPoint_mem_of_orbit_subset {G : Type*} [Group G] [MulAction G X] [IsIsometricSMul G X] {K :
+    Set X} (hK : ClosedConvexSet K)
     (x : X) (r : ℝ) (hx : ∀ g : G, g • x ∈ K) (h : ∀ g : G, dist (g • x) x ≤ r) :
     ∃ p ∈ K, (∀ g : G, g • p = p) ∧ dist p x ≤ r :=
   MetricProjection.exists_fixedPoint_mem_of_orbit_subset hK x r hx h
@@ -75,7 +76,8 @@ theorem barycenter_reindex {κ : Type*} (t : Finset κ) (e : κ ≃ ι) (he : �
     weightedBarycenter t (fun k => w (e k)) (fun k => x (e k)) = weightedBarycenter s w x :=
   MetricProjection.barycenter_reindex s w x h0 h1 t e he
 end WeightedSums
-theorem orbit_barycenter_eq_proj_fixedPoints [Nonempty X] {G : Type*} [Group G] [Fintype G] [MulAction G X] [IsIsometricSMul G X] (y : X) :
+theorem orbit_barycenter_eq_proj_fixedPoints [Nonempty X] {G : Type*} [Group G] [Fintype G] [MulAction G X]
+    [IsIsometricSMul G X] (y : X) :
     weightedBarycenter Finset.univ (fun _ : G => (1 / Fintype.card G : ℝ)) (fun g => g • y) =
       proj (MulAction.fixedPoints G X) y :=
   MetricProjection.orbit_barycenter_eq_proj_fixedPoints y

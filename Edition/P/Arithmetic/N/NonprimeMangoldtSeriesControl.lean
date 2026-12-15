@@ -49,7 +49,8 @@ open NonprimeMangoldtSeriesBound in
 theorem nonprime_mangoldt_series_bound : NonprimeMangoldtSeriesBound := by
   refine ⟨∑' n : ℕ, nonprimeMangoldt n / (n : ℝ), fun x hx => ?_⟩
   have hs : Summable fun n : ℕ => nonprimeMangoldt n / (n : ℝ) ^ x :=
-    Summable.of_nonneg_of_le (nonprimeMangoldt_div_rpow_nonneg x) (nonprimeMangoldt_div_rpow_le_div x hx.le) summable_nonprime_mangoldt_div
+    Summable.of_nonneg_of_le (nonprimeMangoldt_div_rpow_nonneg x) (nonprimeMangoldt_div_rpow_le_div x hx.le)
+        summable_nonprime_mangoldt_div
   exact ⟨hs, hs.tsum_le_tsum (nonprimeMangoldt_div_rpow_le_div x hx.le) summable_nonprime_mangoldt_div⟩
 
 end ArithmeticCore.PolynomialValues2

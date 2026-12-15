@@ -14,7 +14,7 @@ open MvPolynomial Matrix
 
 namespace ProjectiveVarieties2.HomogeneousSyzygies
 
-theorem exists_scaled_inner_inverse {A R S : Type} [CommRing A] [IsDomain A] [Fintype R] [Fintype S] (T : Matrix R S A) :
+theorem exists_scaled_pseudoinverse {A R S : Type} [CommRing A] [IsDomain A] [Fintype R] [Fintype S] (T : Matrix R S A) :
     ∃ u : A, u ≠ 0 ∧ ∃ W : Matrix S R A, T * W * T = u • T := by
   classical
   let j := algebraMap A (FractionRing A)
@@ -34,9 +34,9 @@ theorem exists_scaled_inner_inverse {A R S : Type} [CommRing A] [IsDomain A] [Fi
   rw [Matrix.map_mul, Matrix.map_mul, hWEq4, Matrix.mul_smul, Matrix.smul_mul, e]
   exact Matrix.ext fun r s => (Algebra.smul_def _ _).trans (map_mul j _ _).symm
 
-theorem matrixCentralizer {B σ : Type} [CommRing B] (α : σ →₀ ℕ) : (0 : MvPolynomial σ B).coeff α = 0 := by simp
+theorem coeff_zero5 {B σ : Type} [CommRing B] (α : σ →₀ ℕ) : (0 : MvPolynomial σ B).coeff α = 0 := by simp
 
-theorem logPeriodicDefect {A S κ σ : Type} [CommRing A] [IsDomain A] [Fintype S] [Fintype κ] (b : S → κ → MvPolynomial σ A) :
+theorem exists_generic_kernel_basis {A S κ σ : Type} [CommRing A] [IsDomain A] [Fintype S] [Fintype κ] (b : S → κ → MvPolynomial σ A) :
     ∃ u : A, u ≠ 0 ∧ ∃ Z : S → S → A, (∀ t j, ∑ s, C (Z s t) * b s j = 0) ∧ ∀ (L : Type) [CommRing L] (φ : A →+* L) (v : S → L),
       (∀ j, ∑ s, C (v s) * MvPolynomial.map φ (b s j) = 0) → ∀ s, ∑ t, φ (Z s t) * v t = φ u * v s := by
   classical
@@ -44,16 +44,16 @@ theorem logPeriodicDefect {A S κ σ : Type} [CommRing A] [IsDomain A] [Fintype 
     ⟨Finset.univ.biUnion fun p : S × κ => (b p.1 p.2).support, fun s j =>
       Finset.subset_biUnion_of_mem (fun p : S × κ => (b p.1 p.2).support) (Finset.mem_univ (s, j))⟩
   obtain ⟨T, hT⟩ : ∃ T : Matrix (κ × F) S A, ∀ j α s, T (j, α) s = (b s j).coeff α := ⟨of fun p s => (b s p.1).coeff p.2, fun _ _ _ => rfl⟩
-  obtain ⟨u, u0, W, e⟩ := exists_scaled_inner_inverse T
+  obtain ⟨u, u0, W, e⟩ := exists_scaled_pseudoinverse T
   refine ⟨u, u0, (u • 1 - W * T : Matrix S S A), fun t j => MvPolynomial.ext _ _ fun α => ?_, fun L _ φ v h s => ?_⟩
-  · simp only [coeff_sum, coeff_C_mul, matrixCentralizer]
+  · simp only [coeff_sum, coeff_C_mul, coeff_zero5]
     by_cases m : α ∈ F
     · have z : T * (u • 1 - W * T : Matrix S S A) = 0 := by rw [Matrix.mul_sub, Matrix.mul_smul, Matrix.mul_one, ← Matrix.mul_assoc, e, sub_self]
       exact (Finset.sum_congr rfl fun s _ => (mul_comm _ _).trans (congrArg (· * _) (hT j ⟨α, m⟩ s).symm)).trans (congrFun (congrFun z (j, ⟨α, m⟩)) t)
     · exact Finset.sum_eq_zero fun s _ => by rw [notMem_support_iff.1 fun n => m (hF s j n), mul_zero]
   · have z : T.map φ *ᵥ v = 0 := funext fun ⟨j, α⟩ => by
       have := congrArg (fun p : MvPolynomial σ L => p.coeff α.1) (h j)
-      simp only [coeff_sum, coeff_C_mul, matrixCentralizer, coeff_map] at this
+      simp only [coeff_sum, coeff_C_mul, coeff_zero5, coeff_map] at this
       exact (Finset.sum_congr rfl fun s _ => (mul_comm _ _).trans (congrArg (fun a => v s * φ a) (hT j α s))).trans this
     have w : (W * T).map φ *ᵥ v = 0 := by rw [Matrix.map_mul, ← mulVec_mulVec, z, mulVec_zero]
     have w' : ∑ t, φ ((W * T) s t) * v t = 0 := congrFun w s
@@ -64,30 +64,30 @@ theorem logPeriodicDefect {A S κ σ : Type} [CommRing A] [IsDomain A] [Fintype 
 variable {B J ι κ σ : Type} [CommRing B] [DecidableEq κ] (F : Finset (σ →₀ ℕ)) (r : ι → ℕ)
 
 variable (B) in
-def normExponent (n : ℕ) (α : σ →₀ ℕ) : MvPolynomial σ B := if α.degree = n then monomial α 1 else 0
+def degreeMonomial (n : ℕ) (α : σ →₀ ℕ) : MvPolynomial σ B := if α.degree = n then monomial α 1 else 0
 
-def mapVector (M : κ → ι → MvPolynomial σ B) (G : J → MvPolynomial σ B) (s : ι × F ⊕ κ × J × F) (j : κ) : MvPolynomial σ B :=
-  s.elim (fun p => M j p.1 * normExponent B (r p.1) p.2) fun p => if p.1 = j then -(monomial p.2.2.1 1 * G p.2.1) else 0
+def syzygyEntry (M : κ → ι → MvPolynomial σ B) (G : J → MvPolynomial σ B) (s : ι × F ⊕ κ × J × F) (j : κ) : MvPolynomial σ B :=
+  s.elim (fun p => M j p.1 * degreeMonomial B (r p.1) p.2) fun p => if p.1 = j then -(monomial p.2.2.1 1 * G p.2.1) else 0
 
-theorem isHomogeneous_weightedMonomial (n : ℕ) (α : σ →₀ ℕ) : (normExponent B n α).IsHomogeneous n := by
-  unfold normExponent
+theorem isHomogeneous_weightedMonomial (n : ℕ) (α : σ →₀ ℕ) : (degreeMonomial B n α).IsHomogeneous n := by
+  unfold degreeMonomial
   split_ifs with h
   · exact isHomogeneous_monomial _ h
   · exact isHomogeneous_zero _ _ _
 
-theorem map_weightedMonomial {L : Type} [CommRing L] (φ : B →+* L) (n : ℕ) (α : σ →₀ ℕ) : MvPolynomial.map φ (normExponent B n α) = normExponent L n α := by
-  unfold normExponent
+theorem map_weightedMonomial {L : Type} [CommRing L] (φ : B →+* L) (n : ℕ) (α : σ →₀ ℕ) : MvPolynomial.map φ (degreeMonomial B n α) = degreeMonomial L n α := by
+  unfold degreeMonomial
   split_ifs <;> simp
 
 theorem map_mapVector {L : Type} [CommRing L] (φ : B →+* L) (M : κ → ι → MvPolynomial σ B) (G : J → MvPolynomial σ B) (s : ι × F ⊕ κ × J × F) (j : κ) :
-    MvPolynomial.map φ (mapVector F r M G s j) = mapVector F r (fun j i => MvPolynomial.map φ (M j i)) (fun l => MvPolynomial.map φ (G l)) s j := by
+    MvPolynomial.map φ (syzygyEntry F r M G s j) = syzygyEntry F r (fun j i => MvPolynomial.map φ (M j i)) (fun l => MvPolynomial.map φ (G l)) s j := by
   rcases s with p | p
   · exact (map_mul _ _ _).trans (congrArg _ (map_weightedMonomial φ _ _))
-  · simp only [mapVector, Sum.elim_inr]
+  · simp only [syzygyEntry, Sum.elim_inr]
     split_ifs <;> simp
 
 theorem sum_mapVector_eq [Fintype J] [Fintype ι] [Fintype κ] (M : κ → ι → MvPolynomial σ B) (G : J → MvPolynomial σ B) (v : ι × F ⊕ κ × J × F → B) (j : κ) :
-    ∑ s, C (v s) * mapVector F r M G s j = ∑ i, M j i * ∑ α : F, C (v (.inl (i, α))) * normExponent B (r i) α -
+    ∑ s, C (v s) * syzygyEntry F r M G s j = ∑ i, M j i * ∑ α : F, C (v (.inl (i, α))) * degreeMonomial B (r i) α -
       ∑ l, (∑ α : F, C (v (.inr (j, l, α))) * monomial α.1 1) * G l := by
   rw [Fintype.sum_sum_type, Fintype.sum_prod_type, Fintype.sum_prod_type, Finset.sum_eq_single j, Fintype.sum_prod_type, sub_eq_add_neg,
     ← Finset.sum_neg_distrib]
@@ -98,19 +98,19 @@ theorem sum_mapVector_eq [Fintype J] [Fintype ι] [Fintype κ] (M : κ → ι �
     · refine Finset.sum_congr rfl fun l _ => ?_
       rw [Finset.sum_mul, ← Finset.sum_neg_distrib]
       refine Finset.sum_congr rfl fun α _ => ?_
-      simp only [mapVector, Sum.elim_inr, ite_true]
+      simp only [syzygyEntry, Sum.elim_inr, ite_true]
       ring
-  · exact fun j' _ n => Finset.sum_eq_zero fun p _ => by simp [mapVector, n]
+  · exact fun j' _ n => Finset.sum_eq_zero fun p _ => by simp [syzygyEntry, n]
   · exact fun h => absurd (Finset.mem_univ j) h
 
-theorem exists_common_frame_coordinates {p : MvPolynomial σ B} (h : p.support ⊆ F) : ∑ α : F, C (p.coeff α) * monomial α.1 1 = p := by
+theorem sum_coeff_monomial_eq {p : MvPolynomial σ B} (h : p.support ⊆ F) : ∑ α : F, C (p.coeff α) * monomial α.1 1 = p := by
   simp only [C_mul_monomial, mul_one]
   rw [Finset.sum_coe_sort F fun α => monomial α (p.coeff α)]
   exact ((p.as_sum).trans (Finset.sum_subset h fun α _ n => by rw [notMem_support_iff.1 n, map_zero])).symm
 
-theorem subst_coeff_eq_sum {p : MvPolynomial σ B} {n : ℕ} (hp : p.IsHomogeneous n) (h : p.support ⊆ F) : ∑ α : F, C (p.coeff α) * normExponent B n α = p := by
-  refine (Finset.sum_congr rfl fun α _ => ?_).trans (exists_common_frame_coordinates F h)
-  unfold normExponent
+theorem sum_coeff_degreeMonomial_eq {p : MvPolynomial σ B} {n : ℕ} (hp : p.IsHomogeneous n) (h : p.support ⊆ F) : ∑ α : F, C (p.coeff α) * degreeMonomial B n α = p := by
+  refine (Finset.sum_congr rfl fun α _ => ?_).trans (sum_coeff_monomial_eq F h)
+  unfold degreeMonomial
   split_ifs with e
   · rfl
   · rw [hp.coeff_eq_zero e, C_0, zero_mul, zero_mul]

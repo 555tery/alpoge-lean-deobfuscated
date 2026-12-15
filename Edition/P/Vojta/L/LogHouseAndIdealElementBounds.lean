@@ -40,8 +40,8 @@ theorem logHeight_norm_eq {F : Type} [Field F] [NumberField F] (x : 𝓞 F) (hx 
 theorem period_height_bounds : HouseBoundsStatement := by
   intro F _ _
   refine ⟨one_le_lD, fun x y => ?_⟩
-  obtain ⟨hmul, hAdd2, hneg, hnn, hDivEq2, hnorm, -, hint⟩ := log_house_properties2 F x y
-  refine ⟨hmul, hAdd2, hneg, hnn, hDivEq2, height_le_log_house x, ?_, ?_, ?_, fun n => (hint n).1⟩
+  obtain ⟨hmul, hOne, hneg, hnn, hTriangle, hnorm, -, hint⟩ := log_house_properties2 F x y
+  refine ⟨hmul, hOne, hneg, hnn, hTriangle, height_le_log_house x, ?_, ?_, ?_, fun n => (hint n).1⟩
   · by_cases hx : x = 0
     · subst hx
       have : (0 : ℝ) ≤ finrank ℚ F * logHouse (0 : 𝓞 F) := mul_nonneg (by positivity) hnn

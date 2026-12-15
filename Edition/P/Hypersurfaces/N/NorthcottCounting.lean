@@ -13,16 +13,16 @@ lemma exists_finset_cover_of_bounded_conjugates (K : Type) [Field K] [NumberFiel
     (hS : ∀ x ∈ S, (∃ b : ℕ, 0 < b ∧ (b : ℝ) ≤ H ∧ IsIntegral ℤ ((b : K) * x)) ∧ ∀ ι : K →+* ℂ, ‖ι x‖ ≤ H) :
     ∃ T : Finset K, T.card ≤ m ^ (finrank ℚ K + 1) ∧ ∀ x ∈ S, x ∈ T := by
   classical
-  choose b prodB derivScale bi using fun x : S => (hS x x.2).1
+  choose b prodB hbBound6 bi using fun x : S => (hS x x.2).1
   have bounded_growth : ∀ x, b x < m := fun x => by
-    have : (b x : ℝ) < m := by nlinarith [derivScale x]
+    have : (b x : ℝ) < m := by nlinarith [hbBound6 x]
     exact_mod_cast this
   have m0 : (0 : ℝ) < m := by nlinarith
   have : NeZero m := ⟨(Nat.cast_pos.1 m0).ne'⟩
   obtain ⟨y, hy⟩ : ∃ y : S → 𝓞 K, ∀ x, (y x : K) = b x * x := ⟨fun x => ⟨_, bi x⟩, fun _ => rfl⟩
   have ny : ∀ x (σ : K →+* ℂ), ‖σ (y x)‖ ≤ H ^ 2 := fun x σ => by
     rw [hy, map_mul, map_natCast, norm_mul, Complex.norm_natCast, sq]
-    exact mul_le_mul (derivScale x) ((hS x x.2).2 σ) (norm_nonneg _) (zero_le_one.trans h1)
+    exact mul_le_mul (hbBound6 x) ((hS x x.2).2 σ) (norm_nonneg _) (zero_le_one.trans h1)
   let β := RingOfIntegers.basis K
   let f : S → Fin m × (Free.ChooseBasisIndex ℤ (𝓞 K) → ZMod m) := fun x => (⟨b x, bounded_growth x⟩, fun i => (β.repr (y x) i : ZMod m))
   have inj : Function.Injective f := fun x x' e => by
@@ -33,15 +33,15 @@ lemma exists_finset_cover_of_bounded_conjugates (K : Type) [Field K] [NumberFiel
       exact funext hq)
     by_cases z : β.equivFun.symm q = 0
     · rw [z, smul_zero, sub_eq_zero] at e2
-      have e3 := (hy x).symm.trans ((congrArg (fun a : 𝓞 K => (a : K)) e2.symm).trans (hy x'))
-      rw [← e1] at e3
-      exact Subtype.ext (mul_left_cancel₀ (Nat.cast_ne_zero.2 (prodB x).ne') e3)
+      have hNormEq33 := (hy x).symm.trans ((congrArg (fun a : 𝓞 K => (a : K)) e2.symm).trans (hy x'))
+      rw [← e1] at hNormEq33
+      exact Subtype.ext (mul_left_cancel₀ (Nat.cast_ne_zero.2 (prodB x).ne') hNormEq33)
     · obtain ⟨σ, hσ⟩ := exists_conjugate_one_le_norm z
-      have e3 := congrArg (fun a : 𝓞 K => ‖σ (algebraMap (𝓞 K) K a)‖) e2
-      simp only [map_sub, zsmul_eq_mul, map_mul, map_natCast, Int.cast_natCast, norm_mul, Complex.norm_natCast] at e3
+      have hNormEq33 := congrArg (fun a : 𝓞 K => ‖σ (algebraMap (𝓞 K) K a)‖) e2
+      simp only [map_sub, zsmul_eq_mul, map_mul, map_natCast, Int.cast_natCast, norm_mul, Complex.norm_natCast] at hNormEq33
       have hEstimate12 := (norm_sub_le _ _).trans (add_le_add (ny x' σ) (ny x σ))
       have hRelBound := mul_le_mul_of_nonneg_left hσ m0.le
-      have hSix2 := hRelBound.trans (e3.ge.trans hEstimate12)
+      have hSix2 := hRelBound.trans (hNormEq33.ge.trans hEstimate12)
       linarith
   have := Finite.of_injective f inj
   refine ⟨(Set.toFinite S).toFinset, ?_, fun x hx => (Set.Finite.mem_toFinset _).2 hx⟩

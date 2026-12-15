@@ -15,13 +15,15 @@ namespace AuxiliaryTheory.SignedSumProduct
 open Finset FiniteConstructions Classical
 open TensorRestrictions (BinaryVector)
 open W (F)
-open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow binaryEncode_injective binaryEncode_eq_sum)
+open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow
+    binaryEncode_injective binaryEncode_eq_sum)
 open Fintype (card)
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
 noncomputable section
 
-def HasUniformBoxBound (e x C C' : ℕ) : Prop := ∀ (V : Val) (Frame2 : Frame) (T h i₀ i₁ v₀ K n : ℕ), FrameSetup V Frame2 x C T h i₀ i₁ v₀ K n →
+def HasUniformBoxBound (e x C C' : ℕ) : Prop := ∀ (V : Val) (Frame2 : Frame) (T h i₀ i₁ v₀ K n : ℕ),
+    FrameSetup V Frame2 x C T h i₀ i₁ v₀ K n →
   ∀ (i W k k₀ z lam v : ℕ), i₀ ≤ i → i + lam ≤ i₁ → k ≤ T → k ^ 2 ≤ z ^ e → C' ≤ z → (Nat.log 2 T + 2) ^ C' ≤ lam →
     C' * (n + (Nat.log 2 T + 2) ^ 2) ≤ k₀ → W * 2 ^ (2 * k) * (k + 1) ≤ v → 2 ^ (T / 2 + 2 * k + k₀) * T ^ C' ≤ v →
     C' * v₀ ≤ v → z ^ 2 * lam * v ≤ 2 ^ T →
@@ -32,14 +34,16 @@ theorem exists_uniform_box_bound {e x c c₂ C C' : ℕ} (h0 : 1 ≤ e) (h1 : 2 
     (h5 : 2 ≤ c₂) (H : HasThreeStepBoxReduction x c c₂ C) (H' : HasIteratedBoxBound x C C') : ∃ C'', HasUniformBoxBound e x C C'' := by
   have hcLeX : c ≤ x := (Nat.le_self_pow (by omega) c).trans h2
   have hSixtyLeWidthFactor : 60 ≤ widthFactor C := Nat.le_add_left _ _
-  obtain ⟨r, μ, hScaleParam, μ2, hX, hA⟩ := exists_power_scale_parameters (32 * (2 * widthFactor C + 1)) (4 * widthFactor C + 2) (by omega) (by omega)
+  obtain ⟨r, μ, hScaleParam, μ2, hX, hA⟩ := exists_power_scale_parameters (32 * (2 * widthFactor C + 1)) (4 *
+      widthFactor C + 2) (by omega) (by omega)
     (h1.trans hcLeX) h2
   obtain ⟨A, eA⟩ : ∃ A, A = 32 * (2 * widthFactor C + 1) * c ^ r := ⟨_, rfl⟩
   obtain ⟨growthParam, eβ⟩ : ∃ g, g = 2 * x + (C' + 1) + 11 := ⟨_, rfl⟩
   obtain ⟨γ, eγ⟩ : ∃ γ, γ = r * C + 1 + (stageConst C μ * 4 * c₂ ^ r + growthParam) := ⟨_, rfl⟩
   obtain ⟨D₁, hDOne⟩ : ∃ D₁, D₁ = 8 * stageConst C μ * x ^ r * widthFactor C := ⟨_, rfl⟩
   obtain ⟨δ, hDeltaEq⟩ : ∃ δ, δ = (r * C + 2 + 4 * C' + 3 * 10 ^ 8) * (growthParam + (x ^ r * widthFactor C + 1) + 1) ^ 3 * D₁ := ⟨_, rfl⟩
-  obtain ⟨C'', hGammaMulMuLe, hALeBound, hDeltaAddFourLe, hThreeMulRAddEightLe, hAuxUpperBound, hFinalUpperBound⟩ : ∃ C'', γ * μ ≤ C'' ∧ A ≤ C'' ∧ δ + 4 ≤ C'' ∧ 3 * r + 6 + 2 ≤ C'' ∧
+  obtain ⟨C'', hGammaMulMuLe, hALeBound, hDeltaAddFourLe, hThreeMulRAddEightLe, hAuxUpperBound,
+      hFinalUpperBound⟩ : ∃ C'', γ * μ ≤ C'' ∧ A ≤ C'' ∧ δ + 4 ≤ C'' ∧ 3 * r + 6 + 2 ≤ C'' ∧
       2 * (C' + 1) ≤ C'' ∧ C ≤ C'' := ⟨γ * μ + A + (δ + 4) + (3 * r + 8) + 2 * (C' + 1) + C, by omega⟩
   refine ⟨C'', fun V Frame2 T h i₀ i₁ v₀ K n E i W k k₀ z lam v hi hi' hk hz hzAux hLamBound hk₀ hv1 hvAux hVal hFourth => ?_⟩
   have hTenPowEightLeT : 10 ^ 8 ≤ T := E.2.2.1
@@ -72,7 +76,8 @@ theorem exists_uniform_box_bound {e x c c₂ C C' : ℕ} (h0 : 1 ≤ e) (h1 : 2 
       _ ≤ _ := Nat.pow_le_pow_right two_pos hGammaLLeGammaSum
   have hCLe4 : C'' ≤ k₀ := (Nat.le_mul_of_pos_right _ (by omega)).trans hk₀
   have Lv := importedProjectiveLevelBound H H' E (by omega) hcLeX h4 (by omega) (l := l + 1) (κ := γ * (n + l ^ 2)) (k₀ := k₀)
-    (W₀ := 2 ^ (T / 2 + k₀)) hScaleParam (by omega) hX (by omega) hNDvdProduct (le_trans (by gcongr; omega) hFactorLeNFactor) (hTLeFactor.trans hFactorLeNFactor) le_rfl
+    (W₀ := 2 ^ (T / 2 + k₀)) hScaleParam (by omega) hX (by omega) hNDvdProduct (le_trans
+        (by gcongr; omega) hFactorLeNFactor) (hTLeFactor.trans hFactorLeNFactor) le_rfl
     (le_trans (by rw [mul_right_comm]; gcongr) hk₀) (by omega) (by omega) hProductLeTwoPow
     (Nat.pow_le_pow_right two_pos (by omega)) (Nat.pow_le_pow_right two_pos (by omega)) le_rfl
   rw [← eA, ← hDOne] at Lv
@@ -127,7 +132,8 @@ theorem exists_uniform_box_bound {e x c c₂ C C' : ℕ} (h0 : 1 ≤ e) (h1 : 2 
     (Nat.mul_le_mul_left K y).trans (le_of_eq (by ring))
   have B := basic_companion Lv E.1 E.2.2.2.2.2.1 (by omega) (by omega) A2 D1 (Nat.log μ k + 1) i W' k hi (by omega)
     (Nat.lt_pow_succ_log_self μ2 k) hk hTwoPowLeQuotient (by have := Nat.mul_le_mul_right v₀ hAuxUpperBound; linarith) (y.trans hFourth)
-  exact DeductionBoxBound.mono B ⟨hj, hVolumeProductBound, Nat.mul_le_mul_right _ hVolumeProductBound, le_rfl, y⟩ (flat_subinterval E.1 hi hi') hWLeQuotient le_rfl
+  exact DeductionBoxBound.mono B ⟨hj, hVolumeProductBound, Nat.mul_le_mul_right _ hVolumeProductBound, le_rfl,
+      y⟩ (flat_subinterval E.1 hi hi') hWLeQuotient le_rfl
     (Nat.le_mul_of_pos_left _ (by omega))
 
 end

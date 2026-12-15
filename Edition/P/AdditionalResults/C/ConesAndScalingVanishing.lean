@@ -22,7 +22,7 @@ structure Cone {ι : Type} [Fintype ι] (U : Set E) (f : E → ι → ℂ) : Pro
   hAnalytic2 : AnalyticOnNhd ℂ f U
   ne : ∀ u ∈ U, f u ≠ 0
   hCompact2 : ∃ K, IsCompact K ∧ K ⊆ U ∧ ∀ u ∈ U, ∃ k ∈ K, ∃ c : ℂ, f u = c • f k
-  theta_tangent_eq_zero_of_proportional : ∀ u ∈ U, ∀ (t : E) (c : ℂ), fderiv ℂ f u t = c • f u → t = 0
+  hFderivInj : ∀ u ∈ U, ∀ (t : E) (c : ℂ), fderiv ℂ f u t = c • f u → t = 0
 
 structure MultiCone {J : Type} {ι : J → Type} [∀ j, Fintype (ι j)] (U : Set E)
     (f : ∀ j, E → ι j → ℂ) : Prop where
@@ -31,6 +31,6 @@ structure MultiCone {J : Type} {ι : J → Type} [∀ j, Fintype (ι j)] (U : Se
   hAnalytic2 : ∀ j, AnalyticOnNhd ℂ (f j) U
   ne : ∀ u ∈ U, ∀ j, f j u ≠ 0
   hCompact2 : ∃ K, IsCompact K ∧ K ⊆ U ∧ ∀ u ∈ U, ∃ k ∈ K, ∀ j, ∃ c : ℂ, f j u = c • f j k
-  theta_tangent_eq_zero_of_proportional : ∀ u ∈ U, ∀ t : E, (∀ j, ∃ c : ℂ, fderiv ℂ (f j) u t = c • f j u) → t = 0
+  hFderivInj : ∀ u ∈ U, ∀ t : E, (∀ j, ∃ c : ℂ, fderiv ℂ (f j) u t = c • f j u) → t = 0
 
 end Transcendence.K

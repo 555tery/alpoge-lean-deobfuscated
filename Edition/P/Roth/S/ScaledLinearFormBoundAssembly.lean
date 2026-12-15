@@ -21,19 +21,19 @@ variable {K : Type} [Field K] [NumberField K] {n : ℕ}
 
 set_option maxHeartbeats 600000 in
 theorem exceptional_subspace_from_minima : ExceptionalSubspaceFromMinima := by
-  intro G C₃ C₇ Cₛ exponentFn hMin hMk hSubspaceBound2 hSc hSP hLAux3 n R d t hn K _ _ hd L T fI2 fF2 hF x hx hlhs hA
+  intro G C₃ C₇ Cₛ exponentFn hMin hMk hSubspaceBound2 hSc hSP hLAux3 n R d t hn K _ _ hd L T archIndex finiteIndex3 hF x hx hlhs hA
   obtain ⟨hHs, hLAux, hHeightRelations, -, -, -, hHeightProps, hExpansion⟩ := height_basic_facts
-  by_cases hD0 : (∃ w i, L (fI2 w i) ⬝ᵥ x = 0) ∨ ∃ v ∈ T, ∃ i, L (fF2 v i) ⬝ᵥ x = 0
+  by_cases hD0 : (∃ w i, L (archIndex w i) ⬝ᵥ x = 0) ∨ ∃ v ∈ T, ∃ i, L (finiteIndex3 v i) ⬝ᵥ x = 0
   · left
     rcases hD0 with ⟨w, i, h0⟩ | ⟨v, hWitness, i, h0⟩
-    · exact ⟨fI2 w i, (hF.1 w).ne_zero i, h0⟩
-    · exact ⟨fF2 v i, (hF.2 v hWitness).ne_zero i, h0⟩
+    · exact ⟨archIndex w i, (hF.1 w).ne_zero i, h0⟩
+    · exact ⟨finiteIndex3 v i, (hF.2 v hWitness).ne_zero i, h0⟩
   right
   push_neg at hD0
   obtain ⟨hI, hT⟩ := hD0
   have hnPos : 0 < n := by omega
   obtain ⟨w₀⟩ := (inferInstance : Nonempty (InfinitePlace K))
-  have hR : 0 < R := Fin.pos (fI2 w₀ ⟨0, hnPos⟩)
+  have hR : 0 < R := Fin.pos (archIndex w₀ ⟨0, hnPos⟩)
   have hdPos : 0 < d := by
     rw [← hd]
     exact Module.finrank_pos
@@ -69,7 +69,7 @@ theorem exceptional_subspace_from_minima : ExceptionalSubspaceFromMinima := by
     funext i
     rw [hL']
     simp [Pi.smul_apply', Units.smul_def]
-  have hF' : PlacewiseLinearIndependent L' T fI2 fF2 := ⟨fun w => hScaleLinearIndependent _ (hF.1 w), fun v hWitness => hScaleLinearIndependent _ (hF.2 v hWitness)⟩
+  have hF' : PlacewiseLinearIndependent L' T archIndex finiteIndex3 := ⟨fun w => hScaleLinearIndependent _ (hF.1 w), fun v hWitness => hScaleLinearIndependent _ (hF.2 v hWitness)⟩
   obtain ⟨μ, hμ, hMuAux, hMuBound, hμf⟩ := hSP n d K hd x hx
   obtain ⟨c, hc⟩ : ∃ c : ℝ, c = (exponentFn d : ℝ) * (1 + Real.log |(discr K : ℝ)|) := ⟨_, rfl⟩
   have hc0 : 0 ≤ c := by
@@ -92,34 +92,34 @@ theorem exceptional_subspace_from_minima : ExceptionalSubspaceFromMinima := by
     rw [hL', hx']
     simp only [smul_dotProduct, dotProduct_smul, smul_eq_mul]
     ring
-  have hI' : ∀ w i, L' (fI2 w i) ⬝ᵥ x' ≠ 0 := fun w i => by
+  have hI' : ∀ w i, L' (archIndex w i) ⬝ᵥ x' ≠ 0 := fun w i => by
     rw [hScaledDotProduct]
     exact mul_ne_zero (mul_ne_zero (hmCastNeZero _) hμ) (hI w i)
-  have hT' : ∀ v ∈ T, ∀ i, L' (fF2 v i) ⬝ᵥ x' ≠ 0 := fun v hWitness i => by
+  have hT' : ∀ v ∈ T, ∀ i, L' (finiteIndex3 v i) ⬝ᵥ x' ≠ 0 := fun v hWitness i => by
     rw [hScaledDotProduct]
     exact mul_ne_zero (mul_ne_zero (hmCastNeZero _) hμ) (hT v hWitness i)
-  have hInfiniteDotNeZero : ∀ w i, L (fI2 w i) ⬝ᵥ x' ≠ 0 := fun w i => by
+  have hInfiniteDotNeZero : ∀ w i, L (archIndex w i) ⬝ᵥ x' ≠ 0 := fun w i => by
     rw [hx', dotProduct_smul, smul_eq_mul]
     exact mul_ne_zero hμ (hI w i)
-  have hT'' : ∀ v ∈ T, ∀ i, L (fF2 v i) ⬝ᵥ x' ≠ 0 := fun v hWitness i => by
+  have hT'' : ∀ v ∈ T, ∀ i, L (finiteIndex3 v i) ⬝ᵥ x' ≠ 0 := fun v hWitness i => by
     rw [hx', dotProduct_smul, smul_eq_mul]
     exact mul_ne_zero hμ (hT v hWitness i)
   have hgx' : absoluteLogProjectiveHeight x' = absoluteLogProjectiveHeight x := by
     rw [hx']
     exact hHs K n x μ hμ
-  have hLhsScaleEq : lhs L T fI2 fF2 x' = lhs L T fI2 fF2 x := by
+  have hLhsScaleEq : lhs L T archIndex finiteIndex3 x' = lhs L T archIndex finiteIndex3 x := by
     rw [hx']
-    exact hLAux K n R L T fI2 fF2 x μ hμ
+    exact hLAux K n R L T archIndex finiteIndex3 x μ hμ
   obtain ⟨a, ha⟩ : ∃ a : FinitePlace K → Fin n → ℕ,
-      a = fun v i => localShiftExponent v (L' (fF2 v i) ⬝ᵥ x') := ⟨_, rfl⟩
+      a = fun v i => localShiftExponent v (L' (finiteIndex3 v i) ⬝ᵥ x') := ⟨_, rfl⟩
   obtain ⟨b, hb⟩ : ∃ b : InfinitePlace K → Fin n → ℝ,
-      b = fun (w : InfinitePlace K) i => Real.log (w (L' (fI2 w i) ⬝ᵥ x')) := ⟨_, rfl⟩
-  have hXPrimeMem : x' ∈ locallyAdmissibleVectors (LocalFormMatrices.ofPlacewiseRows L' T fI2 fF2) a := by
+      b = fun (w : InfinitePlace K) i => Real.log (w (L' (archIndex w i) ⬝ᵥ x')) := ⟨_, rfl⟩
+  have hXPrimeMem : x' ∈ locallyAdmissibleVectors (LocalFormMatrices.ofPlacewiseRows L' T archIndex finiteIndex3) a := by
     rw [ha]
-    exact mem_local_shift_point_of_integral L' T fI2 fF2 (fun r j => (hLPrimeHeight r j).1) hXPrimeIntegral hT'
-  have hXPrimeValueOne : weightedArchimedeanSup (LocalFormMatrices.ofPlacewiseRows L' T fI2 fF2) b x' = 1 := by
+    exact mem_local_shift_point_of_integral L' T archIndex finiteIndex3 (fun r j => (hLPrimeHeight r j).1) hXPrimeIntegral hT'
+  have hXPrimeValueOne : weightedArchimedeanSup (LocalFormMatrices.ofPlacewiseRows L' T archIndex finiteIndex3) b x' = 1 := by
     rw [hb]
-    exact weighted_archimedean_sup_log_eq_one L' T fI2 fF2 hnPos hI'
+    exact weighted_archimedean_sup_log_eq_one L' T archIndex finiteIndex3 hnPos hI'
   have hLogNNonneg : 0 ≤ Real.log n := Real.log_nonneg hnR
   have hLogNLeN : Real.log n ≤ n := by
     have := Real.log_le_sub_one_of_pos (by linarith : (0 : ℝ) < n)
@@ -155,15 +155,15 @@ theorem exceptional_subspace_from_minima : ExceptionalSubspaceFromMinima := by
   have hbLeHeightAddSZero : ∀ w i, b w i ≤ absoluteLogProjectiveHeight x + S₀ := fun w i => by
     rw [hb]
     exact (hwB _ w).trans hBS
-  have hNegSchemeBound : -placeWeightSum (LocalFormMatrices.ofPlacewiseRows L' T fI2 fF2) a b ≤ d * (R * absoluteLogProjectiveHeight x + S₀) := by
-    have h1 := selected_forms_shift_bound L' T fI2 fF2 hF' (fun r j => (hLPrimeHeight r j).1) hXPrimeIntegral hT' hB0 hwB
+  have hNegSchemeBound : -placeWeightSum (LocalFormMatrices.ofPlacewiseRows L' T archIndex finiteIndex3) a b ≤ d * (R * absoluteLogProjectiveHeight x + S₀) := by
+    have h1 := selected_forms_shift_bound L' T archIndex finiteIndex3 hF' (fun r j => (hLPrimeHeight r j).1) hXPrimeIntegral hT' hB0 hwB
     rw [← ha, ← hb, hd] at h1
     calc _ ≤ R * d * B := h1
       _ = d * (R * absoluteLogProjectiveHeight x + S₀) := by
           rw [hB, hSZeroEq]
           ring
-  obtain ⟨xs, lam, hMinima⟩ := hMin n R K L' T fI2 fF2 hF' a b
-  obtain ⟨hLamPos, hlm⟩ := hExpansion K n R L' T fI2 fF2 hF' a b xs lam hMinima
+  obtain ⟨xs, lam, hMinima⟩ := hMin n R K L' T archIndex finiteIndex3 hF' a b
+  obtain ⟨hLamPos, hlm⟩ := hExpansion K n R L' T archIndex finiteIndex3 hF' a b xs lam hMinima
   have hli : LinearIndependent K xs := hMinima.1
   have htop : spanFirstVectors xs n = ⊤ := transformedFamily_top hli
   obtain ⟨minIndex, hXPrimeMemFamily, hMinIndexMinimal⟩ : ∃ minIndex, x' ∈ spanFirstVectors xs minIndex ∧ ∀ k < minIndex, x' ∉ spanFirstVectors xs k := by
@@ -261,7 +261,7 @@ theorem exceptional_subspace_from_minima : ExceptionalSubspaceFromMinima := by
     obtain ⟨k, hk, hkLe5, hKGap⟩ := hE
     have hOneLeK : 1 ≤ k := le_trans hOneLeMinIndex hkLe5
     have hω := hLAux3 n R d (n ^ 2 * (t + 1) - 1) (2 * R ^ n * n ^ 2 * (n + R + 1) * (t + 1) - 1)
-      hn K hd L' h₁ hLPrimeHeight hHeightOneNonneg T fI2 fF2 hF' a b xs lam hMinima (absoluteLogProjectiveHeight x) S₀ hSZeroNonneg hbLeHeightAddSZero hNegSchemeBound k hk hOneLeK hKGap
+      hn K hd L' h₁ hLPrimeHeight hHeightOneNonneg T archIndex finiteIndex3 hF' a b xs lam hMinima (absoluteLogProjectiveHeight x) S₀ hSZeroNonneg hbLeHeightAddSZero hNegSchemeBound k hk hOneLeK hKGap
       hGMulBound
     rw [hu₁] at hω
     rw [hs₁] at hKGap
@@ -281,7 +281,7 @@ theorem exceptional_subspace_from_minima : ExceptionalSubspaceFromMinima := by
         (by positivity : (0 : ℝ) ≤ (n : ℝ) ^ 2 * ((t : ℝ) + 1) * 2)
       have hHeightEstimate2 := hXBoundImp _ hSpanProp
       linarith
-    have hGenusAtK := hSubspaceBound2 n R d K hd L' h₁ hLPrimeHeight hHeightOneNonneg T fI2 fF2 hF' a b xs lam hMinima k hk hOneLeK
+    have hGenusAtK := hSubspaceBound2 n R d K hd L' h₁ hLPrimeHeight hHeightOneNonneg T archIndex finiteIndex3 hF' a b xs lam hMinima k hk hOneLeK
       (by linarith)
     refine ⟨spanFirstVectors xs k, isRigid_transformedFamily L hli hk hOneLeK ?_, ?_⟩
     · have e := wedgeVanishingSubspace_smul_forms L hmCastNeZero (wedge2 (initialRows xs k hk.le))
@@ -315,20 +315,20 @@ theorem exceptional_subspace_from_minima : ExceptionalSubspaceFromMinima := by
         ring
       have : 0 ≤ ε' / (2 * n) := by positivity
       linarith
-    have hMinimaEstimate := hMk n R d K hd L' h₁ hLPrimeHeight hHeightOneNonneg T fI2 fF2 hF' a b xs lam hMinima
+    have hMinimaEstimate := hMk n R d K hd L' h₁ hLPrimeHeight hHeightOneNonneg T archIndex finiteIndex3 hF' a b xs lam hMinima
     rw [Real.log_prod (fun j _ => (hLamPos j).ne')] at hMinimaEstimate
     have hAbsLower := (abs_le.mp hMinimaEstimate).1
     have hScaledLogSumLe : (d : ℝ) * ∑ j : Fin n, Real.log (lam j) ≤ d * (ε' / 2) :=
       mul_le_mul_of_nonneg_left (hsum.trans hqMulPairsLeHalfEps) (by linarith)
-    have hV := scaled_forms_log_bound L L' m hScaledFormEntry T fI2 fF2 hXPrimeNeZero hXPrimeIntegral hm hLogMLeHeightOne hInfiniteDotNeZero hT''
+    have hV := scaled_forms_log_bound L L' m hScaledFormEntry T archIndex finiteIndex3 hXPrimeNeZero hXPrimeIntegral hm hLogMLeHeightOne hInfiniteDotNeZero hT''
     rw [← ha, ← hb, hd] at hV
     have hdCastNeZero : (d : ℝ) ≠ 0 := (by linarith : (0 : ℝ) < d).ne'
     have hrel : Real.log (relativeMultiplicativeHeight x) = d * absoluteLogProjectiveHeight x := by
       have e : absoluteLogProjectiveHeight x = Real.log (relativeMultiplicativeHeight x) / (Module.finrank ℚ K : ℝ) := rfl
       rw [e, hd]
       field_simp
-    have hLhsPos : 0 < lhs L T fI2 fF2 x' := lhs_pos L T fI2 fF2 hXPrimeNeZero hInfiniteDotNeZero hT''
-    have hLogLhsLe : Real.log (lhs L T fI2 fF2 x') ≤ -(n * (d * absoluteLogProjectiveHeight x)) - d * ε' := by
+    have hLhsPos : 0 < lhs L T archIndex finiteIndex3 x' := lhs_pos L T archIndex finiteIndex3 hXPrimeNeZero hInfiniteDotNeZero hT''
+    have hLogLhsLe : Real.log (lhs L T archIndex finiteIndex3 x') ≤ -(n * (d * absoluteLogProjectiveHeight x)) - d * ε' := by
       have h1 := Real.log_le_log hLhsPos (hLhsScaleEq.symm ▸ hlhs)
       rw [Real.log_rpow hPolyRel, hrel] at h1
       have e : -((n : ℝ) + 1 / ((t : ℝ) + 1)) * ((d : ℝ) * absoluteLogProjectiveHeight x) =
@@ -398,7 +398,7 @@ theorem exceptional_subspace_from_minima : ExceptionalSubspaceFromMinima := by
     linarith
 
 theorem subspace_bound_from_minima : SubspaceBoundFromMinima := by
-  intro G C₃ C₇ Cₛ exponentFn hMin hMk hSubspaceBound2 hBalance hScaleAux2 hSc hSP hLAux3 n R d t hn K _ _ hd L T fI2 fF2 hF x hx
+  intro G C₃ C₇ Cₛ exponentFn hMin hMk hSubspaceBound2 hBalance hScaleAux2 hSc hSP hLAux3 n R d t hn K _ _ hd L T archIndex finiteIndex3 hF x hx
     hlhs hA
   obtain ⟨-, -, -, -, -, hScaleAux, hHeightProps, -⟩ := height_basic_facts
   obtain ⟨hD, hListHeightBound, hHeightComponent, hPlacesBound⟩ := hHeightProps K n R L T
@@ -417,7 +417,7 @@ theorem subspace_bound_from_minima : SubspaceBoundFromMinima := by
     have : (0 : ℝ) ≤ 4 ^ n * n := by positivity
     exact mul_le_mul_of_nonneg_left (by linarith) this
   have hLogHeightNonneg4 : (0 : ℝ) ≤ subspaceHeightParameter L T := by linarith
-  rcases exceptional_subspace_from_minima G C₃ C₇ Cₛ exponentFn hMin hMk hSubspaceBound2 hSc hSP hLAux3 n R d t hn K hd L T fI2 fF2 hF x
+  rcases exceptional_subspace_from_minima G C₃ C₇ Cₛ exponentFn hMin hMk hSubspaceBound2 hSc hSP hLAux3 n R d t hn K hd L T archIndex finiteIndex3 hF x
     hx hlhs hA with ⟨r, hr0, hr⟩ | ⟨U, hU, hxU⟩
   · refine ⟨L r, hr0, hr, ?_⟩
     obtain ⟨h1, h2⟩ := hScaleAux K n R L r hr0

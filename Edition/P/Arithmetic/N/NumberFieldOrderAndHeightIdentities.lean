@@ -25,7 +25,8 @@ theorem mem_ideal_pow_iff_le_prime_multiplicity (v : HeightOneSpectrum (𝓞 F))
 theorem min_prime_multiplicity_le_add (v : HeightOneSpectrum (𝓞 F)) {x y : 𝓞 F} (hx : x ≠ 0) (hy : y ≠ 0) (hxy : x + y ≠ 0) :
     min (primeMultiplicity2 v x) (primeMultiplicity2 v y) ≤ primeMultiplicity2 v (x + y) := by
   rw [← mem_ideal_pow_iff_le_prime_multiplicity v hxy]
-  exact Ideal.add_mem _ ((mem_ideal_pow_iff_le_prime_multiplicity v hx _).2 (min_le_left _ _)) ((mem_ideal_pow_iff_le_prime_multiplicity v hy _).2 (min_le_right _ _))
+  exact Ideal.add_mem _ ((mem_ideal_pow_iff_le_prime_multiplicity v hx _).2 (min_le_left _ _))
+      ((mem_ideal_pow_iff_le_prime_multiplicity v hy _).2 (min_le_right _ _))
 
 theorem prime_multiplicity_neg (v : HeightOneSpectrum (𝓞 F)) (z : 𝓞 F) : primeMultiplicity2 v (-z) = primeMultiplicity2 v z := by
   unfold primeMultiplicity2
@@ -222,7 +223,8 @@ theorem number_field_order_height_formulas : LocalPlaceBounds := by
     rw [Ideal.span_insert, HeightOneSpectrum.multiplicity_sup v h1 h2]
     rfl
   simp only [hMult] at hG
-  have hAux : ∀ v ∈ S, (primeMultiplicity2 v a + primeMultiplicity2 v b + primeMultiplicity2 v (a + b) ≤ m v + 3 * min (primeMultiplicity2 v a) (primeMultiplicity2 v (a + b))) ∧
+  have hAux : ∀ v ∈ S, (primeMultiplicity2 v a + primeMultiplicity2 v b + primeMultiplicity2 v (a + b) ≤ m v +
+      3 * min (primeMultiplicity2 v a) (primeMultiplicity2 v (a + b))) ∧
       min (primeMultiplicity2 v a) (primeMultiplicity2 v (a + b)) ≤ primeMultiplicity2 v (![b, a, a] (j v)) ∧
       (primeMultiplicity2 v a = primeMultiplicity2 v (a + b) → primeMultiplicity2 v b = primeMultiplicity2 v (a + b) → m v = 0) := by
     intro v hWitness
@@ -234,7 +236,8 @@ theorem number_field_order_height_formulas : LocalPlaceBounds := by
     have hLeU : min (primeMultiplicity2 v (a + b)) (primeMultiplicity2 v b) ≤ primeMultiplicity2 v a := by
       have h := min_prime_multiplicity_le_add v hc (neg_ne_zero.mpr hb) (by rw [show a + b + -b = a by ring]; exact ha)
       rwa [prime_multiplicity_neg, show a + b + -b = a by ring] at h
-    exact order_triple_gap_bounds (j v) (valuation_order_triple_apply v a b (a + b) (j v)).symm (valuation_order_triple_apply v b a a (j v)).symm
+    exact order_triple_gap_bounds (j v) (valuation_order_triple_apply v a b (a + b) (j v)).symm
+        (valuation_order_triple_apply v b a a (j v)).symm
       (h1 0) (h1 1) (h1 2) h2 u1 hLeMul3 hLeU
   have hKey2 : ∀ w : InfinitePlace F,
       θ - 4 ≤ Real.log (max (w (a : F)) (w ((a + b : 𝓞 F) : F))) ∧
@@ -300,7 +303,8 @@ theorem number_field_order_height_formulas : LocalPlaceBounds := by
       ∑ v ∈ S, (m v : ℝ) * mass2 v + 3 * ∑ v ∈ S, ((min (primeMultiplicity2 v a) (primeMultiplicity2 v (a + b)) : ℕ) : ℝ) * mass2 v := by
     rw [Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
     refine Finset.sum_le_sum fun v hWitness => ?_
-    have h : ((primeMultiplicity2 v a + primeMultiplicity2 v b + primeMultiplicity2 v (a + b) : ℕ) : ℝ) ≤ ((m v + 3 * min (primeMultiplicity2 v a) (primeMultiplicity2 v (a + b)) : ℕ) : ℝ) := by
+    have h : ((primeMultiplicity2 v a + primeMultiplicity2 v b + primeMultiplicity2 v (a + b) : ℕ) :
+        ℝ) ≤ ((m v + 3 * min (primeMultiplicity2 v a) (primeMultiplicity2 v (a + b)) : ℕ) : ℝ) := by
       exact_mod_cast (hAux v hWitness).1
     have h' := mul_le_mul_of_nonneg_right h (total_nonneg v)
     simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat] at h'

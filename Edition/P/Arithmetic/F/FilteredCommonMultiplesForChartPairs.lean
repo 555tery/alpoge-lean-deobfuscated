@@ -13,14 +13,17 @@ public import P.Arithmetic.U.UniformFrobeniusBoundForChartPairs
 
 noncomputable section
 
-open AuxiliaryTheory coordinateData.V FunctionFields Polynomial IntermediateField Module ArithmeticCore.FrobeniusProjectiveFiltration.WittTwo ArithmeticCore.V.Vojta
+open AuxiliaryTheory coordinateData.V FunctionFields Polynomial IntermediateField Module
+    ArithmeticCore.FrobeniusProjectiveFiltration.WittTwo ArithmeticCore.V.Vojta
 open scoped WithZero Polynomial.Bivariate
 
 namespace ArithmeticCore.FrobeniusProjectiveFiltration
 
-theorem ChartPairTables.Valid2.has_filtered_common_multiple {s : WeightedBasisSetup} {ψ φ A : Type} [CommRing A] {t : ChartPairTables s ψ φ A}
+theorem ChartPairTables.Valid2.has_filtered_common_multiple {s : WeightedBasisSetup} {ψ φ A : Type} [CommRing A]
+    {t : ChartPairTables s ψ φ A}
     {c : ChartPairSelection s ψ φ} {G : ℕ → ℕ} (hG : Good G) {i b : ℕ} (h : t.Valid2 c) (hT : ChartTreeHypotheses)
-    (hs : s.PolynomialSizeBound (G^[i] b)) (hc : c.PolynomialSizeBound (G^[i] b)) (hIndexWeightEq : t.PolynomialSizeBound (trivialSize A) (G^[i] b)) :
+    (hs : s.PolynomialSizeBound (G^[i] b)) (hc : c.PolynomialSizeBound (G^[i] b)) (hIndexWeightEq :
+        t.PolynomialSizeBound (trivialSize A) (G^[i] b)) :
     HasFilteredCommonMultiple (G^[i + 60] b) (t.selectiveStack c) (t.convolveMatrix c) := by
   classical
   have hP : ∀ f, ∃ k ≤ G^[i + 50] b, ∀ (p : ℕ) [Fact p.Prime] (j j' : WeightedBasisIndex s.σ.g) (m : ℕ),
@@ -33,7 +36,8 @@ theorem ChartPairTables.Valid2.has_filtered_common_multiple {s : WeightedBasisSe
   have hPairwise : s.σ.chartDegree2 ≤ G^[i + 60] b := hG.up (hs.model.plane_degree_le_iterate hG) (by omega)
   have hKReal : 4 * (8 * s.σ.g - 8) + 2 ≤ G^[i + 60] b := by
     have e1 : 4 * (8 * s.σ.g - 8) ≤ G^[i + 4] b :=
-      hG.val_prod_le_add (hG.le_iterate_add_two_of_le_thousand2 (i := i + 1) (by norm_num)) (eight_genus_sub_eight_le_iterate hG hs.model.genus2)
+      hG.val_prod_le_add (hG.le_iterate_add_two_of_le_thousand2 (i := i + 1) (by norm_num))
+          (eight_genus_sub_eight_le_iterate hG hs.model.genus2)
     have e2 : 2 ≤ G^[i + 4] b := hG.le_iterate_add_two_of_le_thousand2 (i := i + 2) (by norm_num)
     exact hG.up (hG.val_add_le e1 e2) (by omega)
   have hKT : transpose_killing_mul ≤ G^[i + 60] b := hG.up hTBound7 (by omega)

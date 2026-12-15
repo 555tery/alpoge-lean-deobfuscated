@@ -15,8 +15,10 @@ noncomputable section
 
 namespace ArithmeticResults.Curves2
 
-open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData ArithmeticResults.RelativeHeightBounds Finset
-open ArithmeticCore.forAllCurveFunctionFields (copyTaylorCoeff inversePowerTaylorCoeff kernelCorrectionTaylorCoeff dualBasisKernel regularKernelCoeff)
+open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData
+    ArithmeticResults.RelativeHeightBounds Finset
+open ArithmeticCore.forAllCurveFunctionFields (copyTaylorCoeff inversePowerTaylorCoeff kernelCorrectionTaylorCoeff
+    dualBasisKernel regularKernelCoeff)
 
 namespace MixedDerivativeRestriction
 
@@ -235,7 +237,8 @@ section Values
 
 variable {F K : Type} [Field F] [NumberField F] [Field K] [Algebra F K] {𝓑 : IntegralBasisData F K} {y : K}
   {H : ℝ} {q : 𝓑.Index2 → points2 F K} {Γ : Finset K} {M : Type} [DecidableEq M]
-  {x : M → points2 F K} {L : ℕ} {S : LeveledWeightedFiltration F M L} {P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ M)} {z : RationalPoint2 P.L F}
+  {x : M → points2 F K} {L : ℕ} {S : LeveledWeightedFiltration F M L} {P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ M)}
+      {z : RationalPoint2 P.L F}
 
 omit [NumberField F] in
 private theorem iterate_partial_embedding (i : 𝓑.Index2 ⊕ M) (f : K) (r : ℕ) :
@@ -298,7 +301,8 @@ private theorem parameter_diff_term_mem_pull (hSumSpec3 : SumIntDetClosure) (hΓ
   have hl : (P.x (.inr i) 𝓑.t - P.x (.inr l) 𝓑.t)⁻¹ ∈ S'.V (Pi.single l 1) 0 0 := by
     have h := S'.neg_mem _ _ _ _ (inv_parameter_diff_mem_pull hΓ hT hz (Ne.symm hli))
     rwa [← inv_neg, neg_sub] at h
-  have hp := S'.mul_mem _ _ _ _ _ _ _ _ (pow_mem_smul_weight2 S' hl N) (pow_mem_smul_weight2 S' (inv_parameter_diff_mem_pull hΓ hT hz hli) b)
+  have hp := S'.mul_mem _ _ _ _ _ _ _ _ (pow_mem_smul_weight2 S' hl N) (pow_mem_smul_weight2 S'
+      (inv_parameter_diff_mem_pull hΓ hT hz hli) b)
   have hSign : ((((-1) ^ b * ((N + b - 1).choose b : ℤ)) : ℤ) : P.L) ∈ S'.V 0 0 (N + b) := by
     refine (hSumSpec3 P.L M L S').2.1 _ _ ?_
     rw [Int.natAbs_mul, Int.natAbs_pow, Int.natAbs_neg, Int.natAbs_one, one_pow, one_mul,
@@ -372,7 +376,8 @@ private theorem weighted_sum_same_value_divided_deriv (hx : ∀ i, ∀ f ∈ (x 
     have e : ∑ a, mul_vec_eq_of_cm_fixed_torsion P (.inr l) a * coordinateDerivation P a (P.x (.inl j) 𝓑.t) =
         ∑ a, C a j * P.x (.inr l) (𝓑.s a) :=
       sum_congr rfl fun a _ => by rw [hDApp, mul_comm]; rfl
-    rw [e, iterate_deriv_sum_const_mul2 _ _ _ _ fun a => right_partial_zero_on_left_field l (TaylorHomAndHankelProperties.inverse_eval_matrix_mem_left_sub P a j)]
+    rw [e, iterate_deriv_sum_const_mul2 _ _ _ _ fun a => right_partial_zero_on_left_field l
+        (TaylorHomAndHankelProperties.inverse_eval_matrix_mem_left_sub P a j)]
     simp only [iterate_partial_embedding]
     rfl
   have htv : copyTaylorCoeff P (.inr l) (dualEvaluationElement 𝓑 q j) n = ((n.factorial : ℚ)⁻¹) •
@@ -419,7 +424,8 @@ private theorem partial_same_value_divided_deriv (hx : ∀ i, ∀ f ∈ (x i).1,
     refine ⟨hz.inv _ h₁ n₁, hz.inv _ h₂ n₂, ?_⟩
     rw [val_inv9 z h₁ (hz.inv _ h₁ n₁) n₁, val_inv9 z h₂ (hz.inv _ h₂ n₂) n₂, v₁, v₂]
   rw [dualBasisKernel, div_eq_mul_inv, e₂, divided_deriv_mul_inv _ _ _ hw₁, divided_deriv_mul_inv _ _ _ hw₂]
-  refine same_value_sum z _ _ _ fun a _ => same_value_mul z ?_ (same_value_mul z (same_value_refl z ?_) (same_value_pow z hInvSameValue _))
+  refine same_value_sum z _ _ _ fun a _ => same_value_mul z ?_ (same_value_mul z (same_value_refl z ?_)
+      (same_value_pow z hInvSameValue _))
   · rw [iterate_deriv_sum_const_mul2 _ _ _ _ (fun l => by simp [P.pd_apply_x]),
       iterate_deriv_sum_const_mul2 _ _ _ _ (fun l => Derivation.map_algebraMap _ _), Algebra.smul_def,
       Algebra.smul_def]

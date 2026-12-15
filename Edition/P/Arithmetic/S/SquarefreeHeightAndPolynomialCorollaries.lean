@@ -10,7 +10,7 @@ import P.Arithmetic.E.EffectiveAbcFromExplicitVanishingBounds
 import P.Arithmetic.N.NumberFieldVanishingReductionAssembly
 import P.Arithmetic.P.PolynomialValueHeightAndSieveCorollaries
 
-namespace ArithmeticCore.SquarefreeHomogeneousForm.LocalCertificateExistence
+namespace ArithmeticCore.Gadget.LocalCertificateExistence
 
 theorem squarefree_form_height_bound {q : ℕ} (hq : 3 ≤ q) (d t : ℕ) :
     squarefreeFormHeightBound d q (1 / (t + 1))
@@ -30,4 +30,4 @@ theorem infinitely_many_squarefree_prime_values : ArithmeticResults.SquarefreeVa
 theorem squarefree_values_asymptotic2 : ArithmeticResults.SquarefreeValues.squarefreeValuesAsymptotic :=
   PolynomialValues2.squarefree_values_asymptotic rational_squarefree_height_bounds
 
-end ArithmeticCore.SquarefreeHomogeneousForm.LocalCertificateExistence
+end ArithmeticCore.Gadget.LocalCertificateExistence

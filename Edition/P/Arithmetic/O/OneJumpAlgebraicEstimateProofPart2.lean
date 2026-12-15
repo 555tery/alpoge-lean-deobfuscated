@@ -7,7 +7,7 @@ import P.Arithmetic.E.ExplicitJumpThresholdsForHeightBounds
 import P.Arithmetic.H.HeightBoundsFromEffectiveGatePart2
 
 namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds
-open ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3
+open ArithmeticCore.V.Vojta ArithmeticCore.V.Main7
 
 theorem one_jump_algebraic_estimate_holds : OneJumpAlgebraicEstimate := by
   intro A hA G' hG'

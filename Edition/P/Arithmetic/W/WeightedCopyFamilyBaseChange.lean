@@ -70,7 +70,7 @@ theorem base_change_regular_at_point (s : LogTangentForms ρ) {g : MvPolynomial 
   · rw [baseChangeFamily_value s F a, baseChangeFamily_value s F a]
     exact s.glue F z y (tan y hy) a b c
   · rw [baseChangeFamily_value s F a, baseChangeFamily_value s F a]
-    exact s.radial2 F z y (tan y hy) a b t
+    exact s.pairCondition F z y (tan y hy) a b t
   · have hz' : algebraMap F (AlgebraicClosure F) ∘ z ≠ 0 := fun h =>
       hz (funext fun i =>
         (algebraMap F (AlgebraicClosure F)).injective (by simpa using congrFun h i))
@@ -90,6 +90,6 @@ theorem base_change_compatibility (s : LogTangentForms ρ) (F : Type) [Field F] 
   · rw [baseChangeFamily_value s F a, baseChangeFamily_value s F a]
     exact s.glue _ x y tan a b c
   · rw [baseChangeFamily_value s F a, baseChangeFamily_value s F a]
-    exact s.radial2 _ x y tan a b t
+    exact s.pairCondition _ x y tan a b t
 
 end ArithmeticCore.EffectiveHeights.reductionToHeightBound

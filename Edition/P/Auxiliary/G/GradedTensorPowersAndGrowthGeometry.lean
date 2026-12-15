@@ -50,7 +50,8 @@ def splitPowerCoordinates (X : V → Type) (Z W A : Type) (n : ℕ) : ∀ p, (Fi
 
 variable [Fintype W]
 
-theorem tensor_pow_node_expansion (T : StructuralData B Z W V X) (node : A → B) (n : ℕ) (x : ∀ p, Fin n → sumFamily X (fun _ : A => Z × W) p) :
+theorem tensor_pow_node_expansion (T : StructuralData B Z W V X) (node : A → B) (n : ℕ) (x : ∀ p, Fin n →
+    sumFamily X (fun _ : A => Z × W) p) :
     scale2 n (T.exposeGrades node) x = (T.scale2 n).exposeGrades node fun p => splitPowerCoordinates X Z W A n p (x p) := by
   classical
   simp only [scale2, StructuralData.exposeGrades]
@@ -68,7 +69,8 @@ variable [Fintype V] [DecidableEq V] [∀ v, Fintype (X v)] [Fintype A] [Decidab
 
 theorem mul_val_le_power_node_val (F : Flat) (T : StructuralData B Z W V X) (node : A → B) (n : ℕ) (y : V ⊕ A → EuclideanPlane) :
     n * F.val (mkLabeled (T.exposeGrades node) y) ≤ F.val (mkLabeled ((T.scale2 n).exposeGrades node) y) :=
-  F.pow (T.exposeGrades node) y n ▸ F.upper_companion (RatRestricts.sub' (splitPowerCoordinates X Z W A n) (tensor_pow_node_expansion T node n)) y
+  F.pow (T.exposeGrades node) y n ▸ F.upper_companion (RatRestricts.sub' (splitPowerCoordinates X Z W A n)
+      (tensor_pow_node_expansion T node n)) y
 
 section ErrorParameters
 variable {D : PlanarGrowthData B} {ε γ₀ : ℝ}
@@ -103,7 +105,8 @@ theorem deformed_positions_subset_hull (hD : D.Good ε γ₀) {t : D.J → ℝ} 
     exact (convex_convexHull ℝ _).lineMap_mem (subset_convexHull ℝ _ hk) (hD.segment_endpoint_mem_region j) (ht j)
 
 omit [Fintype B] [DecidableEq B] in
-theorem admissible_hulls_of_finite_subsets {R : Set EuclideanPlane} {K S : B → Set EuclideanPlane} (hK : IsConvexBodyFamily R K) (hfin : ∀ b, (S b).Finite)
+theorem admissible_hulls_of_finite_subsets {R : Set EuclideanPlane} {K S : B → Set EuclideanPlane} (hK :
+    IsConvexBodyFamily R K) (hfin : ∀ b, (S b).Finite)
     (hNonzero : ∀ b, (S b).Nonempty) (hS : ∀ b, S b ⊆ K b) :
     IsConvexBodyFamily R (fun b => convexHull ℝ (S b)) ∧ ∀ b, convexHull ℝ (S b) ⊆ K b :=
   have hsub := fun b => convexHull_min (hS b) (hK b).2.2.1

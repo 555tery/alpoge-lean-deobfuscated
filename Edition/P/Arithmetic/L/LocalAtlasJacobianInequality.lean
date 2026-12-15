@@ -11,7 +11,7 @@ public import P.Arithmetic.A.AtlasLocalLogJacobianBounds
 
 noncomputable section
 namespace ArithmeticCore.Complete2.IdealSheafHeightBounds.AtlasInequalityTransfer
-open StatementData NumberField Height Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.V.HeightBounds3.HeightTransfer2 ArithmeticCore.V.SchemeSetting2 Variety2
+open StatementData NumberField Height Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.V.Main7.HeightTransfer2 ArithmeticCore.V.SchemeSetting2 Variety2
 open ArithmeticCore.Complete2.AtlasInequalityTransfer MvPolynomial
 
 theorem norm_one4 (hPL : ProductFormulaProperties) {F : Type} [Field F] [NumberField F] (w : IndexSet F) : w.norm 1 = 1 := by
@@ -118,7 +118,7 @@ variable {k : Type} [Field k] [NumberField k] {V : Variety2 k} {q s : ℕ}
 theorem local_atlas_jacobian_inequality (hPL : ProductFormulaProperties) (hTrans : IdealLogJacobianValuationBound) {G : ℕ → ℕ} (hG : Good G)
     (hS : Size2.BoxEstimates G) (hA3 : BoundedPlaceJacobianWitness G) {g : ℕ} (𝒜 : V.Atlas2 q s) (h𝒜 : 𝒜.Size2 g)
     (shiftDerivation : Basis (Fin V.dim) V.K (Derivation ℚ V.K V.K))
-    (hDerivative : ∀ a b, shiftDerivation b (𝒜.τ a) = if a = b then 1 else 0) {K : V.Divisor2} {φ κ : V.K} {i : Fin (q + 1)}
+    (hDual15 : ∀ a b, shiftDerivation b (𝒜.τ a) = if a = b then 1 else 0) {K : V.Divisor2} {φ κ : V.K} {i : Fin (q + 1)}
     (hK : K.IsDivisorOf2 (φ • wedge2 𝒜.τ)) (hφ : AlgOfSize2 g 𝒜.τ φ) (hκ : 𝒜.IsEquation2 g K i κ)
     (hU : ∃ x, x ∈ (𝒜.U i).1) {Y W : V.X.IdealSheafData} {c : ℚ≥0} {h j : Fin g → V.K}
     (hYW : IsLogCanonicalWithIdeal Y c W) (hc : c.num + c.den ≤ g) (hY : GeneratesIdealOn Y (𝒜.U i) h)
@@ -155,7 +155,7 @@ theorem local_atlas_jacobian_inequality (hPL : ProductFormulaProperties) (hTrans
   obtain ⟨hKappaLe11, -, -, hValPos8⟩ := val_inv_of_alg_of_size_ne_zero hG hS 𝒜.independent hGoodAll hκ.2 hKappaPos
   obtain ⟨-, hValPos6, hValBound11, hPhiEq2⟩ := val_inv_of_alg_of_size_ne_zero hG hS 𝒜.independent hGoodAll hφ hPhiNonneg
   obtain ⟨⟨i₀, hi₀⟩, ⟨l₀, hl₀⟩, hO⟩ := hTrans k V (𝒜.U i) s g (𝒜.t i) 𝒜.τ shiftDerivation K φ κ Y W c h j hU
-    (𝒜.embedCoordVars i) hDerivative hK hκ.1 hYW hY hW
+    (𝒜.embedCoordVars i) hDual15 hK hκ.1 hYW hY hW
   have : Nonempty (Fin g) := ⟨l₀⟩
   obtain ⟨l, -, hl⟩ := Finset.exists_max_image Finset.univ (fun l => w.norm (z.val (j l)))
     ⟨l₀, Finset.mem_univ _⟩
@@ -176,7 +176,7 @@ theorem local_atlas_jacobian_inequality (hPL : ProductFormulaProperties) (hTrans
   have hNonneg6 : b i₀ ≠ 0 :=
     mul_ne_zero (pow_ne_zero _ (div_ne_zero hKappaPos (mul_ne_zero hPhiNonneg hjl))) (pow_ne_zero _ hi₀)
   obtain ⟨u, i', hu, hIndexJ, hle⟩ := hA3 (thirdIterate G g) (atlasPair 𝒜 shiftDerivation) (atlasCoordinateIndex 𝒜) s g c.den (𝒜.t i) b
-    (atlas_pair_bounded h𝒜 (growth_aux_bounds hG (fun _ _ => 0) g 0).1 shiftDerivation) (atlas_pair_admissible 𝒜 shiftDerivation hDerivative)
+    (atlas_pair_bounded h𝒜 (growth_aux_bounds hG (fun _ _ => 0) g 0).1 shiftDerivation) (atlas_pair_admissible 𝒜 shiftDerivation hDual15)
     (by have := h𝒜.1; omega) hg1 (by omega) (fun l' => alg_of_size_mono2 hg1 (h𝒜.2 i l')) hbs ⟨i₀, hNonneg6⟩
     (fun O hOAux hTMem8 => hO l hjl O hOAux hTMem8) F z w hz hb
   refine ⟨u, hu, hIndexJ, ?_⟩

@@ -32,9 +32,11 @@ def SpecializationFromFiniteZeroSets : Prop :=
 
 def GenericSubsetExtraction : Prop :=
   ∀ (F : Type) [Field F] [CharZero F] (R : ℕ) (T : Set (Fin (R + 1) → F)), T.Infinite →
-    (∀ v ∈ T, v 0 = 1 ∧ ∀ i, v i ≠ 0) → ∃ T' ⊆ T, T'.Infinite ∧ ∃ Q : NormalizedFieldGenerators R, Q.IsInRationalZariskiClosure T' ∧ Q.HasCofiniteSpecialisations T'
+    (∀ v ∈ T, v 0 = 1 ∧ ∀ i, v i ≠ 0) → ∃ T' ⊆ T, T'.Infinite ∧ ∃ Q : NormalizedFieldGenerators R,
+        Q.IsInRationalZariskiClosure T' ∧ Q.HasCofiniteSpecialisations T'
 
-def GenericSubsetFromPrimeIdeal : Prop := GenericPrimeIdealExtraction → GenericPointOfPrimeIdeal → SpecializationFromFiniteZeroSets → GenericSubsetExtraction
+def GenericSubsetFromPrimeIdeal : Prop := GenericPrimeIdealExtraction → GenericPointOfPrimeIdeal →
+    SpecializationFromFiniteZeroSets → GenericSubsetExtraction
 
 def FiniteDerivationBasisCriterion : Prop :=
   ∀ (K : Type) [Field K] [CharZero K], (⊤ : IntermediateField ℚ K).FG →
@@ -59,6 +61,7 @@ def DerivationVanishesOnAlgebraic : Prop :=
 def RationalLiftWithPartialDerivatives : Prop :=
   ∀ (F : Type) [Field F] [CharZero F] (θ : F), Algebra.adjoin ℚ {θ} = ⊤ → ∀ (k : ℕ) (G : MvPolynomial (Fin k) F),
     ∃ G' : MvPolynomial (Fin (k + 2)) ℚ, ∀ z : Fin k → F,
-      aeval (prependOneAppend z θ) G' = eval z G ∧ ∀ l, aeval (prependOneAppend z θ) (pderiv (middleCoordIndex l) G') = eval z (pderiv l G)
+      aeval (prependOneAppend z θ) G' = eval z G ∧ ∀ l, aeval (prependOneAppend z θ) (pderiv (middleCoordIndex l) G') =
+          eval z (pderiv l G)
 
 end ArithmeticCore.AmpleCotangent2.ForGenericSequence

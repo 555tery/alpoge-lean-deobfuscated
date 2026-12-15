@@ -9,7 +9,7 @@ import P.AdditionalResults.A.AbelianVarietyPointsAndFinitePlaces
 namespace Hypotheses.hFamilyEq
 
 open NumberField AbelianVarietyArithmetic IsDedekindDomain WithZero
-variable {K : ComplexSubfield} [NumberField K] {w : RulePiece K}
+variable {K : ComplexSubfield} [NumberField K] {w : FinitePlace6 K}
 
 theorem induced_place_eq (E : CoordinateRankEmbedding w) : ArithmeticAuxiliaries.embeddingPrime (E.e.comp (algebraMap K AlgNumbers)) = w :=
   HeightOneSpectrum.ext (Ideal.ext fun z => (E.above z).symm)

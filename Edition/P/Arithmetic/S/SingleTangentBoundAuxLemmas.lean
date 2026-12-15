@@ -57,7 +57,8 @@ lemma log_le_log_add_of_le_mul_exp {y B Λ : ℝ} (hy : 0 ≤ y) (hB : 1 ≤ B) 
   · calc Real.log y ≤ Real.log (B * Real.exp Λ) := Real.log_le_log h0 h
       _ = Real.log B + Λ := by rw [Real.log_mul (by positivity) (by positivity), Real.log_exp]
 
-lemma log_sub_ite_le_log_sub_log {y c Q N : ℝ} (scaledPairConfig : Prop) {_ : Decidable scaledPairConfig} (hy0 : 0 ≤ y) (hy : y ≤ max 1 (c * Q))
+lemma log_sub_ite_le_log_sub_log {y c Q N : ℝ} (scaledPairConfig : Prop) {_ : Decidable scaledPairConfig} (hy0 :
+    0 ≤ y) (hy : y ≤ max 1 (c * Q))
     (hc0 : 0 ≤ c) (hc : c ≤ 1) (hN : 1 ≤ N) (hNQ : N ≤ Q) (hunit : ¬ scaledPairConfig → c ≤ N⁻¹) :
     Real.log y - (if scaledPairConfig then Real.log N else 0) ≤ Real.log Q - Real.log N := by
   have hQ : 1 ≤ Q := hN.trans hNQ

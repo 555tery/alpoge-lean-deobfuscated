@@ -52,24 +52,28 @@ def restrictedStabilizer (S : Set ℕ) [DecidablePred (· ∈ S)] : LevelVector 
 theorem filterMap_apply (S : Set ℕ) [DecidablePred (· ∈ S)] (v : LevelVector p m) (l : ℕ) :
     restrictedStabilizer S v l = if l ∈ S then v l else 0 := rfl
 
-theorem filter_eq_self_of_mem {S : Set ℕ} [DecidablePred (· ∈ S)] {v : LevelVector p m} (h : v ∈ supportedOn p m S) : restrictedStabilizer S v = v := by
+theorem filter_eq_self_of_mem {S : Set ℕ} [DecidablePred (· ∈ S)] {v : LevelVector p m} (h : v ∈ supportedOn p m S) :
+    restrictedStabilizer S v = v := by
   ext l
   rw [filterMap_apply]
   split_ifs with hl
   · rfl
   · exact (mem_supportedOn_iff.1 h l hl).symm
 
-theorem filter_eq_zero_of_mem_compl {S : Set ℕ} [DecidablePred (· ∈ S)] {v : LevelVector p m} (h : v ∈ supportedOn p m Sᶜ) : restrictedStabilizer S v = 0 := by
+theorem filter_eq_zero_of_mem_compl {S : Set ℕ} [DecidablePred (· ∈ S)] {v : LevelVector p m} (h :
+    v ∈ supportedOn p m Sᶜ) : restrictedStabilizer S v = 0 := by
   ext l
   rw [filterMap_apply]
   split_ifs with hl
   · exact mem_supportedOn_iff.1 h l (not_not.2 hl)
   · rfl
 
-theorem eraseCoordinate_apply (a : ℕ) (v : LevelVector p m) (l : ℕ) : consequence_of_common_and_shared a v l = if l = a then 0 else v l := by
+theorem eraseCoordinate_apply (a : ℕ) (v : LevelVector p m) (l : ℕ) : consequence_of_common_and_shared a v l =
+    if l = a then 0 else v l := by
   by_cases h : l = a <;> simp [consequence_of_common_and_shared, h]
 
-def unipotentOfSquareZero (φ : LevelVector p m →ₗ[ZMod (p ^ (m + 1))] LevelVector p m) (h2 : ∀ v, φ (φ v) = 0) (h0 : ∀ᶠ l in atTop, φ (basisVector l) = 0) :
+def unipotentOfSquareZero (φ : LevelVector p m →ₗ[ZMod (p ^ (m + 1))] LevelVector p m) (h2 : ∀ v, φ (φ v) =
+    0) (h0 : ∀ᶠ l in atTop, φ (basisVector l) = 0) :
     LinearGroup p m :=
   ⟨{ LinearMap.id + φ with
       invFun := fun v => v - φ v
@@ -105,14 +109,16 @@ theorem congr (hB : B.FG) (e : B ≤ supportedOn p m {l | k l = k' l}) (h : X.le
     e.trans <| supportedOn_mono fun l (hl : k l = k' l) => show (k' - k) l = 0 by simp [hl]
   simpa using h.add h0
 
-theorem map_filter_compl (hB : B.FG) (h : X.levelCompatible k B) (s : Finset ℕ) : X.levelCompatible k (B.map (restrictedStabilizer (↑s)ᶜ)) := by
+theorem map_filter_compl (hB : B.FG) (h : X.levelCompatible k B) (s : Finset ℕ) : X.levelCompatible k (B.map
+    (restrictedStabilizer (↑s)ᶜ)) := by
   induction s using Finset.induction_on with
   | empty =>
     have : (restrictedStabilizer (↑(∅ : Finset ℕ))ᶜ : LevelVector p m →ₗ[_] _) = LinearMap.id := by
       ext1 v; ext1; ext l; simp [filterMap_apply]
     rwa [this, Submodule.map_id]
   | insert a s _ ih =>
-    have e : (restrictedStabilizer (↑(insert a s))ᶜ : LevelVector p m →ₗ[_] _) = consequence_of_common_and_shared a ∘ₗ restrictedStabilizer (↑s)ᶜ := by
+    have e : (restrictedStabilizer (↑(insert a s))ᶜ : LevelVector p m →ₗ[_] _) =
+        consequence_of_common_and_shared a ∘ₗ restrictedStabilizer (↑s)ᶜ := by
       refine LinearMap.ext fun v => Finsupp.ext fun l => ?_
       by_cases hl : l = a <;> simp [filterMap_apply, eraseCoordinate_apply, hl]
     rw [e, Submodule.map_comp]
@@ -140,8 +146,10 @@ theorem cut2 (hB : B.FG) (h : X.levelCompatible k B) (s : Finset ℕ) : X.levelC
     · exact hla ▸ mem_hyp_one_iff.1 hWitness
     · exact absurd (Finsupp.erase_ne hla) hl
 
-theorem map_of_disjoint_support (hB : B.FG) {s : Finset ℕ} (hs : B ≤ supportedOn p m s) {f : LevelVector p m →ₗ[ZMod (p ^ (m + 1))] LevelVector p m}
-    (hf : ∀ l ∈ s, f (basisVector l) ∈ supportedOn p m (↑s)ᶜ) (hk : ∀ l ∈ s, f (basisVector l) ∈ levelSet p m k (k l)) (h : X.levelCompatible k B) :
+theorem map_of_disjoint_support (hB : B.FG) {s : Finset ℕ} (hs : B ≤ supportedOn p m s) {f :
+    LevelVector p m →ₗ[ZMod (p ^ (m + 1))] LevelVector p m}
+    (hf : ∀ l ∈ s, f (basisVector l) ∈ supportedOn p m (↑s)ᶜ) (hk : ∀ l ∈ s, f (basisVector l) ∈ levelSet p m k (k l))
+        (h : X.levelCompatible k B) :
     X.levelCompatible k (B.map f) := by
   set φ : LevelVector p m →ₗ[ZMod (p ^ (m + 1))] LevelVector p m := f ∘ₗ restrictedStabilizer (↑s) with hφ
   have off : ∀ l, l ∉ s → φ (basisVector l) = 0 := fun l hl => by

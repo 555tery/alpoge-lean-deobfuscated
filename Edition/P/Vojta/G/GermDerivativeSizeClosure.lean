@@ -12,8 +12,8 @@ public import P.Vojta.E.EndpointWeightAndGermBasics
 noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly
 open MvPolynomial
-open ArithmeticCore.UniformSelection.HeightDescent (Small2 coeffNatAbsSum5)
-open ArithmeticCore.UniformSelection.HeightDescent.SmallPolynomialEstimates (coeff_l1_norm_neg coeff_l1_norm_mul_le coeff_l1_norm_sum_le coeff_l1_norm_monomial)
+open ArithmeticCore.UniformSelection.PolyNorms (Small2 coeffNatAbsSum5)
+open ArithmeticCore.UniformSelection.PolyNorms.SmallPolynomialEstimates (coeff_l1_norm_neg coeff_l1_norm_mul_le coeff_l1_norm_sum_le coeff_l1_norm_monomial)
 open Fintype (card)
 
 namespace DerivativeClosureFromGermBounds

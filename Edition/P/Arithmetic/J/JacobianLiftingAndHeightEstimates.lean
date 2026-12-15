@@ -10,9 +10,9 @@ import P.Arithmetic.F.FactorialAndProjectiveHeightGrowth
 noncomputable section
 namespace ArithmeticCore.UniformExplicitBoundsForm
 open MvPolynomial ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.HeightBounds3.SubstMap (subst)
 
-section Helpers3
+section CoordinateSection
 variable {k : Type} [Field k] {d : ℕ} (𝓛 : RationalPolynomialData (Fin d) 0) (c : 𝓛.γ → k) (a : Fin d → k)
 
 def augmentedJacobian : Matrix (Fin d) (Fin d) k := Matrix.of fun i l =>
@@ -62,7 +62,7 @@ theorem augmented_jacobian_injective (h : isRegularAtPoint 𝓛 c a) :
     refine Finset.sum_congr rfl fun l _ => ?_
     rw [aeval_pderiv_subst, mul_comm]
 
-end Helpers3
+end CoordinateSection
 
 theorem tangent_vectors_of_regular_system : CharZeroFieldReduction := by
   intro k _ d 𝓛 c a h
@@ -78,12 +78,12 @@ theorem tangent_vectors_of_regular_system : CharZeroFieldReduction := by
     rcases eq_or_ne i j with rfl | hij
     · simp
     · simp [𝓛.e.injective.ne (Ne.symm hij), hij]
-  · have hNonzero : i ≠ 𝓛.e b := fun h' =>
+  · have hiNe : i ≠ 𝓛.e b := fun h' =>
       hi (h' ▸ Finset.mem_map_of_mem 𝓛.e (Finset.mem_univ b))
     have hb := congrFun (hWitness b) i
     simp only [Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct, augmentedJacobian, Matrix.of_apply,
       hi, ↓reduceIte] at hb
-    simp [hb, hNonzero]
+    simp [hb, hiNe]
 
 end ArithmeticCore.UniformExplicitBoundsForm
 
@@ -298,7 +298,7 @@ end
 noncomputable section
 namespace ArithmeticCore.UniformExplicitBoundsForm
 open MvPolynomial NumberField Module ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta ArithmeticCore.One ArithmeticCore.NumberFields
-  ArithmeticCore.NumberFields.PeriodBounds
+  ArithmeticCore.NumberFields.Constants2
 open StatementData (ht)
 
 namespace HeightComparison
@@ -323,8 +323,8 @@ theorem system_size_mono {σ : Type} [Fintype σ] [DecidableEq σ] {r : ℕ} {�
 
 theorem relation_height_bound_mono {σ K : Type} [Field K] [NumberField K] {e e' : ℕ} {r r' : ℝ} {t : σ → K}
     (h : HasBoundedRelation e r t) (he : e ≤ e') (hr : r ≤ r') : HasBoundedRelation e' r' t := by
-  obtain ⟨H, hH, hdeg, hc, hRealization⟩ := h
-  exact ⟨H, hH, hdeg.trans he, fun α => (hc α).trans hr, hRealization⟩
+  obtain ⟨H, hH, hHRel, hc, hHSpec⟩ := h
+  exact ⟨H, hH, hHRel.trans he, fun α => (hc α).trans hr, hHSpec⟩
 
 theorem relation_of_zero_coordinate {K : Type} [Field K] [NumberField K] {s e : ℕ} {r : ℝ}
     {t : Fin s → K} (i : Fin s)
@@ -362,8 +362,8 @@ theorem sum_le_cube_mul_height {ι : Type} [Fintype ι] (h : ι → ℝ) {C d : 
     (hD : 16 * d ^ 2 ≤ C) (hIndexJ : 1 ≤ J) : ∑ i, h i ≤ ((C ^ 3 : ℕ) : ℝ) * J := by
   have hC' : (6 : ℝ) ≤ C := by exact_mod_cast hC
   have hD' : 16 * (d : ℝ) ^ 2 ≤ C := by exact_mod_cast hD
-  have hCardCast : (Fintype.card ι : ℝ) ≤ 2 * C := by exact_mod_cast hcard
-  have hMBound : 0 ≤ (C : ℝ) * (d : ℝ) ^ 2 * (J + 1) + C := by
+  have hCardReal : (Fintype.card ι : ℝ) ≤ 2 * C := by exact_mod_cast hcard
+  have hBoundNonneg : 0 ≤ (C : ℝ) * (d : ℝ) ^ 2 * (J + 1) + C := by
     have : (0 : ℝ) ≤ J + 1 := by linarith
     positivity
   have h1 : (C : ℝ) * (d : ℝ) ^ 2 * (J + 1) ≤ C * C * J / 8 :=
@@ -373,7 +373,7 @@ theorem sum_le_cube_mul_height {ι : Type} [Fintype ι] (h : ι → ℝ) {C d : 
           · linarith
       _ = C * C * J / 8 := by ring
   have h2 : 6 * (C : ℝ) ^ 2 ≤ (C : ℝ) ^ 3 * J := by
-    have hCLe : 6 * (C : ℝ) ^ 2 ≤ (C : ℝ) ^ 3 := by
+    have hCubeBound18 : 6 * (C : ℝ) ^ 2 ≤ (C : ℝ) ^ 3 := by
       have : (0 : ℝ) ≤ (C : ℝ) ^ 2 := by positivity
       nlinarith
     nlinarith
@@ -384,7 +384,7 @@ theorem sum_le_cube_mul_height {ι : Type} [Fintype ι] (h : ι → ℝ) {C d : 
         Finset.sum_le_sum fun i _ => hValLe7 i
     _ = (Fintype.card ι : ℝ) * ((C : ℝ) * (d : ℝ) ^ 2 * (J + 1) + C) := by
         rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-    _ ≤ 2 * (C : ℝ) * ((C : ℝ) * (d : ℝ) ^ 2 * (J + 1) + C) := mul_le_mul_of_nonneg_right hCardCast hMBound
+    _ ≤ 2 * (C : ℝ) * ((C : ℝ) * (d : ℝ) ^ 2 * (J + 1) + C) := mul_le_mul_of_nonneg_right hCardReal hBoundNonneg
     _ ≤ (C : ℝ) ^ 3 * J := by nlinarith
 
 theorem growth_mul_le_height_div {G Q M : ℕ} {H S J : ℝ} (hG : G ≤ 2 ^ 2 ^ M) (hH : 0 ≤ H) (hS : 0 ≤ S)
@@ -414,10 +414,10 @@ theorem height_estimate_of_lifting_data : HeightIterationStep := by
       hs hL hNoPair
     hIndexJ
   have hSixLe : 6 ≤ factorialBound d := HeightComparison.six_le_invariantSizeBound d
-  have hCProp : 16 * d ^ 2 ≤ factorialBound d := HeightComparison.sixteen_mul_sq_le_invariantSizeBound d
-  have hMainBound2 : 4 * (n + 2) * factorialBound d ≤ factorialTowerBound d n L := (HeightComparison.levelParameter_lower_bounds d n L).2
+  have hSixteenDSq : 16 * d ^ 2 ≤ factorialBound d := HeightComparison.sixteen_mul_sq_le_invariantSizeBound d
+  have hSizeLe : 4 * (n + 2) * factorialBound d ≤ factorialTowerBound d n L := (HeightComparison.levelParameter_lower_bounds d n L).2
   have hS0 : 0 ≤ logDegreeDiscScale (2 ^ 2 ^ factorialTowerBound d n L) k := le_trans zero_le_one ((hSL k).2 _).1
-  obtain ⟨hMAjorant, hJ1⟩ := HeightComparison.parameter_and_one_le_height (HeightComparison.one_le_height2 c) hS0 hIndexJ
+  obtain ⟨hJ0, hJ1⟩ := HeightComparison.parameter_and_one_le_height (HeightComparison.one_le_height2 c) hS0 hIndexJ
   have hJNonneg : 0 ≤ ht x₀ := by linarith
   by_cases hz : ∃ i, lmulCharpolyCoeffs k d x₀ (𝓛.e i) = 0
   · obtain ⟨i, hi⟩ := hz
@@ -425,7 +425,7 @@ theorem height_estimate_of_lifting_data : HeightIterationStep := by
       (div_nonneg hJNonneg (by positivity))
   simp only [not_exists] at hz
   obtain ⟨v, hWitness⟩ := hTB k d 𝓛 c _ hCoeffCondition2
-  obtain ⟨N, ξ, hN, hξ, hAux5⟩ := hTranslate2 d
+  obtain ⟨N, ξ, hN, hξ, hTranslateSpec⟩ := hTranslate2 d
   have hg1 : 2 ^ 2 ^ L ≤ max (2 ^ 2 ^ L) (factorialBound d) := le_max_left _ _
   have hg2 : factorialBound d ≤ max (2 ^ 2 ^ L) (factorialBound d) := le_max_right _ _
   have hsize' := HeightComparison.system_size_mono hsize hg1
@@ -433,19 +433,19 @@ theorem height_estimate_of_lifting_data : HeightIterationStep := by
       HeightComparison.bounded_mono140 (hξ i) hg2 with
     hrel | hLocal9
   ·
-    have hComp2 := HeightComparison.projective_level_le_double_exp hFAux3 d n L
-    exact HeightComparison.relation_height_bound_mono hrel hComp2
-      (HeightComparison.growth_mul_le_height_div hComp2 (by linarith [HeightComparison.one_le_height2 c]) hS0 hIndexJ)
-  have hG := hAux5 k F x₀ 𝓛.s v hd hx0 hx1 (HeightComparison.tangent_rows_linear_independent hWitness) hLocal9
+    have hFAuxInst := HeightComparison.projective_level_le_double_exp hFAux3 d n L
+    exact HeightComparison.relation_height_bound_mono hrel hFAuxInst
+      (HeightComparison.growth_mul_le_height_div hFAuxInst (by linarith [HeightComparison.one_le_height2 c]) hS0 hIndexJ)
+  have hG := hTranslateSpec k F x₀ 𝓛.s v hd hx0 hx1 (HeightComparison.tangent_rows_linear_independent hWitness) hLocal9
   obtain ⟨r, extendedSystem, c', x, V, A, f, hr, hsr, hSystemSpec, hSystemSize, hc', hApprox, hfAux, hxf, hxP⟩ :=
     hAuxiliaryBound k d _ (factorialBound d) N 𝓛 c _ v ξ (by omega) hg2 hsize' hCoeffCondition2 hWitness hξ hz
-  have hMulBound : 2 * ((n : ℝ) + 2) * (factorialBound d : ℝ) ≤ ht x₀ := by
-    have h4 : ((4 * (n + 2) * factorialBound d : ℕ) : ℝ) ≤ (factorialTowerBound d n L : ℝ) := by exact_mod_cast hMainBound2
+  have hHeightLower : 2 * ((n : ℝ) + 2) * (factorialBound d : ℝ) ≤ ht x₀ := by
+    have h4 : ((4 * (n + 2) * factorialBound d : ℕ) : ℝ) ≤ (factorialTowerBound d n L : ℝ) := by exact_mod_cast hSizeLe
     push_cast at h4
     have : 0 ≤ ((n : ℝ) + 2) * (factorialBound d : ℝ) := by positivity
     nlinarith
   have hle : ht x₀ / ((2 * (n + 2) : ℕ) : ℝ) ≤ 𝓛.s * symmetricTowerExcess x₀ - factorialBound d :=
-    HeightComparison.half_quotient_le_mul_sub hs hJNonneg hNoPair hMulBound
+    HeightComparison.half_quotient_le_mul_sub hs hJNonneg hNoPair hHeightLower
   have hG' : HasHeightGap x V (ht x₀ / ((2 * (n + 2) : ℕ) : ℝ)) := by
     refine hGM k (Fin 𝓛.s) _ _ f x V _ _ hle ?_
     have e1 : x ∘ f = fun i : {i // aeval (lmulCharpolyCoeffs k d x₀) (ξ i) ≠ 0} =>
@@ -462,12 +462,12 @@ theorem height_estimate_of_lifting_data : HeightIterationStep := by
     obtain ⟨P, hP, hPx⟩ := hxP l
     rw [hPx]
     exact (hCAux4 k F d x₀ hd).2 _ P hP
-  have hDegreeLe : d ≤ d ^ 2 := Nat.le_self_pow two_ne_zero d
+  have hDLeSq : d ≤ d ^ 2 := Nat.le_self_pow two_ne_zero d
   have hcard : Fintype.card (Fin 𝓛.s ⊕ Fin r) ≤ 2 * factorialBound d := by
     simp only [Fintype.card_sum, Fintype.card_fin]
     omega
-  have hsum := HeightComparison.sum_le_cube_mul_height _ hValLe7 hcard hSixLe hCProp hJ1
-  have hCLe : 2 * factorialBound d ≤ factorialBound d ^ 3 := by
+  have hsum := HeightComparison.sum_le_cube_mul_height _ hValLe7 hcard hSixLe hSixteenDSq hJ1
+  have hCubeBound18 : 2 * factorialBound d ≤ factorialBound d ^ 3 := by
     have e : factorialBound d ^ 3 = factorialBound d * factorialBound d * factorialBound d := by ring
     rw [e]
     exact Nat.mul_le_mul_right _ (le_trans (by omega) (Nat.mul_le_mul hSixLe hSixLe))

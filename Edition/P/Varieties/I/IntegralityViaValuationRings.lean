@@ -10,7 +10,7 @@ noncomputable section
 namespace ProjectiveVarieties2.G.IntegralityViaValuations
 open Polynomial
 
-theorem center2 {S R : Type} [CommRing S] [Field R] (f : S →+* R) (hf : Function.Injective f) (p : Ideal S) [p.IsPrime] :
+theorem exists_valuationSubring_of_prime3 {S R : Type} [CommRing S] [Field R] (f : S →+* R) (hf : Function.Injective f) (p : Ideal S) [p.IsPrime] :
     ∃ O : ValuationSubring R, ∀ s, f s ∈ O ∧ (O.valuation (f s) < 1 ↔ s ∈ p) := by
   let g : Localization.AtPrime p →+* R := IsLocalization.lift (M := p.primeCompl) (g := f) fun y =>
     IsUnit.mk0 _ fun h => y.2 (by rw [hf (h.trans f.map_zero.symm)]; exact p.zero_mem)
@@ -30,7 +30,7 @@ theorem int {B R : Type} [CommRing B] [Field R] [Algebra B R] {a : R} (h : IsInt
   obtain ⟨z, rfl⟩ := IsIntegrallyClosed.isIntegral_iff.1 (h.tower_top (A := O))
   exact z.2
 
-theorem nat_mod2 {B S : Type} [CommRing B] [CommRing S] [Algebra B S] (I : Ideal S) (s : S)
+theorem isIntegral_quotient_of_monic_in_primes {B S : Type} [CommRing B] [CommRing S] [Algebra B S] (I : Ideal S) (s : S)
     (h : ∀ p : Ideal S, p.IsPrime → I ≤ p → ∃ P : B[X], P.Monic ∧ aeval s P ∈ p) : IsIntegral B (Ideal.Quotient.mk I s) := by
   by_contra n
   let M : Submonoid S :=
@@ -46,7 +46,7 @@ theorem nat_mod2 {B S : Type} [CommRing B] [CommRing S] [Algebra B S] (I : Ideal
   obtain ⟨P, a, m⟩ := h p hp le
   exact Set.disjoint_left.1 d m ⟨P, a, rfl⟩
 
-theorem reduction_main {B R : Type} [CommRing B] [Field R] [Algebra B R] {N : ℕ} (O : ValuationSubring R) (y : Fin N → R)
+theorem exists_unit_integral_scaling {B R : Type} [CommRing B] [Field R] [Algebra B R] {N : ℕ} (O : ValuationSubring R) (y : Fin N → R)
     (dom : ∀ a : B, algebraMap B R a ∈ O) (hy : ∀ j, y j ∈ O)
     (H : ∀ O' : ValuationSubring R, (∀ a : B, algebraMap B R a ∈ O' ∧
       (O.valuation (algebraMap B R a) < 1 → O'.valuation (algebraMap B R a) < 1)) → (∀ j, y j ∈ O') →
@@ -69,8 +69,8 @@ theorem reduction_main {B R : Type} [CommRing B] [Field R] [Algebra B R] {N : �
     induction m using Algebra.adjoin_induction with
     | mem x m =>
       obtain ⟨j, rfl⟩ := m
-      refine nat_mod2 I _ fun p hp le => ?_
-      obtain ⟨O', c⟩ := center2 S.val.toRingHom Subtype.val_injective p
+      refine isIntegral_quotient_of_monic_in_primes I _ fun p hp le => ?_
+      obtain ⟨O', c⟩ := exists_valuationSubring_of_prime3 S.val.toRingHom Subtype.val_injective p
       obtain ⟨P, a, b⟩ := H O' (fun a => ⟨(c (algebraMap B S a)).1, fun k => (c (algebraMap B S a)).2.2
         (le (Ideal.mem_map_of_mem _ (Ideal.mem_comap.2 ((hq _).2 k))))⟩) (fun j => (c ⟨y j, meanVector j⟩).1) j
       refine ⟨P, a, (c _).2.1 ?_⟩
@@ -92,7 +92,7 @@ theorem fin {N : ℕ} {K R : Type} [Field K] [Field R] [Algebra K R] (B : Subalg
     (H : ∀ O' : ValuationSubring R, (∀ a ∈ B, a ∈ O' ∧ (O'.valuation a = 1 → a⁻¹ ∈ B)) → (∀ j, y j ∈ O') →
       ∀ j, ∃ P : Polynomial B, P.Monic ∧ O'.valuation (aeval (y j) P) < 1) (j : Fin N) : y j ∈ B := by
   have ib : ∀ a : R, IsIntegral B a → a ∈ B := fun a h => norm2 a fun O' o => int h O' fun b => o b.2
-  obtain ⟨r, a, b, c⟩ := reduction_main (B := B) O y (fun a => (dom a.1 a.2).1) hy fun O' h => H O' fun a m =>
+  obtain ⟨r, a, b, c⟩ := exists_unit_integral_scaling (B := B) O y (fun a => (dom a.1 a.2).1) hy fun O' h => H O' fun a m =>
     ⟨(h ⟨a, m⟩).1, fun e => (dom a m).2 (((O.valuation_le_one_iff _).2 (dom a m).1).eq_of_not_lt fun k =>
       ((h ⟨a, m⟩).2 k).ne e)⟩
   obtain ⟨m, c⟩ := c j

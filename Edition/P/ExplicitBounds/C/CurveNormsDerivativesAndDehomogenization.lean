@@ -26,7 +26,8 @@ abbrev mapToField {F : Type} [Field F] [NumberField F] (poly4 : (MvPolynomial (F
   poly4.map (MvPolynomial.map (algebraMap (𝓞 F) F))
 
 abbrev reduceModP {F : Type} [Field F] [NumberField F] {p : ℕ} [Fact p.Prime]
-    (σ : 𝓞 F →+* WittVector p (PrimeFieldClosure p)) (poly4 : (MvPolynomial (Fin 2) (𝓞 F))[X]) : (BinaryPolynomial (PrimeFieldClosure p))[X] :=
+    (σ : 𝓞 F →+* WittVector p (PrimeFieldClosure p)) (poly4 : (MvPolynomial (Fin 2) (𝓞 F))[X]) :
+        (BinaryPolynomial (PrimeFieldClosure p))[X] :=
   (poly4.map (MvPolynomial.map σ)).map (MvPolynomial.map wittReduction)
 
 theorem reduce_eq_map_comp {F : Type} [Field F] [NumberField F] {p : ℕ} [Fact p.Prime]

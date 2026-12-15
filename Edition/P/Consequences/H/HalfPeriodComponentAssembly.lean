@@ -29,9 +29,11 @@ open StatementData Real Module Matrix Complex IsogenyEstimate IsogenyEstimate.Se
 
 private theorem combine_components (hPeriod5 : SecondDerivSumFormula) (hSplit4 : SublatticeSumDecomp)
     (hCosetEstimate : SublatticeSumFromComponents) (hTorsionProd : IsogenousLatticeExists) (cardinality_bounds : ReducedQuadFormBound)
-    (hSigmaIntegral : PrimitiveRepresentativeExists) (periodic_lattice_relation : HalfTorsionSumReindex) (hAlg : GaloisInvariantSumAlgebraic)
+    (hSigmaIntegral : PrimitiveRepresentativeExists) (periodic_lattice_relation : HalfTorsionSumReindex) (hAlg :
+        GaloisInvariantSumAlgebraic)
     (hTate : GammaLowerBound) (hBetaPowLe2 : NumberFieldHeightNonneg) (hPrimeBound8 : ScaleParameterBasics)
-    (hSumMul : HeightBoundContradiction) (hParameters2 : HalfPeriodSecondDerivativeBounds) (hReductionEstimates : PeriodAndPolynomialValueBounds) :
+    (hSumMul : HeightBoundContradiction) (hParameters2 : HalfPeriodSecondDerivativeBounds) (hReductionEstimates :
+        PeriodAndPolynomialValueBounds) :
     InvariantLineHeightLowerBound := by
   intro p _ L _ j Λ ν hReductionBound hν hGalois2 hp
   by_contra hM
@@ -49,7 +51,8 @@ private theorem combine_components (hPeriod5 : SecondDerivSumFormula) (hSplit4 :
     push Not at hc
     rw [hc.1, hc.2] at hDetAux4
     simp at hDetAux4
-  obtain ⟨hN1, hN2⟩ := cardinality_bounds Λ l (max originData.natAbs ν₁.natAbs) originData ν₁ hReductionBound hLogTwo3 hτ (le_max_left _ _)
+  obtain ⟨hN1, hN2⟩ := cardinality_bounds Λ l (max originData.natAbs ν₁.natAbs) originData ν₁ hReductionBound hLogTwo3 hτ
+      (le_max_left _ _)
     (le_max_right _ _) hNontrivial2
   have hnot : Λ'.ω₂ / 2 ∉ Λ'.lattice := Λ'.ω₂_div_two_notMem_lattice
   have hcos := hCosetEstimate hPeriod5 hSplit4 Λ Λ' p Λ'.ω₁ (Λ'.ω₂ / 2) hmem hdist hnot
@@ -94,7 +97,9 @@ private theorem combine_components (hPeriod5 : SecondDerivSumFormula) (hSplit4 :
 
 theorem half_period_consequence : LineHeightFromValueBounds := fun hParameters2 hReductionEstimates =>
   combine_components second_deriv_sum_formula_holds sublattice_sum_decomp_holds second_deriv_sublattice_sum_holds
-    isogenous_lattice_exists_holds reduced_quad_form_bound_holds primitive_representative_exists_holds half_torsion_sum_reindex_holds galois_invariant_sum_algebraic_holds
-    gamma_lower_bound_holds height_nonneg_holds scale_parameter_basics_holds height_bound_contradiction_holds hParameters2 hReductionEstimates
+    isogenous_lattice_exists_holds reduced_quad_form_bound_holds primitive_representative_exists_holds
+        half_torsion_sum_reindex_holds galois_invariant_sum_algebraic_holds
+    gamma_lower_bound_holds height_nonneg_holds scale_parameter_basics_holds height_bound_contradiction_holds
+        hParameters2 hReductionEstimates
 
 end ArithmeticResults.EllipticTorsionTheory

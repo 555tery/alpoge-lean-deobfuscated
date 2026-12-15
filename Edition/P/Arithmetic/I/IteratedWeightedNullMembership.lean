@@ -37,7 +37,8 @@ theorem mem_null_succ_of_weight_bounds {j : ℕ} {x : CoordPolynomial K fun _ : 
   exact Submodule.mem_sup_right (Submodule.mem_inf.2
       ⟨Submodule.mem_inf.2 ⟨h1, h2⟩, (Submodule.mem_iInf _).2 h3⟩)
 
-theorem mem_null_of_iterated_decompositions {d levelStepCount : ℕ} (F : ℕ → CoordPolynomial K fun _ : ι => n) (hd : 1 ≤ d) (hk : 2 * levelStepCount ≤ k)
+theorem mem_null_of_iterated_decompositions {d levelStepCount : ℕ} (F : ℕ → CoordPolynomial K fun _ : ι =>
+    n) (hd : 1 ≤ d) (hk : 2 * levelStepCount ≤ k)
     (h0 : F 0 ∈ (ArithmeticCore.null p K n k rr τ γ U 1 ⊔ relationSpace p K n k rr) * weightAtMost p (fun _ : ι => n) K 1
         (levelStepCount : ℝ))
     (hs : ∀ j < d, ∀ f, F (j + 1) ∈ (Submodule.span K {U (j + 1) f} ⊔ relationSpace p K n k rr ⊔

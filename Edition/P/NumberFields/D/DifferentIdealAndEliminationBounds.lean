@@ -29,7 +29,7 @@ private theorem two_le_ideal_approximation_constant : 2 ≤ idealApproximationCo
 
 private theorem one_le_log_approximation_scale : 1 ≤ logApproximationScale F := by
   unfold logApproximationScale
-  have h6 : (1 : ℝ) ≤ Real.log 6 := by
+  have hOneLeLogSix : (1 : ℝ) ≤ Real.log 6 := by
     rw [Real.le_log_iff_exp_le (by norm_num)]
     have := Real.exp_one_lt_d9
     linarith
@@ -41,15 +41,15 @@ private theorem eight_degree_sq_le_integralBasisConst : 8 * (finrank ℚ F : ℝ
   unfold integralBasisConstant
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos (R := ℚ) (M := F)
   set L := Real.log (finrank ℚ F) with hL
-  have hLBound : 0 ≤ L := Real.log_nonneg (by exact_mod_cast Module.finrank_pos (R := ℚ) (M := F))
-  have hAuxBound : (8 : ℝ) ≤ Real.exp 4 := by
+  have hLNonneg25 : 0 ≤ L := Real.log_nonneg (by exact_mod_cast Module.finrank_pos (R := ℚ) (M := F))
+  have hExpFourGe : (8 : ℝ) ≤ Real.exp 4 := by
     have h2 : (3 : ℝ) ≤ Real.exp 2 := by linarith [Real.add_one_le_exp (2 : ℝ)]
     have : Real.exp 4 = Real.exp 2 * Real.exp 2 := by rw [← Real.exp_add]; norm_num
     rw [this]; nlinarith
   have hsq : (finrank ℚ F : ℝ) ^ 2 = Real.exp (2 * L) := by
     rw [show 2 * L = (2 : ℕ) * L by norm_num, Real.exp_nat_mul, hL, Real.exp_log hd]
   calc 8 * (finrank ℚ F : ℝ) ^ 2 ≤ Real.exp 4 * Real.exp (2 * L) := by
-        rw [hsq]; exact mul_le_mul_of_nonneg_right hAuxBound (Real.exp_pos _).le
+        rw [hsq]; exact mul_le_mul_of_nonneg_right hExpFourGe (Real.exp_pos _).le
     _ = Real.exp (4 + 2 * L) := by rw [Real.exp_add]
     _ ≤ Real.exp (4 * (1 + L) ^ 2) := Real.exp_le_exp.2 (by nlinarith)
 
@@ -91,31 +91,31 @@ private theorem exists_bounded_different_element : ∃ δ : 𝓞 F, δ ∈ diffe
     unfold logRootDiscriminant
     rw [mul_div_cancel₀ _ hd.ne', Real.exp_log hD]
     exact le_of_eq (by simp [Nat.cast_natAbs])
-  obtain ⟨u, hu, hMeasurable⟩ := small_ideal_element_of_approximation F _ (fun _ => Real.exp (logRootDiscriminant F)) hNonzero
+  obtain ⟨u, hu, hUnitBound⟩ := small_ideal_element_of_approximation F _ (fun _ => Real.exp (logRootDiscriminant F)) hNonzero
     (fun _ => Real.exp_pos _) hnorm
   obtain ⟨δ, hδ, rfl⟩ := (FractionalIdeal.mem_coeIdeal _).1 hu
   have hμ := two_le_ideal_approximation_constant F
   have he : 1 ≤ Real.exp (logRootDiscriminant F) := Real.one_le_exp (fieldConstant_nonneg4 F)
-  have hLow4 : ∀ w : InfinitePlace F, 1 ≤ w (δ : F) := fun w => by
-    have := (hMeasurable w).1
+  have hPlaceGeOne : ∀ w : InfinitePlace F, 1 ≤ w (δ : F) := fun w => by
+    have := (hUnitBound w).1
     have h2 : 1 ≤ idealApproximationConstant F * Real.exp (logRootDiscriminant F) := by nlinarith
     exact h2.trans this
   obtain ⟨σ⟩ : Nonempty (F →+* ℂ) := inferInstance
   refine ⟨δ, hδ, ?_, ?_, ?_⟩
   · rintro rfl
-    have := hLow4 (InfinitePlace.mk σ)
+    have := hPlaceGeOne (InfinitePlace.mk σ)
     simp only [map_zero] at this
     norm_num at this
-  · refine house_le_of_forall_infinitePlace fun w => (hMeasurable w).2.trans (le_of_eq ?_)
+  · refine house_le_of_forall_infinitePlace fun w => (hUnitBound w).2.trans (le_of_eq ?_)
     unfold logApproximationScale
     rw [Real.exp_add, Real.exp_log (by linarith)]
   · refine house_le_of_forall_infinitePlace fun w => ?_
     rw [map_inv₀]
-    exact inv_le_one_of_one_le₀ (hLow4 w)
+    exact inv_le_one_of_one_le₀ (hPlaceGeOne w)
 
 end Field
 
-section HugePrimeNumerics
+section AuxLemmas12
 
 private theorem card_finsupp_antidiag_le_pow (r a : ℕ) :
     ((Finset.finsuppAntidiag (Finset.univ : Finset (Fin r)) a).card : ℝ) ≤ ((a : ℝ) + 1) ^ r := by
@@ -149,17 +149,17 @@ private theorem elimination_cost_le_exp (a r : ℕ) (Λ B D N : ℝ) (hΛ : 1 �
             Real.exp (2 * Λ)) *
         (Real.exp (40 * Λ) ^ a * Real.exp (4 * r * a ^ 2)))) ≤
     Real.exp (70 * (a + 1) ^ 2 * Λ) * B := by
-  have hLBound : 0 ≤ Λ := by linarith
+  have hLNonneg25 : 0 ≤ Λ := by linarith
   have ha : (0 : ℝ) ≤ a := Nat.cast_nonneg a
   have hr0 : (0 : ℝ) ≤ r := Nat.cast_nonneg r
   have hB0 : 0 ≤ B := by linarith
-  have hTwoLogLe : 2 ≤ Real.exp Λ := by linarith [Real.add_one_le_exp Λ]
-  have hFourBound5 : (4 : ℝ) ≤ Real.exp 2 := by
+  have hTwoLeExp : 2 ≤ Real.exp Λ := by linarith [Real.add_one_le_exp Λ]
+  have hFourLeExpTwo : (4 : ℝ) ≤ Real.exp 2 := by
     have h1 := Real.add_one_le_exp 1
     have h2 : Real.exp 2 = Real.exp 1 * Real.exp 1 := by rw [← Real.exp_add]; norm_num
     nlinarith
   have h4 : (4 : ℝ) ^ (r * a) ≤ Real.exp (2 * a * Λ) := by
-    calc (4 : ℝ) ^ (r * a) ≤ Real.exp 2 ^ (r * a) := pow_le_pow_left₀ (by norm_num) hFourBound5 _
+    calc (4 : ℝ) ^ (r * a) ≤ Real.exp 2 ^ (r * a) := pow_le_pow_left₀ (by norm_num) hFourLeExpTwo _
       _ = Real.exp (((r * a : ℕ) : ℝ) * 2) := (Real.exp_nat_mul _ _).symm
       _ ≤ Real.exp (2 * a * Λ) := Real.exp_le_exp.2
           (by push_cast; nlinarith only [mul_le_mul_of_nonneg_left hr ha])
@@ -171,35 +171,35 @@ private theorem elimination_cost_le_exp (a r : ℕ) (Λ B D N : ℝ) (hΛ : 1 �
       _ ≤ Real.exp (a * Λ) := Real.exp_le_exp.2
           (by nlinarith only [mul_le_mul_of_nonneg_left hr ha])
   have hr' : Real.exp r ≤ Real.exp Λ := Real.exp_le_exp.2 hr
-  have hAuxBound : Real.exp (8 * Λ) ^ a = Real.exp (a * (8 * Λ)) := (Real.exp_nat_mul _ _).symm
-  have hForty : Real.exp (40 * Λ) ^ a = Real.exp (a * (40 * Λ)) := (Real.exp_nat_mul _ _).symm
-  have hExpLe10 : Real.exp (2 * r * a ^ 2) ≤ Real.exp (2 * a ^ 2 * Λ) :=
+  have hExpFourGe : Real.exp (8 * Λ) ^ a = Real.exp (a * (8 * Λ)) := (Real.exp_nat_mul _ _).symm
+  have hExpPowEq : Real.exp (40 * Λ) ^ a = Real.exp (a * (40 * Λ)) := (Real.exp_nat_mul _ _).symm
+  have hExpSqLe2 : Real.exp (2 * r * a ^ 2) ≤ Real.exp (2 * a ^ 2 * Λ) :=
     Real.exp_le_exp.2 (by nlinarith only [mul_le_mul_of_nonneg_left hr (sq_nonneg (a : ℝ))])
-  have hExpLeFour : Real.exp (2 * (a * 2) * r) ≤ Real.exp (4 * a * Λ) :=
+  have hExpLinLe : Real.exp (2 * (a * 2) * r) ≤ Real.exp (4 * a * Λ) :=
     Real.exp_le_exp.2 (by nlinarith only [mul_le_mul_of_nonneg_left hr ha])
-  have hExpSqLe : Real.exp (4 * r * a ^ 2) ≤ Real.exp (4 * a ^ 2 * Λ) :=
+  have hExpFourSqLe : Real.exp (4 * r * a ^ 2) ≤ Real.exp (4 * a ^ 2 * Λ) :=
     Real.exp_le_exp.2 (by nlinarith only [mul_le_mul_of_nonneg_left hr (sq_nonneg (a : ℝ))])
   have two : ∀ E x y : ℝ, x ≤ B * Real.exp E → y ≤ B * Real.exp E → x + y ≤
       B * Real.exp (E + Λ) := by
     intro E x y hx hy
-    have := mul_le_mul_of_nonneg_right hTwoLogLe (mul_nonneg hB0 (Real.exp_pos E).le)
+    have := mul_le_mul_of_nonneg_right hTwoLeExp (mul_nonneg hB0 (Real.exp_pos E).le)
     rw [Real.exp_add]
     nlinarith only [this, hx, hy]
   have one_le : ∀ E : ℝ, 0 ≤ E → ∀ x : ℝ, x ≤ Real.exp E → x ≤ B * Real.exp E := by
     intro E _ x hx
     nlinarith only [Real.exp_pos E, hx, hB]
-  rw [hAuxBound, hForty]
-  have hBounds2 : D * Real.exp ((a + 1) * Λ) + Real.exp (2 * Λ) ≤ Real.exp ((a + 3) * Λ) := by
+  rw [hExpFourGe, hExpPowEq]
+  have hSumLeExp : D * Real.exp ((a + 1) * Λ) + Real.exp (2 * Λ) ≤ Real.exp ((a + 3) * Λ) := by
     have e1 : Real.exp Λ * Real.exp ((a + 1) * Λ) = Real.exp ((a + 2) * Λ) := by
       rw [← Real.exp_add]; ring_nf
     have e2 : Real.exp (2 * Λ) ≤ Real.exp ((a + 2) * Λ) := Real.exp_le_exp.2
-        (by nlinarith only [mul_nonneg ha hLBound, mul_nonneg (sq_nonneg (a : ℝ)) hLBound, hLBound])
-    have e3 : Real.exp ((a + 3) * Λ) = Real.exp Λ * Real.exp ((a + 2) * Λ) := by
+        (by nlinarith only [mul_nonneg ha hLNonneg25, mul_nonneg (sq_nonneg (a : ℝ)) hLNonneg25, hLNonneg25])
+    have hExpSplit : Real.exp ((a + 3) * Λ) = Real.exp Λ * Real.exp ((a + 2) * Λ) := by
       rw [← Real.exp_add]; ring_nf
-    have hEstimate12 := mul_le_mul_of_nonneg_right hD (Real.exp_pos ((a + 1) * Λ)).le
-    have hRelBound := mul_le_mul_of_nonneg_right hTwoLogLe (Real.exp_pos ((a + 2) * Λ)).le
-    nlinarith only [e1, e2, e3, hEstimate12, hRelBound]
-  have hT1 : (4 : ℝ) ^ (r * a) * (Real.exp r * ((D * Real.exp ((a + 1) * Λ) + Real.exp (2 * Λ)) *
+    have hMulD := mul_le_mul_of_nonneg_right hD (Real.exp_pos ((a + 1) * Λ)).le
+    have hMulExp := mul_le_mul_of_nonneg_right hTwoLeExp (Real.exp_pos ((a + 2) * Λ)).le
+    nlinarith only [e1, e2, hExpSplit, hMulD, hMulExp]
+  have hTermBound13 : (4 : ℝ) ^ (r * a) * (Real.exp r * ((D * Real.exp ((a + 1) * Λ) + Real.exp (2 * Λ)) *
       (Real.exp (a * (8 * Λ)) * Real.exp (2 * r * a ^ 2)))) ≤
       B * Real.exp ((6 * a ^ 2 + 56 * a + 5) * Λ) := by
     have hle : (4 : ℝ) ^ (r * a) * (Real.exp r * ((D * Real.exp ((a + 1) * Λ) + Real.exp (2 * Λ)) *
@@ -207,7 +207,7 @@ private theorem elimination_cost_le_exp (a r : ℕ) (Λ B D N : ℝ) (hΛ : 1 �
         Real.exp (2 * a * Λ) * (Real.exp Λ * (Real.exp ((a + 3) * Λ) *
           (Real.exp (a * (8 * Λ)) * Real.exp (2 * a ^ 2 * Λ)))) := by
       refine mul_le_mul h4 (mul_le_mul hr'
-          (mul_le_mul hBounds2 (mul_le_mul_of_nonneg_left hExpLe10 (Real.exp_pos _).le)
+          (mul_le_mul hSumLeExp (mul_le_mul_of_nonneg_left hExpSqLe2 (Real.exp_pos _).le)
         (by positivity) (Real.exp_pos _).le) (by positivity) (Real.exp_pos _).le) (by positivity)
             (Real.exp_pos _).le
     have heq : Real.exp (2 * a * Λ) * (Real.exp Λ * (Real.exp ((a + 3) * Λ) *
@@ -215,16 +215,16 @@ private theorem elimination_cost_le_exp (a r : ℕ) (Λ B D N : ℝ) (hΛ : 1 �
               Real.exp ((2 * a ^ 2 + 11 * a + 4) * Λ) := by
       simp only [← Real.exp_add]; ring_nf
     refine one_le _ (by positivity) _ (hle.trans (heq.le.trans (Real.exp_le_exp.2 ?_)))
-    nlinarith only [mul_nonneg ha hLBound, mul_nonneg (sq_nonneg (a : ℝ)) hLBound, hLBound]
-  have hEstimateAux : B + (4 : ℝ) ^ (r * a) * (Real.exp ((a + 1) * Λ) *
+    nlinarith only [mul_nonneg ha hLNonneg25, mul_nonneg (sq_nonneg (a : ℝ)) hLNonneg25, hLNonneg25]
+  have hBSumEq : B + (4 : ℝ) ^ (r * a) * (Real.exp ((a + 1) * Λ) *
       (Real.exp (2 * (a * 2) * r) * (Real.exp (a * (8 * Λ)) * Real.exp (2 * r * a ^ 2)))) ≤
       B * Real.exp ((2 * a ^ 2 + 15 * a + 1) * Λ + Λ) := by
     have hle : (4 : ℝ) ^ (r * a) * (Real.exp ((a + 1) * Λ) *
         (Real.exp (2 * (a * 2) * r) * (Real.exp (a * (8 * Λ)) * Real.exp (2 * r * a ^ 2)))) ≤
         Real.exp (2 * a * Λ) * (Real.exp ((a + 1) * Λ) *
           (Real.exp (4 * a * Λ) * (Real.exp (a * (8 * Λ)) * Real.exp (2 * a ^ 2 * Λ)))) := by
-      refine mul_le_mul h4 (mul_le_mul_of_nonneg_left (mul_le_mul hExpLeFour
-        (mul_le_mul_of_nonneg_left hExpLe10 (Real.exp_pos _).le) (by positivity) (Real.exp_pos _).le)
+      refine mul_le_mul h4 (mul_le_mul_of_nonneg_left (mul_le_mul hExpLinLe
+        (mul_le_mul_of_nonneg_left hExpSqLe2 (Real.exp_pos _).le) (by positivity) (Real.exp_pos _).le)
         (Real.exp_pos _).le) (by positivity) (Real.exp_pos _).le
     have heq : Real.exp (2 * a * Λ) * (Real.exp ((a + 1) * Λ) *
           (Real.exp (4 * a * Λ) * (Real.exp (a * (8 * Λ)) * Real.exp (2 * a ^ 2 * Λ)))) =
@@ -233,27 +233,27 @@ private theorem elimination_cost_le_exp (a r : ℕ) (Λ B D N : ℝ) (hΛ : 1 �
     have hE : 0 ≤ (2 * a ^ 2 + 15 * a + 1) * Λ := by positivity
     refine two _ _ _ ?_ (one_le _ hE _ (hle.trans heq.le))
     exact le_mul_of_one_le_right hB0 (Real.one_le_exp hE)
-  set BoundedEntries2 := B + (4 : ℝ) ^ (r * a) * (Real.exp ((a + 1) * Λ) *
+  set bTotal := B + (4 : ℝ) ^ (r * a) * (Real.exp ((a + 1) * Λ) *
       (Real.exp (2 * (a * 2) * r) * (Real.exp (a * (8 * Λ)) * Real.exp
           (2 * r * a ^ 2)))) with hExpBound23
-  have hNonneg14 : 0 ≤ BoundedEntries2 := by positivity
-  have hSumLe11 : D * BoundedEntries2 + Real.exp (2 * Λ) ≤ B * Real.exp ((2 * a ^ 2 + 15 * a + 3) * Λ + Λ) := by
-    have hEThree : Real.exp Λ * Real.exp ((2 * a ^ 2 + 15 * a + 1) * Λ + Λ) =
+  have hTotalNonneg : 0 ≤ bTotal := by positivity
+  have hDTotalLe : D * bTotal + Real.exp (2 * Λ) ≤ B * Real.exp ((2 * a ^ 2 + 15 * a + 3) * Λ + Λ) := by
+    have hExpMulEq : Real.exp Λ * Real.exp ((2 * a ^ 2 + 15 * a + 1) * Λ + Λ) =
         Real.exp ((2 * a ^ 2 + 15 * a + 3) * Λ) := by rw [← Real.exp_add]; ring_nf
     refine two _ _ _ ?_ (one_le _ (by positivity) _ (Real.exp_le_exp.2
-        (by nlinarith only [mul_nonneg ha hLBound, mul_nonneg (sq_nonneg (a : ℝ)) hLBound, hLBound])))
-    calc D * BoundedEntries2 ≤ Real.exp Λ * (B * Real.exp ((2 * a ^ 2 + 15 * a + 1) * Λ + Λ)) :=
-          mul_le_mul hD hEstimateAux hNonneg14 (Real.exp_pos _).le
-      _ = B * Real.exp ((2 * a ^ 2 + 15 * a + 3) * Λ) := by rw [← hEThree]; ring
-  have hUpperBound : N * (Real.exp r * ((D * BoundedEntries2 + Real.exp (2 * Λ)) *
+        (by nlinarith only [mul_nonneg ha hLNonneg25, mul_nonneg (sq_nonneg (a : ℝ)) hLNonneg25, hLNonneg25])))
+    calc D * bTotal ≤ Real.exp Λ * (B * Real.exp ((2 * a ^ 2 + 15 * a + 1) * Λ + Λ)) :=
+          mul_le_mul hD hBSumEq hTotalNonneg (Real.exp_pos _).le
+      _ = B * Real.exp ((2 * a ^ 2 + 15 * a + 3) * Λ) := by rw [← hExpMulEq]; ring
+  have hUpperBound : N * (Real.exp r * ((D * bTotal + Real.exp (2 * Λ)) *
       (Real.exp (a * (40 * Λ)) * Real.exp (4 * r * a ^ 2)))) ≤
           B * Real.exp ((6 * a ^ 2 + 56 * a + 5) * Λ) := by
-    have hle : N * (Real.exp r * ((D * BoundedEntries2 + Real.exp (2 * Λ)) *
+    have hle : N * (Real.exp r * ((D * bTotal + Real.exp (2 * Λ)) *
         (Real.exp (a * (40 * Λ)) * Real.exp (4 * r * a ^ 2)))) ≤
         Real.exp (a * Λ) * (Real.exp Λ * ((B * Real.exp ((2 * a ^ 2 + 15 * a + 3) * Λ + Λ)) *
           (Real.exp (a * (40 * Λ)) * Real.exp (4 * a ^ 2 * Λ)))) := by
       refine mul_le_mul hN' (mul_le_mul hr'
-          (mul_le_mul hSumLe11 (mul_le_mul_of_nonneg_left hExpSqLe (Real.exp_pos _).le)
+          (mul_le_mul hDTotalLe (mul_le_mul_of_nonneg_left hExpFourSqLe (Real.exp_pos _).le)
         (by positivity) (by positivity)) (by positivity) (Real.exp_pos _).le) (by positivity)
             (Real.exp_pos _).le
     have heq : Real.exp (a * Λ) * (Real.exp Λ * ((B * Real.exp ((2 * a ^ 2 + 15 * a + 3) * Λ + Λ)) *
@@ -265,78 +265,78 @@ private theorem elimination_cost_le_exp (a r : ℕ) (Λ B D N : ℝ) (hΛ : 1 �
         simp only [← Real.exp_add]; ring_nf
       rw [this]; ring
     exact hle.trans heq.le
-  have hsum := two _ _ _ hT1 hUpperBound
+  have hsum := two _ _ _ hTermBound13 hUpperBound
   refine hsum.trans ?_
   rw [mul_comm]
   refine mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 ?_) hB0
-  nlinarith only [mul_nonneg ha hLBound, mul_nonneg (sq_nonneg (a : ℝ)) hLBound, hLBound]
+  nlinarith only [mul_nonneg ha hLNonneg25, mul_nonneg (sq_nonneg (a : ℝ)) hLNonneg25, hLNonneg25]
 
-end HugePrimeNumerics
+end AuxLemmas12
 
 theorem taylor_elimination_step_assembly : leadingJetLiftReduction := by
-  intro hN hV hK hD hPow F _ _ r a s ℓ Λ B hP hB P hInitial hle
+  intro hN hV hK hD hPow F _ _ r a s ℓ Λ B hP hB P hPSpec hle
   classical
-  obtain ⟨hEllNonneg, hRLe9, hΛ⟩ := hP.size
+  obtain ⟨hSizeDeg, hSizeHeight, hΛ⟩ := hP.size
   have hs := hP.house_le_of_places
-  have hlog : 0 ≤ Real.log (integralBasisConstant F) := by unfold integralBasisConstant; rw [Real.log_exp]; positivity
+  have hLogNonneg : 0 ≤ Real.log (integralBasisConstant F) := by unfold integralBasisConstant; rw [Real.log_exp]; positivity
   have hr0 : (0 : ℝ) ≤ r := Nat.cast_nonneg r
-  have hLambdaEq4 : logApproximationScale F ≤ Λ := by linarith
-  have hLambdaLower : 1 ≤ Λ := (one_le_log_approximation_scale F).trans hLambdaEq4
+  have hScaleLe : logApproximationScale F ≤ Λ := by linarith
+  have hOneLeLam : 1 ≤ Λ := (one_le_log_approximation_scale F).trans hScaleLe
   have hRLeLam : (r : ℝ) ≤ Λ := by linarith [one_le_log_approximation_scale F]
   have hbl : 8 * (finrank ℚ F : ℝ) ^ 2 ≤ Real.exp Λ := by
     refine (eight_degree_sq_le_integralBasisConst F).trans ?_
     calc integralBasisConstant F = Real.exp (Real.log (integralBasisConstant F)) :=
           (Real.exp_log (by unfold integralBasisConstant; positivity)).symm
       _ ≤ Real.exp Λ := Real.exp_le_exp.2 (by linarith [one_le_log_approximation_scale F])
-  obtain ⟨δ, hMem39, hEvalNe3, hDeltaHeight2, hDetInv⟩ := exists_bounded_different_element F
-  have hHouseDelta : house (δ : F) ≤ Real.exp Λ := hDeltaHeight2.trans (Real.exp_le_exp.2 hLambdaEq4)
-  choose isChartPlace hMuPos3 hTermNonneg13 using hD F r s ℓ Λ δ hP hMem39 hHouseDelta
+  obtain ⟨δ, hMem, hEvalNe, hDeltaHeight, hDetInv⟩ := exists_bounded_different_element F
+  have hHouseLe : house (δ : F) ≤ Real.exp Λ := hDeltaHeight.trans (Real.exp_le_exp.2 hScaleLe)
+  choose isChartPlace hChartLift2 hDegBound28 using hD F r s ℓ Λ δ hP hMem hHouseLe
   have hsurj : Function.Surjective (value2 s) := fun x => (hP.jacobianMatrix.lift x).imp fun c hc => hc.1
-  have hmem := hPow F r a s δ hEvalNe3 hsurj (fun i => ⟨isChartPlace i, hMuPos3 i⟩) P hInitial
-  obtain ⟨κ, hKappa7, hCeilBound2⟩ := hK F r s ℓ Λ hP
-  have hKappaPos : ∀ j, aeval s (κ j) = 0 := fun j => by
-    have h : κ j ∈ evaluationIdeal s := hKappa7 ▸ Ideal.subset_span ⟨j, rfl⟩
+  have hmem := hPow F r a s δ hEvalNe hsurj (fun i => ⟨isChartPlace i, hChartLift2 i⟩) P hPSpec
+  obtain ⟨κ, hSpan, hKappaSpec⟩ := hK F r s ℓ Λ hP
+  have hEvalZero : ∀ j, aeval s (κ j) = 0 := fun j => by
+    have h : κ j ∈ evaluationIdeal s := hSpan ▸ Ideal.subset_span ⟨j, rfl⟩
     exact RingHom.mem_ker.1 h
-  rw [← hKappa7] at hmem
-  obtain ⟨q, hq⟩ := subst_taylor_ideal_pow_congr_sum s κ hKappaPos a P hmem
-  have hDeltaA : δ ^ a ≠ 0 := pow_ne_zero _ hEvalNe3
-  choose c hc using fun f => principal_ideal_approximation F (q f) (δ ^ a) hDeltaA
+  rw [← hSpan] at hmem
+  obtain ⟨q, hq⟩ := subst_taylor_ideal_pow_congr_sum s κ hEvalZero a P hmem
+  have hDeltaPowNe : δ ^ a ≠ 0 := pow_ne_zero _ hEvalNe
+  choose c hc using fun f => principal_ideal_approximation F (q f) (δ ^ a) hDeltaPowNe
   obtain ⟨xr, hxr⟩ : ∃ xr : (Fin a → Fin (4 ^ r)) → 𝓞 F, ∀ f, xr f = q f - c f * δ ^ a :=
       ⟨_, fun _ => rfl⟩
-  have hConstLe5 : idealApproximationConstant F ≤ Real.exp Λ := by
-    refine le_trans ?_ (Real.exp_le_exp.2 hLambdaEq4)
+  have hConstLe : idealApproximationConstant F ≤ Real.exp Λ := by
+    refine le_trans ?_ (Real.exp_le_exp.2 hScaleLe)
     unfold logApproximationScale
     rw [Real.exp_add, Real.exp_log (by linarith [two_le_ideal_approximation_constant F])]
     have := Real.one_le_exp (fieldConstant_nonneg4 F)
     nlinarith [two_le_ideal_approximation_constant F]
-  have hHouseBound4 : ∀ f, house ((xr f : 𝓞 F) : F) ≤ Real.exp ((a + 1) * Λ) := by
+  have hRemHouse : ∀ f, house ((xr f : 𝓞 F) : F) ≤ Real.exp ((a + 1) * Λ) := by
     intro f
-    have hHousePow : house (((δ ^ a : 𝓞 F)) : F) ≤ Real.exp (a * Λ) := by
+    have hDeltaPowHouse : house (((δ ^ a : 𝓞 F)) : F) ≤ Real.exp (a * Λ) := by
       push_cast
       calc house ((δ : F) ^ a) ≤ house (δ : F) ^ a := (house_pow _ _).le
-        _ ≤ Real.exp Λ ^ a := pow_le_pow_left₀ (house_nonneg _) hHouseDelta a
+        _ ≤ Real.exp Λ ^ a := pow_le_pow_left₀ (house_nonneg _) hHouseLe a
         _ = Real.exp (a * Λ) := (Real.exp_nat_mul Λ a).symm
     apply house_le_of_forall_infinitePlace
     intro w
     rw [hxr f]
     calc w ((q f - c f * δ ^ a : 𝓞 F) : F) ≤ idealApproximationConstant F * w ((δ ^ a : 𝓞 F) : F) := hc f w
       _ ≤ Real.exp Λ * Real.exp (a * Λ) :=
-          mul_le_mul hConstLe5 ((infinitePlace_le_house3 w _).trans hHousePow) (by positivity) (by positivity)
+          mul_le_mul hConstLe ((infinitePlace_le_house3 w _).trans hDeltaPowHouse) (by positivity) (by positivity)
       _ = Real.exp ((a + 1) * Λ) := by rw [← Real.exp_add]; ring_nf
-  have hKappaAux : ∀ j, congrBelowDegree 1 (taylorExpansion s (κ j)) 0 := fun j => by
-    simpa [hKappaPos j] using subst_taylor_congr_constant s (κ j)
-  have hKT : ∀ f : Fin a → Fin (4 ^ r), congrBelowDegree a (taylorExpansion s (∏ k, κ (f k))) 0 := fun f => by
+  have hKappaOrder : ∀ j, congrBelowDegree 1 (taylorExpansion s (κ j)) 0 := fun j => by
+    simpa [hEvalZero j] using subst_taylor_congr_constant s (κ j)
+  have hProdOrder : ∀ f : Fin a → Fin (4 ^ r), congrBelowDegree a (taylorExpansion s (∏ k, κ (f k))) 0 := fun f => by
     have h := (congrBelowDegree.prod_pow2 Finset.univ (α := fun k => taylorExpansion s (κ (f k)))
       (β := fun k => taylorExpansion s (κ (f k))) (fun _ => 1) (fun k _ => fun _ _ => rfl)
-          (fun k _ => hKappaAux (f k))).2
+          (fun k _ => hKappaOrder (f k))).2
     simp only [pow_one, Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul,
         mul_one] at h
     rwa [subst_taylor_hom_prod]
   obtain ⟨baseMap, hEtaNonneg⟩ : ∃ η : MvPolynomial (Fin r) (𝓞 F), η = ∑ f,
       C (c f) * taylorExpansion s (∏ k, κ (f k)) :=
     ⟨_, rfl⟩
-  have hEta : congrBelowDegree a baseMap 0 := by
-    have h := congrBelowDegree.sum2 Finset.univ (fun f _ => congrBelowDegree.const_mul3 (c f) (hKT f))
+  have hEtaOrder : congrBelowDegree a baseMap 0 := by
+    have h := congrBelowDegree.sum2 Finset.univ (fun f _ => congrBelowDegree.const_mul3 (c f) (hProdOrder f))
     simpa [← hEtaNonneg] using h
   have hsplit : (∑ f, C (q f) * taylorExpansion s (∏ k, κ (f k))) =
       ∑ f, C (xr f) * taylorExpansion s (∏ k, κ (f k)) + C (δ ^ a) * baseMap := by
@@ -345,12 +345,12 @@ theorem taylor_elimination_step_assembly : leadingJetLiftReduction := by
     rw [hxr f]
     simp only [map_sub, map_mul]
     ring
-  have hMainBound : congrBelowDegree (a + 1) (taylorExpansion s P)
+  have hPOrder : congrBelowDegree (a + 1) (taylorExpansion s P)
       (∑ f, C (xr f) * taylorExpansion s (∏ k, κ (f k)) + C (δ ^ a) * baseMap) :=
     hsplit ▸ hq
-  have hhom := congr_homogeneous_part_of_vanishing hEta
-  have hPlace5 : ∀ i, congrBelowDegree 1 (taylorExpansion s (isChartPlace i)) 0 := fun i => by
-    refine congrBelowDegree.trans' (congrBelowDegree.mono (hMuPos3 i) (by norm_num)) ?_
+  have hhom := congr_homogeneous_part_of_vanishing hEtaOrder
+  have hGenOrder : ∀ i, congrBelowDegree 1 (taylorExpansion s (isChartPlace i)) 0 := fun i => by
+    refine congrBelowDegree.trans' (congrBelowDegree.mono (hChartLift2 i) (by norm_num)) ?_
     intro μ hμ
     have : μ = 0 := by rwa [Nat.lt_one_iff, Finsupp.degree_eq_zero_iff] at hμ
     subst this
@@ -361,7 +361,7 @@ theorem taylor_elimination_step_assembly : leadingJetLiftReduction := by
     intro μ hμ
     rw [Finset.mem_finsuppAntidiag] at hμ
     have h := congrBelowDegree.prod_pow2 Finset.univ (α := fun i => taylorExpansion s (isChartPlace i)) (β := fun i => C δ * X i)
-      (fun i => μ i) (fun i _ => hMuPos3 i) (fun i _ => hPlace5 i)
+      (fun i => μ i) (fun i _ => hChartLift2 i) (fun i _ => hGenOrder i)
     simp only [hμ.1] at h
     have e2 : (∏ i, (C δ * X i : MvPolynomial (Fin r) (𝓞 F)) ^ μ i) = C (δ ^ a) * monomial μ 1 := by
       have hm : (monomial μ (1 : 𝓞 F)) = ∏ i, (X i : MvPolynomial (Fin r) (𝓞 F)) ^ μ i := by
@@ -376,19 +376,19 @@ theorem taylor_elimination_step_assembly : leadingJetLiftReduction := by
       hasWeightedPolynomialBound ℓ 1 Q (8 * (finrank ℚ F : ℝ) ^ 2 * house (x : F) + Real.exp (2 * Λ)) ∧
           aeval s Q = x := by
     intro x
-    obtain ⟨hcLe2, hcx, hw⟩ := hV F r s ℓ Λ hP x
-    obtain ⟨Q, hQ, hQs⟩ := (hN F r 1 1 1 s ℓ _ 0 hs).2.2 hcLe2 hw
+    obtain ⟨hxSpec, hcx, hw⟩ := hV F r s ℓ Λ hP x
+    obtain ⟨Q, hQ, hQs⟩ := (hN F r 1 1 1 s ℓ _ 0 hs).2.2 hxSpec hw
     exact ⟨Q, hQ, hQs.trans hcx⟩
-  choose GoodParams hLogAux2 hTaylorF using fun f => hlift (xr f)
+  choose GoodParams hLiftBound11 hTaylorF using fun f => hlift (xr f)
   choose Le hMain3 hTaylorMu using fun μ : Fin r →₀ ℕ => hlift (baseMap.coeff μ)
   have hMulMem8 : ∀ (k k' : ℕ) (P P' : MvPolynomial (Fin r) ℤ) (B B' : ℝ), hasWeightedPolynomialBound ℓ k P B →
       hasWeightedPolynomialBound ℓ k' P' B' →
       hasWeightedPolynomialBound ℓ (k + k') (P * P') (Real.exp (k * r) * (B * B')) :=
     fun k k' P P' B B' => (hN F r k k' 0 s ℓ B B' hs).2.1 P P'
-  have hKUpper : ∀ f : Fin a → Fin (4 ^ r), hasWeightedPolynomialBound ℓ (a * 2) (∏ k, κ (f k))
+  have hProdBound : ∀ f : Fin a → Fin (4 ^ r), hasWeightedPolynomialBound ℓ (a * 2) (∏ k, κ (f k))
       (Real.exp (8 * Λ) ^ a * Real.exp (2 * r * a ^ 2)) := fun f => by
     have h := hasWeightedPolynomialBound.prod_pow2 hMulMem8 Finset.univ (fun k => κ (f k)) (fun _ => 1) (k := 2)
-      (Real.exp_pos _).le (fun k _ => hCeilBound2 (f k))
+      (Real.exp_pos _).le (fun k _ => hKappaSpec (f k))
     simp only [pow_one, Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul,
         mul_one] at h
     convert h using 2
@@ -402,7 +402,7 @@ theorem taylor_elimination_step_assembly : leadingJetLiftReduction := by
       have h := congrBelowDegree.mul (m := 0) (k := a) (α := taylorExpansion s (GoodParams f)) (β := C (xr f))
         (by simpa [hTaylorF f] using subst_taylor_congr_constant s (GoodParams f))
             (fun μ hμ => absurd hμ (Nat.not_lt_zero _))
-        (fun _ _ => rfl) (hKT f)
+        (fun _ _ => rfl) (hProdOrder f)
       rwa [zero_add] at h
     have h2 : congrBelowDegree (a + 1) (taylorExpansion s (∑ μ ∈ Finset.finsuppAntidiag Finset.univ a, Le μ * ∏ i,
         isChartPlace i ^ μ i))
@@ -420,30 +420,30 @@ theorem taylor_elimination_step_assembly : leadingJetLiftReduction := by
     have h3 := congrBelowDegree.const_mul3 (δ ^ a) (congrBelowDegree.symm' hhom)
     have h4 := congrBelowDegree.add h1 (congrBelowDegree.trans' h2 h3)
     rw [← subst_taylor_hom_add] at h4
-    exact congrBelowDegree.trans' h4 (congrBelowDegree.symm' hMainBound)
-  · have hT1 : ∀ f : Fin a → Fin (4 ^ r), hasWeightedPolynomialBound ℓ (4 * a + 1) (GoodParams f * ∏ k, κ (f k))
+    exact congrBelowDegree.trans' h4 (congrBelowDegree.symm' hPOrder)
+  · have hTermBound13 : ∀ f : Fin a → Fin (4 ^ r), hasWeightedPolynomialBound ℓ (4 * a + 1) (GoodParams f * ∏ k, κ (f k))
         (Real.exp r * ((8 * (finrank ℚ F : ℝ) ^ 2 * Real.exp ((a + 1) * Λ) + Real.exp (2 * Λ)) *
           (Real.exp (8 * Λ) ^ a * Real.exp (2 * r * a ^ 2)))) := fun f => by
-      have h := hMulMem8 1 (a * 2) _ _ _ _ (hLogAux2 f) (hKUpper f)
+      have h := hMulMem8 1 (a * 2) _ _ _ _ (hLiftBound11 f) (hProdBound f)
       refine hasWeightedPolynomialBound.mono h (by omega) ?_
       rw [Nat.cast_one, one_mul]
       gcongr
-      exact hHouseBound4 f
-    have hS1 := hasWeightedPolynomialBound.sum2 Finset.univ (fun f _ => hT1 f)
+      exact hRemHouse f
+    have hS1 := hasWeightedPolynomialBound.sum2 Finset.univ (fun f _ => hTermBound13 f)
     have hCoeffBound : ∀ μ ∈ Finset.finsuppAntidiag (Finset.univ : Finset (Fin r)) a,
         house ((baseMap.coeff μ : 𝓞 F) : F) ≤ B + (4 : ℝ) ^ (r * a) * (Real.exp ((a + 1) * Λ) *
           (Real.exp (2 * (a * 2) * r) * (Real.exp (8 * Λ) ^ a * Real.exp (2 * r * a ^ 2)))) := by
       intro μ hμ
-      have hdeg : μ.degree = a := by
+      have hDegree2 : μ.degree = a := by
         rw [Finset.mem_finsuppAntidiag] at hμ; rw [Finsupp.degree_eq_sum]; exact hμ.1
-      have hc := hMainBound μ (by omega)
+      have hc := hPOrder μ (by omega)
       have hc' : (taylorExpansion s P).coeff μ =
           ∑ f, xr f * (taylorExpansion s (∏ k, κ (f k))).coeff μ + δ ^ a * baseMap.coeff μ := by
         rw [hc, show ∀ p q : MvPolynomial (Fin r) (𝓞 F), (p + q).coeff μ =
             p.coeff μ + q.coeff μ from
           fun p q => by simp, coeff_sum, coeff_C_mul]
         simp only [coeff_C_mul]
-      have hDeltaNe : (δ : F) ≠ 0 := by exact_mod_cast hEvalNe3
+      have hDeltaNe : (δ : F) ≠ 0 := by exact_mod_cast hEvalNe
       have he : ((baseMap.coeff μ : 𝓞 F) : F) = ((δ : F)⁻¹) ^ a *
           (((taylorExpansion s P).coeff μ : F) + (-1 : ℤ) * ∑ f, ((xr f : 𝓞 F) : F) *
             (((taylorExpansion s (∏ k, κ (f k))).coeff μ : 𝓞 F) : F)) := by
@@ -458,7 +458,7 @@ theorem taylor_elimination_step_assembly : leadingJetLiftReduction := by
           house ((((taylorExpansion s (∏ k, κ (f k))).coeff μ : 𝓞 F)) : F) ≤
           Real.exp (2 * (a * 2) * r) * (Real.exp (8 * Λ) ^ a * Real.exp (2 * r * a ^ 2)) := by
         intro f
-        have h := (hN F r (a * 2) 0 (a + 1) s ℓ _ 0 hs).1 _ (hKUpper f) μ (by omega)
+        have h := (hN F r (a * 2) 0 (a + 1) s ℓ _ 0 hs).1 _ (hProdBound f) μ (by omega)
         push_cast at h
         refine le_trans ?_ h
         exact le_mul_of_one_le_right (house_nonneg _) (Real.one_le_exp (by positivity))
@@ -468,7 +468,7 @@ theorem taylor_elimination_step_assembly : leadingJetLiftReduction := by
             (Real.exp (2 * (a * 2) * r) * (Real.exp (8 * Λ) ^ a * Real.exp (2 * r * a ^ 2)))) := by
         refine (house_sum_le_sum_house _ _).trans ?_
         refine (Finset.sum_le_sum fun f _ => (house_mul_le _ _).trans
-          (mul_le_mul (hHouseBound4 f) (hKc f) (house_nonneg _) (by positivity))).trans ?_
+          (mul_le_mul (hRemHouse f) (hKc f) (house_nonneg _) (by positivity))).trans ?_
         rw [Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_fin,
             Fintype.card_fin,
           nsmul_eq_mul]
@@ -501,21 +501,21 @@ theorem taylor_elimination_step_assembly : leadingJetLiftReduction := by
           (Real.exp (2 * (a * 2) * r) * (Real.exp (8 * Λ) ^ a * Real.exp (2 * r * a ^ 2))))) +
           Real.exp (2 * Λ)) * (Real.exp (40 * Λ) ^ a * Real.exp (4 * r * a ^ 2)))) := fun μ hμ => by
       have hsum : ∑ i, μ i = a := (Finset.mem_finsuppAntidiag.1 hμ).1
-      have hSumBound18 := hasWeightedPolynomialBound.prod_pow2 hMulMem8 Finset.univ isChartPlace (fun i => μ i) (k := 4) (Real.exp_pos _).le
-        (fun i _ => hTermNonneg13 i)
-      simp only [hsum, Nat.cast_ofNat] at hSumBound18
-      have h := hMulMem8 1 (a * 4) _ _ _ _ (hMain3 μ) hSumBound18
+      have hSumBound := hasWeightedPolynomialBound.prod_pow2 hMulMem8 Finset.univ isChartPlace (fun i => μ i) (k := 4) (Real.exp_pos _).le
+        (fun i _ => hDegBound28 i)
+      simp only [hsum, Nat.cast_ofNat] at hSumBound
+      have h := hMulMem8 1 (a * 4) _ _ _ _ (hMain3 μ) hSumBound
       refine hasWeightedPolynomialBound.mono h (by omega) ?_
       rw [Nat.cast_one, one_mul]
       gcongr
       exact hCoeffBound μ hμ
-    have hDegree := hasWeightedPolynomialBound.add hS1 (hasWeightedPolynomialBound.sum2 _ hUpperBound)
-    refine hasWeightedPolynomialBound.mono hDegree le_rfl ?_
+    have hAddBound := hasWeightedPolynomialBound.add hS1 (hasWeightedPolynomialBound.sum2 _ hUpperBound)
+    refine hasWeightedPolynomialBound.mono hAddBound le_rfl ?_
     rw [Finset.sum_const, Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_fin,
         Fintype.card_fin,
       nsmul_eq_mul, nsmul_eq_mul]
     push_cast
     rw [← pow_mul]
-    exact elimination_cost_le_exp a r Λ B _ _ hLambdaLower hRLeLam hB (by positivity) hbl (card_finsupp_antidiag_le_pow r a)
+    exact elimination_cost_le_exp a r Λ B _ _ hOneLeLam hRLeLam hB (by positivity) hbl (card_finsupp_antidiag_le_pow r a)
 
 end ArithmeticCore.NumberFields

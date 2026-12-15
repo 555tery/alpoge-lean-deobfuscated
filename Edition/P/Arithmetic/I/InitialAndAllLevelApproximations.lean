@@ -20,8 +20,10 @@ namespace initialApproxOfPreliminaries
 variable [K : logT] {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} {n : ℕ} {s : Sc} [Scales.Control (n : ℝ)]
   [Scales.Control ((10 : ℕ) : ℝ)] [Scales.Control C]
 
-theorem good_approx_of_preliminary_induction (num : PreliminaryApproximation.PrimeParameterBounds) (zero : PreliminaryApproximation.InitialColumn) (succ : PreliminaryApproximation.SuccessorColumn)
-    (small : PreliminaryApproximation.DiagonalApproximation) (𝒮 : ArithmeticCore.Scales.StructuralData A n 10 s) (hA : d.DegreeEstimates C)
+theorem good_approx_of_preliminary_induction (num : PreliminaryApproximation.PrimeParameterBounds) (zero :
+    PreliminaryApproximation.InitialColumn) (succ : PreliminaryApproximation.SuccessorColumn)
+    (small : PreliminaryApproximation.DiagonalApproximation) (𝒮 : ArithmeticCore.Scales.StructuralData A n 10 s)
+        (hA : d.DegreeEstimates C)
     (adm : ScaleAssumptions n 6 s)
     (hLevelRealization : ∀ p, hasLevelRealization (𝒮 p)) {j : ℕ} (hj : j ≤ n) (V : SampleDomain → ℤ) (hV : SizeParams s n 10 V)
     (sz : ∀ ω, |(V ω : ℝ)| ≤ s.budget n 10 (ex n j)) :
@@ -29,7 +31,8 @@ theorem good_approx_of_preliminary_induction (num : PreliminaryApproximation.Pri
         ArithmeticCore.Scales.GoodApprox 𝒮 (invLogPow s 6) (invLogPow s 6) y (fun p => (𝒮 p).T.G j) V := by
   have pos := ArithmeticCore.Scales.eventually_scale_iff.1 ArithmeticCore.Scales.eventually_scale_pos s adm.ok
   have e : ((s.lambdaNNReal : ℝ≥0) : ℝ) = s.lam := Real.coe_toNNReal _ (by linarith [pos.1, pos.2.1])
-  have low : ∀ p, ∃ (D : WeightedSupportSystem (𝒮 p).W) (L : OrderedLevels D (ArithmeticCore.Scales.etaOfScale s) s.lambdaNNReal), ∀ j, (𝒮 p).T.G j =
+  have low : ∀ p, ∃ (D : WeightedSupportSystem (𝒮 p).W) (L : OrderedLevels D (ArithmeticCore.Scales.etaOfScale
+      s) s.lambdaNNReal), ∀ j, (𝒮 p).T.G j =
       (L.G j).up n :=
     fun p => by rw [e]; exact hLevelRealization p
   choose D L link using low
@@ -47,12 +50,14 @@ end initialApproxOfPreliminaries
 
 theorem small_size_lifts : initialApproxOfPreliminaries := by
   intro num zero succ small K A d C n s _ _ _ 𝒮 hA adm hLevelRealization j hj z hz hz'
-  have facts := ArithmeticCore.Scales.eventually_scale_iff.1 ((ArithmeticCore.Scales.approximable_of_good_approx (n := n) hA (le_refl 10)).and
+  have facts := ArithmeticCore.Scales.eventually_scale_iff.1 ((ArithmeticCore.Scales.approximable_of_good_approx (n :=
+      n) hA (le_refl 10)).and
     ((ArithmeticCore.Scales.eventually_box_law_size_params n (C₀ := 10) (by omega)).and
         ((ArithmeticCore.Scales.eventually_size_and_log_bounds n (C₀ := 10) (by omega)).and
     ((ArithmeticCore.Scales.eventually_invLambda_le_invLogPow 1 6 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))
         (by have := adm.exponent; omega)).and
-    (ArithmeticCore.Scales.eventually_invPowers_pos_antitone.and (ArithmeticCore.Scales.eventually_le_J 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))))))))
+    (ArithmeticCore.Scales.eventually_invPowers_pos_antitone.and (ArithmeticCore.Scales.eventually_le_J 1
+        (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))))))))
         s adm.ok
   obtain ⟨hFirst, hSecond, ⟨hΔ, -, hbase⟩, hti, ⟨pos, -⟩, hIndexJ⟩ := facts
   have hL := centeredCoord_nearly_uniform (J := s.J) (z := z) (by linarith) (by linarith) 0
@@ -63,7 +68,8 @@ theorem small_size_lifts : initialApproxOfPreliminaries := by
       _ = (s.base_proof n 10 : ℝ) ^ 30 := by rw [Real.exp_nat_mul, Sc.logSizeBound, Real.exp_log (by linarith)]
       _ ≤ (s.base_proof n 10 : ℝ) ^ ex n j := pow_le_pow_right₀ one (by unfold ex; omega)
       _ ≤ _ := by exact_mod_cast Nat.le_add_right _ 2
-  obtain ⟨y, hy, hl⟩ := initialApproxOfPreliminaries.good_approx_of_preliminary_induction num zero succ small 𝒮 hA adm hLevelRealization hj _ (hSecond z _ hz hL)
+  obtain ⟨y, hy, hl⟩ := initialApproxOfPreliminaries.good_approx_of_preliminary_induction num zero succ small
+      𝒮 hA adm hLevelRealization hj _ (hSecond z _ hz hL)
     fun ω => (abs_centeredCoord_le_exp (by linarith) 0 ω).trans size
   exact hFirst 𝒮 _ y _ z _ _ _ _ (fun p => ⟨((𝒮 p).T.up_symmetric j hj).eqv, (𝒮 p).T.generator_mono j hj⟩) hz hL hy hl
     (by linarith [pos 6]) (by linarith)
@@ -110,7 +116,8 @@ private theorem two_mul_le_geometric_radius {J Δ : ℝ} (hIndexJ : 1 ≤ J) (h�
 
 private theorem level_induction_scale_bounds [K : logT] {n : ℕ} [ArithmeticCore.Scales.Control (n : ℝ)]
     [ArithmeticCore.Scales.Control ((10 : ℕ) : ℝ)]
-    {s : Sc} (hs : logT.withinBounds s) : 16 ≤ encoding_of_combined_input s ∧ encoding_of_combined_input s ≤ s.lam ∧ 20 ≤ s.logSizeBound n 10 ∧ 0 ≤ residueRatio s ∧
+    {s : Sc} (hs : logT.withinBounds s) : 16 ≤ encoding_of_combined_input s ∧ encoding_of_combined_input s ≤ s.lam ∧
+        20 ≤ s.logSizeBound n 10 ∧ 0 ≤ residueRatio s ∧
       residueRatio s ≤ s.lam ∧ s.lam ^ 219 + residueRatio s * (n * (s.logSizeBound n 10 + 1)) ≤ s.lam ^ 256 ∧
           (n : ℝ) ≤ s.lam ∧
       s.lam ^ 530 ≤ s.J := by
@@ -122,7 +129,8 @@ private theorem level_induction_scale_bounds [K : logT] {n : ℕ} [ArithmeticCor
   obtain ⟨σ₀, σ⟩ := ArithmeticCore.Scales.eventually_scale_iff.1 ArithmeticCore.Scales.eventually_scaled_variance_bounds s hs
   change 0 ≤ residueRatio s at σ₀
   change residueRatio s ≤ s.lam at σ
-  have hn := ArithmeticCore.Scales.eventually_scale_iff.1 (ArithmeticCore.Scales.eventually_mul_log_pow_le_lambda _ 1 (ArithmeticCore.Scales.n_mul_bound_le_T n 10)
+  have hn := ArithmeticCore.Scales.eventually_scale_iff.1 (ArithmeticCore.Scales.eventually_mul_log_pow_le_lambda _ 1
+      (ArithmeticCore.Scales.n_mul_bound_le_T n 10)
     (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))) s hs
   have hT := ArithmeticCore.Scales.nat_succ_le_T n
   have hl : 2 ≤ s.lam := by linarith

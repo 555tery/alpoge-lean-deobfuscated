@@ -37,15 +37,18 @@ theorem le_of_nat_mul_le_add_log {a b C : ℝ} (D : ℕ) (hC : 0 ≤ C) (h : ∀
 
 theorem val_trivialGrading_tensor {Y : V → Type} [∀ v, Fintype (Y v)] {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ} (hS : S ≠ 0)
     (hT : T ≠ 0) (y : V → P) :
-    ψ.val (StructuralData.trivialGrading B (tensor2 S T)) y = ψ.val (StructuralData.trivialGrading B S) y + ψ.val (StructuralData.trivialGrading B T) y := by
+    ψ.val (StructuralData.trivialGrading B (tensor2 S T)) y = ψ.val (StructuralData.trivialGrading B S) y +
+        ψ.val (StructuralData.trivialGrading B T) y := by
   rw [← ψ.mul y (trivialGrading_ne_zero_iff.2 hS) (trivialGrading_ne_zero_iff.2 hT)]
-  exact val_eq_of_mutual_local_restrictions ψ (LocallyRestricts.reindex_pullback (Equiv.prodPUnit _).symm default (g := id) (fun v _ _ h => h v rfl) fun _ _ _ => rfl)
+  exact val_eq_of_mutual_local_restrictions ψ (LocallyRestricts.reindex_pullback (Equiv.prodPUnit _).symm default (g :=
+      id) (fun v _ _ h => h v rfl) fun _ _ _ => rfl)
     (LocallyRestricts.reindex_pullback (Equiv.prodPUnit _) default (g := id) (fun v _ _ h => h v rfl) fun _ _ _ => rfl)
 
 theorem val_trivialGrading_bigTensor {n : ℕ} {T : Fin n → (∀ v, X v) → ℚ} (h : ∀ i, T i ≠ 0) (y : V → P) :
     ψ.val (StructuralData.trivialGrading B (bigTensor (X := fun _ => X) T)) y = ∑ i, ψ.val (StructuralData.trivialGrading B (T i)) y := by
   rw [← val_gradedBigTensor ψ _ (fun i => trivialGrading_ne_zero_iff.2 (h i))]
-  exact val_eq_of_mutual_local_restrictions ψ (LocallyRestricts.reindex_pullback (Equiv.ofUnique ..) default (g := id) (fun v _ _ h => h v rfl) fun _ _ _ => rfl)
+  exact val_eq_of_mutual_local_restrictions ψ (LocallyRestricts.reindex_pullback (Equiv.ofUnique ..) default (g :=
+      id) (fun v _ _ h => h v rfl) fun _ _ _ => rfl)
     (LocallyRestricts.reindex_pullback (Equiv.ofUnique ..) default (g := id) (fun v _ _ h => h v rfl) fun _ _ _ => rfl)
 
 def trueCount {n : ℕ} (σ : Fin n → Bool) : Fin (n + 1) :=
@@ -61,7 +64,8 @@ theorem exists_perm_of_eq_true_count {n : ℕ} {σ τ : Fin n → Bool} (h : tru
     Equiv.ofFiberEquiv_map _⟩
 
 theorem val_trivialGrading_add_le (hG : 0 < G) {S T : (∀ v, X v) → ℚ} (y : V → P) (hS : S ≠ 0) (hT : T ≠ 0) (h : S + T ≠ 0) :
-    ψ.val (StructuralData.trivialGrading B (S + T)) y ≤ max (ψ.val (StructuralData.trivialGrading B S) y) (ψ.val (StructuralData.trivialGrading B T) y) +
+    ψ.val (StructuralData.trivialGrading B (S + T)) y ≤ max (ψ.val (StructuralData.trivialGrading B S) y)
+        (ψ.val (StructuralData.trivialGrading B T) y) +
       ψ.val (StructuralData.trivialGrading B (diagonalIndicator (A := Bool) (univ : Finset V))) y := by
   rcases isEmpty_or_nonempty V with _ | _
   · rw [ψ.preservesRelation2 _ y fun u => isEmptyElim u]
@@ -92,7 +96,8 @@ theorem val_trivialGrading_add_le (hG : 0 < G) {S T : (∀ v, X v) → ℚ} (y :
     refine RatRestricts.sub' (fun v a i => a (e i)) fun x => ?_
     simp only [t, bigTensor, ← he]
     exact (e.prod_comp fun i => cond (σ.1 i) S T fun v => x v i).symm
-  have r2 : RatRestricts (diagonalIndicator (A := {σ // trueCount σ = k}) (univ : Finset V)) (scale2 n (diagonalIndicator (A := Bool) univ)) :=
+  have r2 : RatRestricts (diagonalIndicator (A := {σ // trueCount σ = k}) (univ : Finset V))
+      (scale2 n (diagonalIndicator (A := Bool) univ)) :=
     (diagonal_le_of_card_le _ (Fintype.card_subtype_le _)).upper_companion.trans (tensorPow_diagonal univ n).2.upper_companion
   refine (val_mono2 ψ (LocallyRestricts.trivialGrading_of_ratRestricts (RatRestricts.sum2 r1))).trans ?_
   rw [val_trivialGrading_tensor ψ (diagonal_ne_zero _) (bigTensor_ne_zero fun i => hc _), mul_add, add_comm]

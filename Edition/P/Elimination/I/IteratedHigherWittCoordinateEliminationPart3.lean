@@ -32,12 +32,14 @@ private theorem ncard_positive_level_coords (r m : ℕ) :
     ({v : CoordIndex (constantDepth r (m + 1)) | v.1.2 = 0}ᶜ : Set (CoordIndex (constantDepth r (m + 1)))).ncard = r * m := by
   rw [← Nat.card_coe_set_eq, Nat.card_congr (positiveLevelCoordEquiv r m), Nat.card_prod, Nat.card_fin, Nat.card_fin]
 
-private theorem lowest_coords_downward_closed (r m : ℕ) : IsLevelDownwardClosed {v : CoordIndex (constantDepth r (m + 1)) | v.1.2 = 0} := by
+private theorem lowest_coords_downward_closed (r m : ℕ) : IsLevelDownwardClosed {v : CoordIndex (constantDepth r (m +
+    1)) | v.1.2 = 0} := by
   intro v hWitness u _ hu
   simp only [Set.mem_ofPred_eq] at hWitness ⊢
   omega
 
-private theorem downward_closed_remove_max_level {r m : ℕ} {S : Set (CoordIndex (constantDepth r (m + 1)))} (hS : IsLevelDownwardClosed S) {y : CoordIndex (constantDepth r (m + 1))}
+private theorem downward_closed_remove_max_level {r m : ℕ} {S : Set (CoordIndex (constantDepth r (m + 1)))} (hS :
+    IsLevelDownwardClosed S) {y : CoordIndex (constantDepth r (m + 1))}
     (hy : y.1.2 ≠ 0)
     (hmax : ∀ v ∈ S \ {v : CoordIndex (constantDepth r (m + 1)) | v.1.2 = 0}, v.1.2 ≤ y.1.2) : IsLevelDownwardClosed (S \ {y}) := by
   intro v hWitness u hu₁ hu₂
@@ -46,7 +48,8 @@ private theorem downward_closed_remove_max_level {r m : ℕ} {S : Set (CoordInde
   have hvy : v.1.2 ≤ u.1.2 := hmax v ⟨hWitness.1, by simp only [Set.mem_ofPred_eq]; omega⟩
   exact hWitness.2 (Subtype.ext (Prod.ext hu₁.symm (le_antisymm hvy hu₂)))
 
-private theorem eliminate_remaining_higher_coords (hInduction7 : RemovePositiveLevelCoordinate) (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [IsAlgClosed K]
+private theorem eliminate_remaining_higher_coords (hInduction7 : RemovePositiveLevelCoordinate) (p :
+    ℕ) [Fact p.Prime] (K : Type) [Field K] [IsAlgClosed K]
     [CharP K p] (r m : ℕ) (Q : CoordPolynomial K (constantDepth r (m + 1))) (γ δ e : ℕ) (hγ : Q ∈ weightAtMost p _ K 1 γ) (hδ : 0 < δ)
     (hUpper8 : δ ≤ γ) (he : γ + 1 ≤ e * δ) (hp : (r * m).factorial * e ^ (r * m) ≤ p) :
     ∀ (n : ℕ) (S : Set (CoordIndex (constantDepth r (m + 1)))) (c : ℝ), IsLevelDownwardClosed S → {v | v.1.2 = 0} ⊆ S →
@@ -95,7 +98,8 @@ theorem reduceToLevelZero : BasePowerOfCoordinateRemoval := by
   intro hInd hInduction7 p _ K _ _ _ r m Q γ δ e hQ hγ hδ hUpper8 he hp
   have hstart : HasSupportedNonzero (derivativeIdeal p 0 Q) (Set.univ : Set (CoordIndex (constantDepth r (m + 1)))) :=
     ⟨Q, Ideal.subset_span ⟨0, by simp [indexWeight], by rw [D_zero]; rfl⟩, hQ, by simp [MvPolynomial.supported_univ]⟩
-  have hBase25 := eliminate_remaining_higher_coords hInduction7 p K r m Q γ δ e hγ hδ hUpper8 he hp (r * m) Set.univ 0 (fun _ _ _ _ _ => trivial)
+  have hBase25 := eliminate_remaining_higher_coords hInduction7 p K r m Q γ δ e hγ hδ hUpper8 he hp (r *
+      m) Set.univ 0 (fun _ _ _ _ _ => trivial)
     (Set.subset_univ _) (by rw [← Set.compl_eq_univ_sdiff, ncard_positive_level_coords]) (by simp) hstart
   obtain ⟨ρ, R, hρ, hR, hsupp, hmem, hEst⟩ :=
     hInd p K r m {v | v.1.2 = 0} Q (0 + 2 * δ * (r * m : ℕ)) γ δ e (lowest_coords_downward_closed r m) hγ hδ hUpper8 he hBase25

@@ -86,21 +86,21 @@ private theorem minpoly_nat_degree_le_of_relative_relation {G : ℕ → ℕ} (hD
     {γ : Type} [Fintype γ] (c : γ → E.K) (hc : E.StructuralData g c) (x : E.K) (hτ : Fintype.card E.τ ≤ g)
     (hg : 1 ≤ g) (hx : AlgOfSize2 g E.y x) (halg : IsAlgebraic (gen c) x) :
     (minpoly (gen c) x).natDegree ≤ G g := by
-  obtain ⟨P, hPb, hP0, ⟨⟩, hNatDegEq⟩ := hD E g γ Unit c (fun _ => x) hc ⟨hτ, by simpa using hg,
+  obtain ⟨P, hPb, hP0, ⟨⟩, hPSpec⟩ := hD E g γ Unit c (fun _ => x) hc ⟨hτ, by simpa using hg,
     fun _ => hx⟩ fun hind => hind.transcendental () halg
   let a : γ → gen c := fun j => ⟨c j, IntermediateField.subset_adjoin ℚ _ ⟨j, rfl⟩⟩
-  have hRealization : ∀ Q, Polynomial.aeval x (specialize a Q) = aeval (Sum.elim c fun _ => x) Q :=
+  have hSpecialize5 : ∀ Q, Polynomial.aeval x (specialize a Q) = aeval (Sum.elim c fun _ => x) Q :=
     fun Q => aeval_specialize2 a x Q
-  have hNonzero : specialize a P ≠ 0 := fun h => hNatDegEq <| by
-    rw [← hRealization, ← derivative_specialize, h, Polynomial.derivative_zero, map_zero]
+  have hNonzero : specialize a P ≠ 0 := fun h => hPSpec <| by
+    rw [← hSpecialize5, ← derivative_specialize, h, Polynomial.derivative_zero, map_zero]
   calc (minpoly (gen c) x).natDegree ≤ (specialize a P).natDegree :=
-        Polynomial.natDegree_le_natDegree (minpoly.degree_le_of_ne_zero _ _ hNonzero (by rw [hRealization, hP0]))
+        Polynomial.natDegree_le_natDegree (minpoly.degree_le_of_ne_zero _ _ hNonzero (by rw [hSpecialize5, hP0]))
     _ ≤ P.totalDegree := nat_degree_specialize_le a P
     _ ≤ G g := hPb.1
 
 private theorem card_embeddings_le_pow_card {F L A ι : Type} [Field F] [Field L] [Algebra F L] [Field A]
     [Algebra F A] [Fintype ι] [FiniteDimensional F L] (w : ι → L)
-    (hLimit4 : ∀ φ ψ : L →ₐ[F] A, (∀ l, φ (w l) = ψ (w l)) → φ = ψ) (d : ℕ)
+    (hExt8 : ∀ φ ψ : L →ₐ[F] A, (∀ l, φ (w l) = ψ (w l)) → φ = ψ) (d : ℕ)
     (hd : ∀ l, (minpoly F (w l)).natDegree ≤ d) :
     Nat.card (L →ₐ[F] A) ≤ d ^ Fintype.card ι := by
   classical
@@ -108,7 +108,7 @@ private theorem card_embeddings_le_pow_card {F L A ι : Type} [Field F] [Field L
   have hr : ∀ (φ : L →ₐ[F] A) l, φ (w l) ∈ r l := fun φ l => by
     simp [r, Polynomial.aeval_algHom_apply, minpoly.ne_zero (IsIntegral.of_finite F (w l))]
   calc Nat.card (L →ₐ[F] A) ≤ Nat.card (∀ l, r l) := Nat.card_le_card_of_injective
-        (fun φ l => ⟨φ (w l), hr φ l⟩) fun φ ψ h => hLimit4 φ ψ fun l => by
+        (fun φ l => ⟨φ (w l), hr φ l⟩) fun φ ψ h => hExt8 φ ψ fun l => by
           simpa using congrFun h l
     _ = ∏ l, (r l).card := by simp
     _ ≤ ∏ _l : ι, d := Finset.prod_le_prod fun l _ =>
@@ -118,7 +118,7 @@ private theorem card_embeddings_le_pow_card {F L A ι : Type} [Field F] [Field L
 
 private theorem exists_bounded_separating_sum {F L A ι : Type} [Field F] [Field L] [Algebra F L] [Field A]
     [CharZero A] [Algebra F A] [Fintype ι] [Finite (L →ₐ[F] A)] (w : ι → L)
-    (hLimit4 : ∀ φ ψ : L →ₐ[F] A, (∀ l, φ (w l) = ψ (w l)) → φ = ψ) :
+    (hExt8 : ∀ φ ψ : L →ₐ[F] A, (∀ l, φ (w l) = ψ (w l)) → φ = ψ) :
     ∃ n : ι → ℕ, (∀ l, n l ≤ (Nat.card (L →ₐ[F] A) ^ 2 * Fintype.card ι + 1) ^ Fintype.card ι) ∧
       Function.Injective fun φ : L →ₐ[F] A => φ (∑ l, (n l : L) * w l) := by
   classical
@@ -133,7 +133,7 @@ private theorem exists_bounded_separating_sum {F L A ι : Type} [Field F] [Field
     intro p hp h
     obtain ⟨l, hl⟩ : ∃ l, p.1 (w l) ≠ p.2 (w l) := by
       by_contra! h'
-      exact (Finset.mem_filter.1 hp).2 (hLimit4 _ _ h')
+      exact (Finset.mem_filter.1 hp).2 (hExt8 _ _ h')
     apply hl
     have := congrArg (Polynomial.coeff · (e l)) h
     simp only [f, Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul_X_pow,
@@ -141,7 +141,7 @@ private theorem exists_bounded_separating_sum {F L A ι : Type} [Field F] [Field
     rw [Finset.sum_eq_single l (fun b _ hb => ite_eq_right fun h =>
       hb ((Fintype.equivFin ι).injective (Fin.ext h)).symm) (by simp), ite_eq_left rfl] at this
     exact sub_eq_zero.1 this
-  have hdeg : (∏ p ∈ S, f p).natDegree ≤ D ^ 2 * k := by
+  have hProdDegLe : (∏ p ∈ S, f p).natDegree ≤ D ^ 2 * k := by
     refine (Polynomial.natDegree_prod_le _ _).trans ((Finset.sum_le_card_nsmul _ _ k fun p _ =>
       Polynomial.natDegree_sum_le_of_forall_le _ _ fun l _ =>
         (Polynomial.natDegree_C_mul_X_pow_le _ _).trans (Fin.is_lt _).le).trans ?_)
@@ -160,14 +160,14 @@ private theorem exists_bounded_separating_sum {F L A ι : Type} [Field F] [Field
   by_contra hNonzero
   have hχ : ∀ χ : L →ₐ[F] A, χ (∑ l, ((t ^ e l : ℕ) : L) * w l) = ∑ l, (t : A) ^ e l * χ (w l) :=
     fun χ => by simp only [map_sum, map_mul, map_pow, map_natCast, Nat.cast_pow]
-  have hRealization : (f (φ, ψ)).eval (t : A) = 0 := by
+  have hSpecialize5 : (f (φ, ψ)).eval (t : A) = 0 := by
     rw [← sub_eq_zero.2 h, hχ, hχ, ← Finset.sum_sub_distrib]
     simp only [f, Polynomial.eval_finsetSum, Polynomial.eval_mul, Polynomial.eval_C,
       Polynomial.eval_pow, Polynomial.eval_X]
     exact Finset.sum_congr rfl fun l _ => by ring
   apply hft
   rw [Polynomial.eval_prod]
-  exact Finset.prod_eq_zero (Finset.mem_filter.2 ⟨Finset.mem_univ _, hNonzero⟩) hRealization
+  exact Finset.prod_eq_zero (Finset.mem_filter.2 ⟨Finset.mem_univ _, hNonzero⟩) hSpecialize5
 
 private theorem quot_of_size_sum_nat_cast_mul {K ι : Type} [Field K] [Fintype ι] (w : ι → K) (n : ι → ℕ) {b : ℕ}
     (hb : 1 ≤ b) (hn : ∑ l, n l ≤ 2 ^ b) : QuotOfSize2 b w (∑ l, (n l : K) * w l) := by
@@ -187,8 +187,8 @@ private theorem separating_sum_growth_bounds {G : ℕ → ℕ} (hG : Good G) {g 
     rw [sq]; exact (mul_pow_add_succ_le_growth hG h2 h2).1
   have h4 : D ^ 2 * k ≤ G^[4] g := (mul_pow_add_succ_le_growth hG h3 (hi 3)).1
   have h5 : D ^ 2 * k + 1 ≤ G^[5] g := by simpa using (mul_pow_add_succ_le_growth hG h4 (Nat.zero_le _)).2.2
-  have h6 : (D ^ 2 * k + 1) ^ k ≤ G^[6] g := (mul_pow_add_succ_le_growth hG h5 (hi 5)).2.1
-  exact ⟨h2, iterate_le_iterate_of_le20 hG (Nat.zero_le 7) g, (mul_pow_add_succ_le_growth hG (hi 6) h6).1⟩
+  have hGrow : (D ^ 2 * k + 1) ^ k ≤ G^[6] g := (mul_pow_add_succ_le_growth hG h5 (hi 5)).2.1
+  exact ⟨h2, iterate_le_iterate_of_le20 hG (Nat.zero_le 7) g, (mul_pow_add_succ_le_growth hG (hi 6) hGrow).1⟩
 
 theorem primitive_generator_bound_of_lift : PrimitiveElementOfRelativeRelation := by
   classical
@@ -200,14 +200,14 @@ theorem primitive_generator_bound_of_lift : PrimitiveElementOfRelativeRelation :
   have : FiniteDimensional F L := IntermediateField.finiteDimensional_adjoin (by
     rintro _ ⟨l, rfl⟩; exact (halg l).isIntegral)
   let w' : ι → L := fun l => ⟨w l, IntermediateField.subset_adjoin F _ ⟨l, rfl⟩⟩
-  have hLimit4 : ∀ φ ψ : L →ₐ[F] A, (∀ l, φ (w' l) = ψ (w' l)) → φ = ψ := fun φ ψ h =>
+  have hExt8 : ∀ φ ψ : L →ₐ[F] A, (∀ l, φ (w' l) = ψ (w' l)) → φ = ψ := fun φ ψ h =>
     IntermediateField.adjoin_algHom_ext F fun _ ⟨l, hl⟩ => hl ▸ h l
-  have hcard := card_embeddings_le_pow_card (A := A) w' hLimit4 (G g) fun l => by
+  have hcard := card_embeddings_le_pow_card (A := A) w' hExt8 (G g) fun l => by
     rw [← minpoly.algHom_eq L.val Subtype.val_injective (w' l)]
     exact minpoly_nat_degree_le_of_relative_relation hD E g c hc (w l) hw.1
       ((Fintype.card_pos_iff.2 ⟨l⟩).trans_le hw.2.1) (hw.2.2 l) (halg l)
-  obtain ⟨hBoundD, hgBound7, hSeventhNonzero⟩ := separating_sum_growth_bounds hG hw.2.1 hcard
-  obtain ⟨n, hn, hinj⟩ := exists_bounded_separating_sum (A := A) w' hLimit4
+  obtain ⟨hSepA, hSepB, hSepC⟩ := separating_sum_growth_bounds hG hw.2.1 hcard
+  obtain ⟨n, hn, hinj⟩ := exists_bounded_separating_sum (A := A) w' hExt8
   set θ : L := ∑ l, (n l : L) * w' l
   have htop : IntermediateField.adjoin F {θ} = ⊤ :=
     (Field.primitive_element_iff_algHom_eq_of_eval' F A (fun _ => IsAlgClosed.splits _) θ).2 hinj
@@ -215,11 +215,11 @@ theorem primitive_generator_bound_of_lift : PrimitiveElementOfRelativeRelation :
   have hsum : ∑ l, n l ≤ 2 ^ G^[7] g := by
     refine (Finset.sum_le_card_nsmul _ _ _ fun l _ => hn l).trans ?_
     rw [smul_eq_mul, Finset.card_univ]
-    exact hSeventhNonzero.trans (Nat.lt_two_pow_self).le
+    exact hSepC.trans (Nat.lt_two_pow_self).le
   have h1 : 1 ≤ G^[7] g := by
     rw [Function.iterate_succ_apply']
     exact (Nat.one_le_pow _ _ (by omega)).trans (hG.2 _)
-  have hsize := (hR E (G^[7] g) ι).1 w θ (fun l => alg_of_size_mono2 hgBound7 (hw.2.2 l))
+  have hsize := (hR E (G^[7] g) ι).1 w θ (fun l => alg_of_size_mono2 hSepB (hw.2.2 l))
     (hθ ▸ quot_of_size_sum_nat_cast_mul w n h1 hsum)
   refine ⟨θ, ?_, alg_of_size_mono2 ?_ hsize, ((IsIntegral.of_finite F θ).map L.val).isAlgebraic, ?_,
     fun l => ?_⟩
@@ -233,7 +233,7 @@ theorem primitive_generator_bound_of_lift : PrimitiveElementOfRelativeRelation :
     calc _ ≤ Module.finrank F L := minpoly.natDegree_le θ
       _ = Nat.card (L →ₐ[F] A) :=
         (AlgHom.natCard_of_splits F L A fun _ => IsAlgClosed.splits _).symm
-      _ ≤ G^[99] g := hBoundD.trans (iterate_le_iterate_of_le20 hG (by norm_num) g)
+      _ ≤ G^[99] g := hSepA.trans (iterate_le_iterate_of_le20 hG (by norm_num) g)
       _ ≤ G' g := hL.2 g
   · have hl : w' l ∈ IntermediateField.adjoin F {θ} := htop ▸ IntermediateField.mem_top
     have := (IntermediateField.mem_map _ (f := L.val)).2 ⟨w' l, hl, rfl⟩

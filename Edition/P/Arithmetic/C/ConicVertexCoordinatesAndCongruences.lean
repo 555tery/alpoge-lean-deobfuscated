@@ -12,7 +12,7 @@ noncomputable section
 namespace ArithmeticCore.E.PositivelyHomogeneous
 open AuxiliaryTheory MvPolynomial ConstantTuple2
 
-section extensionCandidates
+section NullstellensatzBounds
 variable {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {s k : ℕ}
 open Classical in
 def vertexCoordValue (n : ℕ) (y : ι → ℤ) (w : ℕ → φ → ℤ) (ρ : κ → MvPolynomial ι ℤ) (pl : ℕ → φ → ι) :
@@ -35,7 +35,7 @@ def vertexCoordExponent (n : ℕ) (e : ι → ℕ) (pl : ℕ → φ → ι) : Ve
     | .inr (.inr (.inr (.inl (j, m)))) => if j ≤ i then e m else 0
     | .inr (.inr (.inr (.inr _))) => 0
   | _, _ => 0
-end extensionCandidates
+end NullstellensatzBounds
 
 def RuleSystemBaseWeightBound : Prop := ∀ (ι κ φ : Type) [Fintype ι] [Fintype κ] [Fintype φ] (n s k : ℕ) (x : RuleParameters ι φ s k), 1 ≤ k →
   ∀ l, (ruleSystem ι κ φ n s k x).τ l ≤ 1

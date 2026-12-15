@@ -33,12 +33,12 @@ private theorem transportPlace_ord (φ : L ≃ₐ[K] L) (s : k ≃ₐ[F] k)
     (transportPlace2 φ s hφ P).ord2 f = P.ord2 (φ f) := rfl
 
 omit [Algebra.IsPushout F K k L] [IsGalois F k] [CharZero F] in
-private theorem differential_order_eq_neg_order {x : L} (hx : isSeparatingParameter k x) (P : Place2 k L) :
-    differentialOrder k x P = -P.ord2 (derivWithRespectTo k x P.u) := by
-  have h := normalized_deriv_chain_rule hx (uniformizer_is_separating P) x
-  rw [deriv_self_of_separating hx] at h
-  have ha : derivWithRespectTo k x P.u ≠ 0 := left_ne_zero_of_mul_eq_one h.symm
-  have hb : derivWithRespectTo k P.u x ≠ 0 := right_ne_zero_of_mul_eq_one h.symm
+private theorem differential_order_eq_neg_order {x : L} (hx : IsSeparatingElement k x) (P : Place2 k L) :
+    differentialOrder k x P = -P.ord2 (derivativeWrt k x P.u) := by
+  have h := derivative_chain_rule2 hx (uniformizer_isSeparating P) x
+  rw [derivative_self hx] at h
+  have ha : derivativeWrt k x P.u ≠ 0 := left_ne_zero_of_mul_eq_one h.symm
+  have hb : derivativeWrt k P.u x ≠ 0 := right_ne_zero_of_mul_eq_one h.symm
   have e := congrArg P.ord2 h
   rw [P.order_mul3 ha hb, ← map_one (algebraMap k L), P.order_algebraMap] at e
   rw [differentialOrder]
@@ -46,10 +46,10 @@ private theorem differential_order_eq_neg_order {x : L} (hx : isSeparatingParame
 
 omit [Algebra F K] [Algebra F L] [IsScalarTower F K L] [IsScalarTower F k L] [Algebra.IsPushout F K k L]
   [IsGalois F k] [CharZero F] in
-private theorem differentialX_map_aut {x : K} (hsep : isSeparatingParameter k (algebraMap K L x)) (φ : L ≃ₐ[K] L)
+private theorem differentialX_map_aut {x : K} (hsep : IsSeparatingElement k (algebraMap K L x)) (φ : L ≃ₐ[K] L)
     (s : k ≃ₐ[F] k) (hφ : ∀ c : k, φ (algebraMap k L c) = algebraMap k L (s c)) (f : L) :
-    derivWithRespectTo k (algebraMap K L x) (φ f) = φ (derivWithRespectTo k (algebraMap K L x) f) := by
-  set d := derivWithRespectTo k (algebraMap K L x)
+    derivativeWrt k (algebraMap K L x) (φ f) = φ (derivativeWrt k (algebraMap K L x) f) := by
+  set d := derivativeWrt k (algebraMap K L x)
   have hs : ∀ c, φ.symm (algebraMap k L (s c)) = algebraMap k L c := fun c => by
     rw [AlgEquiv.symm_apply_eq, hφ]
   let D : L →ₗ[k] L :=
@@ -61,19 +61,19 @@ private theorem differentialX_map_aut {x : K} (hsep : isSeparatingParameter k (a
   let D' : Derivation k L L := Derivation.mk' D fun a b => by
     simp [D, Derivation.leibniz, smul_eq_mul]
   have h1 : D' (algebraMap K L x) = 1 := by
-    simp [D', D, d, AlgEquiv.commutes, deriv_self_of_separating hsep]
-  have e := congrArg (fun δ : Derivation k L L => δ f) (derivation_eq_smul_normalized hsep D')
+    simp [D', D, d, AlgEquiv.commutes, derivative_self hsep]
+  have e := congrArg (fun δ : Derivation k L L => δ f) (derivation_eq_smul_derivative hsep D')
   simp only [h1, one_smul] at e
   exact (AlgEquiv.symm_apply_eq φ).mp e
 
 omit [Algebra F K] [Algebra F L] [IsScalarTower F K L] [IsScalarTower F k L] [Algebra.IsPushout F K k L]
   [IsGalois F k] [CharZero F] in
-private theorem differentialOrder_transportPlace {x : K} (hsep : isSeparatingParameter k (algebraMap K L x)) (φ : L ≃ₐ[K] L)
+private theorem differentialOrder_transportPlace {x : K} (hsep : IsSeparatingElement k (algebraMap K L x)) (φ : L ≃ₐ[K] L)
     (s : k ≃ₐ[F] k) (hφ : ∀ c : k, φ (algebraMap k L c) = algebraMap k L (s c)) (P : Place2 k L) :
     differentialOrder k (algebraMap K L x) (transportPlace2 φ s hφ P) = differentialOrder k (algebraMap K L x) P := by
   set P' := transportPlace2 φ s hφ P
-  have hd : derivWithRespectTo k (algebraMap K L x) ≠ 0 := fun e => by
-    simpa [e] using deriv_self_of_separating hsep
+  have hd : derivativeWrt k (algebraMap K L x) ≠ 0 := fun e => by
+    simpa [e] using derivative_self hsep
   have hu : P.ord2 (φ P'.u) = 1 := P'.uniformizer_spec.2.1
   rw [differential_order_eq_neg_order hsep, differential_order_eq_neg_order hsep, transportPlace_ord, ← differentialX_map_aut hsep φ s hφ, Place2.ord2, Place2.ord2,
     (deriv_uniformizer_ne_zero_and_val_eq hd P hu).2]
@@ -85,7 +85,7 @@ theorem aut_mem_pluricanonicalSpace {x : K} (hx : Transcendental F x) (φ : L �
   rw [pluricanonicalSpace, mem_riemann_roch_iff_valuation_le] at hu ⊢
   intro P
   have h := hu (transportPlace2 φ s hφ P)
-  rwa [Finsupp.smul_apply, differential_divisor_apply hsep, differentialOrder_transportPlace hsep, ← differential_divisor_apply hsep,
+  rwa [Finsupp.smul_apply, differentialDivisor_apply hsep, differentialOrder_transportPlace hsep, ← differentialDivisor_apply hsep,
     ← Finsupp.smul_apply] at h
 
 variable (k L)
@@ -110,7 +110,7 @@ theorem regularFunctions_finiteDimensional {x : K} (hx : Transcendental F x) (n 
 
 theorem finrank_regularFunctions_eq {x : K} (hx : Transcendental F x) {n : ℕ} (hn : 2 ≤ n) (hg : 2 ≤ genus2 k L) :
     finrank F (descendedPluricanonicalSpace F k L x n) = (2 * n - 1) * (genus2 k L - 1) := by
-  have h := pluricanonical_finrank (separating_of_transcendental_map k L hx) hn hg
+  have h := finrank_pluricanonicalSpace (separating_of_transcendental_map k L hx) hn hg
   rw [← span_regularFunctions_eq_pluricanonical k L hx n, finrank_span_image_base_change k L] at h
   have h2 : 1 ≤ 2 * n := by omega
   have h3 : 1 ≤ genus2 k L := by omega

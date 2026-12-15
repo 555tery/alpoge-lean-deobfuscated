@@ -34,14 +34,14 @@ private theorem aeval_smul_of_homogeneous {R S σ : Type} [CommSemiring R] [Comm
   ring
 
 set_option maxHeartbeats 1000000 in
-theorem exists_nonintegrality_witness_poly (hFApplied : LogJacobianPlaceObstruction) {k : Type} [Field k] [NumberField k] {r : ℕ} {ι : Type}
+theorem exists_nonintegrality_witness_poly (hGeneric13 : LogJacobianPlaceObstruction) {k : Type} [Field k] [NumberField k] {r : ℕ} {ι : Type}
     {ρ : ι → MvPolynomial (Fin (r + 1)) k} (hρ : Homogeneous2 ρ) (ω : importedLogForms ρ) {E C : Type} [Field E] [Field C]
     [Algebra k E] [Algebra.IsAlgebraic k E] [Algebra E C] [Algebra k C] [IsScalarTower k E C] {N p : ℕ}
     (n : Fin (N + 1) → ℕ) (o : Fin (N + 1) → Fin (r + 1)) (y : Fin (N + 1) × Fin (r + 1) → C)
     (lam : Fin p → Fin ω.g → E) (w : Derivation E C C → Fin p → C)
     (hy : ∀ j, 0 < n j ∧ ω.InChart2 (o j) (fun l => y (j, l)) ∧
       ∀ (D : Derivation E C C) i, ∑ a, lam i a • ω.value2 a (o j) (fun l => y (j, l)) D = n j • w D i)
-    (hNonzero : ∃ D : Derivation E C C, D ≠ 0) (hinj : ∀ D, w D = 0 → D = 0) (hRestrict10 : ∀ D, PreservesFormImage w D → D = 0)
+    (hNonzero : ∃ D : Derivation E C C, D ≠ 0) (hinj : ∀ D, w D = 0 → D = 0) (hPreserves3 : ∀ D, PreservesFormImage w D → D = 0)
     (F : IntermediateField k E) [FiniteDimensional k F] (T : Finset E) :
     ∃ q : MvPolynomial (Fin (N + 1) × Fin (r + 1)) E, aeval y q ≠ 0 ∧
       ∀ z : Fin (N + 1) × Fin (r + 1) → E, (∀ i, z i ∈ F) → SpecializesPolynomialRelations E y z → aeval z q ≠ 0 →
@@ -82,8 +82,8 @@ theorem exists_nonintegrality_witness_poly (hFApplied : LogJacobianPlaceObstruct
   let y' : Fin (N * (r + 1) + r + 1) → C := fun i => y (e i)
   have hyo : y' 0 = 1 := by simp only [y', e, finsetEnum_zero]; exact (hy 0).2.1.2.1
   set K₀ := functionField2 y' γ with hK₀
-  have hyAux : ∀ jacobian_eq_prod_mul_log_jacobian, y jacobian_eq_prod_mul_log_jacobian ∈ K₀ := fun jacobian_eq_prod_mul_log_jacobian => by
-    simpa [y'] using y_mem_coordField y' γ (e.symm jacobian_eq_prod_mul_log_jacobian)
+  have hyAux : ∀ idx34, y idx34 ∈ K₀ := fun idx34 => by
+    simpa [y'] using y_mem_coordField y' γ (e.symm idx34)
   have hGK : Algebra.adjoin ℚ (Set.range γ) ≤ K₀.toSubalgebra :=
     Algebra.adjoin_le (Set.range_subset_iff.2 fun j => gamma_mem_coordField y' γ j)
   have hnNonneg : (n 0 : C) ≠ 0 := Nat.cast_ne_zero.2 (hy 0).1.ne'
@@ -106,7 +106,7 @@ theorem exists_nonintegrality_witness_poly (hFApplied : LogJacobianPlaceObstruct
   have hfg : ∃ (m : ℕ) (ξ : Fin m → K₀), IntermediateField.adjoin ℚ (Set.range ξ) = ⊤ :=
     ⟨_, _, adjoin_coords_eq_top γ hyo⟩
   obtain ⟨hSubNeZero, hDescend5, hDerivConditions⟩ := descend_derivation_conditions K₀ hfg hE V traceOrthogonalCenter hNonzero
-    (fun D hD => hinj D (by rw [hwW]; exact hD)) (fun D hD => hRestrict10 D (by rw [funext hwW]; exact hD))
+    (fun D hD => hinj D (by rw [hwW]; exact hD)) (fun D hD => hPreserves3 D (by rw [funext hwW]; exact hD))
   have hK : (⊤ : IntermediateField ℚ K₀).FG := by
     obtain ⟨m, ξ, hξ⟩ := hfg
     exact ⟨Finset.univ.image ξ, by simpa using hξ⟩
@@ -229,7 +229,7 @@ theorem exists_nonintegrality_witness_poly (hFApplied : LogJacobianPlaceObstruct
         _ ≤ (((∏ j, n j) ^ d * D₀ ^ (2 * d) : ℕ) : ℝ) * (latticeBound : ℝ) :=
           le_mul_of_one_le_left (Nat.cast_nonneg _) h2
         _ = _ := by push_cast; ring
-  obtain ⟨𝒢, h𝒢⟩ := hFApplied P f hd hind U R hRBound F'
+  obtain ⟨𝒢, h𝒢⟩ := hGeneric13 P f hd hind U R hRBound F'
   let S : Finset K₀ := 𝒢 ∪ Finset.univ.image f ∪
     (Finset.univ.image fun u : Fin d → U => hLabel fun i => (u i : K₀)) ∪
     (Finset.univ.image fun q : Fin (N + 1) × Fin (r + 1) × Fin (r + 1) => xr q.1 q.2.1 q.2.2) ∪
@@ -258,9 +258,9 @@ theorem exists_nonintegrality_witness_poly (hFApplied : LogJacobianPlaceObstruct
   let φ' : A →+* F' := φ.codRestrict F' hPhiEq5
   let hNormLe9 : ArithmeticCore.V.RationalPoint2 K₀ F' := ⟨A.toSubring, φ'⟩
   have hVal2 : ∀ t (ht : t ∈ A), hNormLe9.val t = φ' ⟨t, ht⟩ := fun t ht => dif_pos ht
-  have hch : ∀ t (ht : t ∈ A) (weightAt bigQp : MvPolynomial (Fin (N + 1) × Fin (r + 1)) E), aeval y bigQp ≠ 0 →
-      (t : C) * aeval y bigQp = aeval y weightAt → ((φ' ⟨t, ht⟩ : F') : E) * aeval z bigQp = aeval z weightAt :=
-    fun t ht weightAt bigQp h1 h2 => hφ ⟨t, ht⟩ weightAt bigQp h1 h2
+  have hch : ∀ t (ht : t ∈ A) (polyA polyB : MvPolynomial (Fin (N + 1) × Fin (r + 1)) E), aeval y polyB ≠ 0 →
+      (t : C) * aeval y polyB = aeval y polyA → ((φ' ⟨t, ht⟩ : F') : E) * aeval z polyB = aeval z polyA :=
+    fun t ht polyA polyB h1 h2 => hφ ⟨t, ht⟩ polyA polyB h1 h2
   let finiteBlockFiltration : Fin (N + 1) × Fin (r + 1) → F' := fun i => ⟨z i, hF3 (hzAux6 i)⟩
   have hyz : ∀ i, z i ≠ 0 → y i ≠ 0 := fun i hz hy0 => hz (by simpa using hzs (X i) (by simpa using hy0))
   have hzEq : z (0, o 0) = 1 := by
@@ -278,19 +278,19 @@ theorem exists_nonintegrality_witness_poly (hFApplied : LogJacobianPlaceObstruct
       ∑ a, secantSlope i a * aeval (fun m => finiteBlockFiltration (j, m) / finiteBlockFiltration (j, b)) (ω.c a b l) := by
     intro j b i l hb
     have hyb := hyz _ hb
-    let weightAt : MvPolynomial (Fin (N + 1) × Fin (r + 1)) E := ∑ a, MvPolynomial.C (lam i a) *
+    let polyA : MvPolynomial (Fin (N + 1) × Fin (r + 1)) E := ∑ a, MvPolynomial.C (lam i a) *
       rename (fun m => (j, m)) (MvPolynomial.map (algebraMap k E) (ω.c a b l))
     have hRealization : ∀ {L : Type} [Field L] [Algebra E L] [Algebra k L] [IsScalarTower k E L]
         (x : Fin (N + 1) × Fin (r + 1) → L),
-        aeval x weightAt = ∑ a, algebraMap E L (lam i a) * aeval (fun m => x (j, m)) (ω.c a b l) := by
+        aeval x polyA = ∑ a, algebraMap E L (lam i a) * aeval (fun m => x (j, m)) (ω.c a b l) := by
       intro L _ _ _ _ x
-      simp [weightAt, aeval_rename, Function.comp_def, aeval_map_algebraMap]
+      simp [polyA, aeval_rename, Function.comp_def, aeval_map_algebraMap]
     have hom : ∀ {L : Type} [Field L] [Algebra k L] (a : Fin ω.g) (x : Fin (r + 1) → L) (t : L),
         aeval (fun m => x m / t) (ω.c a b l) = t⁻¹ ^ ω.M * aeval x (ω.c a b l) := by
       intro L _ _ a x t
       rw [show (fun m => x m / t) = t⁻¹ • x from funext fun m => by simp [div_eq_inv_mul]]
       exact aeval_smul_of_homogeneous (ω.homogeneous a b l) _ _
-    have h := hch _ (hCoeffsMem2 j b i l) weightAt (X (j, b) ^ ω.M) (by simpa using pow_ne_zero ω.M hyb) (by
+    have h := hch _ (hCoeffsMem2 j b i l) polyA (X (j, b) ^ ω.M) (by simpa using pow_ne_zero ω.M hyb) (by
       rw [hRealization]
       simp only [map_pow, aeval_X, coeffs2, Finset.sum_mul]
       refine Finset.sum_congr rfl fun a _ => ?_
@@ -364,7 +364,7 @@ theorem exists_nonintegrality_witness_poly (hFApplied : LogJacobianPlaceObstruct
       linarith
     have hbF : finiteBlockFiltration (0, b) ≠ 0 := fun h => hb (congrArg Subtype.val h)
     have hvb : 0 < v (finiteBlockFiltration (0, b)) := lt_of_le_of_ne (apply_nonneg _ _) (Ne.symm ((map_ne_zero v).2 hbF))
-    have hwAux7 : ∀ l, v (finiteBlockFiltration (0, l) / finiteBlockFiltration (0, b)) ≤ 1 := fun l => by
+    have hRatioLe20 : ∀ l, v (finiteBlockFiltration (0, l) / finiteBlockFiltration (0, b)) ≤ 1 := fun l => by
       rw [map_div₀, div_le_one hvb]; exact hbmax l (Finset.mem_univ _)
     have hA : ∀ (s : Fin (d + 1)) (τ : Fin d → Fin (r + 1)), v ((n 0 : F')⁻¹ ^ d * ∏ i, (∑ a, secantSlope (J s i) a *
         aeval (fun m => finiteBlockFiltration (0, m) / finiteBlockFiltration (0, b)) (ω.c a b (τ i))) *
@@ -382,7 +382,7 @@ theorem exists_nonintegrality_witness_poly (hFApplied : LogJacobianPlaceObstruct
           refine (AbsoluteValue.sum_le v.1 _ _).trans ((Finset.sum_le_sum fun a _ => ?_).trans (hβ v (J s i) b (τ i)))
           show v (_ * _) ≤ _
           rw [map_mul]
-          exact mul_le_mul_of_nonneg_left (infinite_place_aeval_le_coeff_sum v _ _ hwAux7) (apply_nonneg _ _)
+          exact mul_le_mul_of_nonneg_left (infinite_place_aeval_le_coeff_sum v _ _ hRatioLe20) (apply_nonneg _ _)
         have h2 : v (if τ i ∈ ω.Λ b then 1 else finiteBlockFiltration (0, τ i) / finiteBlockFiltration (0, b) + ((branchChoice b (τ i) : ℕ) : F')) ≤ 2 := by
           split_ifs
           · rw [map_one]; norm_num
@@ -390,7 +390,7 @@ theorem exists_nonintegrality_witness_poly (hFApplied : LogJacobianPlaceObstruct
             show v _ + v _ ≤ 2
             rw [InfinitePlace.map_natCast]
             have : ((branchChoice b (τ i) : ℕ) : ℝ) ≤ 1 := by exact_mod_cast Nat.lt_succ_iff.1 (branchChoice b (τ i)).isLt
-            linarith [hwAux7 (τ i)]
+            linarith [hRatioLe20 (τ i)]
         have hBeta : 0 ≤ β := (apply_nonneg _ _).trans h1
         calc v _ * v _ ≤ β * 2 := mul_le_mul h1 h2 (apply_nonneg _ _) hBeta
           _ = 2 * β := by ring
@@ -414,7 +414,7 @@ theorem exists_nonintegrality_witness_poly (hFApplied : LogJacobianPlaceObstruct
         rwa [map_mul, hPlaceOne, one_mul] at hx
       have hTMem9 : ∀ t ∈ T, t ∈ O := fun t ht => (hO ⟨t, hTransform t ht⟩).2 (hint _ ((hDAux w).2.2 t ht))
       obtain ⟨j, b, hΛ, hb, hjMem⟩ := hcon O hTMem9
-      have hwAux7 : ∀ l, w (finiteBlockFiltration (j, l) / finiteBlockFiltration (j, b)) ≤ 1 := fun l => (hO _).1 (by
+      have hRatioLe20 : ∀ l, w (finiteBlockFiltration (j, l) / finiteBlockFiltration (j, b)) ≤ 1 := fun l => (hO _).1 (by
         rw [map_div₀]; exact hjMem l)
       let ε : Fin (r + 1) → Fin 2 := fun l => if w (finiteBlockFiltration (j, l) / finiteBlockFiltration (j, b)) = 1 then 0 else 1
       have hunit : ∀ l, w (finiteBlockFiltration (j, l) / finiteBlockFiltration (j, b) + ((ε l : ℕ) : F')) = 1 := fun l => by
@@ -422,7 +422,7 @@ theorem exists_nonintegrality_witness_poly (hFApplied : LogJacobianPlaceObstruct
         · have h0 : ε l = 0 := if_pos h
           rw [h0, Fin.val_zero, Nat.cast_zero, add_zero]
           exact h
-        · have hlt : w (finiteBlockFiltration (j, l) / finiteBlockFiltration (j, b)) < 1 := lt_of_le_of_ne (hwAux7 l) h
+        · have hlt : w (finiteBlockFiltration (j, l) / finiteBlockFiltration (j, b)) < 1 := lt_of_le_of_ne (hRatioLe20 l) h
           have h0 : ε l = 1 := if_neg h
           rw [h0, Fin.val_one, Nat.cast_one]
           have h1 := FinitePlace.add_le w (finiteBlockFiltration (j, l) / finiteBlockFiltration (j, b)) 1
@@ -453,7 +453,7 @@ theorem exists_nonintegrality_witness_poly (hFApplied : LogJacobianPlaceObstruct
         rw [map_mul]
         refine mul_le_one₀ (hint _ ((hDAux w).1 _ _)) (apply_nonneg _ _) ?_
         simpa using finite_place_mul_aeval_le_one w 1 (ω.c a b (τ i)) _
-          (fun m => by rw [one_mul]; exact hint _ ((hDAux w).2.1 a b _ m)) hwAux7
+          (fun m => by rw [one_mul]; exact hint _ ((hDAux w).2.1 a b _ m)) hRatioLe20
       obtain ⟨τ, hτ⟩ := exists_finite_place_dominating_term (S := Fin (d + 1)) (Θ := Fin d → Fin (r + 1)) w (fun s => (R : F') * hNormLe9.val (f s)) _
         (fun τ => hNormLe9.val (hLabel fun i => xr j b (τ i) + ((ε (τ i) : ℕ) : K₀))) hA
         (fun s => by rw [hloc j b hb ε hε0 hε s, Finset.mul_sum]; exact Finset.sum_congr rfl fun τ _ => by ring)
@@ -470,7 +470,7 @@ theorem exists_nonintegrality_witness_poly (hFApplied : LogJacobianPlaceObstruct
         linarith
       have hbF : finiteBlockFiltration (0, b) ≠ 0 := fun h => hb (congrArg Subtype.val h)
       have hwb : 0 < w (finiteBlockFiltration (0, b)) := lt_of_le_of_ne (apply_nonneg _ _) (Ne.symm ((map_ne_zero w).2 hbF))
-      have hwAux7 : ∀ l, w (finiteBlockFiltration (0, l) / finiteBlockFiltration (0, b)) ≤ 1 := fun l => by
+      have hRatioLe20 : ∀ l, w (finiteBlockFiltration (0, l) / finiteBlockFiltration (0, b)) ≤ 1 := fun l => by
         rw [map_div₀, div_le_one hwb]; exact hbmax l (Finset.mem_univ _)
       obtain ⟨Q, hQ⟩ := hDAux8
       have hN0Ne2 : (n 0 : F') ≠ 0 := Nat.cast_ne_zero.2 (hy 0).1.ne'
@@ -500,11 +500,11 @@ theorem exists_nonintegrality_witness_poly (hFApplied : LogJacobianPlaceObstruct
             ((D₀ : F') * secantSlope (J s i) a) * ((D₀ : F') * aeval (fun m => finiteBlockFiltration (0, m) / finiteBlockFiltration (0, b)) (ω.c a b (τ i)))
             by ring, map_mul]
           exact mul_le_one₀ ((hDAux w).1 _ _) (apply_nonneg _ _)
-            (finite_place_mul_aeval_le_one w _ _ _ (fun m => (hDAux w).2.1 a b _ m) hwAux7)
+            (finite_place_mul_aeval_le_one w _ _ _ (fun m => (hDAux w).2.1 a b _ m) hRatioLe20)
         · simp only [g]
           split_ifs
           · rw [map_one]
-          · exact (FinitePlace.add_le w _ _).trans (max_le (hwAux7 _) (hEstimate20 w _))
+          · exact (FinitePlace.add_le w _ _).trans (max_le (hRatioLe20 _) (hEstimate20 w _))
       obtain ⟨τ, hτ⟩ := exists_finite_place_dominating_term (S := Fin (d + 1)) (Θ := Fin d → Fin (r + 1)) w (fun s => (R : F') * hNormLe9.val (f s)) _
         (fun τ => hNormLe9.val (hLabel fun i => xr 0 b (τ i) + ((branchChoice b (τ i) : ℕ) : K₀))) hA
         (fun s => by
@@ -520,9 +520,9 @@ theorem exists_nonintegrality_witness_poly (hFApplied : LogJacobianPlaceObstruct
 end SimultaneousNonintegrality
 
 theorem simultaneous_nonintegrality : SimultaneousNonintegrality := by
-  intro hFApplied k _ _ r ι ρ hρ ω E C _ _ _ _ _ _ _ N p n o y lam w hy hNonzero hinj hRestrict10 F hF T
+  intro hGeneric13 k _ _ r ι ρ hρ ω E C _ _ _ _ _ _ _ N p n o y lam w hy hNonzero hinj hPreserves3 F hF T
   rcases N with _ | N
   · exact ⟨1, by simp, fun z _ _ _ => ⟨⊤, fun _ _ => trivial, fun j => j.elim0⟩⟩
-  · exact SimultaneousNonintegrality.exists_nonintegrality_witness_poly hFApplied hρ ω n o y lam w hy hNonzero hinj hRestrict10 F T
+  · exact SimultaneousNonintegrality.exists_nonintegrality_witness_poly hGeneric13 hρ ω n o y lam w hy hNonzero hinj hPreserves3 F T
 
 end ArithmeticResults.LogCotangent2

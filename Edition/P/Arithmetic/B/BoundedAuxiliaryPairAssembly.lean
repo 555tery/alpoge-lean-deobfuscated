@@ -14,8 +14,11 @@ import P.Arithmetic.B.BoundedCongruenceRepresentatives
 
 namespace ArithmeticCore.EffectiveDiophantineBounds
 
-theorem exists_pointwise_nonvanishing_pair : existsPointwiseNonvanishingPair := pointwise_pair_of_differential_bounds D.weighted_degree_arithmetic_bounds (bounded_nondivisible_pair_of_rank orthonormalColumnBasis_holds) paired_congruence_closure differential_nondivisibility
+theorem exists_pointwise_nonvanishing_pair : existsPointwiseNonvanishingPair :=
+    pointwise_pair_of_differential_bounds D.weighted_degree_arithmetic_bounds (bounded_nondivisible_pair_of_rank
+    orthonormalColumnBasis_holds) paired_congruence_closure differential_nondivisibility
 
-theorem bounded_representatives_with_witness : boundedRepresentativesWithWitness := bounded_representatives_of_wt_rules D.weighted_degree_arithmetic_bounds
+theorem bounded_representatives_with_witness : boundedRepresentativesWithWitness :=
+    bounded_representatives_of_wt_rules D.weighted_degree_arithmetic_bounds
 
 end ArithmeticCore.EffectiveDiophantineBounds

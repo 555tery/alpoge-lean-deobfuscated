@@ -7,13 +7,13 @@ import P.AdditionalResults.F.FourierCoefficientSubringsAndRelations
 import P.AdditionalResults.S.ScalarFormProductFourierSystem
 import P.AdditionalResults.E.ExplicitVectorFormFourierSystemBounds
 
-namespace BoundedFourierSystems
+namespace HeightConstants
 
 open PeriodLatticeRealization MvPolynomial
 
-open private ScalarBihomogeneousSystem.combined_eq_smul_of_rescaling ScalarBihomogeneousSystem.combined_norm_upper_bound fourier_monomial_norm_shift_le
+open private ScalarBihomogeneousSystem.combined_eq_smul_of_rescaling ScalarBihomogeneousSystem.lift_degree_le fourier_monomial_norm_shift_le
   from P.AdditionalResults.S.ScalarFormProductFourierSystem
-open private exp_pi_le_25 linear_bound_le_combined_system_bound from P.AdditionalResults.E.ExplicitVectorFormFourierSystemBounds
+open private exp_pi_le_25 base_le_bound from P.AdditionalResults.E.ExplicitVectorFormFourierSystemBounds
 
 variable {σ α β γ S : Type} [Fintype σ] [Fintype α] [Fintype β] {k m : ℕ} (X : ScalarBihomogeneousSystem σ α β γ S k m)
 
@@ -48,7 +48,7 @@ private theorem ScalarBihomogeneousSystem.product_coord_bounded_expansion [Finty
     HasBoundedFourierExpansion X.domain (combinedSystemBound A k m e) fun ξ => X.abelian_unit_and_product_data (k * e) (m * e) e s ξ o := by
   have hσ := hA.card.1
   have bound : ∀ i, i * (A + Fintype.card σ) ≤ i * (2 * A) := fun i => Nat.mul_le_mul_left _ (by omega)
-  refine HasBoundedFourierExpansion.mono ?_ (linear_bound_le_combined_system_bound A k m e)
+  refine HasBoundedFourierExpansion.mono ?_ (base_le_bound A k m e)
   cases o with
   | none =>
     refine (((hA.form s).pow e).congr fun ξ _ => by simp [ScalarBihomogeneousSystem.abelian_unit_and_product_data, mul_pow, pow_mul]).mono ?_
@@ -63,7 +63,7 @@ private theorem ScalarBihomogeneousSystem.product_coord_bounded_expansion [Finty
 private theorem ScalarBihomogeneousSystem.exists_product_coordinate_system [Fintype S] {A : ℕ} (hA : X.Sized2 A) (e : ℕ) :
     ∃ Y : System σ _ S (combinedSystemBound A k m e),
       Y.domain = X.domain ∧ Y.reduced = X.reduced ∧ Y.value = X.abelian_unit_and_product_data (k * e) (m * e) e := by
-  have exists_cubic_dominant : A + 1 ≤ combinedSystemBound A k m e := (Nat.le_mul_of_pos_right _ (by omega)).trans (linear_bound_le_combined_system_bound A k m e)
+  have exists_cubic_dominant : A + 1 ≤ combinedSystemBound A k m e := (Nat.le_mul_of_pos_right _ (by omega)).trans (base_le_bound A k m e)
   have hσ := hA.card.1
   have hS := hA.card.2.2.2
   refine ⟨
@@ -71,12 +71,12 @@ private theorem ScalarBihomogeneousSystem.exists_product_coordinate_system [Fint
       reduced := X.reduced
       value := X.abelian_unit_and_product_data (k * e) (m * e) e
       pos := by omega
-      card_sym2_le := by omega
-      hCardFinite := by omega
+      hCard19 := by omega
+      cardBound3 := by omega
       isOpen := X.isOpen
       isPreconnected := X.isPreconnected
-      siegel := X.siegel
-      floor_scaled_dim_mem_Icc := X.floor_scaled_dim_mem_Icc
+      hSiegel4 := X.hSiegel4
+      hPeriodShift := X.hPeriodShift
       exists_bound_comp_null_form := X.product_coord_bounded_expansion hA e
       conjugate := fun s s' ξ hξ => (X.conjugate s s' ξ hξ).imp fun _ h =>
         ⟨h.1, ScalarBihomogeneousSystem.combined_eq_smul_of_rescaling X e h.2⟩
@@ -88,7 +88,7 @@ private theorem ScalarBihomogeneousSystem.exists_product_coordinate_system [Fint
   obtain ⟨h₁, h₂, h₃⟩ := hC s
   have one : (1 : ℝ) ≤ A + 1 := le_add_of_nonneg_left A.cast_nonneg
   have succ : (A : ℝ) ≤ A + 1 := (lt_add_one _).le
-  have l₁ := ScalarBihomogeneousSystem.combined_norm_upper_bound X (k * e) (m * e) e s one (fun a => (h₁ a).trans succ)
+  have l₁ := ScalarBihomogeneousSystem.lift_degree_le X (k * e) (m * e) e s one (fun a => (h₁ a).trans succ)
     (fun b => (h₂ b).trans succ) (h₃.trans succ)
   have l₂ : ‖fourierMonomial X.denominator fun j => ξ j + t‖ ≤ ‖fourierMonomial X.denominator ξ‖ * 48 ^ A :=
     (fourier_monomial_norm_shift_le X.denominator ξ (by omega) ht).trans (mul_le_mul_of_nonneg_left
@@ -165,19 +165,19 @@ private theorem ScalarBihomogeneousSystem.norm_product_coord_le_base_factor {K L
 theorem ScalarBihomogeneousSystem.bounded_relation_of_cyclotomic_coefficients [Fintype γ] [Fintype S] {A e n : ℕ} {ζ : ℂ} (hA : X.Sized2 A) (hn : n ≠ 0) (hζ : ζ ^ n = 1)
     (hO : X.Over (Algebra.adjoin ℤ {ζ}).toSubring) (hk : k ≠ 0) (hm : m ≠ 0) (he : e ≠ 0)
     (hγ : Fintype.card γ ≤ k * e) (s : S) :
-    UniformPoleBound (dependenceHeightBound (combinedSystemBound A k m e) ^ n) (algebraic_dependence_degree (combinedSystemBound A k m e) * n * e)
+    IsBoundedIntegralRelation (dependenceHeightBound (combinedSystemBound A k m e) ^ n) (algebraic_dependence_degree (combinedSystemBound A k m e) * n * e)
       {d : (σ → ℂ) × ℂˣ × ℂˣ | d.1 ∈ X.domain}
       (fun d => Sum.elim (fun a => d.2.1 * X.base s d.1 a) fun b => d.2.2 * X.fibre s d.1 b)
       fun d => d.2.1 ^ k * d.2.2 ^ m * X.form s d.1 := by
   obtain ⟨j⟩ := Function.Embedding.nonempty_of_card_le (hγ.trans_eq (Fintype.card_fin (k * e)).symm)
   obtain ⟨Y, hd, hr, hWitness⟩ := X.exists_product_coordinate_system hA e
-  obtain ⟨s₀, pZero, h₀, hc⟩ := X.coordMap_ne_zero
+  obtain ⟨s₀, pZero, h₀, hc⟩ := X.nonempty4
   obtain ⟨⟨a, ha⟩, b, hb⟩ := X.exists_base_ne_zero_and_fibre_ne_zero s₀ h₀
   obtain ⟨C, hC, rowSchedule⟩ := X.exists_uniform_bound_on_reduced
   have key := Y.bounded_relation_of_cyclotomic_coefficients hn hζ (hd ▸ hWitness ▸ X.product_coord_mem_expansion_ring hO e) (y := some) (f := none)
-    (l := (Function.extend j X.cusp_of_orders_11223 fun _ => a, fun _ => b)) (C := C ^ e * 2 ^ (k * e + m * e))
+    (l := (Function.extend j X.map19 fun _ => a, fun _ => b)) (C := C ^ e * 2 ^ (k * e + m * e))
     (card_product_indices_le hA.card.2.1 hA.card.2.2.1 k m e) ?_ ?_ ?_ ?_
-  · refine (UniformPoleBound.of_nat_mul_pow one_ne_zero he (key.transfer
+  · refine (IsBoundedIntegralRelation.of_nat_mul_pow one_ne_zero he (key.transfer
       (fun u => (∏ i, MvPolynomial.X (.inl (u.1 i))) * ∏ i, MvPolynomial.X (.inr (u.2 i)))
         fun ⟨ξ, c, d⟩ hξ => ?_)).mono (by rw [one_pow, mul_one]) le_rfl
     have hE := pow_ne_zero (m * e) (fourier_monomial_ne_zero X.denominator ξ)
@@ -226,4 +226,4 @@ theorem ScalarBihomogeneousSystem.bounded_relation_of_cyclotomic_coefficients [F
     gcongr
     exact (rowSchedule s ξ hξ).2.2
 
-end BoundedFourierSystems
+end HeightConstants

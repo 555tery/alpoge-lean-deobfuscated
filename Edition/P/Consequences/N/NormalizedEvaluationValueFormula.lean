@@ -11,7 +11,8 @@ public import P.Consequences.L.LocalBoundsPipelineStatements
 
 noncomputable section
 namespace ArithmeticResults.Curves2
-open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData ArithmeticResults.RelativeHeightBounds
+open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData
+    ArithmeticResults.RelativeHeightBounds
 
 section InverseEvaluationSpecialization
 variable {F L : Type} [Field F] [Field L]
@@ -95,7 +96,8 @@ theorem normalized_eval_value_formula : InverseEvaluationSpecialization := by
     mul_mem (pow_mem ((hx i).2.2 _ (Or.inl rfl)).1 _)
       ((hx i).2.2 _ (Or.inr (Or.inr (Or.inr ⟨b.1, rfl⟩)))).1
   have thetaLevel : ∀ i b,
-      mul_vec_eq_of_cm_fixed_torsion P (.inr i) b ∈ z.A ∧ z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) b) = residueValue (x i) (𝓑.s b) :=
+      mul_vec_eq_of_cm_fixed_torsion P (.inr i) b ∈ z.A ∧ z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) b) =
+          residueValue (x i) (𝓑.s b) :=
     fun i b => hz.mem (.inr i) (𝓑.s b) (hs i b)
   have hVW : V.map z.val = W := by
     ext b c

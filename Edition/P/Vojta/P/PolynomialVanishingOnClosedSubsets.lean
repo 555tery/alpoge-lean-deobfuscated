@@ -42,11 +42,11 @@ private lemma exists_nonzero_section_vanishing (Z : TopologicalSpace.Closeds pro
     exact (genericPoint_specializes y.1).mem_open (chartOpen 0).isOpen y.2
   have hmem : ∀ x (hx : x ∈ chartOpen 0), x ∈ Z →
       I ≤ (hU.primeIdealOf ⟨x, hx⟩).asIdeal := by
-    intro x hx hXBound4
+    intro x hx hxNotIn
     have hq : hU.primeIdealOf ⟨x, hx⟩ ∈ hU.fromSpec ⁻¹' (Z : Set projectiveLine) := by
       change hU.fromSpec _ ∈ (Z : Set projectiveLine)
       rw [hU.fromSpec_primeIdealOf]
-      exact hXBound4
+      exact hxNotIn
     rw [hI] at hq
     exact (PrimeSpectrum.mem_zeroLocus _ _).1 hq
   have hI0 : I ≠ ⊥ := by
@@ -59,13 +59,13 @@ private lemma exists_nonzero_section_vanishing (Z : TopologicalSpace.Closeds pro
     have h2 : hU.fromSpec (hU.primeIdealOf ⟨_, hη⟩) ∈ Z := hq
     rwa [hU.fromSpec_primeIdealOf] at h2
   obtain ⟨g, hgAux3, hg0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hI0
-  refine ⟨g, hg0, fun x hx hXBound4 hxg => ?_⟩
+  refine ⟨g, hg0, fun x hx hxNotIn hxg => ?_⟩
   have hb : hU.primeIdealOf ⟨x, hx⟩ ∈ hU.fromSpec ⁻¹ᵁ projectiveLine.basicOpen g := by
     change hU.fromSpec _ ∈ projectiveLine.basicOpen g
     rw [hU.fromSpec_primeIdealOf]
     exact hxg
   rw [hU.fromSpec_preimage_basicOpen] at hb
-  exact (PrimeSpectrum.mem_basicOpen _ _).1 hb (hmem x hx hXBound4 hgAux3)
+  exact (PrimeSpectrum.mem_basicOpen _ _).1 hb (hmem x hx hxNotIn hgAux3)
 
 private lemma aeval_residue_eq_zero_of_not_basicOpen (e : Γ(projectiveLine, chartOpen 0) ≃+* Polynomial ℚ)
     (he : ∀ (x : projectiveLine) (hx : x ∈ chartOpen 0),

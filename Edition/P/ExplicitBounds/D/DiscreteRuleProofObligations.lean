@@ -32,13 +32,17 @@ def RelationMonomialConstraint : Prop := PrimeDefectBounds.TranslatedWeightCongr
   Fintype.card ι ≤ k → Fintype.card κ ≤ k → Fintype.card φ ≤ k → 0 < n → n ≤ k → s ≤ k →
   ∀ (z : ι → ℤ) (ρ : κ → MvPolynomial ι ℤ) (u : ℕ → φ → MvPolynomial ι ℤ) (p : ℕ) [Fact p.Prime]
       (N : ℝ)
-    (y' : PrimeDefectBounds.PointBounds2 ι s (PrimeDefectBounds.tupleGridBound ι n s k) → PrimeDefectBounds.PrimeDefects ι κ φ s → ℤ), (∀ c, (ρ
+    (y' : PrimeDefectBounds.PointBounds2 ι s (PrimeDefectBounds.tupleGridBound ι n s k) →
+        PrimeDefectBounds.PrimeDefects ι κ φ s → ℤ), (∀ c, (ρ
         c).totalDegree ≤ k) →
     PrimeDefectBounds.TupleCongruent p n y' (PrimeDefectBounds.evaluationTuple (s := s) (k := k) n z ρ u) →
     ∀ (i : Fin s) (B : WittMultiIndex
-        (fun _ : κ => n)) (A : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (PrimeDefectBounds.defectDepth ι κ φ n s)) (weightBound : ℝ),
-      3 * PrimeDefectBounds.baseMargin k s * N < indexWeight p 1 B → A ∈ weightAtMost p _ _ 1 weightBound → k * indexWeight p 1 B + weightBound < N →
-      PrimeDefectBounds.SatisfiesConstraint p N y' (gridConstraint κ n i ⊓ PrimeDefectBounds.relationConstraint κ n) (PrimeDefectBounds.embedBase
+        (fun _ : κ => n)) (A : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
+            (PrimeDefectBounds.defectDepth ι κ φ n s)) (weightBound : ℝ),
+      3 * PrimeDefectBounds.baseMargin k s * N < indexWeight p 1 B → A ∈ weightAtMost p _ _ 1 weightBound →
+          k * indexWeight p 1 B + weightBound < N →
+      PrimeDefectBounds.SatisfiesConstraint p N y' (gridConstraint κ n i ⊓ PrimeDefectBounds.relationConstraint κ n)
+          (PrimeDefectBounds.embedBase
           (κ := κ) (φ := φ) (s := s) p n
         (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : κ => n) (fun c => aeval (wittVariables p (fun _ : ι => n)
             (PrimeCoordinates.PrimeFieldClosure p)) (ρ c))
@@ -50,10 +54,12 @@ def LiftPowerConstraint : Prop := PrimeDefectBounds.TranslatedWeightCongruence �
   Fintype.card ι ≤ k → Fintype.card κ ≤ k → Fintype.card φ ≤ k → 0 < n → n ≤ k → s ≤ k →
   ∀ (z : ι → ℤ) (ρ : κ → MvPolynomial ι ℤ) (u : ℕ → φ → MvPolynomial ι ℤ) (p : ℕ) [Fact p.Prime]
       (N : ℝ)
-    (y' : PrimeDefectBounds.PointBounds2 ι s (PrimeDefectBounds.tupleGridBound ι n s k) → PrimeDefectBounds.PrimeDefects ι κ φ s → ℤ), (∀ j, j <
+    (y' : PrimeDefectBounds.PointBounds2 ι s (PrimeDefectBounds.tupleGridBound ι n s k) →
+        PrimeDefectBounds.PrimeDefects ι κ φ s → ℤ), (∀ j, j <
         s → ∀ f, (u j f).totalDegree ≤ k) →
     PrimeDefectBounds.TupleCongruent p n y' (PrimeDefectBounds.evaluationTuple (s := s) (k := k) n z ρ u) →
-    ∀ (i : Fin s) (f : φ) (gg : ℝ) (E : ℕ) (A : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (PrimeDefectBounds.defectDepth ι κ φ n s))
+    ∀ (i : Fin s) (f : φ) (gg : ℝ) (E : ℕ) (A : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
+        (PrimeDefectBounds.defectDepth ι κ φ n s))
         (weightBound : ℝ),
       0 ≤ gg → (gg + 3 * PrimeDefectBounds.baseMargin k s) * N < E → A ∈ weightAtMost p _ _ 1 weightBound → k * (E : ℝ) + weightBound <
           N →
@@ -71,7 +77,8 @@ def TaylorRemainderConstraint : Prop := PrimeDefectBounds.TranslatedWeightCongru
       (N : ℝ)
     (y' : PrimeDefectBounds.PointBounds2 ι s (PrimeDefectBounds.tupleGridBound ι n s k) → PrimeDefectBounds.PrimeDefects ι κ φ s → ℤ),
     PrimeDefectBounds.TupleCongruent p n y' (PrimeDefectBounds.evaluationTuple (s := s) (k := k) n z ρ u) →
-    ∀ (i : Fin s) (C : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n)) (A : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
+    ∀ (i : Fin s) (C : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι =>
+        n)) (A : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
         (PrimeDefectBounds.defectDepth ι κ φ n s)) (otherWeight weightBound : ℝ),
       0 < (i : ℕ) → C ∈ weightAtMost p _ _ 1 otherWeight → A ∈ weightAtMost p _ _ 1 weightBound → otherWeight + weightBound < N →
       ∃ S : Finset (WittMultiIndex (fun _ : ι => n)), (∀ J ∈ S, indexWeight p 1 J ≤ 2 * PrimeDefectBounds.baseMargin k s * N ∧
@@ -142,14 +149,16 @@ def stageProductSatisfaction : Prop := ∀ (ι κ φ : Type) [Fintype ι] [Finty
       (∀ a, P a ∈ PrimeDefectBounds.nullStage p n k
           (fun c => aeval (wittVariables p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p)) (ρ c)) τ γ
           (fun j f => wittFrobeniusSubstitution p _ _ (MvPolynomial.map (Int.castRingHom _) (u j f)) ^ g j f) i) →
-      ∀ R : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (PrimeDefectBounds.defectDepth ι κ φ n s), R ∈ weightAtMost p _ _ (indicatorWeight2
+      ∀ R : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (PrimeDefectBounds.defectDepth ι κ φ n s),
+          R ∈ weightAtMost p _ _ (indicatorWeight2
           (PrimeDefectBounds.stageSlots κ i)) (PrimeDefectBounds.stageMargin k s
           (i + 1) * N) →
         R ∈ weightAtMost p _ _ 1 (PrimeDefectBounds.tailBudget k s (i + 1) * N) →
         ∃ h : (∏ a, PrimeDefectBounds.embedBase (κ := κ) (φ := φ) (s := s) p n (P a)) * R ∈ truncatedSpace p
             (PrimeDefectBounds.defectDepth ι κ φ n s)
             (PrimeCoordinates.PrimeFieldClosure p) N,
-          (⟨_, h⟩ : truncatedSpace p (PrimeDefectBounds.defectDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p) N) ∈ expressionSubmodule p
+          (⟨_, h⟩ : truncatedSpace p (PrimeDefectBounds.defectDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p) N) ∈
+              expressionSubmodule p
               (PrimeDefectBounds.defectDepth ι κ φ n s) N y'
               (stageExpression κ n x i)
 
@@ -157,10 +166,12 @@ def renamedProductWeightBound : Prop := ∀ (ι κ φ : Type) [Fintype ι] [Fint
   Fintype.card ι ≤ k → Fintype.card κ ≤ k → Fintype.card φ ≤ k → 0 < n → n ≤ k → s ≤ k →
   ∀ (g : ℕ → φ → ℕ) (τ : ι → ℝ) (γ : ℕ → ℝ) (x : ParameterTuple ι φ s k) (p : ℕ) [Fact p.Prime]
       (N : ℝ),
-    tupleApproximates x g τ γ → (Size2.sz k : ℝ) ≤ N → ∀ (i : Fin s) (m : ℕ) (P : Fin m → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
+    tupleApproximates x g τ γ → (Size2.sz k : ℝ) ≤ N → ∀ (i : Fin s) (m : ℕ) (P : Fin m →
+        CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
         (fun _ : ι => n)),
     (m : ℝ) ≤ PrimeDefectBounds.stageScale k s (i + 1) * N → (∀ a, P a ∈ weightAtMost p _ _ 1 k ⊓ weightAtMost p _ _ τ (γ i)) →
-    ∀ R : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (PrimeDefectBounds.defectDepth ι κ φ n s), R ∈ weightAtMost p _ _ (indicatorWeight2
+    ∀ R : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (PrimeDefectBounds.defectDepth ι κ φ n s),
+        R ∈ weightAtMost p _ _ (indicatorWeight2
         (PrimeDefectBounds.stageSlots κ i)) (PrimeDefectBounds.stageMargin k s
         (i + 1) * N) →
       (∏ a, PrimeDefectBounds.embedBase (κ := κ) (φ := φ) (s := s) p n (P a)) * R ∈

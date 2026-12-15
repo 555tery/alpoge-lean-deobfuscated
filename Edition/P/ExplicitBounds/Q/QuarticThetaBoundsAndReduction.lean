@@ -10,10 +10,10 @@ import P.ExplicitBounds.T.ThetaConeRelationsAndCompactness
 import P.ExplicitBounds.T.ThetaProductSummationIdentities
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 open Module Matrix
 noncomputable section
-namespace ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity
+namespace ArithBounds.CoordinateBoundParameters.oddChar
 
 variable {n : Type} [Fintype n] [DecidableEq n] {k : Type} [Field k] {g r : ℕ} {E : ℚ → k}
   {θ θ' : RationalCoordinatePair n → k} {a a' b b' : RationalCoordinatePair n}
@@ -22,7 +22,7 @@ theorem quartic_laws_of_complex_realization {e : RationalAlgebraicClosure →+* 
     RationalAlgebraicClosure} {θ : RationalCoordinatePair n → RationalAlgebraicClosure} (h : ComplexThetaRealization e Ω c E θ) :
     QuarticThetaLaws E θ :=
   ⟨RationalThetaLaws.map_of_injective_and_smul e.injective (RingHom.id _) (theta_scale_ne_zero h) (by
-    simpa only [h.ex, ← h.exceptionRateNNReal] using theta_satisfies_addition_law h.sg (r := 2) two_ne_zero),
+    simpa only [h.ex, ← h.hFourier] using theta_satisfies_addition_law h.sg (r := 2) two_ne_zero),
       algebraic_theta_four_product_sum h⟩
 
 theorem QuarticThetaLaws.map {R k' : Type} [CommRing R] [Field k'] {f : R →+* k}
@@ -30,12 +30,12 @@ theorem QuarticThetaLaws.map {R k' : Type} [CommRing R] [Field k'] {f : R →+* 
     (φ : R →+* k') {E : ℚ → R} {θ : RationalCoordinatePair n → R} {c : k} (c₀ : c ≠ 0)
     (h : QuarticThetaLaws (fun t => f (E t)) fun a => c * f (θ a)) :
       QuarticThetaLaws (fun t => φ (E t)) fun a => φ (θ a) := by
-  refine ⟨RationalThetaLaws.map_of_injective_and_smul i φ c₀ h.twistMatrix, fun a => ?_⟩
+  refine ⟨RationalThetaLaws.map_of_injective_and_smul i φ c₀ h.hThetaRel2, fun a => ?_⟩
   have : (2 : R) ^ Fintype.card n * ∏ i, θ (a i - (2 : ℚ)⁻¹ • ∑ j, a j) =
       ∑ b : BoundedCoordinatePair n 2, E (rationalSymplecticPairing (boundedToRationalPair b) (∑ j, a j)) * ∏ i,
         θ (a i + boundedToRationalPair b) :=
     i (mul_left_cancel₀ (pow_ne_zero 4 c₀) (by
-      have := h.exists_torsion_shift_prod_norm_le a
+      have := h.hSixProd a
       simp only [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ,
         Fintype.card_fin, mul_left_comm _ (c ^ _), ← Finset.mul_sum] at this
       simpa only [map_mul, map_pow, map_ofNat, map_prod, map_sum] using this))
@@ -62,7 +62,7 @@ theorem theta_eq_phase_mul_bounded (h : RationalThetaLaws 2 E θ) {m : ℕ} (z :
     (l : m • a ∈ integerLattice2 n) :
     ∃ (c : BoundedCoordinatePair n m) (t : ℚ), θ a = E t * θ (boundedToRationalPair c) := by
   obtain ⟨c, e⟩ := exists_bounded_lattice_representative z l
-  exact ⟨c, _, (congrArg θ (add_sub_cancel (boundedToRationalPair c) a).symm).trans (h.remaining_condition _ _ e)⟩
+  exact ⟨c, _, (congrArg θ (add_sub_cancel (boundedToRationalPair c) a).symm).trans (h.hPeriodic18 _ _ e)⟩
 
 theorem quartic_recursion_even_level (h : QuarticThetaLaws E θ) {m : ℕ} (z : m ≠ 0) (d : 2 ∣ m) :
     ∃ (s : BoundedCoordinatePair n m → BoundedCoordinatePair n 2 → BoundedCoordinatePair n m) (w : BoundedCoordinatePair n m → BoundedCoordinatePair n 2 →
@@ -70,20 +70,20 @@ theorem quartic_recursion_even_level (h : QuarticThetaLaws E θ) {m : ℕ} (z : 
       2 ^ Fintype.card n * θ (boundedToRationalPair t) ^ 4 = ∑ b,
         E (w t b) * (θ (boundedToRationalPair (s t b)) * θ (boundedToRationalPair b) ^ 3) := by
   choose s w e using fun (x : BoundedCoordinatePair n m) (b : BoundedCoordinatePair n 2) =>
-    theta_eq_phase_mul_bounded h.twistMatrix z (a := 2 • boundedToRationalPair x + boundedToRationalPair b) (by
+    theta_eq_phase_mul_bounded h.hThetaRel2 z (a := 2 • boundedToRationalPair x + boundedToRationalPair b) (by
       rw [smul_add, smul_comm]
       exact add_mem (nsmul_mem (nsmul_bounded_pair_mem_lattice z x) 2)
         (nsmul_mem_lattice_of_dvd3 d (nsmul_bounded_pair_mem_lattice two_ne_zero b)))
   refine ⟨s, fun t b => rationalSymplecticPairing (boundedToRationalPair b) (2 • boundedToRationalPair t) + w t b,
     fun t => ?_⟩
-  have := h.exists_torsion_shift_prod_norm_le ![2 • boundedToRationalPair t, 0, 0, 0]
+  have := h.hSixProd ![2 • boundedToRationalPair t, 0, 0, 0]
   have s₁ : ∑ j, (![2 • boundedToRationalPair t, 0, 0, 0] : Fin 4 →
     RationalCoordinatePair n) j = 2 • boundedToRationalPair t := by simp [Fin.sum_univ_four]
   have s₂ : (2 : ℚ)⁻¹ • 2 • boundedToRationalPair t = boundedToRationalPair t := by module
-  simp only [s₁, s₂, Fin.prod_univ_four, Matrix.cons_val, zero_sub, zero_add, h.twistMatrix.even,
+  simp only [s₁, s₂, Fin.prod_univ_four, Matrix.cons_val, zero_sub, zero_add, h.hThetaRel2.even,
     show 2 • boundedToRationalPair t - boundedToRationalPair t = boundedToRationalPair t by abel, e] at this
   refine Eq.trans (by ring) (this.trans (Finset.sum_congr rfl fun b _ => ?_))
-  rw [h.twistMatrix.add]
+  rw [h.hThetaRel2.add]
   ring
 
 theorem absolute_bound_of_quartic_recursion {K T B : Type} [Field K] [Fintype T] [Fintype B] [Nonempty B]
@@ -166,17 +166,17 @@ theorem QuarticThetaLaws.theta_absolute_bounds (h : QuarticThetaLaws E θ) (v : 
   have z' : 2 * N ≠ 0 := mul_ne_zero two_ne_zero z
   obtain ⟨s, w, e⟩ := quartic_recursion_even_level h z' (dvd_mul_right 2 N)
   obtain ⟨c, t, u⟩ :=
-    theta_eq_phase_mul_bounded h.twistMatrix z' (nsmul_mem_lattice_of_dvd3 (dvd_mul_left N 2) l)
+    theta_eq_phase_mul_bounded h.hThetaRel2 z' (nsmul_mem_lattice_of_dvd3 (dvd_mul_left N 2) l)
   have := quartic_bounds_by_two_torsion (X := fun t => θ (boundedToRationalPair t)) (a := fun b =>
     θ (boundedToRationalPair b)) e v
-    (fun t b => absolute_value_root_of_unity v (character_is_root_of_unity2 h.twistMatrix _)) c
+    (fun t b => absolute_value_root_of_unity v (character_is_root_of_unity2 h.hThetaRel2 _)) c
   rwa [u, mul_left_comm, map_mul,
-    absolute_value_root_of_unity v (character_is_root_of_unity2 h.twistMatrix _), one_mul]
+    absolute_value_root_of_unity v (character_is_root_of_unity2 h.hThetaRel2 _), one_mul]
 
 theorem exists_nonzero_shift_of_four_nonzero (h : QuarticThetaLaws E θ) (t : (2 : k) ≠ 0) (c : Fin 4 →
     RationalCoordinatePair n) (z : ∀ i, θ (c i) ≠ 0) (i : Fin 4) :
     ∃ b, 2 • b ∈ integerLattice2 n ∧ θ (c i - (2 : ℚ)⁻¹ • ∑ j, c j + b) ≠ 0 := by
-  have := h.exists_torsion_shift_prod_norm_le fun i => c i - (2 : ℚ)⁻¹ • ∑ j, c j
+  have := h.hSixProd fun i => c i - (2 : ℚ)⁻¹ • ∑ j, c j
   have e : ∀ i, c i - (2 : ℚ)⁻¹ • ∑ j, c j - (2 : ℚ)⁻¹ • ∑ l, (c l - (2 : ℚ)⁻¹ • ∑ j, c j) = c i :=
     fun i => by
       rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin]
@@ -196,11 +196,11 @@ theorem QuarticThetaLaws.dyadic_nonvanishing_of_support (h : QuarticThetaLaws E 
   let P : RationalCoordinatePair n → Prop := fun a => ∃ b, 2 • b ∈ integerLattice2 n ∧ θ (a + b) ≠ 0
   have p0 : ∀ {a}, θ a ≠ 0 → P a := fun o => ⟨0, by simp, by rwa [add_zero]⟩
   have hbStep : ∀ {c e}, P c → P e → P (e - c) := by
-    rintro c e ⟨x, x1, scaled_C_zero_add_beta_le_C_zero_aux⟩ ⟨y, one_le_y, y2⟩
+    rintro c e ⟨x, x1, hMemT14⟩ ⟨y, one_le_y, y2⟩
     obtain ⟨b, b1, b2⟩ :=
       exists_nonzero_shift_of_four_nonzero h t ![c + x, c + x, e + y, -(e + y)] (fun i => by
       fin_cases i
-      exacts [scaled_C_zero_add_beta_le_C_zero_aux, scaled_C_zero_add_beta_le_C_zero_aux, y2, (h.twistMatrix.even _).trans_ne y2]) 2
+      exacts [hMemT14, hMemT14, y2, (h.hThetaRel2.even _).trans_ne y2]) 2
     refine ⟨y - x + b, ?_, ?_⟩
     · rw [smul_add, smul_sub]
       exact add_mem (sub_mem one_le_y x1) b1
@@ -221,14 +221,14 @@ theorem QuarticThetaLaws.dyadic_nonvanishing_of_support (h : QuarticThetaLaws E 
   have p2 : ∀ {b}, 2 • b ∈ integerLattice2 n → P b := fun {b} l =>
     ⟨f - b, smul_sub 2 f b ▸ sub_mem f1 l, by rwa [add_sub_cancel]⟩
   have hSucc : ∀ {b}, 4 • b ∈ integerLattice2 n → P b := fun {b} l => by
-    obtain ⟨x, x1, scaled_C_zero_add_beta_le_C_zero_aux⟩ := s' ((2 : ℚ)⁻¹ • b) (by convert l using 1; module)
-    convert hbStep (hbStep (p0 scaled_C_zero_add_beta_le_C_zero_aux) (p2 (b := 2 • x) (by convert x1 using 1; module))) (p0 scaled_C_zero_add_beta_le_C_zero_aux) using 1
+    obtain ⟨x, x1, hMemT14⟩ := s' ((2 : ℚ)⁻¹ • b) (by convert l using 1; module)
+    convert hbStep (hbStep (p0 hMemT14) (p2 (b := 2 • x) (by convert x1 using 1; module))) (p0 hMemT14) using 1
     module
   have hf : ∀ {a}, P (2 • a) → P a := by
-    rintro a ⟨x, x1, scaled_C_zero_add_beta_le_C_zero_aux⟩
+    rintro a ⟨x, x1, hMemT14⟩
     have := exists_nonzero_shift_of_four_nonzero h t ![2 • a + x, f, -f, f] (fun i => by
       fin_cases i
-      exacts [scaled_C_zero_add_beta_le_C_zero_aux, f2, (h.twistMatrix.even _).trans_ne f2, f2]) 0
+      exacts [hMemT14, f2, (h.hThetaRel2.even _).trans_ne f2, f2]) 0
     convert hbStep (hSucc (b := (2 : ℚ)⁻¹ • (x - f)) (by
       convert sub_mem x1 f1 using 1; module)) this using 1
     simp only [Fin.sum_univ_four, Matrix.cons_val]
@@ -238,17 +238,17 @@ theorem QuarticThetaLaws.dyadic_nonvanishing_of_support (h : QuarticThetaLaws E 
   | zero => exact p2 (nsmul_mem (by simpa using l) 2)
   | succ j ih => exact hf (ih _ (by rwa [← mul_smul, ← pow_succ]))
 
-end ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity
+end ArithBounds.CoordinateBoundParameters.oddChar
 
 end
 
 end
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 open Module Matrix
 noncomputable section
-namespace ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity
+namespace ArithBounds.CoordinateBoundParameters.oddChar
 
 variable {n : Type} [Fintype n] [DecidableEq n] {g r p q : ℕ} [Fact p.Prime] {L : AlgebraicIntermediateField}
   {ε : RationalAlgebraicClosure →+* PadicAlgCl p} {E : ℚ → RationalAlgebraicClosure} {θ θ' : RationalCoordinatePair n → RationalAlgebraicClosure}
@@ -265,16 +265,16 @@ theorem exists_uniform_level_representative {m : ℕ} (z : r ≠ 0) (d : m ∣ r
       rw [mul_comm, mul_smul]; exact nsmul_mem h c)
   obtain ⟨b, l, -⟩ := exists_lattice_rep_with_remainders z e
   exact ⟨b, _, fun k =>
-    (congrArg _ (add_sub_cancel _ _).symm).trans (k.twistMatrix.remaining_condition (boundedToRationalPair b) _ l)⟩
+    (congrArg _ (add_sub_cancel _ _).symm).trans (k.hThetaRel2.hPeriodic18 (boundedToRationalPair b) _ l)⟩
 
 theorem padic_norm_character_eq_one (h : QuarticThetaLaws E θ) (s : ℚ) : ‖ε (E s)‖ = 1 := by
   have k : ∀ N : ℕ, E s ^ N = E (N * s) := fun N => by
     induction N with
-    | zero => simp [character_zero2 h.twistMatrix]
-    | succ N ih => rw [pow_succ, ih, ← h.twistMatrix.add]; congr 1; push_cast; ring
+    | zero => simp [character_zero2 h.hThetaRel2]
+    | succ N ih => rw [pow_succ, ih, ← h.hThetaRel2.add]; congr 1; push_cast; ring
   have := k (2 * s.den)
   rw [show ((2 * s.den : ℕ) : ℚ) * s = 2 * s.num by push_cast; rw [mul_assoc, Rat.den_mul_eq_num],
-    character_two_mul_int2 h.twistMatrix] at this
+    character_two_mul_int2 h.hThetaRel2] at this
   refine (pow_eq_one_iff_of_nonneg (norm_nonneg _) (mul_ne_zero two_ne_zero s.den_nz)).1 ?_
   rw [← norm_pow, ← map_pow, this, map_one, norm_one]
 
@@ -330,29 +330,29 @@ theorem residue_power_proportional {ι : Type} (hqNeZero : q ≠ 0) (f : IsResid
     R} {κ : RationalAlgebraicClosure}
     (h : ∀ b, τ.1 (x b) = κ * x' b) (o : ∃ b, ρ (x b) ≠ 0) (o' : ∃ b, ρ (x' b) ≠ 0) :
     ∃ c, c ≠ 0 ∧ ∀ b, ρ (x b) ^ q = c * ρ (x' b) := by
-  have hKappa2 : κ ∈ R := by
+  have hKappaMem : κ ∈ R := by
     obtain ⟨b, o⟩ := o'
     obtain ⟨y, e₁, -⟩ := exists_lift_of_residue_power hR hρ f (x b)
     have := (hR _).1 y.2
     rw [← e₁, h, map_mul, norm_mul] at this
     exact (hR _).2 ((le_mul_of_one_le_right (norm_nonneg _) (not_lt.1 (mt (hρ _).2 o))).trans this)
-  have key : ∀ b, ρ (x b) ^ q = ρ ⟨κ, hKappa2⟩ * ρ (x' b) := fun b => by
+  have key : ∀ b, ρ (x b) ^ q = ρ ⟨κ, hKappaMem⟩ * ρ (x' b) := fun b => by
     obtain ⟨y, e₁, e₂⟩ := exists_lift_of_residue_power hR hρ f (x b)
     rw [← e₂, ← map_mul]
     exact congrArg ρ (Subtype.ext (e₁.symm.trans (h b)))
   obtain ⟨b, o⟩ := o
-  exact ⟨ρ ⟨κ, hKappa2⟩, left_ne_zero_of_mul ((key b).symm.trans_ne (pow_ne_zero q o)), key⟩
+  exact ⟨ρ ⟨κ, hKappaMem⟩, left_ne_zero_of_mul ((key b).symm.trans_ne (pow_ne_zero q o)), key⟩
 
 theorem exists_normalization_with_support (h : QuarticThetaLaws E θ) (d : 8 ∣ r) (z : r ≠ 0)
     (u : HasPadicMaximalSupport ε fun b : BoundedCoordinatePair n r => θ (boundedToRationalPair b)) :
     ∃ (m : RationalAlgebraicClosure) (ϑ : RationalCoordinatePair n → R), m ≠ 0 ∧ (∀ a, θ a = m * ϑ a) ∧
       MeetsEveryFourTorsionCoset fun b : BoundedCoordinatePair n r => ρ (ϑ (boundedToRationalPair b)) ≠ 0 := by
   have := NeZero.mk z
-  obtain ⟨b₀, -, m0, hMax2⟩ := u default
+  obtain ⟨b₀, -, m0, hMaxLe6⟩ := u default
   have p0 := norm_pos_iff.2 ((_root_.map_ne_zero ε).2 m0)
   obtain ⟨ϑ, e⟩ := exists_integral_theta_normalization hR hρ t h d z m0 fun b => by
     rw [map_div₀, norm_div, div_le_one p0]
-    exact hMax2 b
+    exact hMaxLe6 b
   refine ⟨_, ϑ, m0, e, fun b => (u b).imp fun b' k => ⟨k.1, mt (hρ _).1 (not_lt.2 ?_)⟩⟩
   have := k.2.2 b₀
   beta_reduce at this
@@ -367,18 +367,18 @@ theorem quartic_laws_reduce {R : Subring RationalAlgebraicClosure} {F : Type} [F
   QuarticThetaLaws.map (f := R.subtype) R.subtype_injective ρ m0 (by
     rwa [funext he, funext hθ] at h)
 
-end ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity
+end ArithBounds.CoordinateBoundParameters.oddChar
 
 end
 
 end
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 open Matrix Module
 
 noncomputable section
-namespace ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity
+namespace ArithBounds.CoordinateBoundParameters.oddChar
 
 variable {e : RationalAlgebraicClosure →+* ℂ} {ε : ℚ → RationalAlgebraicClosure}
 
@@ -398,7 +398,7 @@ theorem residue_power_action_pow {L : AlgebraicIntermediateField} {p q : ℕ} [F
   have := (hρ (y' - x ^ q ^ r)).1 (by rw [map_sub, map_pow, b, sub_self])
   rwa [AddSubgroupClass.coe_sub, SubmonoidClass.coe_pow, ← a] at this
 
-end ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity
+end ArithBounds.CoordinateBoundParameters.oddChar
 
 end
 
@@ -407,7 +407,7 @@ end
 section
 open Matrix Polynomial
 noncomputable section
-namespace ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity
+namespace ArithBounds.CoordinateBoundParameters.oddChar
 
 variable {n : Type} [Fintype n] [DecidableEq n] {k : Type}
 
@@ -419,15 +419,15 @@ theorem exists_unit_norm_four_torsion_shift [NormedField k] [IsUltrametricDist k
       ∃ b : BoundedCoordinatePair n 4, ‖θ (a + boundedToRationalPair b)‖ = 1 := by
   choose ν hν using fun A => Finite.exists_max fun i : BoundedCoordinatePair n 4 =>
     ‖θ (A + boundedToRationalPair i)‖
-  have hMax2 (A β) (m : 4 • β ∈ integerLattice2 n) :
+  have hMaxLe6 (A β) (m : 4 • β ∈ integerLattice2 n) :
     ‖θ (A + β)‖ ≤ ‖θ (A + boundedToRationalPair (ν A))‖ := by
     obtain ⟨i, w, e⟩ := four_torsion_shift_eq_bounded E m
-    simpa [shiftedTheta, u] using (congrArg norm (e θ h.twistMatrix A)).trans_le (by
+    simpa [shiftedTheta, u] using (congrArg norm (e θ h.hThetaRel2 A)).trans_le (by
       simpa [shiftedTheta, u] using hν A i)
   have m := fun i : BoundedCoordinatePair n 4 => nsmul_bounded_pair_mem_lattice four_ne_zero i
   have up {A A'} (l : A - A' ∈ integerLattice2 n) :
     ‖θ (A + boundedToRationalPair (ν A))‖ ≤ ‖θ (A' + boundedToRationalPair (ν A'))‖ := by
-    convert hMax2 A' (A - A' + boundedToRationalPair (ν A)) (smul_add 4 (A - A') _ ▸ add_mem
+    convert hMaxLe6 A' (A - A' + boundedToRationalPair (ν A)) (smul_add 4 (A - A') _ ▸ add_mem
       (nsmul_mem l 4) (m _)) using 3
     abel
   obtain ⟨N, z, o⟩ := exists_common_lattice_denominator a
@@ -449,7 +449,7 @@ theorem exists_unit_norm_four_torsion_shift [NormedField k] [IsUltrametricDist k
   generalize boundedToRationalPair (ν (2 • B)) = β at l y₂ m₁
   obtain ⟨δ, rfl⟩ : ∃ δ, y = 2 • δ := ⟨(2 : ℚ)⁻¹ • y, by module⟩
   replace y₁ : 4 • δ ∈ integerLattice2 n := by rwa [smul_smul] at y₁
-  have e := congrArg norm (h.exists_torsion_shift_prod_norm_le ![B + (β - δ - x), -(B + (β - δ + x)), -(B + δ), -(B + δ)])
+  have e := congrArg norm (h.hSixProd ![B + (β - δ - x), -(B + (β - δ + x)), -(B + δ), -(B + δ)])
   rw [show ∑ j, ![B + (β - δ - x), -(B + (β - δ + x)), -(B + δ),
     -(B + δ)] j = (2 : ℚ) • -(B + δ + x) by
     simp only [Fin.sum_univ_four, cons_val]; module, inv_smul_smul₀ two_ne_zero] at e
@@ -466,10 +466,10 @@ theorem exists_unit_norm_four_torsion_shift [NormedField k] [IsUltrametricDist k
       have x₃ := four_smul_mem_of_two_smul_mem2 x₁
       have hFailure (γ) (o : 4 • γ ∈ integerLattice2 n) :
         ‖θ (-(B + γ) + boundedToRationalPair b)‖ ≤ ‖θ (B + boundedToRationalPair (ν B))‖ := by
-        rw [← h.twistMatrix.even, show -(-(B + γ) + boundedToRationalPair b) = B + (γ - boundedToRationalPair b) by
+        rw [← h.hThetaRel2.even, show -(-(B + γ) + boundedToRationalPair b) = B + (γ - boundedToRationalPair b) by
           abel]
-        exact hMax2 _ _ (smul_sub 4 γ _ ▸ sub_mem o b₁)
-      have a₁ := hMax2 B (β - δ - x + boundedToRationalPair b) (by
+        exact hMaxLe6 _ _ (smul_sub 4 γ _ ▸ sub_mem o b₁)
+      have a₁ := hMaxLe6 B (β - δ - x + boundedToRationalPair b) (by
         simpa only [smul_add, smul_sub] using add_mem (sub_mem (sub_mem m₁ y₁) x₃) b₁)
       have a₂ := hFailure (β - δ + x) (by
         simpa only [smul_add, smul_sub] using add_mem (sub_mem m₁ y₁) x₃)
@@ -489,13 +489,13 @@ theorem two_torsion_nonvanishing_of_dyadic [Field k] {E : ℚ → k} {θ : Ratio
     exists_nonzero_shift_of_four_nonzero h t ![-a + boundedToRationalPair i, -a + boundedToRationalPair i,
     boundedToRationalPair i + x, -(boundedToRationalPair i + x)] (fun j => by
     fin_cases j
-    exacts [o, o, x₂, (h.twistMatrix.even _).trans_ne x₂]) 2
+    exacts [o, o, x₂, (h.hThetaRel2.even _).trans_ne x₂]) 2
   refine ⟨x + b, smul_add 2 x b ▸ add_mem x₁ b₁, ?_⟩
   convert b₂ using 2
   simp only [Fin.sum_univ_four, cons_val]
   module
 
-end ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity
+end ArithBounds.CoordinateBoundParameters.oddChar
 
 end
 

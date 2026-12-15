@@ -72,10 +72,10 @@ private theorem mulHeight_algebraMap3 (z : F) :
   rw [map_div₀, mulHeight₁_div_eq_mulHeight, mulHeight₁_div_eq_mulHeight]
   have ex : ![algebraMap (𝓞 F) F a, algebraMap (𝓞 F) F b] = fun i => (x i : F) := by
     ext i; fin_cases i <;> rfl
-  have hScale8 : ![algebraMap F K (algebraMap (𝓞 F) F a), algebraMap F K (algebraMap (𝓞 F) F b)] =
+  have hVecEq : ![algebraMap F K (algebraMap (𝓞 F) F a), algebraMap F K (algebraMap (𝓞 F) F b)] =
       fun i => (y i : K) := by
     ext i; fin_cases i <;> rfl
-  rw [ex, hScale8]
+  rw [ex, hVecEq]
   refine mul_right_cancel₀ (pow_ne_zero (finrank F K) n0) ?_
   rw [← mul_pow, h1, ← h3, ← Nat.cast_pow, h2]
   rfl
@@ -118,9 +118,9 @@ theorem ht_le_log_of_integral_of_embeddings {x : F} (hx : IsIntegral ℤ x) {B :
   have hy : y ≠ 0 := fun h => one_ne_zero (congrFun h 1)
   have h1 := mulHeight_mul_absNorm_span_eq hy
   have e : Ideal.span (Set.range y) = ⊤ := (Ideal.eq_top_iff_one _).2 (Ideal.subset_span ⟨1, rfl⟩)
-  have hScale8 : (fun i => (y i : F)) = ![x, 1] := by
+  have hVecEq : (fun i => (y i : F)) = ![x, 1] := by
     ext i; fin_cases i <;> rfl
-  rw [e, Ideal.absNorm_top, Nat.cast_one, mul_one, hScale8, ← Height.mulHeight₁_eq_mulHeight] at h1
+  rw [e, Ideal.absNorm_top, Nat.cast_one, mul_one, hVecEq, ← Height.mulHeight₁_eq_mulHeight] at h1
   have h2 : Height.mulHeight₁ x ≤ B ^ finrank ℚ F := by
     rw [h1, ← Embeddings.card F ℂ, ← Finset.card_univ, ← Finset.prod_const]
     refine Finset.prod_le_prod₀ (fun φ _ => Real.iSup_nonneg fun _ => norm_nonneg _) fun φ _ =>

@@ -140,7 +140,8 @@ theorem core_count_from_generators : CoreCountFromGenerators := by
         rw [e₁, e₂] at this
         exact FieldCounting.FieldEmbeddings.closureToComplex.toRingHom.injective this
       apply Subtype.ext
-      rw [FieldCounting.FieldEmbeddings.eq_adjoin_coe_range K₁ _ (hAdjoinTop3 K₁ h₁'), FieldCounting.FieldEmbeddings.eq_adjoin_coe_range K₂
+      rw [FieldCounting.FieldEmbeddings.eq_adjoin_coe_range K₁ _ (hAdjoinTop3 K₁ h₁'),
+          FieldCounting.FieldEmbeddings.eq_adjoin_coe_range K₂
           _ (hAdjoinTop3 K₂ h₂'), hAlphaFunctionsEq]
     have hbound : ∀ t : Finset EmbeddedNumberField, ↑t ⊆ {K | P K} →
         (t.card : ℝ) ≤ (Real.exp (J / (e + 1)) + 1) ^ N := by

@@ -8,7 +8,7 @@ import Mathlib
 
 noncomputable section
 
-namespace ArithmeticCore.MilnorWood2.Genus2.LaurentFiltrations.ComplexBranchEstimates.IntegralClosureAndPointCriteria.PointKernelCriteria
+namespace ArithmeticCore.MilnorWood2.Genus2.LaurentFiltrations.Expansion2.IntegralClosureAndPointCriteria.PointKernelCriteria
 
 variable {L A : Type} [Field L] [CommRing A] [IsDomain A] [Algebra L A]
 
@@ -150,4 +150,4 @@ theorem encard_vanishing_characters_le (x : A) (a : ℕ) [Module.Finite L (A ⧸
   rw [Set.encard_eq_coe_toFinset_card, Set.toFinset_card]
   exact_mod_cast hcard.trans h
 
-end ArithmeticCore.MilnorWood2.Genus2.LaurentFiltrations.ComplexBranchEstimates.IntegralClosureAndPointCriteria.PointKernelCriteria
+end ArithmeticCore.MilnorWood2.Genus2.LaurentFiltrations.Expansion2.IntegralClosureAndPointCriteria.PointKernelCriteria

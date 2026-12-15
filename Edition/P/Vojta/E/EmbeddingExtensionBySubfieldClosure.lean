@@ -9,7 +9,7 @@ public import P.Vojta.R.RationalPlacesVolumeExcessReduction
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.AbcCriteria.RationalPlaces
+namespace ArithmeticCore.V.AbcCriteria.stages2
 open ArithmeticCore.V.AbcCriteria
 
 theorem derivation_zero_on_subfield_closure {K : Type} [Field K] [CharZero K] (u : Derivation ℚ K K) {T : Set K}
@@ -78,4 +78,4 @@ theorem rational_extension_reduction_holds : RationalExtensionReduction := by
   rw [← X'.ι.injective hwz]
   exact derivation_zero_on_subfield_closure u hT hw
 
-end ArithmeticCore.V.AbcCriteria.RationalPlaces
+end ArithmeticCore.V.AbcCriteria.stages2

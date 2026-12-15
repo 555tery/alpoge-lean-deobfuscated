@@ -11,7 +11,7 @@ import P.AdditionalResults.P.ProjectiveTorusParametrizationAxioms
 
 namespace ThetaArithmetic.T
 
-open CategoryTheory AlgebraicGeometry Limits MvPolynomial AbelianVarietyArithmetic Hypotheses flagWeightsSatisfy MultihomogeneousDescent
+open CategoryTheory AlgebraicGeometry Limits MvPolynomial AbelianVarietyArithmetic Hypotheses Torsion5 MultihomogeneousDescent
 
 theorem exists_galois_trace_spanning_family (k : Type) {Ω : Type} [Field k] [Field Ω] [Algebra k Ω] [IsGalois k Ω]
     (C : Finset Ω) : ∃ (L : IntermediateField k Ω) (_ : Fintype (L ≃ₐ[k] L))

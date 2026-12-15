@@ -11,7 +11,8 @@ noncomputable section
 open MvPolynomial IsLocalRing
 namespace SmoothHypersurfaces2.hMonoParams
 
-theorem exists_etale_lift_to_valuation_ring {A B R : Type} [CommRing A] [CommRing B] [Algebra A B] [Algebra.Etale A B] [CommRing R] [IsDomain R] [ValuationRing R]
+theorem exists_etale_lift_to_valuation_ring {A B R : Type} [CommRing A] [CommRing B] [Algebra A B] [Algebra.Etale A B]
+    [CommRing R] [IsDomain R] [ValuationRing R]
     [IsAlgClosed (FractionRing R)] (f : A →+* R) (s : R →+* A) (hs : ∀ r, f (s r) = r) (Q : Ideal B) [hp : Q.IsPrime]
     (hQ : Q.comap (algebraMap A B) = (maximalIdeal R).comap f) : ∃ g : B →+* R, g.comp (algebraMap A B) = f := by
   have : (RingHom.ker f).IsPrime := RingHom.ker_isPrime f
@@ -20,7 +21,8 @@ theorem exists_etale_lift_to_valuation_ring {A B R : Type} [CommRing A] [CommRin
     fun a ha => by rw [Ideal.mem_comap, RingHom.mem_ker.1 ha]; exact zero_mem _
   let Ω := q.ResidueField
   have hK6 : ∀ a, algebraMap A Ω a = 0 ↔ f a = 0 := fun a => by
-    rw [IsScalarTower.algebraMap_apply A B Ω, Ideal.algebraMap_residueField_eq_zero, ← Ideal.mem_of_liesOver q (RingHom.ker f), RingHom.mem_ker]
+    rw [IsScalarTower.algebraMap_apply A B Ω, Ideal.algebraMap_residueField_eq_zero,
+        ← Ideal.mem_of_liesOver q (RingHom.ker f), RingHom.mem_ker]
   let j : R →+* Ω := (algebraMap A Ω).comp s
   have hj : Function.Injective j := (injective_iff_map_eq_zero j).2 fun r h => (hs r).symm.trans ((hK6 _).1 h)
   have idx5 : ∀ a, j (f a) = algebraMap A Ω a := fun a => by
@@ -59,7 +61,8 @@ theorem exists_etale_lift_to_valuation_ring {A B R : Type} [CommRing A] [CommRin
   · exact (hg _).trans ((IsScalarTower.algebraMap_apply A B Ω a).symm.trans (idx5 a).symm)
 
 open Algebra PreSubmersivePresentation in
-theorem etale_localization_jacobian {A ι : Type} [CommRing A] [Fintype ι] [DecidableEq ι] (F : ι → MvPolynomial ι A) (u : MvPolynomial ι A)
+theorem etale_localization_jacobian {A ι : Type} [CommRing A] [Fintype ι] [DecidableEq ι] (F : ι →
+    MvPolynomial ι A) (u : MvPolynomial ι A)
     (r : MvPolynomial ι A ⧸ Ideal.span (Set.range F)) (e : r = Ideal.Quotient.mk _ (u * (Matrix.of fun q r => pderiv r (F q)).det)) :
     Algebra.Etale A (Localization.Away r) := by
   let P := naive (v := F) id Function.injective_id
@@ -81,15 +84,20 @@ theorem etale_localization_jacobian {A ι : Type} [CommRing A] [Fintype ι] [Dec
   have := (⟨Q.comp P, h⟩ : SubmersivePresentation _ _ _ _).isStandardSmoothOfRelativeDimension (n := 0) (by simp [Presentation.dimension])
   infer_instance
 
-theorem exists_etale_algebra_of_jacobian_system {A ι : Type} [CommRing A] [Fintype ι] [DecidableEq ι] (F : ι → MvPolynomial ι A) (u : MvPolynomial ι A) :
-    ∃ (B : Type) (_ : CommRing B) (_ : Algebra A B) (_ : Algebra.Etale A B) (π : MvPolynomial ι A →+* B), π.comp C = algebraMap A B ∧ (∀ q, π (F q) = 0) ∧
+theorem exists_etale_algebra_of_jacobian_system {A ι : Type} [CommRing A] [Fintype ι] [DecidableEq ι] (F : ι →
+    MvPolynomial ι A) (u : MvPolynomial ι A) :
+    ∃ (B : Type) (_ : CommRing B) (_ : Algebra A B) (_ : Algebra.Etale A B) (π : MvPolynomial ι A →+* B),
+        π.comp C = algebraMap A B ∧ (∀ q, π (F q) = 0) ∧
       IsUnit (π u) ∧ ∀ (Ω : Type) [CommRing Ω] (ψ : MvPolynomial ι A →+* Ω), (∀ q, ψ (F q) = 0) →
         IsUnit (ψ (u * (Matrix.of fun q r => pderiv r (F q)).det)) → ∃ g : B →+* Ω, g.comp π = ψ := by
-  obtain ⟨r, e⟩ : ∃ r : MvPolynomial ι A ⧸ Ideal.span (Set.range F), r = Ideal.Quotient.mk _ (u * (Matrix.of fun q r => pderiv r (F q)).det) := ⟨_, rfl⟩
-  refine ⟨Localization.Away r, inferInstance, inferInstance, etale_localization_jacobian F u r e, (algebraMap _ _).comp (Ideal.Quotient.mk (Ideal.span (Set.range F))), rfl, fun q => ?_, ?_,
+  obtain ⟨r, e⟩ : ∃ r : MvPolynomial ι A ⧸ Ideal.span (Set.range F), r = Ideal.Quotient.mk _ (u * (Matrix.of fun q r =>
+      pderiv r (F q)).det) := ⟨_, rfl⟩
+  refine ⟨Localization.Away r, inferInstance, inferInstance, etale_localization_jacobian F u r e,
+      (algebraMap _ _).comp (Ideal.Quotient.mk (Ideal.span (Set.range F))), rfl, fun q => ?_, ?_,
     fun Ω _ ψ h hu => ?_⟩
   · rw [RingHom.comp_apply, Ideal.Quotient.eq_zero_iff_mem.2 (Ideal.subset_span (Set.mem_range_self q)), map_zero]
-  · refine isUnit_of_mul_isUnit_left (y := ((algebraMap _ _).comp (Ideal.Quotient.mk (Ideal.span (Set.range F)))) (Matrix.of fun q r => pderiv r (F q)).det) ?_
+  · refine isUnit_of_mul_isUnit_left (y := ((algebraMap _ _).comp (Ideal.Quotient.mk (Ideal.span (Set.range F))))
+      (Matrix.of fun q r => pderiv r (F q)).det) ?_
     rw [← map_mul, RingHom.comp_apply, ← e]
     exact IsLocalization.Away.algebraMap_isUnit r
   · have hk : Ideal.span (Set.range F) ≤ RingHom.ker ψ := Ideal.span_le.2 (by rintro _ ⟨q, rfl⟩; exact h q)
@@ -98,12 +106,15 @@ theorem exists_etale_algebra_of_jacobian_system {A ι : Type} [CommRing A] [Fint
     rw [RingHom.comp_apply, RingHom.comp_apply, IsLocalization.Away.lift_eq]
     rfl
 
-theorem exists_specialization_to_base_with_unit (k R ι : Type) [Field k] [Infinite k] [CommRing R] [IsDomain R] [ValuationRing R] [Algebra k R]
+theorem exists_specialization_to_base_with_unit (k R ι : Type) [Field k] [Infinite k] [CommRing R] [IsDomain R]
+    [ValuationRing R] [Algebra k R]
     [IsAlgClosed (FractionRing R)] [Fintype ι] [DecidableEq ι] (P : ι → MvPolynomial ι R) (u : MvPolynomial ι R)
     (x₀ : ι → R) (h : IsUnit (eval x₀ (u * (Matrix.of fun q r => pderiv r (P q)).det))) :
     ∃ x : ι → R, (∀ q, eval x (P q) ∈ (algebraMap k R).range) ∧ IsUnit (eval x u) := by
-  obtain ⟨B, _, _, _, π, hπ, hF, hu, hB⟩ := exists_etale_algebra_of_jacobian_system (A := MvPolynomial ι R) (fun q => map C (P q) - C (X q)) (map C u)
-  have ev : ∀ (φ : MvPolynomial ι (MvPolynomial ι R) →+* R), (∀ r, φ (C (C r)) = r) → ∀ a, φ (map C a) = eval (fun i => φ (X i)) a := fun φ hφ a => by
+  obtain ⟨B, _, _, _, π, hπ, hF, hu, hB⟩ := exists_etale_algebra_of_jacobian_system (A := MvPolynomial ι R) (fun q =>
+      map C (P q) - C (X q)) (map C u)
+  have ev : ∀ (φ : MvPolynomial ι (MvPolynomial ι R) →+* R), (∀ r, φ (C (C r)) = r) → ∀ a, φ (map C a) =
+      eval (fun i => φ (X i)) a := fun φ hφ a => by
     refine RingHom.congr_fun (f := φ.comp (map C)) (ringHom_ext (fun r => ?_) fun i => ?_) a
     · rw [RingHom.comp_apply, map_C, hφ, eval_C]
     · rw [RingHom.comp_apply, map_X, eval_X]
@@ -134,7 +145,8 @@ theorem exists_specialization_to_base_with_unit (k R ι : Type) [Field k] [Infin
     refine ha ((residue_eq_zero_iff (eval y₀ a)).1 ?_)
     rw [← project2, z, map_zero]
   obtain ⟨Q, hQ⟩ := hsub (a := PrimeSpectrum.comap (eval (algebraMap k R ∘ c)) (closedPoint R)) hc
-  obtain ⟨g, hg⟩ := exists_etale_lift_to_valuation_ring (eval (algebraMap k R ∘ c)) C (fun r => eval_C r) Q.asIdeal (congrArg PrimeSpectrum.asIdeal hQ)
+  obtain ⟨g, hg⟩ := exists_etale_lift_to_valuation_ring (eval (algebraMap k R ∘ c)) C (fun r =>
+      eval_C r) Q.asIdeal (congrArg PrimeSpectrum.asIdeal hQ)
   have gc : ∀ a, (g.comp π) (C a) = eval (algebraMap k R ∘ c) a := fun a => by rw [← hg, ← hπ]; rfl
   have e1 := ev (g.comp π) fun r => by rw [gc, eval_C]
   refine ⟨fun i => (g.comp π) (X i), fun q => ⟨c q, ?_⟩, ?_⟩

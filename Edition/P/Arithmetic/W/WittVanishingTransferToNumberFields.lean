@@ -47,7 +47,7 @@ end Gen
 
 theorem le_number_field_reduction_bound (k : ℕ) : k ≤ importedBlockSize k := (Nat.le_self_pow two_ne_zero k).trans (sq_le_number_field_reduction_bound k)
 
-section Resultant2
+section WittLift2
 variable (p : ℕ) [Fact p.Prime] {K : Type} [Field K] [CharP K p]
 
 theorem prod_frobenius_forms_eq_scaled_norm {d : ℕ} {ι : Type} (l : ι) (m : ℕ) (δ : WittVector p K)
@@ -68,17 +68,17 @@ theorem prod_frobenius_forms_eq_scaled_norm {d : ℕ} {ι : Type} (l : ι) (m : 
   simp only [mul_assoc, ← Finset.mul_sum, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ,
     Fintype.card_fin, map_pow]
 
-end Resultant2
+end WittLift2
 
 theorem witt_subst_mem_signed_norm_span (p : ℕ) [Fact p.Prime] {F : Type} [Field F] [NumberField F] {d : ℕ} {ι : Type} [Fintype ι]
     [DecidableEq ι] (n : ℕ) (θ : 𝓞 F) (Δ : ℤ) (co : 𝓞 F →+ (Fin d → ℤ)) (Nf : MvPolynomial (Fin d) ℤ)
-    (z : ι → 𝓞 F) (u : ℕ → ι) (σ : Fin d → (𝓞 F →+* (WittVector p (PrimeCoordinates.PrimeFieldClosure p)))) (hLiftAux22 : SubstFrobeniusLift)
+    (z : ι → 𝓞 F) (u : ℕ → ι) (σ : Fin d → (𝓞 F →+* (WittVector p (PrimeCoordinates.PrimeFieldClosure p)))) (hWittEval : SubstFrobeniusLift)
     (hN : ∏ i : Fin d, ∑ a : Fin d, C (σ i (θ ^ (a : ℕ))) * X a = map (Int.castRingHom _) Nf) (j e : ℕ) :
     (wittLinearSubstitution p (PrimeCoordinates.PrimeFieldClosure p) ι d n (fun q a => Ring.inverse (Δ : (WittVector p (PrimeCoordinates.PrimeFieldClosure p))) * σ q (θ ^ (a : ℕ)))) ((∏ i, wittFrobeniusSubstitution p (fun _ : ι × Fin d => n) (PrimeCoordinates.PrimeFieldClosure p) (X (u j, i))) ^ e) ∈
       Submodule.span (PrimeCoordinates.PrimeFieldClosure p) {wittFrobeniusSubstitution p (fun _ : ι × Fin d => n) (PrimeCoordinates.PrimeFieldClosure p) (MvPolynomial.map (Int.castRingHom _) (signedNormForm co Nf z u j)) ^ e} := by
   have hB' : ∀ i : Fin d, (wittLinearSubstitution p (PrimeCoordinates.PrimeFieldClosure p) ι d n (fun q a => Ring.inverse (Δ : (WittVector p (PrimeCoordinates.PrimeFieldClosure p))) * σ q (θ ^ (a : ℕ)))) (wittFrobeniusSubstitution p (fun _ : ι × Fin d => n) (PrimeCoordinates.PrimeFieldClosure p) (X (u j, i))) =
       wittFrobeniusSubstitution p (fun _ : ι × Fin d => n) (PrimeCoordinates.PrimeFieldClosure p) (∑ a : Fin d, C (((Ring.inverse (Δ : (WittVector p (PrimeCoordinates.PrimeFieldClosure p))) * σ i (θ ^ (a : ℕ))).coeff 0) ^ p ^ (n - 1)) *
-        X (u j, a)) := fun i => hLiftAux22 p (PrimeCoordinates.PrimeFieldClosure p) ι d n _ (u j, i)
+        X (u j, a)) := fun i => hWittEval p (PrimeCoordinates.PrimeFieldClosure p) ι d n _ (u j, i)
   have hA : (wittLinearSubstitution p (PrimeCoordinates.PrimeFieldClosure p) ι d n (fun q a => Ring.inverse (Δ : (WittVector p (PrimeCoordinates.PrimeFieldClosure p))) * σ q (θ ^ (a : ℕ)))) (∏ i, wittFrobeniusSubstitution p (fun _ : ι × Fin d => n) (PrimeCoordinates.PrimeFieldClosure p) (X (u j, i))) =
       (((Ring.inverse (Δ : (WittVector p (PrimeCoordinates.PrimeFieldClosure p)))).coeff 0 ^ p ^ (n - 1)) ^ d) •
         wittFrobeniusSubstitution p (fun _ : ι × Fin d => n) (PrimeCoordinates.PrimeFieldClosure p) (rename (fun a => (u j, a)) (map (Int.castRingHom (PrimeCoordinates.PrimeFieldClosure p)) Nf)) := by
@@ -95,7 +95,7 @@ theorem witt_subst_mem_signed_norm_span (p : ℕ) [Fact p.Prime] {F : Type} [Fie
   rw [smul_smul, mul_assoc, ← mul_pow, hCastESqOne, one_pow, mul_one]
 
 theorem witt_image_eq_power_basis_sum (p : ℕ) [Fact p.Prime] {F : Type} [Field F] [NumberField F] {d : ℕ} (θ : 𝓞 F) (Δ : ℤ)
-    (co : 𝓞 F →+ (Fin d → ℤ)) (σ : 𝓞 F →+* (WittVector p (PrimeCoordinates.PrimeFieldClosure p))) (hpDvdDelta : ¬ (p : ℤ) ∣ Δ)
+    (co : 𝓞 F →+ (Fin d → ℤ)) (σ : 𝓞 F →+* (WittVector p (PrimeCoordinates.PrimeFieldClosure p))) (hPNotDvd2 : ¬ (p : ℤ) ∣ Δ)
     (hRouting3 : ∀ x : 𝓞 F, (Δ : 𝓞 F) * x = ∑ a : Fin d, co x a • θ ^ (a : ℕ)) (x : 𝓞 F) :
     ∑ a : Fin d, WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (PrimeCoordinates.PrimeFieldClosure p)) (Ring.inverse (Δ : (WittVector p (PrimeCoordinates.PrimeFieldClosure p))) * σ (θ ^ (a : ℕ))) *
       ((co x a : ℤ) : (WittVector p (PrimeCoordinates.PrimeFieldClosure p))) = σ x := by
@@ -107,7 +107,7 @@ theorem witt_image_eq_power_basis_sum (p : ℕ) [Fact p.Prime] {F : Type} [Field
       map_intCast (WittVector.constantCoeff (p := p) (R := (PrimeCoordinates.PrimeFieldClosure p))) Δ
     rw [h0]
     intro h
-    exact hpDvdDelta ((CharP.intCast_eq_zero_iff (PrimeCoordinates.PrimeFieldClosure p) p Δ).1 h)
+    exact hPNotDvd2 ((CharP.intCast_eq_zero_iff (PrimeCoordinates.PrimeFieldClosure p) p Δ).1 h)
   simp only [hWittMapId]
   calc ∑ a : Fin d, Ring.inverse (Δ : (WittVector p (PrimeCoordinates.PrimeFieldClosure p))) * σ (θ ^ (a : ℕ)) * ((co x a : ℤ) : (WittVector p (PrimeCoordinates.PrimeFieldClosure p))) =
         Ring.inverse (Δ : (WittVector p (PrimeCoordinates.PrimeFieldClosure p))) * σ ((Δ : 𝓞 F) * x) := by
@@ -122,7 +122,7 @@ end WittVanishingTransfer
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField
 
 theorem number_field_vanishing_of_integer : WittLemmasImplyTransfer := by
-  intro hScoreBound hEAux hLiftAux22 hNull hResidueInput hNBound hFieldBound3 hNormInput F _ _ d ι κ _ _ _ n s k θ f Δ co Nf ρ' z ρ u g τ γ p _ σ hθ hCoPos _hn hEqvScaled hρ hrel hpDvdDelta hσ hEvalZero G hG
+  intro hScoreBound hEAux hWittEval hNull hResidueInput hNBound hFieldBound3 hNormInput F _ _ d ι κ _ _ _ n s k θ f Δ co Nf ρ' z ρ u g τ γ p _ σ hθ hCoPos _hn hEqvScaled hρ hrel hPNotDvd2 hσ hEvalZero G hG
   have hN := hNormInput F d θ f Δ co Nf p σ hθ hEqvScaled hσ
   have hResidueEval : ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι × Fin d => n) (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) (fun q : ι × Fin d => co (z q.1) q.2)) ((wittLinearSubstitution p (PrimeCoordinates.PrimeFieldClosure p) ι d n (fun q a => Ring.inverse (Δ : (WittVector p (PrimeCoordinates.PrimeFieldClosure p))) * σ q (θ ^ (a : ℕ)))) G) = 0 := by
     refine hEvalZero _ (hNull p (PrimeCoordinates.PrimeFieldClosure p) (ι × Fin d) (κ × Fin d) (κ × Fin d) Unit n k (importedBlockSize k) s (wittLinearSubstitution p (PrimeCoordinates.PrimeFieldClosure p) ι d n (fun q a => Ring.inverse (Δ : (WittVector p (PrimeCoordinates.PrimeFieldClosure p))) * σ q (θ ^ (a : ℕ)))) (fun q : κ × Fin d => eval₂ ((WittVector.map C).comp (σ q.2)) (fun l => wittVariables p (fun _ : ι × Fin d => n) (PrimeCoordinates.PrimeFieldClosure p) (l, q.2)) (ρ q.1)) (fun i : κ × Fin d => aeval (wittVariables p (fun _ : ι × Fin d => n) (PrimeCoordinates.PrimeFieldClosure p)) (ρ' i))
@@ -146,14 +146,14 @@ theorem number_field_vanishing_of_integer : WittLemmasImplyTransfer := by
       have h3 := hResidueInput p (PrimeCoordinates.PrimeFieldClosure p) (ι × Fin d) n k (fun q => τ q.1) (inverseQuadraticExponent k) (γ j) hδ (Submodule.mem_inf.2 ⟨hUnitScoreBound, hTauScoreBound⟩)
       exact Submodule.mem_inf.2 ⟨WittVanishingTransfer.mem_weight_at_most_mono2 hUnitScoreBound (by exact_mod_cast WittVanishingTransfer.le_number_field_reduction_bound k), h3⟩
     · exact (hNBound p (PrimeCoordinates.PrimeFieldClosure p) (ι × Fin d) κ d n k (wittLinearSubstitution p (PrimeCoordinates.PrimeFieldClosure p) ι d n (fun q a => Ring.inverse (Δ : (WittVector p (PrimeCoordinates.PrimeFieldClosure p))) * σ q (θ ^ (a : ℕ)))) (fun q b => Ring.inverse (Δ : (WittVector p (PrimeCoordinates.PrimeFieldClosure p))) ^ (k + 1) * σ q (θ ^ (b : ℕ))) (fun q : κ × Fin d => eval₂ ((WittVector.map C).comp (σ q.2)) (fun l => wittVariables p (fun _ : ι × Fin d => n) (PrimeCoordinates.PrimeFieldClosure p) (l, q.2)) (ρ q.1)) (fun i : κ × Fin d => aeval (wittVariables p (fun _ : ι × Fin d => n) (PrimeCoordinates.PrimeFieldClosure p)) (ρ' i))
-        (hFieldBound3 F d ι κ n k θ f Δ co ρ' ρ p σ hθ hpDvdDelta hρ hrel)).trans
+        (hFieldBound3 F d ι κ n k θ f Δ co ρ' ρ p σ hθ hPNotDvd2 hρ hrel)).trans
         (WittVanishingTransfer.relationSpace_mono8 p n (WittVanishingTransfer.le_number_field_reduction_bound k) _)
     · intro j _ _
-      exact WittVanishingTransfer.witt_subst_mem_signed_norm_span p n θ Δ co Nf z u σ hLiftAux22 hN j (g j)
+      exact WittVanishingTransfer.witt_subst_mem_signed_norm_span p n θ Δ co Nf z u σ hWittEval hN j (g j)
   have hE := hEAux p (PrimeCoordinates.PrimeFieldClosure p) ι d n (fun q a => Ring.inverse (Δ : (WittVector p (PrimeCoordinates.PrimeFieldClosure p))) * σ q (θ ^ (a : ℕ))) (PrimeCoordinates.PrimeFieldClosure p) (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) (fun q : ι × Fin d => co (z q.1) q.2))
   have hMappedSumEq : (fun q : ι × Fin d => ∑ a : Fin d, WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (PrimeCoordinates.PrimeFieldClosure p)) ((fun q a => Ring.inverse (Δ : (WittVector p (PrimeCoordinates.PrimeFieldClosure p))) * σ q (θ ^ (a : ℕ))) q.2 a) *
       integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) (fun q : ι × Fin d => co (z q.1) q.2) (q.1, a)) = fun q => σ q.2 (z q.1) :=
-    funext fun q => WittVanishingTransfer.witt_image_eq_power_basis_sum p θ Δ co (σ q.2) hpDvdDelta hθ.coord (z q.1)
+    funext fun q => WittVanishingTransfer.witt_image_eq_power_basis_sum p θ Δ co (σ q.2) hPNotDvd2 hθ.coord (z q.1)
   have key : ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι × Fin d => n) (fun q : ι × Fin d => σ q.2 (z q.1)) =
       (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι × Fin d => n) (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) (fun q : ι × Fin d => co (z q.1) q.2))).comp (wittLinearSubstitution p (PrimeCoordinates.PrimeFieldClosure p) ι d n (fun q a => Ring.inverse (Δ : (WittVector p (PrimeCoordinates.PrimeFieldClosure p))) * σ q (θ ^ (a : ℕ)))) :=
     (congrArg (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι × Fin d => n)) hMappedSumEq.symm).trans hE.symm

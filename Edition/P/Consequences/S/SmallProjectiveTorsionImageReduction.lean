@@ -175,7 +175,8 @@ theorem large_prime_bound_of_torsion_inputs : SmallImageHeightOrRadicalReduction
         · simp only [Finset.card_singleton, Nat.cast_one, one_mul] at h4
           right; linarith
       · push Not at homogeneous_eq_span_variable_pow
-        rcases hNLe2 F W p hΔ hp hCLogT (by omega) (cartan_image_of_nonsplit_matrix W p e he G hG J hJt hIndexJ homogeneous_eq_span_variable_pow)
+        rcases hNLe2 F W p hΔ hp hCLogT (by omega) (cartan_image_of_nonsplit_matrix W p e he G hG J hJt hIndexJ
+            homogeneous_eq_span_variable_pow)
           with h1 | h1
         · exact Or.inl h1
         · have e1 : (23 / 24 + 1 / (p : ℝ)) * ht (jInv2 W) =

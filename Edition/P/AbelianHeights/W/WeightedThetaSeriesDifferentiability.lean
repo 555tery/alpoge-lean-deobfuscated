@@ -91,20 +91,20 @@ private lemma norm_term_smul_le (M : ℕ) (P : MvPolynomial (Fin g) ℂ)
 
 private lemma weighted_series_has_fderiv (hS : weightedThetaLocalMajorant) (M : ℕ)
     (P : MvPolynomial (Fin g) ℂ) (c : ThetaCharacteristic g M) (τ₀ : Fin g → Fin g → ℂ)
-    (hTauHalf : Matrix.of τ₀ ∈ positiveImaginarySymmetricPart g) :
+    (hSymm10 : Matrix.of τ₀ ∈ positiveImaginarySymmetricPart g) :
     Summable (fun n =>
       weightedThetaTerm M P (Matrix.of τ₀) c n • quadraticDirectionalCLM (dual_joint_imported c n)) ∧
     HasFDerivAt (fun τ : Fin g → Fin g → ℂ => weightedThetaSeries M P (Matrix.of τ) c)
       (∑' n, weightedThetaTerm M P (Matrix.of τ₀) c n • quadraticDirectionalCLM (dual_joint_imported c n))
       τ₀ := by
-  obtain ⟨U, hU, b, hb, hBasicOpenLe⟩ := hS g M P (Matrix.of τ₀) hTauHalf
-  choose V hV w hw hwV using fun i j : Fin g => hS g M (P * (X i * X j)) (Matrix.of τ₀) hTauHalf
-  have hOfEq : Continuous (Matrix.of : (Fin g → Fin g → ℂ) → Matrix (Fin g) (Fin g) ℂ) :=
+  obtain ⟨U, hU, b, hb, hbSpec⟩ := hS g M P (Matrix.of τ₀) hSymm10
+  choose V hV w hw hwV using fun i j : Fin g => hS g M (P * (X i * X j)) (Matrix.of τ₀) hSymm10
+  have hContinuousMatrixOf : Continuous (Matrix.of : (Fin g → Fin g → ℂ) → Matrix (Fin g) (Fin g) ℂ) :=
     continuous_id
-  have hRealization : ∀ᶠ τ in 𝓝 τ₀, Matrix.of τ ∈ U ∧ ∀ i j, Matrix.of τ ∈ V i j :=
-    (hOfEq.tendsto τ₀).eventually (Filter.Eventually.and hU
+  have hEventuallyMemUV : ∀ᶠ τ in 𝓝 τ₀, Matrix.of τ ∈ U ∧ ∀ i j, Matrix.of τ ∈ V i j :=
+    (hContinuousMatrixOf.tendsto τ₀).eventually (Filter.Eventually.and hU
       (Filter.eventually_all.2 fun i => Filter.eventually_all.2 fun j => hV i j))
-  obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff_ball.1 hRealization
+  obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff_ball.1 hEventuallyMemUV
   have hu : Summable fun n => ∑ i, ∑ j, Real.pi * w i j n :=
     summable_sum fun i _ => summable_sum fun j _ => (hw i j).mul_left _
   have hf' : ∀ n τ, τ ∈ Metric.ball τ₀ ε →
@@ -117,7 +117,7 @@ private lemma weighted_series_has_fderiv (hS : weightedThetaLocalMajorant) (M : 
   refine ⟨hu.of_norm_bounded fun n => hf' n τ₀ h₀, ?_⟩
   exact hasFDerivAt_tsum_of_isPreconnected hu Metric.isOpen_ball
     (convex_ball τ₀ ε).isPreconnected (fun n τ _ => has_fderiv_weighted_term M P c n τ) hf' h₀
-    (hb.of_norm_bounded fun n => hBasicOpenLe _ (hball τ₀ h₀).1 c n) h₀
+    (hb.of_norm_bounded fun n => hbSpec _ (hball τ₀ h₀).1 c n) h₀
 
 public theorem weighted_series_differentiable : differentiabilityFromMajorant := by
   intro hS g M P c
@@ -127,16 +127,16 @@ public theorem weighted_series_differentiable : differentiabilityFromMajorant :=
     intro τ hτ D
     have hτ' : Matrix.of (Matrix.of.symm τ) ∈ positiveImaginarySymmetricPart g := by simpa using hτ
     obtain ⟨hsum, hF⟩ := weighted_series_has_fderiv hS M P c _ hτ'
-    have hSAux : HasDerivAt (fun t : ℂ => Matrix.of.symm τ + t • Matrix.of.symm D)
+    have hLineDeriv : HasDerivAt (fun t : ℂ => Matrix.of.symm τ + t • Matrix.of.symm D)
         (Matrix.of.symm D) 0 := by
       simpa using ((hasDerivAt_id (0 : ℂ)).smul_const (Matrix.of.symm D)).const_add
         (Matrix.of.symm τ)
-    have hcomp := hF.comp_hasDerivAt_of_eq (x := (0 : ℂ)) hSAux (by simp)
-    have hVal2 := ((ContinuousLinearMap.apply ℂ ℂ (Matrix.of.symm D)).hasSum
+    have hcomp := hF.comp_hasDerivAt_of_eq (x := (0 : ℂ)) hLineDeriv (by simp)
+    have hApplyHasSum := ((ContinuousLinearMap.apply ℂ ℂ (Matrix.of.symm D)).hasSum
       hsum.hasSum).tsum_eq
     simp only [ContinuousLinearMap.apply_apply, _root_.smul_apply, smul_eq_mul]
-      at hVal2
-    rw [← hVal2] at hcomp
+      at hApplyHasSum
+    rw [← hApplyHasSum] at hcomp
     convert hcomp using 1
     · funext t
       simp only [Function.comp_apply]

@@ -23,7 +23,8 @@ structure IsDeterministic (e : Compatibility A) (ψ : A → ∀ l, e.X l) : Prop
 
 def push (e : Compatibility B) (φ : B → A) : Compatibility A := { e with T := Function.extend φ e.T 0 }
 
-private theorem energy_eq_offset_of_zero_weights {e : Compatibility A} (h : ∀ l x, e.wt l x = 0) (x : ∀ l, e.X l) : e.UpperStack x = e.w0 := by
+private theorem energy_eq_offset_of_zero_weights {e : Compatibility A} (h : ∀ l x, e.wt l x = 0) (x : ∀ l,
+    e.X l) : e.UpperStack x = e.w0 := by
   simp [Compatibility.UpperStack, h]
 
 open Classical in
@@ -42,7 +43,8 @@ private def deterministicCoupling (e : Compatibility B) (e' : Compatibility A) (
     · rw [h l (Subtype.ext hl)]
     · rw [h' l (Subtype.ext hl)]
 
-theorem push_refines_of_deterministic {e : Compatibility B} {e' : Compatibility A} {φ : B → A} (hφ : Function.Injective φ) {ψ : B → ∀ l, e.X l}
+theorem push_refines_of_deterministic {e : Compatibility B} {e' : Compatibility A} {φ : B →
+    A} (hφ : Function.Injective φ) {ψ : B → ∀ l, e.X l}
     (he : IsDeterministic e ψ) (ψ' : B → ∀ l, e'.X l) (hwt : ∀ l x, e'.wt l x = 0) (hBase4 : ∀ β, e'.T (φ β) (ψ' β) = 1)
     (hSupport20 : ∀ α x' β₀, e'.T α x' ≠ 0 → (∀ l, e'.d l = 0 → x' l = ψ' β₀ l) → ∃ β, α = φ β ∧ x' = ψ' β)
     (hd : ∀ l, e.d l = 0 ∨ ∃ l', e'.d l' = e.d l)
@@ -142,7 +144,8 @@ private theorem block_push_T_apply (a : ι → Compatibility B) [Fintype ι] {φ
 private theorem block_push_T_of_not_mem_range (a : ι → Compatibility B) [Fintype ι] {φ : B → A} (i : ι) {α : A} (hα : α ∉ Set.range φ) :
     (Compatibility.matrixBlock fun i => push (a i) φ).T (i, α) = 0 := by
   funext z
-  simp only [Compatibility.matrixBlock, push, Function.extend_apply' _ _ _ hα, WeightedTensor.embedBranch, Pi.zero_apply, ite_self, sum_const_zero]
+  simp only [Compatibility.matrixBlock, push, Function.extend_apply' _ _ _ hα, WeightedTensor.embedBranch,
+      Pi.zero_apply, ite_self, sum_const_zero]
 
 theorem ex_eq_exp_card_mul_push [Fintype A] [Fintype B] [Fintype ι] [Fintype κ] (F : Flat) {φ : B → A}
     (hφ : Function.Injective φ) (s G : ℝ) (b : κ → Compatibility B) (a : ι → Compatibility B) (m : Matrix κ ι ℚ) :

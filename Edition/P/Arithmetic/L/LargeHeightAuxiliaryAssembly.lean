@@ -16,7 +16,7 @@ open NumberField Polynomial D
 theorem auxiliary_construction_of_components {c1 finiteness_branch_of_auxiliary_results widthFactor : ℕ → ℕ → ℕ → ℕ} (h1 : ReductionOrSmallHeightStatement c1) (h3 : FullDataModPStatement finiteness_branch_of_auxiliary_results)
     (h4 : ParameterArithmeticStatement c1 finiteness_branch_of_auxiliary_results widthFactor) (h5 : AuxiliaryNonvanishingModPStatement widthFactor) : WittSolutionBound (D.combinedFactorBound c1 finiteness_branch_of_auxiliary_results widthFactor) := by
   intro a N d J₀ Q F _ _ hd G α β lam hD s t hst hJs hJt
-  obtain ⟨hBasicBound, hX1, hXD, hOff2⟩ := h1 a N d F hd G α β lam hD s t hst
+  obtain ⟨auxX, hX1, hXD, hCases⟩ := h1 a N d F hd G α β lam hD s t hst
   have hGeomLe : ((D.combinedFactorBound c1 finiteness_branch_of_auxiliary_results widthFactor a N d * (0 + Q + 1) : ℕ) : ℝ) * curveComplexity G α β lam < StatementData.ht t := by
     rw [zero_add]
     exact hJs
@@ -25,21 +25,21 @@ theorem auxiliary_construction_of_components {c1 finiteness_branch_of_auxiliary_
   have hcR : (c1 a N d : ℝ) * curveComplexity G α β lam ≤
       ((D.combinedFactorBound c1 finiteness_branch_of_auxiliary_results widthFactor a N d * (0 + Q + 1) : ℕ) : ℝ) * curveComplexity G α β lam :=
     mul_le_mul_of_nonneg_right (by exact_mod_cast hLeading) (by linarith)
-  rcases hOff2 with hUpper | ⟨ParameterInputIndex, α₁, β₁, lamInt, m0, z, hFBound, hData5, hMonoEq, hAlphaAux2, hBetaStep2, hClosed4, hExpFactor, hDimDiff, hz, hlo, affine_height_linear_forms_le_add_const, hm0, hZNonneg3,
+  rcases hCases with hFirstCase | ⟨ParameterInputIndex, α₁, β₁, auxPoly4, m0, z, hRootSpec8, hDegBound20, hCoeffLogHouse, hAlphaLog, hLogBound45, hClosed4, hLowBound5, hRangeSpec, hz, hlo, affine_height_linear_forms_le_add_const, hm0, hZNonneg3,
     hPairZeroOne, hxz⟩
   · exfalso
     linarith
   have hΛ : 0 ≤ (c1 a N d : ℝ) * curveComplexity G α β lam := mul_nonneg (Nat.cast_nonneg _) (by linarith)
   have hL : 0 ≤ StatementData.ht t + c1 a N d * curveComplexity G α β lam := by linarith
-  obtain ⟨E₃, hEThree, hEThreeBound, hEThreeSpec⟩ := h3 a N d F hd ParameterInputIndex α₁ β₁ lamInt _ hΛ hFBound hData5 hPairZeroOne hMonoEq hAlphaAux2 hBetaStep2 hClosed4
-  have hzAux5 : Real.log (max 1 (house ((z 0 : 𝓞 F) : F))) ≤ StatementData.ht t + c1 a N d * curveComplexity G α β lam := by
+  obtain ⟨E₃, hEThree, hEThreeBound, hEThreeAux⟩ := h3 a N d F hd ParameterInputIndex α₁ β₁ auxPoly4 _ hΛ hRootSpec8 hDegBound20 hPairZeroOne hCoeffLogHouse hAlphaLog hLogBound45 hClosed4
+  have hLogHouseZeroLe : Real.log (max 1 (house ((z 0 : 𝓞 F) : F))) ≤ StatementData.ht t + c1 a N d * curveComplexity G α β lam := by
     simpa [wt] using hz 0
-  have hzLower : Real.log (max 1 (house ((z 2 : 𝓞 F) : F))) ≤ StatementData.ht t + c1 a N d * curveComplexity G α β lam := by
+  have hLogHouseTwoLe : Real.log (max 1 (house ((z 2 : 𝓞 F) : F))) ≤ StatementData.ht t + c1 a N d * curveComplexity G α β lam := by
     simpa [wt] using hz 2
-  obtain ⟨E, hENonneg, hEBound5, hlAux2, hPair⟩ := h5 a N d F hd ParameterInputIndex m0 z E₃ _ _ hΛ hL hEThree hFBound hMonoEq hExpFactor hzAux5 hzLower hm0 hZNonneg3 hPairZeroOne hxz
-    (fun q => (hDimDiff q).2.2)
+  obtain ⟨E, hENonneg, hEBound, hLAux, hPair⟩ := h5 a N d F hd ParameterInputIndex m0 z E₃ _ _ hΛ hL hEThree hRootSpec8 hCoeffLogHouse hLowBound5 hLogHouseZeroLe hLogHouseTwoLe hm0 hZNonneg3 hPairZeroOne hxz
+    (fun q => (hRangeSpec q).2.2)
   obtain ⟨hJPos, -, hQLe, hQBound, hTauNonneg, hTauEstimate, hTauUpper, hTauZero, hLogX, hPrelimBound, hParameterBound⟩ :=
-    h4 a N d 0 Q hD.a1 hD.N2 hBasicBound (curveComplexity G α β lam) (StatementData.ht t) (integerLogHeight (Algebra.norm ℤ (z 0))) (integerLogHeight E) hX1 hGeomLe hlo affine_height_linear_forms_le_add_const
+    h4 a N d 0 Q hD.a1 hD.N2 auxX (curveComplexity G α β lam) (StatementData.ht t) (integerLogHeight (Algebra.norm ℤ (z 0))) (integerLogHeight E) hX1 hGeomLe hlo affine_height_linear_forms_le_add_const
       (by linarith)
   have hm1 : (1 : ℝ) ≤ ((10 * max a d : ℕ) : ℝ) := by
     have := le_max_left a d
@@ -57,12 +57,12 @@ theorem auxiliary_construction_of_components {c1 finiteness_branch_of_auxiliary_
         _ = _ := by linear_combination (-(wt a l)) * hTauEstimate
     · fin_cases l <;> simp [wt] <;> linarith
   · intro i
-    refine ⟨(hDimDiff i).1, fun m => ?_, (hDimDiff i).2.2⟩
-    exact le_trans (mul_le_mul_of_nonneg_left ((hDimDiff i).2.1 m) (Nat.cast_nonneg Q)) hQBound
-  · intro p _ σ hpM hkp
-    obtain ⟨hFirstMoment2, hValRatio, hxSubNe, hx', hm', hSumZero3⟩ := hPair p σ hpM
-    have hp3 : ¬ (p : ℤ) ∣ E₃ := fun h => hpM (dvd_trans h hEBound5)
-    exact ⟨_, _, _, hFirstMoment2, hEThreeSpec p σ hp3 hkp, hValRatio, hxSubNe, hx', hm', hSumZero3⟩
+    refine ⟨(hRangeSpec i).1, fun m => ?_, (hRangeSpec i).2.2⟩
+    exact le_trans (mul_le_mul_of_nonneg_left ((hRangeSpec i).2.1 m) (Nat.cast_nonneg Q)) hQBound
+  · intro p _ σ hPM hkp
+    obtain ⟨hFirstMoment, hValRatio, hXSubNe, hx', hm', hSumZero⟩ := hPair p σ hPM
+    have hp3 : ¬ (p : ℤ) ∣ E₃ := fun h => hPM (dvd_trans h hEBound)
+    exact ⟨_, _, _, hFirstMoment, hEThreeAux p σ hp3 hkp, hValRatio, hXSubNe, hx', hm', hSumZero⟩
 
 theorem auxiliary_construction_holds : AuxiliaryConstructionFromInputs := fun hs hq =>
   auxiliary_construction_of_components (combine_height_estimates (root_height_bound_of_resultant_bound hs) hq)

@@ -10,7 +10,8 @@ open MeasureTheory
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates.LiftedConvolution
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+    ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 namespace ZeroVolumeConvolutionBound
 
@@ -23,14 +24,16 @@ theorem abs_neg_prime_indicator_le_log_ratio (ℓ pointPairs : Nat.Primes) :
 
 end ZeroVolumeConvolutionBound
 
-theorem local_b_bound_of_merge_and_join (merge : WeightedGridConvolutionBound) (sup : JoinMeetEstimates.LocalHeightJoinMeetBound) : ZeroVolumeConvolutionBound := by
+theorem local_b_bound_of_merge_and_join (merge : WeightedGridConvolutionBound) (sup :
+    JoinMeetEstimates.LocalHeightJoinMeetBound) : ZeroVolumeConvolutionBound := by
   classical
   intro A y z δ R hδ hRadius hRBound hy hz ℓ n hn
   have hy' := (hy.mono_radius (le_max_left R δ)).floor_radius hδ
   have hz' := (hz.mono_radius (le_max_left R δ)).floor_radius hδ
   have h := merge A hδ (le_max_right R δ) hRadius hRBound (hy.mono_radius (le_max_left R δ))
     (hz.mono_radius (le_max_left R δ)) (fun S => A.B.localHeight ℓ S n) (IntervalClipEstimate.localHeight_bot A ℓ n)
-    (fun pointPairs => if pointPairs = ℓ then -1 else 0) (Real.log ℓ)⁻¹ (ZeroVolumeConvolutionBound.abs_neg_prime_indicator_le_log_ratio ℓ) 0 le_rfl
+    (fun pointPairs => if pointPairs = ℓ then -1 else 0) (Real.log ℓ)⁻¹
+        (ZeroVolumeConvolutionBound.abs_neg_prime_indicator_le_log_ratio ℓ) 0 le_rfl
     fun S S' hS hS' => by
       simp only [ite_mul, neg_one_mul, zero_mul, tsum_ite_eq]
       linarith [sup A ℓ S S' n hS hS']

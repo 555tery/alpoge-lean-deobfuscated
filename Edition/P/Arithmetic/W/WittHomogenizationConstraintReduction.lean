@@ -177,7 +177,7 @@ end
 noncomputable section
 namespace ArithmeticCore.E.PositivelyHomogeneous
 
-section Estimates7
+section WittCoefficients
 variable {p : ℕ} [Fact p.Prime] {R : Type*} [CommRing R]
 
 theorem coeff_iterate_verschiebung_eq_zero_of_lt (x : WittVector p R) :
@@ -208,7 +208,7 @@ theorem truncate_verschiebung_pow_eq_zero [CharP R p] (n : ℕ) (x : WittVector 
   rw [hy, WittVector.coeff_truncate, coeff_iterate_verschiebung_eq_zero_of_lt y i.2]
   simp
 
-end Estimates7
+end WittCoefficients
 
 section binomial
 variable {A : Type*} [CommRing A]
@@ -217,12 +217,12 @@ theorem one_add_pow_mul_neg_binomial_sum {m : A} {n : ℕ} (hm : m ^ n = 0) (k :
     (1 + m) ^ k * ∑ i ∈ Finset.range n, (((-1 : ℤ) ^ i * ((k + i - 1).choose i : ℤ) : ℤ) : A) *
         m ^ i = 1 := by
   obtain _ | n := n
-  · have hAux2 : (1 : A) = 0 := by simpa using hm
-    haveI := subsingleton_of_zero_eq_one hAux2.symm
+  · have hOneEqZero : (1 : A) = 0 := by simpa using hm
+    haveI := subsingleton_of_zero_eq_one hOneEqZero.symm
     exact Subsingleton.elim _ _
   let a : ℕ → ℕ → A := fun k i => (((-1 : ℤ) ^ i * ((k + i - 1).choose i : ℤ) : ℤ) : A)
   have ha0 : ∀ k, a k 0 = 1 := fun k => by simp [a]
-  have hRecurrence3 : ∀ k i, a (k + 1) (i + 1) + a (k + 1) i = a k (i + 1) := by
+  have hPascal : ∀ k i, a (k + 1) (i + 1) + a (k + 1) i = a k (i + 1) := by
     intro k i
     simp only [a]
     rw [show k + 1 + (i + 1) - 1 = (k + i) + 1 by omega, show k + 1 + i - 1 = k + i by omega,
@@ -238,7 +238,7 @@ theorem one_add_pow_mul_neg_binomial_sum {m : A} {n : ℕ} (hm : m ^ n = 0) (k :
       ∑ i ∈ Finset.range n, a k (i + 1) * m ^ (i + 1) + 1 := by
     intro k
     rw [Finset.sum_range_succ', ha0, pow_zero, mul_one]
-  have hStep17 : ∀ k, (1 + m) * ∑ i ∈ Finset.range (n + 1), a (k + 1) i * m ^ i =
+  have hSumRec : ∀ k, (1 + m) * ∑ i ∈ Finset.range (n + 1), a (k + 1) i * m ^ i =
       ∑ i ∈ Finset.range (n + 1), a k i * m ^ i := by
     intro k
     have hshift : m * ∑ i ∈ Finset.range (n + 1), a (k + 1) i * m ^ i =
@@ -251,7 +251,7 @@ theorem one_add_pow_mul_neg_binomial_sum {m : A} {n : ℕ} (hm : m ^ n = 0) (k :
     rw [add_mul, one_mul, hshift, hsplit, hsplit, add_right_comm, ← Finset.sum_add_distrib]
     congr 1
     refine Finset.sum_congr rfl fun i _ => ?_
-    rw [← hRecurrence3 k i]
+    rw [← hPascal k i]
     ring
   change (1 + m) ^ k * ∑ i ∈ Finset.range (n + 1), a k i * m ^ i = 1
   induction k with
@@ -259,7 +259,7 @@ theorem one_add_pow_mul_neg_binomial_sum {m : A} {n : ℕ} (hm : m ^ n = 0) (k :
     rw [hsplit, pow_zero, one_mul]
     simp [hz]
   | succ k ih =>
-    rw [pow_succ, mul_assoc, hStep17, ih]
+    rw [pow_succ, mul_assoc, hSumRec, ih]
 
 end binomial
 
@@ -424,11 +424,11 @@ theorem relation_lift_membership : RelationLiftMembership := by
   intro ι κ φ _ _ _ n s k hn hk τ ρ u p _ i
   haveI : CharP (PrimeCoordinates.PrimeFieldClosure p) p :=
     charP_of_injective_algebraMap (algebraMap (ZMod p) (PrimeCoordinates.PrimeFieldClosure p)).injective p
-  have hFrob := coeff_zero_pow_aeval_eq_frobenius_lift p (PrimeCoordinates.PrimeFieldClosure p) n (relationPolys (s := s) n k τ ρ u i)
-  refine ⟨hFrob, ?_⟩
+  have hSpecialized := coeff_zero_pow_aeval_eq_frobenius_lift p (PrimeCoordinates.PrimeFieldClosure p) n (relationPolys (s := s) n k τ ρ u i)
+  refine ⟨hSpecialized, ?_⟩
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  have hkAux : 1 ≤ hSecondCoord k := by
-    have hAuxBound := Nat.one_le_pow 8 k hk
+  have hOneLe : 1 ≤ hSecondCoord k := by
+    have hOneLePow := Nat.one_le_pow 8 k hk
     unfold hSecondCoord
     omega
   let v : CoordIndex (fun _ : RelationIndex κ φ s => m + 1) := ⟨(i, 0), Nat.succ_pos m⟩
@@ -437,17 +437,17 @@ theorem relation_lift_membership : RelationLiftMembership := by
     classical
     rw [X_pow_eq_monomial]
     simp [support_monomial]
-  have hdeg := indexWeight_single_eq_one (σ := RelationIndex κ φ s) p m v rfl
+  have hPowMem := indexWeight_single_eq_one (σ := RelationIndex κ φ s) p m v rfl
   refine Submodule.mem_map.2 ⟨X v ^ p ^ m, Submodule.mem_inf.2 ⟨?_, ?_⟩, ?_⟩
   · refine (mem_weightedDegGeOne (p := p)).2 fun a ha => ?_
     rw [hsupp, Finset.mem_singleton] at ha
     subst ha
-    exact hdeg.ge
+    exact hPowMem.ge
   · refine (mem_weightAtMost_iff (p := p)).2 fun a ha => ?_
     rw [hsupp, Finset.mem_singleton] at ha
     subst ha
-    rw [hdeg]
-    exact_mod_cast hkAux
+    rw [hPowMem]
+    exact_mod_cast hOneLe
   · simp only [AlgHom.toLinearMap_apply, map_pow, ev_X, Nat.add_sub_cancel]
     rfl
 

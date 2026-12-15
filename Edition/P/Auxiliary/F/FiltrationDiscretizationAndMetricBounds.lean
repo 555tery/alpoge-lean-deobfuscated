@@ -81,7 +81,8 @@ theorem SupportedIn.truncate_eq_self {x : Filtration2 L} {R : ℝ≥0} (h : Supp
   split_ifs with h₁ h₂
   exacts [(h.low a h₁).symm, rfl, (h.high a (not_le.1 h₂)).symm]
 
-theorem SupportedIn.norm_le_of_boundedBy {x : Filtration2 L} {R : ℝ} (h : SupportedIn x R) (hR : 0 ≤ R) (hm : mass2 L ≤ 1) : norm2 x ≤ R :=
+theorem SupportedIn.norm_le_of_boundedBy {x : Filtration2 L} {R : ℝ} (h : SupportedIn x R) (hR : 0 ≤ R) (hm :
+    mass2 L ≤ 1) : norm2 x ≤ R :=
   (sq_le_sq₀ (normOf_nonneg x) hR).1 <| (norm_sq_le_of_step_bounds (h.low _ le_rfl) h.high).trans <|
     mul_le_of_le_one_right (sq_nonneg R) hm
 
@@ -90,7 +91,8 @@ theorem discretize_step_le (x : Filtration2 L) {δ : ℝ} (hδ : 0 < δ) (a : �
   rw [zero_add, sub_zero, ← div_le_iff₀' hδ]
   exact Int.le_ceil _
 
-theorem SupportedIn.discretize {x : Filtration2 L} {R δ : ℝ} (h : SupportedIn x R) (hδ : 0 < δ) : SupportedIn (x.discretize δ 0 hδ) (R + δ) where
+theorem SupportedIn.discretize {x : Filtration2 L} {R δ : ℝ} (h : SupportedIn x R) (hδ : 0 < δ) :
+    SupportedIn (x.discretize δ 0 hδ) (R + δ) where
   low a ha := h.low _ <| by
     have := mul_lt_mul_of_pos_left (Int.ceil_lt_add_one (a / δ)) hδ
     rw [mul_add, mul_div_cancel₀ _ hδ.ne'] at this

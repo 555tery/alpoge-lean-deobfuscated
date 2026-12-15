@@ -33,7 +33,8 @@ def EquivariantFamilyData.ControlledApprox {ι : Type} (Φ : EquivariantFamilyDa
 def Bounded2 {ι : Type} (ρ : ι → L) (w : pairConsistencyIndicator L) (q B : ℕ) : Prop :=
   (∀ i, ValuationAtMostPow w q (-B) (ρ i)) ∧ ∀ i j, i ≠ j → w.valuation L ((q : L) ^ B) ≤ w.valuation L (ρ i - ρ j)
 
-def EquivariantFamilyData.Control {ι : Type} (Φ : EquivariantFamilyData L ι) (w : pairConsistencyIndicator L) (q B : ℕ) : Prop := Bounded2 Φ.ρ w q B
+def EquivariantFamilyData.Control {ι : Type} (Φ : EquivariantFamilyData L ι) (w : pairConsistencyIndicator L)
+    (q B : ℕ) : Prop := Bounded2 Φ.ρ w q B
 end
 
 def HasHeightBound (a : ℚ[X]) (h : ℝ) : Prop :=
@@ -49,12 +50,14 @@ def GaloisEquivariantInterpolation : Prop :=
     ∃ a : ℚ[X], a.degree < Fintype.card ι ∧ ∀ i, aeval (Φ.ρ i) a = y i
 
 def interpolantCoeffValuationBound : Prop :=
-  ∀ (L : Type) [Field L] [NumberField L] (ι : Type) [Fintype ι] (Φ : EquivariantFamilyData L ι) (w : pairConsistencyIndicator L) (q B : ℕ) (a : ℚ[X]),
+  ∀ (L : Type) [Field L] [NumberField L] (ι : Type) [Fintype ι] (Φ : EquivariantFamilyData L ι) (w :
+      pairConsistencyIndicator L) (q B : ℕ) (a : ℚ[X]),
     Over w q → Φ.Control w q B → a.degree < Fintype.card ι → (∀ i, ValuationAtMostPow w q 0 (aeval (Φ.ρ i) a)) →
     ∀ k, a.coeff k ≠ 0 → -(2 * Fintype.card ι * B : ℤ) ≤ padicValRat q (a.coeff k)
 
 def coeffValuationImpliesEvalBound : Prop :=
-  ∀ (L : Type) [Field L] [NumberField L] (ι : Type) [Fintype ι] (Φ : EquivariantFamilyData L ι) (w : pairConsistencyIndicator L) (q B : ℕ) (N : ℤ) (a : ℚ[X]),
+  ∀ (L : Type) [Field L] [NumberField L] (ι : Type) [Fintype ι] (Φ : EquivariantFamilyData L ι) (w :
+      pairConsistencyIndicator L) (q B : ℕ) (N : ℤ) (a : ℚ[X]),
     Over w q → Φ.Control w q B → a.degree < Fintype.card ι →
     (∀ k, a.coeff k ≠ 0 → N + Fintype.card ι * B ≤ padicValRat q (a.coeff k)) →
     ∀ i, ValuationAtMostPow w q N (aeval (Φ.ρ i) a)
@@ -89,19 +92,23 @@ def unitDifferenceMovesCoefficient : Prop :=
         (∏ h : H, (X - Polynomial.C ((h : L ≃ₐ[ℚ] L) θ))).coeff k) = 1
 
 def separatingInterpolantExists : Prop :=
-  ∀ (L : Type) [Field L] [NumberField L] [IsGalois ℚ L] (ι : Type) [Fintype ι] (Φ : EquivariantFamilyData L ι) (w : pairConsistencyIndicator L) (q C : ℕ),
+  ∀ (L : Type) [Field L] [NumberField L] [IsGalois ℚ L] (ι : Type) [Fintype ι] (Φ : EquivariantFamilyData L ι)
+      (w : pairConsistencyIndicator L) (q C : ℕ),
     Over w q → (C = (Nat.card (L ≃ₐ[ℚ] L) + 1) ^ 4 ∨
       C = 0 ∧ Nat.card (L ≃ₐ[ℚ] L) < q ∧ ∀ h, ActsTriviallyOnResidueField2 w h → h (Φ.ρ Φ.i₀) = Φ.ρ Φ.i₀) →
     ∃ a : ℚ[X], a.degree < Fintype.card ι ∧ (∀ i, ValuationAtMostPow w q 0 (aeval (Φ.ρ i) a)) ∧
       ∀ i ≠ Φ.i₀, w.valuation L ((q : L) ^ C) ≤ w.valuation L (aeval (Φ.ρ i) a - aeval (Φ.ρ Φ.i₀) a)
 
 def orbitIndicatorInterpolant : Prop :=
-  ∀ (L : Type) [Field L] [NumberField L] [IsGalois ℚ L] (ι : Type) [Fintype ι] (Φ : EquivariantFamilyData L ι) (w : pairConsistencyIndicator L) (q N : ℕ),
+  ∀ (L : Type) [Field L] [NumberField L] [IsGalois ℚ L] (ι : Type) [Fintype ι] (Φ : EquivariantFamilyData L ι)
+      (w : pairConsistencyIndicator L) (q N : ℕ),
     Over w q → ∃ a : ℚ[X], a.degree < Fintype.card ι ∧
-      ∀ i, (Φ.ControlledApprox w i → ValuationAtMostPow w q N (aeval (Φ.ρ i) a - 1)) ∧ (¬ Φ.ControlledApprox w i → ValuationAtMostPow w q N (aeval (Φ.ρ i) a))
+      ∀ i, (Φ.ControlledApprox w i → ValuationAtMostPow w q N (aeval (Φ.ρ i) a - 1)) ∧ (¬ Φ.ControlledApprox w i →
+          ValuationAtMostPow w q N (aeval (Φ.ρ i) a))
 
 def combinedLocalInterpolant : Prop :=
-  ∀ (L : Type) [Field L] [NumberField L] (ι : Type) [Fintype ι] (Φ : EquivariantFamilyData L ι) (S : Finset ℕ) (w : ℕ → pairConsistencyIndicator L)
+  ∀ (L : Type) [Field L] [NumberField L] (ι : Type) [Fintype ι] (Φ : EquivariantFamilyData L ι) (S : Finset ℕ) (w : ℕ →
+      pairConsistencyIndicator L)
     (B N : ℕ → ℕ) (a : ℕ → ℚ[X]),
     (∀ q ∈ S, Over (w q) q ∧ Φ.Control (w q) q (B q) ∧ (a q).degree < Fintype.card ι ∧
       ∀ i, ValuationAtMostPow (w q) q 0 (aeval (Φ.ρ i) (a q))) →

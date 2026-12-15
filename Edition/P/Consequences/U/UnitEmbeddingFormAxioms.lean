@@ -11,7 +11,7 @@ public import P.Consequences.U.UnitCoordinateEmbedding
 
 noncomputable section
 namespace ArithmeticResults.LogCotangent2.heightBoundTransfer
-open MvPolynomial ArithmeticCore.AmpleCotangent2
+open MvPolynomial ArithmeticCore.Specialization16
 variable {S : Type} [Fintype S] [DecidableEq S] {r : ℕ} {k : Type} [Field k] {ι : Type}
   {ρ : ι → MvPolynomial (Fin (r + 1)) k}
 
@@ -330,7 +330,7 @@ theorem logValue_self_eq_zero (ω : importedLogForms ρ) (L : Type) [Field L] [A
       rw [div_eq_iff hb]
       exact coord_mul_coord_eq_swap hx m κ b none
     rw [this]
-    exact ω.radial2 L _ (fun i => aeval_rho_slice_eq_zero hx i none) ⟨o, hLambdaEmpty, ho⟩ a b hBAux2
+    exact ω.linearRelation2 L _ (fun i => aeval_rho_slice_eq_zero hx i none) ⟨o, hLambdaEmpty, ho⟩ a b hBAux2
   · rw [lifted_logValue_unit hx ω s t (coord_ne_zero_of_none_ne_zero hx hBAux2), div_self (coord_ne_zero_of_none_ne_zero hx hBAux2 _), div_self hBAux2, sub_self]
 
 theorem logValue_glue (ω : importedLogForms ρ) (L : Type) [Field L] [Algebra k L] (x y : Fin (dim S r + 1) → L)
@@ -347,8 +347,8 @@ theorem logValue_glue (ω : importedLogForms ρ) (L : Type) [Field L] [Algebra k
   have hX : ∀ i, aeval (fun m => x (leadingCoefficientSpace S r (m, none))) (ρ i) = 0 := fun i => aeval_rho_slice_eq_zero hx i none
   rcases a with a | ⟨s, t⟩
   · rw [lifted_logValue_original hx ω hLambdaEmpty ho a hb, lifted_logValue_original hx ω hLambdaEmpty ho a hb', tangent_coord_relation hxy hBAux2 hb, tangent_coord_relation hxy hRoots4 hb',
-      logValue_add_smul, logValue_add_smul, ω.radial2 L _ hX ⟨o, hLambdaEmpty, ho⟩ a b hBAux2,
-      ω.radial2 L _ hX ⟨o, hLambdaEmpty, ho⟩ a b' hRoots4, mul_zero, mul_zero, add_zero, add_zero]
+      logValue_add_smul, logValue_add_smul, ω.linearRelation2 L _ hX ⟨o, hLambdaEmpty, ho⟩ a b hBAux2,
+      ω.linearRelation2 L _ hX ⟨o, hLambdaEmpty, ho⟩ a b' hRoots4, mul_zero, mul_zero, add_zero, add_zero]
     exact ω.glue L _ _ (tangent_base_slice hxy ho) ⟨o, hLambdaEmpty, ho⟩ a b b' hBAux2 hRoots4
   · rw [lifted_logValue_unit hx ω s t (coord_ne_zero_of_none_ne_zero hx hBAux2), lifted_logValue_unit hx ω s t (coord_ne_zero_of_none_ne_zero hx hRoots4)]
     have Mi := coord_mul_coord_eq_swap hx b (valueOrComplementIndex s t) b' none

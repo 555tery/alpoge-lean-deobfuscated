@@ -43,7 +43,8 @@ theorem LineClassChart.negative_local_log_sum_lt2 (hPAux2 : LocalLogSumBound) (h
     hSmooth.has_uniform_frobenius_bound hd T (fun a => heightControlledRing.mem_subsystem_iff.1 a.1.2) hIndexJ hδ
   refine ⟨ρ, hρ, fun o a b hLD hb ha => ?_⟩
   rw [hAux] at hb ha ⊢
-  have hm : (t'.filtrationRingMap (T o)).convolveMatrix c = fun f => T o (t'.convolveMatrix c f) := funext (t'.distinguished_factor_map c (T o))
+  have hm : (t'.filtrationRingMap (T o)).convolveMatrix c = fun f => T o (t'.convolveMatrix c f) :=
+      funext (t'.distinguished_factor_map c (T o))
   rw [hm]
   refine hRhoBound2 o a b hLD (fun w z hz => hb w _ ?_) (fun v z hz => ha v _ ?_)
   · rw [LineClassChart.constraint_coeffs_map]
@@ -73,7 +74,8 @@ theorem ChartPairTables.negative_local_log_sum_lt2 (hPAux2 : LocalLogSumBound) (
     (hSmooth.has_uniform_frobenius_bound hT) hd T (fun a => heightControlledRing.mem_subsystem_iff.1 a.1.2) hIndexJ hδ
   refine ⟨ρ, hρ, fun o a b hLD hb ha => ?_⟩
   rw [hAux] at hb ha ⊢
-  have hm : (t'.filtrationRingMap (T o)).convolveMatrix c = fun f => T o (t'.convolveMatrix c f) := funext (t'.distinguished_factor_map c (T o))
+  have hm : (t'.filtrationRingMap (T o)).convolveMatrix c = fun f => T o (t'.convolveMatrix c f) :=
+      funext (t'.distinguished_factor_map c (T o))
   rw [hm]
   refine hRhoBound2 o a b hLD (fun w z hz => hb w _ ?_) (fun v z hz => ha v _ ?_)
   · rw [ChartPairTables.constraint_coeffs_map]

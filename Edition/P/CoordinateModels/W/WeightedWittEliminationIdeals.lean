@@ -20,7 +20,8 @@ theorem eliminationSpace_mono {c c' : ℝ} (h : c ≤ c') (Q : CoordPolynomial K
   Ideal.span_mono fun _ ⟨I, hI, hx⟩ => ⟨I, hI.trans h, hx⟩
 
 omit [Fintype ι] [DecidableEq ι] in
-theorem D_mem_eliminationSpace {c : ℝ} {I : WittMultiIndex dep} (h : indexWeight p 1 I ≤ c) (Q : CoordPolynomial K dep) : D p K I Q ∈ derivativeIdeal p c Q :=
+theorem D_mem_eliminationSpace {c : ℝ} {I : WittMultiIndex dep} (h : indexWeight p 1 I ≤ c) (Q :
+    CoordPolynomial K dep) : D p K I Q ∈ derivativeIdeal p c Q :=
   Ideal.subset_span ⟨I, h, rfl⟩
 
 omit [Fact p.Prime] [Fintype ι] [DecidableEq ι] in
@@ -38,13 +39,15 @@ theorem self_mem_eliminationSpace {c : ℝ} (h : 0 ≤ c) (Q : CoordPolynomial K
 omit [Fintype ι] [DecidableEq ι] in
 theorem unit_index_weight_nonneg (a : WittMultiIndex dep) : 0 ≤ indexWeight p 1 a := indexWeight_nonneg (fun _ => zero_le_one) a
 
-theorem weight_add_of_slotDegree_add {I J L : WittMultiIndex dep} (h : slotDegree p L = slotDegree p I + slotDegree p J) : indexWeight p 1 L = indexWeight p 1 I + indexWeight p 1 J := by
+theorem weight_add_of_slotDegree_add {I J L : WittMultiIndex dep} (h : slotDegree p L = slotDegree p I +
+    slotDegree p J) : indexWeight p 1 L = indexWeight p 1 I + indexWeight p 1 J := by
   rw [indexWeight_eq_sum, indexWeight_eq_sum, indexWeight_eq_sum, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun l _ => ?_
   rw [h, Pi.add_apply, Nat.cast_add]
   ring
 
-theorem D_D_mem_eliminationSpace (I J : WittMultiIndex dep) (Q : CoordPolynomial K dep) : D p K I (D p K J Q) ∈ derivativeIdeal p (indexWeight p 1 J + indexWeight p 1 I) Q := by
+theorem D_D_mem_eliminationSpace (I J : WittMultiIndex dep) (Q : CoordPolynomial K dep) : D p K I (D p K J Q) ∈
+    derivativeIdeal p (indexWeight p 1 J + indexWeight p 1 I) Q := by
   rw [← Module.End.mul_apply, diff_mul_diff_eq_sum, LinearMap.sum_apply]
   refine Ideal.sum_mem _ fun L hL => ?_
   rw [Set.Finite.mem_toFinset, Set.mem_ofPred_eq] at hL
@@ -65,7 +68,8 @@ theorem D_mem_of_mem_eliminationSpace {c : ℝ} {Q R : CoordPolynomial K dep} (h
     rw [← Finset.HasAntidiagonal.mem_antidiagonal.1 hq, multiIndexWeight_add]
     linarith [unit_index_weight_nonneg (p := p) q.1]
 
-theorem D_pow_mem_eliminationSpace (I : WittMultiIndex dep) (k : ℕ) (Q : CoordPolynomial K dep) : (D p K I ^ k) Q ∈ derivativeIdeal p (k * indexWeight p 1 I) Q := by
+theorem D_pow_mem_eliminationSpace (I : WittMultiIndex dep) (k : ℕ) (Q : CoordPolynomial K dep) :
+    (D p K I ^ k) Q ∈ derivativeIdeal p (k * indexWeight p 1 I) Q := by
   induction k with
   | zero => simpa using self_mem_eliminationSpace le_rfl Q
   | succ k ih =>
@@ -87,7 +91,8 @@ theorem weight_nonneg_of_ne_zero {Q : CoordPolynomial K dep} {γ : ℝ} (hQ : Q 
   exact unit_index_weight_nonneg a
 
 omit [Fact p.Prime] [Fintype ι] [DecidableEq ι] in
-theorem monomial_mem_exactWeight (ω : ι → ℝ) (a : WittMultiIndex dep) (c : K) : monomial a c ∈ exactWeight p dep K ω (indexWeight p ω a) := by
+theorem monomial_mem_exactWeight (ω : ι → ℝ) (a : WittMultiIndex dep) (c : K) : monomial a c ∈
+    exactWeight p dep K ω (indexWeight p ω a) := by
   classical
   intro b hb
   rw [Finset.mem_singleton.1 (support_monomial_subset hb)]
@@ -109,10 +114,12 @@ theorem comp_same_of_exactWeight {Q : CoordPolynomial K dep} {γ : ℝ} (h : Q �
   (isWeightedHomogeneous_of_exactWeight h).weightedHomogeneousComponent_same
 
 omit [Fintype ι] [DecidableEq ι] in
-theorem comp_eq_zero_of_ne_weight {Q : CoordPolynomial K dep} {γ δ : ℝ} (h : Q ∈ exactWeight p dep K 1 γ) (hδ : δ ≠ γ) : comp p dep K δ Q = 0 :=
+theorem comp_eq_zero_of_ne_weight {Q : CoordPolynomial K dep} {γ δ : ℝ} (h : Q ∈ exactWeight p dep K 1 γ) (hδ :
+    δ ≠ γ) : comp p dep K δ Q = 0 :=
   (isWeightedHomogeneous_of_exactWeight h).weightedHomogeneousComponent_ne δ hδ
 
-theorem comp_mul_mem_span_of_elimination {c γ δ : ℝ} {Q R : CoordPolynomial K dep} (hQ : Q ∈ exactWeight p dep K 1 γ) (h : R ∈ derivativeIdeal p c Q) (B : CoordPolynomial K dep) :
+theorem comp_mul_mem_span_of_elimination {c γ δ : ℝ} {Q R : CoordPolynomial K dep} (hQ : Q ∈ exactWeight p dep K 1 γ)
+    (h : R ∈ derivativeIdeal p c Q) (B : CoordPolynomial K dep) :
     comp p dep K δ (R * B) ∈
       Submodule.span K {x | ∃ I : WittMultiIndex dep, indexWeight p 1 I ≤ c ∧ ∃ A ∈ weightAtMost p dep K 1 δ, x = D p K I Q * A} := by
   induction h using Submodule.span_induction generalizing B with

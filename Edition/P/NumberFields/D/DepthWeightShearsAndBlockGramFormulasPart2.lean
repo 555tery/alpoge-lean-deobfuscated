@@ -89,17 +89,17 @@ theorem transvection_value_split (fr : WittFrameCombinationLaws ζ ξ κ) (hData
       ξ (pairCoordinates Z α γ) (blockPairRow () z) (Pi.single ((), j) 1) ⊞₂ ξ Z 1 (shiftedWeight2 γ j) := by
   have hw := is_frame_row_add_one h z
   rw [depthWeight_eq_single_add_shifted, fr.add _ _ _ _ hDataZ hw]
-  let alphaEmb : Unit ↪ A := ⟨fun _ => α, fun _ _ _ => rfl⟩
-  let embedUnit : Unit ↪ A := ⟨fun _ => γ, fun _ _ _ => rfl⟩
-  have hUnitConst : ∀ u, alphaEmb u = α := fun _ => rfl
-  have hEmbedConst : ∀ u, embedUnit u = γ := fun _ => rfl
-  have s1 := fr.sub Z (rowShear α γ z 1) alphaEmb (Pi.single (α, j) 1) hDataZ hw fun q hq => by
+  let embAlpha : Unit ↪ A := ⟨fun _ => α, fun _ _ _ => rfl⟩
+  let embGamma : Unit ↪ A := ⟨fun _ => γ, fun _ _ _ => rfl⟩
+  have hEmbAlpha : ∀ u, embAlpha u = α := fun _ => rfl
+  have hEmbedConst : ∀ u, embGamma u = γ := fun _ => rfl
+  have s1 := fr.sub Z (rowShear α γ z 1) embAlpha (Pi.single (α, j) 1) hDataZ hw fun q hq => by
     simp only [Pi.single_apply]
     exact ite_eq_right_iff.2 fun e => absurd ⟨(), by rw [e]; rfl⟩ hq
-  have s2 := fr.sub Z (rowShear α γ z 1) embedUnit (shiftedWeight2 γ j) hDataZ hw fun q hq => by
+  have s2 := fr.sub Z (rowShear α γ z 1) embGamma (shiftedWeight2 γ j) hDataZ hw fun q hq => by
     simp only [shiftedWeight2]
     exact ite_eq_right_iff.2 fun e => absurd ⟨(), e.1.symm⟩ hq
-  have hSumEstimate3 := fr.sub Z 1 embedUnit (shiftedWeight2 γ j) hDataZ is_frame_one4 fun q hq => by
+  have subFrame2 := fr.sub Z 1 embGamma (shiftedWeight2 γ j) hDataZ is_frame_one4 fun q hq => by
     simp only [shiftedWeight2]
     exact ite_eq_right_iff.2 fun e => absurd ⟨(), e.1.symm⟩ hq
   let L : Matrix (Unit × Bool) A ℤ := fun x a => if a = (if x.2 then γ else α) then 1 else 0
@@ -111,11 +111,11 @@ theorem transvection_value_split (fr : WittFrameCombinationLaws ζ ξ κ) (hData
     convert pairCoordinates_nondegenerate hDataZ h using 3 with ω x
     exact (congrFun (congrFun hL x) ω).symm) (is_frame_block_pair_row z)
   rw [← hL] at pl
-  rw [s1, s2, hSumEstimate3, pl]
+  rw [s1, s2, subFrame2, pl]
   congr 1
   · congr 1
     · funext u l
-      simp [hUnitConst, rowShear, inverseBasisMatrix, blockPairRow, Matrix.mul_apply, L, Fintype.sum_prod_type, Matrix.one_apply,
+      simp [hEmbAlpha, rowShear, inverseBasisMatrix, blockPairRow, Matrix.mul_apply, L, Fintype.sum_prod_type, Matrix.one_apply,
         Matrix.map]
       by_cases hl : l = α
       · simp [hl, h, Ne.symm h]
@@ -124,7 +124,7 @@ theorem transvection_value_split (fr : WittFrameCombinationLaws ζ ξ κ) (hData
         · simp [hl, hg, Ne.symm hl, Ne.symm hg]
     · funext q
       rcases q with ⟨⟨⟩, i⟩
-      simp [hUnitConst, Pi.single_apply]
+      simp [hEmbAlpha, Pi.single_apply]
   · congr 1
     funext u l
     simp [hEmbedConst, rowShear, inverseBasisMatrix, Matrix.one_apply, h]
@@ -156,11 +156,11 @@ theorem value_eq_teichmuller_transvection (fr : WittFrameCombinationLaws ζ ξ �
     ξ Z (rowShear α γ z 1) (adjacentPairWeights α γ j) =
       ξ Z (rowShear α γ (WittVector.teichmuller p (z.coeff 0)) 1) (adjacentPairWeights α γ j) := by
   set t := WittVector.teichmuller p (z.coeff 0)
-  have hKer : z - t ∈ RingHom.ker (WittVector.constantCoeff (p := p) (R := PrimeFieldClosure p)) := by
+  have hSubMemKer : z - t ∈ RingHom.ker (WittVector.constantCoeff (p := p) (R := PrimeFieldClosure p)) := by
     rw [RingHom.mem_ker, map_sub, WittVector.constantCoeff_apply, WittVector.constantCoeff_apply]
     simp [t]
-  rw [WittVector.ker_constantCoeff, Ideal.mem_span_singleton'] at hKer
-  obtain ⟨χ, hχ⟩ := hKer
+  rw [WittVector.ker_constantCoeff, Ideal.mem_span_singleton'] at hSubMemKer
+  obtain ⟨χ, hχ⟩ := hSubMemKer
   have e : rowShear α γ z (1 : Matrix A A (ResidueClosureWittVectors p)) = (rowShear α γ t (1 : Matrix A A (ResidueClosureWittVectors p))).updateRow α
       (rowShear α γ t (1 : Matrix A A (ResidueClosureWittVectors p)) α + ((p : ResidueClosureWittVectors p) ^ 1 * χ) • rowShear α γ t 1 γ) := by
     funext a l
@@ -184,14 +184,14 @@ theorem zeta_single (fr : WittFrameCombinationLaws ζ ξ κ) (hDataZ : Uniform2 
     simp [L]
   let ia : Unit ↪ A := ⟨fun _ => a, fun _ _ _ => rfl⟩
   have hia : ∀ u, ia u = a := fun _ => rfl
-  have hbStep := fr.sub Z 1 ia (Pi.single (a, i) 1) hDataZ is_frame_one4 fun q hq => by
+  have subFrame := fr.sub Z 1 ia (Pi.single (a, i) 1) hDataZ is_frame_one4 fun q hq => by
     simp only [Pi.single_apply]
     exact ite_eq_right_iff.2 fun e => absurd ⟨(), by rw [e]; rfl⟩ hq
   have pl := fr.pull Z L 1 (Pi.single ((), i) 1) hDataZ (by
     convert hu using 3 with ω x
     exact (congrFun (congrFun hL x) ω).symm) is_frame_one4
   rw [← hL] at pl
-  rw [← fr.base _ _ hu, pl, hbStep]
+  rw [← fr.base _ _ hu, pl, subFrame]
   congr 1
   · funext u l
     simp [hia, Matrix.one_apply, L, Matrix.map, eq_comm]
@@ -314,8 +314,8 @@ theorem mass_depthWeight_sub (h : α ≠ γ) :
     simp [hj]
   · have hj' : (j : ℕ) - 1 < n := by omega
     rw [Finset.sum_eq_single ⟨(j : ℕ) - 1, hj'⟩ (fun i _ hi => by
-      have hNonzero : ¬((i : ℕ) + 1 = j) := fun e => hi (Fin.ext (by simp; omega))
-      simp [hNonzero]) (by simp)]
+      have hSuccNe : ¬((i : ℕ) + 1 = j) := fun e => hi (Fin.ext (by simp; omega))
+      simp [hSuccNe]) (by simp)]
     have e1 : (((⟨(j : ℕ) - 1, hj'⟩ : Fin n) : ℕ) + 1 = (j : ℕ)) := by simp only; omega
     simp only [e1, ↓reduceIte]
     have e2 : ((((⟨(j : ℕ) - 1, hj'⟩ : Fin n) : ℕ) : ℝ) + 1) = (j : ℕ) := by exact_mod_cast e1
@@ -337,19 +337,19 @@ theorem mapped_scaled_basis_eq_shifted (fr : WittFrameCombinationLaws ζ ξ κ) 
       value_zero_weight fr hDataZ]
     exact FiniteRankModel.isoTransfer_zero _ _
   · obtain ⟨k, hk⟩ : ∃ k, (j : ℕ) = k + 1 := ⟨(j : ℕ) - 1, by omega⟩
-    have hUpper13 : k < n := by omega
-    have hln : ∀ a : LevelVector p (j : ℕ), toFamily2 ((p : ZMod (p ^ ((j : ℕ) + 1))) • a) = linearCombo a ((⟨k, hUpper13⟩ : Fin n) + 1) := by
+    have hKLtN : k < n := by omega
+    have hln : ∀ a : LevelVector p (j : ℕ), toFamily2 ((p : ZMod (p ^ ((j : ℕ) + 1))) • a) = linearCombo a ((⟨k, hKLtN⟩ : Fin n) + 1) := by
       intro a
       simp only [CoordinateModels.linearCombo, toFamily2]
       congr 2
       rw [show (j : ℕ) + 1 - ((k : ℕ) + 1) = 1 by omega, pow_one]
     rw [hln, shiftedWeight_of_succ _ hk]
     cases side
-    · have e := b.shiftValue () 0 ⟨k, hUpper13⟩ (by simp; omega)
+    · have e := b.shiftValue () 0 ⟨k, hKLtN⟩ (by simp; omega)
       simp only [reduce2, ZMod.val_zero, Nat.cast_zero, _root_.zero_smul, add_zero] at e
       refine e.trans ?_
       exact zeta_single fr hDataZ α _
-    · have e := b.unitValue () ⟨k, hUpper13⟩ (by simp; omega)
+    · have e := b.unitValue () ⟨k, hKLtN⟩ (by simp; omega)
       refine e.trans ?_
       exact zeta_single fr hDataZ γ _
 

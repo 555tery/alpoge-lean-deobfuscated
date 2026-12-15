@@ -147,7 +147,8 @@ theorem exists_bounded_trace_integral_cover : traceDualCosetRepresentatives := b
     simp only [Matrix.mulVec, dotProduct, Matrix.map_apply, Basis.toMatrix_apply,
       Algebra.smul_def]
     refine Finset.sum_congr rfl fun k _ => ?_
-    rw [repr_eq_trace_mul_dual basisPrime (fun j => (b j : F)) hTraceDualSymm, repr_eq_trace_mul_dual integralBasisRe traceDualBasis hTraceDualPair,
+    rw [repr_eq_trace_mul_dual basisPrime (fun j => (b j : F)) hTraceDualSymm,
+        repr_eq_trace_mul_dual integralBasisRe traceDualBasis hTraceDualPair,
       mul_comm (traceDualBasis k)]
   have hdisc : Algebra.discr ℚ (fun i => (b i : F)) =
       (basisPrime.toMatrix traceDualBasis).det ^ 2 * (discr F : ℚ) := by

@@ -25,7 +25,8 @@ theorem arithmeticAction_blockDiagRepeat (n : ℕ) (t : Matrix κ ι ℤ) (x : �
     act2 A.M.W (intMatrixCast ℚ (blockDiagRepeat n t)) x (k, j) = act2 A.M.W (intMatrixCast ℚ t) (fun i => x (i, j)) k := by
   simp [arithmeticAction_apply, Fintype.sum_prod_type, Matrix.blockDiagonal_apply, apply_ite (Int.cast (R := ℚ))]
 
-theorem map_blockDiagRepeat_replicate (n : ℕ) (t : Matrix κ ι ℤ) (S : A.M.Sub ι) : commutant_bound_of_pow_sub (blockDiagRepeat n t) (replicate2 n S) = replicate2 n (commutant_bound_of_pow_sub t S) :=
+theorem map_blockDiagRepeat_replicate (n : ℕ) (t : Matrix κ ι ℤ) (S : A.M.Sub ι) : commutant_bound_of_pow_sub
+    (blockDiagRepeat n t) (replicate2 n S) = replicate2 n (commutant_bound_of_pow_sub t S) :=
   sub_ext fun x => by
     simp only [mem_map2, mem_pi2]
     constructor
@@ -98,9 +99,11 @@ theorem localDefect_blockDiagRepeat (n : ℕ) (t : Matrix κ ι ℤ) (S : A.M.Su
     · rintro (k | ⟨k, j⟩) (i | ⟨i, j'⟩) <;>
         simp [sumProdFinSuccEquiv, Matrix.blockDiagonal_apply, Fin.succ_ne_zero, (Fin.succ_ne_zero _).symm]
 
-theorem generated_replicate (n : ℕ) {S : A.M.Sub ι} (h : A.Generated S) : A.Generated (replicate2 n S) := generated_finite_product fun _ => h
+theorem generated_replicate (n : ℕ) {S : A.M.Sub ι} (h : A.Generated S) : A.Generated (replicate2 n S) :=
+    generated_finite_product fun _ => h
 
-theorem EquivariantBasisChanges.has_bound {S : A.M.Sub ι} {S' : A.M.Sub κ} (h : EquivariantBasisChanges S S') {α s : ℝ} (hs : A.HasConeLowerBound S α s) :
+theorem EquivariantBasisChanges.has_bound {S : A.M.Sub ι} {S' : A.M.Sub κ} (h : EquivariantBasisChanges S S')
+    {α s : ℝ} (hs : A.HasConeLowerBound S α s) :
     A.HasConeLowerBound S' α s := by
   obtain ⟨e, rfl⟩ := h
   exact hs.perm_matrix e
@@ -110,13 +113,16 @@ theorem hasBound_replicate_of_map {g : Matrix κ ι ℤ} (hg : Function.Injectiv
     (h : A.HasConeLowerBound (replicate2 n (commutant_bound_of_pow_sub g S)) (α - r) s) :
     A.HasConeLowerBound (replicate2 n S) α (s + n * A.tau2 g S - n * logRowSupport g) := by
   rw [← map_blockDiagRepeat_replicate] at h
-  have := HasConeLowerBound.binomialRowFactor (α := α) (injective_blockDiagRepeat_mulVec n hg) (fun p q hpq => (log_abs_blockDiagRepeat_le n hr p q hpq).trans (by simp)) h
-  rwa [localDefect_blockDiagRepeat, rowSupportLog_blockDiagRepeat, ENNReal.toReal_mul, ENNReal.toReal_natCast, ← tau_eq_toReal_extendedTau (matrix_cost_ne_top_of_generated g hS)] at this
+  have := HasConeLowerBound.binomialRowFactor (α := α) (injective_blockDiagRepeat_mulVec n hg) (fun p q hpq =>
+      (log_abs_blockDiagRepeat_le n hr p q hpq).trans (by simp)) h
+  rwa [localDefect_blockDiagRepeat, rowSupportLog_blockDiagRepeat, ENNReal.toReal_mul, ENNReal.toReal_natCast,
+      ← tau_eq_toReal_extendedTau (matrix_cost_ne_top_of_generated g hS)] at this
 
 def replicateSum (n : ℕ) (S : A.M.Sub (ι ⊕ κ)) : A.M.Sub (ι × Fin n ⊕ κ × Fin n) :=
   perm_matrix (Equiv.sumProdDistrib ι κ (Fin n)) (replicate2 n S)
 
-theorem equivBasis_replicate_replicateSum (n : ℕ) (S : A.M.Sub (ι ⊕ κ)) : EquivariantBasisChanges (replicate2 n S) (replicateSum n S) := ⟨_, rfl⟩
+theorem equivBasis_replicate_replicateSum (n : ℕ) (S : A.M.Sub (ι ⊕ κ)) : EquivariantBasisChanges (replicate2 n S)
+    (replicateSum n S) := ⟨_, rfl⟩
 
 theorem generated_replicateSum (n : ℕ) {S : A.M.Sub (ι ⊕ κ)} (h : A.Generated S) : A.Generated (replicateSum n S) :=
   generated_map _ (generated_replicate n h)
@@ -131,7 +137,8 @@ theorem mem_replicateSum_iff (n : ℕ) (S : A.M.Sub (ι ⊕ κ)) (x : ι × Fin 
 theorem flat_replicateSum (n : ℕ) (S : A.M.Sub (ι ⊕ κ)) : flat (replicateSum n S) = replicate2 n (flat S) :=
   sub_ext fun x => by simp only [mem_flat, mem_replicateSum_iff, mem_pi2]
 
-theorem projection_replicateSum (n : ℕ) (S : A.M.Sub (ι ⊕ κ)) : sharp_inequalities_and_all_degrees (replicateSum n S) = replicate2 n (sharp_inequalities_and_all_degrees S) :=
+theorem projection_replicateSum (n : ℕ) (S : A.M.Sub (ι ⊕ κ)) : sharp_inequalities_and_all_degrees (replicateSum n S) =
+    replicate2 n (sharp_inequalities_and_all_degrees S) :=
   sub_ext fun x => by
     simp only [mem_fstProjection, mem_replicateSum_iff, mem_pi2]
     constructor
@@ -143,8 +150,10 @@ theorem projection_replicateSum (n : ℕ) (S : A.M.Sub (ι ⊕ κ)) : sharp_ineq
 
 theorem tau_projection_replicateSum (n : ℕ) {S : A.M.Sub (ι ⊕ κ)} (h : A.Generated S) :
     A.tau2 (projLeft _ _) (replicateSum n S) = n * A.tau2 (projLeft ι κ) S := by
-  rw [tau_eq_toReal_extendedTau (matrix_cost_ne_top_of_generated _ (generated_replicateSum n h)), tau_eq_toReal_extendedTau (matrix_cost_ne_top_of_generated _ h), replicateSum,
-    localDefect_reindex _ (.refl _) (t := blockDiagRepeat n (projLeft ι κ)), localDefect_blockDiagRepeat, ENNReal.toReal_mul, ENNReal.toReal_natCast]
+  rw [tau_eq_toReal_extendedTau (matrix_cost_ne_top_of_generated _ (generated_replicateSum n h)),
+      tau_eq_toReal_extendedTau (matrix_cost_ne_top_of_generated _ h), replicateSum,
+    localDefect_reindex _ (.refl _) (t := blockDiagRepeat n (projLeft ι κ)), localDefect_blockDiagRepeat,
+        ENNReal.toReal_mul, ENNReal.toReal_natCast]
   rintro ⟨k, j⟩ ⟨i | i, j'⟩
   · by_cases hj : j' = j <;> by_cases hi : i = k <;> simp [projLeft, Matrix.blockDiagonal_apply, hi, hj, Ne.symm]
   · simp [projLeft, Matrix.blockDiagonal_apply]

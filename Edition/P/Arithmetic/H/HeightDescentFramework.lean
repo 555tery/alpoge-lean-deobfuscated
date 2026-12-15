@@ -10,7 +10,7 @@ public import P.Arithmetic.C.CriterionImplicationChain
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 open ArithmeticCore ArithmeticCore.UniformSelection.Core MvPolynomial NumberField IsDedekindDomain
 
 def coeffNatAbsSum5 {σ : Type} (P : MvPolynomial σ ℤ) : ℕ := ∑ a ∈ P.support, (P.coeff a).natAbs
@@ -34,23 +34,23 @@ structure OrbitIndex (d : ℕ) where
   perm : Equiv.Perm (Fin d)
   coord : Fin 3
   start : Fin d
-  normalizeTransport : Fin d.factorial
+  permIndex2 : Fin d.factorial
   shift : Bool
 deriving DecidableEq, Fintype
 
 variable {d s : ℕ} (ζ : L) (x : Fin d → L) (g : Fin d → Fin s → L)
 
-def OrbitIndex.IsAdmissible12 (b : OrbitIndex d) : Prop := b.shift = true → (b.normalizeTransport : ℕ) = 0
+def OrbitIndex.IsAdmissible12 (b : OrbitIndex d) : Prop := b.shift = true → (b.permIndex2 : ℕ) = 0
 
 def OrbitIndex.base_proof (b : OrbitIndex d) : L :=
-  (∑ j ∈ Finset.range d.factorial, ζ ^ (j * (b.normalizeTransport : ℕ)) * coordinateTransform2 b.coord (x ((b.perm ^ j) b.start))) +
+  (∑ j ∈ Finset.range d.factorial, ζ ^ (j * (b.permIndex2 : ℕ)) * coordinateTransform2 b.coord (x ((b.perm ^ j) b.start))) +
     if b.shift then 1 else 0
 
 def OrbitIndex.val (b : OrbitIndex d) : L := b.base_proof ζ x ^ d.factorial
 
 def OrbitIndex.orbitDerivativeRow (b : OrbitIndex d) : Fin s → L :=
   ∑ j ∈ Finset.range d.factorial,
-    (ζ ^ (j * (b.normalizeTransport : ℕ)) * coordinateDerivative b.coord (x ((b.perm ^ j) b.start))) • g ((b.perm ^ j) b.start)
+    (ζ ^ (j * (b.permIndex2 : ℕ)) * coordinateDerivative b.coord (x ((b.perm ^ j) b.start))) • g ((b.perm ^ j) b.start)
 
 def jacobian5 (H : Fin s → OrbitIndex d) : L :=
   (Matrix.of fun a => ((d.factorial : L) / (H a).base_proof ζ x) • (H a).orbitDerivativeRow ζ x g).det
@@ -58,13 +58,13 @@ def jacobian5 (H : Fin s → OrbitIndex d) : L :=
 structure ForGenericSequence : Prop where
   prim : IsPrimitiveRoot ζ d.factorial
   ne : ∀ i, x i ≠ 0 ∧ x i ≠ 1
-  baseNeZero : ∀ b : OrbitIndex d, b.orbitDerivativeRow ζ x g ≠ 0 → b.base_proof ζ x ≠ 0
+  base_ne_zero : ∀ b : OrbitIndex d, b.orbitDerivativeRow ζ x g ≠ 0 → b.base_proof ζ x ≠ 0
 
 def RealizesPermutation [NumberField L] (γ : L ≃ₐ[ℚ] L) (π : Equiv.Perm (Fin d)) : Prop := γ ζ = ζ ∧ ∀ i, γ (x i) = x (π i)
 
 end Symbols
 
-section KernelLocalData
+section NumberFieldCase
 variable {L : Type} [Field L] [NumberField L]
 
 def nonunitBaseIndicator {d s : ℕ} (ζ : L) (x : Fin d → L) (w : pairConsistencyIndicator L) (H : Fin s → OrbitIndex d) : ℝ := by
@@ -74,22 +74,22 @@ def IsInertiaGenerator (w : pairConsistencyIndicator L) (γ : L ≃ₐ[ℚ] L) :
 
 def localContribution (v : L → ℝ) (y : L) : ℝ := max (v y) 0 + max (v (1 - y)) 0 - max (-v y) 0
 
-end KernelLocalData
+end NumberFieldCase
 
 def GlobalOrbitDeterminantBound : Prop :=
   ∀ (L F : Type) [Field L] [NumberField L] [IsGalois ℚ L] [Field F] [NumberField F] {d s : ℕ}
     (σ : Fin d ≃ (F →ₐ[ℚ] L)) (x₀ : F) (ζ : L) (g : Fin d → Fin s → L) (A : Fin s → Fin d),
     Module.finrank ℚ F = d → ForGenericSequence ζ (fun i => σ i x₀) g → (Matrix.of fun a => g (A a)).det ≠ 0 →
-    ∃ (w : Nat.Primes → pairConsistencyIndicator L) (H : Nat.Primes → Fin s → OrbitIndex d) (τ : L →+* ℂ) (approxShiftWithLevel : Fin s → OrbitIndex d),
+    ∃ (w : Nat.Primes → pairConsistencyIndicator L) (H : Nat.Primes → Fin s → OrbitIndex d) (τ : L →+* ℂ) (sigmaImage : Fin s → OrbitIndex d),
       (∀ q : Nat.Primes, Over (w q) q ∧ jacobian5 ζ (fun i => σ i x₀) g (H q) ≠ 0 ∧ (∀ a, (H q a).IsAdmissible12) ∧
         ((q : ℕ) ≤ Nat.card (L ≃ₐ[ℚ] L) → ∀ a, (H q a).perm = 1) ∧
         (Nat.card (L ≃ₐ[ℚ] L) < q → ∃ γ π, IsInertiaGenerator (w q) γ ∧ RealizesPermutation ζ (fun i => σ i x₀) γ π ∧ ∀ a, (H q a).perm = π)) ∧
-      jacobian5 ζ (fun i => σ i x₀) g approxShiftWithLevel ≠ 0 ∧ (∀ a, (approxShiftWithLevel a).perm = 1 ∧ (approxShiftWithLevel a).IsAdmissible12) ∧
+      jacobian5 ζ (fun i => σ i x₀) g sigmaImage ≠ 0 ∧ (∀ a, (sigmaImage a).perm = 1 ∧ (sigmaImage a).IsAdmissible12) ∧
       s * (StatementData.ht x₀ - StatementData.logarithmicRadical2 x₀ - Real.log |(discr F : ℝ)| / d) -
           4 * (s + 1) * (Nat.card (L ≃ₐ[ℚ] L) + 1) ^ 2 ≤
         (∑ᶠ q : Nat.Primes, (-normalizedValue2 (w q) q (jacobian5 ζ (fun i => σ i x₀) g (H q)) -
           nonunitBaseIndicator ζ (fun i => σ i x₀) (w q) (H q)) * Real.log (q : ℕ)) +
-          Real.log ‖τ (jacobian5 ζ (fun i => σ i x₀) g approxShiftWithLevel)‖
+          Real.log ‖τ (jacobian5 ζ (fun i => σ i x₀) g sigmaImage)‖
 
 def OrbitValueInvariance : Prop :=
   ∀ (L : Type) [Field L] [NumberField L] {d : ℕ} (ζ : L) (x : Fin d → L) (γ : L ≃ₐ[ℚ] L) (b : OrbitIndex d),
@@ -136,9 +136,9 @@ structure SumProductState (X b s r : ℕ) {d : ℕ} (a : Fin d → ℚ) where
   right : Matrix (Fin d) (Fin s ⊕ Fin r) ℤ
   inv : left * right = 1 ∧ right * left = 1 ∧ (∀ i j, (left i j).natAbs ≤ X ^ b) ∧ ∀ i j, (right i j).natAbs ≤ X ^ b
   scale : ℤ
-  scaleBounds : scale ≠ 0 ∧ scale.natAbs ≤ X ^ b
+  leadingBound : scale ≠ 0 ∧ scale.natAbs ≤ X ^ b
   eqn : Fin r → Polynomial (MvPolynomial (Fin s) ℤ)
-  compat2 : ∀ i, (eqn i).Monic ∧ SmallUnivariate X b (eqn i) ∧
+  entries2 : ∀ i, (eqn i).Monic ∧ SmallUnivariate X b (eqn i) ∧
     (eqn i).eval₂ (aeval fun j => ∑ l, (left (.inl j) l : ℚ) * a l).toRingHom
       (scale * ∑ l, (left (.inr i) l : ℚ) * a l) = 0
 
@@ -189,4 +189,4 @@ def SharpInequalityOfDescentBounds : Prop :=
     BoundedRelationDescent G → HeightGrowthStatement G → RestrictedCoordinateHeightBound G → SmallRelationOrModel G → TangentMinorHeightBound d G dyadicThreshold → GlobalOrbitDeterminantBound → OrbitValueInvariance → SumProductMonotone →
     ∀ n : ℕ, StatementData.SharpInequalityAt2 d (1 / (n + 1)) (heightThreshold5 G dyadicThreshold d n)
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

@@ -23,8 +23,8 @@ noncomputable def level2 (f : (Fin g → ℂ) → ℝ) (x v w : Fin g → ℂ) :
   secondDerivative f x v w + secondDerivative f x (Complex.I • v) (Complex.I • w)
 
 theorem hAnalytic2 {F : (Fin g → ℂ) → ℂ} (h : ∀ᶠ y in 𝓝 x, DifferentiableAt ℂ F y) : AnalyticAt ℂ F x := by
-  obtain ⟨U, u1, hLeMul3, hLeU⟩ := _root_.eventually_nhds_iff.1 h
-  exact Transcendence.K.analyticOnNhd_of_differentiableOn2 hLeMul3 (fun y hy => (u1 y hy).differentiableWithinAt) x hLeU
+  obtain ⟨U, u1, huMem14, hMem118⟩ := _root_.eventually_nhds_iff.1 h
+  exact Transcendence.K.analyticOnNhd_of_differentiableOn2 huMem14 (fun y hy => (u1 y hy).differentiableWithinAt) x hMem118
 
 theorem IsLocallyRealPartHolomorphic.toMatrix3 (h : IsLocallyRealPartHolomorphic f x) : ContDiffAt ℝ (⊤ : ℕ∞) f x := by
   obtain ⟨F, h⟩ := h
@@ -52,21 +52,21 @@ theorem exists_compactSupport_extension_of_continuousOn {a b : ℝ} (ha : 0 < a)
   exact ⟨f', a.continuous, b⟩
 
 theorem IsMollifier.mollify_eq_self_of_locallyRealPart (h : IsMollifier ρ r) (hr : 0 < r) (k : ∀ y ∈ ball x (2 * r), IsLocallyRealPartHolomorphic f y) : mollify ρ f x = f x := by
-  obtain ⟨u, u1, hLeMul3, hLeU⟩ := extend_local_condition le_rfl hr (by linarith : r < 2 * r) fun y hy => (k y hy).toMatrix3
+  obtain ⟨u, u1, huMem14, hMem118⟩ := extend_local_condition le_rfl hr (by linarith : r < 2 * r) fun y hy => (k y hy).toMatrix3
   have hHeight5 := u1.continuous
   have mem : ∀ t : Fin g → ℂ, ‖t‖ < r → ∀ c : ℂ, ‖c‖ ≤ 1 → x - c • t ∈ ball x r := fun t ht c hc => by
     rw [mem_ball, dist_eq_norm, sub_sub_cancel_left, norm_neg, norm_smul]
     exact (mul_le_of_le_one_left (norm_nonneg _) hc).trans_lt ht
-  have liftArgumentPerm : ∀ c : ℂ, ‖c‖ = 1 → ∫ t, ρ t * u (x - c • t) = mollify ρ u x := fun c hc => by
+  have hRotInvariant : ∀ c : ℂ, ‖c‖ = 1 → ∫ t, ρ t * u (x - c • t) = mollify ρ u x := fun c hc => by
     let e := rotation ⟨c, mem_sphere_zero_iff_norm.2 hc⟩
     have m := measurePreserving_pi (fun _ : Fin g => (volume : Measure ℂ)) (fun _ => volume)
       fun _ => e.measurePreserving
     have := m.integral_comp (Homeomorph.piCongrRight fun _ => e.toHomeomorph).measurableEmbedding
       fun t => ρ t * u (x - t)
     refine Eq.trans (congrArg (integral _) (funext fun t => ?_)) this
-    rw [← h.liftArgumentPerm c t hc]
+    rw [← h.hRotInvariant c t hc]
     rfl
-  obtain ⟨C, hC⟩ := hHeight5.bounded_above_of_compact_support hLeMul3
+  obtain ⟨C, hC⟩ := hHeight5.bounded_above_of_compact_support huMem14
   have : IsFiniteMeasure ((volume : Measure ℝ).restrict (Set.uIoc 0 (2 * Real.pi))) :=
     by unfold Set.uIoc; infer_instance
   have swapLabel := intervalIntegral_integral_swap (μ := volume) (a := 0) (b := 2 * Real.pi)
@@ -90,15 +90,15 @@ theorem IsMollifier.mollify_eq_self_of_locallyRealPart (h : IsMollifier ρ r) (h
           ((hAnalytic2 (hF.mono fun _ k => k.1)).fun_comp_of_eq a rfl).harmonicAt_re
         filter_upwards [a.continuousAt.eventually hF,
           a.continuousAt.eventually (isOpen_ball.mem_nhds m)] with z a b
-        rw [hLeU _ b, a.2]
+        rw [hMem118 _ b, a.2]
     have := this.circleAverage_eq
-    rw [Real.circleAverage, zero_smul, sub_zero, hLeU x (mem_ball_self hr), smul_eq_mul,
+    rw [Real.circleAverage, zero_smul, sub_zero, hMem118 x (mem_ball_self hr), smul_eq_mul,
       inv_mul_eq_iff_eq_mul₀ Real.two_pi_pos.ne'] at this
     rw [intervalIntegral.integral_const_mul, this]
-  simp only [ci, liftArgumentPerm _ (by simp : ‖circleMap 0 1 _‖ = 1), intervalIntegral.integral_const,
+  simp only [ci, hRotInvariant _ (by simp : ‖circleMap 0 1 _‖ = 1), intervalIntegral.integral_const,
     integral_mul_const, h.one, one_mul, sub_zero, smul_eq_mul] at swapLabel
   rw [← mul_left_cancel₀ Real.two_pi_pos.ne' swapLabel]
-  exact h.congr fun t ht => (hLeU _ (by simpa using mem t ht 1 (by simp))).symm
+  exact h.congr fun t ht => (hMem118 _ (by simpa using mem t ht 1 (by simp))).symm
 
 theorem secondDeriv_eq_fderiv_fderiv (h : ContDiffAt ℝ (⊤ : ℕ∞) f x) (v w) : secondDerivative f x v w = fderiv ℝ (fderiv ℝ f) x v w := by
   rw [secondDerivative, fderiv_clm_apply ((h.fderiv_right (m := 1) (by norm_cast)).differentiableAt

@@ -13,7 +13,7 @@ namespace Hypotheses
 open NumberField AbelianVarietyArithmetic
 variable {K : ComplexSubfield} [NumberField K]
 
-theorem exists_padic_embedding_above (w : RulePiece K) : Nonempty (CoordinateRankEmbedding w) := by
+theorem exists_padic_embedding_above (w : FinitePlace6 K) : Nonempty (CoordinateRankEmbedding w) := by
   have := w.isMaximal
   obtain ⟨p, -, -, hAux3, hp, -⟩ := Ideal.exists_prime_and_absNorm_eq_pow w.asIdeal
   have := Fact.mk hp
@@ -39,16 +39,16 @@ theorem exists_padic_embedding_above (w : RulePiece K) : Nonempty (CoordinateRan
       key _ h1.isPrime rho_inv_mul_rho])
   exact ⟨⟨p, e.comp (g : AlgNumbers →+* AlgNumbers), fun z => by rw [← h2, Ideal.mem_comap, hg]; rfl⟩⟩
 
-theorem CoordinateRankEmbedding.place_divides_iff_prime_dvd {w : RulePiece K} (E : CoordinateRankEmbedding w) (n : ℤ) : placeDividesInt w n ↔ (E.p : ℤ) ∣ n := by
+theorem CoordinateRankEmbedding.place_divides_iff_prime_dvd {w : FinitePlace6 K} (E : CoordinateRankEmbedding w) (n : ℤ) : placeDividesInt w n ↔ (E.p : ℤ) ∣ n := by
   rw [placeDividesInt, E.above, show (((n : 𝓞 K) : K) : AlgNumbers) = n from map_intCast (algebraMap (𝓞 K) AlgNumbers) n,
     map_intCast, ArithmeticAuxiliaries.norm_int_cast_eq_padic, Padic.norm_intCast_lt_one_iff]
 
-theorem exists_places_dvd_norm_prod_le {n : ℕ} (hn : n ≠ 0) : ∃ S : Finset (RulePiece K), (∀ w, w ∈ S ↔ placeDividesInt w n) ∧
+theorem exists_places_dvd_norm_prod_le {n : ℕ} (hn : n ≠ 0) : ∃ S : Finset (FinitePlace6 K), (∀ w, w ∈ S ↔ placeDividesInt w n) ∧
     ∏ w ∈ S, residueFieldCard w ≤ n ^ Module.finrank ℚ K := by
   have n0 : Ideal.span {(n : 𝓞 K)} ≠ 0 := by
     rw [Ne, Ideal.zero_eq_bot, Ideal.span_singleton_eq_bot]; exact_mod_cast hn
   have fin := Ideal.finite_factors n0
-  have mem (w : RulePiece K) : w ∈ fin.toFinset ↔ w.asIdeal ∣ Ideal.span {(n : 𝓞 K)} := by simp
+  have mem (w : FinitePlace6 K) : w ∈ fin.toFinset ↔ w.asIdeal ∣ Ideal.span {(n : 𝓞 K)} := by simp
   refine ⟨fin.toFinset, fun w => by
     rw [mem, Ideal.dvd_span_singleton, placeDividesInt, Int.cast_natCast], ?_⟩
   have d : ∏ w ∈ fin.toFinset, w.asIdeal ∣ Ideal.span {(n : 𝓞 K)} :=

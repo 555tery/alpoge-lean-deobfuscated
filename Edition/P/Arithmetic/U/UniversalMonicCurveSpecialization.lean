@@ -31,16 +31,19 @@ def outerVariable {M n : ℕ} (i : Fin n) : OuterPolynomialRing M n := MvPolynom
 
 def curveEquationIdeal (M n N : ℕ) : Ideal (OuterPolynomialRing M n) :=
   Ideal.span (Set.range fun i : Fin n =>
-    outerVariable i ^ N - ((genericMonicPolynomial2 M).map (algebraMap (CoefficientRing2 M) (OuterPolynomialRing M n))).eval (basePointVariable i))
+    outerVariable i ^ N - ((genericMonicPolynomial2 M).map (algebraMap (CoefficientRing2 M)
+        (OuterPolynomialRing M n))).eval (basePointVariable i))
 
 section Eval
 variable {F : Type} [Field F] [CharZero F] {M n : ℕ}
 
 def coefficientSpecialization (b : Fin M → F) : CoefficientRing2 M →+* F := MvPolynomial.eval₂Hom (algebraMap ℚ F) b
 
-def parameterSpecialization (b : Fin M → F) (t : Fin n → F) : ParameterPolynomialRing M n →+* F := MvPolynomial.eval₂Hom (coefficientSpecialization b) t
+def parameterSpecialization (b : Fin M → F) (t : Fin n → F) : ParameterPolynomialRing M n →+* F :=
+    MvPolynomial.eval₂Hom (coefficientSpecialization b) t
 
-def pointSpecialization (b : Fin M → F) (t y : Fin n → F) : OuterPolynomialRing M n →+* F := MvPolynomial.eval₂Hom (parameterSpecialization b t) y
+def pointSpecialization (b : Fin M → F) (t y : Fin n → F) : OuterPolynomialRing M n →+* F :=
+    MvPolynomial.eval₂Hom (parameterSpecialization b t) y
 
 end Eval
 

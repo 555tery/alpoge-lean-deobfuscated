@@ -60,12 +60,12 @@ theorem height_bound_of_integer_vanishing {B importedBlockSize estimates_of_tang
 theorem computable_integer_vanishing_bound {B importedConstantSizeC : ℕ → ℕ} (modelInst : Computable B) (growthScale : Computable importedConstantSizeC) : Computable (integerVanishingBound B importedConstantSizeC) :=
   computable_nat_mul (computable_nat_add (computable_nat_add (modelInst.comp growthScale) (modelInst.comp growthScale)) (computable_nat_const 1)) growthScale
 
-theorem computable_uniform_height_threshold {B importedBlockSize estimates_of_tangent_lift kf : ℕ → ℕ} {cF : ℕ → ℕ → ℕ} (s : ℕ) (modelInst : Computable B) (hRangeAux2 : Computable importedBlockSize)
-    (cc : Computable₂ cF) (cm : Computable estimates_of_tangent_lift) (replaceActivityBit : Computable kf) : Computable₂ (totalBound B importedBlockSize cF s estimates_of_tangent_lift kf) := by
+theorem computable_uniform_height_threshold {B importedBlockSize estimates_of_tangent_lift kf : ℕ → ℕ} {cF : ℕ → ℕ → ℕ} (s : ℕ) (modelInst : Computable B) (hBlockComputable : Computable importedBlockSize)
+    (cc : Computable₂ cF) (cm : Computable estimates_of_tangent_lift) (coeffs11 : Computable kf) : Computable₂ (totalBound B importedBlockSize cF s estimates_of_tangent_lift kf) := by
   have cl := computable_lambda s (Computable.fst (α := ℕ) (β := ℕ)) Computable.snd
   have hk : Computable fun a : ℕ × ℕ => encodedLevelBound s estimates_of_tangent_lift kf a.1 a.2 :=
-    computable_required_degree s Computable.fst (computable_exponent_r Computable.fst Computable.snd) cl (cm.comp cl) (replaceActivityBit.comp cl)
-  have h1 : Computable fun a : ℕ × ℕ => importedBlockSize (encodedLevelBound s estimates_of_tangent_lift kf a.1 a.2) := hRangeAux2.comp hk
+    computable_required_degree s Computable.fst (computable_exponent_r Computable.fst Computable.snd) cl (cm.comp cl) (coeffs11.comp cl)
+  have h1 : Computable fun a : ℕ × ℕ => importedBlockSize (encodedLevelBound s estimates_of_tangent_lift kf a.1 a.2) := hBlockComputable.comp hk
   have h2 : Computable fun a : ℕ × ℕ => B (importedBlockSize (encodedLevelBound s estimates_of_tangent_lift kf a.1 a.2)) := modelInst.comp h1
   exact computable_height_threshold cc Computable.fst Computable.snd h2 (computable_nat_mul (computable_nat_add h2 (computable_nat_const 1)) h1)
 

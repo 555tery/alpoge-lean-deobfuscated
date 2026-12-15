@@ -81,7 +81,7 @@ def ruleSystem (x : RuleParameters ι φ s k) : RuleSystem where
   ι := AuxiliaryBounds ι κ φ s
   V := VertexInputIndex ι s (b_le_T2 ι n s k)
   fin := inferInstance
-  dec := instDecidableEqFieldConstruction ι κ φ s
+  dec := instDecidableEq8 ι κ φ s
   k := Size2.sz k
   n := n
   dep := coordinateDepth ι κ φ n s

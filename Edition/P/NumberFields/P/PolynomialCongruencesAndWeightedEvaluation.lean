@@ -11,7 +11,7 @@ noncomputable section
 namespace ArithmeticCore.NumberFields.PolynomialCongruences
 open NumberField Module MvPolynomial Finset ArithmeticCore.NumberFields
 
-section CombinationSystem
+section RingSections
 variable {R : Type} [CommRing R] {r : ℕ}
 
 theorem coeff_zero2 (κ : Fin r →₀ ℕ) : (0 : MvPolynomial (Fin r) R).coeff κ = 0 := by simp
@@ -66,7 +66,7 @@ theorem mul_congr_zero_of_congr_zero2 {a b : ℕ} {f g : MvPolynomial (Fin r) R}
   rw [coeff_mul, coeff_zero2]
   refine Finset.sum_eq_zero fun x hx => ?_
   rw [HasAntidiagonal.mem_antidiagonal] at hx
-  have hdeg : x.1.degree + x.2.degree = κ.degree := by rw [← hx, map_add]
+  have hDegSum2 : x.1.degree + x.2.degree = κ.degree := by rw [← hx, map_add]
   rcases lt_or_ge x.1.degree a with h1 | h1
   · rw [hf _ h1, coeff_zero2, zero_mul]
   · rw [hg _ (by omega), coeff_zero2, mul_zero]
@@ -85,18 +85,18 @@ theorem aeval_congr_zero_of_zero_constants {r' m : ℕ} {Φ : Fin r' → MvPolyn
     intro i κ hκ
     have : κ = 0 := (Finsupp.degree_eq_zero_iff κ).1 (by omega)
     rw [this, ← constantCoeff_eq, hΦ i, coeff_zero2]
-  have hPowBound8 : ∀ i k, congrBelowDegree k (Φ i ^ k) 0 := by
+  have hPhiPowAtZero : ∀ i k, congrBelowDegree k (Φ i ^ k) 0 := by
     intro i k
     induction k with
     | zero => intro κ hκ; omega
     | succ k ih => rw [pow_succ]; exact mul_congr_zero_of_congr_zero2 ih (h1 i)
-  have hProdBound : ∀ (κ : Fin r' →₀ ℕ) (s : Finset (Fin r')),
+  have hMultiIndexFinset : ∀ (κ : Fin r' →₀ ℕ) (s : Finset (Fin r')),
       congrBelowDegree (∑ i ∈ s, κ i) (∏ i ∈ s, Φ i ^ κ i) 0 := by
     intro κ s
     induction s using Finset.induction_on with
     | empty => intro κ' hκ'; simp at hκ'
     | insert a s ha ih =>
-      rw [prod_insert ha, sum_insert ha]; exact mul_congr_zero_of_congr_zero2 (hPowBound8 a (κ a)) ih
+      rw [prod_insert ha, sum_insert ha]; exact mul_congr_zero_of_congr_zero2 (hPhiPowAtZero a (κ a)) ih
   rw [as_sum f, map_sum]
   have hsum : ∀ (t : Finset (Fin r' →₀ ℕ)),
       (∀ κ ∈ t, congrBelowDegree m (aeval Φ (monomial κ (f.coeff κ))) 0) →
@@ -109,12 +109,12 @@ theorem aeval_congr_zero_of_zero_constants {r' m : ℕ} {Φ : Fin r' → MvPolyn
       have := congr_add (ht a (mem_insert_self a t)) (ih fun κ hκ => ht κ (mem_insert_of_mem hκ))
       rwa [add_zero] at this
   refine hsum _ fun κ hκ => ?_
-  have hdeg : m ≤ κ.degree := by
+  have hDegSum2 : m ≤ κ.degree := by
     by_contra hlt
     exact (mem_support_iff.1 hκ) (by rw [hf κ (by omega), coeff_zero2])
   rw [aeval_monomial, Finsupp.prod]
   intro ν hν
-  rw [algebraMap_eq, coeff_C_mul, hProdBound κ κ.support ν (by rw [← Finsupp.degree_apply]; omega)]
+  rw [algebraMap_eq, coeff_C_mul, hMultiIndexFinset κ κ.support ν (by rw [← Finsupp.degree_apply]; omega)]
   simp
 
 theorem aeval_congr_of_constant_coeff_eq_zero {r' m : ℕ} {Φ : Fin r' → MvPolynomial (Fin r) R}
@@ -153,7 +153,7 @@ theorem inverse_mod_degree_map {S : Type} [CommRing S] (φ : R →+* S) {m : ℕ
     | add p q hp hq => rw [map_add, map_add]; exact congr_add hp hq
     | mul_X p n hp => rw [map_mul, map_mul, aeval_X]; exact congr_mul hp (hX n)
 
-end CombinationSystem
+end RingSections
 
 section TranscendenceBasisAlgSize
 variable {F : Type} [Field F] [NumberField F] {r : ℕ}
@@ -196,12 +196,12 @@ theorem exists_integral_multiple_house_bound (γ : 𝓞 F) (hγ : γ ≠ 0) (x :
   have hnorm : ((FractionalIdeal.absNorm I : ℚ) : ℝ) ≤
       ∏ w : InfinitePlace F, w (γ : F) ^ w.mult := by
     rw [hI, FractionalIdeal.absNorm_span_singleton, InfinitePlace.prod_eq_abs_norm]
-  obtain ⟨v, hWitness, hApprox2⟩ :=
+  obtain ⟨v, hvMemIdeal, hvApprox⟩ :=
     fractional_ideal_approximation F I (fun w => w (γ : F)) hI0 hN hnorm (mixedEmbedding F x)
-  obtain ⟨c, rfl⟩ := (FractionalIdeal.mem_spanSingleton (nonZeroDivisors (𝓞 F))).mp hWitness
+  obtain ⟨c, rfl⟩ := (FractionalIdeal.mem_spanSingleton (nonZeroDivisors (𝓞 F))).mp hvMemIdeal
   have hμ : 0 ≤ idealApproximationConstant F := by unfold idealApproximationConstant; positivity
   refine ⟨c, house_le_of_infinite_place_bounds _ fun w => ?_⟩
-  have h := hApprox2 w
+  have h := hvApprox w
   rw [← map_sub, mixedEmbedding.normAtPlace_apply] at h
   have h3 : w (x - (γ : F) * (c : F)) ≤ idealApproximationConstant F * w (γ : F) := by
     simpa [Algebra.smul_def, mul_comm] using h
@@ -332,12 +332,12 @@ theorem weighted_norm_prod_le2 (ℓ : ℝ) {ι : Type} (s : Finset ι) (f : ι �
     exact (weighted_norm_mul_le3 ℓ _ _).trans (mul_le_mul_of_nonneg_left ih (weighted_norm_nonneg3 _ _))
 
 theorem weighted_norm_aeval_le_of_degree_lt (ℓ : ℝ) {r' m : ℕ} (y : Fin r' → MvPolynomial (Fin r) F)
-    (p : MvPolynomial (Fin r') F) {c K : ℝ} (hdeg : ∀ κ ∈ p.support, κ.degree < m)
+    (p : MvPolynomial (Fin r') F) {c K : ℝ} (hDegSum2 : ∀ κ ∈ p.support, κ.degree < m)
     (hc : ∀ κ, house (p.coeff κ) ≤ c) (hy : ∀ i, weightedHouseSum ℓ (y i) ≤ K) (hK : 1 ≤ K) :
     weightedHouseSum ℓ (aeval y p) ≤ (m : ℝ) ^ r' * c * K ^ m := by
   classical
   have hc0 : 0 ≤ c := (house_nonneg _).trans (hc 0)
-  have hPointwise : ∀ κ ∈ p.support, weightedHouseSum ℓ (aeval y (monomial κ (p.coeff κ))) ≤ c * K ^ m := by
+  have hMonomialValuationLe : ∀ κ ∈ p.support, weightedHouseSum ℓ (aeval y (monomial κ (p.coeff κ))) ≤ c * K ^ m := by
     intro κ hκ
     rw [aeval_monomial, algebraMap_eq, Finsupp.prod]
     refine (weighted_norm_mul_le3 _ _ _).trans ?_
@@ -347,17 +347,17 @@ theorem weighted_norm_aeval_le_of_degree_lt (ℓ : ℝ) {r' m : ℕ} (y : Fin r'
           prod_le_prod₀ (fun i _ => weighted_norm_nonneg3 _ _) fun i _ =>
             (weighted_norm_pow_le3 _ _ _).trans (pow_le_pow_left₀ (weighted_norm_nonneg3 _ _) (hy i) _)
       _ = K ^ κ.degree := by rw [prod_pow_eq_pow_sum, Finsupp.degree_apply]
-      _ ≤ K ^ m := pow_le_pow_right₀ hK (hdeg κ hκ).le
+      _ ≤ K ^ m := pow_le_pow_right₀ hK (hDegSum2 κ hκ).le
   have hsum : aeval y p = ∑ κ ∈ p.support, aeval y (monomial κ (p.coeff κ)) := by
     conv_lhs => rw [as_sum p]
     rw [map_sum]
   rw [hsum]
   calc weightedHouseSum ℓ (∑ κ ∈ p.support, aeval y (monomial κ (p.coeff κ)))
       ≤ ∑ κ ∈ p.support, weightedHouseSum ℓ (aeval y (monomial κ (p.coeff κ))) := weighted_norm_sum_le3 _ _ _
-    _ ≤ ∑ κ ∈ p.support, c * K ^ m := sum_le_sum hPointwise
+    _ ≤ ∑ κ ∈ p.support, c * K ^ m := sum_le_sum hMonomialValuationLe
     _ = p.support.card * (c * K ^ m) := by rw [sum_const, nsmul_eq_mul]
     _ ≤ (m : ℝ) ^ r' * (c * K ^ m) :=
-        mul_le_mul_of_nonneg_right (card_le_pow_of_degree_lt _ hdeg) (by positivity)
+        mul_le_mul_of_nonneg_right (card_le_pow_of_degree_lt _ hDegSum2) (by positivity)
     _ = _ := by ring
 
 end TranscendenceBasisAlgSize

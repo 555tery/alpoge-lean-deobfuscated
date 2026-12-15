@@ -24,7 +24,8 @@ def HasSimpleRootWeightBound (G c n c' : ℕ) : Prop :=
         WittWeightBound p K n x c (WittVector.teichmuller p u) →
     WittWeightBound p K n x c' θ
 
-theorem simple_root_weight_bound_of_input (hs : weightedSpanLawsStatement) (G c n : ℕ) : HasSimpleRootWeightBound G c n (coefficientBound4 G c n) := by
+theorem simple_root_weight_bound_of_input (hs : weightedSpanLawsStatement) (G c n : ℕ) :
+    HasSimpleRootWeightBound G c n (coefficientBound4 G c n) := by
   intro p _ K _ _ η S _ _ x g θ u hG hg hGCoeff hu hθ hu'
   rcases subsingleton_or_nontrivial S with hS | hS
   · intro j _

@@ -14,7 +14,7 @@ open Polynomial
 variable {p : ℕ} [Fact p.Prime] {R S : Type*} [CommRing R] [CommRing S]
 
 omit [Fact p.Prime] in
-private theorem witt_carry_mem_subring {O : Subring R} {a b : R} (ha : a ∈ O) (hb : b ∈ O) : floorMismatchSet p a b ∈ O :=
+private theorem witt_carry_mem_subring {O : Subring R} {a b : R} (ha : a ∈ O) (hb : b ∈ O) : signedWittAddCorrection p a b ∈ O :=
   O.neg_mem (O.sum_mem fun _ _ => O.mul_mem (O.mul_mem (O.pow_mem ha _) (O.pow_mem hb _)) (natCast_mem O _))
 
 variable (p) in
@@ -54,7 +54,7 @@ theorem mem_coeffSubring_iff {O : Subring R} {u : WittTwo p R} :
     u ∈ coeffSubring p O ↔ firstCoeff u ∈ O ∧ secondCoeff u ∈ O := Iff.rfl
 
 omit [Fact p.Prime] in
-theorem witt_add_correction_mem {O : Subring R} {a b : R} (ha : a ∈ O) (hb : b ∈ O) : floorMismatchSet p a b ∈ O :=
+theorem witt_add_correction_mem {O : Subring R} {a b : R} (ha : a ∈ O) (hb : b ∈ O) : signedWittAddCorrection p a b ∈ O :=
   witt_carry_mem_subring ha hb
 
 theorem teichmuller_mem_coeffSubring {O : Subring R} {a : R} (ha : a ∈ O) : teichmuller2 a ∈ coeffSubring p O := by

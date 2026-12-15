@@ -90,7 +90,8 @@ def StabilizerIndependence : Prop :=
 def StabilizerIndependenceStep : Prop := IndependentFamilyCriterion → StabilizerLineFamilies → LineSumLowerBound → StabilizerIndependence
 
 def PencilIndependence : Prop :=
-  ∀ (p : ℕ) [Fact p.Prime] (Λ : PeriodPair) (J : Matrix (Fin 2) (Fin 2) (ZMod p)), 10 ^ 8 ≤ p → IsReducedPeriodPair Λ → IsAnisotropicTraceless J →
+  ∀ (p : ℕ) [Fact p.Prime] (Λ : PeriodPair) (J : Matrix (Fin 2) (Fin 2) (ZMod p)), 10 ^ 8 ≤ p → IsReducedPeriodPair Λ →
+      IsAnisotropicTraceless J →
     HasLargeIndependentFamily p Λ (matrixPencil J)
 
 def PencilIndependenceStep : Prop := IndependentFamilyCriterion → PencilSingletonFamilies → BasisSingletonLowerBound → PencilIndependence

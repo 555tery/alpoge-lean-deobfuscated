@@ -58,7 +58,8 @@ namespace BoundedKernelInclusion
 
 variable {ν : RingSize2 R} {π : R →+* A} {φ : R →+* B}
 
-theorem mono {s s' : ℕ} (h : BoundedKernelInclusion ν s π φ) (hs : s' ≤ s) : BoundedKernelInclusion ν s' π φ := fun r hr => h r (hr.trans hs)
+theorem mono {s s' : ℕ} (h : BoundedKernelInclusion ν s π φ) (hs : s' ≤ s) : BoundedKernelInclusion ν s' π φ :=
+    fun r hr => h r (hr.trans hs)
 
 variable {G : ℕ → ℕ} (hG : Good G) {i j b n : ℕ}
 include hG
@@ -71,7 +72,8 @@ theorem eq (h : BoundedKernelInclusion ν (G^[i + 1] b) π φ) {x y : R} (hx : �
   have hxy' := h (x - y) (ν.scheme_sub_le_sum_pair hG hx hy) (by rw [map_sub, hxy, sub_self])
   rwa [map_sub, sub_eq_zero] at hxy'
 
-theorem doubleCoverPoly (h : BoundedKernelInclusion ν (G^[i + 1] b) π φ) : BoundedKernelInclusion ν.doubleCoverPoly (G^[i] b) (mapRingHom π) (mapRingHom φ) := by
+theorem doubleCoverPoly (h : BoundedKernelInclusion ν (G^[i + 1] b) π φ) : BoundedKernelInclusion ν.doubleCoverPoly
+    (G^[i] b) (mapRingHom π) (mapRingHom φ) := by
   intro p hp hφ
   ext k
   rw [coe_mapRingHom, coeff_map, coeff_zero]
@@ -79,7 +81,8 @@ theorem doubleCoverPoly (h : BoundedKernelInclusion ν (G^[i + 1] b) π φ) : Bo
   have hk := congrArg (fun r : B[X] => r.coeff k) hφ
   simpa [coeff_map] using hk
 
-theorem map_eq_of_bounded_poly_map_eq (h : BoundedKernelInclusion ν (G^[i + 2] b) π φ) {p q : R[X]} (hp : ν.doubleCoverPoly.size p ≤ G^[i] b)
+theorem map_eq_of_bounded_poly_map_eq (h : BoundedKernelInclusion ν (G^[i + 2] b) π φ) {p q : R[X]} (hp :
+    ν.doubleCoverPoly.size p ≤ G^[i] b)
     (hq : ν.doubleCoverPoly.size q ≤ G^[i] b) (hpq : p.map φ = q.map φ) : p.map π = q.map π := by
   have hk := (h.doubleCoverPoly hG (i := i + 1)).eq hG hp hq (by simpa using hpq)
   simpa using hk
@@ -104,10 +107,12 @@ theorem coeffProduct_eq_one_map (h : BoundedKernelInclusion ν (G^[i + 3] b) π 
     MulCoeffOne n (l.map π) (q.map π) := by
   unfold MulCoeffOne at hn ⊢
   rw [← Polynomial.map_mul, coeff_map] at hn ⊢
-  have hk := h.eq hG (i := i + 2) (ν.size_coeff_le_iterate hG (ν.doubleCoverPoly.val_prod_le_add hG hl hq) n) (ν.one_le_bound3 hG) (by rw [hn, map_one])
+  have hk := h.eq hG (i := i + 2) (ν.size_coeff_le_iterate hG (ν.doubleCoverPoly.val_prod_le_add hG hl hq) n)
+      (ν.one_le_bound3 hG) (by rw [hn, map_one])
   rw [hk, map_one]
 
-theorem dvd_map_of_monic (h : BoundedKernelInclusion ν (G^[i + 9] b) π φ) {P E : R[X]} (hm : P.Monic) (hP : ν.doubleCoverPoly.size P ≤ G^[i] b)
+theorem dvd_map_of_monic (h : BoundedKernelInclusion ν (G^[i + 9] b) π φ) {P E : R[X]} (hm : P.Monic) (hP :
+    ν.doubleCoverPoly.size P ≤ G^[i] b)
     (hE : ν.doubleCoverPoly.size E ≤ G^[i] b) (hd : P.map φ ∣ E.map φ) : P.map π ∣ E.map π := by
   have hk := h.doubleCoverPoly hG (i := i + 8) (E %ₘ P) (ν.mod_by_monic_size_le hG hE hP) (by
     rw [coe_mapRingHom, map_modByMonic _ hm]
@@ -115,12 +120,14 @@ theorem dvd_map_of_monic (h : BoundedKernelInclusion ν (G^[i + 9] b) π φ) {P 
   rw [coe_mapRingHom, map_modByMonic _ hm] at hk
   exact (modByMonic_eq_zero_iff_dvd (hm.map _)).1 hk
 
-theorem dvd_map_of_monicOfDegree (h : BoundedKernelInclusion ν (G^[i + 14] b) π φ) {P E : R[X]} (hm : MonicOfDegree n (P.map φ)) (hn : n ≤ G^[i] b)
+theorem dvd_map_of_monicOfDegree (h : BoundedKernelInclusion ν (G^[i + 14] b) π φ) {P E : R[X]} (hm :
+    MonicOfDegree n (P.map φ)) (hn : n ≤ G^[i] b)
     (hP : ν.doubleCoverPoly.size P ≤ G^[i] b) (hE : ν.doubleCoverPoly.size E ≤ G^[i] b) (hd : P.map φ ∣ E.map φ) :
     P.map π ∣ E.map π := by
   have hπ : MonicOfDegree n (P.map π) := (h.dropUnit hG (i := i + 2) (by omega)).monicOfDegree_map hG hP hm
   have hP' : ν.doubleCoverPoly.size (monicTruncation n P) ≤ G^[i + 2] b := by
-    refine ν.polySize_le_of_degree_coeff_bound hG (i := i + 1) ((monicOfDegree_monicTruncation n P).2.trans (hG.up hn (by omega))) fun k => ?_
+    refine ν.polySize_le_of_degree_coeff_bound hG (i := i + 1) ((monicOfDegree_monicTruncation n P).2.trans
+        (hG.up hn (by omega))) fun k => ?_
     rw [coeff_monicTruncation]
     rcases lt_trichotomy k n with hk | rfl | hk
     · simpa [hk, hk.ne] using ν.size_coeff_le_iterate hG hP k
@@ -130,12 +137,14 @@ theorem dvd_map_of_monicOfDegree (h : BoundedKernelInclusion ν (G^[i + 14] b) �
     (hG.up hE (by omega)) (by rwa [map_monicTruncation_eq φ hm])
   rwa [map_monicTruncation_eq π hπ] at hd'
 
-theorem bivariate_dvd_map_of_monic (h : BoundedKernelInclusion ν (G^[i + 10] b) π φ) {P E : R[X][Y]} (hm : P.Monic) (hP : ν.importedPlaneHeightTheorem.size P ≤ G^[i] b)
+theorem bivariate_dvd_map_of_monic (h : BoundedKernelInclusion ν (G^[i + 10] b) π φ) {P E : R[X][Y]} (hm :
+    P.Monic) (hP : ν.importedPlaneHeightTheorem.size P ≤ G^[i] b)
     (hE : ν.importedPlaneHeightTheorem.size E ≤ G^[i] b) (hd : P.map (mapRingHom φ) ∣ E.map (mapRingHom φ)) :
     P.map (mapRingHom π) ∣ E.map (mapRingHom π) := by
   exact (h.doubleCoverPoly hG (i := i + 9)).dvd_map_of_monic hG hm hP hE hd
 
-theorem coefficient_pairing (h : BoundedKernelInclusion ν (G^[i + 6] b) π φ) {α : Type} [DecidableEq α] {d : ℕ} {L : α → BivariateCoeffIndex d → R}
+theorem coefficient_pairing (h : BoundedKernelInclusion ν (G^[i + 6] b) π φ) {α : Type} [DecidableEq α] {d : ℕ} {L : α →
+    BivariateCoeffIndex d → R}
     {v : α → R[X][Y]} (hd : d ≤ G^[i] b) (hL : ∀ a t, ν.size (L a t) ≤ G^[i] b)
     (hWitness : ∀ a, ν.importedPlaneHeightTheorem.size (v a) ≤ G^[i] b)
     (hφ : IsCoefficientDual (fun a t => φ (L a t)) fun a => (v a).map (mapRingHom φ)) :
@@ -164,7 +173,8 @@ theorem aeval_eq_zero_of_mem_span2 : ∀ q ∈ Ideal.span (boundedRelations t s)
     Ideal.span_le.2 fun r hr => RingHom.mem_ker.2 hr.2
   exact RingHom.mem_ker.1 (hle hq)
 
-theorem isStageIndex_quotient : BoundedKernelInclusion (mvPolynomialSizeStructure ι) s (Ideal.Quotient.mk (Ideal.span (boundedRelations t s)))
+theorem isStageIndex_quotient : BoundedKernelInclusion (mvPolynomialSizeStructure ι) s (Ideal.Quotient.mk
+    (Ideal.span (boundedRelations t s)))
     (MvPolynomial.aeval t : MvPolynomial ι ℤ →ₐ[ℤ] B).toRingHom := by
   intro r hr hφ
   exact Ideal.Quotient.eq_zero_iff_mem.2 (Ideal.subset_span ⟨size_le_iff_bounded.1 hr, hφ⟩)

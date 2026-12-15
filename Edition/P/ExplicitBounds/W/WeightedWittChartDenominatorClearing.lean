@@ -174,9 +174,11 @@ private theorem cleared_coeff_weight_bound {p : ℕ} {K : Type} [Field K] {ι : 
       Fintype.card_fin, smul_eq_mul]
     ring
   refine WeightedDegeneration.sum2 fun a ha => ?_
-  refine weighted_degree_mono (weighted_degree_mul (weighted_degree_C _ _) (weighted_degree_prod (f := fun i => 2 * p ^ m * (c i).natAbs + p ^ m)
+  refine weighted_degree_mono (weighted_degree_mul (weighted_degree_C _ _) (weighted_degree_prod (f := fun i =>
+      2 * p ^ m * (c i).natAbs + p ^ m)
     fun i _ => ?_)) (by rw [zero_add, hsum])
-  refine weighted_degree_mono (weighted_degree_mul (weighted_degree_pow (weighted_degree_X _ _) _) (weighted_degree_pow (weighted_degree_X _ _) _)) ?_
+  refine weighted_degree_mono (weighted_degree_mul (weighted_degree_pow (weighted_degree_X _ _) _)
+      (weighted_degree_pow (weighted_degree_X _ _) _)) ?_
   simp only [coordWeightNat, zeroChartCoord, pow_zero, mul_one]
   exact Nat.add_le_add (cleared_exponent_le _ (hsupp a ha i)) (hsupp a ha i)
 
@@ -207,10 +209,12 @@ private theorem ev_cleared_log_polynomial {p : ℕ} [Fact p.Prime] {K : Type} [F
 private theorem cleared_log_weight_bound {p : ℕ} {K : Type} [Field K] {ι : Type} {n m : ℕ} (N₀ κ : ℕ)
     (e : ι ≃ Fin n) (c : Fin n → ℤ) (poly6 : MvPolynomial (Construction6.WittVarIndex n m) (MvPolynomial
         (Fin n) K))
-    (hCoeffMem20 : ∀ b, poly6.coeff b ∈ boundedExponentSubmodule p K n m) (hW : WeightedDegeneration (Construction6.wittVarWeight p) κ poly6) :
+    (hCoeffMem20 : ∀ b, poly6.coeff b ∈ boundedExponentSubmodule p K n m) (hW : WeightedDegeneration
+        (Construction6.wittVarWeight p) κ poly6) :
     WeightedDegeneration (coordWeightNat p) (N₀ + (2 * (p ^ m * ∑ i, (c i).natAbs) + n * p ^ m + κ))
       (clearedLogPolynomial K m (p ^ m) N₀ e c poly6) := by
-  refine weighted_degree_mul (weighted_degree_mono (weighted_degree_pow (weighted_degree_X _ _) N₀) (by simp [coordWeightNat, zeroChartCoord])) ?_
+  refine weighted_degree_mul (weighted_degree_mono (weighted_degree_pow (weighted_degree_X _ _) N₀)
+      (by simp [coordWeightNat, zeroChartCoord])) ?_
   refine WeightedDegeneration.sum2 fun b hb => weighted_degree_mul (cleared_coeff_weight_bound m e c _ (hCoeffMem20 b)) ?_
   refine weighted_degree_mono (weighted_degree_prod fun v _ => weighted_degree_pow (weighted_degree_X _ _) (b v)) ?_
   refine le_of_eq_of_le ?_ (hW b hb)

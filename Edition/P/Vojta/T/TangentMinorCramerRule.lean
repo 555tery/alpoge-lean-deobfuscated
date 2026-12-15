@@ -13,7 +13,7 @@ public import P.Arithmetic.S.SmallPolynomialClosure
 noncomputable section
 namespace ArithmeticCore.V.Vojta
 open MvPolynomial
-open ArithmeticCore.UniformSelection.HeightDescent (Small2 coeffNatAbsSum5 coeff_l1_norm_sum_le coeff_l1_norm_prod_le coeff_l1_norm_monomial coeff_l1_norm_one
+open ArithmeticCore.UniformSelection.PolyNorms (Small2 coeffNatAbsSum5 coeff_l1_norm_sum_le coeff_l1_norm_prod_le coeff_l1_norm_monomial coeff_l1_norm_one
   small_poly_closure)
 
 private theorem small_mono15 {τ : Type} {a b : ℕ} {P : MvPolynomial τ ℤ} (hP : Small2 2 a P)

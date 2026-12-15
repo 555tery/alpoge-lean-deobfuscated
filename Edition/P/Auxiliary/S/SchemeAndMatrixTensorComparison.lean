@@ -29,21 +29,24 @@ def schemeExpression : WeightedTensor where
   w0 := -(L * logBalancedWordCount I j)
 
 def matrixExpression (E : κ → Finset ℝ) : WeightedTensor :=
-  matrixPair L (fun _ : ρ => Compatibility.basis2 (CMFieldProperties2 I j)) (fun i => (breakpointConfig I j (s.x i) (E i)).up (s.β i)) (s.v.map (↑))
+  matrixPair L (fun _ : ρ => Compatibility.basis2 (CMFieldProperties2 I j)) (fun i =>
+      (breakpointConfig I j (s.x i) (E i)).up (s.β i)) (s.v.map (↑))
 
 private theorem scheme_has_point_expansion : HasPointExpansion2 (schemeExpression s I E j L) (fun p : ρ × κ × CMFieldProperties2 I j =>
     schemeAssignment s I E j p.1 p.2.1 p.2.2) fun p => (s.v p.1 p.2.1 : ℚ) := fun z => by
   simp only [schemeExpression, schemeTensor, Fintype.sum_prod_type, ite_eq_rat_indicator_mul]
 
 private theorem scheme_point_weight (r i ω) :
-    (schemeExpression s I E j L).UpperStack (schemeAssignment s I E j r i ω) = s.β i - scaledPathLogCount (s.x i) I j - L * logBalancedWordCount I j := by
+    (schemeExpression s I E j L).UpperStack (schemeAssignment s I E j r i ω) = s.β i - scaledPathLogCount (s.x i) I j -
+        L * logBalancedWordCount I j := by
   refine congrArg (· + -(L * logBalancedWordCount I j)) (Fintype.sum_eq_single (α := SchemeVertex E) (.inl false) ?_)
   rintro ((_ | _) | e) h
   exacts [absurd rfl h, rfl, rfl]
 
 private def matrixPoint (p : ρ × κ × CMFieldProperties2 I j) : ∀ v, (matrixExpression s I j L fun _ => E).X v :=
   Sum.rec (Compatibility.copyIndex (fun _ : ρ => Compatibility.basis2 (CMFieldProperties2 I j)) p.1 fun _ => p.2.2)
-    (Compatibility.copyIndex (fun i => (breakpointConfig I j (s.x i) E).up (s.β i)) p.2.1 (Option.rec p.2.2 fun e => p.2.2.component2 (s.x p.2.1 e)))
+    (Compatibility.copyIndex (fun i => (breakpointConfig I j (s.x i) E).up (s.β i)) p.2.1 (Option.rec p.2.2 fun e =>
+        p.2.2.component2 (s.x p.2.1 e)))
 
 variable {s I E j L} in
 private theorem matrix_point_row (r i ω) : matrixPoint s I E j L (r, i, ω) (.inl (some ⟨r, ()⟩)) = some ω :=
@@ -63,7 +66,8 @@ private theorem matrix_point_other_column (r ω) {i c} (h : c ≠ i) (l) :
     matrixPoint s I E j L (r, i, ω) (.inr (some ⟨c, l⟩)) = none :=
   Compatibility.copy_index_ne (a := fun i => (breakpointConfig I j (s.x i) E).up (s.β i)) _ h l
 
-private theorem entry_eq_point_indicator {A : Type} {e : Compatibility A} {ψ} (h : Transfer2.IsDeterministic e ψ) (ω x) : e.T ω x = ratIndicator (x = ψ ω) := by
+private theorem entry_eq_point_indicator {A : Type} {e : Compatibility A} {ψ} (h : Transfer2.IsDeterministic e ψ)
+    (ω x) : e.T ω x = ratIndicator (x = ψ ω) := by
   by_cases hx : x = ψ ω
   · rw [rat_indicator_of_true hx, hx, h.one]
   · rw [rat_indicator_of_false hx, h.zero ω x hx]
@@ -104,9 +108,11 @@ private theorem matrix_le_scheme : (matrixExpression s I j L fun _ => E).Reaches
       exact (matrix_point_column_level ..).trans ((congrArg some he.2).trans (matrix_point_column_level ..).symm)
     · exact (matrix_point_other_column _ _ hc _).trans (matrix_point_other_column _ _ hc _).symm
 
-private theorem scheme_le_extended_matrix : (schemeExpression s I E j L).Reaches ((matrixExpression s I j L fun _ => E).diagonalColorTensor (M := κ) (.inr none) id
+private theorem scheme_le_extended_matrix : (schemeExpression s I E j L).Reaches ((matrixExpression s I j L fun _ =>
+    E).diagonalColorTensor (M := κ) (.inr none) id
     fun e : E => !₂[e * dyadicScale j, 0]) := by
-  refine (scheme_has_point_expansion s I E j L).commutant_bound_of_pow_sub ((matrix_has_point_expansion s I E j L).diagonalColorTensor _ _ _) ?_ fun p =>
+  refine (scheme_has_point_expansion s I E j L).commutant_bound_of_pow_sub ((matrix_has_point_expansion s I E
+      j L).diagonalColorTensor _ _ _) ?_ fun p =>
     ((scheme_point_weight ..).trans ((WeightedTensor.upper_stack_attach_copies ..).trans (matrix_point_weight ..)).symm).le
   rintro ((_ | _) | e) ⟨r, i, ω⟩ ⟨r', i', ω'⟩ h
   · obtain rfl : i = i' := h (.inl (.inr none)) rfl
@@ -126,20 +132,25 @@ include hL
 
 theorem matrix_ex_le_scheme_ex (hE : ∀ i, IsBreakpointSet (s.x i) E) :
     (matrixExpression s I j L fun i => minimalBreakpoints (s.x i)).ex F L ≤ (schemeExpression s I E j L).ex F L :=
-  ((matrix_pair_mono (fun _ => Compatibility.Reaches.refl2 _) (fun i => (breakpointConfig_mono (breakpoints_subset (hE i))).up le_rfl) _).trans
+  ((matrix_pair_mono (fun _ => Compatibility.Reaches.refl2 _) (fun i => (breakpointConfig_mono (breakpoints_subset
+      (hE i))).up le_rfl) _).trans
     (matrix_le_scheme s I E j L)).ex_le F hL
 
-theorem scheme_ex_le_matrix_ex_mul_exp (hx : ∀ i, (s.x i).IsAdapted2) (hE : ∀ e ∈ E, 0 < e) {R : ℝ} (h0 : 0 ≤ R) (hR : ∀ e ∈ E, e * dyadicScale j ≤ R) :
+theorem scheme_ex_le_matrix_ex_mul_exp (hx : ∀ i, (s.x i).IsAdapted2) (hE : ∀ e ∈ E, 0 < e) {R : ℝ} (h0 :
+    0 ≤ R) (hR : ∀ e ∈ E, e * dyadicScale j ≤ R) :
     (schemeExpression s I E j L).ex F L ≤ (matrixExpression s I j L fun i => minimalBreakpoints (s.x i)).ex F L *
       Real.exp (R * (7 * (Real.log (Fintype.card κ) + Real.log (Fintype.card ρ)) +
         Real.pi * Real.log (Fintype.card κ)) / L) := by
   choose e hLeftCompat hRightCompat using fun i => exists_bounded_refinement (I := I) (hx i) (breakpoints_valid_of_adapted (hx i)) hE hR
-  have h₁ := WeightedTensor.ex_attach_copies_le F (M := κ) (matrixExpression s I j L fun _ => E) (.inr none) id (fun e : E => !₂[e * dyadicScale j, 0])
+  have h₁ := WeightedTensor.ex_attach_copies_le F (M := κ) (matrixExpression s I j L fun _ =>
+      E) (.inr none) id (fun e : E => !₂[e * dyadicScale j, 0])
     h0 (fun e => (dist_zero_right _).trans_le ((Transfer2.norm_vec_two_eq_abs _).trans_le
       ((abs_of_pos (mul_pos (hE e e.2) (Transfer2.variance_pos j))).trans_le (hR e e.2)))) hL
-  have h₂ := ex_le_of_bounded F (s := L) hL h0 (fun _ : ρ => (Compatibility.Reaches.refl2 (Compatibility.basis2 (CMFieldProperties2 I j))).toBoundedAttach R)
+  have h₂ := ex_le_of_bounded F (s := L) hL h0 (fun _ : ρ => (Compatibility.Reaches.refl2 (Compatibility.basis2
+      (CMFieldProperties2 I j))).toBoundedAttach R)
     (fun i => (hLeftCompat i).up (s.β i)) (s.v.map (↑))
-  have h₃ := ex_le_of_refines F (s := L) hL (fun _ : ρ => (Compatibility.Reaches.refl2 (Compatibility.basis2 (CMFieldProperties2 I j))).toAttachRefinement)
+  have h₃ := ex_le_of_refines F (s := L) hL (fun _ : ρ => (Compatibility.Reaches.refl2 (Compatibility.basis2
+      (CMFieldProperties2 I j))).toAttachRefinement)
     (fun i => (hRightCompat i).up (s.β i)) (s.v.map (↑))
   refine ((scheme_le_extended_matrix s I E j L).ex_le F hL).trans (h₁.trans ((mul_le_mul_of_nonneg_right
     (h₂.trans (mul_le_mul_of_nonneg_right h₃ (Real.exp_pos _).le)) (Real.exp_pos _).le).trans_eq ?_))
@@ -157,7 +168,9 @@ theorem matrix_ex_eq_unit_scale (hF : F.PositivelyHomogeneous) (hx : ∀ i, (s.x
   have hUpZero (e : Compatibility (CMFieldProperties2 I j)) : e.up (-0) = e := by simp [Compatibility.up]
   rw [hUpZero]
   exact WeightedTensor.ex_eq_of_mutual_reachability F 1
-    (matrix_pair_mono (fun _ => (Compatibility.identity_scale_eqv_identity _).1.trans top_path_approximation_trivial.2) (fun i => (approx_scaled_path_eqv (hx i) ht.le).2.up le_rfl) _)
-    (matrix_pair_mono (fun _ => top_path_approximation_trivial.1.trans (Compatibility.identity_scale_eqv_identity _).2) (fun i => (approx_scaled_path_eqv (hx i) ht.le).1.up le_rfl) _)
+    (matrix_pair_mono (fun _ => (Compatibility.identity_scale_eqv_identity _).1.trans top_path_approximation_trivial.2)
+        (fun i => (approx_scaled_path_eqv (hx i) ht.le).2.up le_rfl) _)
+    (matrix_pair_mono (fun _ => top_path_approximation_trivial.1.trans (Compatibility.identity_scale_eqv_identity _).2)
+        (fun i => (approx_scaled_path_eqv (hx i) ht.le).1.up le_rfl) _)
 
 end AuxiliaryTheory.PlanarValuation.SchemeMatrixComparison

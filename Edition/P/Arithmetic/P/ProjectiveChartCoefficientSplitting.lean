@@ -12,7 +12,8 @@ public import P.Arithmetic.B.BoundedPolynomialGridAvoidance
 
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.ProjectiveChartBounds
-open Polynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.ReciprocalDifferenceHeights.ExplicitInequalities2.BoundedPolynomialGridAvoidance UniversalRootVanishing
+open Polynomial ArithmeticCore.V ArithmeticCore.V.Vojta
+    ArithmeticCore.ReciprocalDifferenceHeights.ExplicitInequalities2.BoundedPolynomialGridAvoidance UniversalRootVanishing
 
 variable {π S : Type} [Field S] {s : ℕ}
 

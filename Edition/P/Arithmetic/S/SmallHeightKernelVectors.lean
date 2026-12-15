@@ -53,7 +53,8 @@ private theorem mulVec_component_eval {m n : Type*} [Fintype n] (M : Matrix m n 
     ((M.mulVec v) i).1 o = (M.map (heightControlledRing.value2 o)).mulVec (fun j => (v j).1 o) i :=
   RingHom.map_mulVec (heightControlledRing.value2 o) M v i
 
-theorem heightControlledRing.exists_small_kernel_vector_avoiding {m n : Type*} [Fintype m] [Fintype n] (M : Matrix m n (heightControlledRing F H))
+theorem heightControlledRing.exists_small_kernel_vector_avoiding {m n : Type*} [Fintype m] [Fintype n] (M :
+    Matrix m n (heightControlledRing F H))
     (k : Ω → Type) [∀ o, Field (k o)] [∀ o, Algebra (F o) (k o)] (c : ℕ) (γ : Ω → Type) [∀ o, Finite (γ o)]
     (hγ : ∀ o, Nat.card (γ o) ≤ c) (l : ∀ o, γ o → Module.Dual (k o) (n → k o))
     (hl : ∀ o i, ∃ x : n → k o,
@@ -154,7 +155,8 @@ private structure KernelAvoidanceProblem (m n : Type) [Fintype n] (c : ℕ) : Ty
   l : γ → Module.Dual k (n → k)
   hl : ∀ i, ∃ x : n → k, (M.map (algebraMap F k)).mulVec x = 0 ∧ l i x ≠ 0
 
-attribute [local instance] KernelAvoidanceProblem.kerFixedField KernelAvoidanceProblem.binaryEquiv KernelAvoidanceProblem.fieldInst2 KernelAvoidanceProblem.alg
+attribute [local instance] KernelAvoidanceProblem.kerFixedField KernelAvoidanceProblem.binaryEquiv
+    KernelAvoidanceProblem.fieldInst2 KernelAvoidanceProblem.alg
   KernelAvoidanceProblem.fin
 
 theorem exists_small_kernel_vector_avoiding (m n : Type) [Fintype m] [Fintype n] (c : ℕ) : ∃ C : ℝ, 0 ≤ C ∧

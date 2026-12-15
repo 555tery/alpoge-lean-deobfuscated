@@ -9,7 +9,7 @@ import P.Arithmetic.I.InjectiveWittCoordinateReindexing
 
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V ArithmeticCore.UniformSelection.WittPolynomialInputs
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V ArithmeticCore.UniformSelection.SplitGadget
 open ArithmeticCore.V.QuotientClosure (specialize QuotientRepresentation GridBoundary HasTranscendenceBound)
 open ArithmeticCore.V.Vojta (Bounded2)
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
@@ -37,7 +37,7 @@ private def boundaryCorrection (p : ℕ) [Fact p.Prime] (n : ℕ) (j : μ) (c : 
     JetCoeffIndex (PrimeFieldClosure p) n ((Option ι ⊕ μ × (φ × Fin 4 ⊕ Fin 2)) ⊕ μ × HasTranscendenceBound ζ φ) :=
   ∑ f, coordVar p (PrimeFieldClosure p) n (.inl (.inr (j, .inl (f, c)))) * pull p (PrimeFieldClosure p) n (clearingVariableEmbedding j f b) (R' f)
 
-theorem exists_weighted_cleared_jet_pair (hRegularBound : WittConstruction.HomogeneousClearing) (p : ℕ) [Fact p.Prime] (n k : ℕ) (hn : 0 < n) (j : μ)
+theorem exists_weighted_cleared_jet_pair (hClearing : WittConstruction.HomogeneousClearing) (p : ℕ) [Fact p.Prime] (n k : ℕ) (hn : 0 < n) (j : μ)
     (R : φ → JetCoeffIndex (PrimeFieldClosure p) n ζ) (hR : ∀ f, R f ∈ weightAtMost p _ _ 1 k) (τ : (Option ι ⊕ μ × (φ × Fin 4 ⊕ Fin 2)) ⊕ μ × HasTranscendenceBound ζ φ → ℝ) (s s' : ℝ)
     (hτ : 0 ≤ s ∧ ∀ f, τ (.inl (.inr (j, .inl (f, 1)))) ≤ s ∧ τ (.inl (.inr (j, .inl (f, 2)))) ≤ s' ∧
       ∀ i, τ (.inr (j, some (f, true, i))) ≤ s) :
@@ -53,7 +53,7 @@ theorem exists_weighted_cleared_jet_pair (hRegularBound : WittConstruction.Homog
           frobeniusFirstCoeff p n (x (.inr (j, none))) * ∑ f, frobeniusFirstCoeff p n (x (.inl (.inr (j, .inl (f, 2))))) *
             frobeniusFirstCoeff p n (x (.inl (.inr (j, .inl (f, 1))))) ^ (n * k) * ev (PrimeFieldClosure p) _ (Z f) (R f) := by
   have hpf : HasInjectivePullbackProperties p (PrimeFieldClosure p) n := ArithmeticCore.UniformSelection.IsSplitGadget.split_gadget_property_all_levels p (PrimeFieldClosure p) n
-  choose R' hR' using fun f => hRegularBound p (PrimeFieldClosure p) ζ n k (R f) hn (hR f)
+  choose R' hR' using fun f => hClearing p (PrimeFieldClosure p) ζ n k (R f) hn (hR f)
   have hnk : (0 : ℝ) ≤ ((n * k : ℕ) : ℝ) := Nat.cast_nonneg _
   have hPullWeight : ∀ f b, pull p (PrimeFieldClosure p) n (clearingVariableEmbedding (ι := ι) j f b) (R' f) ∈ weightAtMost p _ _ 1 ((n * k : ℕ) : ℝ) :=
     fun f b => (hpf _ (clearing_variable_embedding_injective j f b)).1 1 _ _ (by

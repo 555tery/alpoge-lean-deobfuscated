@@ -23,7 +23,8 @@ theorem logHeight_pow_mul_pow {m n : ℤ} (hm : m ≠ 0) (hn : n ≠ 0) (a e : �
     integerLogHeight (m ^ a * n ^ e) = a * integerLogHeight m + e * integerLogHeight n := by
   have hm' : |(m : ℝ)| ≠ 0 := abs_ne_zero.mpr (by exact_mod_cast hm)
   have hn' : |(n : ℝ)| ≠ 0 := abs_ne_zero.mpr (by exact_mod_cast hn)
-  rw [integer_log_height_eq_log_abs_of_ne_zero6 (mul_ne_zero (pow_ne_zero _ hm) (pow_ne_zero _ hn)), integer_log_height_eq_log_abs_of_ne_zero6 hm,
+  rw [integer_log_height_eq_log_abs_of_ne_zero6 (mul_ne_zero (pow_ne_zero _ hm) (pow_ne_zero _ hn)),
+      integer_log_height_eq_log_abs_of_ne_zero6 hm,
     integer_log_height_eq_log_abs_of_ne_zero6 hn]
   push_cast
   rw [abs_mul, abs_pow, abs_pow, Real.log_mul (pow_ne_zero _ hm') (pow_ne_zero _ hn'),
@@ -104,7 +105,8 @@ theorem constants_le_iterate99 {G : ℕ → ℕ} (hG : Good G) {g d t a e k equa
   have hN' : N ≤ G^[19] g := hN.trans (add (up hSmall (by norm_num)) hMulLe41)
   exact (mul (app hN') (up hBsAux (by norm_num))).trans (hmono _ _ _ _ (by norm_num) le_rfl)
 
-theorem combined_height_estimate2 {a d t g e exists_parity_vector : ℕ} {J γ GoodParams HasPlacementSize : ℝ} (ha : a = g * (d * t * g + 1))
+theorem combined_height_estimate2 {a d t g e exists_parity_vector : ℕ} {J γ GoodParams HasPlacementSize : ℝ} (ha : a =
+    g * (d * t * g + 1))
     (hg : 0 < g) (hInW : 1 ≤ exists_parity_vector) (hIndexJ : 0 < J) (hx : (d * γ + 1 / g) * J ≤ GoodParams) :
     (d * (a * γ + t * g + e * (HasPlacementSize / J)) + 1 / exists_parity_vector) * J ≤ a * GoodParams + e * (d * HasPlacementSize) := by
   have hg' : (0 : ℝ) < g := by exact_mod_cast hg
@@ -121,7 +123,8 @@ theorem combined_height_estimate2 {a d t g e exists_parity_vector : ℕ} {J γ G
   have hax := mul_le_mul_of_nonneg_left hx (Nat.cast_nonneg (α := ℝ) a)
   nlinarith
 
-theorem rho_pos_and_scaled_bounds {MainReduction3 bs G' ρ J onePlusLogAbsDiscriminant : ℝ} (hρ : 1 ≤ MainReduction3 * ρ) (hGN : 1 ≤ MainReduction3) (hbs : 1 ≤ bs)
+theorem rho_pos_and_scaled_bounds {MainReduction3 bs G' ρ J onePlusLogAbsDiscriminant : ℝ} (hρ :
+    1 ≤ MainReduction3 * ρ) (hGN : 1 ≤ MainReduction3) (hbs : 1 ≤ bs)
     (h : MainReduction3 * bs ≤ G') (hLD : 1 ≤ onePlusLogAbsDiscriminant) (hIndexJ : G' * onePlusLogAbsDiscriminant ≤ J) :
     0 < ρ ∧ 1 ≤ J ∧ onePlusLogAbsDiscriminant ≤ ρ * J ∧ bs ≤ ρ * J := by
   have hRhoPos : 0 < ρ := by

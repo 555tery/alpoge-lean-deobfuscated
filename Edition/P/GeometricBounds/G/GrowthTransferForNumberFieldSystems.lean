@@ -43,7 +43,8 @@ private theorem size_mono32 {Q : System} {g g' : ℕ} (h : Q.Size2 g) (hg : g �
   ⟨h.1.trans hg, fun i => ⟨bounded_mono209 (h.2 i).1 hg, fun S => ⟨bounded_mono209 ((h.2 i).2 S).1 hg,
     bounded_mono209 ((h.2 i).2 S).2 hg⟩⟩⟩
 
-private theorem hasPointExpansion_mono2 {n g g' : ℕ} {K : Type} [Field K] [CharZero K] {z : Fin n → K} (h : HasBoundedFieldGenerators g z) (hg : g ≤ g') :
+private theorem hasPointExpansion_mono2 {n g g' : ℕ} {K : Type} [Field K] [CharZero K] {z : Fin n →
+    K} (h : HasBoundedFieldGenerators g z) (hg : g ≤ g') :
     HasBoundedFieldGenerators g' z := by
   obtain ⟨hi, hn, s, hs, w, hw, hgen⟩ := h
   exact ⟨hi, hn.trans hg, s, hs.trans hg, w, fun l => algOfSize_mono52 (hw l) hg, hgen⟩
@@ -52,10 +53,12 @@ private theorem gradedFamily_mono6 {n r s s' : ℕ} {X : DifferentialField n} {e
     X.StructuralData s' e :=
   ⟨h.1.trans hs, fun i => algOfSize_mono52 (h.2 i) hs⟩
 
-private theorem locallyRealizable_mono9 {Q : System} {n s s' : ℕ} {X : DifferentialField n} {x : Fin Q.N → X.K} (h : Q.HasBoundedFrameAndFormRoots X s x)
+private theorem locallyRealizable_mono9 {Q : System} {n s s' : ℕ} {X : DifferentialField n} {x : Fin Q.N →
+    X.K} (h : Q.HasBoundedFrameAndFormRoots X s x)
     (hs : s ≤ s') : Q.HasBoundedFrameAndFormRoots X s' x := by
   obtain ⟨hQ, homogeneous_eq_span_variable_pow, ⟨hPoint4, hSplit7, hc, hp₀, hτ⟩, hz⟩ := h
-  refine ⟨size_mono32 hQ hs, hasPointExpansion_mono2 homogeneous_eq_span_variable_pow hs, ⟨hPoint4, hSplit7, hc.trans (by exact_mod_cast hs), hp₀, hτ⟩,
+  refine ⟨size_mono32 hQ hs, hasPointExpansion_mono2 homogeneous_eq_span_variable_pow hs, ⟨hPoint4, hSplit7,
+      hc.trans (by exact_mod_cast hs), hp₀, hτ⟩,
     fun z hz' => ⟨gradedFamily_mono6 (hz z hz').1 hs, fun p hp => ?_⟩⟩
   obtain ⟨a, ha, hPowBound8⟩ := (hz z hz').2 p hp
   exact ⟨a, algOfSize_mono52 ha hs, hPowBound8⟩
@@ -87,7 +90,8 @@ theorem system_bound_of_growth_transfer : UniformHeightFromModelDescent := by
     rw [← Module.finrank_mul_finrank ℚ F E]
     exact mul_le_growth_of_le2 hG (hdeg.trans (hgs.trans hs1)) hDegreeFormula2
   obtain ⟨a, b, ha, hb, hfin, hle⟩ := hMBound8 (G (G s)) n Q X F E z x' S hL hF (locallyRealizable_mono9 hRInput hSqrtLe4)
-    (over_mono hOver5 hSqrtLe4) hFinrankEBound hRepr2 hS hForms fun v hWitness hW => hGM Q F E x (z.val ∘ x') S hL hUpBounds hGood v hWitness hW
+    (over_mono hOver5 hSqrtLe4) hFinrankEBound hRepr2 hS hForms fun v hWitness hW => hGM Q F E x (z.val ∘
+        x') S hL hUpBounds hGood v hWitness hW
   obtain ⟨E₁, _, _, _, a₁, b₁, ha₁, hb₁, hFinSupp, hle₁⟩ := hSM Q F E x (z.val ∘ x') _ hL hUpBounds ⟨a, b, ha, hb, hfin, hle⟩
   refine ⟨E₁, inferInstance, inferInstance, inferInstance, a₁, b₁, ha₁, hb₁, hFinSupp, hle₁.trans ?_⟩
   have hprime : 0 ≤ primeSum2 S := (hP.1 F S S).1

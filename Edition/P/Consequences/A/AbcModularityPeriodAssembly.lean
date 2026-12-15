@@ -28,7 +28,8 @@ public import P.Consequences.F.FrickeModularityToPeriodBounds
 namespace ArithmeticResults
 
 theorem minimal_level_dvd_weighted_radical_mul (hIter5 : primeTraceReductionBounds) (hFrobInput : PrimePowerCosetPermutation)
-    (hPrime2 : PrimeDividesLevelOfRecurrence) (hPrimeAux13 : GammaOneEisensteinCharacterization) : MinimalLevelDividesWeightedRadicalMul :=
+    (hPrime2 : PrimeDividesLevelOfRecurrence) (hPrimeAux13 : GammaOneEisensteinCharacterization) :
+        MinimalLevelDividesWeightedRadicalMul :=
   have hGrowth9 := hecke_relation_lowers_level level_descent_of_gamma_zero_invariance gamma_zero_shear_generation hFrobInput
   have hRecInput := up_prime_square_exclusion_reduction level_descent_of_gamma_zero_invariance gamma_zero_shear_generation
   have hType := shear_projection_modularity_reduction residue_class_cusp_form_exists
@@ -40,9 +41,11 @@ theorem minimal_level_dvd_weighted_radical_mul (hIter5 : primeTraceReductionBoun
     (shear_eigenvalue_from_expansions (eisenstein_representation_reduction hPrimeAux13) scaled_eisenstein_shear_expansions)
 
 theorem abc_modularity_to_period_bounds (hIter5 : primeTraceReductionBounds) (hFrobInput : PrimePowerCosetPermutation)
-    (hPrime2 : PrimeDividesLevelOfRecurrence) (hPrimeAux13 : GammaOneEisensteinCharacterization) (hPairFamilyNondeg : CompatiblePeriodPairExists)
+    (hPrime2 : PrimeDividesLevelOfRecurrence) (hPrimeAux13 : GammaOneEisensteinCharacterization) (hPairFamilyNondeg :
+        CompatiblePeriodPairExists)
     (hIntegralScale : WeierstrassLFunction) (hFormulaAux : weightedRadicalDividesLevel) (hPeriod6 : RealPeriodLowerBound)
-    (hMainReduction2 : modularDegreeBoundOfAbc) (hGenHeight : AbcImpliesEllipticLSeriesBounds) : AbcModularityToPeriodBounds := fun hPrelim4 hMod =>
+    (hMainReduction2 : modularDegreeBoundOfAbc) (hGenHeight : AbcImpliesEllipticLSeriesBounds) :
+        AbcModularityToPeriodBounds := fun hPrelim4 hMod =>
   modularity_to_period_bounds hPairFamilyNondeg hIntegralScale minimal_level_of_fricke_eigenform hFormulaAux
     (minimal_level_dvd_weighted_radical_mul hIter5 hFrobInput hPrime2 hPrimeAux13) hPeriod6 (hGenHeight hPrelim4).2.2.2
     (hMainReduction2 hPrelim4) (hGenHeight hPrelim4).1 hMod

@@ -50,14 +50,14 @@ theorem exists_nat_mul_isIntegral {ι : Type} (s : Finset ι) (x : ι → F) :
   | empty => exact ⟨1, one_ne_zero, by simp⟩
   | insert a s ha ih =>
     obtain ⟨n, hn, h⟩ := ih
-    obtain ⟨m, hm, -, hLe4⟩ := NumberField.exists_nat_le_mulHeight₁ (x a)
+    obtain ⟨m, hm, -, hHeightLe⟩ := NumberField.exists_nat_le_mulHeight₁ (x a)
     have hNatCastIntegral : ∀ k : ℕ, IsIntegral ℤ (k : F) := fun k => by
       simpa using (isIntegral_algebraMap : IsIntegral ℤ (algebraMap ℤ F k))
     refine ⟨m * n, mul_ne_zero hm hn, fun i hi => ?_⟩
     rcases Finset.mem_insert.mp hi with rfl | hi
     · have e : ((m * n : ℕ) : F) * x i = (n : F) * ((m : F) * x i) := by push_cast; ring
       rw [e]
-      exact (hNatCastIntegral n).mul hLe4
+      exact (hNatCastIntegral n).mul hHeightLe
     · have e : ((m * n : ℕ) : F) * x i = (m : F) * ((n : F) * x i) := by push_cast; ring
       rw [e]
       exact (hNatCastIntegral m).mul (h i hi)
@@ -90,7 +90,7 @@ theorem log_three_mul_scaling_constant_le : Real.log (3 * NumberFields.idealAppr
   have hd : (1 : ℝ) ≤ finrank ℚ F := by exact_mod_cast Module.finrank_pos
   have hL : 0 ≤ NumberFields.logRootDiscriminant F := log_root_discriminant_nonneg
   have hl : 0 ≤ Real.log (finrank ℚ F) := Real.log_nonneg hd
-  have h6 : Real.log 6 ≤ 2 := by
+  have hLogSixLe : Real.log 6 ≤ 2 := by
     rw [Real.log_le_iff_le_exp (by norm_num), show (2 : ℝ) = 1 + 1 by norm_num, Real.exp_add]
     nlinarith [Real.exp_one_gt_d9]
   have e : Real.log (3 * NumberFields.idealApproximationConstant F) =
@@ -118,8 +118,8 @@ theorem scaled_place_prod_eq_height_mul_norm {ι : Type} (s : Finset ι) (x : ι
     exact hn' this.symm
   have key := NumberField.absNorm_mul_finprod_finitePlace_eq_one hy0
   have hyz : (fun o => (y o : F)) = (n : F) • coordinatesWithOne s x := by funext o; simp [hy]
-  have hNonzero : (fun o => (y o : F)) ≠ 0 := fun h => hy0 (by funext o; simpa using congrFun h o)
-  have hm := NumberField.mulHeight_eq hNonzero
+  have hCoordsNeZero : (fun o => (y o : F)) ≠ 0 := fun h => hy0 (by funext o; simpa using congrFun h o)
+  have hm := NumberField.mulHeight_eq hCoordsNeZero
   rw [hyz, mulHeight_smul_eq_mulHeight _ hn'] at hm
   have hw : ∀ w : InfinitePlace F, (⨆ o, w (y o : F)) = n * ⨆ o, w (coordinatesWithOne s x o) := by
     intro w
@@ -154,7 +154,7 @@ theorem integral_scaling_of_ideal_bound : IntegralScalingStatement := by
   let y : Option s → 𝓞 F := fun o => ⟨(n : F) * z o, hzint o⟩
   have hy : ∀ o, (y o : F) = n * z o := fun o => rfl
   set A := Ideal.span (Set.range y)
-  have hNonneg : A ≠ ⊥ := by
+  have hANeBot : A ≠ ⊥ := by
     intro h
     have hmem : y none ∈ A := Ideal.subset_span ⟨none, rfl⟩
     rw [h, Ideal.mem_bot] at hmem
@@ -164,24 +164,24 @@ theorem integral_scaling_of_ideal_bound : IntegralScalingStatement := by
     exact hn' this.symm
   set J : FractionalIdeal (𝓞 F)⁰ F := FractionalIdeal.spanSingleton _ ((n : F)⁻¹) *
       (A : FractionalIdeal (𝓞 F)⁰ F) with hIndexJ
-  have hJNonneg : J ≠ 0 := by
+  have hJNeZero : J ≠ 0 := by
     rw [hIndexJ]
     refine mul_ne_zero (by rw [ne_eq, FractionalIdeal.spanSingleton_eq_zero_iff]; exact
                              inv_ne_zero hn') ?_
-    exact (FractionalIdeal.coeIdeal_ne_zero).2 hNonneg
+    exact (FractionalIdeal.coeIdeal_ne_zero).2 hANeBot
   have hzJ : ∀ o, z o ∈ J := fun o => by
     refine FractionalIdeal.mem_singleton_mul.2
         ⟨(y o : F), (FractionalIdeal.mem_coeIdeal _).2 ⟨y o, Ideal.subset_span ⟨o, rfl⟩, rfl⟩, ?_⟩
     rw [hy, ← mul_assoc, inv_mul_cancel₀ hn', one_mul]
   set M : InfinitePlace F → ℝ := fun w => ⨆ o, w (z o) with hM
-  have hSizeBound : ∀ w o, w (z o) ≤ M w := fun w o =>
+  have hWeightLeMax : ∀ w o, w (z o) ≤ M w := fun w o =>
       le_ciSup (f := fun o => w (z o)) (Set.finite_range _).bddAbove o
-  have hM1 : ∀ w, 1 ≤ M w := fun w => by simpa [z, coordinatesWithOne] using hSizeBound w none
+  have hM1 : ∀ w, 1 ≤ M w := fun w => by simpa [z, coordinatesWithOne] using hWeightLeMax w none
   set H := ∑ i ∈ s, StatementData.ht (x i) with hH
   set N : InfinitePlace F → ℝ := fun w => Real.exp H / M w with hN
   have hNPos : ∀ w, 0 < N w := fun w => div_pos (Real.exp_pos H) (by linarith [hM1 w])
   have hd : 0 < finrank ℚ F := Module.finrank_pos
-  have hExp : Real.exp H ^ finrank ℚ F = ∏ i ∈ s, mulHeight₁ (x i) := by
+  have hExpPowEq : Real.exp H ^ finrank ℚ F = ∏ i ∈ s, mulHeight₁ (x i) := by
     rw [← Real.exp_nat_mul, hH, Finset.mul_sum, Real.exp_sum]
     refine Finset.prod_congr rfl fun i _ => ?_
     rw [StatementData.ht, mul_div_cancel₀ _ (by positivity), logHeight₁, Real.exp_log (mulHeight₁_pos _)]
@@ -189,28 +189,28 @@ theorem integral_scaling_of_ideal_bound : IntegralScalingStatement := by
     rw [hIndexJ, inverse_scaled_ideal_absNorm]
     have hP : 0 < ∏ w : InfinitePlace F, M w ^ w.mult :=
       Finset.prod_pos fun w _ => pow_pos (by linarith [hM1 w]) _
-    have hControl : (0 : ℝ) < A.absNorm := by
-      exact_mod_cast Nat.pos_of_ne_zero fun h => hNonneg (Ideal.absNorm_eq_zero_iff.1 h)
+    have hAbsNormPos : (0 : ℝ) < A.absNorm := by
+      exact_mod_cast Nat.pos_of_ne_zero fun h => hANeBot (Ideal.absNorm_eq_zero_iff.1 h)
     have hProdBound : ∏ w, N w ^ w.mult = Real.exp H ^ finrank ℚ F / ∏ w : InfinitePlace F,
         M w ^ w.mult := by
       simp_rw [hN, div_pow, Finset.prod_div_distrib, Finset.prod_pow_eq_pow_sum,
           InfinitePlace.sum_mult_eq]
-    rw [hProdBound, div_le_div_iff₀ hControl hP, scaled_place_prod_eq_height_mul_norm s x hn y hy, hExp]
-    exact mul_le_mul_of_nonneg_right (mulHeight_coordinatesWithOne_le s x) hControl.le
-  obtain ⟨u, hu, hBounded3⟩ := hE F J⁻¹ N (inv_ne_zero hJNonneg) hNPos hnorm
-  have hRegularity : ∀ o, ∃ b : 𝓞 F, (b : F) = u * z o := fun o => by
+    rw [hProdBound, div_le_div_iff₀ hAbsNormPos hP, scaled_place_prod_eq_height_mul_norm s x hn y hy, hExpPowEq]
+    exact mul_le_mul_of_nonneg_right (mulHeight_coordinatesWithOne_le s x) hAbsNormPos.le
+  obtain ⟨u, hu, hUnitSpec⟩ := hE F J⁻¹ N (inv_ne_zero hJNeZero) hNPos hnorm
+  have hIntegralLift : ∀ o, ∃ b : 𝓞 F, (b : F) = u * z o := fun o => by
     obtain ⟨b, hb⟩ := (FractionalIdeal.mem_one_iff _).1
-        (((FractionalIdeal.mem_inv_iff hJNonneg).1 hu) (z o) (hzJ o))
+        (((FractionalIdeal.mem_inv_iff hJNeZero).1 hu) (z o) (hzJ o))
     exact ⟨b, hb⟩
-  choose b hb using hRegularity
+  choose b hb using hIntegralLift
   have hμ : 1 ≤ NumberFields.idealApproximationConstant F := one_le_scaling_constant
   have hH : 0 ≤ H := Finset.sum_nonneg fun i _ =>
       div_nonneg (zero_le_logHeight₁ _) (Nat.cast_nonneg _)
   have hwu : ∀ w : InfinitePlace F, w u * M w ≤ 3 * NumberFields.idealApproximationConstant F * Real.exp H :=
       fun w => by
-    have hMBound : 0 < M w := by linarith [hM1 w]
+    have hMPos : 0 < M w := by linarith [hM1 w]
     calc w u * M w ≤ 3 * NumberFields.idealApproximationConstant F * N w * M w :=
-          mul_le_mul_of_nonneg_right (hBounded3 w).2 hMBound.le
+          mul_le_mul_of_nonneg_right (hUnitSpec w).2 hMPos.le
       _ = 3 * NumberFields.idealApproximationConstant F * Real.exp H := by rw [hN]; field_simp
   have hB1 : 1 ≤ 3 * NumberFields.idealApproximationConstant F * Real.exp H := by
     nlinarith [Real.one_le_exp hH]
@@ -218,23 +218,23 @@ theorem integral_scaling_of_ideal_bound : IntegralScalingStatement := by
       H + 2 * NumberFields.fieldConstant2 F := by
     rw [Real.log_mul (by positivity) (by positivity), Real.log_exp]
     linarith [log_three_mul_scaling_constant_le (F := F)]
-  have hNonneg6 : (b none : F) = u := by rw [hb]; simp [z, coordinatesWithOne]
+  have hBNoneEq : (b none : F) = u := by rw [hb]; simp [z, coordinatesWithOne]
   refine ⟨b none, fun i => if h : i ∈ s then b (some ⟨i, h⟩) else 0, ?_, ?_, ?_⟩
   · intro h0
-    have hu0 : u = 0 := by rw [← hNonneg6, h0]; simp
+    have hu0 : u = 0 := by rw [← hBNoneEq, h0]; simp
     let w : InfinitePlace F := Classical.arbitrary _
-    have := (hBounded3 w).1
+    have := (hUnitSpec w).1
     rw [hu0, map_zero] at this
     exact absurd this (not_le.2 (mul_pos (by linarith) (hNPos w)))
   · refine (logHouse_le_log_of_forall_le hB1 fun w => ?_).trans hlog
-    rw [hNonneg6]
+    rw [hBNoneEq]
     exact (le_mul_of_one_le_right (by positivity) (hM1 w)).trans (hwu w)
   · intro i hi
     simp only [hi, dite_true]
     have hxi : (b (some ⟨i, hi⟩) : F) = u * x i := by rw [hb]; simp [z, coordinatesWithOne]
-    refine ⟨by rw [hxi, hNonneg6], (logHouse_le_log_of_forall_le hB1 fun w => ?_).trans hlog⟩
+    refine ⟨by rw [hxi, hBNoneEq], (logHouse_le_log_of_forall_le hB1 fun w => ?_).trans hlog⟩
     rw [hxi, map_mul]
-    have := hSizeBound w (some ⟨i, hi⟩)
+    have := hWeightLeMax w (some ⟨i, hi⟩)
     simp only [z, coordinatesWithOne, Option.elim_some] at this
     exact (mul_le_mul_of_nonneg_left this (by positivity)).trans (hwu w)
 

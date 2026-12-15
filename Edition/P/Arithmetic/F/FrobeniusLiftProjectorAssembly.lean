@@ -31,8 +31,8 @@ def homogenizeBivariate (a e : ℕ) (u : K[X][X]) : hInitialBound3 K :=
 def HeightSizeComparisons (p : ℕ) : hInitialBound3 K := MvPolynomial.X (0, 0) ^ p * MvPolynomial.X (2, 1) - MvPolynomial.X (2, 0) ^ p * MvPolynomial.X (0, 1)
 def liftRelationMiddle (p a : ℕ) : hInitialBound3 K :=
   MvPolynomial.X (0, 0) ^ p * MvPolynomial.X (1, 1) - (a : hInitialBound3 K) * MvPolynomial.X (1, 0) ^ p * MvPolynomial.X (0, 1)
-def homogenizedWittRelation (p a N : ℕ) (q qs exists_subgroup_transfer_data : K[X][X]) : hInitialBound3 K :=
-  homogenizeBivariate a (wittDen p a N) q + homogenizeBivariate a (wittDen p a N - (a + 1) * p) qs * liftRelationMiddle p a + homogenizeBivariate a (wittDen p a N - 2 * p) exists_subgroup_transfer_data * HeightSizeComparisons p
+def homogenizedWittRelation (p a N : ℕ) (q qs qDouble : K[X][X]) : hInitialBound3 K :=
+  homogenizeBivariate a (wittDen p a N) q + homogenizeBivariate a (wittDen p a N - (a + 1) * p) qs * liftRelationMiddle p a + homogenizeBivariate a (wittDen p a N - 2 * p) qDouble * HeightSizeComparisons p
 end
 
 def blockProjectionMatrix {B : Type} [CommRing B] (delta5 : B → B) (g u : B) : ℕ → B
@@ -56,44 +56,44 @@ def WittLiftExpansionStatement : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type)
     ∀ j, MvPolynomial.pderiv j C0 = MvPolynomial.pderiv j (MvPolynomial.map wittConstCoeff f) ^ p * MvPolynomial.X j ^ (p - 1) -
       MvPolynomial.map wittConstCoeff f ^ (p - 1) * MvPolynomial.pderiv j (MvPolynomial.map wittConstCoeff f)
 
-structure Lift (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (a N : ℕ) (LatticeInputIndex : (MvPolynomial (Fin 2) (WittVector p K))[X])
+structure Lift (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (a N : ℕ) (liftPoly6 : (MvPolynomial (Fin 2) (WittVector p K))[X])
     (C0 : MvPolynomial (Fin 3) K) : Prop where
-  form : HomogeneousMonicForm a N LatticeInputIndex
-  data : ∃ (α β : K) (lam : BinaryPolynomial K), NondegenerateCurveData a N (LatticeInputIndex.map (MvPolynomial.map wittConstCoeff)) α β lam
-  hD01 : MvPolynomial.eval ![0, 1] (normInAdjoinRoot (LatticeInputIndex.map (MvPolynomial.map wittConstCoeff)) (derivative (LatticeInputIndex.map (MvPolynomial.map wittConstCoeff)))) ≠ 0
+  form : HomogeneousMonicForm a N liftPoly6
+  data : ∃ (α β : K) (lam : BinaryPolynomial K), NondegenerateCurveData a N (liftPoly6.map (MvPolynomial.map wittConstCoeff)) α β lam
+  hDiscNe7 : MvPolynomial.eval ![0, 1] (normInAdjoinRoot (liftPoly6.map (MvPolynomial.map wittConstCoeff)) (derivative (liftPoly6.map (MvPolynomial.map wittConstCoeff)))) ≠ 0
   hom : C0.IsWeightedHomogeneous (hMul7 a) (p * (a * N))
-  hWLowerBound : (MvPolynomial.eval₂ (WittVector.map MvPolynomial.C) (twoCoordinateWittTriple p K) (embedCurveThreeVars LatticeInputIndex)).coeff 1 =
-      ∑ j, renameToZerothCoordinates K (MvPolynomial.pderiv j (MvPolynomial.map wittConstCoeff (embedCurveThreeVars LatticeInputIndex)) ^ p) * MvPolynomial.X (j, 1) + renameToZerothCoordinates K C0
-  hBSize : ∀ j, MvPolynomial.pderiv j C0 = MvPolynomial.pderiv j (MvPolynomial.map wittConstCoeff (embedCurveThreeVars LatticeInputIndex)) ^ p *
-      MvPolynomial.X j ^ (p - 1) - MvPolynomial.map wittConstCoeff (embedCurveThreeVars LatticeInputIndex) ^ (p - 1) * MvPolynomial.pderiv j (MvPolynomial.map wittConstCoeff (embedCurveThreeVars LatticeInputIndex))
+  hWLowerBound : (MvPolynomial.eval₂ (WittVector.map MvPolynomial.C) (twoCoordinateWittTriple p K) (embedCurveThreeVars liftPoly6)).coeff 1 =
+      ∑ j, renameToZerothCoordinates K (MvPolynomial.pderiv j (MvPolynomial.map wittConstCoeff (embedCurveThreeVars liftPoly6)) ^ p) * MvPolynomial.X (j, 1) + renameToZerothCoordinates K C0
+  hPderivC : ∀ j, MvPolynomial.pderiv j C0 = MvPolynomial.pderiv j (MvPolynomial.map wittConstCoeff (embedCurveThreeVars liftPoly6)) ^ p *
+      MvPolynomial.X j ^ (p - 1) - MvPolynomial.map wittConstCoeff (embedCurveThreeVars liftPoly6) ^ (p - 1) * MvPolynomial.pderiv j (MvPolynomial.map wittConstCoeff (embedCurveThreeVars liftPoly6))
 
 def LiftCongruenceExistsStatement : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [IsAlgClosed K] [CharP K p] (a N : ℕ)
-  (LatticeInputIndex : (MvPolynomial (Fin 2) (WittVector p K))[X]) (C0 : MvPolynomial (Fin 3) K), Lift p K a N LatticeInputIndex C0 →
-  ∃ b : K[X][X], CurveDifferentialHypotheses p a N (dehomogenizePermuted (LatticeInputIndex.map (MvPolynomial.map wittConstCoeff))) b (specializeCorrection C0)
-    (dehomogenize2 (normInAdjoinRoot (LatticeInputIndex.map (MvPolynomial.map wittConstCoeff)) (derivative (LatticeInputIndex.map (MvPolynomial.map wittConstCoeff)))))
+  (liftPoly6 : (MvPolynomial (Fin 2) (WittVector p K))[X]) (C0 : MvPolynomial (Fin 3) K), Lift p K a N liftPoly6 C0 →
+  ∃ b : K[X][X], CurveDifferentialHypotheses p a N (dehomogenizePermuted (liftPoly6.map (MvPolynomial.map wittConstCoeff))) b (specializeCorrection C0)
+    (dehomogenize2 (normInAdjoinRoot (liftPoly6.map (MvPolynomial.map wittConstCoeff)) (derivative (liftPoly6.map (MvPolynomial.map wittConstCoeff)))))
 
 def CurveRepresentationEstimate : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [IsAlgClosed K] [CharP K p] (a N : ℕ)
-  (LatticeInputIndex : (MvPolynomial (Fin 2) (WittVector p K))[X]) (C0 : MvPolynomial (Fin 3) K) (b : K[X][X]),
-  Lift p K a N LatticeInputIndex C0 → 12 * a * N ^ 2 < p →
-  CurveDifferentialHypotheses p a N (dehomogenizePermuted (LatticeInputIndex.map (MvPolynomial.map wittConstCoeff))) b (specializeCorrection C0)
-    (dehomogenize2 (normInAdjoinRoot (LatticeInputIndex.map (MvPolynomial.map wittConstCoeff)) (derivative (LatticeInputIndex.map (MvPolynomial.map wittConstCoeff))))) →
-  ∀ q qs exists_subgroup_transfer_data R R' : K[X][X],
-    DegreeCompatible p (dehomogenizePermuted (LatticeInputIndex.map (MvPolynomial.map wittConstCoeff))) b (specializeCorrection C0)
-      (dehomogenize2 (normInAdjoinRoot (LatticeInputIndex.map (MvPolynomial.map wittConstCoeff)) (derivative (LatticeInputIndex.map (MvPolynomial.map wittConstCoeff))))) q qs exists_subgroup_transfer_data R R' →
+  (liftPoly6 : (MvPolynomial (Fin 2) (WittVector p K))[X]) (C0 : MvPolynomial (Fin 3) K) (b : K[X][X]),
+  Lift p K a N liftPoly6 C0 → 12 * a * N ^ 2 < p →
+  CurveDifferentialHypotheses p a N (dehomogenizePermuted (liftPoly6.map (MvPolynomial.map wittConstCoeff))) b (specializeCorrection C0)
+    (dehomogenize2 (normInAdjoinRoot (liftPoly6.map (MvPolynomial.map wittConstCoeff)) (derivative (liftPoly6.map (MvPolynomial.map wittConstCoeff))))) →
+  ∀ q qs qDouble R R' : K[X][X],
+    DegreeCompatible p (dehomogenizePermuted (liftPoly6.map (MvPolynomial.map wittConstCoeff))) b (specializeCorrection C0)
+      (dehomogenize2 (normInAdjoinRoot (liftPoly6.map (MvPolynomial.map wittConstCoeff)) (derivative (liftPoly6.map (MvPolynomial.map wittConstCoeff))))) q qs qDouble R R' →
     Condition p a N (k1_2 p N : ℤ) R R' → LaurentPoly a (wittDen p a N : ℕ) q → LaurentPoly a ((wittDen p a N : ℤ) - (a + 1) * p) qs →
-    LaurentPoly a ((wittDen p a N : ℤ) - 2 * p) exists_subgroup_transfer_data →
-    (homogenizedWittRelation p a N q qs exists_subgroup_transfer_data).IsWeightedHomogeneous (hWidth a p) (wittDen p a N) ∧
+    LaurentPoly a ((wittDen p a N : ℤ) - 2 * p) qDouble →
+    (homogenizedWittRelation p a N q qs qDouble).IsWeightedHomogeneous (hWidth a p) (wittDen p a N) ∧
     renameToZerothCoordinates K (MvPolynomial.rename ![(0 : Fin 3), 2]
-            (normInAdjoinRoot (LatticeInputIndex.map (MvPolynomial.map wittConstCoeff)) (derivative (LatticeInputIndex.map (MvPolynomial.map wittConstCoeff))))) ^ p * homogenizedWittRelation p a N q qs exists_subgroup_transfer_data ∈
-      Ideal.span {MvPolynomial.X (0, 0) ^ (wittDen p a N + k1_2 p N), renameToZerothCoordinates K (embedCurveThreeVars (LatticeInputIndex.map (MvPolynomial.map wittConstCoeff))),
-        (MvPolynomial.eval₂ (WittVector.map MvPolynomial.C) (twoCoordinateWittTriple p K) (embedCurveThreeVars LatticeInputIndex)).coeff 1} ∧
-    ∀ ξ : Fin 3 × Fin 2 → K, MvPolynomial.eval ξ (renameToZerothCoordinates K (embedCurveThreeVars (LatticeInputIndex.map (MvPolynomial.map wittConstCoeff)))) = 0 →
-      MvPolynomial.eval ξ ((MvPolynomial.eval₂ (WittVector.map MvPolynomial.C) (twoCoordinateWittTriple p K) (embedCurveThreeVars LatticeInputIndex)).coeff 1) = 0 →
+            (normInAdjoinRoot (liftPoly6.map (MvPolynomial.map wittConstCoeff)) (derivative (liftPoly6.map (MvPolynomial.map wittConstCoeff))))) ^ p * homogenizedWittRelation p a N q qs qDouble ∈
+      Ideal.span {MvPolynomial.X (0, 0) ^ (wittDen p a N + k1_2 p N), renameToZerothCoordinates K (embedCurveThreeVars (liftPoly6.map (MvPolynomial.map wittConstCoeff))),
+        (MvPolynomial.eval₂ (WittVector.map MvPolynomial.C) (twoCoordinateWittTriple p K) (embedCurveThreeVars liftPoly6)).coeff 1} ∧
+    ∀ ξ : Fin 3 × Fin 2 → K, MvPolynomial.eval ξ (renameToZerothCoordinates K (embedCurveThreeVars (liftPoly6.map (MvPolynomial.map wittConstCoeff)))) = 0 →
+      MvPolynomial.eval ξ ((MvPolynomial.eval₂ (WittVector.map MvPolynomial.C) (twoCoordinateWittTriple p K) (embedCurveThreeVars liftPoly6)).coeff 1) = 0 →
       ξ (0, 0) ≠ 0 →
-      MvPolynomial.eval ![ξ (0, 0), ξ (2, 0)] (normInAdjoinRoot (LatticeInputIndex.map (MvPolynomial.map wittConstCoeff)) (derivative (LatticeInputIndex.map (MvPolynomial.map wittConstCoeff)))) ≠ 0 →
+      MvPolynomial.eval ![ξ (0, 0), ξ (2, 0)] (normInAdjoinRoot (liftPoly6.map (MvPolynomial.map wittConstCoeff)) (derivative (liftPoly6.map (MvPolynomial.map wittConstCoeff)))) ≠ 0 →
       evalBivariate8 R (ξ (2, 0) / ξ (0, 0)) (ξ (1, 0) / ξ (0, 0) ^ a) +
         evalBivariate8 R' (ξ (2, 0) / ξ (0, 0)) (ξ (1, 0) / ξ (0, 0) ^ a) * (MvPolynomial.eval ξ (HeightSizeComparisons p) / ξ (0, 0) ^ (2 * p)) ≠ 0 →
-      MvPolynomial.eval ξ (homogenizedWittRelation p a N q qs exists_subgroup_transfer_data) ≠ 0
+      MvPolynomial.eval ξ (homogenizedWittRelation p a N q qs qDouble) ≠ 0
 
 def ProjectorPropertiesStatement : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (B : Type) [CommRing B] [IsDomain B]
   [Algebra K B] (delta5 : Derivation K B B) (g w0 hWLowerBound : B), g ≠ 0 → delta5 w0 = g → delta5 hWLowerBound = -(w0 ^ (p - 1) * g) →
@@ -120,7 +120,7 @@ def HomogeneousDivisionStatement : Prop := ∀ (K : Type) [Field K] (Δ : MvPoly
 def AuxiliaryAssemblyStatement : Prop := WeightedMulStatement → charpolyCoeffDegreeBound → CurveDifferentialRankLowerBound → existsBoundedNondivisiblePair → pairedCongruenceClosure → differentialNondivisibility → existsPointwiseNonvanishingPair → boundedCongruenceRepresentatives → WittLiftExpansionStatement → LiftCongruenceExistsStatement → CurveRepresentationEstimate → ProjectorPropertiesStatement → ProjectorHomogeneityStatement → HomogeneousIdealCoeffStatement → HomogeneousDivisionStatement → AuxPolynomialModPStatement
 
 theorem aux_poly_mod_p_of_components (h0 : WeightedMulStatement) (hZero10 : charpolyCoeffDegreeBound) (h1 : CurveDifferentialRankLowerBound) (h2 : existsBoundedNondivisiblePair) (h3 : pairedCongruenceClosure) (h4 : differentialNondivisibility) (h5 : existsPointwiseNonvanishingPair) (h6 : boundedCongruenceRepresentatives) (h7 : WittLiftExpansionStatement)
-    (hAuxBound : LiftCongruenceExistsStatement) (hGrowth : CurveRepresentationEstimate) (hPowerLowerBound : ProjectorPropertiesStatement) (hTen3 : ProjectorHomogeneityStatement) (hTopLeftEqOne : HomogeneousIdealCoeffStatement) (hAlpha3 : HomogeneousDivisionStatement) (h12 : AuxiliaryAssemblyStatement) : AuxPolynomialModPStatement :=
-  h12 h0 hZero10 h1 h2 h3 h4 h5 h6 h7 hAuxBound hGrowth hPowerLowerBound hTen3 hTopLeftEqOne hAlpha3
+    (hInvDeriv : LiftCongruenceExistsStatement) (hNonvanish13 : CurveRepresentationEstimate) (hPowerLowerBound : ProjectorPropertiesStatement) (hTen3 : ProjectorHomogeneityStatement) (hTopLeftEqOne : HomogeneousIdealCoeffStatement) (hAlpha3 : HomogeneousDivisionStatement) (h12 : AuxiliaryAssemblyStatement) : AuxPolynomialModPStatement :=
+  h12 h0 hZero10 h1 h2 h3 h4 h5 h6 h7 hInvDeriv hNonvanish13 hPowerLowerBound hTen3 hTopLeftEqOne hAlpha3
 
 end ArithmeticCore.D

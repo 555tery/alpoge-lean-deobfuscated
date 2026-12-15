@@ -66,10 +66,12 @@ theorem sub_eq_map_of_bound_succ {D D' : Data2 M k} (hg : D'.g = D.g) (hz : D'.z
 
 variable [Infinite K]
 
-theorem generated_le_iff_sub_le {D : Data2 M k} {e : ℕ} {𝔟 : SaturatedFamily M} : D.generatedFamily e ≤ 𝔟 ↔ D.product_le_sections e ≤ 𝔟.b e :=
+theorem generated_le_iff_sub_le {D : Data2 M k} {e : ℕ} {𝔟 : SaturatedFamily M} : D.generatedFamily e ≤ 𝔟 ↔
+    D.product_le_sections e ≤ 𝔟.b e :=
   ⟨fun h => (D.sections_le_saturatedFamily le_rfl).trans (h e), D.generatedFamily_le_of_sections_le⟩
 
-theorem generated_eq_of_sub_eq {D : Data2 M k} {D' : Data2 M k'} {e : ℕ} (h : D'.product_le_sections e = D.product_le_sections e) : D'.generatedFamily e = D.generatedFamily e :=
+theorem generated_eq_of_sub_eq {D : Data2 M k} {D' : Data2 M k'} {e : ℕ} (h : D'.product_le_sections e =
+    D.product_le_sections e) : D'.generatedFamily e = D.generatedFamily e :=
   eq_of_forall_ge_iff fun 𝔟 => by rw [generated_le_iff_sub_le, generated_le_iff_sub_le, h]
 
 private theorem step_eq_of_bound_succ {D D' : Data2 M k} (hg : D'.g = D.g) (hz : D'.z = D.z) {v : Fin k}
@@ -82,7 +84,8 @@ private theorem step_eq_of_bound_succ {D D' : Data2 M k} (hg : D'.g = D.g) (hz :
     simp only [Data2.stepIndex, hR]
     omega
   · refine eq_of_forall_ge_iff fun 𝔟 => ?_
-    rw [h, generated_le_iff_sub_le, generated_le_iff_sub_le, sub_eq_map_of_bound_succ hg hz hWitness hw, map_le_iff_le_comap2, 𝔟.sat _ _ _ row]
+    rw [h, generated_le_iff_sub_le, generated_le_iff_sub_le, sub_eq_map_of_bound_succ hg hz hWitness hw,
+        map_le_iff_le_comap2, 𝔟.sat _ _ _ row]
   · rw [h, h']
     exact generated_eq_of_sub_eq (Sub.eq_of_isEmpty _ _)
 

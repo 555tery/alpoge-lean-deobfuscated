@@ -49,7 +49,7 @@ theorem DifferentialBasisData.exists_bounded_specialisation {G : ℕ → ℕ} (h
   obtain ⟨η, hEtaLe4, homogeneous_eq_span_variable_pow⟩ := hA _ c (hG.lowerTail _).le hc hMemA
   have hspec : SpecializesPolynomialRelations C ξ η := fun q hq => by
     simpa [aeval_rename] using homogeneous_eq_span_variable_pow (rename Sum.inr q) (by simpa [aeval_rename] using hq)
-  obtain ⟨hΛ, hXiBase, hρ⟩ := Γ.renameToChartVariables
+  obtain ⟨hΛ, hXiBase, hρ⟩ := Γ.inChart
   have hEtaO : η o = 1 := by
     have h := hspec (X o - 1) (by simp [hXiBase])
     rw [map_sub, aeval_X, map_one] at h

@@ -82,7 +82,8 @@ theorem specializes_of_bounded_relation_tests {E Ω L ι : Type} [Field E] [Char
     exact (map_eq_zero_iff _ (algebraMap L M).injective).1 this
   intro q0 hqPos2
   by_contra hNonzero
-  have homogeneous_eq_span_variable_pow : ∀ z : ι → M, SpecializesPolynomialRelations E w z → z ≠ x' := fun z hz h => hNonzero (h ▸ hz q0 hqPos2)
+  have homogeneous_eq_span_variable_pow : ∀ z : ι → M, SpecializesPolynomialRelations E w z → z ≠ x' :=
+      fun z hz h => hNonzero (h ▸ hz q0 hqPos2)
   choose W hWAux hDense hWNeZero using hint
   let v : Fin r → M := fun k => ∑ i, algebraMap E M (ℓ k i) * x' i
   let Φ := Fintype.piFinset fun i => ((W i).map (aeval v).toRingHom).roots.toFinset

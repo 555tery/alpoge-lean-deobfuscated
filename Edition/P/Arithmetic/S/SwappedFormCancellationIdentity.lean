@@ -12,8 +12,8 @@ import P.CoordinateModels.B.BinaryHomogeneousIdealMembership
 public section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget.MonicPolynomialData
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.Gadget
 open AuxiliaryTheory.CoordinateModels.WittPolynomials.WeightBounds (X_pow_mul_mem_ideal_sup)
 
 namespace boundedMonomialDecomposition
@@ -148,4 +148,4 @@ theorem bounded_monomial_decomposition : boundedMonomialDecomposition := by
     rw [hb]
     linear_combination (-1 : MvPolynomial (Constraint r × Fin d) K) * hsum + X (Constraint.denominatorVar, i) ^ δ i * hg
 
-end ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
+end ArithmeticCore.Gadget.MonicPolynomialData

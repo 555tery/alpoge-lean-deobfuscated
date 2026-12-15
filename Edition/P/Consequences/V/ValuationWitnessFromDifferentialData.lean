@@ -40,7 +40,7 @@ theorem importedLogForms.valuation_witness_of_nonzero_eval {k : Type} [Field k] 
     rw [hGenerated2]
     refine hno i (l.map Φ.D) fun D hD a => ?_
     obtain ⟨j, -, rfl⟩ := List.mem_map.1 hD
-    exact ⟨Φ.e j a, (Φ.wordTerm_eq_sum_extensions j a).symm⟩
+    exact ⟨Φ.e j a, (Φ.coeffEq j a).symm⟩
   have hx0 : aeval x (σ i₀) ≠ 0 := by
     obtain ⟨e, he⟩ := hσ i₀
     have hxs : x = (ξ b)⁻¹ • ξ := funext fun l => by simp [x, div_eq_inv_mul]

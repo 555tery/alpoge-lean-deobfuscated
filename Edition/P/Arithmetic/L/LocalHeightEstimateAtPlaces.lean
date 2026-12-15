@@ -14,7 +14,7 @@ import P.Vojta.J.JacobianUnitCoordinateCover
 
 noncomputable section
 namespace ArithmeticCore.ProofSteps
-open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.V.HeightBounds3.HeightTransfer2
+open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.V.Main7.HeightTransfer2
 open ArithmeticCore.V.SchemeSetting2 ArithmeticCore.Complete2 ArithmeticCore.EffectiveHeights Real
 
 section Value
@@ -260,11 +260,11 @@ private theorem neg_log_le_trivial {β j B Q : ℝ} (e : ℕ) (hB : 0 ≤ log B)
   rw [sub_zero]
   linarith
 
-private theorem neg_log_le_combined {β j j₀ B Λ S Q : ℝ} (e L : ℕ) (hB : 0 ≤ log B) (hQ : 0 ≤ Q) (hjZero : 0 < j₀)
-    (h₀ : -log j₀ ≤ 2 * S) (h : exp (L * Λ) * j₀ ≤ j) (hPowLe : log⁺ β⁻¹ + 2 * e * S ≤ e * L * Λ) :
+private theorem neg_log_le_combined {β j j₀ B Λ S Q : ℝ} (e L : ℕ) (hB : 0 ≤ log B) (hQ : 0 ≤ Q) (hjPos5 : 0 < j₀)
+    (h₀ : -log j₀ ≤ 2 * S) (h : exp (L * Λ) * j₀ ≤ j) (hLogLe65 : log⁺ β⁻¹ + 2 * e * S ≤ e * L * Λ) :
     -log β ≤ e * (log j - 0) + log B + Q := by
-  have hl := log_le_log (mul_pos (exp_pos _) hjZero) h
-  rw [log_mul (exp_pos _).ne' hjZero.ne', log_exp] at hl
+  have hl := log_le_log (mul_pos (exp_pos _) hjPos5) h
+  rw [log_mul (exp_pos _).ne' hjPos5.ne', log_exp] at hl
   have he : (0 : ℝ) ≤ e := Nat.cast_nonneg e
   have h1 : (e : ℝ) * (L * Λ + log j₀) ≤ e * log j := mul_le_mul_of_nonneg_left hl he
   have h2 : (e : ℝ) * (-log j₀) ≤ e * (2 * S) := mul_le_mul_of_nonneg_left h₀ he
@@ -346,10 +346,10 @@ theorem local_height_estimate : LocalUnitHeightStep := by
         ⟨fun l => LiftedPairHeightBounds.alg_of_size_mono2 (hIter3.le.trans h3) (hF'.1 l), hF'.2⟩
       rcases hOrderCond with h1 | h1
       · exact ⟨u', hShifted, by rw [hc']; exact neg_log_le_trivial e hLogBoundNonneg2 hQ h1⟩
-      · by_cases hPowLe : log⁺ (IndexSet.norm (.inr v) (z.val b))⁻¹ +
+      · by_cases hLogLe65 : log⁺ (IndexSet.norm (.inr v) (z.val b))⁻¹ +
             2 * e * ∑ l, log⁺ (IndexSet.norm (.inr v) (z.val (P.x (T l)))) ≤
               e * ((g + 1 : ℕ) : ℝ) * IndexSet.logNorm2 (.inr v)
-        · exact ⟨u', hShifted, by rw [hc']; exact neg_log_le_combined e (g + 1) hLogBoundNonneg2 hQ hJ₀ hDetNe9 h1 hPowLe⟩
+        · exact ⟨u', hShifted, by rw [hc']; exact neg_log_le_combined e (g + 1) hLogBoundNonneg2 hQ hJ₀ hDetNe9 h1 hLogLe65⟩
         ·
           apply hfin
           have hg0 : (0 : ℝ) < g + 1 := by positivity
@@ -357,7 +357,7 @@ theorem local_height_estimate : LocalUnitHeightStep := by
               (log⁺ (IndexSet.norm (.inr v) (z.val b))⁻¹ +
                 2 * e * ∑ l, log⁺ (IndexSet.norm (.inr v) (z.val (P.x (T l))))) / (g + 1) := by
             rw [le_div_iff₀ hg0]
-            push_cast at hPowLe
+            push_cast at hLogLe65
             nlinarith
           have hScaledUpper := mul_le_mul_of_nonneg_left hΛ.2 he0
           linarith

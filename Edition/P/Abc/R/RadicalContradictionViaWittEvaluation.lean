@@ -25,7 +25,8 @@ private theorem evalWitt_frobeniusLift {ι : Type} (p : ℕ) [Fact p.Prime] (K :
     exact (ev_X (integerWittPoint p K z) _).trans (integerWittPoint_coeff_zero z l)
   exact DFunLike.congr_fun h f
 
-private theorem contradiction_of_ordered_triple (hS : RelationAndFactorBounds) (hT : PointAndWeights) (hSecondStage : SecondStageMembership)
+private theorem contradiction_of_ordered_triple (hS : RelationAndFactorBounds) (hT : PointAndWeights) (hSecondStage :
+    SecondStageMembership)
     {j r m D N κ k B a b c : ℕ} (hj : 0 < j) (hr : 0 < r) (hm : 1 ≤ m) (hDN : 2 * D ≤ N)
         (hG : DegreeBalance j r m D N)
     (hk : minimumSize r N κ ≤ k) (hB : 2 ≤ B) (hC : HasCertificate r m D N κ)
@@ -92,8 +93,10 @@ theorem log_radical_bound_of_second_stage : ContradictionReduction := by
   by_contra hNotLogRadicalBound
   have hSmallRadical := not_lt.1 hNotLogRadicalBound
   rcases le_total a b with hab | hba
-  · exact contradiction_of_ordered_triple hS hT hSecondStage hj hr hm hDN hG hk hB hC hPrimeSelection ha hab hABCoprime hc hBc hSmallRadical
-  · refine contradiction_of_ordered_triple hS hT hSecondStage hj hr hm hDN hG hk hB hC hPrimeSelection hb hba hABCoprime.symm (by omega) hBc ?_
+  · exact contradiction_of_ordered_triple hS hT hSecondStage hj hr hm hDN hG hk hB hC hPrimeSelection ha hab
+      hABCoprime hc hBc hSmallRadical
+  · refine contradiction_of_ordered_triple hS hT hSecondStage hj hr hm hDN hG hk hB hC hPrimeSelection hb hba
+      hABCoprime.symm (by omega) hBc ?_
     rwa [mul_comm b a]
 
 end ArithBounds.Abc.TwoStageMethod

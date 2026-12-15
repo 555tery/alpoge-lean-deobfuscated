@@ -70,7 +70,8 @@ theorem exists_nat_log_between {y : ℝ} (hy : 0 < y) : ∃ w : ℕ, 2 ≤ w ∧
   rw [Real.exp_add]
   nlinarith [Real.add_one_le_exp 1]
 
-theorem exists_small_scale_logFormatSize {ι : Type} [Fintype ι] (l : ι → LabeledTensor EuclideanPlane) {δ κ : ℝ} (hδ : 0 < δ) (hκ : 0 < κ) :
+theorem exists_small_scale_logFormatSize {ι : Type} [Fintype ι] (l : ι → LabeledTensor EuclideanPlane) {δ κ :
+    ℝ} (hδ : 0 < δ) (hκ : 0 < κ) :
     ∃ κ' > 0, 4 * κ' ≤ κ ∧ ∀ i, 4 * (κ' * (l i).logFormatSize) ≤ δ := by
   have h0 : ∀ i, 0 ≤ (l i).logFormatSize := fun i => (l i).bound_self.nonneg2
   have hS : 0 ≤ ∑ i, (l i).logFormatSize := sum_nonneg fun i _ => h0 i
@@ -81,10 +82,12 @@ theorem exists_small_scale_logFormatSize {ι : Type} [Fintype ι] (l : ι → La
   have h3 := mul_le_mul_of_nonneg_left (single_le_sum (fun i _ => h0 i) (mem_univ i)) h2
   linarith
 
-theorem exists_finite_planar_restriction_data (F : Flat) (hF : F.asympMonotoneAll) (hF' : F.PositivelyHomogeneous) {ι : Type} [Fintype ι] [DecidableEq ι]
+theorem exists_finite_planar_restriction_data (F : Flat) (hF : F.asympMonotoneAll) (hF' : F.PositivelyHomogeneous)
+    {ι : Type} [Fintype ι] [DecidableEq ι]
     (l : ι → LabeledTensor EuclideanPlane) (hl : ∀ i v, ‖(l i).y v‖ ≤ 1) {i₀ : ι} (h₀ : (l i₀).T ≠ 0) [Subsingleton (l i₀).V]
     {δ κ : ℝ} (hδ : 0 < δ) (hκ : 0 < κ) :
-    ∃ (Λ : Type) (_ : Fintype Λ) (_ : DecidableEq Λ) (pos : Λ → EuclideanPlane) (e : CellSide → Λ) (π : EuclideanPlane → Λ) (ϱ : ℕ) (B : ℝ),
+    ∃ (Λ : Type) (_ : Fintype Λ) (_ : DecidableEq Λ) (pos : Λ → EuclideanPlane) (e : CellSide → Λ) (π : EuclideanPlane →
+        Λ) (ϱ : ℕ) (B : ℝ),
       (∀ l, pos (e l) = referencePoint l) ∧ (∀ p, ‖p‖ ≤ 1 → dist p (pos (π p)) ≤ κ) ∧ 0 < ϱ ∧
       (ϱ * Fintype.card Λ : ℝ) ≤ B ∧
       ∀ (x : LabeledTensor EuclideanPlane) (N v : ℝ), Integral x.T → x.T ≠ 0 → (∀ u, ‖x.y u‖ ≤ 1) → 1 ≤ N → x.logFormatSize ≤ N →
@@ -163,7 +166,8 @@ theorem exists_finite_planar_restriction_data (F : Flat) (hF : F.asympMonotoneAl
   refine ⟨w, Y, inferInstance, b, hw, hb, ?_, hY.trans hsize, fun z => (hbz z).trans (Real.exp_le_exp.2 hsize),
     ?_, ?_⟩
   · have : Nonempty (Fin w) := ⟨⟨0, by omega⟩⟩
-    refine asympRestricts_of_valuation_bounds he _ ⟨(hx.push _).scale2 _, tensorPow_ne_zero (push_ne_zero hx0 _) _⟩ ⟨hb, hBMem⟩ ℓ a _ hParameterBound5
+    refine asympRestricts_of_valuation_bounds he _ ⟨(hx.push _).scale2 _, tensorPow_ne_zero (push_ne_zero hx0 _) _⟩ ⟨hb,
+        hBMem⟩ ℓ a _ hParameterBound5
       fun f hf hd hfb => ?_
     have hx' : 0 ≤ f.val (mkLabeled x.T (π ∘ x.y)) := f.nonneg2 _
     have hRhoFNonneg : 0 ≤ ϱ * f.val (mkLabeled x.T (π ∘ x.y)) := by positivity

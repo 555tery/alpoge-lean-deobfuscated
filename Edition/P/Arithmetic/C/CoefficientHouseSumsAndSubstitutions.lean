@@ -29,9 +29,9 @@ theorem exists_denominator_and_house_bound (x : F) :
   rw [hxe]
   have hF := ArithmeticCore.F.height_norm_formula F a b hbNeZero
   set I : Ideal (𝓞 F) := Ideal.span {a, b} with hI3
-  have hB7 : b ∈ I := Ideal.subset_span (by simp)
+  have hbI : b ∈ I := Ideal.subset_span (by simp)
   have haI : a ∈ I := Ideal.subset_span (by simp)
-  obtain ⟨B, hB⟩ := Ideal.dvd_iff_le.2 ((Ideal.span_singleton_le_iff_mem I).2 hB7)
+  obtain ⟨B, hB⟩ := Ideal.dvd_iff_le.2 ((Ideal.span_singleton_le_iff_mem I).2 hbI)
   have hB0 : Ideal.absNorm B ≠ 0 := by
     intro h
     rw [Ideal.absNorm_eq_zero_iff] at h
@@ -40,15 +40,15 @@ theorem exists_denominator_and_house_bound (x : F) :
   have hI0 : Ideal.absNorm I ≠ 0 := by
     intro h
     rw [Ideal.absNorm_eq_zero_iff] at h
-    rw [h, Ideal.mem_bot] at hB7
-    exact hbNeZero hB7
-  have hlog : ArithmeticCore.F.logNorm2 b = Real.log (Ideal.absNorm I : ℝ) + Real.log (Ideal.absNorm B : ℝ) := by
+    rw [h, Ideal.mem_bot] at hbI
+    exact hbNeZero hbI
+  have hLogEq : ArithmeticCore.F.logNorm2 b = Real.log (Ideal.absNorm I : ℝ) + Real.log (Ideal.absNorm B : ℝ) := by
     rw [ArithmeticCore.F.logNorm2, ← Real.log_mul (by exact_mod_cast hI0) (by exact_mod_cast hB0)]
     congr 1
     rw [← Nat.cast_mul, ← map_mul, ← hB, Ideal.absNorm_span_singleton, Nat.cast_natAbs, Int.cast_abs]
   have hsum : 0 ≤ ∑ w : InfinitePlace F, (w.mult : ℝ) * Real.log (max 1 (w ((a : F) / b))) :=
     Finset.sum_nonneg fun w _ => mul_nonneg (Nat.cast_nonneg _) (Real.log_nonneg (le_max_left _ _))
-  have hMuAux2 : 0 ≤ Real.log (Ideal.absNorm B : ℝ) := Real.log_natCast_nonneg _
+  have hLogNonneg : 0 ≤ Real.log (Ideal.absNorm B : ℝ) := Real.log_natCast_nonneg _
   have hbound : ∀ w : InfinitePlace F, Real.log (max 1 (w ((a : F) / b))) ≤
       finrank ℚ F * StatementData.ht ((a : F) / b) := by
     intro w
@@ -59,7 +59,7 @@ theorem exists_denominator_and_house_bound (x : F) :
     have h2 : Real.log (max 1 (w ((a : F) / b))) ≤ (w.mult : ℝ) * Real.log (max 1 (w ((a : F) / b))) :=
       le_mul_of_one_le_left (Real.log_nonneg (le_max_left _ _)) (by exact_mod_cast w.mult_pos)
     linarith
-  have hHeight := height_nonneg4 ((a : F) / b)
+  have hQuotBound := height_nonneg4 ((a : F) / b)
   have hd : (0 : ℝ) ≤ finrank ℚ F := Nat.cast_nonneg _
   refine ⟨Ideal.absNorm B, Nat.pos_of_ne_zero hB0, ?_, by linarith, ?_⟩
   · have hmem : (Ideal.absNorm B : 𝓞 F) * a ∈ Ideal.span {b} := by
@@ -72,7 +72,7 @@ theorem exists_denominator_and_house_bound (x : F) :
     change (y : F) * (b : F) = (Ideal.absNorm B : F) * (a : F) at e
     field_simp
     linear_combination e
-  · have hB' : 0 ≤ finrank ℚ F * StatementData.ht ((a : F) / b) := mul_nonneg hd hHeight
+  · have hB' : 0 ≤ finrank ℚ F * StatementData.ht ((a : F) / b) := mul_nonneg hd hQuotBound
     have hh : house ((a : F) / b) ≤ Real.exp (finrank ℚ F * StatementData.ht ((a : F) / b)) := by
       refine ArithmeticCore.F.LogHouse.house_le_of_embeddings_le _ (Real.exp_pos _).le fun φ => ?_
       have hw := hbound (InfinitePlace.mk φ)
@@ -123,7 +123,7 @@ theorem ht_sub_nat_cast_le (y : F) (n : ℕ) : StatementData.ht (y - n) ≤ Stat
   linarith
 
 theorem ht_le_log_house_denominator_add_log_two {c y : 𝓞 F} (hc : c ≠ 0) {t : F} (hy : (y : F) = c * t)
-    (hSq : ∀ w : InfinitePlace F, w t ≤ 2) : StatementData.ht t ≤ ArithmeticCore.HeightElimination.logHouse c + Real.log 2 := by
+    (hPlaceLeTwo : ∀ w : InfinitePlace F, w t ≤ 2) : StatementData.ht t ≤ ArithmeticCore.HeightElimination.logHouse c + Real.log 2 := by
   have hcF : (c : F) ≠ 0 := by exact_mod_cast hc
   have hF := ArithmeticCore.F.height_norm_formula F y c hc
   have hyc : (y : F) / c = t := by rw [hy]; field_simp
@@ -133,7 +133,7 @@ theorem ht_le_log_house_denominator_add_log_two {c y : 𝓞 F} (hc : c ≠ 0) {t
     calc ∑ w : InfinitePlace F, (w.mult : ℝ) * Real.log (max 1 (w t))
         ≤ ∑ w : InfinitePlace F, (w.mult : ℝ) * Real.log 2 :=
           Finset.sum_le_sum fun w _ => mul_le_mul_of_nonneg_left
-            (Real.log_le_log (lt_of_lt_of_le one_pos (le_max_left _ _)) (max_le (by norm_num) (hSq w)))
+            (Real.log_le_log (lt_of_lt_of_le one_pos (le_max_left _ _)) (max_le (by norm_num) (hPlaceLeTwo w)))
             (Nat.cast_nonneg _)
       _ = finrank ℚ F * Real.log 2 := by
           rw [← Finset.sum_mul]
@@ -293,18 +293,18 @@ theorem support_card_le_of_homogeneous {P : BinaryPolynomial F} {n : ℕ} (hP : 
           rw [weight_one_fin_two] at h
           simp only [Finset.coe_range, Set.mem_Iio]
           omega
-        · intro e he e' heBound2 h
-          exact homogeneous_support_eq hP he heBound2 0 h
+        · intro e he e' hePrime h
+          exact homogeneous_support_eq hP he hePrime 0 h
     _ = n + 1 := Finset.card_range _
 
 theorem log_house_coeff_scaled_shear_scale_le {p : BinaryPolynomial F} {n : ℕ} (hp : p.IsHomogeneous n) (m j c : ℕ)
     (hm : 1 ≤ m) {L : ℝ} (hL : 0 ≤ L) (hpL : ∀ e, Real.log (max 1 (house (p.coeff e))) ≤ L)
-    (hLogQLe : Real.log m ≤ L) (e' : Fin 2 →₀ ℕ) :
+    (hLogLe53 : Real.log m ≤ L) (e' : Fin 2 →₀ ℕ) :
     Real.log (max 1 (house ((MvPolynomial.C ((m : F) ^ c) * shearScale (m : F) (j : F) p).coeff e'))) ≤
       n + (1 + n + c) * L + n * j := by
   have hm0 : (0 : ℝ) < m := by exact_mod_cast hm
-  have hLeExp : (m : ℝ) ≤ Real.exp L := (Real.log_le_iff_le_exp hm0).1 hLogQLe
-  have hPointwise : ∀ e ∈ p.support, house (p.coeff e * (m : F) ^ (e 0 + e 1 + c)) * (1 + (j : ℝ)) ^ e 0 ≤
+  have hmLeExp : (m : ℝ) ≤ Real.exp L := (Real.log_le_iff_le_exp hm0).1 hLogLe53
+  have hHouseBound : ∀ e ∈ p.support, house (p.coeff e * (m : F) ^ (e 0 + e 1 + c)) * (1 + (j : ℝ)) ^ e 0 ≤
       Real.exp ((1 + n + c) * L + n * j) := by
     intro e he
     have hw := hp (MvPolynomial.mem_support_iff.1 he)
@@ -315,7 +315,7 @@ theorem log_house_coeff_scaled_shear_scale_le {p : BinaryPolynomial F} {n : ℕ}
       rw [show ((m : F) ^ (n + c)) = (((m ^ (n + c) : ℕ) : ℤ) : F) by push_cast; ring, house_intCast]
       push_cast
       rw [abs_of_nonneg (by positivity)]
-      exact pow_le_pow_left₀ (Nat.cast_nonneg _) hLeExp _
+      exact pow_le_pow_left₀ (Nat.cast_nonneg _) hmLeExp _
     have h3 : (1 + (j : ℝ)) ^ e 0 ≤ Real.exp j ^ n :=
       calc (1 + (j : ℝ)) ^ e 0 ≤ Real.exp j ^ e 0 :=
             pow_le_pow_left₀ (by positivity) (by linarith [Real.add_one_le_exp (j : ℝ)]) _
@@ -335,7 +335,7 @@ theorem log_house_coeff_scaled_shear_scale_le {p : BinaryPolynomial F} {n : ℕ}
   refine log_max_one_house_le_of_house_le_exp hT ?_
   refine (house_coeff_le_coeff_house_sum _ _).trans (hsum.trans ?_)
   calc ∑ e ∈ p.support, house (p.coeff e * (m : F) ^ (e 0 + e 1 + c)) * (1 + (j : ℝ)) ^ e 0
-      ≤ ∑ e ∈ p.support, Real.exp ((1 + n + c) * L + n * j) := Finset.sum_le_sum hPointwise
+      ≤ ∑ e ∈ p.support, Real.exp ((1 + n + c) * L + n * j) := Finset.sum_le_sum hHouseBound
     _ = p.support.card * Real.exp ((1 + n + c) * L + n * j) := by rw [Finset.sum_const, nsmul_eq_mul]
     _ ≤ Real.exp n * Real.exp ((1 + n + c) * L + n * j) := by
         refine mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le

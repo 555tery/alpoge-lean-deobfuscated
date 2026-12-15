@@ -71,12 +71,12 @@ theorem _root_.ArithmeticCore.Scales.eventually_exists_prime_power_approx : ∀�
   calc 2 * s.J⁻¹ ^ 5 ≤ s.J * s.J⁻¹ ^ 5 := by gcongr
     _ = s.J⁻¹ ^ 4 := by field_simp
 theorem _root_.ArithmeticCore.Scales.eventually_entropy_error_le (c : ℕ)
-    (hOffNe : 4 * c + 1 ≤ ArithmeticCore.Scales.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ τ N : ℝ, 0 ≤ τ → τ ≤ s.J⁻¹ ^ 3 → N ≤ s.J →
+    (hBeLower2 : 4 * c + 1 ≤ ArithmeticCore.Scales.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ τ N : ℝ, 0 ≤ τ → τ ≤ s.J⁻¹ ^ 3 → N ≤ s.J →
     s.lam ^ c * √(Real.binEntropy τ + τ * N) ≤ s.invLambdaPow c := by
   filter_upwards [ArithmeticCore.Scales.eventually_mul_lambda_pow_le_J 3 (4 * c) (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_le_J 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scales.eventually_le_lambda 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))] with s hc hIndexJ hl τ N h0 hτ hN
-  clear hOffNe
+  clear hBeLower2
   have hJNonneg : 0 < s.J := by linarith
   have hi : s.J⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hIndexJ
   have h32 : s.J⁻¹ ^ 3 ≤ s.J⁻¹ ^ 2 := pow_le_pow_of_le_one (by positivity) hi (by norm_num)

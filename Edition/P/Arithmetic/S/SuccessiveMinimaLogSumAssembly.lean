@@ -51,7 +51,7 @@ theorem mulVec_entry_le_one (w : FinitePlace F) (B : Matrix (Fin n) (Fin n) F)
     _ = 1 := one_mul 1
 
 theorem single_place_index_of_local_bound : GlobalIndexBoundFromApproximation := by
-  intro hA hL4 F _ _ n B w G hG hDetAux4 hB
+  intro hA hPremise F _ _ n B w G hG hDetLe hB
   have hMemGIff : ∀ a, a ∈ G ↔ (∀ r, w ((B *ᵥ a) r) ≤ 1) ∧ ∀ v ≠ w, ∀ k, v (a k) ≤ 1 := by
     intro a; rw [← SetLike.mem_coe, hG]; rfl
   have hI : G ⊓ localIntegralVectors n w = integralVectorSubgroup F n := by
@@ -72,10 +72,10 @@ theorem single_place_index_of_local_bound : GlobalIndexBoundFromApproximation :=
       · exact ((hMemGIff a).mp ha).1
       · exact mulVec_entry_le_one w B hB a ha
     · intro x hx
-      choose a hA7 haAux6 using fun k => hA F w (x k)
-      have hxa : x - a ∈ localIntegralVectors n w := fun k => hA7 k
+      choose a hDiffMem13 hSpec65 using fun k => hA F w (x k)
+      have hxa : x - a ∈ localIntegralVectors n w := fun k => hDiffMem13 k
       have haG : a ∈ G := by
-        refine (hMemGIff a).mpr ⟨fun r => ?_, fun v hWitness k => haAux6 k v hWitness⟩
+        refine (hMemGIff a).mpr ⟨fun r => ?_, fun v hWitness k => hSpec65 k v hWitness⟩
         have e : B *ᵥ a = B *ᵥ x - B *ᵥ (x - a) := by
           rw [Matrix.mulVec_sub]; abel
         rw [e, Pi.sub_apply, sub_eq_add_neg]
@@ -84,7 +84,7 @@ theorem single_place_index_of_local_bound : GlobalIndexBoundFromApproximation :=
       have : x = a + (x - a) := by abel
       rw [this]
       exact AddSubgroup.add_mem_sup haG hxa
-  have hcard := hL4 F n w B hDetAux4 hB
+  have hcard := hPremise F n w B hDetLe hB
   rw [← hcard, localPreimageIndex]
   apply le_of_eq
   change ((localIntegralVectors n w).relIndex (localIntegralPreimage w B) : ℝ) = ((integralVectorSubgroup F n).relIndex G : ℝ)

@@ -21,7 +21,11 @@ namespace ArithmeticCore.NumberFields.CMFieldProperties2.WittCharacterDuality
 open ArithmeticCore.NumberFields
 
 theorem witt_duality_lifting : wittDualityLiftingStatement :=
-  witt_duality_of_character_and_lift (character_data_of_approximations (approximation_of_truncated_operators (character_generator_evaluation branch_selector_evaluation)) integer_character_specialization constant_coeff_character_product)
-    (approximate_character_lift (witt_representation_factorization branch_selector_evaluation) character_factor_filtration_bound witt_character_shifted_product (tail_polynomial_evaluation branch_selector_evaluation) (witt_character_reduction branch_selector_evaluation))
+  witt_duality_of_character_and_lift (character_data_of_approximations (approximation_of_truncated_operators
+      (character_generator_evaluation branch_selector_evaluation)) integer_character_specialization
+      constant_coeff_character_product)
+    (approximate_character_lift (witt_representation_factorization branch_selector_evaluation)
+        character_factor_filtration_bound witt_character_shifted_product (tail_polynomial_evaluation
+        branch_selector_evaluation) (witt_character_reduction branch_selector_evaluation))
 
 end ArithmeticCore.NumberFields.CMFieldProperties2.WittCharacterDuality

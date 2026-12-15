@@ -39,7 +39,8 @@ def composedConstSharp (D C : ℕ → ℕ → ℕ → ℕ) (C' : ℕ → ℕ →
 def composedConstField (D C : ℕ → ℕ → ℕ → ℕ) (K : ℕ → ℕ) (e H n : ℕ) : ℕ := K (D e H n) + C e H n
 
 theorem composed_bound_uniform {D C : ℕ → ℕ → ℕ → ℕ} {A : ℕ → ℕ → ℕ} (hM : NumberFieldPolynomialTransfer D C)
-    (hA : ∀ d m : ℕ, FieldInequalityAt d (1 / ((m : ℝ) + 1)) (A d m)) : LinearDiscriminantPolynomialBound (composedConstUniform D C A) := by
+    (hA : ∀ d m : ℕ, FieldInequalityAt d (1 / ((m : ℝ) + 1)) (A d m)) : LinearDiscriminantPolynomialBound
+        (composedConstUniform D C A) := by
   intro f hf H d n hH F _ _ hd
   set m := D f.natDegree H n
   set δ : ℝ := 1 / ((m : ℝ) + 1) with hDeltaDef
@@ -56,7 +57,8 @@ theorem composed_bound_uniform {D C : ℕ → ℕ → ℕ → ℕ} {A : ℕ → 
   nlinarith
 
 theorem composed_bound_sharp {D C : ℕ → ℕ → ℕ → ℕ} {C' : ℕ → ℕ → ℕ} (hM : NumberFieldPolynomialTransfer D C)
-    (hC : ∀ d m : ℕ, SharpInequalityAt2 d (1 / ((m : ℝ) + 1)) (C' d m)) : NormalizedDiscriminantPolyBound (composedConstSharp D C C') := by
+    (hC : ∀ d m : ℕ, SharpInequalityAt2 d (1 / ((m : ℝ) + 1)) (C' d m)) : NormalizedDiscriminantPolyBound
+        (composedConstSharp D C C') := by
   intro f hf H d n hH F _ _ hd
   set m := D f.natDegree H n
   set δ : ℝ := 1 / ((m : ℝ) + 1) with hDeltaDef
@@ -74,7 +76,8 @@ theorem composed_bound_sharp {D C : ℕ → ℕ → ℕ → ℕ} {C' : ℕ → �
   linarith
 
 theorem composed_bound_field {D C : ℕ → ℕ → ℕ → ℕ} (F : Type) [Field F] [NumberField F] {K : ℕ → ℕ}
-    (hM : NumberFieldPolynomialTransfer D C) (hK : NumberFieldHeightRadicalBound F K) : FixedFieldPolynomialHeightBound F (composedConstField D C K) := by
+    (hM : NumberFieldPolynomialTransfer D C) (hK : NumberFieldHeightRadicalBound F K) :
+        FixedFieldPolynomialHeightBound F (composedConstField D C K) := by
   intro f hf H n hH
   set m := D f.natDegree H n
   set δ : ℝ := 1 / ((m : ℝ) + 1) with hDeltaDef

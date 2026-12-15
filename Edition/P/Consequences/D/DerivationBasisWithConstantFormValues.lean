@@ -103,7 +103,8 @@ private theorem log_deriv_mem_span_chart_values {P : S.G.RationalPoint2 K} (ι :
   rw [hWitness]
   exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨b₀ i, rfl⟩)
 
-private theorem normalized_values_mem_constant_range {P : S.G.RationalPoint2 K} (hA : S.UsesStepsOf P P) (ι : K₀ →ₐ[S.k] K) {o : Fin (S.r + 1)}
+private theorem normalized_values_mem_constant_range {P : S.G.RationalPoint2 K} (hA : S.UsesStepsOf P P) (ι :
+    K₀ →ₐ[S.k] K) {o : Fin (S.r + 1)}
     {ξ : Fin (S.r + 1) → K₀} (hξ : S.ω.InChart2 o ξ) (hadj : IntermediateField.adjoin S.k (Set.range ξ) = ⊤)
     (hHas : P.Has2 fun l => ι (ξ l)) {m : ℕ} (u : Fin m → Fin S.ω.g → K₀) (σ : Fin m → Fin S.ω.g)
     (hKronecker : ∀ s s', u s (σ s') = if s = s' then 1 else 0)
@@ -255,7 +256,8 @@ theorem exists_basis_with_constant_values {P : S.G.RationalPoint2 K} (hA : S.Use
     rw [← hx]
     exact (Algebra.IsAlgebraic.isAlgebraic x).algebraMap
   choose e he using hk
-  refine ⟨m, Basis.mk hli homogeneous_eq_span_variable_pow, e, linear_independent_of_identity_minor2 (σ := σ) fun s s' => ?_, fun i a => ?_, fun i => ?_⟩
+  refine ⟨m, Basis.mk hli homogeneous_eq_span_variable_pow, e, linear_independent_of_identity_minor2 (σ :=
+      σ) fun s s' => ?_, fun i a => ?_, fun i => ?_⟩
   · apply (algebraMap S.k K₀).injective
     rw [he, hKronecker, apply_ite (algebraMap S.k K₀), map_one, map_zero]
   · rw [Basis.mk_apply, he]

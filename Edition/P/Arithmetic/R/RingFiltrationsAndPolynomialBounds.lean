@@ -224,9 +224,9 @@ theorem localization_inverse_of_factor (hD : Φ.F e D) (h : D = x * y) (hy : Φ.
 
 end SizeFiltration
 
-open HeightDescent in
+open PolyNorms in
 def intMvPolynomialFiltration (σ : Type) : SizeFiltration (MvPolynomial σ ℤ) where
-  F a P := UniformCountConsequences.Bounded2 a P
+  F a P := Height4.Bounded2 a P
   mono h hab := ⟨h.1.trans hab, h.2.trans (Nat.pow_le_pow_right two_pos hab)⟩
   one := ⟨by simp, coeff_l1_norm_one.le⟩
   neg h := ⟨(MvPolynomial.totalDegree_neg _).trans_le h.1, (coeff_l1_norm_neg _).trans_le h.2⟩
@@ -236,7 +236,7 @@ def intMvPolynomialFiltration (σ : Type) : SizeFiltration (MvPolynomial σ ℤ)
     (coeff_l1_norm_sum_le s x).trans ((Finset.sum_le_card_nsmul _ _ _ fun i hi => (h i hi).2).trans
       ((Nat.mul_le_mul_right _ hs).trans_eq (by rw [pow_add, mul_comm])))⟩
 
-theorem poly_bound_of_int_mv_poly_bound {σ : Type} {a : ℕ} {q : (MvPolynomial σ ℤ)[X]} (h : UniformCountConsequences.BoundedCoeffPoly a q) : (intMvPolynomialFiltration σ).doubleCoverPoly.F a q :=
+theorem poly_bound_of_int_mv_poly_bound {σ : Type} {a : ℕ} {q : (MvPolynomial σ ℤ)[X]} (h : Height4.BoundedCoeffPoly a q) : (intMvPolynomialFiltration σ).doubleCoverPoly.F a q :=
   ⟨h.1, fun k => (intMvPolynomialFiltration σ).mono (h.2 k) (Nat.le_mul_self a)⟩
 
 end ArithmeticCore.UniformSelection.Loc

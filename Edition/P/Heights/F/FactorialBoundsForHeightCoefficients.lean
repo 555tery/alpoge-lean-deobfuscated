@@ -8,7 +8,7 @@ set_option autoImplicit false
 
 namespace CanonicalHeights2.P.AsympMonotone
 
-theorem degree_expression_le_tower_factorial {N β x : ℕ} (n_pos : 65536 ≤ x) (h : N + β ≤ x) : N * N * ((N ^ 4 + 1) * (N ^ 4 + 5)) + N ^ β * (N ^ β * (N ^ β + β)) ≤ (x ^ x ^ x ^ x ^ x).factorial := by
+theorem degree_expression_le_tower_factorial {N β x : ℕ} (hXLarge6 : 65536 ≤ x) (h : N + β ≤ x) : N * N * ((N ^ 4 + 1) * (N ^ 4 + 5)) + N ^ β * (N ^ β * (N ^ β + β)) ≤ (x ^ x ^ x ^ x ^ x).factorial := by
   have p : ∀ {a b : ℕ}, a ≤ b → x ^ a ≤ x ^ b := Nat.pow_le_pow_right (by omega)
   have q : ∀ {a : ℕ}, 0 < a → x ≤ x ^ a := fun h => Nat.le_self_pow h.ne' x
   have one_le_y : N ^ 4 ≤ x ^ x := (Nat.pow_le_pow_left (by omega) _).trans (p (by omega))

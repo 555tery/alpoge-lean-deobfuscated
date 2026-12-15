@@ -26,7 +26,7 @@ theorem assemble_five_arithmetic_estimates : TruncatedRadicalLowerBound ∧ SUni
     (abc_exponent_from_truncated_bound cubic_xy_sum_squarefree) admissibility_implies_binomial
 
 theorem constant_chain_bounds {B : ℕ → ℕ} (hB : uniformIntegerVanishing B) :
-    TruncatedRadicalBoundWith (truncatedCountHeightBound B) ∧ SUnitSplitBoundWith (truncatedCountHeightBound B) ∧ SUnitValueBoundWith (truncatedCountHeightBound B) ∧ RidoutWith2 (ridoutHeightBound (truncatedCountHeightBound B)) ∧
+    TruncatedRadicalBoundWith (truncatedCountHeightBound B) ∧ SUnitSplitBoundWith (truncatedCountHeightBound B) ∧ SUnitValueBoundWith (truncatedCountHeightBound B) ∧ RidoutBoundWithConstant (ridoutHeightBound (truncatedCountHeightBound B)) ∧
       AbcExponentBoundSeq (depthTwoHeightBound (truncatedCountHeightBound B)) :=
   explicit_bounds_of_reductions hB assemble_auxiliary_estimate prime_selection_to_truncated_count balanced_to_general_truncated_count truncated_count_bound_reduction truncated_bound_consequence truncated_bound_to_ridout
     (abc_exponent_from_truncated_bound cubic_xy_sum_squarefree) admissibility_implies_binomial
@@ -36,7 +36,7 @@ theorem computable_constant_chain_results {B : ℕ → ℕ} (hB : uniformInteger
     (abc_exponent_from_truncated_bound cubic_xy_sum_squarefree) admissibility_implies_binomial
 
 theorem imported_constant_chain_bounds :
-    TruncatedRadicalBoundWith (truncatedCountHeightBound E.importedConstantZero) ∧ SUnitSplitBoundWith (truncatedCountHeightBound E.importedConstantZero) ∧ SUnitValueBoundWith (truncatedCountHeightBound E.importedConstantZero) ∧ RidoutWith2 (ridoutHeightBound (truncatedCountHeightBound E.importedConstantZero)) ∧
+    TruncatedRadicalBoundWith (truncatedCountHeightBound E.importedConstantZero) ∧ SUnitSplitBoundWith (truncatedCountHeightBound E.importedConstantZero) ∧ SUnitValueBoundWith (truncatedCountHeightBound E.importedConstantZero) ∧ RidoutBoundWithConstant (ridoutHeightBound (truncatedCountHeightBound E.importedConstantZero)) ∧
       AbcExponentBoundSeq (depthTwoHeightBound (truncatedCountHeightBound E.importedConstantZero)) :=
   constant_chain_bounds uniform_integer_vanishing
 

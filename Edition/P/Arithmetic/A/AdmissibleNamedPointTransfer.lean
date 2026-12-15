@@ -12,7 +12,7 @@ public import P.Arithmetic.T.TransferCertificateBoundPrerequisites
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.PrimeDefects.TransferCertificate
 open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.One
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.Main7.SubstMap (subst)
 open Fintype (card)
 
 structure CoordinateTransferData {σ Φ ψ Ξ : Type} [Fintype σ] [DecidableEq σ] {s r r' : ℕ} (𝓛 : RationalPolynomialData σ r)

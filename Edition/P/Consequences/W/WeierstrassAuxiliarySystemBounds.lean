@@ -114,9 +114,9 @@ private lemma DegreeAndCoeffSumBound.three_mul {σ : Type} {d s : ℕ} {P : MvPo
   rw [show (3 : MvPolynomial σ ℤ) * P = P + P + P by ring]; exact (hP.add hP).add hP
 
 theorem curveAuxPolynomials_bounded {g : ℕ} (hg : 3 ≤ g) (i : Fin 4) : Bounded2 g (curveAuxPolynomials i) := by
-  have hAuxBound : 8 ≤ 2 ^ g := (show 8 ≤ 2 ^ 3 by norm_num).trans (Nat.pow_le_pow_right two_pos hg)
+  have hEightLe : 8 ≤ 2 ^ g := (show 8 ≤ 2 ^ 3 by norm_num).trans (Nat.pow_le_pow_right two_pos hg)
   suffices h : ∃ s ≤ 8, DegreeAndCoeffSumBound 3 s (curveAuxPolynomials i) from
-    let ⟨s, hs, h⟩ := h; ⟨h.1.trans hg, h.2.trans (hs.trans hAuxBound)⟩
+    let ⟨s, hs, h⟩ := h; ⟨h.1.trans hg, h.2.trans (hs.trans hEightLe)⟩
   fin_cases i <;> simp only [curveAuxPolynomials]
   · exact ⟨_, by norm_num, (((bounded_X_pow2 (by norm_num) _).sub2 (bounded_X_pow2 (by norm_num) _)).sub2
       (bounded_X_mul_X (by norm_num) _ _)).sub2 (bounded_X6 (by norm_num) _)⟩

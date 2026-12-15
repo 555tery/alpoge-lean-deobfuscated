@@ -68,7 +68,7 @@ def vertexWittFamily (n : ℕ) (z : ι → ResidueClosureWittVectors p) (ρ : κ
   CoordinateFamily.iterateFrobenius2 (fun l => n - coordinateDepth ι κ Unit n s l) (inputTupleValue (s := s) (k := k) n z ρ pl v)
 end values
 
-section second_ingredient
+section Heights5
 variable {F : Type} [Field F] [NumberField F] {ι κ : Type} [Fintype ι] [Fintype κ] {s k : ℕ}
 
 open Classical in
@@ -97,7 +97,7 @@ def inputDenominatorExp (n : ℕ) (e : ι → ℕ) (pl : ℕ → ι) : VertexInp
     | .inr (.inr (.inr (.inl (j, m)))) => if j ≤ i then e m else 0
     | .inr (.inr (.inr (.inr _))) => 0
   | _, _ => 0
-end second_ingredient
+end Heights5
 
 end ArithmeticCore.NumberFields.PrimeSelectionBound
 
@@ -298,9 +298,9 @@ theorem dimension_gain_dualAnnihilator (A A' : Submodule K W) :
       (Module.finrank K A' : ℝ) - Module.finrank K ↥(A ⊓ A') := by
   have e1 := Subspace.finrank_add_finrank_dualAnnihilator_eq (A ⊓ A')
   have e2 := Subspace.finrank_add_finrank_dualAnnihilator_eq A'
-  have e1_2 : (Module.finrank K ↥(A ⊓ A') : ℝ) + Module.finrank K ↥(A ⊓ A').dualAnnihilator =
+  have hFinrankInter : (Module.finrank K ↥(A ⊓ A') : ℝ) + Module.finrank K ↥(A ⊓ A').dualAnnihilator =
       Module.finrank K W := by exact_mod_cast e1
-  have hGramEq2 : (Module.finrank K A' : ℝ) + Module.finrank K ↥A'.dualAnnihilator =
+  have hFinrankA : (Module.finrank K A' : ℝ) + Module.finrank K ↥A'.dualAnnihilator =
       Module.finrank K W := by exact_mod_cast e2
   unfold AuxiliaryTheory.CoordinateModels.dimensionGain
   rw [← Subspace.dualAnnihilator_inf_eq]

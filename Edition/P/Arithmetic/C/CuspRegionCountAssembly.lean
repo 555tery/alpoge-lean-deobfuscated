@@ -13,7 +13,8 @@ namespace ArithmeticCore.Deduction2.BinaryValues2.CuspRegionCount
 open MvPolynomial
 open scoped Polynomial
 
-theorem cusp_region_count_le_ten_elevenths_pow {f H G : BinaryPolynomial2} {cs : ℚ} {C0 hTwoLeC a κ c1 e1 hEvalSingle netParams approxPoint N B : ℝ}
+theorem cusp_region_count_le_ten_elevenths_pow {f H G : BinaryPolynomial2} {cs :
+    ℚ} {C0 hTwoLeC a κ c1 e1 hEvalSingle netParams approxPoint N B : ℝ}
     (hCNonneg : 1 ≤ C0) (hκ : 0 < κ) (hKappaAtA : κ < a / 2) (hc1 : 1 ≤ c1) (he1 : 0 < e1) (hCTwoLe : 0 ≤ hTwoLeC)
     (hcs : cs ≠ 0) (hWeightLeFour : 0 < netParams) (hEpsLeHalfA : hEvalSingle ≤ a / 2) (hEpsLeInv : hEvalSingle ≤ 1 / (2 * (a + κ)))
     (hEpsLeHalf : hEvalSingle ≤ 1 / 2)
@@ -201,7 +202,8 @@ theorem cusp_region_count_le_ten_elevenths_pow {f H G : BinaryPolynomial2} {cs :
               (by linarith only [hThresholdOne] : (0 : ℝ) ≤ yThreshold))]
     · rw [not_le] at hPowLe
       have h1 : 2 * (a + κ) * yThreshold * ValuedField ≤
-          ValuedField * (2 * (a + κ) * yThreshold + 2 * (2 * (a + κ) / netParams + 1) * (isPrimrecApproximation / e1) ^ (10 / 11 : ℝ)) := by
+          ValuedField * (2 * (a + κ) * yThreshold + 2 * (2 * (a + κ) / netParams + 1) * (isPrimrecApproximation /
+              e1) ^ (10 / 11 : ℝ)) := by
         linarith only [mul_nonneg hKfNonneg hS0]
       calc (T.card : ℝ) ≤ ((T.image Prod.fst).card : ℝ) * ValuedField := hCardAux9
         _ ≤ 2 * (a + κ) * Y * ValuedField := by gcongr

@@ -12,10 +12,10 @@ public import P.Vojta.G.GrowthIterationAndJumpClosure
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.PreliminaryHeightHypotheses
-open StatementData Module ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.AbcCriteria ArithmeticCore.V.HeightBounds3.RationalPlaces
-open ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses (generated_app power2)
-open ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses.sourceSiegel
+namespace ArithmeticCore.V.Main7.Main9
+open StatementData Module ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.AbcCriteria ArithmeticCore.V.Main7.stages2
+open ArithmeticCore.V.AbcCriteria.Main9 (generated_app power2)
+open ArithmeticCore.V.AbcCriteria.Main9.sourceSiegel
 
 private theorem bounded_mono58 {σ : Type} {g g' : ℕ} {P : MvPolynomial σ ℤ} (h : Bounded2 g P)
     (hg : g ≤ g') : Bounded2 g' P :=
@@ -275,4 +275,4 @@ theorem evaluation_bound_of_degree_estimates : SiegelVanishingStep := by
         ∑ b, (t b : ℚ) * X.z.val (x e b) from Finset.sum_congr rfl fun b _ => by rw [he b]]
     exact (mul_eq_zero.1 h').resolve_left hDiscNeZero
 
-end ArithmeticCore.V.HeightBounds3.PreliminaryHeightHypotheses
+end ArithmeticCore.V.Main7.Main9

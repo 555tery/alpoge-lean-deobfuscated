@@ -65,7 +65,8 @@ theorem log_scaled_size_le_power {a k s d n : ℕ} (hk : 1 ≤ k) (hs : s ≤ a)
 theorem scale_bounds_of_size_pow_and_grid_bound [Size2] {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s a k E : ℕ}
     (hι : Fintype.card ι ≤ a) (hκ : Fintype.card κ ≤ a) (hφ : Fintype.card φ ≤ a) (hnNonneg : 0 < n) (hn : n ≤ a) (hs : s ≤ a)
     (hak : a ≤ k) (hR : Size2.sz k = (2 * k + 2) ^ E) (hE : 20 * (a + 1) ^ 4 ≤ E)
-    (hValid2 : homogeneous_vanish_of_generic ι n s k ≤ PolynomialElimination.gridBound (Fintype.card ι) n (depthScaleCeiling k s)) : ScaleBounds3 ι κ φ n s k := by
+    (hValid2 : homogeneous_vanish_of_generic ι n s k ≤ PolynomialElimination.gridBound (Fintype.card ι) n
+        (depthScaleCeiling k s)) : ScaleBounds3 ι κ φ n s k := by
   have ha : 1 ≤ a := le_trans hnNonneg hn
   have hk : 1 ≤ k := ha.trans hak
   have q := quartic_sum_le_two_mul_add_two_pow_four k
@@ -141,6 +142,7 @@ theorem scale_bounds_of_size_pow_and_grid_bound [Size2] {ι κ φ : Type} [Finty
 theorem amplification_scale_bounds : AmplifiedScaleBounds := fun ι _ _ _ _ _ n s a k hι hκ hφ hnNonneg hn hs hak =>
   letI := amplifiedSize3 a
   scale_bounds_of_size_pow_and_grid_bound hι hκ hφ hnNonneg hn hs hak (E := 20 * (a + 1) ^ 4) rfl le_rfl
-    (min_le_left (PolynomialElimination.gridBound (Fintype.card ι) n (depthScaleCeiling k s)) (dimensionDepthBound (Fintype.card ι) n (depthScaleCeiling k s)))
+    (min_le_left (PolynomialElimination.gridBound (Fintype.card ι) n (depthScaleCeiling k s))
+        (dimensionDepthBound (Fintype.card ι) n (depthScaleCeiling k s)))
 
 end ArithmeticCore.ConstantTuple2.CoordinateVanishing

@@ -125,19 +125,19 @@ private theorem exists_algHom_extend_of_lead_ne_zero {E Ω M : Type} [Field E] [
     exact this
   exact ⟨{ ψ with commutes' := hcomm }, fun l => (hPsi9 ⟨indexedWittVariables l, MvPolynomial.X l, aeval_X indexedWittVariables l⟩).trans (hφ₀ l)⟩
 
-theorem exists_split_spec_of_lead_ne_zero (δ : S.G.RationalPoint2 L) (monomialOf : S.G.RationalPoint2 Ω) (pt0 : Fin (S.r + 1))
-    (indexedWittVariables : Fin (S.r + 1) → Ω) (hx : monomialOf.Has2 indexedWittVariables) (hxo : indexedWittVariables pt0 = 1) (hΛ : S.ω.Λ pt0 = ∅)
+theorem exists_split_spec_of_lead_ne_zero (δ : S.G.RationalPoint2 L) (monomialOf : S.G.RationalPoint2 Ω) (chartIndex4 : Fin (S.r + 1))
+    (indexedWittVariables : Fin (S.r + 1) → Ω) (hx : monomialOf.Has2 indexedWittVariables) (hxo : indexedWittVariables chartIndex4 = 1) (hΛ : S.ω.Λ chartIndex4 = ∅)
     (hgen : ∀ (M : Type) [Field M] [Algebra S.k M] [Algebra S.E M] [IsScalarTower S.k S.E M] (X : S.G.RationalPoint2 M),
       monomialOf.Specialises2 S.E X)
-    (κ : S.G.RationalPoint2 C) (hcAux7 : Fin (S.r + 1) → C) (hκ : κ.Has2 hcAux7) (hOrderTauBound : hcAux7 pt0 = 1)
+    (κ : S.G.RationalPoint2 C) (hcAux7 : Fin (S.r + 1) → C) (hκ : κ.Has2 hcAux7) (hOrderTauBound : hcAux7 chartIndex4 = 1)
     (R : Fin (S.r + 1) → Polynomial (MvPolynomial (Fin (S.r + 1)) ℤ))
     (hR : ∀ l, (R l).eval₂ (aeval indexedWittVariables).toRingHom (algebraMap C Ω (hcAux7 l)) = 0)
     (hδ : δ.Specialises2 S.E (monomialOf - S.G.map S.homogeneous (IsScalarTower.toAlgHom S.k C Ω) κ))
     (M : Type) [Field M] [Algebra S.k M] [Algebra S.E M] [IsScalarTower S.k S.E M] [IsAlgClosed M]
-    (X : S.G.RationalPoint2 M) (x : Fin (S.r + 1) → M) (hX : X.Has2 x) (hoPrimeSpec : x pt0 = 1)
+    (X : S.G.RationalPoint2 M) (x : Fin (S.r + 1) → M) (hX : X.Has2 x) (hoPrimeSpec : x chartIndex4 = 1)
     (hlead : ∀ l, aeval x (R l).leadingCoeff ≠ 0) :
     ∃ (η : S.G.RationalPoint2 M) (y : Fin (S.r + 1) → M), κ.Specialises2 S.E η ∧ δ.Specialises2 S.E (X - η) ∧ η.Has2 y ∧
-      y pt0 = 1 := by
+      y chartIndex4 = 1 := by
   obtain ⟨φ₀, hφ₀⟩ := SpecialisationsClosedUnderSubAdd.exists_lift_of_relations (E := S.E) indexedWittVariables x
     ((RationalPoint2.specialises_iff_normalized_aeval hx hX hxo hoPrimeSpec).1 (hgen M X))
   obtain ⟨χ, hRoot2⟩ := exists_algHom_extend_of_lead_ne_zero indexedWittVariables (fun l => algebraMap C Ω (hcAux7 l)) x φ₀ hφ₀ R hR hlead
@@ -146,11 +146,11 @@ theorem exists_split_spec_of_lead_ne_zero (δ : S.G.RationalPoint2 L) (monomialO
   let transpose_killing_mul : Fin (S.r + 1) → T := fun l => ⟨algebraMap C Ω (hcAux7 l), Algebra.subset_adjoin (Or.inr ⟨l, rfl⟩)⟩
   have hRepr6 : (S.G.map S.homogeneous (IsScalarTower.toAlgHom S.k C Ω) κ).Has2 fun l => T.val (transpose_killing_mul l) :=
     S.G.map_has_coords S.homogeneous _ hκ
-  have hInChart3 : S.ω.InChart2 pt0 fun l => T.val (transpose_killing_mul l) :=
+  have hInChart3 : S.ω.InChart2 chartIndex4 fun l => T.val (transpose_killing_mul l) :=
     ⟨hΛ, by simp [transpose_killing_mul, hOrderTauBound], fun i => hRepr6.satisfies_equations S.homogeneous i⟩
   obtain ⟨η, hη⟩ := exists_point_has_map_of_in_chart S T.val Subtype.val_injective χ hInChart3
-  have hyo : χ (transpose_killing_mul pt0) = 1 := by
-    have : transpose_killing_mul pt0 = 1 := Subtype.ext (by simp [transpose_killing_mul, hOrderTauBound])
+  have hyo : χ (transpose_killing_mul chartIndex4) = 1 := by
+    have : transpose_killing_mul chartIndex4 = 1 := Subtype.ext (by simp [transpose_killing_mul, hOrderTauBound])
     rw [this, map_one]
   have hκη : κ.Specialises2 S.E η := by
     refine (RationalPoint2.specialises_iff_normalized_aeval hκ hη hOrderTauBound hyo).2 fun q hq => ?_

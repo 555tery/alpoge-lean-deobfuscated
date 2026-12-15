@@ -156,13 +156,13 @@ theorem prime_selection_to_witt_vanishing : UniformAuxiliaryVanishingReduction :
       have h2 : Q * logHouse ((r i).coeff a) ≤ J := by nlinarith
       exact h2.trans hJLeCJ)
     (fun j hj => by
-      obtain ⟨hg1, hGamma, hγ⟩ := hg j hj
+      obtain ⟨hg1, hNormBound, hγ⟩ := hg j hj
       have hn1 : integerLogHeight (Algebra.norm ℤ (z (u j))) ≤ d * logHouse (z (u j)) := by
         have := integer_log_height_norm_le_finrank_mul_log_house (z (u j))
         rwa [hd] at this
       have hHtLe : logHouse (z (u j)) ≤ k * J := by
         nlinarith [(hz (u j)).1, (hz (u j)).2]
-      refine ⟨hg1.trans hKLeCB, ?_, div_nonneg hGamma hcpos.le, ?_⟩
+      refine ⟨hg1.trans hKLeCB, ?_, div_nonneg hNormBound hcpos.le, ?_⟩
       · rw [hcR]
         nlinarith [mul_le_mul_of_nonneg_left hHtLe hDNonneg]
       · have e₁ : (γ j + 1 / k) / c = γ j / c + 1 / (c * k) := by field_simp

@@ -33,7 +33,7 @@ private lemma weierstrass_cubic_ne_zero_ae (W : WeierstrassCurve ℂ) : ∀ᵐ x
   simpa using hMeasureZero
 
 private lemma cubic_norm_le_on_shifted_ball (W : WeierstrassCurve ℂ) {R : ℝ} (hR : 0 < R)
-    (hc₄ : ‖W.c₄‖ ≤ R ^ 2) (hC6 : ‖W.c₆‖ ≤ R ^ 3) {x : ℂ} (hx : x ∈ ball (-(W.b₂ / 12)) R) :
+    (hc₄ : ‖W.c₄‖ ≤ R ^ 2) (hCSixBound : ‖W.c₆‖ ≤ R ^ 3) {x : ℂ} (hx : x ∈ ball (-(W.b₂ / 12)) R) :
     ‖importedTwoCubic W x‖ ≤ 5 * R ^ 3 := by
   set u := x + W.b₂ / 12 with huDef
   have hu : ‖u‖ ≤ R := by
@@ -62,10 +62,10 @@ theorem complex_period_lower_of_integrability : ComplexLowerBoundOfIntegrability
     have h₆ : ‖W.c₆‖ ^ 2 = 0 :=
       le_antisymm ((le_max_right _ _).trans hle) (by positivity)
     have hc₄ : W.c₄ = 0 := norm_eq_zero.1 (pow_eq_zero_iff (by norm_num) |>.1 h₄)
-    have hC6 : W.c₆ = 0 := norm_eq_zero.1 (pow_eq_zero_iff (by norm_num) |>.1 h₆)
+    have hCSixBound : W.c₆ = 0 := norm_eq_zero.1 (pow_eq_zero_iff (by norm_num) |>.1 h₆)
     apply hΔ
     have h := W.c_relation
-    rw [hc₄, hC6] at h
+    rw [hc₄, hCSixBound] at h
     linear_combination h / 1728
   set R := invariantSize W ^ (1 / 6 : ℝ) with hRDef2
   have hR : 0 < R := Real.rpow_pos_of_pos hS _
@@ -76,7 +76,7 @@ theorem complex_period_lower_of_integrability : ComplexLowerBoundOfIntegrability
     refine (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) (by norm_num : (3 : ℕ) ≠ 0)).1 ?_
     rw [← pow_mul, hRPow2]
     exact le_max_left _ _
-  have hC6 : ‖W.c₆‖ ≤ R ^ 3 := by
+  have hCSixBound : ‖W.c₆‖ ≤ R ^ 3 := by
     refine (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) (by norm_num : (2 : ℕ) ≠ 0)).1 ?_
     rw [← pow_mul, hRPow2]
     exact le_max_right _ _
@@ -87,7 +87,7 @@ theorem complex_period_lower_of_integrability : ComplexLowerBoundOfIntegrability
     refine setIntegral_mono_on_ae (integrableOn_const measure_ball_lt_top.ne) hf.integrableOn
       measurableSet_ball ?_
     filter_upwards [weierstrass_cubic_ne_zero_ae W] with x hx hxb
-    exact inv_anti₀ (norm_pos_iff.2 hx) (cubic_norm_le_on_shifted_ball W hR hc₄ hC6 hxb)
+    exact inv_anti₀ (norm_pos_iff.2 hx) (cubic_norm_le_on_shifted_ball W hR hc₄ hCSixBound hxb)
   have hIntLe : ∫ x in ball (-(W.b₂ / 12)) R, ‖importedTwoCubic W x‖⁻¹ ≤ ∫ x, ‖importedTwoCubic W x‖⁻¹ :=
     setIntegral_le_integral hf (ae_of_all _ fun x ↦ inv_nonneg.2 (norm_nonneg _))
   rw [setIntegral_const, measureReal_def, Complex.volume_ball, smul_eq_mul] at hdisc

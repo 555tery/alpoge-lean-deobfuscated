@@ -74,7 +74,7 @@ theorem dist_le_of_two_approximations (primeDensityFilter : ForMostGoodPrimesLaw
         _ = K.Q ^ 60 := by rw [← pow_add]
     have h1 : 1 ≤ K.Q ^ 9 := Nat.one_le_pow _ _ (by have := hN.Q_lower_bound; omega)
     exact_mod_cast (by omega : (c + c' + 1) * 2 ≤ K.Q ^ 60)
-  obtain ⟨P, hPSpec, hP₁, hP₂⟩ := (primeDensityFilter K.S).of_dense ((primeDensityFilter K.S).and h₁ h₂) (by
+  obtain ⟨P, hPSpec, hP₁, hP₂⟩ := (primeDensityFilter K.S).exists_of_lt_card ((primeDensityFilter K.S).and h₁ h₂) (by
     have hm := mul_le_mul_of_nonneg_right hConstLe hμ
     push_cast at hm ⊢
     linarith [hN.width_params_exist])

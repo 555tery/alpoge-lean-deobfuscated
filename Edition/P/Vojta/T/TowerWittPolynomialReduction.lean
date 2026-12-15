@@ -49,13 +49,13 @@ theorem tower_witt_polynomial_reduction : towerWittPolynomialReduction := by
   have form := hom γ Φ B s 𝓜 I hI p c hc 𝒜 g ρ M hM l (2 ^ l) (27 * g * s ^ 2 * (4 * c'))
     (4 * (2 ^ l * s * (l + 4 * c') + 4 * c')) Q κ
   obtain ⟨hA, ⟨he, hε, hN⟩ | ⟨he, hε, hN⟩ | ⟨hε, hN⟩⟩ := hκ
-  · obtain ⟨R, hRAux, hF⟩ := form (by rw [he, hε, hN, zero_mul]; exact (hQ κ.frame).1)
-    exact ⟨R, mem_weight_at_most_of_le13 hRAux hR, hF⟩
+  · obtain ⟨R, hRSpec19, hF⟩ := form (by rw [he, hε, hN, zero_mul]; exact (hQ κ.frame).1)
+    exact ⟨R, mem_weight_at_most_of_le13 hRSpec19 hR, hF⟩
   · obtain ⟨i, hi⟩ := Function.ne_iff.1 he
     have hpi : ¬ (p : ℤ) ∣ κ.e i := not_dvd_of_ne_zero_of_nat_abs_lt hi (lt_of_le_of_lt (hA i) hAMem)
-    obtain ⟨R, hRAux, hF⟩ := form (by rw [hε, hN]; exact (hQ κ.frame).2.1 κ.e ⟨i, hpi⟩)
-    exact ⟨R, mem_weight_at_most_of_le13 hRAux hR, hF⟩
-  · obtain ⟨R, hRAux, hF⟩ := form (by rw [hε, hN]; exact (hQ κ.frame).2.2 κ.e)
-    exact ⟨R, mem_weight_at_most_of_le13 hRAux hR, hF⟩
+    obtain ⟨R, hRSpec19, hF⟩ := form (by rw [hε, hN]; exact (hQ κ.frame).2.1 κ.e ⟨i, hpi⟩)
+    exact ⟨R, mem_weight_at_most_of_le13 hRSpec19 hR, hF⟩
+  · obtain ⟨R, hRSpec19, hF⟩ := form (by rw [hε, hN]; exact (hQ κ.frame).2.2 κ.e)
+    exact ⟨R, mem_weight_at_most_of_le13 hRSpec19 hR, hF⟩
 
 end ArithmeticCore.V.AuxiliaryTower

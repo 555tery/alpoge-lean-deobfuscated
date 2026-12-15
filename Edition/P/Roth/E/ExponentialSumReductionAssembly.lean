@@ -41,7 +41,8 @@ theorem binary_exponential_sum_reduction (A : ℕ → ℕ → ℕ) : PartitionBo
     (exponential_sum_unit_reduction A)
 
 theorem unary_bound_reduction (A : ℕ → ℕ) : ExplicitPrimePowerBoundReduction A :=
-  exponential_polynomial_bound_assembly A scaled_integral_solution_bound bounded_equations_for_rat_column_span bounded_integer_lattice_solution
+  exponential_polynomial_bound_assembly A scaled_integral_solution_bound bounded_equations_for_rat_column_span
+      bounded_integer_lattice_solution
     pow_periodic_mod_bound zero_sum_minimal_partition (minimal_sum_exponent_bound A) bounded_blockwise_exponent_reduction
     (exponential_polynomial_partition_bound A) (exponential_sum_solution_bound A)
 

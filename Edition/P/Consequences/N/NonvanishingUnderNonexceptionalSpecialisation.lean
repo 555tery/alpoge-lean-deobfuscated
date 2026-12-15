@@ -14,7 +14,8 @@ public import P.Consequences.E.ExplicitBoxEstimateGrowthBounds
 namespace ArithmeticResults.GeneratedCotangent2.LocalHeightEstimates
 open MvPolynomial ArithmeticCore.V.Vojta
 
-theorem aeval_ne_zero_of_not_exceptional {G : ℕ → ℕ} (hGrowth9 : Good G) (hGSize : Size2.SpecialisationVanishingBound G) (E : IndependentParameterField)
+theorem aeval_ne_zero_of_not_exceptional {G : ℕ → ℕ} (hGrowth9 : Good G) (hGSize : Size2.SpecialisationVanishingBound G)
+    (E : IndependentParameterField)
     {ι κ : Type} (W : ι → E.K) (iota_comp : E.τ → ι) (hτ : W ∘ iota_comp = E.y) (a : κ → E.K) (m : ℕ)
     (hW : ∀ l, AlgOfSize2 (Vojta.tripleGrowthOfTower G m) E.y (W l))
     (ha : ∀ j, AlgOfSize2 (Vojta.tripleGrowthOfTower G m) E.y (a j))

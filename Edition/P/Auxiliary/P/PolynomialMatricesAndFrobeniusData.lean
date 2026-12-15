@@ -16,8 +16,10 @@ noncomputable section
 namespace AuxiliaryTheory
 open MetricCone CompleteCATZeroSpace
 
-def IsFiltration.toFiltration3 {L : Type*} [CompleteValuedLattice L] {f : ℝ → L} (h : IsFiltration f) : Filtration2 L := Filtration2.of_dist_le2 f h
-@[simp] theorem IsFiltration.toFiltration_step {L : Type*} [CompleteValuedLattice L] {f : ℝ → L} (h : IsFiltration f) (a : ℝ) : h.toFiltration3.step a = f a := rfl
+def IsFiltration.toFiltration3 {L : Type*} [CompleteValuedLattice L] {f : ℝ → L} (h : IsFiltration f) : Filtration2 L :=
+    Filtration2.of_dist_le2 f h
+@[simp] theorem IsFiltration.toFiltration_step {L : Type*} [CompleteValuedLattice L] {f : ℝ →
+    L} (h : IsFiltration f) (a : ℝ) : h.toFiltration3.step a = f a := rfl
 
 namespace LocalModels
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K}

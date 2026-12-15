@@ -7,7 +7,7 @@ import P.NumberFields.E.ExplicitHeightReductionStatements
 import P.Vojta.G.GrowthIterationAndJumpClosure
 
 noncomputable section
-namespace ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
+namespace ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2
 open NumberField MvPolynomial Module ArithmeticCore.V
 open StatementData (ht)
 open ArithmeticCore.V.Vojta (Good jump2 IteratedLift Bounded2 Exceptional2 SumProductState RegularStateReduction)
@@ -147,4 +147,4 @@ theorem depthIndex : RecursiveStepOfRegularDescent := by
       exact fiberSumTensor j₀
     · exact h
 
-end ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
+end ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2

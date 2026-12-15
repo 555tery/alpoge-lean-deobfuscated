@@ -41,7 +41,8 @@ theorem mul_diagonal_eq_scaleWittColumn {A σ : Type} [Fintype A] [DecidableEq A
   · rw [Function.update_self, ite_eq_left rfl, mul_comm]
   · rw [Function.update_of_ne hk, ite_eq_right hk, Pi.one_apply, mul_one]
 
-theorem exists_dim_preserving_unit_action {W : PrimeCoordinates.ResidueClosureModel p} (u : (AuxiliaryTheory.CoordinateModels.Compatibility W.M)ˣ) :
+theorem exists_dim_preserving_unit_action {W : PrimeCoordinates.ResidueClosureModel p} (u :
+    (AuxiliaryTheory.CoordinateModels.Compatibility W.M)ˣ) :
     ∃ (Φ : W.M.toSubmoduleModel.Hom W.M.toSubmoduleModel) (hΦ : FiniteRankModel.PreservesDim Φ), ∀ x, mapFilt hΦ x =
         AuxiliaryTheory.CoordinateModels.unitAction2 u • x := by
   obtain ⟨Φ, hΦ, app⟩ := FiniteRankModel.exists_hom_of_unit u
@@ -110,7 +111,8 @@ variable {p : ℕ} [Fact p.Prime]
 theorem isFrame_mul_padded_selection {τ σ A : Type} [Fintype σ] [DecidableEq A] (i : σ ↪ A)
     {M : Matrix τ σ (ResidueClosureWittVectors p)} (hM : IsFrame2 M) :
         IsFrame2 (M * (paddedSelectionMatrix i).map (Int.cast : ℤ → ResidueClosureWittVectors p)) := by
-  refine LinearIndependent.of_comp (LinearMap.funLeft (PrimeCoordinates.PrimeFieldClosure p) (PrimeCoordinates.PrimeFieldClosure p) fun β =>
+  refine LinearIndependent.of_comp (LinearMap.funLeft (PrimeCoordinates.PrimeFieldClosure p)
+      (PrimeCoordinates.PrimeFieldClosure p) fun β =>
       Sum.inl (i β)) ?_
   have h : (LinearMap.funLeft (PrimeCoordinates.PrimeFieldClosure p) (PrimeCoordinates.PrimeFieldClosure p) fun β => Sum.inl (i β)) ∘
       (fun γ l => ((M * (paddedSelectionMatrix i).map (Int.cast : ℤ → ResidueClosureWittVectors p)) γ l).coeff 0) = fun γ β =>
@@ -120,7 +122,8 @@ theorem isFrame_mul_padded_selection {τ σ A : Type} [Fintype σ] [DecidableEq 
   rw [h]
   exact hM
 
-theorem isFrame_mul_of_isUnit_det {τ σ A : Type} [Fintype σ] {L : Matrix τ σ (ResidueClosureWittVectors p)} {w : Matrix σ A (ResidueClosureWittVectors p)}
+theorem isFrame_mul_of_isUnit_det {τ σ A : Type} [Fintype σ] {L : Matrix τ σ (ResidueClosureWittVectors p)} {w :
+    Matrix σ A (ResidueClosureWittVectors p)}
     (hL : IsFrame2 L) (hw : IsFrame2 w) : IsFrame2 (L * w) := by
   let f : ResidueClosureWittVectors p →+* PrimeCoordinates.PrimeFieldClosure p := WittVector.constantCoeff
   have hw' : (w.map f).row = fun α l => (w α l).coeff 0 := by
@@ -221,7 +224,8 @@ def TeichmullerShearInvariance : Prop := FiltrationApproximationLaws → LeftInv
           (Pi.single γ (1 : ResidueClosureWittVectors p) : σ → ResidueClosureWittVectors p)))
       a = ζ E a
 
-def PrincipalUnitDiagonalReduction : Prop := FiltrationApproximationLaws → FrameLinearityOfTransport → RowRestrictionOfTransport → FrameGramOfTransport → LeftInvarianceOfTransport → TeichmullerDiagonalOfTransport →
+def PrincipalUnitDiagonalReduction : Prop := FiltrationApproximationLaws → FrameLinearityOfTransport →
+    RowRestrictionOfTransport → FrameGramOfTransport → LeftInvarianceOfTransport → TeichmullerDiagonalOfTransport →
     TeichmullerShearInvariance →
   ForAllAdmissibleFrameData fun {p} _ _ _ {n} ζ ξ _ => frameTransport ξ →
   ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (E : σ → SampleDomain → ZMod (p ^ n)) a (u : σ → ResidueClosureWittVectors p),
@@ -237,12 +241,14 @@ noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2
 open ArithmeticCore.NumberFields
 
-theorem principal_unit_law_of_shear_laws (hGramInput : FrameLinearityOfTransport) (gram : FrameGramOfTransport) (sub : RowRestrictionOfTransport) (auxData2 : LeftInvarianceOfTransport)
+theorem principal_unit_law_of_shear_laws (hGramInput : FrameLinearityOfTransport) (gram : FrameGramOfTransport)
+    (sub : RowRestrictionOfTransport) (auxData2 : LeftInvarianceOfTransport)
     (teichmuller2 : TeichmullerDiagonalOfTransport) (unitData : TeichmullerShearInvariance) (one : PrincipalUnitDiagonalReduction) :
         PrincipalUnitDiagonalOfTransport :=
   fun lim => one lim hGramInput sub gram auxData2 teichmuller2 unitData
 
-theorem combination_laws_of_transport_inputs (hGramInput : FrameLinearityOfTransport) (gram : FrameGramOfTransport) (sub : RowRestrictionOfTransport) (normal : GaussianLimitsOfFrameTransport)
+theorem combination_laws_of_transport_inputs (hGramInput : FrameLinearityOfTransport) (gram : FrameGramOfTransport)
+    (sub : RowRestrictionOfTransport) (normal : GaussianLimitsOfFrameTransport)
     (auxData2 : LeftInvarianceOfTransport)
     (teichmuller2 : TeichmullerDiagonalOfTransport) (unitData : TeichmullerShearInvariance) (one : PrincipalUnitDiagonalReduction)
     (unit : UnitRowInvarianceOfDiagonalLaws)
@@ -263,7 +269,8 @@ namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
 open AuxiliaryTheory.CoordinateModels (MatchedGenerated ControlledApprox mapFilt)
 
-private theorem eq_of_forall_controlled_approx_mul (lim : FiltrationApproximationLaws) {p : ℕ} [Fact p.Prime] {M : FiniteRankModel.{0} (PrimeCoordinates.PrimeFieldClosure p)}
+private theorem eq_of_forall_controlled_approx_mul (lim : FiltrationApproximationLaws) {p : ℕ} [Fact p.Prime]
+    {M : FiniteRankModel.{0} (PrimeCoordinates.PrimeFieldClosure p)}
     {x y : M.F}
     (C : ℝ) (h : ∀ ε > 0, ControlledApprox x y (C * ε)) : x = y := by
   have hp : (0 : ℝ) < (p : ℝ) := by exact_mod_cast (Fact.out : p.Prime).pos
@@ -272,7 +279,8 @@ private theorem eq_of_forall_controlled_approx_mul (lim : FiltrationApproximatio
   have e := h (1 / (p : ℝ) ^ D) (by positivity)
   rwa [mul_one_div] at e
 
-private theorem controlled_approx_smul2 {p : ℕ} [Fact p.Prime] {M : FiniteRankModel.{0} (PrimeCoordinates.PrimeFieldClosure p)} {x y : M.F} {c : ℝ}
+private theorem controlled_approx_smul2 {p : ℕ} [Fact p.Prime] {M : FiniteRankModel.{0}
+    (PrimeCoordinates.PrimeFieldClosure p)} {x y : M.F} {c : ℝ}
     (t : ℝ≥0) (h : ControlledApprox x y c) : ControlledApprox (t • x) (t • y) (t * c) := by
   rcases eq_or_ne t 0 with rfl | ht
   · rw [MetricCone.zero_smul2, MetricCone.zero_smul2]

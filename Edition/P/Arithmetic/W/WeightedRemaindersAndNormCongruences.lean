@@ -24,8 +24,8 @@ private theorem eval_bivariate_mod_by_monic_of_root {G : K[X][X]} {t0 s0 : K} (h
   simp only [evalBivariate8, eval_add, eval_mul] at h0 ⊢
   rw [h0, zero_mul, add_zero]
 
-private theorem DegreeCompatible.mod_by_monic {p : ℕ} {G b c : K[X][X]} {Δ : K[X]} {q qs exists_subgroup_transfer_data R R' : K[X][X]}
-    (h : DegreeCompatible p G b c Δ q qs exists_subgroup_transfer_data R R') : DegreeCompatible p G b c Δ q qs exists_subgroup_transfer_data (R %ₘ G) (R' %ₘ G) := by
+private theorem DegreeCompatible.mod_by_monic {p : ℕ} {G b c : K[X][X]} {Δ : K[X]} {q qs qDouble R R' : K[X][X]}
+    (h : DegreeCompatible p G b c Δ q qs qDouble R R') : DegreeCompatible p G b c Δ q qs qDouble (R %ₘ G) (R' %ₘ G) := by
   unfold DegreeCompatible at h ⊢
   obtain ⟨h1, h2⟩ := h
   refine ⟨?_, ?_⟩
@@ -49,11 +49,11 @@ private theorem exists_coeffwise_div_mod2 (h : K[X]) (u : K[X][X]) :
       rw [hz, hf]
   have hCoeff : ∀ i, (∑ j ∈ u.support, monomial j (u.coeff j / h)).coeff i = u.coeff i / h :=
     hc (fun x => x / h) (by simp)
-  have hCongr3 : ∀ i, (∑ j ∈ u.support, monomial j (u.coeff j % h)).coeff i = u.coeff i % h :=
+  have hCoeffMod : ∀ i, (∑ j ∈ u.support, monomial j (u.coeff j % h)).coeff i = u.coeff i % h :=
     hc (fun x => x % h) (by simp)
-  refine ⟨∑ j ∈ u.support, monomial j (u.coeff j / h), _, ?_, hCongr3⟩
+  refine ⟨∑ j ∈ u.support, monomial j (u.coeff j / h), _, ?_, hCoeffMod⟩
   ext1 i
-  rw [coeff_add, coeff_C_mul, hCoeff, hCongr3]
+  rw [coeff_add, coeff_C_mul, hCoeff, hCoeffMod]
   exact (EuclideanDomain.div_add_mod _ _).symm
 
 private theorem laurent_poly_coeffwise_mod {a N : ℕ} {h : K[X]} (hh : h ≠ 0) {u ρ : K[X][X]} (hu : u.natDegree < N)
@@ -90,7 +90,7 @@ private theorem exists_mul_eq_algebra_map_norm2 {R S : Type*} [CommRing R] [Comm
   linear_combination (-(-1 : S) ^ Fintype.card ι) * e
 
 private theorem exists_nonzero_const_congr_mul {G H : K[X][X]} (hG : G.Monic) (hirr : Irreducible G) (hH : ¬ G ∣ H) :
-    ∃ h : K[X], h ≠ 0 ∧ ∃ diagonalEqualizer : K[X][X], G ∣ C h - H * diagonalEqualizer := by
+    ∃ h : K[X], h ≠ 0 ∧ ∃ liftPoly8 : K[X][X], G ∣ C h - H * liftPoly8 := by
   haveI : IsDomain (AdjoinRoot G) := AdjoinRoot.isDomain_of_prime hirr.prime
   let pb := AdjoinRoot.powerBasis' hG
   haveI : Module.Free K[X] (AdjoinRoot G) := Module.Free.of_basis pb.basis
@@ -99,27 +99,27 @@ private theorem exists_nonzero_const_congr_mul {G H : K[X][X]} (hG : G.Monic) (h
   · rw [Ne, Algebra.norm_eq_zero_iff, AdjoinRoot.mk_eq_zero]
     exact hH
   · obtain ⟨y, hy⟩ := exists_mul_eq_algebra_map_norm2 pb.basis (AdjoinRoot.mk G H)
-    obtain ⟨diagonalEqualizer, rfl⟩ := AdjoinRoot.mk_surjective y
-    refine ⟨diagonalEqualizer, AdjoinRoot.mk_eq_mk.mp ?_⟩
+    obtain ⟨liftPoly8, rfl⟩ := AdjoinRoot.mk_surjective y
+    refine ⟨liftPoly8, AdjoinRoot.mk_eq_mk.mp ?_⟩
     rw [map_mul, hy, AdjoinRoot.mk_C, AdjoinRoot.algebraMap_eq]
 
 private theorem laurent_poly_wronskian_bracket (h0 : WeightedMulStatement) {a N : ℕ} {G u : K[X][X]} {n : ℤ} (hG : LaurentPoly a (a * N) G) (hu : LaurentPoly a n u) :
     LaurentPoly a (n + a * N - a - 1) (cast_finrank_pos G u) := by
-  obtain ⟨hmul, hAddRelation, -, hdt, hDerivative, -⟩ := h0 K a
-  have e1 := hmul _ _ _ _ (hDerivative _ _ hG) (hdt _ _ hu)
-  have e2 := hmul _ _ _ _ (hdt _ _ hG) (hDerivative _ _ hu)
+  obtain ⟨hmul, hAddRelation, -, hdt, hMemProp, -⟩ := h0 K a
+  have e1 := hmul _ _ _ _ (hMemProp _ _ hG) (hdt _ _ hu)
+  have e2 := hmul _ _ _ _ (hdt _ _ hG) (hMemProp _ _ hu)
   exact (hAddRelation _ _ _ (laurent_poly_of_bound_eq (by ring) e1) (laurent_poly_of_bound_eq (by ring) e2)).2
 
 private theorem laurent_poly_mod_by_monic_of_dvd_sub (h0 : WeightedMulStatement) {a N : ℕ} {G X Y : K[X][X]} {h : K[X]} {n : ℤ} (hG : G.Monic)
     (hN : G.natDegree = N) (hwG : LaurentPoly a (a * N) G) (hh : h ≠ 0) (hd : G ∣ C h * Y - X) (hX : LaurentPoly a n X) :
     LaurentPoly a (n - h.natDegree) (Y %ₘ G) := by
-  obtain ⟨-, -, -, -, -, hCongr3, hC, -⟩ := h0 K a
+  obtain ⟨-, -, -, -, -, hCoeffMod, hC, -⟩ := h0 K a
   have e : C h * (Y %ₘ G) = X %ₘ G := by
     have e1 : C h * (Y %ₘ G) = (C h * Y) %ₘ G := by
       simpa only [smul_eq_C_mul] using (smul_modByMonic h Y).symm
     rw [e1]
     exact modByMonic_eq_of_dvd_sub hG hd
-  have hw := (hCongr3 N n G X hG hN hwG hX).1
+  have hw := (hCoeffMod N n G X hG hN hwG hX).1
   rw [← e] at hw
   exact (hC _ h _ hh).mp (laurent_poly_of_bound_eq (by ring) hw)
 
@@ -127,8 +127,8 @@ end
 
 theorem exists_pointwise_nonvanishing_pair_of_aux (h0 : WeightedMulStatement) (h2 : existsBoundedNondivisiblePair) (h3 : pairedCongruenceClosure) (h4 : differentialNondivisibility) : existsPointwiseNonvanishingPair := by
   intro K _ _ p _ _ a N G b c Δ hA hp t0 s0 t1 hSOne hΔ
-  obtain ⟨hmul, hAddRelation, hmono, -, hDerivative, -, -, hHeightLast⟩ := h0 K a
-  obtain ⟨q, qs, exists_subgroup_transfer_data, R, R', hrep, ⟨hInvMem, hInvMemR⟩, hR'⟩ := h2 K p a N G b c Δ hA hp
+  obtain ⟨hmul, hAddRelation, hmono, -, hMemProp, -, -, hHeightLast⟩ := h0 K a
+  obtain ⟨q, qs, qDouble, R, R', hrep, ⟨hInvMem, hInvMemR⟩, hR'⟩ := h2 K p a N G b c Δ hA hp
   obtain ⟨hRep, hLin, hsum, hHouseOneLe⟩ := h3 K p a N G b c Δ hA
   have hH := h4 K p a N G b c Δ hA hp R R' hR'
   have hOneLeCastA : (1 : ℤ) ≤ a := by exact_mod_cast hA.a1
@@ -142,16 +142,16 @@ theorem exists_pointwise_nonvanishing_pair_of_aux (h0 : WeightedMulStatement) (h
   have hN1 : ((N - 1 : ℕ) : ℤ) = (N : ℤ) - 1 := by
     have := hA.N2
     omega
-  have hLaurentDerivative : LaurentPoly a (a * N - a) (derivative G) := hDerivative _ _ hA.ternaryWittCoeff
+  have hLaurentDerivative : LaurentPoly a (a * N - a) (derivative G) := hMemProp _ _ hA.ternaryWittCoeff
   have hProp : LaurentPoly a ((p - 1 : ℕ) : ℤ) (htPos2 p : K[X][X]) := by
     have := hHeightLast (p - 1) 0
     rwa [pow_zero, mul_one, mul_zero, add_zero] at this
   have hHeightLe := (hAddRelation _ _ _ (laurent_poly_wronskian_bracket h0 hA.ternaryWittCoeff hInvMem)
     (hmono _ _ _ (by linarith) (hmul _ _ _ _ (hmul _ _ _ _ hLaurentDerivative hProp) hInvMemR))).2
   have hInvR := laurent_poly_wronskian_bracket h0 hA.ternaryWittCoeff hInvMemR
-  obtain ⟨h, hh, diagonalEqualizer, hHs⟩ := exists_nonzero_const_congr_mul hA.monic hA.exists_torsion_mul_eval_ne_zero hH
-  obtain ⟨A1, hA1_2⟩ : ∃ A1, A1 = (C (Δ ^ p) * diagonalEqualizer * R') %ₘ G := ⟨_, rfl⟩
-  obtain ⟨A2, hA2_2⟩ : ∃ A2, A2 = (-(C (Δ ^ p) * diagonalEqualizer * cast_finrank_pos G R')) %ₘ G := ⟨_, rfl⟩
+  obtain ⟨h, hh, liftPoly8, hHs⟩ := exists_nonzero_const_congr_mul hA.monic hA.exists_torsion_mul_eval_ne_zero hH
+  obtain ⟨A1, hA1_2⟩ : ∃ A1, A1 = (C (Δ ^ p) * liftPoly8 * R') %ₘ G := ⟨_, rfl⟩
+  obtain ⟨A2, hA2_2⟩ : ∃ A2, A2 = (-(C (Δ ^ p) * liftPoly8 * cast_finrank_pos G R')) %ₘ G := ⟨_, rfl⟩
   obtain ⟨m1, hM1, hA1, hRhoEstOne⟩ := exists_coeffwise_div_mod2 h A1
   obtain ⟨m2, hRhoMulLe, hA2, hRhoEstimate⟩ := exists_coeffwise_div_mod2 h A2
   have hGNeOne : G ≠ 1 := by
@@ -171,29 +171,29 @@ theorem exists_pointwise_nonvanishing_pair_of_aux (h0 : WeightedMulStatement) (h
   have hcast : ((h.natDegree + a * (N - 1) : ℕ) : ℤ) = h.natDegree + a * N - a := by
     rw [Nat.cast_add, Nat.cast_mul, hN1]
     ring
-  have d1 : G ∣ A1 - C (Δ ^ p) * diagonalEqualizer * R' := by
+  have d1 : G ∣ A1 - C (Δ ^ p) * liftPoly8 * R' := by
     rw [hA1_2]
     exact dvd_mod_by_monic_sub_self _
-  have d2 : G ∣ A2 + C (Δ ^ p) * diagonalEqualizer * cast_finrank_pos G R' := by
+  have d2 : G ∣ A2 + C (Δ ^ p) * liftPoly8 * cast_finrank_pos G R' := by
     rw [hA2_2, ← sub_neg_eq_add]
     exact dvd_mod_by_monic_sub_self _
-  have hRepApp := hRep q qs exists_subgroup_transfer_data R R' hrep
+  have hRepApp := hRep q qs qDouble R R' hrep
   have hSumApp := (hsum _ _ _ _ _ _ _ _ _ _ (hsum _ _ _ _ _ _ _ _ _ _ hHouseOneLe (hLin (-m1) _ _ _ _ _ hRepApp))
     (hLin (-m2) _ _ _ _ _ hrep)).mod_by_monic
   have dX : G ∣ C h * (C (Δ ^ p) + -m1 * (cast_finrank_pos G R - derivative G * htPos2 p * R') + -m2 * R) -
       (hM1 * (cast_finrank_pos G R - derivative G * htPos2 p * R') + hRhoMulLe * R) := by
     have e : C h * (C (Δ ^ p) + -m1 * (cast_finrank_pos G R - derivative G * htPos2 p * R') + -m2 * R) -
         (hM1 * (cast_finrank_pos G R - derivative G * htPos2 p * R') + hRhoMulLe * R) =
-        C (Δ ^ p) * (C h - (R' * cast_finrank_pos G R - R * cast_finrank_pos G R' - derivative G * htPos2 p * R' ^ 2) * diagonalEqualizer) -
-          (cast_finrank_pos G R - derivative G * htPos2 p * R') * (A1 - C (Δ ^ p) * diagonalEqualizer * R') -
-          R * (A2 + C (Δ ^ p) * diagonalEqualizer * cast_finrank_pos G R') := by
+        C (Δ ^ p) * (C h - (R' * cast_finrank_pos G R - R * cast_finrank_pos G R' - derivative G * htPos2 p * R' ^ 2) * liftPoly8) -
+          (cast_finrank_pos G R - derivative G * htPos2 p * R') * (A1 - C (Δ ^ p) * liftPoly8 * R') -
+          R * (A2 + C (Δ ^ p) * liftPoly8 * cast_finrank_pos G R') := by
       rw [hA1, hA2]
       ring
     rw [e]
     exact dvd_sub (dvd_sub (dvd_mul_of_dvd_right hHs _) (dvd_mul_of_dvd_right d1 _)) (dvd_mul_of_dvd_right d2 _)
   have hDvd : G ∣ C h * (0 + -m1 * cast_finrank_pos G R' + -m2 * R') - (hM1 * cast_finrank_pos G R' + hRhoMulLe * R') := by
     have e : C h * (0 + -m1 * cast_finrank_pos G R' + -m2 * R') - (hM1 * cast_finrank_pos G R' + hRhoMulLe * R') =
-        -(cast_finrank_pos G R' * (A1 - C (Δ ^ p) * diagonalEqualizer * R')) - R' * (A2 + C (Δ ^ p) * diagonalEqualizer * cast_finrank_pos G R') := by
+        -(cast_finrank_pos G R' * (A1 - C (Δ ^ p) * liftPoly8 * R')) - R' * (A2 + C (Δ ^ p) * liftPoly8 * cast_finrank_pos G R') := by
       rw [hA1, hA2]
       ring
     rw [e]
@@ -204,15 +204,15 @@ theorem exists_pointwise_nonvanishing_pair_of_aux (h0 : WeightedMulStatement) (h
   have hReduceTwo := laurent_poly_mod_by_monic_of_dvd_sub h0 hA.monic hA.deg hA.ternaryWittCoeff hh hDvd hHeightTwo
   by_cases hWitness : evalBivariate8 R t0 s0 + evalBivariate8 R' t0 s0 * t1 = 0
   swap
-  · exact ⟨q, qs, exists_subgroup_transfer_data, R, R', hrep, And.intro (hmono _ _ _ (by linarith) hInvMem) (hmono _ _ _ (by linarith) hInvMemR), hWitness⟩
-  by_cases hWeightEq : evalBivariate8 (cast_finrank_pos G R - derivative G * htPos2 p * R') t0 s0 + evalBivariate8 (cast_finrank_pos G R') t0 s0 * t1 = 0
+  · exact ⟨q, qs, qDouble, R, R', hrep, And.intro (hmono _ _ _ (by linarith) hInvMem) (hmono _ _ _ (by linarith) hInvMemR), hWitness⟩
+  by_cases hEvalZero49 : evalBivariate8 (cast_finrank_pos G R - derivative G * htPos2 p * R') t0 s0 + evalBivariate8 (cast_finrank_pos G R') t0 s0 * t1 = 0
   swap
-  · exact ⟨_, _, _, _, _, hRepApp, And.intro (hmono _ _ _ (by linarith) hHeightLe) (hmono _ _ _ (by linarith) hInvR), hWeightEq⟩
+  · exact ⟨_, _, _, _, _, hRepApp, And.intro (hmono _ _ _ (by linarith) hHeightLe) (hmono _ _ _ (by linarith) hInvR), hEvalZero49⟩
   refine ⟨_, _, _, _, _, hSumApp, And.intro (hmono _ _ _ (by linarith) hReduceOne) (hmono _ _ _ (by linarith) hReduceTwo), ?_⟩
   rw [eval_bivariate_mod_by_monic_of_root hSOne, eval_bivariate_mod_by_monic_of_root hSOne]
   intro hz
   apply pow_ne_zero p hΔ
-  simp only [evalBivariate8, eval_add, eval_mul, eval_neg, eval_sub, eval_C, eval_pow, eval_zero] at hz hWitness hWeightEq
-  linear_combination hz + ((m1.eval (C s0)).eval t0) * hWeightEq + ((m2.eval (C s0)).eval t0) * hWitness
+  simp only [evalBivariate8, eval_add, eval_mul, eval_neg, eval_sub, eval_C, eval_pow, eval_zero] at hz hWitness hEvalZero49
+  linear_combination hz + ((m1.eval (C s0)).eval t0) * hEvalZero49 + ((m2.eval (C s0)).eval t0) * hWitness
 
 end ArithmeticCore.D

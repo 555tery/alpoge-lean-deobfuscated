@@ -20,29 +20,35 @@ namespace AuxiliaryTheory.CoordinateModels
 open MetricCone AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.LocalModels
 variable {p : ℕ} [Fact p.Prime] {M : FiniteRankModel.{0} (PrimeFieldClosure p)} {N : GradingRep M} {y : M.F}
 
-def gradingThreePointLimit (N : GradingRep M) (y : M.F) (s : OnePoint (PrimeFieldClosure p)) : M.F := supportFiberLimit p (threePoints p) (threePointFun N.up y N.down2) s
+def gradingThreePointLimit (N : GradingRep M) (y : M.F) (s : OnePoint (PrimeFieldClosure p)) : M.F :=
+    supportFiberLimit p (threePoints p) (threePointFun N.up y N.down2) s
 
 variable (law_basis_singleton_zero : ∀ a, N.up.extendedGroupLaw {a} = 0) (fix : gradingThreePointLimit N y (1 : PrimeFieldClosure p) = y)
 include law_basis_singleton_zero fix
 
 theorem localPairScore (j i : ℕ) :
-    IsEigen (N.subst_computed_inputs fun a => binomialSequence (PrimeFieldClosure p) (-1) (-1) i (scaledFloor p j a)) y y (i / (p : ℝ) ^ j) := fun β => by
+    IsEigen (N.subst_computed_inputs fun a => binomialSequence (PrimeFieldClosure p) (-1)
+        (-1) i (scaledFloor p j a)) y y (i / (p : ℝ) ^ j) := fun β => by
   obtain ⟨G, -, fn, ge, lt⟩ := N.exists_grading_of_opposite (Fact.out : p.Prime).ne_zero j
   have compl := fun a => FiniteRankModel.isCompl_step_one_sub_ceil N.of_equiv2 (law_basis_singleton_zero a)
   have hStepEq2 : ∀ l : ℤ, G.lowerTail l = N.down2.step (-(l / (p : ℝ) ^ j)) := fun l => by
     refine FiniteRankModel.eq_of_le_of_dim_le ((lt l).trans_le (iSup₂_le fun b hb => N.down2.anti (le_of_lt hb))) ?_
-    linarith [FiniteRankModel.dim_add_eq_mass_of_isCompl (compl (l / (p : ℝ) ^ j)), FiniteRankModel.dim_add_eq_mass_of_isCompl (ge l ▸ G.isCompl_step_of_no_atom l)]
+    linarith [FiniteRankModel.dim_add_eq_mass_of_isCompl (compl (l / (p : ℝ) ^ j)),
+        FiniteRankModel.dim_add_eq_mass_of_isCompl (ge l ▸ G.isCompl_step_of_no_atom l)]
   let S : BinomialFiltrationBounds.AffineWeightedSystem M := ⟨N.up, N.down2, y, G, 1 / p ^ j, compl, fun l => by rw [ge, mul_one_div],
     fun l => by rw [hStepEq2, mul_one_div]⟩
   have fixed : ∀ e, S.GenericFiberDistBound (1, 1) ((p : ℝ≥0) ^ e) := fun e T => by
-    have h := GradedThreePointLimits.dist_threePointLimit_le T.x₀ T.x₁ T.x' ((p : ℝ≥0) ^ e • N.up) ((p : ℝ≥0) ^ e • y) ((p : ℝ≥0) ^ e • N.down2)
+    have h := GradedThreePointLimits.dist_threePointLimit_le T.x₀ T.x₁ T.x' ((p : ℝ≥0) ^ e • N.up) ((p :
+        ℝ≥0) ^ e • y) ((p : ℝ≥0) ^ e • N.down2)
       (1 : PrimeFieldClosure p)
-    rwa [GradedThreePointLimits.threePointLimit_eq_genericFiber, GradedThreePointLimits.threePointLimit_prime_pow_smul, one_pow, show supportFiberLimit p _ _ _ = y from fix] at h
+    rwa [GradedThreePointLimits.threePointLimit_eq_genericFiber, GradedThreePointLimits.threePointLimit_prime_pow_smul,
+        one_pow, show supportFiberLimit p _ _ _ = y from fix] at h
   rw [← fn, ← mul_one_div]
   exact S.localPairScore p rfl law_basis_singleton_zero (v := (1, 1)) (by simp) fixed i β
 
 private theorem controlled_approx_torus_pow (D : ℕ) {t : (PrimeFieldClosure p)ˣ} (ht : t ≠ 1) :
-    ControlledApprox ((p : ℝ≥0) ^ D • gradingThreePointLimit N y ((t : PrimeFieldClosure p) ^ p ^ D : PrimeFieldClosure p)) (unitAction2 (N.tor p D t)⁻¹ • (p : ℝ≥0) ^ D • y) 2 := by
+    ControlledApprox ((p : ℝ≥0) ^ D • gradingThreePointLimit N y ((t : PrimeFieldClosure p) ^ p ^ D :
+        PrimeFieldClosure p)) (unitAction2 (N.tor p D t)⁻¹ • (p : ℝ≥0) ^ D • y) 2 := by
   have hp := (Fact.out : p.Prime).ne_zero
   obtain ⟨G, -, fn, ge, lt⟩ := N.exists_grading_of_opposite hp D
   have hΛ : (p : ℝ≥0) ^ D ≠ 0 := by positivity
@@ -55,16 +61,19 @@ private theorem controlled_approx_torus_pow (D : ℕ) {t : (PrimeFieldClosure p)
     linarith [Int.ceil_lt_add_one (a - 1)]
   set b : M.F := ((p : ℝ≥0) ^ D • y).discretize 1 0 one_pos
   have hStepEq : ∀ a, b.step a = y.step (⌈a⌉ / p ^ D) := fun a => by simp [b, step]
-  have low : ∀ n, BinomialFiltrationBounds.HasShiftBound (fun l : ℤ => b.step l) n (G.subst_computed_inputs (binomialSequence (PrimeFieldClosure p) (-1) (-1) n)) := fun n l => by
+  have low : ∀ n, BinomialFiltrationBounds.HasShiftBound (fun l : ℤ => b.step l) n (G.subst_computed_inputs
+      (binomialSequence (PrimeFieldClosure p) (-1) (-1) n)) := fun n l => by
     simp only [hStepEq, Int.ceil_intCast, fn]
     rw [Int.cast_sub, Int.cast_natCast, sub_div]
     exact localPairScore law_basis_singleton_zero fix D n _
-  have fib : supportFiberLimit p (threePoints p) (threePointFun (GradedThreePointLimits.affineLineGrading G) b (GradedThreePointLimits.oppositeAffineGrading G)) (t : PrimeFieldClosure p) = unitAction (N.tor p D t)⁻¹ b :=
+  have fib : supportFiberLimit p (threePoints p) (threePointFun (GradedThreePointLimits.affineLineGrading G) b
+      (GradedThreePointLimits.oppositeAffineGrading G)) (t : PrimeFieldClosure p) = unitAction (N.tor p D t)⁻¹ b :=
     GradedThreePointLimits.threePointLimit_eq_unitAction G (fun a => by rw [hStepEq, hStepEq, Int.ceil_intCast]) low t.ne_zero
       (fun h => ht (Units.ext h)) (by rw [← map_inv, N.tor_val, fn, Units.val_inv_eq_inv_val])
   rw [gradingThreePointLimit, ← GradedThreePointLimits.threePointLimit_prime_pow_smul]
   refine ⟨fun a => ?_, fun a => ?_⟩
-  · refine (GradedThreePointLimits.threePointLimit_step_le_shift (a' := GradedThreePointLimits.affineLineGrading G) (b' := b) (c' := GradedThreePointLimits.oppositeAffineGrading G) (α := 1) (β := 1) (γ := 0)
+  · refine (GradedThreePointLimits.threePointLimit_step_le_shift (a' := GradedThreePointLimits.affineLineGrading G) (b' :=
+      b) (c' := GradedThreePointLimits.oppositeAffineGrading G) (α := 1) (β := 1) (γ := 0)
       (fun r => ?_) (fun r => ?_) (fun r => ?_) _ a).trans ?_
     · rw [step, GradedThreePointLimits.affineLineGrading_step, ge]
       exact anti _ (ceil r)
@@ -77,7 +86,9 @@ private theorem controlled_approx_torus_pow (D : ℕ) {t : (PrimeFieldClosure p)
       linarith [Int.ceil_lt_add_one r]
     · rw [fib, unitAction_step, unitAction_step2, hStepEq, step]
       exact SubmoduleModel.Sub.map_end_mono _ (anti _ (le_trans (by linarith) (Int.le_ceil _)))
-  · refine le_trans ?_ ((GradedThreePointLimits.threePointLimit_step_le_shift (a := GradedThreePointLimits.affineLineGrading G) (b := b) (c := GradedThreePointLimits.oppositeAffineGrading G) (α := 0) (β := 0) (γ := 1)
+  · refine le_trans ?_ ((GradedThreePointLimits.threePointLimit_step_le_shift (a :=
+      GradedThreePointLimits.affineLineGrading G) (b := b) (c := GradedThreePointLimits.oppositeAffineGrading G) (α :=
+      0) (β := 0) (γ := 1)
       (fun r => ?_) (fun r => ?_) (fun r => ?_) _ (a - 1)).trans (Filtration2.anti _ (by linarith)))
     · rw [fib, unitAction_step, unitAction_step2, hStepEq, step]
       exact SubmoduleModel.Sub.map_end_mono _ (anti _ (ceil a))
@@ -92,7 +103,8 @@ private theorem controlled_approx_torus_pow (D : ℕ) {t : (PrimeFieldClosure p)
       linarith [Int.le_ceil r]
 
 theorem controlled_limit_inverse_torus (D : ℕ) (t : (PrimeFieldClosure p)ˣ) :
-    ControlledApprox (gradingThreePointLimit N y ((t : PrimeFieldClosure p) ^ p ^ D : PrimeFieldClosure p)) (unitAction2 (N.tor p D t)⁻¹ • y) (3 / (p : ℝ) ^ D) := by
+    ControlledApprox (gradingThreePointLimit N y ((t : PrimeFieldClosure p) ^ p ^ D : PrimeFieldClosure p))
+        (unitAction2 (N.tor p D t)⁻¹ • y) (3 / (p : ℝ) ^ D) := by
   have hp := (Fact.out : p.Prime).pos
   rcases eq_or_ne t 1 with rfl | ht
   · rw [map_one, inv_one, map_one, one_smul, Units.val_one, one_pow, fix]

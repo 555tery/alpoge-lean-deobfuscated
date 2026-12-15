@@ -8,14 +8,14 @@ import P.ExplicitBounds.A.AffineChartsAndArithmeticPoints
 import P.ExplicitBounds.C.ComputabilityRulesAndIntegerEnumeration
 
 open ArithBounds.IsArithmeticSubgroup
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open NumberField in
-def ForBoundedPeriodLattices (b n : ℕ) (P : ∀ {g}, AddSubgroup (Fin g → ℂ) → Prop) : Prop :=
+def HoldsForBoundedPeriodKernels (b n : ℕ) (P : ∀ {g}, AddSubgroup (Fin g → ℂ) → Prop) : Prop :=
   ∀ (K : AlgebraicIntermediateField2) [NumberField K] (A : AbelianVariety5 K) (σ : K →+* ℂ) (U : _)
     (t : Fin (dimension6 A) → _) (u : _ →+ Points4 A σ),
     Module.finrank ℚ K ≤ b → dimension6 A ≤ b → Module.finrank ℚ K ≤ n ∧ (discr K).natAbs ≤ n →
     (∀ (w : Place4 K) (E : PadicEmbeddingAtPlace w), n < E.p → InertiaFixesTorsion2 A w) →
       IsNormalizedUniformization2 (U := U) t u → P u.ker
 
-end PeriodLatticeRealization
+end Reduction24

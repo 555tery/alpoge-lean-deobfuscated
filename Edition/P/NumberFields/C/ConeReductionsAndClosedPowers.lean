@@ -320,7 +320,7 @@ variable {A : ArithmeticModel} {𝔽 : Type} [Field 𝔽] [NumberField 𝔽] {ω
   (E : EquivariantScalarExtension A.toEquivariantModel 𝔽 ω) {ι : Type} [Fintype ι] [DecidableEq ι] (S : E.B.M.Sub ι)
 
 private theorem local_term_zero_of_dvd_coprime (p : Nat.Primes) {x : 𝓞 𝔽} {m : ℤ} (hx : x ≠ 0) (hm : m ≠ 0)
-    (hpPow : ¬ ((p : ℕ) : ℤ) ∣ m) (hxm : x ∣ (m : 𝓞 𝔽)) :
+    (hNotDvd15 : ¬ ((p : ℕ) : ℤ) ∣ m) (hxm : x ∣ (m : 𝓞 𝔽)) :
         A.localMapDefect p (integralScalarMatrix ω ι x) (E.st.e ι S) = 0 := by
   obtain ⟨y, hy⟩ := hxm
   have hy0 : y ≠ 0 := by
@@ -328,7 +328,7 @@ private theorem local_term_zero_of_dvd_coprime (p : Nat.Primes) {x : 𝓞 𝔽} 
     rw [mul_zero, Int.cast_eq_zero] at hy
     exact hm hy
   have h := local_defect_integral_scalar_mul E S p hx hy0
-  rw [← hy, local_defect_scalar_int_cast E S p hm, padicValInt.eq_zero_of_not_dvd hpPow] at h
+  rw [← hy, local_defect_scalar_int_cast E S p hm, padicValInt.eq_zero_of_not_dvd hNotDvd15] at h
   simp only [Nat.cast_zero, zero_mul, ENNReal.ofReal_zero] at h
   exact (add_eq_zero.1 h.symm).1
 

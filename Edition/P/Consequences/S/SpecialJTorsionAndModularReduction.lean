@@ -219,7 +219,8 @@ theorem special_j_prime_norm_reduction : IsogenyUniformizationReduction := by
     have := hML (UpperHalfPlane.ofComplex (τ t)) (μ t) (HasCompatibleGaloisLift t) hμt (by rw [hl.1, hTauAux14]) hl.2
     exact ⟨by rw [this.1, h4], by rw [this.2, h6]⟩
   have hDivEq2 : ∀ᶠ t in 𝓝 (0 : ℂ), ∃ a : Fin 2 → ZMod p, a ≠ 0 ∧ ∀ k : ℕ, (k : ZMod p) ≠ 0 →
-      (k • S t).xRep 0 = (HasCompatibleGaloisLift t).weierstrassP (torsionPeriodRepresentative (HasCompatibleGaloisLift t) p (k • a)) := by
+      (k • S t).xRep 0 = (HasCompatibleGaloisLift t).weierstrassP (torsionPeriodRepresentative
+          (HasCompatibleGaloisLift t) p (k • a)) := by
     filter_upwards [hPL, hS] with t hLabelBound hs
     obtain ⟨a, ha, hx⟩ := exists_torsion_vector_for_multiples hA _ _ hLabelBound p (S t) hs.1
     exact ⟨a, ha, fun k hk ↦ by rw [hx k hk, special_j_family_b2_eq_zero]; ring⟩
@@ -229,10 +230,12 @@ theorem special_j_prime_norm_reduction : IsogenyUniformizationReduction := by
   have hg0 : f 1 0 = (HasCompatibleGaloisLift 0).weierstrassP (torsionPeriodRepresentative (HasCompatibleGaloisLift 0) p a₀) := by
     rw [← (hS.self_of_nhds).2 1 one_pos hpAux7]
     simpa using hx₀ 1 (by simp)
-  have hconst := eventually_torsion_label_unique hDVAux HasCompatibleGaloisLift hTauZero.continuousAt hIntervalBound2.continuousAt hTauImPos hμ0 hL hf1
+  have hconst := eventually_torsion_label_unique hDVAux HasCompatibleGaloisLift hTauZero.continuousAt
+      hIntervalBound2.continuousAt hTauImPos hμ0 hL hf1
     ha₀ hg0
   have hEvalEq14 : (HasCompatibleGaloisLift 0).weierstrassP (torsionPeriodRepresentative (HasCompatibleGaloisLift 0) p (l • a₀)) =
-      specialJAutomorphismX j₀ θ ((HasCompatibleGaloisLift 0).weierstrassP (torsionPeriodRepresentative (HasCompatibleGaloisLift 0) p a₀)) := by
+      specialJAutomorphismX j₀ θ ((HasCompatibleGaloisLift 0).weierstrassP (torsionPeriodRepresentative
+          (HasCompatibleGaloisLift 0) p a₀)) := by
     have e1 := hx₀ l (special_j_norm_index_ne_zero hp hab)
     have e2 := hx₀ 1 (by simp)
     rw [one_smul, one_smul] at e2

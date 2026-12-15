@@ -78,7 +78,7 @@ theorem integral_graph_data_of_components : ∀ (_ : NumberFieldConstantBounds) 
     { rel := ?_
       shift := hj
       lead := hlead
-      value_ne_zero_iff_isUnitAt2 := hY
+      ySpec := hY
       ne := ⟨hs₀, hn₀, hMBound, hx0, hProdNeZero⟩
       coeff := hClosureAux
       const := ⟨hSizeZeta, hFacBound, hLogMax⟩
@@ -86,7 +86,7 @@ theorem integral_graph_data_of_components : ∀ (_ : NumberFieldConstantBounds) 
       point := ⟨hLogX, hlBound, hHtLe⟩
       unit := ⟨hBetaAux, hSplit⟩
       auxiliary_structure_of_components := ?_
-      houseBound := ?_
+      logHouseBound2 := ?_
       sizes := ⟨hRhoSpec, (by linarith : logHouse ρ' ≤ logHouse β + 3 * logApproximationFactor F), hHeightYLower, hOneLeKappa, hlt', hlu⟩ }
   · intro i
     fin_cases i <;>

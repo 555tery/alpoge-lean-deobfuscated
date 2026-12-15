@@ -10,7 +10,7 @@ public import P.Vojta.E.ExplicitIntermediateStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.RationalPlaces
+namespace ArithmeticCore.V.Main7.stages2
 open StatementData
 open ArithmeticCore.V.AbcCriteria (placeNorm)
 
@@ -138,4 +138,4 @@ theorem height_combination_bound : HeightFromLocalCombinations := by
 
 theorem height_combination_holds : HeightCombinationStatement := fun _ => height_combination_bound
 
-end ArithmeticCore.V.HeightBounds3.RationalPlaces
+end ArithmeticCore.V.Main7.stages2

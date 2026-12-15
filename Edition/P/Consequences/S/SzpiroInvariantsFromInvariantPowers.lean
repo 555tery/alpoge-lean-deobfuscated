@@ -22,12 +22,12 @@ private lemma rescaled_exponent_identity {δ : ℝ} (hδ : 0 < δ) :
 
 theorem invariant_powers_imply_szpiro_invariants : InvariantPowersImplySzpiroInvariants := by
   intro hApprox δ hδ
-  have hPowMono3 : 0 < 36 + 5 * δ := by positivity
-  obtain ⟨K, hK⟩ := hApprox (δ / (36 + 5 * δ)) (div_pos hδ hPowMono3)
-    (by rw [div_lt_iff₀ hPowMono3]; linarith)
+  have hDenomPos : 0 < 36 + 5 * δ := by positivity
+  obtain ⟨K, hK⟩ := hApprox (δ / (36 + 5 * δ)) (div_pos hδ hDenomPos)
+    (by rw [div_lt_iff₀ hDenomPos]; linarith)
   set ε : ℝ := δ / (36 + 5 * δ)
   set p : ℝ := 6 / (1 - 5 * ε)
-  have hExp : (1 + ε) * p = 6 + δ := rescaled_exponent_identity hδ
+  have hExpEq : (1 + ε) * p = 6 + δ := rescaled_exponent_identity hδ
   refine ⟨6 ^ 12 * (|K| * 36 ^ (1 + ε)) ^ p, fun W hΔ hW => ?_⟩
   have hN : (0 : ℝ) ≤ curveWeightedRadical W := Nat.cast_nonneg _
   have hRadNonneg3 : (0 : ℝ) ≤ 36 * (curveWeightedRadical W : ℝ) := by positivity
@@ -44,7 +44,7 @@ theorem invariant_powers_imply_szpiro_invariants : InvariantPowersImplySzpiroInv
         exact (le_abs_self _).trans (Real.abs_rpow_le_abs_rpow _ _)
     _ = 6 ^ 12 * (|K| * 36 ^ (1 + ε)) ^ p * (curveWeightedRadical W : ℝ) ^ (6 + δ) := by
         rw [Real.mul_rpow (by norm_num) hN, ← mul_assoc,
-          Real.mul_rpow (by positivity) (Real.rpow_nonneg hN _), ← Real.rpow_mul hN, hExp,
+          Real.mul_rpow (by positivity) (Real.rpow_nonneg hN _), ← Real.rpow_mul hN, hExpEq,
           mul_assoc]
 
 end ArithmeticResults

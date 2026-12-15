@@ -23,7 +23,8 @@ private theorem atomCount_atom {α : Type} (a : α) : atomCount (LatticeExpressi
 private theorem everyAtom_inf_iff {α : Type} (q : α → Prop) (a b : LatticeExpression α) : (a ⊓ b).everyAtom q ↔ a.everyAtom q ∧
     b.everyAtom q := Iff.rfl
 
-private theorem atom_count_join_expressions2 {α : Type} (x₀ : LatticeExpression α) : ∀ l : List (LatticeExpression α), atomCount (LatticeExpression.joinExpressions x₀ l) = atomCount x₀ +
+private theorem atom_count_join_expressions2 {α : Type} (x₀ : LatticeExpression α) : ∀ l : List (LatticeExpression α),
+    atomCount (LatticeExpression.joinExpressions x₀ l) = atomCount x₀ +
     (l.map atomCount).sum
   | [] => by simp [LatticeExpression.joinExpressions]
   | a :: l => by
@@ -252,7 +253,8 @@ private theorem tupleGamma_bounds (hk : 1 ≤ k) (x : ParameterTuple ι φ s k)
 
 
 private theorem atomCount_gridExpression (i : Fin s) :
-    atomCount (gridConstraint κ n i : LatticeExpression (Constraint (PrimeDefectBounds.PrimeDefects ι κ φ s) (PrimeDefectBounds.PointBounds2 ι s
+    atomCount (gridConstraint κ n i : LatticeExpression (Constraint (PrimeDefectBounds.PrimeDefects ι κ φ s)
+        (PrimeDefectBounds.PointBounds2 ι s
             (PrimeDefectBounds.tupleGridBound ι n s k)))) = 1 +
             (tupleGridBound ι n s k + 1) ^ Fintype.card ι := by
   classical
@@ -268,10 +270,12 @@ private theorem atomCount_gridExpression (i : Fin s) :
     Fintype.card_eq_nat_card, Nat.card_fun, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card,
         Fintype.card_fin]
 
-private theorem stageRule_piece_spec (x : ParameterTuple ι φ s k) (i : Fin s) (P : LatticeExpression (Constraint (PrimeDefectBounds.PrimeDefects ι κ
+private theorem stageRule_piece_spec (x : ParameterTuple ι φ s k) (i : Fin s) (P : LatticeExpression (Constraint
+    (PrimeDefectBounds.PrimeDefects ι κ
     φ s) (PrimeDefectBounds.PointBounds2 ι s
     (PrimeDefectBounds.tupleGridBound ι n s k))))
-    {f : RulePiece (PrimeDefectBounds.PrimeDefects ι κ φ s) (PrimeDefectBounds.PointBounds2 ι s (PrimeDefectBounds.tupleGridBound ι n s k))} (hf : f ∈
+    {f : RulePiece (PrimeDefectBounds.PrimeDefects ι κ φ s) (PrimeDefectBounds.PointBounds2 ι s
+        (PrimeDefectBounds.tupleGridBound ι n s k))} (hf : f ∈
         (stageRule κ n x i P).pl) :
     f.P = P ⊓ gridConstraint κ n i ⊓ PrimeDefectBounds.relationConstraint κ n ∧
       ∃ f' : φ, f.ϖ = .inr (.inr (.inl (i, f'))) ∧ ∃ j, f.g = PrimeDefectBounds.weightGain k s j (x.2.2.1
@@ -281,13 +285,15 @@ private theorem stageRule_piece_spec (x : ParameterTuple ι φ s k) (i : Fin s) 
   exact ⟨rfl, f', rfl, _, rfl⟩
 
 private theorem stageRule_length_le (hφ : Fintype.card φ ≤ k) (x : ParameterTuple ι φ s k) (i : Fin s)
-    (P : LatticeExpression (Constraint (PrimeDefectBounds.PrimeDefects ι κ φ s) (PrimeDefectBounds.PointBounds2 ι s (PrimeDefectBounds.tupleGridBound ι n s k)))) :
+    (P : LatticeExpression (Constraint (PrimeDefectBounds.PrimeDefects ι κ φ s) (PrimeDefectBounds.PointBounds2 ι s
+        (PrimeDefectBounds.tupleGridBound ι n s k)))) :
         (stageRule κ n x i P).pl.length ≤ k := by
   simp only [stageRule, List.length_map]
   exact (List.length_filter_le _ _).trans (by rw [Finset.length_toList, Finset.card_univ]; exact hφ)
 
 private theorem atomCount_stageRuleK_le (hφ : Fintype.card φ ≤ k) (x : ParameterTuple ι φ s k) (i : Fin s)
-    (P : LatticeExpression (Constraint (PrimeDefectBounds.PrimeDefects ι κ φ s) (PrimeDefectBounds.PointBounds2 ι s (PrimeDefectBounds.tupleGridBound ι n s k)))) :
+    (P : LatticeExpression (Constraint (PrimeDefectBounds.PrimeDefects ι κ φ s) (PrimeDefectBounds.PointBounds2 ι s
+        (PrimeDefectBounds.tupleGridBound ι n s k)))) :
     atomCount ((stageRule κ n x i P).K (.inl ())) ≤ 1 + k * (atomCount P + (1 +
             (tupleGridBound ι n s k + 1) ^ Fintype.card ι) + 2) := by
   have h := atomCount_ruleK_le (Sum.inl ()) (stageRule κ n x i P) (atomCount P + (1 +
@@ -353,14 +359,16 @@ section SizeEstimates
 variable (hk : 1 ≤ k) (hs : s ≤ k) (hR : (k : ℝ) ^ 2 + 2 * k + 2 ≤ Size2.sz k) (hThreeLeSize : 3 ≤ Size2.sz k)
 include hk hR
 
-private theorem baseExpression_atoms_valid : (PrimeDefectBounds.relationConstraint κ n : LatticeExpression (Constraint (PrimeDefectBounds.PrimeDefects ι κ φ
+private theorem baseExpression_atoms_valid : (PrimeDefectBounds.relationConstraint κ n : LatticeExpression
+    (Constraint (PrimeDefectBounds.PrimeDefects ι κ φ
     s) (PrimeDefectBounds.PointBounds2 ι s (PrimeDefectBounds.tupleGridBound ι n s k)))).everyAtom
     (Good ι κ φ s (PrimeDefectBounds.tupleGridBound ι n s k) k) :=
   ⟨(withinBounds_t_iff _ _ _ _).2 ⟨⟨_, unit_mem_baseSet⟩, theta_nonneg2 hk,
       by nlinarith [theta_le_one (s := s) hk]⟩, origin_mem_smallVertices _⟩
 
 private theorem gridExpression_atoms_valid (i : Fin s) :
-    (gridConstraint κ n i : LatticeExpression (Constraint (PrimeDefectBounds.PrimeDefects ι κ φ s) (PrimeDefectBounds.PointBounds2 ι s (PrimeDefectBounds.tupleGridBound ι
+    (gridConstraint κ n i : LatticeExpression (Constraint (PrimeDefectBounds.PrimeDefects ι κ φ s)
+        (PrimeDefectBounds.PointBounds2 ι s (PrimeDefectBounds.tupleGridBound ι
         n s k)))).everyAtom (Good ι κ φ s
         (PrimeDefectBounds.tupleGridBound ι n s k) k) := by
   have h0 := theta_nonneg2 (s := s) hk

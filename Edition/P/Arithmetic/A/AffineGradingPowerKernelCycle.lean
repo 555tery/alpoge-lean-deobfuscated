@@ -30,9 +30,12 @@ theorem kernelCycle_holds : Statement2.SupportPointFromFlatComplex := by
       ExistsOcticWithUniqueSingularRoot.reorderCoordinates (algebraMap K F ζ) i a 1 = algebraMap K F ε * a p ∧
       ExistsOcticWithUniqueSingularRoot.reorderCoordinates (algebraMap K F ζ) i a 3 = algebraMap K F ε * a q := by
     fin_cases i
-    · exact ⟨1, 3, 1, by decide, by decide, one_ne_zero, norm_one, rfl, by simp [ExistsOcticWithUniqueSingularRoot.reorderCoordinates], by simp [ExistsOcticWithUniqueSingularRoot.reorderCoordinates]⟩
-    · exact ⟨2, 3, 1, by decide, by decide, one_ne_zero, norm_one, rfl, by simp [ExistsOcticWithUniqueSingularRoot.reorderCoordinates], by simp [ExistsOcticWithUniqueSingularRoot.reorderCoordinates]⟩
-    · exact ⟨3, 1, ζ, by decide, by decide, z0, hNormZeta, rfl, by simp [ExistsOcticWithUniqueSingularRoot.reorderCoordinates], by simp [ExistsOcticWithUniqueSingularRoot.reorderCoordinates]⟩
+    · exact ⟨1, 3, 1, by decide, by decide, one_ne_zero, norm_one,
+        rfl, by simp [ExistsOcticWithUniqueSingularRoot.reorderCoordinates], by simp [ExistsOcticWithUniqueSingularRoot.reorderCoordinates]⟩
+    · exact ⟨2, 3, 1, by decide, by decide, one_ne_zero, norm_one,
+        rfl, by simp [ExistsOcticWithUniqueSingularRoot.reorderCoordinates], by simp [ExistsOcticWithUniqueSingularRoot.reorderCoordinates]⟩
+    · exact ⟨3, 1, ζ, by decide, by decide, z0, hNormZeta,
+        rfl, by simp [ExistsOcticWithUniqueSingularRoot.reorderCoordinates], by simp [ExistsOcticWithUniqueSingularRoot.reorderCoordinates]⟩
   set b := ExistsOcticWithUniqueSingularRoot.reorderCoordinates (algebraMap K F ζ) i a with hb
   have hbStep : ExistsOcticWithUniqueSingularRoot.NondegenerateSolution D b := by
     have h := (hCBound K F D (C.S C.root).projectedUnitValuation (C.S C.root).δ0 a (algebraMap K F ζ) (by simpa using (C.S C.root).small)
@@ -41,7 +44,8 @@ theorem kernelCycle_holds : Statement2.SupportPointFromFlatComplex := by
   have hAnalytic2 : ∀ j, a j ≠ 0 := hS.ne
   have hMapEpsNeZero : algebraMap K F ε ≠ 0 := (map_ne_zero _).2 ε0
   have hRatioAux8 : b 1 / b 3 = a p * (a q)⁻¹ := by rw [e1, e3, mul_div_mul_left _ _ hMapEpsNeZero, div_eq_mul_inv]
-  obtain ⟨u, hu, hu0⟩ := PlaceOrders.exists_place_zero_of_wronsk_ne_zero hD (hbStep.ne 3) (hbStep.exists_nondegenerate_index 0 3 (by decide))
+  obtain ⟨u, hu, hu0⟩ := PlaceOrders.exists_place_zero_of_wronsk_ne_zero hD (hbStep.ne 3)
+      (hbStep.exists_nondegenerate_index 0 3 (by decide))
   have evalCoeffs_ne_zero : ∀ (v : Valuation F Γ) j, v (a j) ≠ 0 := fun v j => (Valuation.ne_zero_iff v).2 (hAnalytic2 j)
   have unitCoord : u (algebraMap K F ε) = 1 := PlaceOrders.place_const_eq_one6 hu ε0
   have huZeroLtQ : u (a 0) < u (a q) := by
@@ -60,7 +64,8 @@ theorem kernelCycle_holds : Statement2.SupportPointFromFlatComplex := by
   have hRatioGtOne : ∀ j, u (a 0) < u (a j) → 1 < u (a j * (a 0)⁻¹) := fun j h => by
     have := mul_lt_mul_right_of_ne_zero2 h (inv_ne_zero (evalCoeffs_ne_zero u 0))
     rwa [mul_inv_cancel₀ (evalCoeffs_ne_zero u 0), ← map_inv₀, ← map_mul] at this
-  obtain ⟨c, huc⟩ := PlaceOrders.exists_const_sub_lt_one_of_nontrivial_place hC hu (div_ne_zero (hbStep.ne 0) (hbStep.ne 3)) hu0 huRatioOne.le
+  obtain ⟨c, huc⟩ := PlaceOrders.exists_const_sub_lt_one_of_nontrivial_place hC hu (div_ne_zero (hbStep.ne 0)
+      (hbStep.ne 3)) hu0 huRatioOne.le
   have c0 : c ≠ 0 := by
     rintro rfl
     rw [map_zero, sub_zero, huRatioOne] at huc
@@ -75,7 +80,8 @@ theorem kernelCycle_holds : Statement2.SupportPointFromFlatComplex := by
     first
     | exact List.mem_append_left _ (List.mem_append_left _ (List.mem_cons_of_mem _ (List.mem_ofFn.2 ⟨j, rfl⟩)))
     | simp [ExistsOcticWithUniqueSingularRoot.comparisonList]
-  have mem : ∀ j k, a j * (a k)⁻¹ ∈ ExistsOcticWithUniqueSingularRoot.pairing_radical_bound D ((C.S x).δ d) a (algebraMap K F ζ) := fun j k =>
+  have mem : ∀ j k, a j * (a k)⁻¹ ∈ ExistsOcticWithUniqueSingularRoot.pairing_radical_bound D ((C.S x).δ d) a
+      (algebraMap K F ζ) := fun j k =>
     PlaceOrders.ratio_mem_closure (by norm_num) (ha j) (ha k)
   have weight_const_eq_mul_sum : w (a p * (a q)⁻¹) = w (algebraMap K F c) := (hAuxBound6.1 _ (mem p q)).2 c c0 huc
   have signedEncodedMonomial : ∀ j, u (a 0) < u (a j) → w (a 0) < w (a j) := fun j h => by
@@ -93,11 +99,13 @@ theorem kernelCycle_holds : Statement2.SupportPointFromFlatComplex := by
     rw [hw]; exact dirValuation_eq_base_of_order_zero (C.S x) d (by have h := (C.S x).const d 2; rwa [map_ofNat] at h)
   have hwTwoLtOne : w 2 < 1 := by rw [two_mul_dist_le_of_geodesics]; simpa using (C.S x).small
   have hDataZ : ExistsOcticWithUniqueSingularRoot.AdmissiblePairBounds D w ((C.S x).δ d) b X := ((hFAux x).1.2.2.2 d).1
-  have hL : w 2 * ExistsOcticWithUniqueSingularRoot.pairNormalizedMinorBound D w b ^ 2 ≤ X := by rw [two_mul_dist_le_of_geodesics, hw, (hFAux x).2.2.1 d]; exact hcyc x
+  have hL : w 2 * ExistsOcticWithUniqueSingularRoot.pairNormalizedMinorBound D w b ^ 2 ≤
+      X := by rw [two_mul_dist_le_of_geodesics, hw, (hFAux x).2.2.1 d]; exact hcyc x
   obtain ⟨f1, f2⟩ := ordered_valuation_comparison hwTwoLtOne hbStep hPair2 hLt03 hDataZ hL
   have hwBThreeNeZero : w (b 3) ≠ 0 := (Valuation.ne_zero_iff w).2 (hbStep.ne 3)
   have hwBOneEq : w (b 1) = w (algebraMap K F c) * w (b 3) := by
-    rw [← weight_const_eq_mul_sum, e1, e3, map_mul, map_mul, map_mul, hwEpsOne, one_mul, one_mul, map_inv₀, inv_mul_cancel_right₀ (evalCoeffs_ne_zero w q)]
+    rw [← weight_const_eq_mul_sum, e1, e3, map_mul, map_mul, map_mul, hwEpsOne, one_mul, one_mul, map_inv₀,
+        inv_mul_cancel_right₀ (evalCoeffs_ne_zero w q)]
   have counting_curve_of_bounded_locus : w (algebraMap K F c) < 1 := lt_of_mul_lt_mul_right2 (by rw [one_mul, ← hwBOneEq]; exact f1)
   have counting_curve_of_paired_locus : w 2 ≤ w (algebraMap K F c) ^ 4 := by
     refine le_of_mul_le_mul_left_ne_zero (c := w (b 3) ^ 4) ?_ (pow_ne_zero 4 hwBThreeNeZero)
@@ -117,7 +125,8 @@ theorem kernelCycle_holds : Statement2.SupportPointFromFlatComplex := by
     rw [map_ofNat, ← two_mul_dist_le_of_geodesics, map_pow, map_pow, ← wι]; exact counting_curve_of_paired_locus)
   rw [h2, norm_pow] at hNormTwoLeCPow
   have exists_split_char : twoPowNeg (1 / 4) ^ 4 = 1 / 2 := by rw [affineGrading_pow (1 / 4) 4 1 (by norm_num), pow_one]
-  refine ⟨u, c, hu, hu0, by show u (b 1 / b 3 - algebraMap K F c) < 1; rw [hRatioAux8]; exact huc, le_of_pow_le_pow_left₀ (by norm_num) (norm_nonneg c) (exists_split_char ▸ hNormTwoLeCPow),
+  refine ⟨u, c, hu, hu0, by show u (b 1 / b 3 - algebraMap K F c) < 1; rw [hRatioAux8]; exact huc,
+      le_of_pow_le_pow_left₀ (by norm_num) (norm_nonneg c) (exists_split_char ▸ hNormTwoLeCPow),
     hcSmall2.le⟩
 
 end ArithmeticCore.GaussNorm

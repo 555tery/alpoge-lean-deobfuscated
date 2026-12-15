@@ -25,8 +25,10 @@ theorem tendsto_ultrafilterLimit_of_bounded {I : Type*} (𝒰 : Ultrafilter I) {
 section
 variable {I : Type*} {𝒰 : Ultrafilter I} {f g : I → ℝ}
 theorem ultrafilterLimit_eq_of_tendsto {a : ℝ} (h : Tendsto f 𝒰 (𝓝 a)) : exists_ultrafilter_limit 𝒰 f = a := h.limUnder_eq
-theorem ultrafilterLimit_congr (h : f =ᶠ[𝒰] g) : exists_ultrafilter_limit 𝒰 f = exists_ultrafilter_limit 𝒰 g := by simp only [exists_ultrafilter_limit, limUnder, map_congr h]
-@[simp] theorem ultrafilterLimit_const (a : ℝ) : exists_ultrafilter_limit 𝒰 (fun _ => a) = a := ultrafilterLimit_eq_of_tendsto tendsto_const_nhds
+theorem ultrafilterLimit_congr (h : f =ᶠ[𝒰] g) : exists_ultrafilter_limit 𝒰 f =
+    exists_ultrafilter_limit 𝒰 g := by simp only [exists_ultrafilter_limit, limUnder, map_congr h]
+@[simp] theorem ultrafilterLimit_const (a : ℝ) : exists_ultrafilter_limit 𝒰 (fun _ => a) = a :=
+    ultrafilterLimit_eq_of_tendsto tendsto_const_nhds
 end
 private theorem exists_enat_cutoff_aux {I : Type*} (𝒰 : Ultrafilter I) (p : ℕ → I → Prop)
     (hp : ∀ n, ∀ᶠ i in (𝒰 : Filter I), p n i) : ∃ m : I → ℕ∞, (∀ n : ℕ, ∀ᶠ i in (𝒰 : Filter I), n ≤ m i) ∧
@@ -38,7 +40,8 @@ private theorem exists_enat_cutoff_aux {I : Type*} (𝒰 : Ultrafilter I) (p : �
   · obtain ⟨n', hn'⟩ := lt_iSup_iff.1 hn
     obtain ⟨hp', hlt⟩ := lt_iSup_iff.1 hn'
     exact hp' n (Nat.cast_lt.1 hlt)
-private theorem exists_cutoff_of_countably_incomplete {I : Type*} (𝒰 : Ultrafilter I) (hc : ∃ s : ℕ → Set I, (∀ n, s n ∈ 𝒰) ∧ ⋂ n, s n = ∅)
+private theorem exists_cutoff_of_countably_incomplete {I : Type*} (𝒰 : Ultrafilter I) (hc : ∃ s : ℕ → Set I,
+    (∀ n, s n ∈ 𝒰) ∧ ⋂ n, s n = ∅)
     (p : ℕ → I → Prop) (hp : ∀ n, ∀ᶠ i in (𝒰 : Filter I), p n i) :
     ∃ m : I → ℕ, Tendsto m 𝒰 atTop ∧ ∀ᶠ i in (𝒰 : Filter I), ∀ n ≤ m i, p n i := by
   obtain ⟨s, hs, hempty⟩ := hc

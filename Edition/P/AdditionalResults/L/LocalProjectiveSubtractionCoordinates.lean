@@ -6,7 +6,7 @@ sections representing subtraction of the corresponding points.
 import P.AdditionalResults.S.SchemeSectionEvalAndCoords
 import P.AdditionalResults.G.GroupObjectsAndSchemePointEvaluation
 
-namespace flagWeightsSatisfy
+namespace Torsion5
 
 open CategoryTheory AlgebraicGeometry Limits MvPolynomial AbelianVarietyArithmetic Hypotheses MonoidalCategory CartesianMonoidalCategory
 section
@@ -43,14 +43,14 @@ theorem exists_sections_of_bihomogeneous_polys {T : Over (Spec (.of k))} (π : F
   rfl
 
 theorem exists_local_subtraction_sections {T : Over (Spec (.of k))} (π : Fin 2 → (T ⟶ X))
-    (hJoint5 : HasMultihomogeneousRepresentation e (fun (a : G × G) (j : Fin 2) => x (![a.1, a.2] j))
+    (hAddForm : HasMultihomogeneousRepresentation e (fun (a : G × G) (j : Fin 2) => x (![a.1, a.2] j))
       fun a => x (a.1 - a.2)) (P : spec e ⟶ T) :
     ∃ (V : T.left.Opens) (s : ι → Γ(T.left, V)), ⊤ ≤ P.left ⁻¹ᵁ V ∧
       ∀ Q : spec e ⟶ T, ⊤ ≤ Q.left ⁻¹ᵁ V →
         c.FieldInequalityAt (θ.symm (θ (Q ≫ π 0) - θ (Q ≫ π 1))).left fun i => ev Q.left V (s i) := by
   have phaseExponent : ∀ (Q : spec e ⟶ T) (j : Fin 2),
       ![θ (Q ≫ π 0), θ (Q ≫ π 1)] j = θ (Q ≫ π j) := fun Q j => by fin_cases j <;> rfl
-  obtain ⟨p, d, p1, p2, hStep16⟩ := hJoint5 (θ (P ≫ π 0), θ (P ≫ π 1))
+  obtain ⟨p, d, p1, p2, hStep16⟩ := hAddForm (θ (P ≫ π 0), θ (P ≫ π 1))
   choose l l1 _ using fun j => h₁ (P ≫ π j)
   obtain ⟨V, hV, hP⟩ : ∃ V : T.left.Opens, (∀ j, V ≤ (π j).left ⁻¹ᵁ c.U (l j)) ∧ ⊤ ≤ P.left ⁻¹ᵁ V :=
     ⟨(π 0).left ⁻¹ᵁ c.U (l 0) ⊓ (π 1).left ⁻¹ᵁ c.U (l 1), fun j => by
@@ -80,4 +80,4 @@ theorem exists_local_subtraction_sections {T : Over (Spec (.of k))} (π : Fin 2 
 
 end
 
-end flagWeightsSatisfy
+end Torsion5

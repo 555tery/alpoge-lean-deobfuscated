@@ -45,20 +45,23 @@ def HasSequentialCertificate (T : (∀ v, X v) → ℚ) (y : V → EuclideanPlan
 
 variable {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ} {y : V → EuclideanPlane} {ord : V → ℕ} {h h' j j' : ℝ} {𝒢 : Set Flat}
 
-theorem HasSequentialCertificate.congr (hS : HasSequentialCertificate S y ord h j 𝒢) (e : Equivalent S T) : HasSequentialCertificate T y ord h j 𝒢 :=
+theorem HasSequentialCertificate.congr (hS : HasSequentialCertificate S y ord h j 𝒢) (e : Equivalent S T) :
+    HasSequentialCertificate T y ord h j 𝒢 :=
   let ⟨Input2, Wo, i₁, i₂, O, hO, hc⟩ := hS
   ⟨Input2, Wo, i₁, i₂, O, equivalent_trans hO e, hc⟩
 
 omit [DecidableEq V] in
 private theorem output_log_size_prod {Wo OtherOutput : V → Type} [∀ v, Fintype (Wo v)] [∀ v, Fintype (OtherOutput v)]
-    (w : ∀ v, Wo v) (w' : ∀ v, OtherOutput v) : outputLogSize (fun v => Wo v × OtherOutput v) = outputLogSize Wo + outputLogSize OtherOutput := by
+    (w : ∀ v, Wo v) (w' : ∀ v, OtherOutput v) : outputLogSize (fun v => Wo v × OtherOutput v) =
+        outputLogSize Wo + outputLogSize OtherOutput := by
   rw [outputLogSize, outputLogSize, outputLogSize, ← sum_add_distrib]
   refine sum_congr rfl fun v _ => ?_
   rw [Fintype.card_prod, Nat.cast_mul, Real.log_mul]
   · exact Nat.cast_ne_zero.2 (Fintype.card_pos_iff.2 ⟨w v⟩).ne'
   · exact Nat.cast_ne_zero.2 (Fintype.card_pos_iff.2 ⟨w' v⟩).ne'
 
-theorem HasSequentialCertificate.tensor2 (hS : HasSequentialCertificate S y ord h j 𝒢) (hT : HasSequentialCertificate T y ord h' j' 𝒢) (hS0 : S ≠ 0) (hSizeNonneg2 : T ≠ 0) :
+theorem HasSequentialCertificate.tensor2 (hS : HasSequentialCertificate S y ord h j 𝒢) (hT :
+    HasSequentialCertificate T y ord h' j' 𝒢) (hS0 : S ≠ 0) (hSizeNonneg2 : T ≠ 0) :
     HasSequentialCertificate (tensor2 S T) y ord (h + h') (j + j') 𝒢 := by
   obtain ⟨Input2, Wo, _, _, O, hO, hc, hSpreadGain⟩ := hS
   obtain ⟨hTBase, OtherOutput, _, _, O', hOAux, hc', hProdAux⟩ := hT
@@ -109,7 +112,8 @@ section unit
 variable {M : Type} [Fintype M] [DecidableEq M]
 
 private theorem sequential_bound_diagonal_indicator {U : Finset V} {s : V} (hs : s ∈ U) (hOrdInjective : ∀ v ∈ U, v ≠ s → ord s < ord v) :
-    HasSequentialBound (fun x : ∀ v, (¬(v = s ∨ v ∉ U) → M) × ((v = s ∨ v ∉ U) → M) => diagonalIndicator U fun v => propSplitEquiv _ M (x v))
+    HasSequentialBound (fun x : ∀ v, (¬(v = s ∨ v ∉ U) → M) × ((v = s ∨ v ∉ U) → M) => diagonalIndicator U fun v =>
+        propSplitEquiv _ M (x v))
       ord 0 := by
   refine ⟨fun v x => if v = s ∨ v ∉ U then 1 else if propSplitEquiv _ M (x v) = propSplitEquiv _ M (x s) then 1 else 0,
     fun v x => by positivity, fun v x x' h1 h2 => ?_, fun v x => ?_, fun x => ?_⟩
@@ -137,7 +141,8 @@ theorem certificate_diagonal_indicator [Nonempty V] [Nonempty M] (hOrdInjective 
     HasSequentialCertificate (diagonalIndicator (A := M) U) y ord 0 0 𝒢 := by
   wlog hU : U.Nonempty
   · obtain ⟨t⟩ := ‹Nonempty V›
-    have he : diagonalIndicator (A := M) U = diagonalIndicator {t} := funext fun z => by simp [diagonalIndicator, not_nonempty_iff_eq_empty.1 hU]
+    have he : diagonalIndicator (A := M) U = diagonalIndicator {t} := funext fun z => by simp [diagonalIndicator,
+        not_nonempty_iff_eq_empty.1 hU]
     exact he ▸ this hOrdInjective {t} (singleton_nonempty t)
   obtain ⟨s, hs, hOrdMin⟩ := exists_min_image U ord hU
   refine ⟨_, _, inferInstance, inferInstance, _, Equivalent.of_equiv3 (fun v => propSplitEquiv _ M) fun _ => rfl,
@@ -155,7 +160,8 @@ private theorem certificate_big_tensor [Nonempty V] (hOrdInjective : Function.In
     (hT : ∀ i, HasSequentialCertificate (T i) y ord 0 0 𝒢) : HasSequentialCertificate (bigTensor T) y ord 0 0 𝒢 := by
   induction m with
   | zero =>
-    refine (certificate_diagonal_indicator (M := Unit) hOrdInjective ∅).congr (Equivalent.of_equiv3 (fun v => Equiv.ofUnique _ _) fun _ => ?_)
+    refine (certificate_diagonal_indicator (M := Unit) hOrdInjective ∅).congr (Equivalent.of_equiv3 (fun v =>
+        Equiv.ofUnique _ _) fun _ => ?_)
     simp [diagonalIndicator, bigTensor]
   | succ m ih =>
     have h := (hT 0).tensor2 (ih (fun i => h0 i.succ) fun i => hT i.succ) (h0 0) (bigTensor_ne_zero fun i => h0 i.succ)
@@ -163,7 +169,8 @@ private theorem certificate_big_tensor [Nonempty V] (hOrdInjective : Function.In
     refine h.congr (symm3 (Equivalent.of_equiv3 (fun v => (Fin.consEquiv fun i => X i v).symm) fun _ => ?_))
     exact Fin.prod_univ_succ _
 
-theorem certificate_diagonal_product [Nonempty V] (hOrdInjective : Function.Injective ord) (z : DiagonalProductData V) : HasSequentialCertificate z.toTensor2 y ord 0 0 𝒢 :=
+theorem certificate_diagonal_product [Nonempty V] (hOrdInjective : Function.Injective ord) (z : DiagonalProductData V) :
+    HasSequentialCertificate z.toTensor2 y ord 0 0 𝒢 :=
   certificate_big_tensor hOrdInjective (fun _ => diagonal_ne_zero _) fun _ => certificate_diagonal_indicator hOrdInjective _
 
 theorem exists_injective_order_min (t : V) : ∃ ord : V → ℕ, Function.Injective ord ∧ ∀ v ≠ t, ord t < ord v := by
@@ -187,7 +194,8 @@ theorem certificate_of_fiber_sum_bound (hOrdInjective : Function.Injective ord) 
   have _ := subsingleton_prop_arrow_of_false (not_not.2 (rfl : t = t)) (B t)
   refine ⟨_, _, inferInstance, inferInstance, fun z => S fun v => e v (z v),
     ⟨IntRestricts.sub' e fun _ => rfl, IntRestricts.extend2 e he (fun _ => rfl) hrange⟩,
-    sequential_bound_of_fiber_mass hOrdInjective t ht (fun v hWitness => subsingleton_prop_arrow_of_false hWitness _) fun a => le_trans ?_ (hh (e t a)),
+    sequential_bound_of_fiber_mass hOrdInjective t ht (fun v hWitness =>
+        subsingleton_prop_arrow_of_false hWitness _) fun a => le_trans ?_ (hh (e t a)),
     fun G hG => (HasSpreadGain.extend2 e he (fun _ => rfl) hrange).1 ?_⟩
   · have hinj : Function.Injective fun (z : ∀ v, (¬v = t → B v) × (v = t → B v)) v => e v (z v) :=
       fun z z' h => funext fun v => he v (congrFun h v)

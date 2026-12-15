@@ -17,7 +17,8 @@ variable {p : ℕ} [Fact p.Prime] {ι : Type} [DecidableEq ι] {dep : ι → ℕ
 
 def restrictToVar (v : CoordIndex dep) : CoordPolynomial A dep →ₐ[A] Polynomial A := aeval fun u => if u = v then Polynomial.X else 0
 
-theorem restrictToVar_coeff (v : CoordIndex dep) (T : CoordPolynomial A dep) (s : ℕ) : (restrictToVar v T).coeff s = T.coeff (Finsupp.single v s) := by
+theorem restrictToVar_coeff (v : CoordIndex dep) (T : CoordPolynomial A dep) (s : ℕ) : (restrictToVar v T).coeff s =
+    T.coeff (Finsupp.single v s) := by
   induction T using MvPolynomial.induction_on generalizing s with
   | C a =>
     rw [restrictToVar, aeval_C, coeff_C, Polynomial.algebraMap_apply, Polynomial.coeff_C]
@@ -32,7 +33,8 @@ theorem restrictToVar_coeff (v : CoordIndex dep) (T : CoordPolynomial A dep) (s 
       | succ s => simp [hP, Finsupp.single_add]
     · simp [hu]
 
-def singleWittPoint (p : ℕ) [Fact p.Prime] {S : Type} [CommRing S] (l : ι) (i : ℕ) (τ : S) : CoordinateFamily p ι S := Pi.single l (shiftedTeich p i τ)
+def singleWittPoint (p : ℕ) [Fact p.Prime] {S : Type} [CommRing S] (l : ι) (i : ℕ) (τ : S) : CoordinateFamily p ι S :=
+    Pi.single l (shiftedTeich p i τ)
 
 theorem singleWittPoint_coeff {S : Type} [CommRing S] (l l' : ι) (i j : ℕ) (τ : S) :
     (singleWittPoint p l i τ l').coeff j = if l' = l ∧ j = i then τ else 0 := by

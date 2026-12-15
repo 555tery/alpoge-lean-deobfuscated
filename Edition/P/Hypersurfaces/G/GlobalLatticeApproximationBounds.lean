@@ -21,8 +21,8 @@ theorem exists_valuation_one_le_elsewhere {T : R} (hT : T ≠ 0) (v : HeightOneS
     (w.valuation_le_one a).eq_of_not_lt fun l => h ((w.valuation_lt_one_iff_mem a).1 l)
   have := v.isMaximal
   obtain ⟨Q, h1, h2⟩ := Ideal.eq_prime_pow_mul_coprime (mt Ideal.span_singleton_eq_bot.1 hT) v.asIdeal
-  obtain ⟨u, u1, hLeMul3⟩ := SetLike.not_le_iff_exists.1 fun l : Q ≤ v.asIdeal => v.isPrime.ne_top ((sup_eq_left.2 l).symm.trans h1)
-  refine ⟨u, one v u hLeMul3, fun w n => ?_⟩
+  obtain ⟨u, u1, huNotMem2⟩ := SetLike.not_le_iff_exists.1 fun l : Q ≤ v.asIdeal => v.isPrime.ne_top ((sup_eq_left.2 l).symm.trans h1)
+  refine ⟨u, one v u huNotMem2, fun w n => ?_⟩
   obtain ⟨p, p1, p2⟩ := SetLike.not_le_iff_exists.1 fun l : v.asIdeal ≤ w.asIdeal => n (HeightOneSpectrum.ext (this.eq_of_le w.isPrime.ne_top l).symm)
   obtain ⟨a, ha⟩ := Ideal.mem_span_singleton.1 (h2.ge (Ideal.mul_mem_mul (Ideal.pow_mem_pow p1 _) u1))
   have e := congrArg (fun x => w.valuation K (algebraMap R K x)) ha
@@ -33,9 +33,9 @@ theorem exists_valuation_one_le_elsewhere {T : R} (hT : T ≠ 0) (v : HeightOneS
 omit [IsDedekindDomain R] in
 theorem lead [IsDomain R] (hB : ∀ J : Ideal R, J ≠ ⊥ → ∃ x ∈ J, ∃ β : ℕ, 0 < β ∧ (β : ℝ) ≤ B ∧ ∀ z ∈ J, x ∣ β * z) (I : Submodule R K) {t : R} (ht : t ≠ 0)
     (h1 : algebraMap R K t ∈ I) (h2 : ∀ z ∈ I, ∃ a : R, algebraMap R K a = t • z) : ∃ x ∈ I, ∃ β : ℕ, 0 < β ∧ (β : ℝ) ≤ B ∧ ∀ z ∈ I, ∃ a : R, β • z = a • x := by
-  obtain ⟨x, ⟨y, hy, e⟩, β, prodB, b1, h⟩ := hB ((I.map (t • LinearMap.id)).comap (Algebra.linearMap R K)) ((Submodule.ne_bot_iff _).2
+  obtain ⟨x, ⟨y, hy, e⟩, β, hBetaNe9, hBetaLe22, h⟩ := hB ((I.map (t • LinearMap.id)).comap (Algebra.linearMap R K)) ((Submodule.ne_bot_iff _).2
     ⟨t * t, ⟨_, h1, by simp [Algebra.smul_def]⟩, mul_ne_zero ht ht⟩)
-  refine ⟨y, hy, β, prodB, b1, fun z hz => ?_⟩
+  refine ⟨y, hy, β, hBetaNe9, hBetaLe22, fun z hz => ?_⟩
   obtain ⟨a, ha⟩ := h2 z hz
   obtain ⟨c, hc⟩ := h a ⟨z, hz, ha.symm⟩
   have e' : t • y = algebraMap R K x := e
@@ -50,22 +50,22 @@ theorem exists_lattice_vectors_span_bounded_mul [IsDomain R] (hB : ∀ J : Ideal
     (h1 : ∀ j, Pi.single j (algebraMap R K t) ∈ Λ) (h2 : ∀ z ∈ Λ, ∀ i, ∃ a : R, algebraMap R K a = t • z i) :
     ∃ (y : Fin n → Fin n → K) (b : ℕ), (∀ k, y k ∈ Λ) ∧ 0 < b ∧ (b : ℝ) ≤ B ^ n ∧ ∀ x ∈ Λ, b • x ∈ Submodule.span R (Set.range y) := by
   have ex : ∀ k : Fin n, ∃ y ∈ Λ, (∀ i < k, y i = 0) ∧ ∃ β : ℕ, 0 < β ∧ (β : ℝ) ≤ B ∧ ∀ z ∈ Λ, (∀ i < k, z i = 0) → ∃ a : R, β • z k = a • y k := fun k => by
-    obtain ⟨_, ⟨y, hy, rfl⟩, β, prodB, b1, h⟩ := lead hB ((Λ ⊓ Submodule.pi (Set.Iio k) fun _ => ⊥).map (LinearMap.proj k)) ht
+    obtain ⟨_, ⟨y, hy, rfl⟩, β, hBetaNe9, hBetaLe22, h⟩ := lead hB ((Λ ⊓ Submodule.pi (Set.Iio k) fun _ => ⊥).map (LinearMap.proj k)) ht
       ⟨_, ⟨h1 k, fun i hi => Pi.single_eq_of_ne (ne_of_lt hi) _⟩, Pi.single_eq_same _ _⟩ (by rintro _ ⟨z, hz, rfl⟩; exact h2 z hz.1 k)
-    exact ⟨y, hy.1, hy.2, β, prodB, b1, fun z a b => h _ ⟨z, ⟨a, b⟩, rfl⟩⟩
-  choose y one_le_y y2 β prodB b1 h using ex
+    exact ⟨y, hy.1, hy.2, β, hBetaNe9, hBetaLe22, fun z a b => h _ ⟨z, ⟨a, b⟩, rfl⟩⟩
+  choose y hyMem37 y2 β hBetaNe9 hBetaLe22 h using ex
   have ind : ∀ j ≤ n, ∃ b : ℕ, 0 < b ∧ (b : ℝ) ≤ B ^ j ∧ ∀ x ∈ Λ, (∀ i : Fin n, i + j < n → x i = 0) → b • x ∈ Submodule.span R (Set.range y) := fun j hj => by
     induction j with
     | zero => exact ⟨1, one_pos, by simp, fun x _ z => by rw [show x = 0 from funext fun i => z i i.2, smul_zero]; exact Submodule.zero_mem _⟩
     | succ j ih =>
       obtain ⟨b, c0, c1, hb⟩ := ih (by omega)
       obtain ⟨k, hk⟩ : ∃ k : Fin n, k + (j + 1) = n := ⟨⟨n - (j + 1), by omega⟩, Nat.sub_add_cancel hj⟩
-      refine ⟨b * β k, Nat.mul_pos c0 (prodB k), ?_, fun x hx z => ?_⟩
+      refine ⟨b * β k, Nat.mul_pos c0 (hBetaNe9 k), ?_, fun x hx z => ?_⟩
       · rw [Nat.cast_mul, pow_succ]
-        exact mul_le_mul c1 (b1 k) (Nat.cast_nonneg _) ((Nat.cast_nonneg _).trans c1)
+        exact mul_le_mul c1 (hBetaLe22 k) (Nat.cast_nonneg _) ((Nat.cast_nonneg _).trans c1)
       have z' : ∀ i < k, x i = 0 := fun i hi => z i (by have := Fin.lt_def.1 hi; omega)
       obtain ⟨a, ha⟩ := h k x hx z'
-      have m := hb (β k • x - a • y k) (Λ.sub_mem (nsmul_mem hx _) (Λ.smul_mem a (one_le_y k))) fun i hi => by
+      have m := hb (β k • x - a • y k) (Λ.sub_mem (nsmul_mem hx _) (Λ.smul_mem a (hyMem37 k))) fun i hi => by
         rw [Pi.sub_apply, Pi.smul_apply, Pi.smul_apply]
         rcases (show i ≤ k from Fin.le_def.2 (by omega)).eq_or_lt with e | l
         · rw [e, ha, sub_self]
@@ -73,7 +73,7 @@ theorem exists_lattice_vectors_span_bounded_mul [IsDomain R] (hB : ∀ J : Ideal
       rw [mul_nsmul', ← sub_add_cancel (β k • x) (a • y k), nsmul_add]
       exact Submodule.add_mem _ m (nsmul_mem (Submodule.smul_mem _ a (Submodule.subset_span (Set.mem_range_self k))) _)
   obtain ⟨b, c0, c1, hb⟩ := ind n le_rfl
-  exact ⟨y, b, one_le_y, c0, c1, fun x hx => hb x hx fun i hi => by omega⟩
+  exact ⟨y, b, hyMem37, c0, c1, fun x hx => hb x hx fun i hi => by omega⟩
 
 theorem exists_gl_bounded_lattice_approximation [CharZero K] (hB : ∀ J : Ideal R, J ≠ ⊥ → ∃ x ∈ J, ∃ β : ℕ, 0 < β ∧ (β : ℝ) ≤ B ∧ ∀ z ∈ J, x ∣ β * z) {n : ℕ} (S : Finset (HeightOneSpectrum R))
     (g : HeightOneSpectrum R → GL (Fin n) K) (hg : ∀ v ∉ S, g v = 1) : ∃ (γ : GL (Fin n) K) (b : ℕ), 0 < b ∧ (b : ℝ) ≤ B ^ n ∧ ∀ (v : HeightOneSpectrum R) i j,
@@ -101,7 +101,7 @@ theorem exists_gl_bounded_lattice_approximation [CharZero K] (hB : ∀ J : Ideal
   have h1 : ∀ j, Pi.single j (algebraMap R K t) ∈ Λ := fun j v i => by
     rw [show ((g v)⁻¹.val *ᵥ Pi.single j (algebraMap R K t)) i = algebraMap R K t * (g v)⁻¹.val i j from (dotProduct_single _ _ _).trans (mul_comm _ _)]
     exact (ht v v i j).2
-  obtain ⟨y, b, one_le_y, prodB, b1, hb⟩ := exists_lattice_vectors_span_bounded_mul hB Λ t0 h1 fun z hz i => HeightOneSpectrum.mem_integers_of_valuation_le_one K _ fun v => by
+  obtain ⟨y, b, hyMem37, hBetaNe9, hBetaLe22, hb⟩ := exists_lattice_vectors_span_bounded_mul hB Λ t0 h1 fun z hz i => HeightOneSpectrum.mem_integers_of_valuation_le_one K _ fun v => by
     have e : z = (g v).val *ᵥ ((g v)⁻¹.val *ᵥ z) := by rw [mulVec_mulVec, Units.mul_inv, one_mulVec]
     rw [congrFun e i, Algebra.smul_def, mulVec, dotProduct, Finset.mul_sum]
     refine Valuation.map_sum_le _ fun l _ => ?_
@@ -116,7 +116,7 @@ theorem exists_gl_bounded_lattice_approximation [CharZero K] (hB : ∀ J : Ideal
     refine Finset.sum_congr rfl fun k _ => ?_
     rw [Pi.smul_apply, Algebra.smul_def, mul_comm]
     rfl
-  have n0 : (b : K) * algebraMap R K t ≠ 0 := mul_ne_zero (Nat.cast_ne_zero.2 prodB.ne') ((map_ne_zero_iff _ (IsFractionRing.injective R K)).2 t0)
+  have n0 : (b : K) * algebraMap R K t ≠ 0 := mul_ne_zero (Nat.cast_ne_zero.2 hBetaNe9.ne') ((map_ne_zero_iff _ (IsFractionRing.injective R K)).2 t0)
   choose a ha using fun j => hb' _ (h1 j)
   have inv : (of fun i k => y k i) * (((b : K) * algebraMap R K t)⁻¹ • of fun k j => algebraMap R K (a j k)) = 1 := by
     ext i j
@@ -126,17 +126,17 @@ theorem exists_gl_bounded_lattice_approximation [CharZero K] (hB : ∀ J : Ideal
     · exact inv_mul_cancel₀ n0
     · rw [smul_zero, smul_zero]
   obtain ⟨γ, hγ⟩ : ∃ γ : GL (Fin n) K, γ.val = of fun i k => y k i := ⟨⟨_, _, inv, mul_eq_one_comm.1 inv⟩, rfl⟩
-  refine ⟨γ, b, prodB, b1, fun v i j => ⟨?_, ?_⟩⟩
+  refine ⟨γ, b, hBetaNe9, hBetaLe22, fun v i j => ⟨?_, ?_⟩⟩
   · rw [Units.val_mul, hγ]
-    exact one_le_y j v i
-  obtain ⟨u, u1, hLeMul3⟩ := exists_valuation_one_le_elsewhere (K := K) (mul_ne_zero t0 t0) v
+    exact hyMem37 j v i
+  obtain ⟨u, u1, huNotMem2⟩ := exists_valuation_one_le_elsewhere (K := K) (mul_ne_zero t0 t0) v
   obtain ⟨c, hc⟩ := hb' (algebraMap R K u • fun l => (g v).val l j) fun w l => by
     rw [mulVec_smul, Pi.smul_apply, smul_eq_mul, map_mul]
     by_cases e : w = v
     · have q : ((g v)⁻¹.val *ᵥ fun l => (g v).val l j) l = (1 : Matrix (Fin n) (Fin n) K) l j := congrFun (congrFun (g v).inv_mul l) j
       rw [e, u1, one_mul, q, one_apply]
       split_ifs <;> simp
-    · refine (mul_le_mul' (hLeMul3 w e) le_rfl).trans ?_
+    · refine (mul_le_mul' (huNotMem2 w e) le_rfl).trans ?_
       rw [← map_mul, mulVec, dotProduct, Finset.mul_sum]
       refine Valuation.map_sum_le _ fun m _ => ?_
       rw [map_mul (algebraMap R K), mul_mul_mul_comm, map_mul]

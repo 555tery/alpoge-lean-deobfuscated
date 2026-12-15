@@ -18,7 +18,8 @@ variable {p : ℕ} [Fact p.Prime] {d n : ℕ}
 
 def evalCoeffs (v : CoordIndex fun _ : Fin d => n) : WittAuxiliary.V d := v.1
 
-theorem coordEmbed_injective : Function.Injective (evalCoeffs : CoordIndex (fun _ : Fin d => n) → WittAuxiliary.V d) := Subtype.val_injective
+theorem coordEmbed_injective : Function.Injective (evalCoeffs : CoordIndex (fun _ : Fin d => n) → WittAuxiliary.V d) :=
+    Subtype.val_injective
 
 theorem indicatorWeight_univ {ι : Type} [Fintype ι] [DecidableEq ι] : indicatorWeight2 (Finset.univ : Finset ι) = 1 := by
   funext l
@@ -28,14 +29,16 @@ theorem weight_mapDomain_eq_indexWeight (a : WittMultiIndex fun _ : Fin d => n) 
     (Finsupp.weight (WittAuxiliary.slotVectorWeight p) (a.mapDomain evalCoeffs) : ℝ) = indexWeight p 1 a * ((p : ℝ) ^ n / p) := by
   have hp : (p : ℝ) ≠ 0 := by exact_mod_cast (Fact.out : p.Prime).ne_zero
   have h := scaled_weight_eq_index_weight_mul (p := p) (dep := fun _ : Fin d => n) (n := n) (fun _ => le_rfl) Finset.univ a
-  have e : Finsupp.weight (WittAuxiliary.slotVectorWeight p) (a.mapDomain evalCoeffs) = Finsupp.weight (scaledCoordWeight p n Finset.univ) a := by
+  have e : Finsupp.weight (WittAuxiliary.slotVectorWeight p) (a.mapDomain evalCoeffs) =
+      Finsupp.weight (scaledCoordWeight p n Finset.univ) a := by
     rw [Finsupp.weight_apply, Finsupp.weight_apply, Finsupp.sum_mapDomain_index_inj coordEmbed_injective]
     simp [scaledCoordWeight, WittAuxiliary.slotVectorWeight, evalCoeffs]
   rw [e, ← mul_div_assoc, ← indicatorWeight_univ, ← h, mul_div_cancel_right₀ _ hp]
 
 variable {K : Type} [Field K]
 
-theorem exists_support_mapDomain {Q : CoordPolynomial K fun _ : Fin d => n} {b : WittAuxiliary.V d →₀ ℕ} (hb : b ∈ (rename evalCoeffs Q).support) :
+theorem exists_support_mapDomain {Q : CoordPolynomial K fun _ : Fin d => n} {b : WittAuxiliary.V d →₀ ℕ} (hb :
+    b ∈ (rename evalCoeffs Q).support) :
     ∃ a ∈ Q.support, b = a.mapDomain evalCoeffs := by
   classical
   rw [support_rename_of_injective coordEmbed_injective, Finset.mem_image] at hb
@@ -75,7 +78,8 @@ theorem rename_supported_low (Q : CoordPolynomial K fun _ : Fin d => n) :
 theorem translate_rename_comm (z : CoordinateFamily p (Fin d) K) (Q : CoordPolynomial K fun _ : Fin d => n) :
     WittAuxiliary.trans z (rename evalCoeffs Q) = rename evalCoeffs (translateWitt _ K z Q) := by
   have e : WittAuxiliary.trans z (rename evalCoeffs Q) =
-      ev K (fun _ : Fin d => n) (fun i => WittAuxiliary.constantLift p K (MvPolynomial (WittAuxiliary.V d) K) (z i) + WittAuxiliary.wittVariables p K i) Q := by
+      ev K (fun _ : Fin d => n) (fun i => WittAuxiliary.constantLift p K (MvPolynomial (WittAuxiliary.V d) K)
+          (z i) + WittAuxiliary.wittVariables p K i) Q := by
     rw [WittAuxiliary.trans, WittAuxiliary.ev, aeval_rename]
     rfl
   rw [e, translateWitt, ev_map_eq]
@@ -87,7 +91,8 @@ theorem translate_rename_comm (z : CoordinateFamily p (Fin d) K) (Q : CoordPolyn
     simp [CoordinateFamily.map, WittAuxiliary.constantLift]
   · refine TruncatedWittVector.ext fun j => ?_
     have hX := rename_X (R := K) evalCoeffs (⟨(i, j), j.2⟩ : CoordIndex fun _ : Fin d => n)
-    refine Eq.trans ?_ (hX.symm.trans ?_) <;> simp [WittVector.coeff_truncate, CoordinateFamily.map, wittVariables, WittAuxiliary.wittVariables, j.2, evalCoeffs]
+    refine Eq.trans ?_ (hX.symm.trans ?_) <;> simp [WittVector.coeff_truncate, CoordinateFamily.map, wittVariables,
+        WittAuxiliary.wittVariables, j.2, evalCoeffs]
 
 omit [Fact p.Prime] in
 theorem eq_zero_of_eval_box_eq_zero [CharP K p] {D : ℕ} (hD : D < p) {H : MvPolynomial (Fin d) K} (hH : H.totalDegree ≤ D)
@@ -125,12 +130,14 @@ theorem exists_bounded_coeffs_det_ne_zero (d n M : ℕ) : ∃ B : ℕ, ∀ (p : 
         push_cast
         exact mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg M)
   obtain ⟨H, hH, hEigen, hEigenAux⟩ := hD (WittAuxiliary.shift_isEigen (p := p) (n := d) (k := K)) (rename evalCoeffs Q) _ _
-    (fun h => hNeZero15 (rename_injective evalCoeffs coordEmbed_injective (by simpa using h))) (rename_supported_low Q) (weightAtMost_rename_degeneration hQ)
+    (fun h => hNeZero15 (rename_injective evalCoeffs coordEmbed_injective (by simpa using h))) (rename_supported_low Q)
+        (weightAtMost_rename_degeneration hQ)
     (Nat.succ_pos _) hFloorNLeMulFloorSucc
   obtain ⟨H₀, rfl, hEigenPreimage⟩ := WittAuxiliary.ZeroSlotReduction.exists_zero_slot_poly_of_degree_lt hpCondition hEigen
   refine hH ?_
   rw [eq_zero_of_eval_box_eq_zero hpCondition hEigenPreimage fun ω h => ?_, map_zero]
-  have h2 := hEigenAux (WittAuxiliary.trans (integerWittPoint p K ω)) (WittAuxiliary.trans_isSplitGadget _) (WittAuxiliary.trans_compatible_shift _) (by
+  have h2 := hEigenAux (WittAuxiliary.trans (integerWittPoint p K ω)) (WittAuxiliary.trans_isSplitGadget _)
+      (WittAuxiliary.trans_compatible_shift _) (by
     rw [translate_rename_comm]
     exact weightAbove_rename hθ (hω ω h))
   rw [WittAuxiliary.constantCoeff_trans, WittAuxiliary.ev, aeval_rename] at h2

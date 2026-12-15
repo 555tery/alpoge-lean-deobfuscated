@@ -14,7 +14,8 @@ noncomputable section
 namespace ArithBounds.EffectiveChain.MultiBlockRelations
 
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
-open ArithBounds.PeriodBounds.QuotientAndDeterminantSizeBounds (AuxiliaryGraphVariable auxiliaryRelations2 frobeniusConstantCoeff2 frobenius_constant_coeff_apply frobenius_constant_coeff_eval_witt)
+open ArithBounds.PeriodBounds.QuotientAndDeterminantSizeBounds (AuxiliaryGraphVariable auxiliaryRelations2
+    frobeniusConstantCoeff2 frobenius_constant_coeff_apply frobenius_constant_coeff_eval_witt)
 
 def liftedRelationFamily (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (n : ℕ) {α β σ μ : Type} {d : ℕ}
     (den : Fin d → MvPolynomial α (WittVector p K))

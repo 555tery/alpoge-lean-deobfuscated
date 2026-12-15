@@ -24,7 +24,8 @@ theorem localHeight_top_of_volume_zero (A : LocalExpansionData) (q : Nat.Primes)
   rw [ArithmeticModel2.localHeight, A.B.embeddingEq, (A.bracket2 q).lift_top2, top]
   exact mul_eq_zero_of_right _ hn
 
-theorem adjusted_degree_bot (A : LocalExpansionData) (q : Nat.Primes) (n : A.X q) : degreeWithLocalHeight A q n (⊥ : A.M.Sub Unit) = 0 := by
+theorem adjusted_degree_bot (A : LocalExpansionData) (q : Nat.Primes) (n : A.X q) : degreeWithLocalHeight A q n (⊥ :
+    A.M.Sub Unit) = 0 := by
   rw [degreeWithLocalHeight, localHeight_bot A q n, mul_zero, add_zero]
   exact A.deg_bot
 
@@ -33,10 +34,12 @@ theorem adjusted_degree_top_of_volume_zero (A : LocalExpansionData) (q : Nat.Pri
   rw [degreeWithLocalHeight, localHeight_top_of_volume_zero A q hn, mul_zero, add_zero]
   exact A.deg_top
 
-theorem local_value_eq_neg_integral_degree (A : LocalExpansionData) (q : Nat.Primes) {n : A.X q} {y : A.M.F} (hn : (A.bracket2 q).volume3 n = 0)
+theorem local_value_eq_neg_integral_degree (A : LocalExpansionData) (q : Nat.Primes) {n : A.X q} {y : A.M.F}
+    (hn : (A.bracket2 q).volume3 n = 0)
     (hy : A.isFiniteBasic y) : A.localFiltrationValue q n y = -∫ a, degreeWithLocalHeight A q n (y.step a) := by
   have hb : Integrable fun a => Real.log q * A.B.localHeight q (y.step a) n :=
-    (Filtration2.integrable_step_of_finite_range hy.1 (fun S => A.B.localHeight q S n) (localHeight_bot A q n) (localHeight_top_of_volume_zero A q hn)).const_mul _
+    (Filtration2.integrable_step_of_finite_range hy.1 (fun S => A.B.localHeight q S n) (localHeight_bot A q n)
+        (localHeight_top_of_volume_zero A q hn)).const_mul _
   have hBEqIntegral : (A.bracket2 q).b y n = ∫ a, A.B.localHeight q (y.step a) n := by
     simp only [(A.bracket2 q).busemann_eq_integral y hy.1 n hn, ArithmeticModel2.localHeight, A.B.embeddingEq]
   have hd : Integrable fun a => A.dg.deg (y.step a) := A.integrable_deg_step hy

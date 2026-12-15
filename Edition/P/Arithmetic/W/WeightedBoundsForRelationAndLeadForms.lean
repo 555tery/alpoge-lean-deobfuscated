@@ -71,7 +71,8 @@ theorem relation_lead_and_form_weight_bounds : ConstraintPolynomialBounds := by
     rw [hlead] at hw ⊢
     have hd := total_degree_mul_le_of_le2 (total_degree_mul_le_of_le2 (total_degree_pow_le_of_le2 u1 2)
       (total_degree_pow_le_of_le2 n1 f.e)) (total_degree_pow_le_of_le2 t1 (f.e - 1))
-    have hc := coeff_norm_mul_le_of_le3 (coeff_norm_mul_le_of_le3 (coeff_norm_pow_le_of_le3 hLeMul3 2) (coeff_norm_pow_le_of_le3 hFirstBound4 f.e))
+    have hc := coeff_norm_mul_le_of_le3 (coeff_norm_mul_le_of_le3 (coeff_norm_pow_le_of_le3 hLeMul3 2)
+        (coeff_norm_pow_le_of_le3 hFirstBound4 f.e))
       (coeff_norm_pow_le_of_le3 t2 (f.e - 1))
     simp only [one_pow, one_mul] at hc
     have hc' := hc.trans (pow_le_pow_right₀ (by norm_num : (1 : ℤ) ≤ 3) (Nat.sub_le f.e 1))

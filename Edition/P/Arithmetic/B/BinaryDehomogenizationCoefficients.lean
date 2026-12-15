@@ -6,7 +6,7 @@ form to one and proves compatibility with coefficient ring maps.
 import P.Arithmetic.B.BinaryFormHeightAndShearStatements
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget
 open MvPolynomial
 
 namespace DehomogenizationIdentities
@@ -64,4 +64,4 @@ theorem dehomogenize_coeff_and_map : DehomogenizationIdentities := by
     have := hHomog m hm
     simp [show m 1 ≠ i by omega]
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Gadget

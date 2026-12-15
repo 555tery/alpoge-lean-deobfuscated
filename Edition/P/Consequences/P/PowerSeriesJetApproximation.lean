@@ -13,7 +13,8 @@ noncomputable section
 namespace ArithmeticResults.EllipticTorsionTheory.GradedJetApproximation
 open MvPowerSeries IsLocalRing Finsupp
 
-theorem mem_maximal_ideal_iff_const_zero {F : BivariatePowerSeries ℂ} : F ∈ maximalIdeal (BivariatePowerSeries ℂ) ↔ constantCoeff F = 0 := by
+theorem mem_maximal_ideal_iff_const_zero {F : BivariatePowerSeries ℂ} : F ∈ maximalIdeal (BivariatePowerSeries ℂ) ↔
+    constantCoeff F = 0 := by
   rw [mem_maximalIdeal, mem_nonunits_iff, isUnit_iff_constantCoeff, isUnit_iff_ne_zero, not_not]
 
 theorem mem_max_ideal_pow_iff_order (ol : PowerSeriesOrderCriteria) {F : BivariatePowerSeries ℂ} {T : ℕ} :
@@ -22,8 +23,10 @@ theorem mem_max_ideal_pow_iff_order (ol : PowerSeriesOrderCriteria) {F : Bivaria
 
 theorem degree_eq_add2 (μ : Fin 2 →₀ ℕ) : μ.degree = μ 0 + μ 1 := by rw [degree_eq_sum, Fin.sum_univ_two]
 
-theorem pow_sub_pow_mem_maximal_ideal_pow_succ {a b : BivariatePowerSeries ℂ} (ha : a ∈ maximalIdeal (BivariatePowerSeries ℂ)) (hb : b ∈ maximalIdeal (BivariatePowerSeries ℂ))
-    (h : a - b ∈ maximalIdeal (BivariatePowerSeries ℂ) ^ 2) (p : ℕ) : a ^ p - b ^ p ∈ maximalIdeal (BivariatePowerSeries ℂ) ^ (p + 1) := by
+theorem pow_sub_pow_mem_maximal_ideal_pow_succ {a b : BivariatePowerSeries ℂ} (ha : a ∈ maximalIdeal
+    (BivariatePowerSeries ℂ)) (hb : b ∈ maximalIdeal (BivariatePowerSeries ℂ))
+    (h : a - b ∈ maximalIdeal (BivariatePowerSeries ℂ) ^ 2) (p : ℕ) : a ^ p - b ^ p ∈ maximalIdeal
+        (BivariatePowerSeries ℂ) ^ (p + 1) := by
   induction p with
   | zero => simp
   | succ p ih =>
@@ -34,10 +37,12 @@ theorem pow_sub_pow_mem_maximal_ideal_pow_succ {a b : BivariatePowerSeries ℂ} 
     · rw [show p + 1 + 1 = 2 + p by ring, pow_add]
       exact Ideal.mul_mem_mul h (Ideal.pow_mem_pow hb p)
 
-theorem monomial_approx_mem_pow {a₀ a₁ : BivariatePowerSeries ℂ} (h₀ : a₀ ∈ maximalIdeal (BivariatePowerSeries ℂ)) (h₁ : a₁ ∈ maximalIdeal (BivariatePowerSeries ℂ))
+theorem monomial_approx_mem_pow {a₀ a₁ : BivariatePowerSeries ℂ} (h₀ : a₀ ∈ maximalIdeal (BivariatePowerSeries ℂ))
+    (h₁ : a₁ ∈ maximalIdeal (BivariatePowerSeries ℂ))
     (e₀ : a₀ - X 0 ∈ maximalIdeal (BivariatePowerSeries ℂ) ^ 2) (e₁ : a₁ - X 1 ∈ maximalIdeal (BivariatePowerSeries ℂ) ^ 2) (p q : ℕ) :
     a₀ ^ p * a₁ ^ q - X 0 ^ p * X 1 ^ q ∈ maximalIdeal (BivariatePowerSeries ℂ) ^ (p + q + 1) := by
-  have hX : ∀ i, (X i : BivariatePowerSeries ℂ) ∈ maximalIdeal (BivariatePowerSeries ℂ) := fun i => mem_maximal_ideal_iff_const_zero.2 (constantCoeff_X i)
+  have hX : ∀ i, (X i : BivariatePowerSeries ℂ) ∈ maximalIdeal (BivariatePowerSeries ℂ) := fun i =>
+      mem_maximal_ideal_iff_const_zero.2 (constantCoeff_X i)
   rw [show a₀ ^ p * a₁ ^ q - X 0 ^ p * X 1 ^ q = (a₀ ^ p - X 0 ^ p) * a₁ ^ q + X 0 ^ p * (a₁ ^ q - X 1 ^ q) by ring]
   refine add_mem ?_ ?_
   · rw [show p + q + 1 = (p + 1) + q by ring, pow_add]
@@ -45,14 +50,17 @@ theorem monomial_approx_mem_pow {a₀ a₁ : BivariatePowerSeries ℂ} (h₀ : a
   · rw [show p + q + 1 = p + (q + 1) by ring, pow_add]
     exact Ideal.mul_mem_mul (Ideal.pow_mem_pow (hX 0) p) (pow_sub_pow_mem_maximal_ideal_pow_succ h₁ (hX 1) e₁ q)
 
-theorem monomial_eq_smul_mul_pow (a b : ℕ) (c : ℂ) : monomial (single 0 a + single 1 b) c = c • ((X 0 : BivariatePowerSeries ℂ) ^ a * X 1 ^ b) := by
+theorem monomial_eq_smul_mul_pow (a b : ℕ) (c : ℂ) : monomial (single 0 a + single 1 b) c = c • ((X 0 :
+    BivariatePowerSeries ℂ) ^ a * X 1 ^ b) := by
   rw [X_pow_eq, X_pow_eq, monomial_mul_monomial, mul_one, smul_eq_C_mul]
   ext μ
   rw [coeff_C_mul, coeff_monomial, coeff_monomial]
   split_ifs <;> simp
 
-theorem truncation_sub_mem_max_pow (ol : PowerSeriesOrderCriteria) (z : BivariatePowerSeries ℂ) (M : ℕ) : z - ∑ β ∈ Finset.range M ×ˢ Finset.range M,
-    coeff (single 0 β.1 + single 1 β.2) z • ((X 0 : BivariatePowerSeries ℂ) ^ β.1 * X 1 ^ β.2) ∈ maximalIdeal (BivariatePowerSeries ℂ) ^ M := by
+theorem truncation_sub_mem_max_pow (ol : PowerSeriesOrderCriteria) (z : BivariatePowerSeries ℂ) (M : ℕ) :
+    z - ∑ β ∈ Finset.range M ×ˢ Finset.range M,
+    coeff (single 0 β.1 + single 1 β.2) z • ((X 0 : BivariatePowerSeries ℂ) ^ β.1 * X 1 ^ β.2) ∈ maximalIdeal
+        (BivariatePowerSeries ℂ) ^ M := by
   classical
   rw [mem_max_ideal_pow_iff_order ol]
   refine nat_le_order fun μ hμ => ?_
@@ -71,7 +79,8 @@ theorem truncation_sub_mem_max_pow (ol : PowerSeriesOrderCriteria) (z : Bivariat
 section Graded
 
 variable {Γ : Type} (V : ℕ → Submodule ℂ (Γ → BivariatePowerSeries ℂ))
-  (one : ∀ n, (1 : Γ → BivariatePowerSeries ℂ) ∈ V n) (mul : ∀ {a b : ℕ} {x y : Γ → BivariatePowerSeries ℂ}, x ∈ V a → y ∈ V b → x * y ∈ V (a + b))
+  (one : ∀ n, (1 : Γ → BivariatePowerSeries ℂ) ∈ V n) (mul : ∀ {a b : ℕ} {x y : Γ → BivariatePowerSeries ℂ},
+      x ∈ V a → y ∈ V b → x * y ∈ V (a + b))
 include one mul
 
 theorem mem_of_le2 {a b : ℕ} {x : Γ → BivariatePowerSeries ℂ} (hx : x ∈ V a) (h : a ≤ b) : x ∈ V b := by
@@ -122,13 +131,16 @@ theorem exists_indicator_mod_maximal_ideal_pow (sep : ∀ γ γ', γ' ≠ γ →
     rw [show (1 : BivariatePowerSeries ℂ) - (1 - P γ' ^ M) ^ M = 1 ^ M - (1 - P γ' ^ M) ^ M by rw [one_pow], hc, sub_sub_cancel]
     exact Ideal.mul_mem_right _ _ (Ideal.pow_mem_pow (hOtherMemMaximal γ' hγ') M)
 
-theorem exists_local_approx_at_point (ol : PowerSeriesOrderCriteria) (sep : ∀ γ γ', γ' ≠ γ → ∃ n, ∃ x ∈ V n, constantCoeff (x γ') = 0 ∧ constantCoeff (x γ) ≠ 0)
+theorem exists_local_approx_at_point (ol : PowerSeriesOrderCriteria) (sep : ∀ γ γ', γ' ≠ γ → ∃ n, ∃ x ∈ V n,
+    constantCoeff (x γ') = 0 ∧ constantCoeff (x γ) ≠ 0)
     (gen : ∀ γ i, ∃ n, ∃ x ∈ V n, ∃ d : ℂ, d ≠ 0 ∧ x γ ∈ maximalIdeal (BivariatePowerSeries ℂ) ∧
       x γ - d • X i ∈ maximalIdeal (BivariatePowerSeries ℂ) ^ 2) (M : ℕ) (γ : Γ) :
-    ∃ L, ∀ z : BivariatePowerSeries ℂ, ∃ x ∈ V L, x γ - z ∈ maximalIdeal (BivariatePowerSeries ℂ) ^ M ∧ ∀ γ' ≠ γ, x γ' ∈ maximalIdeal (BivariatePowerSeries ℂ) ^ M := by
+    ∃ L, ∀ z : BivariatePowerSeries ℂ, ∃ x ∈ V L, x γ - z ∈ maximalIdeal (BivariatePowerSeries ℂ) ^ M ∧
+        ∀ γ' ≠ γ, x γ' ∈ maximalIdeal (BivariatePowerSeries ℂ) ^ M := by
   classical
   obtain ⟨m, e, he, he₁, he₀⟩ := exists_indicator_mod_maximal_ideal_pow V one mul sep M γ
-  have norm : ∀ i, ∃ n, ∃ g ∈ V n, g γ ∈ maximalIdeal (BivariatePowerSeries ℂ) ∧ g γ - X i ∈ maximalIdeal (BivariatePowerSeries ℂ) ^ 2 := fun i => by
+  have norm : ∀ i, ∃ n, ∃ g ∈ V n, g γ ∈ maximalIdeal (BivariatePowerSeries ℂ) ∧
+      g γ - X i ∈ maximalIdeal (BivariatePowerSeries ℂ) ^ 2 := fun i => by
     obtain ⟨n, x, hx, d, hd, h₁, h₂⟩ := gen γ i
     refine ⟨n, d⁻¹ • x, Submodule.smul_mem _ _ hx, ?_, ?_⟩
     · rw [Pi.smul_apply]
@@ -150,7 +162,8 @@ theorem exists_local_approx_at_point (ol : PowerSeriesOrderCriteria) (sep : ∀ 
     simp only [G, Pi.mul_apply]
     exact Ideal.mul_mem_right _ _ (Ideal.mul_mem_right _ _ (he₀ γ' hγ'))
   have hG₁ : ∀ β k, k + 1 ≤ M → k ≤ β.1 + β.2 →
-      (X 0 : BivariatePowerSeries ℂ) ^ β.1 * X 1 ^ β.2 - G β γ ∈ maximalIdeal (BivariatePowerSeries ℂ) ^ (k + 1) := fun β k hk hSmulMem3 => by
+      (X 0 : BivariatePowerSeries ℂ) ^ β.1 * X 1 ^ β.2 - G β γ ∈ maximalIdeal (BivariatePowerSeries ℂ) ^ (k + 1) :=
+          fun β k hk hSmulMem3 => by
     simp only [G, Pi.mul_apply, Pi.pow_apply]
     rw [show X 0 ^ β.1 * X 1 ^ β.2 - e γ * g₀ γ ^ β.1 * g₁ γ ^ β.2 =
       -((e γ - 1) * (g₀ γ ^ β.1 * g₁ γ ^ β.2) + (g₀ γ ^ β.1 * g₁ γ ^ β.2 - X 0 ^ β.1 * X 1 ^ β.2)) by ring]
@@ -171,7 +184,8 @@ theorem exists_local_approx_at_point (ol : PowerSeriesOrderCriteria) (sep : ∀ 
       have hSAction : S γ = ∑ β ∈ box, c β • G β γ := by simp [S, Finset.sum_apply]
       have hz' : z - S γ ∈ maximalIdeal (BivariatePowerSeries ℂ) ^ (M - k) := by
         rw [show M - k = K + 1 by omega, hSAction, show z - ∑ β ∈ box, c β • G β γ = (z - ∑ β ∈ box, c β •
-          ((X 0 : BivariatePowerSeries ℂ) ^ β.1 * X 1 ^ β.2)) + ∑ β ∈ box, c β • ((X 0 : BivariatePowerSeries ℂ) ^ β.1 * X 1 ^ β.2 - G β γ) by
+          ((X 0 : BivariatePowerSeries ℂ) ^ β.1 * X 1 ^ β.2)) + ∑ β ∈ box, c β • ((X 0 : BivariatePowerSeries ℂ) ^ β.1 *
+              X 1 ^ β.2 - G β γ) by
           simp only [smul_sub, Finset.sum_sub_distrib]; ring]
         refine add_mem (Ideal.pow_le_pow_right (by omega) (truncation_sub_mem_max_pow ol z M)) (Submodule.sum_mem _ fun β _ => ?_)
         by_cases hβ : K ≤ β.1 + β.2
@@ -190,7 +204,8 @@ theorem exists_local_approx_at_point (ol : PowerSeriesOrderCriteria) (sep : ∀ 
           rw [Pi.smul_apply]; exact Submodule.smul_of_tower_mem _ _ (hG₀ β γ' hγ'))
   exact ⟨L, fun z => derivation_triangular_induction M le_rfl z (by simp)⟩
 
-theorem exists_jet_interpolation_of_sep_and_gen (ol : PowerSeriesOrderCriteria) (sep : ∀ γ γ', γ' ≠ γ → ∃ n, ∃ x ∈ V n, constantCoeff (x γ') = 0 ∧ constantCoeff (x γ) ≠ 0)
+theorem exists_jet_interpolation_of_sep_and_gen (ol : PowerSeriesOrderCriteria) (sep : ∀ γ γ', γ' ≠ γ →
+    ∃ n, ∃ x ∈ V n, constantCoeff (x γ') = 0 ∧ constantCoeff (x γ) ≠ 0)
     (gen : ∀ γ i, ∃ n, ∃ x ∈ V n, ∃ d : ℂ, d ≠ 0 ∧ x γ ∈ maximalIdeal (BivariatePowerSeries ℂ) ∧
       x γ - d • X i ∈ maximalIdeal (BivariatePowerSeries ℂ) ^ 2) (M : ℕ) :
     ∃ L, ∀ y : Γ → BivariatePowerSeries ℂ, ∃ x ∈ V L, ∀ γ, x γ - y γ ∈ maximalIdeal (BivariatePowerSeries ℂ) ^ M := by

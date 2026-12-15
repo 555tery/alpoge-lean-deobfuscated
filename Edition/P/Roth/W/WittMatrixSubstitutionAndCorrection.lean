@@ -137,10 +137,10 @@ private theorem ev_mem_weightAtMost_of_degreeBound {ι' : Type} [Fintype ι'] [D
         exact le_of_mul_le_mul_right h4 hp
       have h5 : (Finsupp.weight (scaledCoordWeight p (m + 1) Finset.univ) a : ℤ) ≤ ⌊γ * (p : ℝ) ^ m⌋ :=
         Int.le_floor.2 (by exact_mod_cast h3)
-      have h6 : Finsupp.weight (fun v : CoordIndex (fun _ : ι => m + 1) => (c : ℤ) * (scaledCoordWeight p (m + 1) Finset.univ v : ℤ)) a =
+      have hWeightEq : Finsupp.weight (fun v : CoordIndex (fun _ : ι => m + 1) => (c : ℤ) * (scaledCoordWeight p (m + 1) Finset.univ v : ℤ)) a =
           (c : ℤ) * (Finsupp.weight (scaledCoordWeight p (m + 1) Finset.univ) a : ℤ) := by
         simp [Finsupp.weight_apply, Finsupp.sum, Finset.mul_sum, Nat.cast_sum, mul_left_comm]
-      rw [h6]
+      rw [hWeightEq]
       exact mul_le_mul_of_nonneg_left h5 (by positivity)
   refine mem_weightAtMost_of_mem_filtration hmem ?_
   have hf := Int.floor_le (γ * (p : ℝ) ^ m)
@@ -391,13 +391,13 @@ private theorem truncate_substitutedInverse_eq (σ : Fin d → (R →+* WittVect
           ∑ b, WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (a b) * specializedWittRelations p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittLength N q t + 1) (multiIndexLinearRelationIdx N q d t g k b, i)) := by
     simp only [evaluatedMultiIndexCorrection, multiIndexRelationCombination, CoordinateFamily.map, AlgHom.toRingHom_eq_coe, map_sum, map_mul, map_ev_map_C4,
       MvPolynomial.algebraMap_eq, truncate_map_ev_wittVariables]
-  have e3 : (∑ k, WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (inverseMappedMatrix p N q d σ B i g.1 j k * inverseIntegerPower2 p N t M) *
+  have hSumMap : (∑ k, WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (inverseMappedMatrix p N q d σ B i g.1 j k * inverseIntegerPower2 p N t M) *
       ∑ b, WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (a b) * specializedWittRelations p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittLength N q t + 1) (multiIndexLinearRelationIdx N q d t g k b, i)) = ∑ k, WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (inverseMappedMatrix p N q d σ B i g.1 j k) * WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (inverseIntegerPower2 p N t M) *
         ∑ b, WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (a b) * ((M : WittVector p (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1)) ^ rankBound2 N t *
           ∑ l, WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (σ i (B g.1 k l)) * wittVariables p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (VariableIndex2.y b l, i) -
             wittVariables p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (VariableIndex2.u g, i) ^ (g.2 k : ℕ) * wittVariables p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (VariableIndex2.y' g k b, i)) := by
     simp only [map_mul, wittRelationFamily_apply]
-  rw [hTruncEq, e3]
+  rw [hTruncEq, hSumMap]
 
 theorem truncate_rowCombination_decomposition (σ : Fin d → (R →+* WittVector p (PrimeCoordinates.PrimeFieldClosure p)))
     (B : Fin q → Matrix (Fin N) (Fin N) R) (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N)

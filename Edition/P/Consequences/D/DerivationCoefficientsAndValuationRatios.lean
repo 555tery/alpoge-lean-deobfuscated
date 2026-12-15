@@ -44,7 +44,7 @@ private theorem value_eq_sum_repr_mul_basis (Φ : ω.GenericFrame o ξ) (D : Der
   have hD : ∀ y, D y = ∑ j, Φ.D.repr D j * Φ.D j y := fun y => by
     conv_lhs => rw [← Φ.D.sum_repr D]
     simp only [sum_derivation_apply2, Derivation.smul_apply, smul_eq_mul]
-  simp only [← Φ.wordTerm_eq_sum_extensions, importedLogForms.value2, hD, Finset.mul_sum]
+  simp only [← Φ.coeffEq, importedLogForms.value2, hD, Finset.mul_sum]
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun l _ => by ring
 
@@ -77,7 +77,7 @@ theorem valuation_bound_of_frame_expansion : DeriveLogDerivativeEscape := by
   obtain ⟨i₀, w, hw, hwv⟩ := hOpenInter O b hk hb hx
   have hreg : ∀ i l, ∃ p : MvPolynomial (Fin (r + 1)) k, Φ.D i (ξ l / ξ b) = aeval (fun j => ξ j / ξ b) p := by
     intro i l
-    have h := hExpandEq (Φ.D i) (fun a => ⟨Φ.e i a, (Φ.wordTerm_eq_sum_extensions i a).symm⟩) b l
+    have h := hExpandEq (Φ.D i) (fun a => ⟨Φ.e i a, (Φ.coeffEq i a).symm⟩) b l
     rw [Algebra.adjoin_range_eq_range_aeval] at h
     obtain ⟨p, hp⟩ := h
     exact ⟨p, hp.symm⟩

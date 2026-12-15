@@ -100,12 +100,12 @@ theorem log_size_budget_of_depth_bound : BudgetLogInequalities := by
     Real.log_two_gt_d9.trans_le (Real.log_le_log (by norm_num) (by exact_mod_cast hX))
   have hM : Real.log ((X ^ size K : ℕ) : ℝ) = (size K : ℝ) * Real.log X := by
     push_cast; exact Real.log_pow _ _
-  generalize Real.log ((X ^ size K : ℕ) : ℝ) = eq_zero_of_vanishing_on_point_tower at hM ⊢
+  generalize Real.log ((X ^ size K : ℕ) : ℝ) = scaleFactor21 at hM ⊢
   have hsize : (2 : ℝ) ≤ size K := by
     have : 2 ≤ size K := by
       simp only [size]; exact Nat.le_self_pow (by positivity) 2
     exact_mod_cast this
-  have hLogM2 : 1 ≤ eq_zero_of_vanishing_on_point_tower := by rw [hM]; nlinarith
+  have hLogM2 : 1 ≤ scaleFactor21 := by rw [hM]; nlinarith
   have hMainBound : ((4 * A ^ 2 * (d + 2) * 2 ^ (β + 3) * a ^ 2 * size K : ℕ) : ℝ) * Real.log X ≤ J :=
     (mul_le_mul_of_nonneg_right (by exact_mod_cast hEstimate20) (by linarith)).trans hIndexJ
   push_cast at hMainBound
@@ -113,7 +113,7 @@ theorem log_size_budget_of_depth_bound : BudgetLogInequalities := by
   have hc : (0 : ℝ) < 2 ^ (β + 3) * a ^ 2 := by
     have : (1 : ℝ) ≤ a := by exact_mod_cast ha
     positivity
-  have h2 : 4 * (A : ℝ) ^ 2 * (d + 2) * eq_zero_of_vanishing_on_point_tower ≤ J / (2 ^ (β + 3) * a ^ 2) := by
+  have h2 : 4 * (A : ℝ) ^ 2 * (d + 2) * scaleFactor21 ≤ J / (2 ^ (β + 3) * a ^ 2) := by
     rw [le_div_iff₀ hc, hM]; linarith
   refine ⟨?_, h2, ?_⟩
   · have hPowBound8 : (2 : ℕ) ≤ (m + 2) ^ size D :=
@@ -126,7 +126,7 @@ theorem log_size_budget_of_depth_bound : BudgetLogInequalities := by
     have e1 : J / (2 ^ (β + 1) * a ^ 2) = 4 * (J / (2 ^ (β + 3) * a ^ 2)) := by
       rw [show β + 3 = β + 1 + 2 by omega, pow_add]; field_simp; ring
     have hA1 : (1 : ℝ) ≤ A := by exact_mod_cast hA
-    have hPowLe : 8 * eq_zero_of_vanishing_on_point_tower ≤ 4 * (A : ℝ) ^ 2 * (d + 2) * eq_zero_of_vanishing_on_point_tower := by
+    have hPowLe : 8 * scaleFactor21 ≤ 4 * (A : ℝ) ^ 2 * (d + 2) * scaleFactor21 := by
       have hAuxBound : (8 : ℝ) ≤ 4 * (A : ℝ) ^ 2 * (d + 2) := by
         have h1 : (1 : ℝ) ≤ (A : ℝ) ^ 2 := one_le_pow₀ hA1
         have h0 : (0 : ℝ) ≤ d := by positivity

@@ -38,12 +38,12 @@ end BoundedSlopeConclusion
 open BoundedSlopeConclusion in
 theorem frame_and_liouville_assembly : liouvilleChainImplication := by
   intro hFirstIngredient hSecondIngredient hPairedProcess hPrimeFrame hFrameEvaluation hIndependentConseq hJointStepConseq congruence
-    liouville reduction pairedConsequence A T K s m Q' hK hT hAux10 hQ hQ' M hM hLogHeight2
+    liouville reduction pairedConsequence A T K s m Q' hK hT hSetup20 hQ hQ' M hM hLogHeight2
   have hN : K.Admissible6 := hK.num
   obtain ⟨hFormula, hlen, hcard, -, vertexAtPlace, hVertexProp, hPathAux, hPathSpec⟩ := hFirstIngredient T K s m hT hQ
   have hm1 : 1 ≤ m := by
     rcases Nat.eq_zero_or_pos m with h0 | h0
-    · have h := hT.one_le_mul_N
+    · have h := hT.hOneLeMulN2
       rw [h0] at h
       norm_num at h
     · exact h0
@@ -61,7 +61,7 @@ theorem frame_and_liouville_assembly : liouvilleChainImplication := by
   obtain ⟨V⟩ := hFrameEvaluation a hK hFormula
   have hRuleMem : ∀ r ∈ T.rules, r.z ∈ vertexAtPlace ∧ a.HasAlmostFixedWeightedPoint r.ω := fun r hr =>
     ⟨hPathAux r hr, hAProp r.ω (List.mem_map.2 ⟨r, hr, rfl⟩) fun l => (hy.wt r hr l).imp_right And.left⟩
-  obtain ⟨L, hL⟩ := pairedConsequence T a V s m Q' M m₀ vertexAtPlace y e c hN hT hAux10 hQ hM haM hy hRuleMem hc
+  obtain ⟨L, hL⟩ := pairedConsequence T a V s m Q' M m₀ vertexAtPlace y e c hN hT hSetup20 hQ hM haM hy hRuleMem hc
     (hIndependentConseq a hN hFormula V) (hJointStepConseq a hN hFormula V) (congruence a hN hFormula V) (liouville a hN hFormula V)
   refine ⟨L, ?_⟩
   obtain ⟨hw, hsum, -⟩ := ArithmeticCore.E.InfiniteDepthScaling.infinite_depth_scaling_laws.cmFieldPropertiesProof T s m hT
@@ -84,7 +84,7 @@ theorem frame_and_liouville_assembly : liouvilleChainImplication := by
   have hQUnit : IsUnit (((a.q : ℕ) : ℕ) : ResidueClosureWittVectors P.1) :=
     is_unit_cast_prime_of_ne a.q.2 fun h => hPrimeBound (Subtype.ext h.symm)
   obtain ⟨w, hWSpec, hWVal⟩ :=
-    hPairedProcess K T.dep P E' (fun l => P.2 m₀ * ((a.q : ℕ) : ResidueClosureWittVectors P.1) ^ a.weights5 l) hPBound hEPrime fun l =>
+    hPairedProcess K T.dep P E' (fun l => P.2 m₀ * ((a.q : ℕ) : ResidueClosureWittVectors P.1) ^ a.SubmodulesInCoordinateSpan l) hPBound hEPrime fun l =>
       hPm.mul (hQUnit.pow _)
   have hσ := hN.sig_bounds
   refine ⟨(P.1 : ℕ), inferInstance, ⟨P.1.2.ne_zero⟩, A.upper_companion P, K.S.ζ P.1, K.S.ξ P.1, K.sig, K.S.lam,
@@ -102,7 +102,7 @@ theorem frame_and_liouville_assembly : liouvilleChainImplication := by
           pow_le_pow_left₀ hN.sig_pos.le (by linarith [hσ.2, hN.eventually_lam_pos]) 3
       _ ≤ _ := (hN.joinShiftedUnit P hPBound).1
   · intro y' hy' x hx
-    have hyz : ∀ v ∈ vertexAtPlace, ∀ l, P.2 m₀ * ((a.q : ℕ) : ResidueClosureWittVectors P.1) ^ a.weights5 l * y' v l =
+    have hyz : ∀ v ∈ vertexAtPlace, ∀ l, P.2 m₀ * ((a.q : ℕ) : ResidueClosureWittVectors P.1) ^ a.SubmodulesInCoordinateSpan l * y' v l =
         P.2 (K.val (c v l)) := by
       intro v hVMem l
       rw [hc.val v hVMem l, map_mul, map_mul, map_pow, map_natCast, ← hy' v l,

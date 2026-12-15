@@ -40,22 +40,22 @@ theorem ChartLift.base_coordinate_ne_zero : z o ≠ 0 := by
 
 include uniformThetaSelfBound in
 theorem ChartLift.normalized_specialisation_ne_zero (hs : (specialise2 θ qs).IsHomogeneous e)
-    (hAtomCount2 : aeval z (specialise2 θ qs) ≠ 0) :
+    (hEvalNe50 : aeval z (specialise2 θ qs) ≠ 0) :
     aeval (fun l => z l / z o) (specialise2 θ qs) ≠ 0 := by
   have h := hs.aeval_const_mul (z o)⁻¹ z
   simp only [← div_eq_inv_mul] at h
   rw [h]
-  exact mul_ne_zero (pow_ne_zero _ (inv_ne_zero uniformThetaSelfBound.base_coordinate_ne_zero)) hAtomCount2
+  exact mul_ne_zero (pow_ne_zero _ (inv_ne_zero uniformThetaSelfBound.base_coordinate_ne_zero)) hEvalNe50
 
 theorem ChartLift.chart_section_ne_zero (hs : (specialise2 θ qs).IsHomogeneous e)
-    (hAtomCount2 : aeval z (specialise2 θ qs) ≠ 0) (hB : ∀ b, b ∈ B ↔ z b ≠ 0) (b : B) :
+    (hEvalNe50 : aeval z (specialise2 θ qs) ≠ 0) (hB : ∀ b, b ∈ B ↔ z b ≠ 0) (b : B) :
     uniformThetaSelfBound.w (ChartVariable.sectionRatio b) ≠ 0 := by
   intro h0
   have h := uniformThetaSelfBound.spec (X (ChartVariable.sectionRatio b)) (by simp [h0])
   simp only [aeval_X, chartPoint, augmentedCoordinates2, ChartVariable.sectionRatio, div_eq_zero_iff,
     pow_eq_zero_iff', ne_eq] at h
   rcases h with h | ⟨h, -⟩
-  · exact uniformThetaSelfBound.normalized_specialisation_ne_zero hs hAtomCount2 h
+  · exact uniformThetaSelfBound.normalized_specialisation_ne_zero hs hEvalNe50 h
   · exact h.elim ((hB b).mp b.2) uniformThetaSelfBound.base_coordinate_ne_zero
 
 theorem ChartLift.alg_size_specialised_aeval (hGrowthAux3 : Size2.BoxEstimates G) {g : ℕ}
@@ -120,7 +120,7 @@ open Classical in
 theorem ChartLift.alg_size_of_mem_chart_family (hG : Good G) (hGrowthAux3 : Size2.BoxEstimates G) (hr : r + 1 ≤ uniformThetaSelfBound.m)
     {ω : CotangentGenerators ρ} {g : ℕ} (hg : g ≤ G uniformThetaSelfBound.m)
     (hc : ∀ a b l, ∃ q, Bounded2 g q ∧ specialise2 θ q = ω.c a b l)
-    (hs : (specialise2 θ qs).IsHomogeneous e) (hAtomCount2 : aeval z (specialise2 θ qs) ≠ 0)
+    (hs : (specialise2 θ qs).IsHomogeneous e) (hEvalNe50 : aeval z (specialise2 θ qs) ≠ 0)
     (hB : ∀ b, b ∈ B ↔ z b ≠ 0) (b : B) {f : uniformThetaSelfBound.Z.K}
     (hf : f ∈ uniformThetaSelfBound.Z.chartMinors (cotangentRows uniformThetaSelfBound.Z ω) (aeval uniformThetaSelfBound.Z.ξ (specialise2 θ qs)) e b) :
     AlgOfSize2 (G^[4] uniformThetaSelfBound.m) uniformThetaSelfBound.independentCoordinates.y f := by
@@ -135,7 +135,7 @@ theorem ChartLift.alg_size_of_mem_chart_family (hG : Good G) (hGrowthAux3 : Size
     rw [uniformThetaSelfBound.log_derivative_eq_chart_quotient b j]
     exact alg_of_size_div2 hGrowthAux3 _ h1 (uniformThetaSelfBound.alg_size_variable_derivative hG hGrowthAux3 hr j _)
       (AlgOfSize2.mono (hG.iterate_growth_le_tower (i := 1) (by norm_num) le_rfl) (uniformThetaSelfBound.size _))
-      (uniformThetaSelfBound.chart_section_ne_zero hs hAtomCount2 hB b)
+      (uniformThetaSelfBound.chart_section_ne_zero hs hEvalNe50 hB b)
   rw [NormalizedFunctionField.chartMinors, Finset.mem_union, Finset.mem_image, Finset.mem_image] at hf
   rcases hf with ⟨I, -, rfl⟩ | ⟨⟨J, i₀⟩, -, rfl⟩
   · exact (hGrowthAux3.independence _ _ (Fin uniformThetaSelfBound.Z.n)).2 _ hn fun i j => hW _ _
@@ -149,18 +149,18 @@ open Classical in
 theorem ChartLift.alg_size_minor_ratio_pow_div_section (hG : Good G) (hGrowthAux3 : Size2.BoxEstimates G) (hr : r + 1 ≤ uniformThetaSelfBound.m)
     {ω : CotangentGenerators ρ} {g : ℕ} (hg : g ≤ G uniformThetaSelfBound.m)
     (hc : ∀ a b l, ∃ q, Bounded2 g q ∧ specialise2 θ q = ω.c a b l)
-    (hs : (specialise2 θ qs).IsHomogeneous e) (hAtomCount2 : aeval z (specialise2 θ qs) ≠ 0)
+    (hs : (specialise2 θ qs).IsHomogeneous e) (hEvalNe50 : aeval z (specialise2 θ qs) ≠ 0)
     (hB : ∀ b, b ∈ B ↔ z b ≠ 0) (b : B) {f₀ : uniformThetaSelfBound.Z.K}
     (hf₀ : f₀ ∈ uniformThetaSelfBound.Z.chartMinors (cotangentRows uniformThetaSelfBound.Z ω) (aeval uniformThetaSelfBound.Z.ξ (specialise2 θ qs)) e b)
-    (hfNeZero2 : f₀ ≠ 0) (I : Fin uniformThetaSelfBound.Z.n → Fin ω.g) :
+    (hfNe14 : f₀ ≠ 0) (I : Fin uniformThetaSelfBound.Z.n → Fin ω.g) :
     AlgOfSize2 (G^[7] uniformThetaSelfBound.m) uniformThetaSelfBound.independentCoordinates.y
       ((uniformThetaSelfBound.Z.selectedRowDet (cotangentRows uniformThetaSelfBound.Z ω) I / f₀) ^ (G^[6] uniformThetaSelfBound.m) / uniformThetaSelfBound.w (ChartVariable.sectionRatio b)) := by
   have h1 : 1 ≤ G^[4] uniformThetaSelfBound.m := le_trans (by omega) (hr.trans (hG.le_growth_iterate 4 _))
-  have hs0 := uniformThetaSelfBound.chart_section_ne_zero hs hAtomCount2 hB b
+  have hs0 := uniformThetaSelfBound.chart_section_ne_zero hs hEvalNe50 hB b
   have hx : AlgOfSize2 (G^[5] uniformThetaSelfBound.m) uniformThetaSelfBound.independentCoordinates.y (uniformThetaSelfBound.Z.selectedRowDet (cotangentRows uniformThetaSelfBound.Z ω) I / f₀) :=
-    alg_of_size_div2 hGrowthAux3 _ h1 (uniformThetaSelfBound.alg_size_of_mem_chart_family hG hGrowthAux3 hr hg hc hs hAtomCount2 hB b
+    alg_of_size_div2 hGrowthAux3 _ h1 (uniformThetaSelfBound.alg_size_of_mem_chart_family hG hGrowthAux3 hr hg hc hs hEvalNe50 hB b
       (Finset.mem_union_left _ (Finset.mem_image_of_mem _ (Finset.mem_univ I))))
-      (uniformThetaSelfBound.alg_size_of_mem_chart_family hG hGrowthAux3 hr hg hc hs hAtomCount2 hB b hf₀) hfNeZero2
+      (uniformThetaSelfBound.alg_size_of_mem_chart_family hG hGrowthAux3 hr hg hc hs hEvalNe50 hB b hf₀) hfNe14
   have hFiveLeSix : G^[5] uniformThetaSelfBound.m ≤ G^[6] uniformThetaSelfBound.m := hG.iterate_growth_le_tower (by norm_num) le_rfl
   have hSixteenLe : G uniformThetaSelfBound.m ≤ G^[6] uniformThetaSelfBound.m := hG.iterate_growth_le_tower (i := 1) (by norm_num) le_rfl
   refine (hGrowthAux3.independence uniformThetaSelfBound.independentCoordinates (G^[6] uniformThetaSelfBound.m) (Fin 2)).1

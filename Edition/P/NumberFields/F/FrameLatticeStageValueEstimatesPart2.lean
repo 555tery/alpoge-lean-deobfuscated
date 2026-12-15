@@ -70,7 +70,7 @@ variable {A : LocalExpansionData} {n : ℕ} {ι : Type} [Fintype ι] [DecidableE
   {a : LocalGeodesicModel K dep τ} (V : a.WeightedFiltrationData)
 def ExpressionRelationValueUpperBound : Prop := ∀ z (x : LatticeExpression (G.StageDatum dep (ι → K.C → ℤ))), a.IsAdmissibleExtension z → x.everyAtom a.withinBounds → atomCount x ≤ K.Q → a.latticeValue z (x.eval V.val) ≤ K.invLogPow 2 * K.J
 def StageRelationValueLowerBound : Prop := ∀ z (x : G.StageDatum dep (ι → K.C → ℤ)), a.IsAdmissibleExtension z → a.withinBounds x →
-  x.y = z ∨ (x.y = 0 ∧ x.s ≤ x.t) ∨ (z = 0 ∧ HasBoundedPrimePowerFactorization K a.q a.weights5 x.y) → -(K.invLogPow 2 * K.J) ≤ a.latticeValue z (V.val x)
+  x.y = z ∨ (x.y = 0 ∧ x.s ≤ x.t) ∨ (z = 0 ∧ HasBoundedPrimePowerFactorization K a.q a.SubmodulesInCoordinateSpan x.y) → -(K.invLogPow 2 * K.J) ≤ a.latticeValue z (V.val x)
 def DepthOneRelativeHeightAwayFromBound : Prop := ∀ (z : ι → K.C → ℤ) (l : ι) (u : A.CoordPolynomial) (G : ℕ) (g b : ℝ) (s : SignedDigitExpansion dep → ℝ≥0), a.IsAdmissibleExtension z → dep l = 1 →
   K.val (z l) ≠ 0 → u ∣ K.val (z l) → logNorm2 (u ^ G) = G * logNorm2 u → g ≤ K.Q → G ≤ g * K.sig → g * K.sig ≤ G + 1 →
   (∀ β, s β = if ArithmeticCore.G.SignedDigitExpansion.slot β = l then 1 else 0) →
@@ -106,11 +106,11 @@ def ExpressionAtomBound : Prop := ∀ {A : LocalExpansionData} (T : RuleSystem) 
 structure CommonMultiplierCoordinateLift {A : LocalExpansionData} {T : RuleSystem} {K : ValueContext A T.n} (a : LocalGeodesicModel K T.dep T.τ) (vertexAtPlace : List T.V) (y : T.V → T.ι → A.CoordPolynomial)
     (e : T.V → T.ι → ℕ) (m₀ : A.CoordPolynomial) (c : T.V → T.ι → K.C → ℤ) : Prop where
   ne : m₀ ≠ 0 ∧ logHouse m₀ ≤ K.J
-  le : ∀ v l, e v l ≤ a.weights5 l
+  le : ∀ v l, e v l ≤ a.SubmodulesInCoordinateSpan l
   adm : ∀ v, a.IsAdmissibleExtension (c v)
   zero : ∀ v l, y v l = 0 → c v l = 0
-  small : ∀ v ∈ T.small, HasBoundedPrimePowerFactorization K a.q a.weights5 (c v)
-  val : ∀ v ∈ vertexAtPlace, ∀ l, K.val (c v l) = m₀ * ((a.q : ℕ) : A.CoordPolynomial) ^ (a.weights5 l - e v l) * y v l
+  small : ∀ v ∈ T.small, HasBoundedPrimePowerFactorization K a.q a.SubmodulesInCoordinateSpan (c v)
+  val : ∀ v ∈ vertexAtPlace, ∀ l, K.val (c v l) = m₀ * ((a.q : ℕ) : A.CoordPolynomial) ^ (a.SubmodulesInCoordinateSpan l - e v l) * y v l
 def EvaluationInput : Prop := ∀ {A : LocalExpansionData} (T : RuleSystem) {K : ValueContext A T.n} (a : LocalGeodesicModel K T.dep T.τ) (Q' : ℕ) (M : A.CoordPolynomial)
   (vertexAtPlace : List T.V) (y : T.V → T.ι → A.CoordPolynomial) (e : T.V → T.ι → ℕ), K.Std → K.Q ^ 13 ≤ Q' → vertexAtPlace.length ≤ K.Q →
   Fintype.card T.ι ≤ K.Q → AdmissibleRuleCoordinates T Q' K.J a.q M y e → ∃ m₀ c, CommonMultiplierCoordinateLift a vertexAtPlace y e m₀ c

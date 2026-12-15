@@ -18,12 +18,12 @@ namespace FunctionFields
 
 variable {k F : Type} [Field k] [IsAlgClosed k] [Field F] [Algebra k F] [hasGraphSizeBound k F]
 
-theorem exists_global_of_residue_pairing_zero {x : F} (hx : isSeparatingParameter k x) (D : Divisor3 k F) {α : Place2 k F → F}
+theorem exists_global_of_residue_pairing_zero {x : F} (hx : IsSeparatingElement k x) (D : Divisor3 k F) {α : Place2 k F → F}
     (hα : α ∈ adeleSpace k F)
-    (h0 : ∀ h ∈ combinedStageValue (differentialDivisor k x - D), ∑ᶠ P : Place2 k F, localBallFamily k x P (α P * h) = 0) :
+    (h0 : ∀ h ∈ combinedStageValue (differentialDivisor k x - D), ∑ᶠ P : Place2 k F, residueMap8 k x P (α P * h) = 0) :
     ∃ f : F, (α - fun _ => f) ∈ boundedAdeleSpace D := by
   classical
-  obtain ⟨ω, hω, hres⟩ := exists_residue_sum_differential hx
+  obtain ⟨ω, hω, hres⟩ := exists_differential_canonical hx
   set W := differentialDivisor k x
   by_contra hNonzero
   let α' : adeleSpace k F := ⟨α, hα⟩

@@ -22,7 +22,8 @@ def LineStabilizerBoundNonintegralJ : Prop :=
       galoisAction W σ T ∈ AddSubgroup.zmultiples T) → p ≤ 12 * finrank F K * finrank ℚ F
 
 def TorsionReduction : Prop :=
-  TruncatedXAdditionLaw → VariableChangePointEquivalence → GeometricTorsionProductIdentity → ThetaTorsionGaloisRealization → ThetaWeightExists → FiniteWeilRepresentation →
+  TruncatedXAdditionLaw → VariableChangePointEquivalence → GeometricTorsionProductIdentity →
+      ThetaTorsionGaloisRealization → ThetaWeightExists → FiniteWeilRepresentation →
     BoundedFundamentalDomainModulus → LineStabilizerBoundNonintegralJ
 
 def LineStabilizerBoundIntegralJ : Prop :=

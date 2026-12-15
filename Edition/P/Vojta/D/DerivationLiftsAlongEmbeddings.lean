@@ -9,7 +9,7 @@ public import P.Vojta.R.RationalPlacesVolumeExcessReduction
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.AbcCriteria.RationalPlaces.DerivationFrameExtension
+namespace ArithmeticCore.V.AbcCriteria.stages2.DerivationFrameExtension
 open Polynomial
 
 section UsesStepsOf
@@ -240,9 +240,9 @@ theorem lifted_derivations_lie_closed {r : ℕ} (v : Fin r → Derivation ℚ X.
 
 end RootMonodromy
 
-end ArithmeticCore.V.AbcCriteria.RationalPlaces.DerivationFrameExtension
+end ArithmeticCore.V.AbcCriteria.stages2.DerivationFrameExtension
 
-namespace ArithmeticCore.V.AbcCriteria.RationalPlaces
+namespace ArithmeticCore.V.AbcCriteria.stages2
 open DerivationFrameExtension
 
 theorem derivation_frame_extension_reduction_holds : DerivationFrameExtensionReduction := by
@@ -250,4 +250,4 @@ theorem derivation_frame_extension_reduction_holds : DerivationFrameExtensionRed
   exact ⟨liftedDerivations2 X X' j v, ⟨hj, fun _ => Iff.rfl⟩, exists_lifted_derivation_of_combination X X' j dual hj v hWitness,
     lifted_derivations_lie_closed X X' j v⟩
 
-end ArithmeticCore.V.AbcCriteria.RationalPlaces
+end ArithmeticCore.V.AbcCriteria.stages2

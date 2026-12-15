@@ -19,9 +19,9 @@ namespace DisjointCopySystem
 structure admissibleDefect (A : LocalExpansionData) (n : ℕ) (𝒮 : Type) where
   V : Type
   R : Type
-  instFintype2 : Fintype V
-  instDecEq : DecidableEq V
-  hNeTop : Fintype R
+  fintypeV : Fintype V
+  decEqV : DecidableEq V
+  fintypeR : Fintype R
   instFintype8 : DecidableEq R
   Z : V → IntegerObservable
   z : V → ℝ
@@ -32,7 +32,7 @@ structure admissibleDefect (A : LocalExpansionData) (n : ℕ) (𝒮 : Type) wher
   c : ℕ
   I : Finset CoordSlot
 
-attribute [local instance] admissibleDefect.instFintype2 admissibleDefect.instDecEq admissibleDefect.hNeTop admissibleDefect.instFintype8
+attribute [local instance] admissibleDefect.fintypeV admissibleDefect.decEqV admissibleDefect.fintypeR admissibleDefect.instFintype8
 
 variable {A : LocalExpansionData} {n : ℕ} {𝒮 : Type} [Fintype 𝒮] [DecidableEq 𝒮]
 
@@ -73,9 +73,9 @@ def next (K : ValueContext A n) (Z₀ : 𝒮 → IntegerObservable) (z₀ : 𝒮
     admissibleDefect A n 𝒮 where
   V := s.V ⊕ s.V
   R := s.R ⊕ s.R
-  instFintype2 := inferInstance
-  instDecEq := inferInstance
-  hNeTop := inferInstance
+  fintypeV := inferInstance
+  decEqV := inferInstance
+  fintypeR := inferInstance
   instFintype8 := inferInstance
   Z := Sum.elim s.Z (representativeOrZero K Z₀ z₀ I₀ s).2.1
   z := Sum.elim s.z s.z
@@ -151,10 +151,10 @@ theorem target_and_centered_norm_bounds {K : ValueContext A n} (hK : K.Admissibl
     {l : ℕ} {s : admissibleDefect A n 𝒮} (hl : l ≤ K.j₀) (I : IterationInvariant K Z₀ z₀ I₀ N g l s) :
     K.HasScaledBounds (K.Q ^ 43) s.y ∧ norm2 s.y.center2 ≤ √2 ^ l * g + 2 ^ l * (2 * K.invLogPow 60) := by
   have h₄ := two_pow_succ_le_four_mul_pow hK hl
-  have hIndepPair15 := hK.hundred_mul_pow_le_pow_nat (i := 42) (j := 43) (by norm_num)
-  have hPairBound4 := hK.hundred_mul_pow_le_pow_nat (i := 42) (j := 59) (by norm_num)
-  have hPairEstimate5 := hK.hundred_mul_pow_le_pow_nat (i := 57) (j := 60) (by norm_num)
-  have hCount2 := I.left_independent_input_proof
+  have hMomentLow := hK.hundred_mul_pow_le_pow_nat (i := 42) (j := 43) (by norm_num)
+  have hMomentMid := hK.hundred_mul_pow_le_pow_nat (i := 42) (j := 59) (by norm_num)
+  have hMomentHigh := hK.hundred_mul_pow_le_pow_nat (i := 57) (j := 60) (by norm_num)
+  have hIProp := I.left_independent_input_proof
   refine ⟨(hM K hK).mono s.c _ s.y I.rep.1 (by linarith), ?_⟩
   have hcard : Fintype.card (𝒮 ⊕ s.V) ≤ K.Q ^ 60 * 2 ^ K.r := by
     have hSetMem : Fintype.card s.V ≤ 2 ^ l * (K.Q ^ 15 * 2 ^ K.r) :=
@@ -175,10 +175,10 @@ theorem target_and_centered_norm_bounds {K : ValueContext A n} (hK : K.Admissibl
     (by norm_num)).1
   have hNormBound := (hR K hK (Sum.elim Z₀ s.Z) s.w s.a s.a s.y s.y s.e s.e 100 100 s.c s.c hFrameCond I.rep
     I.rep (by norm_num) (by norm_num) (by linarith)).2.2.1
-  have preliminary_input_proof := hK.one_le_invLogPow (i := 60) le_rfl
+  have hKBound := hK.one_le_invLogPow (i := 60) le_rfl
   have h2 : (0 : ℝ) ≤ 2 ^ l := by positivity
-  have hmul := mul_le_mul_of_nonneg_left preliminary_input_proof h2
-  have hSumLe := I.err
+  have hmul := mul_le_mul_of_nonneg_left hKBound h2
+  have hErr := I.err
   rw [I.gram] at hNormBound
   linarith [(abs_sub_le_iff.1 hNormBound).1]
 

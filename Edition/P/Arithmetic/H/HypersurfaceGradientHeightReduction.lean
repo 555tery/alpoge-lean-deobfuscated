@@ -10,8 +10,8 @@ import P.Vojta.H.HomogenizationAndShiftedRatioFrames
 noncomputable section
 namespace ArithmeticCore.PointBounds2
 open NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs
-open ArithmeticCore.V.CenteredGaussianCombinations WeightedHeightBounds
-open ArithmeticCore.NumberFields ArithmeticCore.NumberFields.PeriodBounds
+open ArithmeticCore.V.CenteredGaussianCombinations HeightFunctions
+open ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2
 open System
 open ArithmeticCore.V.FourPointHypotheses.NormalizedRatioFrames
 open Fintype (card)

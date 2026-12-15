@@ -56,7 +56,7 @@ end TorusPairApproximationOfShears
 
 open TorusPairApproximationOfShears in
 theorem torus_pair_approximation_of_shears : TorusPairApproximationOfShears := by
-  intro p _ _ W n ζ ξ V L hp hPushforward hU hT w t y a
+  intro p _ _ W n ζ ξ V L hp hL hU hT w t y a
   by_cases ht : t = 0
   · subst ht
     refine ⟨0, .of_forall fun D => ?_⟩
@@ -74,13 +74,13 @@ theorem torus_pair_approximation_of_shears : TorusPairApproximationOfShears := b
         refine linearIndependent_unique_iff.2 fun h => ?_
         have h1 := congrFun h false
         simp [pairRow] at h1
-      refine hPushforward.congr V _ _ a hU hframe fun _ l => ?_
+      refine hL.congr V _ _ a hU hframe fun _ l => ?_
       cases l
       · simp [pairRow]
       · simp only [pairRow, Matrix.of_apply, ite_true, ZMod.val_zero, Nat.cast_zero, sub_zero, zero_add, inv_inv,
           Units.val_inv_eq_inv_val, Units.val_neg, Units.val_one, inv_neg, inv_one, teichmuller_neg_one_of_ne_two2 hp]
         rw [show (u : PrimeFieldClosure p) = t from rfl]
-        have hTLeSq : WittVector.teichmuller p t * WittVector.teichmuller p t⁻¹ = 1 := by
+        have hTeichMulInv : WittVector.teichmuller p t * WittVector.teichmuller p t⁻¹ = 1 := by
           rw [← map_mul, mul_inv_cancel₀ ht, map_one]
         have hw : (p : ResidueClosureWittVectors p) ^ n ∣ (w.val : ResidueClosureWittVectors p) - 2 * ((w * 2⁻¹).val : ResidueClosureWittVectors p) := by
           have hcop : Nat.Coprime 2 (p ^ n) :=
@@ -95,6 +95,6 @@ theorem torus_pair_approximation_of_shears : TorusPairApproximationOfShears := b
           push_cast at hd
           exact hd
         convert hw.mul_left (WittVector.teichmuller p t) using 1
-        linear_combination (-y) * hTLeSq
+        linear_combination (-y) * hTeichMulInv
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates

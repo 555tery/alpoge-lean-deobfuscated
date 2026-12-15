@@ -119,18 +119,22 @@ theorem finite_primes_over_coordinate_ideal [CharZero E] (hs : Fin (r + 1) → M
     rw [← Ideal.Quotient.mkₐ_eq_mk (FractionRing (MvPolynomial T E)), Polynomial.aeval_algHom_apply, ← relation_poly_eq_aeval_univariate,
       Ideal.Quotient.mkₐ_eq_mk]
     exact Ideal.Quotient.eq_zero_iff_mem.2 (Ideal.subset_span ⟨l, rfl⟩)
-  haveI : Algebra.IsIntegral (FractionRing (MvPolynomial T E)) (MvPolynomial (Fin (r + 1)) (FractionRing (MvPolynomial T E)) ⧸ I) := ⟨fun a => by
+  haveI : Algebra.IsIntegral (FractionRing (MvPolynomial T E)) (MvPolynomial (Fin (r + 1)) (FractionRing
+      (MvPolynomial T E)) ⧸ I) := ⟨fun a => by
     obtain ⟨p, rfl⟩ := Ideal.Quotient.mk_surjective a
     induction p using MvPolynomial.induction_on with
     | C c =>
-      have := isIntegral_algebraMap (R := FractionRing (MvPolynomial T E)) (A := MvPolynomial (Fin (r + 1)) (FractionRing (MvPolynomial T E)) ⧸ I) (x := c)
+      have := isIntegral_algebraMap (R := FractionRing (MvPolynomial T E)) (A := MvPolynomial (Fin (r + 1))
+          (FractionRing (MvPolynomial T E)) ⧸ I) (x := c)
       rwa [← Ideal.Quotient.mk_algebraMap, MvPolynomial.algebraMap_eq] at this
     | add p q hp hq => rw [map_add]; exact hp.add hq
     | mul_X p l hp => rw [map_mul]; exact hp.mul (hX l)⟩
   haveI : Algebra.FiniteType (FractionRing (MvPolynomial T E)) (MvPolynomial (Fin (r + 1)) (FractionRing (MvPolynomial T E)) ⧸ I) :=
     Algebra.FiniteType.of_surjective (Ideal.Quotient.mkₐ _ I) (Ideal.Quotient.mkₐ_surjective _ I)
-  haveI : Module.Finite (FractionRing (MvPolynomial T E)) (MvPolynomial (Fin (r + 1)) (FractionRing (MvPolynomial T E)) ⧸ I) := Algebra.IsIntegral.finite
-  haveI : IsArtinianRing (MvPolynomial (Fin (r + 1)) (FractionRing (MvPolynomial T E)) ⧸ I) := IsArtinianRing.of_finite (FractionRing (MvPolynomial T E)) _
+  haveI : Module.Finite (FractionRing (MvPolynomial T E)) (MvPolynomial (Fin (r + 1)) (FractionRing
+      (MvPolynomial T E)) ⧸ I) := Algebra.IsIntegral.finite
+  haveI : IsArtinianRing (MvPolynomial (Fin (r + 1)) (FractionRing (MvPolynomial T E)) ⧸ I) :=
+      IsArtinianRing.of_finite (FractionRing (MvPolynomial T E)) _
   refine (Set.finite_range fun p : PrimeSpectrum (MvPolynomial (Fin (r + 1)) (FractionRing (MvPolynomial T E)) ⧸ I) =>
     p.asIdeal.comap (Ideal.Quotient.mk I)).subset ?_
   rintro P ⟨hP, hIP⟩

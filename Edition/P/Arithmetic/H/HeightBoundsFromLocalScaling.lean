@@ -17,45 +17,45 @@ theorem height_bounds_of_scaled_coordinates (hl : ProductFormulaProperties) {F :
     (hb : ∀ (w : IndexSet F) l, w.norm (σ l * β (c w) ^ m) ≤ w.bound N) :
     logHeight σ ≤ m * (∑ᶠ w : IndexSet F, -Real.log (w.norm (β (c w)))) + 2 * finrank ℚ F * Real.log (N : ℕ) ∧
       -(2 * finrank ℚ F * Real.log (N : ℕ)) ≤ m * ∑ᶠ w : IndexSet F, -Real.log (w.norm (β (c w))) := by
-  obtain ⟨hmul, -, hProdBound, hsum, hHeight⟩ := hl F
+  obtain ⟨hmul, -, hNormAux, hsum, hHeight⟩ := hl F
   have hpos : ∀ (w : IndexSet F) (x : F), x ≠ 0 → 0 < w.norm x := fun w x hx =>
     lt_of_le_of_ne (hmul w x x).2.2.1 fun h => hx (((hmul w x x).2.2.2.1).1 h.symm)
-  have hBase4 : ∀ w : IndexSet F, w.norm 1 = 1 := by
+  have hNormOne : ∀ w : IndexSet F, w.norm 1 = 1 := by
     intro w
     have h := (hmul w 1 1).1
     rw [mul_one] at h
     have h0 := (hpos w 1 one_ne_zero).ne'
     exact mul_left_cancel₀ h0 (by rw [mul_one, ← h])
-  have hPowBound8 : ∀ (w : IndexSet F) (x : F) (k : ℕ), w.norm (x ^ k) = w.norm x ^ k := by
+  have hNormPow : ∀ (w : IndexSet F) (x : F) (k : ℕ), w.norm (x ^ k) = w.norm x ^ k := by
     intro w x k
     induction k with
-    | zero => simp [hBase4]
+    | zero => simp [hNormOne]
     | succ k ih => rw [pow_succ, (hmul w _ _).1, ih, pow_succ]
   have hb' : ∀ (w : IndexSet F) l, w.norm (σ l) * w.norm (β (c w)) ^ m ≤ w.bound N := fun w l => by
-    simpa [(hmul w _ _).1, hPowBound8] using hb w l
+    simpa [(hmul w _ _).1, hNormPow] using hb w l
   have hfin : ∀ x : F, x ≠ 0 → (fun w : IndexSet F => Real.log (w.norm x)).support.Finite := fun x hx =>
-    (hProdBound x hx).1.subset fun w hw h => hw (by simp [h])
+    (hNormAux x hx).1.subset fun w hw h => hw (by simp [h])
   have hL : (fun w : IndexSet F => Real.log (w.norm (β (c w)))).support.Finite :=
     (Set.finite_iUnion fun i => hfin (β i) (hβ i)).subset fun w hw => Set.mem_iUnion.2 ⟨c w, hw⟩
-  have hLogQLe : (fun w : IndexSet F => (m : ℝ) * -Real.log (w.norm (β (c w)))).support.Finite :=
+  have hNegLogSupportFin : (fun w : IndexSet F => (m : ℝ) * -Real.log (w.norm (β (c w)))).support.Finite :=
     hL.subset fun w hw h => hw (by simp only at h; simp [h])
-  have hNBound : ((N : ℕ) : F) ≠ 0 := Nat.cast_ne_zero.2 N.ne_zero
+  have hNCastNeZero : ((N : ℕ) : F) ≠ 0 := Nat.cast_ne_zero.2 N.ne_zero
   have hB : (fun w : IndexSet F => Real.log (w.bound N)).support.Finite :=
-    (hProdBound _ hNBound).1.subset fun w hw h => hw (by
+    (hNormAux _ hNCastNeZero).1.subset fun w hw h => hw (by
       simp [IndexSet.bound, h])
-  have hLow4 : ∀ w : IndexSet F, Real.log (w.norm (σ 0)) + m * Real.log (w.norm (β (c w))) ≤ Real.log (w.bound N) := by
+  have hLogLeBound : ∀ w : IndexSet F, Real.log (w.norm (σ 0)) + m * Real.log (w.norm (β (c w))) ≤ Real.log (w.bound N) := by
     intro w
     have h0 := hpos w _ hσ
     have h1 := pow_pos (hpos w _ (hβ (c w))) m
     rw [← Real.log_pow, ← Real.log_mul h0.ne' h1.ne']
     exact Real.log_le_log (mul_pos h0 h1) (hb' w 0)
-  have hLProperty : (fun w : IndexSet F => (m : ℝ) * Real.log (w.norm (β (c w)))).support.Finite :=
+  have hLogSupportFin : (fun w : IndexSet F => (m : ℝ) * Real.log (w.norm (β (c w)))).support.Finite :=
     hL.subset fun w hw h => hw (by simp only at h; simp [h])
-  have hFinSumLower := finsum_le_finsum (((hfin _ hσ).union hLProperty).subset (Function.support_add _ _)) hB hLow4
-  rw [finsum_add_distrib (hfin _ hσ) hLProperty, (hProdBound _ hσ).2, hsum, ← mul_finsum] at hFinSumLower
+  have hFinSumLower := finsum_le_finsum (((hfin _ hσ).union hLogSupportFin).subset (Function.support_add _ _)) hB hLogLeBound
+  rw [finsum_add_distrib (hfin _ hσ) hLogSupportFin, (hNormAux _ hσ).2, hsum, ← mul_finsum] at hFinSumLower
   have hsup : ∀ w : IndexSet F, 0 < ⨆ l, w.norm (σ l) := fun w =>
     lt_of_lt_of_le (hpos w _ hσ) (le_ciSup (Set.finite_range fun l => w.norm (σ l)).bddAbove 0)
-  have hInd2 : ∀ w : IndexSet F,
+  have hLogSupLe : ∀ w : IndexSet F,
       Real.log (⨆ l, w.norm (σ l)) ≤ Real.log (w.bound N) + m * -Real.log (w.norm (β (c w))) := by
     intro w
     have h1 := pow_pos (hpos w _ (hβ (c w))) m
@@ -66,7 +66,7 @@ theorem height_bounds_of_scaled_coordinates (hl : ProductFormulaProperties) {F :
           Real.log_le_log (hsup w) hle
       _ = _ := by rw [Real.log_div hB0.ne' h1.ne', Real.log_pow]; ring
   have hS : (fun w : IndexSet F => Real.log (⨆ l, w.norm (σ l))).support.Finite := by
-    refine (Set.Finite.biUnion (Set.toFinite {l | σ l ≠ 0}) fun l hl => (hProdBound _ hl).1).subset ?_
+    refine (Set.Finite.biUnion (Set.toFinite {l | σ l ≠ 0}) fun l hl => (hNormAux _ hl).1).subset ?_
     intro w hw
     by_contra h
     simp only [Set.mem_iUnion, not_exists] at h
@@ -78,8 +78,8 @@ theorem height_bounds_of_scaled_coordinates (hl : ProductFormulaProperties) {F :
     have : (⨆ l, w.norm (σ l)) = 1 :=
       le_antisymm (ciSup_le h1) ((h 0 hσ).symm.le.trans (le_ciSup (Set.finite_range fun l => w.norm (σ l)).bddAbove 0))
     exact hw (by simp [this])
-  have hFinSumUpper := finsum_le_finsum hS ((hB.union hLogQLe).subset (Function.support_add _ _)) hInd2
-  rw [finsum_add_distrib hB hLogQLe, hsum, ← mul_finsum] at hFinSumUpper
+  have hFinSumUpper := finsum_le_finsum hS ((hB.union hNegLogSupportFin).subset (Function.support_add _ _)) hLogSupLe
+  rw [finsum_add_distrib hB hNegLogSupportFin, hsum, ← mul_finsum] at hFinSumUpper
   rw [hHeight (Fin (n + 1)) σ fun h => hσ (congrFun h 0), finsum_neg_distrib]
   constructor
   · rw [finsum_neg_distrib] at hFinSumUpper

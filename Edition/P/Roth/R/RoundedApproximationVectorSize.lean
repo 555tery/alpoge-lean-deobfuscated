@@ -61,7 +61,7 @@ theorem rounded_vector_size_le : RoundedVectorSupNormBound := by
   intro F _ _ n α σ q hq
   have hE : Real.exp ((Module.finrank ℚ F : ℝ) * formHeight2 α) = relativeMultiplicativeHeight (Fin.cons 1 α : Fin (n + 1) → F) :=
     exp_degree_height_eq_relative_height α
-  have hEBound : 1 ≤ Real.exp ((Module.finrank ℚ F : ℝ) * formHeight2 α) := by
+  have hExpGeOne : 1 ≤ Real.exp ((Module.finrank ℚ F : ℝ) * formHeight2 α) := by
     rw [hE]; exact one_le_relativeLogHeight_cons_one α
   have hAbsOneLe : (1 : ℝ) ≤ |(q : ℝ)| := by exact_mod_cast Int.one_le_abs hq
   unfold intSupNorm

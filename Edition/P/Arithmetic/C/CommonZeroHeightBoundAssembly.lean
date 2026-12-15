@@ -11,17 +11,17 @@ public import P.Arithmetic.T.TowerAndIntegralSizeLemmas
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.Nullstellensatz2
+namespace ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.HeightGrowth
 open MvPolynomial StatementData ArithmeticCore.V.Vojta
 open Fintype (card)
 
 namespace CommonZeroHeightAssembly
 
-theorem height_factor_le_cube_mul {e M S L : ℝ} (hMBound : 0 ≤ M) (hM : M + 2 ≤ e) (hLBound : 0 ≤ L) (hL : L ≤ e - 1)
+theorem height_factor_le_cube_mul {e M S L : ℝ} (hMNonneg25 : 0 ≤ M) (hM : M + 2 ≤ e) (hLNonneg24 : 0 ≤ L) (hL : L ≤ e - 1)
     (hS : 0 ≤ S) : (e + 1) * (1 + S + M * L) ≤ e ^ 3 * (1 + S) := by
-  have hML : M * L ≤ (e - 2) * (e - 1) := mul_le_mul (by linarith) hL hLBound (by linarith)
+  have hML : M * L ≤ (e - 2) * (e - 1) := mul_le_mul (by linarith) hL hLNonneg24 (by linarith)
   have hProdLeCube : (e + 1) * (1 + M * L) ≤ e ^ 3 := by nlinarith
-  have hProdNonneg : 0 ≤ (e + 1) * (M * L) * S := mul_nonneg (mul_nonneg (by linarith) (mul_nonneg hMBound hLBound)) hS
+  have hProdNonneg : 0 ≤ (e + 1) * (M * L) * S := mul_nonneg (mul_nonneg (by linarith) (mul_nonneg hMNonneg25 hLNonneg24)) hS
   calc (e + 1) * (1 + S + M * L) ≤ (e + 1) * (1 + M * L) * (1 + S) := by nlinarith
     _ ≤ e ^ 3 * (1 + S) := mul_le_mul_of_nonneg_right hProdLeCube (by linarith)
 
@@ -36,7 +36,7 @@ theorem height_nat_cast_le_log {E : Type} [Field E] [NumberField E] {n e : ℕ} 
     rw [ht, Rat.logHeight₁_natCast, Module.finrank_self, Nat.cast_one, div_one]
     exact Real.log_le_log (by exact_mod_cast hpos) (by exact_mod_cast hn)
 
-theorem num_vars_add_two_le_certificate_bound (M g : ℕ) : M + 2 ≤ ArithmeticCore.Nullstellensatz2.certificateBound M g :=
+theorem num_vars_add_two_le_certificate_bound (M g : ℕ) : M + 2 ≤ ArithmeticCore.HeightGrowth.certificateBound M g :=
   (by omega : M + 2 ≤ g + M + 3).trans (Nat.le_self_pow (by positivity) _)
 
 end CommonZeroHeightAssembly
@@ -47,7 +47,7 @@ theorem common_zero_height_of_certificates : CommonZeroHeightAssembly := by
   intro hMain hRoot γ ι κ F _ _ _ _ _ M g Y c hM hY hCond
   obtain ⟨y, n, P, hy, hl⟩ := hMain γ ι κ F M g Y c hM hY hCond
   have hBound := num_vars_add_two_le_certificate_bound M g
-  set e := ArithmeticCore.Nullstellensatz2.certificateBound M g
+  set e := ArithmeticCore.HeightGrowth.certificateBound M g
   have hIntegralDeg : ∀ l, IsIntegral F (y l) ∧ (minpoly F (y l)).natDegree ≤ e := by
     intro l
     refine ⟨Algebra.IsIntegral.isIntegral _, ?_⟩
@@ -134,4 +134,4 @@ theorem common_zero_height_of_certificates : CommonZeroHeightAssembly := by
   · apply (algebraMap K (AlgebraicClosure F)).injective
     exact ((hAlgebraMapEval (Y i)).trans (hy i)).trans (map_zero _).symm
 
-end ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.Nullstellensatz2
+end ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.HeightGrowth

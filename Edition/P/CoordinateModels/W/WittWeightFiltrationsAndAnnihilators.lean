@@ -41,7 +41,8 @@ omit [Fact p.Prime] in
 private theorem slot_degree_zero [DecidableEq ι] (l : ι) : slotDegree p (0 : WittMultiIndex dep) l = 0 := map_zero _
 
 omit [Fact p.Prime] in
-private theorem slot_degree_add [DecidableEq ι] (a b : WittMultiIndex dep) (l : ι) : slotDegree p (a + b) l = slotDegree p a l + slotDegree p b l :=
+private theorem slot_degree_add [DecidableEq ι] (a b : WittMultiIndex dep) (l : ι) : slotDegree p (a + b) l =
+    slotDegree p a l + slotDegree p b l :=
   map_add _ _ _
 
 omit [Fact p.Prime] in
@@ -54,7 +55,8 @@ theorem coord_weight_pos (v : CoordIndex dep) : 0 < coordWeight p v := by
 theorem coord_weight_le_one (v : CoordIndex dep) : coordWeight p v ≤ 1 := by
   rw [coordWeight, div_le_one (pow_pos prime_cast_pos _)]
   exact pow_le_pow_right₀ (Nat.one_le_cast.2 (Fact.out : p.Prime).one_le) v.2
-theorem multiIndexWeight_add (ω : ι → ℝ) (a b : WittMultiIndex dep) : indexWeight p ω (a + b) = indexWeight p ω a + indexWeight p ω b := map_add _ _ _
+theorem multiIndexWeight_add (ω : ι → ℝ) (a b : WittMultiIndex dep) : indexWeight p ω (a + b) =
+    indexWeight p ω a + indexWeight p ω b := map_add _ _ _
 theorem indexWeight_nonneg {ω : ι → ℝ} (h : ∀ l, 0 ≤ ω l) (a : WittMultiIndex dep) : 0 ≤ indexWeight p ω a := by
   rw [index_weight_eq_sum_support]
   exact Finset.sum_nonneg fun v _ => mul_nonneg (Nat.cast_nonneg _) (mul_nonneg (h _) (coord_weight_pos v).le)
@@ -104,29 +106,35 @@ theorem exists_add_of_mem_mul_support {a : WittMultiIndex dep} (ha : a ∈ (Q * 
   classical
   obtain ⟨b, hb, c, hc, rfl⟩ := Finset.mem_add.mp (support_mul Q R ha)
   exact ⟨b, hb, c, hc, rfl⟩
-theorem mul_mem_weightAtMost (h : Q ∈ weightAtMost p dep K ω γ) (h' : R ∈ weightAtMost p dep K ω γ') : Q * R ∈ weightAtMost p dep K ω (γ + γ') := by
+theorem mul_mem_weightAtMost (h : Q ∈ weightAtMost p dep K ω γ) (h' : R ∈ weightAtMost p dep K ω γ') :
+    Q * R ∈ weightAtMost p dep K ω (γ + γ') := by
   intro a ha
   obtain ⟨b, hb, c, hc, rfl⟩ := exists_add_of_mem_mul_support ha
   exact (multiIndexWeight_add ω b c).trans_le (add_le_add (mem_weightAtMost_iff.1 h b hb) (mem_weightAtMost_iff.1 h' c hc))
-theorem mul_mem_weight_lt_of_le_lt (h : Q ∈ weightAtMost p dep K ω γ) (h' : R ∈ weightBelow p dep K ω γ') : Q * R ∈ weightBelow p dep K ω (γ + γ') := by
+theorem mul_mem_weight_lt_of_le_lt (h : Q ∈ weightAtMost p dep K ω γ) (h' : R ∈ weightBelow p dep K ω γ') :
+    Q * R ∈ weightBelow p dep K ω (γ + γ') := by
   intro a ha
   obtain ⟨b, hb, c, hc, rfl⟩ := exists_add_of_mem_mul_support ha
   exact (multiIndexWeight_add ω b c).trans_lt (add_lt_add_of_le_of_lt (mem_weightAtMost_iff.1 h b hb) (mem_weight_lt_iff.1 h' c hc))
-theorem mul_mem_weight_ge (h : Q ∈ weightAtLeast p dep K ω γ) (h' : R ∈ weightAtLeast p dep K ω γ') : Q * R ∈ weightAtLeast p dep K ω (γ + γ') := by
+theorem mul_mem_weight_ge (h : Q ∈ weightAtLeast p dep K ω γ) (h' : R ∈ weightAtLeast p dep K ω γ') :
+    Q * R ∈ weightAtLeast p dep K ω (γ + γ') := by
   intro a ha
   obtain ⟨b, hb, c, hc, rfl⟩ := exists_add_of_mem_mul_support ha
   exact (add_le_add (mem_weightedDegGeOne.1 h b hb) (mem_weightedDegGeOne.1 h' c hc)).trans_eq (multiIndexWeight_add ω b c).symm
-theorem mul_mem_weight_gt_of_gt_ge (h : Q ∈ weightAbove p dep K ω γ) (h' : R ∈ weightAtLeast p dep K ω γ') : Q * R ∈ weightAbove p dep K ω (γ + γ') := by
+theorem mul_mem_weight_gt_of_gt_ge (h : Q ∈ weightAbove p dep K ω γ) (h' : R ∈ weightAtLeast p dep K ω γ') :
+    Q * R ∈ weightAbove p dep K ω (γ + γ') := by
   intro a ha
   obtain ⟨b, hb, c, hc, rfl⟩ := exists_add_of_mem_mul_support ha
   exact (add_lt_add_of_lt_of_le (mem_weight_gt_iff.1 h b hb) (mem_weightedDegGeOne.1 h' c hc)).trans_eq (multiIndexWeight_add ω b c).symm
-theorem weightedHomog_mul_mem (h : Q ∈ exactWeight p dep K ω γ) (h' : R ∈ exactWeight p dep K ω γ') : Q * R ∈ exactWeight p dep K ω (γ + γ') := by
+theorem weightedHomog_mul_mem (h : Q ∈ exactWeight p dep K ω γ) (h' : R ∈ exactWeight p dep K ω γ') :
+    Q * R ∈ exactWeight p dep K ω (γ + γ') := by
   intro a ha
   obtain ⟨b, hb, c, hc, rfl⟩ := exists_add_of_mem_mul_support ha
   exact (multiIndexWeight_add ω b c).trans (congrArg₂ (· + ·) (mem_exactWeight_iff.1 h b hb) (mem_exactWeight_iff.1 h' c hc))
 
 omit [Fact p.Prime] in
-private theorem weight_of_mem_one_support {a : WittMultiIndex dep} (ha : a ∈ (1 : CoordPolynomial K dep).support) : indexWeight p ω a = 0 := by
+private theorem weight_of_mem_one_support {a : WittMultiIndex dep} (ha : a ∈ (1 : CoordPolynomial K dep).support) :
+    indexWeight p ω a = 0 := by
   rw [← C_1] at ha
   rw [WittAuxiliary.WeightedBounds.eq_zero_of_mem_support_C ha, index_weight_zero]
 
@@ -164,7 +172,8 @@ private theorem weight_of_mem_diff_support {I a : WittMultiIndex dep} (ha : a �
   simp only [indexWeight_eq_sum, e, ← Finset.sum_add_distrib, Pi.add_apply]
   exact Finset.sum_congr rfl fun l _ => by push_cast; ring
 
-private theorem weight_le_of_mem_translate_support (hω : ∀ l, 0 ≤ ω l) {y : CoordinateFamily p ι K} {a : WittMultiIndex dep} (ha : a ∈ (translateWitt dep K y Q).support) :
+private theorem weight_le_of_mem_translate_support (hω : ∀ l, 0 ≤ ω l) {y : CoordinateFamily p ι K} {a :
+    WittMultiIndex dep} (ha : a ∈ (translateWitt dep K y Q).support) :
     ∃ b ∈ Q.support, indexWeight p ω a ≤ indexWeight p ω b := by
   obtain ⟨b, hb, e, -⟩ := slot_degree_of_mem_translate_support ha
   refine ⟨b, hb, ?_⟩
@@ -184,21 +193,25 @@ private theorem weight_eq_of_mem_translate_support {y : CoordinateFamily p ι K}
   · rw [hl, zero_mul, zero_mul]
   · rw [e l (hy l hl)]
 
-theorem deriv_mem_weightedDegLe (I : WittMultiIndex dep) (h : Q ∈ weightAtMost p dep K ω γ) : D p K I Q ∈ weightAtMost p dep K ω (γ - indexWeight p ω I) := by
+theorem deriv_mem_weightedDegLe (I : WittMultiIndex dep) (h : Q ∈ weightAtMost p dep K ω γ) : D p K I Q ∈
+    weightAtMost p dep K ω (γ - indexWeight p ω I) := by
   refine mem_weightAtMost_iff.2 fun a ha => ?_
   obtain ⟨b, hb, e⟩ := weight_of_mem_diff_support ha ω
   linarith [mem_weightAtMost_iff.1 h b hb]
-theorem diff_mem_weight_eq (I : WittMultiIndex dep) (h : Q ∈ exactWeight p dep K ω γ) : D p K I Q ∈ exactWeight p dep K ω (γ - indexWeight p ω I) := by
+theorem diff_mem_weight_eq (I : WittMultiIndex dep) (h : Q ∈ exactWeight p dep K ω γ) : D p K I Q ∈
+    exactWeight p dep K ω (γ - indexWeight p ω I) := by
   refine mem_exactWeight_iff.2 fun a ha => ?_
   obtain ⟨b, hb, e⟩ := weight_of_mem_diff_support ha ω
   rw [e, mem_exactWeight_iff.1 h b hb]
-theorem translate_mem_weight_lt (hω : ∀ l, 0 ≤ ω l) (y : CoordinateFamily p ι K) (h : Q ∈ weightBelow p dep K ω γ) : translateWitt dep K y Q ∈ weightBelow p dep K ω γ := by
+theorem translate_mem_weight_lt (hω : ∀ l, 0 ≤ ω l) (y : CoordinateFamily p ι K) (h : Q ∈ weightBelow p dep K ω γ) :
+    translateWitt dep K y Q ∈ weightBelow p dep K ω γ := by
   refine mem_weight_lt_iff.2 fun a ha => ?_
   obtain ⟨b, hb, e⟩ := weight_le_of_mem_translate_support hω ha
   exact e.trans_lt (mem_weight_lt_iff.1 h b hb)
 
 omit [Fintype ι] [DecidableEq ι] in
-private theorem mem_vanishing_iff_translate {y : CoordinateFamily p ι K} : Q ∈ translatedWeightAbove dep K y ω γ ↔ translateWitt dep K y Q ∈ weightAbove p dep K ω γ := Iff.rfl
+private theorem mem_vanishing_iff_translate {y : CoordinateFamily p ι K} : Q ∈ translatedWeightAbove dep K y ω γ ↔
+    translateWitt dep K y Q ∈ weightAbove p dep K ω γ := Iff.rfl
 
 theorem mem_vanishing_iff_ev_diff_eq_zero {y : CoordinateFamily p ι K} :
     Q ∈ translatedWeightAbove dep K y ω γ ↔ ∀ I : WittMultiIndex dep, indexWeight p ω I ≤ γ → ev K dep y (D p K I Q) = 0 := by
@@ -208,7 +221,8 @@ theorem mem_vanishing_iff_ev_diff_eq_zero {y : CoordinateFamily p ι K} :
 theorem vanishing_space_zero : translatedWeightAbove dep K (0 : CoordinateFamily p ι K) ω γ = weightAbove p dep K ω γ := by
   ext Q
   rw [mem_vanishing_iff_translate, translate_witt_zero, AlgHom.id_apply]
-theorem mul_mem_vanishing_space (hω : ∀ l, 0 ≤ ω l) {y : CoordinateFamily p ι K} (h : Q ∈ translatedWeightAbove dep K y ω γ) (R : CoordPolynomial K dep) :
+theorem mul_mem_vanishing_space (hω : ∀ l, 0 ≤ ω l) {y : CoordinateFamily p ι K} (h :
+    Q ∈ translatedWeightAbove dep K y ω γ) (R : CoordPolynomial K dep) :
     Q * R ∈ translatedWeightAbove dep K y ω γ := by
   rw [mem_vanishing_iff_translate, map_mul, ← add_zero γ]
   exact mul_mem_weight_gt_of_gt_ge (mem_vanishing_iff_translate.1 h) (mem_weightedDegGeOne.2 fun a _ => indexWeight_nonneg hω a)
@@ -244,7 +258,8 @@ theorem mem_vanishing_of_weight_split {y : CoordinateFamily p ι K} {ω₁ ω₂
   refine mem_vanishing_iff_translate.2 (mem_weight_gt_iff.2 fun a ha => ?_)
   have h1 : γ + γ' < indexWeight p ω a := mem_weight_gt_iff.1 (mem_vanishing_iff_translate.1 h) a ha
   have h2 : indexWeight p ω₂ a < γ' := mem_weight_lt_iff.1 (translate_mem_weight_lt h₂ y h') a ha
-  have h3 : indexWeight p ω a ≤ indexWeight p ω₁ a + indexWeight p ω₂ a := (indexWeight_mono hω a).trans_eq (index_weight_add_weights ω₁ ω₂ a)
+  have h3 : indexWeight p ω a ≤ indexWeight p ω₁ a + indexWeight p ω₂ a := (indexWeight_mono hω a).trans_eq
+      (index_weight_add_weights ω₁ ω₂ a)
   linarith
 
 variable (p) in
@@ -268,11 +283,13 @@ theorem scaled_weight_eq_index_weight_mul {n : ℕ} (hn : ∀ l, dep l ≤ n) (T
     · simp
 
 variable (p dep K) in
-def weightFiltration (n : ℕ) (T : Finset ι) : WittAuxiliary.Filtration2 (CoordPolynomial K dep) := WittAuxiliary.weightFiltration2 K fun v => (scaledCoordWeight p n T v : ℤ)
+def weightFiltration (n : ℕ) (T : Finset ι) : WittAuxiliary.Filtration2 (CoordPolynomial K dep) :=
+    WittAuxiliary.weightFiltration2 K fun v => (scaledCoordWeight p n T v : ℤ)
 
 variable (dep K) in
 def vanishingFiltration (n : ℕ) (T : Finset ι) (y : CoordinateFamily p ι K) : WittAuxiliary.Filtration2 (CoordPolynomial K dep) where
-  F x := ((WittAuxiliary.weightFiltration2 K fun v : CoordIndex dep => -(scaledCoordWeight p n T v : ℤ)).F x).comap (translateWitt dep K y : CoordPolynomial K dep →+* CoordPolynomial K dep).toAddMonoidHom
+  F x := ((WittAuxiliary.weightFiltration2 K fun v : CoordIndex dep => -(scaledCoordWeight p n T v :
+      ℤ)).F x).comap (translateWitt dep K y : CoordPolynomial K dep →+* CoordPolynomial K dep).toAddMonoidHom
   one := by simpa using (WittAuxiliary.weightFiltration2 K fun v : CoordIndex dep => -(scaledCoordWeight p n T v : ℤ)).one
   mul := fun ha hb => by
     simpa using (WittAuxiliary.weightFiltration2 K fun v : CoordIndex dep => -(scaledCoordWeight p n T v : ℤ)).mul ha hb
@@ -290,7 +307,8 @@ private theorem scaled_coord_weight_eq_mul (n : ℕ) (T : Finset ι) (l : ι) {j
   · simp [scaledCoordWeight, hl]
 
 theorem genericWitt_degreeBound {n : ℕ} (T : Finset ι) (l : ι) (m : ℕ) :
-    WittAuxiliary.HasWittDegreeBound (weightFiltration p dep K n T) (if l ∈ T then (p : ℤ) ^ (n - dep l) else 0) m (wittVariables p dep K l) := by
+    WittAuxiliary.HasWittDegreeBound (weightFiltration p dep K n T) (if l ∈ T then (p : ℤ) ^ (n -
+        dep l) else 0) m (wittVariables p dep K l) := by
   intro j _
   by_cases hj : j < dep l
   · rw [witt_variables_coeff_eq_X l hj, ← scaled_coord_weight_eq_mul n T l hj]
@@ -301,17 +319,22 @@ theorem genericWitt_degreeBound {n : ℕ} (T : Finset ι) (l : ι) (m : ℕ) :
 
 omit [Fintype ι] [DecidableEq ι] in
 private theorem translate_sub_const_coeff (y : CoordinateFamily p ι K) (l : ι) {j : ℕ} (hj : j < dep l) :
-    translateWitt dep K y ((wittVariables p dep K l - CoordinateFamily.map (C : K →+* CoordPolynomial K dep) y l).coeff j) = X (⟨(l, j), hj⟩ : CoordIndex dep) := by
-  have hC : WittVector.map (translateWitt dep K y : CoordPolynomial K dep →+* CoordPolynomial K dep) (CoordinateFamily.map (C : K →+* CoordPolynomial K dep) y l) =
+    translateWitt dep K y ((wittVariables p dep K l - CoordinateFamily.map (C : K →+* CoordPolynomial K dep) y l).coeff j) =
+        X (⟨(l, j), hj⟩ : CoordIndex dep) := by
+  have hC : WittVector.map (translateWitt dep K y : CoordPolynomial K dep →+* CoordPolynomial K dep)
+      (CoordinateFamily.map (C : K →+* CoordPolynomial K dep) y l) =
       CoordinateFamily.map (C : K →+* CoordPolynomial K dep) y l := by
     ext1 i
     simp only [CoordinateFamily.map, WittVector.map_coeff]
     exact (translateWitt dep K y).commutes _
-  have hu : WittVector.truncate (dep l) (WittVector.map (translateWitt dep K y : CoordPolynomial K dep →+* CoordPolynomial K dep) (wittVariables p dep K l)) =
+  have hu : WittVector.truncate (dep l) (WittVector.map (translateWitt dep K y :
+      CoordPolynomial K dep →+* CoordPolynomial K dep) (wittVariables p dep K l)) =
       WittVector.truncate (dep l) (CoordinateFamily.map (C : K →+* CoordPolynomial K dep) y l + wittVariables p dep K l) :=
     truncate_map_ev_genericWitt (CoordinateFamily.map (C : K →+* CoordPolynomial K dep) y + wittVariables p dep K) l
-  have hTruncateMap : WittVector.truncate (dep l) (WittVector.map (translateWitt dep K y : CoordPolynomial K dep →+* CoordPolynomial K dep)
-      (wittVariables p dep K l - CoordinateFamily.map (C : K →+* CoordPolynomial K dep) y l)) = WittVector.truncate (dep l) (wittVariables p dep K l) := by
+  have hTruncateMap : WittVector.truncate (dep l) (WittVector.map (translateWitt dep K y :
+      CoordPolynomial K dep →+* CoordPolynomial K dep)
+      (wittVariables p dep K l - CoordinateFamily.map (C : K →+* CoordPolynomial K dep) y l)) =
+          WittVector.truncate (dep l) (wittVariables p dep K l) := by
     rw [map_sub, map_sub, hC, hu, map_add, add_sub_cancel_left]
   have hj' := congrArg (TruncatedWittVector.coeff ⟨j, hj⟩) hTruncateMap
   rw [WittVector.coeff_truncate, WittVector.coeff_truncate, WittVector.map_coeff, witt_variables_coeff_eq_X l hj] at hj'
@@ -372,9 +395,11 @@ variable (p dep K) in
 def boundedCoannihilator (N : ℝ) (b : Submodule K (TruncatedDual p dep K N)) : Submodule K (CoordPolynomial K dep) :=
   b.dualCoannihilator.map (truncatedSpace p dep K N).subtype
 
-theorem bounded_coannihilator_annihilator (M : Submodule K (CoordPolynomial K dep)) : boundedCoannihilator p dep K N (truncatedAnnihilator p dep K N M) = M ⊓ truncatedSpace p dep K N := by
+theorem bounded_coannihilator_annihilator (M : Submodule K (CoordPolynomial K dep)) : boundedCoannihilator p dep K N
+    (truncatedAnnihilator p dep K N M) = M ⊓ truncatedSpace p dep K N := by
   rw [boundedCoannihilator, truncatedAnnihilator, Subspace.dualAnnihilator_dualCoannihilator_eq, Submodule.map_comap_subtype, inf_comm]
-theorem bounded_coannihilator_sup (a b : Submodule K (TruncatedDual p dep K N)) : boundedCoannihilator p dep K N (a ⊔ b) = boundedCoannihilator p dep K N a ⊓ boundedCoannihilator p dep K N b := by
+theorem bounded_coannihilator_sup (a b : Submodule K (TruncatedDual p dep K N)) : boundedCoannihilator p dep K N (a ⊔ b) =
+    boundedCoannihilator p dep K N a ⊓ boundedCoannihilator p dep K N b := by
   rw [boundedCoannihilator, Submodule.dualCoannihilator_sup_eq, Submodule.map_inf _ (truncatedSpace p dep K N).injective_subtype]
   rfl
 
@@ -384,28 +409,33 @@ private theorem dual_coannihilator_inf {V : Type} [AddCommGroup V] [Module K V] 
   rw [← Subspace.dualAnnihilator_inj, Submodule.dualAnnihilator_sup_eq]
   simp only [Subspace.dualCoannihilator_dualAnnihilator_eq]
 
-theorem bounded_coannihilator_inf (a b : Submodule K (TruncatedDual p dep K N)) : boundedCoannihilator p dep K N (a ⊓ b) = boundedCoannihilator p dep K N a ⊔ boundedCoannihilator p dep K N b := by
+theorem bounded_coannihilator_inf (a b : Submodule K (TruncatedDual p dep K N)) : boundedCoannihilator p dep K N (a ⊓ b) =
+    boundedCoannihilator p dep K N a ⊔ boundedCoannihilator p dep K N b := by
   rw [boundedCoannihilator, dual_coannihilator_inf, Submodule.map_sup]
   rfl
-theorem le_iff_bounded_coannihilator_le {a b : Submodule K (TruncatedDual p dep K N)} : a ≤ b ↔ boundedCoannihilator p dep K N b ≤ boundedCoannihilator p dep K N a := by
+theorem le_iff_bounded_coannihilator_le {a b : Submodule K (TruncatedDual p dep K N)} : a ≤ b ↔
+    boundedCoannihilator p dep K N b ≤ boundedCoannihilator p dep K N a := by
   rw [boundedCoannihilator, boundedCoannihilator, Submodule.map_le_map_iff_of_injective (truncatedSpace p dep K N).injective_subtype,
     ← Subspace.dualAnnihilator_le_dualAnnihilator_iff (W := a.dualCoannihilator), Subspace.dualCoannihilator_dualAnnihilator_eq,
     Subspace.dualCoannihilator_dualAnnihilator_eq]
 
-private theorem finite_bounded_coannihilator (b : Submodule K (TruncatedDual p dep K N)) : Module.Finite K (boundedCoannihilator p dep K N b) :=
+private theorem finite_bounded_coannihilator (b : Submodule K (TruncatedDual p dep K N)) : Module.Finite K
+    (boundedCoannihilator p dep K N b) :=
   Module.Finite.map _ _
 
 private theorem finrank_add_bounded_coannihilator (b : Submodule K (TruncatedDual p dep K N)) :
     Module.finrank K b + Module.finrank K (boundedCoannihilator p dep K N b) = Module.finrank K (truncatedSpace p dep K N) := by
   rw [boundedCoannihilator, Submodule.finrank_map_subtype_eq, Subspace.finrank_add_finrank_dualCoannihilator_eq]
 
-theorem finrank_add_le_sup_of_disjoint {a b : Submodule K (TruncatedDual p dep K N)} {M : Submodule K (CoordPolynomial K dep)} (hb : M ≤ boundedCoannihilator p dep K N b)
+theorem finrank_add_le_sup_of_disjoint {a b : Submodule K (TruncatedDual p dep K N)} {M :
+    Submodule K (CoordPolynomial K dep)} (hb : M ≤ boundedCoannihilator p dep K N b)
     (ha : Disjoint M (boundedCoannihilator p dep K N a)) :
     Module.finrank K M + Module.finrank K b ≤ Module.finrank K ↥(a ⊔ b) := by
   have := finite_bounded_coannihilator b
   have := finite_bounded_coannihilator (a ⊔ b)
   have : Module.Finite K M := Submodule.finiteDimensional_of_le hb
-  have hle : M ⊔ boundedCoannihilator p dep K N (a ⊔ b) ≤ boundedCoannihilator p dep K N b := sup_le hb (le_iff_bounded_coannihilator_le.1 le_sup_right)
+  have hle : M ⊔ boundedCoannihilator p dep K N (a ⊔ b) ≤ boundedCoannihilator p dep K N b :=
+      sup_le hb (le_iff_bounded_coannihilator_le.1 le_sup_right)
   have hdis : M ⊓ boundedCoannihilator p dep K N (a ⊔ b) = ⊥ := (ha.mono_right (le_iff_bounded_coannihilator_le.1 le_sup_left)).eq_bot
   have h1 := Submodule.finrank_sup_add_finrank_inf_eq M (boundedCoannihilator p dep K N (a ⊔ b))
   rw [hdis, finrank_bot, add_zero] at h1
@@ -428,7 +458,8 @@ private theorem exists_nat_weights_for_weight_gt [DecidableEq ι] (γ : ℝ) : �
     mul_lt_mul_iff_left₀ (pow_pos prime_cast_pos n)]
   rfl
 
-theorem mem_vanishing_of_mul_of_ev_ne_zero [DecidableEq ι] {y : CoordinateFamily p ι K} {F Q : CoordPolynomial K dep} {γ : ℝ} (hF : ev K dep y F ≠ 0)
+theorem mem_vanishing_of_mul_of_ev_ne_zero [DecidableEq ι] {y : CoordinateFamily p ι K} {F Q : CoordPolynomial K dep}
+    {γ : ℝ} (hF : ev K dep y F ≠ 0)
     (h : F * Q ∈ translatedWeightAbove dep K y 1 γ) : Q ∈ translatedWeightAbove dep K y 1 γ := by
   obtain ⟨w, s, hw⟩ := exists_nat_weights_for_weight_gt (p := p) (dep := dep) (K := K) γ
   rw [mem_vanishing_iff_translate, hw] at h ⊢

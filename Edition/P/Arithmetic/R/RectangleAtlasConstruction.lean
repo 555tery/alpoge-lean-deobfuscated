@@ -36,31 +36,31 @@ theorem IsSeparatingPlaneChart.rescale_and_ratios_eq {A : Divisor3 k K} {s : Fin
     convert (mem_riemann_roch_iff_effective e).1 (h.mem i) using 1
     abel
   · rw [hx]; exact h.transcendental
-  · rw [hx, hy]; exact h.adjoin_eq_top2
+  · rw [hx, hy]; exact h.heightBound22
   · rw [hx, hy]; exact h.importedPlaneHeightTheorem
   · rw [hx]; exact h.is_separating_parameter2
 
 namespace RectangleRepresentation
 
-theorem atlas_of_separating_charts (hg : genus2 k K = σ.g) {x₀ : K} (hx₀ : isSeparatingParameter k x₀) {s : σ.Γ → Fin 3 → K}
+theorem atlas_of_separating_charts (hg : genus2 k K = σ.g) {x₀ : K} (hx₀ : IsSeparatingElement k x₀) {s : σ.Γ → Fin 3 → K}
     (hs : ∀ c, IsSeparatingPlaneChart (((4 : ℕ) : ℤ) • differentialDivisor k x₀) (s c) (G c)) (hξ : ξ = chartX (s σ.baseChart))
     (hUpsLe2 : υ = chartY (s σ.baseChart)) {a : k} (ha : a ≠ 0)
-    (hN : ∀ c j, σ.chartTriple ξ υ G N c j = a • (s c j * derivWithRespectTo k ξ x₀ ^ 4))
+    (hN : ∀ c j, σ.chartTriple ξ υ G N c j = a • (s c j * derivativeWrt k ξ x₀ ^ 4))
     (hmem : ∀ t, σ.sectionValue3 ξ υ G N t ∈ pluricanonicalSpace k ξ (σ.wt t))
     (hcov : ∀ P : Place2 k K, IsRegularChartAt (chartX (s (σ.base 0))) (chartY (s (σ.base 0))) (G (σ.base 0)) P ∨
       IsRegularChartAt (chartX (s (σ.base 1))) (chartY (s (σ.base 1))) (G (σ.base 1)) P)
     (hSimple : ∀ P : Place2 k K, P.ord2 (s σ.baseChart 0) + (((4 : ℕ) : ℤ) • differentialDivisor k x₀) P ≤ 1) :
     σ.IsPlaneAtlas ξ υ G N ∧ (∀ c, σ.chartX3 ξ υ G N c = chartX (s c)) ∧ ∀ c, σ.chartY3 ξ υ G N c = chartY (s c) := by
-  have hsep : isSeparatingParameter k ξ := hξ ▸ (hs σ.baseChart).is_separating_parameter2
-  have hD : derivWithRespectTo k ξ x₀ ≠ 0 := (separating_iff_deriv_ne_zero hsep).1 hx₀
+  have hsep : IsSeparatingElement k ξ := hξ ▸ (hs σ.baseChart).is_separating_parameter2
+  have hD : derivativeWrt k ξ x₀ ≠ 0 := (isSeparating_iff_derivative_ne_zero hsep).1 hx₀
   have ha' : algebraMap k K a ≠ 0 := (_root_.map_ne_zero _).2 ha
-  have hf : algebraMap k K a * derivWithRespectTo k ξ x₀ ^ 4 ≠ 0 := mul_ne_zero ha' (pow_ne_zero _ hD)
-  have hSection : ∀ c, σ.chartTriple ξ υ G N c = fun j => s c j * (algebraMap k K a * derivWithRespectTo k ξ x₀ ^ 4) :=
+  have hf : algebraMap k K a * derivativeWrt k ξ x₀ ^ 4 ≠ 0 := mul_ne_zero ha' (pow_ne_zero _ hD)
+  have hSection : ∀ c, σ.chartTriple ξ υ G N c = fun j => s c j * (algebraMap k K a * derivativeWrt k ξ x₀ ^ 4) :=
     fun c => funext fun j => by rw [hN, Algebra.smul_def]; ring
-  have hWeightEq : ((4 : ℕ) : ℤ) • differentialDivisor k x₀ - principalDivisorOfFunction k (algebraMap k K a * derivWithRespectTo k ξ x₀ ^ 4) =
+  have hWeightEq : ((4 : ℕ) : ℤ) • differentialDivisor k x₀ - principalDivisorOfFunction k (algebraMap k K a * derivativeWrt k ξ x₀ ^ 4) =
       ((4 : ℕ) : ℤ) • differentialDivisor k ξ := by
     rw [principal_divisor_mul ha' (pow_ne_zero _ hD), principal_divisor_eq_zero_iff.2 ⟨a, rfl⟩, zero_add, ← zpow_natCast, principal_divisor_zpow,
-      differential_divisor_change_variable hsep hx₀, smul_add, add_sub_cancel_right]
+      differentialDivisor_change hsep hx₀, smul_add, add_sub_cancel_right]
   have hc : ∀ c, IsSeparatingPlaneChart (((4 : ℕ) : ℤ) • differentialDivisor k ξ) (σ.chartTriple ξ υ G N c) (G c) ∧
       chartX (σ.chartTriple ξ υ G N c) = chartX (s c) ∧ chartY (σ.chartTriple ξ υ G N c) = chartY (s c) := by
     intro c
@@ -70,7 +70,7 @@ theorem atlas_of_separating_charts (hg : genus2 k K = σ.g) {x₀ : K} (hx₀ : 
   have hCoeff3 : ∀ c, σ.chartY3 ξ υ G N c = chartY (s c) := fun c => (hc c).2.2
   have hdeg : ∀ c, (G c).natDegree = σ.chartDegree2 := fun c => by
     have e := (hc c).1.natDegree_eq3
-    rw [map_zsmul, (canonical_degree_and_dimension hsep).1, hg, smul_eq_mul] at e
+    rw [map_zsmul, (degree_and_dimension_differentialDivisor hsep).1, hg, smul_eq_mul] at e
     simp only [chartDegree2]
     push_cast at e
     omega
@@ -89,7 +89,7 @@ theorem IsPlaneAtlas.atlas_base_plane_model (h : σ.IsPlaneAtlas ξ υ G N) : Is
   h.to_chart_system.base_chart_properties.1
 
 omit [IsAlgClosed k] [hasGraphSizeBound k K] in
-theorem IsPlaneAtlas.is_separating_parameter (h : σ.IsPlaneAtlas ξ υ G N) : isSeparatingParameter k ξ :=
+theorem IsPlaneAtlas.is_separating_parameter (h : σ.IsPlaneAtlas ξ υ G N) : IsSeparatingElement k ξ :=
   h.to_chart_system.base_chart_properties.2.1
 
 theorem IsPlaneAtlas.chart_x_pole_divisor_eq (h : σ.IsPlaneAtlas ξ υ G N) (c : σ.Γ) :
@@ -116,7 +116,7 @@ theorem RealizesPlaneAtlas.pluricanonical_coordinate_identity {x : σ.ChartParam
         aevalAeval (σ.chartX3 ξ υ (equation2 x) (baseNumerator x) c) (σ.chartY3 ξ υ (equation2 x) (baseNumerator x) c)
           (derivative (equation2 x c)) ^ (σ.wt t * σ.chartDegree2) =
       aevalAeval (σ.chartX3 ξ υ (equation2 x) (baseNumerator x) c) (σ.chartY3 ξ υ (equation2 x) (baseNumerator x) c)
-        (chartNumerator x c t) * derivWithRespectTo k ξ (σ.chartX3 ξ υ (equation2 x) (baseNumerator x) c) ^ σ.wt t := by
+        (chartNumerator x c t) * derivativeWrt k ξ (σ.chartX3 ξ υ (equation2 x) (baseNumerator x) c) ^ σ.wt t := by
   have hG : aevalAeval (σ.chartX3 ξ υ (equation2 x) (baseNumerator x) c) (σ.chartY3 ξ υ (equation2 x) (baseNumerator x) c)
       (derivative (equation2 x c)) ≠ 0 :=
     (h.chart2 c).importedPlaneHeightTheorem.derivative_ne_zero_iff_separating.2 (h.chart2 c).is_separating_parameter2

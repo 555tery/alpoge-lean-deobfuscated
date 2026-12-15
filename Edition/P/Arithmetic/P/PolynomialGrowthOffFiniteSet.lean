@@ -19,19 +19,19 @@ private theorem eq_poly_of_entire_growth {E : ℂ → ℂ} (hE : Differentiable 
   have hC : 0 ≤ C := by
     have h1 : 0 < (1 + ‖(0 : ℂ)‖) ^ K := by positivity
     exact (mul_nonneg_iff_of_pos_right h1).1 ((norm_nonneg _).trans (hb 0))
-  have hEvalZero : ∀ n, K < n → iteratedDeriv n E 0 = 0 := by
+  have hDerivZero : ∀ n, K < n → iteratedDeriv n E 0 = 0 := by
     intro n hn
     apply norm_le_zero_iff.1
     have hM : ∀ R : ℝ, 1 ≤ R → ‖iteratedDeriv n E 0‖ ≤ (n.factorial * C * 2 ^ K) / R := by
       intro R hR
-      have hRBound : 0 < R := by linarith
+      have hRPos : 0 < R := by linarith
       have h1 := Complex.norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le (c := 0) (C := C * (1 + R) ^ K)
-        n hRBound hE.diffContOnCl (fun z hz => by
+        n hRPos hE.diffContOnCl (fun z hz => by
           have hz' : ‖z‖ = R := by simpa using hz
           rw [← hz']
           exact hb z)
       refine h1.trans ?_
-      rw [div_le_div_iff₀ (by positivity) hRBound]
+      rw [div_le_div_iff₀ (by positivity) hRPos]
       have h2 : (1 + R) ^ K ≤ 2 ^ K * R ^ K := by
         rw [← mul_pow]
         gcongr
@@ -57,7 +57,7 @@ private theorem eq_poly_of_entire_growth {E : ℂ → ℂ} (hE : Differentiable 
       refine Finset.sum_congr rfl fun i _ => ?_
       simp
     · intro b hb'
-      rw [hEvalZero b (by simpa using hb')]
+      rw [hDerivZero b (by simpa using hb')]
       simp
 
 private theorem exists_entire_extension_of_growth {Z : Finset ℂ} {e : ℂ → ℂ}
@@ -67,7 +67,7 @@ private theorem exists_entire_extension_of_growth {Z : Finset ℂ} {e : ℂ → 
       ∀ s, ‖E s‖ ≤ C * (1 + ‖s‖) ^ K := by
   have hopen : IsOpen ((↑Z : Set ℂ)ᶜ) := Z.finite_toSet.isClosed.isOpen_compl
   set E : ℂ → ℂ := fun s => (nhdsWithin s {s}ᶜ).limUnder e with hEEq
-  have heEstimate : ∀ s ∉ Z, E s = e s := by
+  have hEqOff : ∀ s ∉ Z, E s = e s := by
     intro s hs
     have hc : ContinuousAt e s :=
       (he.differentiableAt (hopen.mem_nhds (by simpa using hs))).continuousAt
@@ -79,53 +79,53 @@ private theorem exists_entire_extension_of_growth {Z : Finset ℂ} {e : ℂ → 
     have hcU : c ∈ U := by simp [U]
     set S : Set ℂ := U ∩ Metric.ball c 1
     have hSo : IsOpen S := hU.inter Metric.isOpen_ball
-    have hSRel : c ∈ S := ⟨hcU, Metric.mem_ball_self one_pos⟩
-    have hNAux5 : ∀ z ∈ S \ {c}, z ∉ Z := by
-      rintro z ⟨⟨hzMem, -⟩, hInput5⟩ hPointSupport
-      exact hzMem (by simpa [Finset.mem_erase] using And.intro hPointSupport hInput5)
-    have hd : DifferentiableOn ℂ e (S \ {c}) := he.mono fun z hz => by simpa using hNAux5 z hz
+    have hCMem : c ∈ S := ⟨hcU, Metric.mem_ball_self one_pos⟩
+    have hNotInZ : ∀ z ∈ S \ {c}, z ∉ Z := by
+      rintro z ⟨⟨hZU, -⟩, hzNotMem5⟩ hzNe8
+      exact hZU (by simpa [Finset.mem_erase] using And.intro hzNe8 hzNotMem5)
+    have hd : DifferentiableOn ℂ e (S \ {c}) := he.mono fun z hz => by simpa using hNotInZ z hz
     have hbdd : BddAbove (norm ∘ e '' (S \ {c})) := by
       refine ⟨C * (2 + ‖c‖) ^ K, ?_⟩
       rintro _ ⟨z, hz, rfl⟩
-      have hLt : ‖z‖ ≤ ‖c‖ + 1 := by
+      have hNormLe : ‖z‖ ≤ ‖c‖ + 1 := by
         have := hz.1.2
         rw [Metric.mem_ball, dist_eq_norm] at this
         have := norm_le_norm_add_norm_sub' z c
         linarith [norm_sub_rev z c]
       have hC : 0 ≤ C := by
         have h1 : 0 < (1 + ‖z‖) ^ K := by positivity
-        exact (mul_nonneg_iff_of_pos_right h1).1 ((norm_nonneg _).trans (hb z (hNAux5 z hz)))
-      calc ‖e z‖ ≤ C * (1 + ‖z‖) ^ K := hb z (hNAux5 z hz)
+        exact (mul_nonneg_iff_of_pos_right h1).1 ((norm_nonneg _).trans (hb z (hNotInZ z hz)))
+      calc ‖e z‖ ≤ C * (1 + ‖z‖) ^ K := hb z (hNotInZ z hz)
         _ ≤ C * (2 + ‖c‖) ^ K :=
           mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) (by linarith) K) hC
-    have hF := Complex.differentiableOn_update_limUnder_of_bddAbove (hSo.mem_nhds hSRel) hd hbdd
-    refine (hF.differentiableAt (hSo.mem_nhds hSRel)).congr_of_eventuallyEq ?_
-    filter_upwards [hSo.mem_nhds hSRel] with z hz
-    by_cases hInput5 : z = c
-    · subst hInput5
+    have hF := Complex.differentiableOn_update_limUnder_of_bddAbove (hSo.mem_nhds hCMem) hd hbdd
+    refine (hF.differentiableAt (hSo.mem_nhds hCMem)).congr_of_eventuallyEq ?_
+    filter_upwards [hSo.mem_nhds hCMem] with z hz
+    by_cases hzNotMem5 : z = c
+    · subst hzNotMem5
       rw [Function.update_self]
-    · rw [Function.update_of_ne hInput5]
-      exact heEstimate z (hNAux5 z ⟨hz, hInput5⟩)
-  refine ⟨E, hdiff, heEstimate, ?_⟩
+    · rw [Function.update_of_ne hzNotMem5]
+      exact hEqOff z (hNotInZ z ⟨hz, hzNotMem5⟩)
+  refine ⟨E, hdiff, hEqOff, ?_⟩
   have hclosed : IsClosed {t : ℂ | ‖E t‖ ≤ C * (1 + ‖t‖) ^ K} :=
     isClosed_le hdiff.continuous.norm (by fun_prop)
   have hsub : (↑Z : Set ℂ)ᶜ ⊆ {t : ℂ | ‖E t‖ ≤ C * (1 + ‖t‖) ^ K} := by
     intro t ht
     have ht' : t ∉ Z := by simpa using ht
     simp only [Set.mem_ofPred_eq]
-    rw [heEstimate t ht']
+    rw [hEqOff t ht']
     exact hb t ht'
-  have hDense2 : Dense ((↑Z : Set ℂ)ᶜ) := Z.countable_toSet.dense_compl ℂ
+  have hDenseCompl : Dense ((↑Z : Set ℂ)ᶜ) := Z.countable_toSet.dense_compl ℂ
   intro s
   have := closure_minimal hsub hclosed
-  rw [hDense2.closure_eq] at this
+  rw [hDenseCompl.closure_eq] at this
   exact this (Set.mem_univ s)
 
 theorem eq_poly_off_finite_of_growth {Z : Finset ℂ} {e : ℂ → ℂ} (he : DifferentiableOn ℂ e (↑Z)ᶜ) {C : ℝ} {K : ℕ}
     (hb : ∀ s ∉ Z, ‖e s‖ ≤ C * (1 + ‖s‖) ^ K) :
     ∃ q : Polynomial ℂ, q.natDegree ≤ K ∧ ∀ s ∉ Z, e s = q.eval s := by
-  obtain ⟨E, hE, heEstimate, hEstimateAux⟩ := exists_entire_extension_of_growth he hb
-  obtain ⟨q, hq, hqAux6⟩ := eq_poly_of_entire_growth hE hEstimateAux
-  exact ⟨q, hq, fun s hs => by rw [← heEstimate s hs, hqAux6 s]⟩
+  obtain ⟨E, hE, hEqOff, hEq⟩ := exists_entire_extension_of_growth he hb
+  obtain ⟨q, hq, hQEq⟩ := eq_poly_of_entire_growth hE hEq
+  exact ⟨q, hq, fun s hs => by rw [← hEqOff s hs, hQEq s]⟩
 
 end ArithmeticCore.HeightUnderFieldExtension

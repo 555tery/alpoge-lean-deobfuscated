@@ -31,7 +31,7 @@ theorem tame_dichotomy_assembly_holds : TameDichotomyAssembly := by
         (le_max_right _ _)
       exact ⟨m, le_trans (le_max_left _ _) hm1, hCubeLe⟩
   obtain ⟨h6, h7⟩ := hCount4 k H a u hu r hr s β Q hf hs hSt hLocal
-  have hD : dominantCount2 β Q = 6 ∧ ¬IsCriticalClass2 7 β Q := by
+  have hD : dominantMultiplicitySum β Q = 6 ∧ ¬IsCriticalClass2 7 β Q := by
     rcases hT with h | h | h | h | h
     · exact absurd h hSt
     · exact absurd h hLocal
@@ -46,22 +46,22 @@ theorem tame_dichotomy_assembly_holds : TameDichotomyAssembly := by
     exact ⟨m, hm1, hCubeLe⟩
 
 theorem list_recurrence_sign_dichotomy {P : (s : ℕ) → (Fin s → ℂ) → (Fin s → ℂ[X]) → Prop}
-    {N N' : ℕ → ℕ → ℕ} (hD : ClassDichotomyWith2 P N N') {a init : List ℤ} (hl : IsRecList2 a init)
-    (hP : ClassesSatisfy2 P a.length (listRecurrence2 a init)) {r : ℕ}
-    (hr : r < skolemPeriod2 a.length) :
+    {N N' : ℕ → ℕ → ℕ} (hD : ClassDichotomyWith2 P N N') {a init : List ℤ} (hl : ValidRecurrenceListInput a init)
+    (hP : AllNonemptyClassesSatisfy P a.length (forwardListRecurrenceTerm a init)) {r : ℕ}
+    (hr : r < skolemResiduePeriod a.length) :
     (∀ q, N a.length (recurrenceInputMaxAbs a init) ≤ q →
-        0 ≤ listRecurrence2 a init (skolemPeriod2 a.length * q + r)) ∨
+        0 ≤ forwardListRecurrenceTerm a init (skolemResiduePeriod a.length * q + r)) ∨
       ((∃ q, N a.length (recurrenceInputMaxAbs a init) ≤ q ∧ q ≤ N' a.length (recurrenceInputMaxAbs a init) ∧
-          listRecurrence2 a init (skolemPeriod2 a.length * q + r) < 0) ∧
-        ∀ M, ∃ q, M ≤ q ∧ listRecurrence2 a init (skolemPeriod2 a.length * q + r) < 0) := by
+          forwardListRecurrenceTerm a init (skolemResiduePeriod a.length * q + r) < 0) ∧
+        ∀ M, ∃ q, M ≤ q ∧ forwardListRecurrenceTerm a init (skolemResiduePeriod a.length * q + r) < 0) := by
   have hu := list_recurrence_and_height_bounds a init hl
   obtain ⟨s, β, Q, hf, -⟩ := class_form_decomposition_exists _ _ _ _ hu r hr
   rcases Nat.eq_zero_or_pos s with rfl | hs
   · refine Or.inl fun q _ => ?_
-    have h0 : (listRecurrence2 a init (skolemPeriod2 a.length * q + r) : ℂ) = 0 := by
+    have h0 : (forwardListRecurrenceTerm a init (skolemResiduePeriod a.length * q + r) : ℂ) = 0 := by
       rw [hf.2.2.2 q]
-      simp [expPolySum2]
-    have hAtZero : listRecurrence2 a init (skolemPeriod2 a.length * q + r) = 0 := by exact_mod_cast h0
+      simp [exponentialPolynomialValue]
+    have hAtZero : forwardListRecurrenceTerm a init (skolemResiduePeriod a.length * q + r) = 0 := by exact_mod_cast h0
     omega
   · exact hD _ _ _ _ hu r hr s β Q hf hs (hP r hr s β Q hf hs)
 
@@ -71,7 +71,7 @@ theorem dichotomy_implies_decision_holds : DichotomyImpliesDecision := by
     Computable.list_length.comp Computable.fst
   have hH : Computable fun p : List ℤ × List ℤ => recurrenceInputMaxAbs p.1 p.2 :=
     primrec_height_of.to_comp
-  have hL : Computable fun p : List ℤ × List ℤ => skolemPeriod2 p.1.length :=
+  have hL : Computable fun p : List ℤ × List ℤ => skolemResiduePeriod p.1.length :=
     (computable_skolem_period_and_bounds (fun _ _ _ => 0) (fun _ _ => 0) (Computable.const 0)
       (Computable.const 0)).1.comp hk
   have hContN : Computable fun p : List ℤ × List ℤ => N p.1.length (recurrenceInputMaxAbs p.1 p.2) :=
@@ -81,12 +81,12 @@ theorem dichotomy_implies_decision_holds : DichotomyImpliesDecision := by
   have hCheckComputable : Computable₂ fun (p : List ℤ × List ℤ) (b : ℕ × ℕ) => checkNonnegativeInterval p b.1 b.2 :=
     primrec_check_nonnegative_interval.to_comp
   have hlo : Computable fun p : List ℤ × List ℤ =>
-      skolemPeriod2 p.1.length * N p.1.length (recurrenceInputMaxAbs p.1 p.2) :=
+      skolemResiduePeriod p.1.length * N p.1.length (recurrenceInputMaxAbs p.1 p.2) :=
     Primrec.nat_mul.to_comp.comp hL hContN
   have hhi : Computable fun p : List ℤ × List ℤ =>
-      skolemPeriod2 p.1.length * (N' p.1.length (recurrenceInputMaxAbs p.1 p.2) + 1) :=
+      skolemResiduePeriod p.1.length * (N' p.1.length (recurrenceInputMaxAbs p.1 p.2) + 1) :=
     Primrec.nat_mul.to_comp.comp hL hNPrimeAux3
-  have hmax : Computable fun p : List ℤ × List ℤ => skolemPeriod2 p.1.length *
+  have hmax : Computable fun p : List ℤ × List ℤ => skolemResiduePeriod p.1.length *
       max (N p.1.length (recurrenceInputMaxAbs p.1 p.2)) (N' p.1.length (recurrenceInputMaxAbs p.1 p.2) + 1) :=
     Primrec.nat_mul.to_comp.comp hL (Primrec.nat_max.to_comp.comp hContN hNPrimeAux3)
   constructor
@@ -95,9 +95,9 @@ theorem dichotomy_implies_decision_holds : DichotomyImpliesDecision := by
     dsimp only [id]
     rw [check_nonnegative_interval_iff]
     refine ⟨fun h m => ?_, fun h m _ _ => h m⟩
-    have hClosed4 := fun r (hr : r < skolemPeriod2 a.length) =>
+    have hClosed4 := fun r (hr : r < skolemResiduePeriod a.length) =>
       list_recurrence_sign_dichotomy hD hl hP hr
-    set L := skolemPeriod2 a.length
+    set L := skolemResiduePeriod a.length
     set K := N a.length (recurrenceInputMaxAbs a init)
     set K' := N' a.length (recurrenceInputMaxAbs a init)
     have hLBound : 0 < L := Nat.factorial_pos _
@@ -122,9 +122,9 @@ theorem dichotomy_implies_decision_holds : DichotomyImpliesDecision := by
     intro a init hl hP
     dsimp only [id]
     rw [check_nonnegative_interval_iff, Filter.eventually_atTop]
-    have hClosed4 := fun r (hr : r < skolemPeriod2 a.length) =>
+    have hClosed4 := fun r (hr : r < skolemResiduePeriod a.length) =>
       list_recurrence_sign_dichotomy hD hl hP hr
-    set L := skolemPeriod2 a.length
+    set L := skolemResiduePeriod a.length
     set K := N a.length (recurrenceInputMaxAbs a init)
     set K' := N' a.length (recurrenceInputMaxAbs a init)
     have hLBound : 0 < L := Nat.factorial_pos _

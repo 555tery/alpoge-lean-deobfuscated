@@ -23,7 +23,8 @@ lemma LocalRelation.ev_substitution [V : Val] (f : LocalRelation) (φ : Relation
   cases f <;> rfl
 
 lemma LocalRelation.nonempty_lift_int {V V' : Val} (h : V.Le V') (f : @LocalRelation V) :
-    ∃ (f' : @LocalRelation V') (r : @RelationInput V' → @RelationInput V), ∀ v, @LocalRelation.ev V' f' (fun t => v (r t)) = @LocalRelation.ev V f v := by
+    ∃ (f' : @LocalRelation V') (r : @RelationInput V' → @RelationInput V), ∀ v, @LocalRelation.ev V' f' (fun t =>
+        v (r t)) = @LocalRelation.ev V f v := by
   rcases f with s | ⟨t, gate, lit⟩
   · exact ⟨.inl s, Sum.elim .inl fun _ => .inl 0, fun v => rfl⟩
   · obtain ⟨t', e, hEmbedding, hφ⟩ := h t

@@ -13,7 +13,7 @@ def Frame2 (m i : ℕ) (X : Sc → Prop) : Prop := ∀ F, GroundRelation F → B
 def IsMonotoneSubadditive (X : Sc → Prop) : Prop := ∀ F G, (∀ R, F R ≤ G R) → X F → X G
 variable {m m' i i' : ℕ} {F G : Sc} {X : Sc → Prop}
 
-theorem le_ground_apply (g : GroundRelation F) (R : ℕ) : R ≤ F R := (GaloisTraceDescent.standardProductBasis le_rfl).trans (g.le R)
+theorem le_ground_apply (g : GroundRelation F) (R : ℕ) : R ≤ F R := (Setup6.standardProductBasis le_rfl).trans (g.le R)
 theorem ground_iterate_mono_count (g : GroundRelation F) {a b : ℕ} (h : a ≤ b) (R : ℕ) : F^[a] R ≤ F^[b] R := Function.monotone_iterate_of_id_le (le_ground_apply g) h R
 theorem ground_le_iterate99 (g : GroundRelation F) (R : ℕ) : F R ≤ hxPolar F R := ground_iterate_mono_count g (a := 1) (by decide) R
 theorem ground_iterate99 (g : GroundRelation F) : GroundRelation (hxPolar F) := ⟨g.mono.iterate _, fun R => (g.le R).trans (ground_le_iterate99 g R)⟩
@@ -25,7 +25,7 @@ theorem ground_le_iterated_scale (g : GroundRelation F) (i : ℕ) : F ≤ hxPola
   induction i with
   | zero => exact le_rfl
   | succ i h => rw [Function.iterate_succ_apply']; exact fun R => (h R).trans (ground_le_iterate99 (ground_iterated_scale g i) R)
-theorem scaled_adjoint_product_nonneg (g : GroundRelation F) (R : ℕ) : 1 ≤ F R := ((ack_pos 6 _).trans_eq (GaloisTraceDescent.A_succ_eq (j := 8)).symm).trans_le (g.le R)
+theorem scaled_adjoint_product_nonneg (g : GroundRelation F) (R : ℕ) : 1 ≤ F R := ((ack_pos 6 _).trans_eq (Setup6.A_succ_eq (j := 8)).symm).trans_le (g.le R)
 theorem ground_le_self_iterate (g : GroundRelation F) (R : ℕ) : F R ≤ integerLogHeight F R := ground_iterate_mono_count g (a := 1) (scaled_adjoint_product_nonneg g R) R
 theorem ground_self_iterate (g : GroundRelation F) : GroundRelation (integerLogHeight F) :=
   ⟨fun _ _ h => (ground_iterate_mono_count g (g.mono h) _).trans (g.mono.iterate _ h), fun R => (g.le R).trans (ground_le_self_iterate g R)⟩
@@ -64,7 +64,7 @@ theorem iteration_count_le_ack (h : 6 ≤ m) (b : i ≤ 999) (R : ℕ) : 9 * 99 
   exact ((ack_succ_right_le_ack_succ_left 4 1).trans (ack_succ_right_le_ack_succ_left 5 0)).trans (ack_le_ack (by omega) R.zero_le)
 theorem exists_lattice_matrix_factorization (h : 6 ≤ m) {x a b c : ℕ} (p : 3 ≤ x) (ha : a ≤ x) (hb : b ≤ x) (hc : c ≤ x) : a + b * c ≤ ack m x := by
   have := Nat.mul_le_mul hb hc
-  have e : x ^ 3 ≤ ack m x := (Nat.pow_le_pow_right (by omega) p).trans ((GaloisTraceDescent.intStep x).trans (ack_mono_left x h))
+  have e : x ^ 3 ≤ ack m x := (Nat.pow_le_pow_right (by omega) p).trans ((Setup6.intStep x).trans (ack_mono_left x h))
   nlinarith
 def Le (m j : ℕ) (F : Sc) : Prop := ∀ R, F R ≤ (ack m)^[j] R
 theorem iterated_base_le_three_ack (h : 6 ≤ m) (b : i ≤ 999) : Le (m + 1) 3 (hxPolar^[i] (B m)) := fun R => by

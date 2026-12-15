@@ -91,23 +91,23 @@ variable [NumberField F]
 theorem log_product_formula_of_finite_support (ψ : F) (hψ : ψ ≠ 0) (S : Finset (FinitePlace F))
     (hS : ∀ w : FinitePlace F, w ∉ S → w ψ = 1) :
     ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (v ψ) + ∑ w ∈ S, Real.log (w ψ) = 0 := by
-  have hWitness : ∀ v : InfinitePlace F, 0 < v ψ := fun v => v.1.pos hψ
+  have hPsiInfinitePos : ∀ v : InfinitePlace F, 0 < v ψ := fun v => v.1.pos hψ
   have hw : ∀ w : FinitePlace F, 0 < w ψ := fun w => w.1.pos hψ
   have hfin : ∏ᶠ w : FinitePlace F, w ψ = ∏ w ∈ S, w ψ := by
     apply finprod_eq_prod_of_mulSupport_subset
     intro w hw'
     by_contra h
     exact hw' (hS w h)
-  have hProdBound := NumberField.prod_abs_eq_one hψ
-  rw [hfin] at hProdBound
-  have h := congrArg Real.log hProdBound
-  rw [Real.log_one, Real.log_mul (Finset.prod_pos fun v _ => pow_pos (hWitness v) _).ne'
+  have hProductFormula := NumberField.prod_abs_eq_one hψ
+  rw [hfin] at hProductFormula
+  have h := congrArg Real.log hProductFormula
+  rw [Real.log_one, Real.log_mul (Finset.prod_pos fun v _ => pow_pos (hPsiInfinitePos v) _).ne'
     (Finset.prod_pos fun w _ => hw w).ne', Real.log_prod, Real.log_prod] at h
   · simpa only [Real.log_pow] using h
   · intro w _
     exact (hw w).ne'
   · intro v _
-    exact (pow_pos (hWitness v) _).ne'
+    exact (pow_pos (hPsiInfinitePos v) _).ne'
 
 theorem finite_place_log_det_le (w : FinitePlace F) {ι : Type} [Fintype ι] [DecidableEq ι] (M : Matrix ι ι F) (R : ι → ℝ)
     (hR : ∀ i, 0 < R i) (h : ∀ i j, w (M i j) ≤ R i) (hM : M.det ≠ 0) :
@@ -151,11 +151,11 @@ variable {σ ι κ : Type} [Fintype σ] [DecidableEq σ] [Fintype κ] [Decidable
 omit [NumberField F] in
 theorem infinite_place_tangent_minor_le (hA : A = A.submatrix id Sum.inl * V) (hC : C.det ≠ 0)
     (hT : ((appendSelectedRows A Γ g).submatrix e id).det ≠ 0) (v : InfinitePlace F) {Λ Λ' : ℝ} (hΛ : 0 ≤ Λ)
-    (hLambdaBound : 0 ≤ Λ') (hDataZ : ∀ a l, v ((C * A) a l / x l) ≤ Real.exp Λ')
-    (hReductionBound : PivotRatioProperty x A (Γ * V) fun t => v t ≤ Real.exp Λ) {I : σ → σ ⊕ ι} (hI : tangentLogMinor x V I ≠ 0) :
+    (hLamNonneg5 : 0 ≤ Λ') (hDataZ : ∀ a l, v ((C * A) a l / x l) ≤ Real.exp Λ')
+    (hCoordBound16 : PivotRatioProperty x A (Γ * V) fun t => v t ≤ Real.exp Λ) {I : σ → σ ⊕ ι} (hI : tangentLogMinor x V I ≠ 0) :
     Real.log (v (tangentLogMinor x V I)) + Real.log (v (C.det * ((appendSelectedRows A Γ g).submatrix e id).det)) ≤
       Real.log (card σ).factorial + card σ * (Λ + Λ') := by
-  obtain ⟨B, hB, hReductionBound⟩ := hReductionBound
+  obtain ⟨B, hB, hCoordBound16⟩ := hCoordBound16
   choose y hy using fun c => exists_add_vec_mul_eq_zero_on_minor A B hB ((Γ * V) (g c))
   have hM := det_scaled_block_product x V (appendSelectedRows A Γ g) C (Matrix.of fun c => y c ᵥ* C⁻¹) e I
   change ((sigmaMatrices x (transformedTangentMatrix V (appendSelectedRows A Γ g) C y) I).submatrix e id).det = _ at hM
@@ -164,7 +164,7 @@ theorem infinite_place_tangent_minor_le (hA : A = A.submatrix id Sum.inl * V) (h
     · rw [transformed_tangent_row_inl V A Γ g C y hA]
       exact (hDataZ a (I t)).trans (Real.exp_le_exp.mpr (by linarith))
     · rw [transformed_tangent_row_inr V A Γ g C y hA hC]
-      exact (hReductionBound (g c) (y c) (hy c) (I t)).trans (Real.exp_le_exp.mpr (by linarith))
+      exact (hCoordBound16 (g c) (y c) (hy c) (I t)).trans (Real.exp_le_exp.mpr (by linarith))
   have hNonzero : ((sigmaMatrices x (transformedTangentMatrix V (appendSelectedRows A Γ g) C y) I).submatrix e id).det ≠ 0 := by
     rw [hM]
     exact mul_ne_zero (mul_ne_zero hC hT) hI
@@ -175,11 +175,11 @@ theorem infinite_place_tangent_minor_le (hA : A = A.submatrix id Sum.inl * V) (h
 
 theorem finite_place_tangent_minor_le (hA : A = A.submatrix id Sum.inl * V) (hC : C.det ≠ 0)
     (hT : ((appendSelectedRows A Γ g).submatrix e id).det ≠ 0) (w : FinitePlace F) {N : ℕ} (hN : (N : F) ≠ 0) {m : F}
-    (hm : m ≠ 0) (hDataZ : ∀ a l, w (N * ((C * A) a l / x l)) ≤ 1) (hReductionBound : PivotRatioProperty x A (Γ * V) fun t => w (m * t) ≤ 1)
+    (hm : m ≠ 0) (hDataZ : ∀ a l, w (N * ((C * A) a l / x l)) ≤ 1) (hCoordBound16 : PivotRatioProperty x A (Γ * V) fun t => w (m * t) ≤ 1)
     {I : σ → σ ⊕ ι} (hI : tangentLogMinor x V I ≠ 0) :
     Real.log (w (tangentLogMinor x V I)) + Real.log (w (C.det * ((appendSelectedRows A Γ g).submatrix e id).det)) ≤
       -(s * Real.log (w (N : F))) - card κ * Real.log (w m) := by
-  obtain ⟨B, hB, hReductionBound⟩ := hReductionBound
+  obtain ⟨B, hB, hCoordBound16⟩ := hCoordBound16
   choose y hy using fun c => exists_add_vec_mul_eq_zero_on_minor A B hB ((Γ * V) (g c))
   have hM := det_scaled_block_product x V (appendSelectedRows A Γ g) C (Matrix.of fun c => y c ᵥ* C⁻¹) e I
   change ((sigmaMatrices x (transformedTangentMatrix V (appendSelectedRows A Γ g) C y) I).submatrix e id).det = _ at hM
@@ -194,7 +194,7 @@ theorem finite_place_tangent_minor_le (hA : A = A.submatrix id Sum.inl * V) (hC 
       exact (finite_place_le_of_mul_le w hN (hDataZ a (I t))).trans_eq (mul_one _)
     · simp only [Sum.elim_inr]
       rw [transformed_tangent_row_inr V A Γ g C y hA hC]
-      exact (finite_place_le_of_mul_le w hm (hReductionBound (g c) (y c) (hy c) (I t))).trans_eq (mul_one _)
+      exact (finite_place_le_of_mul_le w hm (hCoordBound16 (g c) (y c) (hy c) (I t))).trans_eq (mul_one _)
   have hNonzero : ((sigmaMatrices x (transformedTangentMatrix V (appendSelectedRows A Γ g) C y) I).submatrix e id).det ≠ 0 := by
     rw [hM]
     exact mul_ne_zero (mul_ne_zero hC hT) hI
@@ -209,30 +209,30 @@ theorem finite_place_tangent_minor_le (hA : A = A.submatrix id Sum.inl * V) (hC 
 
 theorem adjusted_finite_place_minor_le (hA : A = A.submatrix id Sum.inl * V) (hC : C.det ≠ 0)
     (hT : ((appendSelectedRows A Γ g).submatrix e id).det ≠ 0) (w : FinitePlace F) {m : F} (hm : m ≠ 0)
-    (hReductionBound : PivotRatioProperty x A (Γ * V) fun t => w (m * t) ≤ 1) {q : ℕ} (hq : (q : F) ≠ 0) {goodSet4 HasDescendedHeightWitness : ℝ} (hwAux : 1 ≤ goodSet4)
-    (hLogQBound : Real.log (w (q : F))⁻¹ = HasDescendedHeightWitness) (hqBound3 : Real.log goodSet4 ≤ HasDescendedHeightWitness) (hlt : ∀ z : F, w z < 1 → w z ≤ goodSet4⁻¹)
+    (hCoordBound16 : PivotRatioProperty x A (Γ * V) fun t => w (m * t) ≤ 1) {q : ℕ} (hq : (q : F) ≠ 0) {normBase logBound12 : ℝ} (hOneLeBase6 : 1 ≤ normBase)
+    (hLogInvEq : Real.log (w (q : F))⁻¹ = logBound12) (hLogNormLe5 : Real.log normBase ≤ logBound12) (hlt : ∀ z : F, w z < 1 → w z ≤ normBase⁻¹)
     {U : Matrix (Fin s) (Fin s) F} {a₀ : Option (Fin s)} (hU : w U.det = 1)
     (hb : ∀ a l, (some a ≠ a₀ → w ((U * (C * A)) a l / x l) ≤ 1) ∧ w (q * ((U * (C * A)) a l / x l)) ≤ 1 ∧
       (w (x l) = 1 → w (q * ((U * (C * A)) a l / x l)) < 1))
     {I : σ → σ ⊕ ι} (hI : tangentLogMinor x V I ≠ 0) :
     Real.log (w (tangentLogMinor x V I)) + Real.log (w (C.det * ((appendSelectedRows A Γ g).submatrix e id).det)) -
-      (if ∃ t, w (x (I t)) ≠ 1 then Real.log goodSet4 else 0) ≤ -(card κ * Real.log (w m)) + (HasDescendedHeightWitness - Real.log goodSet4) := by
-  obtain ⟨B, hB, hReductionBound⟩ := hReductionBound
+      (if ∃ t, w (x (I t)) ≠ 1 then Real.log normBase else 0) ≤ -(card κ * Real.log (w m)) + (logBound12 - Real.log normBase) := by
+  obtain ⟨B, hB, hCoordBound16⟩ := hCoordBound16
   choose y hy using fun c => exists_add_vec_mul_eq_zero_on_minor A B hB ((Γ * V) (g c))
-  have hU3 : U.det ≠ 0 := fun h => by simp [h] at hU
-  have hFamilyAux4 : (U * C).det ≠ 0 := by
+  have hUDetNe : U.det ≠ 0 := fun h => by simp [h] at hU
+  have hProdDetNe : (U * C).det ≠ 0 := by
     rw [Matrix.det_mul]
-    exact mul_ne_zero hU3 hC
+    exact mul_ne_zero hUDetNe hC
   have hM := det_scaled_block_product x V (appendSelectedRows A Γ g) (U * C) (Matrix.of fun c => y c ᵥ* (U * C)⁻¹) e I
   change ((sigmaMatrices x (transformedTangentMatrix V (appendSelectedRows A Γ g) (U * C) y) I).submatrix e id).det = _ at hM
   have hq' : 0 < w (q : F) := FinitePlace.pos_iff.mpr hq
   have hm' : 0 < w m := FinitePlace.pos_iff.mpr hm
-  have hConstantPos3 : 0 < goodSet4 := by linarith
+  have hConstantPos3 : 0 < normBase := by linarith
   have hb' : ∀ i t, w ((sigmaMatrices x (transformedTangentMatrix V (appendSelectedRows A Γ g) (U * C) y) I).submatrix e id i t) ≤
-      Sum.elim (fun a => if some a = a₀ then (w (q : F))⁻¹ * (if ∀ t, w (x (I t)) = 1 then goodSet4⁻¹ else 1) else 1)
+      Sum.elim (fun a => if some a = a₀ then (w (q : F))⁻¹ * (if ∀ t, w (x (I t)) = 1 then normBase⁻¹ else 1) else 1)
         (fun _ => (w m)⁻¹) (e i) := by
     refine fun i t => sigma_matrix_entries_of_sum_rows x _ e I (fun j z => w z ≤ Sum.elim (fun a => if some a = a₀ then
-      (w (q : F))⁻¹ * (if ∀ t, w (x (I t)) = 1 then goodSet4⁻¹ else 1) else 1) (fun _ => (w m)⁻¹) j)
+      (w (q : F))⁻¹ * (if ∀ t, w (x (I t)) = 1 then normBase⁻¹ else 1) else 1) (fun _ => (w m)⁻¹) j)
       (fun a t => ?_) (fun c t => ?_) i t
     · simp only [Sum.elim_inl]
       rw [transformed_tangent_row_inl V A Γ g (U * C) y hA, Matrix.mul_assoc]
@@ -242,13 +242,13 @@ theorem adjusted_finite_place_minor_le (hA : A = A.submatrix id Sum.inl * V) (hC
       · exact (finite_place_le_of_mul_le w hq h2)
       · exact h1 ha
     · simp only [Sum.elim_inr]
-      rw [transformed_tangent_row_inr V A Γ g (U * C) y hA hFamilyAux4]
-      exact (finite_place_le_of_mul_le w hm (hReductionBound (g c) (y c) (hy c) (I t))).trans_eq (mul_one _)
+      rw [transformed_tangent_row_inr V A Γ g (U * C) y hA hProdDetNe]
+      exact (finite_place_le_of_mul_le w hm (hCoordBound16 (g c) (y c) (hy c) (I t))).trans_eq (mul_one _)
   have hNonzero : ((sigmaMatrices x (transformedTangentMatrix V (appendSelectedRows A Γ g) (U * C) y) I).submatrix e id).det ≠ 0 := by
     rw [hM]
-    exact mul_ne_zero (mul_ne_zero hFamilyAux4 hT) hI
+    exact mul_ne_zero (mul_ne_zero hProdDetNe hT) hI
   have hpos : ∀ i, 0 < Sum.elim (fun a => if some a = a₀ then (w (q : F))⁻¹ *
-      (if ∀ t, w (x (I t)) = 1 then goodSet4⁻¹ else 1) else 1) (fun _ => (w m)⁻¹) (e i) := by
+      (if ∀ t, w (x (I t)) = 1 then normBase⁻¹ else 1) else 1) (fun _ => (w m)⁻¹) (e i) := by
     intro i
     rcases e i with a | c
     · simp only [Sum.elim_inl]
@@ -256,7 +256,7 @@ theorem adjusted_finite_place_minor_le (hA : A = A.submatrix id Sum.inl * V) (hC
     · simpa using hm'
   have h := finite_place_log_det_le w _ _ hpos hb' hNonzero
   rw [Equiv.sum_comp e (fun j => Real.log (Sum.elim (fun a => if some a = a₀ then (w (q : F))⁻¹ *
-      (if ∀ t, w (x (I t)) = 1 then goodSet4⁻¹ else 1) else 1) (fun _ => (w m)⁻¹) j)),
+      (if ∀ t, w (x (I t)) = 1 then normBase⁻¹ else 1) else 1) (fun _ => (w m)⁻¹) j)),
     Fintype.sum_sum_type] at h
   simp only [Sum.elim_inl, Sum.elim_inr, Real.log_inv, Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at h
   have hw : w ((sigmaMatrices x (transformedTangentMatrix V (appendSelectedRows A Γ g) (U * C) y) I).submatrix e id).det =
@@ -264,29 +264,29 @@ theorem adjusted_finite_place_minor_le (hA : A = A.submatrix id Sum.inl * V) (hC
     rw [hM, Matrix.det_mul]
     simp only [map_mul, hU, one_mul]
   rw [hw, Real.log_mul (FinitePlace.pos_iff.mpr (mul_ne_zero hC hT)).ne' (FinitePlace.pos_iff.mpr hI).ne'] at h
-  have hLogPos6 : 0 ≤ Real.log goodSet4 := Real.log_nonneg hwAux
+  have hLogNonneg : 0 ≤ Real.log normBase := Real.log_nonneg hOneLeBase6
   have hLogWeight : ∀ a : Fin s, Real.log (if some a = a₀ then (w (q : F))⁻¹ *
-      (if ∀ t, w (x (I t)) = 1 then goodSet4⁻¹ else 1) else 1) = if some a = a₀ then
-        HasDescendedHeightWitness + (if ∀ t, w (x (I t)) = 1 then -Real.log goodSet4 else 0) else 0 := by
+      (if ∀ t, w (x (I t)) = 1 then normBase⁻¹ else 1) else 1) = if some a = a₀ then
+        logBound12 + (if ∀ t, w (x (I t)) = 1 then -Real.log normBase else 0) else 0 := by
     intro a
     split_ifs with ha hu
-    · rw [Real.log_mul (inv_pos.mpr hq').ne' (inv_pos.mpr hConstantPos3).ne', hLogQBound, Real.log_inv]
-    · rw [mul_one, hLogQBound, add_zero]
+    · rw [Real.log_mul (inv_pos.mpr hq').ne' (inv_pos.mpr hConstantPos3).ne', hLogInvEq, Real.log_inv]
+    · rw [mul_one, hLogInvEq, add_zero]
     · exact Real.log_one
   simp only [hLogWeight] at h
   by_cases hu : ∀ t, w (x (I t)) = 1
-  · have hs := sum_optional_indicator_le a₀ (L := HasDescendedHeightWitness + -Real.log goodSet4) (by linarith)
+  · have hs := sum_optional_indicator_le a₀ (L := logBound12 + -Real.log normBase) (by linarith)
     simp only [hu, implies_true, ↓reduceIte] at h hs
-    have hLogNonneg9 : ¬ ∃ t, w (x (I t)) ≠ 1 := fun ⟨t, ht⟩ => ht (hu t)
-    simp only [hLogNonneg9, ↓reduceIte]
+    have hExistsNonunit : ¬ ∃ t, w (x (I t)) ≠ 1 := fun ⟨t, ht⟩ => ht (hu t)
+    simp only [hExistsNonunit, ↓reduceIte]
     linarith
-  · have hs := sum_optional_indicator_le a₀ (L := HasDescendedHeightWitness + 0) (by linarith)
+  · have hs := sum_optional_indicator_le a₀ (L := logBound12 + 0) (by linarith)
     simp only [hu, ↓reduceIte] at h hs
-    have hLogNonneg9 : ∃ t, w (x (I t)) ≠ 1 := by
+    have hExistsNonunit : ∃ t, w (x (I t)) ≠ 1 := by
       by_contra h'
       push Not at h'
       exact hu h'
-    simp only [hLogNonneg9, ↓reduceIte]
+    simp only [hExistsNonunit, ↓reduceIte]
     linarith
 
 end slot_optional_label_card_le
@@ -295,20 +295,20 @@ end TangentMinorPlaceSumAssembly
 
 open TangentMinorPlaceSumAssembly in
 theorem assemble_tangent_minor_place_sum : TangentMinorPlaceSumAssembly := by
-  intro slot_optional_label_card_le F σ ι _ _ _ _ _ s N Λ Λ' x V A C hN hΛ hLambdaBound hA hC hcomp hUpperEstimate a b ha hb
-  obtain ⟨r, Γ, m, hSpan, hm0, hMem20, hReduced4, exists_bound3⟩ := hcomp
-  obtain ⟨hUpperLeft, hFinite22⟩ := hUpperEstimate
-  obtain ⟨hMapPow, width3, hw, hD⟩ := slot_optional_label_card_le F
+  intro slot_optional_label_card_le F σ ι _ _ _ _ _ s N Λ Λ' x V A C hN hΛ hLamNonneg5 hA hC hcomp hSpec a b ha hb
+  obtain ⟨r, Γ, m, hRank, hm0, hGamma, hmBound, exists_bound3⟩ := hcomp
+  obtain ⟨hUpperLeft, hRight⟩ := hSpec
+  obtain ⟨primeOf, hPrimeSpec, hw, hD⟩ := slot_optional_label_card_le F
   have hli : LinearIndependent F fun a => A.submatrix id Sum.inl a := by
     obtain ⟨B, hB, -⟩ := exists_bound3 (Classical.arbitrary _)
     rw [hA] at hB
     exact row_independent_of_product_minor V _ B hB
-  obtain ⟨κ, _, _, g, e, hT⟩ := exists_strict_preserving_rel (A.submatrix id Sum.inl) Γ hli hSpan
+  obtain ⟨κ, _, _, g, e, hT⟩ := exists_strict_preserving_rel (A.submatrix id Sum.inl) Γ hli hRank
   change ((appendSelectedRows A Γ g).submatrix e id).det ≠ 0 at hT
-  obtain ⟨ψ, hPsiEq⟩ : ∃ ψ, ψ = C.det * ((appendSelectedRows A Γ g).submatrix e id).det := ⟨_, rfl⟩
-  have hψ : ψ ≠ 0 := hPsiEq ▸ mul_ne_zero hC hT
+  obtain ⟨ψ, hPsiDef⟩ : ∃ ψ, ψ = C.det * ((appendSelectedRows A Γ g).submatrix e id).det := ⟨_, rfl⟩
+  have hψ : ψ ≠ 0 := hPsiDef ▸ mul_ne_zero hC hT
   have hm : (m : F) ≠ 0 := by simpa using hm0
-  have hNBound : (N : F) ≠ 0 := by exact_mod_cast hN.ne'
+  have hNNe : (N : F) ≠ 0 := by exact_mod_cast hN.ne'
   have hcard : (card σ : ℝ) = s + card κ := by
     rw [Fintype.card_congr e, Fintype.card_sum, Fintype.card_fin]
     push_cast
@@ -319,7 +319,7 @@ theorem assemble_tangent_minor_place_sum : TangentMinorPlaceSumAssembly := by
       ⋃ I : {I : σ → σ ⊕ ι // tangentLogMinor x V I ≠ 0},
         ((Function.mulSupport fun w : FinitePlace F => w (tangentLogMinor x V I.1)) ∪
           ⋃ t, Function.mulSupport fun w : FinitePlace F => w (x (I.1 t)))).Finite :=
-    (((FinitePlace.hasFiniteMulSupport hψ).union (FinitePlace.hasFiniteMulSupport hNBound)).union
+    (((FinitePlace.hasFiniteMulSupport hψ).union (FinitePlace.hasFiniteMulSupport hNNe)).union
       (FinitePlace.hasFiniteMulSupport hm)).union (Set.finite_iUnion fun I =>
         (FinitePlace.hasFiniteMulSupport I.2).union
           (Set.finite_iUnion fun t => FinitePlace.hasFiniteMulSupport (coord_ne_zero_of_tangent_log_minor_ne_zero I.2 t)))
@@ -341,87 +341,87 @@ theorem assemble_tangent_minor_place_sum : TangentMinorPlaceSumAssembly := by
   have hinf : ∀ v : InfinitePlace F, Real.log (v (tangentLogMinor x V (a v))) ≤
       Real.log (card σ).factorial + card σ * (Λ + Λ') - Real.log (v ψ) := by
     intro v
-    have h := infinite_place_tangent_minor_le hA hC hT v hΛ hLambdaBound (hUpperLeft v) (exists_bound3 v) (ha v)
-    rw [← hPsiEq] at h
+    have h := infinite_place_tangent_minor_le hA hC hT v hΛ hLamNonneg5 (hUpperLeft v) (exists_bound3 v) (ha v)
+    rw [← hPsiDef] at h
     linarith
-  have hFinite14 : ∀ w : FinitePlace F, Real.log (w (tangentLogMinor x V (b w))) -
+  have hLogFinite : ∀ w : FinitePlace F, Real.log (w (tangentLogMinor x V (b w))) -
       (if ∃ i, w (x (b w i)) ≠ 1 then Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0) ≤
       -Real.log (w ψ) - s * Real.log (w (N : F)) - card κ * Real.log (w (m : F)) +
-        (if w (N : F) = 1 then width3 w * Real.log (hMapPow w : ℕ) - Real.log (Ideal.absNorm w.maximalIdeal.asIdeal)
+        (if w (N : F) = 1 then hPrimeSpec w * Real.log (primeOf w : ℕ) - Real.log (Ideal.absNorm w.maximalIdeal.asIdeal)
           else 0) := by
     intro w
-    obtain ⟨hnpos, hVal2, hnorm, hlt⟩ := hw w
-    have hAbsNormGeOne : (1 : ℝ) ≤ (Ideal.absNorm w.maximalIdeal.asIdeal : ℝ) := by
+    obtain ⟨hnpos, hPrime, hnorm, hlt⟩ := hw w
+    have hOneLeNorm : (1 : ℝ) ≤ (Ideal.absNorm w.maximalIdeal.asIdeal : ℝ) := by
       have h0 : Ideal.absNorm w.maximalIdeal.asIdeal ≠ 0 := by
         rw [Ne, Ideal.absNorm_eq_zero_iff]
         exact w.maximalIdeal.ne_bot
       exact_mod_cast Nat.one_le_iff_ne_zero.mpr h0
-    by_cases hNSetAux : w (N : F) = 1
-    · have := Fact.mk (hMapPow w).2
-      have hq : ((hMapPow w : ℕ) : F) ≠ 0 := by exact_mod_cast (hMapPow w).2.ne_zero
-      have hwq : w ((hMapPow w : ℕ) : F) = (((hMapPow w : ℕ) : ℝ)⁻¹) ^ width3 w := by
-        have h := hVal2 ((hMapPow w : ℕ) : ℚ)
+    by_cases hPlaceFinite : w (N : F) = 1
+    · have := Fact.mk (primeOf w).2
+      have hq : ((primeOf w : ℕ) : F) ≠ 0 := by exact_mod_cast (primeOf w).2.ne_zero
+      have hwq : w ((primeOf w : ℕ) : F) = (((primeOf w : ℕ) : ℝ)⁻¹) ^ hPrimeSpec w := by
+        have h := hPrime ((primeOf w : ℕ) : ℚ)
         rw [Rat.cast_natCast] at h
         rw [h, padicNorm.padicNorm_p_of_prime]
         push_cast
         rfl
-      have hqLower : (1 : ℝ) < ((hMapPow w : ℕ) : ℝ) := by exact_mod_cast (hMapPow w).2.one_lt
-      have hStrict3 : w ((hMapPow w : ℕ) : F) < 1 := by
+      have hPrimeGt : (1 : ℝ) < ((primeOf w : ℕ) : ℝ) := by exact_mod_cast (primeOf w).2.one_lt
+      have hPlaceLt : w ((primeOf w : ℕ) : F) < 1 := by
         rw [hwq]
-        exact pow_lt_one₀ (by positivity) (inv_lt_one_of_one_lt₀ hqLower) hnpos.ne'
-      obtain ⟨U, a₀, hU, hBasicOpenLe⟩ := (hFinite22 w).2 hNSetAux (hMapPow w) (hMapPow w).2 hStrict3
-      have hLogQBound : Real.log (w ((hMapPow w : ℕ) : F))⁻¹ = width3 w * Real.log (hMapPow w : ℕ) := by
+        exact pow_lt_one₀ (by positivity) (inv_lt_one_of_one_lt₀ hPrimeGt) hnpos.ne'
+      obtain ⟨U, a₀, hU, haZero⟩ := (hRight w).2 hPlaceFinite (primeOf w) (primeOf w).2 hPlaceLt
+      have hLogInvEq : Real.log (w ((primeOf w : ℕ) : F))⁻¹ = hPrimeSpec w * Real.log (primeOf w : ℕ) := by
         rw [hwq, ← inv_pow, inv_inv, Real.log_pow]
-      have hqBound3 : Real.log (Ideal.absNorm w.maximalIdeal.asIdeal : ℝ) ≤ width3 w * Real.log (hMapPow w : ℕ) := by
+      have hLogNormLe5 : Real.log (Ideal.absNorm w.maximalIdeal.asIdeal : ℝ) ≤ hPrimeSpec w * Real.log (primeOf w : ℕ) := by
         rw [← Real.log_pow]
         exact Real.log_le_log (by linarith) (by exact_mod_cast hnorm)
-      have h := adjusted_finite_place_minor_le hA hC hT w hm (hReduced4 w) hq hAbsNormGeOne hLogQBound hqBound3 hlt hU hBasicOpenLe (hb w)
-      rw [← hPsiEq] at h
-      simp only [hNSetAux, ↓reduceIte, Real.log_one]
+      have h := adjusted_finite_place_minor_le hA hC hT w hm (hmBound w) hq hOneLeNorm hLogInvEq hLogNormLe5 hlt hU haZero (hb w)
+      rw [← hPsiDef] at h
+      simp only [hPlaceFinite, ↓reduceIte, Real.log_one]
       linarith
-    · have h := finite_place_tangent_minor_le hA hC hT w hNBound hm ((hFinite22 w).1 hNSetAux) (hReduced4 w) (hb w)
-      rw [← hPsiEq] at h
-      have hLogNonneg9 : 0 ≤ (if ∃ i, w (x (b w i)) ≠ 1 then Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0) := by
+    · have h := finite_place_tangent_minor_le hA hC hT w hNNe hm ((hRight w).1 hPlaceFinite) (hmBound w) (hb w)
+      rw [← hPsiDef] at h
+      have hExistsNonunit : 0 ≤ (if ∃ i, w (x (b w i)) ≠ 1 then Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0) := by
         split_ifs
-        · exact Real.log_nonneg hAbsNormGeOne
+        · exact Real.log_nonneg hOneLeNorm
         · exact le_rfl
-      simp only [hNSetAux, ↓reduceIte]
+      simp only [hPlaceFinite, ↓reduceIte]
       linarith
   set S := hfin.toFinset
-  have hMult : ∑ v : InfinitePlace F, (v.mult : ℝ) = finrank ℚ F := by
+  have hMultSum : ∑ v : InfinitePlace F, (v.mult : ℝ) = finrank ℚ F := by
     exact_mod_cast InfinitePlace.sum_mult_eq
-  have hPsiPrime2 := log_product_formula_of_finite_support ψ hψ S fun w hw' => (hout w hw').1
-  have hNotDvd := log_product_formula_of_finite_support (N : F) hNBound S fun w hw' => (hout w hw').2.1
-  have hpPow := log_product_formula_of_finite_support (m : F) hm S fun w hw' => (hout w hw').2.2.1
-  simp only [InfinitePlace.map_natCast] at hNotDvd
-  rw [← Finset.sum_mul, hMult] at hNotDvd
-  have hMapEq : ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (v (m : F)) ≤ finrank ℚ F * Λ := by
-    rw [← hMult, Finset.sum_mul]
+  have hProdPsi := log_product_formula_of_finite_support ψ hψ S fun w hw' => (hout w hw').1
+  have hProdN := log_product_formula_of_finite_support (N : F) hNNe S fun w hw' => (hout w hw').2.1
+  have hProdM := log_product_formula_of_finite_support (m : F) hm S fun w hw' => (hout w hw').2.2.1
+  simp only [InfinitePlace.map_natCast] at hProdN
+  rw [← Finset.sum_mul, hMultSum] at hProdN
+  have hInfSumLe : ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (v (m : F)) ≤ finrank ℚ F * Λ := by
+    rw [← hMultSum, Finset.sum_mul]
     refine Finset.sum_le_sum fun v _ => mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _)
     have h1 : v (m : F) ≤ max 1 (house (m : F)) := by
       refine le_trans ?_ (le_max_right _ _)
       rw [← InfinitePlace.norm_embedding_eq]
       exact norm_embedding_le_house _ _
-    exact (Real.log_le_log (InfinitePlace.pos_iff.mpr hm) h1).trans hMem20
-  have hDLe2 := hD (S.filter fun w => w (N : F) = 1)
-  rw [Finset.sum_filter] at hDLe2
+    exact (Real.log_le_log (InfinitePlace.pos_iff.mpr hm) h1).trans hGamma
+  have hFilter := hD (S.filter fun w => w (N : F) = 1)
+  rw [Finset.sum_filter] at hFilter
   have h1 : ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (v (tangentLogMinor x V (a v))) ≤
       finrank ℚ F * (Real.log (card σ).factorial + card σ * (Λ + Λ')) -
         ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (v ψ) := by
     calc _ ≤ ∑ v : InfinitePlace F, (v.mult : ℝ) *
           (Real.log (card σ).factorial + card σ * (Λ + Λ') - Real.log (v ψ)) :=
           Finset.sum_le_sum fun v _ => mul_le_mul_of_nonneg_left (hinf v) (Nat.cast_nonneg _)
-      _ = _ := by simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hMult]
-  have h2 := Finset.sum_le_sum fun w (_ : w ∈ S) => hFinite14 w
+      _ = _ := by simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hMultSum]
+  have h2 := Finset.sum_le_sum fun w (_ : w ∈ S) => hLogFinite w
   have h3 : ∑ w ∈ S, (-Real.log (w ψ) - s * Real.log (w (N : F)) - card κ * Real.log (w (m : F)) +
-      (if w (N : F) = 1 then width3 w * Real.log (hMapPow w : ℕ) - Real.log (Ideal.absNorm w.maximalIdeal.asIdeal)
+      (if w (N : F) = 1 then hPrimeSpec w * Real.log (primeOf w : ℕ) - Real.log (Ideal.absNorm w.maximalIdeal.asIdeal)
         else 0)) = -∑ w ∈ S, Real.log (w ψ) - s * ∑ w ∈ S, Real.log (w (N : F)) -
       card κ * ∑ w ∈ S, Real.log (w (m : F)) + ∑ w ∈ S, (if w (N : F) = 1 then
-        width3 w * Real.log (hMapPow w : ℕ) - Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0) := by
+        hPrimeSpec w * Real.log (primeOf w : ℕ) - Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0) := by
     simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_neg_distrib, Finset.mul_sum]
-  have hLogNormBound : 0 ≤ Real.log N := Real.log_natCast_nonneg N
+  have hLogNNonneg : 0 ≤ Real.log N := Real.log_natCast_nonneg N
   have hd : (0 : ℝ) ≤ finrank ℚ F := Nat.cast_nonneg _
-  have hFactor2 : Real.log (card σ).factorial ≤ card σ * card σ := by
+  have hLogFact : Real.log (card σ).factorial ≤ card σ * card σ := by
     rcases Nat.eq_zero_or_pos (card σ) with h0 | hpos
     · simp [h0]
     · have hle : ((card σ).factorial : ℝ) ≤ (card σ : ℝ) ^ card σ := by
@@ -434,17 +434,17 @@ theorem assemble_tangent_minor_place_sum : TangentMinorPlaceSumAssembly := by
   have hsN : (s : ℝ) * ∑ w ∈ S, Real.log (w (N : F)) = -(s * (finrank ℚ F * Real.log N)) := by
     rw [show ∑ w ∈ S, Real.log (w (N : F)) = -(finrank ℚ F * Real.log N) by linarith]
     ring
-  have hkm2 : (card κ : ℝ) * ∑ w ∈ S, Real.log (w (m : F)) ≥ -(card κ * (finrank ℚ F * Λ)) := by
+  have hKappaSum : (card κ : ℝ) * ∑ w ∈ S, Real.log (w (m : F)) ≥ -(card κ * (finrank ℚ F * Λ)) := by
     rw [show ∑ w ∈ S, Real.log (w (m : F)) = -∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (v (m : F)) by
       linarith]
     nlinarith [Nat.cast_nonneg (α := ℝ) (card κ)]
   have hs : (s : ℝ) ≤ card σ := by rw [hcard]; linarith [Nat.cast_nonneg (α := ℝ) (card κ)]
   have hk : (card κ : ℝ) ≤ card σ := by rw [hcard]; linarith [Nat.cast_nonneg (α := ℝ) s]
   have e1 : (finrank ℚ F : ℝ) * Real.log (card σ).factorial ≤ finrank ℚ F * (card σ * card σ) :=
-    mul_le_mul_of_nonneg_left hFactor2 hd
+    mul_le_mul_of_nonneg_left hLogFact hd
   have e2 : (s : ℝ) * (finrank ℚ F * Real.log N) ≤ card σ * (finrank ℚ F * Real.log N) :=
-    mul_le_mul_of_nonneg_right hs (mul_nonneg hd hLogNormBound)
-  have e3 : (card κ : ℝ) * (finrank ℚ F * Λ) ≤ card σ * (finrank ℚ F * Λ) :=
+    mul_le_mul_of_nonneg_right hs (mul_nonneg hd hLogNNonneg)
+  have hKappaLe : (card κ : ℝ) * (finrank ℚ F * Λ) ≤ card σ * (finrank ℚ F * Λ) :=
     mul_le_mul_of_nonneg_right hk (mul_nonneg hd hΛ)
   have h4 := add_le_add h1 (h2.trans_eq h3)
   refine le_trans (le_of_eq ?_) (h4.trans ?_)

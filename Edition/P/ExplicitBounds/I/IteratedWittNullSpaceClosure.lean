@@ -25,7 +25,8 @@ def levelExponent2 (d κ : ℕ) (G : ℕ → ℕ) : ℕ → ℕ
 
 def ProductNullSpaceClosure : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (ι κ : Type) [Fintype ι] [Fintype κ] [DecidableEq ι] (d m k halfK integerShift kY : ℕ)
-    (r : CoordinateFamily p (κ × Fin d) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι × Fin d => m + 1)) (seqIndex : ℕ → ι) (τ : ι → ℝ)
+    (r : CoordinateFamily p (κ × Fin d) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι × Fin d =>
+        m + 1)) (seqIndex : ℕ → ι) (τ : ι → ℝ)
     (γ : ℕ → ℝ) (g G : ℕ → ℕ) (a cc s₀ t₀ : ι) (M₀ : ℤ) (Y : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι × Fin d
         => m + 1)
     (yWeight : ℝ) (h : Fin d → MvPolynomial (Fin 2) (PrimeCoordinates.PrimeFieldClosure p)) (δ : Fin d → ℕ),
@@ -40,7 +41,8 @@ def ProductNullSpaceClosure : Prop :=
     Y ∈ weightAtMost p (fun _ : ι × Fin d => m + 1) (PrimeCoordinates.PrimeFieldClosure p) 1 kY →
     Y ∈ weightAtMost p (fun _ : ι × Fin d => m + 1) (PrimeCoordinates.PrimeFieldClosure p) (fun x => τ x.1) yWeight →
     Y * wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (∏ i, aeval ![X (a, i), X (cc, i)] (h i)) ∈
-      (productNullSpace p (PrimeCoordinates.PrimeFieldClosure p) d m k r seqIndex τ γ g 1 ⊔ relationSpace p (PrimeCoordinates.PrimeFieldClosure p) (m + 1) k r) *
+      (productNullSpace p (PrimeCoordinates.PrimeFieldClosure p) d m k r seqIndex τ γ g 1 ⊔ relationSpace p
+          (PrimeCoordinates.PrimeFieldClosure p) (m + 1) k r) *
         weightAtMost p (fun _ : ι × Fin d => m + 1) (PrimeCoordinates.PrimeFieldClosure p) 1 halfK →
     ∃ e : Fin d → ℕ, Y * wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (∏ i, X (cc, i) ^ e i) ∈
       productNullSpace p (PrimeCoordinates.PrimeFieldClosure p) d m k r seqIndex τ γ g (d + 1)

@@ -22,12 +22,12 @@ theorem iSup_abs_pos_of_ne_zero {K : Type} [Field K] {ι : Type} [Finite ι] (v 
 theorem log_height_eq_sum_places3 {K : Type} [Field K] [NumberField K] {ι : Type} [Finite ι] {x : ι → K}
     (hx : x ≠ 0) : logHeight x = ∑ v : InfinitePlace K, (v.mult : ℝ) * Real.log (⨆ i, v (x i)) +
       ∑ᶠ w : FinitePlace K, Real.log (⨆ i, w (x i)) := by
-  have hSup4 : ∀ v : InfinitePlace K, 0 < ⨆ i, v (x i) := fun v => iSup_abs_pos_of_ne_zero v.1 hx
+  have hSupPos : ∀ v : InfinitePlace K, 0 < ⨆ i, v (x i) := fun v => iSup_abs_pos_of_ne_zero v.1 hx
   have hfin : ∀ w : FinitePlace K, 0 < ⨆ i, w (x i) := fun w => iSup_abs_pos_of_ne_zero w.1 hx
   rw [logHeight_eq_log_mulHeight, NumberField.mulHeight_eq hx,
-    Real.log_mul (Finset.prod_pos fun v _ => pow_pos (hSup4 v) _).ne'
+    Real.log_mul (Finset.prod_pos fun v _ => pow_pos (hSupPos v) _).ne'
       (finprod_induction (0 < ·) one_pos (fun _ _ => mul_pos) hfin).ne',
-    Real.log_prod fun v _ => (pow_pos (hSup4 v) _).ne', Real.log_finprod hfin]
+    Real.log_prod fun v _ => (pow_pos (hSupPos v) _).ne', Real.log_finprod hfin]
   simp [Real.log_pow]
 
 end heightExtensionFromPlaceSums

@@ -22,9 +22,11 @@ theorem growth_parameters_map : Statement2.VertexCompatibilityDescent := by
 
 variable {K F : Type} [NormedField K] [Field F] [Algebra K F] {D : Derivation K F F}
 local notation "ι" => algebraMap K F
-theorem direction_le_one_of_norm_le_one (S : DirectionalValuationSystem 2 K F D) (hN : isNormCompatible K S.projectedUnitValuation) (d : S.Dir) {c : K} (h : ‖c‖ ≤ 1) : S.w d (ι c) ≤ 1 := by
+theorem direction_le_one_of_norm_le_one (S : DirectionalValuationSystem 2 K F D) (hN :
+    isNormCompatible K S.projectedUnitValuation) (d : S.Dir) {c : K} (h : ‖c‖ ≤ 1) : S.w d (ι c) ≤ 1 := by
   rw [dirValuation_eq_base_of_order_zero S d (S.const d c)]; simpa using (hN c 1).2 (by simpa using h)
-theorem norm_lt_one_of_direction_lt_one (S : DirectionalValuationSystem 2 K F D) (hN : isNormCompatible K S.projectedUnitValuation) (d : S.Dir) {c : K} (h : S.w d (ι c) < 1) : ‖c‖ < 1 := by
+theorem norm_lt_one_of_direction_lt_one (S : DirectionalValuationSystem 2 K F D) (hN :
+    isNormCompatible K S.projectedUnitValuation) (d : S.Dir) {c : K} (h : S.w d (ι c) < 1) : ‖c‖ < 1 := by
   rw [dirValuation_eq_base_of_order_zero S d (S.const d c)] at h
   exact lt_of_not_ge fun z => h.not_ge (by simpa using (hN 1 c).2 (by simpa using z))
 variable {B : Set F} {T : (F → F) → Set F} (C : Complex 2 K F D B T) {e e' : Σ x, (C.S x).Dir}
@@ -34,7 +36,8 @@ theorem le_iff_le_of_edge (he : C.Edge e e') {x y : F} (hy : y ≠ 0) (h : ∀ �
   have := (b _ (h _)).2.2
   rwa [map_div₀, map_div₀, div_le_one₀ (zero_lt_iff.2 ((Valuation.ne_zero_iff _).2 hy)),
     div_le_one₀ (zero_lt_iff.2 ((Valuation.ne_zero_iff _).2 hy))] at this
-theorem residue_difference_lt_one_across_edge (hl : PreservesResiduesAcrossEdges C) (he : C.Edge e e') {g : F} (h : ∀ δ, g ∈ T δ) {c c' : K}
+theorem residue_difference_lt_one_across_edge (hl : PreservesResiduesAcrossEdges C) (he : C.Edge e e') {g :
+    F} (h : ∀ δ, g ∈ T δ) {c c' : K}
     (hc : (C.S e.1).w e.2 (ι c) ≤ 1) (h1 : (C.S e.1).w e.2 (g - ι c) < 1) (h2 : (C.S e'.1).w e'.2 (g - ι c') < 1) :
     (C.S e'.1).w e'.2 (ι c - ι c') < 1 := by
   have b := Valuation.map_add_le _ h1.le hc
@@ -53,10 +56,13 @@ theorem scalar_residues_agree_across_edges : Statement2.ScalarResiduesAgreeAcros
   obtain ⟨j, hInvJNonneg, hFirstCond, hSum8⟩ := pick 2 3
   refine norm_lt_one_of_direction_lt_one _ (hN _) e'.2 ?_
   rw [map_sub]
-  exact residue_difference_lt_one_across_edge C hl he (fun δ => hg δ i j) (direction_le_one_of_norm_le_one _ (hN _) _ hc) (s i j i0 hInvJNonneg one_le_I_two hFirstCond) (s' i j i0 hInvJNonneg alpha_add_three_le_two_pow_I_two hSum8)
+  exact residue_difference_lt_one_across_edge C hl he (fun δ => hg δ i j) (direction_le_one_of_norm_le_one _
+      (hN _) _ hc) (s i j i0 hInvJNonneg one_le_I_two hFirstCond)
+      (s' i j i0 hInvJNonneg alpha_add_three_le_two_pow_I_two hSum8)
 
 theorem coord_residues_agree_across_edges : Statement2.CoordinateResiduesAgreeAcrossEdges := by
-  intro K F _ _ _ D B T C a hK6 exceptionRateNNReal uVec e e' ne hl hN hg hq hTLeL _ hEstimate13 hRoutingBound t0 htAux7 hNormHeight2 he s s'
+  intro K F _ _ _ D B T C a hK6 exceptionRateNNReal uVec e e' ne hl hN hg hq hTLeL _ hEstimate13 hRoutingBound
+      t0 htAux7 hNormHeight2 he s s'
   obtain ⟨u, hu⟩ : ∃ u : Fin 4 → F, ∀ i, u i = algebraMap K F (exceptionRateNNReal i - uVec i) := ⟨_, fun _ => rfl⟩
   have hLeU : u 3 = 0 := by rw [hu, hEstimate13, hRoutingBound, sub_zero, map_zero]
   have u0 : u 0 = u 1 + u 2 := by rw [hu, hu, hu, t0, htAux7, ← map_add]; congr 1; ring
@@ -76,7 +82,8 @@ theorem coord_residues_agree_across_edges : Statement2.CoordinateResiduesAgreeAc
     · exact ⟨0, fun i _ => by_contra fun z => h ⟨i, z⟩⟩
   have key : ∀ i j, i ≠ m → j ≠ m → ∀ x, x = u j - u i → (C.S e'.1).w e'.2 x < 1 := fun i j hi hj x hx => by
     have := residue_difference_lt_one_across_edge C hl he (fun δ => hg δ i j) (by
-      rw [map_sub]; exact Valuation.map_sub_le _ (direction_le_one_of_norm_le_one _ (hN _) _ (hTLeL j)) (direction_le_one_of_norm_le_one _ (hN _) _ (hTLeL i)))
+      rw [map_sub]; exact Valuation.map_sub_le _ (direction_le_one_of_norm_le_one _ (hN _) _ (hTLeL j))
+          (direction_le_one_of_norm_le_one _ (hN _) _ (hTLeL i)))
       (s i j (up i (hm i hi)) (up j (hm j hj))) (s' i j (hm i hi) (hm j hj))
     rw [hx, hu, hu]
     convert this using 2

@@ -57,7 +57,8 @@ theorem gram_indicator_bot (x : Filtration2 L) : pairing2 (indicator2 ⊥) x = 0
 
 theorem gram_indicator_le_norm_mul_sqrt (S : L) (x : Filtration2 L) : pairing2 (indicator2 S) x ≤ norm2 x * √(val S) := by
   have := abs_inner_indicator_sub_le S ⊥ x
-  rw [gram_indicator_bot, sub_zero, ValuedLattice.valDist_comm, ValuedLattice.valDist_of_le bot_le, CompleteValuedLattice.val_bot, sub_zero] at this
+  rw [gram_indicator_bot, sub_zero, ValuedLattice.valDist_comm, ValuedLattice.valDist_of_le bot_le,
+      CompleteValuedLattice.val_bot, sub_zero] at this
   exact (le_abs_self _).trans this
 
 theorem isFiltration_truncated {s : ℝ → L} (anti : Antitone s) (left : ∀ a, s a = ⨅ b ∈ Iio a, s b) {R : ℝ} (hR : 0 ≤ R) :
@@ -249,7 +250,8 @@ theorem deg_le_bound_mul_sqrt (h0 : d ⊥ = 0) (bot : ⊥ ∈ P) (top : ⊤ ∈ 
 
 theorem DegreeConditions.exists_filtration_ultralimit (hd : DegreeConditions P d) {B : ℝ}
     (hB : ∀ y : Filtration2 L, (range y.step).Finite → (∀ a, y.step a ∈ P) → integratedDegree d y ≤ B * norm2 y) :
-    ∃ h : Filtration2 L, (∀ S ∈ P, d S ≤ pairing2 (indicator2 S) h) ∧ (∀ a, h.step a ∈ P ∧ d (h.step a) = pairing2 (indicator2 (h.step a)) h) ∧
+    ∃ h : Filtration2 L, (∀ S ∈ P, d S ≤ pairing2 (indicator2 S) h) ∧ (∀ a, h.step a ∈ P ∧ d (h.step a) =
+        pairing2 (indicator2 (h.step a)) h) ∧
       norm2 h ≤ |B| := by
   obtain ⟨s, anti, left, top, bot, max⟩ := hd.exists_maximizing_filtration
   have pos : ∀ n : ℕ, (0 : ℝ) < n + 1 := fun n => by positivity

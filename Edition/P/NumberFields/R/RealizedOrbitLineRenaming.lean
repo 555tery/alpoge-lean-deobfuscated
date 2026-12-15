@@ -9,8 +9,10 @@ import P.NumberFields.P.PrimePowerFiltrationApproximation
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
-open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
+open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+    AuxiliaryTheory.CoordinateModels
+open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel
+    WeightedSupportSystem Core)
 
 namespace RealizedLineRenamingReduction
 
@@ -26,7 +28,8 @@ end RealizedLineRenamingReduction
 open RealizedLineRenamingReduction in
 theorem realized_line_renaming_of_compat : RealizedLineRenamingReduction := by
   intro hProdAux p _ _ W _ D S U lam m hU hUI hValid R h h' g v j hNz hvu hj hg0 hgh hRename
-  have key := hProdAux filtration_approximation_laws p W D S U lam m hU hUI hValid (Function.Embedding.refl ℕ) R.Ω _ R.X R.φ R.hφ R.Λ (h⁻¹ * h') g v j
+  have key := hProdAux filtration_approximation_laws p W D S U lam m hU hUI hValid (Function.Embedding.refl
+      ℕ) R.Ω _ R.X R.φ R.hφ R.Λ (h⁻¹ * h') g v j
     R.val hNz hvu hj hg0 hgh (fun l hl => by rw [rename_mul, hRename l hl, rename_inv_rename])
   rw [← key, smul_smul, mul_inv_cancel_left]
 

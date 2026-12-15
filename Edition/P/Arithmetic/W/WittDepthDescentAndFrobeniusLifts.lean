@@ -8,7 +8,7 @@ import P.Arithmetic.W.WittAuxiliaryPolynomialCriteria
 import P.Arithmetic.C.ComputableQuadraticGrowthBounds
 
 noncomputable section
-namespace ArithmeticCore.E.LocalCertificateExistence.isWindowWeight
+namespace ArithmeticCore.E.LocalCertificateExistence.Induction2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.E.LocalCertificateExistence
 
 section replicate2
@@ -111,4 +111,4 @@ theorem auxiliary_of_size_bound_and_lift : AuxiliaryOfSizeBoundAndLift := by
     nlinarith)
   simpa using this
 
-end ArithmeticCore.E.LocalCertificateExistence.isWindowWeight
+end ArithmeticCore.E.LocalCertificateExistence.Induction2

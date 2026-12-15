@@ -97,8 +97,8 @@ theorem local_chart_fraction_formula (θ : specOverField F R ⟶ X) [IsOpenImmer
   · obtain ⟨w, h4, h5⟩ := h3 Ω z₀ h0
     rwa [Affine.ring_hom_eq_of_chart_comp_eq _ (e.symm.trans h4)]
   · obtain ⟨w, h4, h5⟩ := h3 ℂ z.toRingHom hz
-    obtain ⟨u, h6, h7⟩ := exists_alg_hom_factorization θ (P := specOverMap2 z ≫ h) h4
-    exact ⟨u, h6, fun a => by rw [h7, eq_div_iff (pow_ne_zero _ hz)]; exact h5 a⟩
+    obtain ⟨u, hCont20, h7⟩ := exists_alg_hom_factorization θ (P := specOverMap2 z ≫ h) h4
+    exact ⟨u, hCont20, fun a => by rw [h7, eq_div_iff (pow_ne_zero _ hz)]; exact h5 a⟩
 
 scoped instance : TopologicalSpace (specOverField F ℂ ⟶ X) where
   IsOpen U := ∀ (R : Type) [CommRing R] [Algebra F R] (h : specOverField F R ⟶ X),
@@ -140,8 +140,8 @@ theorem is_open_embedding_affine_chart (θ : specOverField F R ⟶ X) [IsOpenImm
     exact (((continuous_alg_hom_eval (g a)).tendsto z₀).div
       (((continuous_alg_hom_eval f).tendsto z₀).pow _)
       (pow_ne_zero _ h0)).congr' (h4.mono fun z hz => (h3 z hz a).symm)
-  filter_upwards [h4, h5.eventually (hV.mem_nhds hw)] with z h6 h7
-  exact ⟨W z, h7, (h2 z h6).symm⟩
+  filter_upwards [h4, h5.eventually (hV.mem_nhds hw)] with z hCont20 h7
+  exact ⟨W z, h7, (h2 z hCont20).symm⟩
 
 theorem mul_eq_product_map_comp [MonObj X] (θ : specOverField F R ⟶ X) (κ : specOverField F S ⟶ X)
     (u : R →ₐ[F] ℂ) (w : S →ₐ[F] ℂ) :
@@ -218,7 +218,7 @@ theorem compact_space_of_proper2 [IsProper X.hom] : CompactSpace (specOverField 
   refine ⟨isCompact_iff_ultrafilter_le_nhds.2 fun 𝒰 _ => ?_⟩
   obtain ⟨J, _, C, hC⟩ := Affine.exists_finite_affine_chart_cover2 X.hom
   let θ : ∀ j, specOverField F (C j).R ⟶ X := fun j => Over.homMk (C j).«ι» (C j).comp
-  have im : ∀ j, IsOpenImmersion (underlyingSchemeHom (θ j)) := fun j => (C j).theta_tangent_eq_zero_of_proportional
+  have im : ∀ j, IsOpenImmersion (underlyingSchemeHom (θ j)) := fun j => (C j).vanishing4
   obtain ⟨j, hj⟩ := (Ultrafilter.eventually_exists_iff (f := 𝒰)
     (P := fun j P => ∃ w, P = specOverMap2 w ≫ θ j)).1 (.of_forall fun P => by
       obtain ⟨j, hj⟩ := hC (underlyingSchemeHom P (IsLocalRing.closedPoint ℂ))
@@ -247,8 +247,8 @@ theorem compact_space_of_proper2 [IsProper X.hom] : CompactSpace (specOverField 
     have h4 : germRingHom3 𝒰 b * z f ^ n a = z (g a) := e ▸ h1 a
     rw [hz, hz, ← map_pow, ← map_mul] at h4
     refine ⟨D, ?_⟩
-    filter_upwards [h3, hb, Germ.coe_eq.1 h4] with P p1 p2 hStep16
-    rwa [v2 _ p1, ← hStep16, Pi.mul_apply, Pi.pow_apply, mul_div_cancel_right₀ _ (pow_ne_zero _ p1)]
+    filter_upwards [h3, hb, Germ.coe_eq.1 h4] with P p1 p2 hDecomp44
+    rwa [v2 _ p1, ← hDecomp44, Pi.mul_apply, Pi.pow_apply, mul_div_cancel_right₀ _ (pow_ne_zero _ p1)]
   refine ⟨_, trivial, (((continuous_affine_point_map2 (θ k)).tendsto o).comp ho).congr'
     (f₂ := id) ?_⟩
   filter_upwards [hj, h3] with P p1 p2
@@ -332,12 +332,12 @@ theorem exists_etale_chart_with_detection [Algebra.IsStandardEtale (MvPolynomial
         ((congrArg (P.lift z.2 ⟨a, b.isUnit⟩) P.equivRing_x).trans (P.lift_X _ _))⟩
   have := Nonempty.intro o
   choose! m hm using h3
-  obtain ⟨φ₀, f1, f2, hCombined3⟩ := exists_analytic_chart_pair_inverse P.f (z := c o)
+  obtain ⟨φ₀, f1, f2, hInverse14⟩ := exists_analytic_chart_pair_inverse P.f (z := c o)
     (h1 o _ ▸ (P.hasMap.isUnit_derivative_f.map o).ne_zero)
-  obtain ⟨φ, f1, f2, hCombined3, hConstraint⟩ : ∃ φ : OpenPartialHomeomorph ((Fin n → ℂ) × ℂ) ((Fin n → ℂ) × ℂ),
+  obtain ⟨φ, f1, f2, hInverse14, hConstraint⟩ : ∃ φ : OpenPartialHomeomorph ((Fin n → ℂ) × ℂ) ((Fin n → ℂ) × ℂ),
       c o ∈ φ.source ∧ (∀ y, φ y = (y.1, evalPolynomialAtPair P.f y)) ∧ AnalyticAt ℂ φ.symm (φ (c o)) ∧
       ∀ y ∈ φ.source, evalPolynomialAtPair P.g y ≠ 0 :=
-    ⟨φ₀.restrOpen _ (isOpen_ne_fun (continuous_eval_polynomial_at_pair P.g) continuous_const), ⟨f1, hg o⟩, f2, hCombined3,
+    ⟨φ₀.restrOpen _ (isOpen_ne_fun (continuous_eval_polynomial_at_pair P.g) continuous_const), ⟨f1, hg o⟩, f2, hInverse14,
       fun _ h => h.2⟩
   let j : (Fin n → ℂ) → (Fin n → ℂ) × ℂ := fun x => (x + (c o).1, 0)
   have hj3 : ∀ x, AnalyticAt ℂ j x :=
@@ -362,34 +362,34 @@ theorem exists_etale_chart_with_detection [Algebra.IsStandardEtale (MvPolynomial
       continuousOn_toFun := (cc.fst.sub continuous_const).continuousOn
       continuousOn_invFun :=
         is_embedding_alg_hom_coe.continuousOn_iff.2 (continuousOn_pi.2 fun a => by
-        have h6 := φ.continuousOn_symm.comp powAct.continuousOn (Set.mapsTo_preimage _ _)
-        exact (((continuous_eval_polynomial_at_pair (p a)).comp_continuousOn h6).div
-          (((continuous_eval_polynomial_at_pair P.g).comp_continuousOn h6).pow (k a))
+        have hCont20 := φ.continuousOn_symm.comp powAct.continuousOn (Set.mapsTo_preimage _ _)
+        exact (((continuous_eval_polynomial_at_pair (p a)).comp_continuousOn hCont20).div
+          (((continuous_eval_polynomial_at_pair P.g).comp_continuousOn hCont20).pow (k a))
           fun x hx => pow_ne_zero _ (hConstraint _ (φ.map_target hx))).congr fun x hx =>
             (h2 _ a).trans (by rw [h5 x hx]; rfl)) }
   have e0 : e o = 0 := sub_self _
   have e1 : ∀ᶠ x in 𝓝 0, x ∈ e.target := e.open_target.mem_nhds (e0 ▸ e.map_source f1)
   refine ⟨t, e, f1, fun _ _ => rfl, fun a => ?_, fun _ a ha => ?_⟩
-  · have h6 := hCombined3.comp_of_eq (hj3 0) (by rw [← h4, sub_self])
-    exact (((analytic_at_chart_pair_eval (p a) _).comp h6).div (((analytic_at_chart_pair_eval P.g _).comp h6).pow
+  · have hCont20 := hInverse14.comp_of_eq (hj3 0) (by rw [← h4, sub_self])
+    exact (((analytic_at_chart_pair_eval (p a) _).comp hCont20).div (((analytic_at_chart_pair_eval P.g _).comp hCont20).pow
       (k a))
       (pow_ne_zero _ (hConstraint _ (φ.map_target e1.self_of_nhds)))).congr (e1.mono fun x hx =>
         ((h2 _ a).trans (by rw [show c (e.symm x) = _ from h5 x hx]; rfl)).symm)
   · by_contra a0
     have hi : IsIntegral (MvPolynomial (Fin n) F) (aeval P.x (p a)) :=
       adjoin_le_integralClosure ⟨P.f, P.monic_f, P.hasMap.1⟩ (aeval_mem_adjoin_singleton _ _)
-    obtain ⟨r, hrZeroCond, b, hb⟩ := hi.isAlgebraic.exists_nonzero_dvd (mem_nonZeroDivisors_of_ne_zero
+    obtain ⟨r, hrNeZero, b, hb⟩ := hi.isAlgebraic.exists_nonzero_dvd (mem_nonZeroDivisors_of_ne_zero
       (hp a ▸ mul_ne_zero a0 (P.hasMap.2.pow _).ne_zero))
-    have h6 : evalPolynomialAtPair (C r) ∘ j = 0 := AnalyticOnNhd.eq_of_eventuallyEq (z₀ := 0)
+    have hCont20 : evalPolynomialAtPair (C r) ∘ j = 0 := AnalyticOnNhd.eq_of_eventuallyEq (z₀ := 0)
       (fun x _ => (analytic_at_chart_pair_eval _ _).comp (hj3 x)) analyticOnNhd_const (by
-        filter_upwards [e1, (e0 ▸ e.tendsto_symm f1).eventually ha] with x x1 scaled_C_zero_add_beta_le_C_zero_aux
+        filter_upwards [e1, (e0 ▸ e.tendsto_symm f1).eventually ha] with x x1 hMemT14
         have := h1 (e.symm x) (C r)
-        rw [aeval_C, hb, ← hp, map_mul, map_mul, scaled_C_zero_add_beta_le_C_zero_aux, zero_mul, zero_mul, evalPolynomialAtPair, eval₂_C,
+        rw [aeval_C, hb, ← hp, map_mul, map_mul, hMemT14, zero_mul, zero_mul, evalPolynomialAtPair, eval₂_C,
           sub_eq_iff_eq_add.1 (e.right_inv x1)] at this
         simpa [evalPolynomialAtPair] using this.symm)
-    refine hrZeroCond (MvPolynomial.map_injective _ (algebraMap F ℂ).injective
+    refine hrNeZero (MvPolynomial.map_injective _ (algebraMap F ℂ).injective
       (MvPolynomial.funext fun x => ?_))
-    simpa [evalPolynomialAtPair, j, MvPolynomial.aeval_def] using congrFun h6 (x - (c o).1)
+    simpa [evalPolynomialAtPair, j, MvPolynomial.aeval_def] using congrFun hCont20 (x - (c o).1)
 
 end ArithBounds.AbelianVariety2.Complex
 

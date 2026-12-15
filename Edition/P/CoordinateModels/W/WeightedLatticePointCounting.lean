@@ -52,7 +52,8 @@ theorem supportedPoints_empty {P : ℝ → Prop} (h : P 0) : periodPoints2 w ∅
     exact ⟨by simp, by simpa using h⟩
 
 theorem supportedPoints_insert [DecidableEq σ] (s : Finset σ) (v : σ) (P : ℝ → Prop) :
-    periodPoints2 w (insert v s) P = periodPoints2 w s P ∪ (· + Finsupp.single v 1) '' periodPoints2 w (insert v s) fun x => P (x + w v) := by
+    periodPoints2 w (insert v s) P = periodPoints2 w s P ∪ (· + Finsupp.single v 1) '' periodPoints2 w
+        (insert v s) fun x => P (x + w v) := by
   have hwt : ∀ b : σ →₀ ℕ, Finsupp.weight w (b + Finsupp.single v 1) = Finsupp.weight w b + w v := fun b => by
     rw [map_add, Finsupp.weight_single, one_smul]
   ext a

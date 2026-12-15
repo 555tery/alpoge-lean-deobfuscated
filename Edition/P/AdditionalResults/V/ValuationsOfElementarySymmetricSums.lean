@@ -22,11 +22,11 @@ theorem esymm_eq_zero_of_card_lt2 {R : Type} [CommSemiring R] (s : Multiset R) (
     s.esymm k = 0 := by
   simp [Multiset.esymm, Multiset.powersetCard_eq_empty _ h]
 
-theorem weaken_factorial_parameter {a b : ℤ} {X Y : WithTop ℤ} (h1 : (a : WithTop ℤ) ≤ X) (h2 : (b : WithTop ℤ) ≤ Y) :
+theorem coe_add_le_add2 {a b : ℤ} {X Y : WithTop ℤ} (h1 : (a : WithTop ℤ) ≤ X) (h2 : (b : WithTop ℤ) ≤ Y) :
     ((a + b : ℤ) : WithTop ℤ) ≤ X + Y := by
   rw [WithTop.coe_add]; exact add_le_add h1 h2
 
-theorem lt_add {a b : ℤ} {X Y : WithTop ℤ} (h1 : (a : WithTop ℤ) < X) (h2 : (b : WithTop ℤ) ≤ Y) :
+theorem coe_add_lt_add {a b : ℤ} {X Y : WithTop ℤ} (h1 : (a : WithTop ℤ) < X) (h2 : (b : WithTop ℤ) ≤ Y) :
     ((a + b : ℤ) : WithTop ℤ) < X + Y := by
   induction X using WithTop.recTopCoe with
   | top => induction Y using WithTop.recTopCoe with
@@ -40,7 +40,7 @@ theorem lt_add {a b : ℤ} {X Y : WithTop ℤ} (h1 : (a : WithTop ℤ) < X) (h2 
 
 theorem coe_add_lt_of_le_of_lt {a b : ℤ} {X Y : WithTop ℤ} (h1 : (a : WithTop ℤ) ≤ X) (h2 : (b : WithTop ℤ) < Y) :
     ((a + b : ℤ) : WithTop ℤ) < X + Y := by
-  rw [add_comm a b, add_comm X Y]; exact lt_add h2 h1
+  rw [add_comm a b, add_comm X Y]; exact coe_add_lt_add h2 h1
 
 section
 variable {F : Type} [Field F] (w : AddValuation F (WithTop ℤ))
@@ -124,7 +124,7 @@ theorem esymm_valuation_bounds_at_threshold (t0 : ℤ) (s : Multiset F) :
             have := hB k (by omega)
             rw [show α + σ - (((m + 1 : ℕ) : ℤ) - ((k + 1 : ℕ) : ℤ)) * t0 =
               α + (σ - ((m : ℤ) - (k : ℤ)) * t0) by push_cast; ring]
-            exact weaken_factorial_parameter le_rfl this
+            exact coe_add_le_add2 le_rfl this
     · have ha' : (t0 : WithTop ℤ) < w a := lt_of_not_ge ha
       rw [Multiset.filter_cons_of_neg (p := fun x => w x ≤ (t0 : WithTop ℤ)) s ha, ← hm]
       have hValEsymm : ∀ j : ℕ, ((σ + j * t0 : ℤ) : WithTop ℤ) ≤ w (s.esymm (m + j)) := by
@@ -133,21 +133,21 @@ theorem esymm_valuation_bounds_at_threshold (t0 : ℤ) (s : Multiset F) :
         · simp [hE]
         · exact le_of_lt (hS (j + 1) (by omega))
       refine ⟨σ, hsum, ?_, ?_, ?_⟩
-      · rcases hZBound : m with _ | k
-        · rw [esymm_zero_eq_one]; rw [hZBound, esymm_zero_eq_one] at hE; exact hE
+      · rcases hM6 : m with _ | k
+        · rw [esymm_zero_eq_one]; rw [hM6, esymm_zero_eq_one] at hE; exact hE
         · rw [esymm_cons_succ, w.map_add_eq_of_lt_left]
-          · rw [← hZBound]; exact hE
-          · rw [← hZBound, hE, w.map_mul]
+          · rw [← hM6]; exact hE
+          · rw [← hM6, hE, w.map_mul]
             have := hB k (by omega)
-            rw [show σ = t0 + (σ - ((m : ℤ) - (k : ℤ)) * t0) by rw [hZBound]; push_cast; ring]
-            exact lt_add ha' this
+            rw [show σ = t0 + (σ - ((m : ℤ) - (k : ℤ)) * t0) by rw [hM6]; push_cast; ring]
+            exact coe_add_lt_add ha' this
       · intro j hj
         obtain ⟨j', rfl⟩ : ∃ j', j = j' + 1 := ⟨j - 1, by omega⟩
         rw [show m + (j' + 1) = (m + j') + 1 by omega, esymm_cons_succ]
         apply lt_valuation_add
         · rw [show m + j' + 1 = m + (j' + 1) by omega]; exact hS _ hj
         · rw [w.map_mul, show σ + ((j' + 1 : ℕ) : ℤ) * t0 = t0 + (σ + (j' : ℤ) * t0) by push_cast; ring]
-          exact lt_add ha' (hValEsymm j')
+          exact coe_add_lt_add ha' (hValEsymm j')
       · intro i hi
         rcases i with _ | k
         · rw [esymm_zero_eq_one]; have := hB 0 (Nat.zero_le _); rw [esymm_zero_eq_one] at this; exact this
@@ -156,7 +156,7 @@ theorem esymm_valuation_bounds_at_threshold (t0 : ℤ) (s : Multiset F) :
           · exact hB (k + 1) hi
           · rw [w.map_mul, show σ - ((m : ℤ) - ((k + 1 : ℕ) : ℤ)) * t0 =
                 t0 + (σ - ((m : ℤ) - (k : ℤ)) * t0) by push_cast; ring]
-            exact weaken_factorial_parameter ha'.le (hB k (by omega))
+            exact coe_add_le_add2 ha'.le (hB k (by omega))
 
 end
 
@@ -164,7 +164,7 @@ end CyclicIsogenyBounds.G.ArithmeticEstimates
 
 namespace CyclicIsogenyBounds.G
 
-theorem esymm_valuation_eq_filtered_sum : CyclicIsogenyBounds.G.FilteredSpanGrowth := by
+theorem esymm_valuation_eq_filtered_sum : CyclicIsogenyBounds.G.ValuationBoundStatement := by
   intro F _ w s t
   induction t using WithTop.recTopCoe with
   | top =>

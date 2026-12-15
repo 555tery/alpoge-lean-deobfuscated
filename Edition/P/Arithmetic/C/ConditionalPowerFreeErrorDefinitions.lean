@@ -15,7 +15,7 @@ open Polynomial
 
 def ConditionalPowerFreeCountError (C : ℕ → ℕ → ℕ → ℕ → ℕ) : Prop :=
   ∀ (f : ℤ[X]) (H k A : ℕ), (f.map (Int.castRingHom ℚ)).Separable → 1 ≤ f.natDegree → (∀ i, |f.coeff i| ≤ (H : ℤ)) →
-    2 ≤ k → ArithmeticCore.SquarefreeHomogeneousForm.squarefreeFormHeightBound 1 (3 * f.natDegree + 1) (1 / 4) A → ∀ X : ℕ,
+    2 ≤ k → ArithmeticCore.Gadget.squarefreeFormHeightBound 1 (3 * f.natDegree + 1) (1 / 4) A → ∀ X : ℕ,
       |(powerFreeValueCount f k X : ℝ) - powerFreeDensitySeries f k * X| ≤
         (C f.natDegree H k A : ℝ) * (X : ℝ) ^ (1 - windowExponent f.natDegree A / 2)
 

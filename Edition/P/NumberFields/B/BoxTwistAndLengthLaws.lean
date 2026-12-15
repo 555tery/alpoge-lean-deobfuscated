@@ -70,7 +70,7 @@ structure LocalFiltrationValueLaws : Prop where
       A.isFiniteBasic y → A.isFiniteBasic z →
     LocalModels.IsIntegerStep y R → LocalModels.IsIntegerStep z R → A.localFiltrationValue q n (y ⊞₂ z) ≤
         A.localFiltrationValue q n y + A.localFiltrationValue q n z + c * R * Real.log (2 * R)
-  lines_mem_family : ∀ (q : Nat.Primes) (n : A.X q) (S T : A.M.Sub Unit), A.Generated S → A.Generated T → 0 ≤
+  pairingNonneg : ∀ (q : Nat.Primes) (n : A.X q) (S T : A.M.Sub Unit), A.Generated S → A.Generated T → 0 ≤
       A.B.joinDefectAwayFrom q S T ∧
     A.constrainedValue q n S + A.constrainedValue q n T + A.B.joinDefectAwayFrom q S T ≤ A.constrainedValue q n (S ⊔ T) + A.constrainedValue q n (S ⊓ T) + 4
   parameter_bounds : ∀ (q : Nat.Primes) (n : A.X q) (y : A.M.F) (R L : ℕ) (a : ℤ), (A.bracket2 q).volume3 n = 0 →
@@ -99,7 +99,7 @@ structure RelativeHeightAwayFromBounds : Prop where
     logNormAwayFrom q a * ValuedLattice.rel U U' - A.B.relativeHeightAwayFrom q a U U' ≤ A.B.joinDefectAwayFrom q U U'
 
 structure SaturatedFiltrationEstimates : Prop where
-  of_dense : ∀ (k R H : ℕ) (N : Fin k → ℤ) (z : Fin k → A.M.F), Function.Injective N →
+  exists_of_lt_card : ∀ (k R H : ℕ) (N : Fin k → ℤ) (z : Fin k → A.M.F), Function.Injective N →
       (∀ v, |N v| ≤ H) → 1 ≤ H →
     (∀ v, A.isFiniteBasic (z v) ∧ LocalModels.IsIntegerStep (z v) R) → Nonempty (A.SaturatedFiltration k R H N z)
   height : ∀ {k R H N z} (C : A.SaturatedFiltration k R H N z) (s : A.CoordPolynomial), (∀ v, s ≠ N v) → A.AdmissibleData (k * R)

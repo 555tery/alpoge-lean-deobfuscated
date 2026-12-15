@@ -52,12 +52,12 @@ private theorem ceil_moment_factor_le_exp_neg {t σ a : ℝ} (ht : 2 ≤ t) (ha 
     _ = Real.exp (-⌈t⌉₊) := by rw [← Real.exp_nat_mul, mul_neg_one]
     _ ≤ Real.exp (-t) := Real.exp_le_exp.2 (neg_le_neg (Nat.le_ceil t))
 theorem _root_.ArithmeticCore.canTransfer.eventually_dist_truncate_le_rate (c : ℕ)
-    (hOffNe : 4 * c + 1 ≤ ArithmeticCore.canTransfer.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ {L : Type} [CompleteValuedLattice L] (x : Filtration2 L) (a : ℝ≥0), HasGaussianMoments x →
+    (hExp3 : 4 * c + 1 ≤ ArithmeticCore.canTransfer.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ {L : Type} [CompleteValuedLattice L] (x : Filtration2 L) (a : ℝ≥0), HasGaussianMoments x →
     (a : ℝ) ≤ s.lam ^ c → 10 * √s.t * norm2 x ≤ a → dist x (x.truncate2 a) ≤ s.invLambdaPow c := by
   filter_upwards [ArithmeticCore.canTransfer.eventually_scale_pos,
     ArithmeticCore.canTransfer.eventually_mul_lambda_pow_le_J 1 (4 * c) (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.canTransfer.eventually_invPowers_pos_antitone] with s ⟨ht, hl, hIndexJ⟩ hPowerComparison3 ⟨_, _, invLambdaPow, _⟩ L _ x a hx ha hσ
-  clear hOffNe
+  clear hExp3
   have hLamPos : 0 < s.lam := by linarith
   have hJPos : 0 < s.J := by linarith
   rcases eq_or_lt_of_le (zero_le (a := a)) with rfl | pos

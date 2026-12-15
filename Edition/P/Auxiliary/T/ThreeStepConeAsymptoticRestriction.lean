@@ -48,7 +48,8 @@ theorem sum_secondary_coefficients (hh : 0 < h) {ω : Fin j → StepBounds (2 * 
   field_simp
   ring
 
-theorem combined_error_le_geometric (hL : Split2 L e b) (hSmallProduct2 : 3 ^ (ρ + 2) * e ^ ρ * b ^ 2 ≤ 1 / 2) {M N : ℕ} (hN : N = (ρ + 2) * M) :
+theorem combined_error_le_geometric (hL : Split2 L e b) (hSmallProduct2 : 3 ^ (ρ + 2) * e ^ ρ * b ^ 2 ≤ 1 / 2)
+    {M N : ℕ} (hN : N = (ρ + 2) * M) :
     1 / 2 ^ M + 3 ^ N * e ^ (ρ * M) * b ^ (N - ρ * M) ≤ 2 / 2 ^ M := by
   have he : 0 ≤ e := (sum_nonneg fun _ _ => abs_nonneg _).trans hL.small
   have h2 : N - ρ * M = 2 * M := by rw [hN, add_mul, Nat.add_sub_cancel_left]
@@ -58,7 +59,8 @@ theorem combined_error_le_geometric (hL : Split2 L e b) (hSmallProduct2 : 3 ^ (�
   have h3 : (2 : ℝ) / 2 ^ M = 1 / 2 ^ M + 1 / 2 ^ M := by ring
   linarith
 
-theorem eventually_tensorPower_estimate (hL : Split2 L e b) (hSmallProduct2 : 3 ^ (ρ + 2) * e ^ ρ * b ^ 2 ≤ 1 / 2) (hB : ImportedBelow ε q L T₁ T₂)
+theorem eventually_tensorPower_estimate (hL : Split2 L e b) (hSmallProduct2 : 3 ^ (ρ + 2) * e ^ ρ * b ^ 2 ≤
+    1 / 2) (hB : ImportedBelow ε q L T₁ T₂)
     (h₁ : Integral T₁ ∧ T₁ ≠ 0) (h₂ : Integral T₂ ∧ T₂ ≠ 0) (hε : 0 ≤ ε) (hm : 0 < m) (hh : 0 < h) (k : ℕ) :
     ∃ r : ℝ, ∀ᶠ j : ℕ in atTop, ∀ α β : ℕ, (2 * m * (h * k * j : ℕ) + j : ℝ) ≤ α →
       secondaryExponentRate ε m q (ρ + 2) * (h * k * j : ℕ) + j ≤ β → ∀ θ : ℝ,
@@ -66,13 +68,15 @@ theorem eventually_tensorPower_estimate (hL : Split2 L e b) (hSmallProduct2 : 3 
           (Real.exp ((3 * (2 * m * h : ℕ) ^ 2 * Real.log (k * (ρ + 2 : ℕ) + 1) + 1) * j))
           (Real.exp (r * (j + α + β))) (scale2 j (boundaryTensorWithDiagonal q (line_estimates (2 * m * h) (Fin (k * (ρ + 2)) → Q))))
           (tensor2 (scale2 α T₁) (scale2 β T₂)) := by
-  obtain ⟨r, hr⟩ := eventually_bigTensor_heightSumDecomp (fun p : StepBounds (2 * m * h) (k * (ρ + 2)) => boundaryTensorWithDiagonal q (glue2 L p.1.1)) T₁ T₂ h₁ h₂
+  obtain ⟨r, hr⟩ := eventually_bigTensor_heightSumDecomp (fun p : StepBounds (2 * m * h) (k * (ρ + 2)) =>
+      boundaryTensorWithDiagonal q (glue2 L p.1.1)) T₁ T₂ h₁ h₂
     (fun p => totalMultiplicity p / (2 * m * h : ℕ)) (gluingError ε q) (fun _ => by positivity) (gluingError_nonneg hε) (hB h _ hh)
   refine ⟨r, hr.mono fun j hj α β hα hβ θ => ?_⟩
   set M := j * k * (2 * m * h) ^ 2 with hM
   obtain ⟨θ₁, Z, hThetaProp⟩ := exists_approx_sum_multiplicity (m := m) (h := h) (k := k * (ρ + 2)) (q := q) (j := j) hL M (ρ * M) θ
   have hN : j * (k * (ρ + 2)) * (2 * m * h) ^ 2 = (ρ + 2) * M := by rw [hM]; ring
-  refine (boundedExpansion_of_sum_decomp (J := Real.exp j) _ _ (fun τ hτ => ?_) θ₁ Z hThetaProp).mono (combined_error_le_geometric hL hSmallProduct2 hN) ?_ le_rfl
+  refine (boundedExpansion_of_sum_decomp (J := Real.exp j) _ _ (fun τ hτ =>
+      ?_) θ₁ Z hThetaProp).mono (combined_error_le_geometric hL hSmallProduct2 hN) ?_ le_rfl
   · obtain ⟨ω, hFixOmega, hω⟩ := exists_step_bounds_extension (M := M) hτ (by rw [hN]; exact le_of_eq (by ring))
     simpa only [hFixOmega] using hj ω α β (by rwa [sum_normalized_cone_weights hm hh hω]) (by rwa [sum_secondary_coefficients hh hω])
   · rw [add_mul, one_mul, Real.exp_add, ← Nat.cast_mul]
@@ -93,7 +97,8 @@ theorem div_succ_rounding_bounds {w : ℕ} (hw : 2 ≤ w) (n : ℕ) :
 theorem asympRestricts_of_cone_bounds [Nonempty Q] (hL : Split2 L e b) (hSmallProduct2 : 3 ^ (ρ + 2) * e ^ ρ * b ^ 2 ≤ 1 / 2)
     (hB : ImportedBelow ε q L T₁ T₂) (h₁ : Integral T₁ ∧ T₁ ≠ 0) (h₂ : Integral T₂ ∧ T₂ ≠ 0) (hε : 0 ≤ ε) (hm : 0 < m)
     {β : ℕ} (hβ : secondaryExponentRate ε m q (ρ + 2) + 1 ≤ β) :
-    AsympRestricts GrowthClass.allFunctions (lineDiagonalTensor m (Fin (ρ + 2) → Q) (Fin ((ρ + 2) * q) → Q)) (tensor2 (scale2 (2 * m + 1) T₁) (scale2 β T₂)) := by
+    AsympRestricts GrowthClass.allFunctions (lineDiagonalTensor m (Fin (ρ + 2) → Q) (Fin ((ρ + 2) * q) →
+        Q)) (tensor2 (scale2 (2 * m + 1) T₁) (scale2 β T₂)) := by
   refine asympRestricts_of_bounded_expansion ((h₁.1.scale2 _).tensor2 (h₂.1.scale2 _)) fun η hη C hC => ?_
   obtain ⟨h, hh, hTwoCLeH⟩ : ∃ h : ℕ, 0 < h ∧ 2 * C ≤ h := ⟨⌈2 * C⌉₊, Nat.ceil_pos.2 (by linarith), Nat.le_ceil _⟩
   obtain ⟨k, hk, hΛ⟩ := exists_log_le_linear (3 * (2 * m * h : ℕ) ^ 2) (ρ + 2) (half_pos hη)
@@ -116,7 +121,8 @@ theorem asympRestricts_of_cone_bounds [Nonempty Q] (hL : Split2 L e b) (hSmallPr
   have happ := hn (n * (2 * m + 1)) (n * β)
     (by rw [Nat.cast_mul n]; push_cast at *; nlinarith [mul_nonneg hR hw0])
     (by rw [Nat.cast_mul n]; nlinarith [mul_nonneg hm0 hw0, mul_le_mul_of_nonneg_left hn₂' hR]) θ
-  have hres : IntRestricts (tensor2 (scale2 (n * (2 * m + 1)) T₁) (scale2 (n * β) T₂)) (scale2 n (tensor2 (scale2 (2 * m + 1) T₁) (scale2 β T₂))) :=
+  have hres : IntRestricts (tensor2 (scale2 (n * (2 * m + 1)) T₁) (scale2 (n * β) T₂)) (scale2 n (tensor2 (scale2 (2 *
+      m + 1) T₁) (scale2 β T₂))) :=
     ((tensorPow_mul T₁ n _).1.tensor2 (tensorPow_mul T₂ n β).1).trans (tensorPow_tensor _ _ n).2
   refine ((boundedExpansion_of_pullback happ (fun _ => s) hs).right (hres.toHeightRestricts2 le_rfl)).mono ?_ ?_ ?_
   ·

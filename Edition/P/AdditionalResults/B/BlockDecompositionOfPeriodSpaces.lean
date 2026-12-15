@@ -9,9 +9,9 @@ import P.AdditionalResults.C.ComputableFunctionAndPredicateRules
 import P.AdditionalResults.A.AbelianVarietyPointsAndFinitePlaces
 import P.AdditionalResults.T.ThetaSeriesBasicIdentities
 
-namespace BoundedRepresentation
+namespace Jacobian2
 
-open AbelianVarietyArithmetic flagWeightsSatisfy Transcendence.K Matrix
+open AbelianVarietyArithmetic Torsion5 Transcendence.K Matrix
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {n : ι → Type} [∀ i, Fintype (n i)]
   [∀ i, DecidableEq (n i)]
 
@@ -75,18 +75,18 @@ theorem character_sum_eq_product {k κ : Type} [Field k] {m : Type} [Fintype m] 
 
 theorem ratChar_block_decomposition (a b : RatCharSpace (Σ i, n i)) (x : ∀ i, RatCharSpace (n i)) : (∀ i, consequence_of_common_and_shared i (exists_pow_eval_lower_bound x) = x i) ∧
     (exists_pow_eval_lower_bound fun i => consequence_of_common_and_shared i a) = a ∧ hyPolar a b = ∑ i, hyPolar (consequence_of_common_and_shared i a) (consequence_of_common_and_shared i b) ∧
-      (a ∈ flagWeightsSatisfy.intLattice _ ↔ ∀ i, consequence_of_common_and_shared i a ∈ flagWeightsSatisfy.intLattice _) := by
+      (a ∈ Torsion5.intLattice _ ↔ ∀ i, consequence_of_common_and_shared i a ∈ Torsion5.intLattice _) := by
   refine ⟨fun _ => rfl, rfl, ?_, ?_⟩
   · simp only [hyPolar, dotProduct_eq_sum_blocks, ← Finset.sum_sub_distrib]
     rfl
-  · simp only [flagWeightsSatisfy.intLattice, AddSubgroup.mem_prod, AddSubgroup.mem_pi, Set.mem_univ, true_imp_iff,
+  · simp only [Torsion5.intLattice, AddSubgroup.mem_prod, AddSubgroup.mem_pi, Set.mem_univ, true_imp_iff,
       Sigma.forall, forall_and]
     rfl
 
 theorem ratSymp_eq_sum_blocks (a b : RatCharSpace (Σ i, n i)) : hyPolar a b = ∑ i, hyPolar (consequence_of_common_and_shared i a) (consequence_of_common_and_shared i b) :=
   (ratChar_block_decomposition a b 0).2.2.1
 
-theorem mem_intLattice_iff_blocks {a : RatCharSpace (Σ i, n i)} : a ∈ flagWeightsSatisfy.intLattice _ ↔ ∀ i, consequence_of_common_and_shared i a ∈ flagWeightsSatisfy.intLattice _ :=
+theorem mem_intLattice_iff_blocks {a : RatCharSpace (Σ i, n i)} : a ∈ Torsion5.intLattice _ ↔ ∀ i, consequence_of_common_and_shared i a ∈ Torsion5.intLattice _ :=
   (ratChar_block_decomposition a a 0).2.2.2
 
 omit [Fintype ι] [DecidableEq ι] [∀ i, Fintype (n i)] [∀ i, DecidableEq (n i)] in
@@ -105,4 +105,4 @@ noncomputable def rationalPeriodHom {m : Type} [Fintype m] [DecidableEq m] (Ω :
     congr 1
     ext <;> simp [withTensor]
 
-end BoundedRepresentation
+end Jacobian2

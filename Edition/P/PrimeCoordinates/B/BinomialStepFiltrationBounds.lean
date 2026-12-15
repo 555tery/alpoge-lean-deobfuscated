@@ -21,7 +21,8 @@ open MetricCone CompleteCATZeroSpace LocalModels Matrix
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} (p : ℕ) [Fact p.Prime] [CharP K p] [Algebra (ZMod p) K]
   [IsAlgClosed K]
 
-theorem IsProjectiveTripleExtension.localPairScore {L : OnePoint K → TriBits M} (hL : IsProjectiveTripleExtension p L) (ha : hasAtomlessProjectiveLaws p L) (j : ℕ) (G : IntegerGrading M)
+theorem IsProjectiveTripleExtension.localPairScore {L : OnePoint K → TriBits M} (hL : IsProjectiveTripleExtension p L)
+    (ha : hasAtomlessProjectiveLaws p L) (j : ℕ) (G : IntegerGrading M)
     (hG : ∀ i : ℤ, G.upperTail i = (L (0 : K)).step (i / p ^ j) ∧ G.lowerTail i = (L OnePoint.infty).step (-(i / p ^ j)))
     (n : ℕ) (β : ℝ) :
     ((L (1 : K)).step β).mapEnd (G.subst_computed_inputs (binomialSequence K (-1) (-1) n)) ≤ (L (1 : K)).step (β - n / p ^ j) := by

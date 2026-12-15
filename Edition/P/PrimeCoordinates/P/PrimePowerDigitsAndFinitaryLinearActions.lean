@@ -79,13 +79,16 @@ theorem isUnit_iff_digit_zero_ne_zero {n : ℕ} (x : ZMod (p ^ (n + 1))) : IsUni
   rw [slotCompression, pow_zero, Nat.div_one, Ne, ZMod.natCast_eq_zero_iff, ← (Fact.out : p.Prime).coprime_iff_not_dvd,
     Nat.coprime_comm, ← Nat.coprime_pow_right_iff n.succ_pos, ← ZMod.isUnit_iff_coprime, ZMod.natCast_zmod_val]
 set_option linter.unusedVariables false in
-theorem digit_reduce {i j n : ℕ} (h : i < j) (h' : j ≤ n) (x : ZMod (p ^ n)) : slotCompression p i (reduce2 p j x) = slotCompression p i x :=
+theorem digit_reduce {i j n : ℕ} (h : i < j) (h' : j ≤ n) (x : ZMod (p ^ n)) : slotCompression p i (reduce2 p j x) =
+    slotCompression p i x :=
   digit_natCast h _
 theorem digit_down (i j : ℕ) (x : ZMod (p ^ (j + 1))) : slotCompression p i (down3 p j x) = slotCompression p (i + 1) x := by
   rw [slotCompression, down_val, Nat.div_div_eq_div_mul, ← pow_succ', slotCompression]
-theorem digit_zero_add {n : ℕ} (x y : ZMod (p ^ (n + 1))) : slotCompression p 0 (x + y) = slotCompression p 0 x + slotCompression p 0 y := by
+theorem digit_zero_add {n : ℕ} (x y : ZMod (p ^ (n + 1))) : slotCompression p 0 (x + y) =
+    slotCompression p 0 x + slotCompression p 0 y := by
   simp only [digit_zero_eq_residueHom, map_add]
-theorem digit_zero_mul {n : ℕ} (x y : ZMod (p ^ (n + 1))) : slotCompression p 0 (x * y) = slotCompression p 0 x * slotCompression p 0 y := by
+theorem digit_zero_mul {n : ℕ} (x y : ZMod (p ^ (n + 1))) : slotCompression p 0 (x * y) =
+    slotCompression p 0 x * slotCompression p 0 y := by
   simp only [digit_zero_eq_residueHom, map_mul]
 theorem balanced_reduce {j n : ℕ} (h : j ≤ n) : isBalancedMap (reduce2 p j : ZMod (p ^ n) → _) := by
   rw [funext (reduce_eq_castHom_aux h)]
@@ -140,7 +143,8 @@ theorem up_reduce_eq_mul (j : ℕ) (x : ZMod (p ^ (j + 1))) : up p j (reduce2 p 
   rw [up, val_reduce, ← Nat.mul_mod_mul_left, ← pow_succ', ZMod.natCast_mod, Nat.cast_mul, ZMod.natCast_zmod_val]
 theorem exists_digit_sum_mul_carry {σ : Type} [Fintype σ] {n i : ℕ} (hi : i < n + 1) (a : σ → ZMod (p ^ (n + 1))) :
     ∃ κ : (σ → ZMod (p ^ i)) → ZMod p, ∀ x : σ → ZMod (p ^ (n + 1)),
-      slotCompression p i (∑ α, a α * x α) = ∑ α, slotCompression p 0 (a α) * slotCompression p i (x α) + κ fun α => reduce2 p i (x α) := by
+      slotCompression p i (∑ α, a α * x α) = ∑ α, slotCompression p 0 (a α) * slotCompression p i (x α) + κ fun α =>
+          reduce2 p i (x α) := by
   refine ⟨fun r => ((∑ α, (a α).val * (r α).val) / p ^ i : ℕ), fun x => ?_⟩
   have split : ∑ α, (a α).val * (x α).val =
       p ^ i * ∑ α, (a α).val * ((x α).val / p ^ i) + ∑ α, (a α).val * ((x α).val % p ^ i) := by
@@ -163,35 +167,44 @@ def finitaryLinearGroup (R : Type) [CommRing R] : Subgroup ((ℕ →₀ R) ≃�
 def finitaryLinearGroup.Support2 {R : Type} [CommRing R] (g : finitaryLinearGroup R) (n : ℕ) : Prop :=
   (∀ l, n ≤ l → g.1 (Finsupp.single l 1) = Finsupp.single l 1) ∧
     ∀ l < n, (g.1 (Finsupp.single l 1)).support ⊆ Finset.range n
-theorem finitaryLinearGroup.eventually_supportedOn {R : Type} [CommRing R] (g : finitaryLinearGroup R) : ∀ᶠ n in atTop, finitaryLinearGroup.Support2 g n := by
+theorem finitaryLinearGroup.eventually_supportedOn {R : Type} [CommRing R] (g : finitaryLinearGroup R) : ∀ᶠ n in atTop,
+    finitaryLinearGroup.Support2 g n := by
   obtain ⟨N, hN⟩ := eventually_atTop.1 g.2
   let T := (Finset.range N).biUnion fun l => (g.1 (Finsupp.single l 1)).support
   filter_upwards [eventually_ge_atTop N, eventually_gt_atTop (T.sup id)] with n eventually_low_gap_top hundred_le_lam
   refine ⟨fun l hl => hN l (eventually_low_gap_top.trans hl), fun l hl k hk => Finset.mem_range.2 ?_⟩
   rcases lt_or_ge l N with controlled_approx_of_same_point | fixed
-  · exact (Finset.le_sup (f := id) (Finset.mem_biUnion.2 ⟨l, Finset.mem_range.2 controlled_approx_of_same_point, hk⟩)).trans_lt hundred_le_lam
+  · exact (Finset.le_sup (f := id) (Finset.mem_biUnion.2 ⟨l, Finset.mem_range.2 controlled_approx_of_same_point,
+      hk⟩)).trans_lt hundred_le_lam
   · rw [hN l fixed] at hk
     exact Finset.mem_singleton.1 (Finsupp.support_single_subset hk) ▸ hl
 variable (q : ℕ) (ι : ℕ ↪ ℕ)
 def tripleForm (a : ℕ →₀ ZMod q) : SampleDomain → ZMod q := fun ω => a.sum fun l c => c * coord2 q (ι l) ω
 def initialCoordSet (n : ℕ) : Finset CoordSlot := (Finset.range n).image fun l => digitIndex q (ι l)
-private theorem renaming_of_supportedOn_aux (hq : 2 ≤ q) {g : finitaryLinearGroup (ZMod q)} {n : ℕ} (h : finitaryLinearGroup.Support2 g n) :
+private theorem renaming_of_supportedOn_aux (hq : 2 ≤ q) {g : finitaryLinearGroup (ZMod q)} {n : ℕ} (h :
+    finitaryLinearGroup.Support2 g n) :
     Renaming (CoordinateLinearActions.act2 ι hq g.1) (initialCoordSet q ι n) :=
-  CoordinateLinearActions.renaming_of_ev_and_basis_support ι hq (CoordinateLinearActions.ev_arithmeticAction_symm ι hq g.1) (fun ω _ => CoordinateLinearActions.arithmeticAction_symm_off_digits ι hq g.1 ω)
+  CoordinateLinearActions.renaming_of_ev_and_basis_support ι hq (CoordinateLinearActions.ev_arithmeticAction_symm ι hq g.1)
+      (fun ω _ => CoordinateLinearActions.arithmeticAction_symm_off_digits ι hq g.1 ω)
     (fun l hl => h.1 l (by simpa using hl)) fun l hl => h.2 l (Finset.mem_range.1 hl)
-theorem exists_linear_coord_action : ∃ ρ : finitaryLinearGroup (ZMod q) →* RenamingGroup, 2 ≤ q → ∀ g, (∀ a, rename2 (ρ g) (tripleForm q ι a) = tripleForm q ι (g.1 a)) ∧
+theorem exists_linear_coord_action : ∃ ρ : finitaryLinearGroup (ZMod q) →* RenamingGroup, 2 ≤ q → ∀ g, (∀ a,
+    rename2 (ρ g) (tripleForm q ι a) = tripleForm q ι (g.1 a)) ∧
     ∀ n, finitaryLinearGroup.Support2 g n → Renaming (ρ g).1 (initialCoordSet q ι n) := by
   by_cases hq : 2 ≤ q
-  · refine ⟨((CoordinateLinearActions.act2 ι hq).comp (finitaryLinearGroup (ZMod q)).subtype).codRestrict (finiteRenamingGroup CoordSlot) fun g => ?_,
-      fun _ g => ⟨fun a => funext fun ω => CoordinateLinearActions.ev_arithmeticAction_symm ι hq g.1 ω a, fun n => renaming_of_supportedOn_aux q ι hq⟩⟩
+  · refine ⟨((CoordinateLinearActions.act2 ι hq).comp (finitaryLinearGroup (ZMod q)).subtype).codRestrict
+      (finiteRenamingGroup CoordSlot) fun g => ?_,
+      fun _ g => ⟨fun a => funext fun ω => CoordinateLinearActions.ev_arithmeticAction_symm ι hq g.1 ω a, fun n =>
+          renaming_of_supportedOn_aux q ι hq⟩⟩
     obtain ⟨n, hn⟩ := (finitaryLinearGroup.eventually_supportedOn g).exists
     exact ⟨_, renaming_of_supportedOn_aux q ι hq hn⟩
   · exact ⟨1, fun h => (hq h).elim⟩
 def rho2 : finitaryLinearGroup (ZMod q) →* RenamingGroup := (exists_linear_coord_action q ι).choose
 variable {q}
-theorem rho_apply_linear_form (hq : 2 ≤ q) (g : finitaryLinearGroup (ZMod q)) (a) : rename2 (rho2 q ι g) (tripleForm q ι a) = tripleForm q ι (g.1 a) :=
+theorem rho_apply_linear_form (hq : 2 ≤ q) (g : finitaryLinearGroup (ZMod q)) (a) : rename2 (rho2 q ι g)
+    (tripleForm q ι a) = tripleForm q ι (g.1 a) :=
   ((exists_linear_coord_action q ι).choose_spec hq g).1 a
-theorem rho_renaming_of_supportedOn (hq : 2 ≤ q) {g : finitaryLinearGroup (ZMod q)} {n} (h : finitaryLinearGroup.Support2 g n) : Renaming (rho2 q ι g).1 (initialCoordSet q ι n) :=
+theorem rho_renaming_of_supportedOn (hq : 2 ≤ q) {g : finitaryLinearGroup (ZMod q)} {n} (h :
+    finitaryLinearGroup.Support2 g n) : Renaming (rho2 q ι g).1 (initialCoordSet q ι n) :=
   ((exists_linear_coord_action q ι).choose_spec hq g).2 n h
 theorem linear_form_single_one (l : ℕ) : tripleForm q ι (Finsupp.single l 1) = coord2 q (ι l) :=
   funext fun ω => CoordinateLinearActions.ev_single_eq ι ω l
@@ -202,7 +215,8 @@ theorem linear_form_smul (c : ZMod q) (a) : tripleForm q ι (c • a) = fun ω =
 theorem linear_form_dependsOn_initial {a : ℕ →₀ ZMod q} {n : ℕ} (h : a.support ⊆ Finset.range n) :
     DependsOn (tripleForm q ι a) (initialCoordSet q ι n : Set CoordSlot) :=
   fun _ _ agree => CoordinateLinearActions.ev_eq_of_truncate_eq ι fun _ hl => agree _ (Finset.mem_image_of_mem _ (h hl))
-theorem initial_coords_is_copySupport (hq : 2 ≤ q) (n : ℕ) : (SignedDigitExpansion.copySupport (initialCoordSet q ι n)).Is fun ω (l : Fin n) => coord2 q (ι l) ω := by
+theorem initial_coords_is_copySupport (hq : 2 ≤ q) (n : ℕ) : (SignedDigitExpansion.copySupport
+    (initialCoordSet q ι n)).Is fun ω (l : Fin n) => coord2 q (ι l) ω := by
   refine Setoid.ext fun ω ω' => ⟨fun h => funext fun ⟨m, hm⟩ => ?_, fun h => funext fun l => ?_⟩
   · obtain ⟨l, hl, rfl⟩ := Finset.mem_image.1 hm
     exact (CoordinateLinearActions.coord_eq_iff hq).1 (congrFun h ⟨l, Finset.mem_range.1 hl⟩)
@@ -213,7 +227,8 @@ theorem rho_renaming_of_finite_support (hq : 2 ≤ q) {g : finitaryLinearGroup (
       (s.biUnion fun l => (g.1 (Finsupp.single l 1)).support).image fun l => digitIndex q (ι l)) := by
   obtain ⟨n, hn⟩ := (finitaryLinearGroup.eventually_supportedOn g).exists
   rw [← Finset.image_union]
-  refine CoordinateLinearActions.renaming_of_ev_and_basis_support ι hq (fun ω a => congrFun (rho_apply_linear_form ι hq g a) ω) (fun ω m hm => ?_)
+  refine CoordinateLinearActions.renaming_of_ev_and_basis_support ι hq (fun ω a =>
+      congrFun (rho_apply_linear_form ι hq g a) ω) (fun ω m hm => ?_)
     (fun l hl => h l fun hs => hl (Finset.mem_union_left _ hs)) fun l hl => ?_
   · refine congrFun ((rho_renaming_of_supportedOn ι hq hn).inv2.1 ω) ⟨m, fun mem => ?_⟩
     obtain ⟨l, -, e⟩ := Finset.mem_image.1 mem
@@ -224,7 +239,8 @@ theorem rho_renaming_of_finite_support (hq : 2 ≤ q) {g : finitaryLinearGroup (
       exact Finsupp.support_single_subset.trans (Finset.singleton_subset_iff.2 hl)
 variable {p : ℕ} [Fact p.Prime] {n : ℕ}
 def reduceCoeffs (a : ℕ →₀ ZMod (p ^ (n + 1))) : ℕ →₀ ZMod p := a.mapRange (slotCompression p 0) (by simp [slotCompression])
-private theorem reduceCoeffs_eq_map_residueHom (a : ℕ →₀ ZMod (p ^ (n + 1))) : reduceCoeffs a = CoordinateLinearActions.mapFinsuppCoefficients (residueHom p n) a :=
+private theorem reduceCoeffs_eq_map_residueHom (a : ℕ →₀ ZMod (p ^ (n + 1))) : reduceCoeffs a =
+    CoordinateLinearActions.mapFinsuppCoefficients (residueHom p n) a :=
   Finsupp.ext fun l => digit_zero_eq_residueHom (a l)
 private theorem dvd_of_digit_zero_eq_zero {x : ZMod (p ^ (n + 1))} (h : slotCompression p 0 x = 0) : (p : ZMod (p ^ (n + 1))) ∣ x := by
   rw [slotCompression, pow_zero, Nat.div_one, ZMod.natCast_eq_zero_iff] at h
@@ -237,15 +253,20 @@ private def valuationData (p n : ℕ) [Fact p.Prime] : CoordinateLinearActions.N
   π := p
   nil := ⟨n + 1, by rw [← Nat.cast_pow, ZMod.natCast_self]⟩
   dvd x h := dvd_of_digit_zero_eq_zero ((digit_zero_eq_residueHom x).trans h)
-theorem exists_surjective_group_reduction : ∃ b : finitaryLinearGroup (ZMod (p ^ (n + 1))) →* finitaryLinearGroup (ZMod p), Function.Surjective b ∧
-    (∀ g a, (b g).1 (reduceCoeffs a) = reduceCoeffs (g.1 a)) ∧ ∀ h m, finitaryLinearGroup.Support2 h m → ∃ g, b g = h ∧ finitaryLinearGroup.Support2 g m := by
+theorem exists_surjective_group_reduction : ∃ b : finitaryLinearGroup (ZMod (p ^ (n + 1))) →* finitaryLinearGroup
+    (ZMod p), Function.Surjective b ∧
+    (∀ g a, (b g).1 (reduceCoeffs a) = reduceCoeffs (g.1 a)) ∧ ∀ h m, finitaryLinearGroup.Support2 h m →
+        ∃ g, b g = h ∧ finitaryLinearGroup.Support2 g m := by
   let b : finitaryLinearGroup (ZMod (p ^ (n + 1))) →* finitaryLinearGroup (ZMod p) :=
     { toFun g := ⟨CoordinateLinearActions.reduceEquiv (residueHom p n) g.1, g.2.mono fun l hl => by
-        rw [CoordinateLinearActions.reduceEquiv_apply, CoordinateLinearActions.reduceEnd_basis, LinearEquiv.coe_coe, hl, CoordinateLinearActions.frobeniusLift_single, map_one]⟩
+        rw [CoordinateLinearActions.reduceEquiv_apply, CoordinateLinearActions.reduceEnd_basis, LinearEquiv.coe_coe,
+            hl, CoordinateLinearActions.frobeniusLift_single, map_one]⟩
       map_one' := Subtype.ext (LinearEquiv.toLinearMap_injective (CoordinateLinearActions.reduceEnd_one _))
-      map_mul' g h := Subtype.ext (LinearEquiv.toLinearMap_injective (CoordinateLinearActions.reduceEnd_mul _ g.1.toLinearMap h.1.toLinearMap)) }
+      map_mul' g h := Subtype.ext (LinearEquiv.toLinearMap_injective (CoordinateLinearActions.reduceEnd_mul _
+          g.1.toLinearMap h.1.toLinearMap)) }
   have lift : ∀ h, ∃ g, b g = h ∧ ∀ m, finitaryLinearGroup.Support2 h m → finitaryLinearGroup.Support2 g m := fun h => by
-    obtain ⟨g, hg, col⟩ := (valuationData p n).exists_differential_equiv_rat h.1 _ fun l => (valuationData p n).frobeniusLift_lift (h.1 (Finsupp.single l 1))
+    obtain ⟨g, hg, col⟩ := (valuationData p n).exists_differential_equiv_rat h.1 _ fun l =>
+        (valuationData p n).frobeniusLift_lift (h.1 (Finsupp.single l 1))
     have fixed : ∀ l, h.1 (Finsupp.single l 1) = Finsupp.single l 1 → g (Finsupp.single l 1) = Finsupp.single l 1 :=
       fun l hl => by rw [col, hl, CoordinateLinearActions.NilpotentSectionData.lift_basis]
     refine ⟨⟨g, h.2.mono fixed⟩, Subtype.ext hg, fun m hm => ⟨fun l hl => fixed l (hm.1 l hl), fun l hl => ?_⟩⟩
@@ -257,7 +278,8 @@ theorem exists_surjective_group_reduction : ∃ b : finitaryLinearGroup (ZMod (p
 private theorem exists_basis_map_of_independent_mod_p {σ : Type} [Finite σ] (a : σ → ℕ →₀ ZMod (p ^ (n + 1)))
     (h : LinearIndependent (ZMod p) fun i => reduceCoeffs (a i)) (i : σ ↪ ℕ) :
     ∃ g : finitaryLinearGroup (ZMod (p ^ (n + 1))), ∀ l, g.1 (Finsupp.single (i l) 1) = a l := by
-  obtain ⟨g₀, eventually_low_gap_top, controlled_approx_of_same_point⟩ := CoordinateLinearActions.exists_finitary_equiv_of_independent _ h i
+  obtain ⟨g₀, eventually_low_gap_top, controlled_approx_of_same_point⟩ :=
+      CoordinateLinearActions.exists_finitary_equiv_of_independent _ h i
   let v : ℕ → ℕ →₀ ZMod (p ^ (n + 1)) := Function.extend i a fun l => (valuationData p n).lift (g₀ (Finsupp.single l 1))
   have off : ∀ l, (¬∃ k, i k = l) → v l = (valuationData p n).lift (g₀ (Finsupp.single l 1)) :=
     fun l hl => Function.extend_apply' _ _ l hl
@@ -288,7 +310,8 @@ theorem nondegenerate_of_independent_mod_p {σ : Type} [Fintype σ] [DecidableEq
   exact nondegenerate_of_basis_images ι ((Fact.out : p.Prime).two_le.trans (Nat.le_self_pow n.succ_ne_zero p)) hg
 theorem nondegenerate_of_linearIndependent {σ : Type} [Fintype σ] [DecidableEq σ] (a : σ → ℕ →₀ ZMod p)
     (h : LinearIndependent (ZMod p) a) : Uniform2 fun ω α => tripleForm p ι (a α) ω := by
-  obtain ⟨g, eventually_low_gap_top, hg⟩ := CoordinateLinearActions.exists_finitary_equiv_of_independent a h ((Fintype.equivFin σ).toEmbedding.trans Fin.valEmbedding)
+  obtain ⟨g, eventually_low_gap_top, hg⟩ := CoordinateLinearActions.exists_finitary_equiv_of_independent a h
+      ((Fintype.equivFin σ).toEmbedding.trans Fin.valEmbedding)
   exact nondegenerate_of_basis_images ι (Fact.out : p.Prime).two_le (g := ⟨g, eventually_low_gap_top⟩) hg
 private theorem row_add_nat_mul_of_step {σ R : Type} [DecidableEq σ] [CommRing R] {P : Matrix σ σ R → Prop} {l l' : σ}
     (ne : l ≠ l') {c : R} (step : ∀ g, P g → P (g.updateRow l (g l + c • g l'))) (k : ℕ) (g : Matrix σ σ R)
@@ -305,8 +328,10 @@ theorem matrix_induction_of_block_zero_mod_p {σ : Type} [Fintype σ] [Decidable
     (ha : ∀ g (l l' : σ), l ≠ l' → (l' ∈ s ∨ l ∉ s ∧ l' ∉ s) → P g → P (g.updateRow l (g l + g l')))
     (hp : ∀ g (l l' : σ), l ≠ l' → P g → P (g.updateRow l (g l + (p : ZMod (p ^ (n + 1))) • g l')))
     (g : Matrix σ σ (ZMod (p ^ (n + 1)))) (hg : IsUnit g) (hs : ∀ l ∈ s, ∀ l' ∉ s, slotCompression p 0 (g l l') = 0) : P g := by
-  have hNonunitIff : ∀ x : ZMod (p ^ (n + 1)), ¬IsUnit x ↔ slotCompression p 0 x = 0 := fun x => by rw [isUnit_iff_digit_zero_ne_zero, not_not]
-  have : IsLocalHom (residueHom p n) := ⟨fun x hx => (isUnit_iff_digit_zero_ne_zero x).2 ((digit_zero_eq_residueHom x).trans_ne hx.ne_zero)⟩
+  have hNonunitIff : ∀ x : ZMod (p ^ (n + 1)), ¬IsUnit x ↔ slotCompression p 0 x = 0 :=
+      fun x => by rw [isUnit_iff_digit_zero_ne_zero, not_not]
+  have : IsLocalHom (residueHom p n) := ⟨fun x hx => (isUnit_iff_digit_zero_ne_zero x).2
+      ((digit_zero_eq_residueHom x).trans_ne hx.ne_zero)⟩
   have := (residueHom p n).domain_isLocalRing
   refine CoordinateLinearActions.HasLabelSymmetry.induction (s := s) ⟨hu, fun g l l' c hc h => ?_⟩ h1 hg
     fun l hl l' hl' => (hNonunitIff _).2 (hs l hl l' hl')
@@ -324,7 +349,8 @@ def projectiveCompanion {p : ℕ} {R Ω : Type} (E₁ E₂ : Ω → R) : OnePoin
   | OnePoint.infty => E₁
   | (_ : ZMod p) => E₂
 theorem nondegenerate_shear {p q : ℕ} [NeZero q] {E₁ E₂ : SampleDomain → ZMod q} (h : Uniform2 (pair2 E₁ E₂)) (s : OnePoint (ZMod p)) :
-    Uniform2 (pair2 (projectiveForm E₁ E₂ s) (projectiveCompanion E₁ E₂ s)) ∧ determinedBy (pair2 (projectiveForm E₁ E₂ s) (projectiveCompanion E₁ E₂ s)) (pair2 E₁ E₂) ∧
+    Uniform2 (pair2 (projectiveForm E₁ E₂ s) (projectiveCompanion E₁ E₂ s)) ∧
+        determinedBy (pair2 (projectiveForm E₁ E₂ s) (projectiveCompanion E₁ E₂ s)) (pair2 E₁ E₂) ∧
       determinedBy (pair2 E₁ E₂) (pair2 (projectiveForm E₁ E₂ s) (projectiveCompanion E₁ E₂ s)) := by
   obtain ⟨e, he⟩ : ∃ e : ZMod q × ZMod q ≃ ZMod q × ZMod q,
       pair2 (projectiveForm E₁ E₂ s) (projectiveCompanion E₁ E₂ s) = e ∘ pair2 E₁ E₂ := by

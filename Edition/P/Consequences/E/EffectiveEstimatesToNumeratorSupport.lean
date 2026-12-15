@@ -66,12 +66,12 @@ open Vojta ArithmeticCore.V.Vojta in
 theorem effective_estimates_to_support_bound : EffectiveEstimatesToSupportBound := by
   classical
   intro G G' hIndexJ hGrowthAux3 hlift hgen htan hScale4 hRoot5 hFrames g k _ _ θ r ι _ ρ deg hρ ω hData4 qs e hq
-    he hOneLeE4 hs F _ _ _ z hz hAtomCount2
+    he hOneLeE4 hs F _ _ _ z hz hEvalNe50
   have hG : Good G := hIndexJ.1
   have hL : Size2.BoxEstimates G := hGrowthAux3 G fun _ => le_rfl
   have hZNeZero : z ≠ 0 := by
     rintro rfl
-    apply hAtomCount2
+    apply hEvalNe50
     have h := hs.aeval_const_mul (0 : F) (0 : Fin (r + 1) → F)
     simp only [zero_mul, zero_pow he.ne'] at h
     exact h
@@ -82,9 +82,9 @@ theorem effective_estimates_to_support_bound : EffectiveEstimatesToSupportBound 
     hData4.adjoin_theta_eq_top hData4.exists_bounded_int_relation2 hData4.r_succ_le_size ρ deg hρ hData4.exists_bounded_specialisation_eq_rho qs hq hOneLeE4
     z hz o ho B hB
   obtain ⟨N, mappedFamily, S, R, hNBound, hN, hR, hCardS, hFamilyBound12, hOneLeF, hAux5⟩ :=
-    local_homogeneous_eval_log_bound hG hL hρ ω hData4 hs hAtomCount2 hB le_rfl uniformThetaSelfBound (hRoot5 G fun _ => le_rfl)
+    local_homogeneous_eval_log_bound hG hL hρ ω hData4 hs hEvalNe50 hB le_rfl uniformThetaSelfBound (hRoot5 G fun _ => le_rfl)
   obtain ⟨secondFamily2, hNormSq, hBoundD, hframes⟩ :=
-    exists_effective_local_frame hG hL hρ ω hData4 hq hs hAtomCount2 hB le_rfl uniformThetaSelfBound
+    exists_effective_local_frame hG hL hρ ω hData4 hq hs hEvalNe50 hB le_rfl uniformThetaSelfBound
   have hFew : Field.IsAdmissible8 (G^[12] uniformThetaSelfBound.m) (fun t : uniformThetaSelfBound.T => uniformThetaSelfBound.w t) (mappedFamily ∪ secondFamily2) := by
     have hIterStep : G^[11] uniformThetaSelfBound.m ≤ G^[12] uniformThetaSelfBound.m := hG.iterate_growth_le_tower (by norm_num) le_rfl
     refine ⟨(Finset.card_union_le _ _).trans (hG.val_add_le hOneLeF.1 hNormSq.1), fun x hx => ?_⟩
@@ -111,13 +111,13 @@ theorem effective_estimates_to_support_bound : EffectiveEstimatesToSupportBound 
     exact (v.pos hI0).trans_le (le_ciSup (f := fun f : uniformThetaSelfBound.Z.chartMinors (cotangentRows uniformThetaSelfBound.Z ω)
       (aeval uniformThetaSelfBound.Z.ξ (specialise2 θ qs)) e (bv v) => v (φ.val f))
         (Set.finite_range _).bddAbove ⟨_, hmem⟩)
-  have hsum := finite_place_sum_le_support_height hG ω hData4 hq hs hAtomCount2 hB le_rfl uniformThetaSelfBound hFrames φ hφ hD bv hpos placeIndex3 hI
+  have hsum := finite_place_sum_le_support_height hG ω hData4 hq hs hEvalNe50 hB le_rfl uniformThetaSelfBound hFrames φ hφ hD bv hpos placeIndex3 hI
   have hxz : (fun l => z l / z o) = (z o)⁻¹ • z := funext fun l => by simp [div_eq_inv_mul]
   have hx0 : (fun l => z l / z o) ≠ 0 := by rw [hxz]; exact smul_ne_zero (inv_ne_zero ho) hZNeZero
   have ht : aeval (fun l => z l / z o) (specialise2 θ qs) ≠ 0 := by
     have h := hs.aeval_const_mul (z o)⁻¹ z
     rw [show (fun l => z l / z o) = fun i => (z o)⁻¹ * z i from hxz, h]
-    exact mul_ne_zero (pow_ne_zero _ (inv_ne_zero ho)) hAtomCount2
+    exact mul_ne_zero (pow_ne_zero _ (inv_ne_zero ho)) hEvalNe50
   let y : Option S → F := fun c => c.elim 1 fun c => algebraMap k F c.1
   have hy1 : ∀ v : AbsoluteValue F ℝ, 1 ≤ ⨆ i, v (y i) := fun v =>
     le_ciSup_of_le (Set.finite_range _).bddAbove none (by simp [y])

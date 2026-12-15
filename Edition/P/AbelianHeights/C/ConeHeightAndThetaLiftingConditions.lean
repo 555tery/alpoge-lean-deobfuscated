@@ -44,11 +44,11 @@ def BoundedDegreeThetaConeLift : Prop :=
     ∀ (L : Type) [Field L] [NumberField L] (i : L →+* ℂ) (y : ThetaCharacteristic g M → L),
       isScaledEmbedding i (thetaConstant M τ) y →
       ∃ (L' : Type) (_ : Field L') (_ : NumberField L') (_ : Algebra L L') (i' : L' →+* ℂ)
-        (thetaEquiv : 𝒞.θ ≃ ThetaCharacteristic g M) (hPhiEq : 𝒞.Φ ≃ Frame g M) (y' : 𝒞.η → L') (κ : ℂ),
+        (thetaEquiv : 𝒞.θ ≃ ThetaCharacteristic g M) (frameEquiv : 𝒞.Φ ≃ Frame g M) (y' : 𝒞.η → L') (κ : ℂ),
         i'.comp (algebraMap L L') = i ∧ finrank L L' ≤ D ∧ κ ≠ 0 ∧ y ≠ 0 ∧
         (∀ G ∈ 𝒞.I, aeval (𝒞.combineConeCoordinates (y ∘ thetaEquiv) y') G = 0) ∧
         (∃ α, aeval (𝒞.combineConeCoordinates (y ∘ thetaEquiv) y') (𝒞.Δ α) ≠ 0) ∧
-        ∀ f, i' (aeval (𝒞.combineConeCoordinates (y ∘ thetaEquiv) y') (𝒞.W f)) = κ * thetaFrameDeterminant M τ (hPhiEq f)
+        ∀ f, i' (aeval (𝒞.combineConeCoordinates (y ∘ thetaEquiv) y') (𝒞.W f)) = κ * thetaFrameDeterminant M τ (frameEquiv f)
 
 def RelativeLogHeightProjectiveInvariance : Prop :=
   ∀ (L L₁ L₂ ι ι' : Type) [Field L] [NumberField L] [Field L₁] [NumberField L₁] [Algebra L L₁]

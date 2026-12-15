@@ -102,7 +102,8 @@ private theorem projective_variable_degree_neg_one (o : Option (Fin s)) (m : ℕ
 omit [Fact p.Prime] in
 private theorem homogenizing_variable_degree_zero (m : ℕ) :
     WittAuxiliary.HasWittDegreeBound (projectiveCoeffFiltration p K s n) 0 m (wittVariables p _ (TruncWittPoly K n (Fin s)) none) :=
-  witt_variables_degree_bound_of_X_mem _ none m fun v hWitness => X_mem_coeff_filtration v (by simp [Finsupp.weight_single, affineCoordWeight, hWitness])
+  witt_variables_degree_bound_of_X_mem _ none m fun v hWitness => X_mem_coeff_filtration v (by simp [Finsupp.weight_single,
+      affineCoordWeight, hWitness])
 
 omit [Fact p.Prime] in
 private theorem affine_variable_degree_one (l : Fin s) (m : ℕ) :
@@ -135,7 +136,8 @@ theorem projective_eval_preserves_weight_bound (hn : 0 < n) {A : TruncWittPoly K
     (hA : A ∈ weightAtMost p _ K 1 c) : ev K _ (wittVariablesWithOne p K s n) A ∈ weightAtMost p _ K 1 c := by
   refine mem_weight_at_most_of_mem_filtration2 hn ?_ le_rfl
   unfold ev
-  refine WittAuxiliary.Filtration2.aeval_mem_of_weight_le _ (WittAuxiliary.weightFiltration_monotone _) (fun a => ?_) (wittCoordWeight3 p) _ _ A (fun v _ => ?_)
+  refine WittAuxiliary.Filtration2.aeval_mem_of_weight_le _ (WittAuxiliary.weightFiltration_monotone _) (fun a =>
+      ?_) (wittCoordWeight3 p) _ _ A (fun v _ => ?_)
     fun a ha => perturbation_weight_le_of_index_le hn (mem_weightAtMost_iff.1 hA a ha)
   · rw [MvPolynomial.algebraMap_eq]
     exact WittAuxiliary.C_mem_weightFiltration _ _
@@ -145,7 +147,8 @@ theorem projective_eval_preserves_weight_bound (hn : 0 < n) {A : TruncWittPoly K
       change (1 : WittVector p (TruncWittPoly K n (Fin s))).coeff j ∈ _
       rcases Nat.eq_zero_or_pos j with rfl | hj0
       · rw [WittVector.one_coeff_zero]
-        exact WittAuxiliary.weightFiltration_monotone _ (by simp [wittCoordWeight3]) (WittAuxiliary.weightFiltration2 K (wittCoordWeight3 p)).one
+        exact WittAuxiliary.weightFiltration_monotone _ (by simp [wittCoordWeight3]) (WittAuxiliary.weightFiltration2 K
+            (wittCoordWeight3 p)).one
       · rw [WittVector.one_coeff_eq_of_pos _ _ _ hj0]
         exact zero_mem _
     | some l =>
@@ -241,7 +244,8 @@ theorem projective_derivative_expansion {k : ℕ} {Q : TruncWittPoly K n (Fin s)
   obtain ⟨M, hI⟩ : ∃ M : ℕ, Finsupp.weight (wittCoordWeight3 p) I < M + 1 :=
     ⟨(Finsupp.weight (wittCoordWeight3 p) I).toNat, by omega⟩
   obtain ⟨e, he⟩ : ∃ e : CoordinateFamily p (Option (Fin s)) (ProjectiveWittPolynomial K s n), e = wittVariables p _ _ := ⟨_, rfl⟩
-  obtain ⟨z, hz⟩ : ∃ z : CoordinateFamily p (Fin s) (ProjectiveWittPolynomial K s n), z = CoordinateFamily.map C (wittVariables p _ K) := ⟨_, rfl⟩
+  obtain ⟨z, hz⟩ : ∃ z : CoordinateFamily p (Fin s) (ProjectiveWittPolynomial K s n), z =
+      CoordinateFamily.map C (wittVariables p _ K) := ⟨_, rfl⟩
   obtain ⟨u, hu⟩ : ∃ u : WittVector p (ProjectiveWittPolynomial K s n),
       u = ∑ i ∈ Finset.range (M + 1), (-e none) ^ i := ⟨_, rfl⟩
   obtain ⟨x, hx⟩ : ∃ x : WittVector p (ProjectiveWittPolynomial K s n), x = 1 + e none := ⟨_, rfl⟩
@@ -250,12 +254,16 @@ theorem projective_derivative_expansion {k : ℕ} {Q : TruncWittPoly K n (Fin s)
   obtain ⟨pt, hPtSpec⟩ : ∃ pt : CoordinateFamily p (Option (Fin s)) (ProjectiveWittPolynomial K s n),
       pt = fun o => o.elim 1 y * x := ⟨_, rfl⟩
   have m1 : Monotone (negativePerturbationFiltration p K s n).F := WittAuxiliary.weightFiltration_monotone _
-  have he1 (o) : WittAuxiliary.HasWittDegreeBound (negativePerturbationFiltration p K s n) (-1) (n - 1) (e o) := he ▸ projective_variable_degree_neg_one o _
-  have hZWittDegreeBound (j) : WittAuxiliary.HasWittDegreeBound (negativePerturbationFiltration p K s n) 0 (n - 1) (z j) := hz ▸ witt_degree_bound_map_const_zero _ _
-  have hENoneWittDegreeBound : WittAuxiliary.HasWittDegreeBound (projectiveCoeffFiltration p K s n) 0 (n - 1) (e none) := he ▸ homogenizing_variable_degree_zero _
+  have he1 (o) : WittAuxiliary.HasWittDegreeBound (negativePerturbationFiltration p K s n) (-1) (n - 1) (e o) :=
+      he ▸ projective_variable_degree_neg_one o _
+  have hZWittDegreeBound (j) : WittAuxiliary.HasWittDegreeBound (negativePerturbationFiltration p K s n) 0 (n -
+      1) (z j) := hz ▸ witt_degree_bound_map_const_zero _ _
+  have hENoneWittDegreeBound : WittAuxiliary.HasWittDegreeBound (projectiveCoeffFiltration p K s n) 0 (n - 1) (e none) :=
+      he ▸ homogenizing_variable_degree_zero _
   have hESomeWittDegreeBound (j) : WittAuxiliary.HasWittDegreeBound (projectiveCoeffFiltration p K s n) 1 (n - 1) (e (some j)) :=
     he ▸ affine_variable_degree_one j _
-  have hzJ (j) : WittAuxiliary.HasWittDegreeBound (projectiveCoeffFiltration p K s n) 1 (n - 1) (z j) := hz ▸ mapped_affine_variable_degree_one j _
+  have hzJ (j) : WittAuxiliary.HasWittDegreeBound (projectiveCoeffFiltration p K s n) 1 (n - 1) (z j) :=
+      hz ▸ mapped_affine_variable_degree_one j _
   have hu1 : WittAuxiliary.HasWittDegreeBound (negativePerturbationFiltration p K s n) (-1) (n - 1) (u - 1) := by
     rw [hu, Finset.sum_range_succ', pow_zero, add_sub_cancel_right]
     refine WittAuxiliary.HasWittDegreeBound.sum2 fun i _ => WittAuxiliary.HasWittDegreeBound.mono m1 ((he1 none).neg2.pow (i + 1)) ?_
@@ -272,7 +280,8 @@ theorem projective_derivative_expansion {k : ℕ} {Q : TruncWittPoly K n (Fin s)
   have hxJ : WittAuxiliary.HasWittDegreeBound (projectiveCoeffFiltration p K s n) 0 (n - 1) x := by
     rw [hx]
     exact (WittAuxiliary.HasWittDegreeBound.one2 (Φ := projectiveCoeffFiltration p K s n) (m := n - 1)).add hENoneWittDegreeBound
-  have hDiffNegWittDegreeBound (j) : WittAuxiliary.HasWittDegreeBound (negativePerturbationFiltration p K s n) (-1) (n - 1) ((y - z) j) := by
+  have hDiffNegWittDegreeBound (j) : WittAuxiliary.HasWittDegreeBound (negativePerturbationFiltration p K s n)
+      (-1) (n - 1) ((y - z) j) := by
     have h : (y - z) j = z j * (u - 1) + e (some j) * u := by
       simp only [Pi.sub_apply, hy]
       ring
@@ -290,7 +299,8 @@ theorem projective_derivative_expansion {k : ℕ} {Q : TruncWittPoly K n (Fin s)
     exact geom_sum_mul_neg (-e none) (M + 1)
   obtain ⟨d, hd⟩ : ∃ d : CoordinateFamily p (Option (Fin s)) (ProjectiveWittPolynomial K s n),
       d = CoordinateFamily.map C (wittVariablesWithOne p K s n) + e - pt := ⟨_, rfl⟩
-  have hDWittDegreeBound (o) : WittAuxiliary.HasWittDegreeBound (negativePerturbationFiltration p K s n) (-((M + 1 : ℕ) : ℤ)) (n - 1) (d o) := by
+  have hDWittDegreeBound (o) : WittAuxiliary.HasWittDegreeBound (negativePerturbationFiltration p K s n) (-((M + 1 :
+      ℕ) : ℤ)) (n - 1) (d o) := by
     cases o with
     | none =>
       have h0 : d none = 0 := by
@@ -399,7 +409,8 @@ theorem exists_bounded_affine_derivative_sum (jump_iterate_property : wittToolki
     obtain ⟨hJI, hcF⟩ := hc J hCoeffZero14
     have hA' : A ∈ weightAtMost p _ K 1 (κ : ℝ) :=
       mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 hA a ha).trans (by exact_mod_cast hDeltaLeKappa)
-    have h2 := mul_mem_weightAtMost (mem_weight_at_most_of_mem_filtration2 hn hcF (hJI.trans hw)) (projective_eval_preserves_weight_bound hn hA')
+    have h2 := mul_mem_weightAtMost (mem_weight_at_most_of_mem_filtration2 hn hcF (hJI.trans hw))
+        (projective_eval_preserves_weight_bound hn hA')
     refine Submodule.subset_span ⟨J, (index_weight_le_of_perturbation_le hn (hJI.trans hw)).trans
       (by exact_mod_cast hc0), c J * ev K _ (wittVariablesWithOne p K s n) A,
       mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 h2 a ha).trans ?_, by ring⟩

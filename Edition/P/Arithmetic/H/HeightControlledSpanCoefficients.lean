@@ -46,7 +46,7 @@ private theorem coeffs_eq_of_linearIndependent {F V : Type} [Field F] [AddCommGr
 
 private theorem exists_bounded_coords_of_homogeneous_eval {α : Type} [Finite α] {m : ℕ} (e : ∀ o, α → K o) (M : Ω → ℕ)
     (b : ∀ o, Fin (M o) → K o) (T : ∀ o, (Fin m → α) → Fin (M o) → F o) (hT : ∀ o τ j, ht (T o τ j) ≤ H o)
-    (hETBound : ∀ o τ, ∏ i, e o (τ i) = ∑ j, T o τ j • b o j) (P : MvPolynomial α (heightControlledRing F H))
+    (hExpand27 : ∀ o τ, ∏ i, e o (τ i) = ∑ j, T o τ j • b o j) (P : MvPolynomial α (heightControlledRing F H))
     (hP : P.IsHomogeneous m) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ o, ∃ y : Fin (M o) → F o, (∀ j, ht (y j) ≤ C * max 1 (H o)) ∧
       aeval (e o) (P.map (heightControlledRing.value2 o)) = ∑ j, y j • b o j := by
@@ -70,7 +70,7 @@ private theorem exists_bounded_coords_of_homogeneous_eval {α : Type} [Finite α
       Finset.sum_smul]
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun μ _ => ?_
-    rw [← hτ μ, hETBound, ← Algebra.smul_def, Finset.smul_sum]
+    rw [← hτ μ, hExpand27, ← Algebra.smul_def, Finset.smul_sum]
     simp only [smul_smul]
 
 theorem heightControlledRing.exists_bounded_height_combination {α ι : Type} [Finite α] [Fintype ι] {m : ℕ} (e : ∀ o, α → K o)

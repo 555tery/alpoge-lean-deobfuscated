@@ -134,9 +134,9 @@ theorem scaled_relation_bound_of_estimates : ArithmeticDifferencePolyStatement :
     exact Ψ.H.zsmul_mem (hIndexBound16 u hstab) c
   set I : Set (S.E ≃ₐ[S.k] S.E) := {τ | τ ∈ F₁.fixingSubgroup ∧ isFrobeniusLift O 1 τ} with hI3
   have hBounds2 : ∀ τ ∈ I, ∀ z ∈ A, S.act2 τ z - z ∈ Ψ.H := by
-    rintro τ ⟨hTauMem13, hMemO13⟩
+    rintro τ ⟨hTauMem13, hInertia10⟩
     exact ArithmeticDifferencePolyStatement.galois_displacement_mem_subgroup S hRG hPairNondeg hMainApp hΛ hGood hp hvAux6
-        Ψ.exists_semiabelian_pow_eq hMemO13
+        Ψ.exists_semiabelian_pow_eq hInertia10
       (fun b => (Ψ.has_finite_field_model τ (hFixPsiV τ hTauMem13) b).2) (hp2 τ hTauMem13) (hActionMem3 τ (hFixingSubgroupLe hTauMem13) (hFixPsiV τ hTauMem13))
       (hDiffTorsion τ (hFixingSubgroupLe hTauMem13)) hsep
   have hLevelSet : {γ | O.valuation (p : S.E) ≤ γ ∧ γ ≤ 1 ∧ ∃ a, (∀ τ ∈ I,
@@ -147,7 +147,7 @@ theorem scaled_relation_bound_of_estimates : ArithmeticDifferencePolyStatement :
     ext γ
     constructor
     · rintro ⟨h1, h2, a, ha, h3⟩
-      exact ⟨h1, h2, a, fun τ hτ hMemO13 => ha τ ⟨hτ, hMemO13⟩, h3⟩
+      exact ⟨h1, h2, a, fun τ hτ hInertia10 => ha τ ⟨hτ, hInertia10⟩, h3⟩
     · rintro ⟨h1, h2, a, ha, h3⟩
       exact ⟨h1, h2, a, fun τ hτ => ha τ hτ.1 hτ.2, h3⟩
   have hFew : finiteValueGroupSegment O p I := by
@@ -158,7 +158,7 @@ theorem scaled_relation_bound_of_estimates : ArithmeticDifferencePolyStatement :
     ArithmeticDifferencePolyStatement.card_toFinset_le_of_encard_le hFew (by rw [hLevelSet]; exact hCount)
   have hMemWitt : ∀ l, e l ∈ O := fun l => hVTwoMemO _ (hVTwoSpec l).1
   let C : ReductionTorsionBoundReduction.GaussianRayAgreement S O :=
-    { o := optionIdx, e, renameToChartVariables := he, zeroEval := hMulNeZero, integral := hMemWitt, add :=
+    { o := optionIdx, e, inChart := he, zeroEval := hMulNeZero, integral := hMemWitt, add :=
         (hPairNondeg S O hGood).1 optionIdx e he hMulNeZero hMemWitt }
   let R : ReductionTorsionBoundReduction.PolynomialRetraction S O :=
     ⟨C, n, f, Ψ.H, ⊤, hn, hfe, fun l α => hVTwoMemO _ ((hVTwoSpec l).2 α), le_top, fun p' _ => hf p'⟩

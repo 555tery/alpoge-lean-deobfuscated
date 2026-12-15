@@ -13,12 +13,12 @@ namespace RamificationCostBound
 
 theorem place_lt_one_iff_order_pos3 {K : Type} [Field K] [NumberField K] (w : FinitePlace K) {x : K} (hx : x ≠ 0) :
     w x < 1 ↔ 0 < order w x := by
-  have hWitness : w.maximalIdeal.valuation K x ≠ 0 := by simpa using hx
+  have hValuationNeZero : w.maximalIdeal.valuation K x ≠ 0 := by simpa using hx
   have hw : w x = WithZeroMulInt.toNNReal (HeightOneSpectrum.absNorm_ne_zero w.maximalIdeal)
       (w.maximalIdeal.valuation K x) := by
     rw [← FinitePlace.norm_embedding_eq, FinitePlace.norm_embedding, HeightOneSpectrum.adicAbv_def]
   have hmono := WithZeroMulInt.toNNReal_strictMono (HeightOneSpectrum.one_lt_absNorm_nnreal w.maximalIdeal)
-  rw [hw, order, Left.neg_pos_iff, WithZero.log_lt_iff_lt_exp hWitness, WithZero.exp_zero, ← NNReal.coe_one,
+  rw [hw, order, Left.neg_pos_iff, WithZero.log_lt_iff_lt_exp hValuationNeZero, WithZero.exp_zero, ← NNReal.coe_one,
     NNReal.coe_lt_coe, ← map_one (WithZeroMulInt.toNNReal (HeightOneSpectrum.absNorm_ne_zero w.maximalIdeal)),
     hmono.lt_iff_lt]
 
@@ -43,19 +43,19 @@ theorem two_le_place_absNorm {F : Type} [Field F] [NumberField F] (P : FinitePla
 theorem finite_ramified_places (hR : RamificationDiscriminantBound) {k F : Type} [Field k] [NumberField k] [Field F] [NumberField F]
     [Algebra k F] {e : FinitePlace F → ℤ} (he : IsUniformizerOrderFamily k e) : {P | 2 ≤ e P}.Finite := by
   by_contra hT
-  have hlog : 0 < Real.log 2 := Real.log_pos one_lt_two
+  have hLogTwoPos : 0 < Real.log 2 := Real.log_pos one_lt_two
   obtain ⟨s, hs, hcard⟩ := Set.Infinite.exists_subset_card_eq hT
     (⌈(finrank ℚ F * logRootDiscriminant F) / Real.log 2⌉₊ + 1)
   have hsum := hR k F s e (fun P _ => he P)
-  have hPointwise : ∀ P ∈ s, Real.log 2 ≤ ((e P : ℝ) - 1) * Real.log (Ideal.absNorm P.maximalIdeal.asIdeal) := by
+  have hLogTwoLeTerm : ∀ P ∈ s, Real.log 2 ≤ ((e P : ℝ) - 1) * Real.log (Ideal.absNorm P.maximalIdeal.asIdeal) := by
     intro P hP
     have h2 : (2 : ℝ) ≤ e P := by exact_mod_cast (hs hP : 2 ≤ e P)
     have hN := Real.log_le_log two_pos (two_le_place_absNorm P)
     nlinarith
-  have hle := Finset.card_nsmul_le_sum s _ _ hPointwise
+  have hle := Finset.card_nsmul_le_sum s _ _ hLogTwoLeTerm
   rw [hcard, nsmul_eq_mul] at hle
   have hc := Nat.le_ceil ((finrank ℚ F * logRootDiscriminant F) / Real.log 2)
-  rw [div_le_iff₀ hlog] at hc
+  rw [div_le_iff₀ hLogTwoPos] at hc
   push_cast at hle
   nlinarith
 
@@ -72,21 +72,21 @@ theorem ramification_cost_bound_holds : RamificationCostBound := by
   intro P hP
   simp only [Function.mem_support, placeCostExponent] at hP
   simp only [Set.mem_union, Set.mem_ofPred_eq]
-  split_ifs at hP with hBasicBound hc
+  split_ifs at hP with hOneLeD16 hc
   · right
-    have hNonzero : (e P : ℝ) ≠ 1 := by
+    have hCastENeOne : (e P : ℝ) ≠ 1 := by
       intro h
       apply hP
       rw [h]
       ring
-    have hOneLe9 := one_le_height he P
-    have : e P ≠ 1 := fun h => hNonzero (by exact_mod_cast h)
+    have hENeOneCast := one_le_height he P
+    have : e P ≠ 1 := fun h => hCastENeOne (by exact_mod_cast h)
     omega
   · left
     by_cases hx : P x₀ = 1
     · exact Or.inr (fun h => hc ⟨hx, h⟩)
     · exact Or.inl (Or.inr hx)
   · left; left; left
-    exact hBasicBound
+    exact hOneLeD16
 
 end ArithmeticCore.UniformExplicitBoundsForm

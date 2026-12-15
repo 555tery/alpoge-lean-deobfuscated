@@ -35,7 +35,8 @@ theorem height_pow5 {d : ℤ} (hd : d ≠ 0) (E : ℕ) : ArithmeticCore.integerL
   rw [abs_pow, max_eq_right h1, max_eq_right h2, Real.log_pow]
 
 theorem exists_congruent_shift_height_window {m : ℤ} (hm : 1 ≤ m) {X : ℝ} (hX : 0 ≤ X) :
-    ∃ n : ℤ, 1 ≤ n ∧ X ≤ ArithmeticCore.integerLogHeight (1 + n * m) ∧ ArithmeticCore.integerLogHeight (1 + n * m) ≤ X + ArithmeticCore.integerLogHeight m + 2 ∧
+    ∃ n : ℤ, 1 ≤ n ∧ X ≤ ArithmeticCore.integerLogHeight (1 + n * m) ∧ ArithmeticCore.integerLogHeight (1 +
+        n * m) ≤ X + ArithmeticCore.integerLogHeight m + 2 ∧
       ArithmeticCore.integerLogHeight n ≤ X + 1 := by
   set y := Real.exp X with hy
   have hy1 : 1 ≤ y := by have := Real.add_one_le_exp X; linarith
@@ -75,13 +76,15 @@ theorem exists_congruent_shift_height_window {m : ℤ} (hm : 1 ≤ m) {X : ℝ} 
 
 end ArithmeticCore.UniformSelection.HasSmallRelation3
 
-theorem ArithmeticCore.UniformSelection.HasSmallRelation3.integral_coefficient_power_bound : ArithmeticCore.UniformSelection.HasSmallRelation3.PowerShiftStatement := by
+theorem ArithmeticCore.UniformSelection.HasSmallRelation3.integral_coefficient_power_bound :
+    ArithmeticCore.UniformSelection.HasSmallRelation3.PowerShiftStatement := by
   unfold ArithmeticCore.UniformSelection.HasSmallRelation3.PowerShiftStatement
   intro d E X hd hX
   have hM : d ^ E ≠ 0 := pow_ne_zero E hd
   have hm : (1 : ℤ) ≤ |d ^ E| := Int.one_le_abs hM
   obtain ⟨n, hn, h1, h2, h3⟩ := ArithmeticCore.UniformSelection.HasSmallRelation3.exists_congruent_shift_height_window hm hX
-  rw [ArithmeticCore.UniformSelection.HasSmallRelation3.height_abs, ArithmeticCore.UniformSelection.HasSmallRelation3.height_pow5 hd] at h2
+  rw [ArithmeticCore.UniformSelection.HasSmallRelation3.height_abs,
+      ArithmeticCore.UniformSelection.HasSmallRelation3.height_pow5 hd] at h2
   rcases lt_or_gt_of_ne hM with hneg | hpos
   · rw [abs_of_neg hneg] at h1 h2
     refine ⟨-n, ?_, ?_, ?_, ?_⟩

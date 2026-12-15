@@ -9,7 +9,7 @@ import P.ExplicitBounds.A.AlgebraicHomomorphismsOfGeometricPoints
 import P.ExplicitBounds.A.AlgebraicityOfAnalyticCones
 import P.ExplicitBounds.P.PlacesFromPadicEmbeddings
 
-namespace ArithBounds.importedTwoVarietyStatement
+namespace ArithBounds.Embedding6
 
 open Complex ComplexConjugate
 open MvPolynomial
@@ -52,21 +52,21 @@ theorem exists_residue_map_of_padic_embedding (ε : RationalAlgebraicClosure →
     have h : ‖ε (a * b)‖ < 1 := h
     rw [map_mul, norm_mul] at h
     by_contra k
-    obtain ⟨k1_2, k2⟩ := not_or.1 k
-    exact absurd h (not_lt.2 (one_le_mul_of_one_le_of_one_le (not_lt.1 k1_2) (not_lt.1 k2)))⟩
+    obtain ⟨hNotLtA, hNotLtB⟩ := not_or.1 k
+    exact absurd h (not_lt.2 (one_le_mul_of_one_le_of_one_le (not_lt.1 hNotLtA) (not_lt.1 hNotLtB)))⟩
   obtain ⟨F, _, _, ρ, hρ⟩ := exists_algClosed_field_kernel_eq_prime I
   replace hρ : ∀ x : R, ρ x = 0 ↔ ‖ε x‖ < 1 := hρ
   refine ⟨R, F, inferInstance, inferInstance, ?_, ρ, fun _ => Iff.rfl, hρ⟩
   rw [CharP.charP_iff_prime_eq_zero Fact.out, ← map_natCast ρ, hρ, SubringClass.coe_natCast,
-    map_natCast, ImportedEmbedding.norm_natCast_lt_one_iff_dvd]
+    map_natCast, torsionInput.norm_natCast_lt_one_iff_dvd]
 
 end
 
-end ArithBounds.importedTwoVarietyStatement
+end ArithBounds.Embedding6
 
 section
 open ArithBounds.IsDecidableDiophantine
-namespace ArithBounds.importedTwoVarietyStatement
+namespace ArithBounds.Embedding6
 
 open Complex Polynomial Matrix
 
@@ -95,10 +95,10 @@ theorem is_algebraic_ring_hom_apply {q : ℕ} [Fact q.Prime] {R : Subring Ration
 
 theorem exists_preimage_of_integral2 {q : ℕ} [Fact q.Prime] {F : Type} [Field F]
     [Algebra (ZMod q) F]
-    (e : AlgebraicIntegers2 →+* F) {y : F} (hYAux5 : IsIntegral (ZMod q) y) : ∃ x, e x = y := by
+    (e : AlgebraicIntegers2 →+* F) {y : F} (hIntegral88 : IsIntegral (ZMod q) y) : ∃ x, e x = y := by
   obtain ⟨p, h1, -, h2⟩ := lifts_and_natDegree_eq_and_monic
     ((mem_lifts (f := Int.castRingHom (ZMod q)) _).2
-      (map_surjective _ (ZMod.ringHom_surjective _) _)) (minpoly.monic hYAux5)
+      (map_surjective _ (ZMod.ringHom_surjective _) _)) (minpoly.monic hIntegral88)
   have sp : (p.map (Int.castRingHom AlgebraicIntegers2)).Splits := by
     refine Splits.of_splits_map_of_injective (i := algebraMap AlgebraicIntegers2 RationalAlgebraicClosure)
       Subtype.val_injective
@@ -132,6 +132,6 @@ theorem exists_residue_map_with_surjective_integers {q : ℕ} [Fact q.Prime] (ε
     fun x => Subtype.ext_iff.trans (hρ x), fun y =>
       exists_preimage_of_integral2 (q := q) _ (Algebra.IsIntegral.isIntegral y)⟩
 
-end ArithBounds.importedTwoVarietyStatement
+end ArithBounds.Embedding6
 
 end

@@ -64,6 +64,8 @@ theorem degree_compatibility_transfer_laws : DegreeTransferLaws :=
     isWindowWeight.ActiveKeysBounded.nat_smul_of_combined_laws
 
 theorem degree_compatibility_conclusions : DegreeTransferConsequences :=
-  assemble_degree_conclusions witt_coordinate_laws limit_estimate_laws degree_compatibility_transfer_laws isWindowWeight.ParameterSet.orbit_estimate_of_combined_laws isWindowWeight.ParameterSet.mass_estimate_of_combined_laws
+  assemble_degree_conclusions witt_coordinate_laws limit_estimate_laws degree_compatibility_transfer_laws
+      isWindowWeight.ParameterSet.orbit_estimate_of_combined_laws
+      isWindowWeight.ParameterSet.mass_estimate_of_combined_laws
 
 end ArithmeticCore.E.DegreeCompatible

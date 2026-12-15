@@ -14,20 +14,20 @@ set_option linter.unusedSimpArgs false
 
 noncomputable section
 open MvPolynomial
-namespace ProjectiveVarieties2.W.hWLe3
+namespace ProjectiveVarieties2.W.Reduction21
 variable {A L ι : Type} [CommRing A] [Field L] [Fintype ι] [DecidableEq ι]
 
 omit [Fintype ι] [DecidableEq ι] in
-theorem computable_nat_add (p q : MvPolynomial ι A) (α : ι →₀ ℕ) : (p + q).coeff α = p.coeff α + q.coeff α := by simp
+theorem coeff_add7 (p q : MvPolynomial ι A) (α : ι →₀ ℕ) : (p + q).coeff α = p.coeff α + q.coeff α := by simp
 
-theorem chain_of_normal (G : ι → A) (δ : A →+ A) (h : ∀ a b, δ (a * b) = a * δ b + b * δ a) (H : MvPolynomial ι A) :
+theorem derivation_eval_eq2 (G : ι → A) (δ : A →+ A) (h : ∀ a b, δ (a * b) = a * δ b + b * δ a) (H : MvPolynomial ι A) :
     ∃ H₁ : MvPolynomial ι A, (∀ α, H₁.coeff α = δ (H.coeff α)) ∧ δ (eval G H) = eval G H₁ + ∑ k, eval G (pderiv k H) * δ (G k) := by
   induction H using MvPolynomial.induction_on with
   | C a => exact ⟨C (δ a), fun α => by simp only [coeff_C, apply_ite δ, map_zero], by simp⟩
   | add p q hp hq =>
     obtain ⟨p₁, a, b⟩ := hp
     obtain ⟨q₁, a', b'⟩ := hq
-    refine ⟨p₁ + q₁, fun α => by simp only [computable_nat_add, map_add, a, a'], ?_⟩
+    refine ⟨p₁ + q₁, fun α => by simp only [coeff_add7, map_add, a, a'], ?_⟩
     simp only [map_add, b, b', add_mul, Finset.sum_add_distrib]
     ring
   | mul_X p k hp =>
@@ -55,17 +55,17 @@ theorem low [CharZero L] (G : ι → A) (φ : A →+* L) (h0 : ∀ k, φ (G k) =
       rw [show α = 0 from Finsupp.ext fun j => not_not.1 fun q => n ⟨j, q⟩, map_zero] at a
       omega
     obtain ⟨β, rfl⟩ : ∃ β, α = β + Finsupp.single j 1 := ⟨α - Finsupp.single j 1, (tsub_add_cancel_of_le (Finsupp.single_le_iff.2 (Nat.pos_of_ne_zero hj))).symm⟩
-    obtain ⟨H₁, c, d⟩ := chain_of_normal G (δ j) (h j) H
+    obtain ⟨H₁, c, d⟩ := derivation_eval_eq2 G (δ j) (h j) H
     have dg : ∀ β : ι →₀ ℕ, (β + Finsupp.single j 1).degree = β.degree + 1 := fun β => by rw [map_add, Finsupp.degree_single]
     rw [dg] at a
     have := ih (H₁ + C Δ * pderiv j H) (by
       simp only [e, map_zero, hδ, mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, if_true] at d
       rw [map_add, map_mul, eval_C, mul_comm, ← d]) (fun γ g => by
-      rw [computable_nat_add, c, coeff_C_mul, coeff_pderiv, l γ (by omega), l _ (by rw [dg]; omega), map_zero, zero_mul, mul_zero, add_zero]) β (by omega)
-    rw [computable_nat_add, c, coeff_C_mul, coeff_pderiv, l β (by omega), map_zero, zero_add, map_mul, map_mul, map_add φ, map_natCast, map_one φ] at this
+      rw [coeff_add7, c, coeff_C_mul, coeff_pderiv, l γ (by omega), l _ (by rw [dg]; omega), map_zero, zero_mul, mul_zero, add_zero]) β (by omega)
+    rw [coeff_add7, c, coeff_C_mul, coeff_pderiv, l β (by omega), map_zero, zero_add, map_mul, map_mul, map_add φ, map_natCast, map_one φ] at this
     exact (mul_eq_zero.1 ((mul_eq_zero.1 this).resolve_left hΔ)).resolve_right (Nat.cast_add_one_ne_zero _)
 
-theorem left_independent_input_proof {F κ : Type} [Field F] [Fintype κ] (v : κ → MvPolynomial ι F) (E : ℕ) (h : ∀ k, (v k).totalDegree ≤ E) (l : LinearIndependent F v) :
+theorem card_le_of_linearIndependent_bounded_degree {F κ : Type} [Field F] [Fintype κ] (v : κ → MvPolynomial ι F) (E : ℕ) (h : ∀ k, (v k).totalDegree ≤ E) (l : LinearIndependent F v) :
     Fintype.card κ ≤ (E + 1) ^ Fintype.card ι := by
   classical
   let w : (ι → Fin (E + 1)) → MvPolynomial ι F := fun β => monomial (Finsupp.equivFunOnFinite.symm fun j => β j) 1
@@ -78,7 +78,7 @@ theorem left_independent_input_proof {F κ : Type} [Field F] [Fintype κ] (v : �
   rw [this]
   exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨_, rfl⟩)
 
-theorem reduction_main {F : Type} [Field F] [CharZero F] [Algebra F L] (σ : ℕ) (c : Fintype.card ι ≤ σ) (G : ι → MvPolynomial ι F) (x : ι → L) (t : MvPolynomial ι F)
+theorem exists_bounded_minimal_polynomial {F : Type} [Field F] [CharZero F] [Algebra F L] (σ : ℕ) (c : Fintype.card ι ≤ σ) (G : ι → MvPolynomial ι F) (x : ι → L) (t : MvPolynomial ι F)
     (hG : ∀ j, (G j).totalDegree ≤ σ ∧ aeval x (G j) = 0) (hΔ : aeval x (Matrix.of fun i j => pderiv j (G i)).det ≠ 0) (ht : t.totalDegree ≤ 1) :
     ∃ χ : Polynomial F, χ ≠ 0 ∧ χ.natDegree ≤ (σ * σ + 1) ^ σ ∧ Polynomial.aeval (aeval x t) χ = 0 := by
   classical
@@ -86,7 +86,7 @@ theorem reduction_main {F : Type} [Field F] [CharZero F] [Algebra F L] (σ : ℕ
   have hM : (σ * σ + 1) ^ Fintype.card ι ≤ (σ * σ + 1) ^ σ := Nat.pow_le_pow_right (Nat.succ_pos _) c
   generalize (σ * σ + 1) ^ σ = M at hM ⊢
   obtain ⟨a, z, q, hq⟩ := Fintype.not_linearIndependent_iff.1 fun l : LinearIndependent F fun p : (ι → Fin (M + 1)) × Fin (M + 1) => t ^ (p.2 : ℕ) * ∏ i, G i ^ (p.1 i : ℕ) => by
-    have := left_independent_input_proof _ (M * 1 + σ * (M * σ)) (fun p => (totalDegree_mul _ _).trans (add_le_add ((totalDegree_pow _ _).trans (Nat.mul_le_mul p.2.is_le ht))
+    have := card_le_of_linearIndependent_bounded_degree _ (M * 1 + σ * (M * σ)) (fun p => (totalDegree_mul _ _).trans (add_le_add ((totalDegree_pow _ _).trans (Nat.mul_le_mul p.2.is_le ht))
       ((totalDegree_finsetProd _ _).trans ((Finset.sum_le_card_nsmul _ _ _ fun i _ => (totalDegree_pow _ _).trans (Nat.mul_le_mul (p.1 i).is_le (hG i).1)).trans
         (Nat.mul_le_mul_right _ c))))) l
     rw [Fintype.card_prod, Fintype.card_fun, Fintype.card_fin] at this
@@ -117,4 +117,4 @@ theorem reduction_main {F : Type} [Field F] [CharZero F] [Algebra F L] (σ : ℕ
       · rfl) (e α) rfl
   simp only [coeff_sum, coeff_monomial, inj, Finset.sum_ite_eq', Finset.mem_univ, if_true] at this
   exact (Polynomial.aeval_algHom_apply (aeval x : _ →ₐ[F] L) t (χ α)).trans this
-end ProjectiveVarieties2.W.hWLe3
+end ProjectiveVarieties2.W.Reduction21

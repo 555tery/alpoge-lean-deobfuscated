@@ -48,23 +48,28 @@ public import P.Consequences.F.FrickeEstimateFromIntertwinedActions
 
 namespace ArithmeticResults
 
-theorem j_invariant_core_facts : jSurjectiveOrbits ∧ jRamificationOrder ∧ jLogGrowth ∧ latticeJEqJ ∧ jIntegralExpansion ∧ stabilizerCard :=
+theorem j_invariant_core_facts : jSurjectiveOrbits ∧ jRamificationOrder ∧ jLogGrowth ∧ latticeJEqJ ∧
+    jIntegralExpansion ∧ stabilizerCard :=
   j_invariant_full_properties
 
 theorem modular_function_polynomial_in_j : orbitPolynomialIntegral :=
   orbit_polynomial_integral exists_polynomial_in_j
 
-theorem modular_polynomial_facts : weierstrassPTransform ∧ frickeInvariance ∧ frickeIntegralExpansion ∧ frickeGaloisAction ∧ frickeRelations ∧
+theorem modular_polynomial_facts : weierstrassPTransform ∧ frickeInvariance ∧ frickeIntegralExpansion ∧
+    frickeGaloisAction ∧ frickeRelations ∧
     wpDifferenceUnits ∧ frickeFirstCoeffDifference :=
   fricke_and_wp_properties_of_orbits modular_function_polynomial_in_j j_invariant_core_facts.1 j_invariant_core_facts.2.2.2.1
 
 theorem exists_auxiliary_data_large_prime : AuxiliaryFunctionExists :=
-  twisted_form_construction matrix_fourier_identities modular_polynomial_facts.2.1 modular_polynomial_facts.2.2.1 modular_polynomial_facts.2.2.2.1
-    modular_polynomial_facts.2.2.2.2.2.1 j_invariant_core_facts.2.2.2.1 modular_polynomial_facts.2.2.2.2.1 j_invariant_core_facts.1 j_invariant_core_facts.2.1
+  twisted_form_construction matrix_fourier_identities modular_polynomial_facts.2.1 modular_polynomial_facts.2.2.1
+      modular_polynomial_facts.2.2.2.1
+    modular_polynomial_facts.2.2.2.2.2.1 j_invariant_core_facts.2.2.2.1 modular_polynomial_facts.2.2.2.2.1
+        j_invariant_core_facts.1 j_invariant_core_facts.2.1
     exists_rational_weighted_truncation
 
 theorem auxiliary_data_yields_certificate : PeriodCopiesToGoodApprox :=
-  global_bound_of_hecke_orbit_data matrix_fourier_identities j_invariant_core_facts.1 j_invariant_core_facts.2.1 j_invariant_core_facts.2.2.2.2.2
+  global_bound_of_hecke_orbit_data matrix_fourier_identities j_invariant_core_facts.1 j_invariant_core_facts.2.1
+      j_invariant_core_facts.2.2.2.2.2
     weighted_norm_product_bound bounded_lift_count_lower_bound hecke_orbit_height_sum_bound
     weighted_sigma_log_sum_le j_invariant_core_facts.2.2.1
 
@@ -95,14 +100,17 @@ theorem single_curve_height_bound : ExceptionalJPrimeSumBound :=
   local_estimate_of_fricke_and_torsion modular_relation_over_number_field local_to_global_height_estimate gl_two_subgroup_alternatives
     geometric_torsion_product_identity modular_polynomial_facts.2.1 modular_polynomial_facts.2.2.1 modular_polynomial_facts.2.2.2.1
     modular_polynomial_facts.2.2.2.2.1 modular_polynomial_facts.2.2.2.2.2.1 modular_function_polynomial_in_j matrix_agreement_rigidity
-    j_invariant_core_facts.1 j_invariant_core_facts.2.1 j_invariant_core_facts.2.2.2.1 modular_polynomial_facts.2.2.2.2.2.2 puiseux_root_bound
+    j_invariant_core_facts.1 j_invariant_core_facts.2.1 j_invariant_core_facts.2.2.2.1
+        modular_polynomial_facts.2.2.2.2.2.2 puiseux_root_bound
     exists_polynomial_in_j exists_esymm_polynomial_in_j2 exists_bivariate_polynomial_in_j
     exists_matrix_with_small_multiples traceless_part_small_multiples exists_certificate_large_prime
 
 theorem two_curve_height_bound : PairedJPrimeSumBound :=
   fricke_estimate_of_intertwined_actions modular_relation_over_number_field local_to_global_height_estimate modular_polynomial_facts.2.1
-    modular_polynomial_facts.2.2.1 modular_polynomial_facts.2.2.2.1 modular_polynomial_facts.2.2.2.2.1 modular_polynomial_facts.2.2.2.2.2.1
-    modular_function_polynomial_in_j matrix_agreement_rigidity j_invariant_core_facts.1 j_invariant_core_facts.2.1 j_invariant_core_facts.2.2.2.1
+    modular_polynomial_facts.2.2.1 modular_polynomial_facts.2.2.2.1 modular_polynomial_facts.2.2.2.2.1
+        modular_polynomial_facts.2.2.2.2.2.1
+    modular_function_polynomial_in_j matrix_agreement_rigidity j_invariant_core_facts.1 j_invariant_core_facts.2.1
+        j_invariant_core_facts.2.2.2.1
     modular_polynomial_facts.2.2.2.2.2.2 puiseux_root_bound exists_polynomial_in_j
     exists_esymm_polynomial_in_j2 exists_bivariate_polynomial_in_j exists_matrix_with_small_multiples
     traceless_part_small_multiples exists_certificate_large_prime

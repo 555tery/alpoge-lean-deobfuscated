@@ -46,7 +46,8 @@ theorem group_estimate_of_polynomial_bound : UnitBoundFromFrame := by
   rw [hH] at hE
   have hStep17 : ∀ p ∈ Q, ∑ j, (max 0 (valuationOrder2 p (t j - 1)) : ℝ) * logNorm2 p ≤
       ((∑ j, max 0 (valuationOrder2 p (t j - 1)) - if p.valuation K s ≠ 1 ∨ ∃ j, p.valuation K (t j) ≠ 1 ∨
-        max 0 (valuationOrder2 p (t j - 1)) ≠ 0 then 1 else 0 : ℤ) : ℝ) * ArithmeticResults.TorusEigenfunctions.logNorm2 p + logNorm2 p := by
+        max 0 (valuationOrder2 p (t j - 1)) ≠ 0 then 1 else 0 : ℤ) :
+            ℝ) * ArithmeticResults.TorusEigenfunctions.logNorm2 p + logNorm2 p := by
     intro p _
     have hn : (0 : ℝ) ≤ logNorm2 p := Real.log_natCast_nonneg _
     have hi : ((if p.valuation K s ≠ 1 ∨ ∃ j, p.valuation K (t j) ≠ 1 ∨
@@ -55,7 +56,8 @@ theorem group_estimate_of_polynomial_bound : UnitBoundFromFrame := by
     rw [this, ← sum_mul]; push_cast at hi ⊢; nlinarith
   calc ∑ p ∈ Q, ∑ j, (max 0 (valuationOrder2 p (t j - 1)) : ℝ) * logNorm2 p
       ≤ ∑ p ∈ Q, (((∑ j, max 0 (valuationOrder2 p (t j - 1)) - if p.valuation K s ≠ 1 ∨ ∃ j, p.valuation K (t j) ≠ 1 ∨
-        max 0 (valuationOrder2 p (t j - 1)) ≠ 0 then 1 else 0 : ℤ) : ℝ) * ArithmeticResults.TorusEigenfunctions.logNorm2 p + logNorm2 p) :=
+        max 0 (valuationOrder2 p (t j - 1)) ≠ 0 then 1 else 0 : ℤ) :
+            ℝ) * ArithmeticResults.TorusEigenfunctions.logNorm2 p + logNorm2 p) :=
         sum_le_sum hStep17
     _ ≤ _ := by rw [sum_add_distrib]; linarith
 

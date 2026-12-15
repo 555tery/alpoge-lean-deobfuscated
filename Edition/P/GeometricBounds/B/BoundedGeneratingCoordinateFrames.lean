@@ -155,6 +155,7 @@ theorem exists_injective_graded_generators {n : ℕ} (X : DifferentialField n) (
 end bounded_generating_coordinates
 
 theorem bounded_generating_coordinates : BoundedGeneratingCoordinates := fun _ X =>
-  ⟨bounded_generating_coordinates.exists_point_expansion X, fun s hs => bounded_generating_coordinates.exists_injective_graded_generators X s hs⟩
+  ⟨bounded_generating_coordinates.exists_point_expansion X, fun s hs =>
+      bounded_generating_coordinates.exists_injective_graded_generators X s hs⟩
 
 end ArithmeticCore.MilnorWood2.Cone

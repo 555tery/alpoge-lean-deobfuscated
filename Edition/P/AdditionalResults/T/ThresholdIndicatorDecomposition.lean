@@ -63,7 +63,7 @@ theorem exists_threshold_gap_decomposition (m : ℝ) (V : Finset ℝ) : (∀ x �
       linarith [hWitness a (mem_insert_self _ _)]
 
 theorem linear_map_lower_bound_of_threshold_bounds {α β : Type} [Fintype α] [Fintype β] (Ψ : (α → β → ℝ) →ₗ[ℝ] ℝ) (D : α → β → ℝ) {m κ W : ℝ}
-    (hκ : 0 ≤ κ) (hWNeZero : 0 ≤ W) (h1 : Ψ (fun _ _ => 1) = 0) (hm : ∀ a b, D a b ≤ m)
+    (hκ : 0 ≤ κ) (hWNonneg23 : 0 ≤ W) (h1 : Ψ (fun _ _ => 1) = 0) (hm : ∀ a b, D a b ≤ m)
     (hW : ∀ t, Ψ (fun a b => indicator2 t (D a b)) ≤ W)
     (h : ∀ t, t < m → (∃ a b, D a b ≤ t) → (∀ a b, D a b ≤ t ∨ t + κ < D a b) → Ψ (fun a b => indicator2 t (D a b)) ≤ 0) :
     -(Fintype.card (α × β) * (κ * W)) ≤ Ψ D := by
@@ -81,16 +81,16 @@ theorem linear_map_lower_bound_of_threshold_bounds {α β : Type} [Fintype α] [
     simp only [map_sub, map_sum, map_smul, h1, smul_eq_mul, mul_zero, zero_sub]
   have hPointwise : ∀ t ∈ V, δ t * Ψ (fun a b => indicator2 t (D a b)) ≤ κ * W := fun t ht => by
     by_cases hδ : δ t ≤ κ
-    · exact (mul_le_mul_of_nonneg_left (hW t) (h0 t)).trans (mul_le_mul_of_nonneg_right hδ hWNeZero)
+    · exact (mul_le_mul_of_nonneg_left (hW t) (h0 t)).trans (mul_le_mul_of_nonneg_right hδ hWNonneg23)
     · have hDeltaPos := not_le.1 hδ
       obtain ⟨p, -, hp⟩ := mem_image.1 ht
       have := h t (by linarith [(hGapLe t ht).1]) ⟨p.1, p.2, hp.le⟩ fun a b =>
         ((hGapLe t ht).2 _ (hmem a b)).imp_right fun h => by linarith
-      exact (mul_nonpos_of_nonneg_of_nonpos (h0 t) this).trans (mul_nonneg hκ hWNeZero)
+      exact (mul_nonpos_of_nonneg_of_nonpos (h0 t) this).trans (mul_nonneg hκ hWNonneg23)
   have hsum := sum_le_card_nsmul V _ _ hPointwise
   have hcard : (V.card : ℝ) ≤ Fintype.card (α × β) := by exact_mod_cast card_image_le
   rw [nsmul_eq_mul] at hsum
   rw [hΨ]
-  nlinarith [mul_nonneg hκ hWNeZero]
+  nlinarith [mul_nonneg hκ hWNonneg23]
 
 end TwoEmbeddingInterpolation.SchemeSetting2

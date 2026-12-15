@@ -11,13 +11,13 @@ noncomputable section
 namespace ProjectiveVarieties2.C.ProjectionHypersurface
 open MvPolynomial Classical
 
-theorem branchSelector {Ω σ : Type} [Field Ω] (χ : MvPolynomial σ Ω) (c0 : χ ≠ 0) : ∃ s : Finset (MvPolynomial σ Ω), s.card ≤ χ.totalDegree ∧
+theorem exists_prime_factors_cover {Ω σ : Type} [Field Ω] (χ : MvPolynomial σ Ω) (c0 : χ ≠ 0) : ∃ s : Finset (MvPolynomial σ Ω), s.card ≤ χ.totalDegree ∧
     (∀ q ∈ s, Prime q ∧ q ∣ χ) ∧ ∀ P : Ideal (MvPolynomial σ Ω), P.IsPrime → χ ∈ P → ∃ q ∈ s, q ∈ P := by
   induction χ using UniqueFactorizationMonoid.induction_on_prime with
   | h₁ => exact (c0 rfl).elim
   | h₂ x u => exact ⟨∅, Nat.zero_le _, fun _ m => (Finset.notMem_empty _ m).elim, fun P p m => (p.ne_top (P.eq_top_of_isUnit_mem m u)).elim⟩
   | h₃ a p a0 hp ih =>
-    obtain ⟨s, s1, s2, hSumEstimate3⟩ := ih a0
+    obtain ⟨s, s1, s2, hSpec73⟩ := ih a0
     have d : p.totalDegree ≠ 0 := fun z => by
       have e := totalDegree_eq_zero_iff_eq_C.1 z
       exact hp.not_unit (e ▸ (Ne.isUnit fun q : p.coeff 0 = 0 => hp.ne_zero (by rw [e, q, map_zero])).map C)
@@ -28,15 +28,15 @@ theorem branchSelector {Ω σ : Type} [Field Ω] (χ : MvPolynomial σ Ω) (c0 :
       exacts [⟨hp, dvd_mul_right _ _⟩, ⟨(s2 q m).1, (s2 q m).2.mul_left p⟩]
     · rcases h.mem_or_mem m with m | m
       · exact ⟨p, Finset.mem_insert_self _ _, m⟩
-      · exact (hSumEstimate3 P h m).imp fun q k => ⟨Finset.mem_insert_of_mem k.1, k.2⟩
+      · exact (hSpec73 P h m).imp fun q k => ⟨Finset.mem_insert_of_mem k.1, k.2⟩
 
 theorem minimalPrimes_card_le_totalDegree {K Ω σ : Type} [Field K] [Field Ω] (φ : K →+* Ω) (χ : MvPolynomial σ K) : ∃ F : Finset (Ideal (MvPolynomial σ Ω)),
     F.card ≤ χ.totalDegree ∧ (χ ≠ 0 → ∀ P ∈ (Ideal.span {map φ χ}).minimalPrimes, P ∈ F) := by
   by_cases c0 : χ = 0
   · exact ⟨∅, Nat.zero_le _, fun h => (h c0).elim⟩
-  obtain ⟨s, s1, s2, hSumEstimate3⟩ := branchSelector (map φ χ) ((map_ne_zero_iff _ (map_injective φ φ.injective)).2 c0)
+  obtain ⟨s, s1, s2, hSpec73⟩ := exists_prime_factors_cover (map φ χ) ((map_ne_zero_iff _ (map_injective φ φ.injective)).2 c0)
   refine ⟨s.image fun q => Ideal.span {q}, Finset.card_image_le.trans (s1.trans (Finset.sup_mono (support_map_subset _ _))), fun _ P h => ?_⟩
-  obtain ⟨q, m, k⟩ := hSumEstimate3 P h.1.1 (h.1.2 (Ideal.mem_span_singleton_self _))
+  obtain ⟨q, m, k⟩ := hSpec73 P h.1.1 (h.1.2 (Ideal.mem_span_singleton_self _))
   have l := (Ideal.span_singleton_le_iff_mem P).2 k
   exact Finset.mem_image.2 ⟨q, m, le_antisymm l (h.2 ⟨(Ideal.span_singleton_prime (s2 q m).1.ne_zero).2 (s2 q m).1,
     Ideal.span_singleton_le_span_singleton.2 (s2 q m).2⟩ l)⟩

@@ -29,7 +29,8 @@ private lemma pow_dvd_of_le {x : R} {a m : ℕ} (hx : q ^ a ∣ x) (h : m ≤ a)
 
 private lemma pow_dvd_disc_of_b_invariant_orders {W : WeierstrassCurve R} {k₂ k₄ hLiftAux kEight m : ℕ}
     (h₂ : q ^ k₂ ∣ W.b₂) (h₄ : q ^ k₄ ∣ W.b₄) (h₆ : q ^ hLiftAux ∣ W.b₆) (h₈ : q ^ kEight ∣ W.b₈)
-    (hSquareEightOrder : m ≤ k₂ * 2 + kEight) (hCubeOrder : m ≤ k₄ * 3) (hSixSquareOrder : m ≤ hLiftAux * 2) (hMixedOrder : m ≤ k₂ + k₄ + hLiftAux) :
+    (hSquareEightOrder : m ≤ k₂ * 2 + kEight) (hCubeOrder : m ≤ k₄ * 3) (hSixSquareOrder : m ≤ hLiftAux * 2)
+        (hMixedOrder : m ≤ k₂ + k₄ + hLiftAux) :
     q ^ m ∣ W.Δ := by
   have hbTwoSqbEight : q ^ m ∣ W.b₂ ^ 2 * W.b₈ := pow_dvd_mul_of_le_add q (pow_dvd_pow_of_le_mul q h₂ le_rfl) h₈ hSquareEightOrder
   have hbFourCube : q ^ m ∣ W.b₄ ^ 3 := pow_dvd_pow_of_le_mul q h₄ hCubeOrder

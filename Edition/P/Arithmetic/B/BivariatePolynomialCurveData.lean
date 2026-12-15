@@ -33,7 +33,8 @@ def absolutelyIrreducible (G : ℚ[X][X]) : Prop := Irreducible (G.map (mapRingH
 
 def HasFunctionFieldGenus (G : ℚ[X][X]) (g : ℕ) : Prop :=
   ∃ (K : Type) (_ : Field K) (_ : Algebra ℚ K) (t y : K),
-    ArithmeticResults.Curves2.importedIsModel G t y ∧ ArithmeticResults.Curves2.IsCurveFunctionField ℚ K ∧ ArithmeticResults.Curves2.genus2 ℚ K = g
+    ArithmeticResults.Curves2.importedIsModel G t y ∧ ArithmeticResults.Curves2.IsCurveFunctionField ℚ K ∧
+        ArithmeticResults.Curves2.genus2 ℚ K = g
 
 def shift (G : ℚ[X][X]) (a b : ℚ) : ℚ[X][X] := (G.map (compRingHom (X + C a))).comp (X + C (C b))
 

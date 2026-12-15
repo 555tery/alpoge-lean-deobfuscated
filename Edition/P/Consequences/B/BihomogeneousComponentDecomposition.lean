@@ -127,7 +127,8 @@ theorem cotangentPairing_smul {lam : Fin (r + 1) → MvPolynomial (Fin (r + 1) �
     simp [cotangentPairing, crossDerivTerm, h0, diagonal2]
   · have hP : ∀ j m, aeval (t • x) (diagonal2 (pderiv (Sum.inl m) (lam j))) =
         t ^ (d - 1 + e) * aeval x (diagonal2 (pderiv (Sum.inl m) (lam j))) := fun j m =>
-      aeval_smul_diagonal ⟨(hLamLowerBound j).1.pderiv (by simp [leftWeight]; omega), (hLamLowerBound j).2.pderiv (by simp [rightVariableWeight])⟩ t x
+      aeval_smul_diagonal ⟨(hLamLowerBound j).1.pderiv (by simp [leftWeight]; omega),
+          (hLamLowerBound j).2.pderiv (by simp [rightVariableWeight])⟩ t x
     have hQ : ∀ j, aeval (t • x) (diagonal2 (lam j)) = t ^ (d + e) * aeval x (diagonal2 (lam j)) := fun j =>
       aeval_smul_diagonal (hLamLowerBound j) t x
     have hD : ∀ m, D ((t • x) m) = t * D (x m) + x m * D t := fun m => by

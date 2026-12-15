@@ -7,7 +7,7 @@ import Mathlib
 
 open Equiv Equiv.Perm Function
 
-namespace ArithmeticCore.MilnorWood2.Monodromy.ComplexBranchEstimates.cycleCountClosedIff.PermutationCycles
+namespace ArithmeticCore.MilnorWood2.Monodromy.Braid.cycleCountClosedIff.PermutationCycles
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
@@ -203,4 +203,4 @@ theorem sum_eq_mul_cycleCount (τ : Perm V) (f : V → ℤ) (c : ℤ)
     exact h _
   simp [hq, mul_comm]
 
-end ArithmeticCore.MilnorWood2.Monodromy.ComplexBranchEstimates.cycleCountClosedIff.PermutationCycles
+end ArithmeticCore.MilnorWood2.Monodromy.Braid.cycleCountClosedIff.PermutationCycles

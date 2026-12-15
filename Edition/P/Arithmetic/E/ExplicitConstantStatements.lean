@@ -6,7 +6,7 @@ propositions.
 
 import P.Arithmetic.E.ExplicitPolynomialConstants
 
-namespace ArithmeticCore.ExtendedVars.IntegralScaling
+namespace ArithmeticCore.ExtendedVars.Construction15
 
 def IntegralScalingStatement : Prop := NumberFields.integralScalingOfIdealPlaceBounds
 
@@ -24,4 +24,4 @@ def ImportedHeightStatement : Prop := NumberFields.nondegenerateReductionAssembl
 
 def IntegralScalingForm : Prop := NumberFields.liftNonvanishingReductionBound scalingDegreeBound
 
-end ArithmeticCore.ExtendedVars.IntegralScaling
+end ArithmeticCore.ExtendedVars.Construction15

@@ -13,7 +13,8 @@ namespace ArithmeticCore.Roth2.Subspace2
 open NumberField
 
 theorem approximation_bound_of_rounding {A : ℕ → ℕ → ℕ → ℕ → ℕ} (hQ : IntegerSubspaceGapWith A) (hF : ApproximationFormProductStatement)
-    (hMainApp : RoundedVectorSupNormBound) (hL3 : RoundingDistanceLowerBound) (hR : OrthogonalRelationLogBound) (hB : FormHeightAndSupNormLowerBounds) : SimultaneousProductBounds (simultaneousApproximationConstant A) := by
+    (hMainApp : RoundedVectorSupNormBound) (hL3 : RoundingDistanceLowerBound) (hR : OrthogonalRelationLogBound)
+        (hB : FormHeightAndSupNormLowerBounds) : SimultaneousProductBounds (simultaneousApproximationConstant A) := by
   intro n d t F _ _ hd σ α hind q hq
   obtain ⟨hα0, hAlpha6⟩ := hB.1 F n α
   have hLower : 1 ≤ formHeightWithDiscriminant α := by linarith
@@ -103,7 +104,8 @@ theorem approximation_bound_of_rounding {A : ℕ → ℕ → ℕ → ℕ → ℕ
           Real.rpow_le_rpow_of_nonpos (by linarith) hProduct3 (by linarith)
   have hLogQBound : Real.log |(q : ℝ)| ≤ Reduction4 * formHeightWithDiscriminant α := by
     have hLogLe31 : Real.log |(q : ℝ)| ≤ Real.log (intSupNorm x) := Real.log_le_log hQPos2 hEvalQ2
-    have hHerm : scaleVal * formsComplexity (approximationForms α) ≤ scaleVal * formHeightWithDiscriminant α := mul_le_mul_of_nonneg_left hFSpec13 hQNonneg
+    have hHerm : scaleVal * formsComplexity (approximationForms α) ≤ scaleVal * formHeightWithDiscriminant α :=
+        mul_le_mul_of_nonneg_left hFSpec13 hQNonneg
     by_cases hPowLe : scaleVal * formsComplexity (approximationForms α) < Real.log (intSupNorm x)
     · obtain ⟨y, hy0, hyx, hQSpec25⟩ :=
         hQ (n + 1) (n + 1) d (2 * t + 1) (by omega) F hd (Complex.ofRealHom.comp σ) (approximationForms α) id
@@ -125,7 +127,8 @@ theorem approximation_bound_of_rounding {A : ℕ → ℕ → ℕ → ℕ → ℕ
     · push_neg at hPowLe
       have hqAux : 0 ≤ (d : ℝ) * (n + 2 + scaleVal) := by positivity
       have hQRelation : scaleVal ≤ Reduction4 := by rw [hBc]; linarith
-      have : scaleVal * formHeightWithDiscriminant α ≤ Reduction4 * formHeightWithDiscriminant α := mul_le_mul_of_nonneg_right hQRelation (by linarith)
+      have : scaleVal * formHeightWithDiscriminant α ≤ Reduction4 * formHeightWithDiscriminant α :=
+          mul_le_mul_of_nonneg_right hQRelation (by linarith)
       linarith
   have hfac : ∀ i, Real.exp (-(c * formHeightWithDiscriminant α)) ≤ distanceToNearestInteger ((q : ℝ) * σ (α i)) := by
     intro i
@@ -145,7 +148,8 @@ theorem approximation_bound_of_rounding {A : ℕ → ℕ → ℕ → ℕ → ℕ
       _ ≤ ∏ i, distanceToNearestInteger ((q : ℝ) * σ (α i)) := by
           gcongr with i
           exact hfac i
-  have hIneq : Real.exp (-(((1 + (d : ℝ)) + n * c) * formHeightWithDiscriminant α)) ≤ Real.exp (-((n : ℝ) * c * formHeightWithDiscriminant α)) := by
+  have hIneq : Real.exp (-(((1 + (d : ℝ)) + n * c) * formHeightWithDiscriminant α)) ≤ Real.exp (-((n :
+      ℝ) * c * formHeightWithDiscriminant α)) := by
     apply Real.exp_le_exp.mpr
     have : 0 ≤ (1 + (d : ℝ)) * formHeightWithDiscriminant α := by positivity
     linarith

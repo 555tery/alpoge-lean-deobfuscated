@@ -10,7 +10,7 @@ import P.Periods.T.TransformedThetaCoordinateBounds
 section
 
 open ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix Complex
 
@@ -69,7 +69,7 @@ private theorem character_sum_extract_residue_class (hN : N ≠ 0) {f : (ν → 
 theorem exists_coeffs_extract_theta_subseries (hN : N ≠ 0) (a : RealCoordinatePair ν) (m : ν → ℤ) :
     ∃ c : BoundedCoordinatePair ν N → ℂ, ∑ b, ‖c b‖ ≤ 1 ∧
     ∀ (Ω : Matrix ν ν ℂ) (K : ℕ) (p : (ν → ℝ) → ℂ), RationalPairAbove K Ω → IsExpBounded2 p →
-      ∑ b, c b * rootMomentVector Ω (a + boundedToRealPair b) p = latticeThetaSum N Ω a.2 (fun i =>
+      ∑ b, c b * twistedThetaValue Ω (a + boundedToRealPair b) p = latticeThetaSum N Ω a.2 (fun i =>
         a.1 i + m i / N) p := by
   have hNIntNeZero : (N : ℤ) ≠ 0 := Int.natCast_ne_zero.2 hN
   have hR : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hN
@@ -87,17 +87,17 @@ theorem exists_coeffs_extract_theta_subseries (hN : N ≠ 0) (a : RealCoordinate
     fun Ω K p k hp => ?_⟩
   · simp [Fintype.sum_prod_type, apply_ite norm, norm_ex_ofReal, Finset.sum_ite_eq',
       Finset.sum_comm (γ := ν → Fin N), hN]
-  · have hf := k.summable_log_mul_toReal hp one_ne_zero a.2 u
+  · have hf := k.summable_weighted_gaussian2 hp one_ne_zero a.2 u
     have key := character_sum_extract_residue_class hN hf q
     rw [Fintype.sum_prod_type, Finset.sum_eq_single r (fun b _ hb => by simp [hb]) (by simp)]
     simp only [ite_true, mul_assoc, ← Finset.mul_sum]
     rw [inv_mul_eq_iff_eq_mul₀ hC]
     refine Eq.trans (Finset.sum_congr rfl fun s _ => ?_) (key.trans ?_)
-    · rw [rootMomentVector, latticeThetaSum, ← mul_assoc, ← tsum_mul_left]
+    · rw [twistedThetaValue, latticeThetaSum, ← mul_assoc, ← tsum_mul_left]
       refine tsum_congr fun l => ?_
       have h1 : (a + boundedToRealPair (r, s)).1 = u := rfl
       have h2 : (a + boundedToRealPair (r, s)).2 = fun i => a.2 i + (s i : ℝ) / N := rfl
-      rw [h1, h2, mul_left_comm, mul_assoc, mul_assoc, gaussianPhase, gaussianPhase, ← exp_pi_i_add,
+      rw [h1, h2, mul_left_comm, mul_assoc, mul_assoc, quadraticPhase, quadraticPhase, ← exp_pi_i_add,
         ← exp_pi_i_add, ← exp_pi_i_add]
       congr 2
       rw [← add_assoc, add_left_comm, add_assoc (_ ⬝ᵥ _), add_right_inj]
@@ -115,20 +115,20 @@ theorem exists_coeffs_extract_theta_subseries (hN : N ≠ 0) (a : RealCoordinate
         ring
       simp only [latticeThetaSum, h3]
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 
 open ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix Complex
 
 variable {g : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ} {M : ℕ}
 
-private theorem five_le_of_huge (hM : reductionConstant g ≤ M) : 5 ≤ M := by
+private theorem five_le_of_reductionConstant_le (hM : reductionConstant g ≤ M) : 5 ≤ M := by
   have h₁ : 2 ^ 4 ≤ 2 ^ (g + 4) := Nat.pow_le_pow_right two_pos (Nat.le_add_left 4 g)
   have h₂ := Nat.factorial_pos (g + 2)
   unfold reductionConstant at hM
@@ -136,7 +136,7 @@ private theorem five_le_of_huge (hM : reductionConstant g ≤ M) : 5 ≤ M := by
 
 private theorem exp_neg_mul_six_sq_lt_one (hM : reductionConstant g ≤ M) :
     Real.exp (-((g + 2) * M)) * (6 * M ^ 2) < 1 := by
-  have m : (5 : ℝ) ≤ M := by exact_mod_cast five_le_of_huge hM
+  have m : (5 : ℝ) ≤ M := by exact_mod_cast five_le_of_reductionConstant_le hM
   have h₁ := Real.pow_div_factorial_le_exp (2 * M : ℝ) (by positivity) 3
   have h₂ : Real.exp (2 * M) ≤ Real.exp ((g + 2) * M) :=
     Real.exp_le_exp.2 (by nlinarith [(Nat.cast_nonneg g : (0 : ℝ) ≤ g)])
@@ -145,21 +145,21 @@ private theorem exp_neg_mul_six_sq_lt_one (hM : reductionConstant g ≤ M) :
   nlinarith [mul_pos (show (0 : ℝ) < M ^ 2 by positivity) (show (0 : ℝ) < 2 * M - 9 by linarith)]
 
 private theorem exp_neg_lt_half (hM : reductionConstant g ≤ M) : Real.exp (-((g + 2) * M)) < 1 / 2 := by
-  have m : (5 : ℝ) ≤ M := by exact_mod_cast five_le_of_huge hM
+  have m : (5 : ℝ) ≤ M := by exact_mod_cast five_le_of_reductionConstant_le hM
   have := exp_neg_mul_six_sq_lt_one hM
   nlinarith [Real.exp_pos (-((g + 2 : ℝ) * M)), mul_self_nonneg (M - 5 : ℝ),
     mul_pos (Real.exp_pos (-((g + 2 : ℝ) * M))) (show (0 : ℝ) < 6 * M ^ 2 - 2 by nlinarith)]
 
-private theorem weighted_theta_one_eq_theta_char (h : Ω.IsSymm) (a : RealCoordinatePair (Fin g)) :
-    (rootMomentVector Ω a fun _ => 1) = theta7 Ω a :=
+private theorem rootMomentVector_one (h : Ω.IsSymm) (a : RealCoordinatePair (Fin g)) :
+    (twistedThetaValue Ω a fun _ => 1) = theta7 Ω a :=
   (first_jet_eq_weighted_theta a none).symm.trans (jets_none_eq_theta_char h a)
 
-private theorem LatticeBasisCoordinateBound.weight_sub_const_norm_le_of_proportional (h : LatticeBasisCoordinateBound Ω) (hM : reductionConstant g ≤ M) {p : (Fin g →
+private theorem IsSiegelReduced3.moment_ratio_approx (h : IsSiegelReduced3 Ω) (hM : reductionConstant g ≤ M) {p : (Fin g →
     ℝ) → ℂ} (hp : IsExpBounded2 p)
-    {c : ℂ} (k : ∀ b : BoundedCoordinatePair (Fin g) M, rootMomentVector Ω (boundedToRealPair b) p = c * rootMomentVector Ω
+    {c : ℂ} (k : ∀ b : BoundedCoordinatePair (Fin g) M, twistedThetaValue Ω (boundedToRealPair b) p = c * twistedThetaValue Ω
       (boundedToRealPair b) fun _ => 1) {m : Fin g → ℤ}
     (hm : ∀ i, |m i| ≤ 2) : ‖p (fun i => m i / M) - c‖ ≤ Real.exp (-((g + 2) * M)) * (1 + ‖c‖) := by
-  have hStep := five_le_of_huge hM
+  have hStep := five_le_of_reductionConstant_le hM
   have m0 : (0 : ℝ) < M := by positivity [show 0 < M by omega]
   obtain ⟨u, -, hu⟩ := exists_coeffs_extract_theta_subseries (N := M) (by omega) (0 : RealCoordinatePair (Fin g)) m
   have one : IsExpBounded2 fun _ : Fin g → ℝ => 1 := exp_bound_option_coord none
@@ -176,10 +176,10 @@ private theorem LatticeBasisCoordinateBound.weight_sub_const_norm_le_of_proporti
     1 := by
     rw [← e₁, ← e₂, Finset.mul_sum]
     exact Finset.sum_congr rfl fun b _ => by rw [k, mul_left_comm]
-  have hG7 : 0 < ‖gaussianPhase Ω 0 fun i => m i / M‖ := norm_pos_iff.2 (exp_pi_i_ne_zero _)
+  have hG7 : 0 < ‖quadraticPhase Ω 0 fun i => m i / M‖ := norm_pos_iff.2 (exp_pi_i_ne_zero _)
   rw [e] at b₁
   generalize latticeThetaSum M Ω 0 (fun i => m i / M) (fun _ => 1) = S at b₁ b₂
-  generalize (gaussianPhase Ω 0 fun i => m i / M) = G at b₁ b₂ hG7
+  generalize (quadraticPhase Ω 0 fun i => m i / M) = G at b₁ b₂ hG7
   refine le_of_mul_le_mul_right ?_ hG7
   calc _ = ‖c * (S - 1 * G) - (c * S - p (fun i => m i / M) * G)‖ := by
         rw [← norm_mul]
@@ -191,18 +191,18 @@ private theorem LatticeBasisCoordinateBound.weight_sub_const_norm_le_of_proporti
         gcongr
     _ = _ := by ring
 
-private theorem LatticeBasisCoordinateBound.norm_prod_placeWeight_lt_one (h : LatticeBasisCoordinateBound Ω) (hM : reductionConstant g ≤ M)
+private theorem IsSiegelReduced3.norm_entry_lt_one (h : IsSiegelReduced3 Ω) (hM : reductionConstant g ≤ M)
     {D : Matrix (Fin g) (Fin g) ℂ}
     (hD : D.IsSymm) (d : ∀ i j, ‖D i j‖ ≤ 1) {c : ℂ} (k : ∀ b : BoundedCoordinatePair (Fin g) M,
-      rootMomentVector Ω (boundedToRealPair b) (fun x =>
-        complexifyVector x ⬝ᵥ D *ᵥ complexifyVector x) = c * rootMomentVector Ω (boundedToRealPair b) fun _ =>
+      twistedThetaValue Ω (boundedToRealPair b) (fun x =>
+        complexifyVector x ⬝ᵥ D *ᵥ complexifyVector x) = c * twistedThetaValue Ω (boundedToRealPair b) fun _ =>
           1) (i j : Fin g) : ‖D i j‖ < 1 := by
-  have m0 : (0 : ℝ) < M := by positivity [show 0 < M by have := five_le_of_huge hM; omega]
+  have m0 : (0 : ℝ) < M := by positivity [show 0 < M by have := five_le_of_reductionConstant_le hM; omega]
   have hδ := exp_neg_lt_half hM
-  have hDeltaPos := exp_neg_mul_six_sq_lt_one hM
+  have hAux := exp_neg_mul_six_sq_lt_one hM
   have δ0 := Real.exp_pos (-((g + 2 : ℝ) * M))
-  have key := fun m => h.weight_sub_const_norm_le_of_proportional hM (exp_bound_quadratic_form d) k (m := m)
-  generalize Real.exp (-((g + 2 : ℝ) * M)) = δ at hδ hDeltaPos δ0 key
+  have key := fun m => h.moment_ratio_approx hM (isExpBounded_quadratic d) k (m := m)
+  generalize Real.exp (-((g + 2 : ℝ) * M)) = δ at hδ hAux δ0 key
   have c0 : ‖c‖ ≤ δ * (1 + ‖c‖) := by simpa [complexifyVector, dotProduct] using key 0 (by simp)
   have c1 : ‖c‖ ≤ 1 := by nlinarith [norm_nonneg c]
   have bound (m : Fin g → ℤ) (hm : ∀ i, |m i| ≤ 2) :
@@ -243,19 +243,19 @@ private theorem LatticeBasisCoordinateBound.norm_prod_placeWeight_lt_one (h : La
   rw [norm_mul, Complex.norm_ofNat] at two
   linarith [diag i, diag j]
 
-theorem LatticeBasisCoordinateBound.exists_theta_norm_ge_half (h : LatticeBasisCoordinateBound Ω) (hM : reductionConstant g ≤ M) :
+theorem IsSiegelReduced3.exists_theta_norm_ge_half (h : IsSiegelReduced3 Ω) (hM : reductionConstant g ≤ M) :
     ∃ b : BoundedCoordinatePair (Fin g) M, 1 / 2 ≤ ‖theta7 Ω (boundedToRealPair b)‖ := by
   by_contra! n
-  have hStep := five_le_of_huge hM
+  have hStep := five_le_of_reductionConstant_le hM
   obtain ⟨u, u1, hu⟩ := exists_coeffs_extract_theta_subseries (N := M) (by omega) (0 : RealCoordinatePair (Fin g)) 0
   have one : IsExpBounded2 fun _ : Fin g → ℝ => 1 := exp_bound_option_coord none
   have e := hu Ω _ _ h.four_point_height_bound one
   have b := h.norm_weighted_theta_tail_le hM (v := fun _ => 0) (fun _ => by
     rw [abs_zero]; positivity) one 0
-  have G : gaussianPhase Ω 0 (fun _ => 0) = 1 := by
-    simp [gaussianPhase, complexifyVector, dotProduct, exp_pi_i_zero]
+  have G : quadraticPhase Ω 0 (fun _ => 0) = 1 := by
+    simp [quadraticPhase, complexifyVector, dotProduct, exp_pi_i_zero]
   simp only [zero_add, Prod.fst_zero, Prod.snd_zero, Pi.zero_apply, Int.cast_zero, zero_div,
-    weighted_theta_one_eq_theta_char h.symm] at e
+    rootMomentVector_one h.symm] at e
   rw [← e, G, mul_one, norm_one, mul_one] at b
   have s : ‖∑ b, u b * theta7 Ω (boundedToRealPair b)‖ ≤ (∑ b, ‖u b‖) * (1 / 2) := by
     rw [Finset.sum_mul]
@@ -267,51 +267,51 @@ theorem LatticeBasisCoordinateBound.exists_theta_norm_ge_half (h : LatticeBasisC
   rw [norm_one, norm_sub_rev] at t
   linarith [exp_neg_lt_half hM]
 
-theorem LatticeBasisCoordinateBound.eq_zero_of_quadratic_theta_proportional (h : LatticeBasisCoordinateBound Ω) (hM : reductionConstant g ≤ M)
+theorem IsSiegelReduced3.eq_zero_of_quadratic_moment_proportional (h : IsSiegelReduced3 Ω) (hM : reductionConstant g ≤ M)
     {D : Matrix (Fin g) (Fin g) ℂ}
     (hD : D.IsSymm) {c : ℂ} (k : ∀ b : BoundedCoordinatePair (Fin g) M,
-      rootMomentVector Ω (boundedToRealPair b) (fun x =>
-        complexifyVector x ⬝ᵥ D *ᵥ complexifyVector x) = c * rootMomentVector Ω (boundedToRealPair b) fun _ => 1) :
+      twistedThetaValue Ω (boundedToRealPair b) (fun x =>
+        complexifyVector x ⬝ᵥ D *ᵥ complexifyVector x) = c * twistedThetaValue Ω (boundedToRealPair b) fun _ => 1) :
           D = 0 := by
   by_contra n
   obtain ⟨i₀, j₀, n⟩ : ∃ i j, D i j ≠ 0 := by
     by_contra! z
     exact n (Matrix.ext z)
   have : Nonempty (Fin g × Fin g) := ⟨(i₀, j₀)⟩
-  obtain ⟨⟨i, j⟩, hMax2⟩ := Finite.exists_max fun p : Fin g × Fin g => ‖D p.1 p.2‖
-  have hrZeroCond : 0 < ‖D i j‖ := (norm_pos_iff.2 n).trans_le (hMax2 (i₀, j₀))
+  obtain ⟨⟨i, j⟩, hMax⟩ := Finite.exists_max fun p : Fin g × Fin g => ‖D p.1 p.2‖
+  have hNormPos : 0 < ‖D i j‖ := (norm_pos_iff.2 n).trans_le (hMax (i₀, j₀))
   have nm (s t) : ‖((D i j)⁻¹ • D) s t‖ = ‖D i j‖⁻¹ * ‖D s t‖ := by simp
-  have := h.norm_prod_placeWeight_lt_one hM (hD.smul (D i j)⁻¹) (c := (D i j)⁻¹ * c)
-    (fun s t => by rw [nm, inv_mul_le_one₀ hrZeroCond]; exact hMax2 (s, t)) (fun b => by
+  have := h.norm_entry_lt_one hM (hD.smul (D i j)⁻¹) (c := (D i j)⁻¹ * c)
+    (fun s t => by rw [nm, inv_mul_le_one₀ hNormPos]; exact hMax (s, t)) (fun b => by
       rw [mul_assoc, ← k]
       simp only [weighted_theta_eq_tsum, smul_mulVec, dotProduct_smul, smul_eq_mul, mul_assoc,
         tsum_mul_left]) i j
-  rw [nm, inv_mul_cancel₀ hrZeroCond.ne'] at this
+  rw [nm, inv_mul_cancel₀ hNormPos.ne'] at this
   exact this.false
 
-theorem LatticeBasisCoordinateBound.eq_zero_of_product_deriv_proportional (h : LatticeBasisCoordinateBound Ω) (hM : reductionConstant g ≤ M)
+theorem IsSiegelReduced3.eq_zero_of_hasDerivAt_eq_smul (h : IsSiegelReduced3 Ω) (hM : reductionConstant g ≤ M)
     {D : Matrix (Fin g) (Fin g) ℂ}
     (hD : D.IsSymm) {c : ℂ}
     (k : ∀ b : BoundedCoordinatePair (Fin g) M, HasDerivAt (fun t : ℂ =>
       theta7 (Ω + t • D) (boundedToRealPair b)) (c * theta7 Ω (boundedToRealPair b)) 0) :
         D = 0 := by
-  have hPiNeZero3 : (Real.pi : ℂ) * I ≠ 0 := mul_ne_zero (ofReal_ne_zero.2 Real.pi_ne_zero) I_ne_zero
-  refine h.eq_zero_of_quadratic_theta_proportional hM hD (c := (Real.pi * I)⁻¹ * c) fun b => ?_
-  have d := hasDerivAt_jets_none_matrix h.siegelProof.2 D (boundedToRealPair b)
+  have hPiINe : (Real.pi : ℂ) * I ≠ 0 := mul_ne_zero (ofReal_ne_zero.2 Real.pi_ne_zero) I_ne_zero
+  refine h.eq_zero_of_quadratic_moment_proportional hM hD (c := (Real.pi * I)⁻¹ * c) fun b => ?_
+  have d := hasDerivAt_jets_none_matrix h.isPeriodMatrix.2 D (boundedToRealPair b)
   simp only [fun t : ℂ => jets_none_eq_theta_char (h.symm.add (hD.smul t)) (boundedToRealPair b)] at d
   have e (l : Fin g → ℤ) :
-    (complexifyVector fun i => (l i : ℝ) + (boundedToRealPair b).1 i) = parameterTimesShear
+    (complexifyVector fun i => (l i : ℝ) + (boundedToRealPair b).1 i) = shiftedIndex3
     (boundedToRealPair b) l := by
     funext i
-    simp [complexifyVector, parameterTimesShear]
-  rw [weighted_theta_one_eq_theta_char h.symm, mul_assoc, ← d.unique (k b), inv_mul_cancel_left₀ hPiNeZero3, weighted_theta_eq_tsum]
+    simp [complexifyVector, shiftedIndex3]
+  rw [rootMomentVector_one h.symm, mul_assoc, ← d.unique (k b), inv_mul_cancel_left₀ hPiINe, weighted_theta_eq_tsum]
   simp only [e]
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix Complex
 
@@ -395,12 +395,12 @@ theorem det_affine_coordinate_shifts (v : κ → ℂ) (t : ℂ) : (of fun k j : 
   rw [h1, ← det_transpose, h2, det_diagonal, Fintype.prod_option]
   simp
 
-end PeriodLatticeRealization
+end Reduction24
 
 section
 
 open ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix Complex
 
@@ -430,11 +430,11 @@ theorem scaled_det_error_le_one (hN : reductionConstant g ≤ N) :
     _ ≤ N ^ g * N / Real.exp ((g + 2) * N) := by gcongr
     _ ≤ 1 := by rwa [← pow_succ, div_le_one (Real.exp_pos _)]
 
-theorem LatticeBasisCoordinateBound.exists_shifted_wronskian_lower_bound (h : LatticeBasisCoordinateBound Ω) (hN : reductionConstant g ≤ N)
+theorem IsSiegelReduced3.exists_shifted_wronskian_lower_bound (h : IsSiegelReduced3 Ω) (hN : reductionConstant g ≤ N)
     (a : RealCoordinatePair (Fin g)) :
     ∃ I : Option (Fin g) → BoundedCoordinatePair (Fin g) N,
       Real.exp (-(4 * Real.pi * (g + 1) * g ^ 2 / N ^ 2 * imaginaryTrace2 Ω)) ≤
-      2 * N ^ g * ‖wronskian2 Ω fun i => a + boundedToRealPair (I i)‖ := by
+      2 * N ^ g * ‖jetDeterminant2 Ω fun i => a + boundedToRealPair (I i)‖ := by
   have N₂ : 2 ≤ N := le_trans (by
     have := (g + 2).factorial_pos
     have : 0 < 2 ^ g := by positivity
@@ -460,7 +460,7 @@ theorem LatticeBasisCoordinateBound.exists_shifted_wronskian_lower_bound (h : La
     of fun b j => jets2 Ω (a + boundedToRealPair b) j
   obtain ⟨I, hI⟩ :=
     Finite.exists_max fun I : Option (Fin g) → BoundedCoordinatePair (Fin g) N => ‖(A.submatrix I id).det‖
-  let γ := fun k => gaussianPhase Ω a.2 (v k)
+  let γ := fun k => quadraticPhase Ω a.2 (v k)
   have γ₀ : ∀ k, γ k ≠ 0 := fun k => exp_pi_i_ne_zero _
   let B : Matrix (Option (Fin g)) (Option (Fin g)) ℂ := of fun k j => (of c * A) k j / γ k
   let S : Matrix (Option (Fin g)) (Option (Fin g)) ℂ := of fun k j => j.elim 1 fun i => (v k i : ℂ)
@@ -510,6 +510,6 @@ theorem LatticeBasisCoordinateBound.exists_shifted_wronskian_lower_bound (h : La
   rw [mul_left_comm]
   exact mul_le_mul_of_nonneg_left le (by positivity)
 
-end PeriodLatticeRealization
+end Reduction24
 
 end

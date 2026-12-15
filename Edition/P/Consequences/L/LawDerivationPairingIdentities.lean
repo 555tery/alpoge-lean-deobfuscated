@@ -106,18 +106,18 @@ private theorem tensor_aeval_eq_zero {F : MvPolynomial (Fin (S.r + 1) ⊕ Fin (S
           aeval b (aeval (Sum.elim (fun l => C (a l)) X) F) = 0 := by
         intro b hNonneg6 hb
         rw [← AlgHom.comp_apply, comp_aeval]
-        have hFun : (fun s => aeval b (Sum.elim (fun l => C (a l)) X s)) = Sum.elim a b := by
+        have hFunEq11 : (fun s => aeval b (Sum.elim (fun l => C (a l)) X s)) = Sum.elim a b := by
           funext s
           cases s <;> simp
-        rw [hFun]
+        rw [hFunEq11]
         exact hF a b ha0 hNonneg6 ha hb
       have := aeval_eq_zero_of_vanishes_on_base_points S hq hy0 hy
       rw [← AlgHom.comp_apply, comp_aeval] at this
-      have hFun : (fun s => aeval y (Sum.elim (fun l => C (a l)) X s)) =
+      have hFunEq11 : (fun s => aeval y (Sum.elim (fun l => C (a l)) X s)) =
           Sum.elim (fun l => algebraMap S.E L (a l)) y := by
         funext s
         cases s <;> simp
-      rw [hFun] at this
+      rw [hFunEq11] at this
       exact this
     rw [aeval_sum_elim_expand] at hFa
     have hsum : (∑ γ : F.support, (∏ l, a l ^ γ.1 (Sum.inl l)) • (⟨meanVector γ, hMean γ⟩ : W)) = 0 := by
@@ -229,28 +229,28 @@ private theorem diagonalDerivPairing_mul (p q : MvPolynomial (Fin (S.r + 1) ⊕ 
   congr 1 <;> exact Finset.sum_congr rfl fun m _ => by ring
 
 private theorem law_coord_proportional (hσ : Homogeneous2 σ) (hDataZ : ZerosArePoints S σ) (hL : LawRepresentsDifference S σ law)
-    {e : Fin (S.r + 1) → S.E} {pt0 : Fin (S.r + 1)} (he : (0 : S.G.RationalPoint2 S.E).Has2 e) (he₀ : e pt0 = 1)
+    {e : Fin (S.r + 1) → S.E} {chartIndex4 : Fin (S.r + 1)} (he : (0 : S.G.RationalPoint2 S.E).Has2 e) (he₀ : e chartIndex4 = 1)
     {x : Fin (S.r + 1) → L} (hx0 : x ≠ 0) (hx : ∀ i, aeval x (σ i) = 0) (j : Fin n) (l : Fin (S.r + 1)) :
-    aeval x (diagonal2 (law j l)) = algebraMap S.E L (e l) * aeval x (diagonal2 (law j pt0)) := by
+    aeval x (diagonal2 (law j l)) = algebraMap S.E L (e l) * aeval x (diagonal2 (law j chartIndex4)) := by
   have := aeval_eq_zero_of_vanishes_on_base_points S (q := map (algebraMap S.k S.E) (diagonal2 (law j l)) -
-    C (e l) * map (algebraMap S.k S.E) (diagonal2 (law j pt0))) ?_ hx0 hx
+    C (e l) * map (algebraMap S.k S.E) (diagonal2 (law j chartIndex4))) ?_ hx0 hx
   · rw [map_sub, map_mul, aeval_C, aeval_map_algebraMap, aeval_map_algebraMap, sub_eq_zero] at this
     exact this
   · intro y hy0 hy
     obtain ⟨P, hP⟩ := hDataZ y hy0 hy
-    have hSigmaAction3 : P.On2 σ := (importedLogForms.RationalPoint2.Has2.on_iff_fixed_by_preserving_maps hσ hP).2 hy
+    have hSigmaAction3 : P.On2 σ := (importedLogForms.RationalPoint2.Has2.isOn_iff_of_chart_coordinates hσ hP).2 hy
     obtain ⟨-, hs⟩ := hL P P y y hSigmaAction3 hSigmaAction3 hP hP
     rw [map_sub, map_mul, aeval_C, aeval_map_algebraMap, aeval_map_algebraMap, aeval_diagonal, aeval_diagonal,
       Algebra.algebraMap_self, RingHom.id_apply]
     by_cases hz : ∀ l', aeval (Sum.elim y y) (law j l') = 0
-    · rw [hz l, hz pt0, mul_zero, sub_zero]
+    · rw [hz l, hz chartIndex4, mul_zero, sub_zero]
     · push Not at hz
       obtain ⟨l1, hLamBound2⟩ := hz
       have h0 := hs j l1 hLamBound2
       rw [sub_self] at h0
       obtain ⟨u, -, hu⟩ := importedLogForms.RationalPoint2.Has2.exists_finite_approx_smul he h0
       have h1 := congrFun hu l
-      have h2 := congrFun hu pt0
+      have h2 := congrFun hu chartIndex4
       simp only [Pi.smul_apply, smul_eq_mul] at h1 h2
       rw [h1, h2, he₀]
       ring
@@ -282,18 +282,18 @@ private theorem derivPairing_eq_zero_of_vanishing {F : MvPolynomial (Fin (S.r + 
 end Laws
 
 theorem logForm_eq_law_pairing (hΛ : ∀ b, S.ω.Λ b = ∅) (hσ : Homogeneous2 σ) (hDataZ : ZerosArePoints S σ) (hL : LawRepresentsDifference S σ law)
-    {e : Fin (S.r + 1) → S.E} {pt0 : Fin (S.r + 1)} (he : (0 : S.G.RationalPoint2 S.E).Has2 e) (he₀ : e pt0 = 1)
+    {e : Fin (S.r + 1) → S.E} {chartIndex4 : Fin (S.r + 1)} (he : (0 : S.G.RationalPoint2 S.E).Has2 e) (he₀ : e chartIndex4 = 1)
     {o : Fin (S.r + 1)} {x : Fin (S.r + 1) → L} (hxo : x o = 1) (hx : ∀ i, aeval x (σ i) = 0)
     (D : Derivation S.E L L) (j : Fin n) (a : Fin S.ω.g) :
-    aeval x (diagonal2 (law j pt0)) ^ 2 * S.ω.value2 a o x D =
-      ∑ i, algebraMap S.E L (aeval e (S.ω.c a pt0 i)) * cotangentPairing (law j) pt0 i x D := by
+    aeval x (diagonal2 (law j chartIndex4)) ^ 2 * S.ω.value2 a o x D =
+      ∑ i, algebraMap S.E L (aeval e (S.ω.c a chartIndex4 i)) * cotangentPairing (law j) chartIndex4 i x D := by
   classical
   have hx0 : x ≠ 0 := fun h => by simp [h] at hxo
-  set g := aeval x (diagonal2 (law j pt0)) with hgDef2
+  set g := aeval x (diagonal2 (law j chartIndex4)) with hgDef2
   have hLamBound : ∀ l, aeval x (diagonal2 (law j l)) = algebraMap S.E L (e l) * g := fun l =>
     law_coord_proportional S hσ hDataZ hL he he₀ hx0 hx j l
-  have hqv : ∀ l, cotangentPairing (law j) pt0 l x D =
-      g * (diagonalDerivPairing S (law j l) x D - algebraMap S.E L (e l) * diagonalDerivPairing S (law j pt0) x D) := fun l => by
+  have hqv : ∀ l, cotangentPairing (law j) chartIndex4 l x D =
+      g * (diagonalDerivPairing S (law j l) x D - algebraMap S.E L (e l) * diagonalDerivPairing S (law j chartIndex4) x D) := fun l => by
     rw [cotangentPairing_eq, hLamBound l, ← hgDef2]
     ring
   by_cases hg : g = 0
@@ -326,10 +326,10 @@ theorem logForm_eq_law_pairing (hΛ : ∀ b, S.ω.Λ b = ∅) (hσ : Homogeneous
   have hvPrimeOne : v' o = 1 := by simp [hvPrimeDef, hxo]
   obtain ⟨CoordinateFamily, hPAux⟩ := importedLogForms.RationalPoint2.exists_point_of_equations S.homogeneous hvRho ⟨o, hΛ o, by rw [hvo]; exact one_ne_zero⟩
   obtain ⟨DescentData, hQLe2⟩ := importedLogForms.RationalPoint2.exists_point_of_equations S.homogeneous hRhoEvalZero2 ⟨o, hΛ o, by rw [hvPrimeOne]; exact one_ne_zero⟩
-  have hzEq : z pt0 ≠ 0 := by
+  have hzEq : z chartIndex4 ≠ 0 := by
     intro h0
     apply hg
-    have h1 : Z pt0 = 0 := hi ((congrFun hzDef2 pt0).symm.trans h0 |>.trans (map_zero _).symm)
+    have h1 : Z chartIndex4 = 0 := hi ((congrFun hzDef2 chartIndex4).symm.trans h0 |>.trans (map_zero _).symm)
     have := congrArg (Algebra.TensorProduct.lmul' S.E) h1
     rw [hZDef3, map_zero] at this
     beta_reduce at this
@@ -349,8 +349,8 @@ theorem logForm_eq_law_pairing (hΛ : ∀ b, S.ω.Λ b = ∅) (hσ : Homogeneous
       intro a0 base_specialization ha0 hNonneg6 ha hb
       obtain ⟨P, hP⟩ := hDataZ a0 ha0 ha
       obtain ⟨Q, hQ⟩ := hDataZ base_specialization hNonneg6 hb
-      obtain ⟨-, hs⟩ := hL P Q a0 base_specialization ((importedLogForms.RationalPoint2.Has2.on_iff_fixed_by_preserving_maps hσ hP).2 ha)
-        ((importedLogForms.RationalPoint2.Has2.on_iff_fixed_by_preserving_maps hσ hQ).2 hb) hP hQ
+      obtain ⟨-, hs⟩ := hL P Q a0 base_specialization ((importedLogForms.RationalPoint2.Has2.isOn_iff_of_chart_coordinates hσ hP).2 ha)
+        ((importedLogForms.RationalPoint2.Has2.isOn_iff_of_chart_coordinates hσ hQ).2 hb) hP hQ
       simp only [N, map_sub, map_mul, aeval_map_algebraMap]
       by_cases hLtOne : ∀ l, aeval (Sum.elim a0 base_specialization) (law j l) = 0
       · rw [hLtOne a, hLtOne b]
@@ -374,24 +374,24 @@ theorem logForm_eq_law_pairing (hΛ : ∀ b, S.ω.Λ b = ∅) (hσ : Homogeneous
     rw [hz a, hz b]
     rw [← hvDef2, ← hvPrimeDef] at hK
     exact sub_eq_zero.mp hK
-  have hwo : w pt0 ≠ 0 := by
+  have hwo : w chartIndex4 ≠ 0 := by
     intro h0
     apply hw.ne_zero_of_ne_zero
     funext b
-    have := hMin2 pt0 b
+    have := hMin2 chartIndex4 b
     rw [h0, mul_zero] at this
     exact (mul_eq_zero.mp this).resolve_left hzEq
-  let base_input_of_profinite_integers : Fin (S.r + 1) → K2 := fun l => z l / z pt0
-  have hNormalizeW : base_input_of_profinite_integers = (w pt0)⁻¹ • w := funext fun l => by
+  let base_input_of_profinite_integers : Fin (S.r + 1) → K2 := fun l => z l / z chartIndex4
+  have hNormalizeW : base_input_of_profinite_integers = (w chartIndex4)⁻¹ • w := funext fun l => by
     simp only [base_input_of_profinite_integers, Pi.smul_apply, smul_eq_mul]
     rw [div_eq_iff hzEq]
-    have := hMin2 pt0 l
+    have := hMin2 chartIndex4 l
     field_simp
     linear_combination -this
   have hEvalZero5 : ((S.G.group K2).sub CoordinateFamily DescentData).Has2 base_input_of_profinite_integers := by
     rw [hNormalizeW]
     exact hw.smul (inv_ne_zero hwo)
-  have hNormalizedInChart : S.ω.InChart2 pt0 base_input_of_profinite_integers := ⟨hΛ pt0, div_self hzEq, importedLogForms.RationalPoint2.Has2.satisfies_equations S.homogeneous hEvalZero5⟩
+  have hNormalizedInChart : S.ω.InChart2 chartIndex4 base_input_of_profinite_integers := ⟨hΛ chartIndex4, div_self hzEq, importedLogForms.RationalPoint2.Has2.satisfies_equations S.homogeneous hEvalZero5⟩
   have hvChart : S.ω.InChart2 o v := ⟨hΛ o, hvo, hvRho⟩
   have hvPrimeChart : S.ω.InChart2 o v' := ⟨hΛ o, hvPrimeOne, hRhoEvalZero2⟩
   let D2 : Derivation S.k K2 K2 := D'.restrictScalars S.k
@@ -418,18 +418,18 @@ theorem logForm_eq_law_pairing (hΛ : ∀ b, S.ω.Λ b = ∅) (hσ : Homogeneous
     congr 1
     simp only [hvDef2, hD1]
   rw [hValuePrimeZero, sub_zero, hValProp] at hEvalEq6
-  set ζ := z pt0 with hζ
+  set ζ := z chartIndex4 with hζ
   have hNormalizeZ : base_input_of_profinite_integers = ζ⁻¹ • z := funext fun l => by
     simp only [base_input_of_profinite_integers, Pi.smul_apply, smul_eq_mul, div_eq_inv_mul, hζ]
   have hTwoLeE : ζ ^ (S.ω.M + 2) * i (S.ω.value2 a o x D) =
-      ∑ l, aeval z (S.ω.c a pt0 l) * (ζ * D' (z l) - z l * D' ζ) := by
+      ∑ l, aeval z (S.ω.c a chartIndex4 l) * (ζ * D' (z l) - z l * D' ζ) := by
     rw [← hEvalEq6]
     unfold importedLogForms.value2
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun l _ => ?_
-    show ζ ^ (S.ω.M + 2) * (aeval base_input_of_profinite_integers (S.ω.c a pt0 l) * D' (base_input_of_profinite_integers l)) = _
-    have hA : aeval base_input_of_profinite_integers (S.ω.c a pt0 l) = (ζ⁻¹) ^ S.ω.M * aeval z (S.ω.c a pt0 l) := by
-      rw [hNormalizeZ, aeval_smul_of_homogeneous (S.ω.homogeneous a pt0 l)]
+    show ζ ^ (S.ω.M + 2) * (aeval base_input_of_profinite_integers (S.ω.c a chartIndex4 l) * D' (base_input_of_profinite_integers l)) = _
+    have hA : aeval base_input_of_profinite_integers (S.ω.c a chartIndex4 l) = (ζ⁻¹) ^ S.ω.M * aeval z (S.ω.c a chartIndex4 l) := by
+      rw [hNormalizeZ, aeval_smul_of_homogeneous (S.ω.homogeneous a chartIndex4 l)]
     have hC : base_input_of_profinite_integers l * ζ = z l := div_mul_cancel₀ (z l) hzEq
     have hB : ζ * D' (base_input_of_profinite_integers l) = D' (z l) - base_input_of_profinite_integers l * D' ζ := by
       have h := D'.leibniz (base_input_of_profinite_integers l) ζ
@@ -438,8 +438,8 @@ theorem logForm_eq_law_pairing (hΛ : ∀ b, S.ω.Λ b = ∅) (hσ : Homogeneous
       ring
     have hP : ζ ^ (S.ω.M + 2) * (ζ⁻¹) ^ S.ω.M = ζ ^ 2 := by
       rw [pow_add, mul_comm (ζ ^ S.ω.M), mul_assoc, ← mul_pow, mul_inv_cancel₀ hzEq, one_pow, mul_one]
-    linear_combination (ζ ^ (S.ω.M + 2) * D' (base_input_of_profinite_integers l)) * hA + (aeval z (S.ω.c a pt0 l) * D' (base_input_of_profinite_integers l)) * hP +
-      (aeval z (S.ω.c a pt0 l) * ζ) * hB - (aeval z (S.ω.c a pt0 l) * D' ζ) * hC
+    linear_combination (ζ ^ (S.ω.M + 2) * D' (base_input_of_profinite_integers l)) * hA + (aeval z (S.ω.c a chartIndex4 l) * D' (base_input_of_profinite_integers l)) * hP +
+      (aeval z (S.ω.c a chartIndex4 l) * ζ) * hB - (aeval z (S.ω.c a chartIndex4 l) * D' ζ) * hC
   rw [hζ] at hTwoLeE
   obtain ⟨mainStatement, hTensorCoords⟩ : ∃ mainStatement : Fin (S.r + 1) → L ⊗[S.E] L, mainStatement = fun l => ∑ m,
       aeval (Sum.elim (fun l => x l ⊗ₜ[S.E] (1 : L)) fun l => (1 : L) ⊗ₜ[S.E] x l)
@@ -450,14 +450,14 @@ theorem logForm_eq_law_pairing (hΛ : ∀ b, S.ω.Λ b = ∅) (hσ : Homogeneous
       Finset.sum_const_zero, add_zero, map_sum, map_mul, productMap_aeval_tensor,
       Algebra.TensorProduct.productMap_apply_tmul, map_one, mul_one]
   have hProductMap2 : ∀ l, Algebra.TensorProduct.productMap i i' (Z l) = z l := fun l => by rw [hzDef2]
-  have hKeyIneq : ∀ l, Algebra.TensorProduct.productMap i i' (aeval Z (map (algebraMap S.k S.E) (S.ω.c a pt0 l))) =
-      aeval z (S.ω.c a pt0 l) := fun l => by
+  have hKeyIneq : ∀ l, Algebra.TensorProduct.productMap i i' (aeval Z (map (algebraMap S.k S.E) (S.ω.c a chartIndex4 l))) =
+      aeval z (S.ω.c a chartIndex4 l) := fun l => by
     rw [← AlgHom.comp_apply, comp_aeval, aeval_map_algebraMap, hzDef2]
   have hVal2 : Algebra.TensorProduct.productMap i i' (S.ω.value2 a o x D ⊗ₜ[S.E] (1 : L)) =
       i (S.ω.value2 a o x D) := by
     rw [Algebra.TensorProduct.productMap_apply_tmul, map_one, mul_one]
-  obtain ⟨permutedZeroSet, hTLeT⟩ : ∃ permutedZeroSet : L ⊗[S.E] L, permutedZeroSet = Z pt0 ^ (S.ω.M + 2) * (S.ω.value2 a o x D ⊗ₜ[S.E] (1 : L)) -
-      ∑ l, aeval Z (map (algebraMap S.k S.E) (S.ω.c a pt0 l)) * (Z pt0 * mainStatement l - Z l * mainStatement pt0) := ⟨_, rfl⟩
+  obtain ⟨permutedZeroSet, hTLeT⟩ : ∃ permutedZeroSet : L ⊗[S.E] L, permutedZeroSet = Z chartIndex4 ^ (S.ω.M + 2) * (S.ω.value2 a o x D ⊗ₜ[S.E] (1 : L)) -
+      ∑ l, aeval Z (map (algebraMap S.k S.E) (S.ω.c a chartIndex4 l)) * (Z chartIndex4 * mainStatement l - Z l * mainStatement chartIndex4) := ⟨_, rfl⟩
   have hT0 : permutedZeroSet = 0 := by
     apply hi
     rw [map_zero, hTLeT, map_sub, map_mul, map_pow, map_sum, hVal2, hProductMap2]
@@ -475,16 +475,16 @@ theorem logForm_eq_law_pairing (hΛ : ∀ b, S.ω.Λ b = ∅) (hσ : Homogeneous
     refine Finset.sum_congr rfl fun m _ => ?_
     rw [map_mul, lmul_aeval_tensor, Algebra.TensorProduct.lmul'_apply_tmul, mul_one, pderiv_map, aeval_map_algebraMap,
       aeval_diagonal]
-  have hcx : ∀ l, Algebra.TensorProduct.lmul' S.E (aeval Z (map (algebraMap S.k S.E) (S.ω.c a pt0 l))) =
-      g ^ S.ω.M * algebraMap S.E L (aeval e (S.ω.c a pt0 l)) := fun l => by
+  have hcx : ∀ l, Algebra.TensorProduct.lmul' S.E (aeval Z (map (algebraMap S.k S.E) (S.ω.c a chartIndex4 l))) =
+      g ^ S.ω.M * algebraMap S.E L (aeval e (S.ω.c a chartIndex4 l)) := fun l => by
     rw [← AlgHom.comp_apply, comp_aeval, aeval_map_algebraMap]
     simp only [hXPowLeZ]
     rw [show (fun l => algebraMap S.E L (e l) * g) = g • (algebraMap S.E L ∘ e) from
-      funext fun l => by simp [mul_comm], aeval_smul_of_homogeneous (S.ω.homogeneous a pt0 l),
+      funext fun l => by simp [mul_comm], aeval_smul_of_homogeneous (S.ω.homogeneous a chartIndex4 l),
       aeval_algebraMap_apply L e]
   have hLBound2 : Algebra.TensorProduct.lmul' S.E permutedZeroSet = g ^ (S.ω.M + 2) * S.ω.value2 a o x D -
-      ∑ l, (g ^ S.ω.M * algebraMap S.E L (aeval e (S.ω.c a pt0 l))) *
-        (g * diagonalDerivPairing S (law j l) x D - (algebraMap S.E L (e l) * g) * diagonalDerivPairing S (law j pt0) x D) := by
+      ∑ l, (g ^ S.ω.M * algebraMap S.E L (aeval e (S.ω.c a chartIndex4 l))) *
+        (g * diagonalDerivPairing S (law j l) x D - (algebraMap S.E L (e l) * g) * diagonalDerivPairing S (law j chartIndex4) x D) := by
     rw [hTLeT, map_sub, map_mul, map_pow, map_sum, hXPowLeZ, Algebra.TensorProduct.lmul'_apply_tmul, mul_one, he₀,
       map_one, one_mul]
     congr 1
@@ -494,43 +494,43 @@ theorem logForm_eq_law_pairing (hΛ : ∀ b, S.ω.Λ b = ∅) (hσ : Homogeneous
   simp only [hqv]
   apply mul_left_cancel₀ (pow_ne_zero S.ω.M hg)
   rw [Finset.mul_sum]
-  have hsum : ∑ l, g ^ S.ω.M * (algebraMap S.E L (aeval e (S.ω.c a pt0 l)) *
-      (g * (diagonalDerivPairing S (law j l) x D - algebraMap S.E L (e l) * diagonalDerivPairing S (law j pt0) x D))) =
-      ∑ l, (g ^ S.ω.M * algebraMap S.E L (aeval e (S.ω.c a pt0 l))) *
-        (g * diagonalDerivPairing S (law j l) x D - (algebraMap S.E L (e l) * g) * diagonalDerivPairing S (law j pt0) x D) :=
+  have hsum : ∑ l, g ^ S.ω.M * (algebraMap S.E L (aeval e (S.ω.c a chartIndex4 l)) *
+      (g * (diagonalDerivPairing S (law j l) x D - algebraMap S.E L (e l) * diagonalDerivPairing S (law j chartIndex4) x D))) =
+      ∑ l, (g ^ S.ω.M * algebraMap S.E L (aeval e (S.ω.c a chartIndex4 l))) *
+        (g * diagonalDerivPairing S (law j l) x D - (algebraMap S.E L (e l) * g) * diagonalDerivPairing S (law j chartIndex4) x D) :=
     Finset.sum_congr rfl fun l _ => by ring
   rw [hsum]
   linear_combination hfin
 
 theorem pairing_cross_eq (hσ : Homogeneous2 σ) (hDataZ : ZerosArePoints S σ) (hL : LawRepresentsDifference S σ law)
-    {e : Fin (S.r + 1) → S.E} {pt0 : Fin (S.r + 1)} (he : (0 : S.G.RationalPoint2 S.E).Has2 e) (he₀ : e pt0 = 1)
+    {e : Fin (S.r + 1) → S.E} {chartIndex4 : Fin (S.r + 1)} (he : (0 : S.G.RationalPoint2 S.E).Has2 e) (he₀ : e chartIndex4 = 1)
     {x : Fin (S.r + 1) → L} (hx0 : x ≠ 0) (hx : ∀ i, aeval x (σ i) = 0) (D : Derivation S.E L L) (j j' : Fin n)
     (i : Fin (S.r + 1)) :
-    aeval x (diagonal2 (law j' pt0)) ^ 2 * cotangentPairing (law j) pt0 i x D =
-      aeval x (diagonal2 (law j pt0)) ^ 2 * cotangentPairing (law j') pt0 i x D := by
+    aeval x (diagonal2 (law j' chartIndex4)) ^ 2 * cotangentPairing (law j) chartIndex4 i x D =
+      aeval x (diagonal2 (law j chartIndex4)) ^ 2 * cotangentPairing (law j') chartIndex4 i x D := by
   let M : MvPolynomial (Fin (S.r + 1) ⊕ Fin (S.r + 1)) S.E :=
-    map (algebraMap S.k S.E) (law j i) * map (algebraMap S.k S.E) (law j' pt0) -
-      map (algebraMap S.k S.E) (law j' i) * map (algebraMap S.k S.E) (law j pt0)
+    map (algebraMap S.k S.E) (law j i) * map (algebraMap S.k S.E) (law j' chartIndex4) -
+      map (algebraMap S.k S.E) (law j' i) * map (algebraMap S.k S.E) (law j chartIndex4)
   have hM : ∀ a b : Fin (S.r + 1) → S.E, a ≠ 0 → b ≠ 0 → (∀ i, aeval a (σ i) = 0) → (∀ i, aeval b (σ i) = 0) →
       aeval (Sum.elim a b) M = 0 := by
     intro a b ha0 hNonneg6 ha hb
     obtain ⟨P, hP⟩ := hDataZ a ha0 ha
     obtain ⟨Q, hQ⟩ := hDataZ b hNonneg6 hb
-    obtain ⟨-, hs⟩ := hL P Q a b ((importedLogForms.RationalPoint2.Has2.on_iff_fixed_by_preserving_maps hσ hP).2 ha) ((importedLogForms.RationalPoint2.Has2.on_iff_fixed_by_preserving_maps hσ hQ).2 hb)
+    obtain ⟨-, hs⟩ := hL P Q a b ((importedLogForms.RationalPoint2.Has2.isOn_iff_of_chart_coordinates hσ hP).2 ha) ((importedLogForms.RationalPoint2.Has2.isOn_iff_of_chart_coordinates hσ hQ).2 hb)
       hP hQ
     simp only [M, map_sub, map_mul, aeval_map_algebraMap]
     by_cases hz : ∀ l, aeval (Sum.elim a b) (law j l) = 0
-    · rw [hz i, hz pt0]
+    · rw [hz i, hz chartIndex4]
       ring
     by_cases hz' : ∀ l, aeval (Sum.elim a b) (law j' l) = 0
-    · rw [hz' i, hz' pt0]
+    · rw [hz' i, hz' chartIndex4]
       ring
     push Not at hz hz'
     obtain ⟨l1, hLamBound2⟩ := hz
     obtain ⟨routing_lower_bound, hLogTwo3⟩ := hz'
     obtain ⟨u, -, hu⟩ := importedLogForms.RationalPoint2.Has2.exists_finite_approx_smul (hs j l1 hLamBound2) (hs j' routing_lower_bound hLogTwo3)
     have h1 := congrFun hu i
-    have h2 := congrFun hu pt0
+    have h2 := congrFun hu chartIndex4
     simp only [Pi.smul_apply, smul_eq_mul] at h1 h2
     rw [h1, h2]
     ring
@@ -540,6 +540,6 @@ theorem pairing_cross_eq (hσ : Homogeneous2 σ) (hDataZ : ZerosArePoints S σ) 
   rw [cotangentPairing_eq, cotangentPairing_eq, law_coord_proportional S hσ hDataZ hL he he₀ hx0 hx j i,
     law_coord_proportional S hσ hDataZ hL he he₀ hx0 hx j' i]
   rw [law_coord_proportional S hσ hDataZ hL he he₀ hx0 hx j i, law_coord_proportional S hσ hDataZ hL he he₀ hx0 hx j' i] at hd
-  linear_combination (aeval x (diagonal2 (law j pt0)) * aeval x (diagonal2 (law j' pt0))) * hd
+  linear_combination (aeval x (diagonal2 (law j chartIndex4)) * aeval x (diagonal2 (law j' chartIndex4))) * hd
 
 end ArithmeticResults.LogCotangent2.AdditionLawIdentities

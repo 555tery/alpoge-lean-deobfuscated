@@ -25,7 +25,8 @@ theorem coeff_eq_zero_of_sum_smul_eq_zero [Infinite K] {V : Type*} [AddCommGroup
     simpa [Polynomial.eval_finsetSum, mul_comm] using congrArg φ (h α)
   simpa [Polynomial.coeff_monomial, hl] using congrArg (Polynomial.coeff · l) zero
 
-structure SignedGradedFamily (G : IntegerGrading M) (ε : ℤ) (U : ℕ → M.toSubmoduleModel.endomorphismAlgebra) (u : K → M.toSubmoduleModel.endomorphismAlgebra) : Prop where
+structure SignedGradedFamily (G : IntegerGrading M) (ε : ℤ) (U : ℕ → M.toSubmoduleModel.endomorphismAlgebra) (u : K →
+    M.toSubmoduleModel.endomorphismAlgebra) : Prop where
   sign : ε = 1 ∨ ε = -1
   zero : U 0 = 1
   deg : ∀ i (l : ℕ), G.π i * U l = U l * G.π (i + ε * l)
@@ -50,7 +51,8 @@ theorem GradedSL2Data.lower_signed_family (S : GradedSL2Data M) : SignedGradedFa
   add := S.v_add
 
 namespace SignedGradedFamily
-variable {G : IntegerGrading M} {ε : ℤ} {U : ℕ → M.toSubmoduleModel.endomorphismAlgebra} {u : K → M.toSubmoduleModel.endomorphismAlgebra} (h : SignedGradedFamily G ε U u)
+variable {G : IntegerGrading M} {ε : ℤ} {U : ℕ → M.toSubmoduleModel.endomorphismAlgebra} {u : K →
+    M.toSubmoduleModel.endomorphismAlgebra} (h : SignedGradedFamily G ε U u)
 include h
 
 theorem cases (i j : ℤ) : ε * (j - i) < 0 ∨ ∃ l : ℕ, j = i + ε * l := by

@@ -138,7 +138,7 @@ theorem combination_scale_unit_row (hU : FrameUnitRowInvariance ξ) (E : σ → 
     · exact isUnit_one
 
 theorem shear_base_of_precision_bound (lim : FiltrationApproximationLaws) (hξ : WittFrameBaseLaws ζ ξ) (hU : FrameUnitRowInvariance ξ) (a : σ × Fin n → ℝ≥0) {α γ : σ}
-    (hNonzero : α ≠ γ) (i : ℕ) (hComp2 : ∀ m, level2 (fun j => a (α, j)) (m + i) ≤ level2 (fun j => a (γ, j)) m) (k : ℕ) :
+    (hNonzero : α ≠ γ) (i : ℕ) (hShift19 : ∀ m, level2 (fun j => a (α, j)) (m + i) ≤ level2 (fun j => a (γ, j)) m) (k : ℕ) :
     ∀ j, n ≤ j + k → ∀ (E : σ → SampleDomain → ZMod (p ^ n)) (χ : ResidueClosureWittVectors p), (Uniform2 fun ω β => E β ω) →
       ξ E (wittShear2 α γ ((p : ResidueClosureWittVectors p) ^ (i + j) * χ)) a = ζ E a := by
   induction k with
@@ -184,7 +184,7 @@ theorem shear_base_of_precision_bound (lim : FiltrationApproximationLaws) (hξ :
       convert ElementaryShear.nondegenerate_update_unimodular hE hNonzero isUnit_one ((p : ZMod (p ^ n)) ^ (i + j) * 1) using 3
       simp [Function.update_apply]
     have hShiftedAlphaLeGamma : ∀ m, level2 (fun l => a (α, l)) (m + (i + j)) ≤ level2 (fun l => a (γ, l)) m := fun m =>
-      (tailWeight_antitone _ (by omega)).trans (hComp2 m)
+      (tailWeight_antitone _ (by omega)).trans (hShift19 m)
     have hmid : ξ E (wittShear2 α γ z) a = ζ E a := by
       have e : wittShear2 α γ z = wittShear2 α γ ((p : ResidueClosureWittVectors p) ^ (i + (j + 1)) * (χ' * s)) *
           (integerShear α γ ((p : ℤ) ^ (i + j))).map (Int.cast : ℤ → ResidueClosureWittVectors p) := by
@@ -193,7 +193,7 @@ theorem shear_base_of_precision_bound (lim : FiltrationApproximationLaws) (hξ :
         rw [map_integerShear, wittShear_mul_wittShear hNonzero, hz']
       rw [e, ← hξ.pull E _ _ a hE hTransformedNondegenerate (isFrame_of_isUnit (isUnit_wittShear hNonzero _)),
         ih (j + 1) (by omega) _ (χ' * s) hTransformedNondegenerate, hF, hξ.shearMatrix E a α γ (i + j) 1 hNonzero hE hShiftedAlphaLeGamma]
-    obtain ⟨N, -, hN⟩ := hξ.torusElement E γ hE
+    obtain ⟨N, -, hN⟩ := hξ.lim_mem E γ hE
     have hA := hN (scaleRow γ s (wittShear2 α γ z)) a u (isFrame_of_isUnit (isUnit_radialRowFactor γ hs (isUnit_wittShear hNonzero z)))
     beta_reduce at hA
     rw [scale_column_inverse_row_wittShear hNonzero, hz, combination_scale_unit_row hU E a γ hs hE (isUnit_wittShear hNonzero z), hmid] at hA
@@ -209,9 +209,9 @@ end ShearBaseOfUnitInvariance
 
 open ShearBaseOfUnitInvariance in
 theorem shear_base_of_unit_invariance : ShearBaseOfUnitInvariance := by
-  intro lim p _ _ W n ζ ξ κ _ _ _ hξ _ hU σ _ _ E a α γ i χ hNonzero hE hComp2
+  intro lim p _ _ W n ζ ξ κ _ _ _ hξ _ hU σ _ _ E a α γ i χ hNonzero hE hShift19
   rw [updateRow_one_eq_wittShear hNonzero]
-  simpa using shear_base_of_precision_bound lim hξ hU a hNonzero i hComp2 n 0 (by omega) E χ hE
+  simpa using shear_base_of_precision_bound lim hξ hU a hNonzero i hShift19 n 0 (by omega) E χ hE
 
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2

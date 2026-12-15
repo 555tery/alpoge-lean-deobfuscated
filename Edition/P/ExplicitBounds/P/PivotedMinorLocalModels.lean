@@ -120,7 +120,8 @@ def ChartSelectionStatement : Prop := ∀ (σ : Type) [Fintype σ] [DecidableEq 
         (∀ κ ∈ Set.range integerShift ∪ Set.range κ₁, κ.Regular2 z W) ∧
     (∀ (w : InfinitePlace ℚ) i, w (differenceQuotient u (integerShift w).real ((integerShift w).chartCoordinate z i)) ≤ 1) ∧
     (∀ (w : FinitePlace ℚ) i, w (differenceQuotient u (κ₁ w).real ((κ₁ w).chartCoordinate z i)) ≤ 1) ∧
-    J ≤ ArithBounds.negativeLocalLogSum (fun κ : GaussianRayAgreement σ s 𝓛.s r => differenceQuotient u κ.real (κ.auxiliary_structure_of_components z D W l')) integerShift κ₁
+    J ≤ ArithBounds.negativeLocalLogSum (fun κ : GaussianRayAgreement σ s 𝓛.s r =>
+        differenceQuotient u κ.real (κ.auxiliary_structure_of_components z D W l')) integerShift κ₁
 
 structure EncodesPermutation (σ : Type) (s s' r r' : ℕ) (Φ ψ : Type) where
   ε : Fin s ≃ σ
@@ -134,7 +135,8 @@ def matchesClassValue {Φ S : Type} [CommRing S] (v : Φ → S) (b : Bool) (μ :
     Prop := μ.elim (y.1 = 0) fun μ =>
   y.2.1 * v μ.1 = y.1 ∧ μ.2 = Pi.single (false, b) y.2.2.1 + Pi.single (true, b) y.2.2.2
 
-def EncodesPermutation.RealizesAtPoint {σ Φ ψ S : Type} [Fintype σ] [DecidableEq σ] [CommRing S] {s r r' : ℕ} (𝓛 : RationalTangentSystem σ r)
+def EncodesPermutation.RealizesAtPoint {σ Φ ψ S : Type} [Fintype σ] [DecidableEq σ] [CommRing S] {s r r' :
+    ℕ} (𝓛 : RationalTangentSystem σ r)
     (𝒩 : EncodesPermutation σ s 𝓛.s r r' Φ ψ) (δ D W l' : ℕ) (c : 𝓛.γ → S) (T : Fin 𝓛.s → S)
     (v : Φ → S) : Prop :=
   let z := 𝒩.name.map fun o => o.elim 0 v
@@ -177,7 +179,8 @@ def encodingExistence (a : ℕ) (G : ℕ → ℕ) : Prop :=
   (ν : Matrix (Fin r') (σ ⊕ Fin r) ℚ) (Λ : ℝ),
   0 < 𝓛.s → s + r ≤ a → r' ≤ s → l' ≤ D → D ≤ W → W ≤ a ^ 3 → 𝓛.IsBounded3 g → card γ' ≤ g →
       (∀ k, StatementData.ht (c' k) ≤ Λ) →
-  (∀ i, (DifferentialSpecialization.RationalExtensions.subst 𝓛.c (𝓛.ρ i)).totalDegree ≤ 2 ^ δ) → 𝓛.FieldInequalityAt x V A → 𝓛.MatchedGenerated x A
+  (∀ i, (DifferentialSpecialization.RationalExtensions.subst 𝓛.c (𝓛.ρ i)).totalDegree ≤ 2 ^ δ) →
+      𝓛.FieldInequalityAt x V A → 𝓛.MatchedGenerated x A
       ν Λ →
   (∀ b l, QuotOfSize2 g (Sum.elim c' x) (ν b l)) →
   (hasSmallHeightRelation (G g) (G g * (𝓛.oneAddSumHeights + Λ)) fun i => x (.inl (𝓛.e i))) ∨
@@ -199,12 +202,16 @@ def heightRescalingRelation : Prop := ∀ (s e m : ℕ) (J : ℝ) (t : Fin s →
 
 def localModelReduction : Prop := pivotedMinorBound → minorCramerExpansion → ChartSelectionStatement
 def auxiliaryLiftReduction : Prop :=
-  WittChartReduction.filtrationLawsStatement → minorCramerExpansion → weightedAuxiliaryPolynomialExistence → genericRelationPerturbationLifting → adaptedBasisAuxiliaryFormula →
+  WittChartReduction.filtrationLawsStatement → minorCramerExpansion → weightedAuxiliaryPolynomialExistence →
+      genericRelationPerturbationLifting → adaptedBasisAuxiliaryFormula →
       auxiliaryPolynomialLifting
-def encodingReduction : Prop := PolynomialBoundProperties → GrowthProperties → ∀ a G G', ProjectiveEstimates.OrderedLevels.ForwardStep a G G' →
+def encodingReduction : Prop := PolynomialBoundProperties → GrowthProperties → ∀ a G G',
+    ProjectiveEstimates.OrderedLevels.ForwardStep a G G' →
     EffectivePointModel a G → encodingExistence a G'
 def tangentHeightReduction : Prop := GrowthProperties → ChartSelectionStatement → auxiliaryPolynomialLifting → ∀ a G G',
-  ProjectiveEstimates.OrderedLevels.ForwardStep a G G' → encodingExistence a G → laurentFrameHeightRelation a G → tangentSystemHeightRelation a G'
-def finalHeightReduction : Prop := GrowthProperties → heightRescalingRelation → (∀ a, tangentSystemHeightRelation a (baseGrowth a)^[9 ^ 8]) → LevelBoundsAllLevels
+  ProjectiveEstimates.OrderedLevels.ForwardStep a G G' → encodingExistence a G → laurentFrameHeightRelation a G →
+      tangentSystemHeightRelation a G'
+def finalHeightReduction : Prop := GrowthProperties → heightRescalingRelation → (∀ a,
+    tangentSystemHeightRelation a (baseGrowth a)^[9 ^ 8]) → LevelBoundsAllLevels
 
 end ArithBounds.ProjectiveEstimates.LevelBounds

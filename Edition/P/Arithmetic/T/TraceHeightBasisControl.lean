@@ -88,7 +88,8 @@ private theorem basis_control_of_trace_and_inverse [Finite Φ] {S : FrameSystem 
   have hnorm : ∀ v a, S.norm B k v (b a) ≤ max 1 ((n : ℝ) ^ 2 * 2 ^ n * ((n * D + 1) * N₁)) := fun v a =>
     FrameSystem.norm_le_of_trace_coeff_bounds hE (hMul3 a) fun c j i hj => h₁' v c a j i hj
   have hMulEvalBound : 0 < basisControlFactor m n D B := by unfold basisControlFactor; positivity
-  refine ⟨Nat.mul_pos (Nat.mul_pos hMulEvalBound (pow_pos hN₁ _)) hN₂, hli, hSpan, fun s hs => FrameSystem.mem_of_mem_unit_sublattice hs, fun a => ?_, fun x hxs a => ?_,
+  refine ⟨Nat.mul_pos (Nat.mul_pos hMulEvalBound (pow_pos hN₁ _)) hN₂, hli, hSpan, fun s hs =>
+      FrameSystem.mem_of_mem_unit_sublattice hs, fun a => ?_, fun x hxs a => ?_,
     fun v a => (hnorm v a).trans hRAux3, fun v x a => ?_⟩
   · refine FrameSystem.mem_unit_sublattice_iff.2 fun l => ?_
     have : (M : F) • b a = (q₁ : F) • ((n.factorial * N₁ : ℕ) : F) • b a := by
@@ -174,7 +175,8 @@ theorem FrameSystem.exists_basis_control_of_trace_height (Φ : Type) [Finite Φ]
     rw [Real.log_mul (by positivity) hn₂.ne', Real.log_mul hs.ne' (by positivity), Real.log_pow]
     push_cast
     have h1 := mul_le_mul_of_nonneg_left hLogFirst (by positivity : (0 : ℝ) ≤ (n : ℝ) + 1)
-    nlinarith [mul_nonneg hL hH, (by positivity : (0 : ℝ) ≤ (n + 1) * (d * (Fintype.card (Φ × Fin m × Fin n × Fin (n * D + 1)) + 1))), mul_nonneg (by positivity : (0 : ℝ) ≤ n + 1) hH,
+    nlinarith [mul_nonneg hL hH, (by positivity : (0 : ℝ) ≤ (n + 1) * (d * (Fintype.card (Φ × Fin m × Fin n × Fin (n *
+        D + 1)) + 1))), mul_nonneg (by positivity : (0 : ℝ) ≤ n + 1) hH,
       mul_nonneg (by positivity : (0 : ℝ) ≤ (n + 1) * (d * (Fintype.card (Φ × Fin m × Fin n × Fin (n * D + 1)) + 1))) hH]
   · by_cases hi : i ≤ n * D
     · exact hval₁ l (c, a, ⟨j, hj⟩, ⟨i, by omega⟩)

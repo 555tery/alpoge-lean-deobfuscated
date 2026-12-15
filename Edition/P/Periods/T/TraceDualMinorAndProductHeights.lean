@@ -5,7 +5,7 @@ and descending products of conjugate coordinates through bounded trace-dual fami
 
 import P.Periods.C.ConjugateThetaSectionsAndTraces
 
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Height Module Matrix
 
@@ -31,7 +31,7 @@ theorem exists_int_coords_le_mulHeight {ι : Type} [Fintype ι] (π : ι → ℚ
   rw [this, mulHeight_smul_eq_mulHeight _ q₀, Rat.mulHeight_eq_max_abs_of_gcd_eq_one hg]
   exact_mod_cast Finite.le_ciSup (fun l => |z l|) l
 
-theorem mulHeight1_le_of_integral_bound {ι : Type} [Fintype ι] {y : ι → L} (hi : ∀ l,
+theorem mulHeight_le_of_conjugates_bounded {ι : Type} [Fintype ι] {y : ι → L} (hi : ∀ l,
     IsIntegral ℤ (y l)) {R : ℝ}
     (r : 1 ≤ R) (s : ∀ (φ : L →+* ℂ) l, ‖φ (y l)‖ ≤ R) : mulHeight y ≤ R ^ finrank ℚ L := by
   rcases eq_or_ne y 0 with rfl | h₀
@@ -56,12 +56,12 @@ theorem mulHeight1_le_of_integral_bound {ι : Type} [Fintype ι] {y : ι → L} 
 theorem minors_of_row_linear_combinations [Fintype σ] [DecidableEq σ] {T : Matrix β σ ℂ} {F : Matrix (κ × β) σ ℂ}
     {γ : κ → ℂ}
     (e : ∀ b j, T b j = ∑ l, γ l * F (l, b) j) (I : σ → β) :
-    factorial_smul_alternating_sum T I = ∑ f : σ → κ, (∏ t, γ (f t)) * factorial_smul_alternating_sum F fun t => (f t, I t) := by
+    rowMinor T I = ∑ f : σ → κ, (∏ t, γ (f t)) * rowMinor F fun t => (f t, I t) := by
   have e₁ : T.submatrix I id = fun t => ∑ l, γ l • F (l, I t) := by
     ext t j
     simp [e, Finset.sum_apply]
   have := (detRowAlternating (n := σ) (R := ℂ)).toMultilinearMap.map_sum fun t l => γ l • F (l, I t)
-  rw [factorial_smul_alternating_sum, e₁]
+  rw [rowMinor, e₁]
   refine this.trans (Finset.sum_congr rfl fun f _ => ?_)
   exact (detRowAlternating (n := σ) (R := ℂ)).toMultilinearMap.map_smul_univ (fun t => γ (f t))
     fun t => F (f t, I t)
@@ -84,13 +84,13 @@ theorem recover_matrix_entry_of_dual (i : L →+* ℂ) (Z : (L ≃ₐ[ℚ] L) �
 
 theorem BoundedTraceDualFamily.trace_minors_ne_zero [Fintype σ] [DecidableEq σ] (h : BoundedTraceDualFamily c δ ω)
     (i : L →+* ℂ)
-    {Z : (L ≃ₐ[ℚ] L) → Matrix β σ ℂ} (ne : factorial_smul_alternating_sum (Z 1) ≠ 0) :
-    factorial_smul_alternating_sum (of fun (v : κ × β) j => ∑ u : L ≃ₐ[ℚ] L, i (u (δ v.1)) * Z u v.2 j) ≠ 0 := by
+    {Z : (L ≃ₐ[ℚ] L) → Matrix β σ ℂ} (ne : rowMinor (Z 1) ≠ 0) :
+    rowMinor (of fun (v : κ × β) j => ∑ u : L ≃ₐ[ℚ] L, i (u (δ v.1)) * Z u v.2 j) ≠ 0 := by
   refine fun e => ne (funext fun I => ?_)
   rw [minors_of_row_linear_combinations (recover_matrix_entry_of_dual i Z 1 (h.sum_eq _)), e]
   simp
 
-theorem exists_complex_end_of_ker_eq [IsGalois ℚ L] (i φ : L →+* ℂ) :
+theorem exists_algEquiv_comp_eq [IsGalois ℚ L] (i φ : L →+* ℂ) :
     ∃ u : L ≃ₐ[ℚ] L, i.comp (u : L →+* L) = φ := by
   let := i.toAlgebra
   refine ⟨(φ.toRatAlgHom.restrictNormal' L), RingHom.ext fun x => ?_⟩
@@ -99,9 +99,9 @@ theorem exists_complex_end_of_ker_eq [IsGalois ℚ L] (i φ : L →+* ℂ) :
 theorem BoundedTraceDualFamily.exists_minor_coords_of_rat_trace [IsGalois ℚ L] [Fintype β] [Fintype σ] [DecidableEq σ]
     (h : BoundedTraceDualFamily c δ ω)
     (i : L →+* ℂ) (Z : (L ≃ₐ[ℚ] L) → Matrix β σ ℂ) {π : (σ → κ × β) →
-      ℚ} (hπ : matchesClassValue (algebraMap ℚ ℂ) π
-      (factorial_smul_alternating_sum (of fun (v : κ × β) j => ∑ u : L ≃ₐ[ℚ] L, i (u (δ v.1)) * Z u v.2 j))) :
-    ∃ y : (σ → β) → L, matchesClassValue i y (factorial_smul_alternating_sum (Z 1)) ∧
+      ℚ} (hπ : RepresentsPoint3 (algebraMap ℚ ℂ) π
+      (rowMinor (of fun (v : κ × β) j => ∑ u : L ≃ₐ[ℚ] L, i (u (δ v.1)) * Z u v.2 j))) :
+    ∃ y : (σ → β) → L, RepresentsPoint3 i y (rowMinor (Z 1)) ∧
       logHeight y ≤ finrank ℚ L * (logHeight π + (Fintype.card σ * (Fintype.card κ * c) : ℕ)) := by
   classical
   obtain ⟨a, a₀, ha⟩ := hπ
@@ -110,14 +110,14 @@ theorem BoundedTraceDualFamily.exists_minor_coords_of_rat_trace [IsGalois ℚ L]
   have key (u : L ≃ₐ[ℚ] L) {γ : κ → ℂ}
       (hγ : ∀ ψ : L →+* ℂ, ∑ j, γ j * ψ (δ j) = if i.comp (u : L →+* L) = ψ then 1 else 0) (I : σ →
         β) :
-      factorial_smul_alternating_sum (Z u) I = a * q * ∑ f : σ → κ, (∏ t, γ (f t)) * z fun t => (f t, I t) := by
+      rowMinor (Z u) I = a * q * ∑ f : σ → κ, (∏ t, γ (f t)) * z fun t => (f t, I t) := by
     rw [minors_of_row_linear_combinations (recover_matrix_entry_of_dual i Z u hγ), ha, Finset.mul_sum]
     refine Finset.sum_congr rfl fun f _ => ?_
     simp only [Pi.smul_apply, Function.comp_apply, hq, smul_eq_mul, eq_ratCast, Rat.cast_mul,
       Rat.cast_intCast]
     ring
   let y (I : σ → β) : L := ∑ f : σ → κ, (∏ t, ω (f t)) * z fun t => (f t, I t)
-  have val (u : L ≃ₐ[ℚ] L) (I : σ → β) : factorial_smul_alternating_sum (Z u) I = a * q * i.comp (u : L →+* L) (y I) := by
+  have val (u : L ≃ₐ[ℚ] L) (I : σ → β) : rowMinor (Z u) I = a * q * i.comp (u : L →+* L) (y I) := by
     rw [key u (h.sum_eq _)]
     simp only [y, map_sum, map_mul, map_prod, map_intCast]
   refine ⟨y, ⟨a * q, b₀, funext fun I => val 1 I⟩, ?_⟩
@@ -125,9 +125,9 @@ theorem BoundedTraceDualFamily.exists_minor_coords_of_rat_trace [IsGalois ℚ L]
     one_le_mul_of_one_le_of_one_le (one_le_mulHeight π) (Real.one_le_exp (Nat.cast_nonneg _))
   have bound : mulHeight y ≤ (mulHeight π * Real.exp
     (Fintype.card σ * (Fintype.card κ * c) : ℕ)) ^ finrank ℚ L := by
-    refine mulHeight1_le_of_integral_bound (fun I => IsIntegral.sum _ fun f _ =>
+    refine mulHeight_le_of_conjugates_bounded (fun I => IsIntegral.sum _ fun f _ =>
       (IsIntegral.prod _ fun t _ => h.integral _).mul (isIntegral_intCast _)) r fun φ I => ?_
-    obtain ⟨u, rfl⟩ := exists_complex_end_of_ker_eq i φ
+    obtain ⟨u, rfl⟩ := exists_algEquiv_comp_eq i φ
     obtain ⟨γ, hγ, eγ⟩ := h.bounded (i.comp (u : L →+* L))
     rw [mul_left_cancel₀ b₀ ((val u I).symm.trans (key u eγ I))]
     have term (f : σ → κ) :
@@ -147,9 +147,9 @@ theorem BoundedTraceDualFamily.exists_minor_coords_of_rat_trace [IsGalois ℚ L]
   refine (Real.log_le_log (mulHeight_pos y) bound).trans_eq ?_
   rw [Real.log_pow, Real.log_mul (mulHeight_pos π).ne' (Real.exp_pos _).ne', Real.log_exp]
 
-end PeriodLatticeRealization
+end Reduction24
 
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Height Module
 
@@ -186,7 +186,7 @@ private theorem prod_galois_ideal_eq_span_absNorm [IsGalois ℚ L] {I : Ideal (�
   rw [hC, map_mul, eq_comm, mul_eq_left₀ h0, Ideal.absNorm_eq_one_iff] at hN
   rw [hC, hN, Ideal.mul_top]
 
-private theorem mul_height_int_cast_le {ι : Type} [Fintype ι] {z : ι → ℤ} (hz : z ≠ 0) {B : ℝ}
+private theorem mulHeight_le_of_abs_le {ι : Type} [Fintype ι] {z : ι → ℤ} (hz : z ≠ 0) {B : ℝ}
     (hB : ∀ i, |(z i : ℝ)| ≤ B) : mulHeight (((↑) : ℤ → ℚ) ∘ z) ≤ B := by
   obtain ⟨i₀, hi₀⟩ := Function.ne_iff.1 hz
   have : Nonempty ι := ⟨i₀⟩
@@ -244,11 +244,11 @@ private theorem BoundedTraceDualFamily.logHeight_trace_product_le_integral [IsGa
   have hI : Ideal.span (Set.range x) ≠ ⊥ := fun e =>
     hx (funext fun b => Ideal.span_eq_bot.1 e _ (Set.mem_range_self b))
   have hfin := absNorm_mul_finprod_finitePlace_eq_one hx
-  have hProdBound := prod_galois_ideal_eq_span_absNorm hI
+  have hBound := prod_galois_ideal_eq_span_absNorm hI
   set N := Ideal.absNorm (Ideal.span (Set.range x))
   have hN : 0 < N := Nat.pos_of_ne_zero (Ideal.absNorm_eq_zero_iff.not.2 hI)
   have hz : ∀ v, ∃ z : ℤ, log_form_combination_descent δ (fun b => (x b : L)) v = N * z := fun v => by
-    obtain ⟨y, hy⟩ := Ideal.mem_span_singleton.1 (hProdBound ▸ Ideal.prod_mem_prod fun s _ =>
+    obtain ⟨y, hy⟩ := Ideal.mem_span_singleton.1 (hBound ▸ Ideal.prod_mem_prod fun s _ =>
       Ideal.smul_mem_pointwise_smul s _ _ (Ideal.subset_span (Set.mem_range_self (v.2 s))))
     obtain ⟨z, hz⟩ := h.dual v.1 y y.isIntegral_coe
     have e : ∏ s : L ≃ₐ[ℚ] L, s (x (v.2 s) : L) = N * y := by
@@ -259,7 +259,7 @@ private theorem BoundedTraceDualFamily.logHeight_trace_product_le_integral [IsGa
   have e : (log_form_combination_descent δ fun b => (x b : L)) = (N : ℚ) • (((↑) : ℤ → ℚ) ∘ z) := funext hz
   have hle : mulHeight (((↑) : ℤ → ℚ) ∘ z) ≤ (finrank ℚ L * c : ℕ) * mulHeight fun b =>
     (x b : L) := by
-    refine mul_height_int_cast_le (fun e' => hq (by rw [e, e']; ext; simp)) fun v => ?_
+    refine mulHeight_le_of_abs_le (fun e' => hq (by rw [e, e']; ext; simp)) fun v => ?_
     have := abs_trace_product_le h.norm_le (fun b => (x b : L)) v
     rw [hz, Rat.cast_mul, Rat.cast_natCast, Rat.cast_intCast, abs_mul, Nat.abs_cast] at this
     refine le_of_mul_le_mul_left (this.trans_eq ?_) (Nat.cast_pos.2 hN)
@@ -290,4 +290,4 @@ theorem BoundedTraceDualFamily.logHeight_trace_product_le [IsGalois ℚ L] [Fint
   rwa [e1, e2, logHeight_smul_eq_logHeight _ (pow_ne_zero _ (Int.cast_ne_zero.2 hn)),
     logHeight_smul_eq_logHeight _ (Int.cast_ne_zero.2 hn)] at key
 
-end PeriodLatticeRealization
+end Reduction24

@@ -8,7 +8,7 @@ public import P.AbelianHeights.A.AlgebraicInputStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.isDetControlled
+namespace ArithmeticCore.AbelianHeights2.SlotRelation
 
 theorem exists_common_nonvanishing_combination : GenericLinearCombinationNonzero := by
   classical
@@ -22,4 +22,4 @@ theorem exists_common_nonvanishing_combination : GenericLinearCombinationNonzero
   obtain ⟨c, hc⟩ := Submodule.exists_forall_notMem_of_forall_ne_top _ hNonzero
   exact ⟨c, fun j => by simpa [Fintype.linearCombination_apply] using hc j⟩
 
-end ArithmeticCore.AbelianHeights2.isDetControlled
+end ArithmeticCore.AbelianHeights2.SlotRelation

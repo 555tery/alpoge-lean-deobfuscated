@@ -8,7 +8,7 @@ import P.Arithmetic.N.NonzeroCoordinateExtensionConstruction
 noncomputable section
 namespace ArithmeticCore.UniformExplicitBoundsForm.NonzeroCoordinateExtension
 open MvPolynomial ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.UniformExplicitBoundsForm.PolynomialDirectionalCalculus
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.Main7.SubstMap (subst)
 
 variable {k : Type} [Field k] {d N : ℕ} {𝓛 : RationalPolynomialData (Fin d) 0} {a : Fin d → k} (ξ : Fin N → MvPolynomial (Fin d) ℤ)
 

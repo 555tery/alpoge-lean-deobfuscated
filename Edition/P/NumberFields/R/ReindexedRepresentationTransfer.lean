@@ -28,16 +28,16 @@ private theorem adapted_prod_reindex_zero {σ τ C : Type} (f : τ → σ)
 end LocalFactorNetworkZeroExtension
 
 theorem paired_representation_reduction : transferChainReduction := by
-  intro hSlopeInput hSlopeBase firstConsequence hStageInput A n K hK σ _ _ _ τ _ _ _ f Z a b y e i c hDataZ hf hint hab
+  intro hSlopeInput hSlopeBase hFirstConsequence hStageInput A n K hK σ _ _ _ τ _ _ _ f Z a b y e i c hFibreInput hf hint hab
     hZeroTerm hrep
   have hrows := (hStageInput K).1 σ
   have hsub : K.WittRepresentable Z (K.importedIteratedJumpAckermannBound σ ∘ f) b y e i c := by
-    have h := (firstConsequence K hK (Z ∘ Prod.map f id) (K.importedIteratedJumpAckermannBound τ)).carry Z (fun v => v ∘ Prod.map f id)
-      (K.importedIteratedJumpAckermannBound σ ∘ f) 1 b y e i 0 c (fun _ => hDataZ _) (LocalFactorNetworkZeroExtension.adapted_prod_reindex_zero f Z _)
+    have h := (hFirstConsequence K hK (Z ∘ Prod.map f id) (K.importedIteratedJumpAckermannBound τ)).carry Z (fun v => v ∘ Prod.map f id)
+      (K.importedIteratedJumpAckermannBound σ ∘ f) 1 b y e i 0 c (fun _ => hFibreInput _) (LocalFactorNetworkZeroExtension.adapted_prod_reindex_zero f Z _)
       (hrows.comp f hf hint) hrep
     rwa [one_smul] at h
-  refine ⟨hsub.1, (hSlopeInput K.S).mono hsub.2 le_rfl fun P hP hComparison2 => ⟨hrows.frame P, fun E hE => ?_⟩⟩
+  refine ⟨hsub.1, (hSlopeInput K.S).mono hsub.2 le_rfl fun P hP hPExtra => ⟨hrows.frame P, fun E hE => ?_⟩⟩
   rw [((hSlopeBase K.S P (K.importedIteratedJumpAckermannBound σ) E hP (hrows.frame P) hE.1).sub f a b hf hab hZeroTerm).2]
-  exact hComparison2.2 E hE
+  exact hPExtra.2 E hE
 
 end ArithmeticCore.NumberFields.SlopeEstimates.Bounded2

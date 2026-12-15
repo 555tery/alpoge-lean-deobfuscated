@@ -8,7 +8,7 @@ public import P.Vojta.B.BoundedIntegerPolynomialClosure
 
 @[expose] public section
 
-namespace ArithmeticCore.PlaneIntersectionAndSyzygies.CoefficientMatrix
+namespace ArithmeticCore.Specialization12.CoefficientMatrix
 open MvPolynomial ArithmeticCore.V.Vojta
 
 variable {σ τ : Type}
@@ -32,4 +32,4 @@ theorem bounded_rename41 {g : ℕ} {P : MvPolynomial σ ℤ} (f : σ → τ) (hP
     Bounded2 g (rename f P) :=
   (polynomial_bound_properties2 σ τ g g P P).2.2.2.2.2.2.2.2.2.1 hP f
 
-end ArithmeticCore.PlaneIntersectionAndSyzygies.CoefficientMatrix
+end ArithmeticCore.Specialization12.CoefficientMatrix

@@ -13,8 +13,8 @@ import P.Vojta.G.GrowthIterationAndJumpClosure
 
 noncomputable section
 
-namespace ArithmeticCore.V.HeightBounds3.RationalPlaces
-open ArithmeticCore.V.Vojta ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.RationalPlaces.AdmissibleBounds
+namespace ArithmeticCore.V.Main7.stages2
+open ArithmeticCore.V.Vojta ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.stages2.AdmissibleBounds
 
 variable {G G' : ℕ → ℕ}
 
@@ -297,4 +297,4 @@ theorem determinant_bounds_holds : DeterminantBoundsStatement := by
     rw [Fintype.card_sum]
     exact_mod_cast base_change_const_le_lift hG _ _ _ _ _
 
-end ArithmeticCore.V.HeightBounds3.RationalPlaces
+end ArithmeticCore.V.Main7.stages2

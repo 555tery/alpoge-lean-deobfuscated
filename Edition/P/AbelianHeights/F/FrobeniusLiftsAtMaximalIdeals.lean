@@ -192,7 +192,8 @@ variable {k : Type} [Field k]
 
 theorem evalTwo_eq_zero_of_aeval_eq_zero (y : integralClosureOver (rationalVariable k)) (g : Polynomial (Polynomial k))
     (hg : Polynomial.aeval (y : algClosureRatFunc k) g = 0) :
-    g.eval₂ (Polynomial.aeval (⟨rationalVariable k, parameter_mem_integral_closure⟩ : integralClosureOver (rationalVariable k))).toRingHom y
+    g.eval₂ (Polynomial.aeval (⟨rationalVariable k, parameter_mem_integral_closure⟩ : integralClosureOver
+        (rationalVariable k))).toRingHom y
       = 0 := by
   apply Subtype.ext
   have hc : (algebraMap (integralClosureOver (rationalVariable k)) (algClosureRatFunc k)).comp

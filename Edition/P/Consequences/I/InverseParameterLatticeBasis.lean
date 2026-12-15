@@ -87,7 +87,7 @@ private def inverseParameterData (𝓑 : IntegralBasisData k K) : IntegralBasisD
   m := 𝓑.m
   ω := inverseChartBasis 𝓑
   d := 𝓑.d
-  s_zero := by rw [inverseChartBasis_apply, 𝓑.s_zero, 𝓑.d_zero, pow_zero, div_one]
+  atZero := by rw [inverseChartBasis_apply, 𝓑.atZero, 𝓑.d_zero, pow_zero, div_one]
   d_zero := 𝓑.d_zero
   d_pos := 𝓑.d_pos
   trace_pow_eq := by

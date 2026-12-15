@@ -16,7 +16,7 @@ namespace ArithmeticResults
 open StatementData IsDedekindDomain NumberField Real Module UpperHalfPlane Matrix
 open scoped MatrixGroups Classical NNReal
 
-section Bounds9
+section NumberFieldBounds5
 
 variable {K : Type} [Field K] [NumberField K] (u : HeightOneSpectrum (𝓞 K))
 
@@ -44,7 +44,7 @@ private lemma val_one_of_vanishing_order_zero {x : K} (hx : x ≠ 0) (h : projec
 private lemma prime_valuation_nat_cast_le_one (n : ℕ) : u.valuation K n ≤ 1 := by
   simpa using u.valuation_le_one (K := K) (n : 𝓞 K)
 
-end Bounds9
+end NumberFieldBounds5
 
 section Torsion
 

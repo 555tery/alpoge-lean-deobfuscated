@@ -70,7 +70,7 @@ theorem log_jacobian_height_bound_reduction : ExceptionalSplitStatement := by
     refine hcon ⟨G, fun d' hd' => ⟨C, fun F _ _ hF z hG _ a b => ?_⟩⟩
     rw [Set.mem_singleton_iff] at hd'
     exact not_lt.mp fun hlt => h ⟨F, _, _, z, a, b, hF.trans hd', hG, hlt⟩
-  haveI := countable_of_finite_adjoin_eq_top P.x P.adjoin_eq_top
+  haveI := countable_of_finite_adjoin_eq_top P.x P.auxProof
   obtain ⟨e, he⟩ := exists_surjective_nat P.K
   choose F instF hFieldInst z a b hIndexWeightEq hG hPowLe using fun i : ℕ => key ((Finset.range (i + 1)).image e) i
   have hd : 0 < d := by
@@ -104,7 +104,7 @@ theorem log_jacobian_height_bound_reduction : ExceptionalSplitStatement := by
     intro y
     obtain ⟨G, C, hC, hGAux8⟩ := hwAux7 P.K (Fin (P.M + 1)) P.x {y} (by
       intro f _
-      rw [P.adjoin_eq_top]
+      rw [P.auxProof]
       exact IntermediateField.mem_top)
     refine ⟨C, hC, (hsub G).mono fun i hi => ?_⟩
     exact (hGAux8 (F i) (z i) hi y (Finset.mem_singleton_self y)).trans
@@ -113,7 +113,7 @@ theorem log_jacobian_height_bound_reduction : ExceptionalSplitStatement := by
     Real.log_nonneg (by exact_mod_cast Int.one_le_abs (discr_ne_zero (F i)))
   obtain ⟨G, C, hC, hGAux8⟩ := hwAux7 P.K (Fin (P.M + 1)) P.x (Finset.univ.image fun β => P.logJacobian2 (u β)) (by
     intro f _
-    rw [P.adjoin_eq_top]
+    rw [P.auxProof]
     exact IntermediateField.mem_top)
   have hLow4 : ∀ᶠ i in (U : Filter ℕ),
       ((i : ℕ) : ℝ) < Fintype.card B * (C * d + C * ((P.M : ℝ) + 1) * J i) := by

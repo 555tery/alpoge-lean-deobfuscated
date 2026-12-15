@@ -8,13 +8,13 @@ import P.Arithmetic.S.ScaleHypothesisParameterChoice
 
 noncomputable section
 namespace ArithmeticCore.HasUniformCoordinateApproximation
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone E E.ScaleApproximation E.PreliminaryApproximation
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone E E.scaleParams E.PreliminaryApproximation
 
 theorem contains_special_linear_of_bounds {n : ℕ} {J t : ℝ} (hT : 10 ^ 6 * ((hWMeasurable 2000 n : ℝ) + 1) ^ 3 ≤ t) (hIndexJ : t ^ combinedLiftExponent n ≤ J)
     (hLogBound28 : Real.log J ≤ t) : ContainsSpecialLinear2 n (liftScaleExponent n) (liftScaleExponent n * liftExponentMultiplier n) 2000 J t := by
   have m0 : (0 : ℝ) ≤ hWMeasurable 2000 n := Nat.cast_nonneg _
   have m1 : (n : ℝ) ≤ hWMeasurable 2000 n := Nat.cast_le.2 (le_trans (le_max_left n 10) (le_max_left _ _))
-  have rho_inv_mul_rho : 2000 ≤ hWMeasurable 2000 n := le_max_right _ _
+  have hLeMax : 2000 ≤ hWMeasurable 2000 n := le_max_right _ _
   have ResidueVector : (hWMeasurable 2000 n : ℝ) + 1 ≤ ((hWMeasurable 2000 n : ℝ) + 1) ^ 3 := le_self_pow₀ (by linarith) (by norm_num)
   have lin : 10 ^ 6 * ((hWMeasurable 2000 n : ℝ) + 1) ≤ t := by linarith
   have t2 : (2000 : ℝ) ≤ t := by linarith
@@ -36,16 +36,16 @@ theorem depthIndex : PrimeCombinationLiftToFrobeniusData := by
   have hB := contains_special_linear_of_bounds hT hIndexJ hLogBound28
   have hTwentyLe : (20 : ℝ) ≤ t := by linarith [hB.t_lower_bound.2.1, Nat.cast_nonneg (α := ℝ) n]
   have scale2 : ∀ k ≤ combinedLiftExponent n, t ^ k ≤ J := fun k hk => (pow_le_pow_right₀ (by linarith) hk).trans hIndexJ
-  have lifts := hL d hc n J t hn hT hB.hTPowCLeJ hLogBound28
-  have small : 3 * ScaleApproximation.etaOfScale t < 1 - 1 / 2 := by
-    have : ScaleApproximation.etaOfScale t ≤ (20 : ℝ)⁻¹ ^ 2 := pow_le_pow_left₀ (by positivity) (inv_anti₀ (by norm_num) hTwentyLe) 2
+  have lifts := hL d hc n J t hn hT hB.t_pow_c_le hLogBound28
+  have small : 3 * scaleParams.etaOfScale t < 1 - 1 / 2 := by
+    have : scaleParams.etaOfScale t ≤ (20 : ℝ)⁻¹ ^ 2 := pow_le_pow_left₀ (by positivity) (inv_anti₀ (by norm_num) hTwentyLe) 2
     linarith
-  obtain ⟨ζ, ζ', hValid4, extendByTensor⟩ := scale_estimates_of_approx_property (θ := 1 / 2) le_rfl (by norm_num) (by linarith [hB.hTwentyLeB])
+  obtain ⟨ζ, ζ', hZeta, hZetaSpec⟩ := scale_estimates_of_approx_property (θ := 1 / 2) le_rfl (by norm_num) (by linarith [hB.twenty_le_b])
     (by linarith) small (scale2 _ (by unfold combinedLiftExponent; omega)) (by linarith [hB.powerBound3]) lifts
-  obtain ⟨S, num, sizes, e, -⟩ := ScaleApproximation.Setup2.exists_frobeniusData_of_ingredients (ArithmeticCore.E.Setup2.isWindowWeight.interval_selection_of_prime_count ArithmeticCore.E.Setup2.isWindowWeight.prime_count_lower_bound)
-    (ScaleApproximation.Setup2.coordinateApprox_of_certificate ScaleApproximation.Setup2.centeredCoordinateCertificates_holds) (ScaleApproximation.Setup2.updateGramBound_of_fiberEstimate ArithmeticCore.E.Setup2.fiber_identity_gram_estimate)
-    ScaleApproximation.Setup2.primeIntervalLocalLaws_holds ScaleApproximation.Setup2.MomentComparison.scaleMomentBounds_holds
-    ⟨liftScaleExponent n, liftScaleExponent n * liftExponentMultiplier n, 2000, J, t, hc, hB, ζ, ζ', hValid4, extendByTensor⟩ 𝔖 h𝔖 card
+  obtain ⟨S, num, sizes, e, -⟩ := scaleParams.Setup2.exists_frobeniusData_of_ingredients (ArithmeticCore.E.Setup2.isWindowWeight.interval_selection_of_prime_count ArithmeticCore.E.Setup2.isWindowWeight.prime_count_lower_bound)
+    (scaleParams.Setup2.coordinateApprox_of_certificate scaleParams.Setup2.centeredCoordinateCertificates_holds) (scaleParams.Setup2.updateGramBound_of_fiberEstimate ArithmeticCore.E.Setup2.fiber_identity_gram_estimate)
+    scaleParams.Setup2.primeIntervalLocalLaws_holds scaleParams.Setup2.MomentComparison.scaleMomentBounds_holds
+    ⟨liftScaleExponent n, liftScaleExponent n * liftExponentMultiplier n, 2000, J, t, hc, hB, ζ, ζ', hZeta, hZetaSpec⟩ 𝔖 h𝔖 card
   exact ⟨S, num, by rw [e]; exact hB, sizes⟩
 
 end ArithmeticCore.HasUniformCoordinateApproximation

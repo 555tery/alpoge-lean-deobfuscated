@@ -25,7 +25,7 @@ theorem EquationTraceTable.PolynomialSizeBound.map_trivial_size {κ : Type} {N :
 theorem ChartBranchData.PolynomialSizeBound.map_trivial_size {t : ChartBranchData s R} (h : t.PolynomialSizeBound ν n) (f : R →+* S) :
     (t.filtrationRingMap f).PolynomialSizeBound (trivialSize S) n :=
   ⟨fun _ => Nat.zero_le _, fun _ => Nat.zero_le _, fun _ _ _ => Nat.zero_le _, Nat.zero_le _, Nat.zero_le _,
-    Nat.zero_le _, Nat.zero_le _, fun η => (trivialSize_bivariate_map_le ν f (t.deflatedFiber η)).trans (h.deflatedFiber η),
+    Nat.zero_le _, Nat.zero_le _, fun η => (trivialSize_bivariate_map_le ν f (t.numer3 η)).trans (h.numer3 η),
     fun η => (trivialSize_poly_map_le ν f (t.denom η)).trans (h.denom η),
     fun η => (trivialSize_poly_map_le ν f (t.numerator4 η)).trans (h.numerator4 η), h.degree12⟩
 

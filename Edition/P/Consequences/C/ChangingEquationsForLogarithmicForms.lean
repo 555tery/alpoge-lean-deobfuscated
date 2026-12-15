@@ -12,7 +12,7 @@ public import P.Consequences.E.EffectiveFrameAndLocalHeightStatements
 
 noncomputable section
 namespace ArithmeticResults.LogCotangent2
-open NumberField Height Module MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.AmpleCotangent2
+open NumberField Height Module MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.Specialization16
 
 def ProductCompatibility.DefinesVanishingIdeal (S : ProductCompatibility) {ι : Type} (ρ₁ : ι → MvPolynomial (Fin (S.r + 1)) S.k) : Prop :=
   ∀ (f : MvPolynomial (Fin (S.r + 1)) S.k) (e : ℕ), f.IsHomogeneous e →

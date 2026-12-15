@@ -15,7 +15,8 @@ noncomputable section
 namespace ArithmeticResults.HyperellipticHeights
 
 open NumberField IsDedekindDomain Module Real Height Function
-open ArithmeticResults.QuadraticModelGenusFormula ArithmeticResults.ConjugateSquareBounds ArithmeticResults.RelativeHeightBounds ArithmeticCore.V.Vojta
+open ArithmeticResults.QuadraticModelGenusFormula ArithmeticResults.ConjugateSquareBounds
+    ArithmeticResults.RelativeHeightBounds ArithmeticCore.V.Vojta
 
 variable {K : Type} [Field K] [NumberField K]
 

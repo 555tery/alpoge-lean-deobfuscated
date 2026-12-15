@@ -281,7 +281,7 @@ theorem exists_stage_step_decomposition (a cc s₀ t₀ : ι) {h : Fin d → MvP
     (a, i0) (cc, i0) (s₀, i0) (t₀, i0) M (G (j + 2))
   set R := ∏ i ∈ Finset.univ.erase i0, stageFactor2 h δ G j i with hR
   set C' : MvPolynomial (ι × Fin d) K := (∏ i' ∈ Finset.univ.erase i0, X (cc, i')) ^ G (j + 2) with hC'
-  have hMonoEq : (X (cc, i0) : MvPolynomial (ι × Fin d) K) ^ G (j + 2) * C' = (∏ i, X (cc, i)) ^ G (j + 2) := by
+  have hProdPow : (X (cc, i0) : MvPolynomial (ι × Fin d) K) ^ G (j + 2) * C' = (∏ i, X (cc, i)) ^ G (j + 2) := by
     rw [hC', ← mul_pow]
     exact congrArg (· ^ G (j + 2)) (Finset.mul_prod_erase Finset.univ
       (fun i => (X (cc, i) : MvPolynomial (ι × Fin d) K)) (Finset.mem_univ i0))
@@ -292,7 +292,7 @@ theorem exists_stage_step_decomposition (a cc s₀ t₀ : ι) {h : Fin d → MvP
       (X (s₀, i0) * X (a, i0) + X (t₀, i0) * X (cc, i0) - C M) * (rename (binaryVariableMap a cc) R * C' * Q₃) := by
     unfold renamedStageProduct
     rw [hOneLeF, hF, map_mul, map_mul, hM, rename_binaryFormAt]
-    linear_combination (rename (binaryVariableMap a cc) R * C') * hE + (rename (binaryVariableMap a cc) R * Q₂) * hMonoEq
+    linear_combination (rename (binaryVariableMap a cc) R * C') * hE + (rename (binaryVariableMap a cc) R * Q₂) * hProdPow
   have hRDegreeBound : R.totalDegree ≤ accumulatedLevelDegree d integerShift G (j + 1) :=
     ((totalDegree_finsetProd _ _).trans ((Finset.sum_le_sum fun i _ =>
       totalDegree_stageFactor_le G (fun i => (hh i).2.1) (fun i => (hh i).2.2) j i).trans
@@ -334,7 +334,7 @@ theorem exists_mul_frobeniusLift_mem_productNullSpace {p : ℕ} [Fact p.Prime] {
   refine ⟨e, ?_⟩
   rw [← he]
   have hMaxTauNonneg : 0 ≤ max (τ a) (τ cc) := le_max_of_le_left (hτ a)
-  have hCoord2 : ∀ v : Fin d × Fin 2, (fun x : ι × Fin d => τ x.1) (binaryVariableMap a cc v) ≤ max (τ a) (τ cc) := by
+  have hTauLeMax : ∀ v : Fin d × Fin 2, (fun x : ι × Fin d => τ x.1) (binaryVariableMap a cc v) ≤ max (τ a) (τ cc) := by
     rintro ⟨i, b⟩
     fin_cases b
     · first | exact le_max_left _ _ | simp [binaryVariableMap]
@@ -351,7 +351,7 @@ theorem exists_mul_frobeniusLift_mem_productNullSpace {p : ℕ} [Fact p.Prime] {
         ((totalDegree_rename_le _ _).trans (hdn.trans hmono))
       refine mem_weightAtMost_of_le (mul_mem_weightAtMost hYMem10 hb) ?_
       exact_mod_cast (show kY + accumulatedLevelDegree d integerShift G (d + 1) ≤ k by omega)
-    · have hb := frobeniusLift_rename_mem_weightAtMost (p := p) (m := m) (ω := fun x : ι × Fin d => τ x.1) hMaxTauNonneg (binaryVariableMap a cc) hCoord2 (stageProduct h δ G n)
+    · have hb := frobeniusLift_rename_mem_weightAtMost (p := p) (m := m) (ω := fun x : ι × Fin d => τ x.1) hMaxTauNonneg (binaryVariableMap a cc) hTauLeMax (stageProduct h δ G n)
       refine mem_weightAtMost_of_le (mul_mem_weightAtMost hMapY hb) (le_trans ?_ hγ)
       have hc : ((stageProduct h δ G n).totalDegree : ℝ) ≤ accumulatedLevelDegree d integerShift G (n + 1) := by exact_mod_cast hdn
       linarith [mul_le_mul_of_nonneg_left hc hMaxTauNonneg]

@@ -9,7 +9,7 @@ public import P.Arithmetic.S.SpecializationViaFunctionalGraphs
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 open ArithmeticCore.UniformSelection.Core MvPolynomial FunctionalGraphs
 
 theorem model_lift_of_bounded_galois_field : ModelLiftOfBoundedGaloisField := by
@@ -94,4 +94,4 @@ theorem model_lift_of_bounded_galois_field : ModelLiftOfBoundedGaloisField := by
     rw [Int.cast_one, one_mul] at h1
     exact h1 ▸ 𝔽.hζ.2.2
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

@@ -50,7 +50,7 @@ structure WittOrbitPoints where
     HasGeometricApproximation p (fun D => X.scale2 D (inverseFrobeniusWord D u)) (pt w)
   move : ∀ (g : LinearGroup p m) (w : WittCoordinates3 p), w 0 = 0 → g.1 (basisVector 0) = basisVector 0 → modularAction g (hyp 1 0) = hyp 1 0 →
     X.a g • pt w = pt (liftedGeneratorAction g w)
-  torusElement : ∀ a (t : (PrimeFieldClosure p)ˣ) (w : WittCoordinates3 p), a ≠ 0 → w 0 = 0 →
+  lim_mem : ∀ a (t : (PrimeFieldClosure p)ˣ) (w : WittCoordinates3 p), a ≠ 0 → w 0 = 0 →
     HasGeometricApproximation p (fun D => unitAction2 ((X.coordGrading a).tor p D (inverseFrobeniusUnit D t)) • pt w)
       (pt (w.update a (WittVector.teichmuller p (t : PrimeFieldClosure p) * w a)))
 
@@ -115,7 +115,7 @@ structure WittFrameBaseLaws (ζ : PrimePowerCombination W n) (ξ : WittFrameComb
     (g : finiteRenamingGroup), Uniform2 (fun ω α => Z α ω) → IsFrame2 w → g • ξ Z w a = ξ (fun α => rename2 g (Z α)) w a
   congr : ∀ {A σ : Type} [Fintype A] [DecidableEq A] [Fintype σ] (Z : A → SampleDomain → ZMod (p ^ n)) (w w' : Matrix σ A (ResidueClosureWittVectors p)) a,
     Uniform2 (fun ω α => Z α ω) → IsFrame2 w → (∀ α l, (p : ResidueClosureWittVectors p) ^ n ∣ w α l - w' α l) → ξ Z w a = ξ Z w' a
-  torusElement : ∀ {A : Type} [Fintype A] [DecidableEq A] (Z : A → SampleDomain → ZMod (p ^ n)) (l : A), Uniform2 (fun ω α => Z α ω) →
+  lim_mem : ∀ {A : Type} [Fintype A] [DecidableEq A] (Z : A → SampleDomain → ZMod (p ^ n)) (l : A), Uniform2 (fun ω α => Z α ω) →
     ∃ N, ColumnTorusCompatibility ζ ξ Z l N
   remove_basic_tensor : ∀ {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B] (Z Z' : A → SampleDomain → ZMod (p ^ n)),
     Uniform2 (fun ω α => Z α ω) → Uniform2 (fun ω α => Z' α ω) → ∃ V : B → SampleDomain → ZMod (p ^ n),
@@ -188,14 +188,14 @@ def CoreAuxiliaryEstimatesExist : Prop := ∀ (p : ℕ) [Fact p.Prime] [NeZero p
 def ReductionToCoreAuxiliaryEstimates : Prop := CoreAuxiliaryEstimatesExist → combinationSystemExistence
 
 theorem core_auxiliary_estimates_of_orbit_laws (lim : FiltrationApproximationLaws) (cmFieldPropertiesProof : WittMatrixGenerationModPow) (frame : WittFrameCompletion)
-    (congr : ForAllOddPrimeTorusOrbits fun X => WordCongruenceApproximation X) (hCauchy3 : ForAllOddPrimeTorusOrbits fun X => WordCauchyEstimate X) (orbit : OrbitPointsOfWordEstimates)
+    (congr : ForAllOddPrimeTorusOrbits fun X => WordCongruenceApproximation X) (hCongrB : ForAllOddPrimeTorusOrbits fun X => WordCauchyEstimate X) (orbit : OrbitPointsOfWordEstimates)
     (line : OrbitLinesOfOrbitPoints) (reindex2 : OrbitLineRenamingCompatibility) (rule : FrameGradingsOfOrbitLines) (transport : FrameTransportOfGenerationAndCompletion) (additionLawsExistIff : FrameCombinationLawsOfTransport)
-    (modulus : FrameContinuityOfCombinationLaws) (leaf : TwoCoordinateLevelCompatibility) (exists_sum_bound : RowCompatibilityOfTwoCoordinate) (action : BlockTorusOfLevelCompatibility) (saturated_of_lift_base : RowGramBoundOfBlockTorus)
+    (modulus : FrameContinuityOfCombinationLaws) (leaf : TwoCoordinateLevelCompatibility) (hLeafStep : RowCompatibilityOfTwoCoordinate) (action : BlockTorusOfLevelCompatibility) (saturated_of_lift_base : RowGramBoundOfBlockTorus)
     (fibre : TwoRowBoundOfRowGramBound) (inc : CorePushforwardPreservation) : CoreAuxiliaryEstimatesExist := by
   intro p _ _ W c D S U lam m hU hI ok
   have odd : p ≠ 2 := by have := S.hScaledBound8; omega
   have lines : ForAllOddPrimeTorusOrbits fun X => Nonempty (WittOrbitLines X) := fun p _ m Ω κ X h =>
-    line lim cmFieldPropertiesProof frame p m Ω κ X h (orbit lim p m Ω κ X h (congr p m Ω κ X h) (hCauchy3 p m Ω κ X h))
+    line lim cmFieldPropertiesProof frame p m Ω κ X h (orbit lim p m Ω κ X h (congr p m Ω κ X h) (hCongrB p m Ω κ X h))
   have full : ∀ o, ∃ ξ, IsAdmissibleFrameCombination S U lam o ξ := fun o => by
     obtain ⟨ξ, hξ⟩ := rule lim reindex2 lines p c.W' D S U lam o hU hI ok
     have ex := S.exact hU hI ok (o + 1)
@@ -203,14 +203,14 @@ theorem core_auxiliary_estimates_of_orbit_laws (lim : FiltrationApproximationLaw
   obtain ⟨ξ, hξ⟩ := full m
   have act : blockTorusApproximation (S.trivial_of_quartic_vanish (indicatorWeight U) (m + 1)) ξ (logInner p (indicatorWeight U) (indicatorWeight U)) :=
     action p c.W' D S U lam m hU hI ok full
-      (exists_sum_bound p c.W' D S U lam m hU hI ok (leaf lim p c.W' D S U lam m hU hI ok)) ξ hξ
+      (hLeafStep p c.W' D S U lam m hU hI ok (leaf lim p c.W' D S U lam m hU hI ok)) ξ hξ
   have ex := (S.exact hU hI ok (m + 1)).shiftIncrement c
   have rule' := (inc p W c _ _ ξ (logInner p (indicatorWeight U) (indicatorWeight U))).1 hξ.1.1
   have act' : blockTorusApproximation _ (fun Z w a => c.shiftIncrement (ξ Z w a)) _ := (inc p W c _ _ ξ _).2 act
   have tr : frameTransport fun Z w a => c.shiftIncrement (ξ Z w a) := transport cmFieldPropertiesProof frame p _ _ _ _ _ m.succ_pos odd ex rule'
   have fr := additionLawsExistIff lim p _ _ _ _ _ m.succ_pos odd ex rule' tr
-  have hAdmissible4 : rowInterpolationGramBound (fun Z w a => c.shiftIncrement (ξ Z w a)) _ := saturated_of_lift_base lim p _ _ _ _ _ m.succ_pos odd ex rule' tr fr act'
-  exact ⟨_, ex, fr, modulus lim p _ _ _ _ _ m.succ_pos odd ex rule' fr _ _ (frame_laws_pushforward c (S.scheme_tensor_admissible ok.pf ok.le)), hAdmissible4,
-    fibre p _ _ _ _ _ m.succ_pos odd ex rule' fr hAdmissible4, tr, act'⟩
+  have hLimRule : rowInterpolationGramBound (fun Z w a => c.shiftIncrement (ξ Z w a)) _ := saturated_of_lift_base lim p _ _ _ _ _ m.succ_pos odd ex rule' tr fr act'
+  exact ⟨_, ex, fr, modulus lim p _ _ _ _ _ m.succ_pos odd ex rule' fr _ _ (frame_laws_pushforward c (S.scheme_tensor_admissible ok.pf ok.le)), hLimRule,
+    fibre p _ _ _ _ _ m.succ_pos odd ex rule' fr hLimRule, tr, act'⟩
 
 end ArithmeticCore.NumberFields

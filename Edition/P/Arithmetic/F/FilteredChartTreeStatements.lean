@@ -8,27 +8,27 @@ public import P.Arithmetic.F.FilteredChartTreeDefinitions
 
 @[expose] public section
 
-namespace ArithmeticCore.FrobeniusProjectiveFiltration.FilteredChartTree
+namespace ArithmeticCore.FrobeniusProjectiveFiltration.Difference
 
 open Polynomial NumberField
 
 def wittCarryScaleIdentity : Prop :=
   ∀ p : ℕ, p.Prime → ∀ (R : Type) [CommRing R] (a b : R),
-    (p : R) * floorMismatchSet p a b = a ^ p + b ^ p - (a + b) ^ p
+    (p : R) * signedWittAddCorrection p a b = a ^ p + b ^ p - (a + b) ^ p
 
 def wittCarryProperties : Prop :=
   ∀ p : ℕ, p.Prime → ∀ (R : Type) [CommRing R],
-    (∀ (S : Type) [CommRing S] (f : R →+* S) (a b : R), f (floorMismatchSet p a b) = floorMismatchSet p (f a) (f b)) ∧
-    (∀ a b : R, floorMismatchSet p a b = floorMismatchSet p b a) ∧
-    (∀ c a b : R, floorMismatchSet p (c * a) (c * b) = c ^ p * floorMismatchSet p a b) ∧
-    (∀ r b s : R, floorMismatchSet p r b + floorMismatchSet p s (r + b) = floorMismatchSet p s r + floorMismatchSet p (s + r) b) ∧
-    ∀ b d : R, (floorMismatchSet p (X - C b) (C d)).natDegree ≤ p
+    (∀ (S : Type) [CommRing S] (f : R →+* S) (a b : R), f (signedWittAddCorrection p a b) = signedWittAddCorrection p (f a) (f b)) ∧
+    (∀ a b : R, signedWittAddCorrection p a b = signedWittAddCorrection p b a) ∧
+    (∀ c a b : R, signedWittAddCorrection p (c * a) (c * b) = c ^ p * signedWittAddCorrection p a b) ∧
+    (∀ r b s : R, signedWittAddCorrection p r b + signedWittAddCorrection p s (r + b) = signedWittAddCorrection p s r + signedWittAddCorrection p (s + r) b) ∧
+    ∀ b d : R, (signedWittAddCorrection p (X - C b) (C d)).natDegree ≤ p
 
 def carryScaleImpliesProperties : Prop := wittCarryScaleIdentity → wittCarryProperties
 
 def wittSecondCoeffFormulas : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (R : Type) [CommRing R] (x y : WittVector p R),
-    (x + y).coeff 1 = x.coeff 1 + y.coeff 1 + floorMismatchSet p (x.coeff 0) (y.coeff 0) ∧
+    (x + y).coeff 1 = x.coeff 1 + y.coeff 1 + signedWittAddCorrection p (x.coeff 0) (y.coeff 0) ∧
       (x * y).coeff 1 =
         x.coeff 0 ^ p * y.coeff 1 + y.coeff 0 ^ p * x.coeff 1 + p * x.coeff 1 * y.coeff 1
 
@@ -37,7 +37,7 @@ def carryScaleImpliesCoeffFormulas : Prop := wittCarryScaleIdentity → wittSeco
 def wittChartDifferenceFormula : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (k : Type) [Field k] (b ρ : WittVector p k), ρ.coeff 0 ≠ 0 →
     wittChartPolynomial p (b + ρ) - wittChartPolynomial p b = C (ρ.coeff 0 ^ p) *
-      (C (normalizedSecondCoeff p ρ) + (floorMismatchSet p (X - 1 : k[X]) 1).comp (C (ρ.coeff 0)⁻¹ * (X - C (b.coeff 0))))
+      (C (normalizedSecondCoeff p ρ) + (signedWittAddCorrection p (X - 1 : k[X]) 1).comp (C (ρ.coeff 0)⁻¹ * (X - C (b.coeff 0))))
 
 def wittLawsImplyChartDifference : Prop := wittCarryProperties → wittSecondCoeffFormulas → wittChartDifferenceFormula
 
@@ -140,8 +140,8 @@ def separatedSplitBounds : Prop :=
 
 def chartTreeFromSeparatedSplits : Prop :=
   ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (L : Type) [Field L] (v : AbsoluteValue L ℝ)
-    (a : ι → L) (kappa κ : ℝ), Function.Injective a → kappa ≤ κ → HasSeparatedSplits v a kappa →
-    (∀ x y : L, v y ≤ kappa * v x → v (x + y) ≤ κ * v x) →
+    (a : ι → L) (scaleLow κ : ℝ), Function.Injective a → scaleLow ≤ κ → HasSeparatedSplits v a scaleLow →
+    (∀ x y : L, v y ≤ scaleLow * v x → v (x + y) ≤ κ * v x) →
       ∀ i, ShiftChainCondition (boundedRatios v a κ) Finset.univ i
 
 def nonarchimedeanChartTree : Prop :=
@@ -235,4 +235,4 @@ def exponentialPowerSandwich : Prop :=
 
 def integerPowerApproximationBounds : Prop := integerPowerUpperApproximation ∧ exponentialPowerSandwich
 
-end ArithmeticCore.FrobeniusProjectiveFiltration.FilteredChartTree
+end ArithmeticCore.FrobeniusProjectiveFiltration.Difference

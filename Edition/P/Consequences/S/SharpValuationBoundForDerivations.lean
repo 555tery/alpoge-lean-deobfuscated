@@ -23,7 +23,7 @@ private theorem le_exp_neg_one_of_lt_one {a : ℤᵐ⁰} (h : a < 1) : a ≤ exp
   rw [exp_le_exp]
   omega
 
-section PolynomialDecomposition
+section MainLemmas2
 
 variable {K k : Type*} [Field K] [Field k] [Algebra k K] (v : Valuation K ℤᵐ⁰)
 
@@ -57,7 +57,7 @@ theorem valuation_constant_eq_one3 (hk : ∀ c : k, v (algebraMap k K c) ≤ 1) 
   have h0 : v (algebraMap k K c) ≠ 0 := by simp [hc]
   exact (inv_le_one₀ (zero_lt_iff.2 h0)).1 h
 
-end PolynomialDecomposition
+end MainLemmas2
 
 section Local
 

@@ -11,7 +11,7 @@ import P.Periods.T.ThetaHeightAndNormalizedExponential
 section
 
 open ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix
 
@@ -43,17 +43,17 @@ theorem is_of_fin_order_ex_int_mul_sym {a b : RealCoordinatePair (Fin g)} (ha : 
 theorem exists_linear_combination_of_translate (h : IsPeriodMatrix Ω) (M₀ : M ≠ 0) (hM : 2 ∣ M) (l : (Fin g →
     ℤ) × (Fin g → ℤ)) (b : BoundedCoordinatePair (Fin g) 2) :
     ∃ (u : ℂ) (r : BoundedCoordinatePair (Fin g) M), IsOfFinOrder u ∧
-      twisted_translate 1 (boundedToRealPair b) (theta7 Ω) (torsion_of_smooth_case M l) = u * thetaNullValue M Ω r := by
-  obtain ⟨n, r, e⟩ := theta_division_eq_phase_mul_value h M₀ hM l b
+      twisted_translate 1 (boundedToRealPair b) (theta7 Ω) (scaledLatticePoint M l) = u * thetaNullValue M Ω r := by
+  obtain ⟨n, r, e⟩ := exists_theta_torsion_eq_thetaNull h M₀ hM l b
   refine ⟨_, r, ?_, (theta_coord_eq_translate h _ b).symm.trans e⟩
   rw [← expPiI_intCast_mul]
   simpa using is_of_fin_order_ex_rat (n * (1 / M ^ (2 : ℕ)))
 
-theorem theta_level_eight_eq_phase_mul_constant (h : IsPeriodMatrix Ω) (c : BoundedCoordinatePair (Fin g) 8) :
+theorem thetaNull_eight_eq_phase_mul (h : IsPeriodMatrix Ω) (c : BoundedCoordinatePair (Fin g) 8) :
     thetaNullValue 8 Ω c = expPiI (-(∑ i, (c.1 i * c.2 i : ℕ)) / 64 : ℚ) * thetaConstantsLevelEight Ω c := by
   have e := theta_coord_eq_translate h 0 c
   simp only [twisted_translate, real_symplectic_zero_right, zero_add, Complex.ofReal_zero, mul_zero,
-    exp_pi_i_zero, one_mul, trivialAbelianVariety, eventual_base_mem, of_apply] at e
+    exp_pi_i_zero, one_mul, thetaCoordinate2, thetaJetMatrix, of_apply] at e
   simp only [thetaNullValue, ← e, jets2, expPiI, Option.elim, one_mul, ← tsum_mul_left, thetaConstantsLevelEight]
   refine tsum_congr fun l => ?_
   rw [← Complex.exp_add, ← mul_add]
@@ -65,7 +65,7 @@ theorem theta_level_eight_eq_phase_mul_constant (h : IsPeriodMatrix Ω) (c : Bou
   simp only [dotProduct, Finset.sum_div, ← Finset.sum_neg_distrib, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun i _ => by simp only [complexifyVector]; push_cast; ring
 
-theorem exists_quartic_theta_relation (h : IsPeriodMatrix Ω) (M₀ : M ≠ 0) (hM : 2 ∣ M)
+theorem thetaNull_pow_four_eq_sum (h : IsPeriodMatrix Ω) (M₀ : M ≠ 0) (hM : 2 ∣ M)
     (r : BoundedCoordinatePair (Fin g) M) :
     ∃ (u : BoundedCoordinatePair (Fin g) 2 → ℂ) (s : _ → BoundedCoordinatePair (Fin g) M) (t : _ → BoundedCoordinatePair (Fin g) 8),
       (∀ d, IsOfFinOrder (u d)) ∧
@@ -75,7 +75,7 @@ theorem exists_quartic_theta_relation (h : IsPeriodMatrix Ω) (M₀ : M ≠ 0) (
         theta7 Ω (rationalToRealPair (a i - ((2 : ℕ) : ℚ)⁻¹ • ∑ j, a j)) =
         ∑ b, expPiI (c b + rationalSymplecticPairing (boundedToRationalPair b) (∑ j, a j) : ℚ) * ∏ i,
           theta7 Ω (rationalToRealPair (a i + boundedToRationalPair b)) :=
-          (theta_satisfies_addition_law h two_ne_zero).exists_torsion_shift_prod_norm_le
+          (theta_satisfies_addition_law h two_ne_zero).hSixProd
   have e := hc ![boundedToRationalPair r + boundedToRationalPair r, 0, 0, 0]
   have cellsFromWires : ((2 : ℕ) : ℚ)⁻¹ • (boundedToRationalPair r + boundedToRationalPair r) = boundedToRationalPair
     r := by
@@ -86,16 +86,16 @@ theorem exists_quartic_theta_relation (h : IsPeriodMatrix Ω) (M₀ : M ≠ 0) (
     rationalToRealPair (boundedToRationalPair b) = boundedToRealPair b := by
       ext <;> simp [rationalToRealPair, boundedToRationalPair, boundedToRealPair]
   have sum (b : BoundedCoordinatePair (Fin g) 2) :
-    rationalToRealPair (boundedToRationalPair r + boundedToRationalPair r + boundedToRationalPair b) = torsion_of_smooth_case M
+    rationalToRealPair (boundedToRationalPair r + boundedToRationalPair r + boundedToRationalPair b) = scaledLatticePoint M
     (integerRepresentatives r + integerRepresentatives r) + boundedToRealPair b := by
-    rw [torsion_of_smooth_case, lattice_cast_add, smul_add, ← torsion_point_eq_inv_smul_lattice]
+    rw [scaledLatticePoint, lattice_cast_add, smul_add, ← torsion_point_eq_inv_smul_lattice]
     ext <;> simp [rationalToRealPair, boundedToRationalPair, boundedToRealPair]
-  have zero : torsion_of_smooth_case (ν := Fin g) 8 0 = 0 := by rw [torsion_of_smooth_case, lattice_cast_zero, smul_zero]
+  have zero : scaledLatticePoint (ν := Fin g) 8 0 = 0 := by rw [scaledLatticePoint, lattice_cast_zero, smul_zero]
   choose u s hu k using exists_linear_combination_of_translate h M₀ hM (integerRepresentatives r + integerRepresentatives r)
   choose u' t hu' k' using exists_linear_combination_of_translate h (M := 8) (by decide) (by decide) 0
   simp only [zero, twisted_translate, real_symplectic_zero_right, zero_add, Complex.ofReal_zero, mul_zero,
     exp_pi_i_zero, one_mul,
-    theta_level_eight_eq_phase_mul_constant h] at k'
+    thetaNull_eight_eq_phase_mul h] at k'
   simp only [Fin.sum_univ_four, Fin.prod_univ_four, cons_val, add_zero, cellsFromWires, add_sub_cancel_right,
     zero_sub, even,
     zero_add, real, sum, k', Fintype.card_fin] at e
@@ -103,28 +103,28 @@ theorem exists_quartic_theta_relation (h : IsPeriodMatrix Ω) (M₀ : M ≠ 0) (
     ((is_of_fin_order_ex_rat (c d + rationalSymplecticPairing (boundedToRationalPair d)
       (boundedToRationalPair r + boundedToRationalPair r))).mul
       ((is_of_fin_order_ex_int_mul_sym (torsion_point_is_torsion d)
-    (b := torsion_of_smooth_case M (integerRepresentatives r + integerRepresentatives r)) ⟨M, _, M₀,
+    (b := scaledLatticePoint M (integerRepresentatives r + integerRepresentatives r)) ⟨M, _, M₀,
       smul_inv_smul₀ (Nat.cast_ne_zero.2 M₀) _⟩ (-1)).mul (hu d))).mul
       (((hu' d).mul (is_of_fin_order_ex_rat (-(∑ i, ((t d).1 i * (t d).2 i : ℕ)) / 64))).pow (n := 3)),
         ?_⟩
   rw [thetaNullValue, Nat.cast_pow]
   refine (Eq.trans (by ring) e).trans (Finset.sum_congr rfl fun d _ => ?_)
-  have : theta7 Ω (torsion_of_smooth_case M (integerRepresentatives r + integerRepresentatives r) + boundedToRealPair d) =
+  have : theta7 Ω (scaledLatticePoint M (integerRepresentatives r + integerRepresentatives r) + boundedToRealPair d) =
       expPiI ((-1 : ℤ) * symplecticPairing3 (boundedToRealPair d)
-        (torsion_of_smooth_case M (integerRepresentatives r + integerRepresentatives r))) * (u d * thetaNullValue M Ω (s d)) := by
+        (scaledLatticePoint M (integerRepresentatives r + integerRepresentatives r))) * (u d * thetaNullValue M Ω (s d)) := by
     rw [← k, twisted_translate, ← mul_assoc, ← exp_pi_i_add]
     simp [exp_pi_i_zero]
   rw [this]
   ring
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 
 open ArithBounds.NumberFieldHeights3
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Height Module
 
@@ -132,7 +132,7 @@ variable {L L' K α β γ δ ε : Type} [Field L] [NumberField L] [Field L'] [Nu
     [NumberField K]
   [Fintype α] [Fintype β] [Fintype γ] [Fintype δ] [Fintype ε]
 
-theorem exists_finite_subfield (i : L →+* ℂ) (i' : L' →+* ℂ) {x : α → ℂ} (hx : ∀ a,
+theorem exists_numberField_containing_algebraic (i : L →+* ℂ) (i' : L' →+* ℂ) {x : α → ℂ} (hx : ∀ a,
     IsAlgebraic ℚ (x a)) :
     ∃ (K : Type) (_ : Field K) (_ : NumberField K) (j : K →+* ℂ) (f : L →+* K) (f' : L' →+* K)
       (y : α → K),
@@ -238,7 +238,7 @@ theorem logHeight_ratio_bound_of_theta_relations [Nonempty δ] [Nonempty ε] (i 
       (((Algebra.IsAlgebraic.isAlgebraic _).algHom i'.toRatAlgHom).pow 3)), by
     rw [← inv_mul_cancel_left₀ m₁ (θ r ^ 4), h, Finset.mul_sum]
     exact Finset.sum_congr rfl fun d _ => by ring⟩
-  obtain ⟨K, _, _, j, f, f', z, hf, hf', hz⟩ := exists_finite_subfield i i'
+  obtain ⟨K, _, _, j, f, f', z, hf, hf', hz⟩ := exists_numberField_containing_algebraic i i'
     (x := Sum.elim θ (Sum.elim (Function.uncurry u) (Function.uncurry u')))
     (by rintro (r | ⟨r, d⟩ | ⟨a, d⟩); exacts [alg r, root (hu r d), root (hu' a d)])
   have fin {a} (k : IsOfFinOrder (j a)) : IsOfFinOrder a :=
@@ -267,6 +267,6 @@ theorem logHeight_ratio_bound_of_theta_relations [Nonempty δ] [Nonempty ε] (i 
   rw [← logHeight_smul_eq_logHeight _ ((map_ne_zero j).1 c₀)]
   exact congrArg _ (funext fun a => j.injective (by simpa [hz, hf] using h' a))
 
-end PeriodLatticeRealization
+end Reduction24
 
 end

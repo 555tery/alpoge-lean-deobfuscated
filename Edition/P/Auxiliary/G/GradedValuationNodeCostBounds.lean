@@ -56,7 +56,8 @@ theorem val_le_of_degenerates_with (hG : 0 < G) [Nonempty V] {Y : V → Type} [�
     rw [sum_prod_of_unit_delta (fun p => extendPolynomialKernel _ A p (x p)) (x (.inr ())) (by simp [extendPolynomialKernel])
       fun b hb => by simp [extendPolynomialKernel, hb]]
     exact h (x (.inr ())).1 (x (.inr ())).2 (fun v => x (.inl v)) i hi
-  obtain ⟨D, hD⟩ := DegeneratesWith.tensorPow_eq_sum_localApply (extendPolynomialKernel ((B → Z) × (B → W)) A) e (.inl (Classical.arbitrary V))
+  obtain ⟨D, hD⟩ := DegeneratesWith.tensorPow_eq_sum_localApply (extendPolynomialKernel ((B → Z) × (B →
+      W)) A) e (.inl (Classical.arbitrary V))
   refine le_of_nat_mul_le_add_log D hG.le fun n => ?_
   obtain ⟨L, hL, hrel⟩ := hD n
   have hRightLabel := fun j => hL j (.inr ()) Sum.inr_ne_inl (fun a b => if b = a then 1 else 0)
@@ -79,12 +80,14 @@ theorem val_le_of_degenerates_with (hG : 0 < G) [Nonempty V] {Y : V → Type} [�
 
 variable {F : TensorValuation P}
 
-theorem val_tensor_const (hF : ψ.ExtendsTensorValuation F id id) {Y : V → Type} [∀ v, Fintype (Y v)] {T : StructuralData B Z W V X} (hT : T ≠ 0)
+theorem val_tensor_const (hF : ψ.ExtendsTensorValuation F id id) {Y : V → Type} [∀ v, Fintype (Y v)] {T :
+    StructuralData B Z W V X} (hT : T ≠ 0)
     {U : (∀ v, Y v) → ℚ} (hU : U ≠ 0) (y : V → P) :
     ψ.val (fun z w => tensor2 (T z w) U : StructuralData B Z W V _) y = ψ.val T y + F.val (mkLabeled U y) := by
   have e : ψ.val (StructuralData.trivialGrading B U) y = F.val (mkLabeled U y) := hF U y
   rw [← e, ← ψ.mul y hT (trivialGrading_ne_zero_iff.2 hU)]
-  exact val_eq_of_mutual_local_restrictions ψ (LocallyRestricts.reindex_pullback (Equiv.prodPUnit _).symm (fun w => (w, ())) (g := id) (fun v _ _ h => h v rfl)
+  exact val_eq_of_mutual_local_restrictions ψ (LocallyRestricts.reindex_pullback (Equiv.prodPUnit _).symm (fun w =>
+      (w, ())) (g := id) (fun v _ _ h => h v rfl)
     fun _ _ _ => rfl) (LocallyRestricts.reindex_pullback (Equiv.prodPUnit _) Prod.fst (g := id) (fun v _ _ h => h v rfl) fun _ _ _ => rfl)
 
 def singleNodeLabels (m : ℕ) [NeZero m] (b b' : B) : Finset (Fin m) := if b' = b then univ else {0}
@@ -94,7 +97,8 @@ theorem singleNodeLabels_nonempty (m : ℕ) [NeZero m] (b b' : B) : (singleNodeL
 
 theorem val_shiftedStep_singleNode (m : ℕ) [NeZero m] (b : B) (pos : A → P) :
     ψ.val (component2 (fun _ : A => b) (singleNodeLabels m b)) pos = ψ.I b pos * Real.log m := by
-  rw [val_labelCopy_eq_sum ψ _ pos (singleNodeLabels_nonempty m b), sum_eq_single b (fun b' _ h => by simp [singleNodeLabels, h]) (by simp)]
+  rw [val_labelCopy_eq_sum ψ _ pos (singleNodeLabels_nonempty m b), sum_eq_single b (fun b' _ h => by simp [singleNodeLabels,
+      h]) (by simp)]
   congr 1
   · exact nodeCost_comp_surjective ψ b pos (f := Subtype.val) fun a => ⟨⟨a, rfl⟩, rfl⟩
   · simp [singleNodeLabels]
@@ -127,18 +131,21 @@ theorem nodeCost_option_log_bound (hG : 0 < G) (hF : ψ.ExtendsTensorValuation F
       exact (this u).trans (this v).symm) y
   rw [val_tensor_const ψ hF hTNeZero (diagonal_ne_zero _), F.val_uniform, Fintype.card_fin, card_map, card_univ,
     F.g_eq_of_range_eq (y' := y) (by ext p; simp [S, y, Option.exists])] at mid
-  have low : LocallyRestricts (fun z w => tensor2 (component2 (fun _ : Option A => b) (singleNodeLabels m b) z w) (diagonalIndicator (A := Fin m) S)) y
+  have low : LocallyRestricts (fun z w => tensor2 (component2 (fun _ : Option A => b) (singleNodeLabels m b) z w)
+      (diagonalIndicator (A := Fin m) S)) y
       (fun z w => diagonalColorTensor S none (fun _ => id) (T z w)) y := by
     refine LocallyRestricts.reindex_pullback (.refl _) id (IsLocalMap.of_coordinate_maps (h := id) (fun _ => rfl)
       fun o (a : Fin m × Fin m) => o.elim (0, a.1) fun _ => a) fun z w x => ?_
-    simp only [tensor2, diagonalColorTensor, T, component2, diagonalIndicator, hS, Option.forall, Option.elim, id, Equiv.refl_apply, ← ite_and]
+    simp only [tensor2, diagonalColorTensor, T, component2, diagonalIndicator, hS, Option.forall, Option.elim,
+        id, Equiv.refl_apply, ← ite_and]
     refine (ite_one_zero_and_eq_mul ?_).symm
     refine ⟨fun ⟨⟨h1, h2⟩, h3, h4⟩ => ⟨⟨h3, ?_, h4⟩, h2⟩,
       fun ⟨⟨h1, h2, h3⟩, h4⟩ => ⟨⟨fun a => (h3 a).trans h2.symm, h4⟩, h1, h3⟩⟩
     obtain ⟨a⟩ := ‹Nonempty A›
     exact (h1 a).symm.trans (h4 a)
   have hPsiLow := val_mono2 ψ low
-  rw [val_tensor_const ψ hF (labelCopy_ne_zero _ (singleNodeLabels_nonempty m b)) (diagonal_ne_zero _), val_shiftedStep_singleNode, F.val_uniform,
+  rw [val_tensor_const ψ hF (labelCopy_ne_zero _ (singleNodeLabels_nonempty m b)) (diagonal_ne_zero _),
+      val_shiftedStep_singleNode, F.val_uniform,
     Fintype.card_fin, F.g_eq_of_range_eq (y' := pos) (by ext p; simp [S, y])] at hPsiLow
   have up := val_mono2 ψ hT
   rw [val_shiftedStep_singleNode] at up
@@ -187,7 +194,8 @@ theorem move (hF : ψ.ExtendsTensorValuation F id id) [Nonempty M] (T : Structur
   have hNoneReaches : LocallyRestricts (fun z w => controlledTensor none (H z w) : StructuralData B Z W _ _) y'
       (fun z w => tensor2 (controlledTensor (some v) (H z w)) (diagonalIndicator (A := M) {some v, none})) y' :=
     LocallyRestricts.of_rat_restricts ⟨_, fun z w => congrFun (hrel (H z w))⟩
-  have h1 : (fun z w => controlledTensor (some v) (H z w) : StructuralData B Z W _ _) ≠ 0 := fun h => (hUpdateReachesNone.trans hNoneReaches).ne_zero_of_ne_zero h0 (by
+  have h1 : (fun z w => controlledTensor (some v) (H z w) : StructuralData B Z W _ _) ≠ 0 := fun h =>
+      (hUpdateReachesNone.trans hNoneReaches).ne_zero_of_ne_zero h0 (by
     funext z w x; simp only [tensor2, congrFun (congrFun h z) w, Pi.zero_apply, zero_mul])
   have := val_mono2 ψ (hUpdateReachesNone.trans hNoneReaches)
   rw [val_tensor_const ψ hF h1 (diagonal_ne_zero _), F.val_uniform_pair] at this

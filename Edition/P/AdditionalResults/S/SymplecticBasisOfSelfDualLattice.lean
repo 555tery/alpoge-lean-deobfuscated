@@ -6,7 +6,7 @@ image of the standard lattice under a rational symplectic equivalence.
 import P.AdditionalResults.S.SymplecticFramesInSelfDualLattices
 import P.AdditionalResults.T.ThetaModelsAndStableSelfDualLattices
 
-open Module Matrix Transcendence.K flagWeightsSatisfy BoundedRepresentation
+open Module Matrix Transcendence.K Torsion5 Jacobian2
 open AbelianVarietyArithmetic hiding AlgNumbers
 open AlgebraicNumberField (AlgNumbers)
 open scoped InnerProductSpace
@@ -50,13 +50,13 @@ theorem StableSelfDualLattice.exists_standard_lattice_form {Φ : absoluteGaloisG
   have t2 : ∀ i, T (ratCharBasis n (.inr i)) = v (σ i) := fun i => by simp [T, B]
   have k : (ratSympForm n).comp T T = ratSympForm n := LinearMap.BilinForm.ext_basis (ratCharBasis n) (by
     rintro (i | i) (j | j) <;> rw [LinearMap.BilinForm.comp_apply, LinearEquiv.coe_coe]
-    · rw [t1, t1, G.upperUnit]
+    · rw [t1, t1, G.uIsotropic]
       simp [ratSympForm, ratCharBasis, hyPolar]
-    · rw [t1, t2, G.unflatten2]
+    · rw [t1, t2, G.pairingDelta]
       simp [ratSympForm, ratCharBasis, hyPolar, Pi.single_apply, eq_comm]
-    · rw [t2, t1, ratSympForm_skew, G.unflatten2]
+    · rw [t2, t1, ratSympForm_skew, G.pairingDelta]
       simp [ratSympForm, ratCharBasis, hyPolar, Pi.single_apply, eq_comm]
-    · rw [t2, t2, G.lowerUnit]
+    · rw [t2, t2, G.vIsotropic]
       simp [ratSympForm, ratCharBasis, hyPolar])
   replace k : ∀ a b, hyPolar (T a) (T b) = hyPolar a b := fun a b => LinearMap.congr_fun₂ k a b
   refine ⟨T, k, fun a => ⟨fun ha => mem_intLattice_iff_integral_repr.2 ?_, fun ha => ?_⟩⟩

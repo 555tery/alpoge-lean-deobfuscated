@@ -10,7 +10,7 @@ public import P.Vojta.S.SpecializationAndVolumeBounds
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.RationalExtensions
+namespace ArithmeticCore.V.Main7.SubstMap
 open StatementData NumberField MvPolynomial ArithmeticCore.V.Vojta
 open Fintype (card)
 variable (G G' : ℕ → ℕ)
@@ -83,7 +83,7 @@ def RationalPairDescentOfExtensionAndReduction : Prop := ∀ G G', IteratedLift 
 def RationalExtensionReduction : Prop := ∀ G H G', IteratedLift 1 H G' → RationalPairDescent G H → RationalExtensionExistence G G'
 def BoundedKernelVectorOfQuotientHeight : Prop := ∀ G G', Lift G G' → QuotientHeightBound G → SmallKernelVectorBound G'
 def RegularPointHeightFromSmallSolutions : Prop := ∀ G G', Lift G G' → SmallKernelVectorBound G → RegularPointHeightBound G'
-def AuxPolynomialTransferStep : Prop := LogJacobianBounds.DualDerivationsExist2 → AbcCriteria.ArithmeticFoundations.DerivationBasisExpansion → ∀ G G', Lift G G' →
+def AuxPolynomialTransferStep : Prop := LogJacobianBounds.DualDerivationsExist2 → AbcCriteria.Assumptions2.DerivationBasisExpansion → ∀ G G', Lift G G' →
   Size2.BoxEstimates G → PlaceResidueProperties G → RegularPointHeightBound G → AuxPolynomialForTranscendenceBasis G'
 
-end ArithmeticCore.V.HeightBounds3.RationalExtensions
+end ArithmeticCore.V.Main7.SubstMap

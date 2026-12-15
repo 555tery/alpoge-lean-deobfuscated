@@ -196,8 +196,8 @@ theorem model_relation_of_prime_selection : ModelRelationOfPrimeSelection :=
 
 theorem descent_alternatives_of_model_relation2 : DescentAlternativesOfModelRelation :=
   frame_specialization_assembly LogJacobianBounds.finite_dual_derivations_exist LogJacobianBounds.dual_derivations_exist LogJacobianBounds.derivation_eq_zero_of_basis
-    (LogJacobianBounds.ratio_integral_of_separating_valuation separating_log_valuation) LogJacobianBounds.exists_nonzero_log_jacobian_minor FrameSpecialization.nonsingular_column_exchange
-    FrameSpecialization.independent_relations_specialize FrameSpecialization.frame_relations_specialize FrameSpecialization.model_identities_of_relations
+    (LogJacobianBounds.ratio_integral_of_separating_valuation separating_log_valuation) LogJacobianBounds.exists_nonzero_log_jacobian_minor Derivations2.nonsingular_column_exchange
+    Derivations2.independent_relations_specialize Derivations2.frame_relations_specialize Derivations2.model_identities_of_relations
     SmallHeight.place_log_sum_comparison quot_height_bound_holds tangent_minor_bounds_of_lift Field.regular_system_generic_lift Field.regularity_of_specialisation
     Field.sum_product_lift_of_regular_system Field.tangent_basis_of_dual_derivations Field.specialization_of_bounded_quotients Field.independence_of_quotient_bounds
     Field.derivation_bound_of_basis_exchange Field.generator_bound_holds Field.log_jacobian_comparison_of_chain_rule Field.exchange_tree_of_column_exchange
@@ -226,13 +226,13 @@ theorem computable_ack_twelve_bound : Computable ackTwelveBound :=
   computable₂_ack.comp (Computable.const 12)
     ((Primrec.nat_add.comp Primrec.id (Primrec.const 5)).to_comp)
 
-theorem ack_twelve_is_effective : WeightedHeightBounds.IsEffective :=
+theorem ack_twelve_is_effective : HeightFunctions.IsEffective :=
   ⟨ackTwelveBound, growthValue ackTwelveBound, computable_ack_twelve_bound,
     (computable_ack_twelve_bound.comp (Primrec.nat_add.to_comp)).to₂, ack_twelve_bounds_bundle.2.1⟩
 
 theorem ack_twelve_base_height_bound : TangentMinorHeightBound ackTwelveBound (growthValue ackTwelveBound) := ack_twelve_bounds_bundle.1
 
-theorem ack_twelve_elimination_bound : WeightedHeightBounds.EliminationBound ackTwelveBound (growthValue ackTwelveBound) := ack_twelve_bounds_bundle.2.1
+theorem ack_twelve_elimination_bound : HeightFunctions.EliminationBound ackTwelveBound (growthValue ackTwelveBound) := ack_twelve_bounds_bundle.2.1
 
 theorem ack_twelve_unit_sum_bound : TupleHeightConductorBound ackTwelveBound (growthValue ackTwelveBound) := ack_twelve_bounds_bundle.2.2.1
 

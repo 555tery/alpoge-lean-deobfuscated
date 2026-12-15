@@ -219,8 +219,10 @@ private theorem frobenius_torsion_over_extension (hT : KroneckerFrickeInputs) {K
       rw [hMapNeg, hadj, hBoxEq, neg_one_mul]
 
 open Classical in
-theorem frobenius_torsion_of_period_pair (hT : KroneckerFrickeInputs) {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L] [Algebra K L] [FiniteDimensional K L]
-    [IsGalois K L] (ι : L →+* ℂ) (p : ℕ) [Fact p.Prime] (hp : 1000 ≤ p) (W : WeierstrassCurve K) (e : (Fin 2 → ZMod p) →+ (W.baseChange L).toAffine.Point)
+theorem frobenius_torsion_of_period_pair (hT : KroneckerFrickeInputs) {K L : Type} [Field K] [NumberField K]
+    [Field L] [NumberField L] [Algebra K L] [FiniteDimensional K L]
+    [IsGalois K L] (ι : L →+* ℂ) (p : ℕ) [Fact p.Prime] (hp : 1000 ≤ p) (W : WeierstrassCurve K) (e : (Fin 2 →
+        ZMod p) →+ (W.baseChange L).toAffine.Point)
     (he : Function.Injective e ∧ ∀ T, p • T = 0 → T ∈ e.range) (τ : ℍ)
     (hτ : ∃ Λ : PeriodPair, IsCompatiblePeriodPair (W.map (ι.comp (algebraMap K L))) Λ ∧
       (τ : ℂ) = Λ.ω₁ / Λ.ω₂ ∧ ∀ v : Fin 2 → ZMod p, v ≠ 0 →
@@ -284,7 +286,8 @@ theorem frobenius_torsion_of_period_pair (hT : KroneckerFrickeInputs) {K L : Typ
       rw [h']
       exact add_mem (Ideal.mul_mem_right _ _ hlMemPrime) (Ideal.mul_mem_right _ _ h6)
     exact w'.isPrime.ne_top ((Ideal.eq_top_iff_one _).2 h1)
-  exact frobenius_torsion_over_extension hT p hSeventh W e he.1 l hl hLogBound10 hLogHeight2 ιM q hq w hw w' hw' σ hσ conjMatrix2 hLogSumNonneg7
+  exact frobenius_torsion_over_extension hT p hSeventh W e he.1 l hl hLogBound10 hLogHeight2 ιM q hq w hw w'
+      hw' σ hσ conjMatrix2 hLogSumNonneg7
     τ₀ A hA hATau X hXFricke hXY
     (fun v hWitness => scaled_fricke_valuation_le_one hT ιM p w' hl τ₀ A hA hATau 0 v hWitness (X v) (hXFricke v hWitness))
     (fun a b ha hb hab hab' =>

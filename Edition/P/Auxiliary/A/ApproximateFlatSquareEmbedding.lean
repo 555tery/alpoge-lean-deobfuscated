@@ -15,7 +15,8 @@ open Finset Filter Topology
 
 namespace AuxiliaryTheory
 
-theorem exists_square_approx_embedding {Λ : Type} [Fintype Λ] (pos : Λ → EuclideanPlane) (R κ : ℝ) (hR : 0 < R) (hκ : 0 < κ) (c : Bool → Bool → Λ)
+theorem exists_square_approx_embedding {Λ : Type} [Fintype Λ] (pos : Λ → EuclideanPlane) (R κ : ℝ) (hR :
+    0 < R) (hκ : 0 < κ) (c : Bool → Bool → Λ)
     (hc : ∀ i j, pos (c i j) = !₂[if i then R else -R, if j then R else -R]) (hΛ : ∀ p i, |pos p i| ≤ R) :
     ∃ γ > 0, ∀ {P : Type} (G : GeodesicValuation P) (ι : Λ → P),
       (∀ p q : Λ, (∀ i j, (p, q) ≠ (c i j, c (!i) (!j))) → G.d (ι p) (ι q) ≤ dist (pos p) (pos q)) →

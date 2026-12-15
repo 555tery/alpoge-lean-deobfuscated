@@ -132,12 +132,12 @@ theorem Datum3.exists_reduced_four_canonical_pair {g d : ℕ} (hg : 2 ≤ g) {X 
     rw [← he.unitSublatticeEq l hl] at hf'
     obtain ⟨c, hc, rfl⟩ := hf'
     exact ⟨c, fun a => ((X.place l hl).liesOver _).2 (hc a), rfl⟩
-  have hg2 : 2 ≤ genus2 X.closure2 X.L := by rw [X.genus_eq_sum_basis_degrees_sub_one]; exact hg
+  have hg2 : 2 ≤ genus2 X.closure2 X.L := by rw [X.genusEq]; exact hg
   have hSpan := hGood.span_reduced_integral_generators hx hz (n := 4) (by norm_num) hg2 hExpAux3 hgen
-  have hgb : genus2 (X.place l hl).derivationConstants (X.place l hl).functionField3 = g := hGood.genus_eq_sum_basis_degrees_sub_one.symm.trans X.genus_eq_sum_basis_degrees_sub_one
+  have hgb : genus2 (X.place l hl).derivationConstants (X.place l hl).functionField3 = g := hGood.genusEq.symm.trans X.genusEq
   have hA : (((4 : ℕ) : ℤ) • differentialDivisor (X.place l hl).derivationConstants
-      ((X.place l hl).reduction.localBallFamily (algebraMap X.K X.L (X.place l hl).coord))).degree = (8 * g - 8 : ℕ) := by
-    have hd := (canonical_degree_and_dimension hz.reductionCondition).1
+      ((X.place l hl).reduction.residueMap8 (algebraMap X.K X.L (X.place l hl).coord))).degree = (8 * g - 8 : ℕ) := by
+    have hd := (degree_and_dimension_differentialDivisor hz.reductionCondition).1
     rw [hgb] at hd
     rw [map_zsmul, hd, smul_eq_mul, Nat.cast_sub (by omega)]
     push_cast
@@ -249,7 +249,7 @@ theorem controlled_lattice_pair_of_families {g d : ℕ} (hg : 2 ≤ g) {δ : ℝ
       C := C
       size_le := fun o => hIndexJ o.1
       admissible := fun o => he o.1
-      aeval_mem_valuation := fun i => by
+      coeffInt := fun i => by
         have h : (fun o => (C o).π.coeff i) = fun o : {o // key o = (γ₀, finite_parameters_for_vanishing)} =>
             (iteratedCriticalPolynomial (2 * (8 * g - 8) ^ 2) (padMonic (2 * (8 * g - 8) ^ 2) (derivativeResultant2 (8 * g - 8) (G o.1)))).coeff i :=
           funext fun o => by rw [hCompatA o]

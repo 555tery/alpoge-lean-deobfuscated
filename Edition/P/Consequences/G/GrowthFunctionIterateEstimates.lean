@@ -12,7 +12,8 @@ import P.Vojta.G.GrowthIterationAndJumpClosure
 
 noncomputable section
 namespace ArithmeticResults.Integral
-open NumberField Height Module Polynomial StatementData ArithmeticCore.V.Vojta ArithmeticResults.RelativeHeightBounds ArithmeticResults.Curves2
+open NumberField Height Module Polynomial StatementData ArithmeticCore.V.Vojta ArithmeticResults.RelativeHeightBounds
+    ArithmeticResults.Curves2
 
 theorem growth_iterate_bounds {G : ℕ → ℕ} (hG : Good G) {n : ℕ} (hn : 3 ≤ n) (r : ℕ) :
     n * G (2 * n + r + 6) + 2 * n + 4 ≤ G^[99] (n + r) ∧

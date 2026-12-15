@@ -33,14 +33,14 @@ theorem growth_iterate_mono_in_count (hG : Good G) {i j : ℕ} (h : i ≤ j) (b 
 
 theorem alg_of_size_mono2 {τ K : Type} [CommRing K] {y : τ → K} {x : K} {g g' : ℕ} (h : g ≤ g')
     (hx : AlgOfSize2 g y x) : AlgOfSize2 g' y x :=
-  let ⟨H, hHNonneg, hErrorBound, hH⟩ := hx
-  ⟨H, hHNonneg, bounded_mono91 h hErrorBound, hH⟩
+  let ⟨H, hPolyNeZero8, hPolyBound18, hH⟩ := hx
+  ⟨H, hPolyNeZero8, bounded_mono91 h hPolyBound18, hH⟩
 
 theorem is_algebraic_adjoin_of_alg_of_size9 {τ K : Type} [Field K] [CharZero K] {y : τ → K}
     (hy : AlgebraicIndependent ℚ y) {g : ℕ} {x : K} (hx : AlgOfSize2 g y x) :
     IsAlgebraic (Algebra.adjoin ℚ (Set.range y)) x := by
-  obtain ⟨H, hHNonneg, -, hH⟩ := hx
-  refine not_not.mp fun h => hHNonneg ?_
+  obtain ⟨H, hPolyNeZero8, -, hH⟩ := hx
+  refine not_not.mp fun h => hPolyNeZero8 ?_
   have hind := (hy.option_iff_transcendental x).mpr h
   refine map_injective (algebraMap ℤ ℚ) (RingHom.injective_int _) (hind ?_)
   rw [aeval_map_algebraMap, map_zero, map_zero]
@@ -79,12 +79,12 @@ theorem mem_span_of_intermediate_field_le {K : Type} [Field K] [CharZero K] {L F
   | add x y _ _ hx hy => exact add_mem hx hy
   | smul a x _ hx => exact Submodule.smul_mem _ (⟨a, h a.2⟩ : F) hx
 
-theorem exists_bounded_generated_solution (hG : Good G) (hResult2 : QuotientClosure G) (hCAux2 : BoundedLinearSystemSolution G)
+theorem exists_bounded_generated_solution (hG : Good G) (hIndepSections : QuotientClosure G) (hLinearSolve : BoundedLinearSystemSolution G)
     (E : IndependentParameterField) {g e : ℕ} {γ ι B Y : Type} [Fintype ι] (c : γ → E.K)
-    (hc : ∀ i, AlgOfSize2 g E.y (c i)) (hControl4 : g ≤ e) (hι : Fintype.card ι ≤ e) (y₂ : Y → E.K)
+    (hc : ∀ i, AlgOfSize2 g E.y (c i)) (hgLeE : g ≤ e) (hι : Fintype.card ι ≤ e) (y₂ : Y → E.K)
     (hy₂ : AlgebraicIndependent (gen c) y₂) (R : Option ι → B → MvPolynomial (Y ⊕ γ) ℤ)
     (hR : ∀ k b, Bounded2 e (R k b)) (a : ι → E.K) (ha : ∀ j, a j ∈ gen c)
-    (hSolution : ∀ b, aeval (Sum.elim y₂ c) (R none b) =
+    (hRelation44 : ∀ b, aeval (Sum.elim y₂ c) (R none b) =
       ∑ j, a j * aeval (Sum.elim y₂ c) (R (some j) b)) :
     ∃ a' : ι → E.K, (∀ j, a' j ∈ gen c ∧ AlgOfSize2 (G (G e)) E.y (a' j)) ∧
       ∀ b, aeval (Sum.elim y₂ c) (R none b) =
@@ -129,13 +129,13 @@ theorem exists_bounded_generated_solution (hG : Good G) (hResult2 : QuotientClos
         exact_mod_cast this
       rw [hΦ, map_zero]
   have hentry : ∀ k b m, f (R k b) m ∈ gen c ∧ AlgOfSize2 (G e) E.y (f (R k b) m) := fun k b m =>
-    ⟨SetLike.coe_mem _, (hResult2 E e γ).1 c _ (fun l => alg_of_size_mono2 hControl4 (hc l))
+    ⟨SetLike.coe_mem _, (hIndepSections E e γ).1 c _ (fun l => alg_of_size_mono2 hgLeE (hc l))
       ⟨_, 1, bounded_coeff_sum_alg_equiv6 (hR k b) m, bounded_mono91 (Nat.zero_le _) bounded_one,
         by simp, by rw [hf]; simp⟩⟩
-  obtain ⟨a', ha', hMatched3⟩ := hCAux2 E (G e) (gen c) (B × (Y →₀ ℕ)) ι
+  obtain ⟨a', ha', hMatched3⟩ := hLinearSolve E (G e) (gen c) (B × (Y →₀ ℕ)) ι
     (fun p j => f (R (some j) p.1) p.2) (fun p => f (R none p.1) p.2)
     (hι.trans (self_le_growth hG e)) (fun p => ⟨hentry _ _ _, fun j => hentry _ _ _⟩)
-    ⟨a, fun p => by rw [(key a ha p.1).mp (hSolution p.1) p.2]; simp [mul_comm]⟩
+    ⟨a, fun p => by rw [(key a ha p.1).mp (hRelation44 p.1) p.2]; simp [mul_comm]⟩
   refine ⟨a', ha', fun b => (key a' (fun j => (ha' j).1) b).mpr fun m => ?_⟩
   rw [← hMatched3 (b, m)]
   simp [mul_comm]

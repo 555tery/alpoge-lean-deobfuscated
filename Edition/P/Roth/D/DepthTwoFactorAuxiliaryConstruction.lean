@@ -31,7 +31,8 @@ private theorem mem_submodule_mul_of_le3 {A : Type} [CommSemiring A] {R : Type} 
   have h : M * N ≤ M' * N' := mul_le_mul' hM hN
   h hx
 
-private theorem eval_factorRelations_eq_zero (hMin : commonPrimePowerDividesLeading) (hSplit4 : factorSplittingProperties) (hEnergy : groupedExponentBounds) (hComp9 : primePowerGroupProperties)
+private theorem eval_factorRelations_eq_zero (hMin : commonPrimePowerDividesLeading) (hSplit4 :
+    factorSplittingProperties) (hEnergy : groupedExponentBounds) (hComp9 : primePowerGroupProperties)
     {d r : ℕ} {F : MvPolynomial (Fin 2) ℤ} {x y : ℤ} (hF : F.IsHomogeneous d) (hr : 2 ≤ r) (hy : 0 < y)
     (hxy : IsCoprime x y) (hm : evalBinary F x y ≠ 0) (ha₀ : evalBinary F 1 0 ≠ 0) (j : FactorRelationIdx (r ^ 2 + 1)) :
     eval (factorSystemPoint r F x y) (factorRelations F (r ^ 2 + 1) j) = 0 := by
@@ -48,7 +49,8 @@ private theorem eval_factorRelations_eq_zero (hMin : commonPrimePowerDividesLead
       rw [map_sub, map_mul, eval_X, eval_X, eval_X]
       have hs := (hSplit4 (evalBinary F 1 0) y (evalBinary F x y) ha₀ hy.ne' hm
         fun l k hl h1 h2 => hMin d F x y l k hF hxy hl h1 h2).1
-      show y - (leadingCofactorOfY (evalBinary F 1 0) y (evalBinary F x y) : ℤ) * (leadingDivisorOfY (evalBinary F 1 0) y (evalBinary F x y) : ℤ) = 0
+      show y - (leadingCofactorOfY (evalBinary F 1 0) y (evalBinary F x y) : ℤ) * (leadingDivisorOfY
+          (evalBinary F 1 0) y (evalBinary F x y) : ℤ) = 0
       rw [← Nat.cast_mul, hs, Int.natAbs_of_nonneg hy.le, sub_self]
   · show eval (factorSystemPoint r F x y) (X (Sum.inl 2) - X (Sum.inr (j, 0)) ^ (j : ℕ) * X (Sum.inr (j, 1))) = 0
     rw [map_sub, map_mul, map_pow, eval_X, eval_X, eval_X]
@@ -69,7 +71,8 @@ private theorem one_le_binaryPolyCoeffL1Norm_of_ne_zero {F : MvPolynomial (Fin 2
     (mem_support_iff.2 hm))
 
 theorem depth_two_factor_aux_of_estimates : DepthTwoAuxConstruction := by
-  intro hCountable hBAux4 hS hY hE hDataZ hValuationData hEnergy hSplit4 hComp9 hMin d k r ν e h hd hν h5 hAuxBound hr hRBound2 he F hF ha₀
+  intro hCountable hBAux4 hS hY hE hDataZ hValuationData hEnergy hSplit4 hComp9 hMin d k r ν e h hd hν h5
+      hAuxBound hr hRBound2 he F hF ha₀
   have hW : Roth2.wt 1 1 = 1 := by
     funext i
     fin_cases i <;> rfl
@@ -86,7 +89,8 @@ theorem depth_two_factor_aux_of_estimates : DepthTwoAuxConstruction := by
     push_cast at hPowEight
     have hdNonneg : (0 : ℝ) ≤ d := Nat.cast_nonneg d
     refine hDEstimate2.trans ?_
-    nlinarith [mul_le_mul_of_nonneg_right hPowEight (by linarith : (0 : ℝ) ≤ 1 + Real.log (binaryCoeffNorm F)), mul_nonneg hdNonneg hLogTensorNonneg,
+    nlinarith [mul_le_mul_of_nonneg_right hPowEight (by linarith : (0 : ℝ) ≤ 1 + Real.log (binaryCoeffNorm F)),
+        mul_nonneg hdNonneg hLogTensorNonneg,
       mul_nonneg (mul_nonneg hdNonneg hdNonneg) hLogTensorNonneg]
   intro x y hx hy hxy hm p hpf hkp hpd lam s M τ hLamBound hs hM hMAux4 hτ hTauNonneg hτ1 hτ2
   have hHeightPos3 : (d + ν + 2) ^ 3 + e ≤ k := le_trans (Nat.le_mul_of_pos_left _ (by positivity)) hRBound2
@@ -108,17 +112,20 @@ theorem depth_two_factor_aux_of_estimates : DepthTwoAuxConstruction := by
     hExpPow2 hPowActMem hLamBound hs hM hMAux4 hτ hTauNonneg hτ1 hτ2
   obtain ⟨hP', hPm⟩ := Submodule.mem_inf.1 hP
   obtain ⟨hP1, hPSecond2⟩ := Submodule.mem_inf.1 hP'
-  have hPBound4 : P ∈ weightAtMost p (fun _ : FactorSystemVar (r ^ 2 + 1) => 2) (PrimeCoordinates.PrimeFieldClosure p) 1 (k : ℝ) := weightAtMost_mono7 hCastBound hP1
+  have hPBound4 : P ∈ weightAtMost p (fun _ : FactorSystemVar (r ^ 2 + 1) =>
+      2) (PrimeCoordinates.PrimeFieldClosure p) 1 (k : ℝ) := weightAtMost_mono7 hCastBound hP1
   have hPWeight : P ∈ weightAtMost p (fun _ : FactorSystemVar (r ^ 2 + 1) => 2) (PrimeCoordinates.PrimeFieldClosure p) τ
       (lam * ((1 + s) * ((((d + ν + 2) ^ 3 : ℕ) : ℝ) + e) - ((ν : ℝ) - 1) * ((1 + s) * d - M))) :=
     weightAtMost_mono7 (mul_le_mul_of_nonneg_left
       (sub_le_sub_right (mul_le_mul_of_nonneg_left hERestrict (by linarith)) _) hLamBound) hPSecond2
-  have hrSqAddOne : renameBinaryToFactorSystem p 2 (r ^ 2 + 1) (wittFrobeniusSubstitution p (binaryDepth 2) (PrimeCoordinates.PrimeFieldClosure p) (X 1) ^ ((d + ν + 2) ^ 3) * B) - P ∈
+  have hrSqAddOne : renameBinaryToFactorSystem p 2 (r ^ 2 + 1) (wittFrobeniusSubstitution p (binaryDepth 2)
+      (PrimeCoordinates.PrimeFieldClosure p) (X 1) ^ ((d + ν + 2) ^ 3) * B) - P ∈
       relationSpace p (PrimeCoordinates.PrimeFieldClosure p) 2 k (wittFactorRelations p 2 (r ^ 2 + 1) F) *
         weightAtMost p (fun _ : FactorSystemVar (r ^ 2 + 1) => 2) (PrimeCoordinates.PrimeFieldClosure p) 1 k :=
     mem_submodule_mul_of_le3 (relation_space_mono_of_le _ hHeightPos3) (weightAtMost_mono7 hCastBound) hR
   have hkMul : renameBinaryToFactorSystem p 2 (r ^ 2 + 1) B ∈
-      weightAtMost p (fun _ : FactorSystemVar (r ^ 2 + 1) => 2) (PrimeCoordinates.PrimeFieldClosure p) 1 ((k - (d + ν + 2) ^ 3 : ℕ) : ℝ) := by
+      weightAtMost p (fun _ : FactorSystemVar (r ^ 2 + 1) => 2) (PrimeCoordinates.PrimeFieldClosure p) 1 ((k -
+          (d + ν + 2) ^ 3 : ℕ) : ℝ) := by
     have hle : E - (((d + ν + 2) ^ 3 : ℕ) : ℝ) ≤ ((k - (d + ν + 2) ^ 3 : ℕ) : ℝ) := by
       rw [Nat.cast_sub hKLarge]
       push_cast at hERestrict hCastBound ⊢
@@ -139,7 +146,8 @@ theorem depth_two_factor_aux_of_estimates : DepthTwoAuxConstruction := by
     ring
   have hgPower : P ∈ weightAtMost p (fun _ : FactorSystemVar (r ^ 2 + 1) => 2) (PrimeCoordinates.PrimeFieldClosure p) 1
         (((d + ν + 2) ^ 3 + e : ℕ) : ℝ) ⊓
-      weightAtLeast p (fun _ : FactorSystemVar (r ^ 2 + 1) => 2) (PrimeCoordinates.PrimeFieldClosure p) (valueSlotWeight (r ^ 2 + 1)) (((ν - 2 : ℕ) : ℝ) + 1) := by
+      weightAtLeast p (fun _ : FactorSystemVar (r ^ 2 + 1) => 2) (PrimeCoordinates.PrimeFieldClosure p)
+          (valueSlotWeight (r ^ 2 + 1)) (((ν - 2 : ℕ) : ℝ) + 1) := by
     rw [hg]
     exact Submodule.mem_inf.2 ⟨hP1, hPm⟩
   have huAux2 : ∀ j : Fin (r ^ 2 + 1), ((j : ℕ) + 1 : ℝ) * (((d + ν + 2) ^ 3 + e : ℕ) : ℝ) ≤ k := by

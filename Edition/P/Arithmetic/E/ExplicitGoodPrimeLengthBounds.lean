@@ -23,7 +23,9 @@ open PrimeBounds
 section
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm E E.PrimeLifting
 
-theorem good_prime_lift_of_explicit_growth (T : RuleSystem) (grading_rep : T.V → ℝ) (s : CoordinateModels.InfiniteDepthScaling) (m : ℕ) (J : ℝ) (hyp : LiftedConstraints.satisfiesStageHypotheses T s m)
+theorem good_prime_lift_of_explicit_growth (T : RuleSystem) (grading_rep : T.V →
+    ℝ) (s : CoordinateModels.InfiniteDepthScaling) (m : ℕ) (J : ℝ) (hyp :
+    LiftedConstraints.satisfiesStageHypotheses T s m)
     (hl : ∀ r ∈ T.rules, 0 ≤ grading_rep r.z ∧ grading_rep r.z ≤ T.k) (hIndexJ : explicitGrowth T.n m ≤ J) :
     goodPrimeLift T grading_rep s m (auxiliarySize m) J :=
   prime_witness_of_explicit_growth choose_scale (realize_sizes_of_lifts @provide_lifts) hyp hl hIndexJ le_rfl
@@ -34,7 +36,8 @@ open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm E
 
 theorem explicit_good_prime_length (T : RuleSystem) (grading_rep : T.V → ℝ) (c E : ℕ) (wf : T.WellFormed) (hτ : ∀ l, T.τ l ≤ 1)
     (hc : Fintype.card T.ι ≤ c) (hE : 4 ≤ E) (sp : rulesWeightAdmissible T grading_rep (1 / E)) :
-    goodPrimeLength T grading_rep (1 / E) (explicitGrowth T.n (ruleSystemSize c T.n E T.k)) (auxiliarySize (ruleSystemSize c T.n E T.k)) := by
+    goodPrimeLength T grading_rep (1 / E) (explicitGrowth T.n (ruleSystemSize c T.n E T.k)) (auxiliarySize
+        (ruleSystemSize c T.n E T.k)) := by
   intro J hIndexJ M hM hLeJ
   obtain ⟨s, hLocalBound, hSupport, hBoxAverage, sF, hLocalConclusion⟩ := local_estimate T.dep T.n c E wf.ne wf.dep hc hE
   have hFourLeAuxHeight : 4 ≤ auxiliaryHeight c T.n E := by
@@ -57,7 +60,8 @@ theorem explicit_good_prime_length (T : RuleSystem) (grading_rep : T.V → ℝ) 
   have hJNonneg : 0 ≤ J := (Nat.cast_nonneg _).trans hIndexJ
   obtain ⟨q, hq, hMBound, hQBound, hy⟩ :=
     good_prime_lift_of_explicit_growth (shiftRuleSystem e T) (fun v => (1 - e) * grading_rep v - e) s ((T.k + 1) * F ^ 2) J
-    ⟨shift_rule_system_valid wf he hInvELeQuarter sp, hτ, Nat.cast_le.1 ((le_add_of_nonneg_right zero_le_one).trans km), hLocalBound.trans hFLeSuccMulSq, hSupport, hBoxAverage,
+    ⟨shift_rule_system_valid wf he hInvELeQuarter sp, hτ, Nat.cast_le.1 ((le_add_of_nonneg_right zero_le_one).trans km),
+        hLocalBound.trans hFLeSuccMulSq, hSupport, hBoxAverage,
       sF.trans (mul_le_mul_of_nonneg_right hFLeSuccMulSq s.N_pos.le)⟩
     (fun r' hr' => by
       obtain ⟨r, hr, rfl⟩ := List.mem_map.1 hr'

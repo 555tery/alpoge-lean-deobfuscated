@@ -52,7 +52,7 @@ theorem exists_fg_submodule_of_integral_finite_type {A B : Subalgebra k K} (hAB 
     exact h2 hy
 
 theorem normalizedLogConductor2 {A B : Subalgebra k K} (W : ValuationSubring K) (hAB : A ≤ B)
-    (hWMem : ∀ b ∈ B, b ∈ W) [Algebra.FiniteType k B] (hint : ∀ b ∈ B, IsIntegral A b)
+    (hBMem14 : ∀ b ∈ B, b ∈ W) [Algebra.FiniteType k B] (hint : ∀ b ∈ B, IsIntegral A b)
     (p₁ p₂ : A) (h₁ : W.valuation (p₁ : K) < 1) (h₂ : W.valuation (p₂ : K) < 1)
     (hcov : ∀ b ∈ B, ∃ a ∈ A, ∃ β ∈ B, ∃ γ ∈ B, b = a + p₁ * β + p₂ * γ) :
     ∃ u ∈ A, W.valuation u = 1 ∧ ∀ b ∈ B, u * b ∈ A := by
@@ -74,7 +74,7 @@ theorem normalizedLogConductor2 {A B : Subalgebra k K} (W : ValuationSubring K) 
   obtain ⟨r, hr1, hr⟩ :=
     Submodule.exists_sub_one_mem_and_smul_eq_zero_of_fg_of_le_smul I _ (hNFG.map _) hle
   have hAux6 : ∀ c : A, W.valuation (c : K) ≤ 1 := fun c =>
-    (W.valuation_le_one_iff _).2 (hWMem _ (hAB c.2))
+    (W.valuation_le_one_iff _).2 (hBMem14 _ (hAB c.2))
   have hI : W.valuation ((r - 1 : A) : K) < 1 := by
     obtain ⟨c, d, hcd⟩ := Ideal.mem_span_pair.1 hr1
     rw [← hcd]
@@ -119,22 +119,22 @@ theorem ne_zero_of_valuation_eq_one {P : ValuationSubring K} {f : K} (h : P.valu
 
 variable [PerfectField k]
 
-theorem exists_generator_and_unit_denominator (hReductionInput4 : IntegralClosureChartProperties) (hValuationCriterion : DedekindOverringProperties) (hPa : ApproximationConditions) (hPl : FieldProperties)
-    (hExt2 : IsOneVariableFunctionField k K) (t : K) (W : ValuationSubring K) (ht : IsSeparatingTranscendental k t)
-    (hW : Over k W) (htMemW : t ∈ W) (hWNeTop : W ≠ ⊤) :
+theorem exists_generator_and_unit_denominator (hChart22 : IntegralClosureChartProperties) (hDedekind3 : DedekindOverringProperties) (hPa : ApproximationConditions) (hPl : FieldProperties)
+    (hModel26 : IsOneVariableFunctionField k K) (t : K) (W : ValuationSubring K) (ht : IsSeparatingTranscendental k t)
+    (hW : Over k W) (htMem13 : t ∈ W) (hNeTop13 : W ≠ ⊤) :
     ∃ x ∈ integralClosureAdjoin k t, ∃ u ∈ Algebra.adjoin k {t, x}, W.valuation u = 1 ∧
       ∀ b ∈ integralClosureAdjoin k t, u * b ∈ Algebra.adjoin k {t, x} := by
   classical
   set B := integralClosureAdjoin k t with hBDef
-  obtain ⟨⟨hCover3, -, -⟩, hClosed4, -⟩ := hReductionInput4 k K hExt2 t ht.1
-  have hWMem : ∀ b ∈ B, b ∈ W := fun b hb => (hClosed4 W hW).2 htMemW hb
+  obtain ⟨⟨hCover3, -, -⟩, hClosed4, -⟩ := hChart22 k K hModel26 t ht.1
+  have hBMem14 : ∀ b ∈ B, b ∈ W := fun b hb => (hClosed4 W hW).2 htMem13 hb
   have : Algebra.FiniteType k B := hCover3.finiteType
-  have : IsDedekindDomain B := hCover3.dedekind
-  obtain ⟨fractionData, hSubringSpec, hFractionSpec⟩ := hValuationCriterion K B.toSubring hCover3.dedekind hCover3.fraction
+  have : IsDedekindDomain B := hCover3.isDedekind
+  obtain ⟨fractionData, hSubringSpec, hFractionSpec⟩ := hDedekind3 K B.toSubring hCover3.isDedekind hCover3.fraction
   have hPhiMem : ∀ f : K, (∀ P : ValuationSubring K, (B.toSubring : Set K) ⊆ P → f ∈ P) → f ∈ B :=
     fun f h => fractionData B.toSubring le_rfl f h
-  have hSubBase : (B.toSubring : Set K) ⊆ W := fun b hb => hWMem b hb
-  have : IsDiscreteValuationRing W := (((hPl k K hExt2).2.2.2 W hW).1 hWNeTop).1
+  have hSubBase : (B.toSubring : Set K) ⊆ W := fun b hb => hBMem14 b hb
+  have : IsDiscreteValuationRing W := (((hPl k K hModel26).2.2.2 W hW).1 hNeTop13).1
   obtain ⟨ϖ, hVarpiMem2, hVarpiPos, hOneLeVarpi, hϖ⟩ : ∃ ϖ ∈ B, ϖ ≠ 0 ∧ W.valuation ϖ < 1 ∧
       ∀ f : K, W.valuation f < 1 → ∃ w : K, W.valuation w ≤ 1 ∧ f = w * ϖ := by
     obtain ⟨hPiNeZero3, hPiNeZero⟩ := IsDiscreteValuationRing.exists_irreducible W
@@ -160,7 +160,7 @@ theorem exists_generator_and_unit_denominator (hReductionInput4 : IntegralClosur
     obtain ⟨w, hw, rfl⟩ := hϖ f hf
     rw [map_mul]
     exact mul_le_of_le_one_left' hw
-  set φ : B →+* W := (B.val.toRingHom).codRestrict W (fun b => hWMem b b.2)
+  set φ : B →+* W := (B.val.toRingHom).codRestrict W (fun b => hBMem14 b b.2)
   set Q : Ideal B := (IsLocalRing.maximalIdeal W).comap φ
   have hMemQIff : ∀ b : B, b ∈ Q ↔ W.valuation (b : K) < 1 := fun b => W.valuation_lt_one_iff (φ b)
   have hQMaximal : Q.IsMaximal := by
@@ -213,7 +213,7 @@ theorem exists_generator_and_unit_denominator (hReductionInput4 : IntegralClosur
   have hEvalNonzero : auxMap2 ≠ 0 := fun h0 =>
     ht.1 ⟨poly3, minpoly.ne_zero (Algebra.IsIntegral.isIntegral _), h0⟩
 
-  have hWRange : ∀ b ∈ B, W.valuation b ≤ 1 := fun b hb => (W.valuation_le_one_iff b).2 (hWMem b hb)
+  have hWRange : ∀ b ∈ B, W.valuation b ≤ 1 := fun b hb => (W.valuation_le_one_iff b).2 (hBMem14 b hb)
   have hcoe : ∀ (b : B) (p : k[X]), ((aeval b p : B) : K) = aeval (b : K) p :=
     fun b p => aeval_subalgebra_coe p B b
   obtain ⟨x0, hx0⟩ := Ideal.Quotient.mk_surjective α
@@ -253,19 +253,19 @@ theorem exists_generator_and_unit_denominator (hReductionInput4 : IntegralClosur
     rw [hS4, Set.Finite.mem_toFinset, Set.mem_ofPred_eq, inv_not_mem_iff_valuation_lt_one hEvalNonzero]
   have hScale : W ∈ S := (hMemSIff W).2 ⟨hSubBase, hEvalValLtOne⟩
   have hEvalSqNeZero : auxMap2 ^ 2 ≠ 0 := pow_ne_zero 2 hEvalNonzero
-  obtain ⟨x, hxS, hXIntegral⟩ := hPa K B.toSubring hCover3.dedekind hCover3.fraction S
+  obtain ⟨x, hxS, hXIntegral⟩ := hPa K B.toSubring hCover3.isDedekind hCover3.fraction S
     (fun P => if P = W then (x1 : K) else 0) (auxMap2 ^ 2)⁻¹ (fun P hP => ((hMemSIff P).1 hP).1)
   have hsplit : ∀ P : ValuationSubring K, ∀ a : K,
       x - a = auxMap2 ^ 2 * ((auxMap2 ^ 2)⁻¹ * (x - a)) := fun P a => by field_simp
   have hxB : x ∈ B := hPhiMem x fun P hP => by
-    by_cases hPIn : P ∈ S
+    by_cases hPMem15 : P ∈ S
     · have haAux4 : (if P = W then (x1 : K) else 0) ∈ P := by
         split_ifs
         · exact hP x1.2
         · exact P.zero_mem
-      have := add_mem haAux4 (mul_mem (pow_mem (hImageSpec2 P hP) 2) (hxS P hPIn))
+      have := add_mem haAux4 (mul_mem (pow_mem (hImageSpec2 P hP) 2) (hxS P hPMem15))
       rwa [← hsplit P, add_sub_cancel] at this
-    · exact hXIntegral P hPIn hP
+    · exact hXIntegral P hPMem15 hP
   have hxW : W.valuation (x - x1) ≤ W.valuation ϖ ^ 2 := by
     have h1 := hxS W hScale
     rw [if_pos rfl] at h1
@@ -273,13 +273,13 @@ theorem exists_generator_and_unit_denominator (hReductionInput4 : IntegralClosur
     exact le_trans (mul_le_of_le_one_right' ((W.valuation_le_one_iff _).2 h1))
       (pow_le_pow_left' (hVarpiBound3 _ hEvalValLtOne) 2)
   have hxP : ∀ P ∈ S, P ≠ W → P.valuation x < 1 := by
-    intro P hPIn hPBound2
-    have h1 := hxS P hPIn
-    rw [if_neg hPBound2, sub_zero] at h1
+    intro P hPMem15 hPEq15
+    have h1 := hxS P hPMem15
+    rw [if_neg hPEq15, sub_zero] at h1
     have : x = auxMap2 ^ 2 * ((auxMap2 ^ 2)⁻¹ * x) := by field_simp
     rw [this, map_mul, map_pow]
     exact lt_of_le_of_lt (mul_le_of_le_one_right' ((P.valuation_le_one_iff _).2 h1))
-      (pow_lt_one' ((hMemSIff P).1 hPIn).2 two_ne_zero)
+      (pow_lt_one' ((hMemSIff P).1 hPMem15).2 two_ne_zero)
   set hxMem2 : B := ⟨x, hxB⟩
   have hVarpiEstimate2 : W.valuation ϖ ^ 2 < 1 := pow_lt_one' hOneLeVarpi two_ne_zero
   have hXEq6 : Ideal.Quotient.mk Q hxMem2 = α := by
@@ -319,8 +319,8 @@ theorem exists_generator_and_unit_denominator (hReductionInput4 : IntegralClosur
     rw [hwe, map_mul, hw1, one_mul]
     exact hVarpiBound3 f hf
   have hLocalCondition8 : ∀ P ∈ S, P ≠ W → P.valuation hx = 1 := by
-    intro P hPIn hPBound2
-    have hP := ((hMemSIff P).1 hPIn).1
+    intro P hPMem15 hPEq15
+    have hP := ((hMemSIff P).1 hPMem15).1
     have hPBound4 : ∀ c : k, algebraMap k K c ∈ P := fun c => hP (B.algebraMap_mem c)
     have e := congrArg (aeval x) (divX_mul_X_add g)
     simp only [map_add, map_mul, aeval_X, aeval_C] at e
@@ -328,34 +328,34 @@ theorem exists_generator_and_unit_denominator (hReductionInput4 : IntegralClosur
     refine (P.valuation.map_add_eq_of_lt_right ?_).trans (valuation_algebraMap_eq_one3 hPBound4 hg0)
     rw [valuation_algebraMap_eq_one3 hPBound4 hg0, map_mul]
     exact lt_of_le_of_lt (mul_le_of_le_one_left' ((P.valuation_le_one_iff _).2 (hP (hB3 _))))
-      (hxP P hPIn hPBound2)
+      (hxP P hPMem15 hPEq15)
 
   have hExistsDecomp : ∀ q ∈ B, W.valuation q < 1 → ∃ β ∈ B, ∃ γ ∈ B, q = auxMap2 * β + hx * γ := by
     intro q hQLe hqLower
     have hqAux2 : ∀ P ∈ S, q / hx ∈ P := by
       intro P hP
       rw [← P.valuation_le_one_iff, map_div₀]
-      by_cases hPBound2 : P = W
-      · subst hPBound2
+      by_cases hPEq15 : P = W
+      · subst hPEq15
         exact (div_le_one₀ (zero_lt_iff.2 (by simpa using hhx2))).2 (hhxValMax q hqLower)
-      · rw [hLocalCondition8 P hP hPBound2, div_one, P.valuation_le_one_iff]
+      · rw [hLocalCondition8 P hP hPEq15, div_one, P.valuation_le_one_iff]
         exact ((hMemSIff P).1 hP).1 hQLe
-    obtain ⟨γ, hGamma13, hGammaSpec8⟩ := hPa K B.toSubring hCover3.dedekind hCover3.fraction S
+    obtain ⟨γ, hGamma13, hGammaSpec8⟩ := hPa K B.toSubring hCover3.isDedekind hCover3.fraction S
       (fun _ => q / hx) auxMap2⁻¹ (fun P hP => ((hMemSIff P).1 hP).1)
     have hGamma7 : γ ∈ B := hPhiMem γ fun P hP => by
-      by_cases hPIn : P ∈ S
+      by_cases hPMem15 : P ∈ S
       · have e : γ = q / hx + auxMap2 * (auxMap2⁻¹ * (γ - q / hx)) := by field_simp; ring
         rw [e]
-        exact add_mem (hqAux2 P hPIn) (mul_mem (hImageSpec2 P hP) (hGamma13 P hPIn))
-      · exact hGammaSpec8 P hPIn hP
+        exact add_mem (hqAux2 P hPMem15) (mul_mem (hImageSpec2 P hP) (hGamma13 P hPMem15))
+      · exact hGammaSpec8 P hPMem15 hP
     refine ⟨(q - hx * γ) / auxMap2, hPhiMem _ fun P hP => ?_, γ, hGamma7, by field_simp; ring⟩
-    by_cases hPIn : P ∈ S
+    by_cases hPMem15 : P ∈ S
     · have e : (q - hx * γ) / auxMap2 = -hx * (auxMap2⁻¹ * (γ - q / hx)) := by field_simp; ring
       rw [e]
-      exact mul_mem (neg_mem (hP hhxMemB)) (hGamma13 P hPIn)
+      exact mul_mem (neg_mem (hP hhxMemB)) (hGamma13 P hPMem15)
     · have hinv : auxMap2⁻¹ ∈ P := by
         by_contra hc
-        exact hPIn ((hMemSIff P).2 ⟨hP, (inv_not_mem_iff_valuation_lt_one hEvalNonzero).1 hc⟩)
+        exact hPMem15 ((hMemSIff P).2 ⟨hP, (inv_not_mem_iff_valuation_lt_one hEvalNonzero).1 hc⟩)
       rw [div_eq_mul_inv]
       exact mul_mem (sub_mem (hP hQLe) (mul_mem (hP hhxMemB) (hP hGamma7))) hinv
   have hsx : ({x} : Set K) ⊆ {t, x} := Set.singleton_subset_iff.2 (Set.mem_insert_of_mem t rfl)
@@ -371,7 +371,7 @@ theorem exists_generator_and_unit_denominator (hReductionInput4 : IntegralClosur
     Algebra.adjoin_mono hst (aeval_mem_adjoin_singleton k t)
   have hA2 : hx ∈ Algebra.adjoin k {t, x} :=
     hxDef ▸ Algebra.adjoin_mono hsx (aeval_mem_adjoin_singleton k x)
-  obtain ⟨u, hUAux, hu1, hUpperBound7⟩ := normalizedLogConductor2 W hAB hWMem hint ⟨auxMap2, hA1⟩ ⟨hx, hA2⟩ hEvalValLtOne hhxValLtOne (by
+  obtain ⟨u, hUAux, hu1, hValOne25⟩ := normalizedLogConductor2 W hAB hBMem14 hint ⟨auxMap2, hA1⟩ ⟨hx, hA2⟩ hEvalValLtOne hhxValLtOne (by
     intro b hb
     obtain ⟨p, hp⟩ := hgen (Ideal.Quotient.mk Q ⟨b, hb⟩)
     have hq : W.valuation (b - aeval x p) < 1 := by
@@ -384,27 +384,27 @@ theorem exists_generator_and_unit_denominator (hReductionInput4 : IntegralClosur
     refine ⟨aeval x p, Algebra.adjoin_mono hsx (aeval_mem_adjoin_singleton k x), β, hβ, γ, hγ, ?_⟩
     change b = aeval x p + auxMap2 * β + hx * γ
     linear_combination hqBound2)
-  exact ⟨x, hxB, u, hUAux, hu1, hUpperBound7⟩
+  exact ⟨x, hxB, u, hUAux, hu1, hValOne25⟩
 
 end effective_monic_relation_proof
 
 theorem effective_monic_relation_proof : LocalGeneratorImplication := by
-  intro _ _ hReductionInput4 hValuationCriterion hPa hPl k K _ _ _ _ hExt2 t W ht hW htMemW
-  by_cases hWNeTop : W = ⊤
+  intro _ _ hChart22 hDedekind3 hPa hPl k K _ _ _ _ hModel26 t W ht hW htMem13
+  by_cases hNeTop13 : W = ⊤
   · obtain ⟨W', hW', hinv⟩ : ∃ W' : ValuationSubring K, Over k W' ∧ t⁻¹ ∉ W' := by
       by_contra hcon
       push_neg at hcon
-      exact ht.1 (IsAlgebraic.inv_iff.1 (((hPl k K hExt2).2.1 t⁻¹).1 hcon))
+      exact ht.1 (IsAlgebraic.inv_iff.1 (((hPl k K hModel26).2.1 t⁻¹).1 hcon))
     have htMem8 : t ∈ W' := (W'.mem_or_inv_mem t).resolve_right hinv
     have hWPrimeNeTop : W' ≠ ⊤ := fun h => hinv (h ▸ trivial)
-    obtain ⟨x, hx, u, hu, hu1, hUpperBound7⟩ :=
-      effective_monic_relation_proof.exists_generator_and_unit_denominator hReductionInput4 hValuationCriterion hPa hPl hExt2 t W' ht hW' htMem8 hWPrimeNeTop
-    refine ⟨x, hx, u, hu, ?_, hUpperBound7⟩
-    subst hWNeTop
+    obtain ⟨x, hx, u, hu, hu1, hValOne25⟩ :=
+      effective_monic_relation_proof.exists_generator_and_unit_denominator hChart22 hDedekind3 hPa hPl hModel26 t W' ht hW' htMem8 hWPrimeNeTop
+    refine ⟨x, hx, u, hu, ?_, hValOne25⟩
+    subst hNeTop13
     have hu0 : u ≠ 0 := effective_monic_relation_proof.ne_zero_of_valuation_eq_one hu1
     exact (ValuationSubring.valuation_eq_one_iff ⊤ ⟨u, trivial⟩).1
       (IsUnit.of_mul_eq_one (⟨u⁻¹, trivial⟩ : (⊤ : ValuationSubring K))
         (Subtype.ext (mul_inv_cancel₀ hu0)))
-  · exact effective_monic_relation_proof.exists_generator_and_unit_denominator hReductionInput4 hValuationCriterion hPa hPl hExt2 t W ht hW htMemW hWNeTop
+  · exact effective_monic_relation_proof.exists_generator_and_unit_denominator hChart22 hDedekind3 hPa hPl hModel26 t W ht hW htMem13 hNeTop13
 
 end ArithmeticCore.SmoothCurveData

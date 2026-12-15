@@ -38,6 +38,7 @@ def ExceptionalOfMonicRelations : Prop := MonicRemainderBound → BoundedInteger
 
 def RelationBoundBelowLift : Prop := ∀ G G', Lift G G' → ∀ g, exceptionalRelationBound g ≤ G' g
 
-def DependenceBoundAssembly : Prop := BoundedMonicRescaling → MonicRemainderBound → BoundedIntegerKernel → ExceptionalOfMonicRelations → RelationBoundBelowLift → CountOfLift
+def DependenceBoundAssembly : Prop := BoundedMonicRescaling → MonicRemainderBound → BoundedIntegerKernel →
+    ExceptionalOfMonicRelations → RelationBoundBelowLift → CountOfLift
 
 end ArithmeticCore.V.Vojta.Size2

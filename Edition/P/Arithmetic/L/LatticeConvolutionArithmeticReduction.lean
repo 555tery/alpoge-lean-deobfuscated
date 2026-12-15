@@ -9,7 +9,7 @@ public import P.Vojta.I.IndependentSectionsFromPeriodBounds
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.PeriodBounds.LatticeConvolution
+namespace ArithmeticCore.ExtendedVars.Constants2.LatticeConvolution
 open ArithmeticCore.V.QuotientClosure NumberField Module StatementData
 open ArithmeticCore.HeightElimination (logHouse onePlusLogAbsDiscriminant)
 
@@ -75,12 +75,12 @@ def InfinitePlaceCombinationReduction : Prop := HouseBoundsStatement → IdealLo
 def LatticeConvolutionFromComponents : Prop := HouseBoundsStatement → SmallHeightExistence → HeightAndFrameNormProperties → LogProductFormula → IdealNormFinitePlaceBound →
   SmallExcessDenominatorExists → ControlledIdealQuotient → BoundedIdealRepresentation → InfinitePlaceCombinationBound → LatticeConvolution
 
-theorem lattice_convolution_reduction (product : LogProductFormula) (absNorm : IdealNormFinitePlaceBound) (regularWhereMem : FinitePlaceExcessBound)
+theorem lattice_convolution_reduction (product : LogProductFormula) (absNorm : IdealNormFinitePlaceBound) (hCoprime23 : FinitePlaceExcessBound)
     (importedMixedShimuraHeightsProof : HeightAndFrameNormProperties) (ideal : DenominatorIdealFromSmallHeight) (sized : SizedDenominatorFromIdeal)
     (coprime : SmallExcessDenominatorReduction) (quotient : IdealQuotientReduction) (reduce : IdealRepresentationFromResidues)
     (infinite : InfinitePlaceCombinationReduction) (parts : LatticeConvolutionFromComponents) : latticeConvolutionReduction := fun infiniteCase partsCase residue denominator =>
-  parts infiniteCase denominator importedMixedShimuraHeightsProof product absNorm (coprime infiniteCase partsCase (ideal denominator) regularWhereMem)
+  parts infiniteCase denominator importedMixedShimuraHeightsProof product absNorm (coprime infiniteCase partsCase (ideal denominator) hCoprime23)
     (quotient infiniteCase partsCase) (reduce infiniteCase residue)
     (infinite infiniteCase partsCase importedMixedShimuraHeightsProof (sized partsCase (ideal denominator)))
 
-end ArithmeticCore.ExtendedVars.PeriodBounds.LatticeConvolution
+end ArithmeticCore.ExtendedVars.Constants2.LatticeConvolution

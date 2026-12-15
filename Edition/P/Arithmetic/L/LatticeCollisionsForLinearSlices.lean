@@ -183,7 +183,8 @@ theorem exists_affine_first_variable_eval {F : BinaryPolynomial2} (hF : F.degree
     rw [h3]
     simp
 
-theorem exists_injective_scaled_lattice_param (hT : CoordinateChangeTransport) {σ : BinaryPolynomial2 ≃ₐ[ℚ] BinaryPolynomial2} (h0 : automorphismPointMap σ 0 = 0) (f : BinaryPolynomial2) :
+theorem exists_injective_scaled_lattice_param (hT : CoordinateChangeTransport) {σ :
+    BinaryPolynomial2 ≃ₐ[ℚ] BinaryPolynomial2} (h0 : automorphismPointMap σ 0 = 0) (f : BinaryPolynomial2) :
     ∃ M : ℤ, 0 < M ∧ ∃ W : ℤ → ℤ → ℤ × ℤ,
       (∀ T X T' X', W T X = W T' X' → T = T' ∧ X = X') ∧ ∀ T X : ℤ,
       automorphismPointMap σ ((M : ℚ) * T, (M : ℚ) * X) = (((W T X).1 : ℚ), ((W T X).2 : ℚ)) ∧
@@ -307,5 +308,6 @@ theorem separated_quadratic_not_injective (hT : CoordinateChangeTransport) : Qua
 end LatticeObstructions
 
 theorem assemble_lattice_obstructions : ExceptionalFormConsequences := fun hT =>
-  ⟨LatticeObstructions.line_family_not_injective hT, LatticeObstructions.line_family_bounded_below_case hT, LatticeObstructions.separated_quadratic_not_injective hT⟩
+  ⟨LatticeObstructions.line_family_not_injective hT, LatticeObstructions.line_family_bounded_below_case hT,
+      LatticeObstructions.separated_quadratic_not_injective hT⟩
 end ArithmeticCore.Deduction2.BinaryValues2

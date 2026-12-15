@@ -26,37 +26,37 @@ theorem card_prod_value_coordinates (K : ValueContext A n) (σ : Type) [Fintype 
   simp [Fintype.card_prod, Fintype.card_finset]
 
 theorem frame_error_le_quarter_pi {K : ValueContext A n} (h : K.Admissible6) {c : ℝ} (hc : c ≤ (K.Q : ℝ) ^ 60 * 2 ^ K.r) :
-    2 * c * Real.exp (n * K.S.linearTerm - K.hXAux) ≤ K.π / 4 := by
-  have he := (Real.exp_pos (n * K.S.linearTerm - K.hXAux)).le
+    2 * c * Real.exp (n * K.S.logP2 - K.hXAux) ≤ K.π / 4 := by
+  have he := (Real.exp_pos (n * K.S.logP2 - K.hXAux)).le
   have hQ : 8 * (K.Q : ℝ) ^ 60 ≤ (K.Q : ℝ) ^ 80 := by
     linarith [h.hundred_mul_pow_le_pow (i := 60) (j := 80) (by norm_num), h.prime_pow_real_pos 60]
   rw [le_div_iff₀ (by norm_num : (0 : ℝ) < 4)]
-  calc 2 * c * Real.exp (n * K.S.linearTerm - K.hXAux) * 4 = 8 * c * Real.exp (n * K.S.linearTerm - K.hXAux) := by ring
-    _ ≤ 8 * ((K.Q : ℝ) ^ 60 * 2 ^ K.r) * Real.exp (n * K.S.linearTerm - K.hXAux) := by gcongr
-    _ = 8 * (K.Q : ℝ) ^ 60 * (2 ^ K.r * Real.exp (n * K.S.linearTerm - K.hXAux)) := by ring
-    _ ≤ (K.Q : ℝ) ^ 80 * (2 ^ K.r * Real.exp (n * K.S.linearTerm - K.hXAux)) := by gcongr
-    _ = (K.Q : ℝ) ^ 80 * 2 ^ K.r * Real.exp (n * K.S.linearTerm - K.hXAux) := by ring
-    _ ≤ K.π := h.hProb2.2
+  calc 2 * c * Real.exp (n * K.S.logP2 - K.hXAux) * 4 = 8 * c * Real.exp (n * K.S.logP2 - K.hXAux) := by ring
+    _ ≤ 8 * ((K.Q : ℝ) ^ 60 * 2 ^ K.r) * Real.exp (n * K.S.logP2 - K.hXAux) := by gcongr
+    _ = 8 * (K.Q : ℝ) ^ 60 * (2 ^ K.r * Real.exp (n * K.S.logP2 - K.hXAux)) := by ring
+    _ ≤ (K.Q : ℝ) ^ 80 * (2 ^ K.r * Real.exp (n * K.S.logP2 - K.hXAux)) := by gcongr
+    _ = (K.Q : ℝ) ^ 80 * 2 ^ K.r * Real.exp (n * K.S.logP2 - K.hXAux) := by ring
+    _ ≤ K.π := h.piBound2.2
 
 theorem shift_error_le_pi_div_q_pow {K : ValueContext A n} (h : K.Admissible6) {c : ℝ} (hc : c ≤ (K.Q : ℝ) ^ 15 * 2 ^ K.r) :
     2 * c * Real.exp (-K.hXAux) ≤ K.π / (K.Q : ℝ) ^ 20 := by
-  have hl : (0 : ℝ) ≤ n * K.S.linearTerm := mul_nonneg (Nat.cast_nonneg n) h.xs2.2.1
-  have he : Real.exp (-K.hXAux) ≤ Real.exp (n * K.S.linearTerm - K.hXAux) := Real.exp_le_exp.2 (by linarith)
+  have hl : (0 : ℝ) ≤ n * K.S.logP2 := mul_nonneg (Nat.cast_nonneg n) h.xs2.2.1
+  have he : Real.exp (-K.hXAux) ≤ Real.exp (n * K.S.logP2 - K.hXAux) := Real.exp_le_exp.2 (by linarith)
   have he0 := (Real.exp_pos (-K.hXAux)).le
   have hQ : 2 * (K.Q : ℝ) ^ 35 ≤ (K.Q : ℝ) ^ 80 := by
     linarith [h.hundred_mul_pow_le_pow (i := 35) (j := 80) (by norm_num), h.prime_pow_real_pos 35]
   rw [le_div_iff₀ (h.prime_pow_real_pos 20)]
   calc 2 * c * Real.exp (-K.hXAux) * (K.Q : ℝ) ^ 20
-        ≤ 2 * ((K.Q : ℝ) ^ 15 * 2 ^ K.r) * Real.exp (n * K.S.linearTerm - K.hXAux) * (K.Q : ℝ) ^ 20 := by
+        ≤ 2 * ((K.Q : ℝ) ^ 15 * 2 ^ K.r) * Real.exp (n * K.S.logP2 - K.hXAux) * (K.Q : ℝ) ^ 20 := by
           have := h.prime_pow_real_pos 20
           gcongr
-    _ = 2 * (K.Q : ℝ) ^ 35 * (2 ^ K.r * Real.exp (n * K.S.linearTerm - K.hXAux)) := by ring
-    _ ≤ (K.Q : ℝ) ^ 80 * (2 ^ K.r * Real.exp (n * K.S.linearTerm - K.hXAux)) := by gcongr
-    _ = (K.Q : ℝ) ^ 80 * 2 ^ K.r * Real.exp (n * K.S.linearTerm - K.hXAux) := by ring
-    _ ≤ K.π := h.hProb2.2
+    _ = 2 * (K.Q : ℝ) ^ 35 * (2 ^ K.r * Real.exp (n * K.S.logP2 - K.hXAux)) := by ring
+    _ ≤ (K.Q : ℝ) ^ 80 * (2 ^ K.r * Real.exp (n * K.S.logP2 - K.hXAux)) := by gcongr
+    _ = (K.Q : ℝ) ^ 80 * 2 ^ K.r * Real.exp (n * K.S.logP2 - K.hXAux) := by ring
+    _ ≤ K.π := h.piBound2.2
 
 theorem pi_div_q_pow_le_quarter_pi {K : ValueContext A n} (h : K.Admissible6) : K.π / (K.Q : ℝ) ^ 20 ≤ K.π / 4 :=
-  div_le_div_of_nonneg_left h.hProb2.1.le (by norm_num)
+  div_le_div_of_nonneg_left h.piBound2.1.le (by norm_num)
     (by linarith [h.hundred_mul_pow_le_pow (i := 0) (j := 20) (by norm_num)])
 
 end ProfileRenaming
@@ -72,7 +72,7 @@ theorem profile_renaming_reduction : laminationConsequence := by
     have h4 := graded_family_mono19 ((hB Z z K.hXAux hDataZ).1 K.S hz) (frame_error_le_quarter_pi hK hc')
     have hi' : (1 : ℝ) ≤ i := by exact_mod_cast hi
     refine ⟨graded_family_mono19 h4 ?_, h4⟩
-    nlinarith [hK.hProb2.1]
+    nlinarith [hK.piBound2.1]
   refine ⟨hSumBound, ?_⟩
   intro σ _ _ Z z hDataZ hσ
   have hcard : ((Fintype.card (σ × K.C) : ℕ) : ℝ) ≤ (K.Q : ℝ) ^ 15 * 2 ^ K.r := by

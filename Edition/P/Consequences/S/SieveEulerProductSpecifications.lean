@@ -27,7 +27,8 @@ def LargePrimeLocalWeightExpansion : Prop :=
       -(realIndicator (HasUnitAAndDiscriminantDivisibility p 2 A B) + realIndicator (HasCoefficientDivisibility p 1 2 A B)) ∧
     localSignedWeight p 2 A B = 0 ∧
     ∀ k : ℕ, 1 ≤ k → (localSignedWeight p (k + 2) A B : ℝ) =
-      realIndicator (HasUnitAAndDiscriminantDivisibility p (k + 1) A B) - realIndicator (HasUnitAAndDiscriminantDivisibility p (k + 2) A B) +
+      realIndicator (HasUnitAAndDiscriminantDivisibility p (k + 1) A B) - realIndicator
+          (HasUnitAAndDiscriminantDivisibility p (k + 2) A B) +
       (if 5 ≤ k then
         realIndicator (HasScaledDiscriminantDivisibility p (k - 4) A B) - realIndicator (HasScaledDiscriminantDivisibility p (k - 3) A B)
       else 0) + exceptionalExcessWeight p A B k
@@ -37,7 +38,8 @@ def LargePrimeCoefficientFormula : Prop :=
     weightedResidueAverage f p = -1 / (p : ℝ) ^ 2 ∧
     ∀ k : ℕ, weightedResidueAverage f (p ^ (k + 2)) = positiveExcessDensity p k * ((p : ℝ) ^ k) ^ ((5 : ℝ) / 6)
 
-def LargePrimeFormulaFromDensities : Prop := LargePrimeLocalWeightExpansion → UnitADiscriminantDensity → CoefficientDivisibilityDensity → ScaledUnitADiscriminantDensity → LargePrimeCoefficientFormula
+def LargePrimeFormulaFromDensities : Prop := LargePrimeLocalWeightExpansion → UnitADiscriminantDensity →
+    CoefficientDivisibilityDensity → ScaledUnitADiscriminantDensity → LargePrimeCoefficientFormula
 
 def LargePrimeSeriesEvaluation : Prop :=
   ∀ p : ℕ, 5 ≤ p →
@@ -74,7 +76,8 @@ def WeightedCoefficientSumBound : Prop :=
     ∑ n ∈ Finset.Icc 1 N, |weightedResidueAverage f n| * (n : ℝ) ^ ((1 : ℝ) / 36) ≤ fixedCountingBound
 
 def WeightedSumFromLocalBounds : Prop :=
-  SieveCoefficientMultiplicativity → DivisorSumEulerProduct → LargePrimeEulerFactorBounds → SmallPrimeEulerFactorBounds → WeightedCoefficientSumBound
+  SieveCoefficientMultiplicativity → DivisorSumEulerProduct → LargePrimeEulerFactorBounds → SmallPrimeEulerFactorBounds →
+      WeightedCoefficientSumBound
 
 def EulerProductApproximation : Prop :=
   ∀ f : ℕ → ℤ → ℤ → ℕ, IsStableAtTwoAndThree f →
@@ -83,10 +86,12 @@ def EulerProductApproximation : Prop :=
         fixedCountingBound * Y ^ (-(1 : ℝ) / 36)
 
 def EulerProductFromWeightedSum : Prop :=
-  SieveCoefficientMultiplicativity → WeightedCoefficientSumBound → LargePrimeEulerFactorBounds → SmallPrimeEulerFactorBounds → EulerProductApproximation
+  SieveCoefficientMultiplicativity → WeightedCoefficientSumBound → LargePrimeEulerFactorBounds →
+      SmallPrimeEulerFactorBounds → EulerProductApproximation
 
 def MainConstantFromEulerFactors : Prop :=
-  EulerProductApproximation → LargePrimeSeriesEvaluation → SmallPrimeEulerFactorBounds → DiscriminantVolumeScaling → EulerProductConvergenceAndPositivity
+  EulerProductApproximation → LargePrimeSeriesEvaluation → SmallPrimeEulerFactorBounds → DiscriminantVolumeScaling →
+      EulerProductConvergenceAndPositivity
 
 def CountEstimateFromEulerProduct : Prop :=
   EulerProductApproximation → DiscriminantVolumeScaling → ∀ C₁ C₂ : ℕ → ℕ, ConductorCountFamily C₂ → PrimitiveLargeACount C₁ →

@@ -16,7 +16,8 @@ namespace PreperiodicUnderConjugation
 
 variable {F : Type} [Field F] {δ : ℕ}
 
-theorem iterate_lift_mulVec_of_conjugate {f g : HomogeneousMap2 F δ} {M : GL (Fin 2) F} (h : f.IsConjugateBy g M) (x : Fin 2 → F) (n : ℕ) :
+theorem iterate_lift_mulVec_of_conjugate {f g : HomogeneousMap2 F δ} {M : GL (Fin 2) F} (h : f.IsConjugateBy g M)
+    (x : Fin 2 → F) (n : ℕ) :
     g.lift^[n] ((M : Matrix (Fin 2) (Fin 2) F).mulVec x) = (M : Matrix (Fin 2) (Fin 2) F).mulVec (f.lift^[n] x) := by
   induction n with
   | zero => rfl

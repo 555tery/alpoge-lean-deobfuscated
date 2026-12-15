@@ -14,7 +14,7 @@ namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 
-section CircleEstimates
+section ModPrime3
 variable {p : ℕ} [Fact p.Prime] {R : Type} [CommRing R]
 
 private lemma eq_teichmuller_add_verschiebung (x : WittVector p R) :
@@ -104,7 +104,7 @@ private lemma pow_coeff_eq_zero_of_coeff_zero {c : WittVector p R} (hc : c.coeff
     rw [h, WittVector.iterate_verschiebung_mul]
     exact WittVector.iterate_verschiebung_coeff_eq_zero _ hi
 
-end CircleEstimates
+end ModPrime3
 
 private lemma inverse_geometric_expansion {R : Type} [CommRing R] (u u₁ t : R) (h : u * u₁ = 1) (n : ℕ) :
     u₁ = t * ∑ i ∈ Finset.range n, (1 - u * t) ^ i + u₁ * (1 - u * t) ^ n := by
@@ -113,32 +113,32 @@ private lemma inverse_geometric_expansion {R : Type} [CommRing R] (u u₁ t : R)
   linear_combination (-u₁) * h1 + (t * ∑ i ∈ Finset.range n, (1 - u * t) ^ i) * h
 
 theorem witt_unit_inverse_bound : ClearedWittInverseCoeffReduction := by
-  intro hSL hSub p _ m K S _ _ _ _ u u₁ huu2 j hj
+  intro hFiltExists hSub p _ m K S _ _ _ _ u u₁ hUDecomp j hj
   rcases subsingleton_or_nontrivial S with hS | hS
   · have h0 : u.coeff 0 ^ ((2 * j + 1) * p ^ j) * u₁.coeff j = 0 := Subsingleton.elim _ _
     rw [h0]
     exact zero_mem _
   haveI : CharP S p := charP_of_injective_algebraMap (algebraMap K S).injective p
-  obtain ⟨hmono, hBase4, hmul, hgen, -, -, -, -⟩ := hSL p K (m + 1) Unit S (fun _ => u)
+  obtain ⟨hmono, hOneMem, hmul, hgen, -, -, -, -⟩ := hFiltExists p K (m + 1) Unit S (fun _ => u)
   set J := evalSpace p K (m + 1) (fun _ : Unit => u) with hIndexJ
   set ub := u.coeff 0 with hUpperBound7
   set b := u₁.coeff 0 with hbDef
-  have hpAux3 : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
+  have hPPos : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
   have hb : ub * b = 1 := by
-    have := congrArg (fun z => WittVector.coeff z 0) huu2
+    have := congrArg (fun z => WittVector.coeff z 0) hUDecomp
     simpa only [WittVector.mul_coeff_zero, WittVector.one_coeff_zero] using this
   have hcomp : ∀ i ≤ m, u.coeff i ∈ J (((p ^ i : ℕ) : ℝ) / (p : ℝ) ^ m) := by
     intro i hi
     have h := hgen () i (by omega)
     have e : (1 : ℝ) * (p : ℝ) ^ (i + 1) / (p : ℝ) ^ (m + 1) = ((p ^ i : ℕ) : ℝ) / (p : ℝ) ^ m := by
-      rw [one_mul, pow_succ, pow_succ, mul_div_mul_right _ _ hpAux3.ne', Nat.cast_pow]
+      rw [one_mul, pow_succ, pow_succ, mul_div_mul_right _ _ hPPos.ne', Nat.cast_pow]
     rw [e] at h
     exact h
   have hu0 : ub ∈ J ((1 : ℕ) / (p : ℝ) ^ m) := by simpa using hcomp 0 (Nat.zero_le _)
-  have hPowBound8 : ∀ k : ℕ, ub ^ k ∈ J ((k : ℝ) / (p : ℝ) ^ m) := by
+  have hUbPowMem : ∀ k : ℕ, ub ^ k ∈ J ((k : ℝ) / (p : ℝ) ^ m) := by
     intro k
     induction k with
-    | zero => simpa using hBase4
+    | zero => simpa using hOneMem
     | succ k ih =>
       have e : ((k + 1 : ℕ) : ℝ) / (p : ℝ) ^ m = (k : ℝ) / (p : ℝ) ^ m + (1 : ℕ) / (p : ℝ) ^ m := by
         push_cast; ring
@@ -147,7 +147,7 @@ theorem witt_unit_inverse_bound : ClearedWittInverseCoeffReduction := by
   let Φ : ℤ → Submodule K S := fun a =>
     if a < 0 then ⊥ else (J ((a.toNat : ℝ) / (p : ℝ) ^ m)).comap
         (LinearMap.mulLeft K (ub ^ a.toNat))
-  have hPhiCover : ∀ (a : ℕ) (s : S), s ∈ Φ (a : ℤ) ↔ ub ^ a * s ∈ J ((a : ℝ) / (p : ℝ) ^ m) := by
+  have hPhiMemIff : ∀ (a : ℕ) (s : S), s ∈ Φ (a : ℤ) ↔ ub ^ a * s ∈ J ((a : ℝ) / (p : ℝ) ^ m) := by
     intro a s
     simp only [Φ, if_neg (by omega : ¬ ((a : ℤ) < 0)), Int.toNat_natCast, Submodule.mem_comap,
       LinearMap.mulLeft_apply]
@@ -160,18 +160,18 @@ theorem witt_unit_inverse_bound : ClearedWittInverseCoeffReduction := by
     · rw [hPhiNeg a ha]; exact bot_le
     obtain ⟨a', rfl⟩ := Int.eq_ofNat_of_zero_le (not_lt.mp ha)
     obtain ⟨c', rfl⟩ := Int.eq_ofNat_of_zero_le (le_trans (not_lt.mp ha) hac)
-    have haLeC : a' ≤ c' := by exact_mod_cast hac
+    have hLeCast : a' ≤ c' := by exact_mod_cast hac
     intro s hs
-    rw [hPhiCover] at hs ⊢
+    rw [hPhiMemIff] at hs ⊢
     have e1 : ub ^ c' * s = ub ^ (c' - a') * (ub ^ a' * s) := by
-      rw [← mul_assoc, ← pow_add, Nat.sub_add_cancel haLeC]
+      rw [← mul_assoc, ← pow_add, Nat.sub_add_cancel hLeCast]
     have e2 : (c' : ℝ) / (p : ℝ) ^ m = ((c' - a' : ℕ) : ℝ) / (p : ℝ) ^ m + (a' : ℝ) /
         (p : ℝ) ^ m := by
-      rw [Nat.cast_sub haLeC]; ring
+      rw [Nat.cast_sub hLeCast]; ring
     rw [e1, e2]
-    exact hmul _ _ _ _ (hPowBound8 _) hs
+    exact hmul _ _ _ _ (hUbPowMem _) hs
   have hOneMemPhi : (1 : S) ∈ Φ 0 := by
-    have h := (hPhiCover 0 1).2 (by simpa using hBase4)
+    have h := (hPhiMemIff 0 1).2 (by simpa using hOneMem)
     exact h
   have hPhiMul : ∀ a c, Φ a * Φ c ≤ Φ (a + c) := by
     intro a c
@@ -183,19 +183,19 @@ theorem witt_unit_inverse_bound : ClearedWittInverseCoeffReduction := by
     obtain ⟨c', rfl⟩ := Int.eq_ofNat_of_zero_le (not_lt.mp hc)
     rw [Submodule.mul_le]
     intro s hs t ht
-    rw [hPhiCover] at hs ht
-    rw [← Nat.cast_add, hPhiCover]
+    rw [hPhiMemIff] at hs ht
+    rw [← Nat.cast_add, hPhiMemIff]
     have e1 : ub ^ (a' + c') * (s * t) = (ub ^ a' * s) * (ub ^ c' * t) := by ring
     have e2 : ((a' + c' : ℕ) : ℝ) / (p : ℝ) ^ m =
         (a' : ℝ) / (p : ℝ) ^ m + (c' : ℝ) / (p : ℝ) ^ m := by
       push_cast; ring
     rw [e1, e2]
     exact hmul _ _ _ _ hs ht
-  have hImageSpec4 : ∀ (k : ℕ) (s : S), s ∈ J ((k : ℝ) / (p : ℝ) ^ m) → b ^ k * s ∈ Φ (k : ℤ) := by
+  have hBPowMem : ∀ (k : ℕ) (s : S), s ∈ J ((k : ℝ) / (p : ℝ) ^ m) → b ^ k * s ∈ Φ (k : ℤ) := by
     intro k s hs
-    rw [hPhiCover, ← mul_assoc, ← mul_pow, hb, one_pow, one_mul]
+    rw [hPhiMemIff, ← mul_assoc, ← mul_pow, hb, one_pow, one_mul]
     exact hs
-  obtain ⟨hAddClosure, hMulClosure, -⟩ := hSub p m K S Empty Φ (fun _ => 0) hPhiMono hOneMemPhi hPhiMul
+  obtain ⟨hSubLower, hSubUpper, -⟩ := hSub p m K S Empty Φ (fun _ => 0) hPhiMono hOneMemPhi hPhiMul
   let G : ℤ → WittVector p S → Prop := fun γ a =>
     ∀ j ≤ m, a.coeff j ∈ Φ (-((p : ℤ) ^ j * (γ - 2 * (j : ℤ))))
   have hw : ∀ I : WittMultiIndex (fun _ : Empty => m + 1), Finsupp.weight (fun _ => (0 : ℤ)) I = 0 := by
@@ -208,7 +208,7 @@ theorem witt_unit_inverse_bound : ClearedWittInverseCoeffReduction := by
     split_ifs
     · exact ha j hj
     · exact zero_mem _
-  have hInvSmul : ∀ γ (a : WittVector p S), (∀ j ≤ m, ∀ I : WittMultiIndex (fun _ : Empty => m + 1),
+  have hGCriterion : ∀ γ (a : WittVector p S), (∀ j ≤ m, ∀ I : WittMultiIndex (fun _ : Empty => m + 1),
       ((WittVector.map (C : S →+* CoordPolynomial S fun _ : Empty => m + 1) a).coeff j).coeff I ∈
         Φ (Finsupp.weight (fun _ => (0 : ℤ)) I - (p : ℤ) ^ j * (γ - 2 * (j : ℤ)))) → G γ a := by
     intro γ a ha j hj
@@ -217,24 +217,24 @@ theorem witt_unit_inverse_bound : ClearedWittInverseCoeffReduction := by
     exact h
   have hGAdd : ∀ γ a c, G γ a → G γ c → G γ (a + c) := by
     intro γ a c ha hc
-    have h := (hAddClosure γ _ _ (hto γ a ha) (hto γ c hc)).1
+    have h := (hSubLower γ _ _ (hto γ a ha) (hto γ c hc)).1
     rw [← map_add] at h
-    exact hInvSmul γ _ h
+    exact hGCriterion γ _ h
   have hGNeg : ∀ γ a, G γ a → G γ (-a) := by
     intro γ a ha
-    have h := (hAddClosure γ _ _ (hto γ a ha) (hto γ a ha)).2
+    have h := (hSubLower γ _ _ (hto γ a ha) (hto γ a ha)).2
     rw [← map_neg] at h
-    exact hInvSmul γ _ h
-  have hGMul2 : ∀ γ γ' a c, G γ a → G γ' c → G (γ + γ') (a * c) := by
+    exact hGCriterion γ _ h
+  have hGMul : ∀ γ γ' a c, G γ a → G γ' c → G (γ + γ') (a * c) := by
     intro γ γ' a c ha hc
-    have h := hMulClosure γ γ' _ _ (hto γ a ha) (hto γ' c hc)
+    have h := hSubUpper γ γ' _ _ (hto γ a ha) (hto γ' c hc)
     rw [← map_mul] at h
-    exact hInvSmul (γ + γ') _ h
-  have hGZero4 : ∀ γ, G γ 0 := by
+    exact hGCriterion (γ + γ') _ h
+  have hGZero : ∀ γ, G γ 0 := by
     intro γ j _
     rw [WittVector.zero_coeff]
     exact zero_mem _
-  have hGUnit : G 0 1 := by
+  have hGOne : G 0 1 := by
     intro j _
     cases j with
     | zero =>
@@ -248,8 +248,8 @@ theorem witt_unit_inverse_bound : ClearedWittInverseCoeffReduction := by
     cases j with
     | zero =>
       rw [WittVector.teichmuller_coeff_zero]
-      have h := hImageSpec4 1 1 (by simpa using hmono
-                                      (by positivity : (0 : ℝ) ≤ ((1 : ℕ) : ℝ) / (p : ℝ) ^ m) hBase4)
+      have h := hBPowMem 1 1 (by simpa using hmono
+                                  (by positivity : (0 : ℝ) ≤ ((1 : ℕ) : ℝ) / (p : ℝ) ^ m) hOneMem)
       rw [pow_one, mul_one] at h
       have e : -((p : ℤ) ^ (0 : ℕ) * (-1 - 2 * ((0 : ℕ) : ℤ))) = ((1 : ℕ) : ℤ) := by simp
       rw [e]
@@ -260,7 +260,7 @@ theorem witt_unit_inverse_bound : ClearedWittInverseCoeffReduction := by
   have hA : G 0 (WittVector.teichmuller p b * u) := by
     intro j hj
     rw [teichmuller_mul_coeff]
-    have h := hImageSpec4 (p ^ j) (u.coeff j) (hcomp j hj)
+    have h := hBPowMem (p ^ j) (u.coeff j) (hcomp j hj)
     cases j with
     | zero =>
       have e : b ^ p ^ 0 * u.coeff 0 = 1 := by
@@ -282,42 +282,42 @@ theorem witt_unit_inverse_bound : ClearedWittInverseCoeffReduction := by
     rw [← hUpperBound7, mul_comm b ub, hb] at h
     linear_combination h
   set c := 1 - WittVector.teichmuller p b * u with hcEq
-  have hGAux : G 0 c := by
+  have hGc : G 0 c := by
     rw [hcEq, sub_eq_add_neg]
-    exact hGAdd 0 _ _ hGUnit (hGNeg 0 _ hA)
+    exact hGAdd 0 _ _ hGOne (hGNeg 0 _ hA)
   have hGPow : ∀ i : ℕ, G 0 (c ^ i) := by
     intro i
     induction i with
-    | zero => rw [pow_zero]; exact hGUnit
+    | zero => rw [pow_zero]; exact hGOne
     | succ i ih =>
       rw [pow_succ]
-      have h := hGMul2 0 0 _ _ ih hGAux
+      have h := hGMul 0 0 _ _ ih hGc
       rw [add_zero] at h
       exact h
-  have hGFormula : ∀ n : ℕ, G 0 (∑ i ∈ Finset.range n, c ^ i) := by
+  have hGGeomSum : ∀ n : ℕ, G 0 (∑ i ∈ Finset.range n, c ^ i) := by
     intro n
     induction n with
-    | zero => rw [Finset.sum_range_zero]; exact hGZero4 0
+    | zero => rw [Finset.sum_range_zero]; exact hGZero 0
     | succ n ih =>
       rw [Finset.sum_range_succ]
       exact hGAdd 0 _ _ ih (hGPow n)
-  have hGAtX : G (-1) (WittVector.teichmuller p b * ∑ i ∈ Finset.range (m + 1), c ^ i) := by
-    have h := hGMul2 (-1) 0 _ _ hT (hGFormula (m + 1))
+  have hGTeichSum : G (-1) (WittVector.teichmuller p b * ∑ i ∈ Finset.range (m + 1), c ^ i) := by
+    have h := hGMul (-1) 0 _ _ hT (hGGeomSum (m + 1))
     rw [add_zero] at h
     exact h
-  have hsplit := inverse_geometric_expansion u u₁ (WittVector.teichmuller p b) huu2 (m + 1)
+  have hsplit := inverse_geometric_expansion u u₁ (WittVector.teichmuller p b) hUDecomp (m + 1)
   rw [mul_comm u (WittVector.teichmuller p b), ← hcEq] at hsplit
-  have hLow4 : ∀ i < m + 1, (u₁ * c ^ (m + 1)).coeff i = 0 :=
+  have hCoeffVanish : ∀ i < m + 1, (u₁ * c ^ (m + 1)).coeff i = 0 :=
     mul_coeff_eq_zero_of_low (pow_coeff_eq_zero_of_coeff_zero hc0 (m + 1))
   have hj' : u₁.coeff j = (WittVector.teichmuller p b * ∑ i ∈ Finset.range (m + 1),
       c ^ i).coeff j := by
     conv_lhs => rw [hsplit]
-    exact add_coeff_eq_of_low_zero hLow4 j (by omega)
-  have hfin := hGAtX j hj
+    exact add_coeff_eq_of_low_zero hCoeffVanish j (by omega)
+  have hfin := hGTeichSum j hj
   rw [← hj'] at hfin
   have e : -((p : ℤ) ^ j * (-1 - 2 * (j : ℤ))) = (((2 * j + 1) * p ^ j : ℕ) : ℤ) := by
     push_cast; ring
-  rw [e, hPhiCover] at hfin
+  rw [e, hPhiMemIff] at hfin
   exact hfin
 
 end ArithmeticCore.FixedDegree2
@@ -382,7 +382,7 @@ private lemma card_filter_ge_le (N j : ℕ) :
     _ = N - j := Nat.card_Ico _ _
 
 private lemma diag_entry_lower_bound {N j : ℕ} (t : Fin N → Fin N → ℕ) (P y' : ℕ)
-    (ht : ∀ r k, k < r → t r k = 0) (hAction4 : ∀ r, ∑ k, t r k ≤ P)
+    (ht : ∀ r k, k < r → t r k = 0) (hRowSum2 : ∀ r, ∑ k, t r k ≤ P)
     (hcol : ∀ k, ∑ r, t r k ≤ P)
     (hUpperZero : (N - j) * P ≤ ∑ r : Fin N with j ≤ r.val, ∑ k, t r k + y')
     (i : Fin N) (hi : j ≤ i.val) : P ≤ t i i + y' := by
@@ -431,7 +431,7 @@ private lemma diag_entry_lower_bound {N j : ℕ} (t : Fin N → Fin N → ℕ) (
       _ ≤ ∑ _k ∈ approxShiftWithLevel, P := sum_le_sum fun k _ => hcol k
       _ = approxShiftWithLevel.card * P := by rw [sum_const, smul_eq_mul]
   have hlo : ∑ r ∈ Lower, ∑ k, t r k ≤ Lower.card * P := by
-    calc ∑ r ∈ Lower, ∑ k, t r k ≤ ∑ _r ∈ Lower, P := sum_le_sum fun r _ => hAction4 r
+    calc ∑ r ∈ Lower, ∑ k, t r k ≤ ∑ _r ∈ Lower, P := sum_le_sum fun r _ => hRowSum2 r
       _ = Lower.card * P := by rw [sum_const, smul_eq_mul]
   have hsplit : ∑ r ∈ S, ∑ k, t r k =
       ∑ k, t i k + (∑ r ∈ Lower, ∑ k, t r k + ∑ r ∈ approxShiftWithLevel, ∑ k, t r k) := by
@@ -447,10 +447,10 @@ private lemma diag_entry_lower_bound {N j : ℕ} (t : Fin N → Fin N → ℕ) (
   nlinarith
 
 theorem diagonal_weight_bound : TriangularDiagonalExponentBound := by
-  intro p _ m N j T y I hsupp hW hAction4 hcol hUpperZero i hi
+  intro p _ m N j T y I hsupp hW hRowSum2 hcol hUpperZero i hi
   have key : T * p ^ m ≤ slotDegree p I (i, i) + y * p ^ m :=
     diag_entry_lower_bound (fun r k => slotDegree p I (r, k)) (T * p ^ m) (y * p ^ m)
-    (fun r k h => slotDegree_below_diag_eq_zero I hsupp h) hAction4 hcol (by rw [← mul_assoc]; exact hUpperZero) i hi
+    (fun r k h => slotDegree_below_diag_eq_zero I hsupp h) hRowSum2 hcol (by rw [← mul_assoc]; exact hUpperZero) i hi
   have hd := slotDegree_diag_le (p := p) I i
   rw [Nat.sub_mul, Nat.sub_mul, one_mul, mul_assoc]
   omega

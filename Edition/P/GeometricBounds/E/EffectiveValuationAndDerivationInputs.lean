@@ -66,7 +66,8 @@ def DerivativeClearsIntegralElements : Prop := ∀ (K : Type) [Field K] [CharZer
     IsIntegral (ring z) b → evalRelation2 z y W.derivative * b ∈ Algebra.adjoin ℚ (insert y (Set.range z))
 
 def DerivationDetCriterion : Prop := ∀ (K : Type) [Field K] [CharZero K] (n : ℕ) (d : Fin n → Derivation ℚ K K) (u : Fin n → K),
-  (IsDualToCoordinates d u → ∀ i x, base_scale_input d (Function.update u i x) = d i x) ∧ (base_scale_input d u ≠ 0 → AlgebraicIndependent ℚ u ∧
+  (IsDualToCoordinates d u → ∀ i x, base_scale_input d (Function.update u i x) = d i x) ∧ (base_scale_input d u ≠ 0 →
+      AlgebraicIndependent ℚ u ∧
     ∃ D : Fin n → Derivation ℚ K K, IsDualToCoordinates D u ∧ ∀ u', base_scale_input d u' = base_scale_input D u' * base_scale_input d u)
 
 def charZeroPolynomialStatement : Prop := ∀ (ι F : Type) [Fintype ι] [Field F] [CharZero F] (T : Finset ι) (ρ : ι → MvPolynomial ι ℤ)
@@ -85,11 +86,13 @@ def ScalarExtensionEquiv : Prop := ∀ (g : ℕ) (K : Type) [Field K] [CharZero 
   AlgebraicIndependent ℚ z' → (∀ l, AlgOfSize2 g z (z' l)) → HasBoundedFieldGenerators (G g) z' ∧ ∀ h ≥ g, ∀ x,
     (AlgOfSize2 h z x → AlgOfSize2 (G h) z' x) ∧ (AlgOfSize2 h z' x → AlgOfSize2 (G h) z x)
 
-def BoundedGeneratorExistence : Prop := ∀ (g : ℕ) (K : Type) [Field K] [CharZero K] (n : ℕ) (z : Fin n → K), HasBoundedFieldGenerators g z →
+def BoundedGeneratorExistence : Prop := ∀ (g : ℕ) (K : Type) [Field K] [CharZero K] (n : ℕ) (z : Fin n →
+    K), HasBoundedFieldGenerators g z →
   ∃ y W, IsMonicSimpleGeneratingRelation z y W ∧ UnivariateCoefficientBound (G g) W ∧ AlgOfSize2 (G g) z y
 
 def BoundedTensorSublattice : Prop := ∀ (g : ℕ) (K : Type) [Field K] [CharZero K] (O : ValuationSubring K) (n : ℕ) (z : Fin n → K)
-  (D : Fin n → Derivation ℚ K K) (c : K), HasBoundedFieldGenerators g z → IsDualToCoordinates D z → ContainsRationalsAndCoordinates O z → c ≠ 0 → AlgOfSize2 g z c →
+  (D : Fin n → Derivation ℚ K K) (c : K), HasBoundedFieldGenerators g z → IsDualToCoordinates D z →
+      ContainsRationalsAndCoordinates O z → c ≠ 0 → AlgOfSize2 g z c →
   O.valuation c < 1 → (∀ x ∈ O, AlgOfSize2 (G g) z x → ∀ j, D j x ∈ O) → ∃ O', IsDerivationStableDivisorialApproximation g z D O O'
 
 end ArithmeticCore.MilnorWood2.CombinedExplicitBoundsForm

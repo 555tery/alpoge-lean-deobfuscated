@@ -41,10 +41,12 @@ private theorem square_progression_prime_power_bound {n d k y : ℕ} (hn : 0 < n
     _ ≤ _ := Nat.mul_le_mul (Nat.mul_le_mul_left _ (factorial_div_half_factorial_sq_le k))
         (small_prime_power_product_le _)
 
-def squareProgressionLengthBound : ℕ := max (max (powerDominationThreshold 3) (powerDominationThreshold 2)) (max (powerDominationThreshold 4) 3)
+def squareProgressionLengthBound : ℕ := max (max (powerDominationThreshold 3) (powerDominationThreshold 2))
+    (max (powerDominationThreshold 4) 3)
 
 theorem length_lt_bound_of_square_progression {n d k y : ℕ} (hn : 0 < n) (hd : 0 < d) (hnd : n.Coprime d)
-    (hy : progressionProduct n d k = y ^ 2) (hH : progressionLastTerm n d k * progressionLastTerm n d k < k ^ 3) : k < squareProgressionLengthBound := by
+    (hy : progressionProduct n d k = y ^ 2) (hH : progressionLastTerm n d k * progressionLastTerm n d k < k ^ 3) :
+        k < squareProgressionLengthBound := by
   unfold squareProgressionLengthBound
   by_contra hk
   simp only [not_lt, max_le_iff] at hk

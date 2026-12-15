@@ -11,9 +11,9 @@ public import P.Arithmetic.P.PolynomialSizeArithmetic
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.isTangentSolution
+namespace ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.SumLift
 open Polynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.PolynomialSizeArithmetic
-open ArithmeticCore.ExceptionalCubicIntegralPointBound.ExplicitInequalities2.Sized2 (coeffAbsSum coeffAbsSum_add_subadditive)
+open ArithmeticCore.Heights6.ExplicitInequalities2.Sized2 (coeffAbsSum coeffAbsSum_add_subadditive)
 
 section Linear
 variable {γ σ S : Type} [Fintype γ] [Field S] {s r : ℕ}
@@ -227,39 +227,39 @@ theorem sized_coeffwise_pderiv {α : Type} {d b : ℕ} {h : Polynomial (MvPolyno
 variable {γ σ π : Type} [Fintype γ] {s r : ℕ} (𝒮 : ScaledEmbedding γ s (σ ⊕ Fin r)) {emb : γ → π}
 
 omit [Fintype γ] in
-theorem sized_lift (hEmbedding : Function.Injective emb) {d b : ℕ} {h : Polynomial (MvPolynomial (γ ⊕ Fin s) ℤ)}
+theorem sized_lift (hInj30 : Function.Injective emb) {d b : ℕ} {h : Polynomial (MvPolynomial (γ ⊕ Fin s) ℤ)}
     (hh : Sized2 d b h) : Sized2 d b (lift (s := s) emb h) :=
   ⟨(natDegree_map_le).trans hh.1, fun j => by
     rw [lift, coeff_map]
-    exact bounded_rename_of_injective23 (hEmbedding.sumMap Function.injective_id) (hh.2 j)⟩
+    exact bounded_rename_of_injective23 (hInj30.sumMap Function.injective_id) (hh.2 j)⟩
 
-theorem sized_lifted_coeff_directional_deriv (hEmbedding : Function.Injective emb) {g d : ℕ} {Z : γ ⊕ Fin s → MvPolynomial (π ⊕ Fin s) ℤ}
+theorem sized_lifted_coeff_directional_deriv (hInj30 : Function.Injective emb) {g d : ℕ} {Z : γ ⊕ Fin s → MvPolynomial (π ⊕ Fin s) ℤ}
     (hDataZ : ∀ k, Bounded2 g (Z k)) {h : Polynomial (MvPolynomial (γ ⊕ Fin s) ℤ)} (hh : Sized2 d g h) :
     Sized2 d (3 * g + 1 + (Fintype.card γ + s)) (liftedCoeffDirectionalDeriv emb Z h) := by
-  have hPointwise : ∀ k ∈ (Finset.univ : Finset (γ ⊕ Fin s)), Sized2 d (3 * g + 1)
+  have hAllIndexProp : ∀ k ∈ (Finset.univ : Finset (γ ⊕ Fin s)), Sized2 d (3 * g + 1)
       (C (Z k) * lift emb (h.sum fun n b => Polynomial.monomial n (MvPolynomial.pderiv k b))) := by
     intro k _
-    exact sized_mono (sized_mul (sized_C (hDataZ k)) (sized_lift hEmbedding (sized_coeffwise_pderiv hh k))) (by omega) (by omega)
-  have := sized_sum _ _ hPointwise
+    exact sized_mono (sized_mul (sized_C (hDataZ k)) (sized_lift hInj30 (sized_coeffwise_pderiv hh k))) (by omega) (by omega)
+  have := sized_sum _ _ hAllIndexProp
   rwa [Finset.card_univ, Fintype.card_sum, Fintype.card_fin] at this
 
-theorem sized_log_deriv_numerator (hEmbedding : Function.Injective emb) {g : ℕ} {Z : γ ⊕ Fin s → MvPolynomial (π ⊕ Fin s) ℤ}
+theorem sized_log_deriv_numerator (hInj30 : Function.Injective emb) {g : ℕ} {Z : γ ⊕ Fin s → MvPolynomial (π ⊕ Fin s) ℤ}
     (hDataZ : ∀ k, Bounded2 g (Z k)) (hW : Sized2 g g 𝒮.W) (hB : Sized2 g g 𝒮.B) (l : σ ⊕ Fin r)
     (hA : Sized2 g g (𝒮.A l)) : Sized2 (3 * g) (9 * g + 5 + (Fintype.card γ + s)) (liftedLogDerivNumerator 𝒮 emb Z l) := by
   have hS : ∀ h : Polynomial (MvPolynomial (γ ⊕ Fin s) ℤ), Sized2 g g h →
       Sized2 (2 * g) (6 * g + 3 + (Fintype.card γ + s)) (liftedImplicitDerivNumerator 𝒮 emb Z h) := by
     intro h hh
-    have h1 := sized_mul (sized_lifted_coeff_directional_deriv hEmbedding hDataZ hh) (sized_lift hEmbedding (sized_derivative hW))
-    have h2 := sized_mul (sized_lift hEmbedding (sized_derivative hh)) (sized_lifted_coeff_directional_deriv hEmbedding hDataZ hW)
+    have h1 := sized_mul (sized_lifted_coeff_directional_deriv hInj30 hDataZ hh) (sized_lift hInj30 (sized_derivative hW))
+    have h2 := sized_mul (sized_lift hInj30 (sized_derivative hh)) (sized_lifted_coeff_directional_deriv hInj30 hDataZ hW)
     have hDistConeLe : Sized2 (2 * g) (6 * g + 2 + (Fintype.card γ + s)) _ := sized_mono h1 (by omega) (by omega)
     have h2' : Sized2 (2 * g) (6 * g + 2 + (Fintype.card γ + s)) _ := sized_mono h2 (by omega) (by omega)
     exact sized_mono (sized_sub hDistConeLe h2') le_rfl (by omega)
-  have h1 := sized_mul (hS _ hA) (sized_lift hEmbedding hB)
-  have h2 := sized_mul (hS _ hB) (sized_lift hEmbedding hA)
+  have h1 := sized_mul (hS _ hA) (sized_lift hInj30 hB)
+  have h2 := sized_mul (hS _ hB) (sized_lift hInj30 hA)
   have hDistConeLe : Sized2 (3 * g) (9 * g + 4 + (Fintype.card γ + s)) _ := sized_mono h1 (by omega) (by omega)
   have h2' : Sized2 (3 * g) (9 * g + 4 + (Fintype.card γ + s)) _ := sized_mono h2 (by omega) (by omega)
   exact sized_mono (sized_sub hDistConeLe h2') le_rfl (by omega)
 
 end TranscendenceBasisAlgSize
 
-end ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.isTangentSolution
+end ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.SumLift

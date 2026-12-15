@@ -12,6 +12,8 @@ set_option maxSynthPendingDepth 3
 
 namespace CyclicIsogenyBounds.M
 
-theorem covariant_frame_det_ne_zero : CyclicIsogenyBounds.M.hCubeMul := CyclicIsogenyBounds.M.CovariantFrameCriterion.frame_det_ne_zero_of_transport_entry CyclicIsogenyBounds.M.transport_upper_right_eq_zero
+theorem covariant_frame_det_ne_zero : CyclicIsogenyBounds.M.hCubeMul :=
+    CyclicIsogenyBounds.M.CovariantFrameCriterion.frame_det_ne_zero_of_transport_entry
+    CyclicIsogenyBounds.M.transport_upper_right_eq_zero
 
 end CyclicIsogenyBounds.M

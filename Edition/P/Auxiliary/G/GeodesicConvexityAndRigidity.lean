@@ -65,7 +65,8 @@ theorem isGeodesicConvex.iInter2 {ι : Sort*} {K : ι → Set X} (h : ∀ i, isG
 theorem isGeodesicConvex.inter2 {K K' : Set X} (h : isGeodesicConvex K) (h' : isGeodesicConvex K') : isGeodesicConvex (K ∩ K') :=
   fun x hx y hy t ht => ⟨h x hx.1 y hy.1 t ht, h' x hx.2 y hy.2 t ht⟩
 theorem ClosedConvexSet.univ2 [Nonempty X] : ClosedConvexSet (Set.univ : Set X) := ⟨isClosed_univ, fun _ _ _ _ _ _ => trivial, by simp⟩
-theorem ClosedConvexSet.inter2 {K K' : Set X} (h : ClosedConvexSet K) (h' : ClosedConvexSet K') (ne : (K ∩ K').Nonempty) : ClosedConvexSet (K ∩ K') :=
+theorem ClosedConvexSet.inter2 {K K' : Set X} (h : ClosedConvexSet K) (h' : ClosedConvexSet K') (ne :
+    (K ∩ K').Nonempty) : ClosedConvexSet (K ∩ K') :=
   ⟨h.closed.inter h'.closed, h.convex.inter2 h'.convex, ne⟩
 theorem ClosedConvexSet.iInter2 {ι : Sort*} {K : ι → Set X} (h : ∀ i, ClosedConvexSet (K i)) (ne : (⋂ i, K i).Nonempty) :
     ClosedConvexSet (⋂ i, K i) := ⟨isClosed_iInter fun i => (h i).closed, .iInter2 fun i => (h i).convex, ne⟩
@@ -73,7 +74,8 @@ theorem convex_equalizer_isometries {Y : Type*} [MetricSpace Y] [CompleteCATZero
     (hg : Isometry g) : isGeodesicConvex {x | f x = g x} := fun x hx y hy t ht => by
   simp only [Set.mem_setOf_eq] at hx hy ⊢
   rw [isometry_map_geodesic hf x y ht, isometry_map_geodesic hg x y ht, hx, hy]
-theorem closed_convex_nonempty_range_isometry {Y : Type*} [MetricSpace Y] [CompleteCATZeroSpace Y] [Nonempty X] {f : X → Y} (hf : Isometry f) :
+theorem closed_convex_nonempty_range_isometry {Y : Type*} [MetricSpace Y] [CompleteCATZeroSpace Y] [Nonempty X] {f : X →
+    Y} (hf : Isometry f) :
     ClosedConvexSet (Set.range f) :=
   GeodesicGeometry.closed_convex_nonempty_range_isometry hf
 theorem ClosedConvexSet.filtration_box_structure {K : Set X} (h : ClosedConvexSet K) : CompleteCATZeroSpace K :=

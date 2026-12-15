@@ -62,17 +62,17 @@ theorem logHouse_le_mul2 {w : ℕ} (hw : 1 ≤ w) (x : 𝓞 F) : logHouse x ≤ 
 theorem log_house_power_basis_sum_le {d : ℕ} {μ : Type} (θ : 𝓞 F) (m : μ × Fin d → ℤ) (i : μ) {E : ℝ} (hE : 0 ≤ E)
     (hm : ∀ a, |(m (i, a) : ℝ)| ≤ Real.exp E) : logHouse (powerBasisSum θ m i) ≤ E + d * logHouse θ + d := by
   rw [power_basis_sum_apply]
-  have hTheta := logHouse_nonneg2 additionLawsExistIff θ
+  have hHouseNonneg5 := logHouse_nonneg2 additionLawsExistIff θ
   have hValLe7 : ∀ a ∈ (Finset.univ : Finset (Fin d)), logHouse (m (i, a) • θ ^ (a : ℕ)) ≤ E + d * logHouse θ := by
     intro a _
     have h1 := log_house_zsmul_le additionLawsExistIff (m (i, a)) (θ ^ (a : ℕ))
     have h2 := logHeight_le_of_abs_le_exp hE (hm a)
     have h3 := log_house_pow_le5 additionLawsExistIff θ a
     have h4 : (a : ℝ) * logHouse θ ≤ d * logHouse θ :=
-      mul_le_mul_of_nonneg_right (by exact_mod_cast a.isLt.le) hTheta
+      mul_le_mul_of_nonneg_right (by exact_mod_cast a.isLt.le) hHouseNonneg5
     linarith
   have hnn : 0 ≤ E + d * logHouse θ := by
-    have := mul_nonneg (Nat.cast_nonneg d : (0 : ℝ) ≤ d) hTheta
+    have := mul_nonneg (Nat.cast_nonneg d : (0 : ℝ) ≤ d) hHouseNonneg5
     linarith
   have h := log_house_sum_le_add_card additionLawsExistIff Finset.univ _ hnn hValLe7
   rwa [Finset.card_univ, Fintype.card_fin] at h
@@ -82,7 +82,7 @@ theorem log_house_horner_tail_le {d : ℕ} {θ : 𝓞 F} {f : ℤ[X]} {Δ : ℤ}
   unfold hornerTail
   have hD : 1 ≤ onePlusLogAbsDiscriminant F := one_le_lD2 additionLawsExistIff
   have hθ : logHouse θ ≤ importedPrimitiveElementConstant d * onePlusLogAbsDiscriminant F := hT.hθ
-  have hTheta := logHouse_nonneg2 additionLawsExistIff θ
+  have hHouseNonneg5 := logHouse_nonneg2 additionLawsExistIff θ
   have hValLe7 : ∀ i ∈ Finset.range (f.natDegree - a),
       logHouse (f.coeff (a + 1 + i) • θ ^ i) ≤ (d + 1) * importedPrimitiveElementConstant d * onePlusLogAbsDiscriminant F := by
     intro i hi
@@ -91,7 +91,7 @@ theorem log_house_horner_tail_le {d : ℕ} {θ : 𝓞 F} {f : ℤ[X]} {Δ : ℤ}
     have h2 : integerLogHeight (f.coeff (a + 1 + i)) ≤ importedPrimitiveElementConstant d * onePlusLogAbsDiscriminant F := hT.coeffHeight4 (a + 1 + i)
     have h3 := log_house_pow_le5 additionLawsExistIff θ i
     have h4 : (i : ℝ) * logHouse θ ≤ d * (importedPrimitiveElementConstant d * onePlusLogAbsDiscriminant F) :=
-      mul_le_mul (by exact_mod_cast (by omega : i ≤ d)) hθ hTheta (Nat.cast_nonneg _)
+      mul_le_mul (by exact_mod_cast (by omega : i ≤ d)) hθ hHouseNonneg5 (Nat.cast_nonneg _)
     linarith
   have hnn : 0 ≤ (d + 1) * (importedPrimitiveElementConstant d : ℝ) * onePlusLogAbsDiscriminant F :=
     mul_nonneg (mul_nonneg (by positivity) (Nat.cast_nonneg _)) (by linarith)
@@ -104,15 +104,15 @@ theorem comap_congruence_lattice_is_box_dense {d : ℕ} {θ : 𝓞 F} {f : ℤ[X
     (hT : IntegralGeneratorData F d θ f Δ co) {μ : Type} [Fintype μ] (y : μ → 𝓞 F) (w B : ℕ) {L Y : ℝ} (hB : 1 ≤ B)
     (hY : ∀ i, logHouse (y i) ≤ Y)
     (hsize : (Fintype.card (μ × Fin d) : ℝ) * B * Real.exp (Y + (d + 1) * importedPrimitiveElementConstant d * onePlusLogAbsDiscriminant F) < w)
-    (hUpper : Real.log B + (d + 1) * importedPrimitiveElementConstant d * onePlusLogAbsDiscriminant F + 2 * d ≤ L)
+    (hLogBound51 : Real.log B + (d + 1) * importedPrimitiveElementConstant d * onePlusLogAbsDiscriminant F + 2 * d ≤ L)
     (hrel : ∀ c : μ → 𝓞 F, (∀ i, logHouse (c i) ≤ L) → ∑ i, c i * y i = 0 → c = 0) :
     UniformSelection.Core.IsBoxDense ((congruenceLattice y w).comap (powerBasisSum (d := d) θ)) w B := by
   classical
-  intro l hl hDivEq2
+  intro l hl hlSpec
   have hD : 1 ≤ onePlusLogAbsDiscriminant F := one_le_lD2 additionLawsExistIff
   have hθ : logHouse θ ≤ importedPrimitiveElementConstant d * onePlusLogAbsDiscriminant F := hT.hθ
-  have hTheta := logHouse_nonneg2 additionLawsExistIff θ
-  have hBReal : (1 : ℝ) ≤ B := by exact_mod_cast hB
+  have hHouseNonneg5 := logHouse_nonneg2 additionLawsExistIff θ
+  have hBGe : (1 : ℝ) ≤ B := by exact_mod_cast hB
   have hSumZero : ∀ j : Fin d, ∑ p : μ × Fin d, l p * co (θ ^ (j : ℕ) * y p.1) p.2 = 0 := by
     intro j
     have hmem : (fun p : μ × Fin d => co (θ ^ (j : ℕ) * y p.1) p.2) ∈
@@ -123,8 +123,8 @@ theorem comap_congruence_lattice_is_box_dense {d : ℕ} {θ : 𝓞 F} {f : ℤ[X
       show (Δ : 𝓞 F) * θ ^ (j : ℕ) * y i = ∑ a : Fin d, co (θ ^ (j : ℕ) * y i) a • θ ^ (a : ℕ)
       rw [← hT.coord]
       ring
-    have hWeightEq := hDivEq2 _ hmem
-    apply Int.eq_zero_of_abs_lt_dvd hWeightEq
+    have hDvd := hlSpec _ hmem
+    apply Int.eq_zero_of_abs_lt_dvd hDvd
     have hm : ∀ p : μ × Fin d,
         |(co (θ ^ (j : ℕ) * y p.1) p.2 : ℝ)| ≤ Real.exp (Y + (d + 1) * importedPrimitiveElementConstant d * onePlusLogAbsDiscriminant F) := by
       intro p
@@ -134,7 +134,7 @@ theorem comap_congruence_lattice_is_box_dense {d : ℕ} {θ : 𝓞 F} {f : ℤ[X
       have h2 := log_house_mul_le7 additionLawsExistIff (θ ^ (j : ℕ)) (y p.1)
       have h3 := log_house_pow_le5 additionLawsExistIff θ j
       have h4 : (j : ℝ) * logHouse θ ≤ d * (importedPrimitiveElementConstant d * onePlusLogAbsDiscriminant F) :=
-        mul_le_mul (by exact_mod_cast j.isLt.le) hθ hTheta (Nat.cast_nonneg _)
+        mul_le_mul (by exact_mod_cast j.isLt.le) hθ hHouseNonneg5 (Nat.cast_nonneg _)
       have h5 := hY p.1
       linarith
     have hsum : |((∑ p : μ × Fin d, l p * co (θ ^ (j : ℕ) * y p.1) p.2 : ℤ) : ℝ)| < w := by
@@ -150,20 +150,20 @@ theorem comap_congruence_lattice_is_box_dense {d : ℕ} {θ : 𝓞 F} {f : ℤ[X
             rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
             ring
     exact_mod_cast hsum
-  obtain ⟨hSum, hNonzero⟩ := basis_coord_bound hT y l hSumZero
+  obtain ⟨hSumRel, hPowNe⟩ := basis_coord_bound hT y l hSumZero
   by_contra hLowerBound
-  apply hNonzero hLowerBound
-  apply hrel _ _ hSum
+  apply hPowNe hLowerBound
+  apply hrel _ _ hSumRel
   intro i
   have hValLe7 : ∀ a ∈ (Finset.univ : Finset (Fin d)),
       logHouse (l (i, a) • hornerTail f θ a) ≤ Real.log B + ((d + 1) * importedPrimitiveElementConstant d * onePlusLogAbsDiscriminant F + d) := by
     intro a _
     have h1 := log_house_zsmul_le additionLawsExistIff (l (i, a)) (hornerTail f θ a)
-    have h2 : integerLogHeight (l (i, a)) ≤ Real.log B := integer_log_height_le_log_of_abs_le2 hBReal (by exact_mod_cast hl (i, a))
+    have h2 : integerLogHeight (l (i, a)) ≤ Real.log B := integer_log_height_le_log_of_abs_le2 hBGe (by exact_mod_cast hl (i, a))
     have h3 := log_house_horner_tail_le additionLawsExistIff hT a
     linarith
   have hnn : 0 ≤ Real.log B + ((d + 1) * importedPrimitiveElementConstant d * onePlusLogAbsDiscriminant F + d) := by
-    have h1 := Real.log_nonneg hBReal
+    have h1 := Real.log_nonneg hBGe
     have h2 : 0 ≤ (d + 1) * (importedPrimitiveElementConstant d : ℝ) * onePlusLogAbsDiscriminant F :=
       mul_nonneg (mul_nonneg (by positivity) (Nat.cast_nonneg _)) (by linarith)
     have h3 : (0 : ℝ) ≤ d := Nat.cast_nonneg d
@@ -181,7 +181,7 @@ theorem exists_nonzero_det_power_basis_sum {d : ℕ} {θ : 𝓞 F}
   classical
   let φQ : (μ × Fin d → ℚ) →ₗ[ℚ] (μ → F) := LinearMap.pi fun i =>
     ∑ a : Fin d, (LinearMap.proj (i, a) : (μ × Fin d → ℚ) →ₗ[ℚ] ℚ).smulRight ((θ : F) ^ (a : ℕ))
-  have hPhiMap : ∀ m i, φQ m i = ∑ a : Fin d, m (i, a) • (θ : F) ^ (a : ℕ) := by
+  have hPhiQ : ∀ m i, φQ m i = ∑ a : Fin d, m (i, a) • (θ : F) ^ (a : ℕ) := by
     intro m i
     simp [φQ]
   have hinj : Function.Injective φQ := by
@@ -189,7 +189,7 @@ theorem exists_nonzero_det_power_basis_sum {d : ℕ} {θ : 𝓞 F}
     intro m hm
     funext p
     have h := congrFun hm p.1
-    rw [hPhiMap, Pi.zero_apply] at h
+    rw [hPhiQ, Pi.zero_apply] at h
     exact Fintype.linearIndependent_iff.mp hind (fun a => m (p.1, a)) h p.2
   let q : μ × Fin d → μ × Fin d → ℚ := fun b p => (v b p : ℚ)
   have hq : LinearIndependent ℚ q := by
@@ -202,68 +202,68 @@ theorem exists_nonzero_det_power_basis_sum {d : ℕ} {θ : 𝓞 F}
   have hcard : Fintype.card (μ × Fin d) = finrank ℚ (μ → F) := by
     rw [Module.finrank_pi_fintype, Finset.sum_const, Finset.card_univ, smul_eq_mul, hd, Fintype.card_prod,
       Fintype.card_fin]
-  have hSpanEq2 : Submodule.span ℚ (Set.range r) = ⊤ := hr.span_eq_top_of_card_eq_finrank' hcard
-  have hMemSpan3 : ∀ z : μ → F, z ∈ Submodule.span F (Set.range r) := by
+  have hSpanTop : Submodule.span ℚ (Set.range r) = ⊤ := hr.span_eq_top_of_card_eq_finrank' hcard
+  have hMemSpan : ∀ z : μ → F, z ∈ Submodule.span F (Set.range r) := by
     intro z
-    have hz : z ∈ Submodule.span ℚ (Set.range r) := by rw [hSpanEq2]; trivial
+    have hz : z ∈ Submodule.span ℚ (Set.range r) := by rw [hSpanTop]; trivial
     exact Submodule.span_le_restrictScalars ℚ F (Set.range r) hz
   obtain ⟨s, hs, hSpanEq, hli⟩ := exists_linearIndependent F (Set.range r)
   let bs : Basis s F (μ → F) := Basis.mk hli (by
     rw [Subtype.range_coe, hSpanEq]
     intro z _
-    exact hMemSpan3 z)
+    exact hMemSpan z)
   let e0 : s ≃ μ := bs.indexEquiv (Pi.basisFun F μ)
   have hmem : ∀ k : μ, ∃ b, r b = ((e0.symm k : s) : μ → F) := fun k => hs (e0.symm k).2
   choose e he using hmem
   refine ⟨e, ?_⟩
   have hLinIndep : LinearIndependent F (fun k : μ => ((e0.symm k : s) : μ → F)) := hli.comp _ e0.symm.injective
   have hunit := Matrix.linearIndependent_rows_iff_isUnit.mp hLinIndep
-  have hDetOne := (Matrix.isUnit_iff_isUnit_det _).mp hunit
-  have hMapEq2 : (algebraMap (𝓞 F) F).mapMatrix (Matrix.of fun k i => powerBasisSum θ (v (e k)) i) =
+  have hDetUnit := (Matrix.isUnit_iff_isUnit_det _).mp hunit
+  have hMatrixEq4 : (algebraMap (𝓞 F) F).mapMatrix (Matrix.of fun k i => powerBasisSum θ (v (e k)) i) =
       Matrix.of fun k => ((e0.symm k : s) : μ → F) := by
     ext k i
     rw [Matrix.of_apply, ← he k]
     simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.of_apply, power_basis_sum_apply, map_sum,
-      map_pow, r, hPhiMap, q, Rat.smul_def, Rat.cast_intCast, zsmul_eq_mul, RingOfIntegers.coe_eq_algebraMap,
+      map_pow, r, hPhiQ, q, Rat.smul_def, Rat.cast_intCast, zsmul_eq_mul, RingOfIntegers.coe_eq_algebraMap,
       map_mul, map_intCast]
   intro h0
-  apply hDetOne.ne_zero
+  apply hDetUnit.ne_zero
   have h1 : (algebraMap (𝓞 F) F) (Matrix.of fun k i => powerBasisSum θ (v (e k)) i).det = 0 := by rw [h0, map_zero]
-  rw [RingHom.map_det, hMapEq2] at h1
+  rw [RingHom.map_det, hMatrixEq4] at h1
   exact h1
 
 theorem small_independent_rows_of_residue (additionLawsExistIff : HouseBoundsStatement) (indep : UniformSelection.Core.latticeIndependence)
     (residue : smallResidueRepresentative) : smallIndependentCongruentRows := by
   intro d μ _ _
   classical
-  obtain ⟨CoordStepRel, hCAux2⟩ := residue d
+  obtain ⟨residueConst, hResidue⟩ := residue d
   set M : ℕ := Fintype.card (μ × Fin d) with hM
   set K : ℝ := (importedPrimitiveElementConstant d : ℝ) with hK
   set C1 : ℝ := (d + 1) * K + 2 * d + M + 2 with hOneLe2
-  set constantTwo : ℝ := max CoordStepRel 0 with hC2Def
-  refine ⟨C1 + d * K + 3 * M + 2 * d + constantTwo + 3, ?_⟩
+  set cPlus : ℝ := max residueConst 0 with hC2Def
+  refine ⟨C1 + d * K + 3 * M + 2 * d + cPlus + 3, ?_⟩
   intro F _ _ hd y w L Y hL hY hw hrel
-  set C : ℝ := C1 + d * K + 3 * M + 2 * d + constantTwo + 3 with hC
+  set C : ℝ := C1 + d * K + 3 * M + 2 * d + cPlus + 3 with hC
   set D : ℝ := onePlusLogAbsDiscriminant F with hDDef
   have hD : 1 ≤ D := one_le_lD2 additionLawsExistIff
   have hK0 : 0 ≤ K := Nat.cast_nonneg _
   have hMNonneg : (0 : ℝ) ≤ M := Nat.cast_nonneg _
   have hDCastNonneg : (0 : ℝ) ≤ d := Nat.cast_nonneg _
-  have hCoeffNonneg : 0 ≤ constantTwo := le_max_right _ _
-  have hLeNonnegCoeff : CoordStepRel ≤ constantTwo := le_max_left _ _
+  have hCoeffNonneg : 0 ≤ cPlus := le_max_right _ _
+  have hLeNonnegCoeff : residueConst ≤ cPlus := le_max_left _ _
   have hSumLeCOneMulD : (d + 1) * K * D + (2 * d + M + 2) ≤ C1 * D := by
     have := mul_le_mul_of_nonneg_left hD (show (0 : ℝ) ≤ 2 * d + M + 2 by positivity)
     rw [hOneLe2]
     nlinarith [mul_nonneg (mul_nonneg (show (0 : ℝ) ≤ d + 1 by positivity) hK0) (show (0 : ℝ) ≤ D - 1 by linarith)]
-  have hCOneDNonneg : 0 ≤ C1 * D := by
+  have hC1D : 0 ≤ C1 * D := by
     have := mul_nonneg (mul_nonneg (show (0 : ℝ) ≤ d + 1 by positivity) hK0) (show (0 : ℝ) ≤ D by linarith)
     linarith
-  have hCDExpand : C * D = C1 * D + d * K * D + 3 * M * D + 2 * d * D + constantTwo * D + 3 * D := by rw [hC]; ring
+  have hCDExpand : C * D = C1 * D + d * K * D + 3 * M * D + 2 * d * D + cPlus * D + 3 * D := by rw [hC]; ring
   have hMLeMulD : (M : ℝ) ≤ M * D := le_mul_of_one_le_right hMNonneg hD
-  have hDLeMul : (d : ℝ) ≤ d * D := le_mul_of_one_le_right hDCastNonneg hD
+  have hdLe : (d : ℝ) ≤ d * D := le_mul_of_one_le_right hDCastNonneg hD
   have hDKDNonneg : 0 ≤ d * K * D := mul_nonneg (mul_nonneg hDCastNonneg hK0) (by linarith)
-  have hCoeffMulDLe : CoordStepRel * D ≤ constantTwo * D := mul_le_mul_of_nonneg_right hLeNonnegCoeff (by linarith)
-  have hCoeffMulDNonneg : 0 ≤ constantTwo * D := mul_nonneg hCoeffNonneg (by linarith)
+  have hCoeffMulDLe : residueConst * D ≤ cPlus * D := mul_le_mul_of_nonneg_right hLeNonnegCoeff (by linarith)
+  have hCoeffMulDNonneg : 0 ≤ cPlus * D := mul_nonneg hCoeffNonneg (by linarith)
   rcases isEmpty_or_nonempty μ with hμ | ⟨⟨i0⟩⟩
   · refine ⟨fun _ => 0, fun _ _ => 0, ?_, fun b => isEmptyElim b⟩
     rw [Matrix.det_isEmpty]
@@ -315,15 +315,15 @@ theorem small_independent_rows_of_residue (additionLawsExistIff : HouseBoundsSta
         · rw [if_neg hEq22, log_house_zero additionLawsExistIff]
           linarith
   have hB1 : 1 ≤ B := hBPos
-  have hBReal : (1 : ℝ) ≤ B := by exact_mod_cast hB1
+  have hBGe : (1 : ℝ) ≤ B := by exact_mod_cast hB1
   have hBLeExp : (B : ℝ) ≤ Real.exp (L - C1 * D) := Nat.floor_le (Real.exp_pos _).le
   have hExpLtBAddOne : Real.exp (L - C1 * D) < B + 1 := Nat.lt_floor_add_one _
   have hLogBUpper : Real.log B ≤ L - C1 * D := (Real.log_le_iff_le_exp (by linarith)).mpr hBLeExp
   obtain ⟨θ, f, Δ, co, hT⟩ := exists_integral_generator_data F d hd
   have hθ : logHouse θ ≤ K * D := hT.hθ
-  have hTheta := logHouse_nonneg2 additionLawsExistIff θ
+  have hHouseNonneg5 := logHouse_nonneg2 additionLawsExistIff θ
   have hind := BezoutDenominator.powers_independent_rat_of_int d θ hT.indep
-  have hUpper : Real.log B + (d + 1) * importedPrimitiveElementConstant d * onePlusLogAbsDiscriminant F + 2 * d ≤ L := by
+  have hLogBound51 : Real.log B + (d + 1) * importedPrimitiveElementConstant d * onePlusLogAbsDiscriminant F + 2 * d ≤ L := by
     have : Real.log B + (d + 1) * K * D + 2 * d ≤ L := by linarith
     exact this
   have hsize : (Fintype.card (μ × Fin d) : ℝ) * B * Real.exp (Y + (d + 1) * importedPrimitiveElementConstant d * onePlusLogAbsDiscriminant F) < w := by
@@ -338,7 +338,7 @@ theorem small_independent_rows_of_residue (additionLawsExistIff : HouseBoundsSta
       _ = Real.exp (M + (L - C1 * D) + (Y + (d + 1) * K * D)) := by rw [← Real.exp_add, ← Real.exp_add]
       _ < Real.exp (Real.log w) := Real.exp_lt_exp.mpr h3
       _ = w := hExpLogW
-  have hRelationBound := comap_congruence_lattice_is_box_dense additionLawsExistIff hT y w B hB1 hY hsize hUpper hrel
+  have hRelationBound := comap_congruence_lattice_is_box_dense additionLawsExistIff hT y w B hB1 hY hsize hLogBound51 hrel
   have hU : ∀ m : μ × Fin d → ℤ, (w : ℤ) • m ∈ (congruenceLattice y w).comap (powerBasisSum (d := d) θ) := by
     intro m
     rw [AddSubgroup.mem_comap, mem_congruence_lattice_iff]
@@ -352,14 +352,14 @@ theorem small_independent_rows_of_residue (additionLawsExistIff : HouseBoundsSta
     (by omega) (by omega) hU hRelationBound
   rw [← hM] at hvAlgOfSize
   obtain ⟨e, he⟩ := exists_nonzero_det_power_basis_sum hind hd v hDetAux4
-  have hPsiPlace : ∀ k : μ, ∃ t : 𝓞 F, ∃ u : μ → 𝓞 F, ∀ i, t * y i + (w : 𝓞 F) * u i = powerBasisSum θ (v (e k)) i := by
+  have hDecomp : ∀ k : μ, ∃ t : 𝓞 F, ∃ u : μ → 𝓞 F, ∀ i, t * y i + (w : 𝓞 F) * u i = powerBasisSum θ (v (e k)) i := by
     intro k
     have := hvMem (e k)
     rwa [AddSubgroup.mem_comap, mem_congruence_lattice_iff] at this
-  choose P U hP using hPsiPlace
-  have hres : ∀ k : μ, ∃ t : 𝓞 F, ((w : ℤ) : 𝓞 F) ∣ P k - t ∧ logHouse t ≤ integerLogHeight (w : ℤ) + CoordStepRel * D :=
-    fun k => hCAux2 F hd (P k) (w : ℤ) (by exact_mod_cast (by omega : w ≠ 0))
-  choose T hTSpec3 hHeightAt using hres
+  choose P U hP using hDecomp
+  have hres : ∀ k : μ, ∃ t : 𝓞 F, ((w : ℤ) : 𝓞 F) ∣ P k - t ∧ logHouse t ≤ integerLogHeight (w : ℤ) + residueConst * D :=
+    fun k => hResidue F hd (P k) (w : ℤ) (by exact_mod_cast (by omega : w ≠ 0))
+  choose T hTSpec3 hTProp5 using hres
   choose Q hQ using hTSpec3
   have hentry : ∀ k i, T k * y i + (w : 𝓞 F) * (U k i + Q k * y i) = powerBasisSum θ (v (e k)) i := by
     intro k i
@@ -420,16 +420,16 @@ theorem small_independent_rows_of_residue (additionLawsExistIff : HouseBoundsSta
     have h3 : (C - 1) * D = C * D - D := by ring
     linarith
   refine ⟨T, fun k i => U k i + Q k * y i, ?_, ?_⟩
-  · have hMapEq2 : (Matrix.of fun k i => T k * y i + (w : 𝓞 F) * (U k i + Q k * y i)) =
+  · have hMatrixEq4 : (Matrix.of fun k i => T k * y i + (w : 𝓞 F) * (U k i + Q k * y i)) =
         Matrix.of fun k i => powerBasisSum θ (v (e k)) i := by
       exact Matrix.ext fun k i => hentry k i
-    rw [hMapEq2]
+    rw [hMatrixEq4]
     exact he
   · intro k i
-    have hLogHouseT : logHouse (T k) ≤ Real.log w + CoordStepRel * D := by
-      have := hHeightAt k
+    have hLogHouseT : logHouse (T k) ≤ Real.log w + residueConst * D := by
+      have := hTProp5 k
       rwa [integer_log_height_nat_cast_of_pos2 hw1] at this
-    have hLogHouseTY : logHouse (T k * y i) ≤ Real.log w + CoordStepRel * D + Y := by
+    have hLogHouseTY : logHouse (T k * y i) ≤ Real.log w + residueConst * D + Y := by
       linarith [log_house_mul_le7 additionLawsExistIff (T k) (y i), hY i]
     refine ⟨?_, ?_, ?_⟩
     · rw [hentry]
@@ -446,10 +446,10 @@ theorem small_independent_rows_of_residue (additionLawsExistIff : HouseBoundsSta
       have h2 := hCoordLogBound k i
       have h3 : (C - 1) * D = C * D - D := by ring
       have h4 : max (logHouse (powerBasisSum θ (v (e k)) i)) (logHouse (T k * y i)) ≤
-          max (Real.log w - L / 2 + (C - 1) * D) (Real.log w + CoordStepRel * D + Y) := max_le_max h2 hLogHouseTY
+          max (Real.log w - L / 2 + (C - 1) * D) (Real.log w + residueConst * D + Y) := max_le_max h2 hLogHouseTY
       rw [hsub] at hmul
-      have h5 : max (Real.log w - L / 2 + (C - 1) * D) (Real.log w + CoordStepRel * D + Y) + 1 ≤ 2 * Real.log w := by
-        rcases max_cases (Real.log w - L / 2 + (C - 1) * D) (Real.log w + CoordStepRel * D + Y) with ⟨h, _⟩ | ⟨h, _⟩ <;>
+      have h5 : max (Real.log w - L / 2 + (C - 1) * D) (Real.log w + residueConst * D + Y) + 1 ≤ 2 * Real.log w := by
+        rcases max_cases (Real.log w - L / 2 + (C - 1) * D) (Real.log w + residueConst * D + Y) with ⟨h, _⟩ | ⟨h, _⟩ <;>
           rw [h] <;> linarith
       linarith
 

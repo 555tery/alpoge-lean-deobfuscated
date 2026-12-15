@@ -20,7 +20,8 @@ theorem single_and_two_curve_prime_bounds : ExceptionalPrimeFourthRootBound ∧ 
   auxiliary_data_implies_joint_conclusions modular_polynomial_transformation puiseux_root_bound exists_matrix_with_small_multiples
     traceless_part_small_multiples prime_diagonal_modular_polynomial modular_function_polynomial_in_j
     exists_bivariate_polynomial_in_j exists_esymm_polynomial_in_j2 modular_polynomial_facts.2.2.2.2.2.1
-    matrix_agreement_rigidity j_invariant_core_facts.1 j_invariant_core_facts.2.1 j_invariant_core_facts.2.2.2.1 modular_polynomial_facts.2.1
+    matrix_agreement_rigidity j_invariant_core_facts.1 j_invariant_core_facts.2.1 j_invariant_core_facts.2.2.2.1
+        modular_polynomial_facts.2.1
     modular_polynomial_facts.2.2.1 modular_polynomial_facts.2.2.2.1 modular_polynomial_facts.2.2.2.2.1 modular_relation_over_number_field
     local_to_global_height_estimate exists_small_prime_with_norm_eq gl_two_subgroup_alternatives geometric_torsion_product_identity
     exists_certificate_large_prime

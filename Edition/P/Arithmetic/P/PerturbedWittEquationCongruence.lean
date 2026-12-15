@@ -8,7 +8,7 @@ import P.Arithmetic.P.PerturbedWittEvaluationReductions
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial squareThickening)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex evalWittPolynomial squareThickening)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 
 namespace PerturbedEquationReduction
@@ -52,13 +52,13 @@ private theorem eval_perturbed_eq_add_translated {K S σ ν : Type} [Field K] [C
         (MvPolynomial.map (WittVector.map (algebraMap K S)))))) ?_ ?_)
     · exact h
     · intro a
-      simp only [ArithmeticCore.UniformSelection.WittPolynomialInputs.evalWittPolynomial, coe_eval₂Hom, eval₂_C, RingHom.coe_comp,
+      simp only [ArithmeticCore.UniformSelection.SplitGadget.evalWittPolynomial, coe_eval₂Hom, eval₂_C, RingHom.coe_comp,
         Function.comp_apply, map_C, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, aeval_C,
         algebraMap_eq, hφ]
       refine WittVector.ext fun n => ?_
       simp [WittVector.map_coeff, MvPolynomial.algebraMap_apply]
     · intro l
-      simp only [ArithmeticCore.UniformSelection.WittPolynomialInputs.evalWittPolynomial, coe_eval₂Hom, eval₂_X, RingHom.coe_comp,
+      simp only [ArithmeticCore.UniformSelection.SplitGadget.evalWittPolynomial, coe_eval₂Hom, eval₂_X, RingHom.coe_comp,
         Function.comp_apply, map_X, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, aeval_X,
         map_add, aeval_C, algebraMap_eq, hφ, perturbedWittFamily]
       rw [eval₂_add, eval₂_C]

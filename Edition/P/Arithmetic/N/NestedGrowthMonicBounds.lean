@@ -63,7 +63,8 @@ private theorem nested_square_bound_le_pow {B k k' m : ℕ} (hB : 2 ≤ B) (hm :
 
 private theorem iterated_size_bounds {g n0 n1 hFirstBound4 : ℕ} (h0 : n0 = g * g + 1) (h1 : n1 = (n0 ^ 2 + 2 * n0 + 1) ^ 2)
     (h2 : hFirstBound4 = (n1 ^ 2 + 2 * n1 + 1) ^ 2) :
-    1 ≤ n0 ∧ 2 * g ≤ n0 ∧ g + 1 ≤ n0 ∧ n0 ≤ n1 ∧ n1 ≤ hFirstBound4 ∧ hFirstBound4 ≤ (hFirstBound4 + 2) ^ 2 ∧ (hFirstBound4 + 2) ^ 2 ≤ (g + 2) ^ 200 := by
+    1 ≤ n0 ∧ 2 * g ≤ n0 ∧ g + 1 ≤ n0 ∧ n0 ≤ n1 ∧ n1 ≤ hFirstBound4 ∧ hFirstBound4 ≤ (hFirstBound4 + 2) ^ 2 ∧
+        (hFirstBound4 + 2) ^ 2 ≤ (g + 2) ^ 200 := by
   have hB : 2 ≤ g + 2 := by omega
   have s0 : n0 + 1 ≤ (g + 2) ^ 2 := by rw [h0]; nlinarith
   have s1 : n1 + 1 ≤ (g + 2) ^ 9 := by rw [h1]; exact nested_square_bound_le_pow hB s0 (by norm_num)
@@ -101,16 +102,21 @@ theorem nested_growth_assembly : EffectiveTranscendence.ArithmeticSizeBoundReduc
   ·
     have hRoot5 : ∀ c : MvPolynomial E.τ ℤ, (Polynomial.X - Polynomial.C c).eval₂ (aeval E.y).toRingHom
         (aeval E.y c) = 0 := fun c => by simp
-    obtain ⟨-, hNeg, hStepLe2, haStepAux, haStepSpec⟩ := monic_bound_add_mul hM hC E.y n0 mappedCurve _ _ _ hW7 (Polynomial.monic_X_sub_C finalCost)
+    obtain ⟨-, hNeg, hStepLe2, haStepAux, haStepSpec⟩ := monic_bound_add_mul hM hC E.y n0 mappedCurve _ _ _ hW7
+        (Polynomial.monic_X_sub_C finalCost)
       haCoeffMono (univariate_coefficient_bound_x_sub_c hOneLeN0 (polynomial_bound_mono (by omega) hcb)) haSpec9 (hRoot5 finalCost)
-    obtain ⟨-, hSq2, hScaledSum4, hDropAux, hbStepSpec⟩ := monic_bound_add_mul hM hC E.y n0 ambient _ _ _ hFrame (Polynomial.monic_X_sub_C hAgreement2)
+    obtain ⟨-, hSq2, hScaledSum4, hDropAux, hbStepSpec⟩ := monic_bound_add_mul hM hC E.y n0 ambient _ _ _ hFrame
+        (Polynomial.monic_X_sub_C hAgreement2)
       hbCoeffMono (univariate_coefficient_bound_x_sub_c hOneLeN0 (polynomial_bound_mono (by omega) hca)) hbSpec10 (hRoot5 hAgreement2)
-    obtain ⟨⟨U, hU, hUNondeg, hEvalZ⟩, -⟩ := monic_bound_add_mul hM hC E.y n1 hNeg hSq2 _ _ hStepLe2 hScaledSum4 haStepAux hDropAux haStepSpec hbStepSpec
+    obtain ⟨⟨U, hU, hUNondeg, hEvalZ⟩, -⟩ := monic_bound_add_mul hM hC E.y n1 hNeg hSq2 _ _ hStepLe2 hScaledSum4
+        haStepAux hDropAux haStepSpec hbStepSpec
     refine alg_of_size_mono2 hTLeG (carryDigits E.y hFirstBound4 (hAgreement2 * finalCost) U (a + b) hc hc0 hU hUNondeg ?_)
     rw [← hEvalZ, map_mul]; ring_nf
   ·
-    obtain ⟨-, U, hU, hUNondeg, hEvalZ⟩ := monic_bound_add_mul hM hC E.y n0 mappedCurve ambient _ _ hW7 hFrame haCoeffMono hbCoeffMono haSpec9 hbSpec10
-    refine alg_of_size_mono2 hTLeG (carryDigits E.y hFirstBound4 (hAgreement2 * finalCost) U (a * b) hc hc0 hU (univariate_coefficient_bound_mono h12 hUNondeg) ?_)
+    obtain ⟨-, U, hU, hUNondeg, hEvalZ⟩ := monic_bound_add_mul hM hC E.y n0 mappedCurve ambient _ _ hW7 hFrame
+        haCoeffMono hbCoeffMono haSpec9 hbSpec10
+    refine alg_of_size_mono2 hTLeG (carryDigits E.y hFirstBound4 (hAgreement2 * finalCost) U (a * b) hc hc0 hU
+        (univariate_coefficient_bound_mono h12 hUNondeg) ?_)
     rw [← hEvalZ, map_mul]; ring_nf
 
 end ArithmeticCore.EffectiveTranscendence

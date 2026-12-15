@@ -26,7 +26,8 @@ private lemma polynomial_weight_bound_X {r : ℕ} (ℓ : ℝ) (i : Fin r) :
     · simpa using (Real.exp_pos ℓ).le
 
 private lemma polynomial_bound_add3 {r : ℕ} {ℓ B B' : ℝ} {k : ℕ} {P Q : MvPolynomial (Fin r) ℤ}
-    (hP : hasWeightedPolynomialBound ℓ k P B) (hQ : hasWeightedPolynomialBound ℓ k Q B') : hasWeightedPolynomialBound ℓ k (P + Q) (B + B') := by
+    (hP : hasWeightedPolynomialBound ℓ k P B) (hQ : hasWeightedPolynomialBound ℓ k Q B') :
+        hasWeightedPolynomialBound ℓ k (P + Q) (B + B') := by
   refine ⟨fun i => (degreeOf_add_le i P Q).trans (max_le (hP.1 i) (hQ.1 i)), fun μ => ?_⟩
   have hw : 0 ≤ Real.exp (ℓ * μ.degree) := (Real.exp_pos _).le
   calc |((P + Q).coeff μ : ℝ)| * Real.exp (ℓ * μ.degree)

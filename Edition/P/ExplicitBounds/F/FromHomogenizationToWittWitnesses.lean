@@ -66,7 +66,8 @@ theorem witt_witness_of_homogenization (h : TowerNonvanishingStatement) : Single
       (is_homogeneous_derivative_coeff hD.polyData)
       (fun _ hi => derivative_coeff_eq_zero_of_weight_lt2 hD.polyData hi)
     rwa [show N * (a * (N - 1)) = a * N * (N - 1) by ring] at this
-  have hW : curveWittCoefficient p (PrimeFieldClosure p) G 0 = renameToZerothCoordinates2 (PrimeFieldClosure p) (threeVariableEmbedding mappedG) := by
+  have hW : curveWittCoefficient p (PrimeFieldClosure p) G 0 = renameToZerothCoordinates2 (PrimeFieldClosure p)
+      (threeVariableEmbedding mappedG) := by
     rw [curveWittCoefficient, hc0, map_curve_embedding]
   have hEvalAtXiZero : MvPolynomial.eval ξ (renameToZerothCoordinates2 (PrimeFieldClosure p) (threeVariableEmbedding mappedG)) = 0 := by
     rw [← hW]; exact curve_witt_coeff_eval_eq_zero G m0 ζ (hrel 0) 0 (by norm_num)
@@ -83,14 +84,16 @@ theorem witt_witness_of_homogenization (h : TowerNonvanishingStatement) : Single
   obtain ⟨herm, hMemQ, hNeZeroOf⟩ :=
     h p (PrimeFieldClosure p) a N G C0 b hL h12 hA q' qPrimeData hQPrimeSpec R R' hQDeg hS hq' hQBound hQSpec
   have hNeZeroAtXi := hNeZeroOf ξ hEvalAtXiZero hRelAtZero hx' hDeltaEvalNeZero hPowNeZero
-  have hg0 : correctedWittSDerivation p (PrimeFieldClosure p) (renameToZerothCoordinates2 (PrimeFieldClosure p) (threeVariableEmbedding mappedG)) ≠ 0 := by
+  have hg0 : correctedWittSDerivation p (PrimeFieldClosure p) (renameToZerothCoordinates2 (PrimeFieldClosure p)
+      (threeVariableEmbedding mappedG)) ≠ 0 := by
     intro h0; apply hg; rw [h0, map_zero]
   obtain ⟨P, A, auxPoly, hPAux, hPSpec, hPCondition, hPrime, hUpper, hAuxBound5, hAuxCondition⟩ :=
     exists_weighted_witt_auxiliaries ha (by omega) hg0 localData hMain hLocalBound hLocalSpec herm hDeltaHomogeneous hMemQ
   have hp0 : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
   have hCastDivBound := embed_mem_both_weight_bounds ha hPSpec
   rw [Nat.cast_mul, mul_div_cancel_left₀ _ hp0.ne'] at hCastDivBound
-  have hWeightedHomogeneous : ∀ (e : ℕ) (E : CurveWittPolynomial (PrimeFieldClosure p)), E.IsWeightedHomogeneous (curveWittWeights a p) e →
+  have hWeightedHomogeneous : ∀ (e : ℕ) (E : CurveWittPolynomial (PrimeFieldClosure p)),
+      E.IsWeightedHomogeneous (curveWittWeights a p) e →
       e ≤ p * (discriminantPower a N * (a * N * (N - 1)) + witnessWeightBound a N) →
       embedCurveWittCoordinates (PrimeFieldClosure p) E ∈ weightAtMost p fiveVariableWittDepth (PrimeFieldClosure p) 1
         ((discriminantPower a N * (a * N * (N - 1)) + witnessWeightBound a N : ℕ) : ℝ) := by

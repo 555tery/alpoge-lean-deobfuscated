@@ -89,12 +89,12 @@ theorem tangent_vecMul_eq_self {ρ : Fin r → MvPolynomial (σ ⊕ Fin r) ℤ} 
     rw [Fintype.sum_sum_type] at h
     simp only [hVanish, mul_zero, Finset.sum_const_zero, zero_add] at h
     simpa [Matrix.mulVec, dotProduct] using h
-  have hZeroTerm : d = 0 := by
+  have hDZero10 : d = 0 := by
     funext l
     rcases l with i | j
     · exact hVanish i
     · exact congrFun hOneLe j
-  exact (sub_eq_zero.1 hZeroTerm).symm
+  exact (sub_eq_zero.1 hDZero10).symm
 
 theorem log_minor_eq_prod_inv_mul_det (𝒮 : ScaledEmbedding γ s (σ ⊕ Fin r)) (c : γ → F) (t : Fin s → F) (ϑ : F) (x : σ ⊕ Fin r → F)
     (A : Matrix (Fin s) (σ ⊕ Fin r) F)
@@ -154,27 +154,27 @@ theorem tangent_complement_of_spanning : TangentComplementOfSpanningDirections :
       add_mul, Finset.sum_mul]
     rw [add_comm]
     congr 1 <;> exact Finset.sum_congr rfl fun _ _ => by ring
-  · obtain ⟨I, -, hISpec2⟩ := Finset.exists_max_image Finset.univ (fun I => w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I))
+  · obtain ⟨I, -, hMaxImage2⟩ := Finset.exists_max_image Finset.univ (fun I => w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I))
       ⟨_, Finset.mem_univ (Sum.inl ∘ e)⟩
     have hI : 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I ≠ 0 := by
       intro hz
-      have h := hISpec2 _ (Finset.mem_univ (Sum.inl ∘ e))
+      have h := hMaxImage2 _ (Finset.mem_univ (Sum.inl ∘ e))
       rw [hz, map_zero] at h
       exact absurd (FinitePlace.pos_iff.2 hI₀) (not_lt.2 h)
-    refine ⟨I, hDetAux4 I hI, fun b y hZeroTerm l => ?_⟩
+    refine ⟨I, hDetAux4 I hI, fun b y hDZero10 l => ?_⟩
     beta_reduce
     rw [h1, one_mul, hquot]
-    exact ((hUpper b).2 I y hI (hVanish2 b y I hZeroTerm) l).1 w fun I' => hISpec2 I' (Finset.mem_univ _)
-  · obtain ⟨I, -, hISpec2⟩ := Finset.exists_max_image Finset.univ (fun I => w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I))
+    exact ((hUpper b).2 I y hI (hVanish2 b y I hDZero10) l).1 w fun I' => hMaxImage2 I' (Finset.mem_univ _)
+  · obtain ⟨I, -, hMaxImage2⟩ := Finset.exists_max_image Finset.univ (fun I => w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I))
       ⟨_, Finset.mem_univ (Sum.inl ∘ e)⟩
     have hI : 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I ≠ 0 := by
       intro hz
-      have h := hISpec2 _ (Finset.mem_univ (Sum.inl ∘ e))
+      have h := hMaxImage2 _ (Finset.mem_univ (Sum.inl ∘ e))
       rw [hz, map_zero] at h
       exact absurd (InfinitePlace.pos_iff.2 hI₀) (not_lt.2 h)
-    refine ⟨I, hDetAux4 I hI, fun b y hZeroTerm l => ?_⟩
+    refine ⟨I, hDetAux4 I hI, fun b y hDZero10 l => ?_⟩
     beta_reduce
     rw [hquot]
-    exact ((hUpper b).2 I y hI (hVanish2 b y I hZeroTerm) l).2 w fun I' => hISpec2 I' (Finset.mem_univ _)
+    exact ((hUpper b).2 I y hI (hVanish2 b y I hDZero10) l).2 w fun I' => hMaxImage2 I' (Finset.mem_univ _)
 
 end ArithmeticCore.V.AtlasAssembly

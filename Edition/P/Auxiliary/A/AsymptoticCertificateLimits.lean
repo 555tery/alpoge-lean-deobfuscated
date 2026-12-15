@@ -27,15 +27,18 @@ theorem segmentPoint {q : ℝ → Prop} (h : ∀ᶠ J in atTop, q J) : ∀ᶠ i 
 theorem eventually_prime_in_window :
     ∀ᶠ p in R.indexedPrimeFilter, R.J p.1 ^ 10 ≤ ((p.2 : ℕ) : ℝ) ∧ ((p.2 : ℕ) : ℝ) ≤ 2 * R.J p.1 ^ 10 := by
   rw [R.eventually_primesFilter_iff]
-  filter_upwards [R.eventually_mem_primeWindow, R.tendsto_fst_primeFilter.eventually (segmentPoint (eventually_ge_atTop 1))] with p h hIndexJ _
+  filter_upwards [R.eventually_mem_primeWindow, R.tendsto_fst_primeFilter.eventually (segmentPoint
+      (eventually_ge_atTop 1))] with p h hIndexJ _
   exact ⟨(R.mem_coefficient_window_iff h hIndexJ).2.1, (R.mem_coefficient_window_iff h hIndexJ).2.2.1⟩
 
 theorem eventually_scale_le_prime : ∀ᶠ p in R.indexedPrimeFilter, R.J p.1 ≤ ((p.2 : ℕ) : ℝ) := by
-  filter_upwards [eventually_prime_in_window, R.tendsto_fst_primesFilter.eventually (segmentPoint (eventually_ge_atTop 1))] with p h hIndexJ
+  filter_upwards [eventually_prime_in_window, R.tendsto_fst_primesFilter.eventually (segmentPoint
+      (eventually_ge_atTop 1))] with p h hIndexJ
   exact (le_self_pow₀ hIndexJ (by norm_num)).trans h.1
 
 theorem eventually_tensor_admissible (hT : ∀ᶠ J in atTop, ScaleHypotheses d b C J (Λ J) (ζ J)) : ∀ᶠ p in R.indexedPrimeFilter,
-    PrimePowerCombinationLaws (ζ (R.J p.1) p.2) (ackermannBound2 (R.J p.1) (Λ (R.J p.1))) (linearBudget (R.J p.1) (Λ (R.J p.1))) (ceilLogPow b (R.J p.1)) := by
+    PrimePowerCombinationLaws (ζ (R.J p.1) p.2) (ackermannBound2 (R.J p.1) (Λ (R.J p.1))) (linearBudget (R.J p.1)
+        (Λ (R.J p.1))) (ceilLogPow b (R.J p.1)) := by
   filter_upwards [eventually_prime_in_window, R.tendsto_fst_primesFilter.eventually (segmentPoint hT)] with p joinShiftedUnit h
   obtain ⟨𝒥, hζ, -⟩ := h.spanningFamily
   have := schemeTensor_bound (𝒥 p.2 joinShiftedUnit.1 joinShiftedUnit.2) (ceilLogPow b (R.J p.1)) (eta_of_scale_bounds h.hLogLarge)
@@ -44,7 +47,8 @@ theorem eventually_tensor_admissible (hT : ∀ᶠ J in atTop, ScaleHypotheses d 
 
 theorem eventually_error_le (hT : ∀ᶠ J in atTop, ScaleHypotheses d b C J (Λ J) (ζ J))
     (hκ : Tendsto (fun J => ackermannBound2 J (Λ J) / (ceilLogPow b J : ℝ) ^ 2) atTop (𝓝 κ)) (c : ℝ) {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ J in atTop, ∀ P : ℝ, J ≤ P → etaOfScale J * (R.n * ackermannBound2 J (Λ J)) + c * ((Λ J).card + 1) ^ 2 * (ceilLogPow b J : ℝ) ^ 2 / P ≤
+    ∀ᶠ J in atTop, ∀ P : ℝ, J ≤ P → etaOfScale J * (R.n * ackermannBound2 J (Λ J)) + c * ((Λ J).card + 1) ^ 2 *
+        (ceilLogPow b J : ℝ) ^ 2 / P ≤
       ε * (ceilLogPow b J : ℝ) ^ 2 := by
   have small := (tendsto_eta_of_scale.mul (hκ.const_mul (R.n : ℝ))).add ((tendsto_log_pow_div 6).const_mul |c|)
   rw [zero_mul, mul_zero, add_zero] at small
@@ -64,12 +68,15 @@ theorem eventually_pair_step (hT : ∀ᶠ J in atTop, ScaleHypotheses d b C J (�
     (hκ : Tendsto (fun J => ackermannBound2 J (Λ J) / (ceilLogPow b J : ℝ) ^ 2) atTop (𝓝 κ))
     {σ : Type} [Fintype σ] [DecidableEq σ] {α γ : σ} {a : σ × Fin R.n → ℝ≥0} (k : ℕ) {ε : ℝ} (hNonzero : α ≠ γ)
     (ha : InterlacingTails (fun j => a (α, j)) fun j => a (γ, j)) (hε : 0 < ε) : ∀ᶠ p in R.indexedPrimeFilter,
-      CoordinateUpdateGramBound (ζ (R.J p.1) p.2) (ackermannBound2 (R.J p.1) (Λ (R.J p.1))) α γ a k (ε * (ceilLogPow b (R.J p.1) : ℝ) ^ 2) := by
+      CoordinateUpdateGramBound (ζ (R.J p.1) p.2) (ackermannBound2 (R.J p.1) (Λ (R.J p.1))) α γ a k (ε *
+          (ceilLogPow b (R.J p.1) : ℝ) ^ 2) := by
   obtain ⟨c, hc⟩ := exists_shear_error_bound hNonzero a ha k
-  filter_upwards [eventually_prime_in_window, eventually_scale_le_prime, R.tendsto_fst_primesFilter.eventually (segmentPoint (hT.and ((eventually_error_le hT hκ c hε).and
+  filter_upwards [eventually_prime_in_window, eventually_scale_le_prime, R.tendsto_fst_primesFilter.eventually
+      (segmentPoint (hT.and ((eventually_error_le hT hκ c hε).and
     (eventually_ge_atTop ((2 * k + 8 : ℕ) : ℝ)))))] with p joinShiftedUnit hP ⟨h, err, hk⟩
   obtain ⟨𝒥, hζ, -⟩ := h.spanningFamily
-  have main := hc p.2 _ _ _ (𝒥 p.2 joinShiftedUnit.1 joinShiftedUnit.2) (ceilLogPow b (R.J p.1)) (hζ _ _ _).1 (eta_of_scale_bounds h.hLogLarge).1
+  have main := hc p.2 _ _ _ (𝒥 p.2 joinShiftedUnit.1 joinShiftedUnit.2) (ceilLogPow b (R.J p.1)) (hζ _ _ _).1
+      (eta_of_scale_bounds h.hLogLarge).1
     (eta_of_scale_bounds h.hLogLarge).2 (fun x hx => ⟨(h.mem x hx).1, (h.mem x hx).2.trans log_pow_le_ceil⟩) (Nat.cast_le.1 (hk.trans hP))
   rw [← (hζ p.2 joinShiftedUnit.1 joinShiftedUnit.2).2] at main
   intro E N β χ s hE hN hβ hs
@@ -77,7 +84,8 @@ theorem eventually_pair_step (hT : ∀ᶠ J in atTop, ScaleHypotheses d b C J (�
 
 theorem exists_approximating_shears {z : ℕ → ℝ} (hz : R.AdmissibleLogWidth z) :
     ∃ E : ∀ p : ℕ × Nat.Primes, Unit → SampleDomain → ZMod ((p.2 : ℕ) ^ R.n), (∀ p, Uniform2 fun ω α => E p α ω) ∧
-      ∀ᶠ p in R.indexedPrimeFilter, (prob fun ω => ∃ α, E p α ω ≠ (PrimeCoordinates.centeredCoord (z p.1) 0 ω : ZMod _)) ≤ (R.J p.1)⁻¹ ^ 4 := by
+      ∀ᶠ p in R.indexedPrimeFilter, (prob fun ω => ∃ α, E p α ω ≠ (PrimeCoordinates.centeredCoord (z p.1) 0 ω :
+          ZMod _)) ≤ (R.J p.1)⁻¹ ^ 4 := by
   choose E exists_uniform_multiplier_of_lifts hE using fun p : ℕ × Nat.Primes => exists_nondegenerate_approx (z p.1) ((p.2 : ℕ) ^ R.n)
   refine ⟨E, exists_uniform_multiplier_of_lifts, ?_⟩
   have power : ∀ᶠ p in R.indexedPrimeFilter, R.J p.1 * (((p.2 : ℕ) ^ (R.n + 1) : ℕ) : ℝ) ≤ Real.exp (R.logSquaredScale p.1) :=
@@ -127,15 +135,19 @@ theorem exists_choice_eventually {ι β : Type*} {l : Filter ι} {p q : ι → �
   choose f hp hq using all
   exact ⟨f, hp, h.mono hq⟩
 
-theorem exists_certificate_sequence (hA : d.DegreeEstimates c) (hT : ∀ᶠ J in atTop, ScaleHypotheses d b C J (Λ J) (ζ J)) (hz : R.AdmissibleLogWidth z)
+theorem exists_certificate_sequence (hA : d.DegreeEstimates c) (hT : ∀ᶠ J in atTop, ScaleHypotheses d b C J (Λ J)
+    (ζ J)) (hz : R.AdmissibleLogWidth z)
     (j : Fin R.n) : ∃ (y : ℕ → A.M.F) (badLocus : ℕ → Finset ℕ) (err : ℕ → Nat.Primes → ℝ),
       (∀ i, A.isFiniteBasic (y i) ∧ LocalModels.IsIntegerStep (y i) ⌊Real.log (R.J i) ^ (b + 5)⌋₊) ∧ ∀ᶠ i in (R.U : Filter ℕ),
-        ApproxCertificate d c b C (R.J i) (ackermannBound2 (R.J i) (Λ (R.J i))) (ζ (R.J i)) j (z i) (PrimeCoordinates.centeredCoord (z i) 0) (y i) (badLocus i)
+        ApproxCertificate d c b C (R.J i) (ackermannBound2 (R.J i) (Λ (R.J i))) (ζ (R.J i)) j (z i)
+            (PrimeCoordinates.centeredCoord (z i) 0) (y i) (badLocus i)
           (err i) := by
   obtain ⟨c', hc', high⟩ := hz.2
   obtain ⟨f, hf⟩ := exists_choice_eventually (l := (R.U : Filter ℕ))
-    (p := fun i (x : A.M.F × Finset ℕ × (Nat.Primes → ℝ)) => A.isFiniteBasic x.1 ∧ LocalModels.IsIntegerStep x.1 ⌊Real.log (R.J i) ^ (b + 5)⌋₊)
-    (q := fun i x => ApproxCertificate d c b C (R.J i) (ackermannBound2 (R.J i) (Λ (R.J i))) (ζ (R.J i)) j (z i) (PrimeCoordinates.centeredCoord (z i) 0)
+    (p := fun i (x : A.M.F × Finset ℕ × (Nat.Primes → ℝ)) => A.isFiniteBasic x.1 ∧
+        LocalModels.IsIntegerStep x.1 ⌊Real.log (R.J i) ^ (b + 5)⌋₊)
+    (q := fun i x => ApproxCertificate d c b C (R.J i) (ackermannBound2 (R.J i) (Λ (R.J i))) (ζ (R.J i)) j (z i)
+        (PrimeCoordinates.centeredCoord (z i) 0)
       x.1 x.2.1 x.2.2) (fun _ => ⟨(0, ∅, 0), .topPath, LocalModels.IsIntegerStep.topPath.of_le2 (Nat.zero_le _)⟩) (by
     filter_upwards [segmentPoint hT, hz.1, high, hz.nonneg2, segmentPoint (eventually_ge_atTop 0),
       segmentPoint (Real.tendsto_log_atTop.eventually_ge_atTop C)] with i h low high h₀ hIndexJ hC
@@ -148,7 +160,8 @@ theorem exists_certificate_sequence (hA : d.DegreeEstimates c) (hT : ∀ᶠ J in
   exact ⟨fun i => (f i).1, fun i => (f i).2.1, fun i => (f i).2.2, hf⟩
 
 theorem logHeight_le_sum (hc : 0 ≤ c) (hκ : Tendsto (fun J => ackermannBound2 J (Λ J) / (ceilLogPow b J : ℝ) ^ 2) atTop (𝓝 κ))
-    (hz : R.AdmissibleLogWidth z) (h : ∀ᶠ i in (R.U : Filter ℕ), ApproxCertificate d c b C (R.J i) (ackermannBound2 (R.J i) (Λ (R.J i))) (ζ (R.J i)) j
+    (hz : R.AdmissibleLogWidth z) (h : ∀ᶠ i in (R.U : Filter ℕ), ApproxCertificate d c b C (R.J i)
+        (ackermannBound2 (R.J i) (Λ (R.J i))) (ζ (R.J i)) j
       (z i) (L i) (y i) (badLocus i) (err i)) :
     ∃ g : ℕ → ℝ, Tendsto g (R.U : Filter ℕ) (𝓝 ((j + 1) * κ * R.budget z)) ∧ ∀ᶠ i in (R.U : Filter ℕ),
       ∀ T : Finset Nat.Primes,
@@ -175,10 +188,12 @@ theorem logHeight_le_sum (hc : 0 ≤ c) (hκ : Tendsto (fun J => ackermannBound2
   field_simp
   ring
 
-theorem dist_reduction_is_little_o (hb : 3 ≤ b) (h : ∀ᶠ i in (R.U : Filter ℕ), ApproxCertificate d c b C (R.J i) (ackermannBound2 (R.J i) (Λ (R.J i)))
+theorem dist_reduction_is_little_o (hb : 3 ≤ b) (h : ∀ᶠ i in (R.U : Filter ℕ), ApproxCertificate d c b C (R.J i)
+    (ackermannBound2 (R.J i) (Λ (R.J i)))
       (ζ (R.J i)) j (z i) (L i) (y i) (badLocus i) (err i))
     (sectionMassDefect : ∀ᶠ i in (R.U : Filter ℕ), ∀ T : Finset Nat.Primes, ∑ P ∈ T, err i P * Real.log P ≤ R.J i ^ 4)
-    {E : ∀ p : ℕ × Nat.Primes, Unit → SampleDomain → ZMod ((p.2 : ℕ) ^ R.n)} (exists_uniform_multiplier_of_lifts : ∀ p, Uniform2 fun ω α => E p α ω)
+    {E : ∀ p : ℕ × Nat.Primes, Unit → SampleDomain → ZMod ((p.2 : ℕ) ^ R.n)} (exists_uniform_multiplier_of_lifts : ∀ p,
+        Uniform2 fun ω α => E p α ω)
     (hat : ∀ᶠ p in R.indexedPrimeFilter, (prob fun ω => ∃ α, E p α ω ≠ (L p.1 ω : ZMod _)) ≤ (R.J p.1)⁻¹ ^ 4) :
     (fun p => dist (A.restrictValue p.2 (y p.1)) (ζ (R.J p.1) p.2 (E p) (Pi.single ((), j) 1))) =o[R.indexedPrimeFilter]
       fun p => (ceilLogPow b (R.J p.1) : ℝ) := by
@@ -186,14 +201,17 @@ theorem dist_reduction_is_little_o (hb : 3 ≤ b) (h : ∀ᶠ i in (R.U : Filter
     simpa only [zero_pow three_ne_zero, mul_zero, Function.comp] using
       ((tendsto_inv_log.comp R.tendsto_scale_atTop).pow 3).const_mul 2
   have good : ∀ᶠ p in R.indexedPrimeFilter, (p.2 : ℕ) ∉ badLocus p.1 :=
-    R.eventually_primesFilter_iff.2 ((R.eventually_not_mem_of_card_le_mul badLocus _ share (h.mono fun i hi => hi.hBadLocusCard)).mono fun _ hp _ => hp)
+    R.eventually_primesFilter_iff.2 ((R.eventually_not_mem_of_card_le_mul badLocus _ share (h.mono fun i hi =>
+        hi.hBadLocusCard)).mono fun _ hp _ => hp)
   refine is_little_o_of_log_bound (R.tendsto_scale_atTop.comp R.tendsto_fst_primesFilter) ?_
-  filter_upwards [good, hat, eventually_prime_in_window, R.eventually_primes_le_inv_sq err (h.mono fun i hi => hi.low_digit_sum_nonneg) sectionMassDefect,
+  filter_upwards [good, hat, eventually_prime_in_window, R.eventually_primes_le_inv_sq err (h.mono fun i hi =>
+      hi.low_digit_sum_nonneg) sectionMassDefect,
     R.tendsto_fst_primesFilter.eventually (h.and (segmentPoint ((Real.tendsto_log_atTop.eventually_ge_atTop 3).and
       ((log_pow_le_rpow_eventually (b + 5) one_pos).and (eventually_ge_atTop 8)))))]
     with p good hat joinShiftedUnit small ⟨sum, ht, range, hIndexJ⟩
   rw [abs_of_nonneg dist_nonneg]
-  refine (sum.red p.2 joinShiftedUnit.1 joinShiftedUnit.2 good _ (exists_uniform_multiplier_of_lifts p) hat).trans (error_term_le ht hb ?_)
+  refine (sum.red p.2 joinShiftedUnit.1 joinShiftedUnit.2 good _ (exists_uniform_multiplier_of_lifts p) hat).trans
+      (error_term_le ht hb ?_)
   rw [Real.rpow_one] at range
   calc 8 * Real.log (R.J p.1) ^ (b + 5) * err p.1 p.2 ≤ R.J p.1 * R.J p.1 * (1 / R.J p.1 ^ 2) := by
         have := sum.low_digit_sum_nonneg p.2
@@ -235,7 +253,8 @@ theorem nonempty_lift_int (hA : d.DegreeEstimates c) (hb : 3 ≤ b) (hT : ∀ᶠ
       _ ≤ R.J i ^ 4 := pow_le_pow_right₀ hIndexJ (by norm_num)
   obtain ⟨E, exists_uniform_multiplier_of_lifts, hat⟩ := exists_approximating_shears hz
   refine ⟨fun i => PrimeCoordinates.centeredCoord (z i) 0, y, E, ?_, ⟨fun i => (fin i).1, ⟨_, fun i => (fin i).2, ?_⟩, ?_, ?_⟩,
-    le_of_tendsto_of_tendsto (tendsto_ultrafilterLimit_of_bounded R.U hEventuallyBound) lim height, ⟨.of_forall exists_uniform_multiplier_of_lifts, ?_⟩,
+    le_of_tendsto_of_tendsto (tendsto_ultrafilterLimit_of_bounded R.U hEventuallyBound) lim height,
+        ⟨.of_forall exists_uniform_multiplier_of_lifts, ?_⟩,
     dist_reduction_is_little_o hb sum sectionMassDefect exists_uniform_multiplier_of_lifts hat⟩
   · exact box_law_of_small_total_variation (fun i => loc_sample _) hz
       (zero_is_small.mono' (.of_forall fun _ => total_variation_nonneg _ _) (hz.nonneg2.mono fun _ => dependence_sample_nonpos))

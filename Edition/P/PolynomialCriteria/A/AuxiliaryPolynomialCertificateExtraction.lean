@@ -12,7 +12,8 @@ open AuxiliaryTheory.CoordinateModels.WittPolynomials
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 
 private theorem mem_vanishing_conditions_of_le {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {m : ℕ} {v : Fin 3} {e : ℕ} {g g' : ℝ}
-    {P : CoordPolynomial K (constantDepth 2 (m + 1))} (h : P ∈ vanishingConditions p K m v e g) (hg : g' ≤ g) : P ∈ vanishingConditions p K m v e g' := by
+    {P : CoordPolynomial K (constantDepth 2 (m + 1))} (h : P ∈ vanishingConditions p K m v e g) (hg : g' ≤ g) :
+        P ∈ vanishingConditions p K m v e g' := by
   refine mem_vanishingConditions_iff.2 fun I => ?_
   have hI := mem_vanishingConditions_iff.1 h I
   rw [supportLowerBound, mem_restrictSupport_iff] at hI ⊢
@@ -30,7 +31,8 @@ private theorem derivative_mem_certificate_space {p : ℕ} [Fact p.Prime] {K : T
   refine ⟨⟨?_, fun j => ?_⟩, fun v e he hSupport => ?_⟩
   · have hD := deriv_mem_weightedDegLe I (mem_weightAtMost_iff.2 fun a ha => (mem_exactWeight_iff.1 hPN a ha).le)
     exact mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 hD a ha).trans (by linarith)
-  · have hj : 0 ≤ indexWeight p (indicatorWeight2 {j}) I := indexWeight_nonneg (fun l => by unfold indicatorWeight2; split_ifs <;> norm_num) I
+  · have hj : 0 ≤ indexWeight p (indicatorWeight2 {j}) I :=
+      indexWeight_nonneg (fun l => by unfold indicatorWeight2; split_ifs <;> norm_num) I
     have hD := deriv_mem_weightedDegLe I (hMemFiltration2 j)
     exact mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 hD a ha).trans (by linarith)
   · have hpe : ¬ p ∣ e := fun hd => by have := Nat.le_of_dvd (by omega) hd; omega

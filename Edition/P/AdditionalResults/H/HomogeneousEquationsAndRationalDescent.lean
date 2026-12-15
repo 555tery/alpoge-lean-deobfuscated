@@ -7,7 +7,7 @@ determined by unique fibers.
 import P.AdditionalResults.C.ComplexEmbeddingsAndFixedElements
 import P.AdditionalResults.V.VanishingOfHomogeneousPolynomialsOnCones
 
-namespace flagWeightsSatisfy
+namespace Torsion5
 
 open MvPolynomial Transcendence.K
 variable {σ κ I R : Type} [CommRing R]
@@ -37,12 +37,12 @@ theorem mem_radical_of_vanishes_on_zeros [Finite σ] {A : Ideal (MvPolynomial σ
   exact h
 
 theorem exists_scale_integral_coordinates [Finite κ] {Ω : Type} [Field Ω] [Algebra R Ω] (ev : R →+* ℂ)
-    (hRealization : Function.Surjective ev) (φ : MvPolynomial κ R →ₐ[R] Ω) {k₀ : κ} (h₀ : φ (X k₀) = 1)
+    (hEvSurj : Function.Surjective ev) (φ : MvPolynomial κ R →ₐ[R] Ω) {k₀ : κ} (h₀ : φ (X k₀) = 1)
     (A : Ideal (MvPolynomial κ R)) (hA : ∀ j ∈ A, ∀ n, φ (homogeneousComponent n j) = 0)
     (hz : ∀ y : κ → ℂ, (∀ j ∈ A, eval₂ ev y j = 0) → y k₀ = 0 → y = 0) :
     ∃ a, ev a ≠ 0 ∧ ∀ k, IsIntegral R (a • φ (X k)) := by
   classical
-  have sj := map_surjective (σ := κ) ev hRealization
+  have sj := map_surjective (σ := κ) ev hEvSurj
   obtain ⟨M, hM⟩ := Ideal.exists_pow_le_of_le_radical_of_fg (I := idealOfVars κ ℂ)
     (J := A.map (map ev) ⊔ Ideal.span {X k₀}) (Ideal.span_le.2 (by
       rintro _ ⟨k, rfl⟩
@@ -134,4 +134,4 @@ theorem exists_ratio_of_unique_fibers [Finite κ] [Finite I] {Ω : Type} [Field 
   · exact ⟨0, 1, by simp, by simp [← e, hb]⟩
   · exact ⟨a, b, hb, by rw [← e]; exact mul_div_cancel₀ _ hb⟩
 
-end flagWeightsSatisfy
+end Torsion5

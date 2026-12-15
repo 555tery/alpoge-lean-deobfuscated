@@ -33,11 +33,11 @@ theorem nonempty_row_map_of_mulVec_injective [Fintype ι] (V : Matrix ι (Fin s)
     · subst hs
       exact ⟨Fin.elim0⟩
     · exfalso
-      have hNonzero : (Pi.single (⟨0, hs⟩ : Fin s) (1 : F) : Fin s → F) ≠ 0 := by
+      have hSingleNe : (Pi.single (⟨0, hs⟩ : Fin s) (1 : F) : Fin s → F) ≠ 0 := by
         intro h
         have := congrFun h ⟨0, hs⟩
         simp at this
-      exact hNonzero (hV (funext fun i => (hι ⟨i⟩).elim))
+      exact hSingleNe (hV (funext fun i => (hι ⟨i⟩).elim))
 
 theorem sum_cast_le_eq_sum_filter_lt (j : Fin (s + 1)) (f : Fin s → ℝ) :
     ∑ k : Fin j, f (Fin.castLE j.is_le k) = ∑ k : Fin s with k.val < j.val, f k := by
@@ -56,12 +56,12 @@ end MinimaBoundFromInitialColumns
 
 open MinimaBoundFromInitialColumns in
 theorem minima_bound_from_initial_columns : MinimaBoundFromInitialColumns := by
-  intro hFAuxiliary hMLe4 F ι _ _ _ _ s V Φ S hSt C hC j T o o' ho ho'
-  obtain ⟨hStepInput5, hNegBlockLeM, hAtomCount2⟩ := hFAuxiliary F ι s V Φ S hSt C hC j
+  intro hFAux hAux F ι _ _ _ _ s V Φ S hSt C hC j T o o' ho ho'
+  obtain ⟨witness, hWitness, hSpec⟩ := hFAux F ι s V Φ S hSt C hC j
   obtain ⟨τ₀⟩ := nonempty_row_map_of_mulVec_injective V hSt.1
-  have key := hMLe4 F ι j (initialColumnMatrix V C j) Φ S hStepInput5 hNegBlockLeM T o o' ?_ ?_
+  have key := hAux F ι j (initialColumnMatrix V C j) Φ S witness hWitness T o o' ?_ ?_
   · rw [← sum_cast_le_eq_sum_filter_lt j (fun k => Real.log (archimedeanSize V (fun i => C i k)))]
-    simpa only [hAtomCount2] using key
+    simpa only [hSpec] using key
   · intro w hw τ
     obtain ⟨τ', hτ'⟩ := reduction_baseChange τ₀ j τ
     have h := ho w hw τ'

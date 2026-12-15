@@ -139,11 +139,11 @@ theorem valuation_sub_eq_exp_neg_one_of_separable {Ω : Type} [Field Ω] [Algebr
     simp only [Function.comp_def] at hEvalValLtOne
     rw [hp] at hEvalValLtOne
     exact lt_irrefl _ hEvalValLtOne
-  set w := y - algebraMap AlgNumbers Ω y₀ with hwInv
+  set w := y - algebraMap AlgNumbers Ω y₀ with hyEq9
   set isChartPlace := algebraMap AlgNumbers Ω specializedPoly.leadingCoeff * ((specializedPoly.roots.erase y₀).map fun r => y - algebraMap AlgNumbers Ω r).prod
     with hNatDegEq
   have hAevalEq2 : aeval y specializedPoly = w * isChartPlace := by
-    rw [aeval_eq_leading_coeff_mul_prod_roots, ← Multiset.cons_erase hy₀, Multiset.map_cons, Multiset.prod_cons, hNatDegEq, hwInv]
+    rw [aeval_eq_leading_coeff_mul_prod_roots, ← Multiset.cons_erase hy₀, Multiset.map_cons, Multiset.prod_cons, hNatDegEq, hyEq9]
     ring
   have hCofactorMem : isChartPlace ∈ A := by
     refine A.mul_mem (hConstantsMem _) (Subalgebra.multiset_prod_mem _ fun a ha => ?_)
@@ -154,7 +154,7 @@ theorem valuation_sub_eq_exp_neg_one_of_separable {Ω : Type} [Field Ω] [Algebr
     refine Multiset.prod_eq_one fun a ha => ?_
     obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.mp ha
     have hRNeRoot : r ≠ y₀ := ((nodup_roots hsep).mem_erase_iff.mp hr).1
-    have hyr : y - algebraMap AlgNumbers Ω r = algebraMap AlgNumbers Ω (y₀ - r) + w := by rw [hwInv, map_sub]; ring
+    have hyr : y - algebraMap AlgNumbers Ω r = algebraMap AlgNumbers Ω (y₀ - r) + w := by rw [hyEq9, map_sub]; ring
     simp only [Function.comp_apply]
     rw [hyr, Valuation.map_add_eq_of_lt_left, hvc _ (sub_ne_zero.mpr hRNeRoot.symm)]
     rwa [hvc _ (sub_ne_zero.mpr hRNeRoot.symm)]
@@ -167,7 +167,7 @@ theorem valuation_sub_eq_exp_neg_one_of_separable {Ω : Type} [Field Ω] [Algebr
     | mem z hz =>
       rcases (by simpa using hz : z = x ∨ z = y) with h | h
       · exact ⟨e, 1, A.one_mem, 0, A.zero_mem, by rw [h, huDef]; ring⟩
-      · exact ⟨y₀, 0, A.zero_mem, 1, A.one_mem, by rw [h, hwInv]; ring⟩
+      · exact ⟨y₀, 0, A.zero_mem, 1, A.one_mem, by rw [h, hyEq9]; ring⟩
     | algebraMap c => exact ⟨c, 0, A.zero_mem, 0, A.zero_mem, by ring⟩
     | add z z' _ _ ih ih' =>
       obtain ⟨c, a, ha, b, hb, rfl⟩ := ih

@@ -29,15 +29,15 @@ structure WittRemainderData.TableCompatibility (D : WittRemainderData p k) (c c'
   mul_den : c'.x * aevalAeval c.x c.y D.den = aevalAeval c.x c.y D.num
   monic : D.m.Monic
   ne_zero : D.n ≠ 0
-  hBezout4 : D.m ∣ 1 - D.a * D.n
+  hCoeffDvd2 : D.m ∣ 1 - D.a * D.n
   good : ∀ P : Place2 k K, P.1 (M.red c.x) ≤ 1 → P.1 (aeval (M.red c.x) D.n) = 1 → c.Good P
   hStep25 : ∀ P : Place2 k K, ¬(P.1 (M.red c.x) ≤ 1 ∧ P.1 (aeval (M.red c.x) D.n) = 1) → c'.Good P
   wronskian : aevalAeval (M.red c.x) (M.red c.y)
     (weightedCurveOperator (reduceCoeffs2 D.G) (reduceCoeffs2 D.den) (reduceCoeffs2 D.num) * D.U) = aeval (M.red c.x) (D.n * D.m)
 
-theorem RegularLiftFamily.functional_eq_witt_remainder_value (F : RegularLiftFamily M E) (hx : isSeparatingParameter k M.base_proof) {D : WittRemainderData p k}
+theorem RegularLiftFamily.functional_eq_witt_remainder_value (F : RegularLiftFamily M E) (hx : IsSeparatingElement k M.base_proof) {D : WittRemainderData p k}
     {c c' : SeparatingPlaneChart M E} (hD : D.TableCompatibility c c') {h : K} (hh : h ∈ pluricanonicalSpace k M.base_proof (p + 1)) {B : k[X][Y]} {r : ℕ}
-    (hr : r ≤ 2 * p) (hB : h / derivWithRespectTo k M.base_proof (M.red c.x) ^ (p + 1) * aeval (M.red c.x) D.n ^ r =
+    (hr : r ≤ 2 * p) (hB : h / derivativeWrt k M.base_proof (M.red c.x) ^ (p + 1) * aeval (M.red c.x) D.n ^ r =
       aevalAeval (M.red c.x) (M.red c.y) B) : F.liftFunctional h = D.value2 B r := by
   classical
   set x := M.red c.x
@@ -68,15 +68,15 @@ theorem RegularLiftFamily.functional_eq_witt_remainder_value (F : RegularLiftFam
       · exact Or.inr fun h3 => h1 ⟨h2.le, h3⟩
       · exact Or.inl h2
   rw [F.lift_functional_change_parameter hx hc hh c.is_separating_parameter2 hψ hfin]
-  set g := h / derivWithRespectTo k M.base_proof x ^ (p + 1) * φ'.secondCoordinate c.x
-  have hoff : ((h / derivWithRespectTo k M.base_proof x ^ (p + 1)) • fun P => (ψ P).secondCoordinate c.x) = exceptionalPlaceCutoff x (aeval x D.n) g := by
+  set g := h / derivativeWrt k M.base_proof x ^ (p + 1) * φ'.secondCoordinate c.x
+  have hoff : ((h / derivativeWrt k M.base_proof x ^ (p + 1)) • fun P => (ψ P).secondCoordinate c.x) = exceptionalPlaceCutoff x (aeval x D.n) g := by
     funext P
     simp only [Pi.smul_apply, smul_eq_mul, exceptionalPlaceCutoff, ψ]
     split_ifs <;> first | rfl | simp [hφ]
   rw [hoff]
-  obtain ⟨q, hq⟩ := hD.hBezout4
+  obtain ⟨q, hq⟩ := hD.hCoeffDvd2
   have hab : D.a * D.n + q * D.m = 1 := by linear_combination (-1 : k[X]) * hq
-  have hInd2 := lift_eval_quotient_numerator (M := M) (deriv_self_of_separating hx) ((separating_iff_deriv_ne_zero hx).1 c.is_separating_parameter2)
+  have hInd2 := lift_eval_quotient_numerator (M := M) (derivative_self hx) ((isSeparating_iff_derivative_ne_zero hx).1 c.is_separating_parameter2)
     c.aeval_eq_zero hD.mul_den hφ'
   rw [← hD.G_eq_integral] at hInd2
   have hw := hD.wronskian

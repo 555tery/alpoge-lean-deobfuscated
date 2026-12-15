@@ -29,18 +29,22 @@ theorem ControlledApprox.of_le2 {a b : ∀ i, L i} {f : I → ℝ} (hf : Tendsto
 theorem ControlledApprox.of_eventually_eq {a b : ∀ i, L i} (h : ∀ᶠ i in (𝒰 : Filter I), a i = b i) : ControlledApprox 𝒰 L a b :=
   tendsto_const_nhds.congr' (h.mono fun i hi => by simp only [hi, valDist_self])
 
-theorem ControlledApprox.symm {a b : ∀ i, L i} (h : ControlledApprox 𝒰 L a b) : ControlledApprox 𝒰 L b a := .of_le2 h fun _ => (valDist_comm ..).le
+theorem ControlledApprox.symm {a b : ∀ i, L i} (h : ControlledApprox 𝒰 L a b) : ControlledApprox 𝒰 L b a :=
+    .of_le2 h fun _ => (valDist_comm ..).le
 
-theorem ControlledApprox.trans {a b c : ∀ i, L i} (h : ControlledApprox 𝒰 L a b) (h' : ControlledApprox 𝒰 L b c) : ControlledApprox 𝒰 L a c :=
+theorem ControlledApprox.trans {a b c : ∀ i, L i} (h : ControlledApprox 𝒰 L a b) (h' : ControlledApprox 𝒰 L b c) :
+    ControlledApprox 𝒰 L a c :=
   .of_le2 (by simpa using Tendsto.add h h') fun i => valDist_triangle _ (b i) _
 
-theorem ControlledApprox.sup2 {a a' b b' : ∀ i, L i} (h : ControlledApprox 𝒰 L a a') (h' : ControlledApprox 𝒰 L b b') : ControlledApprox 𝒰 L (a ⊔ b) (a' ⊔ b') := by
+theorem ControlledApprox.sup2 {a a' b b' : ∀ i, L i} (h : ControlledApprox 𝒰 L a a') (h' : ControlledApprox 𝒰 L b b') :
+    ControlledApprox 𝒰 L (a ⊔ b) (a' ⊔ b') := by
   have h₁ : ControlledApprox 𝒰 L (a ⊔ b) (a' ⊔ b) := .of_le2 h fun _ => valDist_sup_le ..
   have h₂ : ControlledApprox 𝒰 L (b ⊔ a') (b' ⊔ a') := .of_le2 h' fun _ => valDist_sup_le ..
   rw [sup_comm b, sup_comm b'] at h₂
   exact h₁.trans h₂
 
-theorem ControlledApprox.inf2 {a a' b b' : ∀ i, L i} (h : ControlledApprox 𝒰 L a a') (h' : ControlledApprox 𝒰 L b b') : ControlledApprox 𝒰 L (a ⊓ b) (a' ⊓ b') := by
+theorem ControlledApprox.inf2 {a a' b b' : ∀ i, L i} (h : ControlledApprox 𝒰 L a a') (h' : ControlledApprox 𝒰 L b b') :
+    ControlledApprox 𝒰 L (a ⊓ b) (a' ⊓ b') := by
   have h₁ : ControlledApprox 𝒰 L (a ⊓ b) (a' ⊓ b) := .of_le2 h fun _ => valDist_inf_le ..
   have h₂ : ControlledApprox 𝒰 L (b ⊓ a') (b' ⊓ a') := .of_le2 h' fun _ => valDist_inf_le ..
   rw [inf_comm b, inf_comm b'] at h₂
@@ -78,7 +82,8 @@ instance : Lattice (Ultraproduct 𝒰 L) :=
     (Ultraproduct.mk_surjective3.forall₂.2 fun _ _ => congrArg (Ultraproduct.mk 𝒰) inf_sup_self)
 
 variable (𝒰 L) in
-def Ultraproduct.weightLevelSet : LatticeHom (∀ i, L i) (Ultraproduct 𝒰 L) := ⟨⟨Ultraproduct.mk 𝒰, Ultraproduct.mk_sup⟩, Ultraproduct.mk_inf⟩
+def Ultraproduct.weightLevelSet : LatticeHom (∀ i, L i) (Ultraproduct 𝒰 L) := ⟨⟨Ultraproduct.mk 𝒰,
+    Ultraproduct.mk_sup⟩, Ultraproduct.mk_inf⟩
 
 theorem Ultraproduct.mk_monotone : Monotone (Ultraproduct.mk 𝒰 (L := L)) := OrderHomClass.mono (Ultraproduct.weightLevelSet 𝒰 L)
 
@@ -151,24 +156,31 @@ theorem Ultraproduct.exists_antitone_lift {A : ℕ → Ultraproduct 𝒰 L} (hA 
 variable {C : ℝ} (hC : ∀ᶠ i in (𝒰 : Filter I), mass2 (L i) ≤ C)
 include hC
 
-theorem tendsto_val_ultrafilterLimit (a : ∀ i, L i) : Tendsto (fun i => val (a i)) 𝒰 (𝓝 (exists_ultrafilter_limit 𝒰 fun i => val (a i))) :=
-  tendsto_ultrafilterLimit_of_bounded 𝒰 (hC.mono fun _ hi => (abs_of_nonneg (CompleteValuedLattice.val_nonneg _)).trans_le ((CompleteValuedLattice.val_le_total _).trans hi))
+theorem tendsto_val_ultrafilterLimit (a : ∀ i, L i) : Tendsto (fun i => val (a i)) 𝒰 (𝓝 (exists_ultrafilter_limit 𝒰 fun i =>
+    val (a i))) :=
+  tendsto_ultrafilterLimit_of_bounded 𝒰 (hC.mono fun _ hi => (abs_of_nonneg (CompleteValuedLattice.val_nonneg _)).trans_le
+      ((CompleteValuedLattice.val_le_total _).trans hi))
 
 theorem ControlledApprox.ultrafilterLimit_eq_of_tendsto {a b : ∀ i, L i} (h : ControlledApprox 𝒰 L a b) :
     (exists_ultrafilter_limit 𝒰 fun i => val (a i)) = exists_ultrafilter_limit 𝒰 fun i => val (b i) :=
   sub_eq_zero.1 <| abs_nonpos_iff.1 <| le_of_tendsto_of_tendsto'
     ((tendsto_val_ultrafilterLimit hC a).sub (tendsto_val_ultrafilterLimit hC b)).abs h fun _ => abs_val_sub_le_valDist ..
 
-def Ultraproduct.val : Ultraproduct 𝒰 L → ℝ := Quotient.lift (fun a => exists_ultrafilter_limit 𝒰 fun i => AuxiliaryTheory.val (a i)) fun _ _ h => ControlledApprox.ultrafilterLimit_eq_of_tendsto hC h
+def Ultraproduct.val : Ultraproduct 𝒰 L → ℝ := Quotient.lift (fun a => exists_ultrafilter_limit 𝒰 fun i =>
+    AuxiliaryTheory.val (a i)) fun _ _ h => ControlledApprox.ultrafilterLimit_eq_of_tendsto hC h
 
-theorem Ultraproduct.tendsto_val_of_dist_tendsto_zero (a : ∀ i, L i) : Tendsto (fun i => AuxiliaryTheory.val (a i)) 𝒰 (𝓝 (Ultraproduct.val hC (Ultraproduct.mk 𝒰 a))) :=
+theorem Ultraproduct.tendsto_val_of_dist_tendsto_zero (a : ∀ i, L i) : Tendsto (fun i =>
+    AuxiliaryTheory.val (a i)) 𝒰 (𝓝 (Ultraproduct.val hC (Ultraproduct.mk 𝒰 a))) :=
   tendsto_val_ultrafilterLimit hC a
 
-theorem Ultraproduct.val_sup_add_val_inf2 (A B : Ultraproduct 𝒰 L) : Ultraproduct.val hC (A ⊔ B) + Ultraproduct.val hC (A ⊓ B) = Ultraproduct.val hC A + Ultraproduct.val hC B := by
+theorem Ultraproduct.val_sup_add_val_inf2 (A B : Ultraproduct 𝒰 L) : Ultraproduct.val hC (A ⊔ B) +
+    Ultraproduct.val hC (A ⊓ B) = Ultraproduct.val hC A + Ultraproduct.val hC B := by
   obtain ⟨a, rfl⟩ := Ultraproduct.mk_surjective3 A
   obtain ⟨b, rfl⟩ := Ultraproduct.mk_surjective3 B
-  exact tendsto_nhds_unique ((Ultraproduct.tendsto_val_of_dist_tendsto_zero hC (a ⊔ b)).add (Ultraproduct.tendsto_val_of_dist_tendsto_zero hC (a ⊓ b)))
-    (((Ultraproduct.tendsto_val_of_dist_tendsto_zero hC a).add (Ultraproduct.tendsto_val_of_dist_tendsto_zero hC b)).congr fun i => (ValuedLattice.val_sup_add_val_inf2 (a i) (b i)).symm)
+  exact tendsto_nhds_unique ((Ultraproduct.tendsto_val_of_dist_tendsto_zero hC (a ⊔ b)).add
+      (Ultraproduct.tendsto_val_of_dist_tendsto_zero hC (a ⊓ b)))
+    (((Ultraproduct.tendsto_val_of_dist_tendsto_zero hC a).add (Ultraproduct.tendsto_val_of_dist_tendsto_zero
+        hC b)).congr fun i => (ValuedLattice.val_sup_add_val_inf2 (a i) (b i)).symm)
 
 theorem Ultraproduct.strict : StrictMono (Ultraproduct.val hC) := by
   intro A B hAB
@@ -176,8 +188,10 @@ theorem Ultraproduct.strict : StrictMono (Ultraproduct.val hC) := by
   obtain ⟨b, rfl⟩ := Ultraproduct.mk_surjective3 B
   have hb : Ultraproduct.mk 𝒰 (a ⊔ b) = Ultraproduct.mk 𝒰 b := sup_eq_right.2 hAB.le
   rw [← hb] at hAB ⊢
-  have hd : Tendsto (fun i => dist2 (a i) ((a ⊔ b) i)) 𝒰 (𝓝 (Ultraproduct.val hC (Ultraproduct.mk 𝒰 (a ⊔ b)) - Ultraproduct.val hC (Ultraproduct.mk 𝒰 a))) :=
-    ((Ultraproduct.tendsto_val_of_dist_tendsto_zero hC (a ⊔ b)).sub (Ultraproduct.tendsto_val_of_dist_tendsto_zero hC a)).congr fun i => (valDist_of_le le_sup_left).symm
+  have hd : Tendsto (fun i => dist2 (a i) ((a ⊔ b) i)) 𝒰 (𝓝 (Ultraproduct.val hC (Ultraproduct.mk 𝒰 (a ⊔ b)) -
+      Ultraproduct.val hC (Ultraproduct.mk 𝒰 a))) :=
+    ((Ultraproduct.tendsto_val_of_dist_tendsto_zero hC (a ⊔ b)).sub (Ultraproduct.tendsto_val_of_dist_tendsto_zero
+        hC a)).congr fun i => (valDist_of_le le_sup_left).symm
   refine sub_pos.1 ((ge_of_tendsto' hd fun _ => valDist_nonneg ..).lt_of_ne fun h => hAB.ne (Ultraproduct.mk_eq_mk_iff2.2 ?_))
   rwa [← h] at hd
 
@@ -185,7 +199,8 @@ theorem Ultraproduct.up (A : ℕ → Ultraproduct 𝒰 L) (hA : Monotone A) (hb 
     ∃ B, (∀ n, A n ≤ B) ∧ Tendsto (fun n => Ultraproduct.val hC (A n)) atTop (𝓝 (Ultraproduct.val hC B)) := by
   obtain ⟨a, ha, hr⟩ := Ultraproduct.exists_monotone_lift hA
   obtain rfl : A = fun n => Ultraproduct.mk 𝒰 (a n) := funext fun n => (hr n).symm
-  obtain ⟨b, hab, hWitness⟩ := exists_majorant_with_pos_bounds ha (fun n => Ultraproduct.tendsto_val_of_dist_tendsto_zero hC (a n)) (le_ciSup hb)
+  obtain ⟨b, hab, hWitness⟩ := exists_majorant_with_pos_bounds ha (fun n =>
+      Ultraproduct.tendsto_val_of_dist_tendsto_zero hC (a n)) (le_ciSup hb)
   have hle : ∀ n, Ultraproduct.mk 𝒰 (a n) ≤ Ultraproduct.mk 𝒰 b := fun n => Ultraproduct.mk_le_mk_of_eventually (hab n)
   refine ⟨Ultraproduct.mk 𝒰 b, hle, ?_⟩
   suffices h : Ultraproduct.val hC (Ultraproduct.mk 𝒰 b) = ⨆ n, Ultraproduct.val hC (Ultraproduct.mk 𝒰 (a n)) from
@@ -194,11 +209,13 @@ theorem Ultraproduct.up (A : ℕ → Ultraproduct 𝒰 L) (hA : Monotone A) (hb 
   obtain ⟨k, hk⟩ := exists_nat_one_div_lt hε
   exact (le_of_tendsto (Ultraproduct.tendsto_val_of_dist_tendsto_zero hC b) (hWitness k)).trans (add_le_add_right hk.le _)
 
-theorem Ultraproduct.dropUnit (A : ℕ → Ultraproduct 𝒰 L) (hA : Antitone A) (hb : BddBelow (Set.range fun n => Ultraproduct.val hC (A n))) :
+theorem Ultraproduct.dropUnit (A : ℕ → Ultraproduct 𝒰 L) (hA : Antitone A) (hb : BddBelow (Set.range fun n =>
+    Ultraproduct.val hC (A n))) :
     ∃ B, (∀ n, B ≤ A n) ∧ Tendsto (fun n => Ultraproduct.val hC (A n)) atTop (𝓝 (Ultraproduct.val hC B)) := by
   obtain ⟨a, ha, hr⟩ := Ultraproduct.exists_antitone_lift hA
   obtain rfl : A = fun n => Ultraproduct.mk 𝒰 (a n) := funext fun n => (hr n).symm
-  obtain ⟨b, hab, hWitness⟩ := exists_eventual_lower_bound_with_val ha (fun n => Ultraproduct.tendsto_val_of_dist_tendsto_zero hC (a n)) (ciInf_le hb)
+  obtain ⟨b, hab, hWitness⟩ := exists_eventual_lower_bound_with_val ha (fun n =>
+      Ultraproduct.tendsto_val_of_dist_tendsto_zero hC (a n)) (ciInf_le hb)
   have hle : ∀ n, Ultraproduct.mk 𝒰 b ≤ Ultraproduct.mk 𝒰 (a n) := fun n => Ultraproduct.mk_le_mk_of_eventually (hab n)
   refine ⟨Ultraproduct.mk 𝒰 b, hle, ?_⟩
   suffices h : Ultraproduct.val hC (Ultraproduct.mk 𝒰 b) = ⨅ n, Ultraproduct.val hC (Ultraproduct.mk 𝒰 (a n)) from
@@ -217,6 +234,7 @@ theorem Ultraproduct.dropUnit (A : ℕ → Ultraproduct 𝒰 L) (hA : Antitone A
 theorem Ultraproduct.val_bot4 : Ultraproduct.val hC ⊥ = 0 :=
   ultrafilterLimit_eq_of_tendsto (tendsto_const_nhds.congr fun _ => CompleteValuedLattice.val_bot.symm)
 
-@[reducible] def Ultraproduct.completeValuedLattice : CompleteValuedLattice (Ultraproduct 𝒰 L) := @CompleteValuedLattice.toCompleteValued _ _ _ (Ultraproduct.completeValuedLattice2 hC) (Ultraproduct.val_bot4 hC)
+@[reducible] def Ultraproduct.completeValuedLattice : CompleteValuedLattice (Ultraproduct 𝒰 L) :=
+    @CompleteValuedLattice.toCompleteValued _ _ _ (Ultraproduct.completeValuedLattice2 hC) (Ultraproduct.val_bot4 hC)
 
 end AuxiliaryTheory.UltraproductLattice

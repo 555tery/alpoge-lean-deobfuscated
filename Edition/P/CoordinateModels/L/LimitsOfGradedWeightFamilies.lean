@@ -85,7 +85,7 @@ theorem tendsto_lifted_level_function (hj : j ≤ n) (hE : Uniform2 E) :
 
 theorem approx_pull (hj : j ≤ n) (hE : Uniform2 E) : ControlledApprox (prefixPartitionSum W n E) ((A.Z j).up n E) (low D n γ j E) :=
   controlled_approx_of_tendsto (A.tendsto_lifted_level_function hj hE) (A.tendsto_low hj hE) fun k => (A.weightedColumnBlocks k).controlled_approx_of_same_point A.hScaledBound8 hj hE
-theorem controlled_approx_of_same_point {E : SampleDomain → ZMod (p ^ j)} (hE : Uniform2 E) : ControlledApprox (prefixPartitionSum W j E) (A.Z j E) (weighted_digit_sum_mem D j (fun _ => γ) E) := by
+theorem controlled_approx_of_same_point {E : SampleDomain → ZMod (p ^ j)} (hE : Uniform2 E) : ControlledApprox (prefixPartitionSum W j E) (A.Z j E) (weightedDigitConeSum D j (fun _ => γ) E) := by
   have := A.approx_pull le_rfl hE
   rwa [up_self, low, DigitCombination.weighted_digit_sum_congr (γ' := fun _ => γ) fun i hi => by simp [initialDigitWeights, hi]] at this
 

@@ -10,7 +10,8 @@ noncomputable section
 
 namespace ArithmeticCore.PlaneOctic2
 
-open NumberField IsDedekindDomain Height Module ArithmeticCore.DiophantineExamples ArithmeticCore.DiophantineExamples.Field ArithmeticCore.PadicCubicGrowth ArithmeticCore.GaussNorm
+open NumberField IsDedekindDomain Height Module ArithmeticCore.DiophantineExamples
+    ArithmeticCore.DiophantineExamples.Field ArithmeticCore.PadicCubicGrowth ArithmeticCore.GaussNorm
 
 namespace cone_classification
 
@@ -79,7 +80,8 @@ theorem quartic_form_map {R S : Type} [CommRing R] [CommRing S] (f : R →+* S) 
 
 end Basic
 
-theorem no_solution_with_zero_coord (hP : LowGenusPowerOctic) (hMulLe33 : OcticExponentAndRatioRigidity) {k L : Type} [Field k] [CharZero k]
+theorem no_solution_with_zero_coord (hP : LowGenusPowerOctic) (hMulLe33 : OcticExponentAndRatioRigidity) {k L :
+    Type} [Field k] [CharZero k]
     [IsAlgClosed k] [Field L] [Algebra k L] {N : ℕ} (hN : 7 ≤ N) (a : Fin 4 → L)
     (hc : IsCurveFunctionField k L) (hg : genus2 k L ≤ 1) (hm : HasTranscendentalRatio k a) (hs : ∑ i, a i ^ N = 0)
     (h0 : a 0 = 0) : False := by
@@ -168,7 +170,8 @@ theorem perm_table_values : (∀ j, swapOneSucc j 0 = 0) ∧ swapOneSucc 0 1 = 1
     swapOneSucc 2 1 = 3 := by
   decide
 
-theorem sub2 (hP : LowGenusPowerOctic) (hMulLe33 : OcticExponentAndRatioRigidity) (hBoundAux12 : OcticImpliesEighthPowerWitness) (hGSize : OcticQuadricsAfterPermutation)
+theorem sub2 (hP : LowGenusPowerOctic) (hMulLe33 : OcticExponentAndRatioRigidity) (hBoundAux12 :
+    OcticImpliesEighthPowerWitness) (hGSize : OcticQuadricsAfterPermutation)
     (hL4 : LineConeEquality) (hQCAux : QuadricConeEquality) {k L : Type} [Field k] [CharZero k] [IsAlgClosed k]
     [Field L] [Algebra k L] {N : ℕ} (hN : 7 ≤ N) (a : Fin 4 → L) (hc : IsCurveFunctionField k L)
     (hg : genus2 k L ≤ 1) (hm : HasTranscendentalRatio k a) (hs : ∑ i, a i ^ N = 0) :

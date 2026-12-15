@@ -78,11 +78,11 @@ theorem prime_not_mem_reduction_ker_sq (P : Nat.Primes) (τ : 𝓞 𝔽 →+* Re
     (ResidueClosureWittVectors.mem_span_prime_iff_coeff_zero_eq_zero P _).mp (Ideal.mem_span_singleton_self _)
   have hNonzero : ((P : ℕ) : ResidueClosureWittVectors P) ≠ 0 :=
     WittVector.p_nonzero (P : ℕ) _
-  have hBase4 : ((P : ℕ) : ResidueClosureWittVectors P) * w = 1 := by
+  have hPMulWEqOne : ((P : ℕ) : ResidueClosureWittVectors P) * w = 1 := by
     refine (mul_left_cancel₀ hNonzero ?_).symm
     rw [mul_one, ← mul_assoc, ← sq]
     exact hw
-  exact (ResidueClosureWittVectors.isUnit_iff_coeff_zero_ne_zero P _).mp (IsUnit.of_mul_eq_one _ hBase4) hz
+  exact (ResidueClosureWittVectors.isUnit_iff_coeff_zero_ne_zero P _).mp (IsUnit.of_mul_eq_one _ hPMulWEqOne) hz
 
 end ArithmeticCore.NumberFields
 
@@ -135,17 +135,17 @@ theorem witt_hom_ext_of_coeff_zero (P : Nat.Primes) (τ τ' : 𝓞 𝔽 →+* Re
   have hdvd : ∀ m ∈ 𝔭, ((P : ℕ) : ResidueClosureWittVectors P) ∣ τ' m := fun m hm => by
     rw [← Ideal.mem_span_singleton, ResidueClosureWittVectors.mem_span_prime_iff_coeff_zero_eq_zero, ← h m]
     exact (hmem m).1 hm
-  obtain ⟨s, hs, hOff2⟩ : ∃ s ∉ 𝔭, ∀ m ∈ 𝔭, ∃ z, s * m = (P : ℕ) * z := by
+  obtain ⟨s, hs, hSMulMultiple⟩ : ∃ s ∉ 𝔭, ∀ m ∈ 𝔭, ∃ z, s * m = (P : ℕ) * z := by
     have hle : Ideal.span {((P : ℕ) : 𝓞 𝔽)} ≤ 𝔭 :=
       (Ideal.span_singleton_le_iff_mem _).2 (prime_mem_reduction_ker P τ)
     obtain ⟨J, hIndexJ⟩ := Ideal.dvd_iff_le.2 hle
-    have hJNotLe : ¬ J ≤ 𝔭 := fun hJPrime => prime_not_mem_reduction_ker_sq P τ (by
+    have hJNotLe : ¬ J ≤ 𝔭 := fun hJLePrime => prime_not_mem_reduction_ker_sq P τ (by
       have h1 : ((P : ℕ) : 𝓞 𝔽) ∈ 𝔭 * J := hIndexJ ▸ Ideal.mem_span_singleton_self _
       rw [sq]
-      exact Ideal.mul_mono_right hJPrime h1)
-    obtain ⟨s, hsBound, hs⟩ := Set.not_subset.1 hJNotLe
+      exact Ideal.mul_mono_right hJLePrime h1)
+    obtain ⟨s, hSMemJ, hs⟩ := Set.not_subset.1 hJNotLe
     refine ⟨s, hs, fun m hm => ?_⟩
-    have h1 : m * s ∈ Ideal.span {((P : ℕ) : 𝓞 𝔽)} := hIndexJ ▸ Ideal.mul_mem_mul hm hsBound
+    have h1 : m * s ∈ Ideal.span {((P : ℕ) : 𝓞 𝔽)} := hIndexJ ▸ Ideal.mul_mem_mul hm hSMemJ
     obtain ⟨z, hz⟩ := Ideal.mem_span_singleton'.1 h1
     exact ⟨z, by rw [mul_comm s, ← hz, mul_comm]⟩
   have hunit : IsUnit (τ s) := (ResidueClosureWittVectors.isUnit_iff_coeff_zero_ne_zero P _).2 fun h0 =>
@@ -160,7 +160,7 @@ theorem witt_hom_ext_of_coeff_zero (P : Nat.Primes) (τ τ' : 𝓞 𝔽 →+* Re
     | succ k ih =>
       have hm : ∀ m ∈ 𝔭, ((P : ℕ) : ResidueClosureWittVectors P) ^ (k + 1 + 1) ∣ τ m - τ' m := by
         intro m hm
-        obtain ⟨z, hz⟩ := hOff2 m hm
+        obtain ⟨z, hz⟩ := hSMulMultiple m hm
         have h1 : ((P : ℕ) : ResidueClosureWittVectors P) ^ (k + 1 + 1) ∣ τ s * τ m - τ' s * τ' m := by
           rw [← map_mul, ← map_mul, hz, map_mul, map_mul, map_natCast, map_natCast, ← mul_sub,
             pow_succ' _ (k + 1)]

@@ -54,8 +54,8 @@ structure ChartBranchData (s : WeightedBasisSetup) (R : Type) [CommRing R] where
   U : R
   invU : R
   q : R
-  quotOfSize_inv : R
-  deflatedFiber : s.LineIndex → R[X][Y]
+  scale33 : R
+  numer3 : s.LineIndex → R[X][Y]
   denom : s.LineIndex → R[X]
   numerator4 : s.LineIndex → R[X]
   degree12 : s.LineIndex → ℕ
@@ -71,8 +71,8 @@ def filtrationRingMap (f : R →+* S) : ChartBranchData s S where
   U := f b.U
   invU := f b.invU
   q := f b.q
-  quotOfSize_inv := f b.quotOfSize_inv
-  deflatedFiber η := (b.deflatedFiber η).map (mapRingHom f)
+  scale33 := f b.scale33
+  numer3 η := (b.numer3 η).map (mapRingHom f)
   denom η := (b.denom η).map f
   numerator4 η := (b.numerator4 η).map f
   degree12 := b.degree12
@@ -107,7 +107,7 @@ def eventual_base_mem (sc : ExtendedBasisIndex s.σ.g → R) (η : s.LineIndex) 
   leadingCoeff2 := b.inverseOffset η
   D := b.denom η
   num c := C (C (sc c)) * match c with
-    | .inl i => b.chartNumerator (s.lineChart η) (s.basis i) * b.deflatedFiber η ^ i.1.1
+    | .inl i => b.chartNumerator (s.lineChart η) (s.basis i) * b.numer3 η ^ i.1.1
     | .inr true => b.auxiliaryNumerator2 η
     | .inr false => Y
   wt := s.generatorWeight
@@ -117,10 +117,10 @@ structure Valid2 : Prop where
   branch : BranchSetup.BranchParameterConditions b.branch b.core
   independent : ∀ k, RectangleRepresentation.IsNumeratorRemainderDual b.core (fun a => s.basis ⟨k, a⟩) (b.left k)
   mulInvU : b.U * b.invU = 1
-  mulInvQ : b.q * b.quotOfSize_inv = 1
+  mulInvQ : b.q * b.scale33 = 1
   nonzero : ∀ η, MulCoeffOne (b.degree12 η) (b.numerator4 η) (b.denom η)
-  deflatedFiber : ∀ η, b.equation2 (s.lineChart η) ∣
-    b.deflatedFiber η * (derivative (b.equation2 (s.lineChart η)) ^ s.σ.chartDegree2 * C (derivative (b.linePolynomial2 η))) -
+  numer3 : ∀ η, b.equation2 (s.lineChart η) ∣
+    b.numer3 η * (derivative (b.equation2 (s.lineChart η)) ^ s.σ.chartDegree2 * C (derivative (b.linePolynomial2 η))) -
       C (C (b.lineScale η)) * b.auxiliaryNumerator2 η * C ((b.denom η).comp (b.coordPoly3 η))
 
 end ChartBranchData
@@ -147,7 +147,7 @@ def Valid2 (c : LineSelection s φ) (b : ChartBranchData s R) : Prop :=
   ∀ f, ∀ η ∈ c.lines f, (t.table f η).TableCompatibility (b.eventual_base_mem (t.scale f) η) s.σ.chartDegree2 (s.lineDegree η)
 
 def selectiveStack (c : LineSelection s φ) (b : ChartBranchData s R) (f : φ) : Set R :=
-  insert (b.quotOfSize_inv ^ c.ε f) (⋃ η ∈ c.lines f, (t.table f η).constraintCoeffs)
+  insert (b.scale33 ^ c.ε f) (⋃ η ∈ c.lines f, (t.table f η).constraintCoeffs)
 
 end ScaledChartTables
 

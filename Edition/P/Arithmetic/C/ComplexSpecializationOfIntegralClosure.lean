@@ -11,7 +11,7 @@ public import Mathlib.RingTheory.Ideal.GoingUp
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 open MvPolynomial
 
 theorem algebra_map_int_poly_injective (s : ℕ) : Function.Injective (algebraMap (IntegerPolynomialRing s) (IntegralFunctionRing s)) := by
@@ -31,10 +31,10 @@ theorem torsion_free_of_injective_algebra_map {R A : Type} [CommRing R] [Nontriv
     simp only [Algebra.smul_def] at hxy
     exact mul_left_cancel₀ h0 hxy⟩
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms
 
-open ArithmeticCore.UniformSelection.HeightDescent MvPolynomial in
-theorem ArithmeticCore.UniformSelection.HeightDescent.specialization_exists : ArithmeticCore.UniformSelection.HeightDescent.ComplexSpecializationExists := by
+open ArithmeticCore.UniformSelection.PolyNorms MvPolynomial in
+theorem ArithmeticCore.UniformSelection.PolyNorms.specialization_exists : ArithmeticCore.UniformSelection.PolyNorms.ComplexSpecializationExists := by
   intro s t
   classical
   let f : IntegerPolynomialRing s →+* ℂ := eval₂Hom (Int.castRingHom ℂ) t

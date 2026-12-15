@@ -31,13 +31,13 @@ theorem laurent_frame_height_relation_holds_above (a : ℕ) : HoldsAbove (import
 
 theorem tangent_system_height_relation_of_level_ge {i : ℕ} (hi : 8 ≤ i) (a : ℕ) : TangentHeightAuxiliaryBound a (importedProjectiveLevelBound a i) :=
   tangent_system_height_relation_of_level_ge2 (tangent_height_inputs_of_model TransferCertificate.encoding_reduction) PeriodRepresentation.weighted_span_laws polynomial_bound_properties2 growth_properties_hold3 exists_weighted_witt_auxiliary generic_witt_approximation_holds
-    adapted_rescaling_representation_holds (fun a => point_model_from_relative_height_bounds (RelativeHeightBounds.point_model_ingredients_of_growth_properties growth_properties_hold3) a ArithmeticCore.V.HeightBounds3.RationalExtensions.regular_system_lift_holds FrameSpecialization.independent_relations_specialize
-      FrameSpecialization.frame_relations_specialize) laurent_frame_height_relation_holds_above hi a
+    adapted_rescaling_representation_holds (fun a => point_model_from_relative_height_bounds (RelativeHeightBounds.point_model_ingredients_of_growth_properties growth_properties_hold3) a ArithmeticCore.V.Main7.SubstMap.regular_system_lift_holds Derivations2.independent_relations_specialize
+      Derivations2.frame_relations_specialize) laurent_frame_height_relation_holds_above hi a
 
-theorem tower_exponent_bound : TowerExponentBound := ImportedChain.tangent_ingredients.torusElement growth_properties_hold3 translation_bound_of_small_aux_polynomial (tangent_system_height_relation_of_level_ge le_rfl)
+theorem tower_exponent_bound : TowerExponentBound := ImportedChain.tangent_ingredients.lim_mem growth_properties_hold3 translation_bound_of_small_aux_polynomial (tangent_system_height_relation_of_level_ge le_rfl)
 
 theorem sharp_inequalities_and_all_degrees : (∀ d n : ℕ, StatementData.SharpInequalityAt2 d (1 / (n + 1)) (sharpInequalityBound d n)) ∧ StatementData.explicitTowerBound :=
-  ImportedChain.sharp_inequality_and_explicit_tower_bound growth_properties_hold3 (tangent_system_height_relation_of_level_ge le_rfl) InvariantTangentHeightBound.rootInvariants2 quantitative_matrix_descent_bound UniformSelection.HeightDescent.height_specialization_le
+  ImportedChain.sharp_inequality_and_explicit_tower_bound growth_properties_hold3 (tangent_system_height_relation_of_level_ge le_rfl) InvariantTangentHeightBound.rootInvariants2 quantitative_matrix_descent_bound UniformSelection.PolyNorms.height_specialization_le
 
 end ArithmeticCore.One
 

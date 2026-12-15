@@ -7,8 +7,8 @@ terms.
 import P.Arithmetic.M.MinorBoundQuotientStatements
 
 noncomputable section
-namespace ArithmeticCore.PointBounds2.PrimitiveSumRadicalBound
-open NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.NumberFields ArithmeticCore.NumberFields.PeriodBounds
+namespace ArithmeticCore.PointBounds2.hClosure24
+open NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2
 open ArithmeticCore.V.Vojta (Bounded2 Exceptional2 IsTangentData tangentLogMinor)
 open Fintype (card)
 
@@ -63,4 +63,4 @@ theorem bounded_mono147 {σ : Type} {e e' : ℕ} {H : MvPolynomial σ ℤ} (h : 
     Bounded2 e' H :=
   ⟨h.1.trans he, h.2.trans (Nat.pow_le_pow_right (by norm_num) he)⟩
 
-end ArithmeticCore.PointBounds2.PrimitiveSumRadicalBound
+end ArithmeticCore.PointBounds2.hClosure24

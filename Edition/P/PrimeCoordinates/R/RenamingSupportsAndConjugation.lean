@@ -31,21 +31,26 @@ theorem rename_one (Z : SampleDomain → Γ) : rename2 1 Z = Z := rfl
 theorem rename_inv_rename (g : RenamingGroup) (Z : SampleDomain → Γ) : rename2 g⁻¹ (rename2 g Z) = Z := by
   rw [← rename_mul, inv_mul_cancel, rename_one]
 
-theorem rename_pair (g : RenamingGroup) (Z : SampleDomain → Γ) (Z' : SampleDomain → Δ) : rename2 g (pair2 Z Z') = pair2 (rename2 g Z) (rename2 g Z') := rfl
+theorem rename_pair (g : RenamingGroup) (Z : SampleDomain → Γ) (Z' : SampleDomain → Δ) : rename2 g (pair2 Z Z') =
+    pair2 (rename2 g Z) (rename2 g Z') := rfl
 
-theorem rename_eq_of_determinedBy {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ} (hDataZ : determinedBy Z Z') {g : RenamingGroup} (hg : rename2 g Z' = Z') :
+theorem rename_eq_of_determinedBy {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ} (hDataZ : determinedBy Z Z')
+    {g : RenamingGroup} (hg : rename2 g Z' = Z') :
     rename2 g Z = Z := funext fun ω => hDataZ _ _ (congrFun hg ω)
 
-theorem pair_index_mutual_dependence {Z : SampleDomain → Γ} {I : Finset CoordSlot} (hDataZ : DependsOn Z (I : Set CoordSlot)) : determinedBy Z (restrictTo I) :=
+theorem pair_index_mutual_dependence {Z : SampleDomain → Γ} {I : Finset CoordSlot} (hDataZ : DependsOn Z (I :
+    Set CoordSlot)) : determinedBy Z (restrictTo I) :=
   fun _ _ h => hDataZ fun n hn => congrFun h ⟨n, hn⟩
 
 theorem restrict_dependsOn (I : Finset CoordSlot) : DependsOn (restrictTo I) (I : Set CoordSlot) :=
   fun _ _ h => funext fun n => h n.1 n.2
 
-theorem dependsOn_of_determinedBy {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ} (hDataZ : determinedBy Z Z') {I : Set CoordSlot} (h : DependsOn Z' I) :
+theorem dependsOn_of_determinedBy {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ} (hDataZ : determinedBy Z Z')
+    {I : Set CoordSlot} (h : DependsOn Z' I) :
     DependsOn Z I := fun _ _ e => hDataZ _ _ (h e)
 
-theorem pair_dependsOn_support {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ} {I I' : Finset CoordSlot} (h : DependsOn Z (I : Set CoordSlot))
+theorem pair_dependsOn_support {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ} {I I' : Finset CoordSlot} (h :
+    DependsOn Z (I : Set CoordSlot))
     (h' : DependsOn Z' (I' : Set CoordSlot)) : DependsOn (pair2 Z Z') ((I ∪ I' : Finset CoordSlot) : Set CoordSlot) :=
   fun _ _ e => Prod.ext (h fun n hn => e n (by simp [Finset.mem_coe.1 hn]))
     (h' fun n hn => e n (by simp [Finset.mem_coe.1 hn]))
@@ -109,7 +114,8 @@ theorem fixesAndPreserves_move_iff_conj {Y Y' : CoordIndex CoordSlot} (k g : Ren
     · have : Y' (k.1.symm (g.1 (k.1 (k.1.symm ω)))) (k.1.symm (g.1 (k.1 (k.1.symm ω')))) := k₂ _ _ e
       rwa [Equiv.apply_symm_apply, Equiv.apply_symm_apply] at this
 
-theorem renaming_conj_of_move_agreement {σ g : RenamingGroup} {τ : ℕ → Equiv.Perm ℕ} (hσ : σ.1 = permuteSample τ) {I' I'' : Finset CoordSlot}
+theorem renaming_conj_of_move_agreement {σ g : RenamingGroup} {τ : ℕ → Equiv.Perm ℕ} (hσ : σ.1 =
+    permuteSample τ) {I' I'' : Finset CoordSlot}
     (hI : ∀ n, n ∈ I'' ↔ permuteIndex τ n ∈ I') (hg : Renaming g.1 I') : Renaming (σ⁻¹ * g * σ).1 I'' := by
   obtain ⟨g₁, g₂⟩ := renaming_iff_coord_agreement.1 hg
   have val : ∀ ω n, (σ⁻¹ * g * σ).1 ω n = g.1 (permuteSample τ ω) (permuteIndex τ n) := fun ω n => by
@@ -123,7 +129,8 @@ theorem renaming_conj_of_move_agreement {σ g : RenamingGroup} {τ : ℕ → Equ
     have back : permuteIndex τ (m.1, (τ m.1).symm m.2) = m := Prod.ext rfl ((τ m.1).apply_symm_apply m.2)
     exact back.symm ▸ hm
 
-theorem exists_conj_support_of_swap {σ g : RenamingGroup} {J J' : Finset CoordSlot} (hσ : isInvolutiveSwap σ J J') {I' : Finset CoordSlot} (hg : Renaming g.1 I') :
+theorem exists_conj_support_of_swap {σ g : RenamingGroup} {J J' : Finset CoordSlot} (hσ : isInvolutiveSwap σ J J')
+    {I' : Finset CoordSlot} (hg : Renaming g.1 I') :
     ∃ I'', Renaming (σ⁻¹ * g * σ).1 I'' ∧ (Disjoint I' J' → Disjoint I'' J) ∧
       ∀ A, Disjoint A (J ∪ J') → Disjoint A I' → Disjoint A I'' := by
   obtain ⟨τ, hτ, inv, im, out⟩ := hσ

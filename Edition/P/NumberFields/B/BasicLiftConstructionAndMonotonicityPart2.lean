@@ -23,7 +23,7 @@ theorem epsilon_nonneg3 (L : LiftParameters A n) : 0 ≤ L.ε := by
   positivity
 
 theorem h_nonneg {L : LiftParameters A n} (hL : L.ParameterConditions) : 0 ≤ L.h := by
-  have hIndexJ : 0 ≤ L.J := by
+  have hJNonneg : 0 ≤ L.J := by
     have hx : (0 : ℝ) ≤ L.x := (Nat.cast_nonneg L.U).trans hL.size.2.2.2
     have hH : (0 : ℝ) ≤ L.H := zero_le_one.trans hL.size.2.2.1
     exact (mul_nonneg (by positivity) (add_nonneg hH hx)).trans hL.size.1
@@ -40,7 +40,7 @@ theorem witt_representation_mono (S : IntervalDimensionModel A n) {𝒜 σ : Typ
   unfold IntervalDimensionModel.IsWittRepresentation IntervalDimensionModel.ForMostGoodPrimes IntervalDimensionModel.IsFrameApproximationAtPrime at *
   obtain ⟨B, hB, hq⟩ := h
   refine ⟨B, hB.trans (mul_le_mul_of_nonneg_right hm (zero_le_one.trans A.one_le_dim2)),
-    fun P hP hBControl => ⟨(hq P hP hBControl).1, fun E hE => ((hq P hP hBControl).2 E ?_).trans he⟩⟩
+    fun P hP hPMem10 => ⟨(hq P hP hPMem10).1, fun E hE => ((hq P hP hPMem10).2 E ?_).trans he⟩⟩
   unfold ModApprox at *
   exact ⟨hE.1, hE.2.trans hp⟩
 
@@ -49,9 +49,9 @@ theorem mono {L : LiftParameters A n} (hL : L.ParameterConditions) {𝒜 σ : Ty
     (h : L.Lift z w a D c) (hD : D + c * L.h ≤ D' + c' * L.h) (hc : c ≤ c') :
     L.Lift z w a D' c' := by
   intro Z hDataZ
-  obtain ⟨y, ⟨compatibility_of_successive_data, hYCondition, hyBound2⟩, hr⟩ := h Z hDataZ
+  obtain ⟨y, ⟨compatibility_of_successive_data, hYCondition, hYSpec⟩, hr⟩ := h Z hDataZ
   have hc' : (c : ℝ) ≤ c' := by exact_mod_cast hc
-  exact ⟨y, ⟨compatibility_of_successive_data, hYCondition, hyBound2.trans hD⟩, witt_representation_mono _ hr (mul_le_mul_of_nonneg_right hc' (epsilon_nonneg3 L))
+  exact ⟨y, ⟨compatibility_of_successive_data, hYCondition, hYSpec.trans hD⟩, witt_representation_mono _ hr (mul_le_mul_of_nonneg_right hc' (epsilon_nonneg3 L))
     le_rfl (mul_le_mul_of_nonneg_right hc' (mu_nonneg hL))⟩
 
 theorem topPath (hp : ModelPointGeometry) (L : LiftParameters A n) {𝒜 σ : Type} [Fintype 𝒜] [DecidableEq 𝒜]
@@ -63,11 +63,11 @@ theorem topPath (hp : ModelPointGeometry) (L : LiftParameters A n) {𝒜 σ : Ty
     by simp [A.D_zero]⟩, ?_⟩
   unfold IntervalDimensionModel.IsWittRepresentation IntervalDimensionModel.ForMostGoodPrimes IntervalDimensionModel.IsFrameApproximationAtPrime
   refine ⟨∅, by simp, fun P hP _ => ⟨hw P, fun E hE => ?_⟩⟩
-  have hPoint4 := ((hp L.S P w E hP (hw P) hE.1).metric 0 0).2.1
+  have hMetricAux := ((hp L.S P w E hP (hw P) hE.1).metric 0 0).2.1
   have h0 : hRelation3 L.S (0 : σ × Fin n → ℝ≥0) 0 = 0 := by simp [hRelation3, product_le_sections]
-  rw [h0, normOf_eq_zero] at hPoint4
-  have hReductionBound : A.restrictValue P 0 = 0 := normOf_eq_zero.1 (by rw [LocalExpansionData.norm_reduce]; exact normOf_eq_zero.2 rfl)
-  rw [hPoint4, hReductionBound, dist_self]
+  rw [h0, normOf_eq_zero] at hMetricAux
+  have hEvalZero : A.restrictValue P 0 = 0 := normOf_eq_zero.1 (by rw [LocalExpansionData.norm_reduce]; exact normOf_eq_zero.2 rfl)
+  rw [hMetricAux, hEvalZero, dist_self]
   simp
 
 theorem importedIteratedJumpAckermannBound (hp : ModelPointGeometry) {L : LiftParameters A n} {𝒜 σ : Type} [Fintype 𝒜] [DecidableEq 𝒜]
@@ -81,9 +81,9 @@ theorem importedIteratedJumpAckermannBound (hp : ModelPointGeometry) {L : LiftPa
   refine ⟨y, hy, ?_⟩
   unfold IntervalDimensionModel.IsWittRepresentation IntervalDimensionModel.ForMostGoodPrimes IntervalDimensionModel.IsFrameApproximationAtPrime at *
   obtain ⟨B, hB, hq⟩ := hr
-  refine ⟨B, hB, fun P hP hBControl => ⟨(hq P hP hBControl).1.comp f hf, fun E hE => ?_⟩⟩
-  rw [← ((hp L.S P w E hP (hq P hP hBControl).1 hE.1).sub f a _ hf (fun _ _ => rfl) ha).2]
-  exact (hq P hP hBControl).2 E hE
+  refine ⟨B, hB, fun P hP hPMem10 => ⟨(hq P hP hPMem10).1.comp f hf, fun E hE => ?_⟩⟩
+  rw [← ((hp L.S P w E hP (hq P hP hPMem10).1 hE.1).sub f a _ hf (fun _ _ => rfl) ha).2]
+  exact (hq P hP hPMem10).2 E hE
 
 theorem coordinateVectors (hm : FrameApproximationLawsHold) {L : LiftParameters A n} {𝒜 σ : Type} [Fintype 𝒜] [DecidableEq 𝒜]
     [Fintype σ] {z : 𝒜 → ℝ} {w : σ → 𝒜 → A.CoordPolynomial} {a : σ × Fin n → ℝ≥0} {D : ℝ}
@@ -99,29 +99,29 @@ theorem coordinateVectors (hm : FrameApproximationLawsHold) {L : LiftParameters 
   refine ⟨y, hy, ?_⟩
   unfold IntervalDimensionModel.IsWittRepresentation IntervalDimensionModel.ForMostGoodPrimes at *
   obtain ⟨B, hB, hq⟩ := hr
-  refine ⟨B, hB, fun P hP hBControl => ?_⟩
+  refine ⟨B, hB, fun P hP hPMem10 => ?_⟩
   have off : IsAdapted (renameFamily2 1 (Z' ∘ f)) (map_mem2 (fun v => v ∘ f) Z') 0 := by
     change PrimeCoordinates.prob (fun ω => ∃ α, Z' (f α) ω ≠ Z' (f α) ω) ≤ 0
     simp [PrimeCoordinates.prob]
-  have block_shear_intertwines_rows : IsRowFormPullback (fun v : 𝒜' → ℤ => v ∘ f) w w' :=
+  have hPrecomp : IsRowFormPullback (fun v : 𝒜' → ℤ => v ∘ f) w w' :=
     ⟨⟨fun _ _ => rfl, fun u => ⟨Function.extend f u 0, funext fun α => hf.extend_apply u 0 α⟩⟩, hw⟩
-  simpa using (hm L.S P _ w a y _ _ hP (hq P hP hBControl)).carry Z' _ w' 1 0 (fun α => hDataZ.1 α) off block_shear_intertwines_rows
+  simpa using (hm L.S P _ w a y _ _ hP (hq P hP hPMem10)).carry Z' _ w' 1 0 (fun α => hDataZ.1 α) off hPrecomp
 
 theorem single_coordinate_lift_of_base (hf : WittRepresentationTransfer) (hb : CoordinateShiftProfileEstimates) {L : LiftParameters A n} (hL : L.ParameterConditions) (z : ℝ)
     (hz : L.x ≤ z) (hB : L.Base z) (j : Fin n) :
     L.Lift (fun _ : Unit => z) (fun _ _ : Unit => 1) (Pi.single ((), j) 1) 0 1 := by
   intro Z hDataZ
   obtain ⟨y, R, ⟨compatibility_of_successive_data, -, hy⟩, hr⟩ := hB j Z hDataZ
-  have hπ : 0 < L.π := hL.hProb2.1
-  have hFrameCond : L.S.StructuralData Z L.π := by
+  have hπ : 0 < L.π := hL.piBound2.1
+  have hPiCondition : L.S.StructuralData Z L.π := by
     have h2 : (2 : ℝ) ≤ (L.U : ℝ) ^ 20 * L.N := by
-      have h1 : (100 : ℝ) ≤ L.U := by exact_mod_cast hL.hundred_le_scale.1
-      have h3 : (1 : ℝ) ≤ L.N := by exact_mod_cast hL.hProb2.2.2.2.2.1
+      have h1 : (100 : ℝ) ≤ L.U := by exact_mod_cast hL.sizes2.1
+      have h3 : (1 : ℝ) ≤ L.N := by exact_mod_cast hL.piBound2.2.2.2.2.1
       have h4 : (L.U : ℝ) ≤ (L.U : ℝ) ^ 20 := le_self_pow₀ (by linarith) (by norm_num)
       nlinarith
-    have hle : 2 * (Fintype.card Unit : ℝ) * Real.exp (n * L.S.linearTerm - L.x) ≤ L.π := by
+    have hle : 2 * (Fintype.card Unit : ℝ) * Real.exp (n * L.S.logP2 - L.x) ≤ L.π := by
       rw [Fintype.card_unit, Nat.cast_one, mul_one]
-      exact (mul_le_mul_of_nonneg_right h2 (Real.exp_pos _).le).trans hL.hProb2.2.2.1
+      exact (mul_le_mul_of_nonneg_right h2 (Real.exp_pos _).le).trans hL.piBound2.2.2.1
     intro P hP
     obtain ⟨E, hE⟩ := (hb Z (fun _ => z) L.x hDataZ).1 L.S (fun _ => hz) P hP
     unfold ModApprox at *
@@ -139,10 +139,10 @@ theorem single_coordinate_lift_of_base (hf : WittRepresentationTransfer) (hb : C
   have hsum : ∑ q, ((Pi.single ((), j) (1 : ℝ≥0) : Unit × Fin n → ℝ≥0) q : ℝ) ≤ L.U := by
     have h1 : ∑ q, (Pi.single ((), j) (1 : ℝ≥0) : Unit × Fin n → ℝ≥0) q = 1 := by simp
     rw [← NNReal.coe_sum, h1, NNReal.coe_one]
-    exact_mod_cast (by have := hL.hundred_le_scale.1; omega : 1 ≤ L.U)
-  obtain ⟨y', hy', hr'⟩ := hf L hL Z Z id _ _ _ y 1 1 _ _ _ one_pos compatibility_of_successive_data hD hrep hFrameCond
+    exact_mod_cast (by have := hL.sizes2.1; omega : 1 ≤ L.U)
+  obtain ⟨y', hy', hr'⟩ := hf L hL Z Z id _ _ _ y 1 1 _ _ _ one_pos compatibility_of_successive_data hD hrep hPiCondition
     (fun α => hDataZ.1 α) off ⟨⟨fun _ _ => rfl, Function.surjective_id⟩, fun _ _ => rfl⟩
-    (by simpa using hL.hProb2.2.2.2.2.1) hsum
+    (by simpa using hL.piBound2.2.2.2.2.1) hsum
   refine ⟨y', hy', witt_representation_mono _ hr' ?_ le_rfl ?_⟩
   · simp only [Nat.cast_one, one_mul]
     linarith

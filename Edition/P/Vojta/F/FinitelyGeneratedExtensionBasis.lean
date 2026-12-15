@@ -10,7 +10,7 @@ public import P.Vojta.P.PrimeSelectionArithmeticFoundations
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.AbcCriteria.ArithmeticFoundations
+namespace ArithmeticCore.V.AbcCriteria.Assumptions2
 
 private theorem exists_fg_basis_of_fieldRange {L K : Type} [Field L] [CharZero L] [Field K] [CharZero K]
     (κ : IntermediateField ℚ L) (y : Finset L) (ι : K →+* L)
@@ -55,4 +55,4 @@ theorem exists_fg_subfield_with_basis : GeneratedFieldPresentation := by
   obtain ⟨κ', s, T, h1, h2, h3⟩ := exists_fg_basis_of_fieldRange κ y M.subtype (Subfield.fieldRange_subtype M)
   exact ⟨M, inferInstance, inferInstance, M.subtype, κ', s, T, h1, h2, h3, Subfield.fieldRange_subtype M⟩
 
-end ArithmeticCore.V.AbcCriteria.ArithmeticFoundations
+end ArithmeticCore.V.AbcCriteria.Assumptions2

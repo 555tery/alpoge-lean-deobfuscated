@@ -54,8 +54,8 @@ theorem cramer_residual_independent_of_y (I : Fin s → σ ⊕ Fin r) (z : γ �
   classical
   set T : Fin s → σ ⊕ Fin r → S := fun j l => 𝒮.logDeriv4 c t ϑ (Sum.elim 0 (Pi.single j 1)) l with hT
   set M : Matrix (Fin s) (Fin s) S := Matrix.of fun j i => T j (I i) with hM
-  have hDet3 : 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I = M.det := rfl
-  have hUpdate : ∀ i, 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ (Function.update I i l) = (M.updateCol i fun j => T j l).det := by
+  have hDetEq : 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I = M.det := rfl
+  have hUpdateDet : ∀ i, 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ (Function.update I i l) = (M.updateCol i fun j => T j l).det := by
     intro i
     unfold ScaledEmbedding.exists_eval_det_ne_zero_of_indep
     congr 1
@@ -63,7 +63,7 @@ theorem cramer_residual_independent_of_y (I : Fin s → σ ⊕ Fin r) (z : γ �
     by_cases h : i' = i
     · subst h; simp [M, T]
     · simp [M, T, h, Function.update_apply]
-  have hUpper2 : ∀ j, ∑ i, M j i * (M.updateCol i fun j => T j l).det = T j l * M.det := by
+  have hCramer : ∀ j, ∑ i, M j i * (M.updateCol i fun j => T j l).det = T j l * M.det := by
     intro j
     have := congr_fun (Matrix.mulVec_cramer M fun j => T j l) j
     simp only [Matrix.mulVec, dotProduct, Matrix.cramer_apply, Pi.smul_apply, smul_eq_mul] at this
@@ -73,10 +73,10 @@ theorem cramer_residual_independent_of_y (I : Fin s → σ ⊕ Fin r) (z : γ �
     intro l'
     rw [← log_deriv_sub_eq_sum 𝒮 c t ϑ z y y' l']
     ring
-  simp_rw [hUpdate, hDet3, hd]
+  simp_rw [hUpdateDet, hDetEq, hd]
   have hsum : ∑ i, (∑ j, (y j - y' j) * T j (I i)) * (M.updateCol i fun j => T j l).det =
       ∑ j, (y j - y' j) * (T j l * M.det) := by
-    simp_rw [← hUpper2, Finset.mul_sum, Finset.sum_mul]
+    simp_rw [← hCramer, Finset.mul_sum, Finset.sum_mul]
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ => ?_
     simp only [M, Matrix.of_apply]
@@ -96,19 +96,19 @@ theorem cramer_identity_of_vanishing (I : Fin s → σ ⊕ Fin r) (z : γ → S)
 
 end Linear
 
-section BasisChangePolynomialCriterion
+section SupportSection
 variable {γ σ k : Type} [Fintype γ] [Fintype σ] [DecidableEq σ] [Field k] {s r : ℕ} (𝒮 : ScaledEmbedding γ s (σ ⊕ Fin r))
-  (replaceActivityBit : γ → k)
+  (coeffs11 : γ → k)
 
 def subst (h : Polynomial (MvPolynomial (γ ⊕ Fin s) ℤ)) : MvPolynomial (Option (Fin s)) k :=
-  h.eval₂ (eval₂Hom (Int.castRingHom _) (Sum.elim (fun g => C (replaceActivityBit g)) (fun i => X (some i)))) (X none)
+  h.eval₂ (eval₂Hom (Int.castRingHom _) (Sum.elim (fun g => C (coeffs11 g)) (fun i => X (some i)))) (X none)
 
 def trivialAbelianVariety {S : Type} (t : Fin s → S) (ϑ : S) : Option (Fin s) → S := fun o => Option.elim o ϑ t
 
 omit [Fintype γ] in
 theorem eval_coeff_poly_eq_aeval_subst {S : Type} [Field S] [Algebra k S] (t : Fin s → S) (ϑ : S)
     (h : Polynomial (MvPolynomial (γ ⊕ Fin s) ℤ)) :
-    evalCoeffPoly (algebraMap k S ∘ replaceActivityBit) t ϑ h = aeval (trivialAbelianVariety t ϑ) (subst replaceActivityBit h) := by
+    evalCoeffPoly (algebraMap k S ∘ coeffs11) t ϑ h = aeval (trivialAbelianVariety t ϑ) (subst coeffs11 h) := by
   unfold evalCoeffPoly trivialAbelianVariety subst
   rw [← AlgHom.coe_toRingHom, Polynomial.hom_eval₂]
   congr 1
@@ -118,107 +118,107 @@ theorem eval_coeff_poly_eq_aeval_subst {S : Type} [Field S] [Algebra k S] (t : F
   · simp
 
 def coeffDirectionalDerivPoly (ζ : γ ⊕ Fin s → k) (h : Polynomial (MvPolynomial (γ ⊕ Fin s) ℤ)) : MvPolynomial (Option (Fin s)) k :=
-  ∑ m, C (ζ m) * subst replaceActivityBit (h.sum fun n b => Polynomial.monomial n (pderiv m b))
+  ∑ m, C (ζ m) * subst coeffs11 (h.sum fun n b => Polynomial.monomial n (pderiv m b))
 
 def residueNumerator (ζ : γ ⊕ Fin s → k) (h : Polynomial (MvPolynomial (γ ⊕ Fin s) ℤ)) : MvPolynomial (Option (Fin s)) k :=
-  coeffDirectionalDerivPoly replaceActivityBit ζ h * subst replaceActivityBit (Polynomial.derivative 𝒮.W) - subst replaceActivityBit (Polynomial.derivative h) * coeffDirectionalDerivPoly replaceActivityBit ζ 𝒮.W
+  coeffDirectionalDerivPoly coeffs11 ζ h * subst coeffs11 (Polynomial.derivative 𝒮.W) - subst coeffs11 (Polynomial.derivative h) * coeffDirectionalDerivPoly coeffs11 ζ 𝒮.W
 
 theorem aeval_coeff_directional_deriv_poly {S : Type} [Field S] [Algebra k S] (t : Fin s → S) (ϑ : S)
     (ζ : γ ⊕ Fin s → k) (h : Polynomial (MvPolynomial (γ ⊕ Fin s) ℤ)) :
-    ∑ m, (algebraMap k S ∘ ζ) m * evalCoeffPoly (algebraMap k S ∘ replaceActivityBit) t ϑ
-        (h.sum fun n b => Polynomial.monomial n (pderiv m b)) = aeval (trivialAbelianVariety t ϑ) (coeffDirectionalDerivPoly replaceActivityBit ζ h) := by
+    ∑ m, (algebraMap k S ∘ ζ) m * evalCoeffPoly (algebraMap k S ∘ coeffs11) t ϑ
+        (h.sum fun n b => Polynomial.monomial n (pderiv m b)) = aeval (trivialAbelianVariety t ϑ) (coeffDirectionalDerivPoly coeffs11 ζ h) := by
   simp [coeffDirectionalDerivPoly, map_sum, eval_coeff_poly_eq_aeval_subst]
 
 omit [Fintype σ] [DecidableEq σ] in
 theorem residue_mul_deriv_eq_aeval {S : Type} [Field S] [Algebra k S] (t : Fin s → S) (ϑ : S) (ζ : γ ⊕ Fin s → k)
     (h : Polynomial (MvPolynomial (γ ⊕ Fin s) ℤ))
-    (hW : aeval (trivialAbelianVariety t ϑ) (subst replaceActivityBit (Polynomial.derivative 𝒮.W)) ≠ 0) :
-    𝒮.residueRatio (algebraMap k S ∘ replaceActivityBit) t ϑ (algebraMap k S ∘ ζ) h *
-        aeval (trivialAbelianVariety t ϑ) (subst replaceActivityBit (Polynomial.derivative 𝒮.W)) = aeval (trivialAbelianVariety t ϑ) (residueNumerator 𝒮 replaceActivityBit ζ h) := by
-  have e := aeval_coeff_directional_deriv_poly replaceActivityBit t ϑ ζ
+    (hW : aeval (trivialAbelianVariety t ϑ) (subst coeffs11 (Polynomial.derivative 𝒮.W)) ≠ 0) :
+    𝒮.residueRatio (algebraMap k S ∘ coeffs11) t ϑ (algebraMap k S ∘ ζ) h *
+        aeval (trivialAbelianVariety t ϑ) (subst coeffs11 (Polynomial.derivative 𝒮.W)) = aeval (trivialAbelianVariety t ϑ) (residueNumerator 𝒮 coeffs11 ζ h) := by
+  have e := aeval_coeff_directional_deriv_poly coeffs11 t ϑ ζ
   simp only [ScaledEmbedding.residueRatio, eval_coeff_poly_eq_aeval_subst] at *
   rw [e, e, residueNumerator, map_sub, map_mul, map_mul]
   field_simp
 
 def commonDenominator4 : MvPolynomial (Option (Fin s)) k :=
-  subst replaceActivityBit (Polynomial.derivative 𝒮.W) * subst replaceActivityBit 𝒮.B * ∏ l, subst replaceActivityBit (𝒮.A l)
+  subst coeffs11 (Polynomial.derivative 𝒮.W) * subst coeffs11 𝒮.B * ∏ l, subst coeffs11 (𝒮.A l)
 
 def logDerivNumerator (ζ : γ ⊕ Fin s → k) (l : σ ⊕ Fin r) : MvPolynomial (Option (Fin s)) k :=
-  (residueNumerator 𝒮 replaceActivityBit ζ (𝒮.A l) * subst replaceActivityBit 𝒮.B - residueNumerator 𝒮 replaceActivityBit ζ 𝒮.B * subst replaceActivityBit (𝒮.A l)) *
-    ∏ l' ∈ Finset.univ.erase l, subst replaceActivityBit (𝒮.A l')
+  (residueNumerator 𝒮 coeffs11 ζ (𝒮.A l) * subst coeffs11 𝒮.B - residueNumerator 𝒮 coeffs11 ζ 𝒮.B * subst coeffs11 (𝒮.A l)) *
+    ∏ l' ∈ Finset.univ.erase l, subst coeffs11 (𝒮.A l')
 
 theorem log_deriv_mul_denom_eq_aeval {S : Type} [Field S] [Algebra k S] (t : Fin s → S) (ϑ : S) (ζ : γ ⊕ Fin s → k)
-    (hP : aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 replaceActivityBit) ≠ 0) (l : σ ⊕ Fin r) :
-    𝒮.logDeriv4 (algebraMap k S ∘ replaceActivityBit) t ϑ (algebraMap k S ∘ ζ) l * aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 replaceActivityBit) =
-      aeval (trivialAbelianVariety t ϑ) (logDerivNumerator 𝒮 replaceActivityBit ζ l) := by
-  have hProductSqBound := Finset.mul_prod_erase Finset.univ (fun l => aeval (trivialAbelianVariety t ϑ) (subst replaceActivityBit (𝒮.A l)))
+    (hP : aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 coeffs11) ≠ 0) (l : σ ⊕ Fin r) :
+    𝒮.logDeriv4 (algebraMap k S ∘ coeffs11) t ϑ (algebraMap k S ∘ ζ) l * aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 coeffs11) =
+      aeval (trivialAbelianVariety t ϑ) (logDerivNumerator 𝒮 coeffs11 ζ l) := by
+  have hProductSqBound := Finset.mul_prod_erase Finset.univ (fun l => aeval (trivialAbelianVariety t ϑ) (subst coeffs11 (𝒮.A l)))
     (Finset.mem_univ l)
   simp only [commonDenominator4, map_mul, map_prod] at hP
   rw [← hProductSqBound] at hP
-  have hw : aeval (trivialAbelianVariety t ϑ) (subst replaceActivityBit (Polynomial.derivative 𝒮.W)) ≠ 0 := by
+  have hw : aeval (trivialAbelianVariety t ϑ) (subst coeffs11 (Polynomial.derivative 𝒮.W)) ≠ 0 := by
     intro h; apply hP; simp [h]
-  have hb : aeval (trivialAbelianVariety t ϑ) (subst replaceActivityBit 𝒮.B) ≠ 0 := by
+  have hb : aeval (trivialAbelianVariety t ϑ) (subst coeffs11 𝒮.B) ≠ 0 := by
     intro h; apply hP; simp [h]
-  have ha : aeval (trivialAbelianVariety t ϑ) (subst replaceActivityBit (𝒮.A l)) ≠ 0 := by
+  have ha : aeval (trivialAbelianVariety t ϑ) (subst coeffs11 (𝒮.A l)) ≠ 0 := by
     intro h; apply hP; simp [h]
-  have hA := residue_mul_deriv_eq_aeval 𝒮 replaceActivityBit t ϑ ζ (𝒮.A l) hw
-  have hB := residue_mul_deriv_eq_aeval 𝒮 replaceActivityBit t ϑ ζ 𝒮.B hw
+  have hA := residue_mul_deriv_eq_aeval 𝒮 coeffs11 t ϑ ζ (𝒮.A l) hw
+  have hB := residue_mul_deriv_eq_aeval 𝒮 coeffs11 t ϑ ζ 𝒮.B hw
   simp only [ScaledEmbedding.logDeriv4, commonDenominator4, logDerivNumerator, eval_coeff_poly_eq_aeval_subst, map_mul, map_sub, map_prod]
   rw [← hProductSqBound, ← hA, ← hB]
   field_simp
 
 def jacobianMinorNumerator (I : Fin s → σ ⊕ Fin r) : MvPolynomial (Option (Fin s)) k :=
-  (Matrix.of fun j i => logDerivNumerator 𝒮 replaceActivityBit (Sum.elim 0 (Pi.single j 1)) (I i)).det
+  (Matrix.of fun j i => logDerivNumerator 𝒮 coeffs11 (Sum.elim 0 (Pi.single j 1)) (I i)).det
 
 theorem minor_mul_denom_pow_eq_aeval {S : Type} [Field S] [Algebra k S] (t : Fin s → S) (ϑ : S)
-    (hP : aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 replaceActivityBit) ≠ 0) (I : Fin s → σ ⊕ Fin r) :
-    𝒮.exists_eval_det_ne_zero_of_indep (algebraMap k S ∘ replaceActivityBit) t ϑ I * aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 replaceActivityBit) ^ s =
-      aeval (trivialAbelianVariety t ϑ) (jacobianMinorNumerator 𝒮 replaceActivityBit I) := by
+    (hP : aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 coeffs11) ≠ 0) (I : Fin s → σ ⊕ Fin r) :
+    𝒮.exists_eval_det_ne_zero_of_indep (algebraMap k S ∘ coeffs11) t ϑ I * aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 coeffs11) ^ s =
+      aeval (trivialAbelianVariety t ϑ) (jacobianMinorNumerator 𝒮 coeffs11 I) := by
   have hz : ∀ j : Fin s, (Sum.elim 0 (Pi.single j 1) : γ ⊕ Fin s → S) =
       algebraMap k S ∘ (Sum.elim 0 (Pi.single j 1) : γ ⊕ Fin s → k) := by
     intro j; funext x
     cases x with
     | inl g => simp
     | inr i => by_cases h : i = j <;> simp [h]
-  have hs : (aeval (trivialAbelianVariety t ϑ)) (commonDenominator4 𝒮 replaceActivityBit) ^ s = (aeval (trivialAbelianVariety t ϑ)) (commonDenominator4 𝒮 replaceActivityBit) ^ card (Fin s) := by
+  have hs : (aeval (trivialAbelianVariety t ϑ)) (commonDenominator4 𝒮 coeffs11) ^ s = (aeval (trivialAbelianVariety t ϑ)) (commonDenominator4 𝒮 coeffs11) ^ card (Fin s) := by
     rw [Fintype.card_fin]
   rw [ScaledEmbedding.exists_eval_det_ne_zero_of_indep, jacobianMinorNumerator, AlgHom.map_det, mul_comm, hs, ← Matrix.det_smul]
   congr 1
   ext j i
   simp only [Matrix.smul_apply, Matrix.of_apply, smul_eq_mul, AlgHom.mapMatrix_apply, Matrix.map_apply]
-  rw [hz j, mul_comm, log_deriv_mul_denom_eq_aeval 𝒮 replaceActivityBit t ϑ _ hP]
+  rw [hz j, mul_comm, log_deriv_mul_denom_eq_aeval 𝒮 coeffs11 t ϑ _ hP]
 
-def eliminatedLogDerivNumerator (chainDim : γ → k) (I : Fin s → σ ⊕ Fin r) (l : σ ⊕ Fin r) : MvPolynomial (Option (Fin s)) k :=
-  logDerivNumerator 𝒮 replaceActivityBit (Sum.elim chainDim 0) l * jacobianMinorNumerator 𝒮 replaceActivityBit I -
-    ∑ i, logDerivNumerator 𝒮 replaceActivityBit (Sum.elim chainDim 0) (I i) * jacobianMinorNumerator 𝒮 replaceActivityBit (Function.update I i l)
+def eliminatedLogDerivNumerator (derivCoeffs4 : γ → k) (I : Fin s → σ ⊕ Fin r) (l : σ ⊕ Fin r) : MvPolynomial (Option (Fin s)) k :=
+  logDerivNumerator 𝒮 coeffs11 (Sum.elim derivCoeffs4 0) l * jacobianMinorNumerator 𝒮 coeffs11 I -
+    ∑ i, logDerivNumerator 𝒮 coeffs11 (Sum.elim derivCoeffs4 0) (I i) * jacobianMinorNumerator 𝒮 coeffs11 (Function.update I i l)
 
-theorem eliminated_log_deriv_eq_aeval {S : Type} [Field S] [Algebra k S] (t : Fin s → S) (ϑ : S) (chainDim : γ → k)
-    (hP : aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 replaceActivityBit) ≠ 0) (I : Fin s → σ ⊕ Fin r) (y : Fin s → S)
-    (hWitness : ∀ j, 𝒮.logDeriv4 (algebraMap k S ∘ replaceActivityBit) t ϑ (Sum.elim (algebraMap k S ∘ chainDim) y) (I j) = 0)
+theorem eliminated_log_deriv_eq_aeval {S : Type} [Field S] [Algebra k S] (t : Fin s → S) (ϑ : S) (derivCoeffs4 : γ → k)
+    (hP : aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 coeffs11) ≠ 0) (I : Fin s → σ ⊕ Fin r) (y : Fin s → S)
+    (hWitness : ∀ j, 𝒮.logDeriv4 (algebraMap k S ∘ coeffs11) t ϑ (Sum.elim (algebraMap k S ∘ derivCoeffs4) y) (I j) = 0)
     (l : σ ⊕ Fin r) :
-    𝒮.logDeriv4 (algebraMap k S ∘ replaceActivityBit) t ϑ (Sum.elim (algebraMap k S ∘ chainDim) y) l *
-        aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 replaceActivityBit * jacobianMinorNumerator 𝒮 replaceActivityBit I) =
-      aeval (trivialAbelianVariety t ϑ) (eliminatedLogDerivNumerator 𝒮 replaceActivityBit chainDim I l) := by
-  have hw0 : (Sum.elim (algebraMap k S ∘ chainDim) 0 : γ ⊕ Fin s → S) = algebraMap k S ∘ Sum.elim chainDim 0 := by
+    𝒮.logDeriv4 (algebraMap k S ∘ coeffs11) t ϑ (Sum.elim (algebraMap k S ∘ derivCoeffs4) y) l *
+        aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 coeffs11 * jacobianMinorNumerator 𝒮 coeffs11 I) =
+      aeval (trivialAbelianVariety t ϑ) (eliminatedLogDerivNumerator 𝒮 coeffs11 derivCoeffs4 I l) := by
+  have hw0 : (Sum.elim (algebraMap k S ∘ derivCoeffs4) 0 : γ ⊕ Fin s → S) = algebraMap k S ∘ Sum.elim derivCoeffs4 0 := by
     funext x; cases x <;> simp
-  have hC := cramer_identity_of_vanishing 𝒮 (algebraMap k S ∘ replaceActivityBit) t ϑ I (algebraMap k S ∘ chainDim) y 0 hWitness l
+  have hC := cramer_identity_of_vanishing 𝒮 (algebraMap k S ∘ coeffs11) t ϑ I (algebraMap k S ∘ derivCoeffs4) y 0 hWitness l
   rw [hw0] at hC
-  have hm := minor_mul_denom_pow_eq_aeval 𝒮 replaceActivityBit t ϑ hP
-  have hn := log_deriv_mul_denom_eq_aeval 𝒮 replaceActivityBit t ϑ (Sum.elim chainDim 0) hP
-  have hsum : ∑ i, aeval (trivialAbelianVariety t ϑ) (logDerivNumerator 𝒮 replaceActivityBit (Sum.elim chainDim 0) (I i)) *
-      aeval (trivialAbelianVariety t ϑ) (jacobianMinorNumerator 𝒮 replaceActivityBit (Function.update I i l)) =
-      (aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 replaceActivityBit) ^ s * aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 replaceActivityBit)) *
-        ∑ i, 𝒮.logDeriv4 (algebraMap k S ∘ replaceActivityBit) t ϑ (algebraMap k S ∘ Sum.elim chainDim 0) (I i) *
-          𝒮.exists_eval_det_ne_zero_of_indep (algebraMap k S ∘ replaceActivityBit) t ϑ (Function.update I i l) := by
+  have hm := minor_mul_denom_pow_eq_aeval 𝒮 coeffs11 t ϑ hP
+  have hn := log_deriv_mul_denom_eq_aeval 𝒮 coeffs11 t ϑ (Sum.elim derivCoeffs4 0) hP
+  have hsum : ∑ i, aeval (trivialAbelianVariety t ϑ) (logDerivNumerator 𝒮 coeffs11 (Sum.elim derivCoeffs4 0) (I i)) *
+      aeval (trivialAbelianVariety t ϑ) (jacobianMinorNumerator 𝒮 coeffs11 (Function.update I i l)) =
+      (aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 coeffs11) ^ s * aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 coeffs11)) *
+        ∑ i, 𝒮.logDeriv4 (algebraMap k S ∘ coeffs11) t ϑ (algebraMap k S ∘ Sum.elim derivCoeffs4 0) (I i) *
+          𝒮.exists_eval_det_ne_zero_of_indep (algebraMap k S ∘ coeffs11) t ϑ (Function.update I i l) := by
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [← hn, ← hm]
     ring
   simp only [eliminatedLogDerivNumerator, map_mul, map_sub, map_sum]
   rw [hsum, ← hn, ← hm]
-  linear_combination (aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 replaceActivityBit) ^ s * aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 replaceActivityBit)) * hC
+  linear_combination (aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 coeffs11) ^ s * aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 coeffs11)) * hC
 
-end BasisChangePolynomialCriterion
+end SupportSection
 
 section Clear
 variable {k R S ι : Type} [Field k] [CommRing R] [Algebra k R] [Field S] [Algebra k S]
@@ -233,7 +233,7 @@ theorem map_homogenized_eval (φ : R →ₐ[k] S) (M : ℕ) (p : MvPolynomial ι
     (hd : φ d ≠ 0) : φ (homogenizedEval4 M p u d) = φ d ^ M * aeval (fun i => φ (u i) / φ d) p := by
   rw [homogenizedEval4, map_sum, aeval_def, eval₂_eq, Finset.mul_sum]
   refine Finset.sum_congr rfl fun m hm => ?_
-  have hdeg : m.degree ≤ M := (le_totalDegree hm).trans hp
+  have hDegLe : m.degree ≤ M := (le_totalDegree hm).trans hp
   have hProductSqBound : ∏ i ∈ m.support, (φ (u i) / φ d) ^ m i =
       (∏ i ∈ m.support, φ (u i) ^ m i) / φ d ^ m.degree := by
     simp_rw [div_pow]
@@ -241,7 +241,7 @@ theorem map_homogenized_eval (φ : R →ₐ[k] S) (M : ℕ) (p : MvPolynomial ι
     rfl
   rw [hProductSqBound, map_mul, map_mul, map_pow, AlgHom.commutes, Finsupp.prod, map_prod]
   simp_rw [map_pow]
-  rw [← Nat.sub_add_cancel hdeg, pow_add, Nat.add_sub_cancel]
+  rw [← Nat.sub_add_cancel hDegLe, pow_add, Nat.add_sub_cancel]
   field_simp
 
 theorem map_homogenized_comp (φ : R →ₐ[k] S) (Q : Polynomial (MvPolynomial ι k)) (N M : ℕ) (hN : Q.natDegree ≤ N)

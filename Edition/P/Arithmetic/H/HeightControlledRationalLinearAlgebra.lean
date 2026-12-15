@@ -93,9 +93,9 @@ theorem exists_matrix_ker_eq_relations {ι : Type} [Fintype ι] (u : ι → ∀ 
   refine ⟨_, Matrix.of fun r i => ind (e.symm r).1 * ((R (i, (e.symm r).1)).coeff (e.symm r).2.1).coeff (e.symm r).2.2,
     fun o c => ?_⟩
   set φ := mapRingHom (heightControlledRing.value2 (F := F) (H := H) o)
-  have hMon := (hG o).monic
+  have hMonic72 := (hG o).monic
   have hR : ∀ i, (R (i, k o)).map φ = (P i).map φ %ₘ G.map φ := fun i => by
-    rw [← map_monic_truncation_eq φ G hMon]
+    rw [← map_monic_truncation_eq φ G hMonic72]
     exact map_modByMonic φ (monic_truncation_monic G _)
   have hRealization : ∀ i, u i o * evalBivariateAt x y o Q = aevalAeval (x o) (y o) ((R (i, k o)).map φ) := fun i => by
     rw [(hPQ o).2 i, evalBivariateAt_eq, hR i]
@@ -107,8 +107,8 @@ theorem exists_matrix_ker_eq_relations {ι : Type} [Fintype ι] (u : ι → ∀ 
   have hdeg : S.degree < (G.map φ).natDegree := by
     refine (degree_sum_le _ _).trans_lt ((Finset.sup_lt_iff (WithBot.bot_lt_coe _)).2 fun i _ => ?_)
     refine (degree_smul_le _ _).trans_lt ?_
-    rw [hR i, ← degree_eq_natDegree hMon.ne_zero]
-    exact degree_modByMonic_lt _ hMon
+    rw [hR i, ← degree_eq_natDegree hMonic72.ne_zero]
+    exact degree_modByMonic_lt _ hMonic72
   have h1 : ∑ i, c i • u i o = 0 ↔ S = 0 := by
     constructor
     · intro h0
@@ -139,10 +139,10 @@ theorem exists_matrix_ker_eq_relations {ι : Type} [Fintype ι] (u : ι → ∀ 
       simpa [ind, mul_comm] using h j a
     · simp [ind, hm]
   · intro h j a
-    by_cases hajNe : j < B ∧ a < B
-    · simpa [ind, mul_comm] using h (e ⟨k o, ⟨j, hajNe.1⟩, ⟨a, hajNe.2⟩⟩)
+    by_cases hInRange3 : j < B ∧ a < B
+    · simpa [ind, mul_comm] using h (e ⟨k o, ⟨j, hInRange3.1⟩, ⟨a, hInRange3.2⟩⟩)
     · refine Finset.sum_eq_zero fun i _ => ?_
-      rw [show ((R (i, k o)).coeff j).coeff a = 0 from by_contra fun hNonzero => hajNe (hB _ _ _ hNonzero)]
+      rw [show ((R (i, k o)).coeff j).coeff a = 0 from by_contra fun hNonzero => hInRange3 (hB _ _ _ hNonzero)]
       simp
 
 theorem exists_coeffs_of_fibrewise_span {ι : Type} [Fintype ι] (u : ι → ∀ o, K o) (hu : ∀ i, u i ∈ rationalFamilyRing F H x y)
@@ -259,11 +259,11 @@ theorem derivation_ratio_mem (d : ∀ o, Derivation (F o) (K o) (K o)) {w : ∀ 
     funext o
     by_cases h0 : d o (x o) = 0 <;> simp [h0]
   have hGEvalZero : ∀ o, evalBivariateAt x y o (derivative G) ≠ 0 := fun o h0 => by
-    have hMon := (hG o).monic
+    have hMonic72 := (hG o).monic
     rw [evalBivariateAt_eq, ← derivative_map] at h0
     have hd := (hG o).eq_zero_of_degree_lt_of_eval_zero (by
-      rw [← degree_eq_natDegree hMon.ne_zero]
-      exact degree_derivative_lt hMon.ne_zero) h0
+      rw [← degree_eq_natDegree hMonic72.ne_zero]
+      exact degree_derivative_lt hMonic72.ne_zero) h0
     exact (hG o).nat_degree_pos.ne' (derivative_eq_zero.1 hd)
   have hY : (fun o => d o (y o) / d o (x o)) ∈ rationalFamilyRing F H x y := by
     have hm := mul_mem (neg_mem (div_mem_regularSubalgebra (eval_mem2 (x := x) (y := y) (partialX2 G))

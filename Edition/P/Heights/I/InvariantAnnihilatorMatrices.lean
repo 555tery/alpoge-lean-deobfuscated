@@ -72,12 +72,12 @@ theorem exists_normalized_annihilator_matrix (r : α → ι → K) : ∃ G : Mat
 
 omit [DecidableEq ι] in
 theorem annihilator_row_fixed_by_aut {k : Type} [Field k] [Algebra k K] {r : α → ι → K} (h : ∀ (s : K ≃ₐ[k] K) a, ∃ a', ∃ c : K, c ≠ 0 ∧ s ∘ r a = c • r a') {G : Matrix ι ι K}
-    (g1 : ∀ i a, G i ⬝ᵥ r a = 0) (g2 : ∀ p, (∀ a, p ⬝ᵥ r a = 0) → p = ∑ i, p i • G i) (hComp10 : ∀ i j, G j = 0 ∨ G i j = 0 ∨ G i j = 1) (s : K ≃ₐ[k] K) (i : ι) : s ∘ G i = G i := by
+    (g1 : ∀ i a, G i ⬝ᵥ r a = 0) (g2 : ∀ p, (∀ a, p ⬝ᵥ r a = 0) → p = ∑ i, p i • G i) (hEntries4 : ∀ i j, G j = 0 ∨ G i j = 0 ∨ G i j = 1) (s : K ≃ₐ[k] K) (i : ι) : s ∘ G i = G i := by
   refine (g2 _ fun a => ?_).trans ((Finset.sum_congr rfl fun j _ => ?_).trans (g2 _ (g1 i)).symm)
   · obtain ⟨a', c, -, e⟩ := h s.symm a
     have : s (G i ⬝ᵥ (s.symm ∘ r a)) = 0 := by rw [e, dotProduct_smul, g1, smul_zero, map_zero]
     simpa [dotProduct] using this
-  · rcases hComp10 i j with z | z | z <;> simp [z]
+  · rcases hEntries4 i j with z | z | z <;> simp [z]
 
 theorem log_factorial_le_sq2 (n : ℕ) : Real.log n.factorial ≤ n * n := by
   refine (Real.log_le_log (by positivity) (Nat.cast_le.2 n.factorial_le_pow)).trans ?_

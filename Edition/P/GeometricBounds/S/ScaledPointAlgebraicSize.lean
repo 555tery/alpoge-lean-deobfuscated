@@ -52,7 +52,8 @@ private theorem alg_of_size_mono2 {g g' : ℕ} {τ K : Type} [CommRing K] {y : �
 private theorem alg_of_size_aeval3 {G : ℕ → ℕ} (hSize2 : Size2.BoxEstimates G) {X : DifferentialField n} {ι : Type} {g : ℕ}
     (w : ι → X.K) (hw : ∀ l, AlgOfSize2 g X.τ (w l)) {P : MvPolynomial ι ℤ} (hP : Bounded2 g P) :
     AlgOfSize2 (G g) X.τ (aeval w P) :=
-  (hSize2.2.1 (toIndependentParameterField7 X) g ι).1 w (aeval w P) hw ⟨P, 1, hP, bounded_one g, by simp, by rw [map_one]; exact one_mul (aeval w P : X.K)⟩
+  (hSize2.2.1 (toIndependentParameterField7 X) g ι).1 w (aeval w P) hw ⟨P, 1, hP,
+      bounded_one g, by simp, by rw [map_one]; exact one_mul (aeval w P : X.K)⟩
 
 private theorem alg_of_size_inv {G : ℕ → ℕ} (hSize2 : Size2.BoxEstimates G) {X : DifferentialField n} {g : ℕ} {a : X.K}
     (ha : AlgOfSize2 g X.τ a) : AlgOfSize2 (G g) X.τ a⁻¹ :=

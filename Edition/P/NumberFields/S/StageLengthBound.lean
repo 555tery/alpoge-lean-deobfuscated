@@ -98,7 +98,7 @@ variable {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s k : ℕ}
 
 omit [Fintype ι] [Fintype κ] [Fintype φ] in
 theorem coordinate_depth_le (hn : 0 < n) (l : AuxiliaryBounds ι κ φ s) : coordinateDepth ι κ φ n s l ≤ n := by
-  rcases l with m | c | idx5 | cVar | u <;> simp [coordinateDepth]; omega
+  rcases l with m | c | depthCase2 | liftCase | u <;> simp [coordinateDepth]; omega
 
 theorem plan_slot_mem_stage_slots (i j : Fin s) (f : φ) :
     (.inr (.inr (.inl (j, f))) : AuxiliaryBounds ι κ φ s) ∈ (stageSlots2 κ i : Finset (AuxiliaryBounds ι κ φ s)) := by
@@ -106,12 +106,12 @@ theorem plan_slot_mem_stage_slots (i j : Fin s) (f : φ) :
 
 theorem stage_slots_mono {i j : Fin s} (h : j ≤ i) : (stageSlots2 κ j : Finset (AuxiliaryBounds ι κ φ s)) ⊆ stageSlots2 κ i := by
   intro l hl
-  rcases l with m | c | idx5 | ⟨j', m⟩ | u <;> simp [stageSlots2] at hl ⊢
+  rcases l with m | c | depthCase2 | ⟨j', m⟩ | u <;> simp [stageSlots2] at hl ⊢
   exact hl.trans h
 
 theorem base_constraint_slots_subset_stage_slots (i : Fin s) : (baseConstraintSlots κ : Finset (AuxiliaryBounds ι κ φ s)) ⊆ stageSlots2 κ i := by
   intro l hl
-  rcases l with m | c | idx5 | ⟨j', m⟩ | u <;> simp [stageSlots2, baseConstraintSlots] at hl ⊢
+  rcases l with m | c | depthCase2 | ⟨j', m⟩ | u <;> simp [stageSlots2, baseConstraintSlots] at hl ⊢
 
 end spec
 
@@ -180,7 +180,7 @@ theorem stage_space_comparison_of_le (hloc : TranslatedAboveMono) (z : ι → Re
       expressionSubspace p (coordinateDepth ι κ Unit n s) N (vertexWittFamily (s := s) (k := k) n z ρ pl) (stageConstraint (ι := ι) (φ := Unit) (k := k) κ n i) :=
   atom_space_le_of_subset_of_eq_on hloc (stage_slots_mono h) (fun l hl => vertex_witt_eq_of_coordinate_eq (vertex_coordinate_eq_on_earlier_slots z ρ pl h l hl))
 
-theorem stage_space_bound_of_polynomial_evaluation (hSpan : FiltrationTransfer) (hTopLeftEqOne : ConstantTupleScaleBounds) (hk : 1 ≤ k) (hsk : s ≤ k) (hι : Fintype.card ι ≤ k)
+theorem stage_space_bound_of_polynomial_evaluation (hNull2 : FiltrationTransfer) (hTopLeftEqOne : ConstantTupleScaleBounds) (hk : 1 ≤ k) (hsk : s ≤ k) (hι : Fintype.card ι ≤ k)
     (hn : 0 < n) (hnk : n ≤ k) {z : ι → ResidueClosureWittVectors p} {ρ : κ → MvPolynomial ι (ResidueClosureWittVectors p)} (pl : ℕ → ι)
     (hρ : ∀ c, (ρ c).totalDegree ≤ k ∧ eval z (ρ c) = 0) (hp : importedConstantSizeC k < p) {N : ℝ} (hN : (importedConstantSizeC k : ℝ) ≤ N)
     (i : Fin s) :
@@ -236,7 +236,7 @@ theorem stage_space_bound_of_polynomial_evaluation (hSpan : FiltrationTransfer) 
     change (q : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (coordinateDepth ι κ Unit n s)) ∈ translatedWeightAbove (coordinateDepth ι κ Unit n s) (PrimeCoordinates.PrimeFieldClosure p)
       (vertexWittFamily (s := s) (k := k) n z ρ pl (.inr (.inr (i, g)))) (indicatorWeight2 (stageSlots2 κ i)) (2 * errorThreshold2 k s * N) at hmem
     rwa [show 2 * errorThreshold2 k s * N = errorThreshold2 k s * N + errorThreshold2 k s * N by ring] at hmem
-  have key := hSpan (Fintype.card ι) n (depthScaleCeiling k s) p hThresholdLtP (AuxiliaryBounds ι κ Unit s) (coordinateDepth ι κ Unit n s)
+  have key := hNull2 (Fintype.card ι) n (depthScaleCeiling k s) p hThresholdLtP (AuxiliaryBounds ι κ Unit s) (coordinateDepth ι κ Unit n s)
     (stageCoordinatePolynomial e ρ pl i) k (stageSlots2 κ i) N (errorThreshold2 k s * N) (errorThreshold2 k s * N) q (coordinate_depth_le hn) hStageTotalDegreeLeK
     (mul_pos hθ hNPos) hM hQ hgr (fun a => z (e.symm a))
   have hStageEvalZ : (fun l => eval (fun a => z (e.symm a)) (stageCoordinatePolynomial e ρ pl i l)) =
@@ -287,7 +287,7 @@ end StageNormalizedDimensionGainBound
 
 open StageNormalizedDimensionGainBound in
 theorem stage_normalized_dimension_gain_bound : StageNormalizedDimensionGainBound := by
-  intro h1 hloc hSpan hTopLeftEqOne ι κ _ _ n s k hι hκ hn hnk hsk p _ z ρ pl x N dp dq hρ hp hN hNCubeLe hDeg hGapLe hR
+  intro h1 hloc hNull2 hTopLeftEqOne ι κ _ _ n s k hι hκ hn hnk hsk p _ z ρ pl x N dp dq hρ hp hN hNCubeLe hDeg hGapLe hR
   have hk : 1 ≤ k := by omega
   have he := inverse_twelve_square_pos hk
   have hc1 : 0 < growthScale k s 1 := auxiliary_offset_pos hk one_ne_zero
@@ -314,7 +314,7 @@ theorem stage_normalized_dimension_gain_bound : StageNormalizedDimensionGainBoun
   have hStagePairZero : ∀ i j : Fin s, j ≤ i → normalizedDimensionGain p (coordinateDepth ι κ Unit n s) N Y (stageConstraint κ n i) (stageConstraint κ n j) = 0 :=
     fun i j h => normalized_dimension_gain_eq_zero_of_le h1 (stage_space_comparison_of_le hloc z ρ pl N h)
   have hStageDiagZero : ∀ i : Fin s, normalizedDimensionGain p (coordinateDepth ι κ Unit n s) N Y (stageConstraint κ n i) (product_le_sections κ n i) = 0 :=
-    fun i => normalized_dimension_gain_eq_zero_of_le h1 (stage_space_bound_of_polynomial_evaluation hSpan hTopLeftEqOne hk hsk hι hn hnk pl hρ hp hN i)
+    fun i => normalized_dimension_gain_eq_zero_of_le h1 (stage_space_bound_of_polynomial_evaluation hNull2 hTopLeftEqOne hk hsk hι hn hnk pl hρ hp hN i)
   have hpre : ∀ (i : Fin s) (j : ℕ), j ≤ i →
       normalizedDimensionGain p (coordinateDepth ι κ Unit n s) N Y (stageConstraint κ n i) (stageExpression2 κ n x j) ≤ ∑ j' ∈ Finset.range j, r j' := by
     intro i j
@@ -356,7 +356,7 @@ theorem stage_normalized_dimension_gain_bound : StageNormalizedDimensionGainBoun
         ∑ f ∈ Finset.univ.filter (fun f => x.2.2.2 i f = true), dq i f * nonnegativeOffsetGap k s (i + 1) (x.2.2.1 i f) := by
       simp only [stageRule2, List.map_map, Function.comp_def, hDpEqDq]
       exact sum_univ_to_list_filter_map _ _
-    have hPushforward : ((∑ f ∈ Finset.univ.filter (fun f => x.2.2.2 i f = true),
+    have hFilteredSum : ((∑ f ∈ Finset.univ.filter (fun f => x.2.2.2 i f = true),
           dq i f * nonnegativeOffsetGap k s (i + 1) (x.2.2.1 i f)) - adjustedWeightThreshold k s (i + 1) (roundedThreshold x i)) *
           normalizedDimensionGain p (coordinateDepth ι κ Unit n s) N Y (stageConstraint κ n i) (leftConstraintExpr κ n x i) ≤
         (∑ f ∈ Finset.univ.filter (fun f => x.2.2.2 i f = true), dq i f * nonnegativeOffsetGap k s (i + 1) (x.2.2.1 i f)) *
@@ -377,19 +377,19 @@ theorem stage_normalized_dimension_gain_bound : StageNormalizedDimensionGainBoun
     set S0 := ∑ f ∈ Finset.univ.filter (fun f => x.2.2.2 i f = true), dq i f * nonnegativeOffsetGap k s (i + 1) (x.2.2.1 i f)
     set X := normalizedDimensionGain p (coordinateDepth ι κ Unit n s) N Y (stageConstraint κ n i) (leftConstraintExpr κ n x i)
     set D := normalizedDimensionGain p (coordinateDepth ι κ Unit n s) N Y (stageConstraint κ n i) (stageExpression2 κ n x i ⊓ product_le_sections κ n i ⊓ baseConstraint κ n)
-    set Condition := ∑ j ∈ Finset.range i, r j
+    set prefixSum := ∑ j ∈ Finset.range i, r j
     set c := growthScale k s (i + 1)
-    have h3 : c * hEvalAux7 k * X ≤ c * (k : ℝ) ^ 2 / 3 * Condition + 1 / (importedConstantSizeC k : ℝ) := by
+    have h3 : c * hEvalAux7 k * X ≤ c * (k : ℝ) ^ 2 / 3 * prefixSum + 1 / (importedConstantSizeC k : ℝ) := by
       have h4 : c * hEvalAux7 k * X ≤ (S0 - adjustedWeightThreshold k s (i + 1) (roundedThreshold x i)) * X :=
         mul_le_mul_of_nonneg_right (by linarith [hGapLe.2.1 i]) hStageComparison
-      have h5 : S0 * D ≤ c * (k : ℝ) ^ 2 / 3 * Condition := mul_le_mul hGapAtI hD hD0 (div_nonneg (mul_nonneg hcpos.le (sq_nonneg _)) (by norm_num))
+      have h5 : S0 * D ≤ c * (k : ℝ) ^ 2 / 3 * prefixSum := mul_le_mul hGapAtI hD hD0 (div_nonneg (mul_nonneg hcpos.le (sq_nonneg _)) (by norm_num))
       linarith
     have hce : 0 < c * hEvalAux7 k := mul_pos hcpos he
     apply le_of_mul_le_mul_left ?_ hce
-    have e1 : c * hEvalAux7 k * (stageLengthScale k * Condition + inverseStageScale2 k s) =
-        c * (k : ℝ) ^ 2 / 3 * Condition + c / ((importedConstantSizeC k : ℝ) * growthScale k s 1) := by
-      have heBound2 : hEvalAux7 k ≠ 0 := he.ne'
-      have hCLe2 : growthScale k s 1 ≠ 0 := hc1.ne'
+    have e1 : c * hEvalAux7 k * (stageLengthScale k * prefixSum + inverseStageScale2 k s) =
+        c * (k : ℝ) ^ 2 / 3 * prefixSum + c / ((importedConstantSizeC k : ℝ) * growthScale k s 1) := by
+      have heNeZero : hEvalAux7 k ≠ 0 := he.ne'
+      have hOffsetNeZero : growthScale k s 1 ≠ 0 := hc1.ne'
       have hR' : (importedConstantSizeC k : ℝ) ≠ 0 := hScalePos.ne'
       unfold stageLengthScale inverseStageScale2
       field_simp
@@ -412,9 +412,9 @@ theorem stage_normalized_dimension_gain_bound : StageNormalizedDimensionGainBoun
       nlinarith [mul_nonneg hA hE]
   intro i
   have h5 := hStageRecurrence i
-  have h6 := hPartialSumErrorLe i (le_of_lt i.2)
+  have hPrefixSumAtI := hPartialSumErrorLe i (le_of_lt i.2)
   have hS0 : 0 ≤ ∑ j ∈ Finset.range i, r j := Finset.sum_nonneg fun j _ => hr0 j
-  have h7 := mul_le_mul_of_nonneg_left h6 (by linarith : (0 : ℝ) ≤ stageLengthScale k + 2)
+  have h7 := mul_le_mul_of_nonneg_left hPrefixSumAtI (by linarith : (0 : ℝ) ≤ stageLengthScale k + 2)
   have hFactorEq : baseSet2 k s i / (importedConstantSizeC k : ℝ) = (stageLengthScale k + 2) ^ ((i : ℕ) + 1) * inverseStageScale2 k s := by
     unfold baseSet2 stageLengthScale inverseStageScale2
     rw [mul_one_div, div_div]

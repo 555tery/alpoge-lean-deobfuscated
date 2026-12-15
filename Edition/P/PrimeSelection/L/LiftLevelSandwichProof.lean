@@ -11,7 +11,8 @@ open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.PrimeBounds
 open AuxiliaryTheory
-open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (GeometricPoint2 logT Orthogonal2 ratio_scalar_descends lowerUnit measurable_weightedSum)
+open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (GeometricPoint2 logT Orthogonal2 ratio_scalar_descends
+    lowerUnit measurable_weightedSum)
 open AuxiliaryTheory.CoordinateModels.WittPolynomials (CoordIndex)
 
 section OrthogonalSetup
@@ -62,7 +63,8 @@ private theorem gridCorner_param_bounds [Fact p.Prime] [DecidableEq ι] {n : ℕ
   · rw [hR]
     nlinarith
 
-private theorem exceptional_strip_weight_lower {P : Orthogonal2} {t : CoordIndex dep → ℕ} {ω : logT (CoordIndex dep)} (hO : ω ∈ P.exceptionalRegion)
+private theorem exceptional_strip_weight_lower {P : Orthogonal2} {t : CoordIndex dep →
+    ℕ} {ω : logT (CoordIndex dep)} (hO : ω ∈ P.exceptionalRegion)
     (hg : ω ∈ P.boundedStrip) (hω : ∀ β, |P.y ω β - scaledCoord2 p t β| ≤ 3) :
     P.N - 3 * Fintype.card (CoordIndex dep) ≤ weightedCoordSum p 1 t := by
   obtain ⟨-, hOmegaBound⟩ := hO
@@ -115,7 +117,8 @@ theorem liftWeightBounds : scaleToSandwich := by
       measurableSet_le measurable_const (measurable_weightedSum _ _)
     have hCellEq : initialNodeLabel S.X.toGeometricPoint2 P (.c w γ) =
         S.X.C.cell (P.admissibleRegion ∩ {ω | γ * P.N ≤ ratio_scalar_descends 0 (fun β => w β.1.1) ω} ∪ P.exceptionalRegion) := by
-      rw [initialNodeLabel, S.X.zero_eq_cell, GeometricPoint2.M, GeometricPoint2.CoordPolynomial, ← S.X.C.cellInter _ _ hMeasRegion hMeasRatioSet,
+      rw [initialNodeLabel, S.X.zero_eq_cell, GeometricPoint2.M, GeometricPoint2.CoordPolynomial,
+          ← S.X.C.cellInter _ _ hMeasRegion hMeasRatioSet,
         ← S.X.C.cellUnion _ _ (hMeasRegion.inter hMeasRatioSet) hMeasBoundary]
     rw [hCellEq]
     refine (S.Z.L.lift_le _ ((hMeasRegion.inter hMeasRatioSet).union hMeasBoundary)).trans

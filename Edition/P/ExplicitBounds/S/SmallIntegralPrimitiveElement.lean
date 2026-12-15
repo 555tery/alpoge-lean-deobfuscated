@@ -67,7 +67,8 @@ theorem exists_bounded_monic_annihilator (F : Type) [Field F] [NumberField F] (d
     (hθ : Real.log (max 1 (house (θ : F))) ≤ 2 * (d + 1) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) :
     ∃ f : Polynomial ℤ, f.Monic ∧ f.natDegree = d ∧ Polynomial.aeval θ f = 0 ∧
       LinearIndependent ℤ (fun a : Fin d => θ ^ (a : ℕ)) ∧
-      ∀ i, ArithmeticCore.integerLogHeight (f.coeff i) ≤ coordinateHeightFactor d * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := by
+      ∀ i, ArithmeticCore.integerLogHeight (f.coeff i) ≤ coordinateHeightFactor d *
+          ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := by
   have hint : IsIntegral ℤ (θ : F) := RingOfIntegers.isIntegral_coe θ
   have hMinpolyMap : minpoly ℚ (θ : F) = (minpoly ℤ (θ : F)).map (algebraMap ℤ ℚ) :=
     minpoly.isIntegrallyClosed_eq_field_fractions' ℚ hint

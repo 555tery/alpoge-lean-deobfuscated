@@ -63,13 +63,15 @@ theorem compatible_order_of_eventually_dvd {Q Q' : ℕ → ℕ} {Z Z' : IntegerP
   GrowthScale.IsInverseScaleError.mono' h (Eventually.of_forall fun _ => measureReal_nonneg) (hd.mono fun _ hi =>
     measureReal_mono fun _ hω hc => hω (hc.of_dvd (Int.natCast_dvd_natCast.2 hi)))
 
-theorem exists_congruence_stabilizers (d : HeightEstimateModel.Datum3 R) {m : ℕ} (c : Fin m → d.ι) {u : Fin m → ℕ → ℕ} (h0 : ∀ b i, 0 < u b i)
+theorem exists_congruence_stabilizers (d : HeightEstimateModel.Datum3 R) {m : ℕ} (c : Fin m → d.ι) {u : Fin m →
+    ℕ → ℕ} (h0 : ∀ b i, 0 < u b i)
     {w : ℝ} (hw : 0 < w) (hu : ∀ b, Tendsto (fun i => Real.log (u b i) / R.J i) (R.U : Filter ℕ) (𝓝 w))
     (hcop : ∀ i, Pairwise fun b b' => Nat.Coprime (u b i) (u b' i)) {r : ℕ} (hr : 0 < r)
     (ht : ∀ k, ∑ b with c b = k, r * w < d.t k) :
     ∃ H : Fin m → Set ProjectiveVarieties2, GrowthScale.DisjointCoordinateStabilizers H ∧
       ∀ b, ∀ g ∈ H b, ∀ α, d.matrixBlock α = c b → R.CompatibleOrder (fun i => u b i ^ r) (d.Z α) (g • d.Z α) := by
-  refine GrowthScale.exists_coprime_block_actions (fun α => (d.hCoordFamily (d.matrixBlock α)).1 ⟨α, rfl⟩) d.matrixBlock c (fun b i => u b i ^ r) ?_
+  refine GrowthScale.exists_coprime_block_actions (fun α => (d.hCoordFamily (d.matrixBlock α)).1 ⟨α,
+      rfl⟩) d.matrixBlock c (fun b i => u b i ^ r) ?_
     (d.exists_uniform_multiplier_of_lifts (fun k i => ∏ b with c b = k, u b i ^ r) (fun k i => ?_) fun k => ?_)
   · filter_upwards [eventually_all.2 fun b => eventually_two_le_of_pos_log_limit hw (hu b)] with i hi
     exact ⟨fun b => (hi b).trans (Nat.le_self_pow hr.ne' _), fun b b' h => Nat.Coprime.pow r r (hcop i h)⟩
@@ -77,10 +79,12 @@ theorem exists_congruence_stabilizers (d : HeightEstimateModel.Datum3 R) {m : �
   · have hFiberBound := tendsto_log_prod_pow_div_J (Finset.univ.filter fun b => c b = k) h0 hu r
     exact ⟨batched_rep_of_log_div_J_tendsto hFiberBound, (GrowthScale.ultralimit_eq_of_tendsto hFiberBound).trans_lt (ht k)⟩
 
-theorem exists_fixed_point_approx (W : HeightModel R) {𝔖 : Set (ℕ → ℝ)} {Ps : ℕ → Finset ℕ} (hJoinShiftedUnit : ∀ i, Ps i ⊆ R.joinShiftedUnit i)
+theorem exists_fixed_point_approx (W : HeightModel R) {𝔖 : Set (ℕ → ℝ)} {Ps : ℕ → Finset ℕ} (hJoinShiftedUnit : ∀ i,
+    Ps i ⊆ R.joinShiftedUnit i)
     (hGrowth18 : ∀ P : ℕ → ℕ, (∀ᶠ i in (R.U : Filter ℕ), P i ∈ Ps i) → W.Good 𝔖 P)
     (ok : (Place2.fin fun i => ∏ P ∈ Ps i, P).withinBounds R) {σ : Type} [Fintype σ] (hσ : Fintype.card σ ≤ 2)
-    {z : σ → ℕ → ℝ} (hz : ∀ α, HeightModel.TowerConstants2 R 𝔖 (z α) ∧ 0 < R.budget (z α)) {Z : σ → IntegerProcess} (h : R.JointBoxLaw Z z)
+    {z : σ → ℕ → ℝ} (hz : ∀ α, HeightModel.TowerConstants2 R 𝔖 (z α) ∧ 0 < R.budget (z α)) {Z : σ →
+        IntegerProcess} (h : R.JointBoxLaw Z z)
     {r : ℕ} (hr : 0 < r) (G : Subgroup ProjectiveVarieties2)
     (hG : ∀ g ∈ G, ∀ α, R.CompatibleOrder (fun i => (∏ P ∈ Ps i, P) ^ r) (Z α) (g • Z α)) :
     ∃ p : W.B (.fin fun i => ∏ P ∈ Ps i, P), (∀ g ∈ G, g • p = p) ∧
@@ -91,7 +95,8 @@ theorem exists_fixed_point_approx (W : HeightModel R) {𝔖 : Set (ℕ → ℝ)}
     fun g => by
       rw [Subgroup.smul_def, ← W.actOn _ _ _ ok, W.smul_comm2, W.smul_combination _ _ _ fun α => ⟨_, h.coordinate2 α⟩, dist_comm]
       refine W.dist_prod_place_map_le Ps _ _ _ (fun i P hP => (Finset.mem_filter.1 (hJoinShiftedUnit i hP)).2) ok fun P hP => ?_
-      refine W.scaled_K_dist_le_of_card_le_two (hP.mono fun i hi => hJoinShiftedUnit i hi) (hGrowth18 P hP) hσ hz h (h.smul g) hr fun α => ?_
+      refine W.scaled_K_dist_le_of_card_le_two (hP.mono fun i hi => hJoinShiftedUnit i hi) (hGrowth18 P hP) hσ hz h
+          (h.smul g) hr fun α => ?_
       exact compatible_order_of_eventually_dvd (hG g g.2 α) (hP.mono fun i hi => pow_dvd_pow_of_dvd (Finset.dvd_prod_of_mem _ hi) r)
   exact ⟨p, fun g hg => fix ⟨g, hg⟩, hpBound⟩
 

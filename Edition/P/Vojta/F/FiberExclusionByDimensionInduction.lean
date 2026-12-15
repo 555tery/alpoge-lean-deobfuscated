@@ -108,9 +108,9 @@ private lemma exclusion_of_binary_cover {γ : Type} {I I₁ I₂ : Ideal (MvPoly
   obtain ⟨G₁, hG₁⟩ := e₁
   obtain ⟨G₂, hG₂⟩ := e₂
   refine ⟨G₀ ∪ G₁ ∪ G₂, fun d hd => ?_⟩
-  obtain ⟨ρ₁, hRho6, H₁⟩ := hG₁ d hd
-  obtain ⟨ρ₂, hRhoSecond, H₂⟩ := hG₂ d hd
-  refine ⟨min ρ₁ ρ₂, lt_min hRho6 hRhoSecond, ?_⟩
+  obtain ⟨ρ₁, hRho1Pos, H₁⟩ := hG₁ d hd
+  obtain ⟨ρ₂, hRho2Pos, H₂⟩ := hG₂ d hd
+  refine ⟨min ρ₁ ρ₂, lt_min hRho1Pos hRho2Pos, ?_⟩
   intro F _ _ hF z c hG hc hon hWitness
   have hs := scale_nonneg P z
   have hmono : ∀ ρ', min ρ₁ ρ₂ ≤ ρ' → (∀ j, ht (c j) ≤ ρ' * scale_transfer_props P z) ∧ 𝒰.IsExceptionalPoint ε ρ' z := fun ρ' hle =>
@@ -152,11 +152,11 @@ private lemma fiber_exclusion_bound_succ (hopen : PrimeFiberExclusionStep 𝒟) 
     exact hon.2 (hon.1 h hh)
   by_cases hprime : I.IsPrime
   swap
-  · have hNonzero : I ≠ ⊤ := fun htop => hh (by rw [htop]; exact Submodule.mem_top)
+  · have hINeTop : I ≠ ⊤ := fun htop => hh (by rw [htop]; exact Submodule.mem_top)
     obtain ⟨a, b, hab, ha, hb⟩ : ∃ a b, a * b ∈ I ∧ a ∉ I ∧ b ∉ I := by
       by_contra hcon
       push Not at hcon
-      refine hprime ⟨hNonzero, fun {a b} hab' => ?_⟩
+      refine hprime ⟨hINeTop, fun {a b} hab' => ?_⟩
       by_contra hn
       push Not at hn
       exact hn.2 (hcon a b hab' hn.1)
@@ -171,24 +171,24 @@ private lemma fiber_exclusion_bound_succ (hopen : PrimeFiberExclusionStep 𝒟) 
   swap
   · obtain ⟨f, hf⟩ := not_forall.mp hdom
     by_cases hr : rename Sum.inr f ∈ I
-    · have hfNeZero2 : aeval 𝒰.gen f ≠ 0 := fun h0 => hf (iff_of_true hr h0)
+    · have hEvalNeZero36 : aeval 𝒰.gen f ≠ 0 := fun h0 => hf (iff_of_true hr h0)
       refine exclusion_of_no_open_locus_points 𝒰 (Finset.univ.image 𝒰.gen ∪ {(aeval 𝒰.gen f)⁻¹}) ?_
       intro F _ _ z c hG hon
       have hWitness := aeval_mem_and_val z 𝒰.gen (fun i => hG _ (by simp)) f
-      refine val_ne_zero_of_unit3 z hWitness.1 (hG _ (by simp)) hfNeZero2 ?_
+      refine val_ne_zero_of_unit3 z hWitness.1 (hG _ (by simp)) hEvalNeZero36 ?_
       rw [hWitness.2]
       have h0 := hon.1 _ hr
       rwa [aeval_rename, Sum.elim_comp_inr] at h0
-    · have hfNeZero2 : aeval 𝒰.gen f = 0 := not_not.mp fun h0 => hf (iff_of_false hr h0)
+    · have hEvalNeZero36 : aeval 𝒰.gen f = 0 := not_not.mp fun h0 => hf (iff_of_false hr h0)
       refine exclusion_of_binary_cover 𝒰 (Finset.univ.image 𝒰.gen) ?_ (hSpanStep _ hr) (hSpanStep _ hr)
       intro F _ _ z c hG hon
       refine Or.inl (open_locus_point_sup_span hon ?_)
       have hWitness := (aeval_mem_and_val z 𝒰.gen (fun i => hG _ (by simp)) f).2
-      rw [hfNeZero2, val_zero2] at hWitness
+      rw [hEvalNeZero36, val_zero2] at hWitness
       rw [aeval_rename, Sum.elim_comp_inr]
       exact hWitness.symm
-  obtain ⟨h', hh', hErrorBound3⟩ := hopen P 𝒰 ε hε s ih γ I h hprime hdom hh hdim
-  refine exclusion_of_binary_cover 𝒰 ∅ ?_ hErrorBound3 (hSpanStep h' hh')
+  obtain ⟨h', hh', hOpen⟩ := hopen P 𝒰 ε hε s ih γ I h hprime hdom hh hdim
+  refine exclusion_of_binary_cover 𝒰 ∅ ?_ hOpen (hSpanStep h' hh')
   intro F _ _ z c _ hon
   by_cases h0 : aeval (Sum.elim c fun i => z.val (𝒰.gen i)) h' = 0
   · exact Or.inr (open_locus_point_sup_span hon h0)

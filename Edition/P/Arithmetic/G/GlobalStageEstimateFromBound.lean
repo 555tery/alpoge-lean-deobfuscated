@@ -42,20 +42,20 @@ end GlobalStageEstimate
 open GlobalStageEstimate
 
 theorem stage_estimate_of_global_bound : GlobalStageEstimate := by
-  intro additionLawsExistIff dom G false_of_approximation_and_cells m D
-  obtain ⟨e, he, productConfig⟩ := false_of_approximation_and_cells m (D + 1)
+  intro additionLawsExistIff dom G hWitness m D
+  obtain ⟨e, he, heSpec⟩ := hWitness m (D + 1)
   refine ⟨e, he, ?_⟩
-  intro p _ W T θ B t g k K S η _ _ _ _ _ s r φ P ρ Q z w 𝔅 hc hG hk hLow4
+  intro p _ W T θ B t g k K S η _ _ _ _ _ s r φ P ρ Q z w 𝔅 hc hG hk hzSpec
   have hs := hc.size
-  have hp : G m (D + 1) < p := hG.trans_lt hc.degree_lt2
+  have hp : G m (D + 1) < p := hG.trans_lt hc.hgLtP
   have hgk : ((g + 1) * (g * (g + 1)) : ℕ) ≤ k := by
     refine le_trans ?_ hk
     calc (g + 1) * (g * (g + 1)) ≤ (g + 2) * ((g + 2) * (g + 2)) :=
           Nat.mul_le_mul (by omega) (Nat.mul_le_mul (by omega) (by omega))
       _ ≤ (g + 2) * ((g + 2) * (g + 2)) * (g + 2) := Nat.le_mul_of_pos_right _ (by omega)
       _ = (g + 2) ^ 4 := by ring
-  have key := productConfig p hp K S (Fin s ⊕ Fin r) Q z.x 𝔅 P.l₁ t hc.auxiliary_polynomial_existence.1 hc.auxiliary_polynomial_existence.2.1 fun I hI => by
-    refine hLow4 I ?_
+  have key := heSpec p hp K S (Fin s ⊕ Fin r) Q z.x 𝔅 P.l₁ t hc.modelData4.1 hc.modelData4.2.1 fun I hI => by
+    refine hzSpec I ?_
     rw [dom p m _ I, Fintype.card_sum, Fintype.card_fin, Fintype.card_fin,
       div_le_iff₀ (pow_pos (by exact_mod_cast (Fact.out : p.Prime).pos) m)] at hI
     have hsum : ∑ l, slotDegree p I l ≤ ((s + r - 1) * (D + 1) + 1) * p ^ m := by exact_mod_cast hI
@@ -78,9 +78,9 @@ theorem stage_estimate_of_global_bound : GlobalStageEstimate := by
         have h := (hxs P.l₁).1
         rwa [Int.toNat_eq_zero.2 (by omega), pow_zero, mul_one] at h
       have hW : (((P.shape f).e P.l₁).toNat : ℝ) ≤ W := by
-        have := ((hc.DegreeEstimates3.2.2.2.1 f).1 P.l₁)
+        have := ((hc.shapeSpec.2.2.2.1 f).1 P.l₁)
         exact_mod_cast (by omega : ((P.shape f).e P.l₁).toNat ≤ W)
-      have hWittApprox : WittWeightBound p K (m + 1) (P.int_matrix_ext_of_mod_mul_vec z none f) ((W + 1 : ℕ) : ℝ)
+      have hSpanBound : WittWeightBound p K (m + 1) (P.int_matrix_ext_of_mod_mul_vec z none f) ((W + 1 : ℕ) : ℝ)
           (WittVector.teichmuller p ((z.x P.l₁).coeff 0)) := by
         intro j hj
         rcases Nat.eq_zero_or_pos j with rfl | hj0
@@ -104,7 +104,7 @@ theorem stage_estimate_of_global_bound : GlobalStageEstimate := by
           exact zero_mem _
       have hA : evalSpace p K (m + 1) (fun _ : Unit => WittVector.teichmuller p ((z.x P.l₁).coeff 0))
           ((G m (D + 1) * (t + 1) : ℕ) : ℝ) ≤ evalSpace p K (m + 1) (P.int_matrix_ext_of_mod_mul_vec z none f) (k : ℝ) :=
-        (le.2.2.2.2.2.2.2 Unit _ (W + 1) _ fun _ => hWittApprox).trans (le.1 (by
+        (le.2.2.2.2.2.2.2 Unit _ (W + 1) _ fun _ => hSpanBound).trans (le.1 (by
           exact_mod_cast (Nat.mul_le_mul (by omega : W + 1 ≤ g + 1)
             (Nat.mul_le_mul hG (by omega : t + 1 ≤ g + 1))).trans hgk))
       have hB : evalSpace p K (m + 1) z.x ((G m (D + 1) * (t + 1) : ℕ) : ℝ) ≤ evalSpace p K (m + 1) w (k : ℝ) :=
@@ -119,9 +119,9 @@ theorem stage_estimate_of_global_bound : GlobalStageEstimate := by
         (le.1 (Nat.cast_nonneg k) le.2.1)
       rw [mul_one] at h
       exact Submodule.mem_sup_left h
-  · obtain ⟨a', ha', hBounds2⟩ := (hc.units.1 P.l₁).2
+  · obtain ⟨a', ha', haUnitEq⟩ := (hc.units.1 P.l₁).2
     refine ⟨a'.coeff 0 ^ (e * p ^ m), ?_, ?_⟩
-    · have h0 := pow_mem_scaled_span additionLawsExistIff p K (m + 1) w _ _ (hBounds2 0 (Nat.succ_pos m)) (e * p ^ m)
+    · have h0 := pow_mem_scaled_span additionLawsExistIff p K (m + 1) w _ _ (haUnitEq 0 (Nat.succ_pos m)) (e * p ^ m)
       refine lw.1 ?_ h0
       have hp0 : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
       have : ((e * p ^ m : ℕ) : ℝ) * ((g : ℝ) * (p : ℝ) ^ (0 + 1) / (p : ℝ) ^ (m + 1)) = (e * g : ℕ) := by

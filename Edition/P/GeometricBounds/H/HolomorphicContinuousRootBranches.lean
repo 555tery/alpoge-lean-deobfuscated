@@ -7,7 +7,7 @@ import Mathlib
 
 open Filter Topology
 
-namespace ArithmeticCore.MilnorWood2.VolumeAxioms.ComplexBranchEstimates.ExistsRootCover.ContinuousRootBranches
+namespace ArithmeticCore.MilnorWood2.Normalization2.ComplexBranchEstimates.ExistsRootCover.ContinuousRootBranches
 
 theorem differentiableOn_of_pow_eq {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {m : ℕ} (hm : 0 < m)
     {O : Set E} {h G : E → ℂ} (hO : IsOpen O) (hh : ContinuousOn h O) (hG : DifferentiableOn ℂ G O)
@@ -32,4 +32,4 @@ theorem differentiableOn_of_pow_eq {E : Type*} [NormedAddCommGroup E] [NormedSpa
   have hG2 : DifferentiableAt ℂ G ξ := (hG ξ hξ).differentiableAt (hO.mem_nhds hξ)
   exact ((hgd.comp ξ hG2).congr_of_eventuallyEq hRealization).differentiableWithinAt
 
-end ArithmeticCore.MilnorWood2.VolumeAxioms.ComplexBranchEstimates.ExistsRootCover.ContinuousRootBranches
+end ArithmeticCore.MilnorWood2.Normalization2.ComplexBranchEstimates.ExistsRootCover.ContinuousRootBranches

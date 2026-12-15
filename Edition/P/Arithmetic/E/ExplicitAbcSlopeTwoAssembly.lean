@@ -11,7 +11,8 @@ import P.NumberFields.B.BinaryCubicRadicalComparison
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.Flat.ExplicitAbc
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField HeightElimination ArithmeticCore.NumberFields Module IsDedekindDomain
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField HeightElimination
+    ArithmeticCore.NumberFields Module IsDedekindDomain
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 
 namespace SlopeTwoFromArithmeticInputs
@@ -46,7 +47,8 @@ theorem three_le_representation_size (r : ℕ) (hr : 1 ≤ r) : 3 ≤ representa
   rw [pow_one] at h1
   omega
 
-theorem log_norm_triple_product_le {F : Type} [Field F] [NumberField F] {x : F} {θ : ℝ} {a b : 𝓞 F} (hb : BoundedIntegralRepresentation x θ a b) :
+theorem log_norm_triple_product_le {F : Type} [Field F] [NumberField F] {x : F} {θ : ℝ} {a b : 𝓞 F} (hb :
+    BoundedIntegralRepresentation x θ a b) :
     logNorm2 (a * b * (a + b)) ≤ 3 * θ := by
   have h1 := (CoordDual.log_house_product_and_norm_bounds F (a * b * (a + b)) 1).2
   have h2 := (CoordDual.log_house_product_and_norm_bounds F (a * b) (a + b)).1
@@ -54,7 +56,8 @@ theorem log_norm_triple_product_le {F : Type} [Field F] [NumberField F] {x : F} 
   obtain ⟨ha, hb', hab, -⟩ := hb.le
   linarith
 
-theorem base_height_parameter_nonneg {F : Type} [Field F] [NumberField F] {x : F} {θ : ℝ} {a b : 𝓞 F} (hb : BoundedIntegralRepresentation x θ a b) :
+theorem base_height_parameter_nonneg {F : Type} [Field F] [NumberField F] {x : F} {θ : ℝ} {a b : 𝓞 F} (hb :
+    BoundedIntegralRepresentation x θ a b) :
     0 ≤ θ :=
   le_trans (Real.log_nonneg (le_max_left _ _)) hb.le.1
 
@@ -101,7 +104,8 @@ theorem symbol_first_and_second (p : ℕ) [Fact p.Prime] {r : ℕ} (f : Relation
   generalize f.eventual_base_mem = j
   fin_cases j <;> simp [symbol]
 
-theorem eval_witt_form_of_symbols (hFrob : EvaluationCompatibility) {p : ℕ} [Fact p.Prime] {ι : Type} (B A : MvPolynomial (Fin 2) (PrimeFieldClosure p))
+theorem eval_witt_form_of_symbols (hFrob : EvaluationCompatibility) {p : ℕ} [Fact p.Prime] {ι : Type} (B A :
+    MvPolynomial (Fin 2) (PrimeFieldClosure p))
     (z : ι → ResidueClosureWittVectors p) (i j : ι) :
     ev (PrimeFieldClosure p) (fun _ : ι => 2) z (wittForm B A (symbol p 2 (X i : MvPolynomial ι ℤ)) (symbol p 2 (X j))) =
       wittForm B A (z i) (z j) := by
@@ -141,14 +145,16 @@ theorem slope_two_of_arithmetic_inputs : SlopeTwoFromArithmeticInputs := by
       (C (representationSize (clippedFloor t)) (representationSize (clippedFloor t)) : ℝ) + 40 * ((clippedFloor t : ℕ) : ℝ) ^ 2 := by
     simp [slopeTwoConstant]
   rw [hcast] at hlt
-  obtain ⟨h1, h2, h3, h4⟩ := terminal_bounds_of_height_violation t (StatementData.ht x) (StatementData.logarithmicRadical2 x) (logRootDiscriminant F) _ _ _ hN hL hd hX
+  obtain ⟨h1, h2, h3, h4⟩ := terminal_bounds_of_height_violation t (StatementData.ht x)
+      (StatementData.logarithmicRadical2 x) (logRootDiscriminant F) _ _ _ hN hL hd hX
     (Nat.cast_nonneg _) hlt
   have hFlat3 : taylorJetHeightBound 2 F = 320 * ((1 + Real.log (finrank ℚ F)) ^ 2 + logRootDiscriminant F) := by
     simp only [taylorJetHeightBound]; norm_num
   have hZero15 : 0 ≤ taylorJetHeightBound 2 F := by rw [hFlat3]; positivity
   obtain ⟨c, hNormLtDiv, hcz, hadm⟩ := hcov F x _ a b (clippedFloor t) hr hb (by rw [hFlat3]; linarith) h2 h3
   have hTheta := base_height_parameter_nonneg hb
-  obtain ⟨p, hp, σ, u, hu, hSigmaLeM, hIndexLeZ, hRealization⟩ := hC _ hThree F (Constraint (clippedFloor t)) (RelationIndex3 (clippedFloor t)) (RelationIndex3 (clippedFloor t))
+  obtain ⟨p, hp, σ, u, hu, hSigmaLeM, hIndexLeZ, hRealization⟩ := hC _ hThree F (Constraint (clippedFloor t))
+      (RelationIndex3 (clippedFloor t)) (RelationIndex3 (clippedFloor t))
     (Fin 6 → Fin (power2 (clippedFloor t) * degreeBound14 (clippedFloor t) + 1)) _ c (a * b * (a + b))
     (card_constraint_le _ (by omega)) (le_trans (card_classes_le_card_constraints _) (card_constraint_le _ (by omega)))
     (le_trans (card_classes_le_card_constraints _) (card_constraint_le _ (by omega)))
@@ -171,7 +177,8 @@ theorem slope_two_of_arithmetic_inputs : SlopeTwoFromArithmeticInputs := by
     rw [e]
     exact (hu.pow 3).mul hSigmaLeM
   obtain ⟨i, hi⟩ := hnz _ _ hunit
-  have hP : ∀ f : RelationIndex3 (clippedFloor t), wittForm (B i f.eventual_base_mem) (A i f.eventual_base_mem) (symbol p 2 f.selectedLinearForm) (symbol p 2 f.snd) =
+  have hP : ∀ f : RelationIndex3 (clippedFloor t), wittForm (B i f.eventual_base_mem) (A i f.eventual_base_mem)
+      (symbol p 2 f.selectedLinearForm) (symbol p 2 f.snd) =
       wittForm (B i 0) (A i 0) (symbol p 2 (X (.inl 0) : MvPolynomial (Constraint (clippedFloor t)) ℤ))
         (symbol p 2 (X (.inl 1))) := fun f => by
     obtain ⟨e1, e2⟩ := symbol_first_and_second p f

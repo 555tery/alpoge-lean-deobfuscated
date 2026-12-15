@@ -105,17 +105,17 @@ theorem theta_ideal_homogeneous : thetaIdealHomogeneous := by
     Polynomial.C (eval₂ i x (homogeneousComponent e P)) * Polynomial.X ^ e
   have hQ : ∀ w, Q.eval (E w) = 0 := by
     intro w
-    have hExistsE : E w • x = fun c => thetaSeries M τ (z + τ *ᵥ fun k => (M : ℂ) * w k) c := by
+    have hSmulEq : E w • x = fun c => thetaSeries M τ (z + τ *ᵥ fun k => (M : ℂ) * w k) c := by
       funext c
       rw [theta_add_lattice_shift hM.ne' hτ.1 w z c]
       rfl
     have hsum := congrArg (eval₂ i (E w • x)) (sum_homogeneousComponent P)
-    rw [eval₂_sum, hExistsE, hP] at hsum
+    rw [eval₂_sum, hSmulEq, hP] at hsum
     rw [← hsum]
     simp only [Q, Polynomial.eval_finsetSum, Polynomial.eval_mul, Polynomial.eval_C,
       Polynomial.eval_pow, Polynomial.eval_X]
     refine Finset.sum_congr rfl fun e _ => ?_
-    rw [← hExistsE, eval_homogeneousComponent_smul]
+    rw [← hSmulEq, eval_homogeneousComponent_smul]
     ring
   have hQZero : Q = 0 := by
     let index0 : Fin g := ⟨0, hg⟩

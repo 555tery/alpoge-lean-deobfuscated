@@ -17,14 +17,16 @@ open AuxiliaryTheory.CoordinateModels (LatticeExpression dimensionGain)
 
 namespace WittFiltrationBounds
 open AuxiliaryTheory.CoordinateModels.WittPolynomials.WeightBounds
-  (relax_weight_bound mem_weightAtMost_of_filtration translate_mem_weightAtLeast_of_filtration mem_weightAbove_of_atLeast indicatorWeight_univ indicatorWeight_nonneg)
+  (relax_weight_bound mem_weightAtMost_of_filtration translate_mem_weightAtLeast_of_filtration mem_weightAbove_of_atLeast
+      indicatorWeight_univ indicatorWeight_nonneg)
 
 section gen
 variable {p : ℕ} [Fact p.Prime] {σ : Type} [Fintype σ] [DecidableEq σ] {m : ℕ}
   {ι : Type} [DecidableEq ι] {dep : ι → ℕ} {K : Type} [CommRing K] {γ : ℝ}
 
 theorem witt_degree_bound_sub2 {S : Type} [CommRing S] {Φ : WittAuxiliary.Filtration2 S} {g : ℤ} {a b : WittVector p S}
-    (ha : WittAuxiliary.HasWittDegreeBound Φ g m a) (hb : WittAuxiliary.HasWittDegreeBound Φ g m b) : WittAuxiliary.HasWittDegreeBound Φ g m (a - b) := by
+    (ha : WittAuxiliary.HasWittDegreeBound Φ g m a) (hb : WittAuxiliary.HasWittDegreeBound Φ g m b) :
+        WittAuxiliary.HasWittDegreeBound Φ g m (a - b) := by
   rw [sub_eq_add_neg]; exact ha.add hb.neg2
 
 theorem eval_monomial_mem_filtration2 {S : Type} [CommRing S] [Algebra K S] {Φ : WittAuxiliary.Filtration2 S} (hm : Monotone Φ.F)
@@ -47,11 +49,13 @@ theorem eval_monomial_weight_le (hn : ∀ l, dep l ≤ m + 1) {T : Finset ι} {z
     (c : K) :
     ev K _ z (monomial I c) ∈ weightAtMost p dep K (indicatorWeight2 T) (g * indexWeight p 1 I) := by
   rw [← scaled_slot_degree_eq_index_weight_mul]
-  exact mem_weightAtMost_of_filtration hn (eval_monomial_mem_filtration2 (Φ := weightFiltration p dep K (m + 1) T) (WittAuxiliary.weightFiltration_monotone _)
+  exact mem_weightAtMost_of_filtration hn (eval_monomial_mem_filtration2 (Φ := weightFiltration p dep K (m +
+      1) T) (WittAuxiliary.weightFiltration_monotone _)
     (fun c => WittAuxiliary.C_mem_weightFiltration _ c) hz I c)
 
 theorem eval_weight_le (hn : ∀ l, dep l ≤ m + 1) {T : Finset ι} {z : CoordinateFamily p σ (CoordPolynomial K dep)} {g : ℤ} (hg : 0 ≤ g)
-    (hz : ∀ l, WittAuxiliary.HasWittDegreeBound (weightFiltration p dep K (m + 1) T) g m (z l)) {A : CoordPolynomial K (fun _ : σ => m + 1)}
+    (hz : ∀ l, WittAuxiliary.HasWittDegreeBound (weightFiltration p dep K (m + 1) T) g m (z l)) {A :
+        CoordPolynomial K (fun _ : σ => m + 1)}
     (hA : A ∈ weightAtMost p _ K 1 γ) : ev K _ z A ∈ weightAtMost p dep K (indicatorWeight2 T) (g * γ) := by
   rw [A.as_sum, map_sum]
   refine Submodule.sum_mem _ fun a ha => relax_weight_bound (fun _ => le_rfl) ?_ (eval_monomial_weight_le hn hz a _)
@@ -59,7 +63,8 @@ theorem eval_weight_le (hn : ∀ l, dep l ≤ m + 1) {T : Finset ι} {z : Coordi
 
 theorem eval_monomial_translated_weight_above (hn : ∀ l, dep l ≤ m + 1) {T : Finset ι} {y : CoordinateFamily p ι K}
     {z : CoordinateFamily p σ (CoordPolynomial K dep)}
-    (hz : ∀ l, WittAuxiliary.HasWittDegreeBound (vanishingFiltration dep K (m + 1) T y) (-1) m (z l)) {I : WittMultiIndex (fun _ : σ => m + 1)}
+    (hz : ∀ l, WittAuxiliary.HasWittDegreeBound (vanishingFiltration dep K (m + 1) T y) (-1) m (z l)) {I :
+        WittMultiIndex (fun _ : σ => m + 1)}
     (hI : γ < indexWeight p 1 I) : ev K _ z (monomial I 1) ∈ translatedWeightAbove dep K y (indicatorWeight2 T) γ := by
   have h := eval_monomial_mem_filtration2 (K := K) (Φ := vanishingFiltration dep K (m + 1) T y)
     (fun _ _ hxy _ hP => WittAuxiliary.weightFiltration_monotone _ hxy hP)
@@ -77,14 +82,17 @@ section periodPoints2
 variable {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {m s : ℕ} {p : ℕ} [Fact p.Prime]
 
 variable (p) in
-def indexedWittVariables (i : Fin s) : CoordinateFamily p ι (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (coordinateDepth ι κ φ (m + 1) s)) :=
+def indexedWittVariables (i : Fin s) : CoordinateFamily p ι (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
+    (coordinateDepth ι κ φ (m + 1) s)) :=
   fun l => extendedWittVariables (κ := κ) (φ := φ) (n := m + 1) p (.inr (.inr (.inr (.inl (i, l)))))
 
 variable (p) in
-def originalWittFamily : CoordinateFamily p ι (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (coordinateDepth ι κ φ (m + 1) s)) :=
+def originalWittFamily : CoordinateFamily p ι (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
+    (coordinateDepth ι κ φ (m + 1) s)) :=
   fun l => extendedWittVariables (κ := κ) (φ := φ) (n := m + 1) p (.inl l)
 
-theorem copy_add_difference_eq_original (i : Fin s) : indexedWittVariables (ι := ι) (κ := κ) (φ := φ) (m := m) p i + coordDifferenceWitt (κ := κ) (φ := φ)
+theorem copy_add_difference_eq_original (i : Fin s) : indexedWittVariables (ι := ι) (κ := κ) (φ := φ) (m :=
+    m) p i + coordDifferenceWitt (κ := κ) (φ := φ)
     (n := m + 1) p i =
     originalWittFamily (ι := ι) (κ := κ) (φ := φ) (m := m) (s := s) p := by
   funext l
@@ -119,29 +127,35 @@ theorem eval_copy_witt_family (i : Fin s) (C : CoordPolynomial (PrimeCoordinates
     rfl
   rw [this]
 
-theorem witt_variable_degree_bound (T : Finset (AuxiliaryBounds ι κ φ s)) (t : AuxiliaryBounds ι κ φ s) (ht : coordinateDepth ι κ φ (m + 1) s t = m + 1) :
-    WittAuxiliary.HasWittDegreeBound (weightFiltration p (coordinateDepth ι κ φ (m + 1) s) (PrimeCoordinates.PrimeFieldClosure p) (m + 1) T) (if t ∈ T then 1 else 0) m
+theorem witt_variable_degree_bound (T : Finset (AuxiliaryBounds ι κ φ s)) (t : AuxiliaryBounds ι κ φ s) (ht :
+    coordinateDepth ι κ φ (m + 1) s t = m + 1) :
+    WittAuxiliary.HasWittDegreeBound (weightFiltration p (coordinateDepth ι κ φ (m + 1) s)
+        (PrimeCoordinates.PrimeFieldClosure p) (m + 1) T) (if t ∈ T then 1 else 0) m
       (extendedWittVariables (κ := κ) (φ := φ) (n := m + 1) p t) :=
   (genericWitt_degreeBound T t m).of_eq2 (by rw [ht, Nat.sub_self, pow_zero])
 
 theorem witt_variable_degree_bound_one (T : Finset (AuxiliaryBounds ι κ φ s)) (t : AuxiliaryBounds ι κ φ s)
     (ht : coordinateDepth ι κ φ (m + 1) s t = m + 1) :
-    WittAuxiliary.HasWittDegreeBound (weightFiltration p (coordinateDepth ι κ φ (m + 1) s) (PrimeCoordinates.PrimeFieldClosure p) (m + 1) T) 1 m
+    WittAuxiliary.HasWittDegreeBound (weightFiltration p (coordinateDepth ι κ φ (m + 1) s)
+        (PrimeCoordinates.PrimeFieldClosure p) (m + 1) T) 1 m
       (extendedWittVariables (κ := κ) (φ := φ) (n := m + 1) p t) :=
   (witt_variable_degree_bound T t ht).mono (WittAuxiliary.weightFiltration_monotone _) (by split_ifs <;> norm_num)
 
 theorem difference_degree_bound_one (T : Finset (AuxiliaryBounds ι κ φ s)) (i : Fin s) (l : ι) :
-    WittAuxiliary.HasWittDegreeBound (weightFiltration p (coordinateDepth ι κ φ (m + 1) s) (PrimeCoordinates.PrimeFieldClosure p) (m + 1) T) 1 m
+    WittAuxiliary.HasWittDegreeBound (weightFiltration p (coordinateDepth ι κ φ (m + 1) s)
+        (PrimeCoordinates.PrimeFieldClosure p) (m + 1) T) 1 m
       (coordDifferenceWitt (κ := κ) (φ := φ) (n := m + 1) p i l) :=
   witt_degree_bound_sub2 (witt_variable_degree_bound_one T _ rfl) (witt_variable_degree_bound_one T _ rfl)
 
 theorem copy_degree_bound_univ (i : Fin s) (l : ι) :
-    WittAuxiliary.HasWittDegreeBound (weightFiltration p (coordinateDepth ι κ φ (m + 1) s) (PrimeCoordinates.PrimeFieldClosure p) (m + 1) Finset.univ) 1 m
+    WittAuxiliary.HasWittDegreeBound (weightFiltration p (coordinateDepth ι κ φ (m + 1) s)
+        (PrimeCoordinates.PrimeFieldClosure p) (m + 1) Finset.univ) 1 m
       (indexedWittVariables (ι := ι) (κ := κ) (φ := φ) (m := m) p i l) :=
   (witt_variable_degree_bound Finset.univ _ rfl).of_eq2 (by simp)
 
 theorem copy_degree_bound_zero_of_lt {i i' : Fin s} (hi : i' < i) (l : ι) :
-    WittAuxiliary.HasWittDegreeBound (weightFiltration p (coordinateDepth ι κ φ (m + 1) s) (PrimeCoordinates.PrimeFieldClosure p) (m + 1) (stageSlots2 κ i')) 0 m
+    WittAuxiliary.HasWittDegreeBound (weightFiltration p (coordinateDepth ι κ φ (m + 1) s)
+        (PrimeCoordinates.PrimeFieldClosure p) (m + 1) (stageSlots2 κ i')) 0 m
       (indexedWittVariables (ι := ι) (κ := κ) (φ := φ) (m := m) p i l) := by
   have h : (.inr (.inr (.inr (.inl (i, l)))) : AuxiliaryBounds ι κ φ s) ∉ stageSlots2 κ i' := by
     simp [stageSlots2, not_le.2 hi]

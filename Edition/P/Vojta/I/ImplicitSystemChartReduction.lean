@@ -12,7 +12,7 @@ public import P.Vojta.T.TangentFrameRelationTransferStatements
 noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly
 open MvPolynomial Matrix Height
-open ArithmeticCore.UniformSelection.HeightDescent (Small2 coeffNatAbsSum5)
+open ArithmeticCore.UniformSelection.PolyNorms (Small2 coeffNatAbsSum5)
 open Fintype (card)
 
 namespace ImplicitSystemReduction
@@ -113,11 +113,11 @@ lemma aeval_dependent_jacobian_det_ne_zero2 [Fintype ι] [DecidableEq ι] (x : �
   simpa using Finset.prod_ne_zero_iff.mpr fun l _ => h l
 
 lemma solve_dep_by_submatrix_inv [Fintype β] [DecidableEq β] (U : Matrix β ι ℚ) (I : β → ι)
-    (hDetAux4 : (of fun b c => U b (I c)).det ≠ 0) (l : ι) (D_one_pos : ℚ) (D : β → ℚ)
-    (h : ∀ b, D_one_pos * U b l + ∑ c, D c * U b (I c) = 0) (a : β) :
-    D_one_pos * ((of fun b c => U b (I c))⁻¹ * U) a l + D a = 0 := by
+    (hDetNe40 : (of fun b c => U b (I c)).det ≠ 0) (l : ι) (scalar6 : ℚ) (D : β → ℚ)
+    (h : ∀ b, scalar6 * U b l + ∑ c, D c * U b (I c) = 0) (a : β) :
+    scalar6 * ((of fun b c => U b (I c))⁻¹ * U) a l + D a = 0 := by
   set M := (of fun b c => U b (I c))⁻¹
-  have hAddBound2 : M * of (fun b c => U b (I c)) = 1 := nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr hDetAux4)
+  have hAddBound2 : M * of (fun b c => U b (I c)) = 1 := nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr hDetNe40)
   have key : ∀ c, ∑ b, M a b * U b (I c) = if a = c then 1 else 0 := fun c => by
     simpa [Matrix.mul_apply, Matrix.one_apply] using congrFun (congrFun hAddBound2 a) c
   have e2 : ∑ b, ∑ c, M a b * (D c * U b (I c)) = D a := by
@@ -125,7 +125,7 @@ lemma solve_dep_by_submatrix_inv [Fintype β] [DecidableEq β] (U : Matrix β ι
     simp_rw [show ∀ b c, M a b * (D c * U b (I c)) = D c * (M a b * U b (I c)) from
       fun _ _ => by ring, ← Finset.mul_sum, key]
     simp
-  calc D_one_pos * (M * U) a l + D a = ∑ b, M a b * (D_one_pos * U b l + ∑ c, D c * U b (I c)) := by
+  calc scalar6 * (M * U) a l + D a = ∑ b, M a b * (scalar6 * U b l + ∑ c, D c * U b (I c)) := by
         rw [Matrix.mul_apply, Finset.mul_sum, ← e2]
         simp only [mul_add, Finset.mul_sum, Finset.sum_add_distrib]
         congr 1
@@ -139,7 +139,7 @@ end ImplicitSystemReduction
 open ImplicitSystemReduction in
 theorem implicit_system_reduction : ImplicitSystemReduction := by
   classical
-  intro hReductionInput2 hAnalytic4 hTypes a X L m J ι β _ _ _ x U I P ha hLimitEq hι hX hIndexJ hx hhx hI hDetAux4 hP hT hG
+  intro hReductionInput2 hAnalytic4 hTypes a X L m J ι β _ _ _ x U I P ha hLimitEq hι hX hIndexJ hx hhx hI hDetNe40 hP hT hG
   obtain ⟨hGOne, hGSq⟩ := hAnalytic4
   have hlog : 0 < Real.log X := Real.log_pos (by exact_mod_cast (by omega : 1 < X))
   have hJPos : 0 < J := lt_of_lt_of_le (mul_pos (by positivity) hlog) hT
@@ -155,7 +155,7 @@ theorem implicit_system_reduction : ImplicitSystemReduction := by
   set M := (of fun b c => U b (I c))⁻¹ with hMDef
   have hM : M.det ≠ 0 := by
     rw [hMDef, det_nonsing_inv, Ring.inverse_eq_inv']
-    exact inv_ne_zero hDetAux4
+    exact inv_ne_zero hDetNe40
   have hSubobject : One.HasHeightGap (trivialAbelianVariety x I) (identityMatrixWithZeroAugmentation (M * U)) (J / a) := by
     refine (hGSq (β ⊕ (ι ⊕ Unit)) β (trivialAbelianVariety x I) (identityMatrixWithZeroAugmentation (M * U)) (J / a)).2 ?_
     exact hGOne ι (β ⊕ (ι ⊕ Unit)) Empty Empty β β (trivialAbelianVariety x I) (Sum.inr ∘ Sum.inl) (emptyRowMatrix ι) U
@@ -181,7 +181,7 @@ theorem implicit_system_reduction : ImplicitSystemReduction := by
       rw [sum_aeval_pderiv_rename_mul (implicit_variable_embedding_injective l), ext_point_comp_embed_eq, Fintype.sum_option]
       simp only [implicitVariableEmbedding, Option.elim_none, Option.elim_some, identityMatrixWithZeroAugmentation, of_apply, Sum.elim_inr,
         Sum.elim_inl, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
-      exact solve_dep_by_submatrix_inv U I hDetAux4 l _ _ (hP l).2.2.2 b
+      exact solve_dep_by_submatrix_inv U I hDetNe40 l _ _ (hP l).2.2.2 b
     · simp [jacobianMatrix, pderiv_X, identityMatrixWithZeroAugmentation, Pi.single_apply]
   · have hsub : ∑ b, logHeight₁ (x (I b)) ≤ ∑ l, logHeight₁ (x l) := by
       rw [← Finset.sum_image (f := fun l => logHeight₁ (x l)) fun b _ c _ h => hI h]

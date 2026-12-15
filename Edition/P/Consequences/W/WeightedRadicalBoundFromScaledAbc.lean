@@ -67,7 +67,7 @@ private theorem int_prime_dvd_iff_factorization_pos {x : ℤ} (hx : x ≠ 0) {p 
   simpa using int_pow_dvd_iff_le_factorization hx hp 1
 
 private theorem gcd_mul_radical_dvd_weighted_product {x y : ℤ} (hx : x ≠ 0) (hy : y ≠ 0) (hk : x ^ 3 - y ^ 2 ≠ 0)
-    (hReductionBound : IsFourthSixthPrimitive x y) {Q : ℤ} (hQ : Q ∣ x ^ 3 * y ^ 2 * (x ^ 3 - y ^ 2)) :
+    (hPrimitive9 : IsFourthSixthPrimitive x y) {Q : ℤ} (hQ : Q ∣ x ^ 3 * y ^ 2 * (x ^ 3 - y ^ 2)) :
     Int.gcd (x ^ 3) (-y ^ 2) * abcRadical Q.natAbs ∣ x.natAbs * y.natAbs * weightedRadical x (x ^ 3 - y ^ 2) := by
   have hX : x.natAbs ≠ 0 := Int.natAbs_ne_zero.mpr hx
   have hY : y.natAbs ≠ 0 := Int.natAbs_ne_zero.mpr hy
@@ -87,7 +87,7 @@ private theorem gcd_mul_radical_dvd_weighted_product {x y : ℤ} (hx : x ≠ 0) 
   have hxa := int_prime_dvd_iff_factorization_pos hx hp
   have hyb := int_prime_dvd_iff_factorization_pos hy hp
   have hab : ¬ (4 ≤ x.natAbs.factorization p ∧ 6 ≤ y.natAbs.factorization p) := fun h =>
-    hReductionBound p hp ⟨(int_pow_dvd_iff_le_factorization hx hp 4).2 h.1,
+    hPrimitive9 p hp ⟨(int_pow_dvd_iff_le_factorization hx hp 4).2 h.1,
       (int_pow_dvd_iff_le_factorization hy hp 6).2 h.2⟩
   have hpr := Nat.prime_iff_prime_int.mp hp
   by_cases hpk : (p : ℤ) ∣ x ^ 3 - y ^ 2
@@ -113,7 +113,7 @@ private theorem gcd_mul_radical_dvd_weighted_product {x y : ℤ} (hx : x ≠ 0) 
     · simp only [hm, ite_false]
       omega
 
-private theorem sq_dvd_weighted_pow_of_x_zero {y : ℤ} (hy : y ≠ 0) (hReductionBound : IsFourthSixthPrimitive 0 y) :
+private theorem sq_dvd_weighted_pow_of_x_zero {y : ℤ} (hy : y ≠ 0) (hPrimitive9 : IsFourthSixthPrimitive 0 y) :
     y.natAbs ^ 2 ∣ weightedRadical 0 (0 ^ 3 - y ^ 2) ^ 5 := by
   have hY : y.natAbs ≠ 0 := Int.natAbs_ne_zero.mpr hy
   have hk : (0 : ℤ) ^ 3 - y ^ 2 ≠ 0 := by simpa using hy
@@ -123,7 +123,7 @@ private theorem sq_dvd_weighted_pow_of_x_zero {y : ℤ} (hy : y ≠ 0) (hReducti
   simp only [Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul]
   have hb : y.natAbs.factorization p ≤ 5 := by
     by_contra h
-    exact hReductionBound p hp ⟨dvd_zero _, (int_pow_dvd_iff_le_factorization hy hp 6).2 (by omega)⟩
+    exact hPrimitive9 p hp ⟨dvd_zero _, (int_pow_dvd_iff_le_factorization hy hp 6).2 (by omega)⟩
   by_cases hpy : (p : ℤ) ∣ y
   · have hpk : (p : ℤ) ∣ (0 : ℤ) ^ 3 - y ^ 2 := dvd_sub (dvd_zero _) (dvd_pow hpy (by norm_num))
     rw [weighted_radical_factor_of_dvd 0 hk hp hpk]
@@ -132,7 +132,7 @@ private theorem sq_dvd_weighted_pow_of_x_zero {y : ℤ} (hy : y ≠ 0) (hReducti
   · have := (int_prime_dvd_iff_factorization_pos hy hp).not.mp hpy
     omega
 
-private theorem cube_dvd_weighted_pow_of_y_zero {x : ℤ} (hx : x ≠ 0) (hReductionBound : IsFourthSixthPrimitive x 0) :
+private theorem cube_dvd_weighted_pow_of_y_zero {x : ℤ} (hx : x ≠ 0) (hPrimitive9 : IsFourthSixthPrimitive x 0) :
     x.natAbs ^ 3 ∣ weightedRadical x (x ^ 3 - 0 ^ 2) ^ 5 := by
   have hX : x.natAbs ≠ 0 := Int.natAbs_ne_zero.mpr hx
   have hk : x ^ 3 - (0 : ℤ) ^ 2 ≠ 0 := by simpa using hx
@@ -142,7 +142,7 @@ private theorem cube_dvd_weighted_pow_of_y_zero {x : ℤ} (hx : x ≠ 0) (hReduc
   simp only [Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul]
   have ha : x.natAbs.factorization p ≤ 3 := by
     by_contra h
-    exact hReductionBound p hp ⟨(int_pow_dvd_iff_le_factorization hx hp 4).2 (by omega), dvd_zero _⟩
+    exact hPrimitive9 p hp ⟨(int_pow_dvd_iff_le_factorization hx hp 4).2 (by omega), dvd_zero _⟩
   by_cases hpx : (p : ℤ) ∣ x
   · have hpk : (p : ℤ) ∣ x ^ 3 - (0 : ℤ) ^ 2 := dvd_sub (dvd_pow hpx (by norm_num)) (dvd_zero _)
     rw [weighted_radical_factor_of_dvd x hk hp hpk]
@@ -152,7 +152,7 @@ private theorem cube_dvd_weighted_pow_of_y_zero {x : ℤ} (hx : x ≠ 0) (hReduc
     omega
 
 private theorem radical_bound_of_le_fifth_pow {M Q K ε : ℝ} (hM : 0 ≤ M) (hQ : 1 ≤ Q) (hK : 1 ≤ K)
-    (hε : 0 < ε) (hEpsSmall : ε < 1 / 5) (h : M ≤ Q ^ 5) :
+    (hε : 0 < ε) (hEpsLt2 : ε < 1 / 5) (h : M ≤ Q ^ 5) :
     M ^ ((1 - 5 * ε) / 6) ≤ K * Q ^ (1 + ε) := by
   have he : 0 ≤ (1 - 5 * ε) / 6 := by linarith
   calc M ^ ((1 - 5 * ε) / 6) ≤ (Q ^ (5 : ℝ)) ^ ((1 - 5 * ε) / 6) := by
@@ -164,7 +164,7 @@ private theorem radical_bound_of_le_fifth_pow {M Q K ε : ℝ} (hM : 0 ≤ M) (h
     _ ≤ K * Q ^ (1 + ε) := le_mul_of_one_le_left (by positivity) hK
 
 private theorem radical_bound_of_sixth_pow_le {M P Q K ε : ℝ} (hM : 0 < M) (hP : 0 ≤ P) (hQ : 0 ≤ Q)
-    (hK : 0 ≤ K) (hε : 0 < ε) (hTwoPLe : P ^ 6 ≤ M ^ 5) (h : M ≤ K * (P * Q) ^ (1 + ε)) :
+    (hK : 0 ≤ K) (hε : 0 < ε) (hPSixLe : P ^ 6 ≤ M ^ 5) (h : M ≤ K * (P * Q) ^ (1 + ε)) :
     M ^ ((1 - 5 * ε) / 6) ≤ K * Q ^ (1 + ε) := by
   have hP' : P ≤ M ^ ((5 : ℝ) / 6) := by
     have h1 : P = (P ^ 6) ^ ((1 : ℝ) / 6) := by
@@ -172,7 +172,7 @@ private theorem radical_bound_of_sixth_pow_le {M P Q K ε : ℝ} (hM : 0 < M) (h
     have h2 : M ^ ((5 : ℝ) / 6) = (M ^ 5) ^ ((1 : ℝ) / 6) := by
       rw [← Real.rpow_natCast, ← Real.rpow_mul hM.le]; norm_num
     rw [h1, h2]
-    exact Real.rpow_le_rpow (by positivity) hTwoPLe (by norm_num)
+    exact Real.rpow_le_rpow (by positivity) hPSixLe (by norm_num)
   have hsplit : M = M ^ ((1 - 5 * ε) / 6) * M ^ (5 * (1 + ε) / 6) := by
     rw [← Real.rpow_add hM, show (1 - 5 * ε) / 6 + 5 * (1 + ε) / 6 = 1 by ring, Real.rpow_one]
   have hPowBound8 : P ^ (1 + ε) ≤ M ^ (5 * (1 + ε) / 6) :=
@@ -187,7 +187,7 @@ private theorem radical_bound_of_sixth_pow_le {M P Q K ε : ℝ} (hM : 0 < M) (h
     _ = K * Q ^ (1 + ε) * M ^ (5 * (1 + ε) / 6) := by ring
 
 theorem gcd_scaled_abc_implies_radical_bound : GcdScaledAbcImpliesRadicalPowerBound := by
-  intro ε K hε hEpsSmall hK habc x y hNonzero hReductionBound
+  intro ε K hε hEpsLt2 hK habc x y hNonzero hPrimitive9
   have hk : x ^ 3 - y ^ 2 ≠ 0 := sub_ne_zero.mpr hNonzero
   have hCNonneg := weighted_radical_ne_zero x (x ^ 3 - y ^ 2)
   have hQLower : (1 : ℝ) ≤ weightedRadical x (x ^ 3 - y ^ 2) := by
@@ -197,23 +197,23 @@ theorem gcd_scaled_abc_implies_radical_bound : GcdScaledAbcImpliesRadicalPowerBo
   by_cases hx : x = 0
   · subst hx
     have hy : y ≠ 0 := by rintro rfl; exact hNonzero rfl
-    refine radical_bound_of_le_fifth_pow (by exact_mod_cast hMBound.le) hQLower hK hε hEpsSmall ?_
-    have hd := Nat.le_of_dvd (pow_pos (Nat.pos_of_ne_zero hCNonneg) 5) (sq_dvd_weighted_pow_of_x_zero hy hReductionBound)
-    have hScaleEq11 : max (max (|(0 : ℤ)| ^ 3) (y ^ 2)) |(0 : ℤ) ^ 3 - y ^ 2| =
+    refine radical_bound_of_le_fifth_pow (by exact_mod_cast hMBound.le) hQLower hK hε hEpsLt2 ?_
+    have hd := Nat.le_of_dvd (pow_pos (Nat.pos_of_ne_zero hCNonneg) 5) (sq_dvd_weighted_pow_of_x_zero hy hPrimitive9)
+    have hMaxEq7 : max (max (|(0 : ℤ)| ^ 3) (y ^ 2)) |(0 : ℤ) ^ 3 - y ^ 2| =
         ((y.natAbs ^ 2 : ℕ) : ℤ) := by
       push_cast
       simp [abs_pow, sq_abs, sq_nonneg]
-    rw [hScaleEq11]
+    rw [hMaxEq7]
     exact_mod_cast hd
   by_cases hy : y = 0
   · subst hy
-    refine radical_bound_of_le_fifth_pow (by exact_mod_cast hMBound.le) hQLower hK hε hEpsSmall ?_
-    have hd := Nat.le_of_dvd (pow_pos (Nat.pos_of_ne_zero hCNonneg) 5) (cube_dvd_weighted_pow_of_y_zero hx hReductionBound)
-    have hScaleEq11 : max (max (|x| ^ 3) ((0 : ℤ) ^ 2)) |x ^ 3 - (0 : ℤ) ^ 2| =
+    refine radical_bound_of_le_fifth_pow (by exact_mod_cast hMBound.le) hQLower hK hε hEpsLt2 ?_
+    have hd := Nat.le_of_dvd (pow_pos (Nat.pos_of_ne_zero hCNonneg) 5) (cube_dvd_weighted_pow_of_y_zero hx hPrimitive9)
+    have hMaxEq7 : max (max (|x| ^ 3) ((0 : ℤ) ^ 2)) |x ^ 3 - (0 : ℤ) ^ 2| =
         ((x.natAbs ^ 3 : ℕ) : ℤ) := by
       push_cast
       simp [abs_pow]
-    rw [hScaleEq11]
+    rw [hMaxEq7]
     exact_mod_cast hd
   have hEstimate46 := habc (x ^ 3) (-y ^ 2) (x ^ 3 - y ^ 2) (pow_ne_zero 3 hx)
     (neg_ne_zero.mpr (pow_ne_zero 2 hy)) hk (by ring)
@@ -223,7 +223,7 @@ theorem gcd_scaled_abc_implies_radical_bound : GcdScaledAbcImpliesRadicalPowerBo
   have hAux : ∀ Q : ℤ, Q ∣ x ^ 3 * y ^ 2 * (x ^ 3 - y ^ 2) →
       Int.gcd (x ^ 3) (-y ^ 2) * abcRadical Q.natAbs ∣
         x.natAbs * y.natAbs * weightedRadical x (x ^ 3 - y ^ 2) :=
-    fun Q hQ => gcd_mul_radical_dvd_weighted_product hx hy hk hReductionBound hQ
+    fun Q hQ => gcd_mul_radical_dvd_weighted_product hx hy hk hPrimitive9 hQ
   generalize Int.gcd (x ^ 3) (-y ^ 2) = g at hEstimate46 hgx hgy hg1 hAux
   have hgk : (g : ℤ) ∣ x ^ 3 - y ^ 2 := by
     have := dvd_add hgx hgy

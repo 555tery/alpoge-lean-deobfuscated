@@ -29,9 +29,9 @@ theorem one_le_scaled_shear_norm {x : mixedSpace F} {ε : ℝ} {I : FractionalId
   obtain ⟨w, hw⟩ := h a ha b hb hab
   set M := max (ε * w a) (mixedEmbedding.normAtPlace w (mixedEmbedding F b + x * mixedEmbedding F a) / ε)
   have hM : M ≤ ‖shearMatrix F x ε (a, b)‖ := scaled_place_max_le_shear_norm x hε a b w
-  have hMBound : 0 ≤ M := le_max_of_le_left (mul_nonneg hε.le (apply_nonneg _ _))
+  have hMNonneg : 0 ≤ M := le_max_of_le_left (mul_nonneg hε.le (apply_nonneg _ _))
   have hd : finrank ℚ F ≠ 0 := Module.finrank_pos.ne'
-  have hRoot5 : s ^ (finrank ℚ F : ℝ)⁻¹ ≤ 6 * M := by
+  have hRootLeSixMulM : s ^ (finrank ℚ F : ℝ)⁻¹ ≤ 6 * M := by
     calc s ^ (finrank ℚ F : ℝ)⁻¹ ≤ ((6 * M) ^ finrank ℚ F) ^ (finrank ℚ F : ℝ)⁻¹ :=
           Real.rpow_le_rpow hs.le hw (inv_nonneg.2 (Nat.cast_nonneg _))
       _ = 6 * M := Real.pow_rpow_inv_natCast (by positivity) hd

@@ -119,7 +119,8 @@ private lemma exists_coprime_sum_of_int_pair {a b : ℤ} (hb : 0 < b) (hab : IsC
       rw [show ((x : ℤ) + z) * x * (x + z - x) = ((x * z * (x + z) : ℕ) : ℤ) by push_cast; ring,
         Int.natAbs_natCast]
 
-theorem abc_height_rat_of_natural_inequality {δ : ℝ} {K : ℕ} (hδ : 0 ≤ δ) (hK : AbcInequalityAt δ K) : AbcHeightAt ℚ δ (log ((K : ℝ) + 1)) := by
+theorem abc_height_rat_of_natural_inequality {δ : ℝ} {K : ℕ} (hδ : 0 ≤ δ) (hK : AbcInequalityAt δ K) :
+    AbcHeightAt ℚ δ (log ((K : ℝ) + 1)) := by
   intro y hy0 hy1
   have hcop : IsCoprime y.num (y.den : ℤ) := Int.isCoprime_iff_gcd_eq_one.2 y.reduced
   have hNonzero : y.num ≠ y.den := fun h => hy1 (by

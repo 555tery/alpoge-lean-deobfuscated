@@ -25,7 +25,8 @@ private lemma diag_t_one_ne_zero (t : ZMod p) : diagonalWithDet t ≠ 0 := by
 private lemma det_diag_t_one (t : ZMod p) : (diagonalWithDet t).det = t := by
   simp [diagonalWithDet, Matrix.det_fin_two]
 
-private lemma trace_pairing_smul_diag_t_one (k t : ZMod p) : traceAdjugatePairing (k • diagonalWithDet t) (diagonalWithDet t) = 2 * k * t := by
+private lemma trace_pairing_smul_diag_t_one (k t : ZMod p) : traceAdjugatePairing (k • diagonalWithDet t)
+    (diagonalWithDet t) = 2 * k * t := by
   rw [traceAdjugatePairing, Matrix.trace_fin_two]
   simp [diagonalWithDet, Matrix.adjugate_fin_two, Matrix.mul_apply, Fin.sum_univ_two]
   ring
@@ -89,7 +90,8 @@ private lemma dual_single_eq_zero_of_det_ne {lam : (ℕ × Matrix (Fin 2) (Fin 2
   hLamBound _ (Submodule.mem_sup_right (Submodule.subset_span (Or.inl ⟨m, X, h, rfl⟩)))
 
 theorem dual_aux_coeff_has_sum_neg_base (hL : MatrixFourierIdentities) (hp : p ≠ 2)
-    (hDual : ∀ lam : (ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) →₀ ℚ) →ₗ[ℚ] ℚ, (∀ P ∈ matrixPrincipalPartSpan p ⊔ matrixIndexRelationSpan p, lam P = 0) →
+    (hDual : ∀ lam : (ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) →₀ ℚ) →ₗ[ℚ] ℚ, (∀ P ∈ matrixPrincipalPartSpan p ⊔
+        matrixIndexRelationSpan p, lam P = 0) →
       ∃ G, IsDualWeightTwoMatrixForm G (functionalBasisCoefficient lam))
     {t : ZMod p} (ht : t ≠ 0) (f : Module.Dual ℚ (MatrixPrincipalPartQuotient p)) :
     HasSum (fun i => optExponentialWeight p i *
@@ -110,9 +112,11 @@ theorem dual_aux_coeff_has_sum_neg_base (hL : MatrixFourierIdentities) (hp : p �
     convert hrel using 1
     · funext measurableSpace2
       simp [a, functionalBasisCoefficient]
-  have hb : HasSum (fun measurableSpace2 : ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) => if measurableSpace2.1 = 0 then a measurableSpace2 else 0)
+  have hb : HasSum (fun measurableSpace2 : ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) => if measurableSpace2.1 =
+      0 then a measurableSpace2 else 0)
       (∑ X, a (0, X)) := by
-    have hfin : HasSum (fun measurableSpace2 : ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) => if measurableSpace2.1 = 0 then a measurableSpace2 else 0)
+    have hfin : HasSum (fun measurableSpace2 : ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) => if measurableSpace2.1 =
+        0 then a measurableSpace2 else 0)
         (∑ measurableSpace2 ∈ {0} ×ˢ (Finset.univ : Finset (Matrix (Fin 2) (Fin 2) (ZMod p))),
           if measurableSpace2.1 = 0 then a measurableSpace2 else 0) := by
       refine hasSum_sum_of_ne_finset_zero fun measurableSpace2 hIff => ?_
@@ -124,7 +128,8 @@ theorem dual_aux_coeff_has_sum_neg_base (hL : MatrixFourierIdentities) (hp : p �
     convert hfin using 1
     rw [Finset.sum_product, Finset.sum_singleton]
     simp
-  have ha' : HasSum (fun measurableSpace2 : ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) => if measurableSpace2.1 = 0 then 0 else a measurableSpace2)
+  have ha' : HasSum (fun measurableSpace2 : ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) => if measurableSpace2.1 =
+      0 then 0 else a measurableSpace2)
       (0 - ∑ X, a (0, X)) := by
     convert ha.sub hb using 1
     funext measurableSpace2

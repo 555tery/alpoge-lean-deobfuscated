@@ -13,7 +13,7 @@ public import P.AdditionalResults.J.JacobianMinorHeightBound
 
 noncomputable section
 namespace ArithmeticCore.V.MatrixHeightBoundExists
-open WeightedHeightBounds NumberField Height MvPolynomial Module ArithmeticCore.V.CenteredGaussianCombinations
+open HeightFunctions NumberField Height MvPolynomial Module ArithmeticCore.V.CenteredGaussianCombinations
 
 theorem UniformCoordinateBounds.mono {S : System} {d : ℕ} {ε : ℝ} {e e' : ℕ} {C C' : ℝ} (h : UniformCoordinateBounds S d ε e C) (he : e ≤ e')
     (hC : C ≤ C') : UniformCoordinateBounds S d ε e' C' := by
@@ -126,7 +126,7 @@ theorem UniformCoordinateBounds.of_reindexed_system {S T : System} (sigmaAux : S
       rw [← hLabelBound, logHeight_comp_equiv]
     have hUniform2 : ∀ b (hb : b ∈ Set.range S.β), blockLogHeight T.β x' (eB ⟨b, hb⟩) = blockLogHeight S.β x b := by
       intro b hb
-      unfold WeightedHeightBounds.blockLogHeight
+      unfold HeightFunctions.blockLogHeight
       let K : {l // S.β l = b} ≃ {l // T.β l = eB ⟨b, hb⟩} :=
         E.subtypeEquiv fun l => by rw [hβ, eB.apply_eq_iff_eq, Subtype.mk.injEq]
       rw [← logHeight_comp_equiv K]
@@ -153,10 +153,10 @@ theorem UniformCoordinateBounds.of_reindexed_system {S T : System} (sigmaAux : S
     have h3 := mul_le_mul_of_nonneg_left hCancelSum hε
     linarith
 
-theorem matrix_height_bound_exists {d : ℕ} (hPartition4 : LogJacobianHeightBound3 {d} fun C L => L + C) : ∃ e C, MatrixHeightBound d e C := by
+theorem matrix_height_bound_exists {d : ℕ} (hLogJac2 : LogJacobianHeightBound3 {d} fun C L => L + C) : ∃ e C, MatrixHeightBound d e C := by
   have key : ∀ (n a c m : ℕ) (p : (Fin a ⊕ Fin c → Fin m) × (Fin c → MvPolynomial (Fin a ⊕ Fin c) ℤ))
       (hp : p ∈ smallSystemData n a c m), ∃ (e : ℕ) (C : ℝ), UniformCoordinateBounds (System.ofSmallData p hp) d (1 / ((n : ℝ) + 1)) e C :=
-    fun n a c m p hp => finite_bddAbove hPartition4 _ (by positivity)
+    fun n a c m p hp => finite_bddAbove hLogJac2 _ (by positivity)
   choose E Cb hChartInv using key
   obtain ⟨hIdentity5, heAux2⟩ : ∃ hIdentity5 : ℕ → ℕ, ∀ n a c m p hp, a ≤ n → c ≤ n → m ≤ n → E n a c m p hp ≤ hIdentity5 n := by
     refine ⟨fun n => ∑ a ∈ Finset.range (n + 1), ∑ c ∈ Finset.range (n + 1), ∑ m ∈ Finset.range (n + 1),
@@ -192,7 +192,7 @@ theorem matrix_height_bound_exists {d : ℕ} (hPartition4 : LogJacobianHeightBou
     { σ := σ, ν := ν, B := B, β := β, ρ := ρ
       homogeneous := fun i => by
         have hs := hUpper i
-        unfold WeightedHeightBounds.Small2 at hs
+        unfold HeightFunctions.Small2 at hs
         exact hs.1 }
   obtain ⟨sigmaAux⟩ : Nonempty (σ ≃ Fin (Fintype.card σ)) := ⟨Fintype.equivFin σ⟩
   obtain ⟨indexMap⟩ : Nonempty (ν ≃ Fin (Fintype.card ν)) := ⟨Fintype.equivFin ν⟩
@@ -208,7 +208,7 @@ theorem matrix_height_bound_exists {d : ℕ} (hPartition4 : LogJacobianHeightBou
   have hp : (β', ρ') ∈ smallSystemData n _ _ _ := by
     rw [smallSystemData, Set.mem_setOf_eq]
     intro i
-    show WeightedHeightBounds.Small2 β' n (ρ' i)
+    show HeightFunctions.Small2 β' n (ρ' i)
     rw [hRhoBound2 i]
     refine small_rename_of_weight_map _ (restrictWeights (Set.range β) eB) (fun l => ?_) (hUpper (indexMap.symm i))
     have hb : β' (Equiv.sumCongr sigmaAux indexMap l) = eB ⟨β l, Set.mem_range_self l⟩ := by

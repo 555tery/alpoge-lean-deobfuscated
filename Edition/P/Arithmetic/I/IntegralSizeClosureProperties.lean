@@ -9,7 +9,7 @@ public import P.Arithmetic.I.IntegralSizeAndDerivationStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 
 theorem two_le_nat_cast_mul_of_one_le {X : ℕ} (hX : 2 ≤ X) {r : ℝ} (hr : 1 ≤ r) : 2 ≤ (X : ℝ) * r := by
   have : (2 : ℝ) ≤ X := by exact_mod_cast hX
@@ -113,4 +113,4 @@ theorem log_house_properties2 : ComplexGrowthBoundProperties := by
     fun P hP => HasComplexGrowthBound.int_poly_embed_of_small hX hP, fun ι P v hP hWitness => HasComplexGrowthBound.aeval_of_small hX hP hWitness,
     fun φ hφ h => h.conjugate2 φ hφ⟩
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

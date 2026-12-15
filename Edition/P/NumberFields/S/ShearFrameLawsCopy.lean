@@ -94,7 +94,8 @@ theorem triple_form_jump_shear_vector {top bot : B → σ}
 
 theorem shear_vector_equivariant {top bot : B → σ}
     (hk : ∀ β, IndexIntegrality.int (top β) = false ∧ IndexIntegrality.int (bot β) = true) (c : B → K.C → ℤ)
-    (e : B → A.CoordPolynomial) : IsRowFormPullback (emptyComponentShear top bot c) (addRowsWithCoefficients top bot e (K.importedIteratedJumpAckermannBound σ))
+    (e : B → A.CoordPolynomial) : IsRowFormPullback (emptyComponentShear top bot c) (addRowsWithCoefficients top bot e
+        (K.importedIteratedJumpAckermannBound σ))
       (addRowsWithCoefficients top bot (fun β => e β + K.val (c β)) (K.importedIteratedJumpAckermannBound σ)) := by
   refine ⟨shear_vector_right_invertible (top_ne_bot_of_int_flags hk) c, fun α v => ?_⟩
   have hb : ∀ (β : B) (u : σ × K.C → ℤ), tripleForm (K.importedIteratedJumpAckermannBound σ) (bot β) u = u (bot β, ∅) :=
@@ -114,7 +115,8 @@ theorem frame_of_coeff_independent {𝒜 : Type} (P : A.pairConsistencyIndicator
   simpa using congrFun hg l
 
 theorem compatible_row_add_of_int_flags {σ : Type} [Finite σ] [DecidableEq σ] [IndexIntegrality σ] {top bot : B → σ}
-    (hk : ∀ β, IndexIntegrality.int (top β) = false ∧ IndexIntegrality.int (bot β) = true) (e : B → A.CoordPolynomial) (P : A.pairConsistencyIndicator) :
+    (hk : ∀ β, IndexIntegrality.int (top β) = false ∧ IndexIntegrality.int (bot β) = true) (e : B →
+        A.CoordPolynomial) (P : A.pairConsistencyIndicator) :
     IsFrameAtPrime P (addRowsWithCoefficients top bot e (K.importedIteratedJumpAckermannBound σ)) := by
   have hbot : ∀ (β : B) (γ : σ), IndexIntegrality.int γ = false → bot β ≠ γ := fun β γ hγ e' => by
     have h := (hk β).2
@@ -163,8 +165,10 @@ theorem jump_matrix_frame_laws : FrameRowFormCompatibility K σ where
       simp only [mapEmptyColumn, singleCoordinateShear, Function.update_apply, Pi.add_apply]
       split_ifs <;> ring
     · funext ⟨a, I⟩
-      by_cases hI : I = ∅ <;> by_cases h1 : a = α <;> simp [mapEmptyColumn, singleCoordinateShear, Function.update_apply, hNonzero.symm, hI, h1]
-    · have maskedPushforward : ∀ I, mapEmptyColumn (singleCoordinateShear α γ u) v (β, I) = v (β, I) + if I = ∅ ∧ α = β then u * v (γ, ∅) else 0 := fun I => by
+      by_cases hI : I = ∅ <;> by_cases h1 : a = α <;> simp [mapEmptyColumn, singleCoordinateShear,
+          Function.update_apply, hNonzero.symm, hI, h1]
+    · have maskedPushforward : ∀ I, mapEmptyColumn (singleCoordinateShear α γ u) v (β, I) = v (β, I) + if I = ∅ ∧
+        α = β then u * v (γ, ∅) else 0 := fun I => by
         by_cases hI : I = ∅ <;> by_cases h1 : β = α <;> simp [mapEmptyColumn, singleCoordinateShear, hI, h1, eq_comm (a := α)]
       rw [triple_form_shear_matrix, triple_form_jump_of_int K hk, triple_form_jump_matrix, triple_form_jump_matrix]
       simp only [maskedPushforward]
@@ -175,8 +179,10 @@ theorem jump_matrix_frame_laws : FrameRowFormCompatibility K σ where
 
 variable {ι : Type} [Finite ι] [DecidableEq ι] (dep : ι → ℕ)
 
-theorem copy_matrix_eq_shear (z : ι → K.C → ℤ) : shearedCoordinateRows K dep z = addRowsWithCoefficients (fun β : SignedDigitExpansion dep => ((β, false) : IsPlaneNorm dep))
-    (fun β => (β, true)) (fun β => K.val (z (ArithmeticCore.G.SignedDigitExpansion.slot β))) (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep)) := by
+theorem copy_matrix_eq_shear (z : ι → K.C → ℤ) : shearedCoordinateRows K dep z = addRowsWithCoefficients (fun β :
+    SignedDigitExpansion dep => ((β, false) : IsPlaneNorm dep))
+    (fun β => (β, true)) (fun β => K.val (z (ArithmeticCore.G.SignedDigitExpansion.slot β)))
+        (K.importedIteratedJumpAckermannBound (IsPlaneNorm dep)) := by
   funext x l
   rcases x with ⟨β, b⟩
   cases b <;> simp [shearedCoordinateRows, ArithmeticCore.G.survives, addRowsWithCoefficients]
@@ -201,12 +207,14 @@ theorem shear_frame_laws_holds : auxiliaryStatement := by
     simp [pairedCoordinateShear, emptyComponentShear]
   · simp only [pairedCoordinateShear]
     rw [shear_vector_comp hsep]
-    have h0 : ((fun β : SignedDigitExpansion dep => z (ArithmeticCore.G.SignedDigitExpansion.slot β)) + fun β => (-z) (ArithmeticCore.G.SignedDigitExpansion.slot β)) = 0 := by
+    have h0 : ((fun β : SignedDigitExpansion dep => z (ArithmeticCore.G.SignedDigitExpansion.slot β)) + fun β =>
+        (-z) (ArithmeticCore.G.SignedDigitExpansion.slot β)) = 0 := by
       funext β I
       simp
     rw [h0, shear_vector_zero]
   · have he : (fun β : SignedDigitExpansion dep => K.val ((z' + z) (ArithmeticCore.G.SignedDigitExpansion.slot β))) =
-        fun β => K.val (z' (ArithmeticCore.G.SignedDigitExpansion.slot β)) + K.val (z (ArithmeticCore.G.SignedDigitExpansion.slot β)) := by
+        fun β => K.val (z' (ArithmeticCore.G.SignedDigitExpansion.slot β)) + K.val (z
+            (ArithmeticCore.G.SignedDigitExpansion.slot β)) := by
       funext β
       rw [Pi.add_apply, mem_and_val_add]
     rw [copy_matrix_eq_shear, copy_matrix_eq_shear, he]

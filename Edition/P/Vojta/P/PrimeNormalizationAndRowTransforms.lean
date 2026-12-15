@@ -89,8 +89,8 @@ theorem sum_derivations_apply2 {K : Type} [Field K] [CharZero K] {τ : Type} (t 
 
 theorem derivation_map_eq_basis_sum (ext : LogJacobianBounds.DerivationBasisExtensionality) {K K' : Type} [Field K] [CharZero K] [Field K'] [CharZero K']
     (κ : IntermediateField ℚ K) (κ' : IntermediateField ℚ K') {s : ℕ} (T : Fin s → K)
-    (hT : IsTranscendenceBasis κ T) (D : Fin s → Derivation ℚ K K) (hDSpec : ∀ a, ∀ x ∈ κ, D a x = 0)
-    (hDStep : ∀ a c, D a (T c) = if a = c then 1 else 0) (j : K →+* K') (hj : ∀ x ∈ κ, j x ∈ κ')
+    (hT : IsTranscendenceBasis κ T) (D : Fin s → Derivation ℚ K K) (hDZero12 : ∀ a, ∀ x ∈ κ, D a x = 0)
+    (hDualBasis8 : ∀ a c, D a (T c) = if a = c then 1 else 0) (j : K →+* K') (hj : ∀ x ∈ κ, j x ∈ κ')
     (δ : Derivation ℚ K' K') (hδ : ∀ x ∈ κ', δ x = 0) (x : K) :
     δ (j x) = ∑ a, δ (j (T a)) * j (D a x) := by
   letI : Algebra K K' := j.toAlgebra
@@ -112,16 +112,16 @@ theorem derivation_map_eq_basis_sum (ext : LogJacobianBounds.DerivationBasisExte
     rw [Finset.sum_congr rfl fun a _ => h1 a, Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, map_mul,
       Derivation.leibniz, smul_eq_mul, smul_eq_mul]
     ring
-  have hKappaPos : ∀ y ∈ κ, d y = 0 := by
+  have hVanish56 : ∀ y ∈ κ, d y = 0 := by
     intro y hy
     show δ (j y) - ∑ a, δ (j (T a)) * j (D a y) = 0
-    simp [hδ _ (hj y hy), hDSpec _ y hy]
+    simp [hδ _ (hj y hy), hDZero12 _ y hy]
   have hSizeNonneg2 : ∀ c, d (T c) = 0 := by
     intro c
     show δ (j (T c)) - ∑ a, δ (j (T a)) * j (D a (T c)) = 0
-    simp only [hDStep, apply_ite j, map_one, map_zero, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq',
+    simp only [hDualBasis8, apply_ite j, map_one, map_zero, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq',
       Finset.mem_univ, if_true, sub_self]
-  have hd : d = 0 := ext K κ K' (Fin s) T hT d hKappaPos hSizeNonneg2
+  have hd : d = 0 := ext K κ K' (Fin s) T hT d hVanish56 hSizeNonneg2
   have := congrArg (fun d : Derivation ℚ K K' => d x) hd
   exact sub_eq_zero.1 this
 
@@ -147,13 +147,13 @@ theorem exists_left_inv_of_injective (ext : LogJacobianBounds.DerivationBasisExt
   let ta : Fin s → t := fun a => ⟨j (T a), hst ⟨a, rfl⟩⟩
   have hExp : ∀ δ : Derivation ℚ K' K', (∀ x ∈ κ', δ x = 0) → ∀ x, δ x = ∑ b, δ (T' b) * D' b x := by
     intro δ hδ x
-    have hKappaPos : ∀ y ∈ κ', (δ - ∑ b, δ (T' b) • D' b) y = 0 := by
+    have hVanish56 : ∀ y ∈ κ', (δ - ∑ b, δ (T' b) • D' b) y = 0 := by
       intro y hy
       simp [sum_derivations_apply2, hδ y hy, hStandardPrime _ y hy]
     have hSizeNonneg2 : ∀ c, (δ - ∑ b, δ (T' b) • D' b) (T' c) = 0 := by
       intro c
       simp [sum_derivations_apply2, hDistApprox]
-    have h0 := ext K' κ' K' (Fin s') T' hT' (δ - ∑ b, δ (T' b) • D' b) hKappaPos hSizeNonneg2
+    have h0 := ext K' κ' K' (Fin s') T' hT' (δ - ∑ b, δ (T' b) • D' b) hVanish56 hSizeNonneg2
     have := congrArg (fun d : Derivation ℚ K' K' => d x) h0
     simpa [sub_eq_zero, sum_derivations_apply2] using this
   refine ⟨Matrix.of fun a b => Δ (ta a) (T' b), ?_⟩
@@ -234,7 +234,7 @@ theorem factor_log_sum_le (N R : ℕ) :
           mul_nonneg (Nat.cast_nonneg _)
             (Real.log_nonneg (by exact_mod_cast (Nat.prime_of_mem_primeFactors hp).one_lt.le))
 
-theorem eventually_val_zpow (values : ArithmeticFoundations.PlaceResidueProperties) {U : Ultrafilter ℕ} {J : ℕ → ℝ} (𝔸 : BoundedUltraproduct U J fun _ => ℚ)
+theorem eventually_val_zpow (values : Assumptions2.PlaceResidueProperties) {U : Ultrafilter ℕ} {J : ℕ → ℝ} (𝔸 : BoundedUltraproduct U J fun _ => ℚ)
     (z : 𝔸.L) (k : ℤ) : ∀ᶠ i in U, 𝔸.val i (z ^ k) = 𝔸.val i z ^ k := by
   obtain ⟨-, -, hinv, -, -, homogeneous_eq_span_variable_pow, -⟩ := values U J (fun _ => ℚ) 𝔸
   have hPowBound8 : ∀ n : ℕ, ∀ᶠ i in U, 𝔸.val i (z ^ n) = 𝔸.val i z ^ n := by
@@ -263,17 +263,17 @@ theorem prime_dvd_prod_prime_factors_iff (q : ℕ) [hq : Fact q.Prime] (N : ℕ)
     rwa [(Nat.prime_dvd_prime_iff_eq hq.out (Nat.prime_of_mem_primeFactors hp)).1 hqp]
   · exact fun h => Finset.dvd_prod_of_mem _ h
 
-theorem padic_norm_one_add_radical (q : ℕ) [hq : Fact q.Prime] {N : ℕ} (hqAux3 : q ∈ N.primeFactors) :
+theorem padic_norm_one_add_radical (q : ℕ) [hq : Fact q.Prime] {N : ℕ} (hqMem24 : q ∈ N.primeFactors) :
     padicNorm q (1 + ((∏ p ∈ N.primeFactors, p : ℕ) : ℚ)) = 1 := by
   have h : (1 + ((∏ p ∈ N.primeFactors, p : ℕ) : ℚ)) = ((1 + ∏ p ∈ N.primeFactors, p : ℕ) : ℚ) := by push_cast; ring
   rw [h, padicNorm.nat_eq_one_iff]
   intro hdvd
-  exact hq.out.not_dvd_one ((Nat.dvd_add_right ((prime_dvd_prod_prime_factors_iff q N).2 hqAux3)).1 (by simpa [add_comm] using hdvd))
+  exact hq.out.not_dvd_one ((Nat.dvd_add_right ((prime_dvd_prod_prime_factors_iff q N).2 hqMem24)).1 (by simpa [add_comm] using hdvd))
 
-theorem padic_norm_one_add_radical_div_le (q : ℕ) [hq : Fact q.Prime] {N : ℕ} (hqAux3 : q ∈ N.primeFactors) :
+theorem padic_norm_one_add_radical_div_le (q : ℕ) [hq : Fact q.Prime] {N : ℕ} (hqMem24 : q ∈ N.primeFactors) :
     padicNorm q ((1 + ((∏ p ∈ N.primeFactors, p : ℕ) : ℚ)) / ((∏ p ∈ N.primeFactors, p : ℕ) : ℚ)) ≤ q := by
-  rw [padicNorm.div, padic_norm_one_add_radical q hqAux3, padicNorm.eq_zpow_of_nonzero (rat_prod_prime_factors_ne_zero N),
-    padic_val_rat_prod_prime_factors, if_pos hqAux3]
+  rw [padicNorm.div, padic_norm_one_add_radical q hqMem24, padicNorm.eq_zpow_of_nonzero (rat_prod_prime_factors_ne_zero N),
+    padic_val_rat_prod_prime_factors, if_pos hqMem24]
   simp
 
 theorem padic_norm_div_radical_zpow_eq_one (q : ℕ) [Fact q.Prime] {x : ℚ} (hx : x ≠ 0) {N : ℕ} (hN : N ≠ 0)

@@ -210,8 +210,8 @@ theorem archimedean_approx_interpolant : archimedeanApproxInterpolant := by
     have hd : ∀ k, ‖((r k : ℚ) : ℂ) - ((q k : ℝ) : ℂ)‖ ≤ 1 / M := by
       intro k
       have e : ((r k : ℚ) : ℂ) - ((q k : ℝ) : ℂ) = ((((⌊(M : ℝ) * q k⌋ : ℝ) - M * q k) / M : ℝ) : ℂ) := by
-        have hMBound : (M : ℂ) ≠ 0 := by exact_mod_cast hMPos.ne'
-        rw [hrDef2]; dsimp only; push_cast; rw [sub_div, mul_div_cancel_left₀ _ hMBound]
+        have hMNeZero : (M : ℂ) ≠ 0 := by exact_mod_cast hMPos.ne'
+        rw [hrDef2]; dsimp only; push_cast; rw [sub_div, mul_div_cancel_left₀ _ hMNeZero]
       rw [e, Complex.norm_real, Real.norm_eq_abs, abs_div, abs_of_pos hMPos]
       gcongr
       have f1 := Int.floor_le ((M : ℝ) * q k)

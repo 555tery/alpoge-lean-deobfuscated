@@ -15,10 +15,13 @@ theorem pair_sum_mem_cone_generators (δ : F → F) (u : Fin 4 → F) (i j : Fin
   exact List.mem_append_left _ (List.mem_append_right _ (List.mem_flatMap.2 ⟨i, List.mem_finRange i,
     List.mem_append_left _ (List.mem_append_left _ (List.mem_ofFn.2 ⟨j, rfl⟩))⟩))
 
-theorem nu_corrected_difference_lt_radius [IsAlgClosed K] [CharZero K] (hS : RadiusProperties) {u : Fin 4 → F} (s : NondegenerateSolution D u) {w : Valuation F Γ}
-    {δ q : F → F} (h2 : w 2 < 1) (ap : IsApproximateDerivation2 2 w δ) (fr : QuadraticCorrectionBounds w δ q) (N : LocalConfiguration D w u) (un : ∀ i, w (u i) = n746359 w u)
+theorem nu_corrected_difference_lt_radius [IsAlgClosed K] [CharZero K] (hS : RadiusProperties) {u : Fin 4 →
+    F} (s : NondegenerateSolution D u) {w : Valuation F Γ}
+    {δ q : F → F} (h2 : w 2 < 1) (ap : IsApproximateDerivation2 2 w δ) (fr : QuadraticCorrectionBounds w δ q)
+        (N : LocalConfiguration D w u) (un : ∀ i, w (u i) = n746359 w u)
     (hX : pairingGrowth D w δ u < f670928 D w u ^ 14) :
-    nu2 w u (hAConditions D δ q u / u 0 - u 3 / u 2 * (logDeriv2 D (u 1 / u 3) * logDeriv2 D (u 0 / u 1) / u 2)) < pairingGrowth D w δ u := by
+    nu2 w u (hAConditions D δ q u / u 0 - u 3 / u 2 * (logDeriv2 D (u 1 / u 3) * logDeriv2 D (u 0 / u 1) /
+        u 2)) < pairingGrowth D w δ u := by
   have hyPolar := hS K F D u s w δ q h2 ap fr
   have hFirstBound4 : (2 : F) ≠ 0 := by
     have := (algebraMap K F).injective.ne (two_ne_zero (α := K)); simpa [map_ofNat] using this
@@ -28,7 +31,8 @@ theorem nu_corrected_difference_lt_radius [IsAlgClosed K] [CharZero K] (hS : Rad
   have pos : ∀ {a : F}, a ≠ 0 → 0 < w a := fun h => zero_lt_iff.2 (by simpa)
   have lt : ∀ {a b : F}, b ≠ 0 → w a < w b → w (a / b) < 1 := fun h c => by rwa [map_div₀, div_lt_one₀ (pos h)]
   have hURatio : w (u 3 / u 2) = 1 := by rw [map_div₀, hLeU.trans hLeMul3.symm, div_self (pos v2).ne']
-  have small : ∀ {G f k : F}, (∏ i, u i) ^ 2 * G ^ 7 / u 0 = f * k → w f < 1 → w k ^ 7 ≤ pairingGrowth D w δ u → nu2 w u G < pairingGrowth D w δ u :=
+  have small : ∀ {G f k : F}, (∏ i, u i) ^ 2 * G ^ 7 / u 0 = f * k → w f < 1 → w k ^ 7 ≤ pairingGrowth D w δ u →
+      nu2 w u G < pairingGrowth D w δ u :=
     fun e hf hk => by
       rw [nu2, e, map_mul, mul_pow]
       exact (mul_le_mul_right hk _).trans_lt
@@ -49,10 +53,13 @@ theorem nu_corrected_difference_lt_radius [IsAlgClosed K] [CharZero K] (hS : Rad
     generalize quadraticSymbol D δ q _ _ = f; generalize logDeriv2 D (u 1 / u 3) = x; generalize logDeriv2 D (u 0 / u 1) = y
     field_simp; ring
   have Z := hyPolar.2.2 N.1
-  have key : ∀ y : F, nu2 w u (y ^ 2 * (u 3 ^ 2 / (u 0 * u 2 ^ 2))) < pairingGrowth D w δ u → w (u 1 * scaledPairSumHalfSymbol D δ u) ≤ w y →
+  have key : ∀ y : F, nu2 w u (y ^ 2 * (u 3 ^ 2 / (u 0 * u 2 ^ 2))) < pairingGrowth D w δ u →
+      w (u 1 * scaledPairSumHalfSymbol D δ u) ≤ w y →
       w ((u 0 + u 1) / u 3 * logDeriv2 D (u 1 / u 3)) ≤ w y → w (u 0 * logDeriv2 D (u 0 / u 1) / u 3) ≤ w y →
-      nu2 w u (hAConditions D δ q u / u 0 - u 3 / u 2 * (logDeriv2 D (u 1 / u 3) * logDeriv2 D (u 0 / u 1) / u 2)) < pairingGrowth D w δ u := fun y h a b c => by
-    have := valuation_scaled_quadratic_symbol_neg_le (D := D) ap fr hFirstBound4 (div_ne_zero v1 v3) (div_ne_zero hBetaPos v3) (c := (u 0 + u 1) / u 3)
+      nu2 w u (hAConditions D δ q u / u 0 - u 3 / u 2 * (logDeriv2 D (u 1 / u 3) * logDeriv2 D (u 0 / u 1) /
+          u 2)) < pairingGrowth D w δ u := fun y h a b c => by
+    have := valuation_scaled_quadratic_symbol_neg_le (D := D) ap fr hFirstBound4 (div_ne_zero v1 v3)
+        (div_ne_zero hBetaPos v3) (c := (u 0 + u 1) / u 3)
       (by convert a using 2; unfold scaledPairSumHalfSymbol; generalize halfSymbol D δ _ _ = j; field_simp) b (hbMem ▸ w.map_add_le b c)
     refine lt_of_le_of_lt ?_ h
     rw [e, hNormLeR, hNormLeR, map_mul, map_mul w (y ^ 2), map_pow w y]; gcongr
@@ -70,7 +77,8 @@ theorem nu_corrected_difference_lt_radius [IsAlgClosed K] [CharZero K] (hS : Rad
     (by have j : w ((∏ i, u i) * scaledPairSumHalfSymbol D δ u ^ 7 * u 3 ^ 3) = symbolOrMinorSize D w δ u := by
           rw [symbolOrMinorSize, if_pos N, map_mul, map_pow w (u 3), hLeU]
         have a : symbolOrMinorSize D w δ u ^ 14 ≤ pairingGrowth D w δ u := Z ▸ le_max_of_le_right (le_max_right _ _)
-        have b : (pairMaxRatio w u * f670928 D w u) ^ 6 * symbolOrMinorSize D w δ u ^ 8 ≤ pairingGrowth D w δ u := Z ▸ le_max_of_le_right (le_max_left _ _)
+        have b : (pairMaxRatio w u * f670928 D w u) ^ 6 * symbolOrMinorSize D w δ u ^ 8 ≤ pairingGrowth D w δ u :=
+            Z ▸ le_max_of_le_right (le_max_left _ _)
         rw [pairMaxRatio, un 0, un 1, hLeMul3, hLeU, max_self, min_self, div_self (hLeU ▸ (pos v3).ne'), one_mul] at b
         rw [map_pow, j, ← pow_mul, show 2 * 7 = 6 + 8 from rfl, pow_add]
         exact importedHeightGapProof 5 7 (lt_of_pow_lt_pow_left₀ 14 zero_le' (a.trans_lt hX)) b)) le_rfl
@@ -89,7 +97,8 @@ theorem nu_corrected_difference_lt_radius [IsAlgClosed K] [CharZero K] (hS : Rad
         rw [div_eq_mul_inv, div_eq_mul_inv (_ * f670928 D w u ^ 2)]
         exact mul_le_mul_left (mul_le_mul_right (pow_le_pow_left₀ zero_le' this 2) _) _))
   have hLower8 := key (u 0 * logDeriv2 D (u 0 / u 1) / u 3) (one (f := (u 0 / u 2) ^ 6 * (u 3 / u 2) ^ 6)
-    (k := weightedLogDerivSeventhPower D u 0 1 3 * weightedLogDerivSeventhPower D u 0 1 3) (by rw [P]; unfold weightedLogDerivSeventhPower; generalize logDeriv2 D (u 0 / u 1) = x; field_simp)
+    (k := weightedLogDerivSeventhPower D u 0 1 3 * weightedLogDerivSeventhPower D u 0 1 3)
+        (by rw [P]; unfold weightedLogDerivSeventhPower; generalize logDeriv2 D (u 0 / u 1) = x; field_simp)
     (by simp only [map_mul, map_pow, hURatio, hRatio02, one_pow, mul_one])
     (by have a : (f670928 D w u * o153732 D w u) ^ 7 ≤ pairingGrowth D w δ u := Z ▸ le_max_of_le_left (le_max_left _ _)
         have b : pp D w u 0 1 ≤ o153732 D w u := le_max_left _ _
@@ -97,7 +106,8 @@ theorem nu_corrected_difference_lt_radius [IsAlgClosed K] [CharZero K] (hS : Rad
         rw [map_mul, ← pp_eq_valuation_of_maximal_coord hLeU, mul_pow]
         exact lt_of_le_of_lt (by gcongr) (importedHeightGapProof 6 6 N.1 a)))
   by_contra c
-  have c1 := fun a b => c (k1_2 a b); have c2 := fun a b => c (k2 a le_rfl b); have finiteness_branch_of_auxiliary_results := fun a b => c (hLower8 a b le_rfl)
+  have c1 := fun a b => c (k1_2 a b); have c2 := fun a b => c (k2 a le_rfl b); have finiteness_branch_of_auxiliary_results :=
+      fun a b => c (hLower8 a b le_rfl)
   generalize w (u 1 * scaledPairSumHalfSymbol D δ u) = x at c1 c2 finiteness_branch_of_auxiliary_results
   generalize w ((u 0 + u 1) / u 3 * logDeriv2 D (u 1 / u 3)) = y at c1 c2 finiteness_branch_of_auxiliary_results
   generalize w (u 0 * logDeriv2 D (u 0 / u 1) / u 3) = z at c1 c2 finiteness_branch_of_auxiliary_results
@@ -106,9 +116,11 @@ theorem nu_corrected_difference_lt_radius [IsAlgClosed K] [CharZero K] (hS : Rad
   · exact (le_total z x).elim (c1 a) fun b => finiteness_branch_of_auxiliary_results b (a.trans b)
 
 theorem exists_edge_or_pair_sum_order_ge {u : Fin 4 → F} (s : NondegenerateSolution D u) {B : Set F} (hB : base_proof u ⊆ B)
-    (C : SquareStepGraph D B fun δ q => extendedComparisonSet D δ q u) (sub : ∀ δ q, pairing_radical_bound D δ u ⊆ extendedComparisonSet D δ q u) (e : Σ x, (C.S x).Dir)
+    (C : SquareStepGraph D B fun δ q => extendedComparisonSet D δ q u) (sub : ∀ δ q,
+        pairing_radical_bound D δ u ⊆ extendedComparisonSet D δ q u) (e : Σ x, (C.S x).Dir)
     {i j : Fin 4} (h : i ≠ j) : (∃ e', C.Edge e e') ∨
-      min (secondaryOrder ((C.S e.1).w e.2 (u i))) (secondaryOrder ((C.S e.1).w e.2 (u j))) ≤ secondaryOrder ((C.S e.1).w e.2 (u i + u j)) := by
+      min (secondaryOrder ((C.S e.1).w e.2 (u i))) (secondaryOrder ((C.S e.1).w e.2 (u j))) ≤ secondaryOrder
+          ((C.S e.1).w e.2 (u i + u j)) := by
   refine (C.kinds e.1 e.2).imp_right ?_
   rintro (f | ⟨v, curveParamPoint, -, -, -, h3⟩)
   · simp [boundary_order_zero f (hB (.inl ⟨i, rfl⟩)), boundary_order_zero f (hB (.inr ⟨i, j, rfl⟩))]

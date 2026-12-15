@@ -32,23 +32,23 @@ end DistinctPowerProductDivisibility
 open DistinctPowerProductDivisibility in
 theorem distinct_power_product_divisibility : DistinctPowerProductDivisibility := by
   intro p _ K _ r m n y N Q hy hQ
-  have hWitness : Function.Injective fun j => zeroCoordIndex7 r m (y j) := fun i j h =>
+  have hIndexInjective : Function.Injective fun j => zeroCoordIndex7 r m (y j) := fun i j h =>
     hy (congrArg (fun v : CoordIndex (auxVarDepth r m) => v.1.1) h)
-  have hPowBound8 : ∀ j, liftedVariable p K r m (y j) ^ N j = monomial (Finsupp.single (zeroCoordIndex7 r m (y j)) (p ^ m * N j)) 1 := by
+  have hPowEqMonomial : ∀ j, liftedVariable p K r m (y j) ^ N j = monomial (Finsupp.single (zeroCoordIndex7 r m (y j)) (p ^ m * N j)) 1 := by
     intro j
     rw [liftedVariable_eq_X_pow, ← pow_mul, X_pow_eq_monomial]
-  have hProdBound : (∏ j, liftedVariable p K r m (y j) ^ N j) =
+  have hProdEqMonomial : (∏ j, liftedVariable p K r m (y j) ^ N j) =
       monomial (∑ j, Finsupp.single (zeroCoordIndex7 r m (y j)) (p ^ m * N j)) 1 := by
-    simp only [hPowBound8, monomial_sum_one]
-  rw [← dvd_iff_exists_eq_mul_right, hProdBound, monomial_one_dvd_iff_le_support]
+    simp only [hPowEqMonomial, monomial_sum_one]
+  rw [← dvd_iff_exists_eq_mul_right, hProdEqMonomial, monomial_one_dvd_iff_le_support]
   intro a ha u
   rw [Finsupp.finsetSum_apply]
   by_cases hu : ∃ j, zeroCoordIndex7 r m (y j) = u
   · obtain ⟨j, rfl⟩ := hu
-    rw [Finset.sum_eq_single j (fun i _ hij => Finsupp.single_eq_of_ne (fun h => hij (hWitness h.symm)))
+    rw [Finset.sum_eq_single j (fun i _ hij => Finsupp.single_eq_of_ne (fun h => hij (hIndexInjective h.symm)))
       (fun h => absurd (Finset.mem_univ j) h), Finsupp.single_eq_same]
     have hj := hQ j
-    rw [← dvd_iff_exists_eq_mul_right, hPowBound8, monomial_one_dvd_iff_le_support] at hj
+    rw [← dvd_iff_exists_eq_mul_right, hPowEqMonomial, monomial_one_dvd_iff_le_support] at hj
     simpa using hj a ha (zeroCoordIndex7 r m (y j))
   · simp only [not_exists] at hu
     rw [Finset.sum_eq_zero fun i _ => Finsupp.single_eq_of_ne (Ne.symm (hu i))]

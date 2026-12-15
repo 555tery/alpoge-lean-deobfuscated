@@ -87,19 +87,19 @@ theorem exists_codifferent_of_integral_pairing (u : mixedSpace F)
     simp_rw [map_smul, LinearMap.smul_apply, LinearMap.BilinForm.apply_dualBasis_left]
     rw [Finset.sum_eq_single j (fun x _ hx => by rw [ite_eq_right (Ne.symm hx), smul_zero])
       (fun h => absurd (Finset.mem_univ j) h), ite_eq_left rfl, smul_eq_mul, mul_one]
-  have hZeroTerm : mixedTracePairingLinear (mixedEmbedding F α - u) = 0 := (latticeBasis F).ext fun i => by
+  have hDiffZero : mixedTracePairingLinear (mixedEmbedding F α - u) = 0 := (latticeBasis F).ext fun i => by
     rw [LinearMap.zero_apply, mixedTracePairingLinear, LinearMap.coe_mk, AddHom.coe_mk, mixed_trace_pairing_sub_left,
       latticeBasis_apply, mixed_trace_pairing_embedding, hα, integralBasis_apply, hm i]
     push_cast
     exact sub_self _
-  have hEmbedEq2 : mixedEmbedding F α = u := sub_eq_zero.mp <| mixed_trace_pairing_nondegenerate _ fun v => by
-    simpa [mixedTracePairingLinear] using LinearMap.congr_fun hZeroTerm v
-  refine ⟨α, ?_, hEmbedEq2⟩
+  have hEmbedEq : mixedEmbedding F α = u := sub_eq_zero.mp <| mixed_trace_pairing_nondegenerate _ fun v => by
+    simpa [mixedTracePairingLinear] using LinearMap.congr_fun hDiffZero v
+  refine ⟨α, ?_, hEmbedEq⟩
   rw [FractionalIdeal.mem_dual one_ne_zero]
   intro a ha
   obtain ⟨b, rfl⟩ := (FractionalIdeal.mem_one_iff _).mp ha
   obtain ⟨n, hn⟩ := h b
-  rw [← hEmbedEq2, mixed_trace_pairing_embedding] at hn
+  rw [← hEmbedEq, mixed_trace_pairing_embedding] at hn
   exact ⟨n, by rw [Algebra.traceForm_apply]; exact_mod_cast hn.symm⟩
 
 end ArithmeticCore.NumberFields

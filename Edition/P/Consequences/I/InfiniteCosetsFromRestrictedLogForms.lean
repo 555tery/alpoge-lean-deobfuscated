@@ -89,7 +89,7 @@ theorem infinite_coset_of_height_left_tail [CharZero k] (hCoset : Specialisation
       Subtype.ext (hinj x.2 y.2 (by simpa using congrArg Subtype.val hxy))
   ·
     have hSigmaVanish : ∀ i, aeval Ξ.1.rep (σ i) = 0 :=
-      (hXiSpec.on_iff_fixed_by_preserving_maps hσ).2 fun i => by simpa [aeval_map_algebraMap] using hSigmaSpec6 (Sum.inr i)
+      (hXiSpec.isOn_iff_of_chart_coordinates hσ).2 fun i => by simpa [aeval_map_algebraMap] using hSigmaSpec6 (Sum.inr i)
     have hb' : Ξ.Specialises2 E (P + b) := hb
     intro i
     obtain ⟨e, he⟩ := hσ i
@@ -99,8 +99,8 @@ theorem infinite_coset_of_height_left_tail [CharZero k] (hCoset : Specialisation
 theorem on_map_of_on (hρ : Homogeneous2 ρ) (hσ : Homogeneous2 σ) (G : ω.importedGroupLaw) {L L' : Type} [Field L] [Field L']
     [Algebra k L] [Algebra k L'] (f : L →ₐ[k] L') {Q : G.RationalPoint2 L} (h : Q.On2 σ) : (G.map hρ f Q).On2 σ := by
   have hQ := importedLogForms.RationalPoint2.has_rep Q
-  refine ((G.map_has_coords hρ f hQ).on_iff_fixed_by_preserving_maps hσ).2 fun i => ?_
-  rw [← MvPolynomial.comp_aeval_apply, (hQ.on_iff_fixed_by_preserving_maps hσ).1 h i, map_zero]
+  refine ((G.map_has_coords hρ f hQ).isOn_iff_of_chart_coordinates hσ).2 fun i => ?_
+  rw [← MvPolynomial.comp_aeval_apply, (hQ.isOn_iff_of_chart_coordinates hσ).1 h i, map_zero]
 
 end SpecialisationClosureToGroupBound
 
@@ -110,7 +110,7 @@ theorem extend_bound_using_infinite_cosets : SpecialisationClosureToGroupBound :
   have hNormLe6 : ∀ i, aeval (fun l => algebraMap F E (z l)) (Sum.elim ρ σ i) = 0 := by
     rintro (i | i)
     · exact hP.satisfies_equations hρ i
-    · exact (hP.on_iff_fixed_by_preserving_maps hσ).1 hSigmaAction3 i
+    · exact (hP.isOn_iff_of_chart_coordinates hσ).1 hSigmaAction3 i
   have hz : ∀ i, aeval z (Sum.elim ρ σ i) = 0 := fun i => by
     have := hNormLe6 i
     rw [show (fun l => algebraMap F E (z l)) = algebraMap F E ∘ z from rfl, aeval_algebraMap_apply] at this

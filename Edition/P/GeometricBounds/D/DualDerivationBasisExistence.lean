@@ -17,7 +17,8 @@ private theorem sum_derivation_apply14 {K : Type} [Field K] [CharZero K] {ι : T
   | empty => simp
   | insert a s ha ih => simp [Finset.sum_insert ha, ih]
 
-theorem exists_dual_derivation_basis2 (hD : V.LogJacobianBounds.DualDerivationsExist2) (hE : V.LogJacobianBounds.DerivationBasisExtensionality)
+theorem exists_dual_derivation_basis2 (hD : V.LogJacobianBounds.DualDerivationsExist2) (hE :
+    V.LogJacobianBounds.DerivationBasisExtensionality)
     {K : Type} [Field K] [CharZero K] {n : ℕ} (τ : Fin n → K) (hτ : IsTranscendenceBasis ℚ τ) :
     ∃ D : Basis (Fin n) K (Derivation ℚ K K), IsDualToCoordinates D τ := by
   have hτ' : IsTranscendenceBasis (⊥ : IntermediateField ℚ K) τ :=

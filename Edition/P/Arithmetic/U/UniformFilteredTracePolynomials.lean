@@ -20,7 +20,7 @@ namespace ArithmeticCore.FrobeniusProjectiveFiltration
 
 variable {s : WeightedBasisSetup} {φ A : Type} [CommRing A]
 
-def wittWeightedFiltration (p : ℕ) [Fact p.Prime] (Z : Set A) : FilteredChartTree.AlgebraFiltration (PrimeCoordinates.PrimeFieldClosure p) (RealizationFunctionRing p A) where
+def wittWeightedFiltration (p : ℕ) [Fact p.Prime] (Z : Set A) : Difference.AlgebraFiltration (PrimeCoordinates.PrimeFieldClosure p) (RealizationFunctionRing p A) where
   level := weightedLevel p Z
   mono _ _ h := weighted_level_mono subset_rfl h
   one_mem := one_mem_weighted_level_zero
@@ -40,7 +40,7 @@ private lemma map_mem_filtered_polynomials {p : ℕ} [Fact p.Prime] {Z : Set A} 
   exact lift_mem_wittFiltration_one (hDataZ e)
 
 private lemma mem_weighted_polynomials_of_filtered {p : ℕ} [Fact p.Prime] {Z : Set A} {Q : (RealizationFunctionRing p A)[X]} {n : ℕ}
-    (hQ : Q ∈ ((wittEvaluationFiltration p Z).Estimates6 1).F n 0) : Q ∈ FilteredChartTree.polynomialLevel (wittWeightedFiltration p Z) n := by
+    (hQ : Q ∈ ((wittEvaluationFiltration p Z).Estimates6 1).F n 0) : Q ∈ Difference.polynomialLevel (wittWeightedFiltration p Z) n := by
   intro j
   refine ⟨fun hj => ?_, fun hj => (wittEvaluationFiltration p Z).eq_zero_of_neg (by omega) (hQ j)⟩
   have h := hQ j
@@ -52,11 +52,11 @@ private lemma mem_weighted_polynomials_of_filtered {p : ℕ} [Fact p.Prime] {Z :
 theorem ScaledChartTables.Valid2.exists_uniform_filtered_trace_poly [Finite φ] {b : ChartBranchData s A} {t : ScaledChartTables s φ A}
     {c : LineSelection s φ} (hb : b.Valid2) (ht : t.Valid2 c b) :
     ∃ D : ℕ, ∀ (p : ℕ) [Fact p.Prime] (f : φ), ∀ η ∈ c.lines f, ∀ β : ExtendedBasisIndex s.σ.g → ℕ,
-      ∃ Q ∈ FilteredChartTree.polynomialLevel (wittWeightedFiltration p (t.selectiveStack c b f)) (D * (∑ i, β i + 1)),
-        ∀ (x : WittPoint p A) (C : RectangleRealization (b.filtrationRingMap x.localBallFamily).core),
-          Algebra.trace (PrimeCoordinates.PrimeFieldClosure p)⟮(b.filtrationRingMap x.localBallFamily).lineParameter2 C η⟯ C.K
-              (∏ i, (b.filtrationRingMap x.localBallFamily).extendedFrameValues C ((t.filtrationRingMap x.localBallFamily).scale f) η i ^ β i) =
-            aeval (AdjoinSimple.gen (PrimeCoordinates.PrimeFieldClosure p) ((b.filtrationRingMap x.localBallFamily).lineParameter2 C η))
+      ∃ Q ∈ Difference.polynomialLevel (wittWeightedFiltration p (t.selectiveStack c b f)) (D * (∑ i, β i + 1)),
+        ∀ (x : WittPoint p A) (C : RectangleRealization (b.filtrationRingMap x.residueMap8).core),
+          Algebra.trace (PrimeCoordinates.PrimeFieldClosure p)⟮(b.filtrationRingMap x.residueMap8).lineParameter2 C η⟯ C.K
+              (∏ i, (b.filtrationRingMap x.residueMap8).extendedFrameValues C ((t.filtrationRingMap x.residueMap8).scale f) η i ^ β i) =
+            aeval (AdjoinSimple.gen (PrimeCoordinates.PrimeFieldClosure p) ((b.filtrationRingMap x.residueMap8).lineParameter2 C η))
               (Q.map (Pi.evalRingHom (fun _ => PrimeCoordinates.PrimeFieldClosure p) x)) := by
   classical
   obtain ⟨B₁, hB₁⟩ := (Set.finite_range fun v : φ × s.LineIndex × ExtendedBasisIndex s.σ.g × Fin s.traceExponentCount =>
@@ -83,10 +83,10 @@ theorem ScaledChartTables.Valid2.exists_uniform_filtered_trace_poly [Finite φ] 
   have hQ' : Q ∈ ((wittEvaluationFiltration p (t.selectiveStack c b f)).Estimates6 1).F ((1 + (B₁ + B₂)) * (∑ i, β i + 1) : ℕ) 0 :=
     ((wittEvaluationFiltration p (t.selectiveStack c b f)).Estimates6 1).mono (le_of_eq (by push_cast; ring)) le_rfl hQ
   refine ⟨Q, mem_weighted_polynomials_of_filtered hQ', fun x C => ?_⟩
-  have hRealization : (Pi.evalRingHom (fun _ => PrimeCoordinates.PrimeFieldClosure p) x).comp (residueEvaluation p) = x.localBallFamily :=
+  have hRealization : (Pi.evalRingHom (fun _ => PrimeCoordinates.PrimeFieldClosure p) x).comp (residueEvaluation p) = x.residueMap8 :=
     RingHom.ext fun _ => rfl
-  have hb' : (b.filtrationRingMap x.localBallFamily).Valid2 := ChartBranchData.Valid2.map (f := x.localBallFamily) hb
-  have hh := ChartBranchData.Valid2.grade_exposed_of_table_compatible (C := C) hb' (ht.map hb x.localBallFamily f η hη)
+  have hb' : (b.filtrationRingMap x.residueMap8).Valid2 := ChartBranchData.Valid2.map (f := x.residueMap8) hb
+  have hh := ChartBranchData.Valid2.grade_exposed_of_table_compatible (C := C) hb' (ht.map hb x.residueMap8 f η hη)
   refine hIdealEq2 _ _ (Pi.evalRingHom _ x) _ _ (fun c' => ?_) (fun γ => ?_)
   · rw [Polynomial.map_map, mapRingHom_comp, hRealization]
     exact hh.eqn c'

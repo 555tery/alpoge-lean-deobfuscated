@@ -59,7 +59,8 @@ theorem inf_ker_le_ker_augmented_sub_incl (A : LocalExpansionData) [DecidableEq 
 end MatrixMapDegreeBound
 
 open MatrixMapDegreeBound in
-theorem volume_degree_bound_of_matrix_bounds (mul : VolumeAxioms.VolumeMul) (commutant_bound_of_pow_sub : VolumeAxioms.VolumeBoundOfLeftInv) (proj : VolumeAxioms.VolumeProjBound)
+theorem volume_degree_bound_of_matrix_bounds (mul : VolumeAxioms.VolumeMul) (commutant_bound_of_pow_sub :
+    VolumeAxioms.VolumeBoundOfLeftInv) (proj : VolumeAxioms.VolumeProjBound)
     (smul : VolumeAxioms.VolumeSmulIncl) (congr : VolumeAxioms.VolumeCongr) : MatrixMapDegreeBound := by
   intro A ι κ _ _ _ _ t S q hS hq ht
   change VolumeAxioms.mapDegreeDefect3 A S t ≤ _
@@ -108,7 +109,8 @@ theorem log_two_mul_height_radius_nonneg (H R : ℕ) (hR : 1 ≤ R) : 0 ≤ Real
 
 end SectionDegreeLowerBound
 
-theorem section_degree_bound_of_empty_primes (indicatorWeight : GenericFiberDegreeEstimates.SectionDegreeWithDefectsLowerBound) : SectionDegreeLowerBound := by
+theorem section_degree_bound_of_empty_primes (indicatorWeight :
+    GenericFiberDegreeEstimates.SectionDegreeWithDefectsLowerBound) : SectionDegreeLowerBound := by
   intro A k E e he hR
   have h := indicatorWeight A E e ∅ hR he
   rw [Finset.sum_empty] at h

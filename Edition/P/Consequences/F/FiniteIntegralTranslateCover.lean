@@ -67,7 +67,8 @@ private theorem aeval_difference_pullback (G : ω.importedGroupLaw) {E T : Type}
   rw [differencePullback, aeval_bind₁]
   simp only [aeval_aeval_vars_constants]
 
-private theorem exists_sum_mul_aeval_translates_eq_one (G : ω.importedGroupLaw) (hρ : Homogeneous2 ρ) {E K : Type} [Field E] [IsAlgClosed E]
+private theorem exists_sum_mul_aeval_translates_eq_one (G : ω.importedGroupLaw) (hρ : Homogeneous2 ρ) {E K :
+    Type} [Field E] [IsAlgClosed E]
     [Field K] [Algebra k E] [Algebra k K] [Algebra E K] [IsScalarTower k E K] {P : G.RationalPoint2 K}
     {ξ : Fin (r + 1) → K} (hP : P.Has2 ξ) {o : Fin (r + 1)} (ho : ω.Λ o = ∅) (hXiBase : ξ o = 1)
     (S : G.RationalPoint2 E → Prop) (Q : MvPolynomial (Fin (r + 1)) E)
@@ -127,7 +128,8 @@ private theorem exists_finite_chart_translate_cover (G : ω.importedGroupLaw) (h
       ∀ O : ValuationSubring K, (∀ c, algebraMap E K c ∈ O) → (∀ l, ξ l / ξ o ∈ O) →
         ∃ t ∈ BoxOutputIndex, (∀ l, t.2 l ∈ O) ∧ (aeval t.2 Q)⁻¹ ∈ O := by
   classical
-  obtain ⟨combined, hP', hOrigin, hNormalizedCoords⟩ : ∃ combined : Fin (r + 1) → K, P.Has2 combined ∧ combined o = 1 ∧ ∀ l, combined l = ξ l / ξ o :=
+  obtain ⟨combined, hP', hOrigin, hNormalizedCoords⟩ : ∃ combined : Fin (r + 1) → K, P.Has2 combined ∧
+      combined o = 1 ∧ ∀ l, combined l = ξ l / ξ o :=
     ⟨(ξ o)⁻¹ • ξ, hP.smul (inv_ne_zero hXiBase), by simp [hXiBase], fun l => by simp [div_eq_inv_mul]⟩
   obtain ⟨n, b, s, c, j, hFourK, hsum⟩ := exists_sum_mul_aeval_translates_eq_one G hρ hP' ho hOrigin S Q h
   obtain ⟨y, hy⟩ : ∃ y : Fin n → Fin (r + 1) → K, ∀ i, y i =

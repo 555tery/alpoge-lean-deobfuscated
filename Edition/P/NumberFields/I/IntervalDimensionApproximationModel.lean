@@ -18,11 +18,11 @@ structure IntervalDimensionModel (A : LocalExpansionData) (n : ℕ) where
   additionLawsExistIff : BoxEstimates A c₀
   W : Finset A.pairConsistencyIndicator
   pmin : ℕ
-  linearTerm : ℝ
-  hP : ∀ P ∈ W, pmin ≤ (P.1 : ℕ) ∧ Real.log (P.1 : ℕ) ≤ linearTerm
+  logP2 : ℝ
+  hP : ∀ P ∈ W, pmin ≤ (P.1 : ℕ) ∧ Real.log (P.1 : ℕ) ≤ logP2
   lam : ℝ≥0
   κ : ℝ
-  hKappaNonneg : 0 ≤ κ
+  kappa_nonneg3 : 0 ≤ κ
   ζ : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.A₀.res P) n
   ξ : ∀ P : Nat.Primes, WittFrameCombination (p := P) (A.A₀.res P) n
   cont : ∀ P ∈ W, AuxiliaryEstimates (ζ P.1) (ξ P.1) κ lam
@@ -30,7 +30,7 @@ structure IntervalDimensionModel (A : LocalExpansionData) (n : ℕ) where
   Db : ℝ
   η : ℝ
   one_le : 1 ≤ depth5
-  etaPos : 0 < η
+  inv_sq_pos : 0 < η
 
 def tripleForm {R 𝒜 σ : Type} [CommRing R] [Fintype 𝒜] (w : σ → 𝒜 → R) (α : σ) (v : 𝒜 → ℤ) : R := ∑ l, w α l * (v l : R)
 def IsRightInvertible {𝒜 𝒜' : Type} (φ : (𝒜' → ℤ) → 𝒜 → ℤ) : Prop := (∀ v v', φ (v + v') = φ v + φ v') ∧ Function.Surjective φ
@@ -48,7 +48,7 @@ def ActiveKeysBounded (y : A.M.F) : Prop := A.AdmissibleData S.depth5 S.Db y
 def sizeLogCost : ℝ := 2 * S.c₀ * (S.depth5 : ℝ) ^ 2
 def levelBounds3 : ℝ := 12 * (S.Db + S.sizeLogCost) / S.η
 def translateWitt : ℝ := √(8 * S.depth5 * S.η)
-def conditionalEntropy_le_error_bound (p : ℝ) : ℝ := 4 * (S.lam * n) * √(Real.binEntropy p + p * (n * S.linearTerm))
+def conditionalEntropy_le_error_bound (p : ℝ) : ℝ := 4 * (S.lam * n) * √(Real.binEntropy p + p * (n * S.logP2))
 def ForMostGoodPrimes (m : ℝ) (q : A.pairConsistencyIndicator → Prop) : Prop := ∃ B : Finset A.pairConsistencyIndicator, (B.card : ℝ) ≤ m * A.dim ∧ ∀ P ∈ S.W, P ∉ B → q P
 
 variable {𝒜 σ : Type} [Fintype 𝒜] [DecidableEq 𝒜] [Fintype σ]

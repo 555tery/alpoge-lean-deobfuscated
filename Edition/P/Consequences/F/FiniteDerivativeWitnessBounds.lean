@@ -47,7 +47,7 @@ private theorem log_form_eq_sum_repr_mul (Φ : ω.GenericFrame o ξ) (D : Deriva
   have hD : ∀ y, D y = ∑ j, Φ.D.repr D j * Φ.D j y := fun y => by
     conv_lhs => rw [← Φ.D.sum_repr D]
     simp only [sum_derivation_apply6, Derivation.smul_apply, smul_eq_mul]
-  simp only [← Φ.wordTerm_eq_sum_extensions, importedLogForms.value2, hD, Finset.mul_sum]
+  simp only [← Φ.coeffEq, importedLogForms.value2, hD, Finset.mul_sum]
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun l _ => by ring
 

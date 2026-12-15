@@ -65,7 +65,8 @@ theorem integrable_fst_mul_snd (x y : Filtration2 L) : Integrable (fun p : ℝ �
   (memLp_fst_jointMeasure x y).integrable_mul (memLp_snd_jointMeasure x y)
 
 theorem inner_translate_left (x y : Filtration2 L) (c : ℝ) : pairing2 (x.translate2 c) y = pairing2 x y + c * y.mean2 := by
-  rw [inner_eq_integral_mul, inner_eq_integral_mul, jointMeasure_translate_left, integral_map (by fun_prop) (by fun_prop), degree_eq_integral_snd x y, ← integral_const_mul,
+  rw [inner_eq_integral_mul, inner_eq_integral_mul, jointMeasure_translate_left, integral_map (by fun_prop)
+      (by fun_prop), degree_eq_integral_snd x y, ← integral_const_mul,
     ← integral_add (integrable_fst_mul_snd x y) ((integrable_snd x y).const_mul c)]
   simp only [add_mul]
 
@@ -91,7 +92,8 @@ theorem firstMoment_const (c : ℝ) : (const c : Filtration2 L).mean2 = c * mass
 theorem degree_smul (t : ℝ≥0) (x : Filtration2 L) : (t • x).mean2 = t * x.mean2 := by
   simpa [inner_const_left] using inner_smul_right2 t (const 1) x
 
-theorem inner_indicator_step_eq_integral (x y : Filtration2 L) (a : ℝ) : pairing2 (indicator2 (x.step a)) y = ∫ p, (if a ≤ p.1 then p.2 else 0) ∂jointMeasure x y := by
+theorem inner_indicator_step_eq_integral (x y : Filtration2 L) (a : ℝ) : pairing2 (indicator2 (x.step a)) y =
+    ∫ p, (if a ≤ p.1 then p.2 else 0) ∂jointMeasure x y := by
   rw [inner_eq_integral_mul, jointMeasure_indicator_step_left, integral_map
     ((measurable_ite_le_fst a measurable_const measurable_const).prodMk measurable_snd).aemeasurable (by fun_prop)]
   simp only [ite_mul, one_mul, zero_mul]
@@ -136,13 +138,15 @@ theorem norm_sq_eq_integral_sq (x : Filtration2 L) : norm2 x ^ 2 = ∫ a, a ^ 2 
   rw [← inner_self, inner_eq_integral_mul, diag, integral_map (by fun_prop) (by fun_prop)]
   simp only [sq]
 
-theorem distribution_map {L' : Type*} [CompleteValuedLattice L'] (f : L →o L') (hWitness) (ht) (x : Filtration2 L) : (map2 f hWitness ht x).extendedGroupLaw = x.extendedGroupLaw :=
+theorem distribution_map {L' : Type*} [CompleteValuedLattice L'] (f : L →o L') (hWitness) (ht) (x : Filtration2 L) :
+    (map2 f hWitness ht x).extendedGroupLaw = x.extendedGroupLaw :=
   extendedGroupLaw_eq_of_tail _ fun a => by rw [distribution_Ici, step_map, hWitness]
 
 theorem degree_map2 {L' : Type*} [CompleteValuedLattice L'] (f : L →o L') (hWitness) (ht) (x : Filtration2 L) :
     (map2 f hWitness ht x).mean2 = x.mean2 := by rw [mean2, distribution_map, mean2]
 
-theorem dist_map_of_preserves_inf {L' : Type*} [CompleteValuedLattice L'] (f : L →o L') (hWitness) (ht) (hi : ∀ a b, f (a ⊓ b) = f a ⊓ f b)
+theorem dist_map_of_preserves_inf {L' : Type*} [CompleteValuedLattice L'] (f : L →o L') (hWitness) (ht) (hi : ∀ a b,
+    f (a ⊓ b) = f a ⊓ f b)
     (x y : Filtration2 L) : dist (map2 f hWitness ht x) (map2 f hWitness ht y) = dist x y := by
   simp only [dist_eq_sqrt_shiftOverlap, shiftOverlap, ValuedLattice.rel, step_map, ← hi, hWitness]
 
@@ -160,7 +164,8 @@ theorem ae_mem_Icc_of_step_bounds {x : Filtration2 L} {R : ℝ} (h₁ : x.step (
   have high : ∀ᵐ a ∂x.extendedGroupLaw, ∀ q : ℚ, R < q → a ∉ Ici (q : ℝ) := by
     refine ae_all_iff.2 fun q => ?_
     by_cases hq : R < q
-    · have : x.extendedGroupLaw (Ici (q : ℝ)) = 0 := (measureReal_eq_zero_iff).1 (by rw [distribution_Ici, h₂ _ hq, CompleteValuedLattice.val_bot])
+    · have : x.extendedGroupLaw (Ici (q : ℝ)) = 0 := (measureReal_eq_zero_iff).1 (by rw [distribution_Ici,
+        h₂ _ hq, CompleteValuedLattice.val_bot])
       filter_upwards [measure_eq_zero_iff_ae_notMem.1 this] with a ha _ using ha
     · exact ae_of_all _ fun a h => absurd h hq
   filter_upwards [low, high] with a ha hb
@@ -186,7 +191,8 @@ private theorem integrable_indicator_le_jointMeasure (x y : Filtration2 L) (a b 
 theorem intervalIntegrable_inner_indicator (x y : Filtration2 L) (a b : ℝ) :
     IntervalIntegrable (fun c => pairing2 (indicator2 (x.step c)) y) volume a b := by
   simp only [inner_indicator_step_eq_integral]
-  exact ⟨(integrable_indicator_le_jointMeasure x y a b).integral_prod_left, (integrable_indicator_le_jointMeasure x y b a).integral_prod_left⟩
+  exact ⟨(integrable_indicator_le_jointMeasure x y a b).integral_prod_left,
+      (integrable_indicator_le_jointMeasure x y b a).integral_prod_left⟩
 
 theorem inner_eq_integral_of_step_bounds {x : Filtration2 L} {R : ℝ} (hR : 0 ≤ R) (h₁ : x.step (-R) = ⊤) (h₂ : ∀ a > R, x.step a = ⊥)
     (y : Filtration2 L) : pairing2 x y = -R * y.mean2 + ∫ a in -R..R, pairing2 (indicator2 (x.step a)) y := by

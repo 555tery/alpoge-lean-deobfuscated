@@ -40,7 +40,7 @@ private theorem aeval_cleared_polynomial (P : Pair) {c : ℤ} {t : MvPolynomial 
 theorem exists_integral_numerator_denominator2 (P : Pair) (a : P.K) :
     ∃ p q : MvPolynomial (Fin (P.M + 1)) ℤ, aeval P.x q ≠ 0 ∧ aeval P.x q * a = aeval P.x p := by
   have ha : a ∈ IntermediateField.adjoin ℚ (Set.range P.x) := by
-    rw [P.adjoin_eq_top]
+    rw [P.auxProof]
     exact IntermediateField.mem_top
   obtain ⟨r, hr, s, hs, rfl⟩ := IntermediateField.mem_adjoin_iff_div.1 ha
   rw [Algebra.adjoin_range_eq_range_aeval] at hr hs

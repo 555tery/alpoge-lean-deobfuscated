@@ -55,7 +55,7 @@ theorem hasDerivAt_theta_shift (h : CellAssignment Ω) (a : V ν) (i : ν) :
     have e : f l s = ex (hcLe2 a.1 ⬝ᵥ remaining_condition Ω a + 2 * a.1 i * s) *
         ex ((fun i => (l i : ℂ)) ⬝ᵥ (Ω *ᵥ (fun i => (l i : ℂ)) + 2 • (remaining_condition Ω a + Pi.single i s))) := by
       rw [hf, ← ex_add]
-      simp only [conductorExponent_eq h.1 a fun i => l i, two_smul, dotProduct_add, dotProduct_single]
+      simp only [characteristic_quadratic_expand h.1 a fun i => l i, two_smul, dotProduct_add, dotProduct_single]
       congr 1
       ring
     have hs' := hB s (Metric.ball_subset_closedBall hs)
@@ -79,7 +79,7 @@ theorem hasDerivAt_theta_shift (h : CellAssignment Ω) (a : V ν) (i : ν) :
   simp only [Option.elim, mul_zero, add_zero]
   ring
 
-theorem exists_analytic_tangent_curve (h : CellAssignment Ω) (N : ℕ) (a : V ν) (j : Option ν) : ∃ (κ : ℂ) (c : ℝ → ℂ) (γ : ℝ → V ν), κ ≠ 0 ∧
+theorem exists_hasDerivAt_trivialAbelianVariety (h : CellAssignment Ω) (N : ℕ) (a : V ν) (j : Option ν) : ∃ (κ : ℂ) (c : ℝ → ℂ) (γ : ℝ → V ν), κ ≠ 0 ∧
     c 0 = 1 ∧ γ 0 = a ∧ ∀ b, HasDerivAt (fun s => c s * trivialAbelianVariety N Ω (γ s) b) (κ * eventual_base_mem N Ω a b j) 0 := by
   obtain _ | i := j
   · exact ⟨1, fun s => 1 + s, fun _ => a, one_ne_zero, by simp, rfl, fun b =>
@@ -104,10 +104,10 @@ theorem exists_analytic_tangent_curve (h : CellAssignment Ω) (N : ℕ) (a : V �
 
 theorem relation_gradient_kernel : RelationGradientKernel := by
   intro g N k Ω Q h hQ Q₀ a j
-  obtain ⟨κ, c, γ, kappa, c₀, γ₀, d⟩ := exists_analytic_tangent_curve h N a j
+  obtain ⟨κ, c, γ, hGamma, c₀, γ₀, d⟩ := exists_hasDerivAt_trivialAbelianVariety h N a j
   have e := hasDerivAt_eval_comp (x := fun s => c s • trivialAbelianVariety N Ω (γ s)) d Q
   simp only [eval_smul_of_isHomogeneous hQ, Q₀, mul_zero, c₀, γ₀, one_smul] at e
-  refine mul_left_cancel₀ kappa ?_
+  refine mul_left_cancel₀ hGamma ?_
   rw [mul_zero, ← e.unique (hasDerivAt_const _ _), Finset.mul_sum]
   exact Finset.sum_congr rfl fun b _ => by ring
 

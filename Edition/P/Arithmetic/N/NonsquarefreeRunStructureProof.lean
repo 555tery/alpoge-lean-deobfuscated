@@ -77,7 +77,8 @@ theorem run_structure_proof : RunStructureFromHyps := by
     intro i hi i' hi' he
     have hDivUpper := hSpMem i hi
     have hSpMemAux := hSpMem i' hi'
-    exact large_prime_sq_shift_unique hHundredLe (hPAux i hi) hDivUpper.1 hDivUpper.2 hSpMemAux.1 hSpMemAux.2 (hNatDegEq i hi) (he ▸ hNatDegEq i' hi')
+    exact large_prime_sq_shift_unique hHundredLe (hPAux i hi) hDivUpper.1 hDivUpper.2 hSpMemAux.1 hSpMemAux.2
+        (hNatDegEq i hi) (he ▸ hNatDegEq i' hi')
   obtain ⟨b, hNotMem2, hPrimeExists⟩ := hConjEq J t S hJ1 (le_trans (Nat.le_add_right _ _) ht) hSpMem hCardS
   set B := S.filter (fun i => b < i ∧ i ≤ b + J)
   have hBS : B ⊆ S := Finset.filter_subset _ _

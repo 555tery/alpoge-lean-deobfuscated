@@ -27,7 +27,7 @@ structure BranchSetup.PolynomialSizeBound {σ : RectangleRepresentation} (β : B
   values : β.r ≤ n
   degree : β.d ≤ n
   eta : β.m ≤ n
-  hBezout4 : β.M ≤ n
+  hCoeffDvd2 : β.M ≤ n
 
 structure WeightedBasisSetup.PolynomialSizeBound (s : WeightedBasisSetup) (n : ℕ) : Prop where
   model : s.σ.PolynomialSizeBound n
@@ -49,7 +49,7 @@ theorem RectangleRepresentation.PolynomialSizeBound.mono {σ : RectangleRepresen
   ⟨h.genus2.trans hm, h.toImportedCharts.trans hm, h.sections.trans hm, fun t => (h.weight t).trans hm⟩
 
 theorem BranchSetup.PolynomialSizeBound.mono {σ : RectangleRepresentation} {β : BranchSetup σ} (h : β.PolynomialSizeBound m) (hm : m ≤ n) : β.PolynomialSizeBound n :=
-  ⟨h.values.trans hm, h.degree.trans hm, h.eta.trans hm, h.hBezout4.trans hm⟩
+  ⟨h.values.trans hm, h.degree.trans hm, h.eta.trans hm, h.hCoeffDvd2.trans hm⟩
 
 theorem WeightedBasisSetup.PolynomialSizeBound.mono {s : WeightedBasisSetup} (h : s.PolynomialSizeBound m) (hm : m ≤ n) : s.PolynomialSizeBound n :=
   ⟨h.model.mono hm, h.branch.mono hm⟩

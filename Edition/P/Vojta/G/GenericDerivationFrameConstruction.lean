@@ -159,7 +159,7 @@ theorem generic_frame_of_dual_derivations : GenericFrameFromDualDerivations := b
       field := inferInstance
       charZero := inferInstance
       κ := κ
-      fg2 := hKappaFG
+      finiteSet := hKappaFG
       fg := hfg
       s := Nat.card t
       T := fun j => trivialAbelianVariety I (Sum.inr (T j))

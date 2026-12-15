@@ -7,7 +7,7 @@ import P.NumberFields.M.MatrixAndSectionDegreeEstimatesPart2
 
 open scoped NNReal ENNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates
+namespace ArithmeticCore.NumberFields.BoxEstimates.Lengths
 open AuxiliaryTheory NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates AuxiliaryTheory.LocalModels
 
 namespace ComapDegreeLowerBound
@@ -88,4 +88,4 @@ theorem comap_degree_bound_of_volume_graph (volume : MatrixMapDegreeBound) (grap
   rw [ker, split, sizes] at hVolume
   linarith
 
-end ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates
+end ArithmeticCore.NumberFields.BoxEstimates.Lengths

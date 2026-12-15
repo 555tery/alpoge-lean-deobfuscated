@@ -378,12 +378,14 @@ private theorem log_abs_input_le_of_large_exponent {c : ℕ → ℕ} (hc : twoRo
   have hB1 : 1 ≤ k ^ 2 := Nat.one_le_pow _ _ hkBound5
   have hCancels3 : k ≤ k ^ 2 := Nat.le_self_pow two_ne_zero k
   have hLogDiscrBound2 : Real.log |(discr L₁ : ℝ)| ≤ 6 * ((k ^ 2 : ℕ) : ℝ) ^ 5 * R := by
-    have h := log_discriminant_bound_of_degree_le (B := k ^ 2) (n := finrank ℚ L₁) (hDerivXi := finrank ℚ ℚ) (((hn₁.trans hNatDegreeMap4.le).trans hk).trans hCancels3)
+    have h := log_discriminant_bound_of_degree_le (B := k ^ 2) (n := finrank ℚ L₁) (hDerivXi :=
+        finrank ℚ ℚ) (((hn₁.trans hNatDegreeMap4.le).trans hk).trans hCancels3)
       (by rw [Module.finrank_self]; exact hB1) hB1 (log_abs_discr_nonneg8 ℚ) (ht_nonneg _)
       (hRootHtLe (by rw [← aeval_map_algebraMap ℚ]; exact hRho6)) hR1 (simple_extension_discriminant_bound ℚ L₁ ρ₁ hAdjOne)
     simpa [NumberField.discr_rat] using h
   have hDL : Real.log |(discr L : ℝ)| ≤ 12 * (k : ℝ) ^ 12 * R := by
-    have h := log_discriminant_bound_of_degree_le (B := k ^ 2) (n := finrank L₁ L) (hDerivXi := finrank ℚ L₁) ((hn₂.trans (hDegLe20.trans hk)).trans hCancels3)
+    have h := log_discriminant_bound_of_degree_le (B := k ^ 2) (n := finrank L₁ L) (hDerivXi :=
+        finrank ℚ L₁) ((hn₂.trans (hDegLe20.trans hk)).trans hCancels3)
       ((hn₁.trans hNatDegreeMap4.le).trans (hk.trans hCancels3)) hB1 (log_abs_discr_nonneg8 L₁) (ht_nonneg _)
       hHtRho2 hR1 (simple_extension_discriminant_bound L₁ L ρ₂ hExtensionSpec10)
     have hB : (1 : ℝ) ≤ ((k ^ 2 : ℕ) : ℝ) := by exact_mod_cast hB1

@@ -11,7 +11,8 @@ public import P.Arithmetic.L.LocalRingsAndPointEvaluation
 
 noncomputable section
 namespace ArithmeticCore.Complete2.AtlasMainInequalityReduction
-open NumberField Module TopologicalSpace ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.SchemeSetting2 ArithmeticCore.Complete2 Variety2
+open NumberField Module TopologicalSpace ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.SchemeSetting2
+    ArithmeticCore.Complete2 Variety2
 
 theorem exists_smul_wedge_of_canonical (hR : KaehlerRankEqDim) (hD : DualBasisAndAlgebraicRelations) (hE : DetPairingExists) {k : Type}
     [Field k] [NumberField k] {V : Variety2 k} (K : V.Divisor2) (hK : K.IsCanonical2) (τ : Fin V.dim → V.K)

@@ -10,7 +10,7 @@ public import P.Vojta.W.WittChartHomogenizationAndReduction
 
 namespace ArithmeticCore.V.FourPointHypotheses
 open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.UniformSelection.AuxVar
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
 
 private lemma aeval_C_X_eq_C {K σ τ : Type} [Field K] (c : MvPolynomial σ K) :
     aeval (fun i => (C (X i) : MvPolynomial τ (MvPolynomial σ K))) c = C c := by
@@ -28,9 +28,9 @@ theorem witt_reduction_statement : WittReductionStatement := by
       X (e v.1.1, ⟨v.1.2 - 1, by have h' : v.1.2 < m + 1 := v.2; omega⟩)
   have hsum : ∀ b' : Fin n × Fin m →₀ ℕ,
       Φ (rename (fun i => zeroCoordIdx5 m (e.symm i)) (q.coeff b') *
-        (∏ i, X (zeroCoordIdx5 m (e.symm i)) ^ (D * p ^ m - Finsupp.weight (hHeightLe8 p i) b')) *
+        (∏ i, X (zeroCoordIdx5 m (e.symm i)) ^ (D * p ^ m - Finsupp.weight (rowPrimePowerWeight p i) b')) *
         ∏ v ∈ b'.support, X (succCoordIdx m (e.symm v.1, v.2)) ^ b' v) =
-      C (q.coeff b' * ∏ i, X i ^ (D * p ^ m - Finsupp.weight (hHeightLe8 p i) b')) * monomial b' 1 := by
+      C (q.coeff b' * ∏ i, X i ^ (D * p ^ m - Finsupp.weight (rowPrimePowerWeight p i) b')) * monomial b' 1 := by
     intro b'
     have h1 : Φ (rename (fun i => zeroCoordIdx5 m (e.symm i)) (q.coeff b')) = C (q.coeff b') := by
       simp only [Φ, aeval_rename]
@@ -39,8 +39,8 @@ theorem witt_reduction_statement : WittReductionStatement := by
       funext i
       change C (X (e (e.symm i))) = C (X i)
       rw [e.apply_symm_apply]
-    have h2 : Φ (∏ i, X (zeroCoordIdx5 m (e.symm i)) ^ (D * p ^ m - Finsupp.weight (hHeightLe8 p i) b')) =
-        C (∏ i, X i ^ (D * p ^ m - Finsupp.weight (hHeightLe8 p i) b')) := by
+    have h2 : Φ (∏ i, X (zeroCoordIdx5 m (e.symm i)) ^ (D * p ^ m - Finsupp.weight (rowPrimePowerWeight p i) b')) =
+        C (∏ i, X i ^ (D * p ^ m - Finsupp.weight (rowPrimePowerWeight p i) b')) := by
       rw [map_prod, map_prod]
       refine Finset.prod_congr rfl fun i _ => ?_
       rw [map_pow, map_pow]
@@ -57,7 +57,7 @@ theorem witt_reduction_statement : WittReductionStatement := by
     rw [map_mul, map_mul, h1, h2, h3, map_mul]
   intro h0
   have key : (Φ (homogenizedWittLift p K e m D q)).coeff b =
-      q.coeff b * ∏ i, X i ^ (D * p ^ m - Finsupp.weight (hHeightLe8 p i) b) := by
+      q.coeff b * ∏ i, X i ^ (D * p ^ m - Finsupp.weight (rowPrimePowerWeight p i) b) := by
     unfold homogenizedWittLift
     rw [map_sum, coeff_sum, Finset.sum_eq_single b]
     · rw [hsum, coeff_C_mul, coeff_monomial, ite_eq_left_iff.mpr (fun h => absurd rfl h), mul_one]

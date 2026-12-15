@@ -98,9 +98,14 @@ private lemma complex_of_real_exp_pow (a : ℝ) (m : ℕ) : ((exp a : ℝ) : ℂ
   rw [Real.exp_nat_mul, Complex.ofReal_pow]
 
 theorem IsDualWeightTwoMatrixForm.weighted_coeff_has_sum_zero (hL : MatrixFourierIdentities) {G : Matrix (Fin 2) (Fin 2) (ZMod p) → ℍ → ℂ}
-    {g : ℕ → Matrix (Fin 2) (Fin 2) (ZMod p) → ℂ} (hG : IsDualWeightTwoMatrixForm G g) {ψ : Matrix (Fin 2) (Fin 2) (ZMod p)} (hψ : ψ ≠ 0) :
-    Summable (fun measurableSpace2 : ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) => ‖(periodExponentialWeights ψ measurableSpace2.2 measurableSpace2.1 : ℂ) * g measurableSpace2.1 measurableSpace2.2‖) ∧
-      HasSum (fun measurableSpace2 : ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) => (periodExponentialWeights ψ measurableSpace2.2 measurableSpace2.1 : ℂ) * g measurableSpace2.1 measurableSpace2.2) 0 := by
+    {g : ℕ → Matrix (Fin 2) (Fin 2) (ZMod p) → ℂ} (hG : IsDualWeightTwoMatrixForm G g) {ψ : Matrix (Fin 2)
+        (Fin 2) (ZMod p)} (hψ : ψ ≠ 0) :
+    Summable (fun measurableSpace2 : ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) =>
+        ‖(periodExponentialWeights ψ measurableSpace2.2 measurableSpace2.1 :
+        ℂ) * g measurableSpace2.1 measurableSpace2.2‖) ∧
+      HasSum (fun measurableSpace2 : ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) =>
+          (periodExponentialWeights ψ measurableSpace2.2 measurableSpace2.1 :
+          ℂ) * g measurableSpace2.1 measurableSpace2.2) 0 := by
   classical
   obtain ⟨hExp, -, hS⟩ := hG
   have hHigh : ∀ X, HasSum (fun m : ℕ => ((exp (-2 * π * m / √p) : ℝ) : ℂ) * g m X)

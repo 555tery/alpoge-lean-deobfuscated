@@ -175,11 +175,11 @@ theorem lift_bound_using_cyclic_bezout : DifferenceMultipleFromPeriod := by
     have hstab : ∀ ρ : S.E ≃ₐ[S.k] S.E, (∀ t ∈ V, ρ t = t) → ∀ h ∈ Ψ.H, S.act2 ρ h ∈ Ψ.H :=
       fun ρ hρ h hh => ((Ψ.has_finite_field_model ρ fun t ht => hρ t (hVBound3 ht)) h).2.1 hh
     have hSumZero3 : ∀ ρ ∈ F.fixingSubgroup, (∀ t ∈ V, ρ t = t) →
-        Polynomial.aeval (S.act2 σ) Φ (S.act2 ρ x - x) ∈ Ψ.H := fun ρ hRhoNe3 hRhoMem5 =>
-      hrel x w n hx (hgen.mono (hComp2 (i := 1) (by norm_num) hc1)) hn hfix ρ hRhoNe3 hRhoMem5
+        Polynomial.aeval (S.act2 σ) Φ (S.act2 ρ x - x) ∈ Ψ.H := fun ρ hRhoFix2 hRhoMem5 =>
+      hrel x w n hx (hgen.mono (hComp2 (i := 1) (by norm_num) hc1)) hn hfix ρ hRhoFix2 hRhoMem5
     have hper : ∀ ρ ∈ F.fixingSubgroup, (∀ t ∈ V, ρ t = t) →
         (S.act2 σ ^ j) (S.act2 ρ x) - S.act2 ρ x ∈ Ψ.H := by
-      intro ρ hRhoNe3 hRhoMem5
+      intro ρ hRhoFix2 hRhoMem5
       have hInvFixes : ∀ t ∈ V, ρ⁻¹ t = t := fun t ht => by
         rw [AlgEquiv.aut_inv]; exact ρ.symm_apply_eq.2 (hRhoMem5 t ht).symm
       have e₁ : S.act2 ρ⁻¹ * S.act2 ρ = 1 := by rw [← S.arithmeticAction_mul_apply, inv_mul_cancel, S.arithmeticAction_one_apply]
@@ -193,8 +193,8 @@ theorem lift_bound_using_cyclic_bezout : DifferenceMultipleFromPeriod := by
         have hd : Polynomial.aeval (S.act2 σ) (X - C 1 : ℤ[X]) (S.act2 ρ x) = (S.act2 (σ * ρ) x - x) - (S.act2 ρ x - x) := by
           rw [S.arithmeticAction_mul_apply]; simp
         rw [hd, map_sub]
-        exact Ψ.H.sub_mem (hSumZero3 _ (F.fixingSubgroup.mul_mem hSigmaF hRhoNe3) fun t ht => by
-          rw [AlgEquiv.mul_apply, hRhoMem5 t ht, hSigmaImage t ht]) (hSumZero3 ρ hRhoNe3 hRhoMem5)
+        exact Ψ.H.sub_mem (hSumZero3 _ (F.fixingSubgroup.mul_mem hSigmaF hRhoFix2) fun t ht => by
+          rw [AlgEquiv.mul_apply, hRhoMem5 t ht, hSigmaImage t ht]) (hSumZero3 ρ hRhoFix2 hRhoMem5)
       have hd := hOpenAux2 S (2 * c + 1) θ (hab.1.mono hg1) Ω P o ξ T (Ψ.mono hg1) (ρ⁻¹ * σ * ρ) (Φ * (X - C 1)) x w
         (fun t ht => by
           have ht' := hVBound3 ht

@@ -79,17 +79,17 @@ theorem curve_height_multiplier_succ_bound : HeightBoundStatement fun a N d => e
 
 theorem weighted_parameter_height_bound : WeightedHeightLinearDegreeExponents := by
   intro a N d F _ _ hd G α β lam hD s t hst
-  have hBasicBound : 1 ≤ d := hd ▸ Module.finrank_pos
+  have hOneLeD16 : 1 ≤ d := hd ▸ Module.finrank_pos
   have ha := hD.a1
   have hN := hD.N2
-  refine (additional_window_estimate_of_laws curve_height_multiplier_succ_bound single_witt_witness embedding_product_nonvanishing_holds (prime_selection_bound_holds a N d hBasicBound) F hd G α β lam hD s t hst).trans
+  refine (additional_window_estimate_of_laws curve_height_multiplier_succ_bound single_witt_witness embedding_product_nonvanishing_holds (prime_selection_bound_holds a N d hOneLeD16) F hd G α β lam hD s t hst).trans
     (mul_le_mul_of_nonneg_right ?_ (zero_le_one.trans (one_le_curve_complexity G α β lam)))
-  obtain ⟨hK, -, hk⟩ := block_size_and_card_bounds a N d ha hN hBasicBound
-  have hc := height_threshold_bound a N d ha hN hBasicBound
+  obtain ⟨hK, -, hk⟩ := block_size_and_card_bounds a N d ha hN hOneLeD16
+  have hc := height_threshold_bound a N d ha hN hOneLeD16
   have hX : 30 * d ≤ 15 * a * N * d := Nat.mul_le_mul_right d (by nlinarith)
   have cast : (15 * a * N * d : ℝ) = ((15 * a * N * d : ℕ) : ℝ) := by push_cast; ring
   rw [cast, ← Nat.cast_pow, Nat.cast_le]
-  have hT : ImportedBelow _ _ (amplifiedCardBound a N d) := amplified_growth_power_bound hBasicBound hX ⟨hk⟩
+  have hT : ImportedBelow _ _ (amplifiedCardBound a N d) := amplified_growth_power_bound hOneLeD16 hX ⟨hk⟩
   generalize 15 * a * N * d = X at hK hc hX hT ⊢
   generalize amplifiedCardBound a N d = T at hT ⊢
   generalize complexityBlockSize a N d = K at hK ⊢
@@ -125,12 +125,12 @@ theorem superelliptic_parameter_height_bound : sourceSuperelliptic := by
   rintro N m d ⟨hN, a, ha, hm⟩ F _ _ hd f hf hfBound s t hst
   obtain ⟨G, α, β, lam, hD, hS, hCoeffBound15⟩ := superelliptic_packaging_add_two N m a F hN ha hm f hf hfBound
   have hT := weighted_parameter_height_bound a N d F hd G α β lam hD s t (hCoeffBound15 s t hst)
-  have hBasicBound : 1 ≤ d := hd ▸ Module.finrank_pos
+  have hOneLeD16 : 1 ≤ d := hd ▸ Module.finrank_pos
   have haN : a * N ≤ m + 1 := by rcases hm with h | h <;> omega
   have hbase : (15 * a * N * d : ℝ) ≤ 15 * (m + 1) * d := by
     have : 15 * a * N * d ≤ 15 * (m + 1) * d := Nat.mul_le_mul_right d (by rw [mul_assoc]; omega)
     exact_mod_cast this
-  have hdR : (1 : ℝ) ≤ d := by exact_mod_cast hBasicBound
+  have hdR : (1 : ℝ) ≤ d := by exact_mod_cast hOneLeD16
   have hmNonneg : (0 : ℝ) ≤ m := Nat.cast_nonneg m
   have hH : 0 ≤ univariateCoeffHeightSum f := Finset.sum_nonneg fun _ _ => ht_nonneg _
   have hc : ((m + 2 : ℕ) : ℝ) ≤ (15 * (m + 1) * d : ℝ) ^ 1 := by push_cast; nlinarith
@@ -147,11 +147,11 @@ theorem smooth_plane_ratio_height_bound : sourceSmoothPlane := by
   obtain ⟨G', α, β, lam, hD, hS, hCoeffBound15⟩ := plane_curve_packaging_sixth_power N F hN G hG
   have hT := weighted_parameter_height_bound 1 N d F hd G' α β lam hD
   simp only [Nat.cast_one, mul_one] at hT
-  have hBasicBound : 1 ≤ d := hd ▸ Module.finrank_pos
+  have hOneLeD16 : 1 ≤ d := hd ▸ Module.finrank_pos
   have hH : 0 ≤ multivariateCoeffHeightSum G := Finset.sum_nonneg fun _ _ => ht_nonneg _
   have hL := log_abs_discr_nonneg43 F
   have hN' : (4 : ℝ) ≤ N := by exact_mod_cast hN
-  have hMulDegree : (15 : ℝ) * N ≤ 15 * N * d := le_mul_of_one_le_right (by positivity) (by exact_mod_cast hBasicBound)
+  have hMulDegree : (15 : ℝ) * N ≤ 15 * N * d := le_mul_of_one_le_right (by positivity) (by exact_mod_cast hOneLeD16)
   have he : 7 * 10 ^ 15 * d + 2 * 6 + 2 ≤ 10 ^ 16 * d := by omega
   generalize 7 * 10 ^ 15 * d = e at hT he
   generalize 10 ^ 16 * d = e' at he ⊢

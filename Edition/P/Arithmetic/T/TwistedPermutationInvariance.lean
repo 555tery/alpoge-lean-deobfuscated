@@ -50,7 +50,8 @@ theorem maxVal_and_ratio_twist_invariant (w : Valuation F Γ) (a u : Fin 4 → F
       _ ≤ _ := Finset.le_sup (f := fun q : Fin 4 × Fin 4 => w (derivativeBracket D (fun k => u k * a (σ    k)) q.1 q.2))
         (Finset.mem_univ (τ q.1, τ q.2))
 
-theorem matched_swapHalves {a : Fin 4 → F} (s : ExistsOcticWithUniqueSingularRoot.NondegenerateSolution D a) : ExistsOcticWithUniqueSingularRoot.NondegenerateSolution D (swapPairs3 a) := by
+theorem matched_swapHalves {a : Fin 4 → F} (s : ExistsOcticWithUniqueSingularRoot.NondegenerateSolution D a) :
+    ExistsOcticWithUniqueSingularRoot.NondegenerateSolution D (swapPairs3 a) := by
   obtain ⟨e, n, ⟨one_le_I_one, three_le_two_pow_I_one, one_le_Co⟩, m⟩ := s
   refine ⟨?_, fun k => ?_, ⟨?_, ?_, ?_⟩, fun k l hCeil => ?_⟩
   · show a 2 ^ 8 + a 1 ^ 8 = a 3 ^ 8 + a 0 ^ 8
@@ -83,36 +84,55 @@ theorem exists_twist_perm_of_select (a : Fin 4 → F) (ζ : F) (q : Fin 3 × Boo
   rcases q with ⟨i, s⟩
   fin_cases i <;> cases s
   · exact ⟨![1, 1, 1, 1], ![0, 1, 2, 3], ![0, 1, 2, 3], by decide, fun i => by fin_cases i <;> simp,
-      by funext k; fin_cases k <;> simp [ExistsOcticWithUniqueSingularRoot.selectedColumn, ExistsOcticWithUniqueSingularRoot.homogeneous_vanish_of_generic, ExistsOcticWithUniqueSingularRoot.reorderCoordinates, swapPairs3]⟩
+      by funext k; fin_cases k <;> simp [ExistsOcticWithUniqueSingularRoot.selectedColumn,
+          ExistsOcticWithUniqueSingularRoot.homogeneous_vanish_of_generic,
+          ExistsOcticWithUniqueSingularRoot.reorderCoordinates, swapPairs3]⟩
   · exact ⟨![1, 1, 1, 1], ![2, 3, 0, 1], ![2, 3, 0, 1], by decide, fun i => by fin_cases i <;> simp,
-      by funext k; fin_cases k <;> simp [ExistsOcticWithUniqueSingularRoot.selectedColumn, ExistsOcticWithUniqueSingularRoot.homogeneous_vanish_of_generic, ExistsOcticWithUniqueSingularRoot.reorderCoordinates, swapPairs3]⟩
+      by funext k; fin_cases k <;> simp [ExistsOcticWithUniqueSingularRoot.selectedColumn,
+          ExistsOcticWithUniqueSingularRoot.homogeneous_vanish_of_generic,
+          ExistsOcticWithUniqueSingularRoot.reorderCoordinates, swapPairs3]⟩
   · exact ⟨![1, 1, 1, 1], ![0, 2, 1, 3], ![0, 2, 1, 3], by decide, fun i => by fin_cases i <;> simp,
-      by funext k; fin_cases k <;> simp [ExistsOcticWithUniqueSingularRoot.selectedColumn, ExistsOcticWithUniqueSingularRoot.homogeneous_vanish_of_generic, ExistsOcticWithUniqueSingularRoot.reorderCoordinates, swapPairs3]⟩
+      by funext k; fin_cases k <;> simp [ExistsOcticWithUniqueSingularRoot.selectedColumn,
+          ExistsOcticWithUniqueSingularRoot.homogeneous_vanish_of_generic,
+          ExistsOcticWithUniqueSingularRoot.reorderCoordinates, swapPairs3]⟩
   · exact ⟨![1, 1, 1, 1], ![1, 3, 0, 2], ![2, 0, 3, 1], by decide, fun i => by fin_cases i <;> simp,
-      by funext k; fin_cases k <;> simp [ExistsOcticWithUniqueSingularRoot.selectedColumn, ExistsOcticWithUniqueSingularRoot.homogeneous_vanish_of_generic, ExistsOcticWithUniqueSingularRoot.reorderCoordinates, swapPairs3]⟩
+      by funext k; fin_cases k <;> simp [ExistsOcticWithUniqueSingularRoot.selectedColumn,
+          ExistsOcticWithUniqueSingularRoot.homogeneous_vanish_of_generic,
+          ExistsOcticWithUniqueSingularRoot.reorderCoordinates, swapPairs3]⟩
   · exact ⟨![1, ζ, 1, ζ], ![0, 3, 2, 1], ![0, 3, 2, 1], by decide, fun i => by fin_cases i <;> simp,
-      by funext k; fin_cases k <;> simp [ExistsOcticWithUniqueSingularRoot.selectedColumn, ExistsOcticWithUniqueSingularRoot.homogeneous_vanish_of_generic, ExistsOcticWithUniqueSingularRoot.reorderCoordinates, swapPairs3]⟩
+      by funext k; fin_cases k <;> simp [ExistsOcticWithUniqueSingularRoot.selectedColumn,
+          ExistsOcticWithUniqueSingularRoot.homogeneous_vanish_of_generic,
+          ExistsOcticWithUniqueSingularRoot.reorderCoordinates, swapPairs3]⟩
   · exact ⟨![1, ζ, 1, ζ], ![2, 1, 0, 3], ![2, 1, 0, 3], by decide, fun i => by fin_cases i <;> simp,
-      by funext k; fin_cases k <;> simp [ExistsOcticWithUniqueSingularRoot.selectedColumn, ExistsOcticWithUniqueSingularRoot.homogeneous_vanish_of_generic, ExistsOcticWithUniqueSingularRoot.reorderCoordinates, swapPairs3]⟩
+      by funext k; fin_cases k <;> simp [ExistsOcticWithUniqueSingularRoot.selectedColumn,
+          ExistsOcticWithUniqueSingularRoot.homogeneous_vanish_of_generic,
+          ExistsOcticWithUniqueSingularRoot.reorderCoordinates, swapPairs3]⟩
 
 theorem maxValuation_ne_zero (w : Valuation F Γ) {c : Fin 4 → F} (hc : ∀ i, c i ≠ 0) : n746359 w c ≠ 0 :=
   ne_of_gt (lt_of_lt_of_le (zero_lt_iff.2 ((Valuation.ne_zero_iff w).2 (hc 0))) (coord_valuation_le_max w c 0))
 
-theorem ratio_ne_zero (w : Valuation F Γ) {c : Fin 4 → F} (s : ExistsOcticWithUniqueSingularRoot.NondegenerateSolution D c) : f670928 D w c ≠ 0 := by
+theorem ratio_ne_zero (w : Valuation F Γ) {c : Fin 4 → F} (s : ExistsOcticWithUniqueSingularRoot.NondegenerateSolution D c) :
+    f670928 D w c ≠ 0 := by
   unfold f670928
-  refine div_ne_zero (ne_of_gt (lt_of_lt_of_le (zero_lt_iff.2 ((Valuation.ne_zero_iff w).2 (s.exists_nondegenerate_index 0 1 (by decide))))
+  refine div_ne_zero (ne_of_gt (lt_of_lt_of_le (zero_lt_iff.2 ((Valuation.ne_zero_iff w).2
+      (s.exists_nondegenerate_index 0 1 (by decide))))
     (Finset.le_sup (f := fun q : Fin 4 × Fin 4 => w (derivativeBracket D c q.1 q.2)) (Finset.mem_univ (0, 1))))) ?_
   exact pow_ne_zero 2 (maxValuation_ne_zero w s.ne)
 
-theorem dominance_ne_zero (w : Valuation F Γ) {c : Fin 4 → F} (s : ExistsOcticWithUniqueSingularRoot.NondegenerateSolution D c) : ExistsOcticWithUniqueSingularRoot.normalizedFirstMinor D w c ≠ 0 :=
+theorem dominance_ne_zero (w : Valuation F Γ) {c : Fin 4 →
+    F} (s : ExistsOcticWithUniqueSingularRoot.NondegenerateSolution D c) :
+    ExistsOcticWithUniqueSingularRoot.normalizedFirstMinor D w c ≠ 0 :=
   div_ne_zero ((Valuation.ne_zero_iff w).2 (s.exists_nondegenerate_index 0 1 (by decide))) (pow_ne_zero 2 (maxValuation_ne_zero w s.ne))
 
 theorem exponential_decay_bound [CharZero F] (w : Valuation F Γ) (δ : F → F) {a : Fin 4 → F} {ζ : F} {X : Γ}
-    (h2 : w 2 < 1) (hz : ζ ^ 8 = -1) (s : ExistsOcticWithUniqueSingularRoot.NondegenerateSolution D a) (hO : ExistsOcticWithUniqueSingularRoot.IsSelectionBound D w δ a ζ X) :
-    (∀ q, ¬ ExistsOcticWithUniqueSingularRoot.e721402 w (ExistsOcticWithUniqueSingularRoot.selectedColumn a ζ q) < 1) ∧ f670928 D w a ^ 2 ≤ X := by
+    (h2 : w 2 < 1) (hz : ζ ^ 8 = -1) (s : ExistsOcticWithUniqueSingularRoot.NondegenerateSolution D a) (hO :
+        ExistsOcticWithUniqueSingularRoot.IsSelectionBound D w δ a ζ X) :
+    (∀ q, ¬ ExistsOcticWithUniqueSingularRoot.e721402 w (ExistsOcticWithUniqueSingularRoot.selectedColumn a ζ q) < 1) ∧
+        f670928 D w a ^ 2 ≤ X := by
   have hDz : D ζ = 0 := derivation_eighth_root_neg_one2 hz
   have hwz := val_eighth_root_neg_one w hz
-  have hSolution : ∀ q, ExistsOcticWithUniqueSingularRoot.NondegenerateSolution D (ExistsOcticWithUniqueSingularRoot.selectedColumn a ζ q) := fun q => by
+  have hSolution : ∀ q, ExistsOcticWithUniqueSingularRoot.NondegenerateSolution D
+      (ExistsOcticWithUniqueSingularRoot.selectedColumn a ζ q) := fun q => by
     rcases q with ⟨i, s'⟩
     cases s'
     · exact matched_weightedColumnBlocks hz hDz s i
@@ -126,13 +146,15 @@ theorem exponential_decay_bound [CharZero F] (w : Valuation F Γ) (δ : F → F)
     · rcases hu i with h | h <;> rw [h]
       exacts [map_one w, hwz]
   obtain ⟨hnR, hxi, hElim2⟩ := hO
-  have hNonvanishing : ¬ ∃ q, ExistsOcticWithUniqueSingularRoot.e721402 w (ExistsOcticWithUniqueSingularRoot.selectedColumn a ζ q) < 1 := by
+  have hNonvanishing : ¬ ∃ q, ExistsOcticWithUniqueSingularRoot.e721402 w
+      (ExistsOcticWithUniqueSingularRoot.selectedColumn a ζ q) < 1 := by
     intro hq
     unfold ExistsOcticWithUniqueSingularRoot.selectedPrimaryBoundSquared at hxi
     rw [dif_neg hnR, dif_pos hq] at hxi
     unfold ExistsOcticWithUniqueSingularRoot.selectedSecondaryBound at hElim2
     rw [dif_neg hnR, dif_pos hq] at hElim2
-    have hem : ExistsOcticWithUniqueSingularRoot.e721402 w (ExistsOcticWithUniqueSingularRoot.selectedColumn a ζ hq.choose) < 1 := hq.choose_spec
+    have hem : ExistsOcticWithUniqueSingularRoot.e721402 w (ExistsOcticWithUniqueSingularRoot.selectedColumn
+        a ζ hq.choose) < 1 := hq.choose_spec
     have hsb := hSolution hq.choose
     have hMaxAux3 := hep hq.choose
     have hmax := eq_of_pow_eq_pow two_ne_zero hxi
@@ -140,17 +162,22 @@ theorem exponential_decay_bound [CharZero F] (w : Valuation F Γ) (δ : F → F)
       intro h0
       rw [h0] at hmax
       exact (mul_ne_zero (dominance_ne_zero w hsb) (ratio_ne_zero w s)) (le_antisymm (hmax ▸ le_max_left _ _) zero_le')
-    have hR : ¬ ExistsOcticWithUniqueSingularRoot.IsAdmissibleBlock D w δ (ExistsOcticWithUniqueSingularRoot.selectedColumn a ζ hq.choose) := fun h => hnR ⟨hq.choose, h⟩
+    have hR : ¬ ExistsOcticWithUniqueSingularRoot.IsAdmissibleBlock D w δ
+        (ExistsOcticWithUniqueSingularRoot.selectedColumn a ζ hq.choose) := fun h => hnR ⟨hq.choose, h⟩
     unfold ExistsOcticWithUniqueSingularRoot.IsAdmissibleBlock at hR
     rw [if_pos hem, hMaxAux3] at hR
-    have hsq : (ExistsOcticWithUniqueSingularRoot.e721402 w (ExistsOcticWithUniqueSingularRoot.selectedColumn a ζ hq.choose) * f670928 D w a) ^ 2 ≤ X := by
-      by_cases hp : ExistsOcticWithUniqueSingularRoot.normalizedFirstMinor D w (ExistsOcticWithUniqueSingularRoot.selectedColumn a ζ hq.choose) < ExistsOcticWithUniqueSingularRoot.e721402 w (ExistsOcticWithUniqueSingularRoot.selectedColumn a ζ hq.choose) * f670928 D w a
+    have hsq : (ExistsOcticWithUniqueSingularRoot.e721402 w (ExistsOcticWithUniqueSingularRoot.selectedColumn
+        a ζ hq.choose) * f670928 D w a) ^ 2 ≤ X := by
+      by_cases hp : ExistsOcticWithUniqueSingularRoot.normalizedFirstMinor D w
+          (ExistsOcticWithUniqueSingularRoot.selectedColumn a ζ hq.choose) < ExistsOcticWithUniqueSingularRoot.e721402 w
+          (ExistsOcticWithUniqueSingularRoot.selectedColumn a ζ hq.choose) * f670928 D w a
       · have hm := not_lt.1 (fun h => hR ⟨hp, h⟩)
         exact (pow_le_pow_left₀ zero_le' hm 2).trans (hmax ▸ le_max_right _ _)
       · have hp' := not_lt.1 hp
         rw [pow_two]
         exact (mul_le_mul' hp' (mul_le_of_le_one_left' hem.le)).trans (hmax ▸ le_max_left _ _)
-    have h3 : ExistsOcticWithUniqueSingularRoot.chartBoundSup D w δ (ExistsOcticWithUniqueSingularRoot.selectedColumn a ζ hq.choose) < X :=
+    have h3 : ExistsOcticWithUniqueSingularRoot.chartBoundSup D w δ (ExistsOcticWithUniqueSingularRoot.selectedColumn
+        a ζ hq.choose) < X :=
       lt_of_le_of_lt hElim2 (by simpa using mul_lt_mul_right_of_ne_zero2 h2 hX)
     obtain ⟨r1, r2⟩ := combined_generator_bound w δ hsb hem (by rw [hMaxAux3]; exact hsq)
       (by rw [hMaxAux3]; exact hmax ▸ le_max_left _ _) h3
@@ -159,7 +186,8 @@ theorem exponential_decay_bound [CharZero F] (w : Valuation F Γ) (δ : F → F)
   refine ⟨fun q h => hNonvanishing ⟨q, h⟩, ?_⟩
   unfold ExistsOcticWithUniqueSingularRoot.selectedPrimaryBoundSquared at hxi
   rw [dif_neg hnR, dif_neg hNonvanishing] at hxi
-  have h4 : (max (f670928 D w a) (ExistsOcticWithUniqueSingularRoot.normalizedCubicMinorSup D w δ a) ^ 2) ^ 2 = X ^ 2 := by rw [← pow_mul]; exact hxi
+  have h4 : (max (f670928 D w a) (ExistsOcticWithUniqueSingularRoot.normalizedCubicMinorSup D w δ a) ^ 2) ^ 2 =
+      X ^ 2 := by rw [← pow_mul]; exact hxi
   have h5 := eq_of_pow_eq_pow two_ne_zero h4
   rw [← h5]
   exact pow_le_pow_left₀ zero_le' (le_max_left _ _) 2

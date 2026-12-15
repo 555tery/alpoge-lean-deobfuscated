@@ -72,7 +72,7 @@ theorem ineffective_main_bounds :
 
 theorem explicit_bounds_of_uniform_vanishing {B : ℕ → ℕ} (hB : uniformIntegerVanishing B) :
     TruncatedRadicalBoundFor SimpleOrSqrtKappa (truncatedCountHeightBound B) ∧ SUnitSplitBoundFor SimpleOrSqrtKappa (truncatedCountHeightBound B) ∧ SUnitValueBoundFor SimpleOrSqrtKappa (truncatedCountHeightBound B) ∧
-      RidoutWith2 (ridoutHeightBound (truncatedCountHeightBound B)) ∧ AbcExponentBoundSeq (depthTwoHeightBound (truncatedCountHeightBound B)) :=
+      RidoutBoundWithConstant (ridoutHeightBound (truncatedCountHeightBound B)) ∧ AbcExponentBoundSeq (depthTwoHeightBound (truncatedCountHeightBound B)) :=
   explicit_simple_bounds_of_reductions hB factor_aux_existence_simple_or_sqrt prime_selection_to_truncated_count balanced_to_general_truncated_count truncated_count_bound_reduction truncated_bound_consequence truncated_bound_to_ridout
     (abc_exponent_from_truncated_bound cubic_xy_sum_squarefree)
 
@@ -82,7 +82,7 @@ theorem computable_bounds_of_uniform_vanishing {B : ℕ → ℕ} (hB : uniformIn
 
 theorem explicit_bounds_imported_constant :
     TruncatedRadicalBoundFor SimpleOrSqrtKappa (truncatedCountHeightBound E.importedConstantZero) ∧ SUnitSplitBoundFor SimpleOrSqrtKappa (truncatedCountHeightBound E.importedConstantZero) ∧ SUnitValueBoundFor SimpleOrSqrtKappa (truncatedCountHeightBound E.importedConstantZero) ∧
-      RidoutWith2 (ridoutHeightBound (truncatedCountHeightBound E.importedConstantZero)) ∧ AbcExponentBoundSeq (depthTwoHeightBound (truncatedCountHeightBound E.importedConstantZero)) :=
+      RidoutBoundWithConstant (ridoutHeightBound (truncatedCountHeightBound E.importedConstantZero)) ∧ AbcExponentBoundSeq (depthTwoHeightBound (truncatedCountHeightBound E.importedConstantZero)) :=
   explicit_bounds_of_uniform_vanishing uniform_integer_vanishing
 
 theorem kappa_two_bounds_imported :

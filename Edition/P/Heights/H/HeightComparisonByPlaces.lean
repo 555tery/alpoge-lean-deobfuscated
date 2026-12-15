@@ -8,7 +8,7 @@ import Mathlib
 set_option autoImplicit false
 
 noncomputable section
-namespace CanonicalHeights2.P.BoxInputIndex
+namespace CanonicalHeights2.P.Northcott2
 open Height NumberField AdmissibleAbsValues
 
 theorem exists_nonarch_extension_of_complete {F L K : Type} [Field F] [Field L] [Algebra F L] [Algebra.IsAlgebraic F L] [NontriviallyNormedField K] [IsUltrametricDist K]
@@ -94,7 +94,7 @@ theorem composeLeft {p : ι → K} {q : κ → K} (hp : p ≠ 0) (hq : q ≠ 0) 
   obtain ⟨v, -, rfl⟩ := Multiset.mem_map.1 ht
   exact mul_nonneg C0.le (Real.iSup_nonneg fun _ => v.nonneg _)
 
-theorem height_le_of_local_bounds (x : ι → K) {y : κ → K} {z : μ → K} {Δ : K} (a b : ℕ) (C : ℝ) (hDeltaNeZero3 : Δ ≠ 0) (hy : y ≠ 0) (hz : z ≠ 0) (C1 : 1 ≤ C)
+theorem height_le_of_local_bounds (x : ι → K) {y : κ → K} {z : μ → K} {Δ : K} (a b : ℕ) (C : ℝ) (hDeltaNe16 : Δ ≠ 0) (hy : y ≠ 0) (hz : z ≠ 0) (C1 : 1 ≤ C)
     (h1 : ∀ v ∈ archAbsVal, v Δ * (⨆ i, v (x i)) ^ a ≤ C * (⨆ i, v (y i)) ^ b * ⨆ i, v (z i))
     (h2 : ∀ v ∈ nonarchAbsVal, v Δ * (⨆ i, v (x i)) ^ a ≤ 1 * (⨆ i, v (y i)) ^ b * ⨆ i, v (z i)) :
     a * logHeight x ≤ totalWeight K * Real.log C + b * logHeight y + logHeight z := by
@@ -114,27 +114,27 @@ theorem height_le_of_local_bounds (x : ι → K) {y : κ → K} {z : μ → K} {
   have key : ∀ (v : AbsoluteValue K ℝ) (c : ℝ), 0 ≤ c → v Δ * (⨆ i, v (x i)) ^ a ≤ c * (⨆ i, v (y i)) ^ b * ⨆ i, v (z i) →
       ⨆ i, v ((Δ • x ^ a) i) ≤ c * ⨆ k : κ × μ, v ((y ^ b) k.1 * z k.2) := by
     intro v c c0 h
-    obtain ⟨i, -, hi⟩ := top v (smul_ne_zero hDeltaNeZero3 (scale2 hx a))
+    obtain ⟨i, -, hi⟩ := top v (smul_ne_zero hDeltaNe16 (scale2 hx a))
     obtain ⟨j, -, hj⟩ := top v hy
     obtain ⟨l, -, hl⟩ := top v hz
     rw [hj, hl, mul_assoc, ← map_pow, ← map_mul] at h
     rw [hi, Pi.smul_apply, Pi.pow_apply, smul_eq_mul, map_mul, map_pow]
     refine le_trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (v.nonneg _) (Finite.le_ciSup_of_le i le_rfl) a) (v.nonneg _)) (h.trans ?_)
     exact mul_le_mul_of_nonneg_left (Finite.le_ciSup_of_le (j, l) le_rfl) c0
-  have := composeLeft (smul_ne_zero hDeltaNeZero3 (scale2 hx a)) hq C (one_pos.trans_le C1) (fun v hWitness => key v C (zero_le_one.trans C1) (h1 v hWitness))
+  have := composeLeft (smul_ne_zero hDeltaNe16 (scale2 hx a)) hq C (one_pos.trans_le C1) (fun v hWitness => key v C (zero_le_one.trans C1) (h1 v hWitness))
     fun v hWitness => (key v 1 zero_le_one (h2 v hWitness)).trans_eq (one_mul _)
-  rwa [logHeight_smul_eq_logHeight _ hDeltaNeZero3, logHeight_pow, logHeight_fun_mul_eq (scale2 hy b) hz, logHeight_pow, ← add_assoc] at this
+  rwa [logHeight_smul_eq_logHeight _ hDeltaNe16, logHeight_pow, logHeight_fun_mul_eq (scale2 hy b) hz, logHeight_pow, ← add_assoc] at this
 end
 
 open Classical in
 theorem normalized_logHeight_le_of_local_bounds {F L ι κ μ : Type} [Field F] [NumberField F] [Field L] [Algebra F L] [Algebra.IsAlgebraic F L] [Finite ι] [Finite κ] [Finite μ]
-    (x : ι → F) {y : κ → F} {z : μ → F} {Δ : F} (a b C : ℕ) (hDeltaNeZero3 : Δ ≠ 0) (hy : y ≠ 0) (hz : z ≠ 0) (C0 : 0 < C)
+    (x : ι → F) {y : κ → F} {z : μ → F} {Δ : F} (a b C : ℕ) (hDeltaNe16 : Δ ≠ 0) (hy : y ≠ 0) (hz : z ≠ 0) (C0 : 0 < C)
     (h : ∀ v : AbsoluteValue L ℝ, v (algebraMap F L Δ) * (⨆ i, v (algebraMap F L (x i))) ^ a ≤
       (if IsNonarchimedean v then (1 : ℝ) else C) * (⨆ i, v (algebraMap F L (y i))) ^ b * ⨆ i, v (algebraMap F L (z i))) :
     a * (logHeight x / Module.finrank ℚ F) ≤ Real.log C + b * (logHeight y / Module.finrank ℚ F) + logHeight z / Module.finrank ℚ F := by
   have C1 : (1 : ℝ) ≤ C := by exact_mod_cast C0
   have d0 : (0 : ℝ) < Module.finrank ℚ F := by exact_mod_cast Module.finrank_pos
-  have := height_le_of_local_bounds x a b C hDeltaNeZero3 hy hz C1 (fun w hw => by
+  have := height_le_of_local_bounds x a b C hDeltaNe16 hy hz C1 (fun w hw => by
     obtain ⟨v, hWitness⟩ := exists_absval_extension_of_infinite (L := L) w (mem_multisetInfinitePlace.1 hw)
     have := h v
     simp only [hWitness] at this
@@ -155,4 +155,4 @@ theorem exists_numberField_containing_finite_set (S : Set (AlgebraicClosure ℚ)
   have : FiniteDimensional ℚ (IntermediateField.adjoin ℚ S) := IntermediateField.finiteDimensional_adjoin fun t _ => Algebra.IsIntegral.isIntegral t
   exact ⟨IntermediateField.adjoin ℚ S, NumberField.of_module_finite ℚ _, fun t ht => IntermediateField.subset_adjoin ℚ S ht⟩
 
-end CanonicalHeights2.P.BoxInputIndex
+end CanonicalHeights2.P.Northcott2

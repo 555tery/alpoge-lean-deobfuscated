@@ -31,7 +31,7 @@ theorem local_homogeneous_eval_log_bound {G : ℕ → ℕ} (hG : Good G) (hGrowt
     {deg : ι → ℕ} (hρ : ∀ i, (ρ i).IsHomogeneous (deg i)) (ω : CotangentGenerators ρ)
     (hData4 : DataOfSize2 g θ ρ ω) {qs : MvPolynomial (Option (Fin (r + 1))) ℤ} {e : ℕ}
     (hs : (specialise2 θ qs).IsHomogeneous e) {F : Type} [Field F] [Algebra k F]
-    {z : Fin (r + 1) → F} (hAtomCount2 : aeval z (specialise2 θ qs) ≠ 0) {o : Fin (r + 1)}
+    {z : Fin (r + 1) → F} (hEvalNe50 : aeval z (specialise2 θ qs) ≠ 0) {o : Fin (r + 1)}
     (hB : ∀ b, b ∈ B ↔ z b ≠ 0)
     {μ : MvPolynomial Unit ℤ} {m₀ : ℕ} (hm₀ : G g ≤ m₀) (uniformThetaSelfBound : ChartLift G θ ρ μ qs e z o B m₀)
     (hRoot5 : Field.LabelHeightStatement G) :
@@ -80,9 +80,9 @@ theorem local_homogeneous_eval_log_bound {G : ℕ → ℕ} (hG : Good G) (hGrowt
     · have hPowFiveSeven2 : G^[5] uniformThetaSelfBound.m ≤ G^[7] uniformThetaSelfBound.m := hG.iterate_growth_le_tower (by norm_num) le_rfl
       obtain ⟨S, hS⟩ := hRoot5 uniformThetaSelfBound.independentCoordinates (G^[7] uniformThetaSelfBound.m) Unit _ uniformThetaSelfBound.parameterFamily3 (uniformThetaSelfBound.chartGeneratorFamily ω b f₀.1)
         (quot b f₀.1 I) (graded_family_mono hPowFiveSeven2 (uniformThetaSelfBound.graded_parameterFamily hG hr))
-        (graded_family_mono hPowFiveSeven2 (uniformThetaSelfBound.graded_chartGeneratorFamily_and_card hG hGrowthAux3 hr hg hGenusLe hc hs hAtomCount2 hB b f₀.2 h0).1)
-        (uniformThetaSelfBound.alg_size_minor_ratio_pow_div_section hG hGrowthAux3 hr hg hc hs hAtomCount2 hB b f₀.2 h0 I)
-        (uniformThetaSelfBound.isIntegral_chart_minor_power_div hG hGrowthAux3 hr hθ hρ hg hGenusLe hc hs hAtomCount2 hB b f₀.2 h0 I)
+        (graded_family_mono hPowFiveSeven2 (uniformThetaSelfBound.graded_chartGeneratorFamily_and_card hG hGrowthAux3 hr hg hGenusLe hc hs hEvalNe50 hB b f₀.2 h0).1)
+        (uniformThetaSelfBound.alg_size_minor_ratio_pow_div_section hG hGrowthAux3 hr hg hc hs hEvalNe50 hB b f₀.2 h0 I)
+        (uniformThetaSelfBound.isIntegral_chart_minor_power_div hG hGrowthAux3 hr hθ hρ hg hGenusLe hc hs hEvalNe50 hB b f₀.2 h0 I)
       exact ⟨S, fun _ => hS⟩
   choose paramBound hQuotSpec using hquot
   have hWeightPreserved : ∀ a : uniformThetaSelfBound.Z.K, ∃ c : k, a ∈ gen uniformThetaSelfBound.parameterFamily3 → algebraMap k uniformThetaSelfBound.Z.K c = a :=
@@ -157,7 +157,7 @@ theorem local_homogeneous_eval_log_bound {G : ℕ → ℕ} (hG : Good G) (hGrowt
     rw [← MvPolynomial.aeval_algebraMap_apply]
     rfl
   · have hsize := fun (b : B) {f} (hf : f ∈ uniformThetaSelfBound.Z.chartMinors W t e b) =>
-      uniformThetaSelfBound.alg_size_of_mem_chart_family hG hGrowthAux3 hr hg hc hs hAtomCount2 hB b hf
+      uniformThetaSelfBound.alg_size_of_mem_chart_family hG hGrowthAux3 hr hg hc hs hEvalNe50 hB b hf
     have hFour : 1 ≤ G^[4] uniformThetaSelfBound.m := le_trans (by omega) (hr.trans (hG.le_growth_iterate 4 _))
     refine ⟨?_, fun y hy => ?_⟩
     · have h4 : G^[3] uniformThetaSelfBound.m + G uniformThetaSelfBound.m ≤ G^[4] uniformThetaSelfBound.m :=
@@ -183,15 +183,15 @@ theorem local_homogeneous_eval_log_bound {G : ℕ → ℕ} (hG : Good G) (hGrowt
       simpa using hI
     · simp only [𝒢, nonzero, Finset.mem_insert, Finset.mem_biUnion, Finset.mem_union,
         Finset.mem_image, Finset.mem_univ, true_and, Finset.mem_filter] at hy
-      rcases hy with rfl | ⟨b, hy | ⟨f₀, hfNeZero2, ⟨f, hf, rfl⟩ | ⟨I, rfl⟩⟩⟩
+      rcases hy with rfl | ⟨b, hy | ⟨f₀, hfNe14, ⟨f, hf, rfl⟩ | ⟨I, rfl⟩⟩⟩
       · have h := hsize ⟨o, (hB o).mpr uniformThetaSelfBound.base_coordinate_ne_zero⟩ (hDet3 o I₀)
         exact AlgOfSize2.mono (hG.iterate_growth_le_tower (i := 5) (by norm_num) le_rfl)
           (hGrowthAux3.arithmetic.inv2 h)
       · exact AlgOfSize2.mono (hG.iterate_growth_le_tower (by norm_num) le_rfl) (hsize b hy)
       · exact AlgOfSize2.mono (hG.iterate_growth_le_tower (i := 5) (by norm_num) le_rfl)
-          (alg_of_size_div2 hGrowthAux3 _ hFour (hsize b hf) (hsize b f₀.2) hfNeZero2)
+          (alg_of_size_div2 hGrowthAux3 _ hFour (hsize b hf) (hsize b f₀.2) hfNe14)
       · exact AlgOfSize2.mono (hG.iterate_growth_le_tower (by norm_num) le_rfl)
-          (uniformThetaSelfBound.alg_size_minor_ratio_pow_div_section hG hGrowthAux3 hr hg hc hs hAtomCount2 hB b f₀.2 hfNeZero2 I)
+          (uniformThetaSelfBound.alg_size_minor_ratio_pow_div_section hG hGrowthAux3 hr hg hc hs hEvalNe50 hB b f₀.2 hfNe14 I)
   · intro φ hApprox hWeightEq4
     have hInvDetVal := NormalizedFunctionField.IsSpecialization.val_ne_zero_and_val_inv2 _ hApprox
       (hFamilyMem3 ⟨o, (hB o).mpr uniformThetaSelfBound.base_coordinate_ne_zero⟩ (hDet3 o I₀)) hInvDetMem hI₀
@@ -209,10 +209,10 @@ theorem local_homogeneous_eval_log_bound {G : ℕ → ℕ} (hG : Good G) (hGrowt
     have hFourthTerm : 0 < v (φ.val (uniformThetaSelfBound.Z.selectedRowDet W I₀)) := v.pos hInvDetVal.1
     have hY : 0 < v (φ.val f₀) := hFourthTerm.trans_le (hmax _ (hDet3 b I₀))
     have hX : 0 < v (φ.val (uniformThetaSelfBound.Z.selectedRowDet W I₁)) := hFourthTerm.trans_le (hISpec2 _ (Finset.mem_univ _))
-    have hfNeZero2 : f₀ ≠ 0 := fun h => by
+    have hfNe14 : f₀ ≠ 0 := fun h => by
       rw [h, ArithmeticCore.V.RationalPoint2.val_zero2, map_zero] at hY
       exact lt_irrefl _ hY
-    obtain ⟨-, hgen, hbound⟩ := hQuotSpec hBoundA ⟨f₀, hf₀⟩ I₁ hfNeZero2
+    obtain ⟨-, hgen, hbound⟩ := hQuotSpec hBoundA ⟨f₀, hf₀⟩ I₁ hfNe14
     have hSA : ∀ a ∈ paramBound hBoundA ⟨f₀, hf₀⟩ I₁, a ∈ φ.A ∧ φ.val a = algebraMap k F (pull a) :=
       fun a ha => by
         have h := hApprox.2.2.2 (pull a)
@@ -220,19 +220,19 @@ theorem local_homogeneous_eval_log_bound {G : ℕ → ℕ} (hG : Good G) (hGrowt
         exact h
     have hMemS : ∀ a ∈ paramBound hBoundA ⟨f₀, hf₀⟩ I₁, pull a ∈ S := fun a ha =>
       Finset.mem_biUnion.mpr ⟨hBoundA, Finset.mem_univ _, Finset.mem_biUnion.mpr ⟨⟨f₀, hf₀⟩,
-        Finset.mem_filter.mpr ⟨Finset.mem_univ _, hfNeZero2⟩,
+        Finset.mem_filter.mpr ⟨Finset.mem_univ _, hfNe14⟩,
         Finset.mem_biUnion.mpr ⟨I₁, Finset.mem_univ _, Finset.mem_image_of_mem _ ha⟩⟩⟩
     have hζ : ∀ l, v (z l / z o) ≤ v (z b / z o) := fun l => by
       rw [map_div₀, map_div₀]
       exact div_le_div_of_nonneg_right (hb l) hValZPos.le
     have hZeta : 0 < v (z b / z o) := v.pos (div_ne_zero hzb uniformThetaSelfBound.base_coordinate_ne_zero)
     have hBounded3 := hbound F φ (fun a ha => (hSA a ha).1) (fun i => ?_)
-      (hApprox.2.1 _ (hQuotMem2 hBoundA ⟨f₀, hf₀⟩ I₁ hfNeZero2)) v (max 1 (⨆ c : S, v (algebraMap k F c)))
+      (hApprox.2.1 _ (hQuotMem2 hBoundA ⟨f₀, hf₀⟩ I₁ hfNe14)) v (max 1 (⨆ c : S, v (algebraMap k F c)))
       (le_max_left _ _) (fun a ha => ?_) (fun i => ?_)
     rotate_left
     · rcases i with l | ⟨f, hf⟩
       · exact (hWeightEq4 _).1
-      · exact hApprox.2.1 _ (hNonzeroFamilyMem hBoundA ⟨f₀, hf₀⟩ hfNeZero2 hf)
+      · exact hApprox.2.1 _ (hNonzeroFamilyMem hBoundA ⟨f₀, hf₀⟩ hfNe14 hf)
     · rw [(hSA a ha).2]
       exact le_max_of_le_right (le_ciSup (f := fun c : S => v (algebraMap k F c))
         (Finite.bddAbove_range _) (⟨pull a, hMemS a ha⟩ : S))
@@ -244,8 +244,8 @@ theorem local_homogeneous_eval_log_bound {G : ℕ → ℕ} (hG : Good G) (hGrowt
         exact div_le_one_of_le₀ (hζ l) hZeta.le
       · change v (φ.val (f / f₀)) ≤ 1
         have h1 : φ.val (f / f₀ * f₀) = φ.val (f / f₀) * φ.val f₀ :=
-          φ.mem_and_val_mul (hApprox.2.1 _ (hNonzeroFamilyMem hBoundA ⟨f₀, hf₀⟩ hfNeZero2 hf)) (hApprox.2.1 _ (hFamilyMem3 hBoundA hf₀))
-        rw [div_mul_cancel₀ _ hfNeZero2] at h1
+          φ.mem_and_val_mul (hApprox.2.1 _ (hNonzeroFamilyMem hBoundA ⟨f₀, hf₀⟩ hfNe14 hf)) (hApprox.2.1 _ (hFamilyMem3 hBoundA hf₀))
+        rw [div_mul_cancel₀ _ hfNe14] at h1
         have h2 : v (φ.val f) ≤ v (φ.val f₀) := hmax f hf
         rw [h1, map_mul] at h2
         exact (mul_le_iff_le_one_left hY).mp h2
@@ -261,14 +261,14 @@ theorem local_homogeneous_eval_log_bound {G : ℕ → ℕ} (hG : Good G) (hGrowt
       exact le_antisymm (ciSup_le fun f => hmax f f.2)
         (le_ciSup (f := fun f : uniformThetaSelfBound.Z.chartMinors W t e b => v (φ.val f)) (Finite.bddAbove_range _)
           ⟨f₀, hf₀⟩)
-    have hs0 := uniformThetaSelfBound.chart_section_ne_zero hs hAtomCount2 hB hBoundA
+    have hs0 := uniformThetaSelfBound.chart_section_ne_zero hs hEvalNe50 hB hBoundA
     have hσ : 0 < v (aeval (fun l => z l / z o) (specialise2 θ qs)) :=
-      v.pos (uniformThetaSelfBound.normalized_specialisation_ne_zero hs hAtomCount2)
+      v.pos (uniformThetaSelfBound.normalized_specialisation_ne_zero hs hEvalNe50)
     have hxK : quot hBoundA f₀ I₁ * uniformThetaSelfBound.w (ChartVariable.sectionRatio hBoundA) * f₀ ^ N = uniformThetaSelfBound.Z.selectedRowDet W I₁ ^ N := by
       simp only [quot]
       field_simp
-      rw [div_pow, div_mul_cancel₀ _ (pow_ne_zero _ hfNeZero2)]
-    have hMaxBound := hApprox.2.1 _ (hQuotMem2 hBoundA ⟨f₀, hf₀⟩ I₁ hfNeZero2)
+      rw [div_pow, div_mul_cancel₀ _ (pow_ne_zero _ hfNe14)]
+    have hMaxBound := hApprox.2.1 _ (hQuotMem2 hBoundA ⟨f₀, hf₀⟩ I₁ hfNe14)
     have hfApprox := hApprox.2.1 _ (hFamilyMem3 hBoundA hf₀)
     have hIntegralAux := hApprox.2.1 _ (hFamilyMem3 hBoundA (hDet3 b I₁))
     have hSqrtPos := hWeightEq4 (ChartVariable.sectionRatio hBoundA)

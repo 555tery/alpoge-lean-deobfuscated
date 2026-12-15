@@ -14,7 +14,7 @@ public import P.Arithmetic.C.ClearedDenominatorCoefficientBounds
 noncomputable section
 namespace ArithmeticCore.One
 namespace ReflectedAuxiliaryListProperties
-open Polynomial ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.PolynomialBoundProperties SymbolDenominatorBounds
+open Polynomial ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.PolynomialBoundProperties EffectiveBounds4
 
 theorem coeff_bound_at_X (D d : ℕ) (i : ℕ) :
     ScaledBounded D 0 (3 * d + 2) ((monicOfCoeffs (MvPolynomial.X : Fin d → MvPolynomial (Fin d) ℚ)).coeff i) := by
@@ -58,7 +58,7 @@ theorem coeff_bound_reflected (D d : ℕ) (i : ℕ) :
   rw [pow_zero, map_one, one_mul, ← hMapEq12, coeff_map]
 
 theorem small_two_of_bounded {σ : Type} {b : ℕ} {F : MvPolynomial σ ℤ} (h : ArithmeticCore.V.Vojta.Bounded2 b F) :
-    ArithmeticCore.UniformSelection.HeightDescent.Small2 2 b F := h
+    ArithmeticCore.UniformSelection.PolyNorms.Small2 2 b F := h
 
 theorem thirteen_pow_le_factorial_sq (d : ℕ) : 13 ^ d ≤ (d + 3).factorial ^ 2 := by
   induction d with
@@ -95,20 +95,20 @@ theorem factorial_mul_add_le_factorialBound (d x' : ℕ) :
 
 end ReflectedAuxiliaryListProperties
 
-open ReflectedAuxiliaryListProperties SymbolDenominatorBounds ArithmeticCore.V.Vojta.PolynomialBoundProperties in
+open ReflectedAuxiliaryListProperties EffectiveBounds4 ArithmeticCore.V.Vojta.PolynomialBoundProperties in
 theorem reflected_auxiliary_list_properties : ReflectedAuxiliaryListProperties := by
-  refine ⟨fun R S _ _ _ _ φ d t => SymbolNaturality.symbols_comp_alg_hom φ t, fun d => ?_⟩
+  refine ⟨fun R S _ _ _ _ φ d t => Descent4.symbols_comp_alg_hom φ t, fun d => ?_⟩
   intro 𝒮
-  refine ⟨SymbolNaturality.length_symbols_le _, fun f hf =>
-    ⟨InvariantDegreeBounds.total_degree_generic_symbol_le d f hf, ?_⟩⟩
+  refine ⟨Descent4.length_symbols_le _, fun f hf =>
+    ⟨DegreeBounds7.total_degree_generic_symbol_le d f hf, ?_⟩⟩
   have hD0 : 0 < d.factorial := Nat.factorial_pos d
   have key : ∃ x', x' + 1 ≤ d.factorial ^ 2 * (0 + 1) ∧
       ScaledBounded d.factorial x' (13 ^ d * d.factorial ^ 2 * (3 * d + 2 + d.factorial)) f := by
     simp only [𝒮, reflectedAuxiliaryList, List.mem_append] at hf
     rcases hf with hf | hf
-    · exact exists_scaled_bound_of_mem_recursive_coeffs hD0 d 0 _ _ dvd_rfl (InvariantDegreeBounds.generic_monic_poly_degree_bounds d).1 (by simp)
+    · exact exists_scaled_bound_of_mem_recursive_coeffs hD0 d 0 _ _ dvd_rfl (DegreeBounds7.generic_monic_poly_degree_bounds d).1 (by simp)
         (coeff_bound_at_X _ d) f hf
-    · exact exists_scaled_bound_of_mem_recursive_coeffs hD0 d 0 _ _ dvd_rfl (InvariantDegreeBounds.reflected_monic_poly_degree_bounds d).1 (by simp)
+    · exact exists_scaled_bound_of_mem_recursive_coeffs hD0 d 0 _ _ dvd_rfl (DegreeBounds7.reflected_monic_poly_degree_bounds d).1 (by simp)
         (coeff_bound_reflected _ d) f hf
   obtain ⟨x', hx', hs⟩ := key
   have hE : x' ≤ (d + 1).factorial ^ 2 := by

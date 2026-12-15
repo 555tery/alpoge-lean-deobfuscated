@@ -30,21 +30,25 @@ structure HoldsAbove (scale6 : ℝ) (I : Finset N) {κ : Type} (x : κ → Parti
   on : ∀ i, (x i).Adapted2 I
   chain : ∀ ϱ, scale6 ≤ ϱ → ∀ i, ((x i).lift ϱ I).ImportedChain
 
-theorem exists_holdsAbove {κ : Type} [Finite κ] {x : κ → PartitionPath N} (on : ∀ i, (x i).Adapted2 I) : ∃ scale6, HoldsAbove scale6 I x :=
+theorem exists_holdsAbove {κ : Type} [Finite κ] {x : κ → PartitionPath N} (on : ∀ i, (x i).Adapted2 I) : ∃ scale6,
+    HoldsAbove scale6 I x :=
   let ⟨scale6, h⟩ := eventually_atTop.1
     ((eventually_ge_atTop 0).and (eventually_all.2 fun i => (on i).eventually_admissible_lift))
   ⟨scale6, (h scale6 le_rfl).1, on, fun ϱ hGammaLe10 => (h ϱ hGammaLe10).2⟩
 
 theorem antitoneOn_integratedColumnDimension_up {scale6 : ℝ} (h : HoldsAbove scale6 I s.x) (hWitness : HasStandardBasisColumns s.v) :
     AntitoneOn (fun ϱ => integratedColumnDimension m.F (up ϱ I s)) (Set.Ici scale6) := fun ϱ hGammaLe10 σ _ le => by
-  have hEstimate37 := integratedColumnDimension_up_le m (s := up ϱ I s) ⟨h.chain ϱ hGammaLe10, hWitness⟩ (fun i => (h.on i).lift (h.nonneg.trans hGammaLe10))
+  have hEstimate37 := integratedColumnDimension_up_le m (s := up ϱ I s) ⟨h.chain ϱ hGammaLe10, hWitness⟩ (fun i =>
+      (h.on i).lift (h.nonneg.trans hGammaLe10))
     (σ - ϱ).toNNReal
   simpa only [Scheme2.mapPaths, fun i => (h.on i).lift_lift, Real.coe_toNNReal _ (sub_nonneg.2 le), add_sub_cancel]
     using hEstimate37
 
 variable {m} {f : Functional N}
 
-theorem exists_bounds_up_of_nestedPowerBound (hf : NestedPowerBound PartitionPath.ImportedChain (integratedColumnDimension m.F) f) {scale6 : ℝ} (h : HoldsAbove scale6 I s.x) (hWitness : HasStandardBasisColumns s.v) :
+theorem exists_bounds_up_of_nestedPowerBound (hf : NestedPowerBound PartitionPath.ImportedChain
+    (integratedColumnDimension m.F) f) {scale6 : ℝ} (h : HoldsAbove scale6 I s.x) (hWitness :
+    HasStandardBasisColumns s.v) :
     ∃ a b, ∀ ϱ, scale6 ≤ ϱ → f (up ϱ I s) ∈ Set.Icc a b := by
   choose c hc using id hWitness
   refine ⟨∑ j, s.β (c j), integratedColumnDimension m.F (up scale6 I s), fun ϱ hGammaLe10 => ?_⟩
@@ -52,7 +56,8 @@ theorem exists_bounds_up_of_nestedPowerBound (hf : NestedPowerBound PartitionPat
   exact ⟨hf.additionLawsExistIff.sum_weights_le_of_identity_columns _ c valid hc,
     (hf.le _ valid).trans (antitoneOn_integratedColumnDimension_up m h hWitness Set.self_mem_Ici hGammaLe10 hGammaLe10)⟩
 
-theorem integratedColumnDimension_lift_limit (m : PointModel N) : IsLiftLimit atTop (integratedColumnDimension m.F) (liftLimit atTop (integratedColumnDimension m.F)) := by
+theorem integratedColumnDimension_lift_limit (m : PointModel N) : IsLiftLimit atTop (integratedColumnDimension m.F)
+    (liftLimit atTop (integratedColumnDimension m.F)) := by
   refine isLiftLimit_of_exists_tendsto le_rfl m.isModelIff.additionLawsExistIff fun {_ _ _ _ _ s I} hs on => ?_
   obtain ⟨scale6, h⟩ := exists_holdsAbove on
   obtain ⟨a, b, bounds2⟩ := exists_bounds_up_of_nestedPowerBound m.isModelIff.nestedBound_self h hs.2
@@ -63,7 +68,8 @@ theorem integratedColumnDimension_lift_limit (m : PointModel N) : IsLiftLimit at
   · filter_upwards [eventually_ge_atTop scale6] with ϱ hGammaLe10
     rw [max_eq_left hGammaLe10]
 
-theorem ultrafilter_limit_of_nestedPowerBound (hf : NestedPowerBound PartitionPath.ImportedChain (integratedColumnDimension m.F) f) {𝒰 : Ultrafilter ℝ} (h𝒰 : (𝒰 : Filter ℝ) ≤ atTop) :
+theorem ultrafilter_limit_of_nestedPowerBound (hf : NestedPowerBound PartitionPath.ImportedChain
+    (integratedColumnDimension m.F) f) {𝒰 : Ultrafilter ℝ} (h𝒰 : (𝒰 : Filter ℝ) ≤ atTop) :
     IsLiftLimit 𝒰 f (liftLimit 𝒰 f) := by
   refine isLiftLimit_of_exists_tendsto h𝒰 hf.additionLawsExistIff fun {_ _ _ _ _ s I} hs on => ?_
   obtain ⟨scale6, h⟩ := exists_holdsAbove on
@@ -105,7 +111,8 @@ theorem importedIsModel_of_lift_limits (m : PointModel N) {𝒰 : Ultrafilter �
   have hDimensionLimit : IsLiftLimit 𝒰 (integratedColumnDimension m.F) (liftLimit atTop (integratedColumnDimension m.F)) :=
     ⟨fun hs on => (lim.tendsto hs on).mono_left h𝒰⟩
   { additionLawsExistIff := lim.additionLawsExistIff le_rfl m.isModelIff.additionLawsExistIff
-    transfer_prime_family_laws := hDimensionLimit.transfer_prime_family_laws h𝒰 m.transfer_prime_family_laws fun _ hℓ => ultrafilter_limit_of_nestedPowerBound (m.isModelIff.nestedBound_at_prime hℓ) h𝒰
+    transfer_prime_family_laws := hDimensionLimit.transfer_prime_family_laws h𝒰 m.transfer_prime_family_laws fun _ hℓ =>
+        ultrafilter_limit_of_nestedPowerBound (m.isModelIff.nestedBound_at_prime hℓ) h𝒰
     unit := fun _ i q hq => lim.scaleColumn le_rfl fun s => m.isModelIff.unit s i q hq
     scale := fun _ _ hξ hs => lim.scale_transfer_props m.isModelIff hξ hs
     convex := fun _ hs => lim.convexOn_weights m.isModelIff hs

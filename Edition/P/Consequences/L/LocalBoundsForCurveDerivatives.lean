@@ -10,7 +10,8 @@ public import P.Consequences.L.LocalAuxiliaryFunctionBoundStatements
 
 noncomputable section
 namespace ArithmeticResults.Curves2.LocalDerivativeBounds
-open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData ArithmeticResults.RelativeHeightBounds Finset
+open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData
+    ArithmeticResults.RelativeHeightBounds Finset
 
 section Bounds
 variable {F : Type} [Field F] (w : AbsoluteValue F ℝ)

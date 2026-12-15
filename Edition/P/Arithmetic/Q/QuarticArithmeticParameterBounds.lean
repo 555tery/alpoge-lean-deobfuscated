@@ -9,7 +9,7 @@ import P.Vojta.G.GrowthIterateAndLiftBounds
 
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.ArithmeticHeightEstimates
-open ArithmeticCore.NumberFields.PeriodBounds
+open ArithmeticCore.NumberFields.Constants2
 
 namespace QuarticDegreeBounds
 
@@ -35,7 +35,7 @@ end
 
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.ArithmeticHeightEstimates
-open ArithmeticCore.NumberFields.PeriodBounds
+open ArithmeticCore.NumberFields.Constants2
 
 namespace QuarticHeightConstantBounds
 

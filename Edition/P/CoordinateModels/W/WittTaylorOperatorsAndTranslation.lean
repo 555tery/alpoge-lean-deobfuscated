@@ -36,11 +36,13 @@ theorem ev_map_eq (φ : S →ₐ[K] S') (z : CoordinateFamily p ι S) (Q : Coord
     rfl
   exact DFunLike.congr_fun this Q
 
-theorem CoordinateFamily.map_add2 (f : S →+* S') (x y : CoordinateFamily p ι S) : CoordinateFamily.map f (x + y) = CoordinateFamily.map f x + CoordinateFamily.map f y := by
+theorem CoordinateFamily.map_add2 (f : S →+* S') (x y : CoordinateFamily p ι S) : CoordinateFamily.map f (x + y) =
+    CoordinateFamily.map f x + CoordinateFamily.map f y := by
   funext l
   exact _root_.map_add (WittVector.map f) (x l) (y l)
 
-theorem CoordinateFamily.map_integer_family (f : S →+* S') (z : ι → ℤ) : CoordinateFamily.map f (integerWittPoint p S z) = integerWittPoint p S' z := by
+theorem CoordinateFamily.map_integer_family (f : S →+* S') (z : ι → ℤ) : CoordinateFamily.map f (integerWittPoint p S z) =
+    integerWittPoint p S' z := by
   funext l
   exact map_intCast (WittVector.map f) (z l)
 
@@ -81,7 +83,8 @@ theorem truncate_integer_family_of_mod_eq [CharP S p] {z z' : ι → ℤ} {l : �
 theorem integerWittPoint_coeff_zero (z : ι → ℤ) (l : ι) : (integerWittPoint p S z l).coeff 0 = (z l : S) := by
   exact map_intCast (WittVector.constantCoeff (p := p) (R := S)) (z l)
 
-theorem diff_eq_coeff_addition_pullback (I : WittMultiIndex dep) (Q : CoordPolynomial K dep) : D p K I Q = (wittAdditionPullback p dep K Q).coeff I := rfl
+theorem diff_eq_coeff_addition_pullback (I : WittMultiIndex dep) (Q : CoordPolynomial K dep) : D p K I Q =
+    (wittAdditionPullback p dep K Q).coeff I := rfl
 
 private theorem CoordinateFamily.map_map2 {A B E : Type} [CommRing A] [CommRing B] [CommRing E] (g : B →+* E) (f : A →+* B)
     (z : CoordinateFamily p ι A) : CoordinateFamily.map g (CoordinateFamily.map f z) = CoordinateFamily.map (g.comp f) z := by
@@ -132,7 +135,8 @@ private theorem pair_monomial (x η : CoordinateFamily p ι S) (I : WittMultiInd
   simp only [map_pow, aevalTower_X, ev_X]
 
 omit [Fact p.Prime] in
-private theorem pair_eq_sum_of_support_subset (x η : CoordinateFamily p ι S) {G : CoordPolynomial (CoordPolynomial K dep) dep} {s : Finset (WittMultiIndex dep)} (hs : G.support ⊆ s) :
+private theorem pair_eq_sum_of_support_subset (x η : CoordinateFamily p ι S) {G : CoordPolynomial
+    (CoordPolynomial K dep) dep} {s : Finset (WittMultiIndex dep)} (hs : G.support ⊆ s) :
     pair2 dep K x η G = ∑ I ∈ s, ev K dep x (G.coeff I) * ev K dep η (monomial I 1) := by
   conv_lhs => rw [G.as_sum]
   rw [map_sum, ← Finset.sum_subset hs]
@@ -140,7 +144,8 @@ private theorem pair_eq_sum_of_support_subset (x η : CoordinateFamily p ι S) {
   · intro I _ hI
     rw [notMem_support_iff.1 hI, map_zero, zero_mul]
 
-theorem ev_add_taylor (x η : CoordinateFamily p ι S) (Q : CoordPolynomial K dep) {s : Finset (WittMultiIndex dep)} (hs : (wittAdditionPullback p dep K Q).support ⊆ s) :
+theorem ev_add_taylor (x η : CoordinateFamily p ι S) (Q : CoordPolynomial K dep) {s : Finset (WittMultiIndex dep)}
+    (hs : (wittAdditionPullback p dep K Q).support ⊆ s) :
     ev K dep (x + η) Q = ∑ I ∈ s, ev K dep x (D p K I Q) * ev K dep η (monomial I 1) := by
   rw [← pair_addition_pullback, pair_eq_sum_of_support_subset x η hs]
   rfl
@@ -162,7 +167,8 @@ private theorem coeff_ev_add_variables_eq_ev_diff (x : CoordinateFamily p ι S) 
 
 theorem D_zero : D p K (0 : WittMultiIndex dep) = 1 := by
   refine LinearMap.ext fun Q => ?_
-  have h : (pair2 dep K (wittVariables p dep K) 0 : CoordPolynomial (CoordPolynomial K dep) dep →+* CoordPolynomial K dep) = constantCoeff := by
+  have h : (pair2 dep K (wittVariables p dep K) 0 : CoordPolynomial (CoordPolynomial K dep) dep →+* CoordPolynomial K dep) =
+      constantCoeff := by
     refine ringHom_ext (fun R => ?_) fun v => ?_
     · rw [RingHom.coe_coe, pair2, aevalTower_C, ev_witt_variables, constantCoeff_C]
     · rw [RingHom.coe_coe, pair2, aevalTower_X, constantCoeff_X]
@@ -179,36 +185,46 @@ theorem diff_mul [DecidableEq ι] (I : WittMultiIndex dep) (Q R : CoordPolynomia
   rw [diff_eq_coeff_addition_pullback, map_mul, coeff_mul]
   rfl
 
-theorem slot_degree_of_mem_diff_support [DecidableEq ι] {I a : WittMultiIndex dep} {Q : CoordPolynomial K dep} (ha : a ∈ (D p K I Q).support) :
+theorem slot_degree_of_mem_diff_support [DecidableEq ι] {I a : WittMultiIndex dep} {Q : CoordPolynomial K dep}
+    (ha : a ∈ (D p K I Q).support) :
     ∃ b ∈ Q.support, slotDegree p b = slotDegree p a + slotDegree p I := by
   exact AdditionPullback.exists_support_slotDegree_split ha
 
-theorem finite_slotDegree_bounded_indices [Finite ι] [DecidableEq ι] (w : ι → ℕ) : {a : WittMultiIndex dep | slotDegree p a = w}.Finite := by
+theorem finite_slotDegree_bounded_indices [Finite ι] [DecidableEq ι] (w : ι →
+    ℕ) : {a : WittMultiIndex dep | slotDegree p a = w}.Finite := by
   refine (Set.finite_Iic (Finsupp.equivFunOnFinite.symm fun v : CoordIndex dep => w v.1.1)).subset ?_
   rintro a rfl v
   refine Finsupp.le_weight (fun u : CoordIndex dep => if u.1.1 = v.1.1 then p ^ u.1.2 else 0) ?_ a
   simp [(Fact.out : p.Prime).ne_zero]
 
-private theorem diff_diff_eq_sum_of_support_subset (I J : WittMultiIndex dep) (Q : CoordPolynomial K dep) {s : Finset (WittMultiIndex dep)} (hs : (wittAdditionPullback p dep K Q).support ⊆ s) :
+private theorem diff_diff_eq_sum_of_support_subset (I J : WittMultiIndex dep) (Q : CoordPolynomial K dep) {s :
+    Finset (WittMultiIndex dep)} (hs : (wittAdditionPullback p dep K Q).support ⊆ s) :
     D p K I (D p K J Q) = ∑ L ∈ s, (D p K J (monomial L 1)).coeff I • D p K L Q := by
-  have hw : ∀ R : CoordPolynomial K dep, ev K dep (CoordinateFamily.map (C : CoordPolynomial (CoordPolynomial K dep) dep →+* CoordPolynomial (CoordPolynomial (CoordPolynomial K dep) dep) dep)
-      (CoordinateFamily.map (C : CoordPolynomial K dep →+* CoordPolynomial (CoordPolynomial K dep) dep) (wittVariables p dep K))) R = C (C R) := fun R => by
+  have hw : ∀ R : CoordPolynomial K dep, ev K dep (CoordinateFamily.map (C : CoordPolynomial
+      (CoordPolynomial K dep) dep →+* CoordPolynomial (CoordPolynomial (CoordPolynomial K dep) dep) dep)
+      (CoordinateFamily.map (C : CoordPolynomial K dep →+* CoordPolynomial (CoordPolynomial K dep) dep)
+          (wittVariables p dep K))) R = C (C R) := fun R => by
     rw [CoordinateFamily.map_map2]
-    have h := ev_map_eq (IsScalarTower.toAlgHom K (CoordPolynomial K dep) (CoordPolynomial (CoordPolynomial (CoordPolynomial K dep) dep) dep)) (wittVariables p dep K) R
+    have h := ev_map_eq (IsScalarTower.toAlgHom K (CoordPolynomial K dep) (CoordPolynomial (CoordPolynomial
+        (CoordPolynomial K dep) dep) dep)) (wittVariables p dep K) R
     rw [ev_witt_variables] at h
     exact h.symm
-  rw [diff_eq_coeff_addition_pullback I, wittAdditionPullback, ← coeff_ev_add_variables_eq_ev_diff, CoordinateFamily.map_add2, add_assoc, ev_add_taylor _ _ Q hs, coeff_sum, coeff_sum]
+  rw [diff_eq_coeff_addition_pullback I, wittAdditionPullback, ← coeff_ev_add_variables_eq_ev_diff,
+      CoordinateFamily.map_add2, add_assoc, ev_add_taylor _ _ Q hs, coeff_sum, coeff_sum]
   refine Finset.sum_congr rfl fun L _ => ?_
   rw [hw, coeff_C_mul, coeff_C_mul, coeff_ev_add_variables_eq_ev_diff, ev_witt_variables_eq_map, coeff_map, algebraMap_eq, mul_comm,
     smul_eq_C_mul]
 
 private theorem coeff_diff_symm (I J : WittMultiIndex dep) (R : CoordPolynomial K dep) : (D p K J R).coeff I = (D p K I R).coeff J := by
   classical
-  have hw : ∀ T : CoordPolynomial K dep, ev K dep (CoordinateFamily.map (C : CoordPolynomial K dep →+* CoordPolynomial (CoordPolynomial K dep) dep) (wittVariables p dep K)) T = C T := fun T => by
-    have h := ev_map_eq (IsScalarTower.toAlgHom K (CoordPolynomial K dep) (CoordPolynomial (CoordPolynomial K dep) dep)) (wittVariables p dep K) T
+  have hw : ∀ T : CoordPolynomial K dep, ev K dep (CoordinateFamily.map (C : CoordPolynomial K dep →+* CoordPolynomial
+      (CoordPolynomial K dep) dep) (wittVariables p dep K)) T = C T := fun T => by
+    have h := ev_map_eq (IsScalarTower.toAlgHom K (CoordPolynomial K dep) (CoordPolynomial (CoordPolynomial K dep) dep))
+        (wittVariables p dep K) T
     rw [ev_witt_variables] at h
     exact h.symm
-  rw [diff_eq_coeff_addition_pullback J, wittAdditionPullback, add_comm, ev_add_taylor _ _ R (s := insert I (wittAdditionPullback p dep K R).support) (Finset.subset_insert _ _),
+  rw [diff_eq_coeff_addition_pullback J, wittAdditionPullback, add_comm, ev_add_taylor _ _ R (s :=
+      insert I (wittAdditionPullback p dep K R).support) (Finset.subset_insert _ _),
     coeff_sum, coeff_sum, Finset.sum_eq_single_of_mem I (Finset.mem_insert_self _ _)]
   · rw [hw, mul_comm, coeff_C_mul, ev_witt_variables_eq_map, coeff_map, algebraMap_eq, mul_comm, coeff_C_mul, coeff_monomial]
     simp
@@ -218,10 +234,12 @@ private theorem coeff_diff_symm (I J : WittMultiIndex dep) (R : CoordPolynomial 
 
 theorem diff_mul_diff_eq_sum [Finite ι] [DecidableEq ι] (I J : WittMultiIndex dep) :
     D p K I * D p K J =
-      ∑ L ∈ (finite_slotDegree_bounded_indices (p := p) (slotDegree p I + slotDegree p J)).toFinset, (D p K J (monomial L 1)).coeff I • D p K L := by
+      ∑ L ∈ (finite_slotDegree_bounded_indices (p := p) (slotDegree p I + slotDegree p J)).toFinset,
+          (D p K J (monomial L 1)).coeff I • D p K L := by
   refine LinearMap.ext fun Q => ?_
   rw [Module.End.mul_apply, LinearMap.sum_apply,
-    diff_diff_eq_sum_of_support_subset I J Q (s := (finite_slotDegree_bounded_indices (p := p) (slotDegree p I + slotDegree p J)).toFinset ∪ (wittAdditionPullback p dep K Q).support)
+    diff_diff_eq_sum_of_support_subset I J Q (s := (finite_slotDegree_bounded_indices (p :=
+        p) (slotDegree p I + slotDegree p J)).toFinset ∪ (wittAdditionPullback p dep K Q).support)
       Finset.subset_union_right]
   refine (Finset.sum_subset Finset.subset_union_left fun L _ hL => ?_).symm
   have h0 : (D p K J (monomial L 1)).coeff I = 0 := by
@@ -233,7 +251,8 @@ theorem diff_mul_diff_eq_sum [Finite ι] [DecidableEq ι] (I J : WittMultiIndex 
 
 theorem diff_commute (I J : WittMultiIndex dep) : Commute (D p K I) (D p K J) := by
   refine LinearMap.ext fun Q => ?_
-  rw [Module.End.mul_apply, Module.End.mul_apply, diff_diff_eq_sum_of_support_subset I J Q subset_rfl, diff_diff_eq_sum_of_support_subset J I Q subset_rfl]
+  rw [Module.End.mul_apply, Module.End.mul_apply, diff_diff_eq_sum_of_support_subset I J Q subset_rfl,
+      diff_diff_eq_sum_of_support_subset J I Q subset_rfl]
   exact Finset.sum_congr rfl fun L _ => by rw [coeff_diff_symm]
 
 theorem diff_map {A : Type} [CommRing A] (f : K →+* A) (I : WittMultiIndex dep) (Q : CoordPolynomial K dep) :
@@ -257,7 +276,8 @@ theorem translate_witt_zero : translateWitt dep K (0 : CoordinateFamily p ι K) 
   rw [translateWitt, CoordinateFamily.map_zero5, zero_add, ev_witt_variables]
   rfl
 
-theorem translate_witt_add (y y' : CoordinateFamily p ι K) (Q : CoordPolynomial K dep) : translateWitt dep K (y + y') Q = translateWitt dep K y (translateWitt dep K y' Q) := by
+theorem translate_witt_add (y y' : CoordinateFamily p ι K) (Q : CoordPolynomial K dep) : translateWitt dep K (y + y') Q =
+    translateWitt dep K y (translateWitt dep K y' Q) := by
   conv_rhs => rw [translateWitt, ev_translate_witt]
   rw [translateWitt, CoordinateFamily.map_add2, add_comm (CoordinateFamily.map _ y), add_assoc]
   rfl
@@ -269,7 +289,8 @@ theorem translate_witt_eq_of_truncate_eq {y y' : CoordinateFamily p ι K}
   rw [Pi.add_apply, Pi.add_apply, map_add, map_add]
   congr 1
   refine AdditionPullback.truncate_eq_iff_coeff.2 fun j hj => ?_
-  rw [CoordinateFamily.map, CoordinateFamily.map, WittVector.map_coeff, WittVector.map_coeff, AdditionPullback.truncate_eq_iff_coeff.1 (h l) j hj]
+  rw [CoordinateFamily.map, CoordinateFamily.map, WittVector.map_coeff, WittVector.map_coeff,
+      AdditionPullback.truncate_eq_iff_coeff.1 (h l) j hj]
 
 theorem coeff_translate_witt (y : CoordinateFamily p ι K) (I : WittMultiIndex dep) (Q : CoordPolynomial K dep) :
     (translateWitt dep K y Q).coeff I = ev K dep y (D p K I Q) := by
@@ -277,10 +298,12 @@ theorem coeff_translate_witt (y : CoordinateFamily p ι K) (I : WittMultiIndex d
 
 theorem translate_witt_diff (y : CoordinateFamily p ι K) (I : WittMultiIndex dep) (Q : CoordPolynomial K dep) :
     translateWitt dep K y (D p K I Q) = D p K I (translateWitt dep K y Q) := by
-  rw [diff_eq_coeff_addition_pullback I (translateWitt dep K y Q), wittAdditionPullback, ev_translate_witt, translateWitt, ← coeff_ev_add_variables_eq_ev_diff, CoordinateFamily.map_add2, CoordinateFamily.map_map2, add_assoc]
+  rw [diff_eq_coeff_addition_pullback I (translateWitt dep K y Q), wittAdditionPullback, ev_translate_witt,
+      translateWitt, ← coeff_ev_add_variables_eq_ev_diff, CoordinateFamily.map_add2, CoordinateFamily.map_map2, add_assoc]
   rfl
 
-theorem slot_degree_of_mem_translate_support [DecidableEq ι] {y : CoordinateFamily p ι K} {a : WittMultiIndex dep} {Q : CoordPolynomial K dep} (ha : a ∈ (translateWitt dep K y Q).support) :
+theorem slot_degree_of_mem_translate_support [DecidableEq ι] {y : CoordinateFamily p ι K} {a : WittMultiIndex dep}
+    {Q : CoordPolynomial K dep} (ha : a ∈ (translateWitt dep K y Q).support) :
     ∃ b ∈ Q.support, (∀ l, slotDegree p a l ≤ slotDegree p b l) ∧ ∀ l, y l = 0 → slotDegree p a l = slotDegree p b l := by
   rw [mem_support_iff, coeff_translate_witt, (D p K a Q).as_sum, map_sum] at ha
   obtain ⟨c, hc, hNonzero⟩ := Finset.exists_ne_zero_of_sum_ne_zero ha

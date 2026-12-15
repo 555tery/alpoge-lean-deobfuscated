@@ -411,7 +411,8 @@ private lemma IsAdmissibleData.has_sum_truncated_series_mul_diagonal_prod (H : I
   rw [H.j_exponent_eq_sum_diagonal_coeff hψ, finiteProduct, truncatedSeries, diagonalSeriesProd]
   simp only [zpow_sum_eq_prod _ hIndexJ, map_prod, ← Finset.prod_pow, ← Finset.prod_div_distrib,
     ← Finset.prod_mul_distrib]
-  refine HasBivariateSeriesSum.finset_prod3 _ fun a ha => HasBivariateSeriesSum.finset_prod3 _ fun d hd => HasBivariateSeriesSum.finset_prod3 _ fun b _ => ?_
+  refine HasBivariateSeriesSum.finset_prod3 _ fun a ha => HasBivariateSeriesSum.finset_prod3 _ fun d hd =>
+      HasBivariateSeriesSum.finset_prod3 _ fun b _ => ?_
   have h0 := H.triangular_coeff_nonneg2 hψ (Finset.mem_Icc.mp ha).1 (Finset.mem_Icc.mp hd).1 b
   obtain ⟨n, hn⟩ := Int.eq_ofNat_of_zero_le h0
   have hn' : (24 * (n : ℤ)).toNat = n * 24 := by omega

@@ -85,8 +85,10 @@ theorem ratio_integral_of_separating_valuation : RatioIntegralityFromValuations 
   obtain ⟨O, hPlaceAux, hPlaceProperty, hO⟩ := place K κ hfg _ hAdjoinProperty _ hρ
   choose E hEMem4 hEMaps using fun a => hO (δ a) (hδ a)
   choose C hC using fun a => (Submodule.mem_span_range_iff_exists_fun K).1 (hD (E a) (hEMem4 a))
-  have hMatrixRelation := det_eq_mul_of_column_decomposition (logDerivativeMatrix (Sum.elim δ D) ξ) (Matrix.of fun i a => (δ a - E a) (ξ i) / ξ i) (logDerivativeMatrix D ξ)
-    (Matrix.of fun i k => ((logDerivativeMatrix D (ξ ∘ B₀)).updateRow k (logDerivativeMatrix D ξ i)).det / (logDerivativeMatrix D (ξ ∘ B₀)).det)
+  have hMatrixRelation := det_eq_mul_of_column_decomposition (logDerivativeMatrix (Sum.elim δ D) ξ) (Matrix.of fun i a =>
+      (δ a - E a) (ξ i) / ξ i) (logDerivativeMatrix D ξ)
+    (Matrix.of fun i k => ((logDerivativeMatrix D (ξ ∘ B₀)).updateRow k (logDerivativeMatrix D ξ i)).det /
+        (logDerivativeMatrix D (ξ ∘ B₀)).det)
     (logDerivativeMatrix D (ξ ∘ B₀)) (Matrix.of C)
     (by
       ext i j
@@ -100,7 +102,8 @@ theorem ratio_integral_of_separating_valuation : RatioIntegralityFromValuations 
       ring)
     (fun i j => rfl)
   have hmem : (Matrix.of fun i => Sum.elim (fun a => (δ a - E a) (ξ i) / ξ i)
-      (fun k => ((logDerivativeMatrix D (ξ ∘ B₀)).updateRow k (logDerivativeMatrix D ξ i)).det / (logDerivativeMatrix D (ξ ∘ B₀)).det)).det ∈ O := by
+      (fun k => ((logDerivativeMatrix D (ξ ∘ B₀)).updateRow k (logDerivativeMatrix D ξ i)).det /
+          (logDerivativeMatrix D (ξ ∘ B₀)).det)).det ∈ O := by
     refine det_mem_valuation_subring O _ fun i j => ?_
     cases j with
     | inl a => exact hEMaps a (ξ i)

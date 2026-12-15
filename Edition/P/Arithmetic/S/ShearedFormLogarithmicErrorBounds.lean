@@ -6,7 +6,7 @@ evaluation and integral size hypotheses to the sheared form estimate.
 import P.Arithmetic.S.ShearedRelationDataSpecifications
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget
 open MvPolynomial NumberField Module ArithmeticCore.HeightElimination ArithmeticCore.F
 
 namespace ValueBoundsFromEvalAndSize
@@ -68,7 +68,7 @@ theorem sheared_error_bound_of_logHouse : ValueBoundsFromEvalAndSize := by
   have hBasicBound : 1 ≤ finrank ℚ F := Module.finrank_pos
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast hBasicBound
   have hL := one_le_lD2 F
-  have hy := hR.value_ne_zero_iff_isUnitAt2
+  have hy := hR.ySpec
   obtain ⟨hNBound, hNLeMul⟩ := (hHC F (R.value2 G) 0).2.2.2.2.2.1 hy
   have hLogTwo : 0 ≤ Real.log (2 * ((finrank ℚ F : ℝ) + q + 1)) := Real.log_nonneg (by
     have : (0 : ℝ) ≤ finrank ℚ F := by positivity
@@ -82,7 +82,7 @@ theorem sheared_error_bound_of_logHouse : ValueBoundsFromEvalAndSize := by
     have : (0 : ℝ) ≤ q := by positivity
     linarith)
   have hB' : 0 ≤ B + q * Real.log (2 * ((finrank ℚ F : ℝ) + q + 1)) + Real.log (q + 1) := by positivity
-  have hVal2 := rational_function_bound F q (R.tripleForm G) _ R.num R.den hR.of_le_const_level hB' hR.coeff
+  have hVal2 := rational_function_bound F q (R.tripleForm G) _ R.num R.den hR.baseData20 hB' hR.coeff
   have hmax : max (logHouse R.num) (logHouse R.den) ≤
       StatementData.ht ((a : F) / b) + onePlusLogAbsDiscriminant F + Real.log ((finrank ℚ F : ℝ) + q + 1) :=
     max_le hR.numLogLe (by linarith [hR.denLogLe])
@@ -116,4 +116,4 @@ theorem sheared_error_bound_of_logHouse : ValueBoundsFromEvalAndSize := by
       _ ≤ _ := (div_le_div_iff_of_pos_right hrPos).mpr (by linarith)
   · linarith [hR.zetaLogLe]
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Gadget

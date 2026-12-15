@@ -11,7 +11,7 @@ open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.CoordDual
 open AuxiliaryTheory MvPolynomial NumberField ArithmeticCore.HeightElimination
-open ArithmeticCore.SquarefreeHomogeneousForm.RelationCoeffLogHouseBound (log_house_mul_le9 log_house_neg4 log_house_one8 log_house_zero log_house_pow_le7)
+open ArithmeticCore.Gadget.RelationCoeffLogHouseBound (log_house_mul_le9 log_house_neg4 log_house_one8 log_house_zero log_house_pow_le7)
 open AuxiliaryTheory.CoordinateModels.PrimeFactorGroups (ex)
 
 namespace GraphWittFamilyBounds
@@ -31,10 +31,10 @@ theorem totalDegree_X_mul_X_le_two {σ : Type} (x y : σ) : (X x * X y : MvPolyn
 theorem graph_witt_total_degree_le {q r K : ℕ} (hr : 2 ≤ r) {G : MvPolynomial (Fin 2) R} (hG : G.IsHomogeneous q)
     (s₀ n₀ M : R) (i : Fin 5) : (auxiliaryPolynomialSystem r K G s₀ n₀ M i).totalDegree ≤ q + r ^ 4 + K + 1 := by
   have hF : (rename (binaryVars r) G).totalDegree ≤ q := (totalDegree_rename_le _ G).trans hG.totalDegree_le
-  have hS := SquarefreeHomogeneousForm.ConstraintPolynomialDegreeBound.sum_log_groups_mul_ex_le hr
+  have hS := Gadget.ConstraintPolynomialDegreeBound.sum_log_groups_mul_ex_le hr
   have hS' : ∑ j, (ex r j - 1) ≤ r ^ 4 :=
     (Finset.sum_le_sum fun j _ => Nat.sub_le (ex r j) 1).trans hS
-  have hrFourth : r + 1 ≤ r ^ 4 + 1 := by
+  have hSuccLeFourthPowSucc : r + 1 ≤ r ^ 4 + 1 := by
     have : r ≤ r ^ 4 := Nat.le_self_pow (by norm_num) r
     omega
   have h2 : 2 ≤ r ^ 4 := le_trans hr (Nat.le_self_pow (by norm_num) r)
@@ -75,7 +75,7 @@ theorem graph_witt_total_degree_le {q r K : ℕ} (hr : 2 ≤ r) {G : MvPolynomia
 
 end Degree
 
-section BasicProperties2
+section RingSection
 variable {R : Type} [CommRing R] {r : ℕ}
 
 theorem binaryVars_injective : Function.Injective (binaryVars r) := by
@@ -107,7 +107,7 @@ theorem prod_X_pow_eq_monomial4 {σ ι : Type} (s : Finset ι) (f : ι → σ) (
   rw [monomial_sum_one]
   simp only [X_pow_eq_monomial]
 
-end BasicProperties2
+end RingSection
 
 section Coeff
 variable {F : Type} [Field F] [NumberField F] {r : ℕ}

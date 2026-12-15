@@ -10,10 +10,10 @@ set_option autoImplicit false
 noncomputable section
 open Matrix Submodule Set
 
-namespace ProjectiveVarieties2.NumberFieldIntegrality
+namespace ProjectiveVarieties2.basis9
 variable {m N : ℕ}
 
-theorem projective_chart_result_of_embedding {R : Type} [CommRing R] {w : Fin m → Fin N → R} {S : Fin m → Fin N} (h : (Matrix.of fun i j => w i (S j)) = 1) (c : Fin m → R) (j : Fin m) :
+theorem linearCombination_apply_pivot {R : Type} [CommRing R] {w : Fin m → Fin N → R} {S : Fin m → Fin N} (h : (Matrix.of fun i j => w i (S j)) = 1) (c : Fin m → R) (j : Fin m) :
     (∑ i, c i • w i) (S j) = c j := by
   have := congrFun (vecMul_one c) j
   rw [← h] at this
@@ -23,13 +23,13 @@ theorem projective_chart_result_of_embedding {R : Type} [CommRing R] {w : Fin m 
 theorem map_identity_minor_lin_indep {R k : Type} [CommRing R] [Field k] (φ : R →+* k) {w : Fin m → Fin N → R} {S : Fin m → Fin N} (h : (Matrix.of fun i j => w i (S j)) = 1) :
     (Matrix.of fun i j => φ (w i (S j))) = 1 ∧ LinearIndependent k fun i j => φ (w i j) := by
   have e : (Matrix.of fun i j => φ (w i (S j))) = 1 := (congrArg φ.mapMatrix h).trans (map_one _)
-  exact ⟨e, Fintype.linearIndependent_iff.2 fun c z j => (projective_chart_result_of_embedding (w := fun i j => φ (w i j)) e c j).symm.trans (congrFun z _)⟩
+  exact ⟨e, Fintype.linearIndependent_iff.2 fun c z j => (linearCombination_apply_pivot (w := fun i j => φ (w i j)) e c j).symm.trans (congrFun z _)⟩
 
-theorem height_bound_of_growth_and_placement {k : Type} [Field k] {w u : Fin m → Fin N → k} (l : LinearIndependent k w) (h : ∀ i, w i ∈ span k (range u)) :
+theorem span_eq_of_linearIndependent_subset {k : Type} [Field k] {w u : Fin m → Fin N → k} (l : LinearIndependent k w) (h : ∀ i, w i ∈ span k (range u)) :
     span k (range w) = span k (range u) :=
   eq_of_le_of_finrank_le (span_le.2 (range_subset_iff.2 h)) ((finrank_range_le_card u).trans_eq (finrank_span_eq_card l).symm)
 
-theorem minorDet2 {k : Type} [Field k] {u : Fin m → Fin N → k} (l : LinearIndependent k u) : ∃ S : Fin m → Fin N, (Matrix.of fun i j => u i (S j)).det ≠ 0 := by
+theorem exists_nonzero_minor_of_linearIndependent2 {k : Type} [Field k] {u : Fin m → Fin N → k} (l : LinearIndependent k u) : ∃ S : Fin m → Fin N, (Matrix.of fun i j => u i (S j)).det ≠ 0 := by
   have t : span k (range (Matrix.of u).col) = ⊤ := eq_top_of_finrank_eq (by
     rw [← rank_eq_finrank_span_cols, LinearIndependent.rank_matrix (M := Matrix.of u) l, Module.finrank_fintype_fun_eq_card])
   by_contra! z
@@ -37,9 +37,9 @@ theorem minorDet2 {k : Type} [Field k] {u : Fin m → Fin N → k} (l : LinearIn
     MultilinearMap.ext_of_span_eq_top (fun _ => t) fun S => (det_transpose _).symm.trans (z S)
   exact one_ne_zero ((det_one (n := Fin m) (R := k)).symm.trans (DFunLike.congr_fun this (1 : Matrix (Fin m) (Fin m) k)))
 
-theorem exists_normalized_annihilator_matrix {F : Type} [Field F] (O : ValuationSubring F) {u : Fin m → Fin N → F} (l : LinearIndependent F u) :
+theorem exists_integral_reduced_basis {F : Type} [Field F] (O : ValuationSubring F) {u : Fin m → Fin N → F} (l : LinearIndependent F u) :
     ∃ (w : Fin m → Fin N → O) (S : Fin m → Fin N), (Matrix.of fun i j => w i (S j)) = 1 ∧ ∀ i, (fun j => (w i j : F)) ∈ span F (range u) := by
-  obtain ⟨S₀, n⟩ := minorDet2 l
+  obtain ⟨S₀, n⟩ := exists_nonzero_minor_of_linearIndependent2 l
   have : Nonempty (Fin m → Fin N) := ⟨S₀⟩
   obtain ⟨S, h⟩ := Finite.exists_max fun S : Fin m → Fin N => O.valuation (Matrix.of fun i j => u i (S j)).det
   obtain ⟨A, hA⟩ : ∃ A, A = Matrix.of fun i j => u i (S j) := ⟨_, rfl⟩
@@ -61,4 +61,4 @@ theorem exists_normalized_annihilator_matrix {F : Type} [Field F] (O : Valuation
   · rw [Finset.sum_apply]
     rfl
 
-end ProjectiveVarieties2.NumberFieldIntegrality
+end ProjectiveVarieties2.basis9

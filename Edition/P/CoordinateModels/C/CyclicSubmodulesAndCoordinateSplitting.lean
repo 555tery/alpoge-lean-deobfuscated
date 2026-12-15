@@ -52,7 +52,8 @@ theorem eq_linePoint_of_le_span {v : LevelVector p m} (h : N ≤ toFamily2 v) : 
 theorem linePoint_le_span (v : LevelVector p m) (j : ℕ) : linearCombo v j ≤ toFamily2 v :=
   (Submodule.span_singleton_le_iff_mem _ _).2 (Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self v))
 
-theorem disjoint_linePoint_of_le_hyp {g : LinearGroup p m} {l : ℕ} (h : N ≤ hyp g l) (j : ℕ) : Disjoint N (linearCombo (PrimeCoordinates.survives g l) j) :=
+theorem disjoint_linePoint_of_le_hyp {g : LinearGroup p m} {l : ℕ} (h : N ≤ hyp g l) (j : ℕ) :
+    Disjoint N (linearCombo (PrimeCoordinates.survives g l) j) :=
   (isCompl_span_hyp g l).disjoint.symm.mono h (linePoint_le_span _ j)
 
 theorem basisLine_le_hyp_of_ne (g : LinearGroup p m) {l l' : ℕ} (h : l' ≠ l) : toFamily2 (PrimeCoordinates.survives g l') ≤ hyp g l :=
@@ -60,8 +61,10 @@ theorem basisLine_le_hyp_of_ne (g : LinearGroup p m) {l l' : ℕ} (h : l' ≠ l)
 
 theorem isCompl_basisLine_hyp (a : ℕ) : IsCompl (toFamily2 (basisVector a) : Condition p m) (hyp 1 a) := isCompl_span_hyp 1 a
 
-theorem map_erase_eq_sup_inf_hyp (B : Condition p m) (a : ℕ) : B.map (consequence_of_common_and_shared a) = (B ⊔ toFamily2 (basisVector a)) ⊓ hyp 1 a := by
-  have hSubCoord : ∀ v : LevelVector p m, consequence_of_common_and_shared a v = v - v a • basisVector a := fun v => by simp [consequence_of_common_and_shared]
+theorem map_erase_eq_sup_inf_hyp (B : Condition p m) (a : ℕ) : B.map (consequence_of_common_and_shared a) =
+    (B ⊔ toFamily2 (basisVector a)) ⊓ hyp 1 a := by
+  have hSubCoord : ∀ v : LevelVector p m, consequence_of_common_and_shared a v = v - v a • basisVector a :=
+      fun v => by simp [consequence_of_common_and_shared]
   have line : ∀ r : ZMod (p ^ (m + 1)), r • basisVector a ∈ (toFamily2 (basisVector a) : Condition p m) :=
     fun r => Submodule.smul_mem _ r (Submodule.mem_span_singleton_self _)
   ext w
@@ -76,7 +79,8 @@ theorem map_erase_eq_sup_inf_hyp (B : Condition p m) (a : ℕ) : B.map (conseque
     have hr : r = -v a := eq_neg_of_add_eq_zero_right (by simpa using h0)
     exact ⟨v, hWitness, by rw [hSubCoord, hr, neg_smul, sub_eq_add_neg]⟩
 
-theorem homogeneous_single_of_split (h : N ≤ hyp 1 a) (h' : N' ≤ toFamily2 (basisVector a)) (c : ℤ) : PositivelyHomogeneous (Finsupp.single a c) (N ⊔ N') := by
+theorem homogeneous_single_of_split (h : N ≤ hyp 1 a) (h' : N' ≤ toFamily2 (basisVector a)) (c : ℤ) :
+    PositivelyHomogeneous (Finsupp.single a c) (N ⊔ N') := by
   refine le_antisymm (sup_le ?_ ?_) (iSup_le fun _ => inf_le_left)
   · refine le_iSup_of_le 0 (le_inf le_sup_left fun v hWitness => ?_)
     refine (Finsupp.mem_supported' _ _).2 fun l hl => ?_
@@ -85,7 +89,8 @@ theorem homogeneous_single_of_split (h : N ≤ hyp 1 a) (h' : N' ≤ toFamily2 (
   · refine le_iSup_of_le c (le_inf le_sup_right (h'.trans ((Submodule.span_singleton_le_iff_mem _ _).2 ?_)))
     exact Finsupp.single_mem_supported _ _ Finsupp.single_eq_same
 
-theorem other_basisLine_hyp_compatible {l : ℕ} (h : l ≠ a) : compatibleAt 1 a (toFamily2 (basisVector l) : Condition p m) ∧ compatibleAt 1 a (hyp 1 l : Condition p m) :=
+theorem other_basisLine_hyp_compatible {l : ℕ} (h : l ≠ a) : compatibleAt 1 a (toFamily2 (basisVector l) :
+    Condition p m) ∧ compatibleAt 1 a (hyp 1 l : Condition p m) :=
   ⟨.inl ⟨Submodule.fg_span_singleton _, basisLine_le_hyp_of_ne 1 h⟩, .inr ⟨cofinite_hyp 1 l, Submodule.subset_span ⟨a, h.symm, rfl⟩⟩⟩
 
 end AuxiliaryTheory.CoordinateModels.CoordinateSplitting

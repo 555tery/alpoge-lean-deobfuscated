@@ -33,7 +33,8 @@ theorem congruent_symm2 {n : ℕ} {a b : WittVector p S} (h : WittCoeffAgreement
   fun k hk => (h k hk).symm
 
 omit [Fact p.Prime] [CommRing S] in
-theorem congruent_trans {n : ℕ} {a b c : WittVector p S} (h₁ : WittCoeffAgreement n a b) (h₂ : WittCoeffAgreement n b c) : WittCoeffAgreement n a c :=
+theorem congruent_trans {n : ℕ} {a b c : WittVector p S} (h₁ : WittCoeffAgreement n a b) (h₂ : WittCoeffAgreement n b c) :
+    WittCoeffAgreement n a c :=
   fun k hk => (h₁ k hk).trans (h₂ k hk)
 
 theorem congruent_mul2 {n : ℕ} {a a' c c' : WittVector p S} (ha : WittCoeffAgreement n a a') (hc : WittCoeffAgreement n c c') :
@@ -103,7 +104,8 @@ theorem ev_eq_of_truncate_eq {dep : ι → ℕ} {S : Type} [CommRing S] [Algebra
   simp only [ev, hf]
 
 theorem ev_map_witt_family3 {dep : ι → ℕ} {S S' : Type} [CommRing S] [CommRing S'] [Algebra K S] [Algebra K S']
-    (f : S →ₐ[K] S') (z : CoordinateFamily p ι S) (Q : CoordPolynomial K dep) : ev K dep (CoordinateFamily.map f.toRingHom z) Q = f (ev K dep z Q) := by
+    (f : S →ₐ[K] S') (z : CoordinateFamily p ι S) (Q : CoordPolynomial K dep) :
+        ev K dep (CoordinateFamily.map f.toRingHom z) Q = f (ev K dep z Q) := by
   simp only [ev, CoordinateFamily.map, MvPolynomial.comp_aeval_apply, WittVector.map_coeff]
   rfl
 
@@ -122,7 +124,8 @@ theorem aeval_map_witt_family {S S' : Type} [CommRing S] [CommRing S'] (f : S �
     (P : MvPolynomial ι ℤ) : aeval (CoordinateFamily.map f z) P = WittVector.map f (aeval z P) :=
   (MvPolynomial.comp_aeval_apply z (WittVector.map f).toIntAlgHom P).symm
 
-theorem aeval_coeff_eq_ev_universal_coeff {n : ℕ} {S : Type} [CommRing S] [Algebra K S] (x : CoordinateFamily p ι S) (P : MvPolynomial ι ℤ)
+theorem aeval_coeff_eq_ev_universal_coeff {n : ℕ} {S : Type} [CommRing S] [Algebra K S] (x : CoordinateFamily p ι S)
+    (P : MvPolynomial ι ℤ)
     {k : ℕ} (hk : k < n) :
     (aeval x P).coeff k = ev K (fun _ => n) x ((aeval (wittVariables p (fun _ : ι => n) K) P).coeff k) := by
   have h := congruent_aeval (fun l => map_ev_wittVariables_congruent (K := K) (dep := fun _ : ι => n) x l) P
@@ -133,8 +136,10 @@ end Evaluation
 
 end ArithmeticCore.UniformSelection.Loc
 
-open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.UniformSelection.Core AuxiliaryTheory.PrimeCoordinates in
-theorem ArithmeticCore.UniformSelection.Loc.local_witt_coordinate_bound : ArithmeticCore.UniformSelection.Loc.universalWittCertificateTransfer := by
+open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.UniformSelection.Core
+    AuxiliaryTheory.PrimeCoordinates in
+theorem ArithmeticCore.UniformSelection.Loc.local_witt_coordinate_bound :
+    ArithmeticCore.UniformSelection.Loc.universalWittCertificateTransfer := by
   intro p _ σ ν ζ n D b i Q₀ R Ω _ _ j y hn hj hCases
   set U := wittVariables p (fun _ : σ ⊕ ν => n) (PrimeFieldClosure p) with hU
   set d : CoordPolynomial (PrimeFieldClosure p) (fun _ : σ ⊕ ν => n) := (aeval U D).coeff 0 with hdDef
@@ -158,7 +163,8 @@ theorem ArithmeticCore.UniformSelection.Loc.local_witt_coordinate_bound : Arithm
     obtain ⟨k, rfl⟩ := (Submonoid.mem_powers_iff _ _).mp hs
     simpa only [map_pow] using hUnitD.pow k
   let j' : Localization.Away d →ₐ[PrimeFieldClosure p] Ω := IsLocalization.liftAlgHom (M := Submonoid.powers d) hPowBound8
-  let iota_mem : CoordPolynomial (PrimeFieldClosure p) (fun _ : σ ⊕ ν => n) →ₐ[PrimeFieldClosure p] Localization.Away d := IsScalarTower.toAlgHom (PrimeFieldClosure p) _ _
+  let iota_mem : CoordPolynomial (PrimeFieldClosure p) (fun _ : σ ⊕ ν => n) →ₐ[PrimeFieldClosure p] Localization.Away d :=
+      IsScalarTower.toAlgHom (PrimeFieldClosure p) _ _
   have hLiftComp6 : ∀ a, j' (iota_mem a) = j a := fun a => by
     simp [j', iota_mem, IsLocalization.liftAlgHom_apply, IsLocalization.lift_eq]
   have hIotaInj : Function.Injective (algebraMap (CoordPolynomial (PrimeFieldClosure p) (fun _ : σ ⊕ ν => n)) (Localization.Away d)) :=
@@ -175,7 +181,8 @@ theorem ArithmeticCore.UniformSelection.Loc.local_witt_coordinate_bound : Arithm
   have hDL : IsUnit ((aeval LimitLattice D).coeff 0) := by
     rw [hU5, aeval_map_witt_family, WittVector.map_coeff]
     simpa [iota_mem] using IsLocalization.Away.algebraMap_isUnit (S := Localization.Away d) d
-  have hY : ∀ w, ∃ baseConstraint : WittVector p (Localization.Away d), WittCoeffAgreement n (aeval LimitLattice D * baseConstraint) (aeval LimitLattice (b w)) := by
+  have hY : ∀ w, ∃ baseConstraint : WittVector p (Localization.Away d), WittCoeffAgreement n (aeval LimitLattice D *
+      baseConstraint) (aeval LimitLattice (b w)) := by
     intro w
     obtain ⟨baseConstraint, hYNe⟩ := WittVector.truncate_surjective (p := p) (n := n) (R := Localization.Away d)
       ((isUnit_truncate_of_coeff_zero n hDL).unit⁻¹ * WittVector.truncate n (aeval LimitLattice (b w)))

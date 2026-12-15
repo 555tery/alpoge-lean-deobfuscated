@@ -26,7 +26,8 @@ private theorem mul_add_one_le_iterate (hr : r ≤ G^[i] b) (hm : m ≤ G^[i] b)
   hG.add_one_le_iterate_succ (hG.val_prod_le_add hr hm)
 
 private theorem branch_scale_le_iterate (hr : r ≤ G^[i] b) (hm : m ≤ G^[i] b) : etaWeight r m ≤ G^[i + 3] b :=
-  hG.scheme_sub_le_sum_pair (hG.val_prod_le_add (hG.le_iterate_add_two_of_le_thousand2 (i := i) (by norm_num)) (mul_add_one_le_iterate hG hr hm))
+  hG.scheme_sub_le_sum_pair (hG.val_prod_le_add (hG.le_iterate_add_two_of_le_thousand2 (i :=
+      i) (by norm_num)) (mul_add_one_le_iterate hG hr hm))
 
 private theorem eta_weight_le_iterate (hm : m ≤ G^[i] b) : firstBranchWeight m ≤ G^[i + 4] b :=
   hG.val_add_le (hG.val_prod_le_add (hG.le_iterate_add_two_of_le_thousand2 (i := i) (x := 4) (by norm_num)) (hG.up hm (by omega)))
@@ -94,15 +95,20 @@ end Size
 theorem exists_bounded_weighted_basis_setup {G : ℕ → ℕ} (hG : Good G) {i b g : ℕ} (hg : 2 ≤ g) (Γ : Type) [Fintype Γ]
     (base : Fin 2 → Γ) (r m : ℕ) (hm : 0 < m) (hg' : g ≤ G^[i] b) (hΓ : Nat.card Γ ≤ G^[i] b) (hr : r ≤ G^[i] b)
     (hm' : m ≤ G^[i] b) :
-    ∃ (coefficientSpace : Type) (_ : Fintype coefficientSpace) (wt : coefficientSpace → ℕ) (weight_pos3 : ∀ t, 0 < wt t) (sec : Γ → Fin 3 → coefficientSpace)
+    ∃ (coefficientSpace : Type) (_ : Fintype coefficientSpace) (wt : coefficientSpace → ℕ) (weight_pos3 : ∀ t,
+        0 < wt t) (sec : Γ → Fin 3 → coefficientSpace)
       (sectionWeight : ∀ c j, wt (sec c j) = 4) (inf : Fin 2 → coefficientSpace) (infWeight : ∀ j, wt (inf j) = 40)
-      (β : BranchSetup ⟨g, hg, Γ, base, coefficientSpace, wt, weight_pos3, sec, sectionWeight, inf, infWeight⟩) (basis : WeightedBasisIndex g → coefficientSpace)
+      (β : BranchSetup ⟨g, hg, Γ, base, coefficientSpace, wt, weight_pos3, sec, sectionWeight, inf,
+          infWeight⟩) (basis : WeightedBasisIndex g → coefficientSpace)
       (basisWeight : ∀ i, wt (basis i) = i.1.1), β.r = r ∧ β.d = m ∧
-        WeightedBasisSetup.Admissible5 ⟨⟨g, hg, Γ, base, coefficientSpace, wt, weight_pos3, sec, sectionWeight, inf, infWeight⟩, β, basis, basisWeight⟩ ∧
-        WeightedBasisSetup.PolynomialSizeBound ⟨⟨g, hg, Γ, base, coefficientSpace, wt, weight_pos3, sec, sectionWeight, inf, infWeight⟩, β, basis, basisWeight⟩
+        WeightedBasisSetup.Admissible5 ⟨⟨g, hg, Γ, base, coefficientSpace, wt, weight_pos3, sec, sectionWeight,
+            inf, infWeight⟩, β, basis, basisWeight⟩ ∧
+        WeightedBasisSetup.PolynomialSizeBound ⟨⟨g, hg, Γ, base, coefficientSpace, wt, weight_pos3, sec,
+            sectionWeight, inf, infWeight⟩, β, basis, basisWeight⟩
           (G^[i + 30] b) := by
   classical
-  let σ : RectangleRepresentation := ⟨g, hg, Γ, base, SetupSectionIndex g Γ r m, setupSectionWeight, setup_section_weight_pos, fun c j => .inl (c, j),
+  let σ : RectangleRepresentation := ⟨g, hg, Γ, base, SetupSectionIndex g Γ r m, setupSectionWeight,
+      setup_section_weight_pos, fun c j => .inl (c, j),
     fun _ _ => rfl, fun j => .inr (.inr (.inl j)), fun _ => rfl⟩
   let β : BranchSetup σ :=
     { r := r, d := m, d_pos := hm, m := r * m + 1, M := branchWeightMultiplier g r m
@@ -126,7 +132,8 @@ theorem exists_bounded_weighted_basis_setup {G : ℕ → ℕ} (hG : Good G) {i b
         fun t => hG.up (label_weight_le_iterate hG hg' hr hm' t) (by omega)⟩,
       ⟨hG.up hr (by omega), hG.up hm' (by omega), hG.up (mul_add_one_le_iterate hG hr hm') (by omega),
         hG.up (common_weight_scale_le_iterate hG hg' hr hm') (by omega)⟩⟩
-  refine ⟨σ.coefficientSpace, σ.coeffFintype, σ.wt, σ.weight_pos3, σ.s, σ.sectionWeight, σ.inf, σ.infWeight, β, fun i => .inr (.inl i), fun _ => rfl,
+  refine ⟨σ.coefficientSpace, σ.coeffFintype, σ.wt, σ.weight_pos3, σ.s, σ.sectionWeight, σ.inf, σ.infWeight,
+      β, fun i => .inr (.inl i), fun _ => rfl,
     rfl, rfl, ⟨⟨?_, fun _ _ => le_rfl, fun _ e => (remaining_weight_lower_bound_and_sum e.2).1⟩, ⟨?_, ?_⟩, ?_, ?_⟩, size⟩
   · exact Nat.le_succ _
   · intro l l' h

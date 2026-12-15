@@ -70,12 +70,12 @@ theorem place_log_sum_le_sum_heights : PlaceLogJacobianBound := by
   · rw [Finset.sum_comm]
     have hsub : (Function.support fun w : FinitePlace F => ∑ β, Real.log (max (w (j β)) 1)) ⊆ S := by
       intro w hw
-      by_contra hwAux4
+      by_contra hContra5
       apply hw
       refine Finset.sum_eq_zero fun β _ => ?_
       have hMaxEqOne : max (w (j β)) 1 = 1 := by
         by_contra hNonzero
-        exact hwAux4 (hsupp β hNonzero)
+        exact hContra5 (hsupp β hNonzero)
       rw [hMaxEqOne, Real.log_one]
     refine le_trans (finsum_le_of_nonneg_majorant (g := fun w => ∑ β, Real.log (max (w (j β)) 1))
       (S.finite_toSet.subset hsub) (fun w => Finset.sum_nonneg fun β _ => hpos _) ?_)

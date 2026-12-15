@@ -23,7 +23,7 @@ def finiteCosetIntersection : Prop :=
     ∀ Γ Γ₀ : Subgroup G.RationalPoint2, Γ₀.FG → (∀ Q ∈ Γ, ∃ n : ℕ, n ≠ 0 ∧ Q ^ n ∈ Γ₀) →
       ∃ s : Finset (G.RationalPoint2 × Subgroup G.RationalPoint2), ∀ P, (P ∈ Γ ∧ Set.range P.left ⊆ X) ↔ ∃ c ∈ s, c.1⁻¹ * P ∈ c.2
 
-def periodicPointsOnCurveStatement : Prop :=
+def TorsionClosedFinite : Prop :=
   ∀ (K : Ground2) [NumberField K] (G : AbelianGroupModel K) (X : Set G.X.left), IsClosed X →
     ∃ s : Finset (G.RationalPoint2 × Subgroup G.RationalPoint2),
       ∀ P, (IsOfFinOrder P ∧ Set.range P.left ⊆ X) ↔ ∃ c ∈ s, c.1⁻¹ * P ∈ c.2

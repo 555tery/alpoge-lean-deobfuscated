@@ -15,7 +15,8 @@ section Height
 private theorem logHeight_eq_zero_of_abs_le_one {a : ℤ} (h : |(a : ℝ)| ≤ 1) : ArithmeticCore.integerLogHeight a = 0 := by
   rw [ArithmeticCore.integerLogHeight, max_eq_left h, Real.log_one]
 
-private theorem logHeight_add_le (a b : ℤ) : ArithmeticCore.integerLogHeight (a + b) ≤ ArithmeticCore.integerLogHeight a + ArithmeticCore.integerLogHeight b + Real.log 2 := by
+private theorem logHeight_add_le (a b : ℤ) : ArithmeticCore.integerLogHeight (a + b) ≤ ArithmeticCore.integerLogHeight a +
+    ArithmeticCore.integerLogHeight b + Real.log 2 := by
   have ha : (1 : ℝ) ≤ max 1 |(a : ℝ)| := le_max_left _ _
   have hb : (1 : ℝ) ≤ max 1 |(b : ℝ)| := le_max_left _ _
   have ha' := le_max_right 1 |(a : ℝ)|
@@ -27,8 +28,10 @@ private theorem logHeight_add_le (a b : ℤ) : ArithmeticCore.integerLogHeight (
   calc |(a : ℝ) + b| ≤ |(a : ℝ)| + |(b : ℝ)| := abs_add_le _ _
     _ ≤ _ := by nlinarith
 
-private theorem logHeight_sub_le (a b : ℤ) : ArithmeticCore.integerLogHeight (a - b) ≤ ArithmeticCore.integerLogHeight a + ArithmeticCore.integerLogHeight b + Real.log 2 := by
-  have h : ArithmeticCore.integerLogHeight (-b) = ArithmeticCore.integerLogHeight b := by rw [ArithmeticCore.integerLogHeight, ArithmeticCore.integerLogHeight, Int.cast_neg, abs_neg]
+private theorem logHeight_sub_le (a b : ℤ) : ArithmeticCore.integerLogHeight (a - b) ≤ ArithmeticCore.integerLogHeight a +
+    ArithmeticCore.integerLogHeight b + Real.log 2 := by
+  have h : ArithmeticCore.integerLogHeight (-b) = ArithmeticCore.integerLogHeight b := by rw [ArithmeticCore.integerLogHeight,
+      ArithmeticCore.integerLogHeight, Int.cast_neg, abs_neg]
   rw [sub_eq_add_neg, ← h]
   exact logHeight_add_le a (-b)
 

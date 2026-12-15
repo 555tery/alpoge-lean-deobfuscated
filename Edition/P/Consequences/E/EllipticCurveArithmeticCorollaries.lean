@@ -48,7 +48,8 @@ theorem paired_bounds_of_uniform_abc : NumberFieldAbcImpliesIntegralBounds :=
 
 theorem bound_of_invariant_power_estimates : NaturalAbcImpliesLargeRadicalImage :=
   bound_of_periods_and_radical_estimates exists_complex_weierstrass_periods weierstrassP_surjective_and_fibers lattice_period_lower_bound
-    abc_bound_implies_gcd_scaled_bound gcd_scaled_abc_implies_radical_bound minimal_model_common_scale_bound invariant_power_of_radical_power
+    abc_bound_implies_gcd_scaled_bound gcd_scaled_abc_implies_radical_bound minimal_model_common_scale_bound
+        invariant_power_of_radical_power
 
 theorem exceptional_denominator_estimate : ExceptionalDenominatorBound :=
   exceptional_denominator_bound exists_complex_weierstrass_periods weierstrassP_surjective_and_fibers lattice_period_lower_bound

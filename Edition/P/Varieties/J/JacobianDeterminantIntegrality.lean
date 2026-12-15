@@ -12,11 +12,11 @@ open MvPolynomial Set
 
 namespace ProjectiveVarieties2.E.ApproximateQuadraticFormPrinciple
 
-theorem modularAction {k A B σ : Type} [CommRing k] [CommRing A] [CommRing B] [Algebra k A] [Algebra k B] (φ : A →ₐ[k] B)
+theorem algHom_aeval_comp {k A B σ : Type} [CommRing k] [CommRing A] [CommRing B] [Algebra k A] [Algebra k B] (φ : A →ₐ[k] B)
     (x : σ → A) (p : MvPolynomial σ k) : φ (aeval x p) = aeval (fun i => φ (x i)) p := by
   rw [← AlgHom.comp_apply, comp_aeval]
 
-theorem ev_add_taylor {k A σ : Type} [CommRing k] [CommRing A] [Algebra k A] [Fintype σ] (f : MvPolynomial σ k) :
+theorem exists_difference_quotient_decomposition {k A σ : Type} [CommRing k] [CommRing A] [Algebra k A] [Fintype σ] (f : MvPolynomial σ k) :
     ∃ a : σ → MvPolynomial (σ ⊕ σ) k,
       (∀ x x' : σ → A, aeval x f - aeval x' f = ∑ i, aeval (Sum.elim x x') (a i) * (x i - x' i)) ∧
         ∀ (x : σ → A) i, aeval (Sum.elim x x) (a i) = aeval x (pderiv i f) := by
@@ -57,7 +57,7 @@ theorem delta {k Ω σ γ : Type} [CommRing k] [Field Ω] [Algebra k Ω] [Fintyp
       ∀ x x' : σ → Ω, (∀ j, aeval x (G j) = 0) → (∀ j, aeval x' (G j) = 0) → (∀ i ∉ range κ, x i = x' i) → x ≠ x' →
         aeval (Sum.elim x x') Δ = 0 := by
   classical
-  choose a h1 h2 using fun j => ev_add_taylor (A := Ω) (G j)
+  choose a h1 h2 using fun j => exists_difference_quotient_decomposition (A := Ω) (G j)
   refine ⟨(Matrix.of fun i j => a i (κ j)).det, fun x => ?_, fun x x' hx hx' h h0 => ?_⟩
   · rw [AlgHom.map_det, AlgHom.map_det]
     congr 1
@@ -80,7 +80,7 @@ theorem delta {k Ω σ γ : Type} [CommRing k] [Field Ω] [Algebra k Ω] [Fintyp
   · obtain ⟨m, m', e, hNonzero⟩ := Function.not_injective_iff.1 hκ
     exact Matrix.det_zero_of_column_eq hNonzero fun j => by simp [e]
 
-theorem trace_mem_gen_of_integral {k A K L Ω σ : Type} [Field k] [CommRing A] [IsDomain A] [IsIntegrallyClosed A] [Field K] [Field L]
+theorem exists_trace_formula_mem {k A K L Ω σ : Type} [Field k] [CommRing A] [IsDomain A] [IsIntegrallyClosed A] [Field K] [Field L]
     [Field Ω] [IsAlgClosed Ω] [Algebra A K] [IsFractionRing A K] [Algebra K L] [Algebra A L] [IsScalarTower A K L]
     [FiniteDimensional K L] [Algebra.IsSeparable K L] [Algebra K Ω] [Algebra L Ω] [IsScalarTower K L Ω] [Algebra k L]
     [Algebra k Ω] [IsScalarTower k L Ω] (B : Subalgebra k L) (hB : ∀ a, algebraMap A L a ∈ B) (ξ : σ → L)
@@ -111,7 +111,7 @@ theorem trace_mem_gen_of_integral {k A K L Ω σ : Type} [Field k] [CommRing A] 
       refine ⟨b, hb, e.trans (Finset.sum_congr rfl fun s _ => ?_)⟩
       rw [map_mul, map_mul, aeval_X, Sum.elim_inr, mul_assoc]
 
-theorem normalize_with_positions {k A K L σ γ : Type} [Field k] [CommRing A] [IsDomain A] [IsIntegrallyClosed A] [Field K] [CharZero K]
+theorem jacobian_det_mul_mem_adjoin_of_integrallyClosed {k A K L σ γ : Type} [Field k] [CommRing A] [IsDomain A] [IsIntegrallyClosed A] [Field K] [CharZero K]
     [Field L] [Algebra A K] [IsFractionRing A K] [Algebra K L] [Algebra A L] [IsScalarTower A K L] [Algebra k K]
     [Algebra k L] [IsScalarTower k K L] [Fintype σ] [Fintype γ] [DecidableEq γ] (ξ : σ → L) (κ : γ → σ)
     (G : γ → MvPolynomial σ k) (w : L) (ht : IntermediateField.adjoin k (range ξ) = ⊤) (hG : ∀ j, aeval ξ (G j) = 0)
@@ -126,9 +126,9 @@ theorem normalize_with_positions {k A K L σ γ : Type} [Field k] [CommRing A] [
     rw [ht'] at h
     exact IntermediateField.topEquiv.toLinearEquiv.finiteDimensional
   obtain ⟨Δ, d1, d2⟩ := delta (Ω := AlgebraicClosure L) κ G
-  obtain ⟨b, hb, e⟩ := trace_mem_gen_of_integral (K := K) (Ω := AlgebraicClosure L) _ hB ξ (fun i => Algebra.subset_adjoin ⟨i, rfl⟩) h2 Δ w hw
+  obtain ⟨b, hb, e⟩ := exists_trace_formula_mem (K := K) (Ω := AlgebraicClosure L) _ hB ξ (fun i => Algebra.subset_adjoin ⟨i, rfl⟩) h2 Δ w hw
   have h3 : ∀ (s : L →ₐ[K] AlgebraicClosure L) j, aeval (fun i => s (ξ i)) (G j) = 0 := fun s j =>
-    (modularAction (s.restrictScalars k) ξ (G j)).symm.trans (by rw [hG, map_zero])
+    (algHom_aeval_comp (s.restrictScalars k) ξ (G j)).symm.trans (by rw [hG, map_zero])
   rw [Finset.sum_eq_single (IsScalarTower.toAlgHom K L (AlgebraicClosure L)) (fun s _ hs => ?_) (by simp)] at e
   · have e' : b = aeval ξ (Matrix.of fun i j => pderiv (κ j) (G i)).det * w := by
       refine (algebraMap L (AlgebraicClosure L)).injective (e.trans ?_)
@@ -140,10 +140,10 @@ theorem normalize_with_positions {k A K L σ γ : Type} [Field k] [CommRing A] [
       rw [← hc, s.commutes, AlgHom.commutes]
     · ext z
       obtain ⟨p, q, rfl⟩ := (IntermediateField.mem_adjoin_range_iff K ξ z).1 (ht' ▸ IntermediateField.mem_top)
-      rw [map_div₀, map_div₀, modularAction, modularAction, modularAction, modularAction, ← h]
+      rw [map_div₀, map_div₀, algHom_aeval_comp, algHom_aeval_comp, algHom_aeval_comp, algHom_aeval_comp, ← h]
 
 open scoped IntermediateField.algebraAdjoinAdjoin in
-theorem reduction_main {k L σ γ τ : Type} [Field k] [CharZero k] [Field L] [Algebra k L] [Fintype σ] [Fintype γ] [DecidableEq γ]
+theorem jacobian_det_mul_integral_mem_adjoin {k L σ γ τ : Type} [Field k] [CharZero k] [Field L] [Algebra k L] [Fintype σ] [Fintype γ] [DecidableEq γ]
     (ξ : σ → L) (κ : γ → σ) (G : γ → MvPolynomial σ k) (w : L) (t : τ → L)
     (ht : IntermediateField.adjoin k (range ξ) = ⊤) (hG : ∀ j, aeval ξ (G j) = 0) (hi : AlgebraicIndependent k t)
     (e : ξ '' (range κ)ᶜ = range t) (h2 : ∀ i, IsIntegral (Algebra.adjoin k (ξ '' (range κ)ᶜ)) (ξ i))
@@ -159,7 +159,7 @@ theorem reduction_main {k L σ γ τ : Type} [Field k] [CharZero k] [Field L] [A
       (RingHom.ext fun _ => rfl)
   have : CharZero (IntermediateField.adjoin k (ξ '' (range κ)ᶜ)) :=
     charZero_of_injective_algebraMap (algebraMap k _).injective
-  exact normalize_with_positions (K := IntermediateField.adjoin k (ξ '' (range κ)ᶜ)) ξ κ G w ht hG
+  exact jacobian_det_mul_mem_adjoin_of_integrallyClosed (K := IntermediateField.adjoin k (ξ '' (range κ)ᶜ)) ξ κ G w ht hG
     (fun a => Algebra.adjoin_mono (image_subset_range _ _) a.2)
     (fun i hi => ⟨⟨ξ i, IntermediateField.subset_adjoin _ _ ⟨i, hi, rfl⟩⟩, rfl⟩) h2 (isIntegral_trans w h4)
 

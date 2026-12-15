@@ -63,7 +63,7 @@ theorem minor_eq_coord_prod_mul_log_jacobian {F : Type} [Field F] {x : S.σ ⊕ 
       ext r s'
       have hr : ¬ lead (S.β (.inl r.1)) = r.1 := r.2
       simp [Matrix.toBlocks₁₁, e, hL, hr, Matrix.one_apply, Subtype.ext_iff]
-    have hPowTwentyTwo : (L.submatrix e e).toBlocks₂₂ = 1 := by
+    have hLowerBlockOne : (L.submatrix e e).toBlocks₂₂ = 1 := by
       ext r s'
       have hr : lead (S.β (.inl r.1)) = r.1 := not_not.mp r.2
       have hs : lead (S.β (.inl s'.1)) = s'.1 := not_not.mp s'.2
@@ -75,7 +75,7 @@ theorem minor_eq_coord_prod_mul_log_jacobian {F : Type} [Field F] {x : S.σ ⊕ 
         simp [← hrs, h1]
       · have hb : ¬ S.β (.inl s'.1) = S.β (.inl r.1) := fun hb => hrs (hlt _ _ hr hs hb).symm
         simp [hrs, hb]
-    rw [h12, Matrix.det_fromBlocks_zero₁₂, hTopLeftEqOne, hPowTwentyTwo]
+    rw [h12, Matrix.det_fromBlocks_zero₁₂, hTopLeftEqOne, hLowerBlockOne]
     simp
   have hRDet : R.det = 1 := by
     rw [← Matrix.det_submatrix_equiv_self e, ← Matrix.fromBlocks_toBlocks (R.submatrix e e)]
@@ -89,11 +89,11 @@ theorem minor_eq_coord_prod_mul_log_jacobian {F : Type} [Field F] {x : S.σ ⊕ 
       have hs : ¬ lead (S.β (.inl s'.1)) = s'.1 := s'.2
       have hRNeLead : r.1 ≠ lead (S.β (.inl s'.1)) := fun hh => r.2 (by rw [hh, hll])
       simp [Matrix.toBlocks₁₁, e, hR, hs, hRNeLead, Matrix.one_apply, Subtype.ext_iff]
-    have hPowTwentyTwo : (R.submatrix e e).toBlocks₂₂ = 1 := by
+    have hLowerBlockOne : (R.submatrix e e).toBlocks₂₂ = 1 := by
       ext r s'
       have hs : lead (S.β (.inl s'.1)) = s'.1 := not_not.mp s'.2
       simp [Matrix.toBlocks₂₂, e, hR, hs, Matrix.one_apply, Subtype.ext_iff]
-    rw [h12, Matrix.det_fromBlocks_zero₁₂, hTopLeftEqOne, hPowTwentyTwo]
+    rw [h12, Matrix.det_fromBlocks_zero₁₂, hTopLeftEqOne, hLowerBlockOne]
     simp
   set M := (L * A * R).submatrix e e with hM
   have h21 : M.toBlocks₂₁ = 0 := by
@@ -105,7 +105,7 @@ theorem minor_eq_coord_prod_mul_log_jacobian {F : Type} [Field F] {x : S.σ ⊕ 
     split_ifs
     · field_simp [hxb t.1]; ring
     · simp
-  have hPowTwentyTwo : M.toBlocks₂₂ = Matrix.diagonal fun r => x (k.1 (S.β (.inl r.1))) := by
+  have hLowerBlockOne : M.toBlocks₂₂ = Matrix.diagonal fun r => x (k.1 (S.β (.inl r.1))) := by
     ext r t
     have hr : lead (S.β (.inl r.1)) = r.1 := not_not.mp r.2
     have ht : lead (S.β (.inl t.1)) = t.1 := not_not.mp t.2
@@ -138,7 +138,7 @@ theorem minor_eq_coord_prod_mul_log_jacobian {F : Type} [Field F] {x : S.σ ⊕ 
     have hM' := Matrix.fromBlocks_toBlocks M
     rw [← e1, ← Matrix.det_submatrix_equiv_self e, ← hM]
     conv_lhs => rw [← hM']
-    rw [h21, Matrix.det_fromBlocks_zero₂₁, hPowTwentyTwo, Matrix.det_diagonal]
+    rw [h21, Matrix.det_fromBlocks_zero₂₁, hLowerBlockOne, Matrix.det_diagonal]
   have hProdSplit : ∏ s, x (k.1 (S.β (.inl s))) = (∏ t : {s // p s}, x (k.1 (S.β (.inl t.1)))) *
       ∏ r : {s // ¬ p s}, x (k.1 (S.β (.inl r.1))) := by
     rw [← Equiv.prod_comp e, Fintype.prod_sum_type]

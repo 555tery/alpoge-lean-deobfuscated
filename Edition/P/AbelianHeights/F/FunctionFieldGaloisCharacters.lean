@@ -44,20 +44,25 @@ def GaloisActsTransitivelyOnLifts : Prop := ∀ (L Ω F : Type) [Field L] [Field
     ∃ σ : Ω ≃ₐ[L] Ω, ∀ x : S, e' x = e ⟨σ x, h σ x x.2⟩
 
 def ValuationAtMaximalIdeal : Prop := ∀ (k : Type) [Field k] (u : algClosureRatFunc k) (P : Ideal (integralClosureOver u)),
-  u = rationalVariable k ∨ u = (rationalVariable k)⁻¹ → P.IsMaximal → (∀ x : integralClosureOver u, ∃ c : integralClosureOver u, IsAlgebraic k c.1 ∧ x - c ∈ P) ∧
+  u = rationalVariable k ∨ u = (rationalVariable k)⁻¹ → P.IsMaximal → (∀ x : integralClosureOver u,
+      ∃ c : integralClosureOver u, IsAlgebraic k c.1 ∧ x - c ∈ P) ∧
     ∃ O : ValuationSubring (algClosureRatFunc k), (∀ x, x ∈ O ↔ ∃ a b : integralClosureOver u, b ∉ P ∧ x * b = a) ∧
       ∀ x : integralClosureOver u, x.1 ∈ O.nonunits ↔ x ∈ P
 
-def IntegralAtZeroAndInftyConstant : Prop := ∀ (k : Type) [Field k] (y : algClosureRatFunc k), y ∈ integralClosureOver (rationalVariable k) → y ∈ integralClosureOver (rationalVariable k)⁻¹ →
+def IntegralAtZeroAndInftyConstant : Prop := ∀ (k : Type) [Field k] (y : algClosureRatFunc k),
+    y ∈ integralClosureOver (rationalVariable k) → y ∈ integralClosureOver (rationalVariable k)⁻¹ →
   IsAlgebraic k y
 
 def ArtinSchreierIntegralSolution : Prop := ∀ (k : Type) [Field k] (p : ℕ) [Fact p.Prime] [CharP k p] (s : Set (algClosureRatFunc k))
-  (χ : fixingGroupOverT s →* Multiplicative (ZMod p)) (u : algClosureRatFunc k), u = rationalVariable k ∨ u = (rationalVariable k)⁻¹ → IsUnramifiedCharacter χ →
+  (χ : fixingGroupOverT s →* Multiplicative (ZMod p)) (u : algClosureRatFunc k), u = rationalVariable k ∨
+      u = (rationalVariable k)⁻¹ → IsUnramifiedCharacter χ →
     ∃ y ∈ integralClosureOver u, ∀ σ : fixingGroupOverT s, σ.1 y - y = ((χ σ).toAdd.val : ℕ)
 
-def ArtinSchreierDifferenceReduction : Prop := ∀ (k : Type) [Field k] (p : ℕ) [Fact p.Prime] [CharP k p] (s : Set (algClosureRatFunc k)), s.Finite →
+def ArtinSchreierDifferenceReduction : Prop := ∀ (k : Type) [Field k] (p : ℕ) [Fact p.Prime] [CharP k p] (s :
+    Set (algClosureRatFunc k)), s.Finite →
   ∃ v : Finset (algClosureRatFunc k), ∀ y ∈ integralClosureOver (rationalVariable k), ∀ y' ∈ integralClosureOver (rationalVariable k)⁻¹,
-    (∀ σ ∈ fixingGroupOverT s, σ (y - y') = y - y') → ∃ i : ℕ, ∃ a ∈ integralClosureOver (rationalVariable k), ∃ a' ∈ integralClosureOver (rationalVariable k)⁻¹,
+    (∀ σ ∈ fixingGroupOverT s, σ (y - y') = y - y') → ∃ i : ℕ, ∃ a ∈ integralClosureOver (rationalVariable k),
+        ∃ a' ∈ integralClosureOver (rationalVariable k)⁻¹,
       (∀ σ ∈ fixingGroupOverT s, σ a = a) ∧
         (y - y') ^ p ^ i - a - a' ∈ Submodule.span (algebraicClosure k (algClosureRatFunc k)) (v : Set (algClosureRatFunc k))
 
@@ -68,11 +73,13 @@ def BoundedCharacterImage : Prop := ∀ (k : Type) [Field k] (p : ℕ) [Fact p.P
 def FrobeniusTwistedPlaces : Prop := ∀ (k : Type) [Field k] [Fintype k] (s : Set (algClosureRatFunc k)) (N : ℕ), s.Finite →
   ∃ (m : ℕ) (a : Fin N → algClosureRatFunc k) (O : Fin N → ValuationSubring (algClosureRatFunc k))
     (φ : Fin N → algClosureRatFunc k ≃ₐ[k] algClosureRatFunc k), 0 < m ∧ Injective a ∧ ∀ i, IsAlgebraic k (a i) ∧
-      (∀ y ∈ integralClosureOver (rationalVariable k), y ∈ O i) ∧ rationalVariable k - a i ∈ (O i).nonunits ∧ (∀ x ∈ insert (rationalVariable k) s, φ i x = x) ∧
+      (∀ y ∈ integralClosureOver (rationalVariable k), y ∈ O i) ∧ rationalVariable k - a i ∈ (O i).nonunits ∧
+          (∀ x ∈ insert (rationalVariable k) s, φ i x = x) ∧
         AgreeModMaximal (O i) (φ i) (· ^ Fintype.card k ^ m)
 
 def ArtinSchreierLiftReduction : Prop := GaloisActsTransitivelyOnLifts → ValuationAtMaximalIdeal → ArtinSchreierIntegralSolution
-def CharacterBoundReduction : Prop := IntegralAtZeroAndInftyConstant → ArtinSchreierIntegralSolution → ArtinSchreierDifferenceReduction → BoundedCharacterImage
+def CharacterBoundReduction : Prop := IntegralAtZeroAndInftyConstant → ArtinSchreierIntegralSolution →
+    ArtinSchreierDifferenceReduction → BoundedCharacterImage
 def FrobeniusPlacesReduction : Prop := GaloisActsTransitivelyOnLifts → ValuationAtMaximalIdeal → FrobeniusTwistedPlaces
 
 end ArithmeticCore.AbelianHeights2.ArtinSchreier

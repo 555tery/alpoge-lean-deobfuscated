@@ -14,38 +14,38 @@ theorem exists_radius_separating_two_large_sets {T : Type} (W : Set T) (hW : W.F
     (pt : ∀ c ∈ W, N {w ∈ W | φ w = φ c}) (cast_val_of_dvd : ∀ s : Option (Fin 8 × Fin 8) → Set T, (∀ i, N (s i)) → ¬ W ⊆ ⋃ i, s i) :
     ∃ c ∈ W, ∃ ρ > (0 : ℝ), ¬ N {w ∈ W | 2 * ρ ≤ ‖φ w - φ c‖} ∧ ¬ N {w ∈ W | ‖φ w - φ c‖ ≤ ρ} := by
   let P : Set (T × T) := {p ∈ W ×ˢ W | ¬ N {w ∈ W | ‖φ w - φ p.1‖ ≤ ‖φ p.2 - φ p.1‖}}
-  have eventually_low_gap_top : ∀ Y ⊆ W, ¬ N Y → ∃ c ∈ Y, ∃ w ∈ Y, (c, w) ∈ P := fun Y hY h => by
+  have hPairExists : ∀ Y ⊆ W, ¬ N Y → ∃ c ∈ Y, ∃ w ∈ Y, (c, w) ∈ P := fun Y hY h => by
     obtain ⟨c, hc⟩ : Y.Nonempty := nonempty_iff_ne_empty.2 fun e => h (e ▸ emp)
-    obtain ⟨w, hw, hMax2⟩ := exists_max_image Y (fun w => ‖φ w - φ c‖) (hW.subset hY) ⟨c, hc⟩
-    exact ⟨c, hc, w, hw, ⟨hY hc, hY hw⟩, fun h' => h (mono _ _ (fun y hy => by exact ⟨hY hy, hMax2 y hy⟩) h')⟩
-  obtain ⟨c0, -, w0, -, h0⟩ := eventually_low_gap_top W subset_rfl fun h => cast_val_of_dvd (fun _ => W) (fun _ => h) (subset_iUnion (fun _ => W) none)
-  obtain ⟨⟨c, w⟩, ⟨⟨hc, -⟩, hp⟩, combinedGeneratorSystem⟩ := exists_min_image P (fun p => ‖φ p.2 - φ p.1‖) ((hW.prod hW).subset fun p hp => hp.1) ⟨_, h0⟩
-  dsimp only at hc hp combinedGeneratorSystem
-  generalize ‖φ w - φ c‖ = ρ at hp combinedGeneratorSystem
-  have hRhoPositive : 0 < ρ := by
+    obtain ⟨w, hw, hwMax⟩ := exists_max_image Y (fun w => ‖φ w - φ c‖) (hW.subset hY) ⟨c, hc⟩
+    exact ⟨c, hc, w, hw, ⟨hY hc, hY hw⟩, fun h' => h (mono _ _ (fun y hy => by exact ⟨hY hy, hwMax y hy⟩) h')⟩
+  obtain ⟨c0, -, hwCases, -, h0⟩ := hPairExists W subset_rfl fun h => cast_val_of_dvd (fun _ => W) (fun _ => h) (subset_iUnion (fun _ => W) none)
+  obtain ⟨⟨c, w⟩, ⟨⟨hc, -⟩, hp⟩, hMinPair⟩ := exists_min_image P (fun p => ‖φ p.2 - φ p.1‖) ((hW.prod hW).subset fun p hp => hp.1) ⟨_, h0⟩
+  dsimp only at hc hp hMinPair
+  generalize ‖φ w - φ c‖ = ρ at hp hMinPair
+  have hRhoPos16 : 0 < ρ := by
     by_contra h
     exact hp (mono _ _ (fun y hy => by exact ⟨hy.1, sub_eq_zero.1 (norm_le_zero_iff.1 (hy.2.trans (not_lt.1 h)))⟩) (pt c hc))
-  refine ⟨c, hc, ρ, hRhoPositive, fun h => cast_val_of_dvd (fun o => o.elim {w ∈ W | 2 * ρ ≤ ‖φ w - φ c‖} fun i =>
+  refine ⟨c, hc, ρ, hRhoPos16, fun h => cast_val_of_dvd (fun o => o.elim {w ∈ W | 2 * ρ ≤ ‖φ w - φ c‖} fun i =>
     {w ∈ W | ⌊2 * (φ w - φ c).re / ρ⌋ + 4 = (i.1 : ℕ) ∧ ⌊2 * (φ w - φ c).im / ρ⌋ + 4 = (i.2 : ℕ)}) ?_ fun y hy => ?_, hp⟩
   · rintro (_ | i)
     · exact h
     by_contra h'
-    obtain ⟨c', a, w', b, m⟩ := eventually_low_gap_top _ (fun y hy => hy.1) h'
+    obtain ⟨c', a, w', b, m⟩ := hPairExists _ (fun y hy => hy.1) h'
     have key : ∀ u v : ℝ, ⌊2 * u / ρ⌋ + 4 = ⌊2 * v / ρ⌋ + 4 → |u - v| < ρ / 2 := fun u v e => by
       have := Int.abs_sub_lt_one_of_floor_eq_floor (add_right_cancel e)
-      rw [← sub_div, ← mul_sub, abs_div, abs_mul, abs_two, abs_of_pos hRhoPositive, div_lt_one hRhoPositive] at this
+      rw [← sub_div, ← mul_sub, abs_div, abs_mul, abs_two, abs_of_pos hRhoPos16, div_lt_one hRhoPos16] at this
       linarith
-    have k1_2 := key _ _ (b.2.1.trans a.2.1.symm)
-    have k2 := key _ _ (b.2.2.trans a.2.2.symm)
-    rw [← Complex.sub_re, sub_sub_sub_cancel_right] at k1_2
-    rw [← Complex.sub_im, sub_sub_sub_cancel_right] at k2
-    linarith [combinedGeneratorSystem _ m, Complex.norm_le_abs_re_add_abs_im (φ w' - φ c')]
+    have hFirstLe6 := key _ _ (b.2.1.trans a.2.1.symm)
+    have hSecondLe5 := key _ _ (b.2.2.trans a.2.2.symm)
+    rw [← Complex.sub_re, sub_sub_sub_cancel_right] at hFirstLe6
+    rw [← Complex.sub_im, sub_sub_sub_cancel_right] at hSecondLe5
+    linarith [hMinPair _ m, Complex.norm_le_abs_re_add_abs_im (φ w' - φ c')]
   · by_cases h2 : 2 * ρ ≤ ‖φ y - φ c‖
     · exact mem_iUnion.2 ⟨none, hy, h2⟩
     have key : ∀ u : ℝ, |u| < 2 * ρ → ∃ i : Fin 8, ⌊2 * u / ρ⌋ + 4 = (i : ℕ) := fun u hu => by
       rw [abs_lt] at hu
-      have a : -4 ≤ ⌊2 * u / ρ⌋ := Int.le_floor.2 (by rw [le_div_iff₀ hRhoPositive]; push_cast; linarith)
-      have b : ⌊2 * u / ρ⌋ < 4 := Int.floor_lt.2 (by rw [div_lt_iff₀ hRhoPositive]; push_cast; linarith)
+      have a : -4 ≤ ⌊2 * u / ρ⌋ := Int.le_floor.2 (by rw [le_div_iff₀ hRhoPos16]; push_cast; linarith)
+      have b : ⌊2 * u / ρ⌋ < 4 := Int.floor_lt.2 (by rw [div_lt_iff₀ hRhoPos16]; push_cast; linarith)
       exact ⟨⟨(⌊2 * u / ρ⌋ + 4).toNat, by omega⟩, by simp only; omega⟩
     obtain ⟨i, hi⟩ := key _ ((Complex.abs_re_le_norm _).trans_lt (not_le.1 h2))
     obtain ⟨j, hj⟩ := key _ ((Complex.abs_im_le_norm _).trans_lt (not_le.1 h2))
@@ -54,63 +54,63 @@ theorem exists_radius_separating_two_large_sets {T : Type} (W : Set T) (hW : W.F
 theorem exists_interpolation_parameters (R C Z : ℕ) (hR : 1 ≤ R) (hC : R + 65536 ≤ C) (hDataZ : 2 ≤ Z) : ∃ ν J A : ℕ, 48 * Z ^ 2 * (C + 2) < A ∧ J * A ≤ 4 ^ ν ∧
     (C * 4 ^ ν + J * 1 * (A * 4 ^ ν) + 1) ^ R < 2 ^ J ∧ ∀ K ≤ C * 4 ^ ν + J * 1 * (A * 4 ^ ν), (2 ^ ν * (2 * (1 + 65 * K) + 1) ^ R) ^ 2 ≤ Z ^ C ^ 4 := by
   obtain ⟨A, hA⟩ : ∃ A, A = 48 * Z ^ 2 * (C + 2) + 1 := ⟨_, rfl⟩
-  have topGram : 1 ≤ Z ^ 2 := Nat.one_le_pow _ _ (by omega)
+  have hOneLeZSq : 1 ≤ Z ^ 2 := Nat.one_le_pow _ _ (by omega)
   have a1 : C ≤ A := by nlinarith
   have a2 : A ≤ Z ^ 2 * (49 * C) := by nlinarith
   have x0 : A ≤ 7 * R * A := Nat.le_mul_of_pos_left _ (by omega)
   have n1 := Nat.lt_pow_succ_log_self (show 1 < 2 by omega) (7 * R * A)
-  have hFirstBound4 : 2 ^ (Nat.log 2 (7 * R * A)).succ ≤ 7 * R * A * 2 := by
+  have hPowLogLe : 2 ^ (Nat.log 2 (7 * R * A)).succ ≤ 7 * R * A * 2 := by
     rw [Nat.pow_succ]
     exact Nat.mul_le_mul_right _ (Nat.pow_log_le_self 2 (by omega))
-  generalize (Nat.log 2 (7 * R * A)).succ = ν at n1 hFirstBound4
-  have sampleDegrees : ν < 2 ^ ν := Nat.lt_two_pow_self
-  have hEstimate12 : 4 ^ ν = 2 ^ ν * 2 ^ ν := mul_pow 2 2 ν
-  have hSix2 : ((2 ^ ν) ^ 6) ^ R < 2 ^ (6 * ν * R + 1) := by
+  generalize (Nat.log 2 (7 * R * A)).succ = ν at n1 hPowLogLe
+  have hLtTwoPow : ν < 2 ^ ν := Nat.lt_two_pow_self
+  have hFourPow : 4 ^ ν = 2 ^ ν * 2 ^ ν := mul_pow 2 2 ν
+  have hPowLt : ((2 ^ ν) ^ 6) ^ R < 2 ^ (6 * ν * R + 1) := by
     rw [← pow_mul, ← pow_mul]
     exact Nat.pow_lt_pow_right (by omega) (by nlinarith)
   refine ⟨ν, 6 * ν * R + 1, A, by omega, ?_⟩
-  rw [hEstimate12]
-  generalize 2 ^ ν = n at n1 hFirstBound4 sampleDegrees hSix2
-  have hFirstCond : 6 * ν * R + 1 ≤ n * (7 * R) := by nlinarith
-  generalize 6 * ν * R + 1 = J at hFirstCond hSix2
-  have hSum8 : J * A ≤ n * n := (Nat.mul_le_mul_right A hFirstCond).trans (by rw [mul_assoc]; exact Nat.mul_le_mul_left n n1.le)
+  rw [hFourPow]
+  generalize 2 ^ ν = n at n1 hPowLogLe hLtTwoPow hPowLt
+  have hExpLe : 6 * ν * R + 1 ≤ n * (7 * R) := by nlinarith
+  generalize 6 * ν * R + 1 = J at hExpLe hPowLt
+  have hJALe : J * A ≤ n * n := (Nat.mul_le_mul_right A hExpLe).trans (by rw [mul_assoc]; exact Nat.mul_le_mul_left n n1.le)
   have c1 : C ≤ n := by omega
   have c2 : n ≤ n * n := Nat.le_mul_self n
-  have k1_2 : C * (n * n) + J * 1 * (A * (n * n)) + 1 ≤ n ^ 6 := by
+  have hFirstLe6 : C * (n * n) + J * 1 * (A * (n * n)) + 1 ≤ n ^ 6 := by
     rw [show n ^ 6 = n * n * (n * n * (n * n)) by ring, mul_one, ← mul_assoc J]
-    have finiteness_branch_of_auxiliary_results : C ≤ n * n := by omega
-    have slotLabels : 3 ≤ n * n := by omega
+    have hCLe : C ≤ n * n := by omega
+    have hThreeLe : 3 ≤ n * n := by omega
     generalize n * n = s at *
-    have := Nat.mul_le_mul_right s hSum8
-    have := Nat.mul_le_mul_right s finiteness_branch_of_auxiliary_results
-    have := Nat.mul_le_mul_right (s * s) slotLabels
+    have := Nat.mul_le_mul_right s hJALe
+    have := Nat.mul_le_mul_right s hCLe
+    have := Nat.mul_le_mul_right (s * s) hThreeLe
     nlinarith
-  refine ⟨hSum8, (Nat.pow_le_pow_left k1_2 R).trans_lt hSix2, fun K hK => ?_⟩
-  have k2 : 2 * (1 + 65 * K) + 1 ≤ n ^ 7 := by
+  refine ⟨hJALe, (Nat.pow_le_pow_left hFirstLe6 R).trans_lt hPowLt, fun K hK => ?_⟩
+  have hSecondLe5 : 2 * (1 + 65 * K) + 1 ≤ n ^ 7 := by
     have := Nat.mul_le_mul_right (n ^ 6) (show 130 ≤ n by omega)
     rw [pow_succ']
     omega
-  have hLower8 : n ≤ Z ^ (2 + 686 * C ^ 2) := by
-    have b1 : 7 * R * A ≤ 7 * C * (Z ^ 2 * (49 * C)) := Nat.mul_le_mul (by omega) a2
-    have b2 : 686 * C ^ 2 ≤ Z ^ (686 * C ^ 2) := (Nat.lt_pow_self (by omega)).le
+  have hnLe : n ≤ Z ^ (2 + 686 * C ^ 2) := by
+    have hProdLe : 7 * R * A ≤ 7 * C * (Z ^ 2 * (49 * C)) := Nat.mul_le_mul (by omega) a2
+    have hExpLePow : 686 * C ^ 2 ≤ Z ^ (686 * C ^ 2) := (Nat.lt_pow_self (by omega)).le
     rw [pow_add]
-    refine le_trans ?_ (Nat.mul_le_mul_left _ b2)
+    refine le_trans ?_ (Nat.mul_le_mul_left _ hExpLePow)
     nlinarith
   calc _ ≤ (n * (n ^ 7) ^ R) ^ 2 := by gcongr
     _ = n ^ (14 * R + 2) := by ring
-    _ ≤ (Z ^ (2 + 686 * C ^ 2)) ^ (14 * R + 2) := Nat.pow_le_pow_left hLower8 _
+    _ ≤ (Z ^ (2 + 686 * C ^ 2)) ^ (14 * R + 2) := Nat.pow_le_pow_left hnLe _
     _ ≤ _ := by
       rw [← pow_mul]
       refine Nat.pow_le_pow_right (by omega) ((Nat.mul_le_mul (show 2 + 686 * C ^ 2 ≤ 700 * C ^ 2 by nlinarith) (show 14 * R + 2 ≤ 14 * C by omega)).trans ?_)
       have := Nat.mul_le_mul_right (C ^ 3) (show 9800 ≤ C by omega)
       nlinarith
 
-theorem fin {r r' A s C Z J : ℕ} {ρ D D' H w : ℝ} (hRhoPositive : 0 < ρ) (hrZeroCond : 0 < r') (r1 : r ≤ 2 * r') (r2 : r < 2 ^ J) (hIndexJ : J * A ≤ s) (s0 : 0 < s) (hDataZ : 2 ≤ Z)
+theorem fin {r r' A s C Z J : ℕ} {ρ D D' H w : ℝ} (hRhoPos16 : 0 < ρ) (hrPos9 : 0 < r') (r1 : r ≤ 2 * r') (r2 : r < 2 ^ J) (hIndexJ : J * A ≤ s) (s0 : 0 < s) (hDataZ : 2 ≤ Z)
     (hA : 48 * Z ^ 2 * (C + 2) < A) (hH : H ≤ (s + C * s) * (2 * Z)) (hD : D ≤ Z * (r * H + r * Real.log r)) (hD' : D' ≤ Z * (r * H + r * Real.log r))
-    (w0 : w = 1 ∨ w = (r ^ (2 * r) : ℕ)) (h : Real.log (((2 * ρ) ^ (A * s)) ^ r') - Real.log ((ρ ^ (A * s)) ^ r') ≤ D + D' + 2 * Real.log w) : False := by
-  have routing_lower_bound := Real.log_two_gt_d9
-  have routing_index_count_le_two_pow_T := Real.log_two_lt_d9
-  have relativeMass := Real.log_natCast_nonneg r
+    (hwCases : w = 1 ∨ w = (r ^ (2 * r) : ℕ)) (h : Real.log (((2 * ρ) ^ (A * s)) ^ r') - Real.log ((ρ ^ (A * s)) ^ r') ≤ D + D' + 2 * Real.log w) : False := by
+  have hLogTwoGt := Real.log_two_gt_d9
+  have hLogTwoLt := Real.log_two_lt_d9
+  have hLogRNonneg := Real.log_natCast_nonneg r
   have j : (J : ℝ) ≤ s := by exact_mod_cast (Nat.le_mul_of_pos_right J (by omega)).trans hIndexJ
   have l1 : Real.log r ≤ s := by
     rcases r.eq_zero_or_pos with h0 | h0
@@ -119,24 +119,24 @@ theorem fin {r r' A s C Z J : ℕ} {ρ D D' H w : ℝ} (hRhoPositive : 0 < ρ) (
     rw [Real.log_pow] at this
     nlinarith [Nat.cast_nonneg (α := ℝ) J]
   have lw : Real.log w ≤ 2 * r * Real.log r := by
-    rcases w0 with rfl | rfl
+    rcases hwCases with rfl | rfl
     · rw [Real.log_one]
       positivity
     · rw [Nat.cast_pow, Real.log_pow]
       push_cast
       rfl
-  simp only [Real.log_pow, Real.log_mul two_ne_zero hRhoPositive.ne', Nat.cast_mul] at h
+  simp only [Real.log_pow, Real.log_mul two_ne_zero hRhoPos16.ne', Nat.cast_mul] at h
   have z : (2 : ℝ) ≤ Z := by exact_mod_cast hDataZ
   have a : (48 * Z ^ 2 * (C + 2) : ℝ) < A := by exact_mod_cast hA
   have b : (r : ℝ) ≤ 2 * r' := by exact_mod_cast r1
   have p : (0 : ℝ) < r' * s := by positivity
-  have t1 : r * Real.log r ≤ 2 * r' * s := mul_le_mul b l1 relativeMass (by positivity)
+  have t1 : r * Real.log r ≤ 2 * r' * s := mul_le_mul b l1 hLogRNonneg (by positivity)
   have t2 : r * H ≤ 2 * r' * ((s + C * s) * (2 * Z)) := (mul_le_mul_of_nonneg_left hH (by positivity)).trans (mul_le_mul_of_nonneg_right b (by positivity))
-  have hEstimate13 := mul_le_mul_of_nonneg_left (add_le_add t2 t1) (show (0 : ℝ) ≤ Z by positivity)
-  have zilber_pink_of_orthogonal_to_both := mul_lt_mul_of_pos_right a p
-  have all_statements_of_orthogonal_to_both : (0 : ℝ) ≤ A * (r' * s) * (Real.log 2 - 1 / 2) := mul_nonneg (by positivity) (by linarith)
-  have both_finiteness_of_orthogonality : (0 : ℝ) ≤ Z ^ 2 * C * (r' * s) := by positivity
-  have hPowSevenLe : (0 : ℝ) ≤ (Z - 1) * Z * (r' * s) := mul_nonneg (mul_nonneg (by linarith) (by linarith)) p.le
+  have hScaledSumLe := mul_le_mul_of_nonneg_left (add_le_add t2 t1) (show (0 : ℝ) ≤ Z by positivity)
+  have hMulLt := mul_lt_mul_of_pos_right a p
+  have hLogTermNonneg : (0 : ℝ) ≤ A * (r' * s) * (Real.log 2 - 1 / 2) := mul_nonneg (by positivity) (by linarith)
+  have hZSqTermNonneg : (0 : ℝ) ≤ Z ^ 2 * C * (r' * s) := by positivity
+  have hZProdNonneg : (0 : ℝ) ≤ (Z - 1) * Z * (r' * s) := mul_nonneg (mul_nonneg (by linarith) (by linarith)) p.le
   have t8 : (0 : ℝ) ≤ (Z - 1) * (r' * s) := mul_nonneg (by linarith) p.le
   nlinarith
 
@@ -220,7 +220,7 @@ theorem mul_pow_mem_and_ne_zero (d : spanProductsNonzero y) {a : ℕ} {η θ : Z
   rw [Finset.prod_const, Finset.card_range, mul_one] at this
   exact ⟨this.1, fun a b => this.2 a fun _ => b⟩
 
-theorem exists_matrices_for_eval_ratio_pow [Finite ι] (d : spanProductsNonzero y) {k m r : ℕ} (f : Fin r → Z → K) (B : Set Z) {ξ θ : Z → K} (hξ : ξ ∈ homogeneousMonomialSpan 1 y) (hθ : θ ∈ homogeneousMonomialSpan 1 y) (hPos14 : θ ≠ 0)
+theorem exists_matrices_for_eval_ratio_pow [Finite ι] (d : spanProductsNonzero y) {k m r : ℕ} (f : Fin r → Z → K) (B : Set Z) {ξ θ : Z → K} (hξ : ξ ∈ homogeneousMonomialSpan 1 y) (hθ : θ ∈ homogeneousMonomialSpan 1 y) (hThetaNe5 : θ ≠ 0)
     (sp : ∀ g ∈ homogeneousMonomialSpan (k + m) y, ∃ c : Fin r → K, ∀ w ∈ B, g w = ∑ l, c l * f l w) (gen : ∀ g ∈ homogeneousMonomialSpan (k + m) y, (∀ w ∈ B, g w = 0) → g = 0) :
     ∃ S T : Matrix (Fin r) (Fin (finrank K (homogeneousMonomialSpan k y))) K, Function.Injective T.mulVec ∧ ∀ z : Fin r → Z, (∀ i, z i ∈ B ∧ θ (z i) ≠ 0) →
       (of fun i l => f l (z i)) * S = diagonal (fun i => (ξ (z i) / θ (z i)) ^ m) * (of fun i l => f l (z i)) * T := by
@@ -230,7 +230,7 @@ theorem exists_matrices_for_eval_ratio_pow [Finite ι] (d : spanProductsNonzero 
   choose T hT using fun l => sp _ (mul_pow_mem_and_ne_zero d (η l).2 hθ m).1
   refine ⟨(of S)ᵀ, (of T)ᵀ, (injective_iff_map_eq_zero (of T)ᵀ.mulVecLin).2 fun u hu => ?_, fun z hz => ?_⟩
   · have p := mul_pow_mem_and_ne_zero d (∑ l, u l • η l).2 hθ m
-    refine funext (Fintype.linearIndependent_iff.1 η.linearIndependent u (Subtype.ext (by_contra fun n => p.2 n hPos14 (gen _ p.1 fun w hw => ?_))))
+    refine funext (Fintype.linearIndependent_iff.1 η.linearIndependent u (Subtype.ext (by_contra fun n => p.2 n hThetaNe5 (gen _ p.1 fun w hw => ?_))))
     have e : ∀ q, ∑ l, T l q * u l = 0 := congrFun hu
     have : ∑ l, u l * ((η l : Z → K) * θ ^ m) w = ∑ q, (∑ l, T l q * u l) * f q w := by
       simp only [hT _ w hw, Finset.mul_sum, Finset.sum_mul]

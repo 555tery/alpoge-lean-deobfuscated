@@ -36,7 +36,8 @@ private theorem cell_mem_stabilizer (X : GeometricPoint2 p Ω j κ) (P : Orthogo
   ⟨(X.cell_projection_spec.2.2.2.2 _).1 (X.C.cell_isCellSplit P.measurableSet_lower_region) E hE,
     (X.cell_projection_spec.2.2.2.2 _).1 (X.C.cell_isCellSplit (P.measurableSet_lower_region.diff P.measurableSet_truncated_strip)) E hE⟩
 
-private def cellAction (X : GeometricPoint2 p Ω j κ) (P : Orthogonal2) (E : Set (logT B)) : (X.SquareMatrix P).toSubmoduleModel.endomorphismAlgebra :=
+private def cellAction (X : GeometricPoint2 p Ω j κ) (P : Orthogonal2) (E : Set (logT B)) :
+    (X.SquareMatrix P).toSubmoduleModel.endomorphismAlgebra :=
   IntervalAction.act2 (X.baseKernel_le_main P) (X.e E)
 
 private theorem cellAction_top (X : GeometricPoint2 p Ω j κ) (P : Orthogonal2) {E : Set (logT B)}
@@ -44,7 +45,8 @@ private theorem cellAction_top (X : GeometricPoint2 p Ω j κ) (P : Orthogonal2)
     Sub.mapEnd (cellAction X P E) ⊤ = X.translateWitt P (X.C.cell (E ∩ P.admissibleRegion)) := by
   have hM : MeasurableSet (P.admissibleRegion : Set (logT B)) := P.measurableSet_lower_region
   have cut : (X.M P).mapEnd (X.e E) = X.C.cell (E ∩ P.admissibleRegion) := by
-    rw [GeometricPoint2.M, ← X.cell_projection_spec.2.2.2.1 P.admissibleRegion hM, ← Sub.mapEnd_mul, ← X.cell_projection_spec.2.1 E P.admissibleRegion hE hM,
+    rw [GeometricPoint2.M, ← X.cell_projection_spec.2.2.2.1 P.admissibleRegion hM, ← Sub.mapEnd_mul,
+        ← X.cell_projection_spec.2.1 E P.admissibleRegion hE hM,
       X.cell_projection_spec.2.2.2.1 _ (hE.inter hM)]
   rw [← IntervalAction.quotient_image_top (X.baseKernel_le_main P), cellAction,
     IntervalAction.interval_map_map_action (cell_mem_stabilizer X P hE) le_rfl, cut]

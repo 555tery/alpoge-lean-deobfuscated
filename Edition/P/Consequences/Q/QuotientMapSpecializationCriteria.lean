@@ -47,7 +47,8 @@ theorem aeval_substitute_right_constants2 {κ : Type} (c : κ → S.E) (P : MvPo
   rcases s with i | i <;> simp
 
 variable (S) in
-theorem zariskiDominated_map (H : Set (S.G.RationalPoint2 S.E)) (f : K →ₐ[S.E] L) {X : S.G.RationalPoint2 K} (h : S.zariskiDominated H X) :
+theorem zariskiDominated_map (H : Set (S.G.RationalPoint2 S.E)) (f : K →ₐ[S.E] L) {X : S.G.RationalPoint2 K}
+    (h : S.zariskiDominated H X) :
     S.zariskiDominated H (S.G.map S.homogeneous (f.restrictScalars S.k) X) := by
   intro q e hq hEvalZero
   have h1 := h q e hq hEvalZero
@@ -61,7 +62,8 @@ theorem zariskiDominated_map (H : Set (S.G.RationalPoint2 S.E)) (f : K →ₐ[S.
   rw [h2, h1, map_zero, mul_zero]
 
 variable (S) in
-theorem zariskiDominated_const (H : Set (S.G.RationalPoint2 S.E)) {s : S.G.RationalPoint2 S.E} (hs : s ∈ H) : S.zariskiDominated H (S.const K s) := by
+theorem zariskiDominated_const (H : Set (S.G.RationalPoint2 S.E)) {s : S.G.RationalPoint2 S.E} (hs : s ∈ H) :
+    S.zariskiDominated H (S.const K s) := by
   have h0 : S.zariskiDominated H s := fun q e hq hEvalZero => hEvalZero s hs
   have h1 := zariskiDominated_map S H (Algebra.ofId S.E K) h0
   have h2 : (Algebra.ofId S.E K).restrictScalars S.k = IsScalarTower.toAlgHom S.k S.E K := AlgHom.ext fun _ => rfl

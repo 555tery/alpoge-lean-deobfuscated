@@ -361,7 +361,8 @@ lemma ratio_descent_ne_zero (hInv : ShiftedCoordinateSubmoduleDescent) {K Ω σ 
     (Q : Construction6.TruncWittPoly K (m + 1) (σ ⊕ Fin r)) (x : CoordinateFamily p (σ ⊕ Fin r) Ω) (A : σ ⊕ Fin r → κ →
         Ω)
     (ν : (σ ⊕ Fin r) × Fin r' → WittVector p Ω) (w : ℕ) (hx : ∀ l, (x l).coeff 0 ≠ 0)
-    (hw : RationalPairAbove p m w (shift p m x Q)) (hSmall16 : admitsRelationPreservingPerturbations p m K x fun l k => (x l).coeff 0 * A l k)
+    (hw : RationalPairAbove p m w (shift p m x Q)) (hSmall16 : admitsRelationPreservingPerturbations p m K x fun l k =>
+        (x l).coeff 0 * A l k)
     (hSpanning : ∀ z : σ → Ω, ∃ (b : κ → Ω) (b' : Fin r' → Ω),
       ∀ s, z s = ∑ k, A (.inl s) k * b k + ∑ a, (ν (.inl s, a)).coeff 0 * b' a)
     (hP : coordinateSubmodule p m w (shift p m x Q) ≠ 0) :

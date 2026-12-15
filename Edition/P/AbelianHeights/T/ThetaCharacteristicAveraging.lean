@@ -88,7 +88,7 @@ theorem thetaDeriv_eq_average_translates (s : Multiset (Fin g)) {M : ℕ} (hM : 
         weightedShiftedThetaSum s τ u fun j => z j + ((b j : ℕ) : ℂ) / M := by
   classical
   have hM' : (M : ℂ) ≠ 0 := by exact_mod_cast hM.ne'
-  have hMz : (M : ℤ) ≠ 0 := by exact_mod_cast hM.ne'
+  have hMNe4 : (M : ℤ) ≠ 0 := by exact_mod_cast hM.ne'
   set F : (Fin g → ℤ) → ℂ := fun n =>
     multisetMonomial s (fun j => n j + u j) * thetaExpTerm τ z fun j => n j + u j with hF
   have hExpProduct : ∀ (b : Fin g → Fin M) (n : Fin g → ℤ),
@@ -121,7 +121,7 @@ theorem thetaDeriv_eq_average_translates (s : Multiset (Fin g)) {M : ℕ} (hM : 
   have hinj : Function.Injective fun (k : Fin g → ℤ) (j : Fin g) => (M : ℤ) * k j := by
     intro k k' h
     funext j
-    exact mul_left_cancel₀ hMz (congrFun h j)
+    exact mul_left_cancel₀ hMNe4 (congrFun h j)
   have hsupp : Function.support (fun n : Fin g → ℤ => if ∀ j, (M : ℤ) ∣ n j then F n else 0) ⊆
       Set.range fun (k : Fin g → ℤ) (j : Fin g) => (M : ℤ) * k j := by
     intro n hn
@@ -155,17 +155,17 @@ theorem exists_bounded_theta_combination {M : ℕ} (hM : 0 < M) (v : Fin g → �
       ∀ (s : Multiset (Fin g)) (τ : Matrix (Fin g) (Fin g) ℂ), sourceSiegel τ → ∀ z : Fin g → ℂ,
         weightedCosetThetaSum s M τ (fun j => (v j : ℝ) / M) z = ∑ c, l c * weightedThetaSeries2 s M τ z c := by
   classical
-  have hMz : (M : ℤ) ≠ 0 := by exact_mod_cast hM.ne'
+  have hMNe4 : (M : ℤ) ≠ 0 := by exact_mod_cast hM.ne'
   have hMIntPos : (0 : ℤ) < M := by exact_mod_cast hM
   have hMr : (M : ℝ) ≠ 0 := by exact_mod_cast hM.ne'
   have hMComplexNeZero : (M : ℂ) ≠ 0 := by exact_mod_cast hM.ne'
   let a : Fin g → Fin M := fun j => ⟨(v j % M).toNat, by
-    have := Int.emod_nonneg (v j) hMz
+    have := Int.emod_nonneg (v j) hMNe4
     have := Int.emod_lt_of_pos (v j) hMIntPos
     omega⟩
   have ha : ∀ j, (v j : ℝ) / M = ((a j : ℕ) : ℝ) / M + ((v j / M : ℤ) : ℝ) := by
     intro j
-    have h1 : ((a j : ℕ) : ℤ) = v j % M := Int.toNat_of_nonneg (Int.emod_nonneg _ hMz)
+    have h1 : ((a j : ℕ) : ℤ) = v j % M := Int.toNat_of_nonneg (Int.emod_nonneg _ hMNe4)
     have h2 : ((a j : ℕ) : ℝ) = ((v j % M : ℤ) : ℝ) := by rw [← h1, Int.cast_natCast]
     have h3 : (v j : ℝ) = ((a j : ℕ) : ℝ) + M * ((v j / M : ℤ) : ℝ) := by
       have h4 := congrArg (Int.cast : ℤ → ℝ) (Int.emod_add_mul_ediv (v j) M)

@@ -113,7 +113,8 @@ def infinitePlaceExponentialSumBound (n e d t A : ℕ) : Prop :=
       w (α i) ^ k * Real.exp (-(1 / ((t : ℝ) + 1)) * k * absoluteLogProjectiveHeight α) ≤ w (∑ j, (P j).eval (k : K) * α j ^ k)
 
 def InfinitePlaceSumBoundExistence : Prop := ∀ n e d t : ℕ, 2 ≤ n → ∃ A : ℕ, infinitePlaceExponentialSumBound n e d t A
-def InfinitePlaceExponentialSumBounds (A : ℕ → ℕ → ℕ → ℕ → ℕ) : Prop := ∀ n e d t : ℕ, 2 ≤ n → infinitePlaceExponentialSumBound n e d t (A n e d t)
+def InfinitePlaceExponentialSumBounds (A : ℕ → ℕ → ℕ → ℕ → ℕ) : Prop := ∀ n e d t : ℕ, 2 ≤ n →
+    infinitePlaceExponentialSumBound n e d t (A n e d t)
 def ComputableInfinitePlaceSumBounds : Prop :=
   ∃ A : ℕ × ℕ × ℕ × ℕ → ℕ, Computable A ∧ InfinitePlaceExponentialSumBounds fun n e d t => A (n, e, d, t)
 

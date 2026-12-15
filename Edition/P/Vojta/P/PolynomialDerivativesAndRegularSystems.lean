@@ -334,9 +334,9 @@ theorem regular_system_erase_of_pderiv_ne_zero {ι R F : Type} [Fintype ι] [Dec
     rw [Function.update_self, Finset.sum_eq_single j] at this
     · exact (mul_eq_zero.1 this).resolve_right h1
     · intro l _ hl
-      by_cases hLogT : l ∈ T
-      · rw [hWitness l (Finset.mem_erase.2 ⟨hl, hLogT⟩), zero_mul]
-      · rw [hT l hLogT, map_zero, mul_zero]
+      by_cases hlT : l ∈ T
+      · rw [hWitness l (Finset.mem_erase.2 ⟨hl, hlT⟩), zero_mul]
+      · rw [hT l hlT, map_zero, mul_zero]
     · exact fun hj' => absurd (Finset.mem_univ j) hj'
   refine h.2 v (fun l hl => ?_) fun i hi => ?_
   · by_cases hl' : l = j

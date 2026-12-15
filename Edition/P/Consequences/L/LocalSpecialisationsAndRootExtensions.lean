@@ -55,7 +55,8 @@ theorem nonempty_local_of_prime (W : ι → Ω) (x : ι → E) (hWx : Specialize
     rw [h, hLiftEval2]
     simp [evalBounded]
   obtain ⟨φ, hφ⟩ : ∃ φ : A →ₐ[E] E, ∀ z, φ z = liftMap4 z := ⟨{ toRingHom := liftMap4, commutes' := hcomm }, fun _ => rfl⟩
-  have hW : ∀ i, W i ∈ A := fun i => by rw [← show (rr (algebraMap _ Lp (X i)) : Ω) = W i by rw [hEmbedding]; simp [evalWittVector]]; exact (rr _).2
+  have hW : ∀ i, W i ∈ A := fun i => by rw [← show (rr (algebraMap _ Lp (X i)) : Ω) =
+      W i by rw [hEmbedding]; simp [evalWittVector]]; exact (rr _).2
   refine ⟨A, φ, hW, fun i => ?_, fun a ha => ?_, fun a => ?_⟩
   · have e : (⟨W i, hW i⟩ : A) = rr (algebraMap _ Lp (X i)) := Subtype.ext (by rw [hEmbedding]; simp [evalWittVector])
     rw [hφ, e, hLiftEval2]
@@ -77,7 +78,8 @@ theorem nonempty_local_of_prime (W : ι → Ω) (x : ι → E) (hWx : Specialize
       rw [mul_comm] at h
       exact h.symm
 
-theorem specialisation_ne_zero_of_alg_of_size [CharZero E] {e : ℕ} {T : Finset ι} {W : ι → Ω} {x : ι → E} (h : ImportedGeneralCase e W T x)
+theorem specialisation_ne_zero_of_alg_of_size [CharZero E] {e : ℕ} {T : Finset ι} {W : ι → Ω} {x : ι →
+    E} (h : ImportedGeneralCase e W T x)
     (hind : AlgebraicIndependent E fun t : T => W t) {A : Subalgebra E Ω} (φ : A →ₐ[E] E)
     (hloc : ∀ a : A, ∃ t s : MvPolynomial ι E, aeval x s ≠ 0 ∧ (a : Ω) * aeval W s = aeval W t ∧
       φ a * aeval x s = aeval x t) (a : A) (hsize : AlgOfSize2 e (fun t : T => W t) (a : Ω)) (h0 : (a : Ω) ≠ 0) :

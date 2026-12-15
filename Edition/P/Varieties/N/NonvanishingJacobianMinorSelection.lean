@@ -5,9 +5,9 @@ choice of indices gives a square coefficient matrix with nonzero determinant.
 
 import Mathlib
 
-namespace ProjectiveVarieties2.FiniteFormReduction
+namespace ProjectiveVarieties2.JacobianMinors
 
-theorem exists_jacobian_minor_ne_zero {ι α k : Type} [Fintype ι] [DecidableEq ι] [Field k] (v : α → ι → k)
+theorem exists_det_ne_zero_of_injective2 {ι α k : Type} [Fintype ι] [DecidableEq ι] [Field k] (v : α → ι → k)
     (h : ∀ y : ι → k, (∀ a, ∑ r, v a r * y r = 0) → y = 0) :
     ∃ I : ι → α, (Matrix.of fun q r => v (I q) r).det ≠ 0 := by
   have ht : Submodule.span k (Set.range v) = ⊤ := by
@@ -27,4 +27,4 @@ theorem exists_jacobian_minor_ne_zero {ι α k : Type} [Fintype ι] [DecidableEq
   have h1 : LinearIndependent k (Matrix.of fun q r => v (a (e q)) r).row := hl.comp e e.injective
   exact ((Matrix.isUnit_iff_isUnit_det _).1 (Matrix.linearIndependent_rows_iff_isUnit.1 h1)).ne_zero
 
-end ProjectiveVarieties2.FiniteFormReduction
+end ProjectiveVarieties2.JacobianMinors

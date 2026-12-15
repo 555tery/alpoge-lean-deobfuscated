@@ -6,7 +6,7 @@ denominators of trace-dual elements by a small integer obtained from ideal place
 import P.NumberFields.P.PeriodBoundStatementInterfaces
 
 noncomputable section
-namespace ArithmeticCore.NumberFields.PeriodBounds
+namespace ArithmeticCore.NumberFields.Constants2
 open NumberField Module HeightElimination
 open scoped nonZeroDivisors
 

@@ -55,7 +55,7 @@ theorem exists_chart_point_unit_section {P : Pair} {m k N : ℕ} {f : Fin N → 
 
 theorem period_coord_valuation_eq_one {P : Pair} {m k N : ℕ} {f : Fin N → P.K}
     (𝒞 : importedCharts.PeriodRepresentation P m k f)
-    (O : ValuationSubring P.K) (p : Fin 𝒞.gradedRepresentative) (hb : ∀ i, P.x i / P.x (𝒞.chart2 p) ∈ O)
+    (O : ValuationSubring P.K) (p : Fin 𝒞.hPair6) (hb : ∀ i, P.x i / P.x (𝒞.chart2 p) ∈ O)
     (hs : O.valuation (importedCharts.chartEval2 P (𝒞.chart2 p) (𝒞.s p)) = 1) (j : Fin P.r)
     (hj : O.valuation (aeval (fun i => P.x i / P.x (𝒞.chart2 p)) (P.g j)) = 1) (a : Fin 𝒞.pairing_radical_bound)
     (l : Fin m)

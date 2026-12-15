@@ -35,10 +35,12 @@ variable {ι} [Fact p.Prime] {N N' : Condition p m} {g : LinearGroup p m} {d : �
 
 private theorem two_le_prime_pow_succ : 2 ≤ p ^ (m + 1) := (Fact.out : p.Prime).two_le.trans (Nat.le_self_pow m.succ_ne_zero p)
 
-private theorem restrictedCoords_eq_iff {ω ω' : SampleDomain} : restrictedCoords ι N ω = restrictedCoords ι N ω' ↔ N ≤ (evalForm ι ω).eqLocus (evalForm ι ω') :=
+private theorem restrictedCoords_eq_iff {ω ω' : SampleDomain} : restrictedCoords ι N ω = restrictedCoords ι N ω' ↔
+    N ≤ (evalForm ι ω).eqLocus (evalForm ι ω') :=
   ⟨fun h a ha => congrFun h ⟨a, ha⟩, fun h => funext fun a => h a.2⟩
 
-private theorem differential_basis_eq (ψ : LevelVector p m →ₗ[ZMod (p ^ (m + 1))] ZMod (p ^ (m + 1))) {a : LevelVector p m} (ha : a ∈ low p m d) :
+private theorem differential_basis_eq (ψ : LevelVector p m →ₗ[ZMod (p ^ (m + 1))] ZMod (p ^ (m + 1))) {a :
+    LevelVector p m} (ha : a ∈ low p m d) :
     coordinateLinearForm (fun l : Fin d => ψ (basisVector l)) a = ψ a := by
   rw [low, Finsupp.supported_eq_span_single] at ha
   refine LinearMap.eqOn_span' ?_ ha
@@ -46,7 +48,8 @@ private theorem differential_basis_eq (ψ : LevelVector p m →ₗ[ZMod (p ^ (m 
   obtain ⟨l, rfl⟩ : ∃ l' : Fin d, (l' : ℕ) = l := ⟨⟨l, hl⟩, rfl⟩
   simp [coordinateLinearForm, Finsupp.single_apply, Fin.val_inj]
 
-private theorem mem_ker_coefficientHom {x : Fin d → ZMod (p ^ (m + 1))} : x ∈ (coefficientHom N d).ker ↔ ∀ a ∈ N, coordinateLinearForm x a = 0 :=
+private theorem mem_ker_coefficientHom {x : Fin d → ZMod (p ^ (m + 1))} : x ∈ (coefficientHom N d).ker ↔
+    ∀ a ∈ N, coordinateLinearForm x a = 0 :=
   ⟨fun h a ha => congrFun h ⟨a, ha⟩, fun h => funext fun a => h a a.2⟩
 
 private theorem restrictedCoords_eq_comp (h : N ≤ low p m d) :
@@ -58,7 +61,8 @@ private theorem restrictedCoords_eq_comp (h : N ≤ low p m d) :
 private theorem ker_inf_eq_sup (h : N ≤ low p m d) (h' : N' ≤ low p m d) :
     (coefficientHom (N ⊓ N') d).ker = (coefficientHom N d).ker ⊔ (coefficientHom N' d).ker := by
   refine le_antisymm (fun x hx => ?_) (sup_le (fun x hx => ?_) fun x hx => ?_)
-  · obtain ⟨ψ, hChart3, hNumerator⟩ := ModularIndependence.exists_homogeneous_chart_numerator (coordinateLinearForm x) (mem_ker_coefficientHom.1 hx)
+  · obtain ⟨ψ, hChart3, hNumerator⟩ := ModularIndependence.exists_homogeneous_chart_numerator (coordinateLinearForm x)
+      (mem_ker_coefficientHom.1 hx)
     refine AddSubgroup.mem_sup.2 ⟨x - fun l : Fin d => ψ (basisVector l), ?_, fun l => ψ (basisVector l), ?_, sub_add_cancel _ _⟩
     · exact (coefficientHom N d).sub_mem_ker_iff.2 (funext fun a => ((differential_basis_eq ψ (h a.2)).trans (hChart3 a a.2)).symm)
     · exact mem_ker_coefficientHom.2 fun a ha => (differential_basis_eq ψ (h' ha)).trans (hNumerator a ha)
@@ -75,14 +79,17 @@ private theorem pow_mul_eq_iff_decomp {i : ℕ} (hi : i ≤ m + 1) (x y : ZMod (
   nth_rw 1 [split]
   exact Nat.ModEq.mul_left_cancel_iff' (pow_ne_zero _ (Fact.out : p.Prime).ne_zero)
 
-private theorem diagonal_coords_eq_iff (hj : ∀ l, j l ≤ m + 1) {ω ω' : SampleDomain} : restrictedCoords ι (diagonal2 g j) ω = restrictedCoords ι (diagonal2 g j) ω' ↔
-    ∀ l, reduce2 p (j l) (coordForm ι (PrimeCoordinates.survives g l) ω) = reduce2 p (j l) (coordForm ι (PrimeCoordinates.survives g l) ω') := by
+private theorem diagonal_coords_eq_iff (hj : ∀ l, j l ≤ m + 1) {ω ω' : SampleDomain} : restrictedCoords ι
+    (diagonal2 g j) ω = restrictedCoords ι (diagonal2 g j) ω' ↔
+    ∀ l, reduce2 p (j l) (coordForm ι (PrimeCoordinates.survives g l) ω) = reduce2 p (j l) (coordForm ι
+        (PrimeCoordinates.survives g l) ω') := by
   rw [restrictedCoords_eq_iff, diagonal2, iSup_le_iff]
   refine forall_congr' fun l => ?_
   rw [linearCombo, Submodule.span_singleton_le_iff_mem, LinearMap.mem_eqLocus, LinearMap.map_smul, LinearMap.map_smul]
   exact pow_mul_eq_iff_decomp (hj l) _ _
 
-theorem coord_forms_nondegenerate (g : LinearGroup p m) (d : ℕ) : Uniform2 fun ω (l : Fin d) => coordForm ι (PrimeCoordinates.survives g l) ω := by
+theorem coord_forms_nondegenerate (g : LinearGroup p m) (d : ℕ) : Uniform2 fun ω (l : Fin d) =>
+    coordForm ι (PrimeCoordinates.survives g l) ω := by
   convert (nondegenerate_coord_family (two_le_prime_pow_succ (p := p) (m := m)) (Fin.valEmbedding.trans ι)).rename2 (rho2 _ ι g) using 1
   funext ω l
   rw [coordForm, PrimeCoordinates.survives, ← rho_apply_linear_form ι two_le_prime_pow_succ, linear_form_single_one]
@@ -95,14 +102,19 @@ theorem dependsOn_initial (h : N ≤ low p m d) : DependsOn (restrictedCoords ι
 theorem determinedBy_of_le (h : N ≤ N') : determinedBy (restrictedCoords ι N) (restrictedCoords ι N') :=
   fun _ _ e => restrictedCoords_eq_iff.2 (h.trans (restrictedCoords_eq_iff.1 e))
 theorem diagonal_determinedBy_iff (hj : ∀ l, j l ≤ m + 1) :
-    determinedBy (restrictedCoords ι (diagonal2 g j)) (fun ω (l : Fin d) => reduce2 p (j l) (coordForm ι (PrimeCoordinates.survives g l) ω)) ∧
-    determinedBy (fun ω (l : Fin d) => reduce2 p (j l) (coordForm ι (PrimeCoordinates.survives g l) ω)) (restrictedCoords ι (diagonal2 g j)) :=
+    determinedBy (restrictedCoords ι (diagonal2 g j)) (fun ω (l : Fin d) => reduce2 p (j l) (coordForm ι
+        (PrimeCoordinates.survives g l) ω)) ∧
+    determinedBy (fun ω (l : Fin d) => reduce2 p (j l) (coordForm ι (PrimeCoordinates.survives g l) ω))
+        (restrictedCoords ι (diagonal2 g j)) :=
   ⟨fun _ _ e => (diagonal_coords_eq_iff hj).2 (congrFun e), fun _ _ e => funext ((diagonal_coords_eq_iff hj).1 e)⟩
-theorem rename_coordForm (g : LinearGroup p m) (a : LevelVector p m) : rename2 (rho2 _ ι g) (coordForm ι a) = coordForm ι (g.1 a) := rho_apply_linear_form ι two_le_prime_pow_succ g a
-theorem condIndep_inf (h : N.FG) (h' : N'.FG) : condIndep (restrictedCoords ι N) (restrictedCoords ι N') (restrictedCoords ι (N ⊓ N')) := by
+theorem rename_coordForm (g : LinearGroup p m) (a : LevelVector p m) : rename2 (rho2 _ ι g) (coordForm ι a) =
+    coordForm ι (g.1 a) := rho_apply_linear_form ι two_le_prime_pow_succ g a
+theorem condIndep_inf (h : N.FG) (h' : N'.FG) : condIndep (restrictedCoords ι N) (restrictedCoords ι N')
+    (restrictedCoords ι (N ⊓ N')) := by
   obtain ⟨d, hd⟩ := fg_iff_le_low.1 (h.sup h')
   obtain ⟨hLeftLe, hRightLe⟩ := sup_le_iff.1 hd
   rw [restrictedCoords_eq_comp hLeftLe, restrictedCoords_eq_comp hRightLe, restrictedCoords_eq_comp (inf_le_left.trans hLeftLe)]
-  exact ModularIndependence.condIndep_of_ker_eq_sup (nondegenerate_coord_family two_le_prime_pow_succ (Fin.valEmbedding.trans ι)) _ _ _ (ker_inf_eq_sup hLeftLe hRightLe)
+  exact ModularIndependence.condIndep_of_ker_eq_sup (nondegenerate_coord_family two_le_prime_pow_succ
+      (Fin.valEmbedding.trans ι)) _ _ _ (ker_inf_eq_sup hLeftLe hRightLe)
 
 end AuxiliaryTheory.CoordinateModels

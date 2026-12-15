@@ -276,7 +276,7 @@ private lemma tendsto_div_four_pow_of_bounded_sub {f g : ℕ → ℝ} {K L : ℝ
   refine this.congr fun m => ?_
   ring
 
-private lemma common_scale_le_thirty_six (hMin2 : MinimalModelCommonScaleBound) (W : WeierstrassCurve ℤ) (hΔ : W.Δ ≠ 0)
+private lemma common_scale_le_thirty_six (hIntegralMin : MinimalModelCommonScaleBound) (W : WeierstrassCurve ℤ) (hΔ : W.Δ ≠ 0)
     (hW : ImportedIsGloballyMinimal W) (w : ℕ) (hw : 0 < w) (h4 : (w : ℤ) ^ 4 ∣ 27 * W.c₄)
     (h6 : (w : ℤ) ^ 6 ∣ 54 * W.c₆) : w ≤ 36 := by
   obtain ⟨d, hd⟩ := Nat.gcd_dvd_left w 6
@@ -308,7 +308,7 @@ private lemma common_scale_le_thirty_six (hMin2 : MinimalModelCommonScaleBound) 
     rw [hwz, hGcdMul, mul_pow, mul_pow, mul_assoc] at this
     exact (hcz.pow (m := 6) (n := 6)).dvd_of_dvd_mul_left
       ((mul_dvd_mul_iff_left (pow_ne_zero 6 hzSpec3)).1 this)
-  have hdLeSix : d ≤ 6 := hMin2 W hΔ hW d hdNonneg hBoundAux3 hDLeIter
+  have hdLeSix : d ≤ 6 := hIntegralMin W hΔ hW d hdNonneg hBoundAux3 hDLeIter
   have hGSmall : Nat.gcd w 6 ≤ 6 := Nat.le_of_dvd (by norm_num) (Nat.gcd_dvd_right w 6)
   rw [hd]
   calc Nat.gcd w 6 * d ≤ 6 * 6 := Nat.mul_le_mul hGSmall hdLeSix
@@ -347,8 +347,8 @@ private lemma log_le_of_scaled_model_bound (X M : ℝ) (hX : 1 ≤ X) (hMulEq5 :
     linarith
 
 public theorem height_bound_via_scaled_short_model : ShortModelComparisonFromScaleBound := by
-  intro hMin2 hCanon W hΔ hW
-  have hbound := common_scale_le_thirty_six hMin2 W hΔ hW
+  intro hIntegralMin hCanon W hΔ hW
+  have hbound := common_scale_le_thirty_six hIntegralMin W hΔ hW
   have hP1 : ((1 : ℕ) : ℤ) ^ 4 ∣ 27 * W.c₄ ∧ ((1 : ℕ) : ℤ) ^ 6 ∣ 54 * W.c₆ := by simp
   obtain ⟨huFourth, hU9⟩ := Nat.findGreatest_spec
     (P := fun u : ℕ => (u : ℤ) ^ 4 ∣ 27 * W.c₄ ∧ (u : ℤ) ^ 6 ∣ 54 * W.c₆) (m := 1) (n := 36)

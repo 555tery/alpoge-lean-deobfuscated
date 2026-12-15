@@ -107,7 +107,7 @@ theorem sum_log_absNorm_over_le_finrank_mul (v : HeightOneSpectrum (𝓞 F)) (A 
         exact le_mul_of_one_le_left (Nat.cast_nonneg _) (by exact_mod_cast he)
 
 theorem count_shallowRatio_le_finrank_mul (s : Fin 4 → F) (hs : ∀ k, s k ≠ 0) :
-    count2 (ShallowRatioAt fun k => algebraMap F M (s k)) ≤ finrank F M * count2 (ShallowRatioAt s) := by
+    primeLogNormSum (ShallowRatioAt fun k => algebraMap F M (s k)) ≤ finrank F M * primeLogNormSum (ShallowRatioAt s) := by
   classical
   have hF := finite_small_valuation_gap_places s hs
   have hM := finite_small_valuation_gap_places (fun k => algebraMap F M (s k)) fun k => by
@@ -127,7 +127,7 @@ theorem normalized_count_le_under_embedding : NormalizedCountUnderEmbedding := b
   intro F M _ _ _ _ i s hs
   let : Algebra F M := i.toAlgebra
   have h := count_shallowRatio_le_finrank_mul (M := M) s hs
-  change count2 (ShallowRatioAt fun k => algebraMap F M (s k)) / finrank ℚ M ≤ count2 (ShallowRatioAt s) / finrank ℚ F
+  change primeLogNormSum (ShallowRatioAt fun k => algebraMap F M (s k)) / finrank ℚ M ≤ primeLogNormSum (ShallowRatioAt s) / finrank ℚ F
   have hF : (0 : ℝ) < finrank ℚ F := Nat.cast_pos.2 Module.finrank_pos
   have hStep12 : (0 : ℝ) < finrank F M := Nat.cast_pos.2 Module.finrank_pos
   rw [← Module.finrank_mul_finrank ℚ F M, Nat.cast_mul, div_le_div_iff₀ (mul_pos hF hStep12) hF]

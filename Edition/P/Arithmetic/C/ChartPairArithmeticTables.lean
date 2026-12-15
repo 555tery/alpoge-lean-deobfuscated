@@ -26,7 +26,7 @@ structure ChartPairSelection (s : WeightedBasisSetup) (ψ φ : Type) extends Lin
   power_pos : 0 < power
   vertices : φ → Set (IndexQuadruple (Fin s.β.r))
   root : Fin s.β.r
-  pairModel_property : ∀ f, FilteredChartTree.ShiftChainCondition (vertices f) Finset.univ root
+  pairModel_property : ∀ f, Difference.ShiftChainCondition (vertices f) Finset.univ root
   ne_of_mem : ∀ f, ∀ q ∈ vertices f, q.2.2.1 ≠ q.2.2.2
   vertexMemLines : ∀ f v, IsAdmissibleMarkedSet (vertices f) v → .inr v ∈ lines f
   raise : φ → Fin s.β.r → Fin s.β.r → ℕ
@@ -78,8 +78,8 @@ structure Valid2 : Prop where
   eqn : b.equation2 A ∣ ∑ j ∈ Finset.range (s.σ.chartDegree2 + 1), C (P.χ.coeff j) *
     (b.chartNumerator A (s.σ.s B 0) * s.σ.homogenizedDerivative b.equation2 (b.chartNumerator A) B) ^ j *
       b.chartNumerator A (s.σ.s A 0) ^ (s.σ.chartDegree2 * (s.σ.chartDegree2 - j))
-  resultantDet : MonicOfDegree (s.σ.chartDegree2 * s.σ.chartDegree2) P.normalizedConstantCoeff
-  hBezout4 : P.normalizedConstantCoeff ^ e ∣ 1 - P.a * P.n
+  chartCoeff2 : MonicOfDegree (s.σ.chartDegree2 * s.σ.chartDegree2) P.normalizedConstantCoeff
+  hCoeffDvd2 : P.normalizedConstantCoeff ^ e ∣ 1 - P.a * P.n
 
 def selectiveStack : Set R :=
   insert b.U (bivariateCoeffSet (b.equation2 A) ∪ bivariateCoeffSet P.num ∪ bivariateCoeffSet P.den ∪ bivariateCoeffSet P.leftPoly3 ∪
@@ -118,7 +118,7 @@ structure Valid2 : Prop where
   pair : ∀ f, (t.pair f).Valid2 t.base (c.first f) (c.second f) c.power
   reduce_unit_pivot_row : ∀ f, t.classes.scale f (.inl c.pivotIndex2) = t.base.q ^ (8 * (8 * s.σ.g - 8) * c.ε f)
   weightRange : ∀ f (i : WeightedBasisIndex s.σ.g), 4 * (8 * s.σ.g - 8) < i.1.1 →
-    t.classes.scale f (.inl i) = t.base.quotOfSize_inv ^ (c.A * c.ε f)
+    t.classes.scale f (.inl i) = t.base.scale33 ^ (c.A * c.ε f)
   part : ∀ f i j, i ≠ j → (t.base.value2 j - t.base.value2 i) * t.small c f ^ c.raise f i j =
     t.small c f ^ c.lower f i j * t.part f i j
   complement2 : ∀ f i j, i ≠ j → t.part f i j * t.complement2 f i j = t.small c f
@@ -131,7 +131,7 @@ def selectiveStack : ψ ⊕ φ → Set R
 
 def convolveMatrix : ψ ⊕ φ → R
   | .inl _ => t.base.invU
-  | .inr f => t.large c f * t.base.quotOfSize_inv ^ c.ε f
+  | .inr f => t.large c f * t.base.scale33 ^ c.ε f
 
 end ChartPairTables
 

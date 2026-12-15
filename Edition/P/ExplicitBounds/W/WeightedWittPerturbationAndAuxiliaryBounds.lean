@@ -24,7 +24,8 @@ def perturbationWeight (j : ℕ) : ℕ := p ^ j * (m + 1 - j)
 def RationalPairAbove {ι S : Type} [CommRing S] (w : ℕ) (P : CoordPolynomial S fun _ : ι => m + 1) : Prop :=
   ∀ a ∈ P.support, w ≤ Finsupp.weight (fun v => perturbationWeight p m v.1.2) a
 
-def coordinateSubmodule {ι S : Type} [CommRing S] (w : ℕ) (P : CoordPolynomial S fun _ : ι => m + 1) : CoordPolynomial S fun _ : ι => m + 1 :=
+def coordinateSubmodule {ι S : Type} [CommRing S] (w : ℕ) (P : CoordPolynomial S fun _ : ι =>
+    m + 1) : CoordPolynomial S fun _ : ι => m + 1 :=
   weightedHomogeneousComponent (fun v => perturbationWeight p m v.1.2) w P
 
 def ratio_scalar_descends {ι κ S : Type} [Fintype κ] [CommRing S] (J : ι → κ → S) :
@@ -33,14 +34,16 @@ def ratio_scalar_descends {ι κ S : Type} [Fintype κ] [CommRing S] (J : ι →
 
 def shift {ι K S : Type} [Field K] [CommRing S] [Algebra K S] (x : CoordinateFamily p ι S) (Q :
     Construction6.TruncWittPoly K (m + 1) ι) :
-    CoordPolynomial S fun _ : ι => m + 1 := ev K _ (CoordinateFamily.map (C : S →+* CoordPolynomial S fun _ : ι => m + 1) x + wittVariables p _ S) Q
+    CoordPolynomial S fun _ : ι => m + 1 := ev K _ (CoordinateFamily.map (C : S →+* CoordPolynomial S fun _ : ι =>
+        m + 1) x + wittVariables p _ S) Q
 
 def IsWeightedPerturbation {ι κ S : Type} [Fintype κ] [CommRing S] (x : CoordinateFamily p ι S) (J : ι → κ → S)
     (x' : CoordinateFamily p ι (CoordPolynomial S fun _ : κ => m + 1)) : Prop :=
         ∀ v : CoordIndex fun _ : ι => m + 1, RationalPairAbove p m (perturbationWeight p m v.1.2 + 1)
   ((x' v.1.1 - WittVector.map C (x v.1.1)).coeff v.1.2 - ratio_scalar_descends p m J (X v))
 
-def admitsRelationPreservingPerturbations (K : Type) [Field K] {ι κ S : Type} [Fintype κ] [CommRing S] [Algebra K S] (x : CoordinateFamily p ι S)
+def admitsRelationPreservingPerturbations (K : Type) [Field K] {ι κ S : Type} [Fintype κ] [CommRing S]
+    [Algebra K S] (x : CoordinateFamily p ι S)
     (J : ι → κ → S) :
     Prop := ∀ t, ∃ x', IsWeightedPerturbation p m x J x' ∧ ∀ f : Construction6.TruncWittPoly K (m + 1) ι, ev K _ x f = 0
         →
@@ -126,7 +129,8 @@ def perturbationInitialFormFormula : Prop := ∀ (p : ℕ) [Fact p.Prime] (m : �
   [Fintype κ] (Q : Construction6.TruncWittPoly K (m + 1) ι) (x : CoordinateFamily p ι S) (J : ι → κ → S)
       (x' : CoordinateFamily p ι (CoordPolynomial S fun _ : κ => m + 1)) (w : ℕ),
   RationalPairAbove p m w (shift p m x Q) → IsWeightedPerturbation p m x J x' →
-    RationalPairAbove p m w (ev K _ x' Q) ∧ coordinateSubmodule p m w (ev K _ x' Q) = ratio_scalar_descends p m J (coordinateSubmodule p m w (shift p m x Q))
+    RationalPairAbove p m w (ev K _ x' Q) ∧ coordinateSubmodule p m w (ev K _ x' Q) =
+        ratio_scalar_descends p m J (coordinateSubmodule p m w (shift p m x Q))
 
 def weightedPerturbationChainRule : Prop := ∀ (p : ℕ) [Fact p.Prime] (m : ℕ) (S ι κ : Type) [CommRing S] [CharP S p]
     [Fintype ι] [Fintype κ]
@@ -274,17 +278,22 @@ def wittPowerSubstitutionProperties (p : ℕ) [Fact p.Prime] (K : Type) [Field K
                 fun j => v' (v.1, j)) : WittVector p A)).coeff
               ((v.2 : ℕ) + 1)) Q
 
-def countingFromChartWeightTails : Prop := (∀ (p : ℕ) [Fact p.Prime], chartWeightTailBounds p) → chartWeightDoubleExponentialLowerTail → chartWeightCountingInequality
+def countingFromChartWeightTails : Prop := (∀ (p : ℕ) [Fact p.Prime], chartWeightTailBounds p) →
+    chartWeightDoubleExponentialLowerTail → chartWeightCountingInequality
 def auxiliaryExistenceFromCounting : Prop := (∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p],
   wittPowerSubstitutionProperties p K ∧ Construction6.TrivialExponentReduction p K ∧ Construction6.CoprimeExponentReduction p K ∧
       Construction6.UnitShiftReduction p K) → chartWeightCountingInequality →
   boundedWittJacobianInversion → weightedAuxiliaryPolynomialExistence
 def regularLiftingFromChainRule : Prop := weightedPerturbationChainRule → regularSystemPerturbationLifting
 def genericLiftingFromRegularLifting : Prop := regularSystemPerturbationLifting → genericRelationPerturbationLifting
-def translationInvarianceFromPerturbations : Prop := weightedPerturbationChainRule → perturbationInitialFormFormula → ShiftedCoordinateSubmoduleDescent
-def normalDegreeFromPerturbationLifting : Prop := weightedPerturbationChainRule → perturbationInitialFormFormula → regularSystemPerturbationLifting → normalSlotDegreeLowerBound
-def coefficientFormulaFromPerturbations : Prop := weightedPerturbationChainRule → perturbationInitialFormFormula → rescaledCoefficientRepresentation
-def adaptedFormulaFromInitialFormBounds : Prop := ShiftedCoordinateSubmoduleDescent → normalSlotDegreeLowerBound → Basic2 → rescaledCoefficientRepresentation →
+def translationInvarianceFromPerturbations : Prop := weightedPerturbationChainRule → perturbationInitialFormFormula →
+    ShiftedCoordinateSubmoduleDescent
+def normalDegreeFromPerturbationLifting : Prop := weightedPerturbationChainRule → perturbationInitialFormFormula →
+    regularSystemPerturbationLifting → normalSlotDegreeLowerBound
+def coefficientFormulaFromPerturbations : Prop := weightedPerturbationChainRule → perturbationInitialFormFormula →
+    rescaledCoefficientRepresentation
+def adaptedFormulaFromInitialFormBounds : Prop := ShiftedCoordinateSubmoduleDescent → normalSlotDegreeLowerBound →
+    Basic2 → rescaledCoefficientRepresentation →
     adaptedBasisAuxiliaryFormula
 
 end ArithBounds.ProjectiveEstimates.OrderedLevels

@@ -77,12 +77,12 @@ theorem ArithmeticCore.UniformSelection.AuxVar.chart_tree_evaluation_identity : 
           · rw [hWitness]
             exact (hη β hr A z.f (z.x (𝒯.par β) (𝒯.pos β)) (z.x β) (z.level2 _ _) (z.level2 β) (z.rel β hr) v.2).symm
           · exact (z.target_matches β hr v.1 hWitness ((v.2 : ℕ) + 1) (by omega)).symm
-        have hMSq : z.f (𝒯.E β hr).M ^ N * z.f (𝒯.E β hr).M' ^ N = 1 := by
+        have hPowProductOne : z.f (𝒯.E β hr).M ^ N * z.f (𝒯.E β hr).M' ^ N = 1 := by
           rw [← mul_pow, ← map_mul, ImplicitChartRelation.mul_inverse_factor_eq_one, map_one, one_pow]
         have hfe : iterateChartSubstitution p K 𝒯 η N Q₀ (n + 1) β =
             scaledRowSubstitution (𝒯.pos β) (η β) (𝒯.E β hr).M' N (iterateChartSubstitution p K 𝒯 η N Q₀ n (𝒯.par β)) := by
           simp only [iterateChartSubstitution, dif_neg hr]
         rw [hfe, eval_scaled_chart_substitution, hsub, ih (𝒯.par β) (by omega), 𝒯.jacStep β hr, map_mul, mul_pow]
         linear_combination (-(z.f (𝒯.jac (𝒯.par β)) ^ N * eval₂ z.f.toRingHom
-          (fun v => (z.x (𝒯.par β) v.1).coeff ((v.2 : ℕ) + 1)) (iterateChartSubstitution p K 𝒯 η N Q₀ n (𝒯.par β)))) * hMSq
+          (fun v => (z.x (𝒯.par β) v.1).coeff ((v.2 : ℕ) + 1)) (iterateChartSubstitution p K 𝒯 η N Q₀ n (𝒯.par β)))) * hPowProductOne
   exact key _ β le_rfl

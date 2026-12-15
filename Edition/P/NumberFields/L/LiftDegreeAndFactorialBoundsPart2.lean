@@ -18,42 +18,42 @@ theorem parameter_estimates2 (h : L.ParameterConditions) : L.U ^ 13 * L.ρ ≤ L
     ∃ a : ℝ, ((L.U ^ 13).factorial : ℝ) ≤ Real.exp a ∧ a + L.x ≤ (L.U : ℝ) ^ 15 * L.x ∧ L.S.κ * (a + L.x) ≤ L.transferCost / 2 := by
   have un := CutParameterBounds.parameter_estimates2 h
   obtain ⟨h0, -, hT, -⟩ := un.height
-  obtain ⟨-, -, ex, x1, hXJ⟩ := un.range
-  obtain ⟨⟨u, -, -⟩, ⟨lam, -, k₂⟩, ⟨low, -⟩, sizeLogCost, ⟨-, -, l₃, -⟩, -, ⟨sz, -, H1, -⟩, ⟨-, dl, Db, -⟩, -⟩ := h
+  obtain ⟨-, -, ex, x1, hRangeUpper⟩ := un.range
+  obtain ⟨⟨u, -, -⟩, ⟨lam, -, k₂⟩, ⟨low, -⟩, hRangeAux, ⟨-, -, l₃, -⟩, -, ⟨sz, -, H1, -⟩, ⟨-, dl, Db, -⟩, -⟩ := h
   have U : (100 : ℝ) ≤ L.U := by exact_mod_cast u
-  have hNeg : (1 : ℝ) ≤ L.U := by linarith
+  have hOneLeU : (1 : ℝ) ≤ L.U := by linarith
   have w : ∀ {i j : ℕ} {t : ℝ}, 0 ≤ t → i < j → 100 * ((L.U : ℝ) ^ i * t) ≤ (L.U : ℝ) ^ j * t := fun t0 hij =>
     (mul_assoc _ _ _).symm.trans_le (mul_le_mul_of_nonneg_right ((mul_le_mul_of_nonneg_right U (by positivity)).trans
-      ((pow_succ' _ _).symm.trans_le (pow_le_pow_right₀ hNeg hij))) t0)
-  have one : ∀ i : ℕ, (1 : ℝ) ≤ (L.U : ℝ) ^ i := fun i => one_le_pow₀ hNeg
-  have hOneLeJ : 1 ≤ L.J := x1.trans hXJ
-  have lam_fst : (1 : ℝ) ≤ L.S.lam := (one 30).trans lam
-  have hFlatRep : L.U ^ 13 * L.ρ ≤ L.S.depth5 :=
+      ((pow_succ' _ _).symm.trans_le (pow_le_pow_right₀ hOneLeU hij))) t0)
+  have one : ∀ i : ℕ, (1 : ℝ) ≤ (L.U : ℝ) ^ i := fun i => one_le_pow₀ hOneLeU
+  have hOneLeJ : 1 ≤ L.J := x1.trans hRangeUpper
+  have hOneLeLam : (1 : ℝ) ≤ L.S.lam := (one 30).trans lam
+  have hUPowMulRhoLe : L.U ^ 13 * L.ρ ≤ L.S.depth5 :=
     (Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by omega) (by norm_num))).trans low
-  refine ⟨hFlatRep, le_trans (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hNeg (by norm_num)) (h0.trans hT)) Db, ?_, ?_,
+  refine ⟨hUPowMulRhoLe, le_trans (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hOneLeU (by norm_num)) (h0.trans hT)) Db, ?_, ?_,
     (L.U : ℝ) ^ 13 * L.x, ?_, ?_, ?_⟩
   · linarith [w (zero_le_one.trans hOneLeJ) (show 0 < 15 by norm_num),
       mul_le_mul_of_nonneg_left (le_self_pow₀ hOneLeJ two_ne_zero) (zero_le_one.trans (one 15))]
-  · have hRegularPow : (L.U : ℝ) ^ 13 * L.ρ ≤ L.S.depth5 := by exact_mod_cast hFlatRep
-    have hundred_le_lam : (1 : ℝ) ≤ (L.U : ℝ) ^ 9 * L.S.lam :=      one_le_mul_of_one_le_of_one_le (one 9) lam_fst
-    have rho4 : (1 : ℝ) ≤ L.ρ := hundred_le_lam.trans (Nat.le_ceil _)
-    have hRhoMulLe2 : (L.ρ : ℝ) ≤ 2 * ((L.U : ℝ) ^ 9 * L.S.lam) := (Nat.ceil_lt_add_one (by linarith)).le.trans (by linarith)
-    have hSizeBound8 : (1 : ℝ) ≤ L.S.depth5 := by exact_mod_cast L.S.one_le
+  · have hPowThirteenRhoLe : (L.U : ℝ) ^ 13 * L.ρ ≤ L.S.depth5 := by exact_mod_cast hUPowMulRhoLe
+    have hOneLeUPowMulLam : (1 : ℝ) ≤ (L.U : ℝ) ^ 9 * L.S.lam :=      one_le_mul_of_one_le_of_one_le (one 9) hOneLeLam
+    have hOneLeRho : (1 : ℝ) ≤ L.ρ := hOneLeUPowMulLam.trans (Nat.le_ceil _)
+    have hRhoLeTwicePowMulLam : (L.ρ : ℝ) ≤ 2 * ((L.U : ℝ) ^ 9 * L.S.lam) := (Nat.ceil_lt_add_one (by linarith)).le.trans (by linarith)
+    have hOneLeWidth : (1 : ℝ) ≤ L.S.depth5 := by exact_mod_cast L.S.one_le
     have c0 := L.S.additionLawsExistIff.nonneg
     have term : ∀ {a : ℝ}, a ≤ 2 * ((L.U : ℝ) ^ 26 * L.S.depth5) → L.S.c₀ * ((L.U : ℝ) ^ 13 * L.ρ) ^ 2 * a ≤
         2 * ((L.U : ℝ) ^ 26 * (L.S.c₀ * (L.S.depth5 : ℝ) ^ 3)) := fun ha =>
       ((mul_le_mul_of_nonneg_left ha (by positivity)).trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
-        (pow_le_pow_left₀ (by positivity) hRegularPow 2) c0) (by positivity))).trans_eq (by ring)
+        (pow_le_pow_left₀ (by positivity) hPowThirteenRhoLe 2) c0) (by positivity))).trans_eq (by ring)
     have t₁ := term (a := (L.U : ℝ) ^ 13 * Real.log (2 * (L.U : ℝ) ^ 13)) ((mul_le_mul_of_nonneg_left
       (Real.log_le_self (by positivity)) (by positivity)).trans (by
-        linarith [le_mul_of_one_le_right (show 0 ≤ (L.U : ℝ) ^ 26 by positivity) hSizeBound8]))
+        linarith [le_mul_of_one_le_right (show 0 ≤ (L.U : ℝ) ^ 26 by positivity) hOneLeWidth]))
     have t₂ := term (a := Real.log (2 * (L.U : ℝ) ^ 13 * L.ρ)) ((Real.log_le_self (by positivity)).trans (by
-      linarith [le_mul_of_one_le_left (zero_le_one.trans hSizeBound8) (one 26)]))
+      linarith [le_mul_of_one_le_left (zero_le_one.trans hOneLeWidth) (one 26)]))
     have t₃ := w (show 0 ≤ L.S.c₀ * (L.S.depth5 : ℝ) ^ 3 by positivity) (show 26 < 60 by norm_num)
-    have hIndexJ : L.J ≤ L.h := by
+    have hJLeH : L.J ≤ L.h := by
       rw [LiftParameters.h, le_div_iff₀ (by positivity), mul_comm]
-      exact mul_le_mul_of_nonneg_right (((pow_le_pow_right₀ hNeg (show 3 ≤ 30 by norm_num)).trans lam).trans
-        (le_self_pow₀ lam_fst two_ne_zero)) (by linarith)
+      exact mul_le_mul_of_nonneg_right (((pow_le_pow_right₀ hOneLeU (show 3 ≤ 30 by norm_num)).trans lam).trans
+        (le_self_pow₀ hOneLeLam two_ne_zero)) (by linarith)
     have err : evaluationError L.S.c₀ (L.U ^ 13) L.ρ (L.U ^ 13) ≤ L.h / 4 := by
       rw [evaluationError]
       push_cast
@@ -64,7 +64,7 @@ theorem parameter_estimates2 (h : L.ParameterConditions) : L.U ^ 13 * L.ρ ≤ L
         (zero_le_one.trans x1), mul_nonneg (zero_le_one.trans (one 34)) (zero_le_one.trans H1)]
     have t₄ : ((L.U : ℝ) ^ 13 * L.ρ) ^ 2 * degreeLogConstant A.F ≤ (L.U : ℝ) ^ 13 * L.h / 2 := by
       refine ((mul_le_mul_of_nonneg_left (dl.trans b₂) (sq_nonneg _)).trans (mul_le_mul_of_nonneg_right
-        (pow_le_pow_left₀ (by positivity) (mul_le_mul_of_nonneg_left hRhoMulLe2 (by positivity)) 2) (by positivity))).trans_eq ?_
+        (pow_le_pow_left₀ (by positivity) (mul_le_mul_of_nonneg_left hRhoLeTwicePowMulLam (by positivity)) 2) (by positivity))).trans_eq ?_
       rw [LiftParameters.h]
       field_simp
       ring

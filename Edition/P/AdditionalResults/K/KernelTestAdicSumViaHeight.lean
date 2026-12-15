@@ -107,7 +107,7 @@ theorem log_height_linear_substitution_le (F : Type) [Field F] [NumberField F] (
         rw [Real.log_mul (pow_pos hBPos _).ne' (mulHeight_pos _).ne', Real.log_pow]
         ring
 
-theorem total_degree_le_one_of_homogeneous (P : MvPolynomial (Fin 10) ℤ) (h : P.IsHomogeneous 1) :
+theorem totalDegree_le_one_of_homogeneous (P : MvPolynomial (Fin 10) ℤ) (h : P.IsHomogeneous 1) :
     P.totalDegree ≤ 1 := by
   by_cases hP : P = 0
   · simp [hP]
@@ -144,9 +144,9 @@ theorem kernel_test_adic_sum_bound : KernelTestAdicSumBound := by
     exact (Finset.sum_le_sum fun w hw => SpecializationNorm.mul_log_inv_adic_le_of_pow_bound F w _ _ T' hOneLeT hPowNe (hS w hw)).trans
       (SpecializationNorm.sum_log_inv_adic_le_log_height F S _)
   have h2 := CyclicIsogenyBounds.G.polynomial_evaluation_height_bound2 F (Fin 10) auxPoly ξ
-  have hnorm : Real.log (mvPolynomialCoeffNorm auxPoly) ≤ (signedCoordinateSum δ : ℝ) := by
+  have hnorm : Real.log (mvPolynomialCoeffNorm auxPoly) ≤ (degreeBound22 δ : ℝ) := by
     have hNormBound := HeightEstimates12.one_le_mvPolynomialCoeffNorm auxPoly hPolyNe
-    calc Real.log (mvPolynomialCoeffNorm auxPoly) ≤ Real.log ((2 ^ signedCoordinateSum δ : ℕ) : ℝ) :=
+    calc Real.log (mvPolynomialCoeffNorm auxPoly) ≤ Real.log ((2 ^ degreeBound22 δ : ℕ) : ℝ) :=
           Real.log_le_log (by linarith) (by exact_mod_cast hCx.2)
       _ ≤ _ := SpecializationNorm.log_two_pow_le _
   have hξ : ∀ i, ξ i = aeval (jInvariantFromQR y q) (mu i) := by
@@ -156,14 +156,14 @@ theorem kernel_test_adic_sum_bound : KernelTestAdicSumBound := by
     rw [show (fun j => aeval ξ (lam j)) = jInvariantFromQR y q from funext hLamBound] at h
     exact h.symm
   have h3 := SpecializationNorm.log_height_linear_substitution_le F (jInvariantFromQR y q) ξ mu (2 ^ (δ ^ 2)) Nat.one_le_two_pow
-    (fun i => SpecializationNorm.total_degree_le_one_of_homogeneous _ (hLP.2.1 i).1) (fun i => (hLP.2.1 i).2) hξ
+    (fun i => SpecializationNorm.totalDegree_le_one_of_homogeneous _ (hLP.2.1 i).1) (fun i => (hLP.2.1 i).2) hξ
   have hLogHeightEq : Height.logHeight (Core.jointHeightCoordinates y q) = Height.logHeight (prependOne (jInvariantFromQR y q)) := by
     rw [SpecializationNorm.joint_height_coordinates_eq_reindex, logHeight_comp_equiv]
   have hδ1 : 1 ≤ δ := le_trans hK1 hDeltaMul
-  have hLogLeTheta : Real.log ((2 ^ (δ ^ 2) : ℕ) : ℝ) ≤ (signedCoordinateSum δ : ℝ) := by
+  have hLogLeTheta : Real.log ((2 ^ (δ ^ 2) : ℕ) : ℝ) ≤ (degreeBound22 δ : ℝ) := by
     refine (SpecializationNorm.log_two_pow_le _).trans ?_
-    have : δ ^ 2 ≤ signedCoordinateSum δ := by
-      unfold signedCoordinateSum
+    have : δ ^ 2 ≤ degreeBound22 δ := by
+      unfold degreeBound22
       exact Nat.pow_le_pow_right hδ1 (by omega)
     exact_mod_cast this
   have hLogHeightNonneg := logHeight_nonneg (prependOne ξ)
@@ -171,7 +171,7 @@ theorem kernel_test_adic_sum_bound : KernelTestAdicSumBound := by
   set sumLog := ∑ w ∈ S, Real.log (Core.adicAbs2 w (q 0 - y 0))⁻¹ with hI0
   set H := Height.logHeight (Core.jointHeightCoordinates y q) with hH
   set d := (Module.finrank ℚ F : ℝ) with hd
-  set theta := (signedCoordinateSum δ : ℝ) with hΘ
+  set theta := (degreeBound22 δ : ℝ) with hΘ
   set hx := logHeight (prependOne ξ) with hhx
   set logTwoPow := Real.log ((2 ^ (δ ^ 2) : ℕ) : ℝ) with hLUpper
   have hKr : (1 : ℝ) ≤ K := by exact_mod_cast hK1

@@ -9,7 +9,7 @@ public import P.Vojta.D.DifferentialModelAssembly
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.FrameSpecialization
+namespace ArithmeticCore.V.Derivations2
 open MvPolynomial NumberField
 
 section Values
@@ -57,7 +57,7 @@ theorem map_aeval_int (k : S →+* S') (c : γ → S) (g : MvPolynomial γ ℤ) 
 
 end Auxiliary18
 
-section EvaluationTupleBounds
+section ValuedEvaluation
 variable {K F γ ι : Type} [Field K] [Field F] (z : RationalPoint2 K F) (c : γ → K) (x : ι → K)
   (hc : ∀ g, c g ∈ z.A) (hx : ∀ i, x i ∈ z.A)
 include hc hx
@@ -84,7 +84,7 @@ theorem eval_coeff_poly_mem_and_val (Θ : K) (hΘ : Θ ∈ z.A) (a : Polynomial 
     show (z.φ ∘ fun i => (⟨x i, hx i⟩ : z.A)) = z.val ∘ x from funext fun i => (val_eq_map_of_mem z (hx i)).symm,
     ← val_eq_map_of_mem z hΘ]
 
-end EvaluationTupleBounds
+end ValuedEvaluation
 
 theorem aeval_mem_and_val_aeval28 {K F γ : Type} [Field K] [Field F] (z : RationalPoint2 K F) (c : γ → K) (hc : ∀ g, c g ∈ z.A)
     (g : MvPolynomial γ ℤ) : aeval c g ∈ z.A ∧ z.val (aeval c g) = aeval (z.val ∘ c) g := by
@@ -107,7 +107,7 @@ theorem logDerivDet_perm_eq_or_neg {K : Type} [Field K] [CharZero K] {s : ℕ} (
 theorem frame_specialization_of_bounded_model : ConclusionOfFiltrationModel := by
   intro model 𝒟 gate X hs B _ ξ _ hξ
   classical
-  obtain ⟨t, hgen⟩ := X.fg2
+  obtain ⟨t, hgen⟩ := X.finiteSet
   let c : {y // y ∈ t} → X.K := Subtype.val
   have hκ : X.κ = IntermediateField.adjoin ℚ (Set.range c) := by
     rw [← hgen]
@@ -199,4 +199,4 @@ theorem frame_specialization_of_bounded_model : ConclusionOfFiltrationModel := b
   exact hF F hdeg J (z.val ∘ c) (z.val ∘ X.T) (z.val ϑ) (z.val ∘ v) hdisc hPreserved (fun g => hS _ g.2)
     (hC _ (by simp [G])) (fun f => hC _ (by simp [G])) hlAux3 hW' hElim3 (node ∘ a) (node ∘ b) (hsum.trans_eq hsum'.symm)
 
-end ArithmeticCore.V.FrameSpecialization
+end ArithmeticCore.V.Derivations2

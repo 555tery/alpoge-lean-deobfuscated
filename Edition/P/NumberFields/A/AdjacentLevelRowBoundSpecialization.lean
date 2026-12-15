@@ -70,7 +70,8 @@ theorem adjacent_tails_interlace {n : ℕ} (j : Fin n) :
   refine ⟨?_, ?_, ?_⟩ <;> split_ifs <;> first | omega | simp
 
 theorem adjacent_mass_sub_eq_kappa {n : ℕ} (j : Fin n) (κ : ℝ) :
-    EffectiveMixedShimuraModelForm.mass2 n κ (fun i => adjacentLevelWeights j (false, i)) - EffectiveMixedShimuraModelForm.mass2 n κ (fun i => adjacentLevelWeights j (true, i)) = κ := by
+    EffectiveMixedShimuraModelForm.mass2 n κ (fun i => adjacentLevelWeights j (false,
+        i)) - EffectiveMixedShimuraModelForm.mass2 n κ (fun i => adjacentLevelWeights j (true, i)) = κ := by
   have hX : EffectiveMixedShimuraModelForm.mass2 n κ (fun i => adjacentLevelWeights j (false, i)) = ((j : ℕ) + 1) * κ := by
     unfold EffectiveMixedShimuraModelForm.mass2 adjacentLevelWeights
     simp only [Bool.false_eq_true, ↓reduceIte]
@@ -91,9 +92,11 @@ theorem adjacent_mass_sub_eq_kappa {n : ℕ} (j : Fin n) (κ : ℝ) :
         simp [hNonzero]
   rw [hX, hY]; ring
 
-theorem adjacent_norm_eq_of_frames {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ζ : PrimePowerCombination W n} {ξ : WittFrameCombination W n} {κ : ℝ}
+theorem adjacent_norm_eq_of_frames {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ζ : PrimePowerCombination W n}
+    {ξ : WittFrameCombination W n} {κ : ℝ}
     (hR : WittFrameCombinationLaws ζ ξ κ) {A : Type} [Fintype A] [DecidableEq A] (Z : A → SampleDomain → ZMod (p ^ n))
-    {w w' : Matrix Bool A (ResidueClosureWittVectors p)} (j : Fin n) (hDataZ : Uniform2 (fun ω α => Z α ω)) (hw : IsFrame2 w) (hw' : IsFrame2 w') :
+    {w w' : Matrix Bool A (ResidueClosureWittVectors p)} (j : Fin n) (hDataZ : Uniform2 (fun ω α =>
+        Z α ω)) (hw : IsFrame2 w) (hw' : IsFrame2 w') :
     norm2 (ξ Z w (adjacentLevelWeights j)) = norm2 (ξ Z w' (adjacentLevelWeights j)) := by
   have h := hR.gram Z w (adjacentLevelWeights j) (adjacentLevelWeights j) hDataZ hw
   have h' := hR.gram Z w' (adjacentLevelWeights j) (adjacentLevelWeights j) hDataZ hw'
@@ -118,12 +121,14 @@ theorem adjacent_gram_bound_of_row_bound : TwoRowInterpolationGramLowerBound := 
   have law := hC Z w (adjacentLevelWeights j) (fun _ : Unit => false) (fun _ => true) k N
     (fun v => c v • ξ Z (twoRowShear (N v : ResidueClosureWittVectors p) w) (adjacentLevelWeights j)) s hDataZ hw inj
     (fun _ => adjacent_tails_interlace j) hN hs
-  have hNormInvar : ∀ t : ResidueClosureWittVectors p, norm2 (ξ Z (twoRowShear t w) (adjacentLevelWeights j)) = norm2 (ξ Z w (adjacentLevelWeights j)) :=
+  have hNormInvar : ∀ t : ResidueClosureWittVectors p, norm2 (ξ Z (twoRowShear t w) (adjacentLevelWeights j)) =
+      norm2 (ξ Z w (adjacentLevelWeights j)) :=
     fun t => adjacent_norm_eq_of_frames hR Z j hDataZ (isFrame_shear t hw) hw
   refine le_trans (le_of_eq ?_) law
   simp only [Fintype.sum_unique, adjacent_mass_sub_eq_kappa]
   change _ = ∑ v, norm2 (ξ Z w (adjacentLevelWeights j)) * (norm2 (ξ Z w (adjacentLevelWeights j)) -
-    dist (c v • ξ Z (twoRowShear (N v : ResidueClosureWittVectors p) w) (adjacentLevelWeights j)) (ξ Z (twoRowShear (N v : ResidueClosureWittVectors p) w) (adjacentLevelWeights j))) - κ
+    dist (c v • ξ Z (twoRowShear (N v : ResidueClosureWittVectors p) w) (adjacentLevelWeights j)) (ξ Z (twoRowShear (N v :
+        ResidueClosureWittVectors p) w) (adjacentLevelWeights j))) - κ
   simp only [dist_smul_self_of_le_one (hc _), hNormInvar, Finset.sum_mul]
   congr 1
   refine Finset.sum_congr rfl fun v _ => ?_

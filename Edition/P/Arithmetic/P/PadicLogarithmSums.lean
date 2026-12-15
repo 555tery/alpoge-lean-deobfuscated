@@ -32,11 +32,11 @@ theorem hasSum_padicValRat_log {r : ℚ} (hr : r ≠ 0) :
   have h := (AuxiliaryTheory.hasSum_log_mul_padicValInt r.num).sub (AuxiliaryTheory.hasSum_log_mul_padicValInt (r.den : ℤ))
   have hnum : (r.num : ℝ) ≠ 0 := Int.cast_ne_zero.2 (Rat.num_ne_zero.2 hr)
   have hden : (r.den : ℝ) ≠ 0 := Nat.cast_ne_zero.2 r.den_nz
-  have hlog : Real.log |(r : ℝ)| = Real.log |(r.num : ℝ)| - Real.log |((r.den : ℤ) : ℝ)| := by
+  have hLogRat : Real.log |(r : ℝ)| = Real.log |(r.num : ℝ)| - Real.log |((r.den : ℤ) : ℝ)| := by
     rw [Rat.cast_def, abs_div, Real.log_div (abs_ne_zero.2 hnum) (abs_ne_zero.2 hden)]
     push_cast
     rfl
-  rw [hlog]
+  rw [hLogRat]
   refine h.congr_fun fun q => ?_
   rw [padicValRat, padicValInt.of_nat, Int.cast_sub, Int.cast_natCast, Int.cast_natCast]
   ring

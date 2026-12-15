@@ -20,8 +20,8 @@ variable (a : ℕ) (G : ℕ → ℕ)
 
 def TangentParameterReduction : Prop := ∀ (σ : Type) [Fintype σ] [DecidableEq σ] (r g : ℕ) (𝓛 : RationalPolynomialData σ r) (x : σ ⊕ Fin r → ℚ) V A
   (h : ℝ), card σ ≤ a → 𝓛.Size2 g → 𝓛.FieldInequalityAt x V A → (HasBoundedRelation g h fun i => x (.inl (𝓛.e i))) →
-    ∃ (extendedSystem : RationalPolynomialData σ r) (A' : _), extendedSystem.Size2 (G g) ∧ extendedSystem.FieldInequalityAt x V A' ∧ extendedSystem.s < 𝓛.s ∧ extendedSystem.height2 ≤ 𝓛.height2 + G g * h ∧
-      ∀ i f, 𝓛.ρ i = rename .inr f → extendedSystem.ρ i = rename .inr f
+    ∃ (extendedLattice : RationalPolynomialData σ r) (A' : _), extendedLattice.Size2 (G g) ∧ extendedLattice.FieldInequalityAt x V A' ∧ extendedLattice.s < 𝓛.s ∧ extendedLattice.height2 ≤ 𝓛.height2 + G g * h ∧
+      ∀ i f, 𝓛.ρ i = rename .inr f → extendedLattice.ρ i = rename .inr f
 
 def ZeroParameterHeightBound : Prop := ∀ (σ : Type) [Fintype σ] [DecidableEq σ] (r g : ℕ) (𝓛 : RationalPolynomialData σ r) (x : σ ⊕ Fin r → ℚ) V A,
   card σ + r ≤ a → 𝓛.Size2 g → 𝓛.FieldInequalityAt x V A → 𝓛.s = 0 → ∑ l, logHeight₁ (x l) ≤ G g * 𝓛.height2
@@ -53,7 +53,7 @@ def TangentReductionFromWeightCutout : Prop := QuantitativeMatrixDescent.CutOutI
 def ZeroParameterBoundFromRelations : Prop := ∀ a G G', ForwardStep a G G' → Lang2.ImplicitDerivativeHeightBound G → boundedAlgebraicRelation a G → ZeroParameterHeightBound a G'
 def HeightGapRelationFromReduction : Prop := ∀ a G, IsGrowthFunction a G → (AuxiliaryOrTangentAlternative a G fun g => 2 ^ G g) → TangentHeightAuxiliaryBound a G → TangentParameterReduction a G →
   ZeroParameterHeightBound a G → TangentRelationFromHeightGap a G
-def TangentBoundFromDetBound : Prop := AbcCriteria.ArithmeticFoundations.RationalFinitePlacePrimeEquivalence → AbcCriteria.Compatibility.NonarchimedeanDetRankOneUpdateBound → TangentMinorHeightBound2
+def TangentBoundFromDetBound : Prop := AbcCriteria.Assumptions2.RationalFinitePlacePrimeEquivalence → AbcCriteria.Compatibility.NonarchimedeanDetRankOneUpdateBound → TangentMinorHeightBound2
 def rationalHeightGapBound : Prop := GrowthIterationProperties → SmallHeight.PlaceLogJacobianBound → holdsAfterForwardStep QuotientHeightBound → holdsAfterForwardStep TangentUniquenessAndQuotientBounds → TangentMinorHeightBound2 → NonzeroTangentExtension →
   IteratedGrowthTripleTowerBound → (∀ a, TangentRelationFromHeightGap a (baseGrowth a)^[9 ^ 9]) → explicitLogMinorBound
 def ConsequenceOfRationalHeightGap : Prop := explicitLogMinorBound → explicitTowerBoundPair

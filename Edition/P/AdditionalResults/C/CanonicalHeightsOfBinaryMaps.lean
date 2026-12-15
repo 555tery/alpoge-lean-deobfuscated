@@ -18,7 +18,7 @@ structure HomogeneousMap2 (K : Type) [Field K] (de : ℕ) where
   G : MvPolynomial (Fin 2) K
   homogeneousLeft : F.IsHomogeneous de
   homogeneousRight : G.IsHomogeneous de
-  eq_zero_of_trace_orthogonal : ∀ v : Fin 2 → AlgebraicClosure K, v ≠ 0 →
+  hTrivialZero : ∀ v : Fin 2 → AlgebraicClosure K, v ≠ 0 →
     MvPolynomial.aeval v F ≠ 0 ∨ MvPolynomial.aeval v G ≠ 0
 
 variable {K : Type} [Field K] {de : ℕ}

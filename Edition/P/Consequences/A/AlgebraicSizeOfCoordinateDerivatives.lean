@@ -111,7 +111,7 @@ theorem alg_of_size_coord_derivative {G : ℕ → ℕ} (hG : Good G) (hT : Quant
     rw [hSpecAux] at h0
     exact sub_eq_zero.1 h0
   have hLogDerivativeEq : ∀ (D' : Derivation S.E Ω Ω) a, S.logDerivative D' P a = ∑ l, aeval ξ (S.ω.c a o l) * D' (ξ l) :=
-    fun D' a => log_derivative_eq_chart_sum S Γ.renameToChartVariables Γ.has_transfer D' a
+    fun D' a => log_derivative_eq_chart_sum S Γ.inChart Γ.has_transfer D' a
   let M : Matrix (Fin n) Γ.T Ω := fun s t => S.logDerivative (b t) P (σ s)
   let N : Matrix Γ.T (Fin n) Ω := fun t i => D i (ξ t)
   have hNM : N * M = 1 := by

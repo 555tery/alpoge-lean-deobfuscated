@@ -17,18 +17,18 @@ open coordinateData.V FunctionFields IntermediateField Module Polynomial
 
 namespace FrobeniusPointReduction
 
-variable {k L hFirstCoord2 ExtendedLabel : Type} [Field k] [Field L] [Algebra k L] [Field hFirstCoord2] [Field ExtendedLabel] [Algebra hFirstCoord2 ExtendedLabel]
-  {R : FrobeniusPointReduction k L hFirstCoord2 ExtendedLabel}
+variable {k L residueField6 boundedField : Type} [Field k] [Field L] [Algebra k L] [Field residueField6] [Field boundedField] [Algebra residueField6 boundedField]
+  {R : FrobeniusPointReduction k L residueField6 boundedField}
 
 variable {ι : Type} {x : L} {y : ι → L}
 
-theorem residueIndep_pow_mul_of_transcendental (hx : Transcendental hFirstCoord2 (R.localBallFamily x)) (hy : ∀ j, y j ∈ R.W)
-    (hli : LinearIndependent hFirstCoord2⟮R.localBallFamily x⟯ fun j => R.localBallFamily (y j)) :
+theorem residueIndep_pow_mul_of_transcendental (hx : Transcendental residueField6 (R.residueMap8 x)) (hy : ∀ j, y j ∈ R.W)
+    (hli : LinearIndependent residueField6⟮R.residueMap8 x⟯ fun j => R.residueMap8 (y j)) :
     R.HasIndependentReductions fun q : ℕ × ι => x ^ q.1 * y q.2 := by
   have hxo := residueIndep_powers (R := R) hx
   refine ⟨fun q => mul_mem (hxo.mem q.1) (hy q.2), ?_⟩
-  have hg : LinearIndependent hFirstCoord2 fun i : ℕ => AdjoinSimple.gen hFirstCoord2 (R.localBallFamily x) ^ i := by
-    refine LinearIndependent.of_comp (hFirstCoord2⟮R.localBallFamily x⟯.val.toLinearMap) ?_
+  have hg : LinearIndependent residueField6 fun i : ℕ => AdjoinSimple.gen residueField6 (R.residueMap8 x) ^ i := by
+    refine LinearIndependent.of_comp (residueField6⟮R.residueMap8 x⟯.val.toLinearMap) ?_
     convert hxo.linearIndependent using 1
     ext i
     simp [reduce_pow2]
@@ -47,8 +47,8 @@ private theorem natDegree_lt_sup_succ (s : Finset ι) (c : ι → k[X]) :
     ∀ j ∈ s, (c j).natDegree < s.sup (fun j => (c j).natDegree) + 1 :=
   fun _ hj => Nat.lt_succ_of_le (Finset.le_sup (f := fun j => (c j).natDegree) hj)
 
-private theorem valuation_coeff_le_finset_sum (hx : Transcendental hFirstCoord2 (R.localBallFamily x)) (hy : ∀ j, y j ∈ R.W)
-    (hli : LinearIndependent hFirstCoord2⟮R.localBallFamily x⟯ fun j => R.localBallFamily (y j)) (s : Finset ι) (c : ι → k[X]) {j : ι}
+private theorem valuation_coeff_le_finset_sum (hx : Transcendental residueField6 (R.residueMap8 x)) (hy : ∀ j, y j ∈ R.W)
+    (hli : LinearIndependent residueField6⟮R.residueMap8 x⟯ fun j => R.residueMap8 (y j)) (s : Finset ι) (c : ι → k[X]) {j : ι}
     (hj : j ∈ s) (i : ℕ) :
     R.valuation4 (algebraMap k L ((c j).coeff i)) ≤ R.valuation4 (∑ j ∈ s, aeval x (c j) * y j) := by
   have hN := natDegree_lt_sup_succ s c
@@ -59,8 +59,8 @@ private theorem valuation_coeff_le_finset_sum (hx : Transcendental hFirstCoord2 
   · rw [coeff_eq_zero_of_natDegree_lt ((hN j hj).trans_le (not_lt.mp hi)), map_zero, map_zero]
     exact zero_le
 
-private theorem exists_coeff_valuation_eq_finset_sum (hx : Transcendental hFirstCoord2 (R.localBallFamily x)) (hy : ∀ j, y j ∈ R.W)
-    (hli : LinearIndependent hFirstCoord2⟮R.localBallFamily x⟯ fun j => R.localBallFamily (y j)) {s : Finset ι} (hs : s.Nonempty)
+private theorem exists_coeff_valuation_eq_finset_sum (hx : Transcendental residueField6 (R.residueMap8 x)) (hy : ∀ j, y j ∈ R.W)
+    (hli : LinearIndependent residueField6⟮R.residueMap8 x⟯ fun j => R.residueMap8 (y j)) {s : Finset ι} (hs : s.Nonempty)
     (c : ι → k[X]) :
     ∃ j ∈ s, ∃ i, R.valuation4 (∑ j ∈ s, aeval x (c j) * y j) = R.valuation4 (algebraMap k L ((c j).coeff i)) := by
   rw [sum_aeval_mul_eq_sum_coeff s c (natDegree_lt_sup_succ s c)]
@@ -68,8 +68,8 @@ private theorem exists_coeff_valuation_eq_finset_sum (hx : Transcendental hFirst
     ((Finset.nonempty_range_iff.mpr (Nat.succ_ne_zero _)).product hs) (fun q => (c q.2).coeff q.1)
   exact ⟨q.2, (Finset.mem_product.mp hq).2, q.1, e⟩
 
-private theorem coeff_eq_zero_of_sum_eq_zero (hx : Transcendental hFirstCoord2 (R.localBallFamily x)) (hy : ∀ j, y j ∈ R.W)
-    (hli : LinearIndependent hFirstCoord2⟮R.localBallFamily x⟯ fun j => R.localBallFamily (y j)) {s : Finset ι} {c : ι → k[X]}
+private theorem coeff_eq_zero_of_sum_eq_zero (hx : Transcendental residueField6 (R.residueMap8 x)) (hy : ∀ j, y j ∈ R.W)
+    (hli : LinearIndependent residueField6⟮R.residueMap8 x⟯ fun j => R.residueMap8 (y j)) {s : Finset ι} {c : ι → k[X]}
     (h : ∑ j ∈ s, aeval x (c j) * y j = 0) {j : ι} (hj : j ∈ s) : c j = 0 := by
   ext i
   have := valuation_coeff_le_finset_sum hx hy hli s c hj i
@@ -84,8 +84,8 @@ private theorem exists_denominator_of_mem_simple_field {g : L} (hg : g ∈ k⟮x
   · exact ⟨0, 1, by simp, by simp [hq]⟩
   · exact ⟨r, q, hq, div_mul_cancel₀ _ hq⟩
 
-theorem linear_independent (hx : Transcendental hFirstCoord2 (R.localBallFamily x)) (hy : ∀ j, y j ∈ R.W)
-    (hli : LinearIndependent hFirstCoord2⟮R.localBallFamily x⟯ fun j => R.localBallFamily (y j)) : LinearIndependent k⟮x⟯ y := by
+theorem linear_independent (hx : Transcendental residueField6 (R.residueMap8 x)) (hy : ∀ j, y j ∈ R.W)
+    (hli : LinearIndependent residueField6⟮R.residueMap8 x⟯ fun j => R.residueMap8 (y j)) : LinearIndependent k⟮x⟯ y := by
   classical
   refine linearIndependent_iff'.mpr fun s g hg j hj => ?_
   choose r q hq hrq using fun l => exists_denominator_of_mem_simple_field (x := x) (g l).2
@@ -105,16 +105,16 @@ theorem linear_independent (hx : Transcendental hFirstCoord2 (R.localBallFamily 
     rw [key j hj, coeff_eq_zero_of_sum_eq_zero hx hy hli hsum hj, map_zero]
   exact_mod_cast (mul_eq_zero.mp h0).resolve_right hQ
 
-theorem finrank_residue_le_finrank [hasGraphSizeBound k L] (hx : Transcendental hFirstCoord2 (R.localBallFamily x)) :
-    finrank hFirstCoord2⟮R.localBallFamily x⟯ ExtendedLabel ≤ finrank k⟮x⟯ L := by
+theorem finrank_residue_le_finrank [hasGraphSizeBound k L] (hx : Transcendental residueField6 (R.residueMap8 x)) :
+    finrank residueField6⟮R.residueMap8 x⟯ boundedField ≤ finrank k⟮x⟯ L := by
   have := finite_dimensional_over_parameter (transcendental_of_residue_transcendental (R := R) hx)
-  let b := Basis.ofVectorSpace hFirstCoord2⟮R.localBallFamily x⟯ ExtendedLabel
+  let b := Basis.ofVectorSpace residueField6⟮R.residueMap8 x⟯ boundedField
   choose y hy hyr using fun j => reduce_surjective (R := R) (b j)
-  have hli : LinearIndependent hFirstCoord2⟮R.localBallFamily x⟯ fun j => R.localBallFamily (y j) := by
+  have hli : LinearIndependent residueField6⟮R.residueMap8 x⟯ fun j => R.residueMap8 (y j) := by
     simpa only [hyr] using b.linearIndependent
   have hind := linear_independent hx hy hli
   have := hind.finite
-  cases nonempty_fintype (Basis.ofVectorSpaceIndex hFirstCoord2⟮R.localBallFamily x⟯ ExtendedLabel)
+  cases nonempty_fintype (Basis.ofVectorSpaceIndex residueField6⟮R.residueMap8 x⟯ boundedField)
   rw [finrank_eq_card_basis b]
   exact hind.fintype_card_le_finrank
 
@@ -149,11 +149,11 @@ theorem IsFrame2.exists_coeff_valuation_eq_sum [Fintype ι] [Nonempty ι] (h : R
     Finset.univ_nonempty c
   exact ⟨j, i, e⟩
 
-theorem valuation_aeval_eq_max_coeff (hx : Transcendental hFirstCoord2 (R.localBallFamily x)) (p : k[X]) :
+theorem valuation_aeval_eq_max_coeff (hx : Transcendental residueField6 (R.residueMap8 x)) (p : k[X]) :
     (∀ i, R.valuation4 (algebraMap k L (p.coeff i)) ≤ R.valuation4 (aeval x p)) ∧
       ∃ i, R.valuation4 (aeval x p) = R.valuation4 (algebraMap k L (p.coeff i)) := by
   have hy : ∀ _ : Unit, (1 : L) ∈ R.W := fun _ => R.W.one_mem
-  have hli : LinearIndependent hFirstCoord2⟮R.localBallFamily x⟯ fun _ : Unit => R.localBallFamily (1 : L) := by
+  have hli : LinearIndependent residueField6⟮R.residueMap8 x⟯ fun _ : Unit => R.residueMap8 (1 : L) := by
     simp only [reduce_one2]
     exact (linearIndependent_subsingleton_index_iff _).mpr fun _ => one_ne_zero
   have e : aeval x p = ∑ j : Unit, aeval x ((fun _ => p) j) * (fun _ => (1 : L)) j := by simp

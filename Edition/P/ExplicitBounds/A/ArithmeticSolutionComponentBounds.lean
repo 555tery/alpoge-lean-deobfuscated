@@ -30,7 +30,8 @@ structure InfinitePlaceAuxiliaryData (N q d t : ℕ) (B : Fin q → Matrix (Fin 
   hThetaHeight : HeightElimination.logHouse θ ≤ 2 * importedKappa11 N q d t * J
   hEpsCombHeight : ∀ w i b, HeightElimination.logHouse (ε (num w) * ∑ j, B (matrixIndex2 w) i j * y b j) ≤
     (2 * importedKappa11 N q d t + c w i + 1 / (2 * importedKappa13 N q d t)) * J
-  hEpsThetaHeight : ∀ w, HeightElimination.logHouse (ε (num w) * θ) ≤ (3 * importedKappa11 N q d t - infinitePlaceWeightSum q t (c w) + 1 / (2 * importedKappa13 N q d
+  hEpsThetaHeight : ∀ w, HeightElimination.logHouse (ε (num w) * θ) ≤ (3 * importedKappa11 N q d t -
+      infinitePlaceWeightSum q t (c w) + 1 / (2 * importedKappa13 N q d
       t)) * J
   scaledThetaHeightLe : HeightElimination.logHouse ((∑ ρ, ε ρ) ^ importedKappa13 N q d t * θ) ≤
     ((2 * importedKappa11 N q d t + 1 / (2 * importedKappa13 N q d t)) * importedKappa13 N q d t + 2 * importedKappa11 N q d t) * J
@@ -106,7 +107,8 @@ def FinitePlaceAuxiliaryExistence (cN : ℕ → ℕ → ℕ → ℕ → ℕ → 
       ((Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) ^ a v i)⁻¹) →
     (∀ b i, HeightElimination.logHouse (y b i) ≤ (1 + 1 / (8 * (N : ℝ))) * J) →
     (cN N q d t u : ℝ) * matrixDiscriminantHeight B ≤ J →
-    ∃ (upperUnit : MatrixMultiIndex N q (importedKappa5 N t) → 𝓞 F) (y' : MatrixMultiIndex N q (importedKappa5 N t) × Fin N × Fin (N - 1) → 𝓞 F)
+    ∃ (upperUnit : MatrixMultiIndex N q (importedKappa5 N t) → 𝓞 F) (y' : MatrixMultiIndex N q
+        (importedKappa5 N t) × Fin N × Fin (N - 1) → 𝓞 F)
       (A : MatrixMultiIndex N q (importedKappa5 N t) → 𝓞 F) (M : ℤ),
       FinitePlaceAuxiliaryData N q d t B T a y ((cN N q d t u : ℝ) * matrixDiscriminantHeight B) J upperUnit y' A M
 
@@ -115,16 +117,19 @@ def SignedMinorAuxiliaryExistence (growthBound3 : ℕ → ℕ → ℕ → ℕ �
   ∀ (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d →
   ∀ (B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F)) (y : Fin (N - 1) → Fin N → 𝓞 F),
     LinearIndependent F (fun b i => ((y b i : 𝓞 F) : F)) →
-  ∀ J : ℝ, (∀ b i, HeightElimination.logHouse (y b i) ≤ (1 + 1 / (8 * (N : ℝ))) * J) → (growthBound3 N q d t u : ℝ) * matrixDiscriminantHeight B ≤ J →
+  ∀ J : ℝ, (∀ b i, HeightElimination.logHouse (y b i) ≤ (1 + 1 / (8 * (N : ℝ))) * J) → (growthBound3 N q d t u :
+      ℝ) * matrixDiscriminantHeight B ≤ J →
   ∀ ξ : Fin N → F, ξ ≠ 0 → (∀ b, ξ ⬝ᵥ (fun i => ((y b i : 𝓞 F) : F)) = 0) → J / ((u : ℝ) +
       1) < absoluteLogProjectiveHeight ξ →
     ∃ (j₁ j₂ : Fin N) (shiftCoeff2 : ℕ) (M₀ : ℤ) (a cc g s₀ t₀ : 𝓞 F) (h' : ℝ),
-      SignedMinorAuxiliaryData N q d t u y ((growthBound3 N q d t u : ℝ) * matrixDiscriminantHeight B) J j₁ j₂ shiftCoeff2 M₀ a cc g s₀ t₀ h'
+      SignedMinorAuxiliaryData N q d t u y ((growthBound3 N q d t u : ℝ) * matrixDiscriminantHeight B) J j₁
+          j₂ shiftCoeff2 M₀ a cc g s₀ t₀ h'
 
 def InitialLevelNormEstimate : Prop :=
   ∀ (N q d t u : ℕ) (S E psiCoeff radius6 x J : ℝ), 2 ≤ N → 1 ≤ d → 0 < J →
     S * J - E ≤ -((d : ℝ) * J / ((t : ℝ) + 1)) →
-    ((d : ℝ) * (2 * importedKappa11 N q d t * importedKappa13 N q d t + importedKappa11 N q d t) - importedKappa9 N q t * S - d * N * importedKappa8 N q -
+    ((d : ℝ) * (2 * importedKappa11 N q d t * importedKappa13 N q d t + importedKappa11 N q d t) -
+        importedKappa9 N q t * S - d * N * importedKappa8 N q -
         d) * J ≤ psiCoeff →
     importedKappa9 N q t * E - importedKappa9 N q t * d * J / (4 * ((t : ℝ) + 1)) - 6 * d * N * importedKappa8 N q * J ≤ radius6 →
     psiCoeff + radius6 ≤ x →
@@ -140,11 +145,13 @@ def PositiveLevelNormEstimate : Prop :=
           ℝ) ≤ multiIndexExponentSequence N q d t u j * (x / J)
 
 def importedKappa23 (parameterBound2 cN growthBound3 : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (N q d t u : ℕ) : ℕ :=
-  (importedKappa15 N q t + importedKappa5 N t + importedKappa13 N q d t * d + d + 4) * (parameterBound2 N q d t u + cN N q d t u + growthBound3 N q d t u
+  (importedKappa15 N q t + importedKappa5 N t + importedKappa13 N q d t * d + d + 4) * (parameterBound2 N q d t u +
+      cN N q d t u + growthBound3 N q d t u
       + 1)
 
 def ArithmeticSolutionAssembly : Prop :=
-  ∀ parameterBound2 cN growthBound3 : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ, InfinitePlaceAuxiliaryExistence parameterBound2 → FinitePlaceAuxiliaryExistence cN → SignedMinorAuxiliaryExistence growthBound3 → InitialLevelNormEstimate →
+  ∀ parameterBound2 cN growthBound3 : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ, InfinitePlaceAuxiliaryExistence parameterBound2 →
+      FinitePlaceAuxiliaryExistence cN → SignedMinorAuxiliaryExistence growthBound3 → InitialLevelNormEstimate →
       PositiveLevelNormEstimate →
     NormAndPlaceLowerBounds → ArithmeticSolutionExistence (importedKappa23 parameterBound2 cN growthBound3)
 
@@ -153,7 +160,8 @@ def importedKappa24 (N d : ℕ) : ℕ := 16 * (d + 1) ^ 2 + (d + 1) * N ^ 2 + (d
 def importedKappa25 (N q d t _ : ℕ) : ℕ := 8 * (N + 1) * (importedKappa13 N q d t + 1) * importedKappa24 N d
 
 def importedKappa26 (N q d t _u : ℕ) : ℕ :=
-  importedKappa3 d * (2 + importedKappa20 N q t * d + (d + 2) * importedKappa15 N q t * importedKappa20 N q t + importedKappa15 N q t * importedKappa20
+  importedKappa3 d * (2 + importedKappa20 N q t * d + (d + 2) * importedKappa15 N q t * importedKappa20 N q t +
+      importedKappa15 N q t * importedKappa20
       N q t * d +
     importedKappa20 N q t + importedKappa5 N t * importedKappa20 N q t * d + importedKappa5 N t * d) + N + 1
 

@@ -104,7 +104,8 @@ theorem shifted_binomial_sum_bound (D i : ℕ) (c : ℕ → ℝ) (T V s : ℝ) (
     _ ≤ ((n + i).choose i : ℝ) * (T ^ i * V * (1 + T * |s|) ^ D) := by gcongr
     _ = ((n + i).choose i : ℝ) * T ^ i * V * (1 + T * |s|) ^ D := by ring
 
-theorem height_bound_of_shifted_coeff (i k : ℕ) (e₂ M auxConst scaleOne y w V s : ℝ) (he₂ : 0 < e₂) (hM : 0 ≤ M) (hAuxConstNonneg2 : 0 ≤ auxConst)
+theorem height_bound_of_shifted_coeff (i k : ℕ) (e₂ M auxConst scaleOne y w V s : ℝ) (he₂ : 0 < e₂) (hM :
+    0 ≤ M) (hAuxConstNonneg2 : 0 ≤ auxConst)
     (hy : 1 ≤ y) (hw : 1 ≤ w) (hV : 0 ≤ V) (hk : 1 ≤ k)
     (hs : |s| * y ≤ scaleOne * w ^ (k - 1) * (1 + V))
     (h : e₂ * y ^ (i + 1) ≤ M * (auxConst * y * w) ^ i * V * (1 + auxConst * y * w * |s|) ^ (2 * k)) :
@@ -298,7 +299,8 @@ theorem derive_affine_offset_estimates : DerivBoundsImplyHeight := by
     rw [hκ] at hxa
     linarith
   have hR1 : 1 ≤ boundConst * y := one_le_mul_of_one_le_of_one_le hOneLeKTwo hy1
-  have hlead := translated_coeff_error_bound F k hkBound5 hsupp mk hDerived3 hStabSpec s t (boundConst * y) hR1 equalizer_le coordinate_height_of_no_free_vars
+  have hlead := translated_coeff_error_bound F k hkBound5 hsupp mk hDerived3 hStabSpec s t (boundConst *
+      y) hR1 equalizer_le coordinate_height_of_no_free_vars
   rw [← hφ, ← hγ, ← hSAux5] at hlead
   have hScaledSBound2 : e₁ * |s| * y ^ k ≤ auxConst ^ (k - 1) * y ^ (k - 1) * w ^ (k - 1) * V +
       G * y ^ (k - 1) * (1 + |s|) := by
@@ -330,13 +332,15 @@ theorem derive_affine_offset_estimates : DerivBoundsImplyHeight := by
     calc e₂ * y ^ (i + 1) = e₀ * (|δ| / 4 * y) ^ (i + 1) := by rw [he₂, mul_pow]; ring
       _ ≤ e₀ * |t| ^ (i + 1) := by gcongr
       _ ≤ e₀ * |t| ^ (firstVariableCoeff F i).natDegree := by gcongr
-  have hWeightLe := height_bound_of_shifted_coeff i k e₂ M auxConst scaleOne y w V s hETwo2 hMBound hAuxConstNonneg3 hy1 hw1 hV0 hkBound5 hStepAux16
+  have hWeightLe := height_bound_of_shifted_coeff i k e₂ M auxConst scaleOne y w V s hETwo2 hMBound hAuxConstNonneg3
+      hy1 hw1 hV0 hkBound5 hStepAux16
     (h3.trans ((hLow4 t htReal).trans hsum))
   rw [← hScaleTwo, ← hL, hw] at hWeightLe
   rw [hw] at hStepAux16
   have hyV := absorb_small_height_power k L ε₀ scaleTwo y V hEpsZeroMulLeHalf hScaleTwoNonneg hy1 hV0 hWeightLe
   have hSetMem :=
-    offset_bound_of_height_bound k ε ε₀ scaleOne (scaleTwo ^ 2) y V s hε₀ hEpsZeroScaledLe hScaleOneNonneg (by positivity) hy1 hV0 hyV hStepAux16
+    offset_bound_of_height_bound k ε ε₀ scaleOne (scaleTwo ^ 2) y V s hε₀ hEpsZeroScaledLe hScaleOneNonneg
+        (by positivity) hy1 hV0 hyV hStepAux16
   have hOneLePow5 : 0 ≤ (1 + V) ^ (4 * k + 2) := by positivity
   have hpow2 : 0 ≤ (1 + V) ^ (1 + ε) := by positivity
   exact ⟨hyV.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hOneLePow5),

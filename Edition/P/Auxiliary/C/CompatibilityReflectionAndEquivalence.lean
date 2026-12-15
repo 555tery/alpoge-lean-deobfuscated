@@ -54,7 +54,8 @@ theorem eqv_reflect {e e' : Compatibility A} (h : e.Eqv e') : e.reflect2.Eqv e'.
 theorem eqv_mul {e e' : Compatibility A} {f f' : Compatibility B} (h : e.Eqv e') (h' : f.Eqv f') : (e.mul f).Eqv (e'.mul f') :=
   ⟨h.1.mul h'.1, h.2.mul h'.2⟩
 
-theorem reflect_eqv_identity {e : Compatibility A} (h : e.IsBasis2) : e.reflect2.IsBasis2 := eqv_trans (eqv_reflect h) Compatibility.identity_reflect_eqv_identity
+theorem reflect_eqv_identity {e : Compatibility A} (h : e.IsBasis2) : e.reflect2.IsBasis2 :=
+    eqv_trans (eqv_reflect h) Compatibility.identity_reflect_eqv_identity
 
 theorem pair_ex_eq_of_eqv (hG : 0 < G) {t t' u u' : Compatibility A} (ht : t.Eqv t') (hu : u.Eqv u') :
     (pair2 s t u).ex F G = (pair2 s t' u').ex F G :=
@@ -65,11 +66,13 @@ theorem matrix_ex_eq_of_eqv (hG : 0 < G) {b b' : κ → Compatibility A} {a a' :
   le_antisymm ((matrix_pair_mono (fun k => (hb k).1) (fun i => (ha i).1) m).ex_le F hG)
     ((matrix_pair_mono (fun k => (hb k).2) (fun i => (ha i).2) m).ex_le F hG)
 
-theorem pair_ex_swap_of_mirror (hm : IsVerticalReflection F F') (t u : Compatibility A) : (pair2 s t u.reflect2).ex F G = (pair2 s u t.reflect2).ex F' G := by
+theorem pair_ex_swap_of_mirror (hm : IsVerticalReflection F F') (t u : Compatibility A) : (pair2 s t u.reflect2).ex F G =
+    (pair2 s u t.reflect2).ex F' G := by
   rw [← ex_unit_matrix_eq_pair, ← ex_unit_matrix_eq_pair, ex_matrix_pair_reflect_transpose hm, Matrix.transpose_one]
   simp only [reflect_reflect2]
 
-theorem pair_ex_le_identity_of_nonpos (hG : 0 < G) {τ : Compatibility A} (hτ : τ.auxiliary_structure_of_components F ≤ 0) (u : Compatibility A) :
+theorem pair_ex_le_identity_of_nonpos (hG : 0 < G) {τ : Compatibility A} (hτ : τ.auxiliary_structure_of_components F ≤
+    0) (u : Compatibility A) :
     (pair2 s τ u).ex F G ≤ (pair2 s (Compatibility.basis2 A) u).ex F G := by
   have hShiftEx : ((pair2 0 τ (Compatibility.basis2 A)).shift !₂[0, s]).ex F G ≤ 1 := by
     unfold WeightedTensor.ex

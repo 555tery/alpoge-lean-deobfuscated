@@ -130,9 +130,11 @@ theorem Reaches.value_le (F : Flat) (h : a.Reaches b) (h0 : a.T ≠ 0) : a.eval3
   | refl => exact le_rfl
   | tail h₁ h ih => exact ih.trans (filtrationScore.value_le F (ForwardStep.indexWeight h) (Reaches.ne_zero_of_ne_zero h₁ h0))
 
-theorem ForwardStep.value_le (F : Flat) (h : a.ForwardStep b) (h0 : a.T ≠ 0) : a.eval3 F ≤ b.eval3 F := filtrationScore.value_le F (ForwardStep.indexWeight h) h0
+theorem ForwardStep.value_le (F : Flat) (h : a.ForwardStep b) (h0 : a.T ≠ 0) : a.eval3 F ≤ b.eval3 F :=
+    filtrationScore.value_le F (ForwardStep.indexWeight h) h0
 
-theorem ForwardStep.ne_zero_of_ne_zero (h : a.ForwardStep b) (h0 : a.T ≠ 0) : b.T ≠ 0 := filtrationScore.ne_zero_of_ne_zero (ForwardStep.indexWeight h) h0
+theorem ForwardStep.ne_zero_of_ne_zero (h : a.ForwardStep b) (h0 : a.T ≠ 0) : b.T ≠ 0 :=
+    filtrationScore.ne_zero_of_ne_zero (ForwardStep.indexWeight h) h0
 
 theorem ForwardStep.of_unique_match (S : LocalKernel Prop a.X b.X a.y b.y)
     (hT : ∀ x x', b.T x' ≠ 0 → (∀ z, S.A z x x') → a.T x = b.T x' ∧ a.UpperStack x ≤ b.UpperStack x')

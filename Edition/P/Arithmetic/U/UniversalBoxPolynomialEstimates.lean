@@ -83,7 +83,8 @@ theorem bounded_universal_box_forms (κ : GaussianRayAgreement σ s s' r) (hL : 
 
 theorem bounded_active_ratio_and_form_minors (κ : GaussianRayAgreement σ s s' r) (hL : κ.IsAdmissible12 W) :
     (∀ i, Bounded2 ((s + r) * (W + 2 + (s + r))) (κ.leadingMinor (universalBox (σ ⊕ Fin r) s s' r') i)) ∧
-    ∀ i l, Bounded2 ((s + r) * (W + 2 + (s + r))) (exists_eval_det_ne_zero_of_indep (κ.forms2 (universalBox (σ ⊕ Fin r) s s' r')) κ.τ i l) :=
+    ∀ i l, Bounded2 ((s + r) * (W + 2 + (s + r))) (exists_eval_det_ne_zero_of_indep (κ.forms2 (universalBox
+        (σ ⊕ Fin r) s s' r')) κ.τ i l) :=
   ⟨fun i => bounded_lead hB _ (bounded_universal_box_forms hB κ hL) _ i,
     fun i _ => bounded_lead hB _ (bounded_universal_box_forms hB κ hL) _ i.succ⟩
 
@@ -104,7 +105,8 @@ theorem bounded_lead_snoc (κ : GaussianRayAgreement σ s s' r) (a : Fin r') (l 
   | last => simp only [Matrix.of_apply, Fin.snoc_last]; exact bounded_X hB _
   | cast j => simp only [Matrix.of_apply, Fin.snoc_castSucc]; exact bounded_X hB _
 
-theorem universal_box_polynomial_bounds2 [Fintype σ] (κ : GaussianRayAgreement σ s s' r) (D l' : ℕ) (hs : s' ≤ s + r) (hN : card (σ ⊕ Fin r) = s + r)
+theorem universal_box_polynomial_bounds2 [Fintype σ] (κ : GaussianRayAgreement σ s s' r) (D l' : ℕ) (hs :
+    s' ≤ s + r) (hN : card (σ ⊕ Fin r) = s + r)
     (hL : κ.IsAdmissible12 W) :
     let z := universalBox (σ ⊕ Fin r) s s' r'
     let b := boxPolynomialSizeBound (s + r) W D l'
@@ -131,7 +133,8 @@ theorem universal_box_polynomial_bounds2 [Fintype σ] (κ : GaussianRayAgreement
   obtain ⟨hLeftBound, hRightBound⟩ := bounded_active_ratio_and_form_minors (r' := r') hB κ hL
   have hOneBounded : Bounded2 b (1 : MvPolynomial (Incidence (σ ⊕ Fin r) s s' r') ℤ) := bounded_one hB b
   have hx : ∀ l, Bounded2 b (z.x l) := fun l => bounded_mono130 hB (bounded_X hB _) h1
-  refine ⟨fun i => bounded_mono130 hB (hLeftBound i) hP, bounded_mono130 hB (bounded_universal_box_base_det hB κ) hbase, fun i => ?_, ?_, ?_⟩
+  refine ⟨fun i => bounded_mono130 hB (hLeftBound i) hP, bounded_mono130 hB (bounded_universal_box_base_det hB κ) hbase,
+      fun i => ?_, ?_, ?_⟩
   · rcases i with (((_ | l) | l) | ⟨_ | l, a | j⟩) | _ | j
     · exact ⟨hOneBounded, hOneBounded⟩
     · exact ⟨hx l, hOneBounded⟩

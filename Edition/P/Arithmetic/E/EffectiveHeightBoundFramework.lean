@@ -11,13 +11,13 @@ public import P.AdditionalResults.L.LogFormHeightCountingBound
 @[expose] public section
 
 namespace ArithmeticCore.EffectiveHeights
-def weakAckermannJump : ℕ → ℕ := V.Vojta.jump2 V.HeightBounds3.weakAckermannBound
-def sharpHeightConstant : ℕ → ℕ := V.Vojta.jump2 V.HeightBounds3.strongAckermannBound
+def weakAckermannJump : ℕ → ℕ := V.Vojta.jump2 V.Main7.weakAckermannBound
+def sharpHeightConstant : ℕ → ℕ := V.Vojta.jump2 V.Main7.strongAckermannBound
 end ArithmeticCore.EffectiveHeights
 
 noncomputable section
 namespace ArithmeticCore.EffectiveHeights
-open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3
+open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7
 
 def IsGaussianWitness (P : Pair) (m k : ℕ) {t N : ℕ} (u : Fin t → P.K) (f : Fin N → P.K) : Prop :=
   ∀ (O : ValuationSubring P.K) (b : Fin (P.M + 1)), (∀ q : ℚ, (q : P.K) ∈ O) → (∀ i, P.x i / P.x b ∈ O) →
@@ -71,9 +71,9 @@ def BoundedGaussianCharts : Prop := ∀ (g : ℕ) (P : Pair) (T : Fin P.n → Fi
     ∀ (F : Type) [Field F] [NumberField F] (z : RationalPoint2 P.K F), (∀ y ∈ 𝒢, y ∈ z.A) →
       (fun i => z.val (f i)) ≠ 0 ∧ (∀ a, z.val (P.logJacobian2 (u a)) ≠ 0) ∧ (∀ a i, z.val (u a i) ≠ 0) ∧
       (∃ j, aeval (fun b => z.val (P.x b)) (P.g j) ≠ 0) ∧
-      ∃ (archChart : Fin m → InfinitePlace F → Fin n) (hLoc2 : Fin m → FinitePlace F → Fin n),
+      ∃ (infiniteIdx : Fin m → InfinitePlace F → Fin n) (finiteIdx : Fin m → FinitePlace F → Fin n),
         importedCharts.LocalChartBounds k R (fun i => z.val (f i)) (fun b => z.val (P.x b)) (fun a => z.val (P.logJacobian2 (u a)))
-          (fun a i => z.val (u a i)) (importedCharts.IsBadFinitePlace P fun b => z.val (P.x b)) archChart hLoc2
+          (fun a i => z.val (u a i)) (importedCharts.IsBadFinitePlace P fun b => z.val (P.x b)) infiniteIdx finiteIdx
 
 def NormalizedPointCountWith : Prop := ∀ (g M : ℕ) (F : Type) [Field F] [NumberField F], M + finrank ℚ F ≤ g →
   {y : Fin (M + 1) → F | y 0 = 1 ∧ logHeight y ≤ g}.encard ≤ G g

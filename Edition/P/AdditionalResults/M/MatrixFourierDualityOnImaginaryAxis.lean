@@ -26,7 +26,8 @@ theorem tracePairing_eq_det_add_sub (X Y : ModMatrix p) : traceAdjugatePairing X
 theorem trace_adjugate_pairing_comm2 (X Y : ModMatrix p) : traceAdjugatePairing X Y = traceAdjugatePairing Y X := by
   rw [tracePairing_eq_det_add_sub, tracePairing_eq_det_add_sub, add_comm]; ring
 
-theorem tracePairing_add_left2 (X X' Y : ModMatrix p) : traceAdjugatePairing (X + X') Y = traceAdjugatePairing X Y + traceAdjugatePairing X' Y := by
+theorem tracePairing_add_left2 (X X' Y : ModMatrix p) : traceAdjugatePairing (X + X') Y =
+    traceAdjugatePairing X Y + traceAdjugatePairing X' Y := by
   simp [traceAdjugatePairing, add_mul]
 
 theorem is_ortho_neg_iff (U : Sub p) (X : ModMatrix p) : OrthogonalToSubspace U (-X) ↔ OrthogonalToSubspace U X := by

@@ -13,23 +13,23 @@ variable {A : Type} [Ring A] {p : ℕ → A} (h : ∀ j k, p j * p k = if j = k 
 include h
 theorem hSumMul2 (k j : ℕ) : (∑ i ∈ range k, p i) * p j = if j < k then p j else 0 := by
   simp [sum_mul, h]
-theorem thetaPowerProducts {k l : ℕ} (c : l ≤ k) : (∑ i ∈ range k, p i) * ∑ i ∈ range l, p i = ∑ i ∈ range l, p i := by
+theorem sum_range_mul_sum_range_of_le {k l : ℕ} (c : l ≤ k) : (∑ i ∈ range k, p i) * ∑ i ∈ range l, p i = ∑ i ∈ range l, p i := by
   rw [mul_sum]
   exact sum_congr rfl fun i m => by rw [hSumMul2 h, if_pos ((mem_range.1 m).trans_le c)]
 omit h in
-theorem smul_up_eq_self {X : A} (z : p 0 * X = 0) (s : ∀ k, p (k + 1) * X = X * p k) (k : ℕ) : (∑ i ∈ range (k + 1), p i) * X = X * ∑ i ∈ range k, p i := by
+theorem sum_range_succ_mul_comm {X : A} (z : p 0 * X = 0) (s : ∀ k, p (k + 1) * X = X * p k) (k : ℕ) : (∑ i ∈ range (k + 1), p i) * X = X * ∑ i ∈ range k, p i := by
   rw [sum_range_succ', add_mul, z, add_zero, sum_mul, mul_sum]
   exact sum_congr rfl fun i _ => s i
-theorem matrixBlock {X : A} (z : p 0 * X = 0) (s : ∀ k, p (k + 1) * X = X * p k) (k : ℕ) :
+theorem one_sub_sum_mul_mul_sum {X : A} (z : p 0 * X = 0) (s : ∀ k, p (k + 1) * X = X * p k) (k : ℕ) :
     (1 - ∑ i ∈ range (k + 1), p i) * X * ∑ i ∈ range (k + 1), p i = X * p k := by
-  rw [sub_mul, one_mul, smul_up_eq_self z s, sub_mul, mul_assoc, sum_range_succ, mul_add (∑ i ∈ range k, p i), thetaPowerProducts h le_rfl, hSumMul2 h, if_neg (lt_irrefl k), add_zero, mul_add,
+  rw [sub_mul, one_mul, sum_range_succ_mul_comm z s, sub_mul, mul_assoc, sum_range_succ, mul_add (∑ i ∈ range k, p i), sum_range_mul_sum_range_of_le h le_rfl, hSumMul2 h, if_neg (lt_irrefl k), add_zero, mul_add,
     add_sub_cancel_left]
-theorem leftOutputKeys {X G D : A} (z : p 0 * X = 0) (s : ∀ k, p (k + 1) * X = X * p k) (k : ℕ) (g : (∑ i ∈ range k, p i) * G = G)
+theorem sum_range_succ_mul_eq_self {X G D : A} (z : p 0 * X = 0) (s : ∀ k, p (k + 1) * X = X * p k) (k : ℕ) (g : (∑ i ∈ range k, p i) * G = G)
     (d : (1 - ∑ i ∈ range k, p i) * D = (1 - ∑ i ∈ range k, p i) * X * G) : (∑ i ∈ range (k + 1), p i) * D = D := by
   have e : (1 - ∑ i ∈ range (k + 1), p i) * (1 - ∑ i ∈ range k, p i) = 1 - ∑ i ∈ range (k + 1), p i := by
-    rw [mul_sub, mul_one, sub_mul, one_mul, thetaPowerProducts h k.le_succ, sub_self, sub_zero]
+    rw [mul_sub, mul_one, sub_mul, one_mul, sum_range_mul_sum_range_of_le h k.le_succ, sub_self, sub_zero]
   have q : (1 - ∑ i ∈ range (k + 1), p i) * D = 0 := by
-    rw [← e, mul_assoc, d, ← mul_assoc, ← mul_assoc, e, sub_mul, one_mul, smul_up_eq_self z s, sub_mul, mul_assoc, g, sub_self]
+    rw [← e, mul_assoc, d, ← mul_assoc, ← mul_assoc, e, sub_mul, one_mul, sum_range_succ_mul_comm z s, sub_mul, mul_assoc, g, sub_self]
   rw [sub_mul, one_mul, sub_eq_zero] at q
   exact q.symm
 end

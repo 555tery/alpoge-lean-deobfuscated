@@ -50,7 +50,7 @@ theorem strip_bound_of_odd_grid_samples : CyclicIsogenyBounds.PeriodMethod.A.Per
     intro u hu
     by_cases hs0 : gridSine n u = 0
     · have hgAtZero := hZerosInStrip u hs0
-      have hs1 : gridSine n (u + 1) = 0 := by rw [sine_product_add_one hp, hs0, neg_zero]
+      have hs1 : gridSine n (u + 1) = 0 := by rw [gridSine_add_one hp, hs0, neg_zero]
       rw [extended_quotient_of_zero hs1, extended_quotient_of_zero hs0]
       have hDerivPeriodic : deriv g (u + 1) = deriv g u := by
         rw [← deriv_comp_add_const]
@@ -58,8 +58,8 @@ theorem strip_bound_of_odd_grid_samples : CyclicIsogenyBounds.PeriodMethod.A.Per
         filter_upwards [hUo.mem_nhds hgAtZero] with x hx
         exact hgPeriodic x (hUS hx)
       rw [hDerivPeriodic, deriv_grid_sine_add_one_of_odd hp, div_neg]
-    · have hs1 : gridSine n (u + 1) ≠ 0 := by rw [sine_product_add_one hp]; exact neg_ne_zero.2 hs0
-      rw [extended_quotient_of_ne_zero hs1, extended_quotient_of_ne_zero hs0,           hgPeriodic u hu, sine_product_add_one hp, div_neg]
+    · have hs1 : gridSine n (u + 1) ≠ 0 := by rw [gridSine_add_one hp]; exact neg_ne_zero.2 hs0
+      rw [extended_quotient_of_ne_zero hs1, extended_quotient_of_ne_zero hs0,           hgPeriodic u hu, gridSine_add_one hp, div_neg]
   have hNormPeriodic : ∀ m : ℕ, ∀ u : ℂ, |u.im| ≤ Y → ‖denominator_mul_inv_height_pow_le g (gridSine n) (u + m)‖ = ‖denominator_mul_inv_height_pow_le g (gridSine n) u‖ := by
     intro m
     induction m with

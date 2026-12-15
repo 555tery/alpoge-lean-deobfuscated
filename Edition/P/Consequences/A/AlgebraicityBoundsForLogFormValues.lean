@@ -25,7 +25,8 @@ private theorem aeval_specialise (S : ProductCompatibility) {K : Type} [Field K]
     rw [hp]
     cases i <;> simp
 
-theorem log_form_value_mem_and_alg_of_size {G : ℕ → ℕ} (hG : Size2.BoxEstimates G) (hgGrowth : Good G) (S : ProductCompatibility) {g : ℕ} {θ : S.k}
+theorem log_form_value_mem_and_alg_of_size {G : ℕ → ℕ} (hG : Size2.BoxEstimates G) (hgGrowth : Good G) (S :
+    ProductCompatibility) {g : ℕ} {θ : S.k}
     (hS : S.DataAndLawsOfSize g θ) {K : Type} [Field K] [CharZero K] [Algebra S.k K] {τ : Type} [Fintype τ] {y : τ → K}
     (hy : AlgebraicIndependent ℚ y) {m : ℕ} (hgm : g ≤ m) (L : IntermediateField ℚ K)
     (hθ : algebraMap S.k K θ ∈ L) (o : Fin (S.r + 1)) (ξ : Fin (S.r + 1) → K)

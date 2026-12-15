@@ -81,12 +81,12 @@ theorem trace_congruence_local : traceCongruenceLocal := by
       ring
     rw [hsplit]
     refine Ideal.add_mem _ (Ideal.sum_mem _ fun σ hσ ↦ ?_) (Ideal.sum_mem _ fun σ hσ ↦ ?_)
-    · have hSigmaAction3 := (mem_stabilizer_iff_comap_eq P σ).1 (Finset.mem_filter.1 hσ).2
+    · have hStab9 := (mem_stabilizer_iff_comap_eq P σ).1 (Finset.mem_filter.1 hσ).2
       apply smul_mem_pow_of_mem_comap_pow
-      rwa [hSigmaAction3]
-    · have hSigmaAction3 : galoisComap P σ ≠ P :=
+      rwa [hStab9]
+    · have hStab9 : galoisComap P σ ≠ P :=
         fun h ↦ (Finset.mem_filter.1 hσ).2 ((mem_stabilizer_iff_comap_eq P σ).2 h)
       exact smul_mem_pow_of_mem_comap_pow P σ N
-        (h0 _ (galois_comap_is_prime P σ) (galois_comap_under_eq P σ) hSigmaAction3)
+        (h0 _ (galois_comap_is_prime P σ) (galois_comap_under_eq P σ) hStab9)
 
 end ArithmeticCore.AbelianHeights2

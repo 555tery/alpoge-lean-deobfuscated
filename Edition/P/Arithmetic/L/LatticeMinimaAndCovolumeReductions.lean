@@ -146,7 +146,8 @@ def DiscriminantErrorBound : Prop := ∀ (F : Type) [Field F] [NumberField F] (n
     finrank ℚ F * (2 * (m + 1) ^ 2 * fieldConstant2 F)
 
 def MinimaBoundFromInitialColumns : Prop := InitialColumnsRealizeMinima → StandardMinimaLogSumBound → minimaLogSumBoundStatement
-def StandardMinimaBoundFromLattices : Prop := archimedeanSizePropertiesStatement → InjectiveMatrixHasNonzeroMinor → MaximalMinorRowExpansion → LatticeMinimaProductBound →
+def StandardMinimaBoundFromLattices : Prop := archimedeanSizePropertiesStatement → InjectiveMatrixHasNonzeroMinor →
+    MaximalMinorRowExpansion → LatticeMinimaProductBound →
   AdmissibleLatticeCovolumeBound → DiscriminantErrorBound → StandardMinimaLogSumBound
 def MinimaProductFromMixedEmbedding : Prop := MixedEmbeddingMatrixBound → LatticeMinimaProductBound
 def LocalMinorCovolumeReduction : Prop := LocalLatticeDenominatorBound → AdmissibleSetsAreSubgroups →

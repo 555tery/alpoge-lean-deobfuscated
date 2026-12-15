@@ -170,10 +170,10 @@ theorem factor_relation_coeff_cases {σ : Type} (c : 𝓞 F) {x y w : σ} (hy : 
       (C c * X x - X y * X w : MvPolynomial σ (𝓞 F)).coeff a = -1 ∨
       (C c * X x - X y * X w : MvPolynomial σ (𝓞 F)).coeff a = 0 := by
   classical
-  have hSqLe : (X y * X w : MvPolynomial σ (𝓞 F)) =
+  have hXMulXMonomial : (X y * X w : MvPolynomial σ (𝓞 F)) =
       monomial (Finsupp.single y 1 + Finsupp.single w 1) 1 := by
     simp [X, monomial_mul_monomial]
-  rw [coeff_sub, coeff_C_mul, hSqLe, coeff_X, coeff_monomial]
+  rw [coeff_sub, coeff_C_mul, hXMulXMonomial, coeff_X, coeff_monomial]
   by_cases h1 : Finsupp.single x 1 = a
   · have h2 : ¬ Finsupp.single y 1 + Finsupp.single w 1 = a := by
       subst h1
@@ -280,8 +280,8 @@ theorem extended_stage_and_norm_bounds : ExtendedStageAndNormBounds := by
             Finset.sum_le_sum fun j _ => (hm j).2.2.2
         _ = s * Real.log (9 * balanceConstant F ^ 2) := by simp
         _ ≤ J := by
-          by_cases hLBound : 0 ≤ Real.log (9 * balanceConstant F ^ 2)
-          · exact (mul_le_mul_of_nonneg_right (by exact_mod_cast hsk) hLBound).trans hL
+          by_cases hLogNonneg58 : 0 ≤ Real.log (9 * balanceConstant F ^ 2)
+          · exact (mul_le_mul_of_nonneg_right (by exact_mod_cast hsk) hLogNonneg58).trans hL
           · have hs0 : (0 : ℝ) ≤ s := Nat.cast_nonneg _
             nlinarith
     calc logNorm2 (M * ∏ j, m j) ≤ logNorm2 M + ∑ j, logNorm2 (m j) :=

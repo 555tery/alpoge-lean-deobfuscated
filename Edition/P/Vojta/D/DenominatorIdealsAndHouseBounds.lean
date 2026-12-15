@@ -42,13 +42,13 @@ theorem log_norm_eq_sum (hH : HouseBoundsStatement) {x : 𝓞 F} (hx : x ≠ 0) 
 
 theorem integer_log_height_norm_le (hH : HouseBoundsStatement) (x : 𝓞 F) : integerLogHeight (Algebra.norm ℤ x) ≤ finrank ℚ F * logHouse x := by
   obtain ⟨-, h⟩ := hH F
-  obtain ⟨-, -, -, -, -, -, h6, -⟩ := h x x
-  exact h6
+  obtain ⟨-, -, -, -, -, -, hSelfProp, -⟩ := h x x
+  exact hSelfProp
 
 theorem logHouse_intCast (hH : HouseBoundsStatement) (n : ℤ) : logHouse (n : 𝓞 F) = integerLogHeight n := by
   obtain ⟨-, h⟩ := hH F
-  obtain ⟨-, -, -, -, -, -, -, -, -, hGrowth⟩ := h 0 0
-  exact hGrowth n
+  obtain ⟨-, -, -, -, -, -, -, -, -, hZeroProp⟩ := h 0 0
+  exact hZeroProp n
 
 theorem exp_bounds_of_log_approx {v : InfinitePlace F} {u : F} (hu : u ≠ 0) {t δ : ℝ}
     (h : |Real.log (v u) - t| ≤ δ) : Real.exp (t - δ) ≤ v u ∧ v u ≤ Real.exp (t + δ) := by
@@ -98,14 +98,14 @@ theorem exists_denominator_ideal (hH : HouseBoundsStatement) (hCD : SmallHeightE
     rw [hI, map_mul]; exact Nat.le_mul_of_pos_left _ (Nat.pos_of_ne_zero hNormNeZero)
   refine ⟨I, hI0, ?_, ?_⟩
   · have hD1 : (1 : ℝ) ≤ D := by exact_mod_cast hD0
-    have hLogHeight2 : integerLogHeight (D : ℤ) = Real.log D := by
+    have hLogDiscr : integerLogHeight (D : ℤ) = Real.log D := by
       unfold integerLogHeight; rw [max_eq_right (by rw [Int.cast_natCast, abs_of_nonneg (by positivity)]; exact hD1)]
       rw [Int.cast_natCast, abs_of_nonneg (by positivity)]
     have h1 : Real.log (Ideal.absNorm I) ≤ Real.log (Ideal.absNorm (Ideal.span {Do})) :=
       Real.log_le_log (by exact_mod_cast Nat.pos_of_ne_zero hINormNeZero) (by exact_mod_cast hNormLe)
     rw [log_abs_norm_span_singleton                   hDoNeZero] at h1
     have h2 := integer_log_height_norm_le hH Do
-    rw [hDEq5, logHouse_intCast hH, hLogHeight2] at h2
+    rw [hDEq5, logHouse_intCast hH, hLogDiscr] at h2
     have hFinrankNonneg : (0 : ℝ) ≤ finrank ℚ F := Nat.cast_nonneg _
     calc Real.log (Ideal.absNorm I) ≤ finrank ℚ F * Real.log D := h1.trans h2
       _ ≤ finrank ℚ F * (finrank ℚ F * ∑ i, ht (z i)) := mul_le_mul_of_nonneg_left hDProp hFinrankNonneg
@@ -123,11 +123,11 @@ theorem exists_denominator_ideal (hH : HouseBoundsStatement) (hCD : SmallHeightE
       apply mul_left_cancel₀ hDNeZero
       change (D : F) * (e i : F) = (D : F) * ((n : F) * z i)
       rw [← h1]; ring
-    · have hSpan := exists_scaled_eq_of_mul_eq Do n m c (fun o => by
+    · have hCase := exists_scaled_eq_of_mul_eq Do n m c (fun o => by
         cases o with
         | none => exact mul_comm _ _
         | some i => exact (he i).symm)
-      have h2 := congrArg Ideal.absNorm hSpan
+      have h2 := congrArg Ideal.absNorm hCase
       rw [map_mul, map_mul, hI, map_mul] at h2
       rw [← hMem32] at h2
       have h3 : Ideal.absNorm 𝔠 * (Ideal.absNorm (Ideal.span (Set.range m)) * Ideal.absNorm I) =
@@ -149,7 +149,7 @@ theorem exists_coprime_ideal {φ : Type} [Fintype φ] (L₀ : 𝓞 F) (L : φ �
     (Ideal.span_singleton_le_iff_mem _).mpr (Ideal.subset_span ⟨none, rfl⟩)
   obtain ⟨upperUnit, hFactor⟩ := Ideal.dvd_iff_le.mpr hle
   have hs0 : Ideal.span {L₀} ≠ ⊥ := by rwa [Ne, Ideal.span_singleton_eq_bot]
-  refine ⟨upperUnit, fun h => hs0 (by rw [hFactor, h, Ideal.mul_bot]), by rw [hFactor, map_mul], fun U hU hU3 => ?_⟩
+  refine ⟨upperUnit, fun h => hs0 (by rw [hFactor, h, Ideal.mul_bot]), by rw [hFactor, map_mul], fun U hU hUContains => ?_⟩
   obtain ⟨mm, hmm⟩ := Ideal.dvd_iff_le.mpr ((Ideal.span_singleton_le_iff_mem _).mpr hU)
   have hSpanNeBot : Ideal.span {U} ≠ ⊥ := by rwa [Ne, Ideal.span_singleton_eq_bot]
   have hmmNeBot : mm ≠ ⊥ := fun h => hSpanNeBot (by rw [hmm, h, Ideal.mul_bot])

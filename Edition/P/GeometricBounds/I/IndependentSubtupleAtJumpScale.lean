@@ -115,7 +115,8 @@ theorem independent_specialization_at_jump : IndependentSpecializationAtJump := 
     simp only [Function.iterate_one] at h3
     simp only [e]
     omega
-  refine ⟨e i, r (i + 1), T, le_trans (Nat.le_add_right _ _) (add_le_iterate hG _ _), Nat.findGreatest_le N, ?_, by rw [he]; exact hx, fun p => ?_⟩
+  refine ⟨e i, r (i + 1), T, le_trans (Nat.le_add_right _ _) (add_le_iterate hG _ _), Nat.findGreatest_le N,
+      ?_, by rw [he]; exact hx, fun p => ?_⟩
   · rw [he]
     refine iterate_le_iterate12 hG ?_ g
     have := hundred_mul_add_le_iterate_99 hG g

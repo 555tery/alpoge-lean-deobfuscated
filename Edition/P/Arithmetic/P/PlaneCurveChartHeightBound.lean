@@ -7,7 +7,7 @@ height.
 import P.Arithmetic.P.PlaneCurveShearChart
 
 noncomputable section
-namespace ArithmeticCore.ControlledApproximation.PlaneCurveChart
+namespace ArithmeticCore.ControlledApproximation.heights
 open D Polynomial
 
 variable {F : Type} [Field F]
@@ -299,4 +299,4 @@ theorem nested_coeff_height_sum_masked_pushforward_le [NumberField F] {N : ℕ} 
   rw [hSumTHeightEq] at hsum
   nlinarith [A, B, C, hsum, hP0]
 
-end ArithmeticCore.ControlledApproximation.PlaneCurveChart
+end ArithmeticCore.ControlledApproximation.heights

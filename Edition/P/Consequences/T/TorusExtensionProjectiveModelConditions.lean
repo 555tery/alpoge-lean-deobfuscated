@@ -29,7 +29,7 @@ def HasProjectiveLogFormModel : Prop :=
     (ω : importedLogForms ρ') (h : ω.g = r' + 1), Homogeneous2 ρ' ∧
     (∀ (R S : Type) [CommRing R] [Algebra k R] [CommRing S] [Algebra k S] (f : R →ₐ[k] S) (P : X.CoordinateFamily R),
       φ S (X.map f P) = T'.map f (φ R P)) ∧
-    T'.FieldInequalityAt (0 : T'.CoordinateFamily k) o e ∧ (∀ b, ω.Λ b = ∅ ↔ T'.IsChart2 b) ∧ T'.DescribesInfinitesimalDifference o e fun a => ω.c (a.cast h.symm)
+    T'.FieldInequalityAt (0 : T'.CoordinateFamily k) o e ∧ (∀ b, ω.Λ b = ∅ ↔ T'.degreeBound30 b) ∧ T'.DescribesInfinitesimalDifference o e fun a => ω.c (a.cast h.symm)
 
 end TorusExtension
 end ArithmeticResults.LogCotangent2

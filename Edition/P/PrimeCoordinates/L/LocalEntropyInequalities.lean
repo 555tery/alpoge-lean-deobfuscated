@@ -35,7 +35,8 @@ theorem pair_dependsOn {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ} {S :
     DependsOn (pair2 Z Z') S := fun _ _ e => Prod.ext (h e) (h' e)
 end Locality
 
-theorem entropy_eq_partitionEntropy {Z : SampleDomain → Γ} {I : Finset CoordSlot} (h : DependsOn Z (I : Set CoordSlot)) : H Z = partitionEntropy I (Setoid.ker Z) := by
+theorem entropy_eq_partitionEntropy {Z : SampleDomain → Γ} {I : Finset CoordSlot} (h : DependsOn Z (I :
+    Set CoordSlot)) : H Z = partitionEntropy I (Setoid.ker Z) := by
   rw [Locality.entropy_eq_local_entropy h, entropy_eq_quotient_entropy]
   exact FiniteEntropy.entropy_eq_of_same_fibers fun _ _ => Quotient.eq
 theorem entropy_nonneg (Z : SampleDomain → Γ) : 0 ≤ H Z :=
@@ -50,18 +51,21 @@ theorem entropy_le_of_measurable {Z : SampleDomain → Γ} {Z' : SampleDomain �
   exact FiniteEntropy.entropy_le_of_determined fun _ _ => h' _ _
 theorem joint_entropy_le_add {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ} (h : Loc Z) (h' : Loc Z') : H (pair2 Z Z') ≤ H Z + H Z' := by
   obtain ⟨I, hI, hI'⟩ := Locality.exists_common_dependence h h'
-  rw [Locality.entropy_eq_local_entropy hI, Locality.entropy_eq_local_entropy hI', Locality.entropy_eq_local_entropy (Locality.pair_dependsOn hI hI')]
+  rw [Locality.entropy_eq_local_entropy hI, Locality.entropy_eq_local_entropy hI',
+      Locality.entropy_eq_local_entropy (Locality.pair_dependsOn hI hI')]
   exact FiniteEntropy.joint_entropy_le_add _ _
 theorem Indep.H {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ} (h : Indep Z Z') : H (pair2 Z Z') = H Z + H Z' := by
   obtain ⟨I, hI, hI'⟩ := Locality.exists_common_dependence h.1 h.2.1
-  rw [Locality.entropy_eq_local_entropy hI, Locality.entropy_eq_local_entropy hI', Locality.entropy_eq_local_entropy (Locality.pair_dependsOn hI hI')]
+  rw [Locality.entropy_eq_local_entropy hI, Locality.entropy_eq_local_entropy hI',
+      Locality.entropy_eq_local_entropy (Locality.pair_dependsOn hI hI')]
   refine FiniteEntropy.joint_entropy_eq_add_of_independent fun a b => ?_
   rw [← Locality.prob_eq_local_prob hI (· = a), ← Locality.prob_eq_local_prob hI' (· = b), ← h.2.2]
   exact (Locality.prob_eq_local_prob (Locality.pair_dependsOn hI hI') fun x => x.1 = a ∧ x.2 = b).symm
 theorem entropy_pair_sub_le_fano {Z Z' : SampleDomain → Γ} (h : Loc Z) (h' : Loc Z') {N : ℕ} (hN : (Set.range Z).ncard ≤ N) :
     H (pair2 Z Z') - H Z' ≤ Real.binEntropy (prob fun ω => Z ω ≠ Z' ω) + (prob fun ω => Z ω ≠ Z' ω) * Real.log N := by
   obtain ⟨I, hI, hI'⟩ := Locality.exists_common_dependence h h'
-  have conditionalEntropy_le_error_bound := FiniteEntropy.prediction_error_bound_on_support (fun x : Locality.localConfig I => Z (extend2 I x)) (fun x => Z' (extend2 I x)) id h.finite_range2.toFinset
+  have conditionalEntropy_le_error_bound := FiniteEntropy.prediction_error_bound_on_support (fun x :
+      Locality.localConfig I => Z (extend2 I x)) (fun x => Z' (extend2 I x)) id h.finite_range2.toFinset
     fun x => by simp
   have log : Real.log h.finite_range2.toFinset.card ≤ Real.log N :=
     Real.log_le_log (Nat.cast_pos.2 (Finset.card_pos.2 ⟨Z 0, by simp⟩))
@@ -72,9 +76,12 @@ theorem entropy_pair_sub_le_fano {Z Z' : SampleDomain → Γ} (h : Loc Z) (h' : 
 theorem entropy_le_fano_const [Fintype Γ] {Z : SampleDomain → Γ} (h : Loc Z) (c₀ : Γ) : H Z ≤ Real.binEntropy (prob fun ω => Z ω ≠ c₀) +
     (prob fun ω => Z ω ≠ c₀) * Real.log (Fintype.card Γ) := by
   obtain ⟨I, hI⟩ := h
-  have conditionalEntropy_le_error_bound := FiniteEntropy.conditionalEntropy_le_error_bound (fun x : Locality.localConfig I => Z (extend2 I x)) (fun _ => ()) fun _ => c₀
-  have unit : FiniteEntropy.H (fun _ : Locality.localConfig I => ()) ≤ 0 := by simpa using FiniteEntropy.entropy_le_log_card fun _ : Locality.localConfig I => ()
-  have mono : FiniteEntropy.H (fun x : Locality.localConfig I => Z (extend2 I x)) ≤ FiniteEntropy.H fun x : Locality.localConfig I => (Z (extend2 I x), ()) :=
+  have conditionalEntropy_le_error_bound := FiniteEntropy.conditionalEntropy_le_error_bound (fun x :
+      Locality.localConfig I => Z (extend2 I x)) (fun _ => ()) fun _ => c₀
+  have unit : FiniteEntropy.H (fun _ : Locality.localConfig I =>
+      ()) ≤ 0 := by simpa using FiniteEntropy.entropy_le_log_card fun _ : Locality.localConfig I => ()
+  have mono : FiniteEntropy.H (fun x : Locality.localConfig I => Z (extend2 I x)) ≤ FiniteEntropy.H fun x :
+      Locality.localConfig I => (Z (extend2 I x), ()) :=
     FiniteEntropy.entropy_le_of_determined fun _ _ => congrArg Prod.fst
   rw [Locality.entropy_eq_local_entropy hI, Locality.prob_eq_local_prob hI (· ≠ c₀)]
   rw [FiniteEntropy.conditionalEntropy] at conditionalEntropy_le_error_bound

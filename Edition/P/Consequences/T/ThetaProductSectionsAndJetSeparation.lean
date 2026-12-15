@@ -97,17 +97,20 @@ theorem jets_coeff_single (x : Fin 2 → ℂ) (f : (Fin 2 → ℂ) → ℂ) (j :
   change taylorSeries3 x f (single j 1) = _
   fin_cases j <;> simp [taylorSeries3]
 
-theorem taylor_series_mul3 (jacobian_eq_prod_mul_log_jacobian : EntireJetLaws) (x : Fin 2 → ℂ) {f g : (Fin 2 → ℂ) → ℂ} (hf : f ∈ entireFunctions) (hg : g ∈ entireFunctions) :
+theorem taylor_series_mul3 (jacobian_eq_prod_mul_log_jacobian : EntireJetLaws) (x : Fin 2 → ℂ) {f g : (Fin 2 →
+    ℂ) → ℂ} (hf : f ∈ entireFunctions) (hg : g ∈ entireFunctions) :
     taylorSeries3 x (f * g) = taylorSeries3 x f * taylorSeries3 x g := by
   obtain ⟨ι, -, h⟩ := (jacobian_eq_prod_mul_log_jacobian x).1
   simpa [h] using map_mul ι ⟨f, hf⟩ ⟨g, hg⟩
 
-theorem taylor_series_add3 (jacobian_eq_prod_mul_log_jacobian : EntireJetLaws) (x : Fin 2 → ℂ) {f g : (Fin 2 → ℂ) → ℂ} (hf : f ∈ entireFunctions) (hg : g ∈ entireFunctions) :
+theorem taylor_series_add3 (jacobian_eq_prod_mul_log_jacobian : EntireJetLaws) (x : Fin 2 → ℂ) {f g : (Fin 2 →
+    ℂ) → ℂ} (hf : f ∈ entireFunctions) (hg : g ∈ entireFunctions) :
     taylorSeries3 x (f + g) = taylorSeries3 x f + taylorSeries3 x g := by
   obtain ⟨ι, -, h⟩ := (jacobian_eq_prod_mul_log_jacobian x).1
   simpa [h] using map_add ι ⟨f, hf⟩ ⟨g, hg⟩
 
-theorem taylor_series_smul2 (jacobian_eq_prod_mul_log_jacobian : EntireJetLaws) (x : Fin 2 → ℂ) (c : ℂ) {f : (Fin 2 → ℂ) → ℂ} (hf : f ∈ entireFunctions) :
+theorem taylor_series_smul2 (jacobian_eq_prod_mul_log_jacobian : EntireJetLaws) (x : Fin 2 → ℂ) (c : ℂ) {f : (Fin 2 →
+    ℂ) → ℂ} (hf : f ∈ entireFunctions) :
     taylorSeries3 x (c • f) = c • taylorSeries3 x f := by
   obtain ⟨ι, -, h⟩ := (jacobian_eq_prod_mul_log_jacobian x).1
   simpa [h] using map_smul ι c ⟨f, hf⟩
@@ -116,12 +119,14 @@ theorem taylor_series_zero (jacobian_eq_prod_mul_log_jacobian : EntireJetLaws) (
   obtain ⟨ι, -, h⟩ := (jacobian_eq_prod_mul_log_jacobian x).1
   simpa [h] using map_zero ι
 
-theorem jets_pow (jacobian_eq_prod_mul_log_jacobian : EntireJetLaws) (x : Fin 2 → ℂ) {f : (Fin 2 → ℂ) → ℂ} (hf : f ∈ entireFunctions) (n : ℕ) :
+theorem jets_pow (jacobian_eq_prod_mul_log_jacobian : EntireJetLaws) (x : Fin 2 → ℂ) {f : (Fin 2 → ℂ) →
+    ℂ} (hf : f ∈ entireFunctions) (n : ℕ) :
     taylorSeries3 x (f ^ n) = taylorSeries3 x f ^ n := by
   obtain ⟨ι, -, h⟩ := (jacobian_eq_prod_mul_log_jacobian x).1
   simpa [h] using map_pow ι ⟨f, hf⟩ n
 
-theorem sub_smul_X_mem_sq_of_jets (ol : PowerSeriesOrderCriteria) {F : BivariatePowerSeries ℂ} {i : Fin 2} {d : ℂ} (h₀ : constantCoeff F = 0)
+theorem sub_smul_X_mem_sq_of_jets (ol : PowerSeriesOrderCriteria) {F : BivariatePowerSeries ℂ} {i : Fin 2} {d :
+    ℂ} (h₀ : constantCoeff F = 0)
     (h₁ : ∀ j, coeff (single j 1) F = if i = j then d else 0) : F - d • X i ∈ maximalIdeal (BivariatePowerSeries ℂ) ^ 2 := by
   classical
   rw [mem_max_ideal_pow_iff_order ol]
@@ -138,7 +143,9 @@ theorem sub_smul_X_mem_sq_of_jets (ol : PowerSeriesOrderCriteria) {F : Bivariate
     rw [h₁]
     fin_cases i <;> simp [Finsupp.single_left_inj one_ne_zero]
 
-theorem mul_sub_smul_X_mem_sq {F U : BivariatePowerSeries ℂ} {i : Fin 2} {d : ℂ} (h : F - d • X i ∈ maximalIdeal (BivariatePowerSeries ℂ) ^ 2) : F * U - (d * constantCoeff U) • X i ∈ maximalIdeal (BivariatePowerSeries ℂ) ^ 2 := by
+theorem mul_sub_smul_X_mem_sq {F U : BivariatePowerSeries ℂ} {i : Fin 2} {d : ℂ} (h : F - d • X i ∈
+    maximalIdeal (BivariatePowerSeries ℂ) ^ 2) : F * U - (d * constantCoeff U) • X i ∈ maximalIdeal
+    (BivariatePowerSeries ℂ) ^ 2 := by
   have hU : U - C (constantCoeff U) ∈ maximalIdeal (BivariatePowerSeries ℂ) := mem_maximal_ideal_iff_const_zero.2 (by simp)
   have hX : d • (X i : BivariatePowerSeries ℂ) ∈ maximalIdeal (BivariatePowerSeries ℂ) :=
     Submodule.smul_of_tower_mem _ _ (mem_maximal_ideal_iff_const_zero.2 (constantCoeff_X i))
@@ -159,7 +166,8 @@ theorem deriv_theta_product_ne_zero {Λ : PeriodPair} {η : ℂ →ₗ[ℝ] ℂ}
   exact mul_ne_zero (hθ.simple 0 (zero_mem _)) ((theta_product_ne_zero_iff hθ _ _).2 h)
 
 
-def jetSectionSpan {Γ : Type} (Λ : PeriodPair) (η : ℂ →ₗ[ℝ] ℂ) (x : Γ → Fin 2 → ℂ) (W : Γ → BivariatePowerSeries ℂ) (jacobian_eq_prod_mul_log_jacobian : EntireJetLaws)
+def jetSectionSpan {Γ : Type} (Λ : PeriodPair) (η : ℂ →ₗ[ℝ] ℂ) (x : Γ → Fin 2 → ℂ) (W : Γ →
+    BivariatePowerSeries ℂ) (jacobian_eq_prod_mul_log_jacobian : EntireJetLaws)
     (he : ∀ n, ∀ h ∈ thetaProductSpace Λ η n, h ∈ entireFunctions) (n : ℕ) : Submodule ℂ (Γ → BivariatePowerSeries ℂ) where
   carrier := {v | ∃ h ∈ thetaProductSpace Λ η n, v = fun γ => taylorSeries3 (x γ) h * W γ ^ n}
   add_mem' := by

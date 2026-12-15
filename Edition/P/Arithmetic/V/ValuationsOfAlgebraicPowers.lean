@@ -51,10 +51,10 @@ private theorem valuation_pow_sub_eq_valuation_div {Γ : Type*} [LinearOrderedCo
   rw [map_div₀, h', mul_div_cancel_left₀ _ hvb]
 
 theorem exists_pow_valuation_eq_of_algebraic {O : ValuationSubring L} {E : IntermediateField k L} {y : L} (hy : y ≠ 0)
-    (hP3 : IsAlgebraic E y) :
+    (hAlg15 : IsAlgebraic E y) :
     ∃ e : ℕ, 0 < e ∧ ∃ a : L, a ∈ E ∧ a ≠ 0 ∧ O.valuation (y ^ e) = O.valuation a := by
   set P := minpoly E y with hP
-  have hMon : P.Monic := minpoly.monic hP3.isIntegral
+  have hMon : P.Monic := minpoly.monic hAlg15.isIntegral
   set f : ℕ → L := fun i => algebraMap E L (P.coeff i) * y ^ i with hf
   have hsum : ∑ i ∈ Finset.range (P.natDegree + 1), f i = 0 := by
     have h0 := minpoly.aeval E y

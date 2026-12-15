@@ -58,7 +58,7 @@ private lemma exists_pole_clearing_step_error (hL : LocalDerivativeLeadingTermEs
   have hu0 : v.1 u ≠ 0 := by rw [hu]; exact exp_ne_zero
   have hLocalBound := hL Ω C v b e j u hWitness hu
   set τ := C.t - algebraMap AlgNumbers Ω b with hτ
-  have hDerivTau : C.d τ = 1 := by simp [hτ, C.leadCoeff_eq_one]
+  have hDerivTau : C.d τ = 1 := by simp [hτ, C.hDOne5]
   have hDerivRho : C.d ρ = τ * C.d r + r := by
     rw [hρ, Derivation.leibniz, hDerivTau, smul_eq_mul, smul_eq_mul, mul_one]
   refine ⟨r * ((E : ℤ) * ((e : Ω) * τ * C.d u - j * u)) + ((e * I : ℤ) : Ω) * τ * C.d r * u, ?_, ?_⟩
@@ -173,7 +173,7 @@ theorem pole_clearing_from_local_derivative : LocalFilterBoundsOfDerivativeEstim
     calc v.1 τ * v.1 (aeval C.t Q) ≤ v.1 τ * 1 := by gcongr; exact valuation_aeval_le_one16 v ht Q
       _ < 1 := by rw [mul_one]; exact hValTauLtOne
   have hdr : v.1 (C.d (aeval C.t R₁)) ≤ 1 := by
-    rw [Derivation.map_aeval, C.leadCoeff_eq_one, smul_eq_mul, mul_one]
+    rw [Derivation.map_aeval, C.hDOne5, smul_eq_mul, mul_one]
     exact valuation_aeval_le_one16 v ht _
   unfold SaturatedFiltration.iteratedTwistedDerivative
   rw [hρ]

@@ -90,7 +90,8 @@ theorem balanced_to_general_binary_growth_holds : RestrictedRangeImpliesFullBoun
   intro x y hxy hPowNeZero hNextArg
   obtain ⟨G, u, v, hG, hGProperty, hu, huv, hv, hcop, hEval⟩ := exists_normalized_coprime_form_eval hF hxy
   obtain ⟨j, hj1, hjBound, hj⟩ := exists_neg_nat_eval_ne_zero hG
-  have hF' : SquarefreeHomogeneousForm d (linearChange (-(j : ℤ)) 1 1 0 G) := squarefree_form_linear_change_of_det_unit (Or.inr (by ring)) hG
+  have hF' : SquarefreeHomogeneousForm d (linearChange (-(j : ℤ)) 1 1 0 G) :=
+      squarefree_form_linear_change_of_det_unit (Or.inr (by ring)) hG
   have hCoeffNeZero : evalBinary (linearChange (-(j : ℤ)) 1 1 0 G) 1 0 ≠ 0 := by
     rw [eval_linear_change]
     simpa using hj

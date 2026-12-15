@@ -32,7 +32,8 @@ theorem lo_lt_hi2 (hη : 0 < η) (hl : 0 < l) : lo η l < upperWindow η l := by
   nlinarith
 theorem window_bounds_of_subset (hη : 0 < η) (hl : 0 < l) (h : joinShiftedUnit η l ⊆ Set.Ioo 2 (p / 2 : ℝ)) :
     2 ≤ lo η l ∧ upperWindow η l ≤ p / 2 := (Set.Ioo_subset_Ioo_iff (lo_lt_hi2 hη hl)).1 h
-theorem window_parameters_of_bounds (hp : 7 ≤ p) (hη : 0 < η) (eta_le_one_div_fifty : η < 1 / 4) (hl : 0 < l) (h : 2 ≤ lo η l ∧ upperWindow η l ≤ p / 2) :
+theorem window_parameters_of_bounds (hp : 7 ≤ p) (hη : 0 < η) (eta_le_one_div_fifty : η < 1 / 4) (hl : 0 < l)
+    (h : 2 ≤ lo η l ∧ upperWindow η l ≤ p / 2) :
     Orthogonal2 p η l := by
   rw [lo, upperWindow] at h
   exact ⟨hp, hη, eta_le_one_div_fifty, by nlinarith [h.1], by nlinarith [h.2]⟩
@@ -51,7 +52,8 @@ def discriminant_estimates_le_bound (p : ℕ) (η : ℝ) : ℕ := ⌈p / (ratio_
 open Classical in
 def gradedFamily (p : ℕ) (U : Set ℝ) (η : ℝ) : Finset ℝ :=
   ((Finset.range (discriminant_estimates_le_bound p η)).image (gridPoint2 1 η 2)).filter fun l => joinShiftedUnit η l ⊆ U
-def exists_power_series_correction (p : ℕ) (U : Set ℝ) (η : ℝ) (g : ℝ → ℝ≥0) : ℝ → ℝ≥0 := ∑ l ∈ gradedFamily p U η, g (lo η l) • windowIndicator η l
+def exists_power_series_correction (p : ℕ) (U : Set ℝ) (η : ℝ) (g : ℝ → ℝ≥0) : ℝ → ℝ≥0 := ∑ l ∈ gradedFamily p U η,
+    g (lo η l) • windowIndicator η l
 
 theorem window_subset_of_mem_centers (hl : l ∈ gradedFamily p U η) : joinShiftedUnit η l ⊆ U := by
   classical exact (Finset.mem_filter.1 hl).2
@@ -77,9 +79,11 @@ theorem interior_windows_separated : ∀ l ∈ gradedFamily p U η, ∀ l' ∈ g
   rw [upper_centre, lo_centre eta_le_one_div_fifty]
   exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ (ratio_bounds hη eta_le_one_div_fifty).1.le
     ((centre_strict_mono (by norm_num) hη eta_le_one_div_fifty two_pos).lt_iff_lt.1 h)) (by norm_num)
-theorem interior_windows_admissible (hp : 7 ≤ p) (hU : U ⊆ Set.Ioo 2 (p / 2 : ℝ)) : DigitCombination.SeparatedWindows p η (gradedFamily p U η) :=
+theorem interior_windows_admissible (hp : 7 ≤ p) (hU : U ⊆ Set.Ioo 2 (p / 2 : ℝ)) :
+    DigitCombination.SeparatedWindows p η (gradedFamily p U η) :=
   ⟨fun _ hl => window_parameters_of_bounds hp hη eta_le_one_div_fifty (interior_center_pos hη eta_le_one_div_fifty hl)
-    (window_bounds_of_subset hη (interior_center_pos hη eta_le_one_div_fifty hl) ((window_subset_of_mem_centers hl).trans hU)), interior_windows_separated hη eta_le_one_div_fifty⟩
+    (window_bounds_of_subset hη (interior_center_pos hη eta_le_one_div_fifty hl) ((window_subset_of_mem_centers hl).trans hU)),
+        interior_windows_separated hη eta_le_one_div_fifty⟩
 
 theorem le_ratio_pow_window_count : (p : ℝ) ≤ ratio_const_of_sq_eq η ^ discriminant_estimates_le_bound p η := by
   have r := (ratio_bounds hη eta_le_one_div_fifty).1
@@ -117,7 +121,8 @@ theorem combined_span_mono (hU : U ⊆ Set.Ioo 2 (p / 2 : ℝ)) {C : ℝ≥0} (h
     exists_power_series_correction p U η g μ ≤ C := by
   by_cases hμ : ∃ l ∈ gradedFamily p U η, μ ∈ joinShiftedUnit η l
   · obtain ⟨l, hl, hμ⟩ := hμ
-    obtain ⟨low, high⟩ := window_bounds_of_subset hη (interior_center_pos hη eta_le_one_div_fifty hl) ((window_subset_of_mem_centers hl).trans hU)
+    obtain ⟨low, high⟩ := window_bounds_of_subset hη (interior_center_pos hη eta_le_one_div_fifty hl)
+        ((window_subset_of_mem_centers hl).trans hU)
     refine (window_sum_apply_of_mem (interior_windows_separated hη eta_le_one_div_fifty) _ hl hμ).trans_le (hC _ ⟨by linarith, ?_⟩)
     linarith [hμ.1, hμ.2]
   · exact (window_sum_apply_of_not_mem _ fun l hl h => hμ ⟨l, hl, h⟩).trans_le zero_le
@@ -150,11 +155,13 @@ theorem tendsto_indicator_of_off_grid (hU : IsOpen U) (hU' : U ⊆ Set.Ioo 2 (p 
   · simp only [window_approx_eq_zero_outside hμ, Set.indicator_of_notMem hμ, tendsto_const_nhds]
 
 variable [Fact p.Prime]
-theorem window_approx_admissible : isAdmissibleWeight p (exists_power_series_correction p U η g) := DigitCombination.admissible_sum fun l _ => (window_indicator_admissible η l).smul _
+theorem window_approx_admissible : isAdmissibleWeight p (exists_power_series_correction p U η g) :=
+    DigitCombination.admissible_sum fun l _ => (window_indicator_admissible η l).smul _
 
 theorem tendsto_scaled_step_integral (hU : IsOpen U) (hU' : U ⊆ Set.Ioo 2 (p / 2 : ℝ)) (hg : Continuous g)
     (hg' : isAdmissibleWeight p g) :
-    Tendsto (fun n => ∫ μ, ((U.indicator g μ : ℝ≥0) - exists_power_series_correction p U (clippedFloor n) g μ : ℝ) ^ 2 ∂logMeasure p) atTop (𝓝 0) := by
+    Tendsto (fun n => ∫ μ, ((U.indicator g μ : ℝ≥0) - exists_power_series_correction p U (clippedFloor n) g μ :
+        ℝ) ^ 2 ∂logMeasure p) atTop (𝓝 0) := by
   obtain ⟨C, hC⟩ := hg'.2
   have hC' : ∀ x ∈ Set.Ico (1 : ℝ) p, g x ≤ C := fun x hx => hC ⟨x, hx, rfl⟩
   have lim := tendsto_integral_of_dominated_convergence (μ := logMeasure p) (f := fun _ => (0 : ℝ))
@@ -165,9 +172,11 @@ theorem tendsto_scaled_step_integral (hU : IsOpen U) (hU' : U ⊆ Set.Ioo 2 (p /
       window_approx_admissible.1.coe_nnreal_real).pow_const 2).aestronglyMeasurable
   · filter_upwards [mem_ae_iff.2 (logMeasure_compl_Ico_eq_zero (p := p))] with μ hμ
     have h₁ : ((U.indicator g μ : ℝ≥0) : ℝ) ≤ C := (Set.indicator_le_self U g μ).trans (hC' μ hμ)
-    have h₂ : (exists_power_series_correction p U (clippedFloor n) g μ : ℝ) ≤ C := combined_span_mono (mesh_pos n) (mesh_lt_quarter n) hU' hC' μ
+    have h₂ : (exists_power_series_correction p U (clippedFloor n) g μ : ℝ) ≤ C := combined_span_mono (mesh_pos n)
+        (mesh_lt_quarter n) hU' hC' μ
     rw [Real.norm_of_nonneg (sq_nonneg _)]
-    refine sq_le_sq' ?_ ?_ <;> linarith [(U.indicator g μ).coe_nonneg, (exists_power_series_correction p U (clippedFloor n) g μ).coe_nonneg]
+    refine sq_le_sq' ?_ ?_ <;> linarith [(U.indicator g μ).coe_nonneg, (exists_power_series_correction p U
+        (clippedFloor n) g μ).coe_nonneg]
   · filter_upwards [ae_not_mem_countable (p := p)
       (Set.countable_range fun q : ℕ × ℕ => 2 * ratio_const_of_sq_eq (clippedFloor q.1) ^ q.2)] with μ hμ
     have := NNReal.tendsto_coe.2 (tendsto_indicator_of_off_grid hU hU' hg fun n k e => hμ ⟨(n, k), e.symm⟩)

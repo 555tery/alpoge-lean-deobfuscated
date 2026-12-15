@@ -41,16 +41,16 @@ theorem isFrame_transform_of_isUnit_det {A : Type} {w : Matrix Bool A (ResidueCl
         Finset.sum_apply,
       Pi.smul_apply, smul_eq_mul, Pi.zero_apply, ite_true, Bool.false_eq_true, ite_false] at this ⊢
     linear_combination this)
-  have k1_2 := key true
-  have k2 := key false
-  simp only [ite_true, Bool.false_eq_true, ite_false] at k1_2 k2
+  have hKeyTrue := key true
+  have hKeyFalse := key false
+  simp only [ite_true, Bool.false_eq_true, ite_false] at hKeyTrue hKeyFalse
   intro α
   cases α
   · have e : g false * (a.coeff 0 * d.coeff 0 - b.coeff 0 * c.coeff 0) = 0 := by
-      linear_combination d.coeff 0 * k2 - c.coeff 0 * k1_2
+      linear_combination d.coeff 0 * hKeyFalse - c.coeff 0 * hKeyTrue
     exact (mul_eq_zero.mp e).resolve_right h0
   · have e : g true * (a.coeff 0 * d.coeff 0 - b.coeff 0 * c.coeff 0) = 0 := by
-      linear_combination a.coeff 0 * k1_2 - b.coeff 0 * k2
+      linear_combination a.coeff 0 * hKeyTrue - b.coeff 0 * hKeyFalse
     exact (mul_eq_zero.mp e).resolve_right h0
 
 variable {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ζ : PrimePowerCombination W n} {ξ : WittFrameCombination W n} {κ : ℝ}
@@ -59,10 +59,10 @@ variable {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ζ : PrimePower
 theorem combination_eq_shear_of_tail_le (hξ : WittFrameCombinationLaws ζ ξ κ) (hDataZ : Uniform2 (fun ω α => Z α ω))
     {M M' : Matrix Bool A (ResidueClosureWittVectors p)}
     (hM : IsFrame2 M) (a : Bool × Fin n → ℝ≥0) (α γ : Bool) (χ : ResidueClosureWittVectors p) (hαγ : α ≠ γ)
-    (hComp2 : ∀ m, level2 (fun i => a (α, i)) m ≤ level2 (fun i => a (γ, i)) m)
+    (hDominates4 : ∀ m, level2 (fun i => a (α, i)) m ≤ level2 (fun i => a (γ, i)) m)
     (hM' : M' = M.updateRow α (M α + χ • M γ)) : ξ Z M a = ξ Z M' a := by
   subst hM'
-  have := hξ.shearMatrix Z M a α γ 0 χ hαγ hDataZ hM (fun m => by simpa using hComp2 m)
+  have := hξ.shearMatrix Z M a α γ 0 χ hαγ hDataZ hM (fun m => by simpa using hDominates4 m)
   simpa only [pow_zero, one_mul] using this.symm
 
 theorem combination_unit_row_scale (hξ : WittFrameCombinationLaws ζ ξ κ) (hDataZ : Uniform2 (fun ω α => Z α ω))
@@ -95,7 +95,7 @@ theorem adjacent_shear_eq_pair_transform (hξ : WittFrameCombinationLaws ζ ξ �
     ξ Z (twoRowShear N w) (adjacentLevelWeights j) = ξ Z (transformRowPair 1 N 1 N' w) (adjacentLevelWeights j) := by
   set χ : ResidueClosureWittVectors p := ↑h.unit⁻¹
   have hχ : χ * (N' - N) = 1 := h.val_inv_mul
-  have hChi5 : IsUnit χ := h.unit⁻¹.isUnit
+  have hChiUnit : IsUnit χ := h.unit⁻¹.isUnit
   rw [shear_eq_transform_row_pair]
   calc ξ Z (transformRowPair 1 N 0 1 w) (adjacentLevelWeights j) = ξ Z (transformRowPair 1 N χ (χ * N') w) (adjacentLevelWeights j) :=
         combination_eq_shear_of_tail_le (M := transformRowPair 1 N 0 1 w) hξ hDataZ (isFrame_transform_of_isUnit_det hw (by simp)) _ true false χ
@@ -109,7 +109,7 @@ theorem adjacent_shear_eq_pair_transform (hξ : WittFrameCombinationLaws ζ ξ �
     _ = ξ Z (transformRowPair 1 N 1 N' w) (adjacentLevelWeights j) :=
         combination_unit_row_scale (M := transformRowPair 1 N 1 N' w) hξ hDataZ
             (isFrame_transform_of_isUnit_det hw (by convert h using 1; ring)) _ (fun α => if α then χ else 1)
-          (fun α => by cases α <;> simp [hChi5])
+          (fun α => by cases α <;> simp [hChiUnit])
           (by
             funext α l
             cases α
@@ -305,32 +305,32 @@ theorem interpolation_bound_of_two_shears : TwoRowBoundAssembly := by
       (fun v => c v • ξ Z (twoRowShear (N v : ResidueClosureWittVectors p) w) (adjacentLevelWeights j))
       (wittResiduePoint s)) ((∑ v, c v) • ξ Z (twoRowShear s w) (adjacentLevelWeights j)) ≤ √(2 * κ)
   have hframe : ∀ t : ResidueClosureWittVectors p, IsFrame2 (twoRowShear t w) := fun t => isFrame_shear t hw
-  have hNormBound : ∀ v, norm2 (ξ Z (twoRowShear (N v : ResidueClosureWittVectors p) w) (adjacentLevelWeights j)) =
+  have hEvalEq : ∀ v, norm2 (ξ Z (twoRowShear (N v : ResidueClosureWittVectors p) w) (adjacentLevelWeights j)) =
       norm2 (ξ Z (twoRowShear s w) (adjacentLevelWeights j)) := by
     intro v
     have h1 := (hInitial4 p W n ζ ξ κ hFBound Z (twoRowShear (N v : ResidueClosureWittVectors p) w) j hDataZ (hframe _)).1
     have h2 := (hInitial4 p W n ζ ξ κ hFBound Z (twoRowShear s w) j hDataZ (hframe s)).1
     exact (pow_left_inj₀ (MetricCone.normOf_nonneg _) (MetricCone.normOf_nonneg _) two_ne_zero).1 (h1.trans h2.symm)
-  obtain ⟨-, g2, hComp10⟩ := hInitial4 p W n ζ ξ κ hFBound Z (twoRowShear s w) j hDataZ (hframe s)
-  have hNonzero : (N 0 : ZMod p) ≠ (N 1 : ZMod p) := fun e => by
+  obtain ⟨-, g2, hInitialSpec⟩ := hInitial4 p W n ζ ξ κ hFBound Z (twoRowShear s w) j hDataZ (hframe s)
+  have hN0NeN1 : (N 0 : ZMod p) ≠ (N 1 : ZMod p) := fun e => by
     have := congrArg Fin.val (hinj e)
     simp at this
-  have hNondeg := hPairing2 p W n ζ ξ κ hFBound Z w j (N 0) (N 1) s hDataZ hw (isUnit_int_sub_of_residue_ne hNonzero)
-  have hInjectiveFamily := hInjectiveInput p W k N (fun v =>
+  have hNondeg := hPairing2 p W n ζ ξ κ hFBound Z w j (N 0) (N 1) s hDataZ hw (isUnit_int_sub_of_residue_ne hN0NeN1)
+  have hIndepInst := hInjectiveInput p W k N (fun v =>
       c v • ξ Z (twoRowShear (N v : ResidueClosureWittVectors p) w) (adjacentLevelWeights j)) s hinj
-  simp only [hc0, hc1, one_smul, hNondeg, MetricCone.normOf_smul, hNormBound] at hInjectiveFamily
-  rw [← Finset.sum_mul] at hInjectiveFamily
-  have hReduction := hDensity p W n ζ ξ κ hFBound hCMul Z w j (k + 2) N c s hDataZ hw hinj hunit hcle
+  simp only [hc0, hc1, one_smul, hNondeg, MetricCone.normOf_smul, hEvalEq] at hIndepInst
+  rw [← Finset.sum_mul] at hIndepInst
+  have hDensityInst := hDensity p W n ζ ξ κ hFBound hCMul Z w j (k + 2) N c s hDataZ hw hinj hunit hcle
   have hsum : ∑ v, c v = (∑ v : Fin k, c v.succ.succ) + 2 := by
     rw [Fin.sum_univ_succ, Fin.sum_univ_succ, Fin.succ_zero_eq_one, hc0, hc1]
     ring
-  have hSum11 : ∑ v, (c v : ℝ) = ((∑ v : Fin k, c v.succ.succ : ℝ≥0) : ℝ) + 2 := by
+  have hSumEq : ∑ v, (c v : ℝ) = ((∑ v : Fin k, c v.succ.succ : ℝ≥0) : ℝ) + 2 := by
     rw [← NNReal.coe_sum, hsum]
     push_cast
     ring
-  rw [hSum11] at hReduction
+  rw [hSumEq] at hDensityInst
   rw [hsum]
-  exact hIdem3 p W _ _ _ _ κ hReduction (by exact_mod_cast hInjectiveFamily) g2 hComp10
+  exact hIdem3 p W _ _ _ _ κ hDensityInst (by exact_mod_cast hIndepInst) g2 hInitialSpec
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates.SaturatedFiltration
 

@@ -9,7 +9,7 @@ public import P.Arithmetic.L.LocalAndGlobalDeterminantHypotheses
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 open ArithmeticCore.UniformSelection.Core
 
 theorem sum_fourier_modes_eq_smul_zero {L M : Type} [Field L] [AddCommMonoid M] [Module L M] {ζ : L} {N : ℕ}
@@ -50,4 +50,4 @@ theorem basic_orbit_sum_recovery : OrbitSumReconstruction := by
     simp only [pow_zero, Equiv.Perm.one_apply, smul_smul] at h ⊢
     exact h
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

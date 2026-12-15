@@ -12,7 +12,7 @@ public import P.Arithmetic.R.RegularChartCoordinates
 
 noncomputable section
 namespace ArithmeticCore.EffectiveDerivationBounds.HasBoundedGaussianWitness
-open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.V.HeightBounds3.HeightTransfer2 ArithmeticCore.EffectiveHeights ArithmeticCore.EffectiveHeights.RegularGaussianRankBound
+open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.V.Main7.HeightTransfer2 ArithmeticCore.EffectiveHeights ArithmeticCore.EffectiveHeights.RegularGaussianRankBound
 
 private theorem bounded_mono174 {σ : Type} {g g' : ℕ} {p : MvPolynomial σ ℤ} (h : g ≤ g') (hp : Bounded2 g p) :
     Bounded2 g' p :=
@@ -92,7 +92,7 @@ theorem exists_enumeration_of_small {G G' : ℕ → ℕ} (hL : Lift G G') (addit
         hfin.mem_toFinset.mp (s.equivFin.symm i).2
       have hgen : ((s.equivFin.symm i).1) ∈ gen P.x := by
         show _ ∈ IntermediateField.adjoin ℚ (Set.range P.x)
-        rw [P.adjoin_eq_top]; exact IntermediateField.mem_top
+        rw [P.auxProof]; exact IntermediateField.mem_top
       exact quotOfSize_mono7 h4 (additionLawsExistIff.2.2.2.2.1 E _ (Fin (P.M + 1)) P.x _ hFrameCond hmem hgen)
   · intro a ha
     have hmem : a ∈ s := hfin.mem_toFinset.mpr ha

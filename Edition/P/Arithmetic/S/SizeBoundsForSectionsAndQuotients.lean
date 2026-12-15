@@ -12,7 +12,7 @@ public import P.Arithmetic.G.GrowthFunctionIterateBounds
 
 noncomputable section
 namespace ArithmeticCore.EffectiveHeights.GaussianChartsFromTransfer
-open StatementData NumberField MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.V.AbcCriteria
+open StatementData NumberField MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.V.AbcCriteria
 
 variable {G : ℕ → ℕ} {g : ℕ} {P : Pair} {T : Fin P.n → Fin (P.M + 1)}
 

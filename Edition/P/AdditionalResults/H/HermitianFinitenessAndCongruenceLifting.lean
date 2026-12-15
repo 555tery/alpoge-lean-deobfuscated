@@ -30,7 +30,7 @@ def IsUnimodularScaledGramForm (h : Matrix ι ι R) : Prop :=
   IsUnit h ∧ hᴴ = h ∧ ∃ (d : ℕ) (γ : Matrix ι ι R), d ≠ 0 ∧ d • h = γᴴ * γ
 
 variable (R ι) in
-def GoodReductionFinitenessBound (N : ℕ) : Prop := ∀ h : Fin (N + 1) → Matrix ι ι R, (∀ k, IsUnimodularScaledGramForm (h k)) →
+def HasEquivalentPair (N : ℕ) : Prop := ∀ h : Fin (N + 1) → Matrix ι ι R, (∀ k, IsUnimodularScaledGramForm (h k)) →
   ∃ a b, a ≠ b ∧ ∃ U : Matrix ι ι R, Uᴴ * h a * U = h b
 
 def IsGraphCongruenceSimilitude (β : Matrix ι ι R) (d d' : ℕ) (u : Matrix (ι ⊕ ι) (ι ⊕ ι) R) : Prop :=
@@ -48,8 +48,8 @@ open Matrix
 variable {R : Type} [Ring R] [StarRing R] {ι : Type} [Fintype ι] [DecidableEq ι] {τ : R →+ ℤ}
     {N d d' : ℕ}
 
-theorem GoodReductionFinitenessBound.equiv_reindex {ι' : Type} [Fintype ι'] [DecidableEq ι'] (h : GoodReductionFinitenessBound R ι N) (e : ι' ≃ ι) :
-    GoodReductionFinitenessBound R ι' N := by
+theorem HasEquivalentPair.of_equiv4 {ι' : Type} [Fintype ι'] [DecidableEq ι'] (h : HasEquivalentPair R ι N) (e : ι' ≃ ι) :
+    HasEquivalentPair R ι' N := by
   intro F hF
   have key : ∀ k, IsUnimodularScaledGramForm ((F k).submatrix e.symm e.symm) := fun k => by
     obtain ⟨h1, h2, d, γ, hd, h3⟩ := hF k
@@ -63,7 +63,7 @@ theorem GoodReductionFinitenessBound.equiv_reindex {ι' : Type} [Fintype ι'] [D
   rw [h1 b, ← hU, ← submatrix_mul_equiv _ _ e e e, ← submatrix_mul_equiv _ _ e e e, ← h1 a,
     conjTranspose_submatrix]
 
-theorem GoodReductionFinitenessBound.exists_similitude_of_scaled_grams [IsAddTorsionFree R] (h : GoodReductionFinitenessBound R ι N) {d : Fin (N + 1) →
+theorem HasEquivalentPair.exists_similitude_of_scaled_grams [IsAddTorsionFree R] (h : HasEquivalentPair R ι N) {d : Fin (N + 1) →
     ℕ} (hd : ∀ k, d k ≠ 0)
     {γ g s s' : Fin (N + 1) → Matrix ι ι R} (h₁ : ∀ k, γ k * g k = d k • (1 : Matrix ι ι R))
     (h₂ : ∀ k, g k * γ k = d k • (1 : Matrix ι ι R)) (h₃ : ∀ k, (γ k)ᴴ * γ k = d k • s k)
@@ -127,7 +127,7 @@ theorem exists_skew_hermitian_block_factors {b : ℕ} (hd : d = 4 * b ^ 2 + 1) {
       smul_mul_assoc, mul_smul_comm, one_mul, mul_one, neg_mul, mul_neg, hd]
     refine ⟨?_, ?_, ?_, ?_⟩ <;> module
 
-theorem GoodReductionFinitenessBound.exists_graph_congruence_similitude [IsAddTorsionFree R] (h : GoodReductionFinitenessBound R (ι ⊕ ι) N) {d b : Fin (N + 1) →
+theorem HasEquivalentPair.exists_graph_congruence_similitude [IsAddTorsionFree R] (h : HasEquivalentPair R (ι ⊕ ι) N) {d b : Fin (N + 1) →
     ℕ}
     (hd : ∀ k, d k = 4 * b k ^ 2 + 1) {σ : Matrix ι ι R} (hσ : σᴴ = -σ) :
     ∃ a a', a ≠ a' ∧ ∃ u, IsGraphCongruenceSimilitude σ (d a) (d a') u := by
@@ -177,7 +177,7 @@ theorem index_range_sq_of_adjoint_mul {B : M →+ M →+ ℤ} (hB : ∀ x, B x x
     Submodule.natAbs_det_equiv U.range.toIntSubmodule (AddMonoidHom.ofInjective inj)
   rw [← h6, ← Int.natAbs_pow, h5, Int.natAbs_pow, Int.natAbs_natCast]
 
-theorem exists_preimage_exactWeight (hr : finrank ℤ M = 2 * finrank ℤ P) (hd : d ≠ 0) (hc : d.Coprime d')
+theorem exists_mem_proj_eq_add_smul (hr : finrank ℤ M = 2 * finrank ℤ P) (hd : d ≠ 0) (hc : d.Coprime d')
     {H : AddSubgroup M}
     (hi : H.index ∣ (d * d') ^ finrank ℤ P) (hH : ∀ x, d • x ∈ H) (p : M →+ P)
     (inj : ∀ v ∈ H, (∃ n, p v = d • n) → ∃ x, v = d • x) (y : P) :
@@ -225,7 +225,7 @@ variable {R : Type} [Ring R] [StarRing R] {ι : Type} [Fintype ι] [DecidableEq 
     {N d d' : ℕ}
 
 omit [Fintype ι] [DecidableEq ι] in
-private theorem IsPositiveSubmultiplicativeTrace.nonneg2 (hτ : IsPositiveSubmultiplicativeTrace τ) (x : R) : 0 ≤ τ (star x * x) := by
+private theorem IsPositiveSubmultiplicativeTrace.trace_star_mul_self_nonneg (hτ : IsPositiveSubmultiplicativeTrace τ) (x : R) : 0 ≤ τ (star x * x) := by
   rcases eq_or_ne x 0 with rfl | hx
   · simp
   · exact (hτ.pos x hx).le
@@ -246,7 +246,7 @@ private theorem index_mul_vec_range_of_similitude [Module.Free ℤ R] [Module.Fi
     funext a
     by_contra h0
     exact (hτ.pos _ h0).ne' ((Finset.sum_eq_zero_iff_of_nonneg fun b _ =>
-      hτ.nonneg2 (x b)).1 h1 a (Finset.mem_univ a))
+      hτ.trace_star_mul_self_nonneg (x b)).1 h1 a (Finset.mem_univ a))
   have h := index_range_sq_of_adjoint_mul hB (U := .mk' (u *ᵥ ·) (mulVec_add u)) (U' :=
     .mk' (uᴴ *ᵥ ·) (mulVec_add uᴴ))
     (fun x y => by
@@ -260,7 +260,7 @@ private theorem index_mul_vec_range_of_similitude [Module.Free ℤ R] [Module.Fi
   rw [hr, pow_mul] at h
   exact Nat.pow_left_injective two_ne_zero h
 
-private def evalGraphClosure (S : StarSubalgebra ℤ R) (β : Matrix ι ι R) (d : ℕ) :
+private def congruenceGraphSubgroup (S : StarSubalgebra ℤ R) (β : Matrix ι ι R) (d : ℕ) :
     AddSubgroup (ι ⊕ ι → S) where
   carrier := {v | ∃ w : ι → R, ∀ i, (v (.inr i) : R) = ∑ j, β i j * v (.inl j) + d • w i}
   zero_mem' := ⟨0, fun i => by simp⟩
@@ -272,7 +272,7 @@ private def evalGraphClosure (S : StarSubalgebra ℤ R) (β : Matrix ι ι R) (d
     simp only [Pi.neg_apply, NegMemClass.coe_neg, hw, mul_neg, Finset.sum_neg_distrib, smul_neg]
     abel⟩
 
-theorem IsGraphCongruenceSimilitude.exists_sub_smul_mem_of_covBy [Module.Free ℤ R] [Module.Finite ℤ R] (hτ : IsPositiveSubmultiplicativeTrace τ)
+theorem IsGraphCongruenceSimilitude.exists_entry_sub_smul_mem [Module.Free ℤ R] [Module.Finite ℤ R] (hτ : IsPositiveSubmultiplicativeTrace τ)
     (S : StarSubalgebra ℤ R)
     (hS : ∀ x, d • x ∈ S → x ∈ S) (hd : d ≠ 0) (hd' : d' ≠ 0) (hc : d.Coprime d') {β : Matrix ι ι R}
     {u : Matrix (ι ⊕ ι) (ι ⊕ ι) R} (h : IsGraphCongruenceSimilitude β d d' u) (hu : ∀ i k, u i k ∈ S) (i k : ι) :
@@ -297,7 +297,7 @@ theorem IsGraphCongruenceSimilitude.exists_sub_smul_mem_of_covBy [Module.Free �
     rw [mulVec_mulVec, ← Matrix.map_mul, mul_eq_one_comm.1 hcc,
       Matrix.map_one _ (map_zero _) (map_one _),
       one_mulVec]⟩
-  have hle : (AddMonoidHom.mk' (u' *ᵥ ·) (mulVec_add u')).range ≤ (evalGraphClosure S β d).comap K := by
+  have hle : (AddMonoidHom.mk' (u' *ᵥ ·) (mulVec_add u')).range ≤ (congruenceGraphSubgroup S β d).comap K := by
     rintro _ ⟨x, rfl⟩
     have hx : ∀ a, (K (u' *ᵥ x) a : R) = ∑ l, (c.map (Int.cast : ℤ → R) * u) a l * x l :=
       fun a => by
@@ -316,7 +316,7 @@ theorem IsGraphCongruenceSimilitude.exists_sub_smul_mem_of_covBy [Module.Free �
   have hi := AddSubgroup.index_dvd_of_le hle
   rw [AddSubgroup.index_comap_of_surjective _ hK,
     index_mul_vec_range_of_similitude hτ' (mul_ne_zero hd hd') hu'] at hi
-  obtain ⟨v, ⟨z, hz⟩, n, hn⟩ := exists_preimage_exactWeight (M := ι ⊕ ι → S) (P := ι → S)
+  obtain ⟨v, ⟨z, hz⟩, n, hn⟩ := exists_mem_proj_eq_add_smul (M := ι ⊕ ι → S) (P := ι → S)
     (by simp [finrank_pi_fintype, add_mul, two_mul]) hd hc hi
     (fun x => ⟨fun i => x (.inr i) - ∑ j, β i j * x (.inl j), fun i => by
       simp only [Pi.smul_apply, AddSubmonoidClass.coe_nsmul, mul_smul_comm, smul_sub,
@@ -350,6 +350,6 @@ theorem IsGraphCongruenceSimilitude.trace_star_mul_entry_le (hτ : IsPositiveSub
     have := congrArg τ (congrFun (congrFun h.1 k) k)
     rwa [mul_apply, map_sum, Matrix.smul_apply, one_apply_eq, map_nsmul, nsmul_eq_mul] at this
   rw [← h1]
-  exact Finset.single_le_sum (fun a _ => hτ.nonneg2 (u a k)) (Finset.mem_univ i)
+  exact Finset.single_le_sum (fun a _ => hτ.trace_star_mul_self_nonneg (u a k)) (Finset.mem_univ i)
 
 end EndomorphismBounds

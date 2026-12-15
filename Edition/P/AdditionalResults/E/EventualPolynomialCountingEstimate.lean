@@ -6,7 +6,7 @@ For 0 < τ ≤ 1 and sufficiently large m, chooses j and i with j + 1 = m and j 
 import Mathlib
 
 open Filter in
-theorem SmoothHypersurfaces2.basePoint2.count2 (c p E : ℕ) {τ : ℝ} (t : τ ∈ Set.Ioc (0 : ℝ) 1) : ∀ᶠ m : ℕ in atTop, ∃ j i, 1 * m = j + 1 ∧ ⌈m * (1 + τ)⌉₊ + E = j + i ∧
+theorem SmoothHypersurfaces2.Parameters2.count2 (c p E : ℕ) {τ : ℝ} (t : τ ∈ Set.Ioc (0 : ℝ) 1) : ∀ᶠ m : ℕ in atTop, ∃ j i, 1 * m = j + 1 ∧ ⌈m * (1 + τ)⌉₊ + E = j + i ∧
     ∀ r : ℕ, r ≤ c * i * (j + i + 1) ^ p → r < (((2 * 3 ^ p * c + 1 : ℕ) : NNReal) : ℝ) * τ * m ^ (p + 1) := by
   filter_upwards [(tendsto_natCast_atTop_atTop.atTop_mul_const t.1).eventually_ge_atTop (E + 2), eventually_gt_atTop 0] with m l m0
   obtain ⟨j, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero m0.ne'

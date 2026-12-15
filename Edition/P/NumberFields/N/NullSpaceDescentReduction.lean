@@ -22,7 +22,7 @@ theorem null_mono_stage {ι κ φ : Type} (p : ℕ) [Fact p.Prime] (K : Type) [F
 end WittNullSpaceDescentReduction
 
 theorem lifted_estimate_of_local_global : WittNullSpaceDescentReduction := by
-  intro local_bounds hGlobal ι κ _ _ n s k _ _ hn hnk hs τ γ u g p _ ρ E hτ hg hρ m z' hZBound hVanish2
+  intro localBounds hGlobal ι κ _ _ n s k _ _ hn hnk hs τ γ u g p _ ρ E hτ hg hρ m z' hZBound hVanish
   have key : ∀ j ≤ s, ∀ F ∈ wittNullSpace p n k ρ u g τ γ j,
       ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) (fun l => m ^ ackermannBound2 n k τ l * z' (Sum.inl l)) F = 0 := by
     intro j
@@ -34,9 +34,9 @@ theorem lifted_estimate_of_local_global : WittNullSpaceDescentReduction := by
       intro hj F hF
       obtain ⟨a, ha, b, hb, rfl⟩ := Submodule.mem_sup.1 hF
       rw [map_add, ih (by omega) a ha, zero_add]
-      obtain ⟨hle, hMeasureZero⟩ := local_bounds ι κ n s k hn hnk hs τ γ u g p ρ E hτ hg hρ j (by omega) b hb
+      obtain ⟨hle, hBoundJ⟩ := localBounds ι κ n s k hn hnk hs τ γ u g p ρ E hτ hg hρ j (by omega) b hb
       exact hGlobal ι s n k hn τ p (levelExponent n k γ j) b hle m z' hZBound
-        (hVanish2 _ (WittNullSpaceDescentReduction.null_mono_stage p _ n (hSecondCoord k) _ _ _ _ (by omega : j + 1 ≤ s) hMeasureZero))
+        (hVanish _ (WittNullSpaceDescentReduction.null_mono_stage p _ n (hSecondCoord k) _ _ _ _ (by omega : j + 1 ≤ s) hBoundJ))
   exact key s le_rfl
 
 end ArithmeticCore.NumberFields.PositivelyHomogeneous

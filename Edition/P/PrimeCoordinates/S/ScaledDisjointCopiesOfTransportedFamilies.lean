@@ -18,7 +18,8 @@ namespace AuxiliaryTheory.PrimeCoordinates.NormalizedScaling
 open MetricCone EquivariantFiltrationPair
 variable {p : ℕ} [Fact p.Prime] {M : FiniteRankModel.{0} (PrimeFieldClosure p)} {L : Type}
 
-theorem map_filtration_box_sum {K : Type} [Field K] {M N : FiniteRankModel.{0} K} (φ : M.toSubmoduleModel.Hom N.toSubmoduleModel) (h) (s : Finset L) (u : L → M.F) :
+theorem map_filtration_box_sum {K : Type} [Field K] {M N : FiniteRankModel.{0} K} (φ :
+    M.toSubmoduleModel.Hom N.toSubmoduleModel) (h) (s : Finset L) (u : L → M.F) :
     FiniteRankModel.mapFiltration φ h (coneSum s u) = coneSum s fun l => FiniteRankModel.mapFiltration φ h (u l) := by
   unfold coneSum
   induction s.toList with
@@ -34,9 +35,11 @@ theorem exists_subquotient_orderHom (B : TransportedFamily p M) (ι : ℕ ↪ �
     (∀ d, B'.F γ d = B.F γ (embedVector ι d)) ∧ ∀ φ, B'.H γ φ = B.H γ (embedForm ι φ) := by
   refine ⟨⟨B.M₀, B.mass, _, _, B.B.upper_companion B.mass ι, B.φ, B.size2⟩, fun γ hγ => ⟨fun d => ?_, fun φ => ?_⟩⟩
   · rw [transported_F_eq_mapFiltration _ hγ, transported_F_eq_mapFiltration _ hγ]
-    exact congrArg (fun X : EquivariantFiltrationPair _ => FiniteRankModel.mapFiltration B.φ _ (X.F d)) (B.B.reindex_realize B.mass ι ⟨γ, hγ⟩)
+    exact congrArg (fun X : EquivariantFiltrationPair _ => FiniteRankModel.mapFiltration B.φ _ (X.F d))
+        (B.B.reindex_realize B.mass ι ⟨γ, hγ⟩)
   · rw [transported_H_eq_mapFiltration _ hγ, transported_H_eq_mapFiltration _ hγ]
-    exact congrArg (fun X : EquivariantFiltrationPair _ => FiniteRankModel.mapFiltration B.φ _ (X.H φ)) (B.B.reindex_realize B.mass ι ⟨γ, hγ⟩)
+    exact congrArg (fun X : EquivariantFiltrationPair _ => FiniteRankModel.mapFiltration B.φ _ (X.H φ))
+        (B.B.reindex_realize B.mass ι ⟨γ, hγ⟩)
 
 def changeCoordinates2 {c : ℝ≥0} (hc : 0 < c) (γ : BoundedProfile (p := p)) : BoundedProfile (p := p) :=
   ⟨c⁻¹ • (γ.1 ∘ fractionalScale p c), (profile_comp_normalized_scaling (p := p) γ.2 hc).smul _⟩
@@ -63,7 +66,8 @@ theorem integral_mul_map_normalized_scaling {c : ℝ≥0} (hc : 0 < c) (γ γ' :
   simp only [changeCoordinates2, Pi.smul_apply, smul_eq_mul, NNReal.coe_mul, NNReal.coe_pow, Function.comp_apply]
   ring
 
-theorem exists_scaled_disjoint_copy_family (B : TransportedFamily p M) [Fintype L] [Nonempty L] {t : L → ℕ ↪ ℕ} (ht : IsAdmissible4 t) {c : ℝ≥0}
+theorem exists_scaled_disjoint_copy_family (B : TransportedFamily p M) [Fintype L] [Nonempty L] {t : L →
+    ℕ ↪ ℕ} (ht : IsAdmissible4 t) {c : ℝ≥0}
     (hc : 0 < c) :
     ∃ B' : TransportedFamily p M, ∀ γ, isAdmissibleWeight p γ →
       (∀ d, d ≠ 0 → B'.F γ d = c⁻¹ • coneSum Finset.univ fun l => B.F (γ ∘ fractionalScale p c) (embedVector (t l) d)) ∧
@@ -85,11 +89,14 @@ theorem exists_scaled_disjoint_copy_family (B : TransportedFamily p M) [Fintype 
   · refine ⟨⟨B.M₀, B.mass, _, _, S, B.φ, B.size2⟩, fun γ hγ => ⟨fun d hd => ?_, fun φ hφ => ?_⟩⟩
     · rw [transported_F_eq_mapFiltration _ hγ, smul_finset_box_sum2]
       refine (congrArg _ (hF ⟨γ, hγ⟩ d)).trans ((map_filtration_box_sum _ _ _ _).trans (finsetBoxSum_congr fun l _ => ?_))
-      exact (transported_F_eq_mapFiltration B (changeCoordinates2 hc ⟨γ, hγ⟩).2 _).symm.trans (B.F_smul_weight (profile_comp_normalized_scaling hγ hc) _ (embedVector_ne_zero hd))
+      exact (transported_F_eq_mapFiltration B (changeCoordinates2 hc ⟨γ, hγ⟩).2 _).symm.trans (B.F_smul_weight
+          (profile_comp_normalized_scaling hγ hc) _ (embedVector_ne_zero hd))
     · rw [transported_H_eq_mapFiltration _ hγ, smul_finset_box_sum2]
       refine (congrArg _ (hH ⟨γ, hγ⟩ φ)).trans ((map_filtration_box_sum _ _ _ _).trans (finsetBoxSum_congr fun l _ => ?_))
-      exact (transported_H_eq_mapFiltration B (changeCoordinates2 hc ⟨γ, hγ⟩).2 _).symm.trans (B.H_smul_weight (profile_comp_normalized_scaling hγ hc) _ (hφ.embedForm _))
-  · have one : ∀ l, pairing4 (Y γ l) (Z γ') = ∫ μ, ((changeCoordinates2 hc γ).1 μ * (changeCoordinates2 hc γ').1 μ : ℝ) ∂B.B.m := fun l => by
+      exact (transported_H_eq_mapFiltration B (changeCoordinates2 hc ⟨γ, hγ⟩).2 _).symm.trans (B.H_smul_weight
+          (profile_comp_normalized_scaling hγ hc) _ (hφ.embedForm _))
+  · have one : ∀ l, pairing4 (Y γ l) (Z γ') = ∫ μ, ((changeCoordinates2 hc γ).1 μ * (changeCoordinates2 hc γ').1 μ :
+      ℝ) ∂B.B.m := fun l => by
       rw [pairing4, inner_comm]
       refine (hV γ' _ fun l' => compat γ' γ l' l).2.trans ?_
       simp only [prod, Finset.sum_ite_eq', Finset.mem_univ, ite_true, mul_comm]

@@ -72,7 +72,7 @@ theorem retraction_mem_log_pair_span {E T : Set L} (h0 : (0 : L) ∈ E) {r : (Ω
 
 variable [CharZero k] [IsAlgClosed L]
 
-theorem exists_retraction_of_algebraic_over_adjoin (hFirstStep : AlgebraicLogPairMemSpan) (hTRpow : SimpleTranscendentalRetraction) (E : IntermediateField k L)
+theorem exists_retraction_of_algebraic_over_adjoin (hUniformizerDiv : AlgebraicLogPairMemSpan) (hRetraction : SimpleTranscendentalRetraction) (E : IntermediateField k L)
     (hk : ∀ a : k, algebraMap k L a ∈ O) (hl : IsValuationCharacter O l) (s : Finset L) :
     ∀ T : Finset L, (∀ z ∈ T, IsAlgebraic (IntermediateField.adjoin k ((E : Set L) ∪ s)) z) →
       ∃ r, IsLogLatticeRetraction k O l E T r := by
@@ -80,7 +80,7 @@ theorem exists_retraction_of_algebraic_over_adjoin (hFirstStep : AlgebraicLogPai
   induction s using Finset.induction_on with
   | empty =>
     intro T hT
-    refine ⟨LinearMap.id, fun _ _ _ => rfl, fun z hz hZNonneg3 => augmented_log_lattice_mono ?_ (hFirstStep k L O l _ z hk hl hZNonneg3 (hT z hz))⟩
+    refine ⟨LinearMap.id, fun _ _ _ => rfl, fun z hz hZNonneg3 => augmented_log_lattice_mono ?_ (hUniformizerDiv k L O l _ z hk hl hZNonneg3 (hT z hz))⟩
     have hle : IntermediateField.adjoin k ((E : Set L) ∪ ↑(∅ : Finset L)) ≤ E :=
       IntermediateField.adjoin_le_iff.2 (by simp)
     exact fun x hx => hle hx
@@ -107,7 +107,7 @@ theorem exists_retraction_of_algebraic_over_adjoin (hFirstStep : AlgebraicLogPai
             · exact hTInClosure
             · exact hSInClosure x hx
         refine ⟨LinearMap.id, fun _ _ _ => rfl, fun z hz hZNonneg3 => ?_⟩
-        exact hFirstStep k L O l hKPow z hk hl hZNonneg3
+        exact hUniformizerDiv k L O l hKPow z hk hl hZNonneg3
           (IsAlgebraic.tower_top_of_subalgebra_le (R := k) (S := L) (B := hKPow.toSubalgebra) hle (hT z hz))
       · have hStepError : Transcendental hKPow t := Transcendental.algebraicClosure htF
         let G : IntermediateField k L := (IntermediateField.adjoin hKPow {t}).restrictScalars k
@@ -122,10 +122,10 @@ theorem exists_retraction_of_algebraic_over_adjoin (hFirstStep : AlgebraicLogPai
             · exact IntermediateField.subset_adjoin hKPow {x} (Set.mem_singleton x)
             · exact hClosureInG x (hSInClosure x hx)
         have hG : ∀ z ∈ T, z ≠ 0 → (logDifferential2 k z, (l z : L)) ∈ augmentedLogLattice k O l G := fun z hz hZNonneg3 =>
-          hFirstStep k L O l G z hk hl hZNonneg3
+          hUniformizerDiv k L O l G z hk hl hZNonneg3
             (IsAlgebraic.tower_top_of_subalgebra_le (R := k) (S := L) (B := G.toSubalgebra) hle (hT z hz))
         obtain ⟨S, hSLeG, hS⟩ := exists_common_finset_of_mem_lattice T (fun z => (logDifferential2 k z, (l z : L))) hG
-        obtain ⟨r1, hFirstRelation, hr1⟩ := hTRpow k L O l hKPow t S hk hl hStepError fun z hz => hSLeG hz
+        obtain ⟨r1, hFirstRelation, hr1⟩ := hRetraction k L O l hKPow t S hk hl hStepError fun z hz => hSLeG hz
         exact ⟨r1, hFirstRelation, fun z hz hZNonneg3 => retraction_mem_log_pair_span (zero_mem hKPow) ⟨hFirstRelation, hr1⟩ (hS z hz hZNonneg3)⟩
     obtain ⟨S, hSInAlgebraicClosure, hS⟩ := exists_common_finset_of_mem_lattice T (fun z => r1 (logDifferential2 k z, (l z : L))) hr1
     obtain ⟨r2, hSecondRelation, hR5⟩ := ih S fun z hz => mem_algebraicClosure_iff.1 (hSInAlgebraicClosure hz)
@@ -136,8 +136,8 @@ end LogLatticeRetractions
 
 open LogLatticeRetractions in
 theorem log_retraction_of_algebraic_and_simple : LogPairRetractionOfAlgebraicAndStep := by
-  intro hFirstStep hTRpow k L _ _ _ _ _ O l E T hk hl
-  exact exists_retraction_of_algebraic_over_adjoin hFirstStep hTRpow E hk hl T T fun z hz =>
+  intro hUniformizerDiv hRetraction k L _ _ _ _ _ O l E T hk hl
+  exact exists_retraction_of_algebraic_over_adjoin hUniformizerDiv hRetraction E hk hl T T fun z hz =>
     isAlgebraic_algebraMap (⟨z, IntermediateField.subset_adjoin k _ (Or.inr hz)⟩ :
       IntermediateField.adjoin k ((E : Set L) ∪ T))
 

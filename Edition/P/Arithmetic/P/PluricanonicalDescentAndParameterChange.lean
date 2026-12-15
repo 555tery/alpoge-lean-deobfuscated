@@ -66,7 +66,7 @@ theorem exists_transcendental2 : ∃ x : K, Transcendental F x := by
 
 omit [IsAlgClosed k] [IsGalois F k] in
 variable (k L) in
-theorem separating_of_transcendental_map {x : K} (hx : Transcendental F x) : isSeparatingParameter k (algebraMap K L x) := by
+theorem separating_of_transcendental_map {x : K} (hx : Transcendental F x) : IsSeparatingElement k (algebraMap K L x) := by
   have ht := (transcendental_base_change_iff k L).2 hx
   have := finite_dimensional_over_parameter ht
   have : CharZero k := charZero_of_injective_algebraMap (algebraMap F k).injective
@@ -106,10 +106,10 @@ private theorem derivation_eq_zero_of_apply_eq_zero {x : K} [FiniteDimensional F
 
 variable (k L) in
 theorem differential_base_change {x : K} (hx : Transcendental F x) (f : K) :
-    algebraMap K L (derivWithRespectTo F x f) = derivWithRespectTo k (algebraMap K L x) (algebraMap K L f) := by
+    algebraMap K L (derivativeWrt F x f) = derivativeWrt k (algebraMap K L x) (algebraMap K L f) := by
   have hsep := separating_of_transcendental_map k L hx
   have := finite_dimensional_over_simple_adjoin k L hx
-  set hDepL := derivWithRespectTo k (algebraMap K L x)
+  set hDepL := derivativeWrt k (algebraMap K L x)
   obtain ⟨act, hact⟩ := exists_extended_automorphism_action F K k L
   have hfix (f : K) : ∃ g : K, algebraMap K L g = hDepL (algebraMap K L f) := by
     refine (fixed_iff_mem_algebraMap_range hact).1 fun s => ?_
@@ -125,8 +125,8 @@ theorem differential_base_change {x : K} (hx : Transcendental F x) (f : K) :
       (fun a b => by simp [Derivation.leibniz, smul_eq_mul])
     have h1 : d' = hDepL := by
       have h0 : d' (algebraMap K L x) = 1 := by
-        simp [d', AlgEquiv.commutes, hDepL, deriv_self_of_separating hsep]
-      rw [derivation_eq_smul_normalized hsep d', h0, one_smul]
+        simp [d', AlgEquiv.commutes, hDepL, derivative_self hsep]
+      rw [derivation_eq_smul_derivative hsep d', h0, one_smul]
     have h2 : d' (algebraMap K L f) = hDepL (algebraMap K L f) := by rw [h1]
     simpa [d', AlgEquiv.commutes] using h2
   choose g hg using hfix
@@ -138,23 +138,23 @@ theorem differential_base_change {x : K} (hx : Transcendental F x) (f : K) :
       map_smul' := fun c a => (algebraMap K L).injective (by
         simp [hg, Algebra.smul_def, Derivation.leibniz, hc]) }
     (fun a b => (algebraMap K L).injective (by simp [hg, Derivation.leibniz, smul_eq_mul]))
-  have hD : D x = 1 := (algebraMap K L).injective (by simp [D, hg, hDepL, deriv_self_of_separating hsep])
+  have hD : D x = 1 := (algebraMap K L).injective (by simp [D, hg, hDepL, derivative_self hsep])
   have hex : ∃ d : Derivation F K K, d x = 1 := ⟨D, hD⟩
-  have hdx : derivWithRespectTo F x = D := by
-    rw [derivWithRespectTo, dite_eq_left_of_eq_true (eq_true hex)]
+  have hdx : derivativeWrt F x = D := by
+    rw [derivativeWrt, dite_eq_left_of_eq_true (eq_true hex)]
     exact sub_eq_zero.1 (derivation_eq_zero_of_apply_eq_zero (hex.choose - D)
       (by rw [Derivation.coe_sub, Pi.sub_apply, hex.choose_spec, hD, sub_self]))
   rw [hdx]
   exact hg f
 
 theorem mem_regularFunctions_change_parameter {x z : K} (hx : Transcendental F x) (hz : Transcendental F z) {h : K} {n : ℕ} :
-    h ∈ descendedPluricanonicalSpace F k L x n ↔ h * derivWithRespectTo F z x ^ n ∈ descendedPluricanonicalSpace F k L z n := by
+    h ∈ descendedPluricanonicalSpace F k L x n ↔ h * derivativeWrt F z x ^ n ∈ descendedPluricanonicalSpace F k L z n := by
   have hxs := separating_of_transcendental_map k L hx
   have hzs := separating_of_transcendental_map k L hz
-  set b := derivWithRespectTo k (algebraMap K L z) (algebraMap K L x)
-  have hab : b * derivWithRespectTo k (algebraMap K L x) (algebraMap K L z) = 1 := by
-    have := normalized_deriv_chain_rule hzs hxs (algebraMap K L z)
-    rw [deriv_self_of_separating hzs] at this
+  set b := derivativeWrt k (algebraMap K L z) (algebraMap K L x)
+  have hab : b * derivativeWrt k (algebraMap K L x) (algebraMap K L z) = 1 := by
+    have := derivative_chain_rule2 hzs hxs (algebraMap K L z)
+    rw [derivative_self hzs] at this
     exact this.symm
   have hb : b ≠ 0 := left_ne_zero_of_mul_eq_one hab
   rw [mem_descended_pluricanonical_space, mem_descended_pluricanonical_space, map_mul, map_pow, differential_base_change k L hz]
@@ -165,7 +165,7 @@ theorem mem_regularFunctions_change_parameter {x z : K} (hx : Transcendental F x
   have e1 : principalDivisorOfFunction k (b ^ n) = (n : ℤ) • principalDivisorOfFunction k b := by rw [← zpow_natCast, principal_divisor_zpow]
   have e2 : principalDivisorOfFunction k b⁻¹ = -principalDivisorOfFunction k b := by rw [← zpow_neg_one, principal_divisor_zpow, neg_one_smul]
   unfold pluricanonicalSpace
-  rw [mem_riemann_roch_iff_effective h0, mem_riemann_roch_iff_effective (mul_ne_zero h0 hOneLe12), principal_divisor_mul h0 hOneLe12, differential_divisor_change_variable hxs hzs,
+  rw [mem_riemann_roch_iff_effective h0, mem_riemann_roch_iff_effective (mul_ne_zero h0 hOneLe12), principal_divisor_mul h0 hOneLe12, differentialDivisor_change hxs hzs,
     eq_inv_of_mul_eq_one_right hab, e1, e2, smul_add, smul_neg, add_add_add_comm, add_neg_cancel, add_zero]
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

@@ -40,7 +40,7 @@ theorem reduced_rep_of_weighted_degree_laws (h0 : WeightedMulStatement) : bounde
   have hpp : p.Prime := Fact.out
   have hGNeOne : G ≠ 1 := by
     intro h; have h1 := hA.deg; rw [h, natDegree_one] at h1; have := hA.N2; omega
-  have hDeltaPowDegree : (Δ ^ p).natDegree = p * (a * N * (N - 1)) := by rw [natDegree_pow, hA.hDeltaDegree3]
+  have hDeltaPowDegree : (Δ ^ p).natDegree = p * (a * N * (N - 1)) := by rw [natDegree_pow, hA.hDegEq7]
   have hDeltaPowDegreeNeZero : (Δ ^ p).natDegree ≠ 0 := by
     have := hA.a1; have := hA.N2
     have : 0 < p * (a * N * (N - 1)) :=
@@ -109,18 +109,18 @@ theorem reduced_rep_of_weighted_degree_laws (h0 : WeightedMulStatement) : bounde
     linear_combination e1 - AdjoinRoot.mk G c * AdjoinRoot.mk G m * hD
   · rw [← AdjoinRoot.mk_eq_zero]; simp only [map_sub, map_mul, map_pow, hMkModMonic]
     linear_combination e2 - AdjoinRoot.mk G (coeffwiseDerivative2 G) ^ p * AdjoinRoot.mk G m * hD
-  · have hRPrimeDegBound : LaurentPoly a (p * a * N + ((Δ ^ p).natDegree - 1 + a * ((N : ℤ) - 1))) R :=
+  · have hLaurent3 : LaurentPoly a (p * a * N + ((Δ ^ p).natDegree - 1 + a * ((N : ℤ) - 1))) R :=
       hmono _ _ _ (by linarith) hRepLeft
-    have W := hLaurentCancelDeltaPow _ _ _ hq (hCongr N _ G _ hG hA.deg hA.ternaryWittCoeff (hAdd _ _ _ hRPrimeDegBound (hmul _ _ _ _ hA.weight_const_eq_mul_sum hLaurentRho)).1).1
+    have W := hLaurentCancelDeltaPow _ _ _ hq (hCongr N _ G _ hG hA.deg hA.ternaryWittCoeff (hAdd _ _ _ hLaurent3 (hmul _ _ _ _ hA.laurentBound hLaurentRho)).1).1
     refine hmono _ _ _ ?_ W
     unfold wittDen; push_cast; nlinarith
   · have W := hLaurentCancelDeltaPow _ _ _ hs (hCongr N _ G _ hG hA.deg hA.ternaryWittCoeff (hmul _ _ _ _ (hLaurentPow p _ _ hLaurentDerivative) hLaurentRho)).1
     refine hmono _ _ _ ?_ W
     unfold wittDen; push_cast; nlinarith
-  · have hRPrimeDegBound : LaurentPoly a (p * (a * N - 1) + ((Δ ^ p).natDegree - 1 + a * ((N : ℤ) - 1))) R' :=
+  · have hLaurent3 : LaurentPoly a (p * (a * N - 1) + ((Δ ^ p).natDegree - 1 + a * ((N : ℤ) - 1))) R' :=
       hmono _ _ _ (by nlinarith) hRepRight
     have W := hLaurentCancelDeltaPow _ _ _ ht
-      (hCongr N _ G _ hG hA.deg hA.ternaryWittCoeff (hAdd _ _ _ hRPrimeDegBound (hmul _ _ _ _ (hLaurentPow p _ _ hLaurentDt) hLaurentRho)).1).1
+      (hCongr N _ G _ hG hA.deg hA.ternaryWittCoeff (hAdd _ _ _ hLaurent3 (hmul _ _ _ _ (hLaurentPow p _ _ hLaurentDt) hLaurentRho)).1).1
     refine hmono _ _ _ ?_ W
     unfold wittDen; push_cast; nlinarith
 

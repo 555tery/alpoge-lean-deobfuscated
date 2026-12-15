@@ -196,18 +196,18 @@ theorem proj_mul_lift_mem_span (p : ℕ) (g w0 hWLowerBound E : B) (hw1 : delta5
   refine Ideal.add_mem _ ?_ (Ideal.sum_mem _ fun j hj => ?_)
   · rw [mul_comm hWLowerBound E, ← mul_assoc]
     exact Ideal.mul_mem_left _ _ h1
-  · have hJLe6 : j ≤ p := (Finset.mem_Ico.mp hj).2.le
+  · have hjLeP : j ≤ p := (Finset.mem_Ico.mp hj).2.le
     obtain ⟨z, hz⟩ := Ideal.mem_span_singleton'.mp (iterDeriv_mul_lift_sub_mem_span delta5 p g w0 hWLowerBound E hw1 j)
     have hX : blockProjectionMatrix delta5 g (hWLowerBound * E) j = blockProjectionMatrix delta5 g E j * hWLowerBound + z * w0 ^ (p - j) := by
       rw [hz]
       ring
-    have hPowBound8 : w0 ^ p = w0 ^ j * w0 ^ (p - j) := by rw [← pow_add, Nat.add_sub_cancel' hJLe6]
+    have hPowSplit : w0 ^ p = w0 ^ j * w0 ^ (p - j) := by rw [← pow_add, Nat.add_sub_cancel' hjLeP]
     rw [hX, neg_pow]
     have hsplit : (-1) ^ j * w0 ^ j * algebraMap K B ((j.factorial : K)⁻¹) * g ^ (2 * p + 1 - 2 * j) *
         (blockProjectionMatrix delta5 g E j * hWLowerBound + z * w0 ^ (p - j)) =
         ((-1) ^ j * w0 ^ j * algebraMap K B ((j.factorial : K)⁻¹) * g ^ (2 * p + 1 - 2 * j) * blockProjectionMatrix delta5 g E j) * hWLowerBound +
         ((-1) ^ j * algebraMap K B ((j.factorial : K)⁻¹) * g ^ (2 * p + 1 - 2 * j) * z) * w0 ^ p := by
-      rw [hPowBound8]
+      rw [hPowSplit]
       ring
     rw [hsplit]
     exact Ideal.add_mem _ (Ideal.mul_mem_left _ _ h1) (Ideal.mul_mem_left _ _ h0)

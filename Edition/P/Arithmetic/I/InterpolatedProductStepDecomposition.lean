@@ -81,10 +81,10 @@ theorem frobenius_lift_mem_weight_at_most {ι : Type} [Fintype ι] [DecidableEq 
 theorem step_bound_le_half_required_degree {d : ℕ} (hd : 1 ≤ d) {r : ℕ} (hr : 2 ≤ r) (s l m κ : ℕ) {j : ℕ} (hj : j < d) :
     d * (κ + (d + 1) * degreeStepFactor d κ j) + degreeStepFactor d κ (j + 1) * d + 3 * degreeStepFactor d κ (j + 1) + κ ≤ requiredDegree d r s l m κ / 2 := by
   have hG : degreeStepFactor d κ (j + 1) = 8 * d * degreeStepFactor d κ j := by unfold degreeStepFactor; ring
-  have hControl4 := first_order_le_successor_order hd κ j
+  have hStep := first_order_le_successor_order hd κ j
   have hmono := geometric_order_mono hd κ (show j + 1 ≤ d + 1 by omega)
   have h1r : 1 ≤ r ^ 4 := Nat.one_le_pow _ _ (by omega)
-  have hkA : 50 * d * degreeStepFactor d κ (d + 1) ≤ requiredDegree d r s l m κ / 2 := by
+  have hFiftyBound : 50 * d * degreeStepFactor d κ (d + 1) ≤ requiredDegree d r s l m κ / 2 := by
     rw [Nat.le_div_iff_mul_le (by norm_num)]
     have e1 := Nat.mul_le_mul_right (degreeStepFactor d κ (d + 1)) (Nat.mul_le_mul_left (100 * d) h1r)
     have e2 : 100 * d * r ^ 4 * degreeStepFactor d κ (d + 1) ≤ requiredDegree d r s l m κ := by
@@ -96,22 +96,22 @@ theorem step_bound_le_half_required_degree {d : ℕ} (hd : 1 ≤ d) {r : ℕ} (h
     rw [hG]; exact Nat.mul_le_mul_right _ (by omega)
   have hb := Nat.mul_le_mul_left d ha
   have hc : degreeStepFactor d κ (j + 1) ≤ d * degreeStepFactor d κ (j + 1) := Nat.le_mul_of_pos_left _ hd
-  have hDLeG := Nat.mul_le_mul_left (50 * d) hmono
+  have hMulMono := Nat.mul_le_mul_left (50 * d) hmono
   nlinarith
 
 theorem interpolated_product_step_membership : interpolatedProductStepMembership := by
-  intro hHeightEstimates hWittInput hLBound s l m κ d r k hd hr hl hk p _ hkp h δ hhNonneg2 hh hδ j hj
+  intro hMainInput hWittInput hAuxInput s l m κ d r k hd hr hl hk p _ hkp h δ hFormHeight hh hδ j hj
   have hB := step_bound_le_half_required_degree hd hr s l m κ hj
   obtain ⟨Q₁, Q₂, Q₃, Q₄, h1, h2, h3, h4, hE⟩ :=
-    hLBound (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) d r h δ (degreeStepFactor d κ (j + 1)) ⟨j, hj⟩ hhNonneg2 hh
-  obtain ⟨hFFormula, hFactor4⟩ := interpolated_product_eq_factor_mul (K := AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (r := r) h κ δ hj
+    hAuxInput (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) d r h δ (degreeStepFactor d κ (j + 1)) ⟨j, hj⟩ hFormHeight hh
+  obtain ⟨polyFamily, hPolySpec⟩ := interpolated_product_eq_factor_mul (K := AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (r := r) h κ δ hj
   set i0 : Fin d := ⟨j, hj⟩ with hInvNonneg4
   set G := degreeStepFactor d κ (j + 1) with hGEq2
   set R := ∏ i ∈ Finset.univ.erase i0, mixedFactor (K := AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (r := r) h κ δ j i with hR
   set C' := (∏ i' ∈ Finset.univ.erase i0,
     (X (AuxVar2.c, i') : MvPolynomial (AuxVar2 r × Fin d) (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p))) ^ G with hC'
   have hmi : auxiliaryMonomial (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) d r κ δ i0 = X (AuxVar2.c, i0) ^ δ * X (AuxVar2.m, i0) ^ G * C' := rfl
-  have hMonoEq : (X (AuxVar2.c, i0) : MvPolynomial (AuxVar2 r × Fin d) (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p)) ^ G * C' =
+  have hMonomialEq : (X (AuxVar2.c, i0) : MvPolynomial (AuxVar2 r × Fin d) (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p)) ^ G * C' =
       (∏ i, X (AuxVar2.c, i)) ^ G := by
     rw [hC', ← mul_pow]
     exact congrArg (· ^ G) (Finset.mul_prod_erase Finset.univ
@@ -119,19 +119,19 @@ theorem interpolated_product_step_membership : interpolatedProductStepMembership
   have key : stageProduct2 (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) d r h κ δ (j + 1) =
       stageProduct2 (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) d r h κ δ j * (C' * Q₁) + (∏ i, X (AuxVar2.c, i)) ^ G * (R * Q₂) +
       indexedRelation (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) d r 4 i0 * (R * C' * Q₃) + indexedRelation (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) d r 5 i0 * (R * C' * Q₄) := by
-    rw [hFactor4, hFFormula, hmi, hE, ← hMonoEq]; ring
-  have hkBound5 : 1 ≤ k := by
+    rw [hPolySpec, polyFamily, hmi, hE, ← hMonomialEq]; ring
+  have hKPos : 1 ≤ k := by
     have := (required_degree_lower_bounds s l m κ hd hr).2.1
     omega
   have hrel : ∀ t : Fin 7, wittFrobeniusSubstitution p (copiedAuxVarDepth d r m) _ (indexedRelation (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) d r t i0) ∈
       copiedRelationSpace p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) d r m k := by
     intro t
-    have a1 := hHeightEstimates p r m k t hkBound5
-    obtain ⟨b1, b2, -⟩ := hWittInput p d r m k i0
-    have a2 := b1 (Submodule.mem_map_of_mem a1)
-    rw [AlgHom.toLinearMap_apply, b2] at a2
+    have a1 := hMainInput p r m k t hKPos
+    obtain ⟨hMemSpan, hDegree, -⟩ := hWittInput p d r m k i0
+    have a2 := hMemSpan (Submodule.mem_map_of_mem a1)
+    rw [AlgHom.toLinearMap_apply, hDegree] at a2
     exact a2
-  have hfSpec2 : ∀ i : Fin d, (mixedFactor (K := AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (r := r) h κ δ j i).totalDegree ≤ κ + (d + 1) * degreeStepFactor d κ j := by
+  have hTotalDegLe : ∀ i : Fin d, (mixedFactor (K := AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (r := r) h κ δ j i).totalDegree ≤ κ + (d + 1) * degreeStepFactor d κ j := by
     intro i
     unfold mixedFactor
     split_ifs with hji
@@ -141,11 +141,11 @@ theorem interpolated_product_step_membership : interpolatedProductStepMembership
       have := Nat.mul_le_mul_right d this
       unfold interpolationExponent at *
       nlinarith
-  have hRAux : R.totalDegree ≤ d * (κ + (d + 1) * degreeStepFactor d κ j) := by
-    refine (totalDegree_finset_prod _ _).trans ((Finset.sum_le_card_nsmul _ _ _ fun i _ => hfSpec2 i).trans ?_)
+  have hRDegLe : R.totalDegree ≤ d * (κ + (d + 1) * degreeStepFactor d κ j) := by
+    refine (totalDegree_finset_prod _ _).trans ((Finset.sum_le_card_nsmul _ _ _ fun i _ => hTotalDegLe i).trans ?_)
     rw [smul_eq_mul]
     exact Nat.mul_le_mul_right _ ((Finset.card_le_univ _).trans (by simp))
-  have hCProp : C'.totalDegree ≤ G * d := by
+  have hCDegLe : C'.totalDegree ≤ G * d := by
     refine (totalDegree_pow _ _).trans (Nat.mul_le_mul_left _ ((total_degree_prod_copy_X_le _ _).trans ?_))
     exact (Finset.card_le_univ _).trans (by simp)
   have h0 : ∀ l : AuxVar2 r × Fin d, 1 ≤ copiedAuxVarDepth d r m l := fun _ => Nat.succ_pos m

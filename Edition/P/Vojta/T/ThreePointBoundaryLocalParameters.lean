@@ -16,7 +16,7 @@ attribute [-instance] SmoothProjModel.instCharZeroFunctionField
 
 private lemma radical_pid_local_parameter_factor {R : Type*} [CommRing R] [IsDomain R]
     [IsPrincipalIdealRing R] (p : Ideal R) [hprime : p.IsPrime] {h : R} (h0 : h ≠ 0)
-    (hMemRadical : (Ideal.span {h}).IsRadical) :
+    (hRadical9 : (Ideal.span {h}).IsRadical) :
     ∃ (n : ℕ) (π : Fin n → R) (J : Finset (Fin n)) (g : R), g ∉ p ∧
       h = (∏ i ∈ J, π i) * g ∧ p = Ideal.span (Set.range π) ∧ p.height = n := by
   by_cases hp : p = ⊥
@@ -35,12 +35,12 @@ private lemma radical_pid_local_parameter_factor {R : Type*} [CommRing R] [IsDom
     exact hp (by rw [hπ]; simp)
   have hPowEq11 : ¬ IsUnit π := fun hu ↦
     hprime.ne_top (by rw [hπ]; exact Ideal.span_singleton_eq_top.2 hu)
-  have hSpan : p = Ideal.span (Set.range fun _ : Fin 1 ↦ π) := by
+  have hSpanEq42 : p = Ideal.span (Set.range fun _ : Fin 1 ↦ π) := by
     rw [Set.range_const, hπ]
   by_cases hh : h ∈ p
   · rw [hπ, Ideal.mem_span_singleton] at hh
     obtain ⟨g, rfl⟩ := hh
-    refine ⟨1, fun _ ↦ π, Finset.univ, g, ?_, by simp, hSpan, by simp [hHeightBound4]⟩
+    refine ⟨1, fun _ ↦ π, Finset.univ, g, ?_, by simp, hSpanEq42, by simp [hHeightBound4]⟩
     intro hg
     rw [hπ, Ideal.mem_span_singleton] at hg
     obtain ⟨c, rfl⟩ := hg
@@ -48,11 +48,11 @@ private lemma radical_pid_local_parameter_factor {R : Type*} [CommRing R] [IsDom
       rintro rfl
       simp at h0
     have hmem : π * c ∈ Ideal.span {π * (π * c)} :=
-      hMemRadical ⟨2, Ideal.mem_span_singleton.2 ⟨c, by ring⟩⟩
+      hRadical9 ⟨2, Ideal.mem_span_singleton.2 ⟨c, by ring⟩⟩
     obtain ⟨d, hd⟩ := Ideal.mem_span_singleton.1 hmem
     have hBoxEq : π * c * (π * d) = π * c * 1 := by linear_combination hd.symm
     exact hPowEq11 (isUnit_of_dvd_one ⟨d, (mul_left_cancel₀ (mul_ne_zero hPiNeZero hc) hBoxEq).symm⟩)
-  · exact ⟨1, fun _ ↦ π, ∅, h, hh, by simp, hSpan, by simp [hHeightBound4]⟩
+  · exact ⟨1, fun _ ↦ π, ∅, h, hh, by simp, hSpanEq42, by simp [hHeightBound4]⟩
 
 private lemma mem_basic_open_iff_not_mem_prime_ideal {X : Scheme} {U : X.Opens} (hU : IsAffineOpen U) {x : X}
     (hx : x ∈ U) (g : Γ(X, U)) :
@@ -63,9 +63,9 @@ private lemma mem_basic_open_iff_not_mem_prime_ideal {X : Scheme} {U : X.Opens} 
   rw [Scheme.mem_basicOpen X g x hx]
   exact IsLocalization.AtPrime.isUnit_to_map_iff (X.presheaf.stalk x) _ g
 
-private lemma affine_coord_ne_one_of_chart_sections (hPolyBound4 : ChartSectionsPolynomial) :
+private lemma affine_coord_ne_one_of_chart_sections (chartSections2 : ChartSectionsPolynomial) :
     (affineCoordinate : projectiveLine.functionField) ≠ 1 := by
-  obtain ⟨e, he⟩ := hPolyBound4 0
+  obtain ⟨e, he⟩ := chartSections2 0
   obtain ⟨⟨x, hx⟩⟩ := (inferInstance : Nonempty (chartOpen 0))
   intro h1
   have hX := he x hx
@@ -84,10 +84,10 @@ private lemma aeval_boundary_cubic {A : Type*} [CommRing A] [Algebra ℚ A] (f :
           MvPolynomial (Fin 2) ℚ) = f 0 * f 1 * (f 1 - f 0) := by
   simp
 
-private lemma boundaryFn_ne_zero (hPolyBound4 : ChartSectionsPolynomial) (b : Fin 2) :
+private lemma boundaryFn_ne_zero (chartSections2 : ChartSectionsPolynomial) (b : Fin 2) :
     boundaryFn b ≠ 0 := by
   have hPos12 : (affineCoordinate : projectiveLine.functionField) ≠ 0 := affine_coord_ne_zero
-  have htLower := affine_coord_ne_one_of_chart_sections hPolyBound4
+  have hNeOne5 := affine_coord_ne_one_of_chart_sections chartSections2
   have hExp : boundaryFn b = lineCoordinates 0 / lineCoordinates b *
       (lineCoordinates 1 / lineCoordinates b) *
         (lineCoordinates 1 / lineCoordinates b - lineCoordinates 0 / lineCoordinates b) := by
@@ -95,9 +95,9 @@ private lemma boundaryFn_ne_zero (hPolyBound4 : ChartSectionsPolynomial) (b : Fi
     simp only [map_mul, map_sub, MvPolynomial.map_X]
     exact aeval_boundary_cubic _
   have h1 : (affineCoordinate : projectiveLine.functionField) * (affineCoordinate - 1) ≠ 0 :=
-    mul_ne_zero hPos12 (sub_ne_zero.2 htLower)
+    mul_ne_zero hPos12 (sub_ne_zero.2 hNeOne5)
   have h2 : (affineCoordinate : projectiveLine.functionField)⁻¹ * (1 - affineCoordinate⁻¹) ≠ 0 :=
-    mul_ne_zero (inv_ne_zero hPos12) (sub_ne_zero.2 fun h ↦ htLower (inv_eq_one.1 h.symm))
+    mul_ne_zero (inv_ne_zero hPos12) (sub_ne_zero.2 fun h ↦ hNeOne5 (inv_eq_one.1 h.symm))
   intro hz
   rw [hz] at hExp
   fin_cases b
@@ -109,16 +109,16 @@ private lemma boundaryFn_ne_zero (hPolyBound4 : ChartSectionsPolynomial) (b : Fi
     exact h2 hExp.symm
 
 theorem boundary_parameters_of_chart_equations : BoundaryParametersOfChartEquations := by
-  intro hPolyBound4 heq y
+  intro chartSections2 heq y
   obtain ⟨b, hb⟩ : ∃ b, y ∈ (lineAffineChart b).1 :=
     (projective_line_charts_cover y).elim (fun h ↦ ⟨0, h⟩) fun h ↦ ⟨1, h⟩
-  obtain ⟨e, -⟩ := hPolyBound4 b
+  obtain ⟨e, -⟩ := chartSections2 b
   obtain ⟨h, hIdealEq, hGerm3⟩ := heq b
   have h0 : h ≠ 0 := by
     rintro rfl
     have := hGerm3 y hb
     rw [map_zero, map_zero] at this
-    exact boundaryFn_ne_zero hPolyBound4 b this.symm
+    exact boundaryFn_ne_zero chartSections2 b this.symm
   have hU3 : IsAffineOpen (lineAffineChart b).1 := (lineAffineChart b).2
   have e' : Γ(projectiveLine, (lineAffineChart b).1) ≃+* Polynomial ℚ := e
   have : IsDomain Γ(projectiveLine, (lineAffineChart b).1) :=
@@ -128,11 +128,11 @@ theorem boundary_parameters_of_chart_equations : BoundaryParametersOfChartEquati
   let h' : Γ(projectiveLine, (lineAffineChart b).1) := h
   have hIdealSpan2 : boundaryIdeal.ideal (lineAffineChart b) = Ideal.span {h'} := hIdealEq
   have hAtZero : h' ≠ 0 := h0
-  have hMemRadical : (Ideal.span {h'}).IsRadical := by
+  have hRadical9 : (Ideal.span {h'}).IsRadical := by
     rw [← hIdealSpan2, boundaryIdeal, Scheme.IdealSheafData.vanishingIdeal_ideal]
     exact PrimeSpectrum.isRadical_vanishingIdeal _
   obtain ⟨n, π, J, g, hg, hh, hp, hn⟩ :=
-    radical_pid_local_parameter_factor (hU3.primeIdealOf ⟨y, hb⟩).asIdeal hAtZero hMemRadical
+    radical_pid_local_parameter_factor (hU3.primeIdealOf ⟨y, hb⟩).asIdeal hAtZero hRadical9
   have hy : y ∈ projectiveLine.basicOpen g := (mem_basic_open_iff_not_mem_prime_ideal hU3 hb g).2 hg
   let res := projectiveLine.presheaf.map (homOfLE (projectiveLine.basicOpen_le g)).op
   let _ : Algebra Γ(projectiveLine, (lineAffineChart b).1) (projectiveLine.presheaf.stalk y) :=

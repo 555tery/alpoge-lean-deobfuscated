@@ -129,7 +129,7 @@ private lemma injOn_shiftedWeierstrassP (hF : WeierstrassPFiberDescription) (W :
     simpa [shiftedWeierstrassP] using hab
   have ha' := periodCoordMap_not_mem_lattice L ha
   have hb' := periodCoordMap_not_mem_lattice L hb
-  obtain ⟨hA7, haAux6, haLower2, ha4⟩ := ha
+  obtain ⟨hFractLt, ha2, ha3, ha4⟩ := ha
   obtain ⟨hb1, hb2, hBBound, hProductEstimate⟩ := hb
   rcases (hF L).2 _ ha' _ hb' he with h | h
   · rw [← map_sub] at h
@@ -141,8 +141,8 @@ private lemma injOn_shiftedWeierstrassP (hF : WeierstrassPFiberDescription) (W :
     have h3 : (-1 : ℤ) < n := by exact_mod_cast (by linarith : (-1 : ℝ) < n)
     have h4 : n < 1 := by exact_mod_cast (by linarith : (n : ℝ) < 1)
     have hm0 : m = 0 := by omega
-    have hnNonneg : n = 0 := by omega
-    subst hm0 hnNonneg
+    have hnZero : n = 0 := by omega
+    subst hm0 hnZero
     push_cast at hm hn
     exact Complex.ext (by linarith) (by linarith)
   · rw [← map_add] at h
@@ -162,9 +162,9 @@ private lemma compl_image_subset_boundary_image (hF : WeierstrassPFiberDescripti
   have key : ∀ v : ℂ, v ∈ halfCellClosed → periodCoordMap L v ∉ L.lattice →
       L.weierstrassP (periodCoordMap L v) = L.weierstrassP (periodCoordMap L w) →
       x ∈ shiftedWeierstrassP L W '' {w | w ∈ halfCellClosed \ halfCellOpen ∧ periodCoordMap L w ∉ L.lattice} := by
-    intro v hWitness hEvalEq hvp
+    intro v hWitness hvMem hvp
     have hxv : shiftedWeierstrassP L W v = x := by rw [shiftedWeierstrassP, hvp, hzx]; ring
-    exact ⟨v, ⟨⟨hWitness, fun hvAux3 => hx ⟨v, hvAux3, hxv⟩⟩, hEvalEq⟩, hxv⟩
+    exact ⟨v, ⟨⟨hWitness, fun hMem => hx ⟨v, hMem, hxv⟩⟩, hvMem⟩, hxv⟩
   have hl : (⌊w.re⌋ : ℂ) * L.ω₁ + (⌊w.im⌋ : ℂ) * L.ω₂ ∈ L.lattice :=
     PeriodPair.mem_lattice.2 ⟨_, _, rfl⟩
   set u := periodCoordMap L w - ((⌊w.re⌋ : ℂ) * L.ω₁ + (⌊w.im⌋ : ℂ) * L.ω₂) with hu
@@ -172,15 +172,15 @@ private lemma compl_image_subset_boundary_image (hF : WeierstrassPFiberDescripti
     L.weierstrassP_sub_coe _ ⟨_, hl⟩
   have hnot : u ∉ L.lattice := fun h => hz (by simpa [hu] using L.lattice.add_mem h hl)
   have ha0 := Int.fract_nonneg w.re
-  have hA7 := Int.fract_lt_one w.re
-  have hNonneg6 := Int.fract_nonneg w.im
+  have hFractLt := Int.fract_lt_one w.re
+  have hFractNonneg := Int.fract_nonneg w.im
   have hb1 := Int.fract_lt_one w.im
   by_cases hb : Int.fract w.im ≤ 1 / 2
   · have hWitness : periodCoordMap L ⟨Int.fract w.re, Int.fract w.im⟩ = u := by
       rw [hu, periodCoordMap_apply, periodCoordMap_apply, ← Int.self_sub_floor, ← Int.self_sub_floor]
       push_cast
       ring
-    refine key ⟨Int.fract w.re, Int.fract w.im⟩ ⟨ha0, hA7.le, hNonneg6, hb⟩ ?_ ?_ <;> rw [hWitness]
+    refine key ⟨Int.fract w.re, Int.fract w.im⟩ ⟨ha0, hFractLt.le, hFractNonneg, hb⟩ ?_ ?_ <;> rw [hWitness]
     · exact hnot
     · exact hpu
   · have hω : L.ω₁ + L.ω₂ ∈ L.lattice := L.lattice.add_mem L.ω₁_mem_lattice L.ω₂_mem_lattice
@@ -210,32 +210,32 @@ private lemma derivWeierstrassP_zeros_finite (hF : WeierstrassPFiberDescription)
     {w | w ∈ halfCellOpen ∧ L.derivWeierstrassP (periodCoordMap L w) = 0}.Finite := by
   refine Set.Finite.of_finite_image ((twoCubic_roots_finite W).subset ?_)
     ((injOn_shiftedWeierstrassP L hF W).mono fun w hw => hw.1)
-  rintro _ ⟨w, ⟨hW6, hw0⟩, rfl⟩
-  simp [twoCubic_shiftedWeierstrassP L hL (periodCoordMap_not_mem_lattice L hW6), hw0]
+  rintro _ ⟨w, ⟨hNotMem50, hw0⟩, rfl⟩
+  simp [twoCubic_shiftedWeierstrassP L hL (periodCoordMap_not_mem_lattice L hNotMem50), hw0]
 
 theorem curveArea_eq_via_weierstrassP : PeriodCovolumeOfPFibers := by
   intro hF W L hL
-  have hMeasureZero : volume (shiftedWeierstrassP L W '' halfCellOpen)ᶜ = 0 :=
+  have hComplNull : volume (shiftedWeierstrassP L W '' halfCellOpen)ᶜ = 0 :=
     measure_mono_null (compl_image_subset_boundary_image L hF W)
       (addHaar_image_eq_zero_of_differentiableOn_of_addHaar_eq_zero volume
         (fun w hw => (hasFDerivAt_shiftedWeierstrassP L W hw.2).differentiableAt.differentiableWithinAt)
         (measure_mono_null (fun w hw => hw.1) volume_halfCell_boundary))
   have h1 : ∫ x, ‖importedTwoCubic W x‖⁻¹ = ∫ x in shiftedWeierstrassP L W '' halfCellOpen, ‖importedTwoCubic W x‖⁻¹ := by
     rw [← setIntegral_univ]
-    exact setIntegral_congr_set (ae_eq_univ.2 hMeasureZero).symm
+    exact setIntegral_congr_set (ae_eq_univ.2 hComplNull).symm
   rw [importedCurveArea, h1, integral_image_eq_integral_abs_det_fderiv_smul volume
     isOpen_halfCellOpen.measurableSet
     (fun w hw => (hasFDerivAt_shiftedWeierstrassP L W (periodCoordMap_not_mem_lattice L hw)).hasFDerivWithinAt)
     (injOn_shiftedWeierstrassP L hF W)]
-  have hDataZ := (derivWeierstrassP_zeros_finite L hF hL).measure_zero volume
+  have hMeasZero := (derivWeierstrassP_zeros_finite L hF hL).measure_zero volume
   rw [setIntegral_congr_ae (g := fun _ => |(periodCoordMap L).det|) isOpen_halfCellOpen.measurableSet ?_]
   · rw [setIntegral_const, volume_halfCellOpen, periodCovolume, periodCoordMap_det, smul_eq_mul,
       show (L.ω₁ * (starRingEnd ℂ) L.ω₂).im = -(L.ω₁.re * L.ω₂.im - L.ω₂.re * L.ω₁.im) by
         simp [Complex.mul_im]; ring, abs_neg]
     ring
-  · filter_upwards [measure_eq_zero_iff_ae_notMem.1 hDataZ] with w hw hW6
-    have hp : L.derivWeierstrassP (periodCoordMap L w) ≠ 0 := fun h => hw ⟨hW6, h⟩
-    rw [abs_det_smul_comp, twoCubic_shiftedWeierstrassP L hL (periodCoordMap_not_mem_lattice L hW6), smul_eq_mul, norm_pow]
+  · filter_upwards [measure_eq_zero_iff_ae_notMem.1 hMeasZero] with w hw hNotMem50
+    have hp : L.derivWeierstrassP (periodCoordMap L w) ≠ 0 := fun h => hw ⟨hNotMem50, h⟩
+    rw [abs_det_smul_comp, twoCubic_shiftedWeierstrassP L hL (periodCoordMap_not_mem_lattice L hNotMem50), smul_eq_mul, norm_pow]
     field_simp
 
 end ArithmeticResults

@@ -12,7 +12,7 @@ namespace ArithmeticCore.F
 open NumberField Module ArithmeticCore.HeightElimination
 open AuxiliaryTheory.CoordinateModels.PrimeFactorGroups (ex)
 
-section MultiplicitySplitting
+section NormBounds2
 variable {F : Type} [Field F] [NumberField F]
 
 theorem logNorm_eq_log_absNorm_span (x : 𝓞 F) : logNorm2 x = Real.log (Ideal.absNorm (Ideal.span {x}) : ℝ) := by
@@ -51,7 +51,7 @@ theorem sum_exponents_le_pow_four {r : ℕ} (hr : 2 ≤ r) : ∑ j, ex r j ≤ r
   have h3 : 4 ≤ r ^ 2 := by nlinarith
   have h4 : r ^ 4 = r ^ 2 * r ^ 2 := by ring
   have h5 : 4 * r ^ 2 ≤ r ^ 4 := by rw [h4]; exact Nat.mul_le_mul_right _ h3
-  have h6 : 2 * r ≤ r ^ 2 := by nlinarith
+  have hTwoRLe : 2 * r ≤ r ^ 2 := by nlinarith
   nlinarith
 
 theorem logHouse_one_nonpos (hL : LogHouseNormProperties) : logHouse (1 : 𝓞 F) ≤ 0 := by
@@ -73,6 +73,6 @@ theorem logHouse_prod_pow_le2 (hL : LogHouseNormProperties) {ι : Type} (s : Fin
     rw [Finset.prod_insert ha, Finset.sum_insert ha]
     linarith [(hL F (u a ^ k a) (∏ j ∈ s, u j ^ k j)).1, logHouse_pow_le2 hL (u a) (k a)]
 
-end MultiplicitySplitting
+end NormBounds2
 
 end ArithmeticCore.F

@@ -7,7 +7,7 @@ quantification.
 import Mathlib
 set_option autoImplicit false
 
-namespace FieldClosureComparison.FieldFormulaLanguage
+namespace Complexes.FieldFormulaLanguage
 open Primrec
 
 theorem primrec_succ_mod_three : Primrec₂ fun (_ i : ℕ) => (i + 1) % 3 := nat_mod.comp (succ.comp snd) (const 3)
@@ -31,4 +31,4 @@ theorem forall_finite_support_iff_not_exists {m : (ℕ → ℂ) → (ℕ → ℂ
   split_ifs with o
   exacts [rfl, z n (not_lt.1 o)]
 
-end FieldClosureComparison.FieldFormulaLanguage
+end Complexes.FieldFormulaLanguage

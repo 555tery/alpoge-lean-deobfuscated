@@ -20,7 +20,8 @@ def errorThreshold2 (k s : ℕ) : ℝ := growthScale k s 1 * hEvalAux7 k / (20 *
 def stageError (k s j : ℕ) : ℝ := (1 + 2 * ((s - j : ℕ) : ℝ)) * errorThreshold2 k s
 def tailOffsetBound (k s j : ℕ) : ℝ := errorThreshold2 k s + quadraticFactor k * ∑ i ∈ Finset.Ioc j s, growthScale k s i
 def hInCone (k s j : ℕ) (N : ℝ) : ℕ := ⌊growthScale k s j * N⌋₊
-def hShiftEq3 (k s j G : ℕ) : ℝ := G * (growthScale k s j - 2 * growthScale k s (j - 1) - 4 * errorThreshold2 k s) - 4 * errorThreshold2 k s
+def hShiftEq3 (k s j G : ℕ) : ℝ := G * (growthScale k s j - 2 * growthScale k s (j - 1) - 4 * errorThreshold2 k s) -
+    4 * errorThreshold2 k s
 def nonnegativeOffsetGap (k s j G : ℕ) : ℝ := max 0 (hShiftEq3 k s j G)
 def adjustedWeightThreshold (k s j : ℕ) (γ' : ℝ) : ℝ := growthScale k s j * γ' + stageError k s j + errorThreshold2 k s
 def depthScaleCeiling (k s : ℕ) : ℕ := ⌈(k : ℝ) / errorThreshold2 k s⌉₊
@@ -31,7 +32,8 @@ end size_and_grid_log_bounds2
 def b_le_T2 (ι : Type) [Fintype ι] (n s k : ℕ) : ℕ := hRename2 (Fintype.card ι) n k s
 
 abbrev AuxiliaryBounds (ι κ φ : Type) (s : ℕ) : Type := ι ⊕ κ ⊕ (Fin s × φ) ⊕ (Fin s × ι) ⊕ Unit
-noncomputable instance (priority := high) instDecidableEqFieldConstruction (ι κ φ : Type) (s : ℕ) : DecidableEq (AuxiliaryBounds ι κ φ s) :=
+noncomputable instance (priority := high) instDecidableEqFieldConstruction (ι κ φ : Type) (s : ℕ) :
+    DecidableEq (AuxiliaryBounds ι κ φ s) :=
     Classical.decEq _
 
 abbrev VertexInputIndex (ι : Type) (s B : ℕ) : Type := Unit ⊕ Fin s ⊕ (Fin s × (ι → Fin (B + 1)))
@@ -62,7 +64,8 @@ variable {κ}
 variable (κ)
 def stageConstraint (i : Fin s) : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (b_le_T2 ι n s k))) :=
   .atom (.t (.inr (.inl i)) (stageSlots2 κ i) (errorThreshold2 k s))
-def baseConstraint : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (b_le_T2 ι n s k))) := .atom (.t (.inl ()) (baseConstraintSlots κ) (errorThreshold2 k s))
+def baseConstraint : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (b_le_T2 ι n s k))) :=
+    .atom (.t (.inl ()) (baseConstraintSlots κ) (errorThreshold2 k s))
 
 variable (ι φ s k)
 
@@ -89,7 +92,9 @@ def vertexInput (n : ℕ) (z : ι → ℤ) (ρ : κ → MvPolynomial ι ℤ) (u 
 
 def includeWittCoord (n : ℕ) (v : CoordIndex (fun _ : ι => n)) : CoordIndex (coordinateDepth ι κ φ n s) := ⟨(.inl v.1.1, v.1.2), v.2⟩
 def copyIndex (p : ℕ) [Fact p.Prime] (n : ℕ) :
-    CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) →ₐ[PrimeCoordinates.PrimeFieldClosure p] CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (coordinateDepth ι κ φ n s) :=
+    CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι =>
+        n) →ₐ[PrimeCoordinates.PrimeFieldClosure p] CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
+        (coordinateDepth ι κ φ n s) :=
   rename (includeWittCoord (κ := κ) (φ := φ) (s := s) n)
 end extensionCandidates
 

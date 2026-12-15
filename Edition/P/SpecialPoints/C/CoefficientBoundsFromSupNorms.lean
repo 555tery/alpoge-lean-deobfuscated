@@ -16,7 +16,7 @@ theorem norm_coeff_mul_le {ρ B : ℝ} (r : 0 ≤ ρ) (h : ∀ y : σ → ℂ, (
   obtain ⟨M, hM⟩ : ∃ M, M = Q.totalDegree + 1 := ⟨_, rfl⟩
   have M0 : M ≠ 0 := by omega
   obtain ⟨ζ, z⟩ : ∃ ζ : ℂ, IsPrimitiveRoot ζ M := ⟨_, Complex.isPrimitiveRoot_exp M M0⟩
-  have hOneLeZ2 := z.norm'_eq_one M0
+  have hNorm := z.norm'_eq_one M0
   have z0 := z.ne_zero M0
   have lt : ∀ m ∈ Q.support, ∀ i, m i < M := fun m u i => ((monomial_le_degreeOf i u).trans (degreeOf_le_totalDegree Q i)).trans_lt (by omega)
   have k : ∑ f ∈ Fintype.piFinset fun _ : σ => range M, eval (fun i => ρ * ζ ^ f i) Q * ∏ i, (ζ ^ m i)⁻¹ ^ f i =
@@ -34,7 +34,7 @@ theorem norm_coeff_mul_le {ρ B : ℝ} (r : 0 ≤ ρ) (h : ∀ y : σ → ℂ, (
       pow_right_comm ζ (m i), z.pow_eq_one]
     simp
   have := (congrArg norm k).ge.trans ((norm_sum_le _ _).trans (sum_le_card_nsmul _ _ B fun f _ => by
-    simpa [hOneLeZ2] using h _ fun i => by simp [hOneLeZ2, r]))
+    simpa [hNorm] using h _ fun i => by simp [hNorm, r]))
   rw [prod_mul_distrib, prod_pow_eq_pow_sum] at this
   refine le_of_mul_le_mul_right ?_ (pow_pos (Nat.cast_pos.2 M0.bot_lt) (Fintype.card σ) : (0 : ℝ) < _)
   simpa [abs_of_nonneg r, mul_comm, mul_assoc, mul_left_comm] using this

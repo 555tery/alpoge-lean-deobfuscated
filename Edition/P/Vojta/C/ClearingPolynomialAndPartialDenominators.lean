@@ -10,7 +10,7 @@ public import P.Vojta.D.DifferentialModelAssembly
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.FrameSpecialization
+namespace ArithmeticCore.V.Derivations2
 open MvPolynomial
 
 variable {K : Type} [Field K] [CharZero K] {γ : Type} (c : γ → K)
@@ -107,9 +107,9 @@ theorem clear_polynomial_and_partial_denoms : CanClearPolynomialAndPartialDenoms
         ring
       · have h0 : pderiv (Sum.inr i : γ ⊕ τ) (X (.inr j) : MvPolynomial (γ ⊕ τ) ℤ) = 0 := by
           simp [pderiv_X, Pi.single_apply, Ne.symm hij]
-        have hAtZero : pderiv i (X j : MvPolynomial τ (IntermediateField.adjoin ℚ (Set.range c))) = 0 := by
+        have hPderivX : pderiv i (X j : MvPolynomial τ (IntermediateField.adjoin ℚ (Set.range c))) = 0 := by
           simp [pderiv_X, Pi.single_apply, Ne.symm hij]
-        simp only [Derivation.leibniz, h0, hAtZero, smul_eq_mul, mul_zero, zero_add, map_mul, hx, (e x).2 i, aeval_X]
+        simp only [Derivation.leibniz, h0, hPderivX, smul_eq_mul, mul_zero, zero_add, map_mul, hx, (e x).2 i, aeval_X]
         ring
 
-end ArithmeticCore.V.FrameSpecialization
+end ArithmeticCore.V.Derivations2

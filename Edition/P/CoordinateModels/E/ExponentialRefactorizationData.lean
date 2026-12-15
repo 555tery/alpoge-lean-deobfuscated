@@ -18,7 +18,8 @@ variable {p : ℕ} [Fact p.Prime] {ι : Type} [Fintype ι] [DecidableEq ι] {dep
   {F : StructuralData K A (CoordIndex dep → ℕ)} {D : ℕ} {n : CoordIndex dep → ℕ → A}
 
 variable (p c) in
-structure Refactorization (F : StructuralData K A (CoordIndex dep → ℕ)) (D : ℕ) (n : CoordIndex dep → ℕ → A) (M : ℕ) (ν : ι → ℕ → A) : Prop where
+structure Refactorization (F : StructuralData K A (CoordIndex dep → ℕ)) (D : ℕ) (n : CoordIndex dep → ℕ →
+    A) (M : ℕ) (ν : ι → ℕ → A) : Prop where
   le : ∀ l, dep l ≤ M
   mem : ∀ l i, ν l i ∈ (F.comap2 (shift p D)).G (HasUniformWeights p (Pi.single l (p ^ i)))
   nil : ∀ l i, ν l i ^ p ^ dep l = 0
@@ -37,19 +38,22 @@ theorem exists_bound_coeff_eq_zero [DecidableEq ι] (T : CoordPolynomial A dep) 
   dsimp only at h3
   omega
 
-theorem SignedDigitExpansion.exists_refactorization (h : SignedDigitExpansion p F D n) (hc : IsWittCharacterSequence p c) : ∃ M ν, Refactorization p c F D n M ν := by
+theorem SignedDigitExpansion.exists_refactorization (h : SignedDigitExpansion p F D n) (hc :
+    IsWittCharacterSequence p c) : ∃ M ν, Refactorization p c F D n M ν := by
   obtain ⟨M, hM, hM'⟩ := exists_bound_coeff_eq_zero (p := p) (tailWittPolynomial p c D n)
   obtain ⟨ν, h1, h2, h3⟩ := (h.tailWittPolynomial_isExponential hc).exists_restricted_action hc K M hM'
   exact ⟨M, ν, hM, fun l i => h.coeffSpan_le_comap_shift _ (h1 l i), h2, h3⟩
 
 variable {M : ℕ} {ν : ι → ℕ → A}
 
-theorem Refactorization.nu_sub_digit_mem_higher (g : Refactorization p c F D n M ν) (h : SignedDigitExpansion p F D n) (hc : IsWittCharacterSequence p c) (β : CoordIndex dep) :
+theorem Refactorization.nu_sub_digit_mem_higher (g : Refactorization p c F D n M ν) (h : SignedDigitExpansion p F D n)
+    (hc : IsWittCharacterSequence p c) (β : CoordIndex dep) :
     ν β.1.1 (dep β.1.1 - 1 - β.1.2) - n β D ∈ (F.comap2 (shift p D)).G (SameWeightHeightLt p (Finsupp.single β 1)) := by
   have hβ := β.2
   have hM := g.le β.1.1
   have hl : 0 < dep β.1.1 := by omega
-  have h1 := prod_branchSelector_coeff_sub_mem hc (natCast_eq_zero_of_charP K) balanced_additive balanced_add_degTwo (Finset.univ ×ˢ Finset.range M)
+  have h1 := prod_branchSelector_coeff_sub_mem hc (natCast_eq_zero_of_charP K) balanced_additive balanced_add_degTwo
+      (Finset.univ ×ˢ Finset.range M)
     (L := fun a => a.1) (e := fun a => a.2) (ν := fun a => ν a.1 a.2) (fun a _ => g.mem a.1 a.2)
     (fun a _ => g.nil a.1 a.2) hl (dep β.1.1 - 1 - β.1.2)
   rw [Finset.prod_product, ← g.eq, Finset.sum_eq_single (β.1.1, dep β.1.1 - 1 - β.1.2)
@@ -59,7 +63,8 @@ theorem Refactorization.nu_sub_digit_mem_higher (g : Refactorization p c F D n M
   refine (F.comap2 _).mono (fun _ => BalancedDegTwo.to_heightLt_single) ?_
   simpa using sub_mem (h.linear_coeff_sub_digit_mem_higher hc β hl) h1
 
-theorem Refactorization.lead (g : Refactorization p c F D n M ν) (h : SignedDigitExpansion p F D n) (hc : IsWittCharacterSequence p c) (a : WittMultiIndex dep) :
+theorem Refactorization.lead (g : Refactorization p c F D n M ν) (h : SignedDigitExpansion p F D n) (hc :
+    IsWittCharacterSequence p c) (a : WittMultiIndex dep) :
     ∏ β : CoordIndex dep, ν β.1.1 (dep β.1.1 - 1 - β.1.2) ^ a β - ∏ β, n β D ^ a β ∈
       (F.comap2 (shift p D)).G (SameWeightHeightLt p a) := by
   have hle : ∀ a s : WittMultiIndex dep, SameWeightHeightLt p a s → SameWeightHeightLe p a s := fun _ _ h => ⟨h.1, h.2.le⟩
@@ -67,7 +72,8 @@ theorem Refactorization.lead (g : Refactorization p c F D n M ν) (h : SignedDig
     (F.comap2 _).mono (by rintro _ rfl; rw [pow_zero]; exact ⟨fun _ => rfl, le_rfl⟩) (h.shifted_digit_mem_single β 0)
   have := (F.comap2 (shift p D)).prod_sub_prod_mem sameWeightHeightLe_additive hle heightLt_add_heightLe Finset.univ
     (fun β _ => (F.comap2 _).pow_mem_scaled_span sameWeightHeightLe_additive (hn β) (a β))
-    fun β _ => (F.comap2 _).pow_sub_pow_mem sameWeightHeightLe_additive hle heightLt_add_heightLe (hn β) (g.nu_sub_digit_mem_higher h hc β) (a β)
+    fun β _ => (F.comap2 _).pow_sub_pow_mem sameWeightHeightLe_additive hle heightLt_add_heightLe (hn β)
+        (g.nu_sub_digit_mem_higher h hc β) (a β)
   simpa only [Finsupp.smul_single, smul_eq_mul, mul_one, Finsupp.univ_sum_single] using this
 
 omit [DecidableEq ι] in
@@ -78,7 +84,8 @@ theorem prod_index_eq_prod_range {R : Type} [CommMonoid R] (g : ι → ℕ → R
     (fun a ha => ⟨coordIdx a.1 a.2 (by simpa using ha), Finset.mem_univ _, rfl⟩) fun _ _ => rfl
   exact Subtype.ext (Prod.ext (congrArg (·.1) e) (congrArg (·.2) e))
 
-theorem Refactorization.trivialAbelianVariety (g : Refactorization p c F D n M ν) (h : SignedDigitExpansion p F D n) (hc : IsWittCharacterSequence p c) (z : ι → ℤ) :
+theorem Refactorization.trivialAbelianVariety (g : Refactorization p c F D n M ν) (h : SignedDigitExpansion p F D n)
+    (hc : IsWittCharacterSequence p c) (z : ι → ℤ) :
     ∏ β : CoordIndex dep, wittCharacterSeries c (dep β.1.1) (z β.1.1 : WittVector p A) (ν β.1.1 (dep β.1.1 - 1 - β.1.2)) -
       ∏ β : CoordIndex dep, ∏ k ∈ Finset.range (β.1.2 + 1), wittCharacterSeries c (β.1.2 + 1) (z β.1.1 : WittVector p A) (n β (D + k)) ∈
       F.G fun w => (p : ℝ) ≤ ∑ β, (w β : ℝ) / (p : ℝ) ^ (D + β.1.2) := by

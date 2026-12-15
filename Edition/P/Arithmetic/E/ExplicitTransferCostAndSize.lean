@@ -33,7 +33,7 @@ public import P.Arithmetic.S.SimultaneousPadicPolynomialApproximation
 
 @[expose] public section
 
-namespace ArithmeticCore.UniformSelection.UniformCountConsequences
+namespace ArithmeticCore.UniformSelection.Height4
 open ArithmeticCore.UniformSelection.Loc ArithmeticCore.UniformSelection.Loc.Sized2 ArithmeticCore.UniformSelection.Loc.QuantitativeLocalizedForms ArithmeticCore.V.PeriodRepresentation
 
 def explicitTransferCost : ℕ → ℕ → ℕ := schemeTransferCost explicitTransferCost2
@@ -45,4 +45,4 @@ theorem explicit_transfer_bounds : rationalToSchemeTransfer explicitTransferCost
       (orbit_indicator_from_descent galois_equivariant_interpolation) (local_approximation_reduction interpolant_coeff_valuation_bound eval_bound_of_coeff_padicVal) (uniform_splitting_bounds conjugate_lower_bound valuation_bound_of_integral_smul))
     (uniform_archimedean_values archimedean_approx_interpolant (uniform_splitting_bounds conjugate_lower_bound valuation_bound_of_integral_smul)) certificate_family_size_bound
 
-end ArithmeticCore.UniformSelection.UniformCountConsequences
+end ArithmeticCore.UniformSelection.Height4

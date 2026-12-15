@@ -22,7 +22,7 @@ variable {R T : Type} [CommRing R] [Preorder T] [OrderTop T] (r : LevelMatrixRan
 def RankPresentation.residueCount (w : RankPresentation R T ι) : ℝ := r.N w.a (fromRows w.k w.p) - r.N w.a w.k
 
 theorem RankPresentation.rank_difference_mono {w w' : RankPresentation R T ι} (h : w.val (universalSubmodule R) ≤ w'.val (universalSubmodule R)) : w.residueCount r ≤ w'.residueCount r := by
-  obtain ⟨y, hy⟩ := exists_limit_of_approx w.a w.k
+  obtain ⟨y, hy⟩ := exists_universal_filtered_matrix_solution w.a w.k
   obtain ⟨z, hz, hk, hp⟩ := mem_presented_submodule_iff.1 (h (mem_presented_submodule_iff.2 ⟨y, hy.mem, hy.ker, rfl⟩))
   obtain ⟨θ, hθ, lift⟩ := hy.lift w'.a z hz
   obtain ⟨l, hl⟩ := lift w'.k 0 (hk.trans (arithmeticAction_zero_apply y).symm)
@@ -31,7 +31,7 @@ theorem RankPresentation.rank_difference_mono {w w' : RankPresentation R T ι} (
 
 variable (R T) in
 @[reducible] def rankStructure : SubmoduleModel.{0} R :=
-  SubmoduleModel.of_dist_le2 (GeneralPosition2 R T) (fun ι => Set.range (RankPresentation.val (universalSubmodule R) : RankPresentation R T ι → _)) (presentations_form_submodule_system universal_submodule_top)
+  SubmoduleModel.of_dist_le2 (FilteredQuotientProduct R T) (fun ι => Set.range (RankPresentation.val (universalSubmodule R) : RankPresentation R T ι → _)) (presentations_form_submodule_system universal_submodule_top)
 
 def residueCount (A : (rankStructure R T).Sub ι) : ℝ := A.2.choose.residueCount r
 
@@ -56,7 +56,7 @@ variable (R) in
 def laurentRepresentative (t : T) : (rankStructure R T).Sub Unit :=
   ⟨_, ⟨fun _ : Unit => t, (0 : Matrix Empty Unit R), (1 : Matrix Unit Unit R)⟩, rfl⟩
 
-theorem mem_level_submodule_iff {t : T} {x : Unit → GeneralPosition2 R T} : x ∈ (laurentRepresentative R t).1 ↔ x () ∈ universalSubmodule R t := by
+theorem mem_level_submodule_iff {t : T} {x : Unit → FilteredQuotientProduct R T} : x ∈ (laurentRepresentative R t).1 ↔ x () ∈ universalSubmodule R t := by
   refine mem_presented_submodule_iff.trans ⟨?_, fun h => ⟨x, fun _ => h, arithmeticAction_zero_apply _, arithmeticAction_one_apply _⟩⟩
   rintro ⟨y, hy, -, rfl⟩
   rw [arithmeticAction_one_apply]

@@ -14,7 +14,7 @@ public import P.Vojta.D.DerivationDimensionBoundsIndependence
 noncomputable section
 open NumberField Height IsDedekindDomain Module MvPolynomial
 
-namespace ArithmeticCore.V.PairHeightApplications
+namespace ArithmeticCore.V.Northcott3
 
 theorem exists_relation_of_not_indep {K : Type} [Field K] [Algebra ℚ K] {n : ℕ} {t : Fin n → K}
     (ht : AlgebraicIndependent ℚ t) {y : K}
@@ -47,7 +47,7 @@ section Points
 
 variable {K F : Type} [Field K] [Algebra ℚ K] [Field F] [CharZero F] [AdmissibleAbsValues F] {n : ℕ}
 
-theorem map_inv_and_log_height_normalize (f : Fin (n + 1) → K) (hfNeZero2 : f 0 ≠ 0) (A : Subalgebra ℚ K) (hf : ∀ i, f i ∈ A)
+theorem map_inv_and_log_height_normalize (f : Fin (n + 1) → K) (hNonzero42 : f 0 ≠ 0) (A : Subalgebra ℚ K) (hf : ∀ i, f i ∈ A)
     (hinv : (f 0)⁻¹ ∈ A) (φ : A →ₐ[ℚ] F) :
     φ ⟨f 0, hf 0⟩ ≠ 0 ∧ φ ⟨(f 0)⁻¹, hinv⟩ = (φ ⟨f 0, hf 0⟩)⁻¹ ∧
       logHeight (Fin.cons 1 (fun j => φ ⟨f j.succ, hf j.succ⟩ * (φ ⟨f 0, hf 0⟩)⁻¹) : Fin (n + 1) → F) =
@@ -55,7 +55,7 @@ theorem map_inv_and_log_height_normalize (f : Fin (n + 1) → K) (hfNeZero2 : f 
   have h1 : φ ⟨f 0, hf 0⟩ * φ ⟨(f 0)⁻¹, hinv⟩ = 1 := by
     rw [← map_mul, ← map_one φ]
     congr 1
-    exact Subtype.ext (mul_inv_cancel₀ hfNeZero2)
+    exact Subtype.ext (mul_inv_cancel₀ hNonzero42)
   have hw0 : φ ⟨f 0, hf 0⟩ ≠ 0 := left_ne_zero_of_mul_eq_one h1
   refine ⟨hw0, eq_inv_of_mul_eq_one_right h1, ?_⟩
   have : (Fin.cons 1 (fun j => φ ⟨f j.succ, hf j.succ⟩ * (φ ⟨f 0, hf 0⟩)⁻¹) : Fin (n + 1) → F) =
@@ -66,18 +66,18 @@ theorem map_inv_and_log_height_normalize (f : Fin (n + 1) → K) (hfNeZero2 : f 
     · simp [mul_comm]
   rw [this, logHeight_smul_eq_logHeight _ (inv_ne_zero hw0)]
 
-theorem height_le_of_algebraic_relations {M : ℕ} (f : Fin (n + 1) → K) (hfNeZero2 : f 0 ≠ 0) (x : Fin (M + 1) → K)
+theorem height_le_of_algebraic_relations {M : ℕ} (f : Fin (n + 1) → K) (hNonzero42 : f 0 ≠ 0) (x : Fin (M + 1) → K)
     {L : Fin (M + 1) → ℕ} (Q : ∀ b, Fin (L b + 1) → MvPolynomial (Fin n) ℚ)
     (hQ : ∀ b, ∑ l, aeval (fun j => f j.succ / f 0) (Q b l) * x b ^ (l : ℕ) = 0)
     (hlead : ∀ b, aeval (fun j => f j.succ / f 0) (Q b (Fin.last (L b))) ≠ 0) :
     ∃ (E C : ℝ), 0 ≤ E ∧ ∀ (A : Subalgebra ℚ K) (hx : ∀ b, x b ∈ A) (hf : ∀ i, f i ∈ A) (_ : (f 0)⁻¹ ∈ A)
       (_ : ∀ b, (aeval (fun j => f j.succ / f 0) (Q b (Fin.last (L b))))⁻¹ ∈ A) (φ : A →ₐ[ℚ] F),
       logHeight (fun b => φ ⟨x b, hx b⟩) ≤ E * logHeight (fun i => φ ⟨f i, hf i⟩) + C := by
-  choose e C hPolyBound4 using fun b => exists_logHeight_aeval_linear_bound (K := F) (Q b)
+  choose e C hBound87 using fun b => exists_logHeight_aeval_linear_bound (K := F) (Q b)
   refine ⟨∑ b, (e b : ℝ), ∑ b, (Multiset.card (AdmissibleAbsValues.archAbsVal (K := F)) *
     Real.log (L b + 1) + C b), Finset.sum_nonneg fun b _ => Nat.cast_nonneg _, ?_⟩
   intro A hx hf hinv hl φ
-  obtain ⟨hw0, hPhiInv, hcons⟩ := map_inv_and_log_height_normalize f hfNeZero2 A hf hinv φ
+  obtain ⟨hw0, hPhiInv, hcons⟩ := map_inv_and_log_height_normalize f hNonzero42 A hf hinv φ
   set w : Fin (n + 1) → F := fun i => φ ⟨f i, hf i⟩ with hw
   set t : Fin n → K := fun j => f j.succ / f 0 with ht
   have htA : ∀ j, t j ∈ A := fun j => by
@@ -112,7 +112,7 @@ theorem height_le_of_algebraic_relations {M : ℕ} (f : Fin (n + 1) → K) (hfNe
       simp only [map_sum, map_mul, map_pow, hφa, map_zero] at this
       exact this
     have hr := log_height_root_le_of_sum_eq_zero (fun l => aeval z (Q b l)) hu0 _ hRootEq
-    have hp := hPolyBound4 b z
+    have hp := hBound87 b z
     rw [hcons] at hp
     linarith
   calc logHeight (fun b => φ ⟨x b, hx b⟩) ≤ ∑ b, logHeight₁ (φ ⟨x b, hx b⟩) := log_height_le_sum_log_height_one3 _
@@ -122,23 +122,23 @@ theorem height_le_of_algebraic_relations {M : ℕ} (f : Fin (n + 1) → K) (hfNe
 
 end Points
 
-end ArithmeticCore.V.PairHeightApplications
+end ArithmeticCore.V.Northcott3
 
 namespace StatementData
-open ArithmeticCore.V.PairHeightApplications
+open ArithmeticCore.V.Northcott3
 
 theorem conductor_of_pair_height : PairHeightConjecture → UnboundedSpecializationConductor := by
   intro hV P m f hn hlog hind F _ _ B
   classical
   set t : Fin P.n → P.K := fun j => f j.succ / f 0 with ht
-  have hfNeZero2 : f 0 ≠ 0 := by
+  have hNonzero42 : f 0 ≠ 0 := by
     intro h0
     have h := hind.transcendental ⟨0, hn⟩
     simp only [t, h0, div_zero] at h
     exact absurd isAlgebraic_zero h
   have hOneLe := fun y => exists_relation_of_not_indep hind (not_alg_indep_of_derivation_basis P.shiftDerivation (Fin.cons y t))
   choose L Q hQ hlead using fun b => hOneLe (P.x b)
-  obtain ⟨E, C1, hE, hcomp⟩ := height_le_of_algebraic_relations (F := F) f hfNeZero2 P.x Q hQ hlead
+  obtain ⟨E, C1, hE, hcomp⟩ := height_le_of_algebraic_relations (F := F) f hNonzero42 P.x Q hQ hlead
   have hFinrankCastPos : (0 : ℝ) < Module.finrank ℚ F := by exact_mod_cast Module.finrank_pos
   set ε : ℝ := 1 / (2 * (E + 1)) with hε
   have hEpsPos : 0 < ε := by positivity
@@ -148,7 +148,7 @@ theorem conductor_of_pair_height : PairHeightConjecture → UnboundedSpecializat
     linarith
   obtain ⟨U, C, hU⟩ := hV P m 0 (P.n + 1) f hlog (Module.finrank ℚ F) ε hEpsPos
   set H0 : ℝ := 2 * ((Module.finrank ℚ F : ℝ) * (m * B) + ε * C1 +
-    (Module.finrank ℚ F : ℝ) * (C * (1 + Real.log |(discr F : ℝ)|))) with hHNonneg
+    (Module.finrank ℚ F : ℝ) * (C * (1 + Real.log |(discr F : ℝ)|))) with hHeightDef2
   have hfin := Northcott.finite_le (h := (logHeight₁ : F → ℝ)) H0
   set S := hfin.toFinset with hS
   set hInvJNonneg : Fin P.n := ⟨0, hn⟩ with hj0
@@ -161,7 +161,7 @@ theorem conductor_of_pair_height : PairHeightConjecture → UnboundedSpecializat
   have hsub : ∀ a ∈ E', a ∈ A' := fun a ha =>
     (le_sup_right : Algebra.adjoin ℚ (E' : Set P.K) ≤ A') (Algebra.subset_adjoin ha)
   have hxA : ∀ b, P.x b ∈ A' := fun b => (le_sup_left : U.A ≤ A') (U.mapped_mem_singleton_field b)
-  have hfA : ∀ i, f i ∈ A' := fun i => (le_sup_left : U.A ≤ A') (U.mem_subring i)
+  have hfA : ∀ i, f i ∈ A' := fun i => (le_sup_left : U.A ≤ A') (U.adjoinMem i)
   have hInvMem18 : (f 0)⁻¹ ∈ A' := hsub _ (Finset.mem_insert_self _ _)
   have hgA : g⁻¹ ∈ A' := hsub _ (Finset.mem_insert_of_mem (Finset.mem_insert_self _ _))
   have hlAux : ∀ b, (aeval t (Q b (Fin.last (L b))))⁻¹ ∈ A' := fun b =>
@@ -174,13 +174,13 @@ theorem conductor_of_pair_height : PairHeightConjecture → UnboundedSpecializat
   push Not at hT
   have hUpperBound : P.truncCount2 (fun i => φ ⟨P.x i, hxA i⟩) ≤ B := hT
   have h1 := hU F rfl (φ.comp (Subalgebra.inclusion (le_sup_left : U.A ≤ A')))
-  have e1 : (fun i => (φ.comp (Subalgebra.inclusion (le_sup_left : U.A ≤ A'))) ⟨f i, U.mem_subring i⟩) =
+  have e1 : (fun i => (φ.comp (Subalgebra.inclusion (le_sup_left : U.A ≤ A'))) ⟨f i, U.adjoinMem i⟩) =
       fun i => φ ⟨f i, hfA i⟩ := rfl
   have e2 : (fun i => (φ.comp (Subalgebra.inclusion (le_sup_left : U.A ≤ A'))) ⟨P.x i, U.mapped_mem_singleton_field i⟩) =
       fun i => φ ⟨P.x i, hxA i⟩ := rfl
   rw [e1, e2] at h1
   have h2 := hcomp A' hxA hfA hInvMem18 hlAux φ
-  obtain ⟨-, hPhiInv, hcons⟩ := map_inv_and_log_height_normalize f hfNeZero2 A' hfA hInvMem18 φ
+  obtain ⟨-, hPhiInv, hcons⟩ := map_inv_and_log_height_normalize f hNonzero42 A' hfA hInvMem18 φ
   have h3 : logHeight₁ (φ ⟨t hInvJNonneg, htA hInvJNonneg⟩) ≤ logHeight (fun i => φ ⟨f i, hfA i⟩) := by
     have e : (⟨t hInvJNonneg, htA hInvJNonneg⟩ : A') = ⟨f hInvJNonneg.succ, hfA _⟩ * ⟨(f 0)⁻¹, hInvMem18⟩ := Subtype.ext (div_eq_mul_inv _ _)
     rw [e, map_mul, hPhiInv, ← hcons]
@@ -206,7 +206,7 @@ theorem conductor_of_pair_height : PairHeightConjecture → UnboundedSpecializat
     calc ε * (E * jetNorm) = (ε * E) * jetNorm := by ring
       _ ≤ (1 / 2) * jetNorm := mul_le_mul_of_nonneg_right hEpsAux6 hHeightNonneg10
       _ = jetNorm / 2 := by ring
-  have hHeightLe20 : jetNorm ≤ H0 := by rw [hHNonneg]; linarith
+  have hHeightLe20 : jetNorm ≤ H0 := by rw [hHeightDef2]; linarith
   have hmem : φ ⟨t hInvJNonneg, htA hInvJNonneg⟩ ∈ S := by
     rw [hS, Set.Finite.mem_toFinset, Set.mem_ofPred_eq]
     linarith

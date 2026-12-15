@@ -244,7 +244,8 @@ lemma point_z_sub_const_eq_one_of_ne (b : K) (hb : InOpenDiscOrAnnulus c b) (r :
   rw [point_const_eq_one H b hb _ (sub_ne_zero.mpr hr.symm)]
   exact point_z_sub_center_lt_one H b hb
 
-lemma point_le_one_of_weighted_sq_le_one (b : K) (hb : InOpenDiscOrAnnulus c b) (B : F) (h : H.u b ((z - ι b) * B ^ 2) ≤ 1) : H.u b B ≤ 1 := by
+lemma point_le_one_of_weighted_sq_le_one (b : K) (hb : InOpenDiscOrAnnulus c b) (B : F) (h : H.u b ((z - ι b) *
+    B ^ 2) ≤ 1) : H.u b B ≤ 1 := by
   by_cases hB : B = 0
   · rw [hB, map_zero]; exact zero_le
   have h0 : H.u b B ≠ 0 := by rw [Valuation.ne_zero_iff]; exact hB
@@ -531,13 +532,15 @@ lemma norm_chosen_sqrt_le_one (s : K) (hs : ‖s‖ ≤ 1) : ‖chosenSqrt s‖ 
 def HasBoundedDecomposition (a : K) (y : F) : Prop :=
   ∃ x : FormTriple F, val (z - ι a) x = y ∧ ∀ w, IsRelevantValuation H a w → Le (z - ι a) w x 1
 
-lemma bounded_decomp_mul (a : K) {y y' : F} (h : HasBoundedDecomposition H a y) (h' : HasBoundedDecomposition H a y') : HasBoundedDecomposition H a (y * y') := by
+lemma bounded_decomp_mul (a : K) {y y' : F} (h : HasBoundedDecomposition H a y) (h' : HasBoundedDecomposition H a y') :
+    HasBoundedDecomposition H a (y * y') := by
   obtain ⟨x, h1, h2⟩ := h
   obtain ⟨x', hFirst, h2'⟩ := h'
   refine ⟨tripleMul _ x x', by rw [val_tripleMul, h1, hFirst], fun w hw => ?_⟩
   rw [← one_mul (1 : Γ)]; exact tripleMul_le_mul _ (boundary_two_le_one H a hw) _ _ _ _ (h2 w hw) (h2' w hw)
 
-lemma bounded_decomp_add (a : K) {y y' : F} (h : HasBoundedDecomposition H a y) (h' : HasBoundedDecomposition H a y') : HasBoundedDecomposition H a (y + y') := by
+lemma bounded_decomp_add (a : K) {y y' : F} (h : HasBoundedDecomposition H a y) (h' : HasBoundedDecomposition H a y') :
+    HasBoundedDecomposition H a (y + y') := by
   obtain ⟨x, h1, h2⟩ := h
   obtain ⟨x', hFirst, h2'⟩ := h'
   exact ⟨tripleAdd _ x x', by rw [val_tripleAdd, h1, hFirst], fun w hw =>
@@ -572,7 +575,8 @@ lemma bounded_decomp_pow (a : K) {y : F} (h : HasBoundedDecomposition H a y) (n 
   | zero => rw [pow_zero]; exact bounded_decomp_one H a
   | succ n ih => rw [pow_succ]; exact bounded_decomp_mul H a ih h
 
-lemma bounded_decomp_inv_of_unit (a : K) {y : F} (h : HasBoundedDecomposition H a y) (h1 : ∀ w, IsRelevantValuation H a w → w y = 1) : HasBoundedDecomposition H a y⁻¹ := by
+lemma bounded_decomp_inv_of_unit (a : K) {y : F} (h : HasBoundedDecomposition H a y) (h1 : ∀ w,
+    IsRelevantValuation H a w → w y = 1) : HasBoundedDecomposition H a y⁻¹ := by
   by_cases hy : y = 0
   · rw [hy, inv_zero]; exact bounded_decomp_zero H a
   have := bounded_decomp_mul H a h (bounded_decomp_sq H a y⁻¹ (fun w hw => by rw [map_inv₀, h1 w hw, inv_one]))
@@ -628,8 +632,10 @@ lemma bounded_decomp_c_div_z (a : K) (hz : z ≠ 0) : HasBoundedDecomposition H 
     rw [e0]; exact bounded_decomp_zero H a
   have e : ι c / z = z * (ι (chosenSqrt c) / z) ^ 2 := by
     rw [div_pow, ← map_pow, chosen_sqrt_sq]; field_simp
-  refine ⟨tripleMul _ (sqrtTriple a) (squareTriple (ι (chosenSqrt c) / z)), by rw [val_tripleMul, val_coordinate_triple, val_square_triple, ← e], fun w hw => ?_⟩
-  refine tripleLe_mono _ _ _ _ _ (tripleMul_le_mul _ (boundary_two_le_one H a hw) _ _ _ _ (coordinate_triple_le_val_z H a hc hw) (square_triple_le _ _ _)) ?_
+  refine ⟨tripleMul _ (sqrtTriple a) (squareTriple (ι (chosenSqrt c) / z)), by rw [val_tripleMul,
+      val_coordinate_triple, val_square_triple, ← e], fun w hw => ?_⟩
+  refine tripleLe_mono _ _ _ _ _ (tripleMul_le_mul _ (boundary_two_le_one H a hw) _ _ _ _
+      (coordinate_triple_le_val_z H a hc hw) (square_triple_le _ _ _)) ?_
   rw [← map_mul, ← e]; exact boundary_c_div_z_le_one H a hw
 
 def e2 (m : Fin 3 →₀ ℕ) : Fin 3 → ℕ := ![m 0, m 1, 2 * (m 2 / 2)]
@@ -774,7 +780,8 @@ lemma bounded_decomp_even_eta_term (a : K) (ha : ‖a‖ ≤ 1) (hz : z ≠ 0) (
       Matrix.tail_cons, Matrix.head_cons]
   rw [pow_mul']
   refine bounded_decomp_mul H a (bounded_decomp_const H a _ (he.int m)) (bounded_decomp_mul H a (bounded_decomp_mul H a
-    (bounded_decomp_pow H a (bounded_decomp_z H a ha) _) (bounded_decomp_pow H a (bounded_decomp_c_div_z H a hz) _)) (bounded_decomp_sq H a _ fun w hw => ?_))
+    (bounded_decomp_pow H a (bounded_decomp_z H a ha) _) (bounded_decomp_pow H a (bounded_decomp_c_div_z H a hz) _))
+        (bounded_decomp_sq H a _ fun w hw => ?_))
   rw [map_pow]; exact pow_le_one' (by simpa using boundary_coordinate_le_one H hf a hw 2) _
 
 lemma boundary_one_sub_odd_part_eq_one (a : K) {w : Valuation F Γ} (hw : IsRelevantValuation H a w) :
@@ -825,7 +832,8 @@ lemma bounded_decomp_eta (a : K) (ha : ‖a‖ ≤ 1) (hz : z ≠ 0) (hex : ∃ 
     rw [eq_mul_inv_iff_mul_eq₀ hNonzero]
     linear_combination he.root.trans hsplit
   rw [heq]
-  refine bounded_decomp_mul H a (bounded_decomp_sum H a _ _ fun m _ => bounded_decomp_even_eta_term H hf he a ha hz m) (bounded_decomp_inv_of_unit H a ?_ h1)
+  refine bounded_decomp_mul H a (bounded_decomp_sum H a _ _ fun m _ => bounded_decomp_even_eta_term H hf he a ha hz m)
+      (bounded_decomp_inv_of_unit H a ?_ h1)
   have e : (1 : F) - oddPartQuotientEval (p := p) (F := F) Φ ![z, ι c / z, η] =
       1 + ι (-1) * oddPartQuotientEval (p := p) (F := F) Φ ![z, ι c / z, η] := by
     rw [map_neg, map_one]; ring
@@ -858,7 +866,8 @@ lemma bounded_decomp_and_le_of_mem (a : K) (ha : ‖a‖ ≤ 1) (hz : z ≠ 0) (
     exact boundary_mv_aeval_le_one H hf a hw A hA
 
 lemma valuation_eq_one_of_unit3 (a : K) (ha : ‖a‖ ≤ 1) (hz : z ≠ 0) (hex : ∃ w, IsRelevantValuation H a w) (g : F)
-    (hg : g ∈ compare_of_coordinate_dependence z c η) (hg' : g⁻¹ ∈ compare_of_coordinate_dependence z c η) (hg0 : g ≠ 0) : ∀ w, IsRelevantValuation H a w → w g = 1 := by
+    (hg : g ∈ compare_of_coordinate_dependence z c η) (hg' : g⁻¹ ∈ compare_of_coordinate_dependence z c η) (hg0 :
+        g ≠ 0) : ∀ w, IsRelevantValuation H a w → w g = 1 := by
   intro w hw
   have a1 := (bounded_decomp_and_le_of_mem H hf he a ha hz hex g hg).2 w hw
   have a2 := (bounded_decomp_and_le_of_mem H hf he a ha hz hex g⁻¹ hg').2 w hw
@@ -871,7 +880,8 @@ lemma valuation_eq_one_of_unit3 (a : K) (ha : ‖a‖ ≤ 1) (hz : z ≠ 0) (hex
   exact lt_irrefl _ this
 
 lemma controlled_decomp_of_unit_mem (a : K) (ha : ‖a‖ ≤ 1) (hz : z ≠ 0) (hex : ∃ w, IsRelevantValuation H a w) (g : F)
-    (hg : g ∈ compare_of_coordinate_dependence z c η) (hg' : g⁻¹ ∈ compare_of_coordinate_dependence z c η) (hg0 : g ≠ 0) : Good H a ∅ g := by
+    (hg : g ∈ compare_of_coordinate_dependence z c η) (hg' : g⁻¹ ∈ compare_of_coordinate_dependence z c η) (hg0 :
+        g ≠ 0) : Good H a ∅ g := by
   obtain ⟨x, hx1, hx2⟩ := (bounded_decomp_and_le_of_mem H hf he a ha hz hex g hg).1
   have h1 := valuation_eq_one_of_unit3 H hf he a ha hz hex g hg hg' hg0
   refine ⟨x, hx1, fun ρ hρ => ?_, fun hBounds2 => ?_, fun b hb _ => hx2 _ (Or.inr ⟨b, hb, rfl⟩)⟩
@@ -943,7 +953,8 @@ lemma published_result : ExistsControlledSquareDecomposition := by
       rw [hBaseEq5]; field_simp
     have hGood := isGrowthFunction_mul H a _ _ _ (isGrowthFunction_mul H a _ _ _
       (isGrowthFunction_mono H a ∅ _ (Set.empty_subset _) _ (isGrowthFunction_aeval H a P)) (controlled_decomp_inv_aeval H a Q hz))
-      (isGrowthFunction_mono H a ∅ _ (Set.empty_subset _) _ (controlled_decomp_of_unit_mem H hf he a hA7 hZero hex w0 hw0 hBaseInvMem hBaseNe))
+      (isGrowthFunction_mono H a ∅ _ (Set.empty_subset _) _ (controlled_decomp_of_unit_mem H hf he a hA7 hZero
+          hex w0 hw0 hBaseInvMem hBaseNe))
     rw [← hMain] at hGood
     obtain ⟨x, hx1, hx2, hx3, hxBound⟩ := hGood
     refine ⟨x, hx1, hx2, hx3, fun b hb hgb => hxBound b hb fun hqAux5 => ?_⟩

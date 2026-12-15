@@ -94,13 +94,13 @@ private theorem standard_smooth_basic_open_source {X Y : Scheme.{u}}
 private theorem standard_smooth_app_le_congr {X Y : Scheme.{u}} (f : X ⟶ Y)
     (n : ℕ) {U U' : Y.Opens}
     {V V' : X.Opens} (hU : U' = U) (hV : V' = V) (e : V ≤ f ⁻¹ᵁ U) (e' : V' ≤ f ⁻¹ᵁ U')
-    (hDerivAux3 : RingHom.IsStandardSmoothOfRelativeDimension n
+    (hStdSmooth2 : RingHom.IsStandardSmoothOfRelativeDimension n
       (AlgebraicGeometry.Scheme.Hom.appLE f U V e).hom) :
     RingHom.IsStandardSmoothOfRelativeDimension n
       (AlgebraicGeometry.Scheme.Hom.appLE f U' V' e').hom := by
   subst hU
   subst hV
-  exact hDerivAux3
+  exact hStdSmooth2
 
 private theorem exists_affine_standard_smooth_nbhd {X X' : Scheme.{u}}
     (φ : X' ⟶ X) (r : ℕ)
@@ -110,7 +110,7 @@ private theorem exists_affine_standard_smooth_nbhd {X X' : Scheme.{u}}
       AlgebraicGeometry.IsAffineOpen B ∧ A ≤ A₀ ∧ B ≤ B₀ ∧ y ∈ B ∧
       ∃ e : B ≤ φ ⁻¹ᵁ A, RingHom.IsStandardSmoothOfRelativeDimension r
         (AlgebraicGeometry.Scheme.Hom.appLE φ A B e).hom := by
-  obtain ⟨U, hU, V, hV, hyV, e, hDerivAux3⟩ :=
+  obtain ⟨U, hU, V, hV, hyV, e, hStdSmooth2⟩ :=
     (AlgebraicGeometry.smoothOfRelativeDimension_iff r φ).mp inferInstance y
   obtain ⟨s, hBasicOpenLe2, hBoundE2⟩ := hU.exists_basicOpen_le (⟨φ.base y, hB₀ hy⟩ : ↥A₀) (e hyV)
   have hBasicEq2 : X'.basicOpen ((AlgebraicGeometry.Scheme.Hom.appLE φ U V e).hom s) =
@@ -124,7 +124,7 @@ private theorem exists_affine_standard_smooth_nbhd {X X' : Scheme.{u}}
   have hyMem7 : y ∈ X'.basicOpen ((AlgebraicGeometry.Scheme.Hom.appLE φ U V e).hom s) := by
     rw [hBasicEq2]
     exact ⟨hyV, hBoundE2⟩
-  have hResLE := standard_smooth_basic_open_localize φ r hU hV e s hDerivAux3 hB1Le
+  have hResLE := standard_smooth_basic_open_localize φ r hU hV e s hStdSmooth2 hB1Le
   obtain ⟨t, htMem7, hDenom2⟩ := hBasicAffine.exists_basicOpen_le (⟨y, hy⟩ : ↥B₀) hyMem7
   have hBUpper : X'.basicOpen t ≤ φ ⁻¹ᵁ X.basicOpen s :=
     le_trans (X'.basicOpen_le t) hB1Le
@@ -140,7 +140,7 @@ theorem smooth_rel_dim_res_le {X X' : Scheme.{u}} (φ : X' ⟶ X) (r : ℕ)
   have hx : V₀.ι.base x ∈ V₀ := by
     have hmem : V₀.ι.base x ∈ AlgebraicGeometry.Scheme.Hom.opensRange V₀.ι := ⟨x, rfl⟩
     rwa [AlgebraicGeometry.Scheme.Opens.opensRange_ι] at hmem
-  obtain ⟨A, B, hA, hB, hBasicLe, hBLe9, hxB, e, hDerivAux3⟩ :=
+  obtain ⟨A, B, hA, hB, hBasicLe, hBLe9, hxB, e, hStdSmooth2⟩ :=
     exists_affine_standard_smooth_nbhd φ r U₀ V₀ h (V₀.ι.base x) hx
   have hpre : (φ.resLE U₀ V₀ h) ⁻¹ᵁ (U₀.ι ⁻¹ᵁ A) = V₀.ι ⁻¹ᵁ (φ ⁻¹ᵁ A) := by
     rw [← preimage_comp_opens, ← preimage_comp_opens, AlgebraicGeometry.Scheme.Hom.resLE_comp_ι]
@@ -151,7 +151,7 @@ theorem smooth_rel_dim_res_le {X X' : Scheme.{u}} (φ : X' ⟶ X) (r : ℕ)
     V₀.ι ⁻¹ᵁ B, hB.preimage_of_isOpenImmersion V₀.ι (by simp [hBLe9]), hxB, heBound2, ?_⟩
   rw [AlgebraicGeometry.Scheme.Hom.resLE_appLE]
   exact standard_smooth_app_le_congr φ r (image_preimage_iota_of_le U₀ A hBasicLe)
-    (image_preimage_iota_of_le V₀ B hBLe9) e _ hDerivAux3
+    (image_preimage_iota_of_le V₀ B hBLe9) e _ hStdSmooth2
 
 instance instSmoothRelDimResLE {X X' : Scheme.{u}} (φ : X' ⟶ X) (r : ℕ)
     [AlgebraicGeometry.SmoothOfRelativeDimension r φ] (U₀ : X.Opens) (V₀ : X'.Opens)

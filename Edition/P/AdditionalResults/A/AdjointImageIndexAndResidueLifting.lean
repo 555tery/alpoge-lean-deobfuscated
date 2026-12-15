@@ -5,7 +5,7 @@ gives a subgroup index criterion for surjectivity modulo d.
 
 import Mathlib
 
-namespace EndomorphismBounds
+namespace WeilHeight
 
 open Module
 
@@ -40,7 +40,7 @@ theorem index_range_sq_of_adjoint_mul {B : M →+ M →+ ℤ} (hB : ∀ x, B x x
     Submodule.natAbs_det_equiv U.range.toIntSubmodule (AddMonoidHom.ofInjective inj)
   rw [← h6, ← Int.natAbs_pow, h5, Int.natAbs_pow, Int.natAbs_natCast]
 
-theorem exists_preimage_exactWeight (hr : finrank ℤ M = 2 * finrank ℤ P) (hd : d ≠ 0) (hc : d.Coprime d') {H : AddSubgroup M}
+theorem exists_mem_proj_eq_add_smul (hr : finrank ℤ M = 2 * finrank ℤ P) (hd : d ≠ 0) (hc : d.Coprime d') {H : AddSubgroup M}
     (hi : H.index ∣ (d * d') ^ finrank ℤ P) (hH : ∀ x, d • x ∈ H) (p : M →+ P)
     (inj : ∀ v ∈ H, (∃ n, p v = d • n) → ∃ x, v = d • x) (y : P) : ∃ v ∈ H, ∃ n, p v = y + d • n := by
   let D := (nsmulAddMonoidHom (α := M) d).range
@@ -76,4 +76,4 @@ theorem exists_preimage_exactWeight (hr : finrank ℤ M = 2 * finrank ℤ P) (hd
   obtain ⟨n, hn⟩ := QuotientAddGroup.eq.1 e.symm
   exact ⟨v, hWitness, n, (eq_neg_add_iff_add_eq.1 hn).symm⟩
 
-end EndomorphismBounds
+end WeilHeight

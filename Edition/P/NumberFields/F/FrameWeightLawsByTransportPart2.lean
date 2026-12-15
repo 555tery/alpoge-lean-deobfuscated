@@ -13,14 +13,17 @@ namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.NumberFields
 open AuxiliaryTheory.CoordinateModels (MatchedGenerated ControlledApprox mapFilt)
 
-private theorem eq_of_forall_controlled_approx_mul (lim : FiltrationApproximationLaws) {p : ℕ} [Fact p.Prime] {M : FiniteRankModel.{0} (PrimeCoordinates.PrimeFieldClosure p)} {x y : M.F}
+private theorem eq_of_forall_controlled_approx_mul (lim : FiltrationApproximationLaws) {p : ℕ} [Fact p.Prime]
+    {M : FiniteRankModel.{0} (PrimeCoordinates.PrimeFieldClosure p)} {x y : M.F}
     (C : ℝ) (h : ∀ ε > 0, ControlledApprox x y (C * ε)) : x = y := by
   have hp : (0 : ℝ) < (p : ℝ) := by exact_mod_cast (Fact.out : p.Prime).pos
   refine (lim p M fun _ => x).2.1 x y ⟨0, .of_forall fun D => ControlledApprox.refl2 x (by simp)⟩ ⟨C, .of_forall fun D => ?_⟩
   have e := h (1 / (p : ℝ) ^ D) (by positivity)
   rwa [mul_one_div] at e
 
-private theorem controlled_approx_smul2 {p : ℕ} [Fact p.Prime] {M : FiniteRankModel.{0} (PrimeCoordinates.PrimeFieldClosure p)} {x y : M.F} {c : ℝ} (t : ℝ≥0) (h : ControlledApprox x y c) : ControlledApprox (t • x) (t • y) (t * c) := by
+private theorem controlled_approx_smul2 {p : ℕ} [Fact p.Prime] {M : FiniteRankModel.{0}
+    (PrimeCoordinates.PrimeFieldClosure p)} {x y : M.F} {c : ℝ} (t : ℝ≥0) (h : ControlledApprox x y c) :
+    ControlledApprox (t • x) (t • y) (t * c) := by
   rcases eq_or_ne t 0 with rfl | ht
   · rw [MetricCone.zero_smul2, MetricCone.zero_smul2]
     exact ControlledApprox.refl2 _ (by simp)
@@ -33,7 +36,8 @@ private theorem controlled_approx_smul2 {p : ℕ} [Fact p.Prime] {M : FiniteRank
 
 private theorem is_frame_one {p : ℕ} [Fact p.Prime] {σ : Type} [Fintype σ] [DecidableEq σ] :
     IsFrame2 (1 : Matrix σ σ (ResidueClosureWittVectors p)) := by
-  have e : (fun α l => ((1 : Matrix σ σ (ResidueClosureWittVectors p)) α l).coeff 0) = fun α => Pi.basisFun (PrimeCoordinates.PrimeFieldClosure p) σ α := by
+  have e : (fun α l => ((1 : Matrix σ σ (ResidueClosureWittVectors p)) α l).coeff 0) = fun α =>
+      Pi.basisFun (PrimeCoordinates.PrimeFieldClosure p) σ α := by
     ext α l
     simp [Matrix.one_apply, Pi.single_apply, eq_comm]
     split_ifs <;> simp

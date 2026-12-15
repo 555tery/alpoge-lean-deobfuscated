@@ -65,7 +65,9 @@ noncomputable def algebraicFrickeValue {K L : Type} [Field K] [Field L] [Algebra
   | 2 => algebraMap K L W.c₆ * x ^ 3 / algebraMap K L W.Δ
 
 open Classical in
-theorem map_algebraicFrickeValue {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L] [Algebra K L] (ι : L →+* ℂ) (p : ℕ) [Fact p.Prime] (W : WeierstrassCurve K) (e : (Fin 2 → ZMod p) →+ (W.baseChange L).toAffine.Point)
+theorem map_algebraicFrickeValue {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L] [Algebra K L]
+    (ι : L →+* ℂ) (p : ℕ) [Fact p.Prime] (W : WeierstrassCurve K) (e : (Fin 2 →
+    ZMod p) →+ (W.baseChange L).toAffine.Point)
     (he : Function.Injective e ∧ ∀ T, p • T = 0 → T ∈ e.range) (τ : ℍ)
     (hτ : ∃ Λ : PeriodPair, IsCompatiblePeriodPair (W.map (ι.comp (algebraMap K L))) Λ ∧
       (τ : ℂ) = Λ.ω₁ / Λ.ω₂ ∧ ∀ v : Fin 2 → ZMod p, v ≠ 0 →

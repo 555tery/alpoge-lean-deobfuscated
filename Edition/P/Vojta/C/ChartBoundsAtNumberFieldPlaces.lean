@@ -29,17 +29,17 @@ theorem exists_finite_place_chart_bounds (hx : ∀ b, P.x b ∈ z.A) (hxi : ∀ 
   have hXValPos : 0 < w (z.val (P.x b)) := FinitePlace.pos_iff.2 hxb
   have hRatioLeOne : ∀ i, w (z.val (P.x i) / z.val (P.x b)) ≤ 1 := fun i => by
     rw [map_div₀]; exact div_le_one_of_le₀ (hb i (Finset.mem_univ _)) hXValPos.le
-  have hSlice := val_chart_sum_eq_den P z C hx hxi b
+  have hSum20 := val_chart_sum_eq_den P z C hx hxi b
   have hNonzero : (Finset.univ.filter fun t => C.chart2 t = b).Nonempty := by
     rw [Finset.nonempty_iff_ne_empty]
     intro h
-    rw [h, Finset.sum_empty] at hSlice
-    exact (Nat.cast_ne_zero.2 C.den_pos.ne') hSlice.symm
+    rw [h, Finset.sum_empty] at hSum20
+    exact (Nat.cast_ne_zero.2 C.den_pos.ne') hSum20.symm
   obtain ⟨t, ht, htmax⟩ := Finset.exists_max_image _
     (fun t => w (aeval (fun i => z.val (P.x i) / z.val (P.x b)) (C.s t))) hNonzero
   have hChartEq3 : C.chart2 t = b := (Finset.mem_filter.1 ht).2
   have hden : w (C.den : F) ≤ w (aeval (fun i => z.val (P.x i) / z.val (P.x b)) (C.s t)) := by
-    rw [← hSlice]
+    rw [← hSum20]
     refine finite_place_sum_le w _ _ (apply_nonneg _ _) fun t' ht' => ?_
     rw [map_mul, map_mul]
     calc _ ≤ 1 * w (aeval (fun i => z.val (P.x i) / z.val (P.x b)) (C.s t)) :=
@@ -52,11 +52,11 @@ theorem exists_finite_place_chart_bounds (hx : ∀ b, P.x b ∈ z.A) (hxi : ∀ 
     intro h
     rw [h, map_zero] at hden
     linarith
-  have hExp := val_period_expansion P z C hx hxi hf hIndexJ t
+  have hEst5 := val_period_expansion P z C hx hxi hf hIndexJ t
   obtain ⟨a, hga, ha⟩ := exists_nonzero_row_maximizing_prod (⇑w) (map_zero w) (fun x hx => FinitePlace.pos_iff.2 hx)
     (fun a l => z.val (P.logJacobian2 (C.u t a l))) (by
       have hl := mul_ne_zero hs0 (div_ne_zero hy (pow_ne_zero k hxb))
-      rw [hExp i₀] at hl
+      rw [hEst5 i₀] at hl
       obtain ⟨a, -, ha⟩ := Finset.exists_ne_zero_of_sum_ne_zero hl
       exact ⟨a, right_ne_zero_of_mul ha⟩)
   have hDenMulQValueLe : w ((C.den * q : ℕ) : F) ≤ w (C.den : F) := by
@@ -74,7 +74,7 @@ theorem exists_finite_place_chart_bounds (hx : ∀ b, P.x b ∈ z.A) (hxi : ∀ 
     have h : aeval ξ (C.s t) * z.val (f i) =
         z.val (P.x (C.chart2 t)) ^ k * (aeval ξ (C.s t) * (z.val (f i) / z.val (P.x (C.chart2 t)) ^ k)) := by
       field_simp
-    rw [hExp i] at h
+    rw [hEst5 i] at h
     have hle : w (z.val (P.x (C.chart2 t))) ≤ ⨆ b, w (z.val (P.x b)) :=
       le_ciSup (f := fun b => w (z.val (P.x b))) (Finite.bddAbove_range _) (C.chart2 t)
     have hsup : w (z.val (P.x (C.chart2 t))) ^ k ≤ (⨆ b, w (z.val (P.x b))) ^ k :=
@@ -113,7 +113,7 @@ theorem exists_infinite_place_chart_bounds (hx : ∀ b, P.x b ∈ z.A) (hxi : �
     (w : InfinitePlace F)
     (hLr : ∀ t (ξ : Fin (P.M + 1) → F), (∀ j, w (ξ j) ≤ 1) → w (aeval ξ (C.r t)) ≤ Lr)
     (hLc : ∀ t i a (ξ : Fin (P.M + 1) → F), (∀ j, w (ξ j) ≤ 1) → w (aeval ξ (C.c t i a)) ≤ paddedTensor)
-    (hR : C.gradedRepresentative * C.pairing_radical_bound * Lr * paddedTensor ≤ R) :
+    (hR : C.hPair6 * C.pairing_radical_bound * Lr * paddedTensor ≤ R) :
     ∃ t a, (∀ l, P.logJacobian2 (C.u t a l) ≠ 0) ∧ ∀ i, w (z.val (f i)) ≤
       R * (⨆ b, w (z.val (P.x b))) ^ k * ∏ l, w (z.val (P.logJacobian2 (C.u t a l))) := by
   obtain ⟨b, -, hb⟩ := Finset.exists_max_image Finset.univ (fun b => w (z.val (P.x b))) Finset.univ_nonempty
@@ -121,26 +121,26 @@ theorem exists_infinite_place_chart_bounds (hx : ∀ b, P.x b ∈ z.A) (hxi : �
   have hXValPos : 0 < w (z.val (P.x b)) := InfinitePlace.pos_iff.2 hxb
   have hRatioLeOne : ∀ i, w (z.val (P.x i) / z.val (P.x b)) ≤ 1 := fun i => by
     rw [map_div₀]; exact div_le_one_of_le₀ (hb i (Finset.mem_univ _)) hXValPos.le
-  have hSlice := val_chart_sum_eq_den P z C hx hxi b
+  have hSum20 := val_chart_sum_eq_den P z C hx hxi b
   have hNonzero : (Finset.univ.filter fun t => C.chart2 t = b).Nonempty := by
     rw [Finset.nonempty_iff_ne_empty]
     intro h
-    rw [h, Finset.sum_empty] at hSlice
-    exact (Nat.cast_ne_zero.2 C.den_pos.ne') hSlice.symm
+    rw [h, Finset.sum_empty] at hSum20
+    exact (Nat.cast_ne_zero.2 C.den_pos.ne') hSum20.symm
   obtain ⟨t, ht, htmax⟩ := Finset.exists_max_image _
     (fun t => w (aeval (fun i => z.val (P.x i) / z.val (P.x b)) (C.s t))) hNonzero
   have hChartEq3 : C.chart2 t = b := (Finset.mem_filter.1 ht).2
-  have hden : (C.den : ℝ) ≤ C.gradedRepresentative * (Lr * w (aeval (fun i => z.val (P.x i) / z.val (P.x b)) (C.s t))) := by
+  have hden : (C.den : ℝ) ≤ C.hPair6 * (Lr * w (aeval (fun i => z.val (P.x i) / z.val (P.x b)) (C.s t))) := by
     calc (C.den : ℝ) = w (C.den : F) := (infinite_place_nat_cast3 w _).symm
       _ = w (∑ t' with C.chart2 t' = b, aeval (fun i => z.val (P.x i) / z.val (P.x b)) (C.r t' * C.s t')) := by
-          rw [hSlice]
+          rw [hSum20]
       _ ≤ ∑ t' with C.chart2 t' = b, w (aeval (fun i => z.val (P.x i) / z.val (P.x b)) (C.r t' * C.s t')) :=
           w.1.sum_le _ _
       _ ≤ ∑ t' with C.chart2 t' = b, Lr * w (aeval (fun i => z.val (P.x i) / z.val (P.x b)) (C.s t)) :=
           Finset.sum_le_sum fun t' ht' => by
             rw [map_mul, map_mul]
             exact mul_le_mul (hLr t' _ hRatioLeOne) (htmax t' ht') (apply_nonneg _ _) (Nat.cast_nonneg _)
-      _ ≤ ∑ _t' : Fin C.gradedRepresentative, Lr * w (aeval (fun i => z.val (P.x i) / z.val (P.x b)) (C.s t)) :=
+      _ ≤ ∑ _t' : Fin C.hPair6, Lr * w (aeval (fun i => z.val (P.x i) / z.val (P.x b)) (C.s t)) :=
           Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
             fun _ _ _ => mul_nonneg (Nat.cast_nonneg _) (apply_nonneg _ _)
       _ = _ := by rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
@@ -151,11 +151,11 @@ theorem exists_infinite_place_chart_bounds (hx : ∀ b, P.x b ∈ z.A) (hxi : �
     intro h
     rw [h, map_zero, mul_zero, mul_zero] at hden
     linarith
-  have hExp := val_period_expansion P z C hx hxi hf hIndexJ t
+  have hEst5 := val_period_expansion P z C hx hxi hf hIndexJ t
   obtain ⟨a, hga, ha⟩ := exists_nonzero_row_maximizing_prod (⇑w) (map_zero w) (fun x hx => InfinitePlace.pos_iff.2 hx)
     (fun a l => z.val (P.logJacobian2 (C.u t a l))) (by
       have hl := mul_ne_zero hs0 (div_ne_zero hy (pow_ne_zero k hxb))
-      rw [hExp i₀] at hl
+      rw [hEst5 i₀] at hl
       obtain ⟨a, -, ha⟩ := Finset.exists_ne_zero_of_sum_ne_zero hl
       exact ⟨a, right_ne_zero_of_mul ha⟩)
   refine ⟨t, a, fun l h => hga l (by rw [h, val_zero2]), fun i => ?_⟩
@@ -172,7 +172,7 @@ theorem exists_infinite_place_chart_bounds (hx : ∀ b, P.x b ∈ z.A) (hxi : �
   have h : aeval ξ (C.s t) * z.val (f i) =
       z.val (P.x (C.chart2 t)) ^ k * (aeval ξ (C.s t) * (z.val (f i) / z.val (P.x (C.chart2 t)) ^ k)) := by
     field_simp
-  rw [hExp i] at h
+  rw [hEst5 i] at h
   have hE : w (aeval ξ (C.s t)) * w (z.val (f i)) = w (z.val (P.x (C.chart2 t))) ^ k *
       w (∑ a', aeval ξ (C.c t i a') * ∏ l, z.val (P.logJacobian2 (C.u t a' l))) := by
     rw [← map_mul, h, map_mul, map_pow]
@@ -182,16 +182,16 @@ theorem exists_infinite_place_chart_bounds (hx : ∀ b, P.x b ∈ z.A) (hxi : �
     pow_le_pow_left₀ (apply_nonneg w _) hle k
   have hxk := pow_nonneg (apply_nonneg w (z.val (P.x (C.chart2 t)))) k
   have hy0 := apply_nonneg w (z.val (f i))
-  have hCastProductLeR : ((C.gradedRepresentative * C.pairing_radical_bound * Lr * paddedTensor : ℕ) : ℝ) ≤ R := Nat.cast_le.2 hR
+  have hCastProductLeR : ((C.hPair6 * C.pairing_radical_bound * Lr * paddedTensor : ℕ) : ℝ) ≤ R := Nat.cast_le.2 hR
   calc w (z.val (f i)) ≤ C.den * w (z.val (f i)) := le_mul_of_one_le_left hy0 hNormOne5
-    _ ≤ C.gradedRepresentative * (Lr * w (aeval ξ (C.s t))) * w (z.val (f i)) := mul_le_mul_of_nonneg_right hden hy0
-    _ = C.gradedRepresentative * Lr * (w (aeval ξ (C.s t)) * w (z.val (f i))) := by ring
-    _ = C.gradedRepresentative * Lr * (w (z.val (P.x (C.chart2 t))) ^ k *
+    _ ≤ C.hPair6 * (Lr * w (aeval ξ (C.s t))) * w (z.val (f i)) := mul_le_mul_of_nonneg_right hden hy0
+    _ = C.hPair6 * Lr * (w (aeval ξ (C.s t)) * w (z.val (f i))) := by ring
+    _ = C.hPair6 * Lr * (w (z.val (P.x (C.chart2 t))) ^ k *
           w (∑ a', aeval ξ (C.c t i a') * ∏ l, z.val (P.logJacobian2 (C.u t a' l)))) := by rw [hE]
-    _ ≤ C.gradedRepresentative * Lr * (w (z.val (P.x (C.chart2 t))) ^ k *
+    _ ≤ C.hPair6 * Lr * (w (z.val (P.x (C.chart2 t))) ^ k *
           (C.pairing_radical_bound * (paddedTensor * ∏ l, w (z.val (P.logJacobian2 (C.u t a l)))))) :=
         mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hsum hxk) (by positivity)
-    _ = ((C.gradedRepresentative * C.pairing_radical_bound * Lr * paddedTensor : ℕ) : ℝ) * w (z.val (P.x (C.chart2 t))) ^ k *
+    _ = ((C.hPair6 * C.pairing_radical_bound * Lr * paddedTensor : ℕ) : ℝ) * w (z.val (P.x (C.chart2 t))) ^ k *
           ∏ l, w (z.val (P.logJacobian2 (C.u t a l))) := by push_cast; ring
     _ ≤ _ := mul_le_mul_of_nonneg_right (mul_le_mul hCastProductLeR hsup hxk (Nat.cast_nonneg _)) hValueProdNonneg
 

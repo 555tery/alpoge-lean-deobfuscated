@@ -14,7 +14,8 @@ namespace AuxiliaryTheory.SignedSumProduct.DecodeBudget.SquareStep
 open Finset FiniteConstructions Classical
 open TensorRestrictions (BinaryVector)
 open W (F)
-open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow binaryEncode_injective binaryEncode_eq_sum)
+open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow
+    binaryEncode_injective binaryEncode_eq_sum)
 open Fintype (card)
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -30,14 +31,16 @@ lemma reorient_involutive (b p) : Function.Involutive (permuteTaggedIndex (D := 
 def sd (b : Bool) : Fin 5 → Bool × Bool := ![(false, false), (true, !b), (false, true), (false, true), (true, false)]
 abbrev rowProfile := (ℕ × ℕ) × (Bool → ℕ)
 def quarterMin (s : ℕ × ℕ) := min s.1 s.2 / 4
-def routedValue (b : Bool) (s : rowProfile) : Fin 5 → ℕ := ![quarterMin s.1 * 4, quarterMin s.1 * 4, s.2 (!b), s.1.1 - quarterMin s.1 * 4, s.1.2 - quarterMin s.1 * 4]
+def routedValue (b : Bool) (s : rowProfile) : Fin 5 → ℕ := ![quarterMin s.1 * 4, quarterMin s.1 * 4, s.2 (!b),
+    s.1.1 - quarterMin s.1 * 4, s.1.2 - quarterMin s.1 * 4]
 def crossSideTotal (μ : TaggedIndex D depth4 → rowProfile) (b : Bool) (g : TaggedIndex D depth4) : ℝ :=
   ∑ p, ((if (sd b p).1 = (sd b p).2 then 0 else routedValue b (μ (permuteTaggedIndex b p g)) p : ℕ) : ℝ)
 def endpointCutWeight (μ : TaggedIndex D depth4 → rowProfile) (b : Bool) : ℝ := ∑ g, crossSideTotal μ b g ^ 2
 def opt (μ : TaggedIndex D depth4 → rowProfile) : Bool := decide (endpointCutWeight μ true < endpointCutWeight μ false)
 lemma quarterMin_mul_le (s : ℕ × ℕ) : quarterMin s * 4 ≤ min s.1 s.2 := Nat.div_mul_le_self ..
 lemma opt_le (μ : TaggedIndex D depth4 → rowProfile) (b : Bool) : endpointCutWeight μ (opt μ) ≤ endpointCutWeight μ b := by
-  by_cases h : endpointCutWeight μ true < endpointCutWeight μ false <;> cases b <;> simp only [opt, h, decide_true, decide_false] <;> linarith
+  by_cases h : endpointCutWeight μ true < endpointCutWeight μ false <;> cases b <;> simp only [opt, h,
+      decide_true, decide_false] <;> linarith
 
 lemma quadratic_budget_ineq {c J w s : ℝ} (hIndexJ : 0 ≤ J) (hc : J ≤ c) (hw : 0 ≤ w) (hs : 0 ≤ s) (h : s ≤ 4 ∨ w ≤ 4) :
     316 * (8 * c - J + w + s) ^ 2 + 17 / 2 * ((4 * c) ^ 2 + (3 * c + 5 * J) ^ 2 + 16 * (w ^ 2 + s ^ 2)) ≤
@@ -51,7 +54,8 @@ lemma quadratic_budget_ineq {c J w s : ℝ} (hIndexJ : 0 ≤ J) (hc : J ≤ c) (
     rcases h with h | h <;> nlinarith [sq_nonneg (w - 2 * s), sq_nonneg (s - 2 * w)]
   nlinarith [mul_nonneg h0 hIndexJ, mul_nonneg h0 hw, mul_nonneg h0 hs, sq_nonneg w, sq_nonneg s, sq_nonneg c]
 
-lemma potential_true_le (μ : TaggedIndex D depth4 → rowProfile) : 4 * endpointCutWeight μ true ≤ ∑ g, 17 / 2 * ((routedValue true (μ g) 1 : ℝ) ^ 2 +
+lemma potential_true_le (μ : TaggedIndex D depth4 → rowProfile) : 4 * endpointCutWeight μ true ≤ ∑ g,
+    17 / 2 * ((routedValue true (μ g) 1 : ℝ) ^ 2 +
     ((routedValue true (μ g) 2 : ℝ) ^ 2 + 16 * (routedValue true (μ g) 3 : ℝ) ^ 2) + 16 * (routedValue true (μ g) 4 : ℝ) ^ 2) := by
   rw [← mul_sum, sum_add_distrib, sum_add_distrib, ← (reorient_involutive true 2).bijective.sum_comp (fun g => _ + _),
     ← (reorient_involutive true 4).bijective.sum_comp (fun g => _ * _)]
@@ -62,7 +66,8 @@ lemma potential_true_le (μ : TaggedIndex D depth4 → rowProfile) : 4 * endpoin
   nlinarith [sq_nonneg (x - y), sq_nonneg (u - v),
     sq_nonneg (x - 16 * u), sq_nonneg (x - 16 * v), sq_nonneg (y - 16 * u), sq_nonneg (y - 16 * v)]
 
-lemma optimal_cost_le_sum_sq (μ : TaggedIndex D depth4 → rowProfile) (h : ∀ g, ∃ J : ℕ, J ≤ quarterMin (μ g).1 ∧ (μ g).2 true + J = 8 * quarterMin (μ g).1 ∧
+lemma optimal_cost_le_sum_sq (μ : TaggedIndex D depth4 → rowProfile) (h : ∀ g, ∃ J : ℕ, J ≤ quarterMin (μ g).1 ∧
+    (μ g).2 true + J = 8 * quarterMin (μ g).1 ∧
     (μ g).2 false = 3 * quarterMin (μ g).1 + 5 * J) : endpointCutWeight μ (opt μ) / 1279 ≤
       (∑ g, ((μ g).1.1 : ℝ) ^ 2 + ∑ g, ((μ g).1.2 : ℝ) ^ 2) / 640 + card (TaggedIndex D depth4) := by
   have h2 : 316 * endpointCutWeight μ false + 4 * endpointCutWeight μ true ≤

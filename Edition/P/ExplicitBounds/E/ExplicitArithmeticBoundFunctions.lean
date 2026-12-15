@@ -50,7 +50,7 @@ end BoundedFourierSystems
 
 section
 open ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix
 
@@ -60,24 +60,24 @@ def coordinateHeightExponent (g : ℕ) : ℕ := (g + 3) * fourPowerFactor g + 1
 
 variable {g : ℕ}
 
-def scaled_trace_direction_bound (g M : ℕ) : ℕ := (M ^ (2 * g) * (4 * M)) ^ (2 * M ^ (2 * g))
+def symplecticClassCountBound (g M : ℕ) : ℕ := (M ^ (2 * g) * (4 * M)) ^ (2 * M ^ (2 * g))
 
 def coordinateFactorialTerm (g : ℕ) : ℕ := coordinateHeightExponent g * ((g + 1).factorial + 10 * (g + 2) ^ 3)
 
-def coordinateHeightBound (g M R : ℕ) : ℕ :=
+def thetaValueBound (g M R : ℕ) : ℕ :=
   ((g + 1).factorial * (M * (10 * R) ^ (g + 1)) ^ (g + 1)) ^ coordinateHeightExponent g
 
 def combinedCoordinateBound (g M R : ℕ) : ℕ :=
-  scaled_trace_direction_bound g M + coordinateFactorialTerm g + 2 ^ coordinateHeightExponent g * coordinateHeightBound g M R +
+  symplecticClassCountBound g M + coordinateFactorialTerm g + 2 ^ coordinateHeightExponent g * thetaValueBound g M R +
   M ^ 2 * (2 * g + 2) * R + M ^ (2 * g * (g + 2)) + (g + 1) ^ 2
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 open ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix Complex
 
@@ -85,7 +85,7 @@ variable {g : ℕ}
 
 def reductionConstant (g : ℕ) : ℕ := 2 ^ (g + 4) * (g + 2).factorial
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
@@ -120,7 +120,7 @@ end IteratedDegreeBounds
 
 section
 open ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix Complex
 
@@ -129,13 +129,13 @@ variable {g M : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ}
 def factorialPowerBound (g : ℕ) : ℕ :=
   8 * (g + 1).factorial + 8 * g * ((4 * (g + 1).factorial * g ^ 2 + 1) ^ g) ^ 2
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 open ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix Complex BoundedFourierSystems
 
@@ -146,7 +146,7 @@ def combinedDimensionLevelBound (g N : ℕ) : ℕ :=
   N ^ (8 * (g + 1)) * ((g + 1).factorial * (3 ^ ((g + 4) * (2 * factorialPowerBound g)) * 4 ^ g) ^ (g +
     1)) ^ 4
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
@@ -158,7 +158,7 @@ end BoundedFourierSystems
 
 section
 open ArithBounds.EffectiveBounds ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Module
 
@@ -169,50 +169,50 @@ def projectionBoundConstant (g N : ℕ) : ℕ :=
     ((g + 2) ^ relationDegree2 g N + relationDegree2 g N)) +
     relationDegree2 g N
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 open ArithBounds.EffectiveBounds ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open IteratedDegreeBounds Module Function Set
 
-def parameters_admissible (k g N : ℕ) : ℕ := N ^ (2 * g) * (g + 2) ^ k
+def jetCountBound (k g N : ℕ) : ℕ := N ^ (2 * g) * (g + 2) ^ k
 
-def replicate2 (k g N : ℕ) : ℕ := (parameters_admissible k g N + 1) * k + 2
+def replicate2 (k g N : ℕ) : ℕ := (jetCountBound k g N + 1) * k + 2
 
 def iterationInputBound (k g N : ℕ) : ℕ :=
-  parameters_admissible k g N + replicate2 k g N * N ^ (2 * g) + replicate2 k g N + k + 1
+  jetCountBound k g N + replicate2 k g N * N ^ (2 * g) + replicate2 k g N + k + 1
 
-def degree3 (e : ℕ → ℕ) (k g N : ℕ) : ℕ :=
+def separationBound3 (e : ℕ → ℕ) (k g N : ℕ) : ℕ :=
   bound e (iterationInputBound k g N) + replicate2 k g N * N ^ (2 * g) * k + k
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 open ArithBounds.EffectiveBounds
-namespace ArithBounds.FieldOfDefinitionBounds
+namespace ArithBounds.TorsionTower
 
 open Module Real Finset
 
 def discrExponentBound (n : ℕ) : ℕ := ((n ^ n + 1) * (2 * (n ^ n) ^ 2) + n) * (n ^ n + 1)
 
-end ArithBounds.FieldOfDefinitionBounds
+end ArithBounds.TorsionTower
 
 end
 
 section
 open ArithBounds.EffectiveBounds
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open BoundedFourierSystems
 
 def scaledDegreeFactorial (e : ℕ → ℕ) (g : ℕ) : ℕ :=
-  reductionConstant g * (degree3 e (projectionBoundConstant g (reductionConstant g)) g (reductionConstant g)).factorial
+  reductionConstant g * (separationBound3 e (projectionBoundConstant g (reductionConstant g)) g (reductionConstant g)).factorial
 
 def dimensionIterationBound (e : ℕ → ℕ) (g : ℕ) : ℕ :=
   IteratedDegreeBounds.bound e (iterationInputBound (projectionBoundConstant g (reductionConstant g)) g (reductionConstant g))
@@ -223,26 +223,26 @@ def parameterizedHeightSumBound (e : ℕ → ℕ) (C : ℕ → ℕ → ℕ) (g M
 
 def specializedHeightSumBound (e : ℕ → ℕ) (C : ℕ → ℕ → ℕ) (g d : ℕ) : ℕ := parameterizedHeightSumBound e C g (scaledDegreeFactorial e g) d
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 open ArithBounds.CoordinateBoundParameters
-namespace ArithBounds.FieldOfDefinitionBounds
+namespace ArithBounds.TorsionTower
 
 open Matrix Module
 
 def extensionDegreeBound (n : ℕ) : ℕ :=
   ((2 * n ^ 2) ^ (2 * (8 * n))).factorial * (((8 * n) ^ (2 * n)).factorial * (n * (2 * n ^ 2))) + n
 
-end ArithBounds.FieldOfDefinitionBounds
+end ArithBounds.TorsionTower
 
 end
 
 section
 open ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open BoundedFourierSystems
 
@@ -250,6 +250,6 @@ def dimensionLevelPowerBound (g M : ℕ) : ℕ :=
   (M ^ (2 * g) * (4 * M ^ 2)) ^ M ^ (2 * g) + 2 * 12 ^ (4 * (g + 1).factorial * g) +
   M ^ 2 * (2 * g + 2) * (4 * (g + 1).factorial) + (g + 2) ^ 2
 
-end PeriodLatticeRealization
+end Reduction24
 
 end

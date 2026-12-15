@@ -21,8 +21,8 @@ theorem exceptional_of_algebraMap {F Ω ι : Type} [Field F] [Field Ω] [Algebra
   exact hz
 
 theorem hasCommonZero_rename_inl {γ β ι κ Ω : Type} [Field Ω] (Y : κ → MvPolynomial (γ ⊕ ι) ℤ) (c : γ ⊕ β → Ω) :
-    Nullstellensatz2.HasCommonZeroAt (fun i => rename (Sum.map Sum.inl id) (Y i)) c ↔ Nullstellensatz2.HasCommonZeroAt Y (c ∘ Sum.inl) := by
-  unfold Nullstellensatz2.HasCommonZeroAt
+    HeightGrowth.HasCommonZeroAt (fun i => rename (Sum.map Sum.inl id) (Y i)) c ↔ HeightGrowth.HasCommonZeroAt Y (c ∘ Sum.inl) := by
+  unfold HeightGrowth.HasCommonZeroAt
   simp only [aeval_rename, Sum.elim_comp_map, Function.comp_id]
 
 end ExceptionalTransfer
@@ -57,7 +57,7 @@ theorem exceptional_transfer : ExceptionalTransfer := by
     show 𝒮.coord2 c (fun i => x (.inl (e i))) ϑ ∘ Sum.inl = x ∘ Sum.inl
     rw [hCoord]⟩
   suffices h : ∀ (Ω : Type) [Field Ω] [CharZero Ω] [IsAlgClosed Ω] [Algebra F Ω],
-      Exceptional2 (2 ^ G' g) (x ∘ Sum.inl) ∨ Nullstellensatz2.HasCommonZeroAt Y (algebraMap F Ω ∘ c) from
+      Exceptional2 (2 ^ G' g) (x ∘ Sum.inl) ∨ HeightGrowth.HasCommonZeroAt Y (algebraMap F Ω ∘ c) from
     h (AlgebraicClosure F)
   intro Ω _ _ _ _
   have hAevalZero : ∀ i, aeval (Sum.elim (algebraMap F Ω ∘ (x ∘ Sum.inl))

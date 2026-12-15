@@ -25,7 +25,7 @@ include hT
 
 theorem height_conductor_bound_and_tower (d t : ℕ) : StatementData.FieldInequalityAt d (1 / (t + 1)) (abcVariantConstant d t) ∧
     abcVariantConstant d t < StatementData.expTower 3 (10 ^ 5 * 2 ^ d * (t + 2)) :=
-  ⟨height_conductor_bound_abc_constant hL hH hF d t, (hT d t).trans_le (E.TowerArith.tower_mono_input 3 (Nat.sub_le _ _))⟩
+  ⟨height_conductor_bound_abc_constant hL hH hF d t, (hT d t).trans_le (E.TowerArith.tower_mono10 3 (Nat.sub_le _ _))⟩
 
 theorem natural_inequality_tower_of_reduction (hN : HeightToNaturalInequalityReduction) (n : ℕ) :
     StatementData.AbcInequalityAt (1 / (n + 1)) (StatementData.expTower 4 (2 * 10 ^ 5 * (n + 2)) : ℕ) := by

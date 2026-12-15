@@ -296,8 +296,8 @@ theorem exists_derivation_eq_one {F K : Type} [Field F] [CharZero F] [Field K] [
   let e : FractionRing (MvPolynomial Unit F) ≃+* L := hx.aevalEquivField.toRingEquiv
   have he : ∀ p, (e (algebraMap (MvPolynomial Unit F) (FractionRing (MvPolynomial Unit F)) p) : K) =
       MvPolynomial.aeval (fun _ : Unit => t) p := hx.aevalEquivField_algebraMap_apply_coe
-  let sigmaLift : L →+* TrivSqZeroExt K K := σ1.comp e.symm.toRingHom
-  have hfst : ∀ l : L, (sigmaLift l).fst = l := by
+  let sigmaDual : L →+* TrivSqZeroExt K K := σ1.comp e.symm.toRingHom
+  have hfst : ∀ l : L, (sigmaDual l).fst = l := by
     intro l
     obtain ⟨a, rfl⟩ := e.surjective l
     have key : (fstHom F K K).toRingHom.comp σ1 = L.val.toRingHom.comp e.toRingHom := by
@@ -308,7 +308,7 @@ theorem exists_derivation_eq_one {F K : Type} [Field F] [CharZero F] [Field K] [
     rw [RingEquiv.symm_apply_apply]
     exact RingHom.congr_fun key a
   have hVal2 : ∀ (p : MvPolynomial Unit F) (y : K) (hy : y ∈ L), MvPolynomial.aeval (fun _ : Unit => t) p = y →
-      sigmaLift ⟨y, hy⟩ = hSigmaNonneg p := by
+      sigmaDual ⟨y, hy⟩ = hSigmaNonneg p := by
     intro p y hy hpy
     have : e.symm ⟨y, hy⟩ = algebraMap (MvPolynomial Unit F) (FractionRing (MvPolynomial Unit F)) p := by
       rw [RingEquiv.symm_apply_eq]
@@ -319,11 +319,11 @@ theorem exists_derivation_eq_one {F K : Type} [Field F] [CharZero F] [Field K] [
   have : FiniteDimensional L K := by rw [hL]; infer_instance
   have : Algebra.IsSeparable L K := Algebra.IsAlgebraic.isSeparable_of_perfectField
   have : Algebra.FormallyEtale L K := Algebra.FormallyEtale.of_isSeparable L K
-  let : Algebra L (TrivSqZeroExt K K) := sigmaLift.toAlgebra
+  let : Algebra L (TrivSqZeroExt K K) := sigmaDual.toAlgebra
   let π : TrivSqZeroExt K K →ₐ[L] K :=
     { (fstHom F K K).toRingHom with commutes' := fun l => hfst l }
   have hπ : Function.Surjective π := fun y => ⟨inl y, rfl⟩
-  have hKer : IsNilpotent (RingHom.ker π) := by
+  have hKerNilpotent : IsNilpotent (RingHom.ker π) := by
     refine ⟨2, ?_⟩
     rw [pow_two, Ideal.zero_eq_bot, eq_bot_iff, Ideal.mul_le]
     intro a ha c hc
@@ -332,9 +332,9 @@ theorem exists_derivation_eq_one {F K : Type} [Field F] [CharZero F] [Field K] [
     change c.fst = 0 at hc
     rw [Ideal.mem_bot]
     ext <;> simp [ha, hc]
-  let σ : K →ₐ[L] TrivSqZeroExt K K := Algebra.FormallySmooth.liftOfSurjective (AlgHom.id L K) π hπ hKer
-  have hσ : ∀ y, (σ y).fst = y := fun y => Algebra.FormallySmooth.liftOfSurjective_apply _ π hπ hKer y
-  have hLAux5 : ∀ (y : K) (hy : y ∈ L), σ y = sigmaLift ⟨y, hy⟩ := fun y hy => σ.commutes ⟨y, hy⟩
+  let σ : K →ₐ[L] TrivSqZeroExt K K := Algebra.FormallySmooth.liftOfSurjective (AlgHom.id L K) π hπ hKerNilpotent
+  have hσ : ∀ y, (σ y).fst = y := fun y => Algebra.FormallySmooth.liftOfSurjective_apply _ π hπ hKerNilpotent y
+  have hLAux5 : ∀ (y : K) (hy : y ∈ L), σ y = sigmaDual ⟨y, hy⟩ := fun y hy => σ.commutes ⟨y, hy⟩
   have hC : ∀ c : F, σ (algebraMap F K c) = inl (algebraMap F K c) := by
     intro c
     have hcLarge : algebraMap F K c ∈ L := L.algebraMap_mem c
@@ -405,7 +405,7 @@ theorem establish_basis_specialization : BasisSpecialization := by
       (hTableEval l l')
   have hy : coordinatesSpecialise F 𝓑.ω w t' y := fun a => hspec (none, a)
   have hDual : ∀ l, coordinatesSpecialise F 𝓑.ω w t' (𝓑.dual l) := fun l a => hspec (some l, a)
-  have h1 : coordinatesSpecialise F 𝓑.ω w t' 1 := 𝓑.s_zero ▸ basis_coordinates_specialise _ 0
+  have h1 : coordinatesSpecialise F 𝓑.ω w t' 1 := 𝓑.atZero ▸ basis_coordinates_specialise _ 0
   have hGNonneg : G ≠ 0 := ne_zero_of_natDegree_gt hM.natDegree_pos
   have hc₀ : c₀ ≠ 0 := leadingCoeff_ne_zero.mpr (leadingCoeff_ne_zero.mpr hGNonneg)
   have hcZeroValNe : z.val c₀ ≠ 0 := val_ne_zero9 z (hZSpec13.1 _ (Finset.mem_insert_self _ _))
@@ -433,7 +433,7 @@ theorem establish_basis_specialization : BasisSpecialization := by
       m := 𝓑.m
       ω := b'
       d := 𝓑.d
-      s_zero := by rw [hb', 𝓑.s_zero, val_one2]
+      atZero := by rw [hb', 𝓑.atZero, val_one2]
       d_zero := 𝓑.d_zero
       d_pos := 𝓑.d_pos
       trace_pow_eq := fun l hl => ?_

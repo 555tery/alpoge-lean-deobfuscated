@@ -25,7 +25,8 @@ private theorem card_support_le_sq_of_total_degree_le {K : Type} [CommRing K] (G
   have hle : ∀ toExponent2 ∈ G.support, ∀ k, toExponent2 k ≤ δ := fun toExponent2 hmo k =>
     ((Finsupp.le_degree k toExponent2).trans (MvPolynomial.le_totalDegree hmo)).trans hδ
   calc G.support.card ≤ (Finset.range (δ + 1) ×ˢ Finset.range (δ + 1)).card := by
-        refine Finset.card_le_card_of_injOn (fun toExponent2 => (toExponent2 0, toExponent2 1)) (fun toExponent2 hmo => ?_) (fun a _ b _ hab => ?_)
+        refine Finset.card_le_card_of_injOn (fun toExponent2 => (toExponent2 0, toExponent2 1)) (fun toExponent2 hmo =>
+            ?_) (fun a _ b _ hab => ?_)
         · simp only [Finset.coe_product, Finset.coe_range, Set.mem_prod, Set.mem_Iio]
           exact ⟨Nat.lt_succ_of_le (hle toExponent2 hmo 0), Nat.lt_succ_of_le (hle toExponent2 hmo 1)⟩
         · simp only [Prod.mk.injEq] at hab
@@ -50,7 +51,8 @@ theorem exists_plane_model_with_height_bounds : planeModelHeightTransfer := by
   have hHNonneg : 0 ≤ H := (ht_nonneg4 _).trans (hH 0)
   have hfE := one_le_field_constant3 K
   have hS : ∑ toExponent2 ∈ G.support, StatementData.ht (G.coeff toExponent2) ≤ (δ + 1) ^ 2 * H := by
-    calc ∑ toExponent2 ∈ G.support, StatementData.ht (G.coeff toExponent2) ≤ ∑ monomialIdx ∈ G.support, H := Finset.sum_le_sum fun toExponent2 _ => hH toExponent2
+    calc ∑ toExponent2 ∈ G.support, StatementData.ht (G.coeff toExponent2) ≤ ∑ monomialIdx ∈ G.support, H :=
+        Finset.sum_le_sum fun toExponent2 _ => hH toExponent2
       _ = G.support.card * H := by rw [Finset.sum_const, nsmul_eq_mul]
       _ ≤ (δ + 1) ^ 2 * H := by
         gcongr

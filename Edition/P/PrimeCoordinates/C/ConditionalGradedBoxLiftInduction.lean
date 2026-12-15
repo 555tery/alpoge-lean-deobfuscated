@@ -22,7 +22,7 @@ variable {d 𝒢} (hA : DegreeEstimates d C) (h₀ : 10 ≤ C₀)
 include hA h₀
 omit hA in
 theorem _root_.ArithmeticCore.E.PreliminaryApproximation.approximable_G_near_startRadius {j a c : ℕ} (hj : j ≤ n) (h : ArithmeticCore.E.PreliminaryApproximation.HasBoundedInputLifts2 d 𝒢 j (a + 1) c) (hA : DegreeEstimates d C)
-    [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] (hCoeffAux3 : a + 2 ≤ ArithmeticCore.Scales.logT.al) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter,
+    [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] (hAlBound2 : a + 2 ≤ ArithmeticCore.Scales.logT.al) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter,
     ∀ (𝒮 : ArithmeticCore.Scales.StructuralData A n C₀ s), 𝒢 s 𝒮 → ∀ z : ℝ, s.logSizeBound n C₀ ≤ z → z ≤ 30 * s.logSizeBound n C₀ →
     ArithmeticCore.Scales.HasBoxLawLifts d 𝒮 (fun p => (𝒮 p).T.G j) z ((ArithmeticCore.Scales.invLogPow s) a) (s.lam ^ c) := by
   filter_upwards [h,
@@ -35,7 +35,7 @@ theorem _root_.ArithmeticCore.E.PreliminaryApproximation.approximable_G_near_sta
     ArithmeticCore.Scales.eventually_le_log 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scales.eventually_le_J 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))]
     with s h hLim3 eventually_sizeParams_of_large_radius ⟨hΔ, _, hbase⟩ preliminary_input_proof hti ⟨pos, _⟩ ht hIndexJ 𝒮 h𝒢 z hz hz'
-  clear hCoeffAux3
+  clear hAlBound2
   have hL := centeredCoord_nearly_uniform (J := s.J) (z := z) (by linarith) (by linarith) 0
   have one : (1 : ℝ) ≤ s.base_proof n C₀ := le_trans (one_le_mul_of_one_le_of_one_le
     (one_le_pow₀ (by linarith [one_le_pow₀ (n := C₀) hIndexJ])) (one_le_pow₀ hIndexJ)) hbase
@@ -49,13 +49,13 @@ theorem _root_.ArithmeticCore.E.PreliminaryApproximation.approximable_G_near_sta
   exact hLim3 𝒮 _ y _ z _ _ _ _ (fun p => ⟨((𝒮 p).T.up_symmetric j hj).eqv, (𝒮 p).T.generator_mono j hj⟩) hz hL hy hl
     (by linarith [pos (a + 1)]) (by linarith)
 theorem _root_.ArithmeticCore.E.PreliminaryApproximation.graded_approximation_succ2 (C₁ : ℝ) {j : ℕ} (hj : j < n) (a' : ℕ)
-    [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] [ArithmeticCore.Scales.Control (C₁ : ℝ)] [ArithmeticCore.Scales.Control (C : ℝ)] (hCoeffAux3 : a' + 10 ≤ ArithmeticCore.Scales.logT.al) : ∃ a : ℕ, a = a' + 9 ∧ (∀ c : ℕ, c + 225 ≤ ArithmeticCore.Scales.logT.be → ∃ C' : ℕ, C' = c + 224 ∧ (
+    [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] [ArithmeticCore.Scales.Control (C₁ : ℝ)] [ArithmeticCore.Scales.Control (C : ℝ)] (hAlBound2 : a' + 10 ≤ ArithmeticCore.Scales.logT.al) : ∃ a : ℕ, a = a' + 9 ∧ (∀ c : ℕ, c + 225 ≤ ArithmeticCore.Scales.logT.be → ∃ C' : ℕ, C' = c + 224 ∧ (
     ArithmeticCore.E.PreliminaryApproximation.HasBoundedInputLifts2 d 𝒢 (j + 1) a c → ArithmeticCore.E.PreliminaryApproximation.HasLinearBoxLiftBound2 d 𝒢 C₁ j a c → ArithmeticCore.E.PreliminaryApproximation.HasLinearBoxLiftBound2 d 𝒢 C₁ (j + 1) a' C')) := by
-  refine ⟨a' + 3 + 6, by omega, fun c hOffNe => ?_⟩
-  obtain ⟨c', hConstPos, hDouble⟩ := ArithmeticCore.Scales.approximable_levelStep_sub_inv (n := n) hA h₀ C₁ (κ := a' + 3) (by omega) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
-  obtain ⟨M, hConstantPos, hM⟩ := ArithmeticCore.Scales.exists_iteration_degree_exponent n h₀ C₁ c c' (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
+  refine ⟨a' + 3 + 6, by omega, fun c hcLe => ?_⟩
+  obtain ⟨c', hcProp, hApprox⟩ := ArithmeticCore.Scales.approximable_levelStep_sub_inv (n := n) hA h₀ C₁ (κ := a' + 3) (by omega) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
+  obtain ⟨M, hMPos, hM⟩ := ArithmeticCore.Scales.exists_iteration_degree_exponent n h₀ C₁ c c' (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
   refine ⟨M + 1, by omega, fun horizon hT => ?_⟩
-  filter_upwards [hDouble,
+  filter_upwards [hApprox,
     hM,
     hT,
     ArithmeticCore.E.PreliminaryApproximation.approximable_G_near_startRadius (n := n) h₀ hj horizon hA (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
@@ -68,8 +68,8 @@ theorem _root_.ArithmeticCore.E.PreliminaryApproximation.graded_approximation_su
     ArithmeticCore.Scales.eventually_invPowers_pos_antitone,
     ArithmeticCore.Scales.eventually_size_and_log_bounds n (C₀ := C₀) (by omega),
     ArithmeticCore.Scales.eventually_scale_pos]
-    with s hDouble ⟨hB, hM⟩ hT hbase hPos20 ⟨_, hk, hk'⟩ hStepDistLe productConfig ⟨σ, _⟩ hw ⟨pos, _⟩ ⟨hΔ, _⟩ ⟨ht, hLe3, _⟩ 𝒮 h𝒢 z hz hzJ
-  clear hCoeffAux3 hOffNe hConstPos hConstantPos
+    with s hApprox ⟨hB, hM⟩ hT hbase hPos20 ⟨_, hk, hk'⟩ hStepDistLe productConfig ⟨σ, _⟩ hw ⟨pos, _⟩ ⟨hΔ, _⟩ ⟨ht, hLe3, _⟩ 𝒮 h𝒢 z hz hzJ
+  clear hAlBound2 hcLe hcProp hMPos
   change 0 ≤ (ArithmeticCore.Scales.residueRatio s) at σ
   change (ArithmeticCore.Scales.encoding_of_combined_input s) ^ (a' + 3) ≤ (ArithmeticCore.Scales.levelStepCount s) (a' + 3) at hk
   change ((ArithmeticCore.Scales.levelStepCount s) (a' + 3) : ℝ) ≤ _ at hk'
@@ -99,7 +99,7 @@ theorem _root_.ArithmeticCore.E.PreliminaryApproximation.graded_approximation_su
     have q₀ : 0 ≤ Real.log (halfExpFloor z) := Real.log_natCast_nonneg _
     have cellsFromWires := (productConfig k r hk r.cast_nonneg hr').1
     have hShiftedBound := (hM j (z - Real.log (halfExpFloor z)) 0 (by linarith) (by linarith) (by linarith) (by linarith)).2
-    refine ArithmeticCore.Scales.approximable_mono (hDouble 𝒮 j hj α z _ _ _ _ h₁ h₂ (by linarith) a₂ H
+    refine ArithmeticCore.Scales.approximable_mono (hApprox 𝒮 j hj α z _ _ _ _ h₁ h₂ (by linarith) a₂ H
       (hT 𝒮 h𝒢 _ (by linarith) (by linarith)) (hStepDistLe k r hk₀ hk' hr')
       (hM _ _ r hj' (by linarith) (by linarith) hr').2 (by linarith [hLamPowNonneg c'])) (le_of_eq ?_) ?_
     · simp only [ArithmeticCore.Scales.lowDigitSum, Nat.cast_succ]

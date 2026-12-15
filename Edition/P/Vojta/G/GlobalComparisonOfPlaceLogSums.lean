@@ -45,31 +45,31 @@ theorem logHeight_one_eq_place_sum (x : F) (S : Finset (FinitePlace F))
 theorem log_product_formula_finset (ψ : F) (hψ : ψ ≠ 0) (S : Finset (FinitePlace F))
     (hS : ∀ w : FinitePlace F, w ∉ S → w ψ = 1) :
     ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (v ψ) + ∑ w ∈ S, Real.log (w ψ) = 0 := by
-  have hWitness : ∀ v : InfinitePlace F, 0 < v ψ := fun v => v.1.pos hψ
+  have hPsiInfinitePos : ∀ v : InfinitePlace F, 0 < v ψ := fun v => v.1.pos hψ
   have hw : ∀ w : FinitePlace F, 0 < w ψ := fun w => w.1.pos hψ
   have hfin : ∏ᶠ w : FinitePlace F, w ψ = ∏ w ∈ S, w ψ := by
     apply finprod_eq_prod_of_mulSupport_subset
     intro w hw'
     by_contra h
     exact hw' (hS w h)
-  have hProdBound := NumberField.prod_abs_eq_one hψ
-  rw [hfin] at hProdBound
-  have h := congrArg Real.log hProdBound
-  rw [Real.log_one, Real.log_mul (Finset.prod_pos fun v _ => pow_pos (hWitness v) _).ne'
+  have hProductFormula := NumberField.prod_abs_eq_one hψ
+  rw [hfin] at hProductFormula
+  have h := congrArg Real.log hProductFormula
+  rw [Real.log_one, Real.log_mul (Finset.prod_pos fun v _ => pow_pos (hPsiInfinitePos v) _).ne'
     (Finset.prod_pos fun w _ => hw w).ne', Real.log_prod, Real.log_prod] at h
   · simpa only [Real.log_pow] using h
   · intro w _
     exact (hw w).ne'
   · intro v _
-    exact (pow_pos (hWitness v) _).ne'
+    exact (pow_pos (hPsiInfinitePos v) _).ne'
 
 theorem place_log_sum_comparison : numberFieldTransferStatement := by
   intro F B B' τ τ' η _ _ _ _ _ _ j u j' u' y ψ N hψ hj hu H a b
   classical
-  have hLBound : ∀ w : AbsoluteValue F ℝ, 0 ≤ localLogHeight y w :=
+  have hLogSizeNonneg : ∀ w : AbsoluteValue F ℝ, 0 ≤ localLogHeight y w :=
     fun w => Finset.sum_nonneg fun k _ => Real.log_nonneg (le_max_right _ _)
-  have hμ1 : ∀ w : AbsoluteValue F ℝ, 1 ≤ Real.exp (localLogHeight y w) := fun w => Real.one_le_exp (hLBound w)
-  have hyBound5 : ∀ (w : AbsoluteValue F ℝ) k, w (y k) ≤ Real.exp (localLogHeight y w) := by
+  have hμ1 : ∀ w : AbsoluteValue F ℝ, 1 ≤ Real.exp (localLogHeight y w) := fun w => Real.one_le_exp (hLogSizeNonneg w)
+  have hYLeExpLogSize : ∀ (w : AbsoluteValue F ℝ) k, w (y k) ≤ Real.exp (localLogHeight y w) := by
     intro w k
     have hpos : 0 < max (w (y k)) 1 := lt_of_lt_of_le one_pos (le_max_right _ _)
     calc w (y k) ≤ max (w (y k)) 1 := le_max_left _ _
@@ -77,11 +77,11 @@ theorem place_log_sum_comparison : numberFieldTransferStatement := by
       _ ≤ Real.exp (localLogHeight y w) := Real.exp_le_exp.mpr
           (Finset.single_le_sum (f := fun k => Real.log (max (w (y k)) 1))
             (fun k _ => Real.log_nonneg (le_max_right _ _)) (Finset.mem_univ k))
-  have H' := fun w : AbsoluteValue F ℝ => H w (Real.exp (localLogHeight y w)) (hμ1 w) (hyBound5 w)
+  have H' := fun w : AbsoluteValue F ℝ => H w (Real.exp (localLogHeight y w)) (hμ1 w) (hYLeExpLogSize w)
   choose c hc using H'
-  have hPsiNonzero : ∀ (w : AbsoluteValue F ℝ) β, 0 < w (ψ * j β) := fun w β => w.pos (mul_ne_zero hψ (hj β))
+  have hPsiJPos : ∀ (w : AbsoluteValue F ℝ) β, 0 < w (ψ * j β) := fun w β => w.pos (mul_ne_zero hψ (hj β))
   have hbound : ∀ (w : AbsoluteValue F ℝ) β, 0 < (N : ℝ) * Real.exp (localLogHeight y w) * w (j' (c w β)) :=
-    fun w β => lt_of_lt_of_le (hPsiNonzero w β) (hc w β).2.1
+    fun w β => lt_of_lt_of_le (hPsiJPos w β) (hc w β).2.1
   have hj' : ∀ (w : AbsoluteValue F ℝ) β, 0 < w (j' (c w β)) := by
     intro w β
     rcases (w.nonneg (j' (c w β))).lt_or_eq with h | h
@@ -99,11 +99,11 @@ theorem place_log_sum_comparison : numberFieldTransferStatement := by
     · have := hbound (InfinitePlace.mk (Classical.arbitrary _)).1 (a (InfinitePlace.mk (Classical.arbitrary _)))
       rw [← h, zero_mul, zero_mul] at this
       exact absurd this (lt_irrefl 0)
-  have hlog : ∀ (w : AbsoluteValue F ℝ) β, Real.log (w (j β)) ≤
+  have hLogJLe : ∀ (w : AbsoluteValue F ℝ) β, Real.log (w (j β)) ≤
       Real.log N + localLogHeight y w + Real.log (w (j' (c w β))) - Real.log (w ψ) := by
     intro w β
     have h1 : Real.log (w (ψ * j β)) ≤ Real.log ((N : ℝ) * Real.exp (localLogHeight y w) * w (j' (c w β))) :=
-      Real.log_le_log (hPsiNonzero w β) (hc w β).2.1
+      Real.log_le_log (hPsiJPos w β) (hc w β).2.1
     rw [map_mul, Real.log_mul (w.pos hψ).ne' (w.pos (hj β)).ne',
       Real.log_mul (mul_pos hN (Real.exp_pos _)).ne' (hj' w β).ne', Real.log_mul hN.ne' (Real.exp_pos _).ne',
       Real.log_exp] at h1
@@ -112,18 +112,18 @@ theorem place_log_sum_comparison : numberFieldTransferStatement := by
       localLogHeight y w + Real.log (w (j' (c w β))) - Real.log (w ψ) := by
     intro w hw β
     have h1 : Real.log (w (ψ * j β)) ≤ Real.log (Real.exp (localLogHeight y w) * w (j' (c w β))) :=
-      Real.log_le_log (hPsiNonzero w β) ((hc w β).2.2 hw)
+      Real.log_le_log (hPsiJPos w β) ((hc w β).2.2 hw)
     rw [map_mul, Real.log_mul (w.pos hψ).ne' (w.pos (hj β)).ne',
       Real.log_mul (Real.exp_pos _).ne' (hj' w β).ne', Real.log_exp] at h1
     linarith
   set Z : Set F := ({ψ} ∪ Set.range j ∪ Set.range (fun p : B × τ => u p.1 p.2) ∪ Set.range j' ∪ Set.range y) ∩
     {x | x ≠ 0} with hDataZ
-  have hFinite22 : Z.Finite :=
+  have hZFinite : Z.Finite :=
     ((((Set.finite_singleton ψ).union (Set.finite_range j)).union (Set.finite_range _)).union
       (Set.finite_range j')).union (Set.finite_range y) |>.inter_of_left _
-  have hSFinite : (⋃ x ∈ Z, Function.mulSupport fun w : FinitePlace F => w x).Finite :=
-    hFinite22.biUnion fun x hx => FinitePlace.hasFiniteMulSupport hx.2
-  set S := hSFinite.toFinset with hS
+  have hSupportUnionFinite : (⋃ x ∈ Z, Function.mulSupport fun w : FinitePlace F => w x).Finite :=
+    hZFinite.biUnion fun x hx => FinitePlace.hasFiniteMulSupport hx.2
+  set S := hSupportUnionFinite.toFinset with hS
   have hout : ∀ w : FinitePlace F, w ∉ S → ∀ x ∈ Z, w x = 1 := by
     intro w hw x hx
     by_contra h
@@ -131,25 +131,25 @@ theorem place_log_sum_comparison : numberFieldTransferStatement := by
     rw [Set.Finite.mem_toFinset]
     exact Set.mem_biUnion hx h
   have hPsiMem8 : ψ ∈ Z := ⟨Or.inl (Or.inl (Or.inl (Or.inl rfl))), hψ⟩
-  have hJMem2 : ∀ β, j β ∈ Z := fun β => ⟨Or.inl (Or.inl (Or.inl (Or.inr ⟨β, rfl⟩))), hj β⟩
-  have hZNondeg : ∀ β i, u β i ∈ Z := fun β i => ⟨Or.inl (Or.inl (Or.inr ⟨(β, i), rfl⟩)), hu β i⟩
-  have hJPrimeMem : ∀ (w : AbsoluteValue F ℝ) β, j' (c w β) ∈ Z :=
+  have hJMemZ : ∀ β, j β ∈ Z := fun β => ⟨Or.inl (Or.inl (Or.inl (Or.inr ⟨β, rfl⟩))), hj β⟩
+  have hUMemZ : ∀ β i, u β i ∈ Z := fun β i => ⟨Or.inl (Or.inl (Or.inr ⟨(β, i), rfl⟩)), hu β i⟩
+  have hSelectedJMemZ : ∀ (w : AbsoluteValue F ℝ) β, j' (c w β) ∈ Z :=
     fun w β => ⟨Or.inl (Or.inr ⟨c w β, rfl⟩), hj'0 w β⟩
-  have hSum7 : ∀ k, ∀ w : FinitePlace F, w ∉ S → max (w (y k)) 1 = 1 := by
+  have hMaxEqOneOutside : ∀ k, ∀ w : FinitePlace F, w ∉ S → max (w (y k)) 1 = 1 := by
     intro k w hw
     by_cases hk : y k = 0
     · rw [hk, map_zero]
       exact max_eq_right zero_le_one
     · rw [hout w hw _ ⟨Or.inr ⟨k, rfl⟩, hk⟩]
       exact max_self 1
-  have hSL : ∀ w : FinitePlace F, w ∉ S → localLogHeight y w.1 = 0 := by
+  have hLogSizeZeroOutside : ∀ w : FinitePlace F, w ∉ S → localLogHeight y w.1 = 0 := by
     intro w hw
     refine Finset.sum_eq_zero fun k _ => ?_
-    have := hSum7 k w hw
+    have := hMaxEqOneOutside k w hw
     rw [show w.1 (y k) = w (y k) from rfl, this, Real.log_one]
   have hH : ∑ v : InfinitePlace F, (v.mult : ℝ) * localLogHeight y v.1 + ∑ w ∈ S, localLogHeight y w.1 =
       ∑ k, logHeight₁ (y k) := by
-    rw [Finset.sum_congr rfl fun k _ => logHeight_one_eq_place_sum (y k) S (hSum7 k), Finset.sum_add_distrib]
+    rw [Finset.sum_congr rfl fun k _ => logHeight_one_eq_place_sum (y k) S (hMaxEqOneOutside k), Finset.sum_add_distrib]
     congr 1
     · simp only [localLogHeight, Finset.mul_sum]
       exact Finset.sum_comm
@@ -157,13 +157,13 @@ theorem place_log_sum_comparison : numberFieldTransferStatement := by
       exact Finset.sum_comm
   have hP := log_product_formula_finset ψ hψ S fun w hw => hout w hw ψ hPsiMem8
   have hd : (0 : ℝ) < finrank ℚ F := Nat.cast_pos.mpr Module.finrank_pos
-  have hHeight : (finrank ℚ F : ℝ) * ∑ k, ht (y k) = ∑ k, logHeight₁ (y k) := by
+  have hDegreeMulHeightSum : (finrank ℚ F : ℝ) * ∑ k, ht (y k) = ∑ k, logHeight₁ (y k) := by
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun k _ => ?_
     rw [ht, mul_div_cancel₀ _ hd.ne']
-  have hMult : ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log N = finrank ℚ F * Real.log N := by
+  have hSumMultLogN : ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log N = finrank ℚ F * Real.log N := by
     rw [← Finset.sum_mul, ← Nat.cast_sum, InfinitePlace.sum_mult_eq]
-  have hLogNormBound : Real.log N ≤ N := Real.log_le_self (Nat.cast_nonneg N)
+  have hLogNLeN : Real.log N ≤ N := Real.log_le_self (Nat.cast_nonneg N)
   refine ⟨fun v => c v.1 (a v), fun w => c w.1 (b w), ?_⟩
   simp only [placeLogSum]
   rw [finsum_eq_sum_of_support_subset (s := S), finsum_eq_sum_of_support_subset (s := S)]
@@ -171,7 +171,7 @@ theorem place_log_sum_comparison : numberFieldTransferStatement := by
     have hI : ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (v (j (a v))) ≤
         ∑ v : InfinitePlace F, (v.mult : ℝ) *
           (Real.log N + localLogHeight y v.1 + Real.log (v (j' (c v.1 (a v)))) - Real.log (v ψ)) :=
-      Finset.sum_le_sum fun v _ => mul_le_mul_of_nonneg_left (hlog v.1 (a v)) (Nat.cast_nonneg _)
+      Finset.sum_le_sum fun v _ => mul_le_mul_of_nonneg_left (hLogJLe v.1 (a v)) (Nat.cast_nonneg _)
     have hIe : ∑ v : InfinitePlace F, (v.mult : ℝ) *
           (Real.log N + localLogHeight y v.1 + Real.log (v (j' (c v.1 (a v)))) - Real.log (v ψ)) =
         ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log N + ∑ v : InfinitePlace F, (v.mult : ℝ) * localLogHeight y v.1 +
@@ -200,9 +200,9 @@ theorem place_log_sum_comparison : numberFieldTransferStatement := by
       linarith
     have hFs := Finset.sum_le_sum hF
     simp only [Finset.sum_sub_distrib, Finset.sum_add_distrib] at hFs ⊢
-    have hExp : (finrank ℚ F : ℝ) * (N + ∑ k, ht (y k)) = finrank ℚ F * N + finrank ℚ F * ∑ k, ht (y k) := by
+    have hDegreeMulAdd : (finrank ℚ F : ℝ) * (N + ∑ k, ht (y k)) = finrank ℚ F * N + finrank ℚ F * ∑ k, ht (y k) := by
       ring
-    have hDLe3 : (finrank ℚ F : ℝ) * Real.log N ≤ finrank ℚ F * N := mul_le_mul_of_nonneg_left hLogNormBound hd.le
+    have hDegreeLogNLe : (finrank ℚ F : ℝ) * Real.log N ≤ finrank ℚ F * N := mul_le_mul_of_nonneg_left hLogNLeN hd.le
     linarith
   ·
     intro w hw
@@ -210,21 +210,21 @@ theorem place_log_sum_comparison : numberFieldTransferStatement := by
     have hGenerated10 : w ∉ S := hwAux4
     simp only [Function.mem_support, ne_eq] at hw
     apply hw
-    rw [ite_eq_right, hout w hGenerated10 _ (hJPrimeMem w.1 (b w)), Real.log_one, sub_zero]
+    rw [ite_eq_right, hout w hGenerated10 _ (hSelectedJMemZ w.1 (b w)), Real.log_one, sub_zero]
     push Not
     intro i'
     obtain ⟨i, hi⟩ := (hc w.1 (b w)).1 i'
     rw [hi]
-    exact hout w hGenerated10 _ (hZNondeg _ i)
+    exact hout w hGenerated10 _ (hUMemZ _ i)
   ·
     intro w hw
     by_contra hwAux4
     have hGenerated10 : w ∉ S := hwAux4
     simp only [Function.mem_support, ne_eq] at hw
     apply hw
-    rw [ite_eq_right, hout w hGenerated10 _ (hJMem2 (b w)), Real.log_one, sub_zero]
+    rw [ite_eq_right, hout w hGenerated10 _ (hJMemZ (b w)), Real.log_one, sub_zero]
     push Not
     intro i
-    exact hout w hGenerated10 _ (hZNondeg _ i)
+    exact hout w hGenerated10 _ (hUMemZ _ i)
 
 end ArithmeticCore.V.SmallHeight

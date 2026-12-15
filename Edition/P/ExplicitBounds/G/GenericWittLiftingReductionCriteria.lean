@@ -42,6 +42,7 @@ def IdealMembershipDescentOfInjectiveEval : Prop := ∀ (p : ℕ) [Fact p.Prime]
     ∃ s' : Construction6.TruncWittPoly K (m + 1) ι, ev K
         (fun _ : ι => m + 1) x s' ≠ 0 ∧ s' * f ∈ Ideal.span G
 
-def ReductionToDerivativeAndIdealDescent : Prop := WittComponentDiagonalDerivative → IdealMembershipDescentOfInjectiveEval → genericLiftingFromRegularLifting
+def ReductionToDerivativeAndIdealDescent : Prop := WittComponentDiagonalDerivative →
+    IdealMembershipDescentOfInjectiveEval → genericLiftingFromRegularLifting
 
 end ArithBounds.ProjectiveEstimates.OrderedLevels

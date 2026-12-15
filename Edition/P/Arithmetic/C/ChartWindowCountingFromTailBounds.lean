@@ -57,29 +57,29 @@ theorem lt_or_lt_of_not_abs_sub_le {d l t m : ℕ} (h : ¬ |(d : ℤ) - l * p ^ 
     have h' : ((l : ℤ) + t) * p ^ m < d := by linarith
     exact_mod_cast h'
 
-theorem outside_window_series_le_row_tails {s l : ℕ} {x : ℝ≥0∞} (hx1 : x ≤ 1) (hxScale : x ^ p ^ 2 ^ l = 2⁻¹) (t : ℕ) :
+theorem outside_window_series_le_row_tails {s l : ℕ} {x : ℝ≥0∞} (hx1 : x ≤ 1) (hPowHalf : x ^ p ^ 2 ^ l = 2⁻¹) (t : ℕ) :
     ∑' w, x ^ w * count2 {b : Fin s × Fin (2 ^ l) →₀ ℕ | Finsupp.weight (chartVariableWeight p) b ≤ w ∧ ¬ InChartWeightWindow p l t w b} ≤
-      (∑ i, (chartWeightSeries p x (fun b : Fin s × Fin (2 ^ l) →₀ ℕ => (l + t) * p ^ 2 ^ l < Finsupp.weight (hHeightLe8 p i) b) +
+      (∑ i, (chartWeightSeries p x (fun b : Fin s × Fin (2 ^ l) →₀ ℕ => (l + t) * p ^ 2 ^ l < Finsupp.weight (rowPrimePowerWeight p i) b) +
           chartWeightSeries p x (fun b : Fin s × Fin (2 ^ l) →₀ ℕ =>
-            Finsupp.weight (hHeightLe8 p i) b + t * p ^ 2 ^ l < l * p ^ 2 ^ l)) +
+            Finsupp.weight (rowPrimePowerWeight p i) b + t * p ^ 2 ^ l < l * p ^ 2 ^ l)) +
         2⁻¹ ^ t * chartWeightSeries p (s := s) (m := 2 ^ l) x (fun _ => True)) * (1 - x)⁻¹ := by
   calc _ = ∑' b, ∑' w, x ^ w *
         {b : Fin s × Fin (2 ^ l) →₀ ℕ | Finsupp.weight (chartVariableWeight p) b ≤ w ∧ ¬ InChartWeightWindow p l t w b}.indicator 1 b := by
         simp only [count2, ← ENNReal.tsum_mul_left]
         exact ENNReal.tsum_comm
     _ ≤ ∑' b : Fin s × Fin (2 ^ l) →₀ ℕ,
-          (∑ i, (indicatorWeightTerm p x (fun b => (l + t) * p ^ 2 ^ l < Finsupp.weight (hHeightLe8 p i) b) b +
-            indicatorWeightTerm p x (fun b => Finsupp.weight (hHeightLe8 p i) b + t * p ^ 2 ^ l < l * p ^ 2 ^ l) b) +
+          (∑ i, (indicatorWeightTerm p x (fun b => (l + t) * p ^ 2 ^ l < Finsupp.weight (rowPrimePowerWeight p i) b) b +
+            indicatorWeightTerm p x (fun b => Finsupp.weight (rowPrimePowerWeight p i) b + t * p ^ 2 ^ l < l * p ^ 2 ^ l) b) +
           2⁻¹ ^ t * indicatorWeightTerm p x (fun _ => True) b) * (1 - x)⁻¹ := by
         refine ENNReal.tsum_le_tsum fun b => ?_
-        by_cases hScaledY : ∀ i, |(Finsupp.weight (hHeightLe8 p i) b : ℤ) - l * p ^ 2 ^ l| ≤ t * p ^ 2 ^ l
+        by_cases hWeightClose2 : ∀ i, |(Finsupp.weight (rowPrimePowerWeight p i) b : ℤ) - l * p ^ 2 ^ l| ≤ t * p ^ 2 ^ l
         · calc ∑' w, x ^ w * _ ≤
                 ∑' w, (if Finsupp.weight (chartVariableWeight p) b + t * p ^ 2 ^ l + 1 ≤ w then x ^ w else 0) := by
                 refine ENNReal.tsum_le_tsum fun w => ?_
                 by_cases hw : Finsupp.weight (chartVariableWeight p) b ≤ w ∧ ¬ InChartWeightWindow p l t w b
                 · have h3 : Finsupp.weight (chartVariableWeight p) b + t * p ^ 2 ^ l + 1 ≤ w := by
                     by_contra h3
-                    exact hw.2 (by unfold InChartWeightWindow; exact ⟨hScaledY, hw.1, by omega⟩)
+                    exact hw.2 (by unfold InChartWeightWindow; exact ⟨hWeightClose2, hw.1, by omega⟩)
                   simp [Set.indicator_apply, hw, h3]
                 · simp [Set.indicator_apply, hw]
             _ = x ^ (Finsupp.weight (chartVariableWeight p) b + t * p ^ 2 ^ l + 1) * (1 - x)⁻¹ := tsum_geometric_tail2 _ _
@@ -87,10 +87,10 @@ theorem outside_window_series_le_row_tails {s l : ℕ} {x : ℝ≥0∞} (hx1 : x
                 gcongr
                 calc x ^ (Finsupp.weight (chartVariableWeight p) b + t * p ^ 2 ^ l + 1)
                       ≤ x ^ (Finsupp.weight (chartVariableWeight p) b + t * p ^ 2 ^ l) := pow_antitone_of_le_one hx1 (Nat.le_succ _)
-                  _ = 2⁻¹ ^ t * x ^ Finsupp.weight (chartVariableWeight p) b := by rw [pow_add, pow_mul', hxScale, mul_comm]
+                  _ = 2⁻¹ ^ t * x ^ Finsupp.weight (chartVariableWeight p) b := by rw [pow_add, pow_mul', hPowHalf, mul_comm]
                   _ ≤ _ := by rw [indicatorWeightTerm, if_pos trivial]; exact le_add_self
-        · push_neg at hScaledY
-          obtain ⟨i, hi⟩ := hScaledY
+        · push_neg at hWeightClose2
+          obtain ⟨i, hi⟩ := hWeightClose2
           have hud := lt_or_lt_of_not_abs_sub_le p (not_le.2 hi)
           calc ∑' w, x ^ w * _ ≤ ∑' w, (if Finsupp.weight (chartVariableWeight p) b ≤ w then x ^ w else 0) := by
                 refine ENNReal.tsum_le_tsum fun w => ?_
@@ -102,8 +102,8 @@ theorem outside_window_series_le_row_tails {s l : ℕ} {x : ℝ≥0∞} (hx1 : x
                 gcongr
                 refine le_trans ?_ le_self_add
                 refine le_trans ?_ (Finset.single_le_sum (f := fun i =>
-                  indicatorWeightTerm p x (fun b => (l + t) * p ^ 2 ^ l < Finsupp.weight (hHeightLe8 p i) b) b +
-                    indicatorWeightTerm p x (fun b => Finsupp.weight (hHeightLe8 p i) b + t * p ^ 2 ^ l < l * p ^ 2 ^ l) b)
+                  indicatorWeightTerm p x (fun b => (l + t) * p ^ 2 ^ l < Finsupp.weight (rowPrimePowerWeight p i) b) b +
+                    indicatorWeightTerm p x (fun b => Finsupp.weight (rowPrimePowerWeight p i) b + t * p ^ 2 ^ l < l * p ^ 2 ^ l) b)
                   (fun _ _ => zero_le) (Finset.mem_univ i))
                 rcases hud with h | h <;> simp [indicatorWeightTerm, h]
     _ = _ := by
@@ -112,16 +112,16 @@ theorem outside_window_series_le_row_tails {s l : ℕ} {x : ℝ≥0∞} (hx1 : x
         simp only [ENNReal.tsum_add, chartWeightSeries_eq_tsum]
 
 theorem outside_window_series_le_of_tails {s l : ℕ} {x : ℝ≥0∞} (hs : 0 < s) (hx1 : x ≤ 1)
-    (hxScale : x ^ p ^ 2 ^ l = 2⁻¹)
+    (hPowHalf : x ^ p ^ 2 ^ l = 2⁻¹)
     (htail : ∀ (i : Fin s) (y : ℕ),
-      2 ^ (y / 2) * chartWeightSeries p (m := 2 ^ l) x (fun b => (l + y) * p ^ 2 ^ l < Finsupp.weight (hHeightLe8 p i) b) ≤
+      2 ^ (y / 2) * chartWeightSeries p (m := 2 ^ l) x (fun b => (l + y) * p ^ 2 ^ l < Finsupp.weight (rowPrimePowerWeight p i) b) ≤
         4 * chartWeightSeries p (s := s) (m := 2 ^ l) x (fun _ => True) ∧
-      2 ^ y * chartWeightSeries p (m := 2 ^ l) x (fun b => Finsupp.weight (hHeightLe8 p i) b + y * p ^ 2 ^ l < l * p ^ 2 ^ l) ≤
+      2 ^ y * chartWeightSeries p (m := 2 ^ l) x (fun b => Finsupp.weight (rowPrimePowerWeight p i) b + y * p ^ 2 ^ l < l * p ^ 2 ^ l) ≤
         2 * chartWeightSeries p (s := s) (m := 2 ^ l) x (fun _ => True)) (t : ℕ) :
     ∑' w, x ^ w * count2 {b : Fin s × Fin (2 ^ l) →₀ ℕ | Finsupp.weight (chartVariableWeight p) b ≤ w ∧ ¬ InChartWeightWindow p l t w b} ≤
       ((7 * s : ℕ) : ℝ≥0∞) * (chartWeightSeries p (s := s) (m := 2 ^ l) x (fun _ => True) * (1 - x)⁻¹) * 2⁻¹ ^ (t / 2) := by
   set Z := chartWeightSeries p (s := s) (m := 2 ^ l) x (fun _ => True)
-  refine (outside_window_series_le_row_tails p hx1 hxScale t).trans ?_
+  refine (outside_window_series_le_row_tails p hx1 hPowHalf t).trans ?_
   rw [show ((7 * s : ℕ) : ℝ≥0∞) * (Z * (1 - x)⁻¹) * 2⁻¹ ^ (t / 2) =
     ((7 * s : ℕ) : ℝ≥0∞) * Z * 2⁻¹ ^ (t / 2) * (1 - x)⁻¹ by ring]
   refine mul_le_mul_right_ennreal ?_ _
@@ -138,13 +138,13 @@ theorem outside_window_series_le_of_tails {s l : ℕ} {x : ℝ≥0∞} (hs : 0 <
         gcongr
         omega
 
-theorem outside_window_mass_bound {s l : ℕ} {x : ℝ≥0∞} (hs : 0 < s) (hx1 : x ≤ 1) (hxScale : x ^ p ^ 2 ^ l = 2⁻¹)
-    (hExpZ : chartWeightSeries p (s := s) (m := 2 ^ l) x (fun _ => True) * (1 - x)⁻¹ ≠ ⊤)
+theorem outside_window_mass_bound {s l : ℕ} {x : ℝ≥0∞} (hs : 0 < s) (hx1 : x ≤ 1) (hPowHalf : x ^ p ^ 2 ^ l = 2⁻¹)
+    (hZNeTop2 : chartWeightSeries p (s := s) (m := 2 ^ l) x (fun _ => True) * (1 - x)⁻¹ ≠ ⊤)
     (htail : ∀ (i : Fin s) (y : ℕ),
-      2 ^ (y / 2) * chartWeightSeries p (m := 2 ^ l) x (fun b => (l + y) * p ^ 2 ^ l < Finsupp.weight (hHeightLe8 p i) b) ≤
+      2 ^ (y / 2) * chartWeightSeries p (m := 2 ^ l) x (fun b => (l + y) * p ^ 2 ^ l < Finsupp.weight (rowPrimePowerWeight p i) b) ≤
         4 * chartWeightSeries p (s := s) (m := 2 ^ l) x (fun _ => True) ∧
-      2 ^ y * chartWeightSeries p (m := 2 ^ l) x (fun b => Finsupp.weight (hHeightLe8 p i) b + y * p ^ 2 ^ l < l * p ^ 2 ^ l) ≤
-        2 * chartWeightSeries p (s := s) (m := 2 ^ l) x (fun _ => True)) {c' : ℕ} (hFour : 14 * s ≤ 2 ^ (2 * c')) :
+      2 ^ y * chartWeightSeries p (m := 2 ^ l) x (fun b => Finsupp.weight (rowPrimePowerWeight p i) b + y * p ^ 2 ^ l < l * p ^ 2 ^ l) ≤
+        2 * chartWeightSeries p (s := s) (m := 2 ^ l) x (fun _ => True)) {c' : ℕ} (hSLe15 : 14 * s ≤ 2 ^ (2 * c')) :
     2⁻¹ * (chartWeightSeries p (s := s) (m := 2 ^ l) x (fun _ => True) * (1 - x)⁻¹) ≤
       ∑' w, x ^ w * count2 {b : Fin s × Fin (2 ^ l) →₀ ℕ | InChartWeightWindow p l (4 * c') w b} := by
   set Z' := chartWeightSeries p (s := s) (m := 2 ^ l) x (fun _ => True) * (1 - x)⁻¹
@@ -165,7 +165,7 @@ theorem outside_window_mass_bound {s l : ℕ} {x : ℝ≥0∞} (hs : 0 < s) (hx1
     by_cases hS : InChartWeightWindow p l (4 * c') w b <;> by_cases hW : Finsupp.weight (chartVariableWeight p) b ≤ w <;> simp [hS, hW]
   have h2 : ∑' w, x ^ w *
       count2 {b : Fin s × Fin (2 ^ l) →₀ ℕ | Finsupp.weight (chartVariableWeight p) b ≤ w ∧ ¬ InChartWeightWindow p l (4 * c') w b} ≤ 2⁻¹ * Z' := by
-    refine (outside_window_series_le_of_tails p hs hx1 hxScale htail (4 * c')).trans ?_
+    refine (outside_window_series_le_of_tails p hs hx1 hPowHalf htail (4 * c')).trans ?_
     have h3 : ((7 * s : ℕ) : ℝ≥0∞) * 2⁻¹ ^ (4 * c' / 2) ≤ ((1 : ℕ) : ℝ≥0∞) * 2⁻¹ ^ 1 :=
       dyadic_le_of_cross_mul_le (by rw [show 4 * c' / 2 = 2 * c' by omega]; omega)
     simp only [Nat.cast_one, one_mul, pow_one] at h3
@@ -175,7 +175,7 @@ theorem outside_window_mass_bound {s l : ℕ} {x : ℝ≥0∞} (hs : 0 < s) (hx1
   have h4 : 2⁻¹ * Z' + 2⁻¹ * Z' ≤ S + 2⁻¹ * Z' := by
     rw [← add_mul, ENNReal.inv_two_add_inv_two, one_mul]
     exact h1.trans (add_le_add le_rfl h2)
-  exact ENNReal.le_of_add_le_add_right (ENNReal.mul_ne_top (by norm_num) hExpZ) h4
+  exact ENNReal.le_of_add_le_add_right (ENNReal.mul_ne_top (by norm_num) hZNeTop2) h4
 
 theorem polynomial_geometric_tail_le2 {s : ℕ} (hs : 0 < s) (c' : ℕ) :
     ∑' y, (if 4 * c' < y then ((y ^ s : ℕ) : ℝ≥0∞) * 2⁻¹ ^ ((y - 1) / 2) else 0) ≤
@@ -214,11 +214,11 @@ theorem tsum_half_pow_le (s c' : ℕ) :
     _ ≤ 2⁻¹ ^ (2 * c') * 8 ^ s := by gcongr; exact tsum_half_pow_nat_abs_div_two_le
     _ = _ := mul_comm _ _
 
-theorem weighted_window_tail_sum_le {s l : ℕ} {x : ℝ≥0∞} (hs : 0 < s) (hx1 : x ≤ 1) (hxScale : x ^ p ^ 2 ^ l = 2⁻¹)
+theorem weighted_window_tail_sum_le {s l : ℕ} {x : ℝ≥0∞} (hs : 0 < s) (hx1 : x ≤ 1) (hPowHalf : x ^ p ^ 2 ^ l = 2⁻¹)
     (htail : ∀ (i : Fin s) (y : ℕ),
-      2 ^ (y / 2) * chartWeightSeries p (m := 2 ^ l) x (fun b => (l + y) * p ^ 2 ^ l < Finsupp.weight (hHeightLe8 p i) b) ≤
+      2 ^ (y / 2) * chartWeightSeries p (m := 2 ^ l) x (fun b => (l + y) * p ^ 2 ^ l < Finsupp.weight (rowPrimePowerWeight p i) b) ≤
         4 * chartWeightSeries p (s := s) (m := 2 ^ l) x (fun _ => True) ∧
-      2 ^ y * chartWeightSeries p (m := 2 ^ l) x (fun b => Finsupp.weight (hHeightLe8 p i) b + y * p ^ 2 ^ l < l * p ^ 2 ^ l) ≤
+      2 ^ y * chartWeightSeries p (m := 2 ^ l) x (fun b => Finsupp.weight (rowPrimePowerWeight p i) b + y * p ^ 2 ^ l < l * p ^ 2 ^ l) ≤
         2 * chartWeightSeries p (s := s) (m := 2 ^ l) x (fun _ => True)) (g c' : ℕ) :
     ∑' w, x ^ w * ((∑ᶠ (y : ℕ) (_ : 4 * c' < y),
         {b : Fin s × Fin (2 ^ l) →₀ ℕ | InChartWeightWindow p l y w b ∧ ¬ InChartWeightWindow p l (y - 1) w b}.ncard *
@@ -251,7 +251,7 @@ theorem weighted_window_tail_sum_le {s l : ℕ} {x : ℝ≥0∞} (hs : 0 < s) (h
         ring
     _ ≤ ∑' y, α y * (((7 * s : ℕ) : ℝ≥0∞) * Z' * 2⁻¹ ^ ((y - 1) / 2)) :=
         ENNReal.tsum_le_tsum fun y =>
-          mul_le_mul_left_ennreal (outside_window_series_le_of_tails p hs hx1 hxScale htail (y - 1)) _
+          mul_le_mul_left_ennreal (outside_window_series_le_of_tails p hs hx1 hPowHalf htail (y - 1)) _
     _ = (((7 * s : ℕ) : ℝ≥0∞) * Z' * ((p ^ 2 ^ l : ℕ) : ℝ≥0∞) ^ s * ((52 * g * s ^ 2 : ℕ) : ℝ≥0∞) ^ s) *
           ∑' y, (if 4 * c' < y then ((y ^ s : ℕ) : ℝ≥0∞) * 2⁻¹ ^ ((y - 1) / 2) else 0) := by
         rw [← ENNReal.tsum_mul_left]
@@ -273,15 +273,15 @@ theorem weighted_window_tail_sum_le {s l : ℕ} {x : ℝ≥0∞} (hs : 0 < s) (h
 theorem shifted_row_count_series_le {s l : ℕ} (x : ℝ≥0∞) (g c' : ℕ) :
     ∑' w, x ^ w * ((∑ᶠ (e : Fin s → ℤ) (i₀ : Fin s),
         {b : Fin s × Fin (2 ^ l) →₀ ℕ | Finsupp.weight (chartVariableWeight p) b ≤ w ∧
-          (l + 4 * c' + ∑ i, (e i).natAbs) * p ^ 2 ^ l < Finsupp.weight (hHeightLe8 p i₀) b}.ncard *
+          (l + 4 * c' + ∑ i, (e i).natAbs) * p ^ 2 ^ l < Finsupp.weight (rowPrimePowerWeight p i₀) b}.ncard *
           (52 * g * s ^ 2 * (4 * c') * p ^ 2 ^ l) ^ s : ℕ) : ℝ≥0∞) ≤
       ∑' e : Fin s → ℤ, ∑ i₀ : Fin s, (((52 * g * s ^ 2 * (4 * c') * p ^ 2 ^ l) ^ s : ℕ) : ℝ≥0∞) *
         (chartWeightSeries p (m := 2 ^ l) x
-          (fun b => (l + 4 * c' + ∑ i, (e i).natAbs) * p ^ 2 ^ l < Finsupp.weight (hHeightLe8 p i₀) b) * (1 - x)⁻¹) := by
+          (fun b => (l + 4 * c' + ∑ i, (e i).natAbs) * p ^ 2 ^ l < Finsupp.weight (rowPrimePowerWeight p i₀) b) * (1 - x)⁻¹) := by
   calc _ ≤ ∑' w, x ^ w * ∑' e : Fin s → ℤ, ∑ i₀ : Fin s,
           (((52 * g * s ^ 2 * (4 * c') * p ^ 2 ^ l) ^ s : ℕ) : ℝ≥0∞) *
             count2 {b : Fin s × Fin (2 ^ l) →₀ ℕ | Finsupp.weight (chartVariableWeight p) b ≤ w ∧
-              (l + 4 * c' + ∑ i, (e i).natAbs) * p ^ 2 ^ l < Finsupp.weight (hHeightLe8 p i₀) b} := by
+              (l + 4 * c' + ∑ i, (e i).natAbs) * p ^ 2 ^ l < Finsupp.weight (rowPrimePowerWeight p i₀) b} := by
         refine ENNReal.tsum_le_tsum fun w => mul_le_mul_left_ennreal ?_ _
         refine (coe_finsum_le_tsum _).trans (ENNReal.tsum_le_tsum fun e => ?_)
         rw [finsum_eq_sum_of_fintype, Nat.cast_sum]
@@ -301,17 +301,17 @@ theorem shifted_row_count_series_le {s l : ℕ} (x : ℝ≥0∞) (g c' : ℕ) :
 
 theorem shifted_row_series_le_of_tails {s l : ℕ} {x : ℝ≥0∞} (hs : 0 < s)
     (htail : ∀ (i : Fin s) (y : ℕ),
-      2 ^ (y / 2) * chartWeightSeries p (m := 2 ^ l) x (fun b => (l + y) * p ^ 2 ^ l < Finsupp.weight (hHeightLe8 p i) b) ≤
+      2 ^ (y / 2) * chartWeightSeries p (m := 2 ^ l) x (fun b => (l + y) * p ^ 2 ^ l < Finsupp.weight (rowPrimePowerWeight p i) b) ≤
         4 * chartWeightSeries p (s := s) (m := 2 ^ l) x (fun _ => True) ∧
-      2 ^ y * chartWeightSeries p (m := 2 ^ l) x (fun b => Finsupp.weight (hHeightLe8 p i) b + y * p ^ 2 ^ l < l * p ^ 2 ^ l) ≤
+      2 ^ y * chartWeightSeries p (m := 2 ^ l) x (fun b => Finsupp.weight (rowPrimePowerWeight p i) b + y * p ^ 2 ^ l < l * p ^ 2 ^ l) ≤
         2 * chartWeightSeries p (s := s) (m := 2 ^ l) x (fun _ => True)) (g c' : ℕ) :
     ∑' e : Fin s → ℤ, ∑ i₀ : Fin s, (((52 * g * s ^ 2 * (4 * c') * p ^ 2 ^ l) ^ s : ℕ) : ℝ≥0∞) *
         (chartWeightSeries p (m := 2 ^ l) x
-          (fun b => (l + 4 * c' + ∑ i, (e i).natAbs) * p ^ 2 ^ l < Finsupp.weight (hHeightLe8 p i₀) b) * (1 - x)⁻¹) ≤
+          (fun b => (l + 4 * c' + ∑ i, (e i).natAbs) * p ^ 2 ^ l < Finsupp.weight (rowPrimePowerWeight p i₀) b) * (1 - x)⁻¹) ≤
       ((4 * s * 8 ^ s * (208 * g * s ^ 3) ^ s : ℕ) : ℝ≥0∞) * 2⁻¹ ^ c' *
         (((p ^ 2 ^ l : ℕ) : ℝ≥0∞) ^ s * (chartWeightSeries p (s := s) (m := 2 ^ l) x (fun _ => True) * (1 - x)⁻¹)) := by
   have hq : ∀ (e : Fin s → ℤ) (i₀ : Fin s), chartWeightSeries p (m := 2 ^ l) x
-      (fun b => (l + 4 * c' + ∑ i, (e i).natAbs) * p ^ 2 ^ l < Finsupp.weight (hHeightLe8 p i₀) b) ≤
+      (fun b => (l + 4 * c' + ∑ i, (e i).natAbs) * p ^ 2 ^ l < Finsupp.weight (rowPrimePowerWeight p i₀) b) ≤
         4 * chartWeightSeries p (s := s) (m := 2 ^ l) x (fun _ => True) * 2⁻¹ ^ ((4 * c' + ∑ i, (e i).natAbs) / 2) := by
     intro e i₀
     have h := le_mul_inv_two_pow (htail i₀ (4 * c' + ∑ i, (e i).natAbs)).1
@@ -325,7 +325,7 @@ theorem shifted_row_series_le_of_tails {s l : ℕ} {x : ℝ≥0∞} (hs : 0 < s)
       _ = (4 * s) ^ s * 2 ^ (2 * c') := by rw [mul_pow, two_mul, pow_add]; ring
   generalize chartWeightSeries p (s := s) (m := 2 ^ l) x (fun _ => True) = Z at hq ⊢
   push_cast at hc
-  calc _ ≤ ∑' e : Fin s → ℤ, ∑ idx2 : Fin s, (((52 * g * s ^ 2 * (4 * c') * p ^ 2 ^ l) ^ s : ℕ) : ℝ≥0∞) *
+  calc _ ≤ ∑' e : Fin s → ℤ, ∑ coordIndex6 : Fin s, (((52 * g * s ^ 2 * (4 * c') * p ^ 2 ^ l) ^ s : ℕ) : ℝ≥0∞) *
           (4 * Z * 2⁻¹ ^ ((4 * c' + ∑ i, (e i).natAbs) / 2) * (1 - x)⁻¹) :=
         ENNReal.tsum_le_tsum fun e => Finset.sum_le_sum fun i₀ _ =>
           mul_le_mul_left_ennreal (mul_le_mul_right_ennreal (hq e i₀) _) _
@@ -356,12 +356,12 @@ open ArithmeticCore.UniformSelection.AuxVar.ChartWeightCounting in
 theorem ArithmeticCore.UniformSelection.AuxVar.window_counting_of_tail_bounds : ∀ (p : ℕ) [Fact p.Prime], ArithmeticCore.UniformSelection.AuxVar.WindowCountingOfTailBounds p := by
   intro p _ hM s g n₀ l c' hs hg hn₀ hl hc'
   intro m c
-  obtain ⟨x, _, hx1, hxScale, hZPos, hComapTop, htail⟩ := hM s l hl
-  obtain ⟨hK, hFour⟩ := parameter_estimates hs hg hn₀ hc'
+  obtain ⟨x, _, hx1, hPowHalf, hxUpper, hxLower, htail⟩ := hM s l hl
+  obtain ⟨hK, hSLe15⟩ := parameter_estimates hs hg hn₀ hc'
   have hMulInvNeZero : chartWeightSeries p (s := s) (m := 2 ^ l) x (fun _ => True) * (1 - x)⁻¹ ≠ 0 :=
-    mul_ne_zero hZPos (ENNReal.inv_ne_zero.2 (ENNReal.sub_ne_top ENNReal.one_ne_top))
+    mul_ne_zero hxUpper (ENNReal.inv_ne_zero.2 (ENNReal.sub_ne_top ENNReal.one_ne_top))
   have hMulInvNeTop : chartWeightSeries p (s := s) (m := 2 ^ l) x (fun _ => True) * (1 - x)⁻¹ ≠ ⊤ :=
-    ENNReal.mul_ne_top hComapTop (ENNReal.inv_ne_top.2 (tsub_pos_of_lt hx1).ne')
+    ENNReal.mul_ne_top hxLower (ENNReal.inv_ne_top.2 (tsub_pos_of_lt hx1).ne')
   have hp0 : ((p ^ 2 ^ l : ℕ) : ℝ≥0∞) ^ s ≠ 0 :=
     pow_ne_zero _ (Nat.cast_ne_zero.2 (pow_ne_zero _ (Fact.out : p.Prime).ne_zero))
   refine exists_lt_of_weighted_sum_bounds (x := x)
@@ -369,14 +369,14 @@ theorem ArithmeticCore.UniformSelection.AuxVar.window_counting_of_tail_bounds : 
     (a := ((n₀ * ((112 * s + 4 * s * 8 ^ s) * (208 * g * s ^ 3) ^ s) : ℕ) : ℝ≥0∞) * 2⁻¹ ^ c') (b := 2⁻¹)
     _ _ (mul_ne_zero hp0 hMulInvNeZero) (ENNReal.mul_ne_top (ENNReal.pow_ne_top (ENNReal.natCast_ne_top _)) hMulInvNeTop)
     ?_ ?_ ?_
-  · refine (weighted_convolution_le (weighted_window_tail_sum_le p hs hx1.le hxScale htail g c') ((shifted_row_count_series_le p x g c').trans (shifted_row_series_le_of_tails p hs htail g c'))).trans
+  · refine (weighted_convolution_le (weighted_window_tail_sum_le p hs hx1.le hPowHalf htail g c') ((shifted_row_count_series_le p x g c').trans (shifted_row_series_le_of_tails p hs htail g c'))).trans
       (le_of_eq ?_)
     generalize chartWeightSeries p (s := s) (m := 2 ^ l) x (fun _ => True) * (1 - x)⁻¹ = Z'
     push_cast
     ring
   · refine le_trans (le_of_eq ?_) (tsum_finite_le _ (fun w => (finite_weight_le_of_pos p w).subset fun b hb => by
       simp only [Set.mem_setOf_eq, InChartWeightWindow] at hb ⊢
-      exact hb.2.1) _ _ (outside_window_mass_bound p hs hx1.le hxScale hMulInvNeTop htail hFour))
+      exact hb.2.1) _ _ (outside_window_mass_bound p hs hx1.le hPowHalf hMulInvNeTop htail hSLe15))
     generalize chartWeightSeries p (s := s) (m := 2 ^ l) x (fun _ => True) * (1 - x)⁻¹ = Z'
     push_cast
     ring

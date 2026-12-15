@@ -40,7 +40,8 @@ theorem det_scaled_block_product {σ X κ : Type} [Fintype σ] [DecidableEq σ] 
   have hsub : ∀ (A : Matrix (Fin s ⊕ κ) σ F) (C : Matrix σ σ F),
       (A * C).submatrix e id = A.submatrix e id * C := fun A C => by
     ext i j; simp [Matrix.mul_apply]
-  rw [sigmaMatrices_mul_left, Matrix.mul_assoc, sigmaMatrices_mul_left, sigmaMatrices_mul_left, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hsub,
+  rw [sigmaMatrices_mul_left, Matrix.mul_assoc, sigmaMatrices_mul_left, sigmaMatrices_mul_left, ← Matrix.mul_assoc,
+      ← Matrix.mul_assoc, hsub,
     Matrix.det_mul, ← Matrix.submatrix_mul_equiv _ _ e e id, Matrix.det_mul, Matrix.det_submatrix_equiv_self, Matrix.det_mul,
     Matrix.det_fromBlocks_zero₁₂, Matrix.det_fromBlocks_zero₁₂]
   simp [ArithmeticCore.V.Vojta.tangentLogMinor, sigmaMatrices]

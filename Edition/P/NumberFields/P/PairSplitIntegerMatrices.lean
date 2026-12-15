@@ -91,22 +91,26 @@ theorem splitToPair_mul_pairToSplit [DecidableEq ι] : splitToPairMatrix ω e ι
     sum_split_repr_eq, Finsupp.single_apply, ite_and, @eq_comm _ p' p, -Fintype.sum_sum_type]
 
 theorem splitToPair_mul_block_expansion (t : Matrix κ ι (𝓞 F)) :
-    splitToPairMatrix ω e κ * Matrix.fromBlocks (restrictScalarsMatrix ω t) 0 0 (restrictScalarsMatrix ω t) = pairExpansion2 e t * splitToPairMatrix ω e ι := by
+    splitToPairMatrix ω e κ * Matrix.fromBlocks (restrictScalarsMatrix ω t) 0 0 (restrictScalarsMatrix ω t) =
+        pairExpansion2 e t * splitToPairMatrix ω e ι := by
   classical
   ext ⟨k, p⟩ (⟨i, q⟩ | ⟨i, q⟩) <;> rw [Matrix.mul_apply, Matrix.mul_apply, Fintype.sum_sum_type] <;>
     simp [splitToPairMatrix, pairExpansion2, restrictScalarsMatrix, Fintype.sum_prod_type, Algebra.leftMulMatrix_eq_repr_mul,
       ite_mul, mul_ite, sum_repr_inl_eq, sum_repr_inr_eq, sum_smul_repr_eq, -Fintype.sum_sum_type]
 
 omit [Fintype ι] [Fintype κ] in
-theorem expansion_int_cast (t : Matrix κ ι ℤ) : restrictScalarsMatrix ω (intMatrixCast (𝓞 F) t) = matrixTensorIdentity (Fin (finrank ℚ F)) t := by
+theorem expansion_int_cast (t : Matrix κ ι ℤ) : restrictScalarsMatrix ω (intMatrixCast (𝓞 F) t) =
+    matrixTensorIdentity (Fin (finrank ℚ F)) t := by
   ext k i
-  simp only [restrictScalarsMatrix, intMatrixCast, matrixTensorIdentity, Matrix.of_apply, Matrix.map_apply, Algebra.leftMulMatrix_eq_repr_mul]
+  simp only [restrictScalarsMatrix, intMatrixCast, matrixTensorIdentity, Matrix.of_apply, Matrix.map_apply,
+      Algebra.leftMulMatrix_eq_repr_mul]
   rw [← zsmul_eq_mul, map_zsmul, Basis.repr_self]
   rw [Finsupp.smul_apply, Finsupp.single_apply]
   split_ifs <;> simp_all
 
 omit [Fintype ι] [Fintype κ] in
-theorem pair_expansion_int_cast (t : Matrix κ ι ℤ) : pairExpansion2 e (intMatrixCast (𝓞 F) t) = matrixTensorIdentity (DoubleIntegralBasisIndex F) t := by
+theorem pair_expansion_int_cast (t : Matrix κ ι ℤ) : pairExpansion2 e (intMatrixCast (𝓞 F) t) =
+    matrixTensorIdentity (DoubleIntegralBasisIndex F) t := by
   ext k i
   simp only [pairExpansion2, intMatrixCast, matrixTensorIdentity, Matrix.of_apply, Matrix.map_apply]
   rw [Int.cast_smul_eq_zsmul, map_zsmul, Basis.repr_self]
@@ -117,7 +121,8 @@ theorem pair_expansion_mulVec_injective {g : Matrix κ ι (𝓞 F)} (hg : Functi
     Function.Injective (pairExpansion2 e g).mulVec := by
   classical
   let ω : Basis (Fin (finrank ℚ F)) ℤ (𝓞 F) := finBasisOfFinrankEq ℤ (𝓞 F) (RingOfIntegers.rank F)
-  have hfac : pairExpansion2 e g = splitToPairMatrix ω e κ * Matrix.fromBlocks (restrictScalarsMatrix ω g) 0 0 (restrictScalarsMatrix ω g) *
+  have hfac : pairExpansion2 e g = splitToPairMatrix ω e κ * Matrix.fromBlocks (restrictScalarsMatrix ω g) 0 0
+      (restrictScalarsMatrix ω g) *
       pairToSplitMatrix ω e ι := by
     rw [splitToPair_mul_block_expansion, Matrix.mul_assoc, splitToPair_mul_pairToSplit, Matrix.mul_one]
   have hR : Function.Injective (restrictScalarsMatrix ω g).mulVec := IntegralMatrixExpansion.expandIntegralMatrix_injective ω hg
@@ -139,7 +144,8 @@ theorem pair_expansion_mulVec_injective {g : Matrix κ ι (𝓞 F)} (hg : Functi
   exact hC' (hB (hC h))
 
 omit [Fintype ι] [Fintype κ] in
-theorem abs_pair_expansion_entry_le (he : isHouseBoundedBasis e) (t : Matrix κ ι (𝓞 F)) (k : κ × DoubleIntegralBasisIndex F) (i : ι × DoubleIntegralBasisIndex F) :
+theorem abs_pair_expansion_entry_le (he : isHouseBoundedBasis e) (t : Matrix κ ι (𝓞 F)) (k :
+    κ × DoubleIntegralBasisIndex F) (i : ι × DoubleIntegralBasisIndex F) :
     |(pairExpansion2 e t k i : ℝ)| ≤ Real.exp (8 * (1 + Real.log (finrank ℚ F)) ^ 2) * house (t k.1 i.1 : F) :=
   he _ _ _
 

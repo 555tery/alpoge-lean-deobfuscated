@@ -63,7 +63,7 @@ theorem isMonHom_of_point_mul [IsAlgClosed Ω] {X Y : CategoryTheory.Over (Spec 
   rw [o]
   exact left_eq_mul.1 k
 
-theorem exists_complex_curve_evaluation [IsAlgClosed Ω] {G H : Grp (CategoryTheory.Over (Spec (.of K)))} [IsProper G.X.hom]
+theorem exists_hom_of_points [IsAlgClosed Ω] {G H : Grp (CategoryTheory.Over (Spec (.of K)))} [IsProper G.X.hom]
     [GeometricallyIntegral G.X.hom] [IsSeparated H.X.hom] (f : G.X ⟶ H.X)
     (h : ∀ P Q : point2 Ω ⟶ G.X, (P * Q) ≫ f = (P ≫ f) * (Q ≫ f)) : ∃ u : G ⟶ H, u.hom.hom = f :=
   have := isMonHom_of_point_mul Ω f h
@@ -75,11 +75,11 @@ theorem grp_hom_ext {G H : Grp (CategoryTheory.Over (Spec (.of K)))} {u v : G �
 theorem hom_map_mul_points {G H : Grp (CategoryTheory.Over (Spec (.of K)))} (u : G ⟶ H) {T : CategoryTheory.Over (Spec (.of K))}
     (P Q : T ⟶ G.X) : (P * Q) ≫ u.hom.hom = (P ≫ u.hom.hom) * (Q ≫ u.hom.hom) := MonObj.mul_comp _ _ _
 
-theorem exists_rename_add_independent [IsAlgClosed Ω] {G H : Grp (CategoryTheory.Over (Spec (.of K)))} [IsProper G.X.hom]
+theorem exists_mul_hom [IsAlgClosed Ω] {G H : Grp (CategoryTheory.Over (Spec (.of K)))} [IsProper G.X.hom]
     [GeometricallyIntegral G.X.hom] [IsProper H.X.hom] [GeometricallyIntegral H.X.hom] (u v : G ⟶ H) :
     ∃ w : G ⟶ H, w.hom.hom = u.hom.hom * v.hom.hom := by
   have : IsCommMonObj H.X := isCommMonObj_of_isProper_of_geometricallyIntegral H.X
-  refine exists_complex_curve_evaluation Ω _ fun P Q => ?_
+  refine exists_hom_of_points Ω _ fun P Q => ?_
   rw [MonObj.comp_mul, MonObj.comp_mul, MonObj.comp_mul, hom_map_mul_points, hom_map_mul_points]
   exact mul_mul_mul_comm _ _ _ _
 end

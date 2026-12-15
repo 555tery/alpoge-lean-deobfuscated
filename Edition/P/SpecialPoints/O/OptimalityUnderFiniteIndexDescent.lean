@@ -21,7 +21,7 @@ def HasOptimalBound (F : ℕ → ℕ) : Prop := ∀ V, C V → (∃ δ, K δ V) 
   ∀ W, IsOptimal2 C S V W → ∃ Z, K (F δ) Z ∧ Maximal (fun Y => ShiftedBaseIndex C Y ∧ Y ⊆ Z) W
 structure MonotoneClosedSetBounds : Prop where
   hcAux7 : ∀ {δ V}, K δ V → C V
-  replaceActivityBit : ∀ {V}, C V → ∃ δ, K δ V
+  hExistsDelta2 : ∀ {V}, C V → ∃ δ, K δ V
   km : ∀ {δ δ' V}, δ ≤ δ' → K δ V → K δ' V
 end
 def hbMem (Λ : Subgroup G) (W : Set A) : Set A := {y | ∃ γ ∈ Λ, ∃ y' ∈ W, y = γ • y'}
@@ -33,12 +33,12 @@ structure DescentData (Λ : Subgroup G) (T : Finset G) (j : ℕ) (C C' S S' : Se
   wf : ∀ 𝒞 : Set (Set A), 𝒞.Nonempty → (∀ Y ∈ 𝒞, C Y) → ∃ Y, Minimal (· ∈ 𝒞) Y
   t : ∀ t ∈ T, t ∈ Λ
   fin : ∀ γ ∈ Λ, ∃ t ∈ T, ∀ Y, C Y → γ • Y = t • Y
-  levelStepCount : ∀ {δ V}, K' δ V → K δ V
-  killing_inv_mul : ∀ {δ} {𝒱 : Set (Set A)}, 𝒱.Nonempty → (∀ V ∈ 𝒱, K δ V) → K δ (⋂₀ 𝒱)
+  hKOfKPrime : ∀ {δ V}, K' δ V → K δ V
+  interMem : ∀ {δ} {𝒱 : Set (Set A)}, 𝒱.Nonempty → (∀ V ∈ 𝒱, K δ V) → K δ (⋂₀ 𝒱)
   haAux7 : ∀ {δ V}, K δ V → (∀ γ ∈ Λ, K δ (γ • V)) ∧ K' (j * δ) (hbMem Λ V)
   inv : ∀ {V}, C' V → hbMem Λ V ⊆ V
   sp : ∀ Y, S' Y ↔ ∃ Y₀, S Y₀ ∧ Y = hbMem Λ Y₀
-  haStep : ∀ {Y}, S Y → C Y ∧ ∀ γ ∈ Λ, S (γ • Y)
+  stable_spec : ∀ {Y}, S Y → C Y ∧ ∀ γ ∈ Λ, S (γ • Y)
 variable {Λ : Subgroup G} {T : Finset G} {j δ : ℕ} {C C' S S' : Set A → Prop} {K K' : ℕ → Set A → Prop} {V W W' Y Z : Set A} {γ : G} {F F' : ℕ → ℕ}
 theorem HasOptimalBound.mono (c : MonotoneClosedSetBounds C K) (h : HasOptimalBound C S K F) (l : ∀ δ, F δ ≤ F' δ) : HasOptimalBound C S K F' := fun V a => ⟨(h V a).1, fun δ b =>
   have := (h V a).2 δ b; ⟨this.1, this.2.1.trans (l δ), fun W o => (this.2.2 W o).imp fun _ z => ⟨c.km (l δ) z.1, z.2⟩⟩⟩
@@ -53,14 +53,14 @@ theorem smul_eq_of_inv_mul_mem {t : G} (e : hbMem Λ Y ⊆ Y) (u : t⁻¹ * γ �
 namespace DescentData
 variable (q : DescentData Λ T j C C' S S' K K')
 include q
-theorem hAgreement2 (g : γ ∈ Λ) (h : C Y) : C (γ • Y) := (q.c.replaceActivityBit h).elim fun _ k => q.c.hcAux7 ((q.haAux7 k).1 γ g)
-theorem co (h : C Y) : C' (hbMem Λ Y) := (q.c.replaceActivityBit h).elim fun _ k => q.c'.hcAux7 (q.haAux7 k).2
-theorem permutationTags (h : C' Y) : C Y := (q.c'.replaceActivityBit h).elim fun _ k => q.c.hcAux7 (q.levelStepCount k)
+theorem hAgreement2 (g : γ ∈ Λ) (h : C Y) : C (γ • Y) := (q.c.hExistsDelta2 h).elim fun _ k => q.c.hcAux7 ((q.haAux7 k).1 γ g)
+theorem co (h : C Y) : C' (hbMem Λ Y) := (q.c.hExistsDelta2 h).elim fun _ k => q.c'.hcAux7 (q.haAux7 k).2
+theorem permutationTags (h : C' Y) : C Y := (q.c'.hExistsDelta2 h).elim fun _ k => q.c.hcAux7 (q.hKOfKPrime k)
 theorem closed_inter (h : C Y) (k : C Z) : C (Y ∩ Z) := by
-  obtain ⟨a, h⟩ := q.c.replaceActivityBit h
-  obtain ⟨b, k⟩ := q.c.replaceActivityBit k
+  obtain ⟨a, h⟩ := q.c.hExistsDelta2 h
+  obtain ⟨b, k⟩ := q.c.hExistsDelta2 k
   rw [← sInter_pair]
-  exact q.c.hcAux7 (q.killing_inv_mul (δ := max a b) (insert_nonempty _ _) (by
+  exact q.c.hcAux7 (q.interMem (δ := max a b) (insert_nonempty _ _) (by
     rintro _ (rfl | rfl); exacts [q.c.km (le_max_left a b) h, q.c.km (le_max_right a b) k]))
 theorem selectionMatrix (w : ShiftedBaseIndex C W) (h : C Y) (l : W ⊆ hbMem Λ Y) : ∃ t ∈ T, W ⊆ t • Y := by
   classical
@@ -121,13 +121,13 @@ theorem chainLengths_gammaOrbit (h : C Y) : selectCoordinateBlock C' (hbMem Λ Y
 theorem defect_gamma_orbit (w : ShiftedBaseIndex C W) : logDetDefect C' S' (hbMem Λ W) = logDetDefect C S W := by
   rw [logDetDefect, logDetDefect, q.chainLengths_gammaOrbit w.1]
   congr 3
-  refine Subset.antisymm ?_ fun m ⟨Y, a, b, e⟩ => ⟨_, (q.sp _).2 ⟨Y, a, rfl⟩, gammaOrbit_mono b, by rwa [q.chainLengths_gammaOrbit (q.haStep a).1]⟩
+  refine Subset.antisymm ?_ fun m ⟨Y, a, b, e⟩ => ⟨_, (q.sp _).2 ⟨Y, a, rfl⟩, gammaOrbit_mono b, by rwa [q.chainLengths_gammaOrbit (q.stable_spec a).1]⟩
   rintro _ ⟨_, a', b, rfl⟩
   obtain ⟨Y, a, rfl⟩ := (q.sp _).1 a'
-  obtain ⟨t, m, b⟩ := q.selectionMatrix w (q.haStep a).1 (subset_gamma_orbit.trans b)
-  exact ⟨_, (q.haStep a).2 t (q.t t m), b, by rw [← q.chainLengths_gammaOrbit (q.hAgreement2 (q.t t m) (q.haStep a).1), gammaOrbit_smul (q.t t m)]⟩
+  obtain ⟨t, m, b⟩ := q.selectionMatrix w (q.stable_spec a).1 (subset_gamma_orbit.trans b)
+  exact ⟨_, (q.stable_spec a).2 t (q.t t m), b, by rw [← q.chainLengths_gammaOrbit (q.hAgreement2 (q.t t m) (q.stable_spec a).1), gammaOrbit_smul (q.t t m)]⟩
 theorem hFirstCoord2 (k : K δ V) {B : Finset G} (l : B ⊆ T) (n : B.Nonempty) : K δ (⋂₀ ((· • V) '' (B : Set G))) :=
-  q.killing_inv_mul (n.to_set.image _) (by rintro _ ⟨t, m, rfl⟩; exact (q.haAux7 k).1 t (q.t t (l m)))
+  q.interMem (n.to_set.image _) (by rintro _ ⟨t, m, rfl⟩; exact (q.haAux7 k).1 t (q.t t (l m)))
 theorem change_support_weight_bound (k : K δ V) (w : ShiftedBaseIndex C W) (l : W ⊆ V) : ∃ B ⊆ T, B.Nonempty ∧ W ⊆ ⋂₀ ((· • V) '' (B : Set G)) ∧
     ∀ Y, ShiftedBaseIndex C' Y → hbMem Λ W ⊆ Y → Y ⊆ hbMem Λ (⋂₀ ((· • V) '' (B : Set G))) → ∃ y, ShiftedBaseIndex C y ∧ W ⊆ y ∧ y ⊆ V ∧ hbMem Λ y = Y := by
   classical
@@ -137,37 +137,37 @@ theorem change_support_weight_bound (k : K δ V) (w : ShiftedBaseIndex C W) (l :
   have n : (T.filter (W ⊆ · • V)).Nonempty := o.imp fun _ => And.left
   have c := q.c.hcAux7 (q.hFirstCoord2 k (Finset.filter_subset _ _) n)
   refine ⟨_, Finset.filter_subset _ _, n, subset_sInter (by rintro _ ⟨t, m, rfl⟩; exact (Finset.mem_filter.1 m).2), fun Y s b d => ?_⟩
-  obtain ⟨y, one_le_y, rfl⟩ := q.composeLeft s
-  obtain ⟨t, m, e⟩ := q.selectionMatrix w one_le_y.1 (subset_gamma_orbit.trans b)
-  obtain ⟨μ, m', e'⟩ := q.selectionMatrix (q.irreducible_smul (q.t t m) one_le_y) c (subset_gamma_orbit.trans ((gammaOrbit_smul (q.t t m)).trans_subset d))
-  refine ⟨_, q.irreducible_smul (q.t t m) one_le_y, e, e'.trans ((q.preserves_pairing_of_additivity (q.t μ m') c (subset_smul_set_iff.2 (subset_sInter ?_))).trans
+  obtain ⟨y, hyMem, rfl⟩ := q.composeLeft s
+  obtain ⟨t, m, e⟩ := q.selectionMatrix w hyMem.1 (subset_gamma_orbit.trans b)
+  obtain ⟨μ, m', e'⟩ := q.selectionMatrix (q.irreducible_smul (q.t t m) hyMem) c (subset_gamma_orbit.trans ((gammaOrbit_smul (q.t t m)).trans_subset d))
+  refine ⟨_, q.irreducible_smul (q.t t m) hyMem, e, e'.trans ((q.preserves_pairing_of_additivity (q.t μ m') c (subset_smul_set_iff.2 (subset_sInter ?_))).trans
     ((sInter_subset_of_mem o).trans_eq (one_smul _ _))), gammaOrbit_smul (q.t t m)⟩
   rintro _ ⟨u, z, rfl⟩
   rw [← subset_smul_set_iff, ← mul_smul]
   exact sInter_subset_of_mem (a _ (mul_mem (q.t μ m') (q.t u (Finset.mem_filter.1 z).1))
     (((e.trans e').trans (smul_set_mono (sInter_subset_of_mem ⟨u, z, rfl⟩))).trans_eq (mul_smul _ _ _).symm))
-theorem up (hFirstCond : 0 < j) (h : HasOptimalBound C S K F) : HasOptimalBound C' S' K' fun δ => j * F δ := fun V v => ⟨q.c'.replaceActivityBit v, fun δ k => by
-  obtain ⟨h1, h2, h3⟩ := (h V (q.permutationTags v)).2 δ (q.levelStepCount k)
+theorem up (hjPos4 : 0 < j) (h : HasOptimalBound C S K F) : HasOptimalBound C' S' K' fun δ => j * F δ := fun V v => ⟨q.c'.hExistsDelta2 v, fun δ k => by
+  obtain ⟨h1, h2, h3⟩ := (h V (q.permutationTags v)).2 δ (q.hKOfKPrime k)
   have l : {W | IsOptimal2 C' S' V W} ⊆ hbMem Λ '' {W | IsOptimal2 C S V W} := fun W o => by
     obtain ⟨y, a, rfl⟩ := q.composeLeft o.1
     exact ⟨y, ⟨a, subset_gamma_orbit.trans o.2.1, fun W' b c d => q.defect_gamma_orbit a ▸ q.defect_gamma_orbit b ▸ o.2.2 _ (q.sbo b) (q.lowerTail b a.1 c) ((gammaOrbit_mono d).trans (q.inv v))⟩, rfl⟩
-  refine ⟨(h1.image _).subset l, (((ncard_le_ncard l (h1.image _)).trans (ncard_image_le h1)).trans h2).trans (Nat.le_mul_of_pos_left _ hFirstCond),
+  refine ⟨(h1.image _).subset l, (((ncard_le_ncard l (h1.image _)).trans (ncard_image_le h1)).trans h2).trans (Nat.le_mul_of_pos_left _ hjPos4),
     fun W o => ?_⟩
   obtain ⟨y, a, rfl⟩ := l o
   obtain ⟨Z, z, m⟩ := h3 y a
-  obtain ⟨B, b1, b2, first_index_card_le_two_pow_T, first_construction_cost_le_size⟩ := q.change_support_weight_bound z a.1 m.1.2
+  obtain ⟨B, b1, b2, first_index_card_le_two_pow_T, hDecompose5⟩ := q.change_support_weight_bound z a.1 m.1.2
   refine ⟨_, (q.haAux7 (q.hFirstCoord2 z b1 b2)).2, ⟨o.1, gammaOrbit_mono first_index_card_le_two_pow_T⟩, fun Y c d => ?_⟩
-  obtain ⟨u, u1, hLeMul3, hLeU, rfl⟩ := first_construction_cost_le_size Y c.1 d c.2
-  exact gammaOrbit_mono (m.2 ⟨u1, hLeU⟩ hLeMul3)⟩
-theorem dropUnit (h : HasOptimalBound C' S' K' F) : HasOptimalBound C S K fun δ => 2 ^ T.card * (T.card * F (j * δ)) := fun V v => ⟨q.c.replaceActivityBit v, fun δ k => by
+  obtain ⟨u, u1, hUSpec20, hUCond, rfl⟩ := hDecompose5 Y c.1 d c.2
+  exact gammaOrbit_mono (m.2 ⟨u1, hUCond⟩ hUSpec20)⟩
+theorem dropUnit (h : HasOptimalBound C' S' K' F) : HasOptimalBound C S K fun δ => 2 ^ T.card * (T.card * F (j * δ)) := fun V v => ⟨q.c.hExistsDelta2 v, fun δ k => by
   classical
   have H := fun B l n => have := (q.haAux7 (q.hFirstCoord2 (B := B) k l n)).2; (h _ (q.c'.hcAux7 this)).2 _ this
   have a : ∀ W, IsOptimal2 C S V W → ∃ B ⊆ T, B.Nonempty ∧ IsOptimal2 C' S' (hbMem Λ (⋂₀ ((· • V) '' (B : Set G)))) (hbMem Λ W) := fun W o => by
-    obtain ⟨B, b1, b2, first_index_card_le_two_pow_T, first_construction_cost_le_size⟩ := q.change_support_weight_bound k o.1 o.2.1
+    obtain ⟨B, b1, b2, first_index_card_le_two_pow_T, hDecompose5⟩ := q.change_support_weight_bound k o.1 o.2.1
     refine ⟨B, b1, b2, q.sbo o.1, gammaOrbit_mono first_index_card_le_two_pow_T, fun Y c d e => ?_⟩
-    obtain ⟨u, u1, hLeMul3, hLeU, rfl⟩ := first_construction_cost_le_size Y c d.1 e
+    obtain ⟨u, u1, hUSpec20, hUCond, rfl⟩ := hDecompose5 Y c d.1 e
     rw [q.defect_gamma_orbit o.1, q.defect_gamma_orbit u1]
-    exact o.2.2 u u1 ⟨hLeMul3, fun z => d.2 (gammaOrbit_mono z)⟩ hLeU
+    exact o.2.2 u u1 ⟨hUSpec20, fun z => d.2 (gammaOrbit_mono z)⟩ hUCond
   choose! f f1 f2 using fun W => q.composeLeft (W := W)
   choose! s hs using fun B l n => (H B l n).1.exists_finset_coe
   have l : {W | IsOptimal2 C S V W} ⊆ (T.powerset.filter (·.Nonempty)).biUnion fun B => T.image₂ (fun t W => t • f W) (s B) := fun W o => by
@@ -183,7 +183,7 @@ theorem dropUnit (h : HasOptimalBound C' S' K' F) : HasOptimalBound C S K fun δ
     exact (H B m.1 m.2).2.1
   obtain ⟨B, b1, b2, first_index_card_le_two_pow_T⟩ := a W o
   obtain ⟨Z, z, m⟩ := (H B b1 b2).2.2 _ first_index_card_le_two_pow_T
-  exact ⟨Z, q.c.km ((Nat.le_mul_of_pos_left _ (b2.mono b1).card_pos).trans (Nat.le_mul_of_pos_left _ (by positivity))) (q.levelStepCount z),
+  exact ⟨Z, q.c.km ((Nat.le_mul_of_pos_left _ (b2.mono b1).card_pos).trans (Nat.le_mul_of_pos_left _ (by positivity))) (q.hKOfKPrime z),
     ⟨o.1, subset_gamma_orbit.trans m.1.2⟩, fun Y c d => q.inj c.1 o.1.1 d (m.2 ⟨q.sbo c.1, (gammaOrbit_mono c.2).trans (q.inv (q.c'.hcAux7 z))⟩ (gammaOrbit_mono d))⟩⟩
 end DescentData
 
@@ -193,8 +193,8 @@ theorem normalize_with_positions {H Γ Λ : Subgroup G} {T T' : Finset G} (h : �
   classical
   let P := (Γ ⊓ Λ).subgroupOf H
   choose! r r1 r2 using h
-  choose! r' hDetIm hCycleSum using h'
-  have i : Function.Injective fun x : H ⧸ P => ((⟨_, r1 _ x.out.2⟩, ⟨_, hDetIm _ x.out.2⟩) : T × T') := fun x y e => by
+  choose! r' hrPrimeMem hCycleSum using h'
+  have i : Function.Injective fun x : H ⧸ P => ((⟨_, r1 _ x.out.2⟩, ⟨_, hrPrimeMem _ x.out.2⟩) : T × T') := fun x y e => by
     simp only [Prod.mk.injEq, Subtype.mk.injEq] at e
     rw [← x.out_eq', ← y.out_eq', QuotientGroup.eq]
     exact ⟨by simpa [e.1, mul_assoc] using mul_mem (inv_mem (r2 _ x.out.2)) (r2 _ y.out.2),

@@ -26,7 +26,8 @@ structure ScaledEmbedding (A : M.Sub κ) (c : ℝ) where
   lift : M.Sub Unit → N.Sub Unit
   mem_lift : ∀ S y, y ∈ (lift S).1 ↔ ∀ k, (fun _ : Unit => rep (y ()) k) ∈ S.1
   dim_lift : ∀ S, size2 (lift S) = c * size2 (S.pow κ ⊓ A)
-  op : ∀ t : Matrix κ κ M.toSubmoduleModel.endomorphismAlgebra, A.mapEndMatrix t ≤ A → ∃ g : N.toSubmoduleModel.endomorphismAlgebra, ∀ y, rep (g.1 y) = endMatrixAction t (rep y)
+  op : ∀ t : Matrix κ κ M.toSubmoduleModel.endomorphismAlgebra, A.mapEndMatrix t ≤ A →
+      ∃ g : N.toSubmoduleModel.endomorphismAlgebra, ∀ y, rep (g.1 y) = endMatrixAction t (rep y)
 
 section Construction
 variable (A : M.Sub κ)
@@ -44,9 +45,11 @@ theorem subspace_rep_injective : Function.Injective (subspaceRep A) := fun y y' 
   obtain ⟨x', rfl⟩ := exists_mk_eq A y'
   exact congrArg _ (Subtype.ext e)
 
-def subspaceLift (S : M.Sub Unit) : (subspaceSystem A).Sub Unit := StrictMeasuredSystem.upper_companion bot_le (rel_ne_top _ _) ((S.pow κ).rowProductSubmodule Unit)
+def subspaceLift (S : M.Sub Unit) : (subspaceSystem A).Sub Unit := StrictMeasuredSystem.upper_companion bot_le
+    (rel_ne_top _ _) ((S.pow κ).rowProductSubmodule Unit)
 
-theorem lift_subspace_lift_eq (S : M.Sub Unit) : StrictMeasuredSystem.lift (subspaceLift A S) = (S.pow κ ⊓ A).rowProductSubmodule Unit := by
+theorem lift_subspace_lift_eq (S : M.Sub Unit) : StrictMeasuredSystem.lift (subspaceLift A S) =
+    (S.pow κ ⊓ A).rowProductSubmodule Unit := by
   have bot : (⊥ : M.Sub κ).rowProductSubmodule Unit ≤ (S.pow κ).rowProductSubmodule Unit ⊓ A.rowProductSubmodule Unit := fun x hx =>
     ⟨Sub.mem_product_iff.2 fun i => (bot_le : ⊥ ≤ S.pow κ) (Sub.mem_product_iff.1 hx i),
       Sub.mem_product_iff.2 fun i => (bot_le : ⊥ ≤ A) (Sub.mem_product_iff.1 hx i)⟩

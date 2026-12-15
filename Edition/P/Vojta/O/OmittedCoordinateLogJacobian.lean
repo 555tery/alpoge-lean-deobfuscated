@@ -44,7 +44,7 @@ theorem det_diagonal_add_outer_product {K : Type} [Field K] (d w v : Fin k → K
   ext i j
   simp [Matrix.mul_apply]
 
-section PolynomialDifferentiation2
+section ProofAssembly
 
 variable {k}
 
@@ -58,7 +58,7 @@ theorem deriv_middle_coordinate (i j : Fin k) :
 theorem deriv_last_coordinate (j : Fin k) : partialDerivBasis k j (hyperplaneCoords k (Fin.last (k + 1))) = -1 := by
   simp [hyperplaneCoords, partial_deriv_basis_X]
 
-end PolynomialDifferentiation2
+end ProofAssembly
 
 def ratioIndices : Fin (k + 2) → Fin k → Fin (k + 2) × Fin (k + 2) :=
   Fin.cases (fun j => (j.castSucc.succ, Fin.last (k + 1)))
@@ -157,14 +157,14 @@ theorem ratio_det_mul_prod_coordinates (o : Fin (k + 2)) :
         ext i j
         rw [Matrix.of_apply, Matrix.of_apply, log_deriv_coordinate_ratio]
         simp only [ratioIndices, Fin.cases_succ, Fin.lastCases_castSucc]
-        by_cases hMapAux4 : i = m
-        · subst hMapAux4
+        by_cases hIM2 : i = m
+        · subst hIM2
           simp only [if_true]
           rw [log_deriv_last_coordinate, deriv_first_coordinate]
           by_cases hij : i = j
           · subst hij; simp
           · simp [hij, Ne.symm hij]
-        · simp only [if_neg hMapAux4]
+        · simp only [if_neg hIM2]
           rw [log_deriv_middle_coordinate, deriv_first_coordinate]
           ring
       have hNonzero : m.castSucc.succ ≠ Fin.last (k + 1) := by

@@ -35,7 +35,8 @@ theorem iterateFrobenius_coeff (hp : (p : S) = 0) (i : ι → ℕ) (z : Coordina
     (CoordinateFamily.iterateFrobenius2 i z l).coeff k = (z l).coeff k ^ p ^ i l :=
   iterate_frobenius_coeff2 hp _ _ _
 
-theorem iterateFrobenius_add (i : ι → ℕ) (x y : CoordinateFamily p ι S) : CoordinateFamily.iterateFrobenius2 i (x + y) = CoordinateFamily.iterateFrobenius2 i x + CoordinateFamily.iterateFrobenius2 i y :=
+theorem iterateFrobenius_add (i : ι → ℕ) (x y : CoordinateFamily p ι S) : CoordinateFamily.iterateFrobenius2 i (x + y) =
+    CoordinateFamily.iterateFrobenius2 i x + CoordinateFamily.iterateFrobenius2 i y :=
   funext fun l => iterate_map_add WittVector.frobenius (i l) (x l) (y l)
 
 omit [Fact p.Prime] in
@@ -52,7 +53,8 @@ theorem witt_variables_coeff_eq_X (v : CoordIndex dep) : (wittVariables p dep A 
   simp only [wittVariables, WittVector.coeff_mk, dite_eq_left v.2]
   rfl
 
-theorem ev_frobenius_eq_ev_expand (hp : (p : A) = 0) {S : Type} [CommRing S] [Algebra A S] (z : CoordinateFamily p ι S) (Q : CoordPolynomial A dep) :
+theorem ev_frobenius_eq_ev_expand (hp : (p : A) = 0) {S : Type} [CommRing S] [Algebra A S] (z :
+    CoordinateFamily p ι S) (Q : CoordPolynomial A dep) :
     ev A dep (CoordinateFamily.iterateFrobenius2 (fun _ => 1) z) Q = ev A dep z (expand p Q) := by
   have : ev A dep (CoordinateFamily.iterateFrobenius2 (fun _ => 1) z) = (ev A dep z).comp (expand p) := by
     refine MvPolynomial.algHom_ext fun v => ?_
@@ -61,7 +63,8 @@ theorem ev_frobenius_eq_ev_expand (hp : (p : A) = 0) {S : Type} [CommRing S] [Al
 
 variable (p dep A) in
 def taggedWittVars (b : Bool) : CoordinateFamily p ι (MvPolynomial (Bool × CoordIndex dep) A) :=
-  CoordinateFamily.map ((rename (Prod.mk b) : CoordPolynomial A dep →ₐ[A] _) : CoordPolynomial A dep →+* MvPolynomial (Bool × CoordIndex dep) A) (wittVariables p dep A)
+  CoordinateFamily.map ((rename (Prod.mk b) : CoordPolynomial A dep →ₐ[A] _) : CoordPolynomial A dep →+* MvPolynomial
+      (Bool × CoordIndex dep) A) (wittVariables p dep A)
 
 theorem map_expand_taggedWittVars (hp : (p : A) = 0) (b : Bool) :
     CoordinateFamily.map ((expand p (σ := Bool × CoordIndex dep) (R := A) :) : _ →+* _) (taggedWittVars p dep A b) =
@@ -124,12 +127,14 @@ theorem exists_expand_of_pderiv_zero {σ : Type} (hp : (p : A) = 0) {T : MvPolyn
   ext v
   simp [Nat.mul_div_cancel' (hd a ha v)]
 
-theorem isExponential_of_expand (hp : (p : A) = 0) {T : CoordPolynomial A dep} (h : IsWittExponential p (expand p T)) : IsWittExponential p T where
+theorem isExponential_of_expand (hp : (p : A) = 0) {T : CoordPolynomial A dep} (h : IsWittExponential p (expand p T)) :
+    IsWittExponential p T where
   zero := by
     have := h.zero
     rwa [constantCoeff_eq, coeff_expand_zero p (Fact.out : p.Prime).ne_zero] at this
   add := exponential_of_universal <| expand_injective (Fact.out : p.Prime).pos <| by
-    rw [map_mul, ev_map_eq, ev_map_eq, ev_map_eq, CoordinateFamily.map_add2, map_expand_taggedWittVars hp, map_expand_taggedWittVars hp, ← iterateFrobenius_add,
+    rw [map_mul, ev_map_eq, ev_map_eq, ev_map_eq, CoordinateFamily.map_add2, map_expand_taggedWittVars hp,
+        map_expand_taggedWittVars hp, ← iterateFrobenius_add,
       ev_frobenius_eq_ev_expand hp, ev_frobenius_eq_ev_expand hp, ev_frobenius_eq_ev_expand hp, h.add]
 
 theorem exists_expand_of_linear_coeff_zero [Fintype ι] [DecidableEq ι] (hp : (p : A) = 0) {T : CoordPolynomial A dep}

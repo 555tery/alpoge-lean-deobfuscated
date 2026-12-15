@@ -47,7 +47,7 @@ private theorem isIntegral_adjoin_of_valuation_bound {z u : K} (hz : Transcenden
       exact ((Algebra.IsIntegral.isIntegral (R := F) c).map (IsScalarTower.toAlgHom F k L)).tower_top
     | add _ _ _ _ h1 h2 => exact h1.add h2
     | mul _ _ _ _ h1 h2 => exact h1.mul h2
-  obtain ⟨p, pm, hp⟩ := (integral_iff_nonnegative_orders (separating_of_transcendental_map k L hz) _).2 h
+  obtain ⟨p, pm, hp⟩ := (isIntegral_adjoin_iff_valuation_nonneg (separating_of_transcendental_map k L hz) _).2 h
   have hu : IsIntegral A (algebraMap K L u) :=
     is_integral_of_monic_of_integral_coeffs2
       (pm.map (algebraMap (Algebra.adjoin k {algebraMap K L z}) L))
@@ -85,29 +85,29 @@ theorem bounded_of_ord_lower_bound {D : ℕ} {u : K}
   rw [min_eq_right (by linarith)] at this
   linarith
 
-theorem triv_bounded_of_differential_bound {x g : K} (hx : Transcendental F x) (hμ : η.μ = g * derivWithRespectTo F η.T x) {D : ℕ}
+theorem triv_bounded_of_differential_bound {x g : K} (hx : Transcendental F x) (hμ : η.μ = g * derivativeWrt F η.T x) {D : ℕ}
     (h : ∀ P : Place2 k L, differentialOrder k (algebraMap K L η.T) P + D * min 0 (P.ord2 (algebraMap K L η.T)) ≤
       P.ord2 (algebraMap K L g)) {w : ℕ} {s : K} (hs : s ∈ descendedPluricanonicalSpace F k L x w) :
     η.HasPoleBound2 (w * D) (η.triv w s) := by
   have hsep := separating_of_transcendental_map k L η.transcendental
-  have hmem : algebraMap K L (s * derivWithRespectTo F η.T x ^ w) ∈ pluricanonicalSpace k (algebraMap K L η.T) w :=
+  have hmem : algebraMap K L (s * derivativeWrt F η.T x ^ w) ∈ pluricanonicalSpace k (algebraMap K L η.T) w :=
     mem_descended_pluricanonical_space.1 ((mem_regularFunctions_change_parameter hx η.transcendental).1 hs)
-  have he : η.triv w s = s * derivWithRespectTo F η.T x ^ w * g ^ w := by rw [triv_apply, hμ]; ring
+  have he : η.triv w s = s * derivativeWrt F η.T x ^ w * g ^ w := by rw [triv_apply, hμ]; ring
   refine bounded_of_ord_lower_bound k L fun P => ?_
   rw [he, map_mul (algebraMap K L) _ (g ^ w), map_pow (algebraMap K L) g]
-  rcases eq_or_ne (algebraMap K L (s * derivWithRespectTo F η.T x ^ w) * algebraMap K L g ^ w) 0 with h0 | h0
+  rcases eq_or_ne (algebraMap K L (s * derivativeWrt F η.T x ^ w) * algebraMap K L g ^ w) 0 with h0 | h0
   · rw [h0, show P.ord2 (0 : L) = 0 by simp [Place2.ord2]]
     exact mul_nonpos_of_nonneg_of_nonpos (by positivity) (min_le_left _ _)
   obtain ⟨h1, h2⟩ := mul_ne_zero_iff.1 h0
   have hb := (mem_riemann_roch_iff_neg_le_order h1).1 hmem P
-  rw [Finsupp.smul_apply, smul_eq_mul, differential_divisor_apply hsep] at hb
+  rw [Finsupp.smul_apply, smul_eq_mul, differentialDivisor_apply hsep] at hb
   rw [P.order_mul3 h1 h2, ← zpow_natCast (algebraMap K L g), Place2.order_zpow2]
   have := mul_le_mul_of_nonneg_left (h P) (show (0 : ℤ) ≤ w by positivity)
   rw [Nat.cast_mul]
   nlinarith
 
 theorem triv_bounded_of_simple_branch_points {x : K} (hx : Transcendental F x) {Λ : F[X]}
-    (hμ : η.μ = aeval η.T Λ * derivWithRespectTo F η.T x) {D : ℕ} (hD : Λ.natDegree ≤ D + 1)
+    (hμ : η.μ = aeval η.T Λ * derivativeWrt F η.T x) {D : ℕ} (hD : Λ.natDegree ≤ D + 1)
     (h : ∀ P : Place2 k L, P.1 (algebraMap K L η.T) ≤ 1 →
       P.ord2 (algebraMap K L η.T - algebraMap k L (P.ev (algebraMap K L η.T))) = 1 ∨
         aeval (P.ev (algebraMap K L η.T)) Λ = 0)
@@ -132,9 +132,9 @@ theorem triv_bounded_of_simple_branch_points {x : K} (hx : Transcendental F x) {
       hStepError (by rw [sub_eq_zero.1 e]; exact isAlgebraic_algebraMap _)
     have hpos : 0 < P.ord2 (t - algebraMap k L (P.ev t)) := (P.order_pos_iff_valuation_lt_one hsub).2 (P.valuation_sub_ev_lt_one hle)
     have hdx : differentialOrder k t P = P.ord2 (t - algebraMap k L (P.ev t)) - 1 := by
-      have hd : derivWithRespectTo k P.u t = derivWithRespectTo k P.u (t - algebraMap k L (P.ev t)) := by
+      have hd : derivativeWrt k P.u t = derivativeWrt k P.u (t - algebraMap k L (P.ev t)) := by
         rw [map_sub, Derivation.map_algebraMap, sub_zero]
-      rw [differentialOrder, hd, (deriv_order_eq_order_sub_one P hsub (by exact_mod_cast hpos.ne')).2]
+      rw [differentialOrder, hd, (valuation_derivative_eq_sub_one P hsub (by exact_mod_cast hpos.ne')).2]
     rcases h P hle with h1 | h1
     · rw [hdx, h1, sub_self]
       exact ord_aeval_nonneg_of_le_one k L P hle lambdaMap
@@ -148,7 +148,7 @@ theorem triv_bounded_of_simple_branch_points {x : K} (hx : Transcendental F x) {
     linarith
   rw [min_eq_right h0.le]
   have hdx : differentialOrder k t P = P.ord2 t - 1 := by
-    rw [differentialOrder, (deriv_order_eq_order_sub_one P hStepError.ne_zero (by exact_mod_cast h0.ne)).2]
+    rw [differentialOrder, (valuation_derivative_eq_sub_one P hStepError.ne_zero (by exact_mod_cast h0.ne)).2]
   have hΛ : (Λ.natDegree : ℤ) * P.ord2 t ≤ P.ord2 (aeval t lambdaMap) := by
     rcases Nat.eq_zero_or_pos lambdaMap.natDegree with hn | hn
     · rw [← natDegree_map (algebraMap F k), hn, Nat.cast_zero, zero_mul, eq_C_of_natDegree_eq_zero hn,

@@ -63,37 +63,37 @@ theorem basis_coord_bound {d : ℕ} {θ : 𝓞 F} {f : ℤ[X]} {Δ : ℤ} {co : 
     ∑ i, (∑ a : Fin d, l (i, a) • hornerTail f θ a) * y i = 0 ∧
       (l ≠ 0 → (fun i => ∑ a : Fin d, l (i, a) • hornerTail f θ a) ≠ 0) := by
   classical
-  have hDeg5 : 0 < d := hT.rank ▸ Module.finrank_pos
+  have hDPos : 0 < d := hT.rank ▸ Module.finrank_pos
   have hind := BezoutDenominator.powers_independent_rat_of_int d θ hT.indep
-  have hRoot5 : aeval (θ : F) f = 0 := by rw [← BezoutDenominator.coe_aeval_ringOfIntegers, hT.root]; rfl
-  have hMin2 : minpoly ℚ (θ : F) = f.map (algebraMap ℤ ℚ) :=
-    BezoutDenominator.minpoly_eq_map_of_monic d (θ : F) hind f hT.monic hT.natDegree_eq2 hRoot5
-  set pb := BezoutDenominator.powerBasisOfIndependentPowers2 d (θ : F) hind hT.rank hDeg5 with hpb
+  have hRoot : aeval (θ : F) f = 0 := by rw [← BezoutDenominator.coe_aeval_ringOfIntegers, hT.root]; rfl
+  have hMinpoly : minpoly ℚ (θ : F) = f.map (algebraMap ℤ ℚ) :=
+    BezoutDenominator.minpoly_eq_map_of_monic d (θ : F) hind f hT.monic hT.natDegree_eq2 hRoot
+  set pb := BezoutDenominator.powerBasisOfIndependentPowers2 d (θ : F) hind hT.rank hDPos with hpb
   let b : Basis (Fin d) ℚ F := pb.basis
   have hb : ∀ a, b a = algebraMap (𝓞 F) F θ ^ (a : ℕ) :=
-    BezoutDenominator.power_basis_apply_eq_pow d (θ : F) hind hT.rank hDeg5
+    BezoutDenominator.power_basis_apply_eq_pow d (θ : F) hind hT.rank hDPos
   set δ : F := aeval (θ : F) (derivative (minpoly ℚ (θ : F))) with hδ
-  have hDeltaNonneg : δ ≠ 0 :=
+  have hDeltaNe : δ ≠ 0 :=
     (Algebra.IsSeparable.isSeparable ℚ (θ : F)).aeval_derivative_ne_zero (minpoly.aeval ℚ _)
   have hτ : ∀ a, δ * b.traceDual a = algebraMap (𝓞 F) F (hornerTail f θ a) := by
     intro a
     have e : b.traceDual a = (minpolyDiv ℚ (θ : F)).coeff a / δ := Module.Basis.traceDual_powerBasis_eq pb a
-    rw [e, minpoly_div_coeff_eq_horner_tail hMin2]
+    rw [e, minpoly_div_coeff_eq_horner_tail hMinpoly]
     field_simp
-  have hDecomp2 : ∀ x a, b.repr x a = Algebra.trace ℚ F (x * b.traceDual a) := by
+  have hRepr : ∀ x a, b.repr x a = Algebra.trace ℚ F (x * b.traceDual a) := by
     intro x a
     have e := Module.Basis.traceDual_repr_apply (b.traceDual) x a
     rw [Module.Basis.traceDual_traceDual] at e
     rw [e, Algebra.traceForm_apply]
-  have hDeltaNeZero : (Δ : F) ≠ 0 := Int.cast_ne_zero.mpr hT.ne
-  have hSelection : ∀ (x : 𝓞 F) a, b.repr (algebraMap (𝓞 F) F x) a = (co x a : ℚ) / Δ := by
+  have hDiscNe : (Δ : F) ≠ 0 := Int.cast_ne_zero.mpr hT.ne
+  have hReprInt : ∀ (x : 𝓞 F) a, b.repr (algebraMap (𝓞 F) F x) a = (co x a : ℚ) / Δ := by
     intro x a
     have hc : (Δ : F) * algebraMap (𝓞 F) F x = ∑ a : Fin d, (co x a : F) * algebraMap (𝓞 F) F θ ^ (a : ℕ) := by
       have e := congrArg (algebraMap (𝓞 F) F) (hT.coord x)
       simpa [map_sum, zsmul_eq_mul] using e
     have e : algebraMap (𝓞 F) F x = ∑ a : Fin d, ((co x a : ℚ) / Δ) • b a := by
       simp only [hb, Rat.smul_def, Rat.cast_div, Rat.cast_intCast]
-      rw [← mul_right_inj' hDeltaNeZero, hc, Finset.mul_sum]
+      rw [← mul_right_inj' hDiscNe, hc, Finset.mul_sum]
       refine Finset.sum_congr rfl (fun a _ => ?_)
       field_simp
     rw [e, b.repr_sum_self]
@@ -115,7 +115,7 @@ theorem basis_coord_bound {d : ℕ} {θ : 𝓞 F} {f : ℤ[X]} {Δ : ℤ} {co : 
           (l (i, a) : ℚ) • (algebraMap (𝓞 F) F (θ ^ (j : ℕ) * y i) * b.traceDual a) := by
         rw [smul_mul_assoc, smul_mul_assoc, map_mul, map_pow]
         ring_nf
-      rw [e, map_smul, ← hDecomp2, hSelection, smul_eq_mul]
+      rw [e, map_smul, ← hRepr, hReprInt, smul_eq_mul]
       ring
     have h0 : (∑ p : μ × Fin d, (l p : ℚ) * (co (θ ^ (j : ℕ) * y p.1) p.2 : ℚ)) = 0 := by
       exact_mod_cast h j
@@ -140,7 +140,7 @@ theorem basis_coord_bound {d : ℕ} {θ : 𝓞 F} {f : ℤ[X]} {Δ : ℤ} {co : 
       have e := congrArg (fun g => algebraMap (𝓞 F) F (g i)) hc0
       simp only [Pi.zero_apply, map_zero] at e
       rw [hcast] at e
-      exact (mul_eq_zero.mp e).resolve_left hDeltaNonneg
+      exact (mul_eq_zero.mp e).resolve_left hDeltaNe
     have hli := (Fintype.linearIndependent_iff.mp b.traceDual.linearIndependent) (fun a => (l (i, a) : ℚ)) hci a
     exact_mod_cast hli
 

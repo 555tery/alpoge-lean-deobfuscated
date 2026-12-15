@@ -10,7 +10,7 @@ public import P.Arithmetic.L.LatticeConvolutionArithmeticReduction
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.PeriodBounds.LatticeConvolution
+namespace ArithmeticCore.ExtendedVars.Constants2.LatticeConvolution
 open ArithmeticCore.V.QuotientClosure NumberField Module StatementData
 open ArithmeticCore.HeightElimination (logHouse onePlusLogAbsDiscriminant)
 
@@ -101,4 +101,4 @@ theorem small_excess_denominator_reduction_holds : SmallExcessDenominatorReducti
       positivity
     nlinarith
 
-end ArithmeticCore.ExtendedVars.PeriodBounds.LatticeConvolution
+end ArithmeticCore.ExtendedVars.Constants2.LatticeConvolution

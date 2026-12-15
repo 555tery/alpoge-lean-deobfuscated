@@ -274,14 +274,14 @@ theorem weighted_derivative_sum_eq_lead_terms {p : ℕ} [Fact p.Prime] [CharP K 
       (e : hInitialBound3 K) * MvPolynomial.X (2, 1) * renameToZerothCoordinates K W ^ p =
       MvPolynomial.X (2, 0) ^ p * renameToZerothCoordinates K C0 + renameToZerothCoordinates K (MvPolynomial.pderiv 1 W) ^ p * lead p (2 * N * a) 1 +
         renameToZerothCoordinates K (MvPolynomial.pderiv 0 W) ^ p * lead p (2 * N) 0 := by
-  have hEstimate20 : ∀ n : ℕ, ((n : hInitialBound3 K)) ^ p = n := fun n => by rw [← frobenius_def, map_natCast]
+  have hNatCastFrob : ∀ n : ℕ, ((n : hInitialBound3 K)) ^ p = n := fun n => by rw [← frobenius_def, map_natCast]
   have hENonneg := hW.sum_weight_X_mul_pderiv
   simp only [Fin.sum_univ_three, homogenizationWeights, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
     Matrix.cons_val_two, Matrix.tail_cons, one_smul, nsmul_eq_mul] at hENonneg
   have hE := congrArg (renameToZerothCoordinates K) hENonneg
   simp only [map_add, map_mul, map_natCast, D.renameToZerothCoordinates, MvPolynomial.rename_X] at hE
   have hP := congrArg (· ^ p) hE
-  simp only [add_pow_char, mul_pow, hEstimate20] at hP
+  simp only [add_pow_char, mul_pow, hNatCastFrob] at hP
   simp only [map_pow, Fin.sum_univ_three, lead, D.renameToZerothCoordinates]
   linear_combination MvPolynomial.X ((2 : Fin 3), (1 : Fin 2)) * hP
 

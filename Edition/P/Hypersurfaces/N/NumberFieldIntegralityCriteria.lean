@@ -53,9 +53,9 @@ theorem is_integral_finrank_mul_nat_mul (N : ℕ) [IsGalois ℚ L] (k : ∀ O : 
     obtain ⟨a, n, nd, e⟩ := Nat.exists_eq_pow_mul_and_not_dvd (finrank_pos (R := ℚ) (M := L)).ne' p hp.ne_one
     obtain ⟨q, hq⟩ : ∃ q : ℕ, q = p ^ a * p := ⟨_, rfl⟩
     have q0 : q ≠ 0 := hq ▸ mul_ne_zero (pow_ne_zero a hp.ne_zero) hp.ne_zero
-    have hFirstProduct : (q : L) ≠ 0 := Nat.cast_ne_zero.2 q0
+    have hQCastNeZero : (q : L) ≠ 0 := Nat.cast_ne_zero.2 q0
     have c' : 1 < v.valuation L (q * y) := c.trans_le ((congrArg _ (by rw [e, hq]; push_cast; ring)).trans_le (le (n * N) _))
-    have hyPos : y ≠ 0 := fun z => by simp [z] at c'
+    have hYNeZero : y ≠ 0 := fun z => by simp [z] at c'
     obtain ⟨s, d, u⟩ := v.exists_primeCompl_mul_eq_of_integer ((q : L) * y)⁻¹ (by rw [map_inv₀]; exact inv_le_one_of_one_le₀ c'.le)
     let J : Ideal (𝓞 L) :=
       { carrier := {x | ∀ z : L, IsIntegral ℤ z → Algebra.trace ℚ L (z * algebraMap (𝓞 L) L x / q) ∈ (algebraMap ℤ ℚ).range}
@@ -68,10 +68,10 @@ theorem is_integral_finrank_mul_nat_mul (N : ℕ) [IsGalois ℚ L] (k : ∀ O : 
       have : (q : ℤ) ∣ finrank ℚ L := ⟨t, by rw [mul_comm]; exact_mod_cast ht.symm⟩
       rw [Int.natCast_dvd_natCast, e, hq] at this
       exact nd (Nat.dvd_of_mul_dvd_mul_left (pow_pos hp.pos a) this)
-    have hqMem3 : ((p : 𝓞 L)) ^ (a + 1) ∈ J := fun z i => by
-      rw [← Nat.cast_pow, pow_succ, ← hq, map_natCast, mul_div_cancel_right₀ _ hFirstProduct]
+    have hPPowMem : ((p : 𝓞 L)) ^ (a + 1) ∈ J := fun z i => by
+      rw [← Nat.cast_pow, pow_succ, ← hq, map_natCast, mul_div_cancel_right₀ _ hQCastNeZero]
       exact IsIntegrallyClosed.isIntegral_iff.1 (Algebra.isIntegral_trace i)
-    obtain ⟨σ, hσ⟩ := Ideal.exists_comap_galRestrict_eq ℤ ℚ L (𝓞 L) (mem_primes_over_of_prime_cast_mem hp Q (hQ.isPrime.mem_of_pow_mem _ (l hqMem3))) (mem_primes_over_of_prime_cast_mem hp v.asIdeal m)
+    obtain ⟨σ, hσ⟩ := Ideal.exists_comap_galRestrict_eq ℤ ℚ L (𝓞 L) (mem_primes_over_of_prime_cast_mem hp Q (hQ.isPrime.mem_of_pow_mem _ (l hPPowMem))) (mem_primes_over_of_prime_cast_mem hp v.asIdeal m)
     refine d.2 (hσ.le (l fun z i => ?_))
     obtain ⟨t, ht⟩ := h _ ((i.map σ.symm.toRingEquiv.toRingHom.toIntAlgHom).mul s.isIntegral_coe)
     refine ⟨t, ht.symm.trans ((Algebra.trace_eq_of_algEquiv σ _).symm.trans (congrArg _ ?_))⟩

@@ -12,7 +12,8 @@ public import P.Consequences.S.ShiftedIntegralBasisExpansion
 
 noncomputable section
 namespace ArithmeticResults.Curves2
-open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData ArithmeticResults.RelativeHeightBounds
+open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData
+    ArithmeticResults.RelativeHeightBounds
 
 namespace MonicModelReduction
 
@@ -116,7 +117,8 @@ private theorem shifted_model_height_bounds (G : ℕ → ℕ) (hG : Good G) {P�
       have hN : g * (P₀.natDegree - i) ≤ g * g := Nat.mul_le_mul_left _ (by have := hIndexWeightEq.1; omega)
       have hN1 : 1 ≤ g * (P₀.natDegree - i) := Nat.one_le_iff_ne_zero.mpr
         (Nat.mul_ne_zero (by omega) (by omega))
-      have hs := coeff_height_bound_shifted_reciprocal hHNonneg hx3 (by omega) hex hN1 hr (scaled_coeff_nat_degree_le P₀ hIndexWeightEq ‹_›)
+      have hs := coeff_height_bound_shifted_reciprocal hHNonneg hx3 (by omega) hex hN1 hr
+          (scaled_coeff_nat_degree_le P₀ hIndexWeightEq ‹_›)
       refine coeff_height_bound_mono_exponent hHNonneg (by omega) ?_ hs
       generalize g * (P₀.natDegree - i) = N at hN hN1
       generalize P₀.natDegree - 1 - i = M at hm

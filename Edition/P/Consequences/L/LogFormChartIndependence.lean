@@ -20,9 +20,9 @@ variable {k : Type} [Field k] {r : ℕ} {ι : Type} {ρ : ι → MvPolynomial (F
   {c : Fin (r + 1) → Fin (r + 1) → Fin (r + 1) → MvPolynomial (Fin (r + 1)) k}
 
 
-theorem log_form_eq_across_charts (hρ : Homogeneous2 ρ) (hUnfold : T.DescribesInfinitesimalDifference o e c)
-    {x y : Fin (r + 1) → L} (hxy : ArithmeticCore.AmpleCotangent2.IsTangentData ρ x y) {b b' : Fin (r + 1)} (hb : x b ≠ 0)
-    (hb' : x b' ≠ 0) (hc : T.IsChart2 b) (hc' : T.IsChart2 b') (a : Fin (r + 1)) :
+theorem log_form_eq_across_charts (hρ : Homogeneous2 ρ) (hContained : T.DescribesInfinitesimalDifference o e c)
+    {x y : Fin (r + 1) → L} (hxy : ArithmeticCore.Specialization16.IsTangentData ρ x y) {b b' : Fin (r + 1)} (hb : x b ≠ 0)
+    (hb' : x b' ≠ 0) (hc : T.degreeBound30 b) (hc' : T.degreeBound30 b') (a : Fin (r + 1)) :
     ∑ l, aeval ((x b)⁻¹ • x) (c a b l) * ((y l * x b - x l * y b) / x b ^ 2) =
       ∑ l, aeval ((x b')⁻¹ • x) (c a b' l) * ((y l * x b' - x l * y b') / x b' ^ 2) := by
   obtain ⟨-, hxySpec⟩ := hxy
@@ -67,10 +67,10 @@ theorem log_form_eq_across_charts (hρ : Homogeneous2 ρ) (hUnfold : T.Describes
   obtain ⟨Q, hQ⟩ := T.exists_point_of_chart_solution (x := (x b)⁻¹ • x) (hc) (by simp [hb]) hu
   have hQx : T.Has2 Q x := by simpa [smul_smul, hb] using has_const_smul T (has_of_chart_coordinates T hQ) hb
   have hQ' := PolynomialSubtractionLawExistence.chart_rep_of_normalize T hQx (hc') hb'
-  have e1 := hUnfold L b ((x b)⁻¹ • x) (fun l => (y l * x b - x l * y b) / x b ^ 2) P (T.map (inlAlgHom k L L) Q)
-    (by rw [← hSizeRelation b hb]; exact hP) (T.map_ratio_witness_iff _ hQ)
-  have e2 := hUnfold L b' ((x b')⁻¹ • x) (fun l => (y l * x b' - x l * y b') / x b' ^ 2) P (T.map (inlAlgHom k L L) Q)
-    (by rw [← hSizeRelation b' hb']; exact hP') (T.map_ratio_witness_iff _ hQ')
+  have e1 := hContained L b ((x b)⁻¹ • x) (fun l => (y l * x b - x l * y b) / x b ^ 2) P (T.map (inlAlgHom k L L) Q)
+    (by rw [← hSizeRelation b hb]; exact hP) (T.mapsTo3 _ hQ)
+  have e2 := hContained L b' ((x b')⁻¹ • x) (fun l => (y l * x b' - x l * y b') / x b' ^ 2) P (T.map (inlAlgHom k L L) Q)
+    (by rw [← hSizeRelation b' hb']; exact hP') (T.mapsTo3 _ hQ')
   simpa using congrArg TrivSqZeroExt.snd (congrFun (chart_coords_unique T e1 e2) a)
 
 

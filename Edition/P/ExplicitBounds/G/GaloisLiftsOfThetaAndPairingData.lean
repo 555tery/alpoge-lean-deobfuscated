@@ -9,10 +9,10 @@ import P.ExplicitBounds.T.ThetaUniformizationAndGaloisAction
 import P.ExplicitBounds.G.GaloisActionsOnThetaTorsion
 
 section
-open ArithBounds.ThetaUniformization ArithBounds.importedTwoVarietyStatement ArithBounds.CoordinateBoundParameters
+open ArithBounds.ThetaUniformization ArithBounds.Embedding6 ArithBounds.CoordinateBoundParameters
 open Matrix Module
 noncomputable section
-namespace ArithBounds.AbelianVariety2.LevelBounds
+namespace ArithBounds.AbelianVariety2.Abelian2
 
 variable {K M : AlgebraicIntermediateField} {A B C : AbelianVariety4 K} {e : RationalAlgebraicClosure →+* ℂ} {ε : ℚ →
     RationalAlgebraicClosure} {g : ℕ} {π : RationalCoordinatePair (Fin g) →+ AlgebraicPoints2 A}
@@ -83,21 +83,21 @@ private theorem exists_bilinear_update_mod_two_pow {L : Type} [AddCommGroup L] {
 private theorem exists_lattice_correction_mod_eight {G : Type} [AddCommGroup G]
     {Ω : Matrix (Fin g) (Fin g) ℂ}
     {j : RealCoordinatePair (Fin g) →+ G} {φ : pointwiseFixingSubgroup (e '' K) →* Module.End ℤ G}
-      (h : QuadraticPackingNormalForm.ThetaAction Ω j φ)
+      (h : Torsion7.ThetaAction Ω j φ)
     (σ : pointwiseFixingSubgroup (e '' K)) (f : ∀ a, j (8 • a) = 0 → φ σ (j a) = j a) [Module.Free ℤ j.ker]
-    {m : ℕ} {c : ℝ} (coordWeight : ∀ x : RealCoordinatePair (Fin g), (8 * m) • c • x = x) :
-    ∃ W : j.ker →ₗ[ℤ] j.ker, ∀ x, QuadraticPackingNormalForm.IsActionLift j φ σ.1 (c • (x + 8 • W x).1) (c • x.1) := by
-  have coordForm : ∀ z ∈ K, σ.1 (e z) = e z := fun z hz => σ.2 _ ⟨z, hz, rfl⟩
+    {m : ℕ} {c : ℝ} (hScaleFix : ∀ x : RealCoordinatePair (Fin g), (8 * m) • c • x = x) :
+    ∃ W : j.ker →ₗ[ℤ] j.ker, ∀ x, Torsion7.IsActionLift j φ σ.1 (c • (x + 8 • W x).1) (c • x.1) := by
+  have hFixK2 : ∀ z ∈ K, σ.1 (e z) = e z := fun z hz => σ.2 _ ⟨z, hz, rfl⟩
   let v := Module.Free.chooseBasis ℤ j.ker
   choose w hw using fun x : j.ker => show ∃ w : j.ker, φ σ (j (c • (x + 8 • w).1)) = j (c • x.1) by
-    obtain ⟨a, ha⟩ := (QuadraticPackingNormalForm.exists_action_lift_and_preimage h coordForm (c • x.1)).2
+    obtain ⟨a, ha⟩ := (Torsion7.exists_action_lift_and_preimage h hFixK2 (c • x.1)).2
     have := f (m • a) (by
-      rw [← mul_smul]; exact (QuadraticPackingNormalForm.action_lift_nsmul_zero_iff coordForm ha _).2 ((coordWeight _).symm ▸
+      rw [← mul_smul]; exact (Torsion7.action_lift_nsmul_zero_iff hFixK2 ha _).2 ((hScaleFix _).symm ▸
         x.2))
     refine ⟨⟨m • a - m • c • x.1, ?_⟩, Eq.trans (congrArg _ (congrArg _ ?_)) ha.2⟩
     · rw [AddMonoidHom.mem_ker, map_sub, ← this, map_nsmul, map_nsmul, map_nsmul, ← ha.2, sub_self]
     · change c • (x.1 + 8 • (_ - _)) = a
-      rw [smul_sub, ← mul_smul, ← mul_smul, coordWeight, add_sub_cancel, smul_comm, coordWeight]
+      rw [smul_sub, ← mul_smul, ← mul_smul, hScaleFix, add_sub_cancel, smul_comm, hScaleFix]
   · let p : j.ker →ₗ[ℤ] G :=
       ((j.comp (DistribSMul.toAddMonoidHom _ c)).comp j.ker.subtype).toIntLinearMap
     refine ⟨v.constr ℤ (w ∘ v), fun x => ⟨σ.2, LinearMap.congr_fun (v.ext
@@ -107,26 +107,26 @@ private theorem exists_lattice_correction_mod_eight {G : Type} [AddCommGroup G]
 theorem pairing_control_of_fix_eight_torsion [NumberField K] {G : Type} [AddCommGroup G]
     {Ω : Matrix (Fin g) (Fin g) ℂ}
     {j : RealCoordinatePair (Fin g) →+ G} {φ : pointwiseFixingSubgroup (e '' K) →* Module.End ℤ G}
-      (h : QuadraticPackingNormalForm.ThetaAction Ω j φ)
+      (h : Torsion7.ThetaAction Ω j φ)
     (σ : pointwiseFixingSubgroup (e '' K)) (f : ∀ a, j (8 • a) = 0 →
       φ σ (j a) = j a) (i : σ.1 Complex.I = Complex.I) :
-    QuadraticPackingNormalForm.RespectsTorsionPairing j φ (scaledSymplecticForm g) σ.1 := by
-  have coordForm : ∀ s : pointwiseFixingSubgroup (e '' K), ∀ z ∈ K, s.1 (e z) = e z :=
+    Torsion7.RespectsTorsionPairing j φ (scaledSymplecticForm g) σ.1 := by
+  have hFixK2 : ∀ s : pointwiseFixingSubgroup (e '' K), ∀ z ∈ K, s.1 (e z) = e z :=
     fun s z hz => s.2 _ ⟨z, hz, rfl⟩
-  choose B F a1 _ a3 using fun n : ℕ => QuadraticPackingNormalForm.exists_integral_form_and_theta_lifts h (coordForm (σ ^ n))
-  have pr := fun n => QuadraticPackingNormalForm.respects_pairing_of_linear_lifts (coordForm _) (a1 n) fun m m0 =>
+  choose B F a1 _ a3 using fun n : ℕ => Torsion7.exists_integral_form_and_theta_lifts h (hFixK2 (σ ^ n))
+  have pr := fun n => Torsion7.respects_pairing_of_linear_lifts (hFixK2 _) (a1 n) fun m m0 =>
     let ⟨U, _, k⟩ := a3 n m m0
     ⟨U, fun a ha => ⟨(k a ha).1, (k a ha).2.2⟩⟩
-  obtain ⟨S, hS⟩ := QuadraticPackingNormalForm.exists_finset_fixing_scaled_pairing h
-  obtain ⟨γ, hγ⟩ := exists_fixing_group_elem_of_complex_aut e (coordForm σ)
+  obtain ⟨S, hS⟩ := Torsion7.exists_finset_fixing_scaled_pairing h
+  obtain ⟨γ, hγ⟩ := exists_fixing_group_elem_of_complex_aut e (hFixK2 σ)
   obtain ⟨k, hK6, hk⟩ := exists_nonzero_pow_fixes_finset S γ.1
   have scale2 : ∀ (n : ℕ) z, (σ ^ n).1 (e z) = e ((γ ^ n).1 z) := fun n => by
     induction n with
     | zero => exact fun _ => rfl
     | succ n ih => exact fun z => by rw [pow_succ, pow_succ]; exact (congrArg _ (hγ z)).trans (ih _)
-  have prodB := QuadraticPackingNormalForm.torsion_pairing_form_unique h (coordForm _) (pr 0) (hS (γ ^ 0) (fun _ _ =>
+  have hPairing14 := Torsion7.torsion_pairing_form_unique h (hFixK2 _) (pr 0) (hS (γ ^ 0) (fun _ _ =>
     rfl) _ (scale2 0))
-  have scaledBoxBudget := QuadraticPackingNormalForm.torsion_pairing_form_unique h (coordForm _) (pr k) (hS (γ ^ k) hk _ (scale2 k))
+  have scaledBoxBudget := Torsion7.torsion_pairing_form_unique h (hFixK2 _) (pr k) (hS (γ ^ k) hk _ (scale2 k))
   have : Module.Finite ℤ j.ker := by
     have := Module.Finite.span_of_finite ℤ (Set.finite_range (standardPairBasis g))
     exact .of_injective (Submodule.inclusion (p := j.ker.toIntSubmodule)
@@ -139,30 +139,30 @@ theorem pairing_control_of_fix_eight_torsion [NumberField K] {G : Type} [AddComm
   choose β hβ using fun n => exists_integral_bilinear_lift (c := Int.castAddHom ℝ) Int.cast_injective
     (fun x y : j.ker => B n x y) (by simp) (by simp) fun x y => a1 n _ x.2 _ y.2
   have key := periodic_orbit_first_step_eq β hK6 (LinearMap.ext₂ fun x y => Int.cast_injective (α := ℝ)
-    ((hβ k x y).symm.trans (by rw [scaledBoxBudget, ← prodB]; exact hβ 0 x y))) fun r => by
+    ((hβ k x y).symm.trans (by rw [scaledBoxBudget, ← hPairing14]; exact hβ 0 x y))) fun r => by
     obtain ⟨m, hm⟩ : ∃ m, m = 2 ^ r := ⟨_, rfl⟩
     have m0 : m ≠ 0 := hm ▸ pow_ne_zero _ two_ne_zero
     have n0 : 8 * m ≠ 0 := by omega
     obtain ⟨ζ, t, hOneLeZ2, topGram⟩ := exists_cyclotomic_exponent_mod_four i m0
     obtain ⟨c, hc⟩ : ∃ c, c = ((8 * m : ℕ) : ℝ)⁻¹ := ⟨_, rfl⟩
     rw [← hc] at topGram
-    have coordWeight : ∀ x : RealCoordinatePair (Fin g), (8 * m) • c • x = x :=
-      hc ▸ QuadraticPackingNormalForm.nsmul_inv_nat_smul n0
-    have d0 : ∀ x : j.ker, j ((8 * m) • c • x.1) = 0 := fun x => (coordWeight _).symm ▸ x.2
-    obtain ⟨W, hW⟩ := exists_lattice_correction_mod_eight h σ f coordWeight
+    have hScaleFix : ∀ x : RealCoordinatePair (Fin g), (8 * m) • c • x = x :=
+      hc ▸ Torsion7.nsmul_inv_nat_smul n0
+    have d0 : ∀ x : j.ker, j ((8 * m) • c • x.1) = 0 := fun x => (hScaleFix _).symm ▸ x.2
+    obtain ⟨W, hW⟩ := exists_lattice_correction_mod_eight h σ f hScaleFix
     refine exists_bilinear_update_mod_two_pow (W := W) (t := t) (hm ▸ fun n x y => hOneLeZ2 _ _ ?_)
     obtain ⟨a, ha⟩ :=
-      (QuadraticPackingNormalForm.exists_action_lift_and_preimage h (coordForm (σ ^ n)) (c • (x + 8 • W x).1)).2
+      (Torsion7.exists_action_lift_and_preimage h (hFixK2 (σ ^ n)) (c • (x + 8 • W x).1)).2
     obtain ⟨b, hb⟩ :=
-      (QuadraticPackingNormalForm.exists_action_lift_and_preimage h (coordForm (σ ^ n)) (c • (y + 8 • W y).1)).2
-    have a0 := (QuadraticPackingNormalForm.action_lift_nsmul_zero_iff (coordForm _) ha _).2 (d0 _)
-    have prodB := (QuadraticPackingNormalForm.action_lift_nsmul_zero_iff (coordForm _) hb _).2 (d0 _)
-    have e1 := pr n _ _ _ _ _ n0 a0 prodB ha hb
+      (Torsion7.exists_action_lift_and_preimage h (hFixK2 (σ ^ n)) (c • (y + 8 • W y).1)).2
+    have a0 := (Torsion7.action_lift_nsmul_zero_iff (hFixK2 _) ha _).2 (d0 _)
+    have hPairing14 := (Torsion7.action_lift_nsmul_zero_iff (hFixK2 _) hb _).2 (d0 _)
+    have e1 := pr n _ _ _ _ _ n0 a0 hPairing14 ha hb
     have e2 := pr (n + 1)
     rw [pow_succ'] at e2
     replace e2 :=
-      e2 _ _ _ _ _ n0 a0 prodB (QuadraticPackingNormalForm.action_lift_mul ha (hW x))
-      (QuadraticPackingNormalForm.action_lift_mul hb (hW y))
+      e2 _ _ _ _ _ n0 a0 hPairing14 (Torsion7.action_lift_mul ha (hW x))
+      (Torsion7.action_lift_mul hb (hW y))
     simp only [map_smul, LinearMap.smul_apply, smul_eq_mul, hβ] at e1 e2
     rw [← topGram, ← topGram]
     exact (congrArg σ.1 e1).symm.trans e2
@@ -170,19 +170,19 @@ theorem pairing_control_of_fix_eight_torsion [NumberField K] {G : Type} [AddComm
   have := pr 1
   rwa [pow_one, bilinForm_ext_scaled_basis (A := B 1) (A' :=
     B 0) m0 fun r s => (hβ 1 ⟨_, hm _ (standard_pair_basis_mem_lattice r)⟩
-    ⟨_, hm _ (standard_pair_basis_mem_lattice s)⟩).trans (by rw [key, ← hβ]), prodB] at this
+    ⟨_, hm _ (standard_pair_basis_mem_lattice s)⟩).trans (by rw [key, ← hβ]), hPairing14] at this
 
-end ArithBounds.AbelianVariety2.LevelBounds
+end ArithBounds.AbelianVariety2.Abelian2
 
 end
 
 end
 
 section
-open ArithBounds.ThetaUniformization ArithBounds.importedTwoVarietyStatement ArithBounds.CoordinateBoundParameters
+open ArithBounds.ThetaUniformization ArithBounds.Embedding6 ArithBounds.CoordinateBoundParameters
 open Matrix Module
 noncomputable section
-namespace ArithBounds.AbelianVariety2.LevelBounds
+namespace ArithBounds.AbelianVariety2.Abelian2
 
 variable {K M : AlgebraicIntermediateField} {A B C : AbelianVariety4 K} {e : RationalAlgebraicClosure →+* ℂ} {ε : ℚ →
     RationalAlgebraicClosure} {g : ℕ} {X : AlgebraicThetaModel M e ε (Fin g)}
@@ -228,7 +228,7 @@ theorem IsCompatibleTorsionModel.theta_and_pairing_lifts_of_fix_eight [NumberFie
     rw [← Category.assoc, ← Category.assoc, specMap_comp4, specMap_comp4]
     congr 2
     exact RingHom.ext q)
-  have ga : QuadraticPackingNormalForm.ThetaAction X.Ω j φ := ⟨t.sg, ⟨k₁, m, m0, k₂⟩,
+  have ga : Torsion7.ThetaAction X.Ω j φ := ⟨t.sg, ⟨k₁, m, m0, k₂⟩,
     fun σ a => t.surjective _, fun n y z q => by
       obtain ⟨P, rfl⟩ := alg z q
       obtain ⟨S, hS⟩ := exists_finite_fixer_of_point P
@@ -237,24 +237,24 @@ theorem IsCompatibleTorsionModel.theta_and_pairing_lifts_of_fix_eight [NumberFie
       rw [exists_gl_conj_of_reindex σ ν hν, hS ν fun z w => e.injective ((hν z).symm.trans (k z w))],
     fun σ => t.local_theta_compatibility (fx σ)⟩
   obtain ⟨σ, hσ⟩ := exists_complex_aut_extending_field_aut e γ.1
-  have coordForm : ∀ z ∈ K, σ (e z) = e z := fun z hz => by rw [hσ, γ.2 z hz]
-  have pr := pairing_control_of_fix_eight_torsion ga ⟨σ, QuadraticPackingNormalForm.mem_fixing_group_of_fixes_image coordForm⟩
+  have hFixK2 : ∀ z ∈ K, σ (e z) = e z := fun z hz => by rw [hσ, γ.2 z hz]
+  have pr := pairing_control_of_fix_eight_torsion ga ⟨σ, Torsion7.mem_fixing_group_of_fixes_image hFixK2⟩
     (fun a ha => by
     rw [map_nsmul] at ha
     obtain ⟨P, hP⟩ := alg (by decide) ha
     rw [← hP, exists_gl_conj_of_reindex _ γ hσ, f.1 P (inj (by rw [map_nsmul, hP, ha, map_zero]))]) (by
     have : Complex.I = e (ε (1 / 8)) ^ 4 := by
-      rw [X.hFinMod.ex, expPiI, ← Complex.exp_nat_mul, ← Complex.exp_pi_div_two_mul_I]
+      rw [X.thetaRelation.ex, expPiI, ← Complex.exp_nat_mul, ← Complex.exp_pi_div_two_mul_I]
       congr 1
       push_cast
       rw [Complex.exp_pi_div_two_mul_I]
       ring
     change σ _ = _
     rw [this, map_pow, hσ, f.2])
-  obtain ⟨B, F, a1, a2, a3⟩ := QuadraticPackingNormalForm.exists_integral_form_and_theta_lifts ga coordForm
+  obtain ⟨B, F, a1, a2, a3⟩ := Torsion7.exists_integral_form_and_theta_lifts ga hFixK2
   obtain rfl :=
-    QuadraticPackingNormalForm.torsion_pairing_form_unique ga coordForm
-    (QuadraticPackingNormalForm.respects_pairing_of_linear_lifts coordForm a1 fun n n0 => let ⟨U, _, k⟩ := a3 n n0
+    Torsion7.torsion_pairing_form_unique ga hFixK2
+    (Torsion7.respects_pairing_of_linear_lifts hFixK2 a1 fun n n0 => let ⟨U, _, k⟩ := a3 n n0
     ⟨U, fun a ha => ⟨(k a ha).1, (k a ha).2.2⟩⟩) pr
   obtain ⟨f1, f2⟩ := a2 fun _ _ => rfl
   refine ⟨F, f1, fun l hl => ?_, fun N hPos13 => ?_⟩
@@ -264,38 +264,38 @@ theorem IsCompatibleTorsionModel.theta_and_pairing_lifts_of_fix_eight [NumberFie
   have four : ∀ x : RealCoordinatePair (Fin g), 4 • (4 : ℝ)⁻¹ • x = x := fun x => by module
   have l1 : ∀ a, π (N • a) = 0 → j ((N * 4) • (4 : ℝ)⁻¹ • rationalToRealPair a) = 0 := fun a ha => by
     rw [mul_smul, four, ← Nat.cast_smul_eq_nsmul ℝ, ← cast_rat_pair_nsmul, ← hπ, ha, map_zero]
-  have routing_lower_bound : ∀ a, j (N • a) = 0 → j ((N * 4) • a) = 0 := fun a ha => by
+  have hTorsMul : ∀ a, j (N • a) = 0 → j ((N * 4) • a) = 0 := fun a ha => by
     rw [mul_smul, smul_comm, map_nsmul, ha, smul_zero]
   obtain ⟨U₁, v₁, -⟩ := exists_rational_lattice_restriction (U := m • U) fun l hl => by
-    obtain ⟨_, q⟩ := (hU (m • l) (routing_lower_bound _ (by rw [map_nsmul, k₂ l hl, smul_zero]))).1
+    obtain ⟨_, q⟩ := (hU (m • l) (hTorsMul _ (by rw [map_nsmul, k₂ l hl, smul_zero]))).1
     rw [k₂ l hl, map_zero, map_nsmul] at q
     exact k₁ q.symm
   have v : ∀ a, rationalToRealPair (((m : ℚ)⁻¹ • U₁) a) = U (rationalToRealPair a) := fun a => by
     rw [LinearMap.smul_apply, real_pair_cast_rat_smul, v₁, LinearMap.smul_apply,
       ← Nat.cast_smul_eq_nsmul ℝ,
       Rat.cast_inv, Rat.cast_natCast, inv_smul_smul₀ (Nat.cast_ne_zero.2 m0)]
-  have c0 : X.c ≠ 0 := fun c => X.hFinMod.sg.theta_ne_zero
-    (X.hFinMod.sg.theta_is_theta_form.continuous2.ext_on dense_torsion_pairs
+  have c0 : X.c ≠ 0 := fun c => X.thetaRelation.sg.theta_ne_zero
+    (X.thetaRelation.sg.theta_is_theta_form.continuous2.ext_on dense_torsion_pairs
       continuous_const fun x hx => by
       obtain ⟨a, rfl⟩ := exists_rational_pair_of_torsion hx
-      exact (X.hFinMod.exceptionRateNNReal a).trans (by rw [c, zero_mul]; rfl))
+      exact (X.thetaRelation.hFourier a).trans (by rw [c, zero_mul]; rfl))
   refine ⟨(m : ℚ)⁻¹ • U₁, (σ X.c)⁻¹ * d, fun a ha => ⟨inj ?_, ?_, fun b hb => e.injective ?_⟩⟩
-  · obtain ⟨_, q⟩ := (hU (rationalToRealPair a) (routing_lower_bound _ (by
+  · obtain ⟨_, q⟩ := (hU (rationalToRealPair a) (hTorsMul _ (by
       rw [← Nat.cast_smul_eq_nsmul ℝ, ← cast_rat_pair_nsmul, ← hπ, ha, map_zero]))).1
     rw [hπ, v, ← q, ← hπ]
     exact (exists_gl_conj_of_reindex _ γ hσ _).symm
   · have := (hU _ (l1 a ha)).2.1
-    rw [← map_nsmul, four, X.hFinMod.exceptionRateNNReal, map_mul, hσ] at this
+    rw [← map_nsmul, four, X.thetaRelation.hFourier, map_mul, hσ] at this
     rw [v, mul_assoc, ← this, inv_mul_cancel_left₀ ((map_ne_zero σ).2 c0)]
   · have := (hU _ (l1 a ha)).2.2 _ (l1 b hb)
     simp only [scaledSymplecticForm, LinearMap.mk₂_apply] at this
     simp only [map_smul, symplectic_smul_left, symplectic_smul_right] at this
-    rw [← hσ, X.hFinMod.ex, X.hFinMod.ex, ← Complex.ofReal_ratCast, ← Complex.ofReal_ratCast,
+    rw [← hσ, X.thetaRelation.ex, X.thetaRelation.ex, ← Complex.ofReal_ratCast, ← Complex.ofReal_ratCast,
       ← real_symplectic_cast_rat,
       ← real_symplectic_cast_rat, v, v]
     convert this using 3 <;> push_cast <;> ring
 
-end ArithBounds.AbelianVariety2.LevelBounds
+end ArithBounds.AbelianVariety2.Abelian2
 
 end
 

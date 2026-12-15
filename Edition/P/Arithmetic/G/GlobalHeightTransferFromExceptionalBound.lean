@@ -10,7 +10,8 @@ namespace ArithmeticCore.HeightTransfer2
 
 open MvPolynomial NumberField Height Module V.Vojta
 
-theorem ImportedHeightTransferSite.eq_top_of_empty_breakpoints {M : ℕ} (X : ImportedHeightTransferSite M) (h : X.n = 0) (O : ValuationSubring X.K)
+theorem ImportedHeightTransferSite.eq_top_of_empty_breakpoints {M : ℕ} (X : ImportedHeightTransferSite M) (h : X.n =
+    0) (O : ValuationSubring X.K)
     (hO : ∀ a : ℚ, algebraMap ℚ X.K a ∈ O) : O = ⊤ := by
   have : IsEmpty (Fin X.n) := h ▸ inferInstance
   have alg : Algebra.IsAlgebraic ℚ X.K := X.basis.isEmpty_iff_isAlgebraic.1 inferInstance
@@ -41,7 +42,8 @@ theorem global_height_bound_of_exceptional : GlobalHeightReduction := by
         fun i O _ hO => absurd (X.eq_top_of_empty_breakpoints n₀ O hO.1) hO.2.1⟩
     obtain ⟨j, m, k, q, j₀, hw, h⟩ := hyp X n₀ sp fun ρ hρ zero => by
       by_contra h
-      obtain ⟨H, H₀, H₁, H₂⟩ := additionLawsExistIff.2.2.2.2.2.2.2.2.1 X.independentParameterField4 s _ X.x X.T ρ rfl hX (bounded_mono141 equalityExponent hρ) h
+      obtain ⟨H, H₀, H₁, H₂⟩ := additionLawsExistIff.2.2.2.2.2.2.2.2.1 X.independentParameterField4 s _ X.x X.T ρ rfl hX
+          (bounded_mono141 equalityExponent hρ) h
       exact free ⟨H, H₀, bounded_mono141 (hG.up (i := 1) le_rfl (by norm_num)) H₁, H₂ F y sp zero⟩
     exact ⟨j, m, k, q, j₀, by omega, h⟩
   have hb : G (s + d) ≤ G^[9] s := hG.up (hG.growth_le_step (hG.val_add_le (i := 0) le_rfl readIdx)) (by norm_num)

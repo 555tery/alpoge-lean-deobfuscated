@@ -9,7 +9,7 @@ public import P.Arithmetic.A.AuxiliaryArithmeticPrerequisites
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.PeriodBounds.AuxiliaryParameterEstimates
+namespace ArithmeticCore.ExtendedVars.Constants2.AuxiliaryParameterEstimates
 open NumberField
 
 theorem witt_constant_coeff_of_norm_coprime_holds : WittConstantCoeffOfNormCoprime := by
@@ -22,4 +22,4 @@ theorem witt_constant_coeff_of_norm_coprime_holds : WittConstantCoeffOfNormCopri
   rw [map_prod, Finset.prod_ne_zero_iff] at hc
   simpa [WittVector.constantCoeff_apply] using hc i (Finset.mem_univ i)
 
-end ArithmeticCore.ExtendedVars.PeriodBounds.AuxiliaryParameterEstimates
+end ArithmeticCore.ExtendedVars.Constants2.AuxiliaryParameterEstimates

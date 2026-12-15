@@ -84,7 +84,8 @@ private def relationGradientSpan2 (s : Fin r → 𝓞 F) : Submodule (𝓞 F) (F
   Submodule.span (𝓞 F) (taylorLinearCoeff s '' (evaluationIdeal s : Set (MvPolynomial (Fin r) ℤ)))
 
 private theorem gradient_mk_eq_of_aeval_eq (s : Fin r → 𝓞 F) {P Q : MvPolynomial (Fin r) ℤ} (h : aeval s P = aeval s Q) :
-    (Submodule.Quotient.mk (taylorLinearCoeff s P) : (Fin r → 𝓞 F) ⧸ relationGradientSpan2 s) = Submodule.Quotient.mk (taylorLinearCoeff s Q) := by
+    (Submodule.Quotient.mk (taylorLinearCoeff s P) : (Fin r → 𝓞 F) ⧸ relationGradientSpan2 s) =
+        Submodule.Quotient.mk (taylorLinearCoeff s Q) := by
   rw [Submodule.Quotient.eq, ← taylor_linear_coeff_sub]
   refine Submodule.subset_span ⟨P - Q, ?_, rfl⟩
   change P - Q ∈ RingHom.ker _

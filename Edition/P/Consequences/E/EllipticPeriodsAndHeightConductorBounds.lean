@@ -78,7 +78,7 @@ def SharpFaltingsConductorBound : Prop :=
     ∀ W : WeierstrassCurve F, W.Δ ≠ 0 →
       faltingsHeight W ≤ (1 / 2 + δ) * (logTameCond2 W + log |(discr F : ℝ)| / d) + C
 
-def AbcImpliesIntegralCurveBounds : Prop := AbcConjecture → IntegralFaltingsConductorBound ∧ PeriodConductorLowerBounds ∧ DiscriminantDivisorBound
+def AbcImpliesIntegralCurveBounds : Prop := ExplicitEstimateStatements → IntegralFaltingsConductorBound ∧ PeriodConductorLowerBounds ∧ DiscriminantDivisorBound
 
 def UniformAbcImpliesCurveBounds : Prop := Uniform3 → DiscriminantJConductorBound ∧ FaltingsConductorBound
 
@@ -90,7 +90,7 @@ def ExplicitAbcFaltingsBound : Prop :=
       importedFaltingsHeightInt W ≤
         log 6 + (log K + (1 + ε) * log (36 * (curveWeightedRadical W : ℝ))) / (2 * (1 - 5 * ε))
 
-def IntegralFaltingsBoundImpliesAbc : Prop := IntegralFaltingsConductorBound → AbcConjecture
+def IntegralFaltingsBoundImpliesAbc : Prop := IntegralFaltingsConductorBound → ExplicitEstimateStatements
 
 def ComplexPeriodIntegrability : Prop :=
   ∀ W : WeierstrassCurve ℂ, W.Δ ≠ 0 → Integrable fun x : ℂ => ‖importedTwoCubic W x‖⁻¹
@@ -200,6 +200,6 @@ def AbcTripleMinimalCurveExists : Prop :=
     ∃ W : WeierstrassCurve ℤ, W.Δ ≠ 0 ∧ ImportedIsGloballyMinimal W ∧ (c : ℤ) ^ 2 ≤ 2 * |W.c₄| ∧
       curveWeightedRadical W ≤ 4 * abcRadical (a * b * c)
 
-def AbcOfTripleCurveAndInvariantBound : Prop := AbcTripleMinimalCurveExists → SzpiroInvariantBound → AbcConjecture
+def AbcOfTripleCurveAndInvariantBound : Prop := AbcTripleMinimalCurveExists → SzpiroInvariantBound → ExplicitEstimateStatements
 
 end ArithmeticResults

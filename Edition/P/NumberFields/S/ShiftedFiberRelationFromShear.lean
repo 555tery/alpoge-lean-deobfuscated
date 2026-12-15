@@ -7,7 +7,7 @@ import P.NumberFields.S.ShearedSectionsAndShiftedFiberDefects
 
 open scoped NNReal ENNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
+namespace ArithmeticCore.NumberFields.BoxEstimates.Inputs3
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 namespace ShiftedFiberRelDefectBound
@@ -44,7 +44,7 @@ theorem op_mono {ι κ : Type} [Fintype ι] [Fintype κ] (t : Matrix κ ι A.Coo
 
 theorem op_frobenius_lift_le_origin {ι : Type} [Fintype ι] (t : Matrix Unit ι A.CoordPolynomial) (S : A.M.Sub ι) :
     A.B.op ℓ t (A.B.placeImage ℓ S) ≤ (A.bracket2 ℓ).T.o := by
-  refine (A.B.opMatrixCompat ℓ t S).trans ?_
+  refine (A.B.op_sub ℓ t S).trans ?_
   rw [← (A.bracket2 ℓ).lift_top2, ← A.B.embeddingEq]
   exact (A.B.placeImage ℓ).mono le_top
 
@@ -69,7 +69,7 @@ theorem fiber_rel_bound_of_sheared_sections : ∀ (h : SectionsLeShearedFiberSte
   have hΓ := h A E (s : A.F) j hk hs'
   have coef : ∀ i, A.B.op ℓ (C i) (A.B.placeImage ℓ (E.product_le_sections (j + 1))) ≤ A.B.placeImage ℓ (V i) := by
     intro i
-    refine (A.B.opMatrixCompat ℓ _ _).trans ((A.B.placeImage ℓ).mono ((SubmoduleModel.Sub.map_mono2 _ hΓ).trans ?_))
+    refine (A.B.op_sub ℓ _ _).trans ((A.B.placeImage ℓ).mono ((SubmoduleModel.Sub.map_mono2 _ hΓ).trans ?_))
     have hg : (!![1, -(s : A.F); 0, 1] : Matrix (Fin 2) (Fin 2) A.F) * g.map (algebraMap A.CoordPolynomial A.F) = 1 := by
       ext a b
       fin_cases a <;> fin_cases b <;> simp [g, Matrix.mul_apply, Fin.sum_univ_two]
@@ -102,7 +102,7 @@ theorem fiber_rel_bound_of_sheared_sections : ∀ (h : SectionsLeShearedFiberSte
           refine Finset.sum_congr rfl fun i _ => ?_
           rw [Matrix.smul_mul, unit_matrix_mul_eq_smul]
   have key : (A.B.placeImage ℓ (E.product_le_sections (j + 1))).map (EvaluationDefects.ev 0 (j + 1)) ≤ Y := by
-    rw [← A.B.opIntMatrixCast, hEvSum]
+    rw [← A.B.op_intMatrix, hEvSum]
     refine Finset.sum_induction _ (fun t => A.B.op ℓ t (A.B.placeImage ℓ (E.product_le_sections (j + 1))) ≤ Y)
       (fun a b ha hb => (A.B.op_add ℓ a b _).trans (sup_le ha hb)) ?_ fun i _ => ?_
     · rw [← Matrix.mul_zero (M := (Matrix.of fun _ _ : Unit => u ^ G : Matrix Unit Unit A.CoordPolynomial)) (o := Fin (j + 1)),
@@ -110,7 +110,7 @@ theorem fiber_rel_bound_of_sheared_sections : ∀ (h : SectionsLeShearedFiberSte
       exact le_sup_of_le_right (op_mono A ℓ _ (op_frobenius_lift_le_origin A ℓ _ _))
     rcases lt_or_ge (i : ℕ) G with hi | hi
     · rw [A.B.op_mul]
-      refine le_sup_of_le_left ((op_mono A ℓ _ (coef i)).trans ((A.B.opMatrixCompat ℓ _ _).trans
+      refine le_sup_of_le_left ((op_mono A ℓ _ (coef i)).trans ((A.B.op_sub ℓ _ _).trans
         ((A.B.placeImage ℓ).mono ((map_unit_scalar_le A _ _).trans (Filtration2.anti _ ?_)))))
       have : ((i : ℕ) : ℝ) ≤ G := by exact_mod_cast hi.le
       have hKNonneg : (0 : ℝ) ≤ k := Nat.cast_nonneg _
@@ -134,4 +134,4 @@ theorem fiber_rel_bound_of_sheared_sections : ∀ (h : SectionsLeShearedFiberSte
         rw [(A.bracket2 ℓ).T.rel_eq_zero_of_le key, add_zero, e0]
         rfl
 
-end ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
+end ArithmeticCore.NumberFields.BoxEstimates.Inputs3

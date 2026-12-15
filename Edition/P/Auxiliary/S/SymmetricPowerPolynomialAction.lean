@@ -87,7 +87,8 @@ theorem val_linearForm_pow (p : A × A) (g : Matrix (Fin 2) (Fin 2) A) (i : Fin 
     val p n (linearForm g i ^ n) = (g i 0 * p.1 + g i 1 * p.2) ^ n := by
   induction n with
   | zero => simp [val_eq_sum_coeff]
-  | succ n ih => rw [pow_succ, mem_and_val_mul p (natDegree_linear_form_pow_le g i n) (natDegree_linear_form_le_one g i), ih, val_linearForm, pow_succ]
+  | succ n ih => rw [pow_succ, mem_and_val_mul p (natDegree_linear_form_pow_le g i n) (natDegree_linear_form_le_one g i),
+      ih, val_linearForm, pow_succ]
 
 theorem map_linearForm {B : Type} [CommRing B] (φ : A →+* B) (g : Matrix (Fin 2) (Fin 2) A) (i : Fin 2) :
     (linearForm g i).map φ = linearForm (g.map φ) i := by

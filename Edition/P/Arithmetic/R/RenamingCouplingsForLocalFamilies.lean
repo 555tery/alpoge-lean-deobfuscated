@@ -19,7 +19,8 @@ private theorem rename_ne_iff_exists_coord_ne {σ : Type} (g : finiteRenamingGro
   rfl
 
 private theorem isAdapted_of_rename_mismatch_le {σ : Type} [Fintype σ] (g : finiteRenamingGroup) (Z Z' : σ → IntegerObservable) (π : ℝ)
-    (h : pairConsistencyIndicator.real {ω | rename2 g (fun ω α => Z α ω) ω ≠ fun α => Z' α ω} ≤ π) : IsAdapted (renameFamily2 g Z) Z' π := by
+    (h : pairConsistencyIndicator.real {ω | rename2 g (fun ω α => Z α ω) ω ≠ fun α => Z' α ω} ≤ π) :
+        IsAdapted (renameFamily2 g Z) Z' π := by
   unfold IsAdapted prob
   have e : {ω | ∃ α, renameFamily2 g Z α ω ≠ Z' α ω} = {ω | rename2 g (fun ω α => Z α ω) ω ≠ fun α => Z' α ω} :=
     Set.ext fun ω => (rename_ne_iff_exists_coord_ne g Z Z' ω).symm
@@ -54,7 +55,8 @@ theorem exists_renaming_of_common_target : commonProfileRenamingCoupling := by
   haveI : IsProbabilityMeasure (extendedGroupLaw Z) := is_probability_measure_map m
   haveI : IsProbabilityMeasure (extendedGroupLaw Z') := is_probability_measure_map m'
   have ht : totalVariationDistance (extendedGroupLaw Z) (extendedGroupLaw Z') ≤ π + π' := by
-    refine (total_variation_triangle (extendedGroupLaw Z) (Measure.pi fun α => box_estimate_of_components (z α)) (extendedGroupLaw Z')).trans ?_
+    refine (total_variation_triangle (extendedGroupLaw Z) (Measure.pi fun α => box_estimate_of_components (z α))
+        (extendedGroupLaw Z')).trans ?_
     rw [total_variation_symm (Measure.pi fun α => box_estimate_of_components (z α)) (extendedGroupLaw Z')]
     exact add_le_add hDataZ.2 hZ'.2
   exact exists_adapted_renaming Z Z' (π + π') hDataZ.1 hZ'.1 ht
@@ -69,7 +71,8 @@ theorem exists_sample_renaming : centeredCoordinateCoupling := by
   haveI : IsProbabilityMeasure (pairConsistencyIndicator.map X) := is_probability_measure_map measurableSpace2
   obtain ⟨g, hg⟩ := exists_renaming_coupling hXProp hX.1
   refine ⟨g, ?_⟩
-  have ht : totalVariationDistance (pairConsistencyIndicator.map (PrimeCoordinates.centeredCoord x 0)) (pairConsistencyIndicator.map X) ≤ π := by
+  have ht : totalVariationDistance (pairConsistencyIndicator.map (PrimeCoordinates.centeredCoord x 0))
+      (pairConsistencyIndicator.map X) ≤ π := by
     refine (total_variation_triangle _ (box_estimate_of_components x) _).trans ?_
     rw [total_variation_symm (box_estimate_of_components x) (pairConsistencyIndicator.map X)]
     linarith [ScaleAssembly.dependence_sample_nonpos hx, hX.2]

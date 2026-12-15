@@ -19,7 +19,8 @@ open LocalModels FiniteRankModel MetricCone
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K}
 
 theorem dist_translate_one (x : M.F) : dist (x.translate2 1) x = √M.mass2 := by
-  rw [← Real.sqrt_sq dist_nonneg, dist_sq_eq_norm_sq_sub_inner, ← inner_self, ← inner_self, Filtration2.inner_translate_left, Filtration2.inner_translate_right,
+  rw [← Real.sqrt_sq dist_nonneg, dist_sq_eq_norm_sq_sub_inner, ← inner_self, ← inner_self,
+      Filtration2.inner_translate_left, Filtration2.inner_translate_right,
     Filtration2.inner_translate_left, Filtration2.degree_translate]
   congr 1
   rw [show AuxiliaryTheory.mass2 (M.Sub Unit) = M.mass2 from rfl]
@@ -77,11 +78,14 @@ theorem eventually_dim_errorSubspace_le (hh : 0 < S.h) (ha : ∀ a, S.L₀.exten
 
 variable [Infinite K]
 
-def GenericFiberDistBound (v : K × K) (Λ : ℝ≥0) : Prop := ∀ T : FiltrationConfiguration M, dist (T.exists_geometric_base_change.supportFiltration.eval2 v) (Λ • S.L₁) ≤
+def GenericFiberDistBound (v : K × K) (Λ : ℝ≥0) : Prop := ∀ T : FiltrationConfiguration M,
+    dist (T.exists_geometric_base_change.supportFiltration.eval2 v) (Λ • S.L₁) ≤
   dist T.x₀ (Λ • S.L₀) + dist T.x₁ (Λ • S.L₁) + dist T.x' (Λ • S.L')
 
-theorem eventually_half_norm_sq_loss_le (v : K × K) : ∃ E : ℝ, ∀ (Λ : ℝ≥0) (hΛ : Λ ≠ 0), 1 ≤ Λ → S.GenericFiberDistBound v Λ → ∀ᶠ R in atTop,
-    (norm2 (S.component2 hΛ R).x₁ ^ 2 - norm2 ((S.component2 hΛ R).exists_geometric_base_change.supportFiltration.eval2 v) ^ 2) / 2 ≤ E * Λ := by
+theorem eventually_half_norm_sq_loss_le (v : K × K) : ∃ E : ℝ, ∀ (Λ : ℝ≥0) (hΛ : Λ ≠ 0), 1 ≤ Λ →
+    S.GenericFiberDistBound v Λ → ∀ᶠ R in atTop,
+    (norm2 (S.component2 hΛ R).x₁ ^ 2 - norm2 ((S.component2 hΛ R).exists_geometric_base_change.supportFiltration.eval2
+        v) ^ 2) / 2 ≤ E * Λ := by
   set c : ℝ := 2 * √M.mass2 + 1 with hc
   have μ := Real.sqrt_nonneg M.mass2
   refine ⟨4 * c * (norm2 S.L₁ + 2 * c), fun Λ hΛ h₁ hfix => ?_⟩
@@ -99,7 +103,8 @@ theorem eventually_half_norm_sq_loss_le (v : K × K) : ∃ E : ℝ, ∀ (Λ : �
 
 variable (p : ℕ) [Fact p.Prime] [CharP K p]
 
-theorem rel_binomial_image_le_dim_error {j : ℕ} (hh : S.h = 1 / p ^ j) {v : K × K} (hWitness : v ≠ 0) (hfix : ∀ e, S.GenericFiberDistBound v ((p : ℝ≥0) ^ e))
+theorem rel_binomial_image_le_dim_error {j : ℕ} (hh : S.h = 1 / p ^ j) {v : K × K} (hWitness : v ≠ 0) (hfix : ∀ e,
+    S.GenericFiberDistBound v ((p : ℝ≥0) ^ e))
     (n a : ℕ) (β : ℝ) (N : ℤ) :
     ValuedLattice.rel ((S.L₁.step β).mapEnd (S.G.subst_computed_inputs (binomialSequence K (-1) (-1) n)) : M.Sub Unit)
       (S.L₁.step (β - n * S.h - 1 / p ^ (j + a))) ≤ size2 (errorSubspace S.G (S.Lower (1 / p ^ (j + a))) N) := by

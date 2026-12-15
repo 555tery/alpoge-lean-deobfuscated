@@ -57,7 +57,7 @@ theorem frequency_profile_subset {μ : Fin r →₀ ℕ} (hμ : ∀ i, μ i ≤ 
   rw [h]
   omega
 
-section CombinationSystem
+section FieldSection3
 variable {F : Type} [Field F]
 
 def flattenedCoeff (s : Fin r → 𝓞 F) (c : Finset (Fin (r * k)) → ℤ) (I : Finset (Fin (r * k))) :
@@ -109,6 +109,6 @@ theorem flattened_eq_aeval (s : Fin r → 𝓞 F) (c : Finset (Fin (r * k)) → 
   refine sum_congr rfl fun J _ => ?_
   rw [aeval_monomial, frequency_profile_prod, squarefreeMonomialDerivative, ite_eq_left (empty_subset J), sdiff_empty, eq_intCast]
 
-end CombinationSystem
+end FieldSection3
 
 end ArithmeticCore.NumberFields.FlattenedTaylor

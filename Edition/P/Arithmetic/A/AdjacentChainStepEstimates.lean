@@ -15,7 +15,7 @@ open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 section
 variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι]
 
-theorem xAux_add_le_L {K : ValueContext d n} (hK : K.Admissible6) : K.hXAux + K.S.linearTerm ≤ K.L := by
+theorem xAux_add_le_L {K : ValueContext d n} (hK : K.Admissible6) : K.hXAux + K.S.logP2 ≤ K.L := by
   have h1 := hK.xs2.2.2.1
   have h2 := hK.hundred_mul_div_pow_le_of_lt hK.j_pos.le (show 13 < 60 by norm_num)
   have h3 : 0 ≤ K.J / (K.Q : ℝ) ^ 60 := div_nonneg hK.j_pos.le (hK.prime_pow_real_pos 60).le
@@ -28,28 +28,28 @@ theorem L_le_J {K : ValueContext d n} (hK : K.Admissible6) : K.L ≤ K.J :=
 theorem chain_step_condition_of_le_length {K : ValueContext d n} {dep : ι → ℕ} {τ : ι → ℝ≥0} (hK : K.Admissible6) (progression2 : ChainLayout K dep τ)
     (R : boundedProductExpansion K dep τ) (β : SignedDigitExpansion dep) (i : ℕ) (hi : i + 1 ≤ slotExponent K τ (G.SignedDigitExpansion.slot β)) :
     K.TransvectionHypotheses R.Z (budget K dep) (chainIndex K dep β (i + 1)) (chainIndex K dep β i) (action2 K dep τ) R.yp := by
-  have hi1 : i + 1 ≤ K.Q ^ 13 + 1 := hi.trans (progression2.mem_ker_of_span (G.SignedDigitExpansion.slot β)).2.1
+  have hi1 : i + 1 ≤ K.Q ^ 13 + 1 := hi.trans (progression2.hRowBounds (G.SignedDigitExpansion.slot β)).2.1
   have hiLe : i ≤ K.Q ^ 13 + 1 := (Nat.le_succ i).trans hi1
-  refine ⟨R.hCoordFamily, fun δ => (progression2.size δ).2, progression2.card.1, ?_, ?_, R.valid4.1, R.valid4.2, ?_, progression2.sum.2.1⟩
+  refine ⟨R.hCoordFamily, fun δ => (progression2.size δ).2, progression2.card.1, ?_, ?_, R.hYp.1, R.hYp.2, ?_, progression2.sum.2.1⟩
   · intro h
-    have := (progression2.chainIndex_injective_on_le β β (i + 1) i hi1 hiLe h).2
+    have := (progression2.hChainInj β β (i + 1) i hi1 hiLe h).2
     omega
-  · rw [progression2.budgetChainIndex β i hiLe, progression2.budgetChainIndex β (i + 1) hi1]
+  · rw [progression2.hChainLevel β i hiLe, progression2.hChainLevel β (i + 1) hi1]
     have h1 := xAux_add_le_L hK
     have h2 := hK.xs2.2.1
     push_cast
     linarith
   · have e1 : (fun j => action2 K dep τ (chainIndex K dep β (i + 1), j)) = scaledCoordWeight (G.SignedDigitExpansion.depth3 β) (i + 1) :=
-      funext fun j => progression2.actionChainIndex β (i + 1) j hi
+      funext fun j => progression2.hChainCoord β (i + 1) j hi
     have e0 : (fun j => action2 K dep τ (chainIndex K dep β i, j)) = scaledCoordWeight (G.SignedDigitExpansion.depth3 β) i :=
-      funext fun j => progression2.actionChainIndex β i j (Nat.le_of_succ_le hi)
+      funext fun j => progression2.hChainCoord β i j (Nat.le_of_succ_le hi)
     rw [e1, e0]
-    exact progression2.compat7 β i
+    exact progression2.hStepRel2 β i
 end
 
 theorem matrixBound_holds : MatrixBoundReduction := by
   intro hInfDepth hInitial hFiltration combinedConsequence A d n ι _ _ K dep τ hK hS R hCutNonneg M hMPos hM hMb
-  obtain ⟨-, -, -, -, -, -, -, hDepthAux, most_primes_and, hMostFinset, exists_prime_of_most_primes, most_primes_of_forall, -, hTail, -⟩ := hInfDepth.toHeightEstimateModel2
+  obtain ⟨-, -, -, -, -, -, -, hDepthAux, most_primes_and, hMostFinset, exists_prime_of_most_primes, most_primes_of_forall, -, hTail, -⟩ := hInfDepth.isWellFormed
   obtain ⟨-, -, -, transfer, -⟩ := hInfDepth.rep
   have hN := hK.num
   have progression2 := hInitial K dep τ hN hS
@@ -68,13 +68,13 @@ theorem matrixBound_holds : MatrixBoundReduction := by
           (chain_step_condition_of_le_length hN progression2 R x.1 x.2 hx)) le_rfl fun P _ h _ => h
       · exact hDepthAux K.S 0 _ _ _ (most_primes_of_forall K.S _ fun P _ h => absurd h hx) hμ fun P _ h => h
   have hy₀ : K.S.ActiveKeysBounded (((K.Q ^ 24 : ℕ) : ℝ≥0) • R.y₀) := by
-    refine hFilter.low _ _ (hFilter.smul (K.Q ^ 24) 1 R.y₀ R.initial2.1) ?_
+    refine hFilter.low _ _ (hFilter.smul (K.Q ^ 24) 1 R.y₀ R.extension9.1) ?_
     rw [mul_one]
     exact Nat.pow_le_pow_right (by have := hN.Q_lower_bound; omega) (by norm_num)
   have hMostSmall := hMostFinset K.S hCutNonneg.toFinset K.S.levelBounds3
     (fun ω P => A.mapVector P (((K.Q ^ 24 : ℕ) : ℝ≥0) • R.y₀) (R.Θ ω) ≤ K.S.η)
     fun ω _ => hDepthAux K.S _ _ _ _
-      (transfer K.S _ _ hy₀ (hFilter.low 1 _ (R.nonneg3 ω).1 (hN.one_le_q_pow 60))) le_rfl fun P _ h => h.1
+      (transfer K.S _ _ hy₀ (hFilter.low 1 _ (R.thetaProp ω).1 (hN.one_le_q_pow 60))) le_rfl fun P _ h => h.1
   have hTailBound := hTail K.S M (K.Q * K.J) hM (by simpa [Int.cast_abs] using hMb)
   have hMostAnd := most_primes_and K.S _ _ _ _ (most_primes_and K.S _ _ _ _ hMostUniv hMostSmall) hTailBound
   have hU : ((Finset.univ : Finset (DigitLayerIndex K dep)).card : ℝ) ≤ (K.Q : ℝ) ^ 15 := by
@@ -94,7 +94,7 @@ theorem matrixBound_holds : MatrixBoundReduction := by
   have hPowMono := mul_le_mul_of_nonneg_right (hN.hundred_mul_q_pow_le_of_lt_real (show 15 < 60 by norm_num)) hμ
   have hPowMuNonneg : 0 ≤ (K.Q : ℝ) ^ 15 * K.μ := mul_nonneg (hN.prime_pow_real_pos 15).le hμ
   obtain ⟨q, hq, ⟨hqLower, hqUpper⟩, hqProp, -⟩ := exists_prime_of_most_primes K.S _ _ hMostAnd (hN.lt_card_of_le_q_pow_mul_mu (by linarith))
-  have hlq : Real.log (q : ℕ) ≤ K.S.linearTerm := (K.S.hP q hq).2
+  have hlq : Real.log (q : ℕ) ≤ K.S.logP2 := (K.S.hP q hq).2
   have hLogQPos : 0 < Real.log (q : ℕ) := Real.log_pos (by exact_mod_cast q.2.one_lt)
   have hAux := xAux_add_le_L hN
   have hzBound := hN.xs2.2.1
@@ -109,10 +109,10 @@ theorem matrixBound_holds : MatrixBoundReduction := by
     Nat.floor_pos.2 ((one_le_div hLogQPos).2 (by linarith))
   refine ⟨q, ⌊(K.L - K.hXAux) / Real.log (q : ℕ)⌋₊, ⟨hq, hFloorPos, by linarith, hhi, fun β i hi => ?_⟩, hqProp,
     fun ω hω => hqUpper ω (List.mem_toFinset.2 hω)⟩
-  have hi1 : i < K.Q ^ 13 + 1 := Nat.lt_of_succ_le (hi.trans (progression2.mem_ker_of_span (G.SignedDigitExpansion.slot β)).2.1)
+  have hi1 : i < K.Q ^ 13 + 1 := Nat.lt_of_succ_le (hi.trans (progression2.hRowBounds (G.SignedDigitExpansion.slot β)).2.1)
   have hFloorBound : (⌊(K.L - K.hXAux) / Real.log (q : ℕ)⌋₊ : ℝ) * Real.log (q : ℕ) + budget K dep (chainIndex K dep β i) + K.hXAux ≤
       budget K dep (chainIndex K dep β (i + 1)) := by
-    rw [progression2.budgetChainIndex β i hi1.le, progression2.budgetChainIndex β (i + 1) hi1]
+    rw [progression2.hChainLevel β i hi1.le, progression2.hChainLevel β (i + 1) hi1]
     push_cast
     linarith
   exact hqLower ⟨β, ⟨i, hi1⟩⟩ (Finset.mem_univ _) hi _ hFloorBound (by linarith [hN.xs2.1])

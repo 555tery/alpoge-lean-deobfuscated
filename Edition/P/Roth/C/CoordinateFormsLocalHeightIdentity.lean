@@ -20,30 +20,30 @@ theorem coordinate_forms_omit_one_indep (m : ℕ) (k : Fin (m + 1)) :
     LinearIndependent K fun i => sumAndCoordinateForms (K := K) m (k.succAbove i) := by
   rw [Fintype.linearIndependent_iff]
   intro g hg
-  obtain ⟨G, hGrowth5, hGProperty⟩ : ∃ G : Fin (m + 1) → K, G k = 0 ∧ ∀ i, G (k.succAbove i) = g i :=
+  obtain ⟨G, hGk, hGSucc⟩ : ∃ G : Fin (m + 1) → K, G k = 0 ∧ ∀ i, G (k.succAbove i) = g i :=
     ⟨Fin.insertNth k 0 g, Fin.insertNth_apply_same _ _ _, Fin.insertNth_apply_succAbove _ _ _⟩
   have hsum : ∑ r, G r • sumAndCoordinateForms (K := K) m r = 0 := by
-    rw [Fin.sum_univ_succAbove _ k, hGrowth5, zero_smul, zero_add]
-    simpa only [hGProperty] using hg
-  have hCoord : ∀ j : Fin m, G 0 + G j.succ = 0 := by
+    rw [Fin.sum_univ_succAbove _ k, hGk, zero_smul, zero_add]
+    simpa only [hGSucc] using hg
+  have hSumZero : ∀ j : Fin m, G 0 + G j.succ = 0 := by
     intro j
     have h := congrFun hsum j
     simpa [Finset.sum_apply, sumAndCoordinateForms, Fin.sum_univ_succ, Fin.succ_ne_zero, Fin.succ_inj] using h
   have h0 : G 0 = 0 := by
     by_cases hk : k = 0
-    · exact hk ▸ hGrowth5
+    · exact hk ▸ hGk
     · obtain ⟨s, rfl⟩ := Fin.exists_succ_eq.mpr hk
-      have := hCoord s
-      rw [hGrowth5, add_zero] at this
+      have := hSumZero s
+      rw [hGk, add_zero] at this
       exact this
   have hG : ∀ r, G r = 0 := by
     intro r
     refine Fin.cases h0 (fun j => ?_) r
-    have := hCoord j
+    have := hSumZero j
     rw [h0, zero_add] at this
     exact this
   intro i
-  rw [← hGProperty i]
+  rw [← hGSucc i]
   exact hG _
 
 theorem sum_form_dot_eq_sum {m : ℕ} (y : Fin m → K) : sumAndCoordinateForms m 0 ⬝ᵥ y = ∑ l, y l := by
@@ -80,7 +80,7 @@ theorem sum_log_place_ratios_eq_log_height {m : ℕ} (y : Fin m → K) (hy : ∀
   have hF : ∀ v : FinitePlace K, 0 < finiteNorm2 v y := fun v =>
     (FinitePlace.pos_iff.mpr (hy ⟨0, hm⟩)).trans_le
       (le_ciSup (Finite.bddAbove_range (fun i => v (y i))) ⟨0, hm⟩)
-  have hBase4 : ∀ v, v ∉ U → finiteNorm2 v y = 1 := fun v hWitness =>
+  have hValOne : ∀ v, v ∉ U → finiteNorm2 v y = 1 := fun v hWitness =>
     finite_norm_eq_one_of_nonzero_coords_unit hy0 v fun i _ => hU i v hWitness
   have hoff : ∀ v, v ∉ T → ∀ j, finiteNorm2 v y = v (y j) := by
     intro v hWitness j
@@ -93,7 +93,7 @@ theorem sum_log_place_ratios_eq_log_height {m : ℕ} (y : Fin m → K) (hy : ∀
     exact ciSup_const
   have hsplit : ∀ f : FinitePlace K → ℝ, ∑ v ∈ U, f v = ∑ v ∈ U \ T, f v + ∑ v ∈ T, f v :=
     fun f => (Finset.sum_sdiff hTU).symm
-  have hR := log_relative_height_eq_sum_log_norms y U hI hF hBase4
+  have hR := log_relative_height_eq_sum_log_norms y U hI hF hValOne
   have hj : ∀ j, (∑ w : InfinitePlace K, (w.mult : ℝ) * Real.log (infiniteNorm2 w y / w (y j))) +
       ∑ v ∈ T, Real.log (finiteNorm2 v y / v (y j)) = Real.log (relativeMultiplicativeHeight y) := by
     intro j

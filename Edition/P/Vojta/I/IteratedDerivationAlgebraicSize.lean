@@ -10,9 +10,9 @@ public import P.Vojta.G.GrowthIterationAndJumpClosure
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.PreliminaryHeightHypotheses
-open MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.HeightBounds3
-open ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses (generated_app)
+namespace ArithmeticCore.V.Main7.Main9
+open MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.Main7
+open ArithmeticCore.V.AbcCriteria.Main9 (generated_app)
 open Fintype (card)
 
 private theorem bounded_mono59 {σ : Type} {g h : ℕ} {P : MvPolynomial σ ℤ} (hP : Bounded2 g P)
@@ -86,4 +86,4 @@ theorem iterated_derivation_size_of_box : IteratedSizeStep := by
   calc G^[m] g ≤ jump2 G g := hIndexJ.1.iterate_le_jump (hm.trans (hIndexJ.1.le_growth_iterate 99 g))
     _ ≤ G' g := hIndexJ.2 g
 
-end ArithmeticCore.V.HeightBounds3.PreliminaryHeightHypotheses
+end ArithmeticCore.V.Main7.Main9

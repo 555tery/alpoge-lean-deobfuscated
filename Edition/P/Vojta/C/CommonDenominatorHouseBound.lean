@@ -46,28 +46,28 @@ theorem common_denominator_house_bound : CommonDenominatorHouseBound := by
   have hmul : ∀ x ∈ y, Height.mulHeight₁ x ≤ R := fun x hx => mulHeight_le_exp_degree_mul hd h0 (hyh x hx)
   have hconj : ∀ x ∈ y, ∀ τ : E →+* ℂ, ‖τ x‖ ≤ R := fun x hx τ =>
     (ArithmeticCore.V.FourPointHypotheses.TraceSpanReconstruction.norm_embedding_le_mul_height3 x τ).trans (hmul x hx)
-  choose hxPolar hNormXNonneg hFactorBound4 hFactor15 using fun x : E => NumberField.exists_nat_le_mulHeight₁ x
-  set D : ℕ := ∏ x ∈ y, hxPolar x with hDDef
-  have hD0 : 0 < D := Finset.prod_pos fun x _ => Nat.pos_of_ne_zero (hNormXNonneg x)
-  have hDAux8 : (D : ℝ) ≤ R ^ N := by
-    rw [hDDef, Nat.cast_prod]
+  choose hxPolar hNumNeZero hHeightLe41 hFactor15 using fun x : E => NumberField.exists_nat_le_mulHeight₁ x
+  set D : ℕ := ∏ x ∈ y, hxPolar x with hDEq11
+  have hD0 : 0 < D := Finset.prod_pos fun x _ => Nat.pos_of_ne_zero (hNumNeZero x)
+  have hDLe : (D : ℝ) ≤ R ^ N := by
+    rw [hDEq11, Nat.cast_prod]
     calc ∏ x ∈ y, (hxPolar x : ℝ) ≤ ∏ _x ∈ y, R :=
-          Finset.prod_le_prod₀ (fun _ _ => Nat.cast_nonneg _) fun x hx => (hFactorBound4 x).trans (hmul x hx)
+          Finset.prod_le_prod₀ (fun _ _ => Nat.cast_nonneg _) fun x hx => (hHeightLe41 x).trans (hmul x hx)
       _ = R ^ y.card := Finset.prod_const R
       _ ≤ R ^ N := pow_le_pow_right₀ hR1 hy
   refine ⟨D, hD0, ?_, fun x hx => ⟨?_, fun τ => ?_⟩⟩
   ·
     have hDPos : (0 : ℝ) < D := by exact_mod_cast hD0
     rw [← Real.exp_le_exp, Real.exp_log hDPos]
-    exact hDAux8.trans (exp_pow_le_exp_quartic h0 (by omega))
+    exact hDLe.trans (exp_pow_le_exp_quartic h0 (by omega))
   ·
-    rw [hDDef, ← Finset.mul_prod_erase y hxPolar hx, Nat.cast_mul, mul_comm (hxPolar x : E), mul_assoc]
+    rw [hDEq11, ← Finset.mul_prod_erase y hxPolar hx, Nat.cast_mul, mul_comm (hxPolar x : E), mul_assoc]
     have hi : IsIntegral ℤ (((∏ x' ∈ y.erase x, hxPolar x' : ℕ) : ℤ) : E) := isIntegral_algebraMap
     push_cast at hi ⊢
     exact hi.mul (hFactor15 x)
   ·
     rw [map_mul, norm_mul, map_natCast, Complex.norm_natCast]
-    calc (D : ℝ) * ‖τ x‖ ≤ R ^ N * R := mul_le_mul hDAux8 (hconj x hx τ) (norm_nonneg _) (by positivity)
+    calc (D : ℝ) * ‖τ x‖ ≤ R ^ N * R := mul_le_mul hDLe (hconj x hx τ) (norm_nonneg _) (by positivity)
       _ = R ^ (N + 1) := (pow_succ R N).symm
       _ ≤ Real.exp ((N + 2) ^ 4 * h) := exp_pow_le_exp_quartic h0 le_rfl
 

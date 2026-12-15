@@ -34,7 +34,8 @@ private theorem aeval_subst {γ ι : Type} (c : γ → ℚ) (x : ι → ℚ) (P 
   exact RingHom.congr_fun h P
 
 private theorem pderiv_subst {γ ι : Type} (c : γ → ℚ) (P : MvPolynomial (γ ⊕ ι) ℤ) (l : ι) :
-    pderiv l (DifferentialSpecialization.RationalExtensions.subst c P) = DifferentialSpecialization.RationalExtensions.subst c (pderiv (Sum.inr l)
+    pderiv l (DifferentialSpecialization.RationalExtensions.subst c P) =
+        DifferentialSpecialization.RationalExtensions.subst c (pderiv (Sum.inr l)
         P) := by
   classical
   induction P using MvPolynomial.induction_on with
@@ -122,7 +123,8 @@ private theorem indexed_denominator_ne_zero {W : ℕ} (z : ColumnExchange (σ �
   split_ifs <;> simp [(hp _).ne_zero]
 
 private theorem auxiliary_factors_ne_zero {D W l' : ℕ} (z : ColumnExchange (σ ⊕ Fin r) s s' r' ℚ) (hx : ∀ l, z.x l ≠ 0)
-    (hκ : κ.Regular2 z W) : (κ.auxiliary_structure_of_components z D W l').1 ≠ 0 ∧ (κ.auxiliary_structure_of_components z D W l').2.1 ≠ 0 := by
+    (hκ : κ.Regular2 z W) : (κ.auxiliary_structure_of_components z D W l').1 ≠ 0 ∧
+        (κ.auxiliary_structure_of_components z D W l').2.1 ≠ 0 := by
   obtain ⟨-, -, hp⟩ := hκ
   simp [GaussianRayAgreement.auxiliary_structure_of_components, Finset.prod_ne_zero_iff, hx, (hp _).ne_zero]
 
@@ -152,7 +154,8 @@ private theorem auxiliary_exponent_sum_le {D W l' : ℕ} {S : Type} [CommRing S]
     rcases radial_eq_zero_or_one κ (s + r) with h | h <;> rcases radial_eq_zero_or_one κ s with h' | h' <;>
         simp [h, h'] <;> omega
   have h2 : (κ.auxiliary_structure_of_components z D W l').2.2.2.natAbs = (card σ + r) * (D + 1) := by
-    simp only [GaussianRayAgreement.auxiliary_structure_of_components, Int.natAbs_neg, Int.natAbs_natCast, Fintype.card_sum, Fintype.card_fin]
+    simp only [GaussianRayAgreement.auxiliary_structure_of_components, Int.natAbs_neg, Int.natAbs_natCast,
+        Fintype.card_sum, Fintype.card_fin]
   rw [h2]
   nlinarith
 end GaussianRayAgreement
@@ -277,7 +280,8 @@ theorem assemble_regular_box_transfer : RegularBoxTransfer := by
         (fun i => bounded_mono9 (hApply.1 i) (by omega))
     hApply.2 hLocalModel5.ne_zero (fun f => ⟨bounded_mono9 (hnum f) hb2, bounded_mono9 (hden f) hb2, hNumNe f,
         hDenAux f⟩)
-  rcases hMSum with hrel | ⟨gamma7, Φ, fintypeGamma2, fintypePhi, 𝓜, coeffMap2, coordMap5, ϑ, v, co, sym, hCoordIdentities, hCoeffBounds2, hModelValid3, hValueEq4, hSumBound26, imported_bound_spec⟩
+  rcases hMSum with hrel | ⟨gamma7, Φ, fintypeGamma2, fintypePhi, 𝓜, coeffMap2, coordMap5, ϑ, v, co, sym,
+      hCoordIdentities, hCoeffBounds2, hModelValid3, hValueEq4, hSumBound26, imported_bound_spec⟩
   · left
     refine heightBound_mono hrel hG1 ?_
     rw [hsum]
@@ -305,17 +309,20 @@ theorem assemble_regular_box_transfer : RegularBoxTransfer := by
       by_contra hNonzero
       exact hk ⟨Ne.symm hNonzero, Or.inl ⟨k, rfl⟩⟩
   have hmem : ∀ κ : GaussianRayAgreement σ s 𝓛.s r, κ.Regular2 z W → ∀ y : ℚ, y ≠ 0 →
-      (y = κ.base_proof z ∨ (∃ i, y = κ.leadCoordinate z i) ∨ y = (κ.auxiliary_structure_of_components z D W l').1 / (κ.auxiliary_structure_of_components z D W l').2.1 ∨
+      (y = κ.base_proof z ∨ (∃ i, y = κ.leadCoordinate z i) ∨ y = (κ.auxiliary_structure_of_components z D W l').1 /
+          (κ.auxiliary_structure_of_components z D W l').2.1 ∨
         ∃ i, y = (κ.chartCoordinate z i).1 / (κ.chartCoordinate z i).2.1) → y ∈ P :=
     fun κ hκ y hy h => ⟨hy, Or.inr (Or.inr (Or.inr (Or.inr ⟨κ, hκ, h⟩)))⟩
   have hFiniteKappa : {κ : GaussianRayAgreement σ s 𝓛.s r | κ.Regular2 z W}.Finite :=
     (hL2 σ s 𝓛.s r W).1.subset fun κ hκ => hκ.1
   let ψ := ↥{κ : GaussianRayAgreement σ s 𝓛.s r | κ.Regular2 z W}
   let fintypePsi : Fintype ψ := hFiniteKappa.fintype
-  have hgmem : ∀ κ : ψ, (κ.1.auxiliary_structure_of_components z D W l').1 / (κ.1.auxiliary_structure_of_components z D W l').2.1 ∈ P := fun κ =>
+  have hgmem : ∀ κ : ψ, (κ.1.auxiliary_structure_of_components z D W l').1 /
+      (κ.1.auxiliary_structure_of_components z D W l').2.1 ∈ P := fun κ =>
     hmem κ.1 κ.2 _ (div_ne_zero (auxiliary_factors_ne_zero (D := D) (l' := l') κ.1 z hx κ.2).1
       (auxiliary_factors_ne_zero (D := D) (l' := l') κ.1 z hx κ.2).2) (Or.inr (Or.inr (Or.inl rfl)))
-  have hRatioMemOfNeZero : ∀ (κ : ψ) i, (κ.1.chartCoordinate z i).1 ≠ 0 → (κ.1.chartCoordinate z i).1 / (κ.1.chartCoordinate z i).2.1 ∈ P :=
+  have hRatioMemOfNeZero : ∀ (κ : ψ) i, (κ.1.chartCoordinate z i).1 ≠ 0 → (κ.1.chartCoordinate z i).1 /
+      (κ.1.chartCoordinate z i).2.1 ∈ P :=
     fun κ i h => hmem κ.1 κ.2 _ (div_ne_zero h (indexed_denominator_ne_zero κ.1 z hx κ.2 i))
         (Or.inr (Or.inr (Or.inr ⟨i, rfl⟩)))
   let 𝒞 : LaurentFrameData Φ (Bool × Bool) ψ (AdaptedRescalingIndex (σ ⊕ Fin r) r' r) :=
@@ -367,7 +374,8 @@ theorem assemble_regular_box_transfer : RegularBoxTransfer := by
         intro κ
         have hg := auxiliary_factors_ne_zero (D := D) (l' := l') κ.1 z hx κ.2
         refine ⟨⟨?_, rfl⟩, fun i => ?_⟩
-        · change (κ.1.auxiliary_structure_of_components z D W l').2.1 * v (sym ⟨_, hgmem κ⟩) = (κ.1.auxiliary_structure_of_components z D W l').1
+        · change (κ.1.auxiliary_structure_of_components z D W l').2.1 * v (sym ⟨_, hgmem κ⟩) =
+            (κ.1.auxiliary_structure_of_components z D W l').1
           rw [hWitness]
           exact mul_div_cancel₀ _ hg.2
         · by_cases h : (κ.1.chartCoordinate z i).1 = 0
@@ -378,7 +386,8 @@ theorem assemble_regular_box_transfer : RegularBoxTransfer := by
             change (κ.1.chartCoordinate z i).2.1 * v (sym ⟨_, hRatioMemOfNeZero κ i h⟩) = (κ.1.chartCoordinate z i).1
             rw [hWitness]
             exact mul_div_cancel₀ _ (indexed_denominator_ne_zero κ.1 z hx κ.2 i) }
-  refine ⟨gamma7, Φ, ψ, fintypeGamma2, fintypePhi, fintypePsi, 𝓜, ArithBounds.FrameSpecialization.integerRelationIdeal coeffMap2, coeffMap2, coordMap5 ∘ Sum.inl, 𝒩, ϑ, v,
+  refine ⟨gamma7, Φ, ψ, fintypeGamma2, fintypePhi, fintypePsi, 𝓜,
+      ArithBounds.FrameSpecialization.integerRelationIdeal coeffMap2, coeffMap2, coordMap5 ∘ Sum.inl, 𝒩, ϑ, v,
       is_standard_mono hCoeffBounds2 hG1,
     ?_, hDerivedProperty, ?_, ?_, hModelValid3, ?_, hDecodedName, fun κ hκ => ⟨⟨κ, hκ⟩, rfl⟩⟩
   ·

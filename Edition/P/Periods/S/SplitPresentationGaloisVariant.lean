@@ -7,7 +7,7 @@ import P.Periods.C.CompanionMatrixEvaluationAndBasis
 import P.Periods.N.NumberFieldSplittingAndHeights
 
 open ArithBounds.IsArithmeticSubgroup ArithBounds.EffectiveBounds
-namespace PeriodLatticeRealization.PeriodEncodingEnumeration
+namespace Reduction24.PeriodEncodingEnumeration
 
 open Finset Polynomial
 
@@ -16,14 +16,14 @@ variable {n : ℕ} {K : AlgebraicIntermediateField2} [NumberField K] {β : Modul
   (table : ∀ i j, β i * β j = ∑ k, T i k j • β k)
 include table
 
-theorem isSplitAlong_of_galois_powerBasis {L : AlgebraicIntermediateField2} [NumberField L] [IsGalois ℚ L] (pb : PowerBasis ℚ L)
+theorem exists_admissible_of_powerBasis {L : AlgebraicIntermediateField2} [NumberField L] [IsGalois ℚ L] (pb : PowerBasis ℚ L)
     (int : IsIntegral ℤ pb.gen)
-    (hK : K ≤ L) {H B : ℕ} (short : ∀ z, IsBoundedTangentFunctional H z → z ∈ L) (dim : pb.dim ≤ B)
+    (hK : K ≤ L) {H B : ℕ} (short : ∀ z, IsHeightBounded2 H z → z ∈ L) (dim : pb.dim ≤ B)
     (coeff : ∀ i, ((minpoly ℤ pb.gen).coeff i).natAbs ≤ B)
-    (coord : ∀ x : L, (∃ σ : L ≃ₐ[ℚ] L, x = σ pb.gen) ∨ (∃ i, (x : AlgebraicClosureRat) = β i) ∨ IsBoundedTangentFunctional H x →
+    (coord : ∀ x : L, (∃ σ : L ≃ₐ[ℚ] L, x = σ pb.gen) ∨ (∃ i, (x : AlgebraicClosureRat) = β i) ∨ IsHeightBounded2 H x →
       ∀ i, pb.basis.repr x i ∈ FrameGramIdentities.boundedRationals3 B) :
     ∃ s ∈ range B, ∃ f ∈ Fintype.piFinset fun _ : Fin (s + 1) => Icc (-B : ℤ) B,
-      ∃ κ ∈ Fintype.piFinset fun _ => powerBasisCombinations f (FrameGramIdentities.boundedRationals3 B), IsSplitAlong T H B κ := by
+      ∃ κ ∈ Fintype.piFinset fun _ => powerBasisCombinations f (FrameGramIdentities.boundedRationals3 B), IsAdmissible16 T H B κ := by
   classical
   have deg := pb.natDegree_minpoly
   have top := pb.adjoin_gen_eq_top
@@ -45,9 +45,9 @@ theorem isSplitAlong_of_galois_powerBasis {L : AlgebraicIntermediateField2} [Num
     Fintype.mem_piFinset.2 fun i => mem_Icc.2 (by have := coeff i; omega)
   obtain ⟨f, hf⟩ : ∃ f : Fin (s + 1) → ℤ, ∀ i, -(minpoly ℤ θ).coeff i.1 = f i := ⟨_, fun _ => rfl⟩
   simp only [hf] at zero size
-  obtain ⟨φ, hφ⟩ : ∃ φ : Reduction2 f ≃ₐ[ℚ] L, φ (exists_root_of_pow_eq f) = θ := by
-    obtain ⟨ψ, hψ, -⟩ := exists_algHom_of_mutual_specialisation ((zero θ).2 (minpoly.aeval ℚ θ))
-    obtain ⟨b, -⟩ := exists_pair_det_eq_vanishingProduct (f := f)
+  obtain ⟨φ, hφ⟩ : ∃ φ : CompanionAlgebra f ≃ₐ[ℚ] L, φ (companionRoot f) = θ := by
+    obtain ⟨ψ, hψ, -⟩ := exists_aeval_lift ((zero θ).2 (minpoly.aeval ℚ θ))
+    obtain ⟨b, -⟩ := exists_adapted_basis5 (f := f)
     exact ⟨.ofBijective ψ (bijective_of_surjective_of_finrank_eq b ((AlgHom.range_eq_top ψ).1 (top_unique (top.ge.trans
       (Algebra.adjoin_le (Set.singleton_subset_iff.2 ⟨_, hψ⟩))))) rank.symm), hψ⟩
   have small (x : L) (h) : φ.symm x ∈ powerBasisCombinations f (FrameGramIdentities.boundedRationals3 B) :=
@@ -75,7 +75,7 @@ theorem isSplitAlong_of_galois_powerBasis {L : AlgebraicIntermediateField2} [Num
         (.inl ((minpoly.exists_algEquiv_of_root' (Algebra.IsAlgebraic.isAlgebraic θ) k).imp
         fun _ => Eq.symm))
   · obtain ⟨r, hr⟩ := eval_eq_prod_of_splits (L := AlgebraicClosureRat) P₀ (IsAlgClosed.splits _)
-    have hRootSpec3 (i) : IsBoundedTangentFunctional H (r i) := by
+    have hRootSpec3 (i) : IsHeightBounded2 H (r i) := by
       refine ⟨ofFn (d + 1) P, fun e =>
         P₀ (congrFun (injective_ofFn _ (e.trans (map_zero _).symm)) _),
         Nat.lt_succ_iff.1 ((ofFn_natDegree_lt le_add_self _).trans_le (mem_range.1 hd)), fun k =>
@@ -91,4 +91,4 @@ theorem isSplitAlong_of_galois_powerBasis {L : AlgebraicIntermediateField2} [Num
       small _ (.inr (.inr (hRootSpec3 i))), fun j _ => φ.injective (Subtype.ext ?_)⟩
     simpa [map_intCast φ] using hr j
 
-end PeriodLatticeRealization.PeriodEncodingEnumeration
+end Reduction24.PeriodEncodingEnumeration

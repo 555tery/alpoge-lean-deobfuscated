@@ -92,7 +92,8 @@ theorem house_algebraMap_le {F E : Type} [Field F] [NumberField F] [Field E] [Nu
   rw [house_eq_sup', hσ, coe_nnnorm]
   exact norm_embedding_le_house t (σ.comp (algebraMap F E))
 
-theorem norm_embedding_le_exp_of_logHouse_le {K : Type} [Field K] [NumberField K] {t : 𝓞 K} {b : ℝ} (hb : HeightElimination.logHouse t ≤ b)
+theorem norm_embedding_le_exp_of_logHouse_le {K : Type} [Field K] [NumberField K] {t : 𝓞 K} {b : ℝ} (hb :
+    HeightElimination.logHouse t ≤ b)
     (σ : K →+* ℂ) : ‖σ t‖ ≤ Real.exp b := by
   have h1 : max 1 (house (t : K)) ≤ Real.exp b := by
     rw [← Real.log_le_iff_le_exp (by positivity)]
@@ -171,7 +172,8 @@ theorem extension_height_bound : ExtensionHeightBound := by
       simp only [he, (hCoordSpec k).1, map_mul, hPowSplit, mul_pow]
       ring
     rw [hfac, lmul_charpoly_expansion_eq_zero x, mul_zero]
-  refine ⟨ArithmeticCore.V.FourPointHypotheses.TraceSpanReconstruction.is_integral_of_monic_relation (D' * x) e (fun k => ?_) heq, fun τ => ?_⟩
+  refine ⟨ArithmeticCore.V.FourPointHypotheses.TraceSpanReconstruction.is_integral_of_monic_relation (D' * x) e (fun k =>
+      ?_) heq, fun τ => ?_⟩
   · exact (hIntegral.pow _).mul (RingOfIntegers.isIntegral_coe (z (x, k))).algebraMap
   · refine norm_root_le_twice_pos_bound (τ (D' * x)) (fun k => τ (e k)) (Real.exp_pos b) (fun k => ?_) ?_
     · have hk := k.isLt

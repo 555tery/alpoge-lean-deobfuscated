@@ -13,7 +13,7 @@ namespace CyclicIsogenyBounds.PeriodMethod.ZeroEstimateAuxiliaries
 
 open CyclicIsogenyBounds.PeriodMethod CyclicIsogenyBounds.PeriodMethod.Z Filter Topology
 
-theorem period_lattice_countable3 (L : PeriodPair) : (L.lattice : Set ℂ).Countable := by
+theorem lattice_countable5 (L : PeriodPair) : (L.lattice : Set ℂ).Countable := by
   have : Countable L.lattice := Countable.of_equiv (ℤ × ℤ) L.latticeEquivProd.toEquiv.symm
   exact Set.countable_coe_iff.mp this
 
@@ -26,11 +26,11 @@ theorem preimage_basic_open_iff_ev_ne_zero (L : PeriodPair) (c : ℂ) : ∀ᶠ z
       (𝓝 1) := by
     have := hc.tendsto
     simpa using this
-  have hRealization := (ht.eventually_ne one_ne_zero).filter_mono (nhdsWithin_le_nhds (s := {(0 : ℂ)}ᶜ))
-  filter_upwards [hRealization, self_mem_nhdsWithin] with z hz hZero heq
+  have hEventually25 := (ht.eventually_ne one_ne_zero).filter_mono (nhdsWithin_le_nhds (s := {(0 : ℂ)}ᶜ))
+  filter_upwards [hEventually25, self_mem_nhdsWithin] with z hz hZNe2 heq
   apply hz
   have h := L.ite_eq_one_sub_sq_mul_weierstrassP 0 L.lattice.zero_mem z
-  rw [if_neg (show z ≠ 0 from hZero)] at h
+  rw [if_neg (show z ≠ 0 from hZNe2)] at h
   have h2 : (z - 0) ^ 2 / (0 : ℂ) ^ 2 = 0 := by simp
   rw [h2] at h
   linear_combination -h + z ^ 2 * heq
@@ -57,28 +57,28 @@ theorem exists_general_position_point2 : Z.GeneralPositionPointExists := by
   intro l Λ p hp J Γ
   classical
   have key : ∀ i : Fin 4, ∃ t : ℂ, (∀ γ ∈ Γ, 2 * (t + γ i) ∉ (Λ.matrixBlock i).lattice) ∧
-      ∀ c : ℂ, outsidePoint i - MvPolynomial.C c ∈ p →
+      ∀ c : ℂ, periodVariable i - MvPolynomial.C c ∈ p →
         2 * t ∉ (Λ.matrixBlock i).lattice ∧ Λ.shiftedWeierstrassX3 i t ≠ c ∧ Λ.shiftedWeierstrassX3 i (2 * t) ≠ c := by
     intro i
-    obtain ⟨c', hc'⟩ : ∃ c' : ℂ, ∀ c, outsidePoint i - MvPolynomial.C c ∈ p → c = c' := by
-      by_cases hex : ∃ c0, outsidePoint i - MvPolynomial.C c0 ∈ p
+    obtain ⟨c', hc'⟩ : ∃ c' : ℂ, ∀ c, periodVariable i - MvPolynomial.C c ∈ p → c = c' := by
+      by_cases hex : ∃ c0, periodVariable i - MvPolynomial.C c0 ∈ p
       · obtain ⟨c0, hc0⟩ := hex
         refine ⟨c0, fun c hc => ?_⟩
         by_contra hNonzero
         have hd : MvPolynomial.C (c0 - c) ∈ p := by
           have := p.sub_mem hc hc0
-          rwa [show (outsidePoint i - MvPolynomial.C c) - (outsidePoint i - MvPolynomial.C c0) =
+          rwa [show (periodVariable i - MvPolynomial.C c) - (periodVariable i - MvPolynomial.C c0) =
             MvPolynomial.C (c0 - c) by rw [map_sub]; ring] at this
         have hu : IsUnit (MvPolynomial.C (c0 - c) : ArithmeticCompatibleForms) :=
           (isUnit_iff_ne_zero.mpr (sub_ne_zero.mpr (Ne.symm hNonzero))).map MvPolynomial.C
         exact hp.ne_top (Ideal.eq_top_of_isUnit_mem _ hd hu)
       · exact ⟨0, fun c hc => absurd ⟨c, hc⟩ hex⟩
-    have hRealization := eventually_wp_and_double_ne (Λ.matrixBlock i) (c' + alpha_vanishes_on_grade_two l / 3)
-    obtain ⟨U, hUo, hZeroMemU, hInterSubset⟩ := mem_nhdsWithin.mp hRealization
+    have hEventually25 := eventually_wp_and_double_ne (Λ.matrixBlock i) (c' + legendreA2Coeff l / 3)
+    obtain ⟨U, hUo, hZeroMemU, hInterSubset⟩ := mem_nhdsWithin.mp hEventually25
     let excludedSet : Set ℂ := ({0} ∪ {t | 2 * t ∈ (Λ.matrixBlock i).lattice}) ∪
       ⋃ γ ∈ Γ, {t | 2 * (t + γ i) ∈ (Λ.matrixBlock i).lattice}
     have hExcludedCountable : excludedSet.Countable := by
-      have hL := period_lattice_countable3 (Λ.matrixBlock i)
+      have hL := lattice_countable5 (Λ.matrixBlock i)
       refine ((Set.countable_singleton 0).union ?_).union ?_
       · refine (hL.image fun s => s / 2).mono ?_
         intro t ht
@@ -95,12 +95,12 @@ theorem exists_general_position_point2 : Z.GeneralPositionPointExists := by
     · rw [hc' c hc]
       intro h
       apply hP.1
-      simp only [UnitSubobject.shiftedWeierstrassX3] at h
+      simp only [PeriodData.shiftedWeierstrassX3] at h
       linear_combination h
     · rw [hc' c hc]
       intro h
       apply hP.2
-      simp only [UnitSubobject.shiftedWeierstrassX3] at h
+      simp only [PeriodData.shiftedWeierstrassX3] at h
       linear_combination h
   choose t ht using key
   refine ⟨fun i => if i ∈ J then t i else 0, ?_, fun i hi => ?_⟩

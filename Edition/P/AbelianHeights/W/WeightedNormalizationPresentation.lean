@@ -9,7 +9,7 @@ public import P.AbelianHeights.W.WeightedNormalizationStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.coefficientRing
+namespace ArithmeticCore.AbelianHeights2.Growth4
 
 open MvPolynomial
 
@@ -122,12 +122,12 @@ private lemma weight_le_of_integral_ratio
   have hcomp : (algebraMap _ _).comp (quotientGrading w 𝔭 hhom) = G.comp (algebraMap _ _) :=
     RingHom.ext fun x => (fracGrading_algebraMap w 𝔭 hhom x).symm
   obtain ⟨z, hz⟩ := IsIntegrallyClosed.isIntegral_iff.mp (hint.map_of_comp_eq _ G hcomp)
-  have hhNonneg2 : quotientFractionMap2 𝔭 h ≠ 0 := fun h0 => hNotMem8 ((toFrac_eq_zero_iff 𝔭 h).mp h0)
-  have hdNonneg : Polynomial.C (quotientFractionMap2 𝔭 h) * Polynomial.X ^ d ≠ 0 :=
-    mul_ne_zero (Polynomial.C_ne_zero.mpr hhNonneg2) (pow_ne_zero _ Polynomial.X_ne_zero)
+  have hLiftNe2 : quotientFractionMap2 𝔭 h ≠ 0 := fun h0 => hNotMem8 ((toFrac_eq_zero_iff 𝔭 h).mp h0)
+  have hMonomialNe : Polynomial.C (quotientFractionMap2 𝔭 h) * Polynomial.X ^ d ≠ 0 :=
+    mul_ne_zero (Polynomial.C_ne_zero.mpr hLiftNe2) (pow_ne_zero _ Polynomial.X_ne_zero)
   rw [map_div₀, fracGrading_homogeneous w 𝔭 hhom hs,
     fracGrading_homogeneous w 𝔭 hhom hh,
-    eq_div_iff ((map_ne_zero_iff _ (IsFractionRing.injective _ _)).mpr hdNonneg), ← map_mul] at hz
+    eq_div_iff ((map_ne_zero_iff _ (IsFractionRing.injective _ _)).mpr hMonomialNe), ← map_mul] at hz
   have hdvd : Polynomial.X ^ d ∣ Polynomial.C (quotientFractionMap2 𝔭 s) * Polynomial.X ^ m :=
     ⟨z * Polynomial.C (quotientFractionMap2 𝔭 h), by
       rw [← IsFractionRing.injective _ _ hz]
@@ -146,14 +146,14 @@ private lemma fracGrading_integral_ratio
       (Polynomial.C (quotientFractionMap2 𝔭 s / quotientFractionMap2 𝔭 h) * Polynomial.X ^ (m - d)) := by
   by_cases hImageNeZero : quotientFractionMap2 𝔭 s = 0
   · simp [hImageNeZero]
-  have hhNonneg2 : quotientFractionMap2 𝔭 h ≠ 0 := fun h0 => hNotMem8 ((toFrac_eq_zero_iff 𝔭 h).mp h0)
-  have hdNonneg : Polynomial.C (quotientFractionMap2 𝔭 h) * Polynomial.X ^ d ≠ 0 :=
-    mul_ne_zero (Polynomial.C_ne_zero.mpr hhNonneg2) (pow_ne_zero _ Polynomial.X_ne_zero)
+  have hLiftNe2 : quotientFractionMap2 𝔭 h ≠ 0 := fun h0 => hNotMem8 ((toFrac_eq_zero_iff 𝔭 h).mp h0)
+  have hMonomialNe : Polynomial.C (quotientFractionMap2 𝔭 h) * Polynomial.X ^ d ≠ 0 :=
+    mul_ne_zero (Polynomial.C_ne_zero.mpr hLiftNe2) (pow_ne_zero _ Polynomial.X_ne_zero)
   rw [map_div₀, fracGrading_homogeneous w 𝔭 hhom hs,
     fracGrading_homogeneous w 𝔭 hhom hh,
-    div_eq_iff ((map_ne_zero_iff _ (IsFractionRing.injective _ _)).mpr hdNonneg), ← map_mul]
+    div_eq_iff ((map_ne_zero_iff _ (IsFractionRing.injective _ _)).mpr hMonomialNe), ← map_mul]
   congr 1
-  rw [mul_mul_mul_comm, ← Polynomial.C_mul, div_mul_cancel₀ _ hhNonneg2, ← pow_add,
+  rw [mul_mul_mul_comm, ← Polynomial.C_mul, div_mul_cancel₀ _ hLiftNe2, ← pow_add,
     Nat.sub_add_cancel (weight_le_of_integral_ratio hhom hs hh hNotMem8 hint hImageNeZero)]
 
 end Weights
@@ -173,15 +173,15 @@ private lemma component_zero_of_grading {τ A B : Type*} [CommRing A] [CommRing 
 section Presentation
 
 variable {σ η : Type} (𝔭 : Ideal (MvPolynomial σ ℚ))
-  (gradedPiece : η → integralClosure (MvPolynomial σ ℚ ⧸ 𝔭) (FractionRing (MvPolynomial σ ℚ ⧸ 𝔭)))
+  (genMap2 : η → integralClosure (MvPolynomial σ ℚ ⧸ 𝔭) (FractionRing (MvPolynomial σ ℚ ⧸ 𝔭)))
 
 private noncomputable def evalIntegralClosure : MvPolynomial (σ ⊕ η) ℚ →+*
     integralClosure (MvPolynomial σ ℚ ⧸ 𝔭) (FractionRing (MvPolynomial σ ℚ ⧸ 𝔭)) :=
   eval₂Hom ((algebraMap _ _).comp ((Ideal.Quotient.mk 𝔭).comp C))
-    (Sum.elim (fun i => algebraMap _ _ (Ideal.Quotient.mk 𝔭 (X i))) gradedPiece)
+    (Sum.elim (fun i => algebraMap _ _ (Ideal.Quotient.mk 𝔭 (X i))) genMap2)
 
 private lemma presentation_rename_inl (P : MvPolynomial σ ℚ) :
-    evalIntegralClosure 𝔭 gradedPiece (rename Sum.inl P) = algebraMap _ _ (Ideal.Quotient.mk 𝔭 P) := by
+    evalIntegralClosure 𝔭 genMap2 (rename Sum.inl P) = algebraMap _ _ (Ideal.Quotient.mk 𝔭 P) := by
   induction P using MvPolynomial.induction_on with
   | C a => simp only [rename_C, evalIntegralClosure, eval₂Hom_C, RingHom.comp_apply]
   | add P Q hP hQ => rw [map_add, map_add, hP, hQ, map_add, map_add]
@@ -190,21 +190,21 @@ private lemma presentation_rename_inl (P : MvPolynomial σ ℚ) :
     simp only [evalIntegralClosure, eval₂Hom_X', Sum.elim_inl]
 
 private lemma presentation_C (a : ℚ) :
-    (evalIntegralClosure 𝔭 gradedPiece (C a) : FractionRing (MvPolynomial σ ℚ ⧸ 𝔭)) = quotientFractionMap2 𝔭 (C a) := by
+    (evalIntegralClosure 𝔭 genMap2 (C a) : FractionRing (MvPolynomial σ ℚ ⧸ 𝔭)) = quotientFractionMap2 𝔭 (C a) := by
   rw [← rename_C Sum.inl, presentation_rename_inl, Subalgebra.coe_algebraMap]
   rfl
 
 private lemma presentation_X_inl (i : σ) :
-    (evalIntegralClosure 𝔭 gradedPiece (X (Sum.inl i)) : FractionRing (MvPolynomial σ ℚ ⧸ 𝔭)) =
+    (evalIntegralClosure 𝔭 genMap2 (X (Sum.inl i)) : FractionRing (MvPolynomial σ ℚ ⧸ 𝔭)) =
       quotientFractionMap2 𝔭 (X i) := by
   rw [← rename_X Sum.inl, presentation_rename_inl, Subalgebra.coe_algebraMap]
   rfl
 
-private lemma presentation_X_inr (y : η) : evalIntegralClosure 𝔭 gradedPiece (X (Sum.inr y)) = gradedPiece y := by
+private lemma presentation_X_inr (y : η) : evalIntegralClosure 𝔭 genMap2 (X (Sum.inr y)) = genMap2 y := by
   simp only [evalIntegralClosure, eval₂Hom_X', Sum.elim_inr]
 
 private lemma presentation_ker_comap :
-    (RingHom.ker (evalIntegralClosure 𝔭 gradedPiece)).comap (rename Sum.inl) = 𝔭 := by
+    (RingHom.ker (evalIntegralClosure 𝔭 genMap2)).comap (rename Sum.inl) = 𝔭 := by
   ext P
   rw [Ideal.mem_comap, RingHom.mem_ker, presentation_rename_inl, ← ZeroMemClass.coe_eq_zero,
     Subalgebra.coe_algebraMap]
@@ -212,13 +212,13 @@ private lemma presentation_ker_comap :
 
 private lemma exists_monic_in_presentation_ker (y : η) :
     ∃ q : Polynomial (MvPolynomial σ ℚ), q.Monic ∧
-      q.eval₂ (rename Sum.inl).toRingHom (X (Sum.inr y)) ∈ RingHom.ker (evalIntegralClosure 𝔭 gradedPiece) := by
-  obtain ⟨p, hpLifts, hpe⟩ := (gradedPiece y).2
+      q.eval₂ (rename Sum.inl).toRingHom (X (Sum.inr y)) ∈ RingHom.ker (evalIntegralClosure 𝔭 genMap2) := by
+  obtain ⟨p, hpLifts, hpe⟩ := (genMap2 y).2
   obtain ⟨q, hq, -, hqm⟩ := Polynomial.lifts_and_natDegree_eq_and_monic
     (Polynomial.mem_lifts_of_surjective Ideal.Quotient.mk_surjective p) hpLifts
   refine ⟨q, hqm, ?_⟩
-  have hcomp : (evalIntegralClosure 𝔭 gradedPiece).comp (rename Sum.inl).toRingHom =
-      (algebraMap _ _).comp (Ideal.Quotient.mk 𝔭) := RingHom.ext (presentation_rename_inl 𝔭 gradedPiece)
+  have hcomp : (evalIntegralClosure 𝔭 genMap2).comp (rename Sum.inl).toRingHom =
+      (algebraMap _ _).comp (Ideal.Quotient.mk 𝔭) := RingHom.ext (presentation_rename_inl 𝔭 genMap2)
   rw [RingHom.mem_ker, Polynomial.hom_eval₂, hcomp, ← Polynomial.eval₂_map, hq,
     presentation_X_inr, ← Polynomial.aeval_def, ← ZeroMemClass.coe_eq_zero,
     Polynomial.aeval_subalgebra_coe]
@@ -226,21 +226,21 @@ private lemma exists_monic_in_presentation_ker (y : η) :
 
 private lemma fraction_relation_mem_ker [𝔭.IsPrime] {y : η} {P Q : MvPolynomial σ ℚ}
     (hQ : Q ∉ 𝔭)
-    (hy : (gradedPiece y : FractionRing (MvPolynomial σ ℚ ⧸ 𝔭)) = quotientFractionMap2 𝔭 P / quotientFractionMap2 𝔭 Q) :
-    X (Sum.inr y) * rename Sum.inl Q - rename Sum.inl P ∈ RingHom.ker (evalIntegralClosure 𝔭 gradedPiece) := by
+    (hy : (genMap2 y : FractionRing (MvPolynomial σ ℚ ⧸ 𝔭)) = quotientFractionMap2 𝔭 P / quotientFractionMap2 𝔭 Q) :
+    X (Sum.inr y) * rename Sum.inl Q - rename Sum.inl P ∈ RingHom.ker (evalIntegralClosure 𝔭 genMap2) := by
   rw [RingHom.mem_ker, ← ZeroMemClass.coe_eq_zero, map_sub, map_mul, presentation_X_inr,
     presentation_rename_inl, presentation_rename_inl, AddSubgroupClass.coe_sub,
     MulMemClass.coe_mul, hy, Subalgebra.coe_algebraMap, Subalgebra.coe_algebraMap]
   exact sub_eq_zero.mpr (div_mul_cancel₀ _ fun h0 => hQ ((toFrac_eq_zero_iff 𝔭 Q).mp h0))
 
-private lemma presentation_surjective {coneGenerators : Finset
+private lemma presentation_surjective {generators7 : Finset
       (integralClosure (MvPolynomial σ ℚ ⧸ 𝔭) (FractionRing (MvPolynomial σ ℚ ⧸ 𝔭)))}
-    (hInvGen : Submodule.span (MvPolynomial σ ℚ ⧸ 𝔭) (coneGenerators : Set (integralClosure
+    (hSpanTop10 : Submodule.span (MvPolynomial σ ℚ ⧸ 𝔭) (generators7 : Set (integralClosure
       (MvPolynomial σ ℚ ⧸ 𝔭) (FractionRing (MvPolynomial σ ℚ ⧸ 𝔭)))) = ⊤)
-    (hmem : ∀ g ∈ coneGenerators, g ∈ (evalIntegralClosure 𝔭 gradedPiece).range) :
-    Function.Surjective (evalIntegralClosure 𝔭 gradedPiece) := by
+    (hmem : ∀ g ∈ generators7, g ∈ (evalIntegralClosure 𝔭 genMap2).range) :
+    Function.Surjective (evalIntegralClosure 𝔭 genMap2) := by
   intro x
-  have hx := hInvGen ▸ Submodule.mem_top (x := x)
+  have hx := hSpanTop10 ▸ Submodule.mem_top (x := x)
   induction hx using Submodule.span_induction with
   | mem g hg => exact hmem g hg
   | zero => exact ⟨0, map_zero _⟩
@@ -255,12 +255,12 @@ private lemma presentation_surjective {coneGenerators : Finset
 
 private lemma presentation_ker_homogeneous [𝔭.IsPrime] (w : σ → ℕ) (wt : η → ℕ)
     (hhom : ∀ P ∈ 𝔭, ∀ m, weightedHomogeneousComponent w m P ∈ 𝔭)
-    (hExistsBound : ∀ y, fracGrading w 𝔭 hhom (gradedPiece y) = algebraMap _ _
-      (Polynomial.C (gradedPiece y : FractionRing (MvPolynomial σ ℚ ⧸ 𝔭)) * Polynomial.X ^ wt y))
-    {P : MvPolynomial (σ ⊕ η) ℚ} (hP : P ∈ RingHom.ker (evalIntegralClosure 𝔭 gradedPiece)) (m : ℕ) :
-    weightedHomogeneousComponent (Sum.elim w wt) m P ∈ RingHom.ker (evalIntegralClosure 𝔭 gradedPiece) := by
+    (hHomGen : ∀ y, fracGrading w 𝔭 hhom (genMap2 y) = algebraMap _ _
+      (Polynomial.C (genMap2 y : FractionRing (MvPolynomial σ ℚ ⧸ 𝔭)) * Polynomial.X ^ wt y))
+    {P : MvPolynomial (σ ⊕ η) ℚ} (hP : P ∈ RingHom.ker (evalIntegralClosure 𝔭 genMap2)) (m : ℕ) :
+    weightedHomogeneousComponent (Sum.elim w wt) m P ∈ RingHom.ker (evalIntegralClosure 𝔭 genMap2) := by
   let ψ := (integralClosure (MvPolynomial σ ℚ ⧸ 𝔭)
-    (FractionRing (MvPolynomial σ ℚ ⧸ 𝔭))).val.toRingHom.comp (evalIntegralClosure 𝔭 gradedPiece)
+    (FractionRing (MvPolynomial σ ℚ ⧸ 𝔭))).val.toRingHom.comp (evalIntegralClosure 𝔭 genMap2)
   have hG : (fracGrading w 𝔭 hhom).comp ψ =
       (algebraMap _ (FractionRing (Polynomial (FractionRing (MvPolynomial σ ℚ ⧸ 𝔭))))).comp
         ((Polynomial.mapRingHom ψ).comp (weightGrading (Sum.elim w wt)).toRingHom) := by
@@ -279,7 +279,7 @@ private lemma presentation_ker_homogeneous [𝔭.IsPrime] (w : σ → ℕ) (wt :
       · rw [presentation_X_inl,
           fracGrading_homogeneous w 𝔭 hhom (isWeightedHomogeneous_X ℚ w i),
           Sum.elim_inl]
-      · rw [presentation_X_inr, hExistsBound, Sum.elim_inr]
+      · rw [presentation_X_inr, hHomGen, Sum.elim_inr]
   rw [RingHom.mem_ker, ← ZeroMemClass.coe_eq_zero] at hP ⊢
   exact component_zero_of_grading _ ψ _ _ (IsFractionRing.injective _ _) hG hP m
 
@@ -289,23 +289,23 @@ theorem weighted_normalization_presentation : NormalizationPresentationOfPrereqs
   intro hfin hRing σ _ w 𝔭 hPrime hhom
   obtain ⟨hFinite, -, hic, -⟩ := hfin ℚ (MvPolynomial σ ℚ ⧸ 𝔭)
     (FractionRing (MvPolynomial σ ℚ ⧸ 𝔭)) (FractionRing (MvPolynomial σ ℚ ⧸ 𝔭))
-  obtain ⟨coneGenerators, hInvGen⟩ := hFinite.fg_top
-  choose h d hh hNotMem8 T s hs hsum hint using fun g : coneGenerators => hRing σ w 𝔭 hhom (g : _) g.1.2
-  let gradedPiece (y : Σ g : coneGenerators, T g) :
+  obtain ⟨generators7, hSpanTop10⟩ := hFinite.fg_top
+  choose h d hh hNotMem8 T s hs hsum hint using fun g : generators7 => hRing σ w 𝔭 hhom (g : _) g.1.2
+  let genMap2 (y : Σ g : generators7, T g) :
       integralClosure (MvPolynomial σ ℚ ⧸ 𝔭) (FractionRing (MvPolynomial σ ℚ ⧸ 𝔭)) :=
     ⟨quotientFractionMap2 𝔭 (s y.1 y.2) / quotientFractionMap2 𝔭 (h y.1), hint y.1 y.2 y.2.2⟩
-  have hsurj : Function.Surjective (evalIntegralClosure 𝔭 gradedPiece) := by
-    refine presentation_surjective 𝔭 gradedPiece hInvGen fun g hg =>
+  have hsurj : Function.Surjective (evalIntegralClosure 𝔭 genMap2) := by
+    refine presentation_surjective 𝔭 genMap2 hSpanTop10 fun g hg =>
       ⟨∑ m ∈ (T ⟨g, hg⟩).attach, X (Sum.inr ⟨⟨g, hg⟩, m⟩), Subtype.ext ?_⟩
     rw [map_sum, AddSubmonoidClass.coe_finsetSum]
-    simp only [presentation_X_inr, gradedPiece]
+    simp only [presentation_X_inr, genMap2]
     exact (Finset.sum_attach _ _).trans (hsum ⟨g, hg⟩).symm
-  exact ⟨Σ g : coneGenerators, T g, inferInstance, fun y => y.2 - d y.1,
-    RingHom.ker (evalIntegralClosure 𝔭 gradedPiece), RingHom.ker_isPrime _, presentation_ker_comap 𝔭 gradedPiece,
-    fun P hP m => presentation_ker_homogeneous 𝔭 gradedPiece w _ hhom
+  exact ⟨Σ g : generators7, T g, inferInstance, fun y => y.2 - d y.1,
+    RingHom.ker (evalIntegralClosure 𝔭 genMap2), RingHom.ker_isPrime _, presentation_ker_comap 𝔭 genMap2,
+    fun P hP m => presentation_ker_homogeneous 𝔭 genMap2 w _ hhom
       (fun y => fracGrading_integral_ratio hhom (hs y.1 y.2) (hh y.1) (hNotMem8 y.1) (hint y.1 y.2 y.2.2)) hP m,
-    exists_monic_in_presentation_ker 𝔭 gradedPiece,
-    fun y => ⟨s y.1 y.2, h y.1, hNotMem8 y.1, fraction_relation_mem_ker 𝔭 gradedPiece (hNotMem8 y.1) rfl⟩,
+    exists_monic_in_presentation_ker 𝔭 genMap2,
+    fun y => ⟨s y.1 y.2, h y.1, hNotMem8 y.1, fraction_relation_mem_ker 𝔭 genMap2 (hNotMem8 y.1) rfl⟩,
     IsIntegrallyClosed.of_equiv (h := hic) (RingHom.quotientKerEquivOfSurjective hsurj).symm⟩
 
-end ArithmeticCore.AbelianHeights2.coefficientRing
+end ArithmeticCore.AbelianHeights2.Growth4

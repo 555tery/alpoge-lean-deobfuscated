@@ -6,7 +6,7 @@ Bézout height bound to obtain the corresponding bound for squarefree binary for
 import P.Arithmetic.S.ShearedRelationDataSpecifications
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget
 open MvPolynomial NumberField ArithmeticCore.HeightElimination ArithmeticCore.F
 
 namespace BinaryBezoutFromUnivariateBounds
@@ -23,19 +23,19 @@ end BinaryBezoutFromUnivariateBounds
 
 open BinaryBezoutFromUnivariateBounds in
 theorem binary_bezout_from_univariate_bounds : BinaryBezoutFromUnivariateBounds := by
-  intro hAC hAEstimate hConstBound3 F _ _ q G B' hq hG hsq hPair2 hB' hCoeffBound
-  obtain ⟨hACLeft, hAuxConclusion⟩ := hAC (𝓞 F) q G hG
+  intro hAC hAEstimate hConstBound F _ _ q G B' hq hG hsq hHeightNonpos hB' hCoeffBound
+  obtain ⟨hFirstAC, hSecondAC⟩ := hAC (𝓞 F) q G hG
   have hinj : Function.Injective (algebraMap (𝓞 F) F) := RingOfIntegers.coe_injective
-  have hValRatio : evalBinaryForm (map (algebraMap (𝓞 F) F) G) 0 1 ≠ 0 := by
+  have hMapEvalNeZero : evalBinaryForm (map (algebraMap (𝓞 F) F) G) 0 1 ≠ 0 := by
     rw [eval_map_zero_one]
-    exact fun h => hPair2 (hinj (h.trans (map_zero _).symm))
-  obtain ⟨hdeg, hsep⟩ := hAEstimate F q _ (hG.map _) hsq hValRatio
-  rw [hAuxConclusion] at hdeg hsep
-  rw [Polynomial.natDegree_map_eq_of_injective hinj] at hdeg
-  refine hConstBound3 F q (dehomogenizeAtFirstOne G) B' hq hdeg hsep hB' fun i => ?_
-  rw [hACLeft i]
+    exact fun h => hHeightNonpos (hinj (h.trans (map_zero _).symm))
+  obtain ⟨hEstimate, hsep⟩ := hAEstimate F q _ (hG.map _) hsq hMapEvalNeZero
+  rw [hSecondAC] at hEstimate hsep
+  rw [Polynomial.natDegree_map_eq_of_injective hinj] at hEstimate
+  refine hConstBound F q (dehomogenizeAtFirstOne G) B' hq hEstimate hsep hB' fun i => ?_
+  rw [hFirstAC i]
   split_ifs
   · exact hCoeffBound _
   · rw [log_house_zero2]; exact hB'
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Gadget

@@ -14,7 +14,8 @@ public import P.Consequences.D.DifferentialKernelExpansionStatements
 
 noncomputable section
 namespace ArithmeticResults.Curves2
-open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData ArithmeticResults.RelativeHeightBounds Finset
+open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData
+    ArithmeticResults.RelativeHeightBounds Finset
 
 section Defs
 variable {F K : Type} [Field F] [NumberField F] [Field K] [Algebra F K]
@@ -49,7 +50,8 @@ def IsAdmissiblePointFamily (𝓑 : IntegralBasisData F K) (q : 𝓑.Index2 → 
   Function.Injective (fun j => residueValue (q j) 𝓑.t) ∧ (∀ j, ∀ e ≤ Fintype.card 𝓑.Index2, residueValue (q j) 𝓑.t ≠ (e : ℕ)) ∧
     (Matrix.of fun j b => residueValue (q j) (𝓑.s b)).det ≠ 0
 
-structure CompatibleSpecialization {D : Derivation F K K} {ι : Type} [DecidableEq ι] (P : IndependentCurveCopies D ι) (z : RationalPoint2 P.L F)
+structure CompatibleSpecialization {D : Derivation F K K} {ι : Type} [DecidableEq ι] (P : IndependentCurveCopies D ι)
+    (z : RationalPoint2 P.L F)
     (O : ι → points2 F K) : Prop where
   mem : ∀ i, ∀ f ∈ (O i).1, P.x i f ∈ z.A ∧ z.val (P.x i f) = residueValue (O i) f
   const : ∀ c : F, algebraMap F P.L c ∈ z.A ∧ z.val (algebraMap F P.L c) = c
@@ -59,7 +61,8 @@ structure CompatibleSpecialization {D : Derivation F K K} {ι : Type} [Decidable
 def projectiveForm2 {L A : Type} [Field L] (z : RationalPoint2 L F) (H : MvPolynomial A L) : MvPolynomial A F :=
   ∑ β ∈ H.support, MvPolynomial.monomial β (z.val (H.coeff β))
 
-structure SpecializationRestrictions (𝓑 : IntegralBasisData F K) (q : 𝓑.Index2 → points2 F K) {M : Type} [DecidableEq M] (x : M → points2 F K)
+structure SpecializationRestrictions (𝓑 : IntegralBasisData F K) (q : 𝓑.Index2 → points2 F K) {M : Type}
+    [DecidableEq M] (x : M → points2 F K)
     (Γ : Finset K) {L : ℕ} (S : LeveledWeightedFiltration F M L) : Prop where
   deriv : ∀ i, ∀ f ∈ Γ, f ∈ (x i).1 ∧ ∀ j : ℕ, j ≤ L → residueValue (x i) (𝓑.D^[j] f) ∈ S.V (Pi.single i (j : ℤ)) 1 0
   diff : ∀ i (c : F), (∃ l ≠ i, c = residueValue (x l) 𝓑.t) ∨ (∃ j, c = residueValue (q j) 𝓑.t) ∨
@@ -100,18 +103,22 @@ def CompatibleSpecializationExistence : Prop := ∀ (F K : Type) [Field F] [Numb
 
 def SpecializedFormsCommonZero : Prop := ∀ (F K : Type) [Field F] [NumberField F] [Field K] [Algebra F K] (𝓑 : IntegralBasisData F K)
   (P₀ : F[X][X]) (y : K) (g D₀ : ℕ) (H : ℝ) (q : 𝓑.Index2 → points2 F K) (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ Empty))
-  (z : RationalPoint2 P.L F), BoundedSmoothModel 𝓑 P₀ y g H → (∀ j, IsGoodPoint 𝓑 y H (q j)) → IsAdmissiblePointFamily 𝓑 q → CompatibleSpecialization P z (Sum.elim q Empty.elim) →
+  (z : RationalPoint2 P.L F), BoundedSmoothModel 𝓑 P₀ y g H → (∀ j, IsGoodPoint 𝓑 y H (q j)) →
+      IsAdmissiblePointFamily 𝓑 q → CompatibleSpecialization P z (Sum.elim q Empty.elim) →
     ∀ v : 𝓑.Index2 → AlgebraicClosure F, (∀ e ≤ Fintype.card 𝓑.Index2, ∀ D, D₀ ≤ D → D ≤ G (g + D₀) →
       MvPolynomial.aeval v (projectiveForm2 z (taylorHankelDet P e D)) = 0) → v = 0
 
-def SpecializedFormCoefficientHeight : Prop := ∀ (F K : Type) [Field F] [NumberField F] [Field K] [Algebra F K] (𝓑 : IntegralBasisData F K)
+def SpecializedFormCoefficientHeight : Prop := ∀ (F K : Type) [Field F] [NumberField F] [Field K] [Algebra F K]
+    (𝓑 : IntegralBasisData F K)
   (P₀ : F[X][X]) (y : K) (g : ℕ) (H : ℝ) (q : 𝓑.Index2 → points2 F K) (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ Empty))
-  (z : RationalPoint2 P.L F), BoundedSmoothModel 𝓑 P₀ y g H → (∀ j, IsGoodPoint 𝓑 y H (q j)) → IsAdmissiblePointFamily 𝓑 q → CompatibleSpecialization P z (Sum.elim q Empty.elim) →
+  (z : RationalPoint2 P.L F), BoundedSmoothModel 𝓑 P₀ y g H → (∀ j, IsGoodPoint 𝓑 y H (q j)) →
+      IsAdmissiblePointFamily 𝓑 q → CompatibleSpecialization P z (Sum.elim q Empty.elim) →
     ∀ e ≤ Fintype.card 𝓑.Index2, ∀ D β, ht ((projectiveForm2 z (taylorHankelDet P e D)).coeff β) ≤ G (g + D) * (1 + H)
 
 def SubstitutedFormRestrictions : Prop := ∀ (F K : Type) [Field F] [NumberField F] [Field K] [Algebra F K] (𝓑 : IntegralBasisData F K)
   (P₀ : F[X][X]) (y : K) (g : ℕ) (H : ℝ) (q : 𝓑.Index2 → points2 F K) (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ Empty))
-  (z : RationalPoint2 P.L F), BoundedSmoothModel 𝓑 P₀ y g H → (∀ j, IsGoodPoint 𝓑 y H (q j)) → IsAdmissiblePointFamily 𝓑 q → CompatibleSpecialization P z (Sum.elim q Empty.elim) →
+  (z : RationalPoint2 P.L F), BoundedSmoothModel 𝓑 P₀ y g H → (∀ j, IsGoodPoint 𝓑 y H (q j)) →
+      IsAdmissiblePointFamily 𝓑 q → CompatibleSpecialization P z (Sum.elim q Empty.elim) →
     ∃ Γ : Finset K, Γ.card ≤ G g ∧ (∀ f ∈ Γ, DegreeCompatible F 𝓑.t y (G g) (G g * (1 + H)) f) ∧
       ∀ (M : Type) [Fintype M] [DecidableEq M] [Nonempty M] (x : M → points2 F K) (k D L : ℕ) (S : LeveledWeightedFiltration F M L),
         Fintype.card M ≤ g → (∀ i, ∀ f ∈ (x i).1, 𝓑.D f ∈ (x i).1) → G (g + k) ≤ D → 4 * D ≤ L → SpecializationRestrictions 𝓑 q x Γ S →
@@ -151,8 +158,10 @@ def AuxiliaryRatioHeightBounds : Prop := ∀ (F K : Type) [Field F] [NumberField
           (Matrix.of fun b c => residueValue (x (j c)) (𝓑.s b)).det ≠ 0 ∧ (∀ a, z.val (normalizedEvaluation P j a o) ≠ 0) ∧
           ∀ i ∉ insert o (Set.range j), z.val (normalizedEvaluation P j a₀ i) ≠ 0 ∧ z.val (normalizedFactor2 P j o a₀ a₁ i) ≠ 0 ∧
             (∀ a, ht (z.val (ratio_const_of_sq_eq P j o a₀ a i)) ≤ G g * (E + H / (k + 1)) + G (g + k)) ∧
-            ∀ i' ∉ insert o (Set.range j), (i ≠ i' → z.val (ratio_const_of_sq_eq P j o a₀ a₁ i) ≠ z.val (ratio_const_of_sq_eq P j o a₀ a₁ i')) ∧
-              ht (z.val (normalizedFactor2 P j o a₀ a₁ i) / z.val (normalizedFactor2 P j o a₀ a₁ i')) ≤ G g * (E + H / (k + 1)) + G (g + k)
+            ∀ i' ∉ insert o (Set.range j), (i ≠ i' → z.val (ratio_const_of_sq_eq P j o a₀ a₁ i) ≠
+                z.val (ratio_const_of_sq_eq P j o a₀ a₁ i')) ∧
+              ht (z.val (normalizedFactor2 P j o a₀ a₁ i) / z.val (normalizedFactor2 P j o a₀ a₁ i')) ≤ G g *
+                  (E + H / (k + 1)) + G (g + k)
 
 def BoundedModelFromRatios : Prop := ∀ (F K : Type) [Field F] [NumberField F] [Field K] [Algebra F K] (𝓑 : IntegralBasisData F K) (y : K)
   (H B : ℝ) (q : 𝓑.Index2 → points2 F K) (M : Type) [Fintype M] [DecidableEq M] (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ M))

@@ -107,7 +107,8 @@ private theorem unitWittVar_weight_bound (i : Fin s) :
   · simp only [unitWittVar, wittOfInitialCoeffs, WittVector.coeff_mk, show j < m by omega,
       dite_true]
     refine weighted_degree_filtration_monotone _ ?_ ((weightedDegreeFiltration _).mul
-      (ArithBounds.pow_mem_filtration_mul (weightedDegreeFiltration _) (variable_mem_tuple_weight_at_most _ (Sum.inr i)) _) (variable_mem_tuple_weight_at_most _ _))
+      (ArithBounds.pow_mem_filtration_mul (weightedDegreeFiltration _) (variable_mem_tuple_weight_at_most _
+          (Sum.inr i)) _) (variable_mem_tuple_weight_at_most _ _))
     have hq : (0 : ℤ) ≤ (p : ℤ) ^ (j + 1) := by positivity
     simp only [wittVarWeight, Sum.elim_inr, Sum.elim_inl, Fin.val_succ]
     push_cast
@@ -132,7 +133,8 @@ private theorem chartEval_mem_weightAtMost [CharP (MvPolynomial (WittVarIndex s 
   have hIndexNonneg : (0 : ℤ) ≤ ((v.2 : ℕ) : ℤ) := Nat.cast_nonneg _
   unfold inverseWittSubstitutionCoord
   split_ifs
-  · have hDoubleIndexBound : HasWittDegreeBound (weightedDegreeFiltration (R := L) (wittVarWeight p (s := s) (m := m))) (2 * ((v.2 : ℕ) + 1))
+  · have hDoubleIndexBound : HasWittDegreeBound (weightedDegreeFiltration (R := L) (wittVarWeight p (s :=
+      s) (m := m))) (2 * ((v.2 : ℕ) + 1))
         ((v.2 : ℕ) + 1) (unitWittVar p L i₀ ^ e') := fun j hj => by
       have h1 := WittFilteredShifted.toI hmono (fun j' hj' => hε j' (hj'.trans hk) :
         WittFilteredShifted (doubledWeightFiltration2 (R := L) (wittVarWeight p (s := s) (m := m))) 0 ((v.2 : ℕ) + 1)
@@ -157,7 +159,8 @@ theorem coprime_exponent_reduction : ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Fi
     CoprimeReductionFromLemmas p K := by
   intro p _ K _ _ hNormAux hHomog R _ _ s m W V q hqV hqW e i₀ N he hQAux
   have hDegeneration := WeightedMonomials.witt_substitution_preservation p K s m R e i₀ q
-  have hWeightedDegeneration : WeightedDegeneration (chartLevelWeight p) W (wittMonomialSubstitution p R m e i₀ q) := hDegeneration.1 W hqW
+  have hWeightedDegeneration : WeightedDegeneration (chartLevelWeight p) W (wittMonomialSubstitution p R m e i₀ q) :=
+      hDegeneration.1 W hqW
   have hCoeffMem3 : ∀ b, (wittMonomialSubstitution p R m e i₀ q).coeff b ∈ V := hDegeneration.2.1 V hqV
   have hMinDegeneration : WeightedDegeneration (wittBlockWeight p i₀) (min N W) (wittMonomialSubstitution p R m e i₀ q) := fun b hb => by
     refine le_min (hQAux b hb) (le_trans ?_ (hWeightedDegeneration b hb))
@@ -301,7 +304,8 @@ theorem coprime_exponent_reduction : ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Fi
     have hN := hNormAux A m (e i) (x i) u (u' i) (x' i) a (hx i) ha (hxu i)
     have hct : x' i * u.coeff 0 ^ (e i).toNat * a ^ (-e i).toNat = t i := by
       have h0 := hN 0 (Nat.zero_le _)
-      rw [teichmuller_mul_coeff2, WittVector.mul_coeff_zero, teichmuller_mul_coeff2, WittChartRepresentation.pow_coeff_zero2, hTeichMulConstCoeff]
+      rw [teichmuller_mul_coeff2, WittVector.mul_coeff_zero, teichmuller_mul_coeff2,
+          WittChartRepresentation.pow_coeff_zero2, hTeichMulConstCoeff]
         at h0
       simp only [pow_zero, pow_one, one_pow, one_mul] at h0
       have hc : (x' i * u.coeff 0 ^ (e i).toNat * a ^ (-e i).toNat) * (u' i).coeff 0 = 1 := by

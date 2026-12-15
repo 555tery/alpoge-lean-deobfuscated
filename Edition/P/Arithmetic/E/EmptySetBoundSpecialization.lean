@@ -7,7 +7,7 @@ import P.Arithmetic.W.WeightedMinorHeightReductions
 
 noncomputable section
 namespace ArithmeticCore.WeightedCopyFamily
-open NumberField Height MvPolynomial Module WeightedHeightBounds
+open NumberField Height MvPolynomial Module HeightFunctions
 
 namespace EmptySetBoundReduction
 

@@ -9,12 +9,12 @@ import Mathlib
 set_option autoImplicit false
 noncomputable section
 open MvPolynomial
-namespace ProjectiveVarieties2.BoundedLatticeApproximation
+namespace ProjectiveVarieties2.ValuationExtension6
 variable {σ K L : Type} [Field K] [Field L]
 
 theorem norm (O : ValuationSubring K) (I : Ideal (MvPolynomial σ K)) {p : MvPolynomial σ K} (m : p ∈ I) (h : p ≠ 0) :
     ∃ (a : K) (q : MvPolynomial σ O) (α : σ →₀ ℕ), p = C a * map O.subtype q ∧ (map O.subtype q).coeff α = 1 ∧ map O.subtype q ∈ I := by
-  obtain ⟨α, hα, hMax2⟩ := Finset.exists_max_image p.support (fun α => O.valuation (p.coeff α)) (support_nonempty.2 h)
+  obtain ⟨α, hα, hAlphaMax⟩ := Finset.exists_max_image p.support (fun α => O.valuation (p.coeff α)) (support_nonempty.2 h)
   have a0 := mem_support_iff.1 hα
   obtain ⟨q, hq⟩ := (mem_range_map_iff_coeffs_subset (f := O.subtype) (x := C (p.coeff α)⁻¹ * p)).2 fun c hc => by
     obtain ⟨β, hβ, rfl⟩ := mem_coeffs_iff.1 hc
@@ -22,15 +22,15 @@ theorem norm (O : ValuationSubring K) (I : Ideal (MvPolynomial σ K)) {p : MvPol
     have := mem_support_iff.1 hβ
     rw [coeff_C_mul] at this ⊢
     rw [map_mul, map_inv₀]
-    exact (inv_mul_le_one₀ (zero_lt_iff.2 ((map_ne_zero _).2 a0))).2 (hMax2 β (mem_support_iff.2 (right_ne_zero_of_mul this)))
+    exact (inv_mul_le_one₀ (zero_lt_iff.2 ((map_ne_zero _).2 a0))).2 (hAlphaMax β (mem_support_iff.2 (right_ne_zero_of_mul this)))
   refine ⟨p.coeff α, q, α, ?_, ?_, hq ▸ I.mul_mem_left _ m⟩
   · rw [hq, ← mul_assoc, ← C_mul, mul_inv_cancel₀ a0, C_1, one_mul]
   · rw [hq, coeff_C_mul, inv_mul_cancel₀ a0]
 
-theorem trivial_of_quartic_vanish (φ : K →+* L) (I : Ideal (MvPolynomial σ K)) {F : MvPolynomial σ L} (h : F ∈ I.map (map φ)) :
+theorem exists_sum_of_mem_map (φ : K →+* L) (I : Ideal (MvPolynomial σ K)) {F : MvPolynomial σ L} (h : F ∈ I.map (map φ)) :
     ∃ (n : ℕ) (c : Fin n → L) (p : Fin n → MvPolynomial σ K), (∀ i, p i ∈ I) ∧ F = ∑ i, C (c i) * map φ (p i) := by
   obtain ⟨S, hS⟩ : ∃ S : Set (MvPolynomial σ L), S = map φ '' (I : Set (MvPolynomial σ K)) := ⟨_, rfl⟩
-  have hRatio5 : ∀ n, ∀ w ∈ Submodule.span L S, X n * w ∈ Submodule.span L S := fun n w hw => by
+  have hSpanStable : ∀ n, ∀ w ∈ Submodule.span L S, X n * w ∈ Submodule.span L S := fun n w hw => by
     induction hw using Submodule.span_induction with
     | mem x hx =>
       obtain ⟨r, hr, rfl⟩ := hS.le hx
@@ -42,7 +42,7 @@ theorem trivial_of_quartic_vanish (φ : K →+* L) (I : Ideal (MvPolynomial σ K
     induction g using MvPolynomial.induction_on with
     | C a => intro w hw; rw [C_mul']; exact Submodule.smul_mem _ a hw
     | add p q a b => intro w hw; rw [add_mul]; exact add_mem (a w hw) (b w hw)
-    | mul_X p n a => intro w hw; rw [mul_assoc]; exact a _ (hRatio5 n w hw)
+    | mul_X p n a => intro w hw; rw [mul_assoc]; exact a _ (hSpanStable n w hw)
   have : F ∈ Submodule.span L S := by
     induction h using Submodule.span_induction with
     | mem x hx => exact Submodule.subset_span (hS.ge hx)
@@ -53,17 +53,17 @@ theorem trivial_of_quartic_vanish (φ : K →+* L) (I : Ideal (MvPolynomial σ K
   choose p hp e using fun i => hS.le (g i).2
   exact ⟨n, c, p, hp, Finset.sum_congr rfl fun i _ => by rw [e, C_mul']⟩
 
-theorem extended_group_law_consequences (φ : K →+* L) (O : ValuationSubring K) (O' : ValuationSubring L) (f : O →+* O') (I : Ideal (MvPolynomial σ K)) (hf : ∀ x : O, (f x : L) = φ x) :
+theorem comap_map_valuationSubring_ideal (φ : K →+* L) (O : ValuationSubring K) (O' : ValuationSubring L) (f : O →+* O') (I : Ideal (MvPolynomial σ K)) (hf : ∀ x : O, (f x : L) = φ x) :
     (I.comap (map O.subtype)).map (map O.subtype) = I ∧ (I.map (map φ)).comap (map O'.subtype) = (I.comap (map O.subtype)).map (map f) := by
   have sq : ∀ q : MvPolynomial σ O, map O'.subtype (map f q) = map φ (map O.subtype q) := fun q => by
     rw [map_map, map_map, show O'.subtype.comp f = φ.comp O.subtype from RingHom.ext hf]
   refine ⟨le_antisymm Ideal.map_comap_le fun p m => ?_, le_antisymm (fun F m => ?_) (Ideal.map_le_iff_le_comap.2 fun q m => ?_)⟩
   · by_cases h : p = 0
     · exact h ▸ zero_mem _
-    obtain ⟨a, q, -, e, -, hqMem3⟩ := norm O I m h
+    obtain ⟨a, q, -, e, -, hReduce19⟩ := norm O I m h
     rw [e]
-    exact Ideal.mul_mem_left _ _ (Ideal.mem_map_of_mem _ hqMem3)
-  · obtain ⟨n, c, p, hp, e⟩ := trivial_of_quartic_vanish φ I (Ideal.mem_comap.1 m)
+    exact Ideal.mul_mem_left _ _ (Ideal.mem_map_of_mem _ hReduce19)
+  · obtain ⟨n, c, p, hp, e⟩ := exists_sum_of_mem_map φ I (Ideal.mem_comap.1 m)
     clear m
     induction n generalizing F with
     | zero => rw [map_injective _ Subtype.val_injective (e.trans (map_zero _).symm)]; exact zero_mem _
@@ -71,7 +71,7 @@ theorem extended_group_law_consequences (φ : K →+* L) (O : ValuationSubring K
       rw [Fin.sum_univ_succ] at e
       by_cases h : p 0 = 0
       · exact ih F (fun i => c i.succ) (fun i => p i.succ) (fun i => hp _) (by rwa [h, map_zero, mul_zero, zero_add] at e)
-      obtain ⟨a, q, α, e0, one, hqMem3⟩ := norm O I (hp 0) h
+      obtain ⟨a, q, α, e0, one, hReduce19⟩ := norm O I (hp 0) h
       have e1 : map O'.subtype F = C (c 0 * φ a + ∑ i : Fin n, c i.succ * φ ((p i.succ).coeff α)) * map φ (map O.subtype q) +
           ∑ i : Fin n, C (c i.succ) * map φ (p i.succ - C ((p i.succ).coeff α) * map O.subtype q) := by
         rw [e, e0]
@@ -85,10 +85,10 @@ theorem extended_group_law_consequences (φ : K →+* L) (O : ValuationSubring K
         rwa [coeff_map] at this
       rw [← sub_add_cancel F (C (F.coeff α) * map f q)]
       refine add_mem (ih _ (fun i => c i.succ) (fun i => p i.succ - C ((p i.succ).coeff α) * map O.subtype q)
-        (fun i => sub_mem (hp _) (I.mul_mem_left _ hqMem3)) ?_) (Ideal.mul_mem_left _ _ (Ideal.mem_map_of_mem _ hqMem3))
+        (fun i => sub_mem (hp _) (I.mul_mem_left _ hReduce19)) ?_) (Ideal.mul_mem_left _ _ (Ideal.mem_map_of_mem _ hReduce19))
       rw [map_sub, map_mul, map_C, e2, sq]
       exact sub_eq_of_eq_add' e1
   · rw [Ideal.mem_comap, Ideal.mem_comap, sq]
     exact Ideal.mem_map_of_mem _ m
 
-end ProjectiveVarieties2.BoundedLatticeApproximation
+end ProjectiveVarieties2.ValuationExtension6

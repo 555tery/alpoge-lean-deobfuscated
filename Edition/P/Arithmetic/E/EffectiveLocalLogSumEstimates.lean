@@ -65,14 +65,14 @@ theorem slope_one_ingredients : AuxiliaryParameterEstimates where
   power := bounded_monomial_pseudo_division
   extract := exists_bounded_dependent_coordinate
   root := exists_witt_root_of_simple_root3
-  levelData2 := polynomial_reduction_of_power_bounds
+  matrix3 := polynomial_reduction_of_power_bounds
   determinant := weighted_elimination_of_remainders
-  shared_input_consequence := lifted_root_relation_bound
+  transfer18 := lifted_root_relation_bound
   transfer := height_transfer_of_elimination
   unmatched_card_bound_of_mixing := bounded_polynomial_count_of_lift
   step := stage_beta_coefficient_bound_reduction
   chart2 := sharp_degree_witness_reduction
-  elimination_bounds_of_lift := elimination_from_filtration_bounds
+  reduction11 := elimination_from_filtration_bounds
   projection := finite_map_elimination_of_single_step
   components := witt_eval_weight_and_compatibility
   simple := derivative_sq_mul_mem_relation_ideal

@@ -44,8 +44,8 @@ private theorem error_sum_le_inv_log_pow_two_mul_J {A : LocalExpansionData} {n :
   have hScaleDiffMulNonneg := mul_nonneg (sub_nonneg.2 hScaleSixty) (zero_le_one.trans hKBound)
   nlinarith
 
-private theorem coefficient_bound_two_of_one {A : LocalExpansionData} {n : ℕ} {ι : Type} {K : ValueContext A n} {q : Nat.Primes} {weights5 : ι → ℕ}
-    {z : ι → K.C → ℤ} (hz : HasScaledCoefficientBound K q weights5 1 z) : HasScaledCoefficientBound K q weights5 2 z := fun l I =>
+private theorem coefficient_bound_two_of_one {A : LocalExpansionData} {n : ℕ} {ι : Type} {K : ValueContext A n} {q : Nat.Primes} {SubmodulesInCoordinateSpan : ι → ℕ}
+    {z : ι → K.C → ℤ} (hz : HasScaledCoefficientBound K q SubmodulesInCoordinateSpan 1 z) : HasScaledCoefficientBound K q SubmodulesInCoordinateSpan 2 z := fun l I =>
   (hz l I).trans (mul_le_mul_of_nonneg_right (by norm_num) (by positivity))
 
 theorem liouville_reduction : LiouvilleReduction := by

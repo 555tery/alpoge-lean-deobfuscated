@@ -29,7 +29,8 @@ theorem eval_combination_eq_sum_values (ω : importedLogForms ρ) {E C L : Type}
   refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun l _ => ?_
   rw [Algebra.smul_def, Algebra.smul_def, IsScalarTower.algebraMap_apply E C L, mul_assoc]
 
-theorem value_map_of_compatible_derivations (ω : importedLogForms ρ) {C L : Type} [Field C] [Field L] [Algebra k C] [Algebra k L] [Algebra C L]
+theorem value_map_of_compatible_derivations (ω : importedLogForms ρ) {C L : Type} [Field C] [Field L] [Algebra k C]
+    [Algebra k L] [Algebra C L]
     [IsScalarTower k C L] (a : Fin ω.g) (o : Fin (r + 1)) (y : Fin (r + 1) → C) (D' : C → C) (D : L → L)
     (h : ∀ f, D (algebraMap C L f) = algebraMap C L (D' f)) :
     ω.value2 a o (fun l => algebraMap C L (y l)) D = algebraMap C L (ω.value2 a o y D') := by
@@ -71,7 +72,8 @@ theorem log_form_combination_descent : FormCombinationDescent := by
       FormCombinationDescent.value_map_of_compatible_derivations ω _ o' coordFunction D' Datum2 hDNe]
   have h2 : ∀ σ : C₁ →ₐ[C] (AlgebraicClosure C), ∑ a, lam i a • ω.value2 a o (fun l => σ (x l)) Datum2 =
       ∑ j, algebraMap C (AlgebraicClosure C) (t i j) * Datum2 (algebraMap C (AlgebraicClosure C) (y j)) := fun σ => by
-    rw [← FormCombinationDescent.eval_combination_eq_sum_values (C := C) ω lam o (fun l => σ (x l)) Datum2 i, ← hxD (AlgebraicClosure C) σ Datum2 i]
+    rw [← FormCombinationDescent.eval_combination_eq_sum_values (C := C) ω lam o (fun l => σ (x l)) Datum2 i,
+        ← hxD (AlgebraicClosure C) σ Datum2 i]
     refine Finset.sum_congr rfl fun l _ => ?_
     rw [comp_aeval_apply]
   have h3 : ∑ a, lam i a • ω.value2 a o' coordFunction D' = s.card • ∑ j, t i j * D' (y j) := by

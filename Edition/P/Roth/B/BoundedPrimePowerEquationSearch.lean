@@ -83,11 +83,11 @@ private theorem primrec_int_mul {f g : α → ℤ} (hf : Primrec f) (hg : Primre
     Primrec fun a => f a * g a := by
   have hpf := primrec_toNat hf
   have hpg := primrec_toNat hg
-  have hParamBound2 := Primrec.nat_sub.comp (primrec_natAbs hf) hpf
+  have hNfSub := Primrec.nat_sub.comp (primrec_natAbs hf) hpf
   have hng := Primrec.nat_sub.comp (primrec_natAbs hg) hpg
   refine (primrec_natCast_sub
-    (Primrec.nat_add.comp (Primrec.nat_mul.comp hpf hpg) (Primrec.nat_mul.comp hParamBound2 hng))
-    (Primrec.nat_add.comp (Primrec.nat_mul.comp hpf hng) (Primrec.nat_mul.comp hParamBound2 hpg))).of_eq
+    (Primrec.nat_add.comp (Primrec.nat_mul.comp hpf hpg) (Primrec.nat_mul.comp hNfSub hng))
+    (Primrec.nat_add.comp (Primrec.nat_mul.comp hpf hng) (Primrec.nat_mul.comp hNfSub hpg))).of_eq
     fun a => ?_
   conv_rhs => rw [eq_toNat_sub_natAbs_sub_toNat (f a), eq_toNat_sub_natAbs_sub_toNat (g a)]
   push_cast
@@ -187,7 +187,7 @@ private theorem primrec_decoded_system_relation :
   have hPowBound8 : Primrec₂ ((· ^ ·) : ℕ → ℕ → ℕ) := Primrec₂.unpaired'.1 Nat.Primrec.pow
   have hbase : Primrec fun p : ℕ × ((PrimePowerSystemInput s L D × ℕ) × ℕ) => p.2.1.2 + 1 :=
     Primrec.nat_add.comp hN (Primrec.const 1)
-  have hYFour : Primrec fun p : ℕ × ((PrimePowerSystemInput s L D × ℕ) × ℕ) => 2 * p.2.1.2 + 1 :=
+  have hOddPrimrec : Primrec fun p : ℕ × ((PrimePowerSystemInput s L D × ℕ) × ℕ) => 2 * p.2.1.2 + 1 :=
     Primrec.nat_add.comp (Primrec.nat_mul.comp (Primrec.const 2) hN) (Primrec.const 1)
   have he : ∀ i : Fin s, Primrec fun p : ℕ × ((PrimePowerSystemInput s L D × ℕ) × ℕ) =>
       decodeBoundedExponents (s := s) p.2.1.2 p.2.2 i := fun i =>
@@ -196,7 +196,7 @@ private theorem primrec_decoded_system_relation :
   have hw : ∀ d : Fin D, Primrec fun p : ℕ × ((PrimePowerSystemInput s L D × ℕ) × ℕ) =>
       decodeBoundedIntegers (D := D) p.2.1.2 p.1 d := fun d =>
     primrec_natCast_sub (Primrec.nat_mod.comp (Primrec.nat_div.comp Primrec.fst
-      (hPowBound8.comp hYFour (Primrec.const (d : ℕ)))) hYFour) hN
+      (hPowBound8.comp hOddPrimrec (Primrec.const (d : ℕ)))) hOddPrimrec) hN
   have ht : ∀ (r : Fin L) (i : Fin s), Primrec fun p : ℕ × ((PrimePowerSystemInput s L D × ℕ) × ℕ) =>
       p.2.1.1.2.1 r i * (p.2.1.1.1 i : ℤ) ^ decodeBoundedExponents (s := s) p.2.1.2 p.2.2 i := fun r i =>
     (primrec_int_mul (primrec_fin_eval (primrec_fin_eval hC r) i)
@@ -205,12 +205,12 @@ private theorem primrec_decoded_system_relation :
   have ht' : ∀ (r : Fin L) (d : Fin D), Primrec fun p : ℕ × ((PrimePowerSystemInput s L D × ℕ) × ℕ) =>
       p.2.1.1.2.2.1 r d * decodeBoundedIntegers (D := D) p.2.1.2 p.1 d := fun r d =>
     primrec_int_mul (primrec_fin_eval (primrec_fin_eval hC' r) d) (hw d)
-  have hAction4 : ∀ r : Fin L, PrimrecPred fun p : ℕ × ((PrimePowerSystemInput s L D × ℕ) × ℕ) =>
+  have hRowPred : ∀ r : Fin L, PrimrecPred fun p : ℕ × ((PrimePowerSystemInput s L D × ℕ) × ℕ) =>
       ∑ i, p.2.1.1.2.1 r i * (p.2.1.1.1 i : ℤ) ^ decodeBoundedExponents (s := s) p.2.1.2 p.2.2 i +
         ∑ d, p.2.1.1.2.2.1 r d * decodeBoundedIntegers (D := D) p.2.1.2 p.1 d = p.2.1.1.2.2.2 r := fun r =>
     Primrec.eq.comp (primrec_int_add (primrec_fin_sum hz (ht r)) (primrec_fin_sum hz (ht' r)))
       (primrec_fin_eval hb r)
-  exact (primrec_forall_fin hAction4).of_eq fun _ => Iff.rfl
+  exact (primrec_forall_fin hRowPred).of_eq fun _ => Iff.rfl
 
 private theorem primrec_bounded_prime_power_search :
     PrimrecPred (BoundedPrimePowerSearch (s := s) (L := L) (D := D)) := by
@@ -269,9 +269,9 @@ private theorem bounded_search_iff_solvable {B : ℕ → ℕ → ℕ → ℕ →
   · rintro ⟨k, -, k', -, h⟩
     exact ⟨_, _, h⟩
   · rintro ⟨n, z, h⟩
-    obtain ⟨hs1, hSqrtLe4, hAuxBound2, hsAux⟩ := system_entries_le_input_size x
-    obtain ⟨n', z', h', hn', hz'⟩ := hB s L D (systemInputSize x) x.1 x.2.1 x.2.2.1 x.2.2.2 hq hs1 hSqrtLe4
-      hAuxBound2 hsAux n z h
+    obtain ⟨hs1, hLBound, hDBound, hEntryBound⟩ := system_entries_le_input_size x
+    obtain ⟨n', z', h', hn', hz'⟩ := hB s L D (systemInputSize x) x.1 x.2.1 x.2.2.1 x.2.2.2 hq hs1 hLBound
+      hDBound hEntryBound n z h
     set N := B s L D (systemInputSize x)
     let f : Fin s → Fin (N + 1) := fun i => ⟨n' i, Nat.lt_succ_of_le (hn' i)⟩
     let g : Fin D → Fin (2 * N + 1) := fun d => ⟨(z' d + N).toNat, by
@@ -290,15 +290,15 @@ private theorem bounded_search_iff_solvable {B : ℕ → ℕ → ℕ → ℕ →
     exact h'
 
 theorem decidability_of_computable_bound : SolvabilityOfComputableSolutionBound := by
-  intro B hB hUpper s L D
+  intro B hB hBMono s L D
   have hN : Computable fun x : PrimePowerSystemInput s L D => B (s, L, D, systemInputSize x) :=
     hB.comp ((Computable.const s).pair ((Computable.const L).pair
       ((Computable.const D).pair primrec_system_input_size.to_comp)))
   have hcomp : ComputablePred fun x : PrimePowerSystemInput s L D =>
       BoundedPrimePowerSearch (x, B (s, L, D, systemInputSize x)) := by
-    obtain ⟨inst, hDecomp⟩ := primrec_bounded_prime_power_search (s := s) (L := L) (D := D)
-    exact ⟨fun x => inst _, hDecomp.to_comp.comp (Computable.id.pair hN)⟩
-  exact hcomp.of_eq fun x => bounded_search_iff_solvable (B := fun s L D H => B (s, L, D, H)) hUpper x
+    obtain ⟨inst, hEncode⟩ := primrec_bounded_prime_power_search (s := s) (L := L) (D := D)
+    exact ⟨fun x => inst _, hEncode.to_comp.comp (Computable.id.pair hN)⟩
+  exact hcomp.of_eq fun x => bounded_search_iff_solvable (B := fun s L D H => B (s, L, D, H)) hBMono x
 
 end Search
 

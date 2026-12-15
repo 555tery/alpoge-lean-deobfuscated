@@ -13,12 +13,14 @@ namespace AbelianSetting2
 
 open ArithmeticResults.LogCotangent2
 
-def DivisionCosetBoundTransfer : Prop := ProjectiveGroupModel → ClosedSetHomogeneousCuts → OrdinaryCotangentRealization → ClosedLocusAndInclusionProperties → FiniteRelationFamilies →
+def DivisionCosetBoundTransfer : Prop := ProjectiveGroupModel → ClosedSetHomogeneousCuts → OrdinaryCotangentRealization →
+    ClosedLocusAndInclusionProperties → FiniteRelationFamilies →
   ∀ α, BoundaryFreeCosetHeightBound α → BoundedDivisionCosetRepresentatives α
 
 namespace AbelianGroupModel
 
-def SemiabelianCosetBoundTransfer : Prop := AbelianChartsExist → ProjectiveGroupModel → OrdinaryCotangentRealization → ClosedLocusAndInclusionProperties → ClosedSubgroupFiniteIndexModel → LogFormPresentation →
+def SemiabelianCosetBoundTransfer : Prop := AbelianChartsExist → ProjectiveGroupModel → OrdinaryCotangentRealization →
+    ClosedLocusAndInclusionProperties → ClosedSubgroupFiniteIndexModel → LogFormPresentation →
   FiniteRelationFamilies → ∀ α β, importedCosetListWith α β → BoundedSemiabelianCosetRepresentatives α β
 
 end AbelianGroupModel

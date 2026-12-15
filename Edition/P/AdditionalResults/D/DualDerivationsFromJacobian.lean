@@ -60,13 +60,13 @@ theorem aeval_etale_adjoin_of_jacobian [CharZero k] [IsDomain H] (s : Set H) (hf
     (hDetOne5 : w * (Matrix.of fun a j ↦ d a (x j)).det = 1)
     (hs : ∀ y ∈ s, ∀ i, ((Matrix.of fun a j ↦ d a (x j)).updateCol i fun a ↦ d a y).det ∈
       Algebra.adjoin k s)
-    (hStepError : Algebra.trdeg k (Algebra.adjoin k s) ≤ Fintype.card ι) :
+    (hTraceEq12 : Algebra.trdeg k (Algebra.adjoin k s) ≤ Fintype.card ι) :
     (MvPolynomial.aeval x : MvPolynomial ι k →ₐ[k] Algebra.adjoin k s).toRingHom.Etale := by
   obtain ⟨E, hE⟩ := exists_dual_derivations_adjoin s x d w hw hDetOne5 hs
   have : Algebra.FiniteType k (Algebra.adjoin k s) := Algebra.FiniteType.adjoin_of_finite hfin
   have hbasis := (algebraic_independent_of_dual_derivations x E hE)
     |>.isTranscendenceBasis_of_lift_trdeg_le_of_finite
-      (by rw [Cardinal.mk_fintype]; simpa using hStepError)
+      (by rw [Cardinal.mk_fintype]; simpa using hTraceEq12)
   exact aeval_etale_of_dual_derivations x E hE hbasis.isAlgebraic
 
 end CotangentLifting

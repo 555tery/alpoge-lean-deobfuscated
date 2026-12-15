@@ -13,7 +13,7 @@ public import P.Vojta.B.BoundedMonicCoordinateRelations
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.HeightTransfer2
+namespace ArithmeticCore.V.Main7.HeightTransfer2
 open StatementData NumberField MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.TensorValuationExtension ArithmeticCore.V.AbcCriteria
 open Fintype (card)
 
@@ -225,4 +225,4 @@ theorem valuation_to_absolute_value_reduction : AbsoluteValueTransferReduction :
       _ = (G (G^[2] g) : ℝ) * M * w (z.val (b k₀)) := by field_simp
       _ ≤ G' g * w (z.val (b k₀)) := mul_le_mul_of_nonneg_right hGM hw₀.le
 
-end ArithmeticCore.V.HeightBounds3.HeightTransfer2
+end ArithmeticCore.V.Main7.HeightTransfer2

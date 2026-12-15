@@ -45,9 +45,9 @@ theorem isDomain_localization_of_split {A : Type*} [CommRing A]
   have key : ∀ a b : A, a * b = 0 →
       (∃ m : q.primeCompl, (m : A) * a = 0) ∨ ∃ m : q.primeCompl, (m : A) * b = 0 := by
     intro a b hab
-    obtain ⟨e, heProp, heAux2⟩ := H a b hab
+    obtain ⟨e, heProp, heSpec6⟩ := H a b hab
     by_cases he : e ∈ q
-    · refine Or.inr ⟨⟨1 - e, fun h ↦ ?_⟩, heAux2⟩
+    · refine Or.inr ⟨⟨1 - e, fun h ↦ ?_⟩, heSpec6⟩
       exact ‹q.IsPrime›.ne_top ((Ideal.eq_top_iff_one q).mpr (by simpa using q.add_mem h he))
     · exact Or.inl ⟨⟨e, he⟩, heProp⟩
   refine @NoZeroDivisors.to_isDomain _ _ _ ⟨fun {x y} hxy ↦ ?_⟩
@@ -72,14 +72,14 @@ theorem isDomain_localization_of_etale {P A : Type*} [CommRing P] [IsDomain P] [
   have : Module.Finite K (K ⊗[P] A) := Algebra.FormallyUnramified.finite_of_free K _
   have : IsArtinianRing (K ⊗[P] A) := IsArtinianRing.of_finite K _
   let c := Algebra.TensorProduct.comm P K A
-  obtain ⟨e, he, heProp, heAux2⟩ := exists_idempotent_split_of_mul_eq_zero
+  obtain ⟨e, he, heProp, heSpec6⟩ := exists_idempotent_split_of_mul_eq_zero
     (a := (1 : K) ⊗ₜ[P] a) (b := (1 : K) ⊗ₜ[P] b)
     (by rw [Algebra.TensorProduct.tmul_mul_tmul, one_mul, hab, TensorProduct.tmul_zero])
-  have heBound2 : IsIdempotentElem (c e) := he.map c
+  have hIdem : IsIdempotentElem (c e) := he.map c
   have hint : IsIntegral A (c e) := by
     refine ⟨Polynomial.X * (Polynomial.X - Polynomial.C 1),
       Polynomial.monic_X.mul (Polynomial.monic_X_sub_C 1), ?_⟩
-    simp [mul_sub, heBound2.eq]
+    simp [mul_sub, hIdem.eq]
   obtain ⟨t, ht⟩ :=
     (TensorProduct.toIntegralClosure_bijective_of_smooth (R := P) (S := A) (B := K)).2 ⟨c e, hint⟩
   have hmem : ∀ t : A ⊗[P] integralClosure P K, ∃ x : A,
@@ -94,8 +94,8 @@ theorem isDomain_localization_of_etale {P A : Type*} [CommRing P] [IsDomain P] [
         Algebra.algebraMap_eq_smul_one]
     | add x y hx hy =>
       obtain ⟨u, hu⟩ := hx
-      obtain ⟨v, hWitness⟩ := hy
-      exact ⟨u + v, by simp [TensorProduct.add_tmul, hu, hWitness]⟩
+      obtain ⟨v, hvEq⟩ := hy
+      exact ⟨u + v, by simp [TensorProduct.add_tmul, hu, hvEq]⟩
   obtain ⟨x, hx⟩ := hmem t
   rw [ht] at hx
   change x ⊗ₜ[P] (1 : K) = c e at hx
@@ -104,7 +104,7 @@ theorem isDomain_localization_of_etale {P A : Type*} [CommRing P] [IsDomain P] [
   · have := congrArg c heProp
     rw [map_mul, hca, ← hx, map_zero] at this
     simpa [Algebra.TensorProduct.tmul_mul_tmul] using this
-  · have := congrArg c heAux2
+  · have := congrArg c heSpec6
     rw [map_mul, map_sub, map_one, hca, ← hx, map_zero] at this
     rw [map_mul, map_sub, map_one, map_zero]
     simpa using this

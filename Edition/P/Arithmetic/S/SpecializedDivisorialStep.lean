@@ -12,7 +12,7 @@ public import P.Arithmetic.G.GlobalHeightSummation
 
 noncomputable section
 namespace ArithmeticCore.EffectiveTranscendence
-open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.V.SchemeSetting2 ArithmeticCore.Complete2
+open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.V.SchemeSetting2 ArithmeticCore.Complete2
 open ArithmeticCore.EffectiveHeights ArithmeticCore.ProofSteps Real
 
 namespace SpecializedDivisorialStep

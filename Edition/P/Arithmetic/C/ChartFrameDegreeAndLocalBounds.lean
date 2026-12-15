@@ -62,7 +62,7 @@ private theorem nat_degree_marked_set_polynomial_le {ι R : Type} [Fintype ι] [
   refine (natDegree_prod_le _ _).trans ?_
   rw [Finset.card_univ.symm, Finset.card_eq_sum_ones]
   refine Finset.sum_le_sum fun m _ => ?_
-  unfold FilteredChartTree.chartFactor
+  unfold Difference.chartFactor
   split_ifs
   · exact natDegree_X_sub_C_le _
   · compute_degree
@@ -127,9 +127,9 @@ private theorem shifted_weierstrass_x_bounded (η : s.LineIndex) : (C.eventual_b
 
 theorem weierstrass_y_bounded (η : s.LineIndex) : (C.eventual_base_mem η).HasPoleBound2 1 (C.chartY3 (s.lineChart η)) := by
   have hx := C.shifted_weierstrass_x_bounded η
-  have hLabelBound := (C.isChart_ev_range (s.lineChart η)).plane_model
-  have hd := (C.isChart_ev_range (s.lineChart η)).total_degree_le s.σ.two_le
-  have hn := (C.isChart_ev_range (s.lineChart η)).natDegree_eq3 s.σ.two_le
+  have hLabelBound := (C.localCharts (s.lineChart η)).plane_model
+  have hd := (C.localCharts (s.lineChart η)).total_degree_le s.σ.two_le
+  have hn := (C.localCharts (s.lineChart η)).natDegree_eq3 s.σ.two_le
   refine Frame.bounded_root_of_monic
     (p := (C.G (s.lineChart η)).map (aeval (C.chartX3 (s.lineChart η))).toRingHom) (hLabelBound.monic.map _) ?_ fun j => ?_
   · rw [← aeval_aeval_eq_eval_map4]
@@ -139,7 +139,7 @@ theorem weierstrass_y_bounded (η : s.LineIndex) : (C.eventual_base_mem η).HasP
 
 theorem line_multiplier_bounded (η : s.LineIndex) : (C.eventual_base_mem η).HasPoleBound2 s.degreeSquaredAddRank (C.lineMultiplier η) := by
   rcases η with c | w
-  · have hd := ((C.isChart_ev_range c).total_degree_le s.σ.two_le).derivative2
+  · have hd := ((C.localCharts c).total_degree_le s.σ.two_le).derivative2
     have hp : (C.eventual_base_mem (.inl c)).HasPoleBound2 (8 * s.σ.g - 8 - 1) (C.chartDerivative2 c) :=
       Frame.degree_bound_aeval_aeval (C.weierstrass_y_bounded (.inl c)) hd
     refine (hp.pow s.σ.chartDegree2).mono ?_
@@ -155,9 +155,9 @@ theorem line_multiplier_mem_at_finite_place {l : HeightOneSpectrum (𝓞 X.F)} {
   obtain ⟨w, hw, rfl⟩ := hη
   have hC (c : X.F) (hc : l.valuation X.F c ≤ 1) : Polynomial.C c ∈ lifts (l.valuation X.F).integer.subtype :=
     (mem_lifts _).2 ⟨Polynomial.C ⟨c, hc⟩, by simp⟩
-  have hL : markedSetPolynomial (FilteredChartTree.differenceRatio C.a) w ∈ lifts (l.valuation X.F).integer.subtype := by
+  have hL : markedSetPolynomial (Difference.differenceRatio C.a) w ∈ lifts (l.valuation X.F).integer.subtype := by
     refine Subsemiring.prod_mem _ fun m _ => ?_
-    unfold FilteredChartTree.chartFactor
+    unfold Difference.chartFactor
     split_ifs with hm
     · rw [sub_eq_add_neg, ← C_neg]
       refine add_mem (X_mem_lifts _) (hC _ ?_)
@@ -178,17 +178,17 @@ theorem line_multiplier_infinite_place_bound {v : InfinitePlace X.F} {η : s.Lin
   obtain ⟨φ, hφ, he⟩ := (C.eventual_base_mem (.inr w)).exists_norm_eq_matrixHeight (v := v) (B := B) (C.lineMultiplier (.inr w))
   obtain ⟨j, -, hφ1, hEvalCompat4⟩ := Set.mem_iUnion₂.mp hφ
   have hc (c : X.F) : φ (algebraMap X.F X.K c) = v.embedding c := RingHom.congr_fun hφ1 c
-  have hb (q : IndexQuadruple (Fin s.β.r)) (hq : q ∈ C.infinitePlaceQuadruples v) : v (FilteredChartTree.differenceRatio C.a q) ≤ s.β.r + 1 := by
+  have hb (q : IndexQuadruple (Fin s.β.r)) (hq : q ∈ C.infinitePlaceQuadruples v) : v (Difference.differenceRatio C.a q) ≤ s.β.r + 1 := by
     have h := hq.2
     rw [Fintype.card_fin] at h
     exact h
   rw [he]
-  change ‖φ (aeval (C.eventual_base_mem (.inr w)).T (markedSetPolynomial (FilteredChartTree.differenceRatio C.a) w))‖ ≤ _
-  rw [markedSetPolynomial, FilteredChartTree.factorProduct2, map_prod, map_prod, norm_prod]
+  change ‖φ (aeval (C.eventual_base_mem (.inr w)).T (markedSetPolynomial (Difference.differenceRatio C.a) w))‖ ≤ _
+  rw [markedSetPolynomial, Difference.factorProduct2, map_prod, map_prod, norm_prod]
   calc _ ≤ ∏ _m : Fin s.β.r, ((s.β.r : ℝ) + 2) := Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) fun m _ => ?_
     _ = _ := by simp
   have hn := norm_node_le_one j
-  unfold FilteredChartTree.chartFactor
+  unfold Difference.chartFactor
   split_ifs with hm
   · rw [map_sub, aeval_X, aeval_C, map_sub, hEvalCompat4, hc]
     refine (norm_sub_le _ _).trans ?_
@@ -204,7 +204,7 @@ private theorem order_one_or_marked_polynomial_zero (w : MarkedBranchSet (Fin s.
     (hP : P.1 (algebraMap X.K X.L (C.eventual_base_mem (.inr w)).T) ≤ 1) :
     P.ord2 (algebraMap X.K X.L (C.eventual_base_mem (.inr w)).T -
         algebraMap X.closure2 X.L (P.ev (algebraMap X.K X.L (C.eventual_base_mem (.inr w)).T))) = 1 ∨
-      aeval (P.ev (algebraMap X.K X.L (C.eventual_base_mem (.inr w)).T)) (markedSetPolynomial (FilteredChartTree.differenceRatio C.a) w) = 0 := by
+      aeval (P.ev (algebraMap X.K X.L (C.eventual_base_mem (.inr w)).T)) (markedSetPolynomial (Difference.differenceRatio C.a) w) = 0 := by
   set x := C.chartX3 s.σ.baseChart
   set LiftConsistency := algebraMap X.K X.L (C.eventual_base_mem (.inr w)).T
   set t := algebraMap X.K X.L (aeval x C.π)
@@ -251,9 +251,9 @@ private theorem order_one_or_marked_polynomial_zero (w : MarkedBranchSet (Fin s.
   by_cases hb : ∃ i, P.ev t = κ (C.a i)
   · right
     obtain ⟨i, hi⟩ := hb
-    rw [hRealization, hi, markedSetPolynomial, FilteredChartTree.factorProduct2, map_prod]
+    rw [hRealization, hi, markedSetPolynomial, Difference.factorProduct2, map_prod]
     refine Finset.prod_eq_zero (Finset.mem_univ i) ?_
-    unfold FilteredChartTree.chartFactor FilteredChartTree.differenceRatio
+    unfold Difference.chartFactor Difference.differenceRatio
     split_ifs with hm
     · simp only [map_sub, aeval_X, aeval_C, map_div₀]
       rw [sub_self]
@@ -278,16 +278,16 @@ private theorem trivialized_section_bounded (η : s.LineIndex) {k : ℕ} {f : X.
     · rw [zero_mul]
       refine Frame.bounded_of_ord_lower_bound X.closure2 X.L fun P => ?_
       simp only [Nat.cast_zero, zero_mul, Frame.triv_apply, pow_zero, mul_one]
-      rcases eq_or_ne f 0 with rfl | hfNeZero2
+      rcases eq_or_ne f 0 with rfl | hfNe15
       · simp [Place2.ord2]
-      have h := (mem_riemann_roch_iff_effective ((_root_.map_ne_zero _).2 hfNeZero2)).1 (mem_descended_pluricanonical_space.1 hf)
+      have h := (mem_riemann_roch_iff_effective ((_root_.map_ne_zero _).2 hfNe15)).1 (mem_descended_pluricanonical_space.1 hf)
       simpa [principal_divisor_apply] using h P
-    obtain ⟨N, hN⟩ := (C.isChart_ev_range c).exists_pluricanonical_numerator s.σ.two_le hk hf
-    have hd : derivWithRespectTo X.F X.x (C.chartX3 c) * derivWithRespectTo X.F (C.chartX3 c) X.x = 1 := by
+    obtain ⟨N, hN⟩ := (C.localCharts c).exists_pluricanonical_numerator s.σ.two_le hk hf
+    have hd : derivativeWrt X.F X.x (C.chartX3 c) * derivativeWrt X.F (C.chartX3 c) X.x = 1 := by
       rw [mul_comm]
       exact (C.line_differential_reciprocal (.inl c)).2
     have trivialData2 : (C.eventual_base_mem (.inl c)).triv k f = aevalAeval (C.chartX3 c) (C.chartY3 c) N := by
-      change f * (C.chartDerivative2 c ^ s.σ.chartDegree2 * derivWithRespectTo X.F (C.chartX3 c) X.x) ^ k = _
+      change f * (C.chartDerivative2 c ^ s.σ.chartDegree2 * derivativeWrt X.F (C.chartX3 c) X.x) ^ k = _
       have he := hN.eq
       rw [mul_pow, ← pow_mul, mul_comm s.σ.chartDegree2 k, ← mul_assoc]
       change f * C.chartDerivative2 c ^ (k * (8 * s.σ.g - 8)) * _ = _
@@ -297,7 +297,7 @@ private theorem trivialized_section_bounded (η : s.LineIndex) {k : ℕ} {f : X.
     refine (Frame.degree_bound_aeval_aeval (C.weierstrass_y_bounded (.inl c)) hN.total_degree_le).mono ?_
     unfold WeightedBasisSetup.degreeSquaredAddRank RectangleRepresentation.chartDegree2
     exact Nat.mul_le_mul_left _ (Nat.le_add_right _ _)
-  · refine Frame.triv_bounded_of_simple_branch_points X.closure2 X.L X.transcendental (Λ := markedSetPolynomial (FilteredChartTree.differenceRatio C.a) w)
+  · refine Frame.triv_bounded_of_simple_branch_points X.closure2 X.L X.transcendental (Λ := markedSetPolynomial (Difference.differenceRatio C.a) w)
       rfl ?_ (C.order_one_or_marked_polynomial_zero w) hf
     refine (nat_degree_marked_set_polynomial_le _ w).trans ?_
     rw [Fintype.card_fin]

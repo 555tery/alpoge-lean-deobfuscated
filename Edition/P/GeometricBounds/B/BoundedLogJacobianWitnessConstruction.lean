@@ -10,7 +10,7 @@ import P.Arithmetic.V.ValuationJacobianWitnessConstruction
 noncomputable section
 
 namespace ArithmeticCore.MilnorWood2.CombinedExplicitBoundsForm
-open StatementData ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.Complete2.IdealSheafHeightBounds.DeriveValuationJacobianWitness
+open StatementData ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.Complete2.IdealSheafHeightBounds.DeriveValuationJacobianWitness
 
 theorem exists_bounded_log_jacobian_witness (dual : LogJacobianBounds.DualDerivationsExist2) (ext : LogJacobianBounds.DerivationBasisExtensionality)
     (pole : Complete2.IdealSheafHeightBounds.DivisorialPoleValuationExists) {G : ℕ → ℕ} (hG : Good G) (additionLawsExistIff : Size2.BoxEstimates G) (alg_of_size_finite_card_le2 : BoundedAlgebraicElementCount G)

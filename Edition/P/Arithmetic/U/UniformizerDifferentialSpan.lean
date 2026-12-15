@@ -77,18 +77,18 @@ theorem valuation_uniformizer_lt_one2 (hπ : IsUniformizer K O π) : O.valuation
 
 theorem map_maximal_ideal_of_uniformizer (hπ : IsUniformizer K O π) :
     (maximalIdeal (restrictedValuationSubring k O π)).map (algebraMap (restrictedValuationSubring k O π) O) = maximalIdeal O := by
-  let piSub2 : restrictedValuationSubring k O π := ⟨⟨π, mem_adjoin_simple_self k π⟩, ValuationSubring.mem_comap.2 hπ.1⟩
-  have hPiMem11 : piSub2 ∈ maximalIdeal (restrictedValuationSubring k O π) := by
+  let piElem : restrictedValuationSubring k O π := ⟨⟨π, mem_adjoin_simple_self k π⟩, ValuationSubring.mem_comap.2 hπ.1⟩
+  have hPiMaxIdeal : piElem ∈ maximalIdeal (restrictedValuationSubring k O π) := by
     intro hu
-    have hm : algebraMap (restrictedValuationSubring k O π) O piSub2 ∈ maximalIdeal O :=
+    have hm : algebraMap (restrictedValuationSubring k O π) O piElem ∈ maximalIdeal O :=
       (ValuationSubring.valuation_lt_one_iff O _).2 (valuation_uniformizer_lt_one2 hπ)
     exact hm (hu.map _)
   refine le_antisymm (Ideal.map_le_iff_le_comap.2 fun x hx => map_nonunit _ x hx) fun x hx => ?_
   rw [ValuationSubring.valuation_lt_one_iff] at hx
   obtain ⟨y, hy, hxy⟩ := (hπ.2.2 x x.2).1 hx
-  have : x = algebraMap (restrictedValuationSubring k O π) O piSub2 * ⟨y, hy⟩ := Subtype.ext hxy
+  have : x = algebraMap (restrictedValuationSubring k O π) O piElem * ⟨y, hy⟩ := Subtype.ext hxy
   rw [this]
-  exact Ideal.mul_mem_right _ _ (Ideal.mem_map_of_mem _ hPiMem11)
+  exact Ideal.mul_mem_right _ _ (Ideal.mem_map_of_mem _ hPiMaxIdeal)
 
 theorem char_zero_restricted_residue_field [CharZero k] (hO : ContainsConstants k K O) :
     CharZero (ResidueField (restrictedValuationSubring k O π)) := by
@@ -114,13 +114,13 @@ theorem residue_algebraic_over_restriction (halg : Algebra.IsAlgebraic k⟮π⟯
     · rw [notMem_support_iff.1 hn]
       simp
   obtain ⟨q', hq'⟩ := (mem_lifts (f := (restrictedValuationSubring k O π).subtype) q).1 ((lifts_iff_coeff_lifts q).2 fun n => ⟨⟨_, hqc n⟩, rfl⟩)
-  have hq5 : q'.coeff i = 1 := by
+  have hCoeffOne : q'.coeff i = 1 := by
     apply Subtype.ext
     have h := congrArg (coeff · i) hq'
     simpa [coeff_map, hq, coeff_mul_C, hc] using h
   refine ⟨q'.map (residue _), fun h => ?_, ?_⟩
   · have h' := congrArg (coeff · i) h
-    simp [coeff_map, hq5] at h'
+    simp [coeff_map, hCoeffOne] at h'
   · have h1 : (algebraMap (ResidueField (restrictedValuationSubring k O π)) (ResidueField O)).comp (residue _) =
         (residue O).comp (algebraMap (restrictedValuationSubring k O π) O) := RingHom.ext fun x => by simp
     have h2 : O.subtype.comp (algebraMap (restrictedValuationSubring k O π) O) =
@@ -218,34 +218,34 @@ theorem d_adjoin_simple_mem_uniformizer_span (hO : ContainsConstants k K O) (hπ
   obtain ⟨p₀, hp₀, hpX⟩ := p.exists_eq_pow_rootMultiplicity_mul_and_not_dvd hp 0
   obtain ⟨q₀, hq₀, hqX⟩ := q.exists_eq_pow_rootMultiplicity_mul_and_not_dvd hq 0
   rw [map_zero, sub_zero] at hp₀ hpX hq₀ hqX
-  have symplecticPoly := valuation_aeval_eq_one hO hπ (fun h => hpX (X_dvd_iff.2 h))
-  have hQEval2 := valuation_aeval_eq_one hO hπ (fun h => hqX (X_dvd_iff.2 h))
-  have hQNonneg : aeval π q₀ ≠ 0 := fun h => by
-    rw [h, map_zero] at hQEval2
-    exact zero_ne_one hQEval2
-  have hPiNeZero : π ≠ 0 := hπ.2.1
+  have hPEval := valuation_aeval_eq_one hO hπ (fun h => hpX (X_dvd_iff.2 h))
+  have hQEval := valuation_aeval_eq_one hO hπ (fun h => hqX (X_dvd_iff.2 h))
+  have hQ0EvalNe : aeval π q₀ ≠ 0 := fun h => by
+    rw [h, map_zero] at hQEval
+    exact zero_ne_one hQEval
+  have hPiNe : π ≠ 0 := hπ.2.1
   set b := p.rootMultiplicity 0
   set a := q.rootMultiplicity 0
   have hr' : (r : K) * (π ^ a * aeval π q₀) = π ^ b * aeval π p₀ := by
     rw [hpq, hp₀, hq₀, map_mul, map_mul, map_pow, map_pow, aeval_X]
     field_simp
   have hab : a ≤ b := by
-    have hWitness := congrArg O.valuation hr'
-    simp only [map_mul, map_pow, symplecticPoly, hQEval2, mul_one] at hWitness
+    have hValEq := congrArg O.valuation hr'
+    simp only [map_mul, map_pow, hPEval, hQEval, mul_one] at hValEq
     have hle : O.valuation π ^ b ≤ O.valuation π ^ a := by
-      rw [← hWitness]
+      rw [← hValEq]
       exact mul_le_of_le_one_left' (O.valuation_le_one ⟨_, hr⟩)
-    exact (pow_le_pow_iff_right_of_lt_one₀ (zero_lt_iff.2 ((Valuation.ne_zero_iff _).2 hPiNeZero))
+    exact (pow_le_pow_iff_right_of_lt_one₀ (zero_lt_iff.2 ((Valuation.ne_zero_iff _).2 hPiNe))
       (valuation_uniformizer_lt_one2 hπ)).1 hle
   obtain ⟨c, hc⟩ := Nat.exists_eq_add_of_le hab
-  have hChain : (r : K) = aeval π (X ^ c * p₀) * (aeval π q₀)⁻¹ := by
+  have hRExpr : (r : K) = aeval π (X ^ c * p₀) * (aeval π q₀)⁻¹ := by
     rw [hc, pow_add] at hr'
     have h1 : (r : K) * aeval π q₀ = π ^ c * aeval π p₀ :=
-      mul_left_cancel₀ (pow_ne_zero a hPiNeZero) (by linear_combination hr')
-    rw [map_mul, map_pow, aeval_X, eq_mul_inv_iff_mul_eq₀ hQNonneg]
+      mul_left_cancel₀ (pow_ne_zero a hPiNe) (by linear_combination hr')
+    rw [map_mul, map_pow, aeval_X, eq_mul_inv_iff_mul_eq₀ hQ0EvalNe]
     exact h1
-  rw [hChain]
-  have hinv : (aeval π q₀)⁻¹ ∈ O := O.mem_of_valuation_le_one _ (by rw [map_inv₀, hQEval2, inv_one])
+  rw [hRExpr]
+  have hinv : (aeval π q₀)⁻¹ ∈ O := O.mem_of_valuation_le_one _ (by rw [map_inv₀, hQEval, inv_one])
   exact d_mul_mem_uniformizer_span (aeval_mem hO hπ.1 _) hinv (d_aeval_mem_uniformizer_span hO hπ.1 _)
     (d_inv_mem_uniformizer_span hinv (d_aeval_mem_uniformizer_span hO hπ.1 _))
 
@@ -261,20 +261,20 @@ theorem exists_integral_unit_denominator2 [CharZero k] (hO : ContainsConstants k
   have : IsFractionRing C K := IsIntegralClosure.isFractionRing_of_finite_extension A k⟮π⟯ K C
   have hConst : ∀ c : C, (c : K) ∈ O := fun c => (FiniteChartIntegralBasis.mem_finite_chart_iff_expansion π c).2 c.2 O hO hPiMem
   let J : FractionalIdeal (nonZeroDivisors C) K := 1 ⊔ FractionalIdeal.spanSingleton _ u
-  have hIndexJ : (J : Submodule C K) = 1 ⊔ Submodule.span C {u} := by
+  have hJSpan : (J : Submodule C K) = 1 ⊔ Submodule.span C {u} := by
     simp [J, FractionalIdeal.coe_spanSingleton]
-  have hOneJ : (1 : K) ∈ J := by
-    rw [← FractionalIdeal.mem_coe, hIndexJ]
+  have hOneMem : (1 : K) ∈ J := by
+    rw [← FractionalIdeal.mem_coe, hJSpan]
     exact Submodule.mem_sup_left (Submodule.mem_one.2 ⟨1, map_one _⟩)
-  have huMem3 : u ∈ J := by
-    rw [← FractionalIdeal.mem_coe, hIndexJ]
+  have hUMem : u ∈ J := by
+    rw [← FractionalIdeal.mem_coe, hJSpan]
     exact Submodule.mem_sup_right (Submodule.mem_span_singleton_self u)
-  have hJNonneg : J ≠ 0 := fun h => by
-    rw [h, FractionalIdeal.mem_zero_iff] at hOneJ
-    exact one_ne_zero hOneJ
-  have hJsubO : ∀ y ∈ J, y ∈ O := by
+  have hJNe : J ≠ 0 := fun h => by
+    rw [h, FractionalIdeal.mem_zero_iff] at hOneMem
+    exact one_ne_zero hOneMem
+  have hJLeO : ∀ y ∈ J, y ∈ O := by
     intro y hy
-    rw [← FractionalIdeal.mem_coe, hIndexJ, Submodule.mem_sup] at hy
+    rw [← FractionalIdeal.mem_coe, hJSpan, Submodule.mem_sup] at hy
     obtain ⟨y₁, hy₁, y₂, hy₂, rfl⟩ := hy
     obtain ⟨c₁, rfl⟩ := Submodule.mem_one.1 hy₁
     obtain ⟨c₂, rfl⟩ := Submodule.mem_span_singleton.1 hy₂
@@ -284,19 +284,19 @@ theorem exists_integral_unit_denominator2 [CharZero k] (hO : ContainsConstants k
   have key : ∃ x ∈ J⁻¹, ¬ O.valuation x < 1 := by
     by_contra! imported_bound_spec
     have h1 : (1 : K) ∈ J * J⁻¹ := by
-      rw [mul_inv_cancel₀ hJNonneg]
+      rw [mul_inv_cancel₀ hJNe]
       exact FractionalIdeal.one_mem_one _
     have : O.valuation (1 : K) < 1 := by
       refine FractionalIdeal.mul_induction_on h1 (fun i hi j hj => ?_) (fun x y hx hy => ?_)
       · rw [map_mul]
-        exact lt_of_le_of_lt (mul_le_of_le_one_left' (O.valuation_le_one ⟨i, hJsubO i hi⟩)) (imported_bound_spec j hj)
+        exact lt_of_le_of_lt (mul_le_of_le_one_left' (O.valuation_le_one ⟨i, hJLeO i hi⟩)) (imported_bound_spec j hj)
       · exact lt_of_le_of_lt (Valuation.map_add _ _ _) (max_lt hx hy)
     rw [map_one] at this
     exact lt_irrefl _ this
   obtain ⟨x, hx, hxv⟩ := key
-  rw [FractionalIdeal.mem_inv_iff hJNonneg] at hx
-  obtain ⟨c, hc⟩ := (FractionalIdeal.mem_one_iff _).1 (hx 1 hOneJ)
-  obtain ⟨b, hb⟩ := (FractionalIdeal.mem_one_iff _).1 (hx u huMem3)
+  rw [FractionalIdeal.mem_inv_iff hJNe] at hx
+  obtain ⟨c, hc⟩ := (FractionalIdeal.mem_one_iff _).1 (hx 1 hOneMem)
+  obtain ⟨b, hb⟩ := (FractionalIdeal.mem_one_iff _).1 (hx u hUMem)
   rw [mul_one] at hc
   refine ⟨b, b.2, c, c.2, ?_, ?_⟩
   · have hc' : (c : K) = x := hc
@@ -353,8 +353,8 @@ theorem d_mem_uniformizer_span : UniformizerDifferentialGeneration := by
   have hStepError := RegularDifferentialCriterion.trdeg_eq_one_of_finite_dimensional_adjoin3 t ht hfin
   have halg := is_algebraic_over_adjoin_transcendental2 hStepError hPiTranscendental
   have := finite_dimensional_adjoin_transcendental2 ht hfin hPiTranscendental
-  obtain ⟨bas, transcendence_basis_scaled_coords⟩ := DifferentialsRankOne.exists_pair_det_eq_vanishingProduct hStepError π hPiTranscendental
-  have hDPiNe : KaehlerDifferential.D k K π ≠ 0 := transcendence_basis_scaled_coords ▸ bas.ne_zero ()
+  obtain ⟨bas, hBas⟩ := DifferentialsRankOne.exists_pair_det_eq_vanishingProduct hStepError π hPiTranscendental
+  have hDPiNe : KaehlerDifferential.D k K π ≠ 0 := hBas ▸ bas.ne_zero ()
   have := ess_finite_type_over_restriction hO hπ.1 hPiTranscendental
   have := is_separable_residue_field_extension (π := π) hO halg
   have : Algebra.FormallyUnramified (restrictedValuationSubring k O π) O := .of_map_maximalIdeal (map_maximal_ideal_of_uniformizer hπ)
@@ -384,10 +384,10 @@ theorem d_mem_uniformizer_span : UniformizerDifferentialGeneration := by
       | smul r x _ hx =>
         rw [map_smul, ← algebraMap_smul O r, map_smul]
         exact Submodule.smul_mem _ _ hx
-  obtain ⟨a, ha, hEst⟩ := mem_uniformizer_span_iff.1 (by simpa using imported_bound_spec (KaehlerDifferential.D ℤ O ⟨u, hu⟩))
-  have hD := RegularDifferentialCriterion.d_eq_directional_derivative_smul ⟨a, hEst⟩
+  obtain ⟨a, ha, hAEq⟩ := mem_uniformizer_span_iff.1 (by simpa using imported_bound_spec (KaehlerDifferential.D ℤ O ⟨u, hu⟩))
+  have hD := RegularDifferentialCriterion.d_eq_directional_derivative_smul ⟨a, hAEq⟩
   have h0 : (differentialRatio k K π u - a) • KaehlerDifferential.D k K π = 0 := by
-    rw [sub_smul, ← hD, ← hEst, sub_self]
+    rw [sub_smul, ← hD, ← hAEq, sub_self]
   rw [sub_eq_zero.1 ((smul_eq_zero.1 h0).resolve_right hDPiNe)]
   exact ha
 

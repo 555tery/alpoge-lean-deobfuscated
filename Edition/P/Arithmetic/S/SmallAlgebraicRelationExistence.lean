@@ -10,7 +10,7 @@ public import P.Arithmetic.I.IteratedDerivativesAndJacobianRelations
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 open MvPolynomial IntermediateField
 
 namespace JacobianRelations
@@ -335,4 +335,4 @@ theorem exchange_relation_of_algebraic_inputs : NonzeroPartialRelationsOfGrowthB
   obtain ⟨P, hPs, hProductAux6, hn, hj⟩ := exists_small_relation_two_pderivs hEval6 𝒟.D v j h1 h2 hX P₀ hP₀ hs hPApply
   exact ⟨P, small_mono24 hX hPs (hG b), hProductAux6, hn, hj⟩
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

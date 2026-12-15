@@ -11,7 +11,7 @@ noncomputable section
 namespace ArithmeticCore.NumberFields.PrimeSelectionBound
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials ConstantTuple2
 
-theorem grid_interpolation_of_zero_test (h₁ : PolynomialPullback.EvalComposeCompatible) (h₂ : PolynomialPullback.ComposeWeightBound) (h₃ : PolynomialPullback.ComposeVanishingTransfer) {B : ℕ → ℕ → ℕ → ℕ}
+theorem grid_interpolation_of_zero_test (h₁ : GridInterpolation.EvalComposeCompatible) (h₂ : GridInterpolation.ComposeWeightBound) (h₃ : GridInterpolation.ComposeVanishingTransfer) {B : ℕ → ℕ → ℕ → ℕ}
     (exists_bounded_coeffs_det_ne_zero : ∀ (d n M p : ℕ) [Fact p.Prime], B d n M < p → ∀ (N θ : ℝ) (Q : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : Fin d => n),
       0 < θ → N ≤ M * θ → Q ∈ weightAtMost p _ _ 1 N →
       (∀ ω : Fin d → ℤ, (∀ i, 0 ≤ ω i ∧ ω i ≤ B d n M) → Q ∈ translatedWeightAbove _ _ (integerWittPoint p _ ω) 1 θ) → Q = 0) :

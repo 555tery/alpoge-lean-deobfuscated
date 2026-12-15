@@ -48,7 +48,8 @@ def ExistsGoodPrimeIntegerVanishing : Prop :=
     Nf.totalDegree ≤ d → (∀ a, integerLogHeight (Nf.coeff a) ≤ importedNormFormConstant d * logDiscriminantScale F) →
     (∀ m : Fin d → ℤ, eval m Nf = Algebra.norm ℤ (∑ a : Fin d, m a • θ ^ (a : ℕ))) →
     (∀ q, (ρ' q).totalDegree ≤ k) →
-    (∀ q a, integerLogHeight ((ρ' q).coeff a) ≤ J / (((Q + 1) * importedBlockSize k : ℕ) : ℝ) + importedCRel d k * logDiscriminantScale F) →
+    (∀ q a, integerLogHeight ((ρ' q).coeff a) ≤ J / (((Q + 1) * importedBlockSize k : ℕ) : ℝ) + importedCRel d k *
+        logDiscriminantScale F) →
     (∀ i, ∑ b : Fin d, C (θ ^ (b : ℕ)) * map (Int.castRingHom (𝓞 F)) (ρ' (i, b)) =
         aeval (fun l : ι => ∑ a : Fin d, C (θ ^ (a : ℕ)) * X (l, a)) (of_le_const_level (Δ : 𝓞 F) (k + 1) (ρ i))) →
     PrimeSelectionBound (ι × Fin d) (κ × Fin d) Unit n s (importedBlockSize k) J₀ Q →
@@ -61,7 +62,8 @@ def ExistsGoodPrimeIntegerVanishing : Prop :=
       γ j + 1 / k ≤ g j * (integerLogHeight (Algebra.norm ℤ (z (u j))) / J)) →
     M ≠ 0 → integerLogHeight M ≤ k * J →
     ∃ (p : ℕ) (_ : Fact p.Prime), ¬ (p : ℤ) ∣ M * Δ ∧ importedBlockSize k < p ∧
-      IntegerWittVanishing p n s (importedBlockSize k) ρ' (fun q => τ q.1 + inverseQuadraticExponent k) (fun j => γ j + inverseQuadraticExponent k * k) (signedNormForm co Nf z u) g
+      IntegerWittVanishing p n s (importedBlockSize k) ρ' (fun q => τ q.1 + inverseQuadraticExponent k) (fun j =>
+          γ j + inverseQuadraticExponent k * k) (signedNormForm co Nf z u) g
         (fun q => co (z q.1) q.2)
 
 def IntegerVanishingTransfers : Prop :=
@@ -76,7 +78,8 @@ def IntegerVanishingTransfers : Prop :=
     (∀ i, ∑ b : Fin d, C (θ ^ (b : ℕ)) * map (Int.castRingHom (𝓞 F)) (ρ' (i, b)) =
         aeval (fun l : ι => ∑ a : Fin d, C (θ ^ (a : ℕ)) * X (l, a)) (of_le_const_level (Δ : 𝓞 F) (k + 1) (ρ i))) →
     ¬ (p : ℤ) ∣ Δ → (∀ x, ∏ i, σ i x = ((Algebra.norm ℤ x : ℤ) : WittVector p (PrimeCoordinates.PrimeFieldClosure p))) →
-    IntegerWittVanishing p n s (importedBlockSize k) ρ' (fun q => τ q.1 + inverseQuadraticExponent k) (fun j => γ j + inverseQuadraticExponent k * k) (signedNormForm co Nf z u) g
+    IntegerWittVanishing p n s (importedBlockSize k) ρ' (fun q => τ q.1 + inverseQuadraticExponent k) (fun j =>
+        γ j + inverseQuadraticExponent k * k) (signedNormForm co Nf z u) g
         (fun q => co (z q.1) q.2) →
     NumberFieldWittVanishing p n s k σ z ρ u g τ γ
 

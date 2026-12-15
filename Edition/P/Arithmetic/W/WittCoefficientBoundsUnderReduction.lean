@@ -335,10 +335,12 @@ theorem weighted_rescaling_of_substitution : RescalingCorrectionFormulaReduction
     have he : ((e l : ℤ) : WittVector p (CoordPolynomial S fun _ : Option ι => m + 1)) ∈ hRNonneg3 := by
       have := hconst ((e l : ℤ) : WittVector p S)
       rwa [map_intCast] at this
-    exact hRNonneg3.mul_mem (hconst _) (hRNonneg3.add_mem (hRNonneg3.add_mem hRNonneg3.one_mem (hYNonneg _)) (hRNonneg3.mul_mem he hhNonneg2))
+    exact hRNonneg3.mul_mem (hconst _) (hRNonneg3.add_mem (hRNonneg3.add_mem hRNonneg3.one_mem (hYNonneg _))
+        (hRNonneg3.mul_mem he hhNonneg2))
   have hc0 : ∀ l, c l ∈ hRNonneg3 := fun l =>
     hRNonneg3.mul_mem (hRNonneg3.sum_mem fun i _ => hRNonneg3.pow_mem (hRNonneg3.sub_mem hRNonneg3.one_mem
-      (hRNonneg3.pow_mem (hRNonneg3.neg_mem hhNonneg2) n)) i) (hRNonneg3.neg_mem (hRNonneg3.pow_mem (hRNonneg3.neg_mem hRNonneg3.one_mem) n))
+      (hRNonneg3.pow_mem (hRNonneg3.neg_mem hhNonneg2) n)) i) (hRNonneg3.neg_mem (hRNonneg3.pow_mem
+          (hRNonneg3.neg_mem hRNonneg3.one_mem) n))
   have hE : ∀ l, ∀ j < m + 1, (A' l * (h ^ n * c l)).coeff j ∈ env2 := by
     intro l j hj a ha
     have hg : weightedCoeffBound Φ₁ ω (0 + ((n : ℤ) * Γ + 0)) (A' l * (h ^ n * c l)) :=

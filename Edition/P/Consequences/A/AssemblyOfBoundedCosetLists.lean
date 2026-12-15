@@ -88,8 +88,8 @@ private theorem aeval_eq_zero_of_subalgebra_map {E Ω n : Type} [Field E] [Field
 
 set_option maxHeartbeats 1000000 in
 theorem exists_bounded_coset_representative {G G' G'' : ℕ → ℕ} (hIndexJ : IteratedLift 1 G G') (hJ' : IteratedLift 1 G' G'') (hT : QuantitativeInputs G)
-    (hGEstimate : BoundedGenericLift G G') (hGAux3 : BoundedUniversalPoint G) (hGEstimate2 : BoundedDifferentialBasis G) (hFP : BoundedSubgroupDecomposition G)
-    (hApproximation : BoundedIntegralApproximation G) (hSLe7 : ValuativeChartBound G) (hTH : SpecialisedCoordinateHeightBound G) (S : ProductCompatibility) {g : ℕ} {θ : S.k}
+    (hGEstimate : BoundedGenericLift G G') (hUnivPoint : BoundedUniversalPoint G) (hGEstimate2 : BoundedDifferentialBasis G) (derivExpansion : BoundedSubgroupDecomposition G)
+    (hIntApprox : BoundedIntegralApproximation G) (hSLe7 : ValuativeChartBound G) (hSpecHeight : SpecialisedCoordinateHeightBound G) (S : ProductCompatibility) {g : ℕ} {θ : S.k}
     (hS : S.DataAndLawsOfSize g θ) (K : Type) [Field K] [Algebra S.k K] (o₁ : Fin (S.r + 1)) (ζ : Fin (S.r + 1) → K)
     (hgen : S.ω.IsGenericPoint2 o₁ ζ) {ι' : Type} {σ : ι' → MvPolynomial (Fin (S.r + 1)) S.k} (hσ : Homogeneous2 σ)
     (hSigmaAux5 : ∀ i, Sized2 g θ (σ i)) (F : Type) [Field F] [NumberField F] [Algebra S.k F] [Algebra F S.E]
@@ -110,7 +110,7 @@ theorem exists_bounded_coset_representative {G G' G'' : ℕ → ℕ} (hIndexJ : 
     funext l
     simp [x, div_eq_inv_mul]
   have hx : S.ω.InChart2 o x := ⟨hΛ, by simp [x, hzEq], fun i => hPx.satisfies_equations S.homogeneous i⟩
-  have hSigmaX : ∀ i, aeval x (σ i) = 0 := (hPx.on_iff_fixed_by_preserving_maps hσ).1 hSigmaAction3
+  have hSigmaX : ∀ i, aeval x (σ i) = 0 := (hPx.isOn_iff_of_chart_coordinates hσ).1 hSigmaAction3
   obtain ⟨m, Ω, _, _, _, _, _, ξ, T, hgm, hmLe5, hξ, hFixXi, hbasis, hLinIndep11, hspec, hActionAux⟩ :=
     exists_bounded_chart_lift hG hGEstimate S hS hSigmaAux5 hx hSigmaX le_rfl
   haveI : CharZero Ω := charZero_of_injective_algebraMap (algebraMap S.E Ω).injective
@@ -124,9 +124,9 @@ theorem exists_bounded_coset_representative {G G' G'' : ℕ → ℕ} (hIndexJ : 
     rw [IsScalarTower.algebraMap_apply S.k S.E Ω, IsScalarTower.algebraMap_apply S.k S.E C,
       ← IsScalarTower.algebraMap_apply S.E C Ω]
   obtain ⟨segmentOutputExists, η, H, δ, o', b, T', hη, hQCAux, hTBound8, hSpecializes, hδ, hPointMem, hstab, hOutput2⟩ :=
-    hFP S (G m) θ hDataSize Ω C hasCubeInputSize o ξ Γ
-  obtain ⟨K₀, _, _, _, _, Z, pt0, zetaZero, T₀, hDataZ, hZNondeg⟩ := hGAux3 S m θ hS3 K o₁ ζ hgen
-  obtain ⟨N, n, oDoublePrime, y, hNLeMul, hy, hint⟩ := hApproximation S (G m) θ hDataSize K₀ Z pt0 zetaZero T₀ hDataZ hZNondeg Ω C hasCubeInputSize o ξ Γ
+    derivExpansion S (G m) θ hDataSize Ω C hasCubeInputSize o ξ Γ
+  obtain ⟨K₀, _, _, _, _, Z, pt0, zetaZero, T₀, hDataZ, hZNondeg⟩ := hUnivPoint S m θ hS3 K o₁ ζ hgen
+  obtain ⟨N, n, oDoublePrime, y, hNLeMul, hy, hint⟩ := hIntApprox S (G m) θ hDataSize K₀ Z pt0 zetaZero T₀ hDataZ hZNondeg Ω C hasCubeInputSize o ξ Γ
   have hN : 0 < N := by
     obtain ⟨j, -⟩ := hint ⊤ (fun _ => ValuationSubring.mem_top _)
       ⟨o, hξ.1, by rw [hξ.2.1]; exact one_ne_zero, fun _ => ValuationSubring.mem_top _⟩
@@ -142,13 +142,13 @@ theorem exists_bounded_coset_representative {G G' G'' : ℕ → ℕ} (hIndexJ : 
   have hu : AlgebraicIndependent ℚ Γ.u :=
     AlgebraicIndependent.of_comp (algebraMap C Ω).toRatAlgHom
       (Γ.basis.1.comp Sum.inl Sum.inl_injective)
-  obtain ⟨hh, hBoundAux5, hHeightEq6, coordFun⟩ := hTH S (G^[3] m) θ (data_and_laws_of_size_mono2 (hgm.trans ((hlt m).le.trans h13)) hS) C Γ.a N Γ.p Γ.u n oDoublePrime
+  obtain ⟨hh, hBoundAux5, hHeightEq6, coordFun⟩ := hSpecHeight S (G^[3] m) θ (data_and_laws_of_size_mono2 (hgm.trans ((hlt m).le.trans h13)) hS) C Γ.a N Γ.p Γ.u n oDoublePrime
     (fun i => y i.1 i.2) (fun i => Γ.lam i.1 i.2) _ hN hSumLeG3 hu
     (fun i => ((hy i.1).2.2.2.1 i.2).1.mono h23) (fun i => exceptional_mono h13 (Γ.lamSpec i.1 i.2).1)
     (fun j => ⟨(hy j).1, ((hy j).2.1).trans h23, (hy j).2.2.1, fun D i => hAuxSpec2 j D i⟩) hDiffSpec2
   have hr1 : S.r + 1 ≤ m := by
-    obtain ⟨_, hData4, -⟩ := hS
-    exact hData4.2.2.2.1.trans hgm
+    obtain ⟨_, hSpec80, -⟩ := hS
+    exact hSpec80.2.2.2.1.trans hgm
   have hFour : G m ≤ G^[4] m := hIterate 1 4 m m (by norm_num) le_rfl
   have hTwentyFour : G (G m) ≤ G^[4] m := hIterate 2 4 m m (by norm_num) le_rfl
   have hOneLeM3 : 1 ≤ G^[2] m := (Nat.zero_lt_of_lt (hlt m)).trans_le (hIterate 1 2 m m (by norm_num) le_rfl)
@@ -226,21 +226,21 @@ theorem exists_bounded_coset_representative {G G' G'' : ℕ → ℕ} (hIndexJ : 
           (by simp [Nat.one_le_two_pow])
       · simp only [map_one, one_mul, aeval_X]
         rfl
-  choose auxWidth hDegBound7 hqa hqb hqNe2 hqEq using hquot
+  choose numPoly2 denPoly2 hqa hqb hqNonvanish hNumBound2 using hquot
   choose minPoly hMinPolySpec hLeadNe2 hEta3 using fun l => exists_bounded_relation_lead_ne_zero hu (hTBound8 l)
   let reindex2 : MvPolynomial (Fin Γ.a) ℤ →+*
       MvPolynomial (Option ((Fin Γ.p × Fin S.ω.g) ⊕ (Fin N × Fin (S.r + 1))) ⊕ (Fin Γ.a ⊕ Fin (S.r + 1))) ℤ :=
     (rename (Sum.inr ∘ Sum.inl)).toRingHom
   let reindexedPolys := fun l => (minPoly l).map reindex2
   have hg1 : S.ω.g ≤ m := by
-    obtain ⟨_, hData4, -⟩ := hS
-    exact hData4.2.2.2.2.2.1.trans hgm
+    obtain ⟨_, hSpec80, -⟩ := hS
+    exact hSpec80.2.2.2.2.2.1.trans hgm
   have hIndexCardLe : Fintype.card (Option ((Fin Γ.p × Fin S.ω.g) ⊕ (Fin N × Fin (S.r + 1))) ⊕ (Fin Γ.a ⊕ Fin (S.r + 1))) ≤ G^[6] m := by
     have hp : Γ.p ≤ G m := by have := Γ.card; omega
     have hgAux16 : S.ω.g ≤ G m := hg1.trans (hlt m).le
     have h1 : Γ.p * S.ω.g ≤ G^[2] m := (hsum 1 m Γ.p S.ω.g hp hgAux16).2.1
-    have hR5 : S.r + 1 ≤ G^[2] m := hr1.trans ((hlt m).le.trans (hIterate 1 2 m m (by norm_num) le_rfl))
-    have h2 : N * (S.r + 1) ≤ G^[3] m := (hsum 2 m N (S.r + 1) hNLeMul hR5).2.1
+    have hrLe10 : S.r + 1 ≤ G^[2] m := hr1.trans ((hlt m).le.trans (hIterate 1 2 m m (by norm_num) le_rfl))
+    have h2 : N * (S.r + 1) ≤ G^[3] m := (hsum 2 m N (S.r + 1) hNLeMul hrLe10).2.1
     have h3 : Γ.p * S.ω.g + N * (S.r + 1) ≤ G^[4] m :=
       (hsum 3 m _ _ (h1.trans (hIterate 2 3 m m (by norm_num) le_rfl)) h2).1
     have ha : Γ.a + (S.r + 1) + 1 ≤ G^[4] m := by
@@ -260,7 +260,7 @@ theorem exists_bounded_coset_representative {G G' G'' : ℕ → ℕ} (hIndexJ : 
     calc _ ≤ G (G^[8] m) := hG.1 h7
       _ = G^[9] m := (Function.iterate_succ_apply' G 8 m).symm
       _ ≤ G^[50] m := hIterate 9 50 m m (by norm_num) le_rfl
-  have hbx : ∀ q, aeval hxField (hDegBound7 q) ≠ 0 := fun q => hActionAux _ ((hqb q).mono hIterateLe) (hqNe2 q)
+  have hbx : ∀ q, aeval hxField (denPoly2 q) ≠ 0 := fun q => hActionAux _ ((hqb q).mono hIterateLe) (hqNonvanish q)
   have hR : ∀ l, (reindexedPolys l).eval₂ (aeval exists_homogeneous_form).toRingHom (algebraMap C Ω (η l)) = 0 := by
     intro l
     rw [Polynomial.eval₂_map]
@@ -272,10 +272,10 @@ theorem exists_bounded_coset_representative {G G' G'' : ℕ → ℕ} (hIndexJ : 
       rfl
     rw [e]
     exact eval₂_map (algebraMap C Ω) Γ.u (minPoly l) (η l) (hEta3 l)
-  have hlead : ∀ l, aeval (fun q => aeval hxField (auxWidth q) / aeval hxField (hDegBound7 q)) (reindexedPolys l).leadingCoeff ≠ 0 := by
+  have hlead : ∀ l, aeval (fun q => aeval hxField (numPoly2 q) / aeval hxField (denPoly2 q)) (reindexedPolys l).leadingCoeff ≠ 0 := by
     intro l
     rw [Polynomial.leadingCoeff_map_of_injective (rename_injective _ (Sum.inr_injective.comp Sum.inl_injective))]
-    refine specialise_quotients_aeval_ne_zero hG (hM _ (hIterate 2 6 m m (by norm_num) le_rfl)) W hxField hActionAux auxWidth hDegBound7 (fun q => ⟨hqa q, hqb q⟩) exists_homogeneous_form hqNe2 hqEq _
+    refine specialise_quotients_aeval_ne_zero hG (hM _ (hIterate 2 6 m m (by norm_num) le_rfl)) W hxField hActionAux numPoly2 denPoly2 (fun q => ⟨hqa q, hqb q⟩) exists_homogeneous_form hqNonvanish hNumBound2 _
       (((hMinPolySpec l).2 _).rename _) ?_
     change aeval exists_homogeneous_form (rename (Sum.inr ∘ Sum.inl) (minPoly l).leadingCoeff) ≠ 0
     rw [aeval_rename]
@@ -285,19 +285,19 @@ theorem exists_bounded_coset_representative {G G' G'' : ℕ → ℕ} (hIndexJ : 
     rw [e]
     exact fun h => hLeadNe2 l ((map_eq_zero_iff _ (algebraMap C Ω).injective).1 h)
   obtain ⟨A, φ, hWAux5, hwAux5, hEtaAux2, hPhiMem10, hφw, hSpecialization12⟩ :=
-    exists_specialisation_of_roots W hxField hWx auxWidth hDegBound7 exists_homogeneous_form hbx hqEq (fun l => algebraMap C Ω (η l)) reindexedPolys hR hlead
+    exists_specialisation_of_roots W hxField hWx numPoly2 denPoly2 exists_homogeneous_form hbx hNumBound2 (fun l => algebraMap C Ω (η l)) reindexedPolys hR hlead
   have hDecomp8 : ∀ p : MvPolynomial (Option (Fin (S.r + 1))) ℤ, aeval hxField p = algebraMap F S.E (aeval jInvariantFormula p) := by
     intro p
     rw [hxF, ← aeval_algebraMap_apply]
     rfl
-  let pushForward : Option ((Fin Γ.p × Fin S.ω.g) ⊕ (Fin N × Fin (S.r + 1))) ⊕ (Fin Γ.a ⊕ Fin (S.r + 1)) → F := fun q => aeval jInvariantFormula (auxWidth q) / aeval jInvariantFormula (hDegBound7 q)
+  let pushForward : Option ((Fin Γ.p × Fin S.ω.g) ⊕ (Fin N × Fin (S.r + 1))) ⊕ (Fin Γ.a ⊕ Fin (S.r + 1)) → F := fun q => aeval jInvariantFormula (numPoly2 q) / aeval jInvariantFormula (denPoly2 q)
   have hPhiEq5 : ∀ q, φ ⟨exists_homogeneous_form q, hwAux5 q⟩ = algebraMap F S.E (pushForward q) := fun q => by rw [hφw q, hDecomp8, hDecomp8, map_div₀]
   have hSpec27 : Specialises2 exists_homogeneous_form pushForward := specialises_of_common_coordinates A φ exists_homogeneous_form hwAux5 pushForward hPhiEq5
   have hNonzero : ∀ (f : MvPolynomial (Option ((Fin Γ.p × Fin S.ω.g) ⊕ (Fin N × Fin (S.r + 1))) ⊕ (Fin Γ.a ⊕ Fin (S.r + 1))) ℤ) (g'' : ℕ), g'' ≤ G^[6] m → Bounded2 g'' f → aeval exists_homogeneous_form f ≠ 0 →
       aeval pushForward f ≠ 0 := by
     intro f g'' hg hf hfw h0
-    refine specialise_quotients_aeval_ne_zero hG (hM g'' hg) W hxField hActionAux auxWidth hDegBound7 (fun q => ⟨hqa q, hqb q⟩) exists_homogeneous_form hqNe2 hqEq f hf hfw ?_
-    have e : (fun q => aeval hxField (auxWidth q) / aeval hxField (hDegBound7 q)) = algebraMap F S.E ∘ pushForward :=
+    refine specialise_quotients_aeval_ne_zero hG (hM g'' hg) W hxField hActionAux numPoly2 denPoly2 (fun q => ⟨hqa q, hqb q⟩) exists_homogeneous_form hqNonvanish hNumBound2 f hf hfw ?_
+    have e : (fun q => aeval hxField (numPoly2 q) / aeval hxField (denPoly2 q)) = algebraMap F S.E ∘ pushForward :=
       funext fun q => by rw [Function.comp_apply, hDecomp8, hDecomp8, map_div₀]
     rw [e, aeval_algebraMap_apply, h0, map_zero]
   have hRatio10 : ∀ l, pushForward (Sum.inr (Sum.inr l)) = z l / z o := fun l =>
@@ -346,8 +346,8 @@ theorem exists_bounded_coset_representative {G G' G'' : ℕ → ℕ} (hIndexJ : 
     rwa [aeval_rename] at h
   let secondStandardForm : Fin N × Fin (S.r + 1) → Option ((Fin Γ.p × Fin S.ω.g) ⊕ (Fin N × Fin (S.r + 1))) ⊕ (Fin Γ.a ⊕ Fin (S.r + 1)) := fun q => Sum.inl (some (Sum.inr q))
   have hCardBound8 : Γ.a + Fintype.card (Fin N × Fin (S.r + 1)) + 1 ≤ G^[4] m := by
-    have hR5 : S.r + 1 ≤ G^[2] m := hr1.trans ((hlt m).le.trans (hIterate 1 2 m m (by norm_num) le_rfl))
-    have h2 : N * (S.r + 1) ≤ G^[3] m := (hsum 2 m N (S.r + 1) hNLeMul hR5).2.1
+    have hrLe10 : S.r + 1 ≤ G^[2] m := hr1.trans ((hlt m).le.trans (hIterate 1 2 m m (by norm_num) le_rfl))
+    have h2 : N * (S.r + 1) ≤ G^[3] m := (hsum 2 m N (S.r + 1) hNLeMul hrLe10).2.1
     have hca := Γ.card
     have ha : Γ.a + 1 ≤ G^[3] m :=
       ((hsum 1 m Γ.a 1 (show Γ.a ≤ G m by omega) (Nat.zero_lt_of_lt (hlt m))).1).trans
@@ -382,7 +382,7 @@ theorem exists_bounded_coset_representative {G G' G'' : ℕ → ℕ} (hIndexJ : 
       exact eval2_eq_zero_of_specialises hs (baseParam i) hOmegaPos
   let e : Fin (S.r + 1) → S.E := fun l => φ ⟨algebraMap C Ω (η l), hEtaAux2 l⟩
   have hEvalComp6 : (fun q => φ ⟨exists_homogeneous_form q, hwAux5 q⟩) = algebraMap F S.E ∘ pushForward := funext hPhiEq5
-  have hQuotEq2 : (fun q => aeval hxField (auxWidth q) / aeval hxField (hDegBound7 q)) = algebraMap F S.E ∘ pushForward :=
+  have hQuotEq2 : (fun q => aeval hxField (numPoly2 q) / aeval hxField (denPoly2 q)) = algebraMap F S.E ∘ pushForward :=
     funext fun q => by rw [Function.comp_apply, hDecomp8, hDecomp8, map_div₀]
   have hlCast : ∀ l, aeval pushForward (reindexedPolys l).leadingCoeff ≠ 0 := by
     intro l h0
@@ -424,7 +424,7 @@ theorem exists_bounded_coset_representative {G G' G'' : ℕ → ℕ} (hIndexJ : 
     rw [e2]
     exact hPx
   obtain ⟨hPQ, hQEvalNeZero2⟩ := specialise_coset_containment S hPBound2 hQCAux hSpecializes (by rw [← hδ]; exact hPointMem) hstab hσ
-    ((hPBound2.on_iff_fixed_by_preserving_maps hσ).2 hFixXi) A φ (fun l => hWAux5 (some l)) hEtaAux2 hCompAux3 hQ
+    ((hPBound2.isOn_iff_of_chart_coordinates hσ).2 hFixXi) A φ (fun l => hWAux5 (some l)) hEtaAux2 hCompAux3 hQ
   obtain ⟨hlt', -, -, hIterMono, -⟩ := growth_closure_properties_hold G' hJ'.1
   have hGLe12 : ∀ b, G' b ≤ G'' b := fun b =>
     (hIterMono 1 (G'^[99] b) b b ((Nat.zero_lt_of_lt (hlt' b)).trans_le (hIterMono 1 99 b b (by norm_num) le_rfl))
@@ -460,8 +460,8 @@ theorem exists_bounded_coset_representative {G G' G'' : ℕ → ℕ} (hIndexJ : 
       rw [e3, ← Polynomial.eval₂_map]
       exact hSpecialization12 l
   have hFinrank8 : finrank F F' ≤ G^[3] m := by
-    have hR5 : S.r + 1 ≤ G^[2] m := hr1.trans ((hlt m).le.trans (hIterate 1 2 m m (by norm_num) le_rfl))
-    have hPowBound8 : (G (G m)) ^ (S.r + 1) ≤ G^[3] m := (hsum 2 m (G^[2] m) (S.r + 1) le_rfl hR5).2.2.1
+    have hrLe10 : S.r + 1 ≤ G^[2] m := hr1.trans ((hlt m).le.trans (hIterate 1 2 m m (by norm_num) le_rfl))
+    have hPowBound8 : (G (G m)) ^ (S.r + 1) ≤ G^[3] m := (hsum 2 m (G^[2] m) (S.r + 1) le_rfl hrLe10).2.2.1
     calc finrank F F' ≤ ∏ _l : Fin (S.r + 1), G (G m) := hdeg
       _ = (G (G m)) ^ (S.r + 1) := by rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
       _ ≤ G^[3] m := hPowBound8
@@ -533,11 +533,11 @@ end CosetListReduction
 
 open CosetListReduction in
 theorem bounded_coset_list_reduction : CosetListReduction := by
-  intro G G' G'' hIndexJ hJ' hT hGEstimate hGAux3 hGEstimate2 hFP hApproximation hSLe7 hTH g k _ _ θ r ι ι' _ ρ hρ ω G₀ homogeneous_eq_span_variable_pow hClosed4 hsize hDistEq K _ _ o ζ
+  intro G G' G'' hIndexJ hJ' hT hGEstimate hUnivPoint hGEstimate2 derivExpansion hIntApprox hSLe7 hSpecHeight g k _ _ θ r ι ι' _ ρ hρ ω G₀ homogeneous_eq_span_variable_pow hClosed4 hsize hDistEq K _ _ o ζ
     hgen σ hσ hSigmaAux5 F E _ _ _ _ _ _ _ _ z P hP hSigmaAction3
   haveI : Module.Finite k F := Module.Finite.of_restrictScalars_finite ℚ k F
   haveI : IsAlgClosure k E := IsAlgClosure.ofAlgebraic k F E
-  exact exists_bounded_coset_representative hIndexJ hJ' hT hGEstimate hGAux3 hGEstimate2 hFP hApproximation hSLe7 hTH ⟨k, r, ι, ρ, hρ, ω, G₀, homogeneous_eq_span_variable_pow, hClosed4, E⟩
+  exact exists_bounded_coset_representative hIndexJ hJ' hT hGEstimate hUnivPoint hGEstimate2 derivExpansion hIntApprox hSLe7 hSpecHeight ⟨k, r, ι, ρ, hρ, ω, G₀, homogeneous_eq_span_variable_pow, hClosed4, E⟩
     ⟨inferInstance, hsize, hDistEq⟩ K o ζ hgen hσ hSigmaAux5 F z P hP hSigmaAction3
 
 end ArithmeticResults.LogCotangent2

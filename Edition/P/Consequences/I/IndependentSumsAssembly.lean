@@ -13,7 +13,8 @@ namespace ArithmeticResults.EllipticTorsionTheory.SecondDerivSumIndependence
 
 theorem independent_sums_from_steps (hS : WeierstrassPFourthPowerSum) (hT : SecondDerivSumUpperBoundStep)
     (hI : RankBoundStep) (hF : IndependentFamilyCriterionStep) (hB : StabilizerLineFamilies) (hC : PencilSingletonFamilies)
-    (hBD : LineSumLowerBoundStep) (hCD : BasisSingletonLowerBoundStep) (hBC : StabilizerIndependenceStep) (hCReal : PencilIndependenceStep) :
+    (hBD : LineSumLowerBoundStep) (hCD : BasisSingletonLowerBoundStep) (hBC : StabilizerIndependenceStep) (hCReal :
+        PencilIndependenceStep) :
     IndependentSumsFromRankBound := by
   intro hLinearSolution hLogLeS p _ Λ A hp hReductionBound hUpper hLatticeNorm
   have hFAuxiliary := hF (hI hLinearSolution) (hT hLogLeS hS)

@@ -13,9 +13,9 @@ public import P.Vojta.G.GrowthIterationAndJumpClosure
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.RationalPlaces
-open StatementData Module Matrix ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.ArithmeticFoundations
-open ArithmeticCore.V.AbcCriteria.RationalPlaces.ForwardStep (logJacobianMatrix mapped_log_deriv_matrix_det_ne_zero log_deriv_pairing_eq_dot_product eq_of_invertible_matrix_row_sums
+namespace ArithmeticCore.V.Main7.stages2
+open StatementData Module Matrix ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.Assumptions2
+open ArithmeticCore.V.AbcCriteria.stages2.ForwardStep (logJacobianMatrix mapped_log_deriv_matrix_det_ne_zero log_deriv_pairing_eq_dot_product eq_of_invertible_matrix_row_sums
   log_deriv_map_eq_vec_mul)
 open Fintype (card)
 
@@ -544,4 +544,4 @@ theorem volume_excess_rank_reduction_holds : RankReductionStep := by
   rw [hvol] at hAux5
   linarith
 
-end ArithmeticCore.V.HeightBounds3.RationalPlaces
+end ArithmeticCore.V.Main7.stages2

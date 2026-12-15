@@ -8,7 +8,7 @@ public import Mathlib
 
 @[expose] public section
 
-namespace WeightedHeightBounds
+namespace HeightFunctions
 
 open NumberField Height MvPolynomial Module
 
@@ -34,4 +34,4 @@ def CenteredGaussianCombinations : Prop := ∃ e C, EliminationBound e C
 
 def IsEffective : Prop := ∃ e C, Computable e ∧ Computable₂ C ∧ EliminationBound e C
 
-end WeightedHeightBounds
+end HeightFunctions

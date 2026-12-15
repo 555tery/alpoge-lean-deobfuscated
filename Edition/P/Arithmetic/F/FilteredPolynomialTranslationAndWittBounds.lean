@@ -9,7 +9,7 @@ import P.Arithmetic.F.FilteredWittCoordinateInverseStatements
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial squareThickening)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex evalWittPolynomial squareThickening)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 open Fintype (card)
 
@@ -272,7 +272,7 @@ theorem filtered_witt_translation_reduction : FilteredWittTranslationReduction :
     Matrix.of fun i j => (translatedWittCoordinates p ρ x i).coeff (Finsupp.single j 1)
   have hM : ∀ i j, M i j ∈ Φ (c * k) := fun i j => (h0 i).2 _
   have hDetAux4 : M.det = evalWittPolynomial p K x (jacobian5 ρ) := by
-    have hEleven : M.toBlocks₁₁ = 1 := by
+    have hBlockOneEq : M.toBlocks₁₁ = 1 := by
       ext s s'
       simp [M, translatedWittCoordinates, Matrix.toBlocks₁₁, Matrix.one_apply, coeff_X,
         Finsupp.single_left_inj one_ne_zero]
@@ -290,7 +290,7 @@ theorem filtered_witt_translation_reduction : FilteredWittTranslationReduction :
       simp only [hNonzero, ↓reduceIte, sub_zero]
       rw [translated_linear_coeff_eq_pderiv, pderiv_map, eval_map]
       rfl
-    rw [← Matrix.fromBlocks_toBlocks M, hEleven, h12, Matrix.det_fromBlocks_zero₁₂,
+    rw [← Matrix.fromBlocks_toBlocks M, hBlockOneEq, h12, Matrix.det_fromBlocks_zero₁₂,
       Matrix.det_one, one_mul, hPowTwentyTwo, ← RingHom.map_det]
     rfl
   obtain ⟨a', ha', hFactor11⟩ := hIndexJ.2

@@ -9,7 +9,7 @@ import P.Periods.T.ThetaSectionsAndTorsionNonvanishing
 section
 
 open ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open MvPolynomial Matrix
 
@@ -43,7 +43,7 @@ theorem eval_smul_of_isHomogeneous {σ : Type} {k : ℕ} {Q : MvPolynomial σ �
 
 variable {ν : Type} [Fintype ν] [DecidableEq ν] {Ω : Matrix ν ν ℂ}
 
-theorem hasDerivAt_theta_shift (h : IsPeriodMatrix Ω) (a : RealCoordinatePair ν) (i : ν) :
+theorem hasDerivAt_thetaSeries_jets (h : IsPeriodMatrix Ω) (a : RealCoordinatePair ν) (i : ν) :
     HasDerivAt (fun s : ℂ => ∑' l : ν → ℤ, expPiI ((fun i => (l i : ℂ) + a.1 i) ⬝ᵥ Ω *ᵥ (fun i =>
       (l i : ℂ) + a.1 i) +
       (fun i => 2 * (l i : ℂ) + a.1 i) ⬝ᵥ complexifyVector a.2 + 2 * ((l i : ℂ) + a.1 i) * s))
@@ -67,7 +67,7 @@ theorem hasDerivAt_theta_shift (h : IsPeriodMatrix Ω) (a : RealCoordinatePair �
         expPiI ((fun i => (l i : ℂ)) ⬝ᵥ (Ω *ᵥ (fun i =>
           (l i : ℂ)) + 2 • (periodMap Ω a + Pi.single i s))) := by
       rw [hf, ← exp_pi_i_add]
-      simp only [conductorExponent_eq h.1 a fun i => l i, two_smul, dotProduct_add, dotProduct_single]
+      simp only [dotProduct_shift_expand h.1 a fun i => l i, two_smul, dotProduct_add, dotProduct_single]
       congr 1
       ring
     have hs' := hB s (Metric.ball_subset_closedBall hs)
@@ -95,23 +95,23 @@ theorem hasDerivAt_theta_shift (h : IsPeriodMatrix Ω) (a : RealCoordinatePair �
   simp only [Option.elim, mul_zero, add_zero]
   ring
 
-theorem exists_analytic_tangent_curve (h : IsPeriodMatrix Ω) (N : ℕ) (a : RealCoordinatePair ν) (j : Option ν) :
+theorem exists_curve_hasDerivAt_theta (h : IsPeriodMatrix Ω) (N : ℕ) (a : RealCoordinatePair ν) (j : Option ν) :
     ∃ (κ : ℂ) (c : ℝ → ℂ) (γ : ℝ → RealCoordinatePair ν), κ ≠ 0 ∧
     c 0 = 1 ∧ γ 0 = a ∧ ∀ b, HasDerivAt (fun s =>
-      c s * trivialAbelianVariety N Ω (γ s) b) (κ * eventual_base_mem N Ω a b j) 0 := by
+      c s * thetaCoordinate2 N Ω (γ s) b) (κ * thetaJetMatrix N Ω a b j) 0 := by
   obtain _ | i := j
   · exact ⟨1, fun s => 1 + s, fun _ => a, one_ne_zero, by simp, rfl, fun b =>
       ((Complex.ofRealCLM.hasDerivAt (x := 0)).const_add 1).mul_const _⟩
   refine ⟨2 * Real.pi * Complex.I, fun s => expPiI (a.1 i * s), fun s => a + (0, Pi.single i s),
     Complex.two_pi_I_ne_zero, by simp [exp_pi_i_zero], by simp, fun b => ?_⟩
-  have d := hasDerivAt_theta_shift h (a + boundedToRealPair b) i
+  have d := hasDerivAt_thetaSeries_jets h (a + boundedToRealPair b) i
   rw [← Complex.ofReal_zero] at d
   convert d.comp_ofReal.const_mul (expPiI (symplecticPairing3 (boundedToRealPair b) a)) using 1
   · funext s
     have e : complexifyVector (Pi.single i s) = Pi.single i (s : ℂ) := funext fun u => by
       simp only [complexifyVector, Pi.single_apply]
       split_ifs <;> simp
-    simp only [trivialAbelianVariety, eventual_base_mem, of_apply, jets2, Option.elim, one_mul, ← tsum_mul_left,
+    simp only [thetaCoordinate2, thetaJetMatrix, of_apply, jets2, Option.elim, one_mul, ← tsum_mul_left,
       ← exp_pi_i_add]
     refine tsum_congr fun l => congrArg expPiI ?_
     simp only [symplecticPairing3, Prod.fst_add, Prod.snd_add, add_zero, complexify_vector_add, e,
@@ -119,26 +119,26 @@ theorem exists_analytic_tangent_curve (h : IsPeriodMatrix Ω) (N : ℕ) (a : Rea
       Pi.add_apply]
     push_cast
     ring
-  · simp only [eventual_base_mem, of_apply]
+  · simp only [thetaJetMatrix, of_apply]
     ring
 
-theorem relation_gradient_kernel : RelationGradientKernel := by
+theorem relation_gradient_kernel : VanishingDerivativeRelation := by
   intro g N k Ω Q h hQ Q₀ a j
-  obtain ⟨κ, c, γ, kappa, c₀, γ₀, d⟩ := exists_analytic_tangent_curve h N a j
-  have e := hasDerivAt_eval_comp (x := fun s => c s • trivialAbelianVariety N Ω (γ s)) d Q
+  obtain ⟨κ, c, γ, hNonzero55, c₀, γ₀, d⟩ := exists_curve_hasDerivAt_theta h N a j
+  have e := hasDerivAt_eval_comp (x := fun s => c s • thetaCoordinate2 N Ω (γ s)) d Q
   simp only [eval_smul_of_isHomogeneous hQ, Q₀, mul_zero, c₀, γ₀, one_smul] at e
-  refine mul_left_cancel₀ kappa ?_
+  refine mul_left_cancel₀ hNonzero55 ?_
   rw [mul_zero, ← e.unique (hasDerivAt_const _ _), Finset.mul_sum]
   exact Finset.sum_congr rfl fun b _ => by ring
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 
 open ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix Height
 
@@ -154,11 +154,11 @@ theorem log_height_eq_of_abs_eq {L ι : Type} [Field L] [NumberField L] {x y : �
 theorem expPiI_intCast_mul (n : ℤ) (t : ℂ) : expPiI (n * t) = expPiI t ^ n := by
   rw [expPiI, expPiI, ← Complex.exp_int_mul, mul_left_comm]
 
-theorem theta_division_eq_phase_mul_value {ν : Type} [Fintype ν] [DecidableEq ν] {Ω : Matrix ν ν ℂ}
+theorem exists_theta_torsion_eq_thetaNull {ν : Type} [Fintype ν] [DecidableEq ν] {Ω : Matrix ν ν ℂ}
     (h : IsPeriodMatrix Ω) {N M : ℕ} (M₀ : M ≠ 0)
     (hM : N ∣ M) (l : (ν → ℤ) × (ν → ℤ)) (b : BoundedCoordinatePair ν N) :
     ∃ (n : ℤ) (r : BoundedCoordinatePair ν M),
-      trivialAbelianVariety N Ω (torsion_of_smooth_case M l) b = expPiI (1 / M ^ 2) ^ n * thetaNullValue M Ω r := by
+      thetaCoordinate2 N Ω (scaledLatticePoint M l) b = expPiI (1 / M ^ 2) ^ n * thetaNullValue M Ω r := by
   have := NeZero.mk M₀
   obtain ⟨j, hj⟩ := hM
   have N₀ : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (left_ne_zero_of_mul (hj ▸ M₀))
@@ -173,8 +173,8 @@ theorem theta_division_eq_phase_mul_value {ν : Type} [Fintype ν] [DecidableEq 
   obtain ⟨r, hr⟩ := exists_residue_translation (m := M) (l + u)
   obtain ⟨q, hq⟩ := hr 0
   rw [show integerRepresentatives (0 : BoundedCoordinatePair ν M) = 0 from rfl, zero_add, zero_add] at hq
-  have e : torsion_of_smooth_case M l + boundedToRealPair b = boundedToRealPair r + integerToRealPair q := by
-    rw [torsion_of_smooth_case, hu, ← smul_add, ← lattice_cast_add, hq, lattice_cast_add, lattice_cast_zsmul,
+  have e : scaledLatticePoint M l + boundedToRealPair b = boundedToRealPair r + integerToRealPair q := by
+    rw [scaledLatticePoint, hu, ← smul_add, ← lattice_cast_add, hq, lattice_cast_add, lattice_cast_zsmul,
       smul_add, Int.cast_natCast,
       inv_smul_smul₀ (NeZero.ne _), ← torsion_point_eq_inv_smul_lattice]
   refine ⟨u.1 ⬝ᵥ l.2 - u.2 ⬝ᵥ l.1 + M ^ 2 * (q.1 ⬝ᵥ q.2) - M * (q.1 ⬝ᵥ (integerRepresentatives r).2 - q.2 ⬝ᵥ
@@ -182,7 +182,7 @@ theorem theta_division_eq_phase_mul_value {ν : Type} [Fintype ν] [DecidableEq 
   rw [theta_coord_eq_translate h, twisted_translate, e, theta_add_integral_pair h,
     ← exp_pi_i_int, ← exp_pi_i_add, ← mul_assoc, ← exp_pi_i_add, ← expPiI_intCast_mul, thetaNullValue]
   congr 2
-  rw [hu, torsion_point_eq_inv_smul_lattice r, torsion_of_smooth_case, symplectic_smul_left,
+  rw [hu, torsion_point_eq_inv_smul_lattice r, scaledLatticePoint, symplectic_smul_left,
     symplectic_smul_right, symplectic_smul_right, symplectic_lattice_pair,
     symplectic_lattice_pair]
   push_cast
@@ -192,14 +192,14 @@ theorem theta_division_eq_phase_mul_value {ν : Type} [Fintype ν] [DecidableEq 
 theorem theta_height_at_division_points : TorsionValueHeightBound := by
   intro g N M L _ _ z M₀ hM l
   obtain ⟨ζ, hζ⟩ := z.root
-  obtain ⟨κ, kappa, hκ⟩ := z.hChartBounds
-  choose n r hr using theta_division_eq_phase_mul_value z.siegelProof M₀ hM l
+  obtain ⟨κ, hNonzero55, hκ⟩ := z.hMatches
+  choose n r hr using exists_theta_torsion_eq_thetaNull z.isPeriodMatrix M₀ hM l
   have ζ₁ : ζ ^ (2 * M ^ 2) = 1 := z.i.injective (by
     have M₁ : (M : ℂ) ≠ 0 := Nat.cast_ne_zero.2 M₀
     rw [map_pow, hζ, map_one, ← zpow_natCast, ← expPiI_intCast_mul, exp_pi_i_eq_of_add_two_int (t := 0) 1 (by
       push_cast; field_simp; ring),
       exp_pi_i_zero])
-  refine ⟨fun b => ζ ^ n b * z.y (r b), ⟨κ, kappa, funext fun b => ?_⟩, ?_⟩
+  refine ⟨fun b => ζ ^ n b * z.y (r b), ⟨κ, hNonzero55, funext fun b => ?_⟩, ?_⟩
   · simp only [hr, hκ, Pi.smul_apply, Function.comp_apply, map_mul, map_zpow₀, hζ, smul_eq_mul]
     ring
   · refine (log_height_eq_of_abs_eq fun v b => ?_).trans_le (logHeight_comp_le r z.y)
@@ -207,6 +207,6 @@ theorem theta_height_at_division_points : TorsionValueHeightBound := by
       rw [← v.map_pow, ζ₁, v.map_one])
     simp [this]
 
-end PeriodLatticeRealization
+end Reduction24
 
 end

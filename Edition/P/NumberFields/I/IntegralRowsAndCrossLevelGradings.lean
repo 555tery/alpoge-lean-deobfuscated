@@ -121,7 +121,7 @@ theorem comb_add_p_pow_single_of_lt (F : WittFrameCombinationLaws ζ ξ κ) {A :
       ξ Z (Matrix.of fun _ : Unit => r) (Pi.single ((), j) 1) := by
   have hr' : ((r + ((p : ResidueClosureWittVectors p) ^ i * x) • Pi.single b 1 : A → ResidueClosureWittVectors p) a).coeff 0 ≠ 0 := by
     simpa [Pi.single_apply, hab] using hr
-  have hComp2 : ∀ k, level2 (fun j' => (Pi.single (0, j) 1 : Fin 2 × Fin n → ℝ≥0) (0, j')) (k + i) ≤
+  have hShiftedSingleBound : ∀ k, level2 (fun j' => (Pi.single (0, j) 1 : Fin 2 × Fin n → ℝ≥0) (0, j')) (k + i) ≤
       level2 (fun j' => (Pi.single (0, j) 1 : Fin 2 × Fin n → ℝ≥0) (1, j')) k := by
     intro k
     unfold level2
@@ -132,7 +132,7 @@ theorem comb_add_p_pow_single_of_lt (F : WittFrameCombinationLaws ζ ξ κ) {A :
         exact ite_eq_right_iff.2 fun h => absurd h (by omega)
       · simp [e]
   have sh := F.shearMatrix Z (Matrix.of ![r, Pi.single b 1]) _ 0 1 i x (by decide) hDataZ
-      (isFrame_row_single_of_coeff_ne_zero hab r hr) hComp2
+      (isFrame_row_single_of_coeff_ne_zero hab r hr) hShiftedSingleBound
   have row : (Matrix.of ![r, Pi.single b 1]).updateRow 0
       ((Matrix.of ![r, Pi.single b 1]) 0 + ((p : ResidueClosureWittVectors p) ^ i * x) •
           (Matrix.of ![r, Pi.single b 1]) 1) =
@@ -152,9 +152,9 @@ theorem comb_eq_integral_row_of_congr (F : WittFrameCombinationLaws ζ ξ κ) {A
       ξ Z (Matrix.of fun _ β => (r β : ResidueClosureWittVectors p)) (Pi.single ((), j) 1) := by
   have hc : IsUnit (w k₀) := WittVector.isUnit_of_coeff_zero_ne_zero _ hk₀
   have hrc : ((r k₀ : ResidueClosureWittVectors p)).coeff 0 = (w k₀).coeff 0 := (coeff_zero_eq_of_prime_pow_dvd_sub2 hi (hwr k₀)).symm
-  obtain ⟨v, hWitness⟩ : ∃ v : ResidueClosureWittVectors p, w k₀ * v = 1 := ⟨_, hc.mul_val_inv⟩
-  obtain ⟨u, huDef⟩ : ∃ u : ResidueClosureWittVectors p, u = (r k₀ : ResidueClosureWittVectors p) * v := ⟨_, rfl⟩
-  have huc : u * w k₀ = r k₀ := by rw [huDef, mul_assoc, mul_comm v, hWitness, mul_one]
+  obtain ⟨v, hRightInverse⟩ : ∃ v : ResidueClosureWittVectors p, w k₀ * v = 1 := ⟨_, hc.mul_val_inv⟩
+  obtain ⟨u, hUEq⟩ : ∃ u : ResidueClosureWittVectors p, u = (r k₀ : ResidueClosureWittVectors p) * v := ⟨_, rfl⟩
+  have huc : u * w k₀ = r k₀ := by rw [hUEq, mul_assoc, mul_comm v, hRightInverse, mul_one]
   have hu : IsUnit u := by
     refine WittVector.isUnit_of_coeff_zero_ne_zero u fun h0 => hk₀ ?_
     have e := congrArg WittVector.constantCoeff huc
@@ -171,13 +171,13 @@ theorem comb_eq_integral_row_of_congr (F : WittFrameCombinationLaws ζ ξ κ) {A
   have hd : ∀ k, (p : ResidueClosureWittVectors p) ^ i ∣ (r k : ResidueClosureWittVectors p) - u * w k := by
     intro k
     have e : (r k : ResidueClosureWittVectors p) - u * w k = -(w k - r k) + (w k₀ - r k₀) * v * w k := by
-      linear_combination (-(w k)) * huDef + (-(w k)) * hWitness
+      linear_combination (-(w k)) * hUEq + (-(w k)) * hRightInverse
     rw [e]
     exact (hwr k).neg_right.add (((hwr k₀).mul_right _).mul_right _)
   choose y hy using hd
   obtain ⟨x, hx⟩ : ∃ x : A → ResidueClosureWittVectors p, x = fun k => if k = k₀ then 0 else y k := ⟨_, rfl⟩
   have hx₀ : x k₀ = 0 := by simp [hx]
-  have hCoeffZero8 : (u * w k₀).coeff 0 ≠ 0 := by
+  have hConstCoeffNeZero : (u * w k₀).coeff 0 ≠ 0 := by
     rw [huc, hrc]
     exact hk₀
   have step : ∀ T : Finset A, ξ Z (Matrix.of fun _ : Unit =>
@@ -201,7 +201,7 @@ theorem comb_eq_integral_row_of_congr (F : WittFrameCombinationLaws ζ ξ κ) {A
             simp [hx₀]
           · simp [Ne.symm e]
         rw [comb_add_p_pow_single_of_lt F hDataZ (Ne.symm hb) _
-            (by rw [Pi.add_apply, zero, add_zero]; exact hCoeffZero8) _ j hj, ih]
+            (by rw [Pi.add_apply, zero, add_zero]; exact hConstCoeffNeZero) _ j hj, ih]
   rw [← step Finset.univ]
   congr 2
   funext _ k

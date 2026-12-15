@@ -13,7 +13,7 @@ namespace ArithmeticCore.NumberFields
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
 
-namespace ComponentAssembly
+namespace WittSequence
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {n : ℕ}
 
 theorem nondegenerate_integer_combination {A : Type} [Fintype A] [DecidableEq A] {Z : A → SampleDomain → ZMod (p ^ n)}
@@ -190,6 +190,6 @@ theorem quartic_vanish_reduce_level (hγ : isWindowWeight p (indicatorWeight U))
   rfl
 
 end Dense
-end ComponentAssembly
+end WittSequence
 
 end ArithmeticCore.NumberFields

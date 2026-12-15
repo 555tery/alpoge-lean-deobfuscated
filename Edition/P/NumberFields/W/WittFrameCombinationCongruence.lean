@@ -8,7 +8,8 @@ import P.NumberFields.O.OrbitFrameTransformationLaws
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
+open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+    AuxiliaryTheory.CoordinateModels
 
 namespace FrameCombinationCongruence
 
@@ -27,7 +28,8 @@ theorem taggedRow_zero {A : Type} [Fintype A] (r : A → ResidueClosureWittVecto
   have : positiveIndex A k ≠ 0 := by simp [positiveIndex]
   simp [this]
 
-theorem taggedRow_tagNode {A : Type} [Fintype A] (r : A → ResidueClosureWittVectors p) (k : A) : taggedWittRow r (positiveIndex A k) = r k := by
+theorem taggedRow_tagNode {A : Type} [Fintype A] (r : A → ResidueClosureWittVectors p) (k : A) :
+    taggedWittRow r (positiveIndex A k) = r k := by
   rw [taggedRow_apply, Finset.sum_eq_single k]
   · simp
   · intro b _ hb

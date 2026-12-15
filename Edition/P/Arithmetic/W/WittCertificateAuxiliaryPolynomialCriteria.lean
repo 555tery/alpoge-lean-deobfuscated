@@ -61,21 +61,21 @@ structure MonicPolynomialData (γ ι η ζ φ : Type) where
   y : φ → η → Polynomial (MvPolynomial (γ ⊕ ι) ℤ)
   be : φ → Polynomial (MvPolynomial (γ ⊕ ι) ℤ)
   exceptionRateNNReal : φ → ζ → Polynomial (MvPolynomial (γ ⊕ ι) ℤ)
-  hMemSet : φ → ζ → Polynomial (MvPolynomial (γ ⊕ ι) ℤ)
-  traceOrthogonalCenter : φ → ζ → Polynomial (MvPolynomial (γ ⊕ ι) ℤ)
-  badPrime : φ → Bool
+  secondaryRate : φ → ζ → Polynomial (MvPolynomial (γ ⊕ ι) ℤ)
+  extraSets : φ → ζ → Polynomial (MvPolynomial (γ ⊕ ι) ℤ)
+  isActive2 : φ → Bool
   inf : φ
-  monic : W.Monic ∧ ∀ f i, (hMemSet f i).Monic
+  monic : W.Monic ∧ ∀ f i, (secondaryRate f i).Monic
 namespace MonicPolynomialData
 variable {γ σ ν η ζ φ : Type} (𝒜 : MonicPolynomialData γ (σ ⊕ ν) η ζ φ) (c : γ → ℤ)
 def IsGradeExposed : Prop := ∀ (S : Type) [CommRing S] (x : σ ⊕ ν → S) (Θ : S), IsUnit (evalParameters c x 𝒜.D) → evalConstraintExpr c x Θ 𝒜.W = 0 →
-  IsUnit (evalConstraintExpr c x Θ (Polynomial.derivative 𝒜.W)) ∧ ∀ f i, evalConstraintExpr c x (evalConstraintExpr c x Θ (𝒜.exceptionRateNNReal f i)) (𝒜.hMemSet f i) = 0
+  IsUnit (evalConstraintExpr c x Θ (Polynomial.derivative 𝒜.W)) ∧ ∀ f i, evalConstraintExpr c x (evalConstraintExpr c x Θ (𝒜.exceptionRateNNReal f i)) (𝒜.secondaryRate f i) = 0
 def CoordDual (p : ℕ) [Fact p.Prime] (n : ℕ) (f : φ) (Q₀ : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : σ => n)
     (R : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : η ⊕ ζ => n) : Prop :=
   ∀ (S : Type) [CommRing S] [Algebra (PrimeCoordinates.PrimeFieldClosure p) S] (x : CoordinateFamily p (σ ⊕ ν) S) (Θ : WittVector p S) (Y : η → S)
     (Z : CoordinateFamily p ζ S) (β : S), IsUnit ((evalParameters c x 𝒜.D).coeff 0) → WittCoeffAgreement n (evalConstraintExpr c x Θ 𝒜.W) 0 →
     (∀ i, (evalParameters c x 𝒜.D).coeff 0 * Y i = (evalConstraintExpr c x Θ (𝒜.y f i)).coeff 0) →
-    (∀ i, WittCoeffAgreement n (evalParameters c x 𝒜.D * Z i) (evalConstraintExpr c x (evalConstraintExpr c x Θ (𝒜.exceptionRateNNReal f i)) (𝒜.traceOrthogonalCenter f i))) →
+    (∀ i, WittCoeffAgreement n (evalParameters c x 𝒜.D * Z i) (evalConstraintExpr c x (evalConstraintExpr c x Θ (𝒜.exceptionRateNNReal f i)) (𝒜.extraSets f i))) →
     (evalParameters c x 𝒜.D).coeff 0 * β = (evalConstraintExpr c x Θ (𝒜.be f)).coeff 0 →
     ev (PrimeCoordinates.PrimeFieldClosure p) _ (fun l => x (.inl l)) Q₀ =
       β ^ p ^ (n - 1) * ev (PrimeCoordinates.PrimeFieldClosure p) _ (Sum.elim (fun i => WittVector.teichmuller p (Y i)) Z) R
@@ -84,23 +84,23 @@ def point2 (t : σ ⊕ ν → ℚ) (L : Type) [Field L] [NumberField L] : σ ⊕
 def normalizedY (f : φ) (i : η) : L := evalConstraintExpr c (point2 t L) ϑ (𝒜.y f i) / evalParameters c (point2 t L) 𝒜.D
 def normalizedBe (f : φ) : L := evalConstraintExpr c (point2 t L) ϑ (𝒜.be f) / evalParameters c (point2 t L) 𝒜.D
 def evaluatedRoot (f : φ) (i : ζ) : L := evalConstraintExpr c (point2 t L) ϑ (𝒜.exceptionRateNNReal f i)
-def normalizedTraceOrthogonalCenter (f : φ) (i : ζ) : L := evalConstraintExpr c (point2 t L) (𝒜.evaluatedRoot c t ϑ f i) (𝒜.traceOrthogonalCenter f i) / evalParameters c (point2 t L) 𝒜.D
+def normalizedTraceOrthogonalCenter (f : φ) (i : ζ) : L := evalConstraintExpr c (point2 t L) (𝒜.evaluatedRoot c t ϑ f i) (𝒜.extraSets f i) / evalParameters c (point2 t L) 𝒜.D
 end MonicPolynomialData
 def algebraicPointCriterion : Prop :=
   ∀ (δ n : ℕ), 0 < n → ∃ C : ℕ, ∀ (γ σ ν η ζ φ : Type) [Fintype γ] [Fintype σ] [Fintype ν] [Fintype η] [Fintype ζ] [Fintype φ]
-    (𝒜 : MonicPolynomialData γ (σ ⊕ ν) η ζ φ) (integerShift k : ℕ), 0 < k → 𝒜.W.natDegree ≤ δ → (∀ f i, (𝒜.hMemSet f i).natDegree ≤ δ) →
+    (𝒜 : MonicPolynomialData γ (σ ⊕ ν) η ζ φ) (integerShift k : ℕ), 0 < k → 𝒜.W.natDegree ≤ δ → (∀ f i, (𝒜.secondaryRate f i).natDegree ≤ δ) →
     ∃ κ, ∀ m, ∃ J₀ Q : ℕ, ∀ (J : ℝ) (c : γ → ℤ) (t : σ ⊕ ν → ℚ) (M : ℤ), J₀ ≤ J → (∀ g, Q * integerLogHeight (c g) ≤ J) → 𝒜.IsGradeExposed c →
-      (∀ l, Height.logHeight₁ (t l) ≤ k * J) → evalParameters c t 𝒜.D ≠ 0 → (∀ f i, ((𝒜.hMemSet f i).map (evalParameters c t)).Separable) →
+      (∀ l, Height.logHeight₁ (t l) ≤ k * J) → evalParameters c t 𝒜.D ≠ 0 → (∀ f i, ((𝒜.secondaryRate f i).map (evalParameters c t)).Separable) →
       M ≠ 0 → integerLogHeight M ≤ k * J →
       ∀ (L : Type) [Field L] [NumberField L] [IsGalois ℚ L] (ϑ : L) (Ps : Finset Nat.Primes) (cls : Nat.Primes → φ)
         (w : Nat.Primes → pairConsistencyIndicator L) (τ : L →+* ℂ), Nat.card (L ≃ₐ[ℚ] L) ≤ δ → (𝒜.W.map (evalParameters c (MonicPolynomialData.point2 t L))).Splits →
-        (∀ f i, ((𝒜.hMemSet f i).map (evalParameters c (MonicPolynomialData.point2 t L))).Splits) → evalConstraintExpr c (MonicPolynomialData.point2 t L) ϑ 𝒜.W = 0 → (∀ f, 𝒜.normalizedBe c t ϑ f ≠ 0) →
+        (∀ f i, ((𝒜.secondaryRate f i).map (evalParameters c (MonicPolynomialData.point2 t L))).Splits) → evalConstraintExpr c (MonicPolynomialData.point2 t L) ϑ 𝒜.W = 0 → (∀ f, 𝒜.normalizedBe c t ϑ f ≠ 0) →
         (∀ q ∉ Ps, ∀ l, 0 ≤ padicValRat (q : ℕ) (t (.inl l))) → ∑ q ∈ Ps, Real.log (q : ℕ) ≤ k * J →
         (∀ q ∈ Ps, Over (w q) q ∧ (∀ i, (w q).valuation L (𝒜.normalizedY c t ϑ (cls q) i) ≤ 1) ∧
           (∀ i, (w q).valuation L (𝒜.normalizedTraceOrthogonalCenter c t ϑ (cls q) i) ≤ 1) ∧
-          (𝒜.badPrime (cls q) = false → δ < (q : ℕ) ∧ ∀ i, IsFixedByInertia (w q) (𝒜.evaluatedRoot c t ϑ (cls q) i))) →
+          (𝒜.isActive2 (cls q) = false → δ < (q : ℕ) ∧ ∀ i, IsFixedByInertia (w q) (𝒜.evaluatedRoot c t ϑ (cls q) i))) →
         (∀ i, Q * Real.log (max 1 ‖τ (𝒜.normalizedY c t ϑ 𝒜.inf i)‖) ≤ J) → (∀ i, Q * Real.log (max 1 ‖τ (𝒜.normalizedTraceOrthogonalCenter c t ϑ 𝒜.inf i)‖) ≤ J) →
-        J / k ≤ (∑ q ∈ Ps, (normalizedValue2 (w q) q (𝒜.normalizedBe c t ϑ (cls q)) - 1 - if 𝒜.badPrime (cls q) then (C * (integerShift + 1) : ℝ) else 0) *
+        J / k ≤ (∑ q ∈ Ps, (normalizedValue2 (w q) q (𝒜.normalizedBe c t ϑ (cls q)) - 1 - if 𝒜.isActive2 (cls q) then (C * (integerShift + 1) : ℝ) else 0) *
           Real.log (q : ℕ)) - Real.log ‖τ (𝒜.normalizedBe c t ϑ 𝒜.inf)‖ →
         (∀ (p : ℕ) [Fact p.Prime], k < p → ¬ (p : ℤ) ∣ M →
           ∃ (Q₀ : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : σ => n) (R : φ → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : η ⊕ ζ => n), Q₀ ≠ 0 ∧
@@ -125,7 +125,7 @@ structure ImportedModel (γ : Type) (s : ℕ) (Φ B : Type) where
   twistedBlock : B → Φ
   monic : W.Monic ∧ ∀ f, (mp f).Monic
   hRankLe3 : ∀ β, rk β ≤ s
-  rkRoot : rk root = 0
+  base_eq : rk root = 0
   step : ∀ β ≠ root, rk (par β) < rk β ∧ ∀ i ≠ pos β, fr (par β) i = fr β i
 namespace ImportedModel
 variable {γ Φ B : Type} {s : ℕ} (𝓜 : ImportedModel γ s Φ B) (c : γ → ℤ)

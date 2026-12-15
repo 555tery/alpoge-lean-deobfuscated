@@ -65,7 +65,7 @@ theorem symmetricSquare_diagonal (d : Fin g → ℂ) :
     ring
   simp [this, symmetricCoord_symmetricDirection, diagonal_apply, eq_comm]
 
-theorem prod_pairs_eq_pow (d : Fin g → ℂ) : ∏ p : SymmetricIndex g, d p.1.1 * d p.1.2 = (∏ i, d i) ^ (g + 1) := by
+theorem prod_symmetricIndex (d : Fin g → ℂ) : ∏ p : SymmetricIndex g, d p.1.1 * d p.1.2 = (∏ i, d i) ^ (g + 1) := by
   have h (f : Fin g × Fin g → ℂ) : ∏ p : SymmetricIndex g, f p.1 = ∏ i, ∏ j, if i ≤ j then f (i, j) else 1 := by
     rw [← Fintype.prod_prod_type' fun i j => if i ≤ j then f (i, j) else 1, ← Finset.prod_filter]
     exact (Finset.prod_subtype _ (by simp) f).symm
@@ -79,7 +79,7 @@ theorem prod_pairs_eq_pow (d : Fin g → ℂ) : ∏ p : SymmetricIndex g, d p.1.
 
 theorem det_symmetricSquare (A : Matrix (Fin g) (Fin g) ℂ) : (symmetricSquare A).det = A.det ^ (g + 1) := by
   have hd (d : Fin g → ℂ) : (symmetricSquare (diagonal d)).det = (diagonal d).det ^ (g + 1) := by
-    rw [symmetricSquare_diagonal, det_diagonal, det_diagonal, prod_pairs_eq_pow]
+    rw [symmetricSquare_diagonal, det_diagonal, det_diagonal, prod_symmetricIndex]
   have hm (A B : Matrix (Fin g) (Fin g) ℂ) :
       (symmetricSquare (A * B)).det = (symmetricSquare A).det * (symmetricSquare B).det := by
     rw [symmetricSquare_mul, det_mul]
@@ -106,13 +106,13 @@ theorem det_symmetricSquare (A : Matrix (Fin g) (Fin g) ℂ) : (symmetricSquare 
   rw [TransvectionStruct.toMatrix_mk, h₄, det_transvection_of_ne _ _ h, one_pow]
 
 theorem card_symmetricIndex (g : ℕ) : Fintype.card (SymmetricIndex g) = g * (g + 1) / 2 := by
-  have h := prod_pairs_eq_pow (g := g) fun _ => 2
+  have h := prod_symmetricIndex (g := g) fun _ => 2
   simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin, ← sq, ← pow_mul] at h
   have h' : 2 * Fintype.card (SymmetricIndex g) = g * (g + 1) :=
     Nat.pow_right_injective le_rfl (by exact_mod_cast h)
   omega
 
-theorem dot_symDir_mulVec (u : Fin g → ℂ) (p : SymmetricIndex g) :
+theorem dotProduct_symmetricBasis_mulVec (u : Fin g → ℂ) (p : SymmetricIndex g) :
     u ⬝ᵥ symmetricDirection p *ᵥ u = 2 * (u p.1.1 * u p.1.2) := by
   simp only [symmetricDirection, add_mulVec, single_mulVec, dotProduct_add, one_mul]
   change u ⬝ᵥ Pi.single _ _ + u ⬝ᵥ Pi.single _ _ = _
@@ -123,10 +123,10 @@ theorem exists_quadratic_monomial_transform (A : Matrix (Fin g) (Fin g) ℂ) : �
     B.det = A.det ^ (g + 1) ∧ ∀ (u : Fin g → ℂ) (p : SymmetricIndex g),
       (u ᵥ* A) p.1.1 * (u ᵥ* A) p.1.2 = ∑ q : SymmetricIndex g, u q.1.1 * u q.1.2 * B q p := by
   refine ⟨_, det_symmetricSquare A, fun u p => mul_left_cancel₀ two_ne_zero ?_⟩
-  rw [← dot_symDir_mulVec, ← dotProduct_mulVec, ← mulVec_transpose, mulVec_mulVec, mulVec_mulVec,
+  rw [← dotProduct_symmetricBasis_mulVec, ← dotProduct_mulVec, ← mulVec_transpose, mulVec_mulVec, mulVec_mulVec,
     ← sum_symmetricSquare_smul_direction, sum_mulVec, dotProduct_sum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun q _ => ?_
-  rw [smul_mulVec, dotProduct_smul, dot_symDir_mulVec, smul_eq_mul]
+  rw [smul_mulVec, dotProduct_smul, dotProduct_symmetricBasis_mulVec, smul_eq_mul]
   ring
 
 end PeriodLatticeRealization

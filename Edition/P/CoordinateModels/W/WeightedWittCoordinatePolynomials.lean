@@ -40,7 +40,8 @@ def coordWeight (v : CoordIndex dep) : ℝ := (p : ℝ) ^ (v.1.2 + 1) / (p : ℝ
 
 def indexWeight (ω : ι → ℝ) (a : WittMultiIndex dep) : ℝ := Finsupp.weight (fun v => ω v.1.1 * coordWeight p v) a
 
-def slotDegree [DecidableEq ι] (a : WittMultiIndex dep) (l : ι) : ℕ := Finsupp.weight (fun v : CoordIndex dep => if v.1.1 = l then p ^ v.1.2 else 0) a
+def slotDegree [DecidableEq ι] (a : WittMultiIndex dep) (l : ι) : ℕ := Finsupp.weight (fun v : CoordIndex dep =>
+    if v.1.1 = l then p ^ v.1.2 else 0) a
 
 section Lifts2
 variable (K : Type) [CommRing K] (dep)
@@ -76,7 +77,8 @@ def wittVariables : CoordinateFamily p ι (CoordPolynomial K dep) := fun l =>
 
 variable (p dep) in
 def wittAdditionPullback : CoordPolynomial K dep →ₐ[K] CoordPolynomial (CoordPolynomial K dep) dep :=
-  ev K dep (CoordinateFamily.map (C : CoordPolynomial K dep →+* CoordPolynomial (CoordPolynomial K dep) dep) (wittVariables p dep K) + wittVariables p dep (CoordPolynomial K dep))
+  ev K dep (CoordinateFamily.map (C : CoordPolynomial K dep →+* CoordPolynomial (CoordPolynomial K dep) dep)
+      (wittVariables p dep K) + wittVariables p dep (CoordPolynomial K dep))
 
 variable (p) in
 def D (I : WittMultiIndex dep) : Module.End K (CoordPolynomial K dep) :=

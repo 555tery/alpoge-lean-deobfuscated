@@ -106,7 +106,7 @@ theorem step_reduction_of_filtration_bounds : ScaledStepEstimateReduction := by
       rw [← MetricCone.inner_self]
       exact hCont.gram E _ _ _ hU hF
     obtain ⟨β, hβ⟩ := hw.2
-    have hq4 := kappa_div_four_le_weighted_sum (fun l => (hS.depBounds2 l).2) K.S.κ K.S.hKappaNonneg s t β hβ
+    have hq4 := kappa_div_four_le_weighted_sum (fun l => (hS.dep_bounds l).2) K.S.κ K.S.kappa_nonneg3 s t β hβ
     rw [hvDef, Real.coe_toNNReal _ (sq_nonneg _), hNormSq]
     obtain ⟨hQLow, -⟩ := hK.ackermannBound2
     linarith

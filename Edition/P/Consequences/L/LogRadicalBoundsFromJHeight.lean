@@ -14,7 +14,7 @@ namespace ArithmeticResults
 
 open StatementData IsDedekindDomain NumberField Real Module ArithmeticResults.CyclotomicHeightBounds
 
-section SaturatedFiltration
+section CurveCells
 
 variable {F : Type} [Field F] [NumberField F]
 
@@ -174,7 +174,7 @@ private theorem logRadical_jInv_le_five_sixths_ht (W : WeierstrassCurve F) (p : 
   nlinarith [hsum, hcLe3, hWeightIdentity, hSumAux19, hsub, hHt1728]
 
 
-end SaturatedFiltration
+end CurveCells
 
 section Theta
 

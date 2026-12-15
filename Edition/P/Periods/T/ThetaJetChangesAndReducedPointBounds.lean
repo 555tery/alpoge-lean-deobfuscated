@@ -10,7 +10,7 @@ import P.Periods.T.ThetaFibreDerivativeDeterminants
 section
 
 open ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix Complex ArithmeticCore.AbelianHeights2
 
@@ -24,9 +24,9 @@ def thetaJetWeight (e : Bool) (x : Fin g → ℂ) : ThetaColumnIndex g → ℂ
 noncomputable def weightedThetaJetSeries (e : Bool) (Ω : Matrix (Fin g) (Fin g) ℂ) (z : Fin g →
     ℂ) (b : RealCoordinatePair (Fin g))
     (t : ThetaColumnIndex g) : ℂ :=
-  ∑' l, thetaJetWeight e (parameterTimesShear b l) t * (expPiI (2 * (parameterTimesShear b l ⬝ᵥ z)) * term Ω b l)
+  ∑' l, thetaJetWeight e (shiftedIndex3 b l) t * (expPiI (2 * (shiftedIndex3 b l ⬝ᵥ z)) * term Ω b l)
 
-def Basic2 (c : ℂ) (B : Matrix (ThetaColumnIndex g) (ThetaColumnIndex g) ℂ) : Prop :=
+def HasBlockDeterminantShape (c : ℂ) (B : Matrix (ThetaColumnIndex g) (ThetaColumnIndex g) ℂ) : Prop :=
   ∃ X A Y Z, B = fromBlocks (fromBlocks 1 X 0 A) Y 0 Z ∧ A.det ^ 4 = c ^ 8 ∧
     Z.det ^ 4 = c ^ (8 * (g + 1))
 
@@ -34,10 +34,10 @@ def Basic2 (c : ℂ) (B : Matrix (ThetaColumnIndex g) (ThetaColumnIndex g) ℂ) 
   left : BoundedCoordinatePair (Fin g) M → BoundedCoordinatePair (Fin g) M
   right : BoundedCoordinatePair (Fin g) M → BoundedCoordinatePair (Fin g) M
   phase : ThetaRowIndex g M → ℂ
-  surjLeft : Function.Surjective left
-  surjRight : Function.Surjective right
-  theta_phase_pow_eq_one : ∀ r, phase r ^ (4 * M ^ 2) = 1
-  rowSupportSize : ∀ χ, CoversQuarterClasses χ → CoversQuarterClasses (left ∘ χ)
+  leftSurj2 : Function.Surjective left
+  rightSurj2 : Function.Surjective right
+  phasePow : ∀ r, phase r ^ (4 * M ^ 2) = 1
+  map_covers : ∀ χ, CoversQuarterClasses χ → CoversQuarterClasses (left ∘ χ)
 
 namespace ThetaJetTransformation
 
@@ -46,12 +46,12 @@ variable (s : ThetaJetTransformation g M)
 noncomputable def importedIteratedJumpAckermannBound (P : ThetaEvaluationPoint g) (r : ThetaRowIndex g M) : ThetaColumnIndex g → ℂ :=
   s.phase r • thetaJetEntry M P (r.map s.left s.right)
 
-def HasTriangularJetRelation (c d : ℂ) (P Q : ThetaEvaluationPoint g) : Prop := ∃ B, Basic2 c B ∧
+def HasTriangularJetRelation (c d : ℂ) (P Q : ThetaEvaluationPoint g) : Prop := ∃ B, HasBlockDeterminantShape c B ∧
   ∀ r, thetaJetEntry M P r = (if r.isRight then d else c) • s.importedIteratedJumpAckermannBound Q r ᵥ* B
 
 def AffineCompatible (P Q : ThetaEvaluationPoint g) : Prop := ∃ c d : ℂ, c ≠ 0 ∧ d ≠ 0 ∧ s.HasTriangularJetRelation c d P Q
 
-def IsBiTotal : Prop :=
+def IsBijectiveOnPeriods : Prop :=
   (∀ P, IsPeriodMatrix P.1 → ∃ Q, IsPeriodMatrix Q.1 ∧ s.AffineCompatible P Q) ∧ ∀ Q, IsPeriodMatrix Q.1 →
     ∃ P, IsPeriodMatrix P.1 ∧ s.AffineCompatible P Q
 
@@ -61,28 +61,28 @@ noncomputable def shiftedImaginaryQuadraticForm (P : ThetaEvaluationPoint g) (x 
   imaginaryQuadForm P.1 x + 2 * ∑ i, x i * (P.2 i).im
 
 structure IsReducedThetaPoint (M : ℕ) (P : ThetaEvaluationPoint g) : Prop where
-  reduced : LatticeBasisCoordinateBound P.1
+  reduced : IsSiegelReduced3 P.1
   reBound : ∀ i, |(P.2 i).re| ≤ 1
   nonneg : ∀ l : Fin g → ℤ, 0 ≤ shiftedImaginaryQuadraticForm P fun i => l i / M
 
 structure ThetaPointLowerBound (M R : ℕ) (P : ThetaEvaluationPoint g) : Prop where
-  lowerBound8 : ImaginaryPartLowerBound (1 / R) P.1
+  imLowerBound : ImaginaryPartLowerBound (1 / R) P.1
   le : ∀ l : Fin g → ℤ, (∑ i, ((l i : ℝ) / M) ^ 2) / R - R ≤ shiftedImaginaryQuadraticForm P fun i => l i / M
 
 noncomputable def thetaPointOfCoords (M : ℕ) (ξ : Sym2 (Fin g) ⊕ Fin g → ℂ) : ThetaEvaluationPoint g :=
-  (imported_bound_variant M (ξ ∘ .inl) + diagonal fun i => M ^ 2 * ξ (.inr i), fun i => M ^ 2 * ξ (.inr i))
+  (periodMatrixOfCoords M (ξ ∘ .inl) + diagonal fun i => M ^ 2 * ξ (.inr i), fun i => M ^ 2 * ξ (.inr i))
 
 noncomputable def thetaCoordinateShiftExponent (g M : ℕ) : Sym2 (Fin g) ⊕ Fin g →₀ ℕ :=
   Finsupp.equivFunOnFinite.symm (Sum.elim 0 fun _ => M ^ 2)
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 
 open ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix Complex ArithmeticCore.AbelianHeights2
 
@@ -91,7 +91,7 @@ variable {g M : ℕ} {ξ : Sym2 (Fin g) ⊕ Fin g → ℂ}
 theorem theta_point_of_coords_add_smul (ξ v : Sym2 (Fin g) ⊕ Fin g → ℂ) (t : ℂ) :
     thetaPointOfCoords M (ξ + t • v) = thetaPointOfCoords M ξ + t • thetaPointOfCoords M v := by
   refine Prod.ext ?_ (funext fun i => ?_)
-  · change imported_bound_variant M (ξ ∘ .inl + t • v ∘ .inl) + _ = _
+  · change periodMatrixOfCoords M (ξ ∘ .inl + t • v ∘ .inl) + _ = _
     rw [period_matrix_add_smul]
     ext i j
     simp only [thetaPointOfCoords, Prod.fst_add, Prod.smul_fst, Matrix.add_apply, Matrix.smul_apply,
@@ -110,7 +110,7 @@ private noncomputable def thetaPointLinearMap (g M : ℕ) :
   map_add' ξ v := by simpa using theta_point_of_coords_add_smul ξ v 1
   map_smul' t v := by
     have h0 : thetaPointOfCoords M (0 : Sym2 (Fin g) ⊕ Fin g → ℂ) = 0 := by
-      ext <;> simp [thetaPointOfCoords, imported_bound_variant]
+      ext <;> simp [thetaPointOfCoords, periodMatrixOfCoords]
     simpa [h0] using theta_point_of_coords_add_smul (M := M) 0 v t
 
 private theorem siegel_iff_imaginary_form_pos :
@@ -129,7 +129,7 @@ private theorem imaginary_form_add_const (t : ℂ) (x : Fin g → ℝ) :
       (t.im * M ^ 2) • (of (fun _ _ => 1) + ((g : ℝ) + 3) • (1 : Matrix (Fin g) (Fin g) ℝ)) := by
     have hM : (M : ℂ) ^ 2 = (((M : ℝ) ^ 2 : ℝ) : ℂ) := by push_cast; rfl
     ext i j
-    simp only [thetaPointOfCoords, imported_bound_variant, map_apply, of_apply, Matrix.add_apply, Matrix.smul_apply,
+    simp only [thetaPointOfCoords, periodMatrixOfCoords, map_apply, of_apply, Matrix.add_apply, Matrix.smul_apply,
       Matrix.one_apply,
       diagonal_apply, Function.comp_apply, smul_eq_mul, hM, Complex.add_im, Complex.im_ofReal_mul,
       Finset.sum_add_distrib]
@@ -160,7 +160,7 @@ private theorem shifted_imaginary_form_add_const (t : ℂ) (x : Fin g → ℝ) :
 theorem coords_eq_zero_of_theta_point_zero (hM : M ≠ 0) (h : thetaPointOfCoords M ξ = 0) : ξ = 0 := by
   have h2 : ∀ i, ξ (.inr i) = 0 :=
     fun i => by simpa [thetaPointOfCoords, hM] using congrFun (congrArg Prod.snd h) i
-  have h1 : imported_bound_variant M (ξ ∘ .inl) = 0 := by simpa [thetaPointOfCoords, h2] using congrArg Prod.fst h
+  have h1 : periodMatrixOfCoords M (ξ ∘ .inl) = 0 := by simpa [thetaPointOfCoords, h2] using congrArg Prod.fst h
   funext j
   rcases j with j | i
   · exact congrFun (eq_zero_of_period_matrix_eq_zero hM h1) j
@@ -190,10 +190,10 @@ theorem is_open_siegel_coords :
         rintro rfl; simp at hx)))
   filter_upwards [h2] with η hη
   refine siegel_iff_imaginary_form_pos.2 fun x hx => ?_
-  have hrZeroCond : 0 < ‖x‖⁻¹ := inv_pos.2 (norm_pos_iff.2 hx)
+  have hInvNormPos : 0 < ‖x‖⁻¹ := inv_pos.2 (norm_pos_iff.2 hx)
   have h3 := hη (‖x‖⁻¹ • x) (by simp [norm_smul, hx])
   simp only [imaginaryQuadForm, mulVec_smul, dotProduct_smul, smul_dotProduct, smul_eq_mul] at h3
-  exact (mul_pos_iff_of_pos_left hrZeroCond).1 ((mul_pos_iff_of_pos_left hrZeroCond).1 h3)
+  exact (mul_pos_iff_of_pos_left hInvNormPos).1 ((mul_pos_iff_of_pos_left hInvNormPos).1 h3)
 
 theorem is_preconnected_siegel_coords :
     IsPreconnected {ξ : Sym2 (Fin g) ⊕ Fin g → ℂ | IsPeriodMatrix (thetaPointOfCoords M ξ).1} := by
@@ -224,17 +224,17 @@ theorem siegel_add_const_of_im_nonneg (h : IsPeriodMatrix (thetaPointOfCoords M 
   have h1 : 0 ≤ x ⬝ᵥ x := Finset.sum_nonneg fun i _ => mul_self_nonneg (x i)
   exact add_pos_of_pos_of_nonneg (siegel_iff_imaginary_form_pos.1 h x hx) (by positivity)
 
-theorem ThetaPointLowerBound.signMatrix {R : ℕ} (hR : R ≠ 0) (h : ThetaPointLowerBound M R (thetaPointOfCoords M ξ)) :
+theorem ThetaPointLowerBound.isPeriodMatrix2 {R : ℕ} (hR : R ≠ 0) (h : ThetaPointLowerBound M R (thetaPointOfCoords M ξ)) :
     IsPeriodMatrix (thetaPointOfCoords M ξ).1 := by
   have hR' : (0 : ℝ) < 1 / R := one_div_pos.2 (Nat.cast_pos.2 (Nat.pos_of_ne_zero hR))
-  refine siegel_iff_imaginary_form_pos.2 fun x hx => lt_of_lt_of_le (mul_pos hR' ?_) (h.lowerBound8 x)
+  refine siegel_iff_imaginary_form_pos.2 fun x hx => lt_of_lt_of_le (mul_pos hR' ?_) (h.imLowerBound x)
   exact lt_of_le_of_ne (Finset.sum_nonneg fun i _ => mul_self_nonneg (x i))
     fun e => hx (dotProduct_self_eq_zero.1 e.symm)
 
-theorem ThetaPointLowerBound.approximable_level_step_sub_inv {R : ℕ} (hR : R ≠ 0) {P : ThetaEvaluationPoint g} (h : ThetaPointLowerBound M R P) :
+theorem ThetaPointLowerBound.double_radius {R : ℕ} (hR : R ≠ 0) {P : ThetaEvaluationPoint g} (h : ThetaPointLowerBound M R P) :
     ThetaPointLowerBound M (2 * R) P := by
   have hR' : (0 : ℝ) < R := Nat.cast_pos.2 (Nat.pos_of_ne_zero hR)
-  refine ⟨fun x => le_trans ?_ (h.lowerBound8 x), fun l => le_trans ?_ (h.le l)⟩
+  refine ⟨fun x => le_trans ?_ (h.imLowerBound x), fun l => le_trans ?_ (h.le l)⟩
   · have h1 : 0 ≤ x ⬝ᵥ x := Finset.sum_nonneg fun i _ => mul_self_nonneg (x i)
     push_cast
     gcongr
@@ -272,13 +272,13 @@ theorem ThetaPointLowerBound.shift {R B : ℕ} (hR : R ≠ 0) (hB : M ^ 2 * (4 *
     field_simp
     ring
   refine ⟨fun x => ?_, fun l => ?_⟩
-  · have h6 := h4 (q := (∑ i, x i) ^ 2 + (g + 3) * (x ⬝ᵥ x)) (h1 x) le_rfl (by
+  · have hCont20 := h4 (q := (∑ i, x i) ^ 2 + (g + 3) * (x ⬝ᵥ x)) (h1 x) le_rfl (by
       linarith [h1 x, h2 x])
-    have h7 : 1 / (R : ℝ) * (x ⬝ᵥ x) ≤ imaginaryQuadForm (thetaPointOfCoords M ξ).1 x := h.lowerBound8 x
+    have h7 : 1 / (R : ℝ) * (x ⬝ᵥ x) ≤ imaginaryQuadForm (thetaPointOfCoords M ξ).1 x := h.imLowerBound x
     change _ ≤ imaginaryQuadForm _ x
     rw [imaginary_form_add_const]
     rw [one_div_mul_eq_div, hHalf2] at h7
-    rw [add_zero] at h6
+    rw [add_zero] at hCont20
     rw [one_div_mul_eq_div]
     push_cast
     linarith
@@ -289,23 +289,23 @@ theorem ThetaPointLowerBound.shift {R B : ℕ} (hR : R ≠ 0) (hB : M ^ 2 * (4 *
       have : ∑ i, 2 * x i ≤ ∑ i, (x i * x i + 1) := Finset.sum_le_sum fun i _ => by
         nlinarith [sq_nonneg (x i - 1)]
       simpa [← Finset.mul_sum, Finset.sum_add_distrib, dotProduct] using this
-    have h6 := h4 (q := (∑ i, x i) ^ 2 + (g + 3) * (x ⬝ᵥ x) + 2 * ∑ i, x i) (h1 x) zero_le_one
+    have hCont20 := h4 (q := (∑ i, x i) ^ 2 + (g + 3) * (x ⬝ᵥ x) + 2 * ∑ i, x i) (h1 x) zero_le_one
       (by linarith [h2 x, (Nat.cast_nonneg g : (0 : ℝ) ≤ g)])
     have hGrowth : 1 / (2 * (R : ℝ)) ≤ R := (div_le_one (by positivity)).2 (by linarith) |>.trans hR1
     rw [e, hHalf2] at h7
-    rw [add_div] at h6
+    rw [add_div] at hCont20
     rw [e, shifted_imaginary_form_add_const]
     push_cast
     linarith
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 
 open ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix Complex ArithmeticCore.AbelianHeights2
 
@@ -327,7 +327,7 @@ theorem ThetaJetTransformation.HasTriangularJetRelation.value2 (h : s.HasTriangu
   congr 1
   cases e <;> simp [vecMul, dotProduct, Fintype.sum_sum_type]
 
-theorem ThetaJetTransformation.HasTriangularJetRelation.stableLead (h : s.HasTriangularJetRelation c d P Q) (f : Option (Fin g) →
+theorem ThetaJetTransformation.HasTriangularJetRelation.thetaFibreDeterminant_pow_four (h : s.HasTriangularJetRelation c d P Q) (f : Option (Fin g) →
     BoundedCoordinatePair (Fin g) M) :
     thetaFibreDeterminant M f P ^ 4 = c ^ 8 * d ^ (4 * (g + 1)) *
       (of fun i t : Option (Fin g) =>
@@ -347,14 +347,14 @@ theorem ThetaJetTransformation.HasTriangularJetRelation.stableLead (h : s.HasTri
     Fintype.card_option, Fintype.card_fin]
   ring
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 
 open ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix Complex ArithmeticCore.AbelianHeights2
 
@@ -368,7 +368,7 @@ private theorem imaginary_quadratic_form_add (h : Ω.IsSymm) (v x : Fin g → �
   rw [two_mul, dotProduct.eq_1 x (Ω.map im *ᵥ v)]
   ring
 
-private theorem LatticeBasisCoordinateBound.abs_imaginary_mul_vec_le (h : LatticeBasisCoordinateBound Ω) {v : Fin g → ℝ} {r : ℝ} (hWitness : ∀ i,
+private theorem IsSiegelReduced3.abs_imaginary_mul_vec_le (h : IsSiegelReduced3 Ω) {v : Fin g → ℝ} {r : ℝ} (hWitness : ∀ i,
     |v i| ≤ r) (j : Fin g) :
     |(Ω.map im *ᵥ v) j| ≤ g ^ 2 * r * (Ω j j).im := by
   rw [mulVec, dotProduct]
@@ -389,7 +389,7 @@ private theorem exists_gap_between_powers {L : ℝ} (hL : 1 ≤ L) (u : Fin g �
   simpa using Fintype.card_le_of_injective f fun k k' e =>
     le_antisymm (key k k' e) (key k' k e.symm)
 
-theorem exists_weight_remainder (g : ℕ) : ∀ Ω : Matrix (Fin g) (Fin g) ℂ, LatticeBasisCoordinateBound Ω → ∀ u : Fin g → ℝ,
+theorem exists_int_shift_reducing_quadForm (g : ℕ) : ∀ Ω : Matrix (Fin g) (Fin g) ℂ, IsSiegelReduced3 Ω → ∀ u : Fin g → ℝ,
     ∃ n : Fin g → ℤ,
     (∀ i, |u i - n i| ≤ (4 * (g + 1).factorial * g ^ 2 + 1) ^ g) ∧
       (imaginaryQuadForm Ω fun i => u i - n i) + (∑ i,
@@ -418,7 +418,7 @@ theorem exists_weight_remainder (g : ℕ) : ∀ Ω : Matrix (Fin g) (Fin g) ℂ,
   rw [show ((fun i => u i - n i) + fun i => (n i : ℝ)) = u from funext fun i =>
     sub_add_cancel _ _] at e
   have form : ∑ i, (Ω i i).im * (n i : ℝ) ^ 2 ≤ K * imaginaryQuadForm Ω fun i => n i := h.hermite.form _
-  have cellsFromWires : ∑ i, (n i : ℝ) ^ 2 ≤ 2 * ∑ i, (Ω i i).im * (n i : ℝ) ^ 2 := by
+  have hSqSumLe : ∑ i, (n i : ℝ) ^ 2 ≤ 2 * ∑ i, (Ω i i).im * (n i : ℝ) ^ 2 := by
     rw [Finset.mul_sum]
     exact Finset.sum_le_sum fun i _ => by nlinarith [h.half_sum_le i, sq_nonneg (n i : ℝ)]
   have cross : -∑ i, (Ω i i).im * (n i : ℝ) ^ 2 ≤ 4 * K * ∑ j, n j * (Ω.map im *ᵥ fun i =>
@@ -437,7 +437,7 @@ theorem exists_weight_remainder (g : ℕ) : ∀ Ω : Matrix (Fin g) (Fin g) ℂ,
 
 theorem uniform_lower_bound_of_reduced (g : ℕ) : factorialPowerBound g ≠ 0 ∧
     ∀ M ≠ 0, ∀ P : ThetaEvaluationPoint g, IsReducedThetaPoint M P → ThetaPointLowerBound M (factorialPowerBound g) P := by
-  have hρ := exists_weight_remainder g
+  have hρ := exists_int_shift_reducing_quadForm g
   have hR : 8 * ((g + 1).factorial : ℝ) + 8 * g * ((4 * (g + 1).factorial * g ^ 2 + 1) ^ g) ^ 2 ≤
     factorialPowerBound g := by
     exact_mod_cast le_rfl
@@ -450,17 +450,17 @@ theorem uniform_lower_bound_of_reduced (g : ℕ) : factorialPowerBound g ≠ 0 �
   have R₀ : (0 : ℝ) < R := by linarith
   refine ⟨(Nat.cast_pos.1 R₀).ne', fun M hM P h => ⟨fun x => ?_, fun l => ?_⟩⟩
   · have a := h.reduced.four_point_height_bound x
-    have b : 0 ≤ imaginaryQuadForm P.1 x := h.reduced.siegelProof.2.posSemidef.dotProduct_mulVec_nonneg x
+    have b : 0 ≤ imaginaryQuadForm P.1 x := h.reduced.isPeriodMatrix.2.posSemidef.dotProduct_mulVec_nonneg x
     push_cast at a
     rw [one_div, inv_mul_le_iff₀ R₀, dotProduct]
     simp only [← sq]
     exact a.trans (mul_le_mul_of_nonneg_right (by linarith) b)
   have M₀ : (M : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hM
-  obtain ⟨a, ha⟩ := mulVec_surjective_iff_isUnit.2 h.reduced.siegelProof.2.isUnit fun i => (P.2 i).im
+  obtain ⟨a, ha⟩ := mulVec_surjective_iff_isUnit.2 h.reduced.isPeriodMatrix.2.isUnit fun i => (P.2 i).im
   have form (x) : shiftedImaginaryQuadraticForm P x = imaginaryQuadForm P.1 (a + x) - imaginaryQuadForm P.1 a := by
     rw [imaginary_quadratic_form_add h.reduced.symm, ha, shiftedImaginaryQuadraticForm]
     ring
-  have importedHeightGapProof (l : Fin g → ℤ) : ∃ n : Fin g → ℤ, (∀ i, |a i + l i / M - n i| ≤ ρ) ∧
+  have hApprox (l : Fin g → ℤ) : ∃ n : Fin g → ℤ, (∀ i, |a i + l i / M - n i| ≤ ρ) ∧
       (∑ i, (n i : ℝ) ^ 2) / (4 * K) ≤ shiftedImaginaryQuadraticForm P fun i => l i / M := by
     obtain ⟨n, h₁, h₂⟩ := hρ P.1 h.reduced (a + fun i => (l i : ℝ) / M)
     have h₃ := h.nonneg fun i => l i - M * n i
@@ -473,13 +473,13 @@ theorem uniform_lower_bound_of_reduced (g : ℕ) : factorialPowerBound g ≠ 0 �
       ring] at h₃
     exact ⟨n, h₁, by rw [form]; linarith⟩
   have small (i) : |a i| ≤ ρ := by
-    obtain ⟨n, h₁, h₂⟩ := importedHeightGapProof 0
+    obtain ⟨n, h₁, h₂⟩ := hApprox 0
     have z : (n i : ℝ) ^ 2 ≤ 0 :=
       (Finset.single_le_sum (f := fun i => (n i : ℝ) ^ 2) (fun _ _ => sq_nonneg _)
       (Finset.mem_univ i)).trans (by
         simpa [shiftedImaginaryQuadraticForm, imaginaryQuadForm, dotProduct, div_le_iff₀ (show 0 < 4 * K by positivity)] using h₂)
     simpa [eq_zero_of_pow_eq_zero (le_antisymm z (sq_nonneg _))] using h₁ i
-  obtain ⟨n, h₁, h₂⟩ := importedHeightGapProof l
+  obtain ⟨n, h₁, h₂⟩ := hApprox l
   have sum : ∑ i, ((l i : ℝ) / M) ^ 2 ≤ 2 * ∑ i, (n i : ℝ) ^ 2 + 8 * g * ρ ^ 2 := by
     calc _ ≤ ∑ i, (2 * (n i : ℝ) ^ 2 + 8 * ρ ^ 2) := Finset.sum_le_sum fun i _ => by
           have u := abs_le.1 (h₁ i)
@@ -500,8 +500,8 @@ theorem uniform_lower_bound_of_reduced (g : ℕ) : factorialPowerBound g ≠ 0 �
 
 theorem exists_compact_of_reduced_and_bounded (hM : M ≠ 0) (r : ℝ) : ∃ K : Set (ThetaEvaluationPoint g), IsCompact K ∧
     (∀ P ∈ K, IsPeriodMatrix P.1) ∧ ∀ P, IsReducedThetaPoint M P → imaginaryTrace2 P.1 ≤ r → P ∈ K := by
-  refine ⟨_, (isCompact_siegelSet g r).prod (isCompact_closedBall (0 : Fin g → ℂ) (1 + |r|)),
-    fun P hP => hP.1.1.siegelProof, fun P h hr => ⟨⟨h.reduced, hr⟩, ?_⟩⟩
+  refine ⟨_, (isCompact_reduced_bounded_trace g r).prod (isCompact_closedBall (0 : Fin g → ℂ) (1 + |r|)),
+    fun P hP => hP.1.1.isPeriodMatrix, fun P h hr => ⟨⟨h.reduced, hr⟩, ?_⟩⟩
   rw [mem_closedBall_zero_iff, pi_norm_le_iff_of_nonneg (by positivity)]
   intro i
   have M₀ : (M : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hM
@@ -521,6 +521,6 @@ theorem exists_compact_of_reduced_and_bounded (hM : M ≠ 0) (r : ℝ) : ∃ K :
   exact (norm_le_abs_re_add_abs_im _).trans (add_le_add (h.reBound i) (abs_le.2 ⟨by
     linarith, by linarith⟩))
 
-end PeriodLatticeRealization
+end Reduction24
 
 end

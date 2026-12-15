@@ -38,7 +38,8 @@ open Classical in
 theorem exists_disjoint_box_family : freshProductFamilyExistence := by
   intro τ _ I w
   have : Nonempty (∀ β, PiMeasureBox.box (w β)) := ⟨fun β => ⟨0, PiMeasureBox.zero_mem_box _⟩⟩
-  obtain ⟨E, J, hd, hE, hJSpec⟩ := AuxiliaryTheory.PrimeCoordinates.EventMeasure.exists_nondegenerate_disjoint_support (∀ β, PiMeasureBox.box (w β)) I
+  obtain ⟨E, J, hd, hE, hJSpec⟩ := AuxiliaryTheory.PrimeCoordinates.EventMeasure.exists_nondegenerate_disjoint_support
+      (∀ β, PiMeasureBox.box (w β)) I
   refine ⟨fun β ω => (E ω β : ℤ), J, hd, fun β => ?_, map_box_int_cast_eq_pi hE⟩
   intro ω ω' h
   exact congrArg (fun e => ((e β : PiMeasureBox.box (w β)) : ℤ)) (hJSpec h)

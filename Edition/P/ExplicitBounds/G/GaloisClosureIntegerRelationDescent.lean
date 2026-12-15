@@ -294,7 +294,8 @@ theorem integer_relation_descent_bound : RationalReductionFromIngredients := by
     unfold subspaceHeightParameter placesNormProduct
     rw [Finset.prod_empty, Real.log_one, add_zero]
   rw [hEmptyPlaceFormula] at hyh
-  exact log_bound_chain_assembly A C n R d t e hExtensionSpec hZBound hyh hHeightLe23 hHeightNonneg12 (hHeightAux M n (R * e) L' ∅).1 hdisc
+  exact log_bound_chain_assembly A C n R d t e hExtensionSpec hZBound hyh hHeightLe23 hHeightNonneg12 (hHeightAux M n (R *
+      e) L' ∅).1 hdisc
     (hHeightAux F n R L ∅).1
 
 end ArithBounds.SubspaceTheorem2

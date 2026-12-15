@@ -32,7 +32,7 @@ noncomputable def torsion_of_smooth_case (M : ℕ) (l : (ν → ℤ) × (ν → 
 
 end
 
-def matchesClassValue {L ι : Type} [Field L] (i : L →+* ℂ) (y : ι → L) (v : ι → ℂ) : Prop := ∃ κ : ℂ, κ ≠ 0 ∧ v = κ • (i ∘ y)
+def LatticeDescription {L ι : Type} [Field L] (i : L →+* ℂ) (y : ι → L) (v : ι → ℂ) : Prop := ∃ κ : ℂ, κ ≠ 0 ∧ v = κ • (i ∘ y)
 
 structure AlgebraicThetaPoint (g M : ℕ) (L : Type) [Field L] where
   Ω : Matrix (Fin g) (Fin g) ℂ
@@ -40,7 +40,7 @@ structure AlgebraicThetaPoint (g M : ℕ) (L : Type) [Field L] where
   y : LayeredIndex (Fin g) M → L
   siegelProof : CellAssignment Ω
   root : ∃ ζ, i ζ = ex (1 / M ^ 2)
-  hChartBounds : matchesClassValue i y (thetaNullValue M Ω)
+  hMatchesClass : LatticeDescription i y (thetaNullValue M Ω)
 
 def ThetaHeightBound2 (g M : ℕ) (C : ℕ → ℕ) : Prop := ∀ (L : Type) [Field L] [NumberField L] (z : AlgebraicThetaPoint g M L),
   logHeight z.y ≤ C (finrank ℚ L) * (1 + Real.log |(discr L : ℝ)|)
@@ -50,7 +50,7 @@ def UniformThetaHeightBound (M : ℕ → ℕ) (C : ℕ → ℕ → ℕ) : Prop :
 def TangentDeterminantNonzero (g N : ℕ) : Prop := ∀ Ω : Matrix (Fin g) (Fin g) ℂ, CellAssignment Ω → ∀ a, tangent2 N Ω a ≠ 0
 
 def TangentHeightComparison (g N M c : ℕ) : Prop := ∀ (L : Type) [Field L] [NumberField L] (z : AlgebraicThetaPoint g M L) l w,
-  matchesClassValue z.i w (tangent2 N z.Ω (torsion_of_smooth_case M l)) → (g + 2) * logHeight z.y ≤ logHeight w + c * finrank ℚ L
+  LatticeDescription z.i w (tangent2 N z.Ω (torsion_of_smooth_case M l)) → (g + 2) * logHeight z.y ≤ logHeight w + c * finrank ℚ L
 
 def ExistsTangentComparison : Prop := ∀ g, ∃ N ≠ 0, 8 ∣ N ∧ TangentDeterminantNonzero g N ∧ ∀ M ≠ 0, N ∣ M → ∃ c, TangentHeightComparison g N M c
 
@@ -62,7 +62,7 @@ def RelationGradientKernel : Prop := ∀ (g N k : ℕ) (Ω : Matrix (Fin g) (Fin
     ∀ a j, ∑ b, eval (trivialAbelianVariety N Ω a) (pderiv b Q) * eventual_base_mem N Ω a b j = 0
 
 def TorsionValueHeightBound : Prop := ∀ (g N M : ℕ) (L : Type) [Field L] [NumberField L] (z : AlgebraicThetaPoint g M L), M ≠ 0 → N ∣ M →
-  ∀ l, ∃ x, matchesClassValue z.i x (trivialAbelianVariety N z.Ω (torsion_of_smooth_case M l)) ∧ logHeight x ≤ logHeight z.y
+  ∀ l, ∃ x, LatticeDescription z.i x (trivialAbelianVariety N z.Ω (torsion_of_smooth_case M l)) ∧ logHeight x ≤ logHeight z.y
 
 def TorsionEvaluationDensity : Prop := ∀ (g N M k r : ℕ) (Ω : Matrix (Fin g) (Fin g) ℂ)
   (S : Finset (MvPolynomial (Fin r × LayeredIndex (Fin g) N) ℂ)), CellAssignment Ω → Even N → M ≠ 0 → N * k.factorial ∣ M →
@@ -79,13 +79,13 @@ def ProjectiveChartBounds (k : ℕ → ℕ → ℕ) : Prop := ∀ (g N M : ℕ) 
     ∀ b ∉ Set.range f, let Q : MvPolynomial _ ℂ := ∑ m, C (z.i (ρ b m)) * ∏ j, X ((m j).elim b f)
       (∀ a, eval (trivialAbelianVariety N z.Ω a) Q = 0) ∧ ∃ a, eval (trivialAbelianVariety N z.Ω a) (pderiv b Q) ≠ 0
 
-def QuantitativeMatrixDescent : Prop := ∀ (e : ℕ → ℕ) (k : ℕ → ℕ → ℕ), ∃ m r : ℕ → ℕ → ℕ,
-  (Computable e → Computable₂ k → Computable₂ m ∧ Computable₂ r) ∧ ∀ C, WeightedHeightBounds.EliminationBound e C → RelationGradientKernel →
+def ComputableHeightBound : Prop := ∀ (e : ℕ → ℕ) (k : ℕ → ℕ → ℕ), ∃ m r : ℕ → ℕ → ℕ,
+  (Computable e → Computable₂ k → Computable₂ m ∧ Computable₂ r) ∧ ∀ C, HeightFunctions.EliminationBound e C → RelationGradientKernel →
     TorsionValueHeightBound → TorsionEvaluationDensity → ProjectiveChartBounds k → ∀ g N c, N ≠ 0 → Even N → TangentDeterminantNonzero g N →
       TangentHeightComparison g N (N * (m g N + 1)) c →
         ThetaHeightBound2 g (N * (m g N + 1)) fun d => r g N * (c + 1) * d + ∑ n ∈ Finset.range (r g N), C n d
 
-def IntegralAndThueCorollaries : Prop := ∀ e C, WeightedHeightBounds.EliminationBound e C →
+def IntegralAndThueCorollaries : Prop := ∀ e C, HeightFunctions.EliminationBound e C →
   (∃ M C', UniformThetaHeightBound M C' ∧ (Computable₂ C → ∀ g, Computable (C' g))) ∧
     (Computable e → Computable₂ C → ∃ M C', Computable M ∧ Computable₂ C' ∧ UniformThetaHeightBound M C')
 

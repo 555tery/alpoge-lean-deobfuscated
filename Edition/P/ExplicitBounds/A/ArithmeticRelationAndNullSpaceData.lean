@@ -15,18 +15,24 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomi
 
 def specializedRelations (N q d t : ℕ) (R : Type) [CommRing R] (B : Fin q → Matrix (Fin N) (Fin N) R) (matrixIndex : Fin d
     → Fin q)
-    (M M₀ : ℤ) (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N) : MultiIndexRelationIndex N q d (importedKappa5 N t) → MvPolynomial (MultiIndexPresentationVariable N q d (importedKappa5
+    (M M₀ : ℤ) (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N) : MultiIndexRelationIndex N q d (importedKappa5 N t) →
+        MvPolynomial (MultiIndexPresentationVariable N q d (importedKappa5
         N t)) R :=
-  multiIndexRelations R B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (importedKappa13 N q d t) (multiIndexProductExponent N q t) (importedKappa15 N q t)
+  multiIndexRelations R B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (importedKappa13 N q d t) (multiIndexProductExponent N q t)
+      (importedKappa15 N q t)
 
 def specializedNullSpace (p : ℕ) [Fact p.Prime] (N q d r₁ : ℕ) {R : Type} [CommRing R]
     (σ : Fin d → (R →+* WittVector p (PrimeCoordinates.PrimeFieldClosure p))) (m k : ℕ)
-    (ρ : MultiIndexRelationIndex N q d r₁ → MvPolynomial (MultiIndexPresentationVariable N q d r₁) R) (τ : MultiIndexPresentationVariable N q d r₁ → ℝ) (γ : ℕ → ℝ) (g :
+    (ρ : MultiIndexRelationIndex N q d r₁ → MvPolynomial (MultiIndexPresentationVariable N q d r₁) R) (τ :
+        MultiIndexPresentationVariable N q d r₁ → ℝ) (γ : ℕ → ℝ) (g :
         ℕ → ℕ) :
-    ℕ → Submodule (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : MultiIndexPresentationVariable N q d r₁ × Fin d => m) :=
-  null (ι := MultiIndexPresentationVariable N q d r₁ × Fin d) (κ := MultiIndexRelationIndex N q d r₁ × Fin d) (φ := Unit) p (PrimeCoordinates.PrimeFieldClosure p) m k
+    ℕ → Submodule (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ :
+        MultiIndexPresentationVariable N q d r₁ × Fin d => m) :=
+  null (ι := MultiIndexPresentationVariable N q d r₁ × Fin d) (κ := MultiIndexRelationIndex N q d r₁ × Fin d) (φ :=
+      Unit) p (PrimeCoordinates.PrimeFieldClosure p) m k
     (fun x => eval₂ ((WittVector.map C).comp (σ x.2))
-      (fun l => wittVariables p (fun _ : MultiIndexPresentationVariable N q d r₁ × Fin d => m) (PrimeCoordinates.PrimeFieldClosure p) (l, x.2)) (ρ
+      (fun l => wittVariables p (fun _ : MultiIndexPresentationVariable N q d r₁ × Fin d =>
+          m) (PrimeCoordinates.PrimeFieldClosure p) (l, x.2)) (ρ
           x.1)) (fun x => τ x.1) γ
     (fun j _ => (∏ i, wittFrobeniusSubstitution p _ _ (X (distinguishedPresentationVariable j, i))) ^ g j)
 
@@ -39,23 +45,29 @@ def FinalNullMembership : Prop :=
   ∀ (c : Fin d → Fin N → ℝ) (h' : ℝ), (∀ ρ i, -(2 * d * N : ℝ) ≤ c ρ i ∧ c ρ i ≤ 1) → 0 ≤ h' →
   ∃ ex : Fin d → ℕ,
     wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p)
-            (∏ i, X (MultiIndexPresentationVariable.energy, i) ^ importedKappa12 N q d t * X (MultiIndexPresentationVariable.g, i) ^ importedKappa16 N q d t * X (MultiIndexPresentationVariable.fifthSingleton, i) ^ ex
+            (∏ i, X (MultiIndexPresentationVariable.energy, i) ^ importedKappa12 N q d t *
+                X (MultiIndexPresentationVariable.g, i) ^ importedKappa16 N q d t *
+                X (MultiIndexPresentationVariable.fifthSingleton, i) ^ ex
                 i) ∈
       specializedNullSpace p N q d (importedKappa5 N t) σ (importedKappa10 N q t + 1) (importedKappa22 N q d t u)
-        (specializedRelations N q d t R B matrixIndex M M₀ shiftCoeff2 j₁ j₂) (multiIndexVariableWeight N q d t c h') (multiIndexStageWeightBound N q d t u h') (multiIndexExponentSequence N q d
+        (specializedRelations N q d t R B matrixIndex M M₀ shiftCoeff2 j₁ j₂) (multiIndexVariableWeight N q d t c h')
+            (multiIndexStageWeightBound N q d t u h') (multiIndexExponentSequence N q d
             t u) (d + 1)
 
 section Field
 variable {F : Type} [Field F] [NumberField F]
 
-def exceptionalNormProduct {N q d r₁ : ℕ} (z : MultiIndexPresentationVariable N q d r₁ → 𝓞 F) (B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F)) (M M₀
+def exceptionalNormProduct {N q d r₁ : ℕ} (z : MultiIndexPresentationVariable N q d r₁ → 𝓞 F) (B : Fin q →
+    Matrix (Fin N) (Fin N) (𝓞 F)) (M M₀
     : ℤ) : ℤ :=
-  Algebra.norm ℤ (z MultiIndexPresentationVariable.energy) * Algebra.norm ℤ (z MultiIndexPresentationVariable.g) * Algebra.norm ℤ (z MultiIndexPresentationVariable.fifthSingleton) * M * M₀ *
+  Algebra.norm ℤ (z MultiIndexPresentationVariable.energy) * Algebra.norm ℤ (z MultiIndexPresentationVariable.g) *
+      Algebra.norm ℤ (z MultiIndexPresentationVariable.fifthSingleton) * M * M₀ *
     ∏ f, Algebra.norm ℤ (B f).det
 
 structure ArithmeticRelationSolution (N q d t u : ℕ) (B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F)) (matrixIndex : Fin d → Fin q) (M
     M₀ : ℤ)
-    (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N) (c : Fin d → Fin N → ℝ) (h' o J : ℝ) (z : MultiIndexPresentationVariable N q d (importedKappa5 N t) → 𝓞
+    (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N) (c : Fin d → Fin N → ℝ) (h' o J : ℝ) (z : MultiIndexPresentationVariable N q d
+        (importedKappa5 N t) → 𝓞
              F) : Prop where
   rel : ∀ x, eval z (specializedRelations N q d t (𝓞 F) B matrixIndex M M₀ shiftCoeff2 j₁ j₂ x) = 0
   coeff : ∀ x a, HeightElimination.logHouse ((specializedRelations N q d t (𝓞 F) B matrixIndex M M₀ shiftCoeff2 j₁ j₂ x).coeff a) ≤ o
@@ -65,9 +77,11 @@ structure ArithmeticRelationSolution (N q d t u : ℕ) (B : Fin q → Matrix (Fi
   hb : 0 ≤ h'
   hShiftLe3 : shiftCoeff2 ≤ d
   hIndexNe4 : j₁ ≠ j₂
-  sum_product_of_injective_placement : ∀ j ≤ d, ArithmeticCore.integerLogHeight (Algebra.norm ℤ (z (distinguishedPresentationVariable j))) ≤ (importedKappa22 N q d t u :
+  sum_product_of_injective_placement : ∀ j ≤ d, ArithmeticCore.integerLogHeight (Algebra.norm ℤ (z
+      (distinguishedPresentationVariable j))) ≤ (importedKappa22 N q d t u :
           ℝ) * J ∧ 0 ≤ multiIndexStageWeightBound N q d t u h' j ∧
-    multiIndexStageWeightBound N q d t u h' j + 1 / (importedKappa22 N q d t u : ℝ) ≤ multiIndexExponentSequence N q d t u j * (ArithmeticCore.integerLogHeight (Algebra.norm ℤ
+    multiIndexStageWeightBound N q d t u h' j + 1 / (importedKappa22 N q d t u :
+        ℝ) ≤ multiIndexExponentSequence N q d t u j * (ArithmeticCore.integerLogHeight (Algebra.norm ℤ
         (z (distinguishedPresentationVariable j))) / J)
   ne : exceptionalNormProduct z B M M₀ ≠ 0
   small : ArithmeticCore.integerLogHeight (exceptionalNormProduct z B M M₀) ≤ (importedKappa22 N q d t u : ℝ) * J
@@ -93,15 +107,18 @@ def ArithmeticSolutionExistence (cF : ℕ → ℕ → ℕ → ℕ → ℕ → �
     (cF N q d t u : ℝ) * matrixDiscriminantHeight B ≤ J →
     ∀ ξ : Fin N → F, ξ ≠ 0 → (∀ b, ξ ⬝ᵥ (fun i => ((y b i : 𝓞 F) : F)) = 0) → J / ((u : ℝ) +
         1) < absoluteLogProjectiveHeight ξ →
-    ∃ (z : MultiIndexPresentationVariable N q d (importedKappa5 N t) → 𝓞 F) (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N)
+    ∃ (z : MultiIndexPresentationVariable N q d (importedKappa5 N t) → 𝓞 F) (matrixIndex : Fin d →
+        Fin q) (M M₀ : ℤ) (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N)
       (c' : Fin d → Fin N → ℝ) (h' : ℝ), ArithmeticRelationSolution N q d t u B matrixIndex M M₀ shiftCoeff2 j₁ j₂ c' h' ((cF N q d t u :
           ℝ) * matrixDiscriminantHeight B) J z
 
 def RelationSystemSizeBounds : Prop :=
   ∀ (N q d t u : ℕ), 2 ≤ N → 1 ≤ d →
-    Fintype.card (MultiIndexPresentationVariable N q d (importedKappa5 N t)) ≤ importedKappa22 N q d t u ∧ Fintype.card (MultiIndexRelationIndex N q d (importedKappa5 N
+    Fintype.card (MultiIndexPresentationVariable N q d (importedKappa5 N t)) ≤ importedKappa22 N q d t u ∧
+        Fintype.card (MultiIndexRelationIndex N q d (importedKappa5 N
         t)) ≤ importedKappa22 N q d t u ∧
-    d + 1 ≤ importedKappa22 N q d t u ∧ importedKappa10 N q t + 1 ≤ importedKappa22 N q d t u ∧ (∀ j ≤ d, multiIndexExponentSequence N q d t u j ≤ importedKappa22 N q d
+    d + 1 ≤ importedKappa22 N q d t u ∧ importedKappa10 N q t + 1 ≤ importedKappa22 N q d t u ∧ (∀ j ≤ d,
+        multiIndexExponentSequence N q d t u j ≤ importedKappa22 N q d
         t u) ∧
     ∀ (R : Type) [CommRing R] (B : Fin q → Matrix (Fin N) (Fin N) R) (matrixIndex : Fin d → Fin q) (M M₀ :
         ℤ) (shiftCoeff2 : ℕ)

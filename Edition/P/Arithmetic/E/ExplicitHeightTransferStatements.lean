@@ -31,9 +31,11 @@ variable {M r : ℕ}
 
 def ImportedHeightTransferSite.Size2 (X : ImportedHeightTransferSite M) (g : ℕ) : Prop := ∀ b, AlgOfSize2 g (X.x ∘ X.T) (X.x b)
 
-def ImportedHeightTransferSite.determinantValue (X : ImportedHeightTransferSite M) (u : Fin X.n → X.K) : X.K := (Matrix.of fun i j => X.D j (u i) / u i).det
+def ImportedHeightTransferSite.determinantValue (X : ImportedHeightTransferSite M) (u : Fin X.n → X.K) : X.K :=
+    (Matrix.of fun i j => X.D j (u i) / u i).det
 
-def ImportedHeightTransferSite.CoordinateDomination (X : ImportedHeightTransferSite M) (B : Fin r → MvPolynomial (Fin (M + 1)) ℤ) (m k : ℕ) (f : X.K) : Prop :=
+def ImportedHeightTransferSite.CoordinateDomination (X : ImportedHeightTransferSite M) (B : Fin r →
+    MvPolynomial (Fin (M + 1)) ℤ) (m k : ℕ) (f : X.K) : Prop :=
   ∀ (O : ValuationSubring X.K) (b : Fin (M + 1)), IsDivisorial2 ℚ X.n O → X.x b ≠ 0 → (∀ i, X.x i / X.x b ∈ O) →
     ∃ u : Fin X.n → X.K, X.determinantValue u ≠ 0 ∧ f / (X.x b ^ k * X.determinantValue u ^ m) ∈ O ∧
       ((∃ j, O.valuation (aeval (fun i => X.x i / X.x b) (B j)) = 1) → ∀ l, O.valuation (u l) = 1)

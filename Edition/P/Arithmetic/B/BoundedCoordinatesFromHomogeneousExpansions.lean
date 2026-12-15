@@ -32,14 +32,16 @@ private theorem exists_bounded_expansion_coords (hG : Good G) (hα : Nat.card α
   refine ⟨fun j => ∑ τ, c τ * T τ j, fun j => ?_, ?_⟩
   · have hcard : (Finset.univ : Finset (Fin m → α)).card ≤ G^[i + 2] b :=
       hG.up (hG.card_univ_le_iterate (hG.natCard_fun_le_iterate (hG.natCard_fin_le_iterate hm) hα)) (by omega)
-    refine (scaledHeightSize F J).val_sum_le_log_card hG hcard fun τ _ => (scaledHeightSize F J).val_prod_le_add hG (hG.up (hc τ) (by omega)) ?_
+    refine (scaledHeightSize F J).val_sum_le_log_card hG hcard fun τ _ => (scaledHeightSize F J).val_prod_le_add hG
+        (hG.up (hc τ) (by omega)) ?_
     have hT1 : (scaledHeightSize F J).size (T τ j) ≤ 1 :=
       scaled_height_size_le_iff.mpr (by rw [Nat.cast_one, one_mul]; exact (hT τ j).trans (le_max_right 1 J))
     exact hT1.trans hG.one_le_bound3
   · simp only [hETBound, Finset.smul_sum, Finset.sum_smul, smul_smul]
     exact Finset.sum_comm
 
-theorem HasBoundedProductCoordinates.exists_bounded_span_coeffs (hG : Good G) (he : HasBoundedProductCoordinates F m e J) (hα : Nat.card α ≤ G^[i] b)
+theorem HasBoundedProductCoordinates.exists_bounded_span_coeffs (hG : Good G) (he : HasBoundedProductCoordinates F m e J)
+    (hα : Nat.card α ≤ G^[i] b)
     (hm : m ≤ G^[i] b) {ι : Type*} [Fintype ι] (hι : Nat.card ι ≤ G^[i] b) {u : ι → K} {w : K}
     (hu : ∀ a, HasBoundedHomogeneousExpansion F J e m (G^[i] b) (u a)) (hw : HasBoundedHomogeneousExpansion F J e m (G^[i] b) w)
     (h : w ∈ Submodule.span F (Set.range u)) :

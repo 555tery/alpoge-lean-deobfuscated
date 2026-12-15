@@ -28,7 +28,8 @@ theorem weight_at_most_mono16 {ω : ι → ℝ} {γ γ' : ℝ} (h : γ ≤ γ') 
     weightAtMost p (fun _ : ι => 2) (PrimeFieldClosure p) ω γ ≤ weightAtMost p (fun _ : ι => 2) (PrimeFieldClosure p) ω γ' :=
   fun _ hQ => mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 hQ a ha).trans h
 
-theorem one_mem_weight_at_most_of_nonneg3 {ω : ι → ℝ} {γ : ℝ} (h : 0 ≤ γ) : (1 : CombinationSystem p 2 ι) ∈ weightAtMost p _ (PrimeFieldClosure p) ω γ := by
+theorem one_mem_weight_at_most_of_nonneg3 {ω : ι → ℝ} {γ : ℝ} (h : 0 ≤ γ) : (1 : CombinationSystem p 2 ι) ∈
+    weightAtMost p _ (PrimeFieldClosure p) ω γ := by
   classical
   refine mem_weightAtMost_iff.2 fun a ha => ?_
   have ha0 : a = 0 := by
@@ -38,7 +39,8 @@ theorem one_mem_weight_at_most_of_nonneg3 {ω : ι → ℝ} {γ : ℝ} (h : 0 �
   simpa [indexWeight] using h
 
 theorem prod_mem_weight_at_most_sum6 {σ : Type} (S : Finset σ) {ω : ι → ℝ} (f : σ → CombinationSystem p 2 ι) (c : σ → ℝ)
-    (h : ∀ s ∈ S, f s ∈ weightAtMost p _ (PrimeFieldClosure p) ω (c s)) : ∏ s ∈ S, f s ∈ weightAtMost p _ (PrimeFieldClosure p) ω (∑ s ∈ S, c s) := by
+    (h : ∀ s ∈ S, f s ∈ weightAtMost p _ (PrimeFieldClosure p) ω (c s)) : ∏ s ∈ S, f s ∈ weightAtMost p _
+        (PrimeFieldClosure p) ω (∑ s ∈ S, c s) := by
   classical
   induction S using Finset.induction_on with
   | empty => simpa using one_mem_weight_at_most_of_nonneg3 (p := p) (ω := ω) le_rfl
@@ -50,7 +52,8 @@ theorem symbol_coeff_zero_eq_rename_map (g : MvPolynomial ι ℤ) :
     (symbol p 2 g).coeff 0 = rename zerothCoordIndex (map (Int.castRingHom (PrimeFieldClosure p)) g) := by
   have h : (WittVector.constantCoeff (p := p) (R := CombinationSystem p 2 ι)).comp
       (eval₂Hom (Int.castRingHom _) (wittVariables p (fun _ : ι => 2) (PrimeFieldClosure p))) =
-      (rename zerothCoordIndex : MvPolynomial ι (PrimeFieldClosure p) →ₐ[PrimeFieldClosure p] CombinationSystem p 2 ι).toRingHom.comp (map (Int.castRingHom (PrimeFieldClosure p))) :=
+      (rename zerothCoordIndex : MvPolynomial ι (PrimeFieldClosure p) →ₐ[PrimeFieldClosure p] CombinationSystem
+          p 2 ι).toRingHom.comp (map (Int.castRingHom (PrimeFieldClosure p))) :=
     int_mv_polynomial_ring_hom_ext fun l => by simp [wittVariables, zerothCoordIndex, WittVector.constantCoeff_apply]
   have := RingHom.congr_fun h g
   simp only [RingHom.coe_comp, Function.comp_apply, coe_eval₂Hom, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom,
@@ -60,7 +63,8 @@ theorem symbol_coeff_zero_eq_rename_map (g : MvPolynomial ι ℤ) :
 theorem symbol_coeff_zero_pow_eq_lift (g : MvPolynomial ι ℤ) : (symbol p 2 g).coeff 0 ^ p = frobeniusSymbol p 2 g := by
   have : CharP (CombinationSystem p 2 ι) p := charP_of_injective_algebraMap (MvPolynomial.C_injective _ (PrimeFieldClosure p)) p
   have h : (frobenius (CombinationSystem p 2 ι) p).comp
-      ((rename zerothCoordIndex : MvPolynomial ι (PrimeFieldClosure p) →ₐ[PrimeFieldClosure p] CombinationSystem p 2 ι).toRingHom.comp (map (Int.castRingHom (PrimeFieldClosure p)))) =
+      ((rename zerothCoordIndex : MvPolynomial ι (PrimeFieldClosure p) →ₐ[PrimeFieldClosure p] CombinationSystem
+          p 2 ι).toRingHom.comp (map (Int.castRingHom (PrimeFieldClosure p)))) =
       (wittFrobeniusSubstitution p (fun _ : ι => 2) (PrimeFieldClosure p)).toRingHom.comp (map (Int.castRingHom (PrimeFieldClosure p))) :=
     int_mv_polynomial_ring_hom_ext fun l => by simp [wittFrobeniusSubstitution, wittVariables, zerothCoordIndex, frobenius_def]
   rw [symbol_coeff_zero_eq_rename_map]
@@ -172,14 +176,16 @@ theorem scaled_span_le_weight_at_most (hg : ∀ s, (g s).totalDegree ≤ 2) (t :
   have h₃ : (0 : ℝ) ≤ t * D := by positivity
   linarith
 
-theorem mul_mem_weighted_relation_space {ρ : κ → MvPolynomial ι ℤ} {c d : ℝ} {r q : CombinationSystem p 2 ι} (hr : r ∈ weightedRelationSpace p D ρ c)
+theorem mul_mem_weighted_relation_space {ρ : κ → MvPolynomial ι ℤ} {c d : ℝ} {r q : CombinationSystem p 2 ι}
+    (hr : r ∈ weightedRelationSpace p D ρ c)
     (hq : q ∈ weightAtMost p _ (PrimeFieldClosure p) 1 d) : r * q ∈ weightedRelationSpace p D ρ (c + d) := by
   have : weightedRelationSpace p D ρ c * weightAtMost p _ (PrimeFieldClosure p) 1 d ≤ weightedRelationSpace p D ρ (c + d) := by
     rw [weightedRelationSpace, mul_assoc]
     exact mul_le_mul' le_rfl (Submodule.mul_le.2 fun x hx y hy => mul_mem_weightAtMost hx hy)
   exact this (Submodule.mul_mem_mul hr hq)
 
-theorem weighted_relation_space_mono {ρ : κ → MvPolynomial ι ℤ} {c c' : ℝ} (h : c ≤ c') : weightedRelationSpace p D ρ c ≤ weightedRelationSpace p D ρ c' :=
+theorem weighted_relation_space_mono {ρ : κ → MvPolynomial ι ℤ} {c c' : ℝ} (h : c ≤ c') :
+    weightedRelationSpace p D ρ c ≤ weightedRelationSpace p D ρ c' :=
   mul_le_mul' le_rfl (weight_at_most_mono16 h)
 
 theorem weighted_relation_space_le_relations {ρ : κ → MvPolynomial ι ℤ} {k : ℕ} (hk : D ≤ k) {c : ℝ} (hc : c ≤ k) :
@@ -187,7 +193,8 @@ theorem weighted_relation_space_le_relations {ρ : κ → MvPolynomial ι ℤ} {
   mul_le_mul' (Submodule.map_mono (inf_le_inf_left _ (weight_at_most_mono16 (by exact_mod_cast hk)))) (weight_at_most_mono16 hc)
 
 theorem pow_mem_scaled_span (hg : ∀ s, (g s).totalDegree ≤ 2) {ρ : κ → MvPolynomial ι ℤ} {x : CombinationSystem p 2 ι}
-    (hx : x ∈ weightAtMost p _ (PrimeFieldClosure p) 1 D) (hx' : x ∈ weightedProductSpan p w g m o D E V ⊔ truncatedRelationSpace p 2 D ρ) (t : ℕ) :
+    (hx : x ∈ weightAtMost p _ (PrimeFieldClosure p) 1 D) (hx' : x ∈ weightedProductSpan p w g m o D E V ⊔
+        truncatedRelationSpace p 2 D ρ) (t : ℕ) :
     x ^ t ∈ scaledProductSpan p w g m o D E V t ⊔ weightedRelationSpace p D ρ (3 * t * D) := by
   induction t with
   | zero => exact Submodule.mem_sup_left (by simpa using one_mem_scaled_span_zero)
@@ -197,7 +204,8 @@ theorem pow_mem_scaled_span (hg : ∀ s, (g s).totalDegree ≤ 2) {ρ : κ → M
     have hz' : z ∈ weightedRelationSpace p D ρ D := hz
     have hD : (0 : ℝ) ≤ D := Nat.cast_nonneg D
     have ht : (0 : ℝ) ≤ t := Nat.cast_nonneg t
-    have h₁ : n * y ∈ scaledProductSpan p w g m o D E V (t + 1) := scaled_span_mul_le t 1 (Submodule.mul_mem_mul hn (product_span_le_scaled_span_one hy))
+    have h₁ : n * y ∈ scaledProductSpan p w g m o D E V (t + 1) := scaled_span_mul_le t 1 (Submodule.mul_mem_mul hn
+        (product_span_le_scaled_span_one hy))
     have h₂ : z * n ∈ weightedRelationSpace p D ρ (3 * ((t + 1 : ℕ) : ℝ) * D) :=
       weighted_relation_space_mono (by push_cast; nlinarith) (mul_mem_weighted_relation_space hz' (scaled_span_le_weight_at_most hg t hn))
     have h₃ : r * x ∈ weightedRelationSpace p D ρ (3 * ((t + 1 : ℕ) : ℝ) * D) :=
@@ -243,7 +251,8 @@ theorem scaled_span_le_admissible_span {g : Fin 6 → MvPolynomial ι ℤ} {m : 
   refine Submodule.mem_iSup_of_mem ψ (Submodule.mem_iSup_of_mem hmem ?_)
   refine Submodule.mem_span_singleton_mul.2
     ⟨(∏ s, (symbol p 2 (g s)).coeff 0 ^ (a s % p)) * q, Submodule.mem_inf.2 ⟨?_, ?_⟩, ?_⟩
-  · refine weight_at_most_mono16 ?_ (mul_mem_weightAtMost (prod_mem_weight_at_most_sum6 Finset.univ _ (fun s => ((a s % p : ℕ) : ℝ) * (2 / p))
+  · refine weight_at_most_mono16 ?_ (mul_mem_weightAtMost (prod_mem_weight_at_most_sum6 Finset.univ _ (fun s =>
+      ((a s % p : ℕ) : ℝ) * (2 / p))
       fun s _ => pow_mem_weight_le (symbol_coeff_zero_mem_of_degree_le_two (g s) (hg s).1) _) hq₁)
     have hR5 : ∀ s, ((a s % p : ℕ) : ℝ) * (2 / p) ≤ 2 := fun s =>
       calc ((a s % p : ℕ) : ℝ) * (2 / p) ≤ p * (2 / p) := mul_le_mul_of_nonneg_right (hr s) (by positivity)
@@ -254,7 +263,8 @@ theorem scaled_span_le_admissible_span {g : Fin 6 → MvPolynomial ι ℤ} {m : 
     have hk' : (3 * T * D + 12 : ℝ) ≤ k := by exact_mod_cast hk
     have hPowLe8 : (0 : ℝ) ≤ T * D := by positivity
     linarith
-  · refine weight_at_most_mono16 ?_ (mul_mem_weightAtMost (prod_mem_weight_at_most_sum6 Finset.univ _ (fun s => ((a s % p : ℕ) : ℝ) * (m s / p))
+  · refine weight_at_most_mono16 ?_ (mul_mem_weightAtMost (prod_mem_weight_at_most_sum6 Finset.univ _ (fun s =>
+      ((a s % p : ℕ) : ℝ) * (m s / p))
       fun s _ => pow_mem_weight_le (symbol_coeff_zero_mem_of_homogeneous w (g s) (m s) (hg s).2) _) hq₂)
     have hsplit : ((∑ s, a s * m s : ℕ) : ℝ) =
         p * ((∑ s, (ψ s : ℕ) * m s : ℕ) : ℝ) + ∑ s, ((a s % p : ℕ) : ℝ) * m s := by

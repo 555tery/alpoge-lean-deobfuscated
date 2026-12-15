@@ -25,18 +25,18 @@ theorem exists_balanced_principal_multiple (hB : fractionalIdealPlaceBounds) (I 
       Real.log (Ideal.absNorm m : ℝ) ≤ finrank ℚ F * logApproximationFactor F := by
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
   have hμ : 2 ≤ idealApproximationConstant F := (ArithmeticCore.NumberFields.CoordDual.Data2.number_field_constant_bounds F).2.1
-  have hAbsNormPos : 0 < Ideal.absNorm I := Nat.pos_of_ne_zero (by rwa [ne_eq, Ideal.absNorm_eq_zero_iff])
-  have hN : (0 : ℝ) < Ideal.absNorm I := Nat.cast_pos.2 hAbsNormPos
-  have hN1 : (1 : ℝ) ≤ Ideal.absNorm I := Nat.one_le_cast.2 hAbsNormPos
+  have hNormIPos : 0 < Ideal.absNorm I := Nat.pos_of_ne_zero (by rwa [ne_eq, Ideal.absNorm_eq_zero_iff])
+  have hN : (0 : ℝ) < Ideal.absNorm I := Nat.cast_pos.2 hNormIPos
+  have hN1 : (1 : ℝ) ≤ Ideal.absNorm I := Nat.one_le_cast.2 hNormIPos
   set t : ℝ := (Ideal.absNorm I : ℝ) ^ ((1 : ℝ) / finrank ℚ F) with htDef
   have ht : 0 < t := Real.rpow_pos_of_pos hN _
-  have htLower : 1 ≤ t := Real.one_le_rpow hN1 (by positivity)
+  have hOneLeT : 1 ≤ t := Real.one_le_rpow hN1 (by positivity)
   have htd : t ^ finrank ℚ F = Ideal.absNorm I := by
     rw [← Real.rpow_natCast, ← Real.rpow_mul hN.le, one_div_mul_cancel hd.ne', Real.rpow_one]
-  obtain ⟨v, hSupport3, hw⟩ := hB F (I : FractionalIdeal (𝓞 F)⁰ F) (fun _ => t)
+  obtain ⟨v, hVMem, hw⟩ := hB F (I : FractionalIdeal (𝓞 F)⁰ F) (fun _ => t)
     (FractionalIdeal.coeIdeal_ne_zero.2 hI) (fun _ => ht) (by
       rw [FractionalIdeal.coeIdeal_absNorm, Finset.prod_pow_eq_pow_sum, InfinitePlace.sum_mult_eq, htd]; simp)
-  obtain ⟨u, huAux3, rfl⟩ := (FractionalIdeal.mem_coeIdeal _).1 hSupport3
+  obtain ⟨u, hUMem, rfl⟩ := (FractionalIdeal.mem_coeIdeal _).1 hVMem
   have hw1 : ∀ w : InfinitePlace F, 1 ≤ w (u : F) := fun w =>
     le_trans (by nlinarith) (hw w).1
   have hu0 : u ≠ 0 := by
@@ -45,7 +45,7 @@ theorem exists_balanced_principal_multiple (hB : fractionalIdealPlaceBounds) (I 
     norm_num at this
   have hInd2 : ∀ w : InfinitePlace F, w (u : F) ≤ 3 * idealApproximationConstant F * t := fun w => (hw w).2
   have hB1 : 1 ≤ 3 * idealApproximationConstant F * t := by nlinarith
-  have hLogThree : Real.log (3 * idealApproximationConstant F * t) = logApproximationFactor F + Real.log (Ideal.absNorm I : ℝ) / finrank ℚ F := by
+  have hLogPlaceBound : Real.log (3 * idealApproximationConstant F * t) = logApproximationFactor F + Real.log (Ideal.absNorm I : ℝ) / finrank ℚ F := by
     rw [Real.log_mul (by positivity) ht.ne', htDef, Real.log_rpow hN, ArithmeticCore.NumberFields.CoordDual.Data2.logApproximationFactor]
     ring
   have hh : house (u : F) ≤ 3 * idealApproximationConstant F * t := by
@@ -54,14 +54,14 @@ theorem exists_balanced_principal_multiple (hB : fractionalIdealPlaceBounds) (I 
     rw [e1]
     have := hInd2 (InfinitePlace.mk φ)
     rwa [InfinitePlace.apply] at this
-  have homogeneous_eq_span_variable_pow : Ideal.span {u} ≤ I := (Ideal.span_singleton_le_iff_mem _).2 huAux3
-  obtain ⟨m, hm⟩ := Ideal.dvd_iff_le.2 homogeneous_eq_span_variable_pow
-  have hUpperBound7 : Ideal.span {u} ≠ ⊥ := by rwa [ne_eq, Ideal.span_singleton_eq_bot]
+  have hSpanLeI : Ideal.span {u} ≤ I := (Ideal.span_singleton_le_iff_mem _).2 hUMem
+  obtain ⟨m, hm⟩ := Ideal.dvd_iff_le.2 hSpanLeI
+  have hSpanNeBot : Ideal.span {u} ≠ ⊥ := by rwa [ne_eq, Ideal.span_singleton_eq_bot]
   have hmb : m ≠ ⊥ := by
     rintro rfl
-    exact hUpperBound7 (by rw [hm, Ideal.mul_bot])
-  have hWeightBound : 0 < Ideal.absNorm m := Nat.pos_of_ne_zero (by rwa [ne_eq, Ideal.absNorm_eq_zero_iff])
-  refine ⟨u, m, hu0, hm, fun w => ?_, hLogThree ▸ ArithmeticCore.NumberFields.CoordDual.Data2.BoundedPowerDecomposition.log_house_le_log_of_places_le u hB1 hInd2, hWeightBound, ?_⟩
+    exact hSpanNeBot (by rw [hm, Ideal.mul_bot])
+  have hNormMPos : 0 < Ideal.absNorm m := Nat.pos_of_ne_zero (by rwa [ne_eq, Ideal.absNorm_eq_zero_iff])
+  refine ⟨u, m, hu0, hm, fun w => ?_, hLogPlaceBound ▸ ArithmeticCore.NumberFields.CoordDual.Data2.BoundedPowerDecomposition.log_house_le_log_of_places_le u hB1 hInd2, hNormMPos, ?_⟩
   · have := (hw w).1
     nlinarith
   have hnorm := ArithmeticCore.NumberFields.CoordDual.Data2.BoundedPowerDecomposition.abs_norm_span_le_pow_of_places_le u hInd2
@@ -70,7 +70,7 @@ theorem exists_balanced_principal_multiple (hB : fractionalIdealPlaceBounds) (I 
     rw [mul_comm] at hnorm
     exact le_of_mul_le_mul_right (by linarith) hN
   calc Real.log (Ideal.absNorm m : ℝ) ≤ Real.log ((3 * idealApproximationConstant F) ^ finrank ℚ F) :=
-        Real.log_le_log (Nat.cast_pos.2 hWeightBound) hm'
+        Real.log_le_log (Nat.cast_pos.2 hNormMPos) hm'
     _ = finrank ℚ F * logApproximationFactor F := by rw [Real.log_pow, ArithmeticCore.NumberFields.CoordDual.Data2.logApproximationFactor]
 
 theorem height_bound_of_unit_outside (x : 𝓞 F) (hx : x ≠ 0) :

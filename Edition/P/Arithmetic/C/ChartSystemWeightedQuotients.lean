@@ -47,7 +47,7 @@ theorem IsPlaneAtlas.to_chart_system (h : σ.IsPlaneAtlas ξ υ G N) : σ.PlaneC
 
 omit [IsAlgClosed k] [hasGraphSizeBound k K] in
 theorem PlaneChartConditions.base_chart_properties (h : σ.PlaneChartConditions ξ υ G N) :
-    IsPlaneModel ξ υ (G σ.baseChart) ∧ isSeparatingParameter k ξ ∧ aevalAeval ξ υ (derivative (G σ.baseChart)) ≠ 0 := by
+    IsPlaneModel ξ υ (G σ.baseChart) ∧ IsSeparatingElement k ξ ∧ aevalAeval ξ υ (derivative (G σ.baseChart)) ≠ 0 := by
   have hp := h.importedPlaneHeightTheorem σ.baseChart
   have hs := h.is_separating_parameter2 σ.baseChart
   rw [h.xEq, h.yEq] at hp
@@ -88,18 +88,18 @@ private theorem PlaneChartConditions.homogenized_derivative_eval (h : σ.PlaneCh
 
 private theorem PlaneChartConditions.transition_derivative_eval (h : σ.PlaneChartConditions ξ υ G N) (c : σ.Γ) :
     aevalAeval ξ υ (σ.chartTransitionOperator G N c) = aevalAeval ξ υ (derivative (G σ.baseChart)) *
-      aevalAeval ξ υ (N (σ.s c 0)) ^ 2 * derivWithRespectTo k ξ (σ.chartX3 ξ υ G N c) := by
+      aevalAeval ξ υ (N (σ.s c 0)) ^ 2 * derivativeWrt k ξ (σ.chartX3 ξ υ G N c) := by
   obtain ⟨hp, hξ, -⟩ := h.base_chart_properties
   have hD : ∀ u, aevalAeval ξ υ (curveDerivation2 (G σ.baseChart) u) =
-      aevalAeval ξ υ (derivative (G σ.baseChart)) * derivWithRespectTo k ξ (aevalAeval ξ υ u) := fun u => by
-    have := eval_curveDerivation_mul_dx (derivWithRespectTo k ξ) hp.aeval_eq_zero u
-    rwa [deriv_self_of_separating hξ, mul_one] at this
+      aevalAeval ξ υ (derivative (G σ.baseChart)) * derivativeWrt k ξ (aevalAeval ξ υ u) := fun u => by
+    have := eval_curveDerivation_mul_dx (derivativeWrt k ξ) hp.aeval_eq_zero u
+    rwa [derivative_self hξ, mul_one] at this
   have ha := h.chartX_mul_numerator c
-  have hx := congrArg (derivWithRespectTo k ξ) ha
+  have hx := congrArg (derivativeWrt k ξ) ha
   rw [Derivation.leibniz, smul_eq_mul, smul_eq_mul] at hx
   simp only [chartTransitionOperator, weightedCurveOperator, map_sub, map_mul, hD]
   linear_combination (-(aevalAeval ξ υ (derivative (G σ.baseChart)) * aevalAeval ξ υ (N (σ.s c 0)))) * hx +
-    (aevalAeval ξ υ (derivative (G σ.baseChart)) * derivWithRespectTo k ξ (aevalAeval ξ υ (N (σ.s c 0)))) * ha
+    (aevalAeval ξ υ (derivative (G σ.baseChart)) * derivativeWrt k ξ (aevalAeval ξ υ (N (σ.s c 0)))) * ha
 
 private theorem chartDegree_eq_pred_succ (σ : RectangleRepresentation) : σ.chartDegree2 = (σ.chartDegree2 - 1) + 1 := by
   have := σ.two_le
@@ -123,7 +123,7 @@ theorem PlaneChartConditions.numerator_relation_iff (h : σ.PlaneChartConditions
 
 theorem PlaneChartConditions.transition_base_eq (h : σ.PlaneChartConditions ξ υ G N) (w : ℕ) (u : k[X][Y]) :
     σ.chartSectionEval ξ υ G N σ.baseChart w u = σ.baseSectionEval ξ υ G w u := by
-  rw [chartSectionEval, h.xEq, h.yEq, deriv_self_of_separating h.base_chart_properties.2.1, one_pow, mul_one]
+  rw [chartSectionEval, h.xEq, h.yEq, derivative_self h.base_chart_properties.2.1, one_pow, mul_one]
 
 theorem PlaneChartConditions.valuation_transition (h : σ.PlaneChartConditions ξ υ G N) {c : σ.Γ} {P : Place2 k K}
     (hP : σ.chartGoodAt ξ υ G N c P) (w : ℕ) (u : k[X][Y]) :
@@ -131,12 +131,12 @@ theorem PlaneChartConditions.valuation_transition (h : σ.PlaneChartConditions �
       P.1 (aevalAeval (σ.chartX3 ξ υ G N c) (σ.chartY3 ξ υ G N c) u) * WithZero.exp (((w : ℤ) • differentialDivisor k ξ) P) := by
   obtain ⟨-, hξ, -⟩ := h.base_chart_properties
   have hxc := h.is_separating_parameter2 c
-  have hD : derivWithRespectTo k ξ (σ.chartX3 ξ υ G N c) ≠ 0 := (separating_iff_deriv_ne_zero hξ).1 hxc
+  have hD : derivativeWrt k ξ (σ.chartX3 ξ υ G N c) ≠ 0 := (isSeparating_iff_derivative_ne_zero hξ).1 hxc
   have h0 : differentialOrder k (σ.chartX3 ξ υ G N c) P = 0 :=
-    IsRegularChartAt.differentialOrder_eq_zero hP (h.monic c) (h.importedPlaneHeightTheorem c).aeval_eq_zero (h.importedPlaneHeightTheorem c).adjoin_eq_top2
-  have hDivEq2 := congrArg (fun D : Divisor3 k K => D P) (differential_divisor_change_variable hξ hxc)
-  simp only [Finsupp.add_apply, principal_divisor_apply, differential_divisor_apply hxc, h0] at hDivEq2
-  have hWitness : P.1 (derivWithRespectTo k ξ (σ.chartX3 ξ υ G N c)) = WithZero.exp (differentialDivisor k ξ P) := by
+    IsRegularChartAt.differentialOrder_eq_zero hP (h.monic c) (h.importedPlaneHeightTheorem c).aeval_eq_zero (h.importedPlaneHeightTheorem c).heightBound22
+  have hDivEq2 := congrArg (fun D : Divisor3 k K => D P) (differentialDivisor_change hξ hxc)
+  simp only [Finsupp.add_apply, principal_divisor_apply, differentialDivisor_apply hxc, h0] at hDivEq2
+  have hWitness : P.1 (derivativeWrt k ξ (σ.chartX3 ξ υ G N c)) = WithZero.exp (differentialDivisor k ξ P) := by
     rw [Place2.v_eq_sum_V P hD]
     congr 1
     omega
@@ -194,7 +194,7 @@ omit [IsAlgClosed k] [hasGraphSizeBound k K] in
 theorem IsPlaneAtlas.congr (h : σ.IsPlaneAtlas ξ υ G N) {N' : σ.coefficientSpace → k[X][Y]} (hN : ∀ c j, N' (σ.s c j) = N (σ.s c j))
     (hmem : ∀ s, σ.sectionValue3 ξ υ G N' s ∈ pluricanonicalSpace k ξ (σ.wt s)) : σ.IsPlaneAtlas ξ υ G N' := by
   have e : σ.chartTriple ξ υ G N' = σ.chartTriple ξ υ G N := chart_coords_congr2 hN
-  refine ⟨h.genus_eq_sum_basis_degrees_sub_one, h.natDegree_eq, fun c => ?_, ?_, ?_, hmem, fun P => ?_, h.exists_bad_primes⟩
+  refine ⟨h.genusEq, h.natDegree_eq, fun c => ?_, ?_, ?_, hmem, fun P => ?_, h.degreeEq2⟩
   · rw [e]
     exact h.chart2 c
   · simp only [chartX3, e]
@@ -224,7 +224,7 @@ theorem weightedQuotient_sum {α : Type} (s : Finset α) (x y : K) (G : k[X][Y])
   simp only [normalizedEval, map_sum, map_smul, Finset.sum_div, smul_div_assoc]
 
 omit [IsAlgClosed k] [hasGraphSizeBound k K] in
-theorem IsPlaneModel.weightedQuotient_eq_iff_dvd {x y : K} {G : k[X][Y]} (h : IsPlaneModel x y G) (hx : isSeparatingParameter k x)
+theorem IsPlaneModel.weightedQuotient_eq_iff_dvd {x y : K} {G : k[X][Y]} (h : IsPlaneModel x y G) (hx : IsSeparatingElement k x)
     (n w : ℕ) (u u' : k[X][Y]) : normalizedEval x y G n w u = normalizedEval x y G n w u' ↔ G ∣ u - u' := by
   have hy := h.derivative_ne_zero_iff_separating.2 hx
   rw [normalizedEval, normalizedEval, div_left_inj' (pow_ne_zero _ hy), ← sub_eq_zero, ← map_sub, h.aeval_aeval_eq_zero_iff_dvd]

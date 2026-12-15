@@ -200,7 +200,7 @@ theorem exists_period_representation : LogFormChartCover := by
   obtain ⟨E, hE, R, hR⟩ := exists_common_chart_denominator P (fun x : ι => x.1)
     (fun x => (c x.1 x.2 : P.K)) (fun x => (c x.1 x.2).2)
   let e := Fintype.equivFin ι
-  refine ⟨{ gradedRepresentative := Fintype.card ι
+  refine ⟨{ hPair6 := Fintype.card ι
             pairing_radical_bound := Finset.univ.sup fun x : ι => T x.1 x.2
             chart2 := fun t => (e.symm t).1
             s := fun t => S (e.symm t).1 (e.symm t).2

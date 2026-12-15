@@ -7,7 +7,7 @@ through parity and pairing splits.
 import Mathlib
 
 set_option autoImplicit false
-namespace FieldClosureComparison.NumericalLemmas
+namespace Complexes.NumericalLemmas
 open Encodable
 
 def decodeNatList (j : ℕ) : List ℕ := (decode (α := List ℕ) j).getD []
@@ -51,4 +51,4 @@ theorem primrecRel_interleave {m m' : ℕ → ℕ → Prop} (hm : PrimrecRel m) 
   ((Primrec.eq.comp a (Primrec.const 0)).and (hm.comp Primrec.fst b)).or ((Primrec.eq.comp a (Primrec.const 1)).and (hm'.comp Primrec.fst b))
 theorem primrec_encode_getD2 {g g' : ℕ → ℕ} (h : Primrec g) (h' : Primrec g') : Primrec fun k => encode ((Denumerable.ofNat (List ℤ) (g k)).getD (g' k) 0) :=
   Primrec.encode.comp ((Primrec.list_getD 0).comp (primrec_ofNat_intList.comp h) h')
-end FieldClosureComparison.NumericalLemmas
+end Complexes.NumericalLemmas

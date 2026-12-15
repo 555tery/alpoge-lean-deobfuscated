@@ -35,37 +35,37 @@ theorem card_prod_value_coordinates (K : ValueContext A n) (σ : Type) [Fintype 
   simp [Fintype.card_prod, Fintype.card_finset]
 
 theorem frame_error_le_quarter_pi {K : ValueContext A n} (h : K.Admissible6) {c : ℝ} (hc : c ≤ (K.Q : ℝ) ^ 60 * 2 ^ K.r) :
-    2 * c * Real.exp (n * K.S.linearTerm - K.hXAux) ≤ K.π / 4 := by
-  have he := (Real.exp_pos (n * K.S.linearTerm - K.hXAux)).le
+    2 * c * Real.exp (n * K.S.logP2 - K.hXAux) ≤ K.π / 4 := by
+  have he := (Real.exp_pos (n * K.S.logP2 - K.hXAux)).le
   have hQ : 8 * (K.Q : ℝ) ^ 60 ≤ (K.Q : ℝ) ^ 80 := by
     linarith [h.hundred_mul_pow_le_pow (i := 60) (j := 80) (by norm_num), h.prime_pow_real_pos 60]
   rw [le_div_iff₀ (by norm_num : (0 : ℝ) < 4)]
-  calc 2 * c * Real.exp (n * K.S.linearTerm - K.hXAux) * 4 = 8 * c * Real.exp (n * K.S.linearTerm - K.hXAux) := by ring
-    _ ≤ 8 * ((K.Q : ℝ) ^ 60 * 2 ^ K.r) * Real.exp (n * K.S.linearTerm - K.hXAux) := by gcongr
-    _ = 8 * (K.Q : ℝ) ^ 60 * (2 ^ K.r * Real.exp (n * K.S.linearTerm - K.hXAux)) := by ring
-    _ ≤ (K.Q : ℝ) ^ 80 * (2 ^ K.r * Real.exp (n * K.S.linearTerm - K.hXAux)) := by gcongr
-    _ = (K.Q : ℝ) ^ 80 * 2 ^ K.r * Real.exp (n * K.S.linearTerm - K.hXAux) := by ring
-    _ ≤ K.π := h.hProb2.2
+  calc 2 * c * Real.exp (n * K.S.logP2 - K.hXAux) * 4 = 8 * c * Real.exp (n * K.S.logP2 - K.hXAux) := by ring
+    _ ≤ 8 * ((K.Q : ℝ) ^ 60 * 2 ^ K.r) * Real.exp (n * K.S.logP2 - K.hXAux) := by gcongr
+    _ = 8 * (K.Q : ℝ) ^ 60 * (2 ^ K.r * Real.exp (n * K.S.logP2 - K.hXAux)) := by ring
+    _ ≤ (K.Q : ℝ) ^ 80 * (2 ^ K.r * Real.exp (n * K.S.logP2 - K.hXAux)) := by gcongr
+    _ = (K.Q : ℝ) ^ 80 * 2 ^ K.r * Real.exp (n * K.S.logP2 - K.hXAux) := by ring
+    _ ≤ K.π := h.piBound2.2
 
 theorem shift_error_le_pi_div_q_pow {K : ValueContext A n} (h : K.Admissible6) {c : ℝ} (hc : c ≤ (K.Q : ℝ) ^ 15 * 2 ^ K.r) :
     2 * c * Real.exp (-K.hXAux) ≤ K.π / (K.Q : ℝ) ^ 20 := by
-  have hl : (0 : ℝ) ≤ n * K.S.linearTerm := mul_nonneg (Nat.cast_nonneg n) h.xs2.2.1
-  have he : Real.exp (-K.hXAux) ≤ Real.exp (n * K.S.linearTerm - K.hXAux) := Real.exp_le_exp.2 (by linarith)
+  have hl : (0 : ℝ) ≤ n * K.S.logP2 := mul_nonneg (Nat.cast_nonneg n) h.xs2.2.1
+  have he : Real.exp (-K.hXAux) ≤ Real.exp (n * K.S.logP2 - K.hXAux) := Real.exp_le_exp.2 (by linarith)
   have he0 := (Real.exp_pos (-K.hXAux)).le
   have hQ : 2 * (K.Q : ℝ) ^ 35 ≤ (K.Q : ℝ) ^ 80 := by
     linarith [h.hundred_mul_pow_le_pow (i := 35) (j := 80) (by norm_num), h.prime_pow_real_pos 35]
   rw [le_div_iff₀ (h.prime_pow_real_pos 20)]
   calc 2 * c * Real.exp (-K.hXAux) * (K.Q : ℝ) ^ 20
-        ≤ 2 * ((K.Q : ℝ) ^ 15 * 2 ^ K.r) * Real.exp (n * K.S.linearTerm - K.hXAux) * (K.Q : ℝ) ^ 20 := by
+        ≤ 2 * ((K.Q : ℝ) ^ 15 * 2 ^ K.r) * Real.exp (n * K.S.logP2 - K.hXAux) * (K.Q : ℝ) ^ 20 := by
           have := h.prime_pow_real_pos 20
           gcongr
-    _ = 2 * (K.Q : ℝ) ^ 35 * (2 ^ K.r * Real.exp (n * K.S.linearTerm - K.hXAux)) := by ring
-    _ ≤ (K.Q : ℝ) ^ 80 * (2 ^ K.r * Real.exp (n * K.S.linearTerm - K.hXAux)) := by gcongr
-    _ = (K.Q : ℝ) ^ 80 * 2 ^ K.r * Real.exp (n * K.S.linearTerm - K.hXAux) := by ring
-    _ ≤ K.π := h.hProb2.2
+    _ = 2 * (K.Q : ℝ) ^ 35 * (2 ^ K.r * Real.exp (n * K.S.logP2 - K.hXAux)) := by ring
+    _ ≤ (K.Q : ℝ) ^ 80 * (2 ^ K.r * Real.exp (n * K.S.logP2 - K.hXAux)) := by gcongr
+    _ = (K.Q : ℝ) ^ 80 * 2 ^ K.r * Real.exp (n * K.S.logP2 - K.hXAux) := by ring
+    _ ≤ K.π := h.piBound2.2
 
 theorem pi_div_q_pow_le_quarter_pi {K : ValueContext A n} (h : K.Admissible6) : K.π / (K.Q : ℝ) ^ 20 ≤ K.π / 4 :=
-  div_le_div_of_nonneg_left h.hProb2.1.le (by norm_num)
+  div_le_div_of_nonneg_left h.piBound2.1.le (by norm_num)
     (by linarith [h.hundred_mul_pow_le_pow (i := 0) (j := 20) (by norm_num)])
 
 end ProfileRenaming
@@ -81,7 +81,7 @@ theorem profile_renaming_reduction : laminationConsequence := by
     have h4 := graded_family_mono19 ((hB Z z K.hXAux hDataZ).1 K.S hz) (frame_error_le_quarter_pi hK hc')
     have hi' : (1 : ℝ) ≤ i := by exact_mod_cast hi
     refine ⟨graded_family_mono19 h4 ?_, h4⟩
-    nlinarith [hK.hProb2.1]
+    nlinarith [hK.piBound2.1]
   refine ⟨hSumBound, ?_⟩
   intro σ _ _ Z z hDataZ hσ
   have hx := hK.xs2.2.2.2.2.2
@@ -106,7 +106,7 @@ theorem profile_renaming_reduction : laminationConsequence := by
       · simp [hl]
     have hOffAlpha : ∀ (v : σ × K.C → ℤ), ∀ l ∉ {l : σ × K.C | l.1 = α},
         (if l.1 = α then u * v (γ, l.2) else 0) = 0 := fun _ _ hl => ite_eq_right hl
-    have hBounded3 : ∀ v : σ × K.C → ℤ, (∀ β, |(v β : ℝ)| ≤ Real.exp (K.flipFirstBlock z β)) → ∀ l : σ × K.C,
+    have hEventually34 : ∀ v : σ × K.C → ℤ, (∀ β, |(v β : ℝ)| ≤ Real.exp (K.flipFirstBlock z β)) → ∀ l : σ × K.C,
         |((if l.1 = α then u * v (γ, l.2) else 0 : ℤ) : ℝ)| ≤ Real.exp (K.flipFirstBlock z l - K.hXAux) := by
       intro v hWitness l
       by_cases hl : l.1 = α
@@ -122,7 +122,7 @@ theorem profile_renaming_reduction : laminationConsequence := by
               rw [← Real.exp_add]; congr 1; simp only [ValueContext.flipFirstBlock, hl]; ring
       · simpa [hl] using (Real.exp_pos _).le
     obtain ⟨g, hg⟩ := (hB Z (K.flipFirstBlock z) K.hXAux hDataZ).2 {l | l.1 = α}
-      (fun v l => if l.1 = α then u * v (γ, l.2) else 0) hCoordinateDependence hOffAlpha hBounded3
+      (fun v l => if l.1 = α then u * v (γ, l.2) else 0) hCoordinateDependence hOffAlpha hEventually34
     refine ⟨g, ?_⟩
     have he : (fun v => v + fun l : σ × K.C => if l.1 = α then u * v (γ, l.2) else 0) =
         mapFirstCoordinate (singleCoordinateShear α γ u) := by
@@ -151,7 +151,7 @@ theorem profile_renaming_reduction : laminationConsequence := by
       split_ifs
       · rw [hvw (bot β, ∅) (by simpa using fun β' => hs.2 β' β)]
       · rfl
-    have hBounded3 : ∀ v : σ × K.C → ℤ, (∀ β, |(v β : ℝ)| ≤ Real.exp (K.flipFirstBlock z β)) → ∀ l : σ × K.C,
+    have hEventually34 : ∀ v : σ × K.C → ℤ, (∀ β, |(v β : ℝ)| ≤ Real.exp (K.flipFirstBlock z β)) → ∀ l : σ × K.C,
         |((∑ β, if top β = l.1 then c β l.2 * v (bot β, ∅) else 0 : ℤ) : ℝ)| ≤
           Real.exp (K.flipFirstBlock z l - K.hXAux) := by
       intro v hWitness l
@@ -176,7 +176,7 @@ theorem profile_renaming_reduction : laminationConsequence := by
       · rw [hnone v l hl]; simpa using (Real.exp_pos _).le
     obtain ⟨g, hg⟩ := (hB Z (K.flipFirstBlock z) K.hXAux hDataZ).2 {l | ∃ β, top β = l.1}
       (fun v l => ∑ β, if top β = l.1 then c β l.2 * v (bot β, ∅) else 0) hCoordinateDependence
-      (fun v l hl => hnone v l hl) hBounded3
+      (fun v l hl => hnone v l hl) hEventually34
     exact ⟨g, hg.trans ((shift_error_le_pi_div_q_pow hK hcard).trans (pi_div_q_pow_le_quarter_pi hK))⟩
 
 end ArithmeticCore.NumberFields.SlopeEstimates.Bounded2

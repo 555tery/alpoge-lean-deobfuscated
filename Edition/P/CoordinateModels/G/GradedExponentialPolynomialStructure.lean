@@ -19,7 +19,8 @@ def coord3 (l : ι) (k : ℕ) (h : k < dep l) : CoordIndex dep := ⟨(l, k), h�
 
 theorem slot_degree_zero : slotDegree p (0 : WittMultiIndex dep) = 0 := funext fun _ => map_zero _
 
-theorem slot_degree_add (I J : WittMultiIndex dep) : slotDegree p (I + J) = slotDegree p I + slotDegree p J := funext fun _ => map_add _ _ _
+theorem slot_degree_add (I J : WittMultiIndex dep) : slotDegree p (I + J) = slotDegree p I + slotDegree p J :=
+    funext fun _ => map_add _ _ _
 
 theorem slotDegree_nsmul (n : ℕ) (I : WittMultiIndex dep) : slotDegree p (n • I) = n • slotDegree p I := funext fun _ => map_nsmul _ _ _
 
@@ -63,7 +64,8 @@ def EquivariantBasisChanges (Φ : (ι → ℕ) → σ) [SetLike.GradedMonoid Φ]
 
 variable {Φ : (ι → ℕ) → σ} [SetLike.GradedMonoid Φ]
 
-theorem monomial_mem_gradedSubsemiring {J : WittMultiIndex dep} {a : A} (ha : a ∈ Φ (slotDegree p J)) : monomial J a ∈ EquivariantBasisChanges p dep Φ := fun I => by
+theorem monomial_mem_gradedSubsemiring {J : WittMultiIndex dep} {a : A} (ha : a ∈ Φ (slotDegree p J)) :
+    monomial J a ∈ EquivariantBasisChanges p dep Φ := fun I => by
   rw [coeff_monomial]
   split_ifs with h
   · exact h ▸ ha

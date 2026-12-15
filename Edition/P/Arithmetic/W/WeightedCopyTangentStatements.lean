@@ -28,7 +28,8 @@ def tangent_minor_formula : Prop :=
   ∀ (k n : ℕ) (L : Type) [Field L] (T : Finset (Fin (k + 1))) (E : Fin (k + 1) → MvPolynomial (Fin (k + 1)) ℤ)
     (ρ : Fin (k + 1) → L) (x : Fin n → L) (v : MainCoordIdx k n T → CoverCoordIdx k n T → L), IsRegularSystemAt T E ρ →
     IsTangentData (coverEquations T E) (coverPoint T ρ x) v → ∀ a : Fin n → Fin (k + 2),
-      tangentLogMinor (coverPoint T ρ x) v (weightedCopyIndex T a) = (∏ t : T, (ρ t)⁻¹) * ∏ i, (x i - exists_fourth_root_of_vanishing ρ (a i))⁻¹
+      tangentLogMinor (coverPoint T ρ x) v (weightedCopyIndex T a) = (∏ t : T, (ρ t)⁻¹) * ∏ i,
+          (x i - exists_fourth_root_of_vanishing ρ (a i))⁻¹
 
 def CoverPointHeightSumBound : Prop :=
   ∀ (k n : ℕ) (L : Type) [Field L] [NumberField L] (T : Finset (Fin (k + 1))) (ρ : Fin (k + 1) → L)

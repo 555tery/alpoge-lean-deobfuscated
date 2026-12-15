@@ -232,15 +232,15 @@ theorem prime_selection_reduction : PrimeSelectionFromUniformBounds := by
   have hd : d ≤ y := by omega
   have hny : n ≤ y := by omega
   have hs : s ≤ y := by omega
-  have hkBound2 : k ≤ importedBlockSize k := (Nat.le_self_pow (by norm_num) k).trans (sq_le_number_field_reduction_bound k)
+  have hkLe : k ≤ importedBlockSize k := (Nat.le_self_pow (by norm_num) k).trans (sq_le_number_field_reduction_bound k)
   have hA := sq_add_one_le_imported_block_size hyk
   have hSmallCard : ∀ {α : Type} [Fintype α], Fintype.card α ≤ y →
       Fintype.card (α × Fin d) ≤ y ^ 2 + 1 := fun {α} _ h => by
     rw [Fintype.card_prod, Fintype.card_fin]
     nlinarith [Nat.mul_le_mul h hd]
   have hC := hSpec (ι × Fin d) (κ × Fin d) Unit n s (y ^ 2 + 1) (importedBlockSize k) (hSmallCard hι) (hSmallCard hκ)
-    (by rw [Fintype.card_unit]; omega) (by omega) hA hn (hny.trans (hyk.trans hkBound2))
-    (hs.trans (hyk.trans hkBound2))
+    (by rw [Fintype.card_unit]; omega) (by omega) hA hn (hny.trans (hyk.trans hkLe))
+    (hs.trans (hyk.trans hkLe))
   have hO := pass.2 d ι κ n s k _ _ (hι.trans hyk) (hκ.trans hyk) (hd.trans hyk) hn (hny.trans hyk)
     (hs.trans hyk) hC
   have hB := (enlarged_growth_mul_block_size_le_pow hs hny hyk).trans

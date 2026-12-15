@@ -112,7 +112,7 @@ theorem eval {A : Type} {U : A → T.Sub Unit} (hU : ∀ a, T.IsEigen q t (U a))
   | blockSum _ _ ih ih' => exact ih.blockSum ih'
   | map g _ _ ih => exact ih.map g
   | infComap g _ _ ih ih' => exact ho.inf_comap ih g ih'
-theorem of_generated_mem_L {A : Type} {U : A → T.Sub Unit} (gen : T.toMeasuredLattice.GeneralPosition2 U) (hU : ∀ a, T.IsEigen q t (U a))
+theorem of_generated_mem_L {A : Type} {U : A → T.Sub Unit} (gen : T.toMeasuredLattice.GeneratesByApproximation U) (hU : ∀ a, T.IsEigen q t (U a))
     (hS : S ∈ T.L ι) : T.IsEigen q t S := by
   have hC := T.closure3 ι hS
   refine ⟨hC, le_antisymm ?_ ?_⟩
@@ -125,7 +125,7 @@ theorem of_generated_mem_L {A : Type} {U : A → T.Sub Unit} (gen : T.toMeasured
   · rw [hE.eq, rel_tensor_self t hE.mem hC]
   · rw [hE.eq, rel_tensor_self t hC hE.mem]
   · exact T.rel_map_le _ _ _
-theorem of_generated_mem_C {A : Type} {U : A → T.Sub Unit} (gen : T.toMeasuredLattice.GeneralPosition2 U) (hU : ∀ a, T.IsEigen q t (U a))
+theorem of_generated_mem_C {A : Type} {U : A → T.Sub Unit} (gen : T.toMeasuredLattice.GeneratesByApproximation U) (hU : ∀ a, T.IsEigen q t (U a))
     (hS : S ∈ T.C ι) : T.IsEigen q t S := by
   have hw : ∀ φ, (T.joinShiftedUnit φ S).smul q = T.scale2 t (T.joinShiftedUnit φ S) := fun φ => (ho.of_generated_mem_L gen hU (joinShiftedUnit_mem_lattice φ hS)).eq
   have hq := smul_mem_C q hS

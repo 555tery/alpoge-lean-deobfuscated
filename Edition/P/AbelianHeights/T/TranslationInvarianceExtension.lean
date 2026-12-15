@@ -10,7 +10,7 @@ public import P.AbelianHeights.D.DeterminantMinorAndFrameStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.isDetControlled
+namespace ArithmeticCore.AbelianHeights2.SlotRelation
 
 open MvPolynomial
 
@@ -41,4 +41,4 @@ theorem translation_expansion_from_identity : TranslationInvarianceReduction := 
   rw [hom_translationLine] at h
   simpa using h
 
-end ArithmeticCore.AbelianHeights2.isDetControlled
+end ArithmeticCore.AbelianHeights2.SlotRelation

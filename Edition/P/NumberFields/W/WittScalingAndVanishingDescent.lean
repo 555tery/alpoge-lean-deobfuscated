@@ -170,8 +170,8 @@ theorem witt_null_space_descent_of_inputs (hH : HomogenizationLaws) (hΦ : Subst
     (hBalance : HomogenizedRelationExactWeights)
     (hRT : RelationProductTransferReduction) (hPLe : SelectedFrobeniusPowerTransfer) (hDegreeInput9 : BoundedSlotBezoutIdentity) (hN : LevelExponentAndDegreeBounds) (hC : NullSpaceTransferReduction)
     (hSc : ExactWeightScalingLaw)
-    (hAux10 : HomogenizedEvaluationAtOne) (hCoeffVanish2 : ScaledSubstitutionEvaluation) (hE : HomogenizationSubstitutionImplication) (hKSub : WittNullSpaceDescentReduction) : WittNullSpaceDescent :=
-  hKSub (hC hH hΦ (hRT hH hΦ hB hW hAction hBalance) hPLe hDegreeInput9 hN) (hE hH hΦ hSc hAux10 hCoeffVanish2)
+    (hHomogEval2 : HomogenizedEvaluationAtOne) (hCoeffVanish2 : ScaledSubstitutionEvaluation) (hE : HomogenizationSubstitutionImplication) (hDescent9 : WittNullSpaceDescentReduction) : WittNullSpaceDescent :=
+  hDescent9 (hC hH hΦ (hRT hH hΦ hB hW hAction hBalance) hPLe hDegreeInput9 hN) (hE hH hΦ hSc hHomogEval2 hCoeffVanish2)
 
 end ArithmeticCore.NumberFields.PositivelyHomogeneous
 

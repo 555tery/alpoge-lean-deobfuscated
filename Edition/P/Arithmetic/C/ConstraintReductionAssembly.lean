@@ -138,8 +138,8 @@ private theorem HomogenizationLaws.graded_pow (hHL : HomogenizationLaws) {B : Co
       have h := pow_mem_weight_le hB m
       rw [← Nat.cast_mul] at h
       exact (hHL.mem_weight_at_most_iff_scaled_weight hn τ _ _).1 h
-    have hGramLower : B ∈ scaledWeightAtMost p K n k τ (p ^ (n - 1) * E) := (hHL.mem_weight_at_most_iff_scaled_weight hn τ _ _).1 hB
-    rw [pow_succ, pow_succ, ← ih, ← hHL.homogenize_mul2 hn τ hPowMem2 hGramLower]
+    have hMem58 : B ∈ scaledWeightAtMost p K n k τ (p ^ (n - 1) * E) := (hHL.mem_weight_at_most_iff_scaled_weight hn τ _ _).1 hB
+    rw [pow_succ, pow_succ, ← ih, ← hHL.homogenize_mul2 hn τ hPowMem2 hMem58]
     congr 1
     ring
 
@@ -183,7 +183,7 @@ private theorem frobenius_rename_mem_weightAtMost {d : ℕ} (U : MvPolynomial ι
 end hom
 
 private theorem auxiliary_degree_bounds {n k G c0 weightedDegree2 : ℕ} (hk : 1 ≤ k) (hnk : n ≤ k) (hG : G ≤ k) (hc0 : c0 = (n + 1) * k ^ 2)
-    (hEUpper3 : weightedDegree2 ≤ c0 * k) :
+    (hDegLe25 : weightedDegree2 ≤ c0 * k) :
     G * weightedDegree2 + c0 * k + n * k ≤ degreeBudget2 n k ∧ G * k + 2 * G + n * k ≤ degreeBudget2 n k := by
   have hE : degreeBudget2 n k = 12 * (c0 * k ^ 3) := by rw [degreeBudget2, stageCount, hc0]; ring
   have hkLeCube : k ≤ k ^ 3 := by
@@ -194,7 +194,7 @@ private theorem auxiliary_degree_bounds {n k G c0 weightedDegree2 : ℕ} (hk : 1
     calc k = k ^ 1 := (pow_one k).symm
       _ ≤ k ^ 2 := Nat.pow_le_pow_right hk (by norm_num)
   have e1 : G * weightedDegree2 ≤ c0 * k ^ 3 :=
-    calc G * weightedDegree2 ≤ k * (c0 * k) := Nat.mul_le_mul hG hEUpper3
+    calc G * weightedDegree2 ≤ k * (c0 * k) := Nat.mul_le_mul hG hDegLe25
       _ = c0 * k ^ 2 := by ring
       _ ≤ c0 * k ^ 3 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_right hk (by norm_num))
   have e2 : c0 * k ≤ c0 * k ^ 3 := Nat.mul_le_mul_left _ hkLeCube
@@ -216,7 +216,7 @@ theorem constraint_reduction_assembly : ConstraintReductionAssembly := by
     push_cast
     have h := mul_le_mul_of_nonneg_left (hτ l).2 (by positivity : (0 : ℝ) ≤ 4 * ((n : ℝ) + 1) * (k : ℝ) ^ 2)
     linarith
-  have hEUpper3 : weightedDegree2 (ackermannBound2 n k τ) (u j f) ≤ c0 * k := by
+  have hDegLe25 : weightedDegree2 (ackermannBound2 n k τ) (u j f) ≤ c0 * k := by
     unfold weightedDegree2
     refine Finset.sup_le fun a ha => ?_
     have h1 : Finsupp.weight (fun _ : ι => (1 : ℕ)) a ≤ k := by
@@ -226,7 +226,7 @@ theorem constraint_reduction_assembly : ConstraintReductionAssembly := by
           finsupp_weight_mono2 (fun l => by rw [mul_one]; exact hAckermannLe l) a
       _ = c0 * Finsupp.weight (fun _ : ι => (1 : ℕ)) a := weight_const_mul2 c0 (fun _ => 1) a
       _ ≤ c0 * k := Nat.mul_le_mul_left _ h1
-  obtain ⟨hFirstBound, hSecondBound⟩ := auxiliary_degree_bounds hk hnk hg hc0 hEUpper3
+  obtain ⟨hFirstBound, hSecondBound⟩ := auxiliary_degree_bounds hk hnk hg hc0 hDegLe25
   have hGE : g j f * weightedDegree2 (ackermannBound2 n k τ) (u j f) ≤ degreeBudget2 n k := by omega
   have hkCastNonneg : (0 : ℝ) ≤ k := Nat.cast_nonneg k
   obtain ⟨-, -, hPowLe, hPowerSpec⟩ := hPL ι φ n s k hn τ p (PrimeCoordinates.PrimeFieldClosure p) A
@@ -240,8 +240,8 @@ theorem constraint_reduction_assembly : ConstraintReductionAssembly := by
       wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (map (Int.castRingHom _) (rename (Sum.inl : ι → ExtendedIndex2 ι φ s) (u j f))) ^ g j f *
         scaledSubstitution (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ A := by
     rw [map_mul, show liftedConstraintPow p n u g j f = wittFrobeniusSubstitution p _ _ (map (Int.castRingHom _) (u j f)) ^ g j f from rfl, map_pow, hPowerSpec]
-  have hGramLower := frobenius_rename_mem_scaledWeight (φ := φ) (s := s) (k := k) hn τ p (u j f)
-  have hLiftBackward := (hHL.mem_weight_at_most_iff_scaled_weight hn τ _ _).2 hGramLower
+  have hMem58 := frobenius_rename_mem_scaledWeight (φ := φ) (s := s) (k := k) hn τ p (u j f)
+  have hLiftBackward := (hHL.mem_weight_at_most_iff_scaled_weight hn τ _ _).2 hMem58
   refine ⟨?_, ?_⟩
   · rw [hφ]
     refine WeightBounds.relax_weight_bound (fun _ => le_rfl) ?_ (mul_mem_weightAtMost (pow_mem_weight_le hLiftBackward (g j f)) hφA)

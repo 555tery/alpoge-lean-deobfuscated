@@ -9,38 +9,52 @@ noncomputable section
 namespace UniformPoints2.ScaledLocalCharts.S
 open MvPolynomial Set Module
 open scoped IntermediateField.algebraAdjoinAdjoin
-theorem weakly_quasi_finite_at_of_open_fiber_point (k : Type) {R S : Type} [Field k] [CommRing R] [CommRing S] [Algebra k R] [Algebra R S] [Algebra k S] [IsScalarTower k R S] [Algebra.FiniteType k S] (q : Ideal S) [q.IsPrime]
-    (h : IsOpen {(⟨q.map (Ideal.Quotient.mk ((q.under R).map (algebraMap R S))), inferInstance⟩ : PrimeSpectrum _)}) : Algebra.WeaklyQuasiFiniteAt R q :=
+theorem weakly_quasi_finite_at_of_open_fiber_point (k : Type) {R S : Type} [Field k] [CommRing R] [CommRing S]
+    [Algebra k R] [Algebra R S] [Algebra k S] [IsScalarTower k R S] [Algebra.FiniteType k S] (q : Ideal S) [q.IsPrime]
+    (h : IsOpen {(⟨q.map (Ideal.Quotient.mk ((q.under R).map (algebraMap R S))), inferInstance⟩ : PrimeSpectrum _)}) :
+        Algebra.WeaklyQuasiFiniteAt R q :=
   have := Algebra.QuasiFiniteAt.of_isOpen_singleton (R := k) _ h
   Algebra.QuasiFinite.of_restrictScalars k _ _
 
 variable {k ι : Type} [Field k] [IsAlgClosed k] [Fintype ι]
 
-theorem exists_integral_nonvanishing_element (R : Type) [CommRing R] [Algebra k R] [Algebra R (MvPolynomial ι k)] [IsScalarTower k R (MvPolynomial ι k)] {T : Set (MvPolynomial ι k)}
-    (h : T ⊆ range (algebraMap R _)) {x : ι → k} (m : ∀ A ∈ T, eval x A = 0) {u : MvPolynomial ι k} (u0 : eval x u ≠ 0) (u1 : ∀ x', (∀ A ∈ T, eval x' A = 0) → eval x' u ≠ 0 → x' = x) :
+theorem exists_integral_nonvanishing_element (R : Type) [CommRing R] [Algebra k R] [Algebra R (MvPolynomial ι k)]
+    [IsScalarTower k R (MvPolynomial ι k)] {T : Set (MvPolynomial ι k)}
+    (h : T ⊆ range (algebraMap R _)) {x : ι → k} (m : ∀ A ∈ T, eval x A = 0) {u : MvPolynomial ι k} (u0 :
+        eval x u ≠ 0) (u1 : ∀ x', (∀ A ∈ T, eval x' A = 0) → eval x' u ≠ 0 → x' = x) :
     ∃ r, eval x r ≠ 0 ∧ IsIntegral R r ∧ ∀ s, ∃ n, IsIntegral R (r ^ n * s) := by
   have := Algebra.FiniteType.of_restrictScalars_finiteType k R (MvPolynomial ι k)
   have : Algebra.WeaklyQuasiFiniteAt R (vanishingIdeal k {x}) := by
     refine weakly_quasi_finite_at_of_open_fiber_point k _ ?_
-    refine (PrimeSpectrum.basicOpen (Ideal.Quotient.mk _ u)).isOpen |> (congrArg IsOpen (Set.ext fun Q => ⟨fun q => PrimeSpectrum.ext ?_, ?_⟩)).mp
-    · have e : vanishingIdeal k {x} = Q.asIdeal.comap (Ideal.Quotient.mk _) := Ideal.IsMaximal.eq_of_le inferInstance (Ideal.IsPrime.ne_top inferInstance) fun s a =>
-        (Ideal.IsPrime.mem_or_mem inferInstance ((Ideal.IsPrime.radical inferInstance).le ((vanishingIdeal_zeroLocus_eq_radical (K := k) _).le fun x' b => by
+    refine (PrimeSpectrum.basicOpen (Ideal.Quotient.mk _ u)).isOpen |> (congrArg IsOpen (Set.ext fun Q =>
+        ⟨fun q => PrimeSpectrum.ext ?_, ?_⟩)).mp
+    · have e : vanishingIdeal k {x} = Q.asIdeal.comap (Ideal.Quotient.mk _) :=
+        Ideal.IsMaximal.eq_of_le inferInstance (Ideal.IsPrime.ne_top inferInstance) fun s a =>
+        (Ideal.IsPrime.mem_or_mem inferInstance ((Ideal.IsPrime.radical inferInstance).le
+            ((vanishingIdeal_zeroLocus_eq_radical (K := k) _).le fun x' b => by
           rw [map_mul, mul_eq_zero, or_iff_not_imp_left]
           refine fun c => u1 x' (fun A t => b A ?_) c ▸ a x rfl
           obtain ⟨r, rfl⟩ := h t
-          rw [Ideal.mem_comap, Ideal.Quotient.eq_zero_iff_mem.2 (Ideal.mem_map_of_mem (algebraMap R _) (Ideal.mem_comap.2 ((mem_vanishingIdeal_singleton_iff x _).2 (m _ t))))]
+          rw [Ideal.mem_comap, Ideal.Quotient.eq_zero_iff_mem.2 (Ideal.mem_map_of_mem (algebraMap R _)
+              (Ideal.mem_comap.2 ((mem_vanishingIdeal_singleton_iff x _).2 (m _ t))))]
           exact zero_mem _))).resolve_left q
       exact ((congrArg (Ideal.map _) e).trans (Ideal.map_comap_of_surjective _ Ideal.Quotient.mk_surjective _)).symm
     · rintro rfl q
       exact u0 ((Ideal.mem_quotient_iff_mem Ideal.map_comap_le).1 q x rfl)
-  obtain ⟨r, a, b⟩ := Algebra.zariskisMainProperty_iff.1 (Algebra.ZariskisMainProperty.of_finiteType_of_weaklyQuasiFiniteAt (R := R) (vanishingIdeal k {x}))
+  obtain ⟨r, a, b⟩ := Algebra.zariskisMainProperty_iff.1 (Algebra.ZariskisMainProperty.of_finiteType_of_weaklyQuasiFiniteAt
+      (R := R) (vanishingIdeal k {x}))
   exact ⟨r, fun z => a ((mem_vanishingIdeal_singleton_iff _ _).2 z), b⟩
 
-theorem reduction_main {K : Type} [Field K] [Algebra k K] [Algebra (MvPolynomial ι k) K] [IsScalarTower k (MvPolynomial ι k) K] [IsFractionRing (MvPolynomial ι k) K] {δ B : ℕ}
-    (fd : ∀ g : ι → MvPolynomial ι k, (∀ i, (g i).totalDegree ≤ δ) → AlgebraicIndependent k (algebraMap _ K ∘ g) → finrank (IntermediateField.adjoin k (range (algebraMap _ K ∘ g))) K ≤ B)
-    (no : ∀ T : Finset (MvPolynomial ι k), ∃ (n : ℕ) (y : Fin n → K), AlgebraicIndependent k y ∧ (∀ i, y i ∈ Submodule.span k (range fun t : T => algebraMap _ K t.1)) ∧
-      ∀ t : T, IsIntegral (Algebra.adjoin k (range y)) (algebraMap _ K t.1)) {T : Set (MvPolynomial ι k)} (d : ∀ A ∈ T, A.totalDegree ≤ δ) (P : Finset (ι → k))
-    (h : ∀ x ∈ P, (∀ A ∈ T, eval x A = 0) ∧ ∃ u, eval x u ≠ 0 ∧ ∀ x', (∀ A ∈ T, eval x' A = 0) → eval x' u ≠ 0 → x' = x) : P.card ≤ B := by
+theorem reduction_main {K : Type} [Field K] [Algebra k K] [Algebra (MvPolynomial ι k) K] [IsScalarTower k
+    (MvPolynomial ι k) K] [IsFractionRing (MvPolynomial ι k) K] {δ B : ℕ}
+    (fd : ∀ g : ι → MvPolynomial ι k, (∀ i, (g i).totalDegree ≤ δ) → AlgebraicIndependent k (algebraMap _ K ∘ g) →
+        finrank (IntermediateField.adjoin k (range (algebraMap _ K ∘ g))) K ≤ B)
+    (no : ∀ T : Finset (MvPolynomial ι k), ∃ (n : ℕ) (y : Fin n → K), AlgebraicIndependent k y ∧ (∀ i,
+        y i ∈ Submodule.span k (range fun t : T => algebraMap _ K t.1)) ∧
+      ∀ t : T, IsIntegral (Algebra.adjoin k (range y)) (algebraMap _ K t.1)) {T : Set (MvPolynomial ι k)} (d :
+          ∀ A ∈ T, A.totalDegree ≤ δ) (P : Finset (ι → k))
+    (h : ∀ x ∈ P, (∀ A ∈ T, eval x A = 0) ∧ ∃ u, eval x u ≠ 0 ∧ ∀ x', (∀ A ∈ T, eval x' A = 0) → eval x' u ≠ 0 →
+        x' = x) : P.card ≤ B := by
   classical
   rcases P.eq_empty_or_nonempty with rfl | ⟨x₀, m₀⟩
   · exact B.zero_le
@@ -57,20 +71,26 @@ theorem reduction_main {K : Type} [Field K] [Algebra k K] [Algebra (MvPolynomial
   let φ := (aeval g).comp hActive.aevalEquiv.symm.toAlgHom
   let _ := φ.toRingHom.toAlgebra
   have : IsScalarTower k (Algebra.adjoin k (range y)) (MvPolynomial ι k) := .of_algebraMap_eq fun c => (φ.commutes c).symm
-  have : IsScalarTower (Algebra.adjoin k (range y)) (MvPolynomial ι k) K := .of_algebraMap_eq (hActive.aevalEquiv.surjective.forall.2 fun p => by
-    rw [hActive.algebraMap_aevalEquiv, show algebraMap _ (MvPolynomial ι k) (hActive.aevalEquiv p) = aeval g p from congrArg (aeval g) (hActive.aevalEquiv.symm_apply_apply p),
+  have : IsScalarTower (Algebra.adjoin k (range y)) (MvPolynomial ι k) K :=
+      .of_algebraMap_eq (hActive.aevalEquiv.surjective.forall.2 fun p => by
+    rw [hActive.algebraMap_aevalEquiv, show algebraMap _ (MvPolynomial ι k) (hActive.aevalEquiv p) =
+        aeval g p from congrArg (aeval g) (hActive.aevalEquiv.symm_apply_apply p),
       ← aeval_algebraMap_apply, show algebraMap _ K ∘ g = y from funext gy])
   have := FaithfulSMul.tower_bot (Algebra.adjoin k (range y)) (MvPolynomial ι k) K
   have := IsIntegrallyClosed.of_equiv hActive.aevalEquiv.toRingEquiv
   choose! u u0 u1 using fun x m => (h x m).2
-  choose! r hrZeroCond r1 r2 using fun x m => exists_integral_nonvanishing_element (integralClosure (Algebra.adjoin k (range y)) (MvPolynomial ι k)) (T := T₀)
-    (fun t a => ⟨⟨t, isIntegral_algebraMap_iff.1 (int ⟨t, a⟩)⟩, rfl⟩) (fun A a => (h x m).1 A (t0 a)) (u0 x m) fun x' a => u1 x m x' fun A b =>
+  choose! r hrZeroCond r1 r2 using fun x m => exists_integral_nonvanishing_element (integralClosure (Algebra.adjoin k
+      (range y)) (MvPolynomial ι k)) (T := T₀)
+    (fun t a => ⟨⟨t, isIntegral_algebraMap_iff.1 (int ⟨t, a⟩)⟩, rfl⟩) (fun A a => (h x m).1 A (t0 a)) (u0 x m) fun x' a =>
+        u1 x m x' fun A b =>
       (Ideal.span_le (I := RingHom.ker (eval x'))).2 a (t1.le (Ideal.subset_span b))
   have : Algebra.IsAlgebraic (Algebra.adjoin k (range y)) (MvPolynomial ι k) := ⟨fun s => (r2 x₀ m₀ s).elim fun j a => IsAlgebraic.of_mul
-    (mem_nonZeroDivisors_of_ne_zero (pow_ne_zero j fun z => hrZeroCond x₀ m₀ (by rw [z, map_zero]))) ((isIntegral_trans _ (r1 x₀ m₀)).pow j).isAlgebraic (isIntegral_trans _ a).isAlgebraic⟩
+    (mem_nonZeroDivisors_of_ne_zero (pow_ne_zero j fun z => hrZeroCond x₀ m₀ (by rw [z, map_zero])))
+        ((isIntegral_trans _ (r1 x₀ m₀)).pow j).isAlgebraic (isIntegral_trans _ a).isAlgebraic⟩
   obtain ⟨e⟩ : Nonempty (ι ≃ Fin n) := by
     have := trdeg_add_eq k (Algebra.adjoin k (range y)) (A := MvPolynomial ι k)
-    rw [trdeg_eq_zero (A := MvPolynomial ι k), add_zero, ← hActive.aevalEquiv.trdeg_eq, trdeg_of_isDomain, trdeg_of_isDomain, Cardinal.lift_id, Cardinal.lift_id] at this
+    rw [trdeg_eq_zero (A := MvPolynomial ι k), add_zero, ← hActive.aevalEquiv.trdeg_eq, trdeg_of_isDomain,
+        trdeg_of_isDomain, Cardinal.lift_id, Cardinal.lift_id] at this
     exact Cardinal.eq.1 this.symm
   have hScale8 : algebraMap _ K ∘ g ∘ e = y ∘ e := funext fun i => gy _
   have le := fd (g ∘ e) (fun i => (hg _).1) (hScale8 ▸ hActive.comp _ e.injective)
@@ -83,15 +103,19 @@ theorem reduction_main {K : Type} [Field K] [Algebra k K] [Algebra (MvPolynomial
   have := Algebra.EssFiniteType.of_comp k (IntermediateField.adjoin k (range y)) K
   have : FiniteDimensional (IntermediateField.adjoin k (range y)) K := Algebra.finite_of_essFiniteType_of_isAlgebraic
   choose! j hj using fun x m => r2 x m (u x)
-  obtain ⟨c, hc⟩ : ∃ c : P → k, Function.Injective c := ⟨_, (Infinite.natEmbedding k).injective.comp (Fin.val_injective.comp P.equivFin.injective)⟩
+  obtain ⟨c, hc⟩ : ∃ c : P → k, Function.Injective c := ⟨_, (Infinite.natEmbedding k).injective.comp
+      (Fin.val_injective.comp P.equivFin.injective)⟩
   obtain ⟨w, hWidthBound, two_mul_dist_le_of_geodesics⟩ : ∃ w, IsIntegral (Algebra.adjoin k (range y)) w ∧ ∀ x : P, eval x.1 w = c x :=
-    ⟨∑ x : P, (c x / eval x.1 (r x ^ j x * u x)) • (r x ^ j x * u x), IsIntegral.sum _ fun x _ => (isIntegral_trans _ (hj x x.2)).smul _, fun x => by
+    ⟨∑ x : P, (c x / eval x.1 (r x ^ j x * u x)) • (r x ^ j x * u x), IsIntegral.sum _ fun x _ =>
+        (isIntegral_trans _ (hj x x.2)).smul _, fun x => by
       rw [map_sum, Finset.sum_eq_single x (fun x' _ ne => by
-        rw [smul_eval, map_mul (eval x.1), not_not.1 fun a => ne (Subtype.ext (u1 x' x'.2 x (h x x.2).1 a).symm), mul_zero, mul_zero]) (by simp), smul_eval,
+        rw [smul_eval, map_mul (eval x.1), not_not.1 fun a => ne (Subtype.ext (u1 x' x'.2 x (h x x.2).1 a).symm),
+            mul_zero, mul_zero]) (by simp), smul_eval,
         div_mul_cancel₀ _ (by rw [map_mul, map_pow]; exact mul_ne_zero (pow_ne_zero _ (hrZeroCond x x.2)) (u0 x x.2))]⟩
   have normExponent := minpoly.monic hWidthBound
   refine le_trans ?_ ((minpoly.natDegree_le (algebraMap _ K w)).trans le)
-  rw [minpoly.isIntegrallyClosed_eq_field_fractions _ K hWidthBound, normExponent.natDegree_map, ← normExponent.natDegree_map ((eval 0).comp hActive.aevalEquiv.symm.toRingEquiv.toRingHom),
+  rw [minpoly.isIntegrallyClosed_eq_field_fractions _ K hWidthBound, normExponent.natDegree_map,
+      ← normExponent.natDegree_map ((eval 0).comp hActive.aevalEquiv.symm.toRingEquiv.toRingHom),
     ← Fintype.card_coe, ← Finset.card_univ, ← Finset.card_image_of_injective _ hc]
   refine Polynomial.card_le_degree_of_subset_roots fun a m => ?_
   obtain ⟨x, -, rfl⟩ := Finset.mem_image.1 m
@@ -101,7 +125,8 @@ theorem reduction_main {K : Type} [Field K] [Algebra k K] [Algebra (MvPolynomial
   refine congrArg (Polynomial.eval₂ · _ _) (RingHom.ext fun a => ?_)
   exact (DFunLike.congr_fun (algHom_ext fun i => by simp [(hg i).2 x x.2] : (aeval 0 : _ →ₐ[k] k) = (aeval x.1).comp (aeval g)) _)
 
-theorem encard_le_of_finset_card_le {α : Type} {s : Set α} {B : ℕ} (h : ∀ P : Finset α, ↑P ⊆ s → P.card ≤ B) : s.encard ≤ B := not_lt.1 fun l => by
+theorem encard_le_of_finset_card_le {α : Type} {s : Set α} {B : ℕ} (h : ∀ P : Finset α, ↑P ⊆ s →
+    P.card ≤ B) : s.encard ≤ B := not_lt.1 fun l => by
   obtain ⟨t, a, b⟩ := exists_subset_encard_eq (Order.add_one_le_of_lt l)
   lift t to Finset α using finite_of_encard_eq_coe (k := B + 1) b
   rw [encard_coe_eq_coe_finsetCard] at b

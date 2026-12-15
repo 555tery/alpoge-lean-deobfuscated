@@ -55,7 +55,8 @@ private theorem witt_subst_mem_weight_interval (p : ℕ) [Fact p.Prime] {K : Typ
 
 theorem map_null_le_of_compatible (p : ℕ) [Fact p.Prime] {K : Type} [Field K] {ν κ κ' φ : Type}
     {n k k' s : ℕ} {ψ : CoordPolynomial K (fun _ : ν => n) →ₐ[K] CoordPolynomial K (fun _ : ν => n)}
-    {r : CoordinateFamily p κ (CoordPolynomial K fun _ : ν => n)} {r' : CoordinateFamily p κ' (CoordPolynomial K fun _ : ν => n)} {τ τ' : ν → ℝ}
+    {r : CoordinateFamily p κ (CoordPolynomial K fun _ : ν => n)} {r' : CoordinateFamily p κ' (CoordPolynomial K fun _ :
+        ν => n)} {τ τ' : ν → ℝ}
     {γ γ' : ℕ → ℝ} {U U' : ℕ → φ → CoordPolynomial K fun _ : ν => n}
     (hD : (weightAtMost p (fun _ : ν => n) K 1 k).map ψ.toLinearMap ≤ weightAtMost p (fun _ : ν => n) K 1 k')
     (hB : ∀ j < s, (weightAtMost p (fun _ : ν => n) K 1 k ⊓ weightAtMost p (fun _ : ν => n) K τ (γ j)).map

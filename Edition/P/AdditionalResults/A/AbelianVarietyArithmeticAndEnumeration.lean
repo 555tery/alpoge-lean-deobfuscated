@@ -6,7 +6,7 @@ conditions.
 
 import Mathlib
 
-namespace AbelianSetting2
+namespace NumberFieldHeights4
 
 open CategoryTheory AlgebraicGeometry MonObj NumberField IsDedekindDomain IntermediateField Height Module Matrix
 
@@ -57,12 +57,12 @@ structure importedCharts (m : ℕ) where
   generate : ∀ j s, ∃ p : MvPolynomial (Fin m) K, ∀ (R : Type) [CommRing R] (e : K →+* R) (P : A.RationalPoint2 e),
     ⊤ ≤ P.left ⁻¹ᵁ domain j → value2 P.left (domain j) s = p.eval₂ e fun i => value2 P.left _ (ratio j i)
 
-def importedCharts.Coordinates2 {A : AbelianVariety2 K} (c : A.importedCharts m) (P : A.RationalPoint2 (algebraMap K Algebraic2))
+def importedCharts.IsChartCoordinates2 {A : AbelianVariety2 K} (c : A.importedCharts m) (P : A.RationalPoint2 (algebraMap K Algebraic2))
     (y : Fin m → Algebraic2) : Prop :=
   ∃ j, ⊤ ≤ P.left ⁻¹ᵁ c.domain j ∧ IsUnit (y j) ∧ ∀ i, y i = y j * value2 P.left _ (c.ratio j i)
 
 def TangentRealization (o : Fin m → Algebraic2) (Z : Set (Fin m → Algebraic2)) : Prop :=
-  ∃ c : A.importedCharts m, c.Coordinates2 1 o ∧ ∀ y, (∃ P, c.Coordinates2 P y) ↔ y ≠ 0 ∧ y ∈ Z
+  ∃ c : A.importedCharts m, c.IsChartCoordinates2 1 o ∧ ∀ y, (∃ P, c.IsChartCoordinates2 P y) ↔ y ≠ 0 ∧ y ∈ Z
 
 def PeriodLatticeRealization2 (σ : K →+* ℂ) (Λ : AddSubgroup (Fin A.dim2 → ℂ)) : Prop :=
   ∃ (u : _ →+ Additive (A.RationalPoint2 σ)) (U : _) (t : Fin A.dim2 → Γ(A.X.left, U)), u.ker = Λ ∧ Function.Surjective u ∧
@@ -76,10 +76,10 @@ def sourceSiegel (g : ℕ) : Type := {Ω : Matrix (Fin g) (Fin g) ℂ // Ω.IsSy
 
 def periodLattice3 (Ω : sourceSiegel g) : Set (Fin g → ℂ) := .range fun n : Fin g ⊕ Fin g → ℤ => fromCols Ω.1 1 *ᵥ fun j => (n j : ℂ)
 
-def IsSiegelLatticeEmbedding (Λ : AddSubgroup (Fin g → ℂ)) (Ω : sourceSiegel h) : Prop := ∃ (N : Matrix (Fin h) (Fin g) ℂ)
+def IsPeriodRetract2 (Λ : AddSubgroup (Fin g → ℂ)) (Ω : sourceSiegel h) : Prop := ∃ (N : Matrix (Fin h) (Fin g) ℂ)
   (Q : Matrix (Fin g) (Fin h) ℂ), Q * N = 1 ∧ (∀ z ∈ Λ, N *ᵥ z ∈ periodLattice3 Ω) ∧ ∀ z ∈ periodLattice3 Ω, Q *ᵥ z ∈ Λ
 
-def PaddedRefines (Λ : AddSubgroup (Fin g → ℂ)) (Ω : sourceSiegel g) (k : ℕ) : Prop := ∃ N : Matrix (Fin g) (Fin g) ℂ, N.det ≠ 0 ∧
+def IsPeriodLatticeUpTo2 (Λ : AddSubgroup (Fin g → ℂ)) (Ω : sourceSiegel g) (k : ℕ) : Prop := ∃ N : Matrix (Fin g) (Fin g) ℂ, N.det ≠ 0 ∧
   (∀ z, N *ᵥ z ∈ Λ → z ∈ periodLattice3 Ω) ∧ ∀ z ∈ periodLattice3 Ω, k • N *ᵥ z ∈ Λ
 
 noncomputable def thetaConstantsLevelEight (Ω : sourceSiegel g) (c : (Fin g → Fin 8) × (Fin g → Fin 8)) : ℂ :=
@@ -92,26 +92,26 @@ def ThetaHeightBounded (Ω : sourceSiegel g) (D : ℕ) (H : ℝ) : Prop := ∃ (
 def IsWeightedPerturbation (c : ℕ × ℕ × ℕ → ℕ) : Prop := ∀ (K : Ground2) [NumberField K] (A : AbelianVariety2 K) (S : Finset _) σ Λ k,
   (∀ w ∉ S, A.GoodReduction3 w) → A.PeriodLatticeRealization2 σ Λ → k ≠ 0 → let D := c (A.dim2, finrank ℚ K, k)
     let H := D * (∑ w ∈ S, Real.log (Ideal.absNorm w.asIdeal) + Real.log |(discr K : ℝ)| + 1)
-    (∃ Ω : sourceSiegel (8 * A.dim2), IsSiegelLatticeEmbedding Λ Ω ∧ ThetaHeightBounded Ω D H) ∧ ∀ Ω, PaddedRefines Λ Ω k → ThetaHeightBounded Ω D H
+    (∃ Ω : sourceSiegel (8 * A.dim2), IsPeriodRetract2 Λ Ω ∧ ThetaHeightBounded Ω D H) ∧ ∀ Ω, IsPeriodLatticeUpTo2 Λ Ω k → ThetaHeightBounded Ω D H
 
-def Torsion2 (t : ℕ → ℕ → ℕ) : Prop := ∀ (g d : ℕ) (F : Type) [Field F] [NumberField F] (A : AbelianVariety2 F),
+def TorsionCountBound (t : ℕ → ℕ → ℕ) : Prop := ∀ (g d : ℕ) (F : Type) [Field F] [NumberField F] (A : AbelianVariety2 F),
   topologicalKrullDim A.X.left ≤ g → finrank ℚ F ≤ d → {P : A.RationalPoint2 (RingHom.id F) | IsOfFinOrder P}.encard ≤ t g d
 
 def Count2 (H : ℕ → ℕ → ℕ) : Prop := ∀ b n (K : Ground2) [NumberField K], finrank ℚ K ≤ min b n → (discr K).natAbs ≤ n →
   ∃ l : List (AbelianVariety2 K), l.length ≤ H b n ∧
     ∀ A : AbelianVariety2 K, A.GoodReductionAwayFrom b n.factorial → ∃ B ∈ l, Nonempty (A.toGrp ≅ B.toGrp)
 
-abbrev SearchProcedure2 (X : Type) := List X × List (List (X × List ℕ))
+abbrev EquationEncoding2 (X : Type) := List X × List (List (X × List ℕ))
 
-def QuotientRepresentation {X : Type} (v : X → Algebraic2) (x : SearchProcedure2 X) (A : AbelianVariety2 K) : Prop := A.TangentRealization (x.1.map v).get
+def QuotientRepresentation {X : Type} (v : X → Algebraic2) (x : EquationEncoding2 X) (A : AbelianVariety2 K) : Prop := A.TangentRealization (x.1.map v).get
   {y | ∀ Q ∈ x.2, (Q.map fun t => v t.1 * (t.2.map ((List.ofFn y).getD · 0)).prod).sum = 0}
 
 def IsMultiplicationTable (β : Basis (Fin n) ℚ K) (T : Fin n → Matrix (Fin n) (Fin n) ℤ) : Prop :=
   ∀ i j, β i * β j = ∑ k, T i k j • β k
 
-abbrev EnumerationProcedure := ∀ {n}, (Fin n → Matrix (Fin n) (Fin n) ℤ) → (Fin n → ℚ) → ℕ → Finset (SearchProcedure2 (Fin n → ℚ))
+abbrev EnumerationProcedure := ∀ {n}, (Fin n → Matrix (Fin n) (Fin n) ℤ) → (Fin n → ℚ) → ℕ → Finset (EquationEncoding2 (Fin n → ℚ))
 
-def IsComputableEnumeration (Φ : EnumerationProcedure) : Prop := ∃ F : (ℕ × List (List (List ℤ))) × List ℚ × ℕ → List (SearchProcedure2 (List ℚ)),
+def IsComputableEnumeration (Φ : EnumerationProcedure) : Prop := ∃ F : (ℕ × List (List (List ℤ))) × List ℚ × ℕ → List (EquationEncoding2 (List ℚ)),
   Computable F ∧ ∀ n T δ b x, x ∈ F ((n, .ofFn fun i => .ofFn fun j => .ofFn (T i j)), .ofFn δ, b) ↔
     ∃ y ∈ Φ (n := n) T δ b, (y.1.map .ofFn, y.2.map (·.map (Prod.map .ofFn id))) = x
 
@@ -133,8 +133,8 @@ def AdmissibleIndexWords (g : ℕ) (P : ∀ {K : Ground2} [NumberField K], Abeli
 
 def CMFieldProperties2 : Prop := (∀ (K : Ground2) [NumberField K], GroundFieldProperties K ∧ ∀ A : AbelianVariety2 K, AbelianVarietyProperties A) ∧
   (∀ (F : Type) [Field F] (A : AbelianVariety2 F), ∃ g : ℕ, topologicalKrullDim A.X.left = g) ∧
-  ∀ g, (∀ Ω : sourceSiegel g, thetaConstantsLevelEight Ω ≠ 0) ∧ (AdmissibleIndexWords g fun A => ∃ σ Λ Ω, A.PeriodLatticeRealization2 σ Λ ∧ PaddedRefines Λ Ω 1) ∧
+  ∀ g, (∀ Ω : sourceSiegel g, thetaConstantsLevelEight Ω ≠ 0) ∧ (AdmissibleIndexWords g fun A => ∃ σ Λ Ω, A.PeriodLatticeRealization2 σ Λ ∧ IsPeriodLatticeUpTo2 Λ Ω 1) ∧
     (AdmissibleIndexWords (g + 1) fun A => ∃ w, ¬ A.GoodReduction3 w) ∧
       ∀ n : ℕ, n ≠ 0 → AdmissibleIndexWords g fun A => {P : A.RationalPoint2 (RingHom.id _) | P ^ n = 1}.encard = (n ^ (2 * g) : ℕ)
 
-end AbelianSetting2
+end NumberFieldHeights4

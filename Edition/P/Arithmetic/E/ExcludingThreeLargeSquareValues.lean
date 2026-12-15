@@ -67,7 +67,8 @@ private theorem window_exponent_mem_unit_interval (r : ℕ) (A : ℝ) (hr : 1 �
   rw [div_le_one (by positivity)]
   nlinarith
 
-theorem no_three_large_square_values (hC : TranslateProductCoeffHeightBound) (hD : TranslateProductDegree) (hE : TranslateProductEval) (hH : HomogenizationAtOne)
+theorem no_three_large_square_values (hC : TranslateProductCoeffHeightBound) (hD : TranslateProductDegree) (hE :
+    TranslateProductEval) (hH : HomogenizationAtOne)
     (hR : RadicalProductPrimeSquareBound) : NoThreeLargeSquareValues := by
   intro f A l₀ _ hr hCardIter hSepS
   obtain ⟨C₁, hC₁⟩ := hC f 3

@@ -36,7 +36,8 @@ private lemma sum_powers_le_tenth_power {X a b : ℕ} (hX : 2 ≤ X) (ha : a ≤
     exact Nat.mul_le_mul_right _ hX
   omega
 
-theorem combine_split_span_bounds : PeriodRepresentation.weightedSpanLawsStatement → RescalingTransitionMatrixBound → RescaledActiveCoeffBound →
+theorem combine_split_span_bounds : PeriodRepresentation.weightedSpanLawsStatement → RescalingTransitionMatrixBound →
+    RescaledActiveCoeffBound →
     RescaledCoeffSpanDecomposition → RescaledChartFiltration := by
   intro hS hTRpow hBe hBaseGe p _ m Γ θ D k c ε N δ K S ι κ η _ _ _ _ _ _ Q e x u' t u y v w 𝔅 I hΓ hk hQ hTransform hδ
     ht hx hWitness hu hxs hBoundE2 hSetAux hI

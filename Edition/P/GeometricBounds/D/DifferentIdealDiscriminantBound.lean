@@ -29,7 +29,7 @@ theorem map_dvd_map2 {R T : Type*} [CommRing R] [CommRing T] (f : R →+* T)
 
 theorem different_count_lt_count (hloc : AbelianHeights2.notDvdDifferentOfNotMem) (F L : Type) [Field F] [NumberField F]
     [Field L] [NumberField L] [Algebra F L] [IsGalois F L] (S : Finset (Ideal (𝓞 F)))
-    (P : Ideal (𝓞 L)) (hPprime : P.IsPrime) (hPNonzero : P ≠ ⊥) (hwAux4 : P.under (𝓞 F) ∈ S)
+    (P : Ideal (𝓞 L)) (hPprime : P.IsPrime) (hPNe2 : P ≠ ⊥) (hUnderMem2 : P.under (𝓞 F) ∈ S)
     (hX : Ideal.span {((finrank F L : ℕ) : 𝓞 L)} *
       (∏ w ∈ S, w).map (algebraMap (𝓞 F) (𝓞 L)) ≠ ⊥) :
     (normalizedFactors (differentIdeal (𝓞 F) (𝓞 L))).count P + 1 ≤
@@ -38,10 +38,10 @@ theorem different_count_lt_count (hloc : AbelianHeights2.notDvdDifferentOfNotMem
   set f := algebraMap (𝓞 F) (𝓞 L)
   set n : ℕ := finrank F L
   set X : Ideal (𝓞 L) := Ideal.span {((n : ℕ) : 𝓞 L)} * (∏ w ∈ S, w).map f with hLiftEq
-  have hDifferentNeBot : differentIdeal (𝓞 F) (𝓞 L) ≠ ⊥ := differentIdeal_ne_bot
-  have hPirr : Irreducible P := (Ideal.prime_of_isPrime hPNonzero hPprime).irreducible
+  have hDiffNe6 : differentIdeal (𝓞 F) (𝓞 L) ≠ ⊥ := differentIdeal_ne_bot
+  have hPirr : Irreducible P := (Ideal.prime_of_isPrime hPNe2 hPprime).irreducible
   set w := P.under (𝓞 F)
-  have hw : w ≠ ⊥ := mt Ideal.eq_bot_of_under_eq_bot hPNonzero
+  have hw : w ≠ ⊥ := mt Ideal.eq_bot_of_under_eq_bot hPNe2
   have hinj : Function.Injective f := FaithfulSMul.algebraMap_injective _ _
   have hnNonneg : ((n : ℕ) : 𝓞 F) ≠ 0 := Nat.cast_ne_zero.mpr finrank_pos.ne'
   set N : Ideal (𝓞 F) := Ideal.span {((n : ℕ) : 𝓞 F)}
@@ -62,15 +62,15 @@ theorem different_count_lt_count (hloc : AbelianHeights2.notDvdDifferentOfNotMem
   have hHalfBound : ¬ P ^ (m + 1) ∣ Y := by
     rw [pow_dvd_iff_le_count hPirr hY]
     omega
-  have hnd := hloc F L P hPNonzero (c + 1) m hnj hm1 hHalfBound
-  rw [pow_dvd_iff_le_count hPirr hDifferentNeBot] at hnd
+  have hnd := hloc F L P hPNe2 (c + 1) m hnj hm1 hHalfBound
+  rw [pow_dvd_iff_le_count hPirr hDiffNe6] at hnd
   have hSpan : Ideal.span {((n : ℕ) : 𝓞 L)} = N.map f := by
     rw [Ideal.map_span, Set.image_singleton, map_natCast]
   have hYX : Y ∣ X := by
     have hsplit : Y = (w ^ c).map f * w.map f := by
       simp only [Y, pow_succ, Ideal.map_mul]
     rw [hsplit, hLiftEq, hSpan]
-    exact mul_dvd_mul (map_dvd_map2 f hc) (map_dvd_map2 f (Finset.dvd_prod_of_mem _ hwAux4))
+    exact mul_dvd_mul (map_dvd_map2 f hc) (map_dvd_map2 f (Finset.dvd_prod_of_mem _ hUnderMem2))
   have hIff := (pow_dvd_iff_le_count hPirr hX m).mp (hm1.trans hYX)
   omega
 
@@ -87,7 +87,7 @@ theorem different_mul_prod_dvd_degree_mul_map_prod (hloc : AbelianHeights2.notDv
   by_cases hX : X = ⊥
   · rw [hX, ← Ideal.zero_eq_bot]
     exact dvd_zero _
-  have hDifferentNeBot : differentIdeal (𝓞 F) (𝓞 L) ≠ ⊥ := differentIdeal_ne_bot
+  have hDiffNe6 : differentIdeal (𝓞 F) (𝓞 L) ≠ ⊥ := differentIdeal_ne_bot
   have hPrimeRange : ∀ P ∈ T.val, Prime P := fun P hP ↦
     Ideal.prime_of_isPrime (hT P hP).2.1 (hT P hP).1
   have hPi : ∏ P ∈ T, P = T.val.prod := (Finset.prod_val T).symm
@@ -97,23 +97,23 @@ theorem different_mul_prod_dvd_degree_mul_map_prod (hloc : AbelianHeights2.notDv
   have hParamBound2 : normalizedFactors (∏ P ∈ T, P) = T.val := by
     rw [hPi]
     exact normalizedFactors_prod_of_prime hPrimeRange
-  rw [dvd_iff_normalizedFactors_le_normalizedFactors (mul_ne_zero hDifferentNeBot hPrimeProdNe) hX,
-    normalizedFactors_mul hDifferentNeBot hPrimeProdNe, hParamBound2, Multiset.le_iff_count]
+  rw [dvd_iff_normalizedFactors_le_normalizedFactors (mul_ne_zero hDiffNe6 hPrimeProdNe) hX,
+    normalizedFactors_mul hDiffNe6 hPrimeProdNe, hParamBound2, Multiset.le_iff_count]
   intro P
   rw [Multiset.count_add]
   by_cases hP : P ∈ normalizedFactors (differentIdeal (𝓞 F) (𝓞 L)) ∨ P ∈ T
-  · obtain ⟨hPp, hPNonzero, hwAux4⟩ : P.IsPrime ∧ P ≠ ⊥ ∧ P.under (𝓞 F) ∈ S := by
+  · obtain ⟨hPp, hPNe2, hUnderMem2⟩ : P.IsPrime ∧ P ≠ ⊥ ∧ P.under (𝓞 F) ∈ S := by
       rcases hP with hP | hP
       · have hPprime : Prime P := prime_of_normalized_factor P hP
-        have hPNonzero : P ≠ ⊥ := ne_zero_of_mem_normalizedFactors hP
+        have hPNe2 : P ≠ ⊥ := ne_zero_of_mem_normalizedFactors hP
         have : P.IsPrime := Ideal.isPrime_of_prime hPprime
-        refine ⟨this, hPNonzero, ?_⟩
-        by_contra hwAux4
-        have hw : P.under (𝓞 F) ≠ ⊥ := mt Ideal.eq_bot_of_under_eq_bot hPNonzero
+        refine ⟨this, hPNe2, ?_⟩
+        by_contra hUnderMem2
+        have hw : P.under (𝓞 F) ≠ ⊥ := mt Ideal.eq_bot_of_under_eq_bot hPNe2
         exact dvd_differentIdeal_iff.mp (dvd_of_mem_normalizedFactors hP)
-          (hS _ inferInstance hw hwAux4 P inferInstance inferInstance)
+          (hS _ inferInstance hw hUnderMem2 P inferInstance inferInstance)
       · exact hT P hP
-    have h1 := different_count_lt_count hloc F L S P hPp hPNonzero hwAux4 hX
+    have h1 := different_count_lt_count hloc F L S P hPp hPNe2 hUnderMem2 hX
     rw [← hLiftEq] at h1
     have h2 : T.val.count P ≤ 1 := Multiset.nodup_iff_count_le_one.mp T.nodup P
     omega

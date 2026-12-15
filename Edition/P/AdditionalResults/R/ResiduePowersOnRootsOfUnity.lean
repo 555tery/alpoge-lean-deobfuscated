@@ -6,11 +6,11 @@ unity to the qth power when the place does not divide N.
 import P.AdditionalResults.P.PadicNormDescentViaRootsOfUnity
 import P.AdditionalResults.F.FinitePlaceEmbeddingsAndNormProducts
 
-namespace Hypotheses.EuclideanPlane
+namespace Hypotheses.Inertia3
 
 open NumberField AbelianVarietyArithmetic
 variable {K : ComplexSubfield}
-variable [NumberField K] {w : RulePiece K}
+variable [NumberField K] {w : FinitePlace6 K}
 
 theorem map_root_of_unity_eq_pow (E : CoordinateRankEmbedding w) {N q : ℕ} (hw : ¬ placeDividesInt w N) {g : RingAut AlgNumbers} (hg : ActsByResiduePower E.e q g)
     {z : AlgNumbers} (hz : z ^ N = 1) : g z = z ^ q := by
@@ -23,4 +23,4 @@ theorem map_root_of_unity_eq_pow (E : CoordinateRankEmbedding w) {N q : ℕ} (hw
     fun e' => e (E.e.injective e')).not_gt h1
 
 variable {R M : Type} [CommRing R] [AddCommGroup M] [Module R M] {ρ : Representation R (absoluteGaloisGroup K) M}
-end Hypotheses.EuclideanPlane
+end Hypotheses.Inertia3

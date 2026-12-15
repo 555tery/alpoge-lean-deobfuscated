@@ -27,7 +27,8 @@ theorem ev_witt_coeff_eq_zero_of_eval_zero {p : ℕ} [Fact p.Prime] {K : Type} [
       WittVector.coeff_mk, dif_pos j.isLt, hφ, ev]
     exact aeval_X _ _
   have key : T (aeval (wittVariables p (fun _ : ι => n) K) ρ) = 0 := by
-    rw [FiltrationTransfer.map_aeval_int, funext huni, ← FiltrationTransfer.map_aeval_int, FiltrationTransfer.aeval_integerWittPoint, hρ, Int.cast_zero,
+    rw [FiltrationTransfer.map_aeval_int, funext huni, ← FiltrationTransfer.map_aeval_int,
+        FiltrationTransfer.aeval_integerWittPoint, hρ, Int.cast_zero,
       map_zero]
   have hc := congrArg (TruncatedWittVector.coeff (⟨i, hi⟩ : Fin n)) key
   simp only [hT, RingHom.comp_apply, WittVector.coeff_truncate, WittVector.map_coeff, hφ,
@@ -48,7 +49,8 @@ theorem map_aeval_eq_zero_of_weight_ge_one {p : ℕ} {K S : Type} [CommRing K] [
 
 theorem relation_ideal_vanishes : RelationIdealVanishes := by
   intro p _ n k R F z P _ hz hP
-  set φ := ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : FactorSystemVar R => n) (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) z) with hφ
+  set φ := ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : FactorSystemVar R =>
+      n) (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) z) with hφ
   have h0 : relationSpace p (PrimeCoordinates.PrimeFieldClosure p) n k (wittFactorRelations p n R F) ≤ LinearMap.ker φ.toLinearMap := by
     rintro _ ⟨Q, hQ, rfl⟩
     rw [LinearMap.mem_ker]

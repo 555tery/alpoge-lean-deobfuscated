@@ -21,7 +21,8 @@ theorem bounds2 {G G' : ℕ → ℕ} (hIndexJ : IteratedLift 1 G G') (g d : ℕ)
   have hL : Lift G G' := IteratedLift.lift (i := 0) hIndexJ
   have hmono : ∀ i, G^[i] g ≤ G^[i] (g + d) := fun i => h.iterate_growth_le_tower le_rfl (by omega)
   have hThreeLtFour : G^[3] g ≤ G^[4] g := h.iterate_growth_le_tower (by norm_num) le_rfl
-  refine ⟨(h.lowerTail g).le, h.iterate_growth_le_tower (i := 1) (by norm_num) le_rfl, hThreeLtFour, h.growth_le_step le_rfl, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨(h.lowerTail g).le, h.iterate_growth_le_tower (i := 1) (by norm_num) le_rfl, hThreeLtFour,
+      h.growth_le_step le_rfl, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · have := h.add_le_iterate 4 g; omega
   · have h1 : g + 1 ≤ G^[1] g := by have := h.add_le_iterate 1 g; omega
     have := h.up (h.val_prod_le_add h1 h1) (show 2 ≤ 3 by norm_num); omega

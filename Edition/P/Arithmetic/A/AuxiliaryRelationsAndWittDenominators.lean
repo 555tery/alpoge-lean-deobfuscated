@@ -9,7 +9,7 @@ import P.Vojta.W.WittChartAndQuotientFoundations
 section
 
 noncomputable section
-namespace ArithmeticCore.Variants2.PeriodBounds.AuxiliaryParameterEstimates
+namespace ArithmeticCore.Variants2.Constants2.AuxiliaryParameterEstimates
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module StatementData ArithmeticCore.UniformSelection.WittPolynomialInputs
   ArithmeticCore.V.QuotientAndDeterminantSizeBounds
 open ArithmeticCore.HeightElimination (logHouse onePlusLogAbsDiscriminant)
@@ -21,7 +21,7 @@ def HomogeneousRelationOfMonomialSum : Prop := ∀ (σ μ : Type) [Fintype μ] (
     0 ≤ L → (∀ b, logHouse (c b) ≤ L) → c ≠ 0 → ∑ b, c b * (mon b).prod (fun j m => y j ^ m) = 0 →
         hasSmallHomogeneousRelation κ L y
 
-end ArithmeticCore.Variants2.PeriodBounds.AuxiliaryParameterEstimates
+end ArithmeticCore.Variants2.Constants2.AuxiliaryParameterEstimates
 
 end
 
@@ -30,7 +30,7 @@ end
 section
 
 noncomputable section
-namespace ArithmeticCore.Variants2.PeriodBounds.AuxiliaryParameterEstimates
+namespace ArithmeticCore.Variants2.Constants2.AuxiliaryParameterEstimates
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module StatementData ArithmeticCore.UniformSelection.WittPolynomialInputs
   ArithmeticCore.V.QuotientAndDeterminantSizeBounds
 open ArithmeticCore.HeightElimination (logHouse onePlusLogAbsDiscriminant)
@@ -45,7 +45,7 @@ def DenominatorFrobeniusPowerNonzero : Prop := ∀ (p : ℕ) [Fact p.Prime] (K :
       (eval x den).coeff 0 ≠ 0 →
     denominatorFrobeniusPower p K n (β := β) den ≠ 0
 
-end ArithmeticCore.Variants2.PeriodBounds.AuxiliaryParameterEstimates
+end ArithmeticCore.Variants2.Constants2.AuxiliaryParameterEstimates
 
 end
 
@@ -54,7 +54,7 @@ end
 section
 
 noncomputable section
-namespace ArithmeticCore.Variants2.PeriodBounds.AuxiliaryParameterEstimates
+namespace ArithmeticCore.Variants2.Constants2.AuxiliaryParameterEstimates
 open MvPolynomial NumberField Module ArithmeticCore.V.QuotientAndDeterminantSizeBounds
 open ArithmeticCore.HeightElimination (logHouse onePlusLogAbsDiscriminant)
 open ArithmeticCore.V (evalParamsVars)
@@ -122,7 +122,7 @@ theorem logHouse_det_le (additionLawsExistIff : HouseBoundsStatement) {μ : Type
 
 end LogHouseEstimates
 
-end ArithmeticCore.Variants2.PeriodBounds.AuxiliaryParameterEstimates
+end ArithmeticCore.Variants2.Constants2.AuxiliaryParameterEstimates
 
 end
 
@@ -131,7 +131,7 @@ end
 section
 
 noncomputable section
-namespace ArithmeticCore.Variants2.PeriodBounds.AuxiliaryParameterEstimates
+namespace ArithmeticCore.Variants2.Constants2.AuxiliaryParameterEstimates
 open MvPolynomial NumberField
 open ArithmeticCore.HeightElimination (logHouse)
 
@@ -177,7 +177,7 @@ theorem homogeneous_relation_of_monomial_sum : HomogeneousRelationOfMonomialSum 
       exact hL
   · simpa [map_sum, eval_monomial] using hrel
 
-end ArithmeticCore.Variants2.PeriodBounds.AuxiliaryParameterEstimates
+end ArithmeticCore.Variants2.Constants2.AuxiliaryParameterEstimates
 
 end
 
@@ -186,7 +186,7 @@ end
 section
 
 noncomputable section
-namespace ArithmeticCore.Variants2.PeriodBounds.AuxiliaryParameterEstimates
+namespace ArithmeticCore.Variants2.Constants2.AuxiliaryParameterEstimates
 open MvPolynomial ArithmeticCore.V.QuotientAndDeterminantSizeBounds
 open ArithmeticCore.V (evalParamsVars)
 
@@ -200,7 +200,7 @@ theorem specialization_evaluation_naturality : SpecializationEvaluationNaturalit
     rw [hp]
     cases v <;> simp
 
-end ArithmeticCore.Variants2.PeriodBounds.AuxiliaryParameterEstimates
+end ArithmeticCore.Variants2.Constants2.AuxiliaryParameterEstimates
 
 end
 
@@ -209,7 +209,7 @@ end
 section
 
 noncomputable section
-namespace ArithmeticCore.Variants2.PeriodBounds.AuxiliaryParameterEstimates
+namespace ArithmeticCore.Variants2.Constants2.AuxiliaryParameterEstimates
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.WittPolynomialInputs
 
 namespace DenominatorFrobeniusPowerNonzero
@@ -244,7 +244,7 @@ theorem denominator_frobenius_power_ne_zero : DenominatorFrobeniusPowerNonzero :
   rw [denominatorFrobeniusPower, map_pow, eval_witt_denominator_constant_coeff p K n hn, map_zero] at key
   exact pow_ne_zero _ hx key
 
-end ArithmeticCore.Variants2.PeriodBounds.AuxiliaryParameterEstimates
+end ArithmeticCore.Variants2.Constants2.AuxiliaryParameterEstimates
 
 end
 

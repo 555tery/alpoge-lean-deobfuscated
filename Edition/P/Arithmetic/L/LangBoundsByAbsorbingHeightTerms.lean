@@ -33,7 +33,8 @@ theorem pairBounded_mono {g g' : ℕ} (h : g ≤ g') {P : Pair} {T : Fin P.n →
   ⟨hP.1.trans h, hP.2.1, fun b => exceptional_mono h (hP.2.2.1 b), fun j => bounded_mono127 h (hP.2.2.2 j)⟩
 
 theorem period_representation_sized_mono2 {g g' : ℕ} (h : g ≤ g') {P : Pair} {m k N : ℕ} {f : Fin N → P.K}
-    {𝒞 : ArithmeticCore.V.importedCharts.PeriodRepresentation P m k f} (h𝒞 : PeriodRepresentationSized g 𝒞) : PeriodRepresentationSized g' 𝒞 :=
+    {𝒞 : ArithmeticCore.V.importedCharts.PeriodRepresentation P m k f} (h𝒞 : PeriodRepresentationSized g 𝒞) :
+        PeriodRepresentationSized g' 𝒞 :=
   ⟨h𝒞.1.trans h, fun t => ⟨bounded_mono127 h (h𝒞.2.1 t).1, bounded_mono127 h (h𝒞.2.1 t).2⟩,
     fun t i a => bounded_mono127 h (h𝒞.2.2.1 t i a), fun t a l i => quot_of_size_mono h (h𝒞.2.2.2 t a l i)⟩
 
@@ -100,7 +101,8 @@ theorem lang_bound_of_height_estimates : LangHeightBoundReduction := by
     have h3 : 2 * G g * m ≤ G' g := hL.le (hG.val_prod_le_add h2 hHalfBound) (by norm_num)
     exact_mod_cast h3
   · have h4 : 1 + G (2 * G c) ≤ G^[4] c := hG.val_add_le (hG.up (show 1 ≤ G^[3] c by
-      have := hG.le_growth_iterate 3 c; have := hG.add_two_le_growth c; have := hG.iterate_growth_le_tower (i := 1) (j := 3) (b := c) (by norm_num) le_rfl; simp at *; omega) le_rfl) hGrowthBound5
+      have := hG.le_growth_iterate 3 c; have := hG.add_two_le_growth c; have := hG.iterate_growth_le_tower (i :=
+          1) (j := 3) (b := c) (by norm_num) le_rfl; simp at *; omega) le_rfl) hGrowthBound5
     have h5 : 2 * G g ≤ G^[5] c := hG.val_prod_le_add (hG.up (show 2 ≤ G^[1] c by have := hG.add_two_le_growth c; simp; omega)
       (by norm_num)) (hG.up hGOne (by norm_num))
     have h6 : 2 * G g * (1 + G (2 * G c)) ≤ G' c := hL.le (hG.val_prod_le_add h5 (hG.up h4 (by norm_num))) (by norm_num)

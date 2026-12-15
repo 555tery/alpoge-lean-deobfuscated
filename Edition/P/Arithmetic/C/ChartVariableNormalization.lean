@@ -31,7 +31,7 @@ private theorem filtrationScore.prod_mem_sum2 {K R : Type} [Field K] [CommRing R
 
 private theorem filtrationScore.unit_mem_space_one {K R : Type} [Field K] [CommRing R] [Algebra K R] {s H : ℕ} (Φ : filtrationScore K R s H)
     {ξ compositeMap : R} (hξ : ξ * compositeMap = 1) (h₁ : ξ ∈ Φ.F 1) (h₂ : compositeMap ∈ Φ.F 1) {N d e : ℕ} (hle : d ≤ N + e)
-    (hControl4 : N ≤ d + e) : compositeMap ^ N * ξ ^ d ∈ Φ.F e := by
+    (hNLeSum : N ≤ d + e) : compositeMap ^ N * ξ ^ d ∈ Φ.F e := by
   rcases le_total N d with h | h
   · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le h
     have hk : compositeMap ^ N * ξ ^ (N + k) = ξ ^ k := by
@@ -47,18 +47,18 @@ private theorem filtrationScore.unit_mem_space_one {K R : Type} [Field K] [CommR
 variable (p : ℕ) [Fact p.Prime]
 
 theorem prod_frobenius_powers {R : Type} [CommRing R] {s m : ℕ} (ξ : Fin s → R) (b : Fin s × Fin m →₀ ℕ) :
-    (b.prod fun v k => (ξ v.1 ^ p ^ ((v.2 : ℕ) + 1)) ^ k) = ∏ i, ξ i ^ Finsupp.weight (hHeightLe8 p i) b := by
+    (b.prod fun v k => (ξ v.1 ^ p ^ ((v.2 : ℕ) + 1)) ^ k) = ∏ i, ξ i ^ Finsupp.weight (rowPrimePowerWeight p i) b := by
   classical
   rw [Finsupp.prod]
   simp only [Finsupp.weight_apply, Finsupp.sum, smul_eq_mul, ← Finset.prod_pow_eq_pow_sum]
   rw [Finset.prod_comm]
   refine Finset.prod_congr rfl fun v _ => ?_
-  rw [Finset.prod_eq_single v.1 (fun i _ hi => by simp [hHeightLe8, Ne.symm hi]) (by simp)]
-  rw [hHeightLe8, if_pos rfl, ← pow_mul, mul_comm]
+  rw [Finset.prod_eq_single v.1 (fun i _ hi => by simp [rowPrimePowerWeight, Ne.symm hi]) (by simp)]
+  rw [rowPrimePowerWeight, if_pos rfl, ← pow_mul, mul_comm]
 
 theorem aeval_monomial_scaled2 {R : Type} [CommRing R] {s m : ℕ} (ξ : Fin s → R) (b : Fin s × Fin m →₀ ℕ) (r : R) :
     aeval (fun v : Fin s × Fin m => C (ξ v.1 ^ p ^ ((v.2 : ℕ) + 1)) * X v) (monomial b r) =
-      monomial b (r * ∏ i, ξ i ^ Finsupp.weight (hHeightLe8 p i) b) := by
+      monomial b (r * ∏ i, ξ i ^ Finsupp.weight (rowPrimePowerWeight p i) b) := by
   rw [aeval_monomial, monomial_eq, algebraMap_eq, C_mul, mul_assoc]
   congr 1
   simp only [mul_pow, Finsupp.prod_mul]
@@ -68,7 +68,7 @@ theorem aeval_monomial_scaled2 {R : Type} [CommRing R] {s m : ℕ} (ξ : Fin s �
 theorem coeff_eval_scaled {R : Type} [CommRing R] {s m : ℕ} (ξ : Fin s → R) (Q : ChartPolynomial R s m)
     (b : Fin s × Fin m →₀ ℕ) :
     (aeval (fun v : Fin s × Fin m => C (ξ v.1 ^ p ^ ((v.2 : ℕ) + 1)) * X v) Q).coeff b =
-      Q.coeff b * ∏ i, ξ i ^ Finsupp.weight (hHeightLe8 p i) b := by
+      Q.coeff b * ∏ i, ξ i ^ Finsupp.weight (rowPrimePowerWeight p i) b := by
   classical
   conv_lhs => rw [Q.as_sum]
   rw [map_sum, coeff_sum]
@@ -81,7 +81,7 @@ theorem coeff_eval_scaled {R : Type} [CommRing R] {s m : ℕ} (ξ : Fin s → R)
 
 theorem shifted_eval_coeff {R : Type} [CommRing R] {s m : ℕ} (ξ compositeMap : Fin s → R) (N : ℕ) (Q : ChartPolynomial R s m)
     (b : Fin s × Fin m →₀ ℕ) :
-    (normalizeChartVariables p ξ compositeMap N Q).coeff b = (∏ i, compositeMap i) ^ N * (Q.coeff b * ∏ i, ξ i ^ Finsupp.weight (hHeightLe8 p i) b) := by
+    (normalizeChartVariables p ξ compositeMap N Q).coeff b = (∏ i, compositeMap i) ^ N * (Q.coeff b * ∏ i, ξ i ^ Finsupp.weight (rowPrimePowerWeight p i) b) := by
   rw [normalizeChartVariables, coeff_C_mul, coeff_eval_scaled]
 
 theorem eval_inverse_scaled {R A : Type} [CommRing R] [CommRing A] {s m : ℕ} (ξ compositeMap : Fin s → R)
@@ -116,8 +116,8 @@ theorem ArithmeticCore.UniformSelection.AuxVar.chart_normalization_properties : 
     rw [ArithmeticCore.UniformSelection.AuxVar.shifted_eval_coeff]
     by_cases hb : b ∈ Q.support
     · obtain ⟨hd, -, -⟩ := hQ b hb
-      have key : (∏ i, compositeMap i) ^ (l * p ^ m) * (Q.coeff b * ∏ i, ξ i ^ Finsupp.weight (ArithmeticCore.UniformSelection.AuxVar.hHeightLe8 p i) b) =
-          Q.coeff b * ∏ i, (compositeMap i ^ (l * p ^ m) * ξ i ^ Finsupp.weight (ArithmeticCore.UniformSelection.AuxVar.hHeightLe8 p i) b) := by
+      have key : (∏ i, compositeMap i) ^ (l * p ^ m) * (Q.coeff b * ∏ i, ξ i ^ Finsupp.weight (ArithmeticCore.UniformSelection.AuxVar.rowPrimePowerWeight p i) b) =
+          Q.coeff b * ∏ i, (compositeMap i ^ (l * p ^ m) * ξ i ^ Finsupp.weight (ArithmeticCore.UniformSelection.AuxVar.rowPrimePowerWeight p i) b) := by
         rw [Finset.prod_mul_distrib, Finset.prod_pow]
         ring
       rw [key]

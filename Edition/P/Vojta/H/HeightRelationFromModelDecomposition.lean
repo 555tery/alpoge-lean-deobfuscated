@@ -153,7 +153,7 @@ public theorem height_relation_from_decomposition : LaurentFrameAuxiliaryReducti
   obtain ⟨𝒜, hcov, hLimit, hCoverCard, hPeriod⟩ := cover γ Φ η ψ ζ s 𝓜 𝒞 b D (g + b + D)
     (imported_model_bound_mono hvalid.2.2 (by omega)) (laurent_frame_size_mono hsize (by omega)) (by omega)
   have hcov' : periodRepresentationBound g' 𝒜 := period_representation_bound_mono3 hcov ((hStepFirst.1 hg₁).trans (by omega))
-  have hLarge4 : ∀ (p : ℕ) [Fact p.Prime], E < p → ∀ c', VanishesOnIdeal I c' → HasWeightedPeriodRepresentation 𝒜 p n E E c' :=
+  have hReduction : ∀ (p : ℕ) [Fact p.Prime], E < p → ∀ c', VanishesOnIdeal I c' → HasWeightedPeriodRepresentation 𝒜 p n E E c' :=
     fun p _ hp c' hc' => hCoverCard p n E c' (hD b p hp c' hc' (hgen p (hGLtE.trans hp) c' hc'))
   set C : ℝ := 2 * g + 1 with hgEq3
   have hC : C ≤ (g' : ℝ) := by
@@ -162,7 +162,7 @@ public theorem height_relation_from_decomposition : LaurentFrameAuxiliaryReducti
   have hQAddOnePos : (0 : ℝ) < (Q : ℝ) + 1 := by positivity
   obtain ⟨ρ, hρ, hConcavity⟩ :=
     product γ (Fin s) η (ζ ⊕ Option Φ) (ψ × Φ) 𝒜 I n E E d g' Q 1 C ((Q : ℝ) + 1)⁻¹
-    trivial hn (by rw [Fintype.card_fin]; omega) (hLimit I hvalid.1) hLarge4 hSumLe hcov'
+    trivial hn (by rw [Fintype.card_fin]; omega) (hLimit I hvalid.1) hReduction hSumLe hcov'
     (by rw [mul_one]; exact_mod_cast (by omega : 1 ≤ g')) hC
     (le_of_eq (mul_inv_cancel₀ hQAddOnePos.ne').symm)
   obtain ⟨-, hinv, hValidThird, -, -⟩ := hvalid.1 F c t ϑ v hI hInputConditions.1 hInputConditions.2.1 hInputConditions.2.2
@@ -197,10 +197,10 @@ public theorem height_relation_from_decomposition : LaurentFrameAuxiliaryReducti
   have hDPos : (0 : ℝ) < d := by rw [hdEq2]; exact_mod_cast Module.finrank_pos
   have hg0 : (0 : ℝ) ≤ g := Nat.cast_nonneg g
   have hGJLe : (g : ℝ) * J ≤ C * J := mul_le_mul_of_nonneg_right (by rw [hgEq3]; linarith) hJNonneg
-  have hJLowerBound : 1 * J ≤ negativeLocalLogSum (fun f => evalCoeffPoly c x ϑ (𝒜.β f) / evaluationHom2 c x 𝒜.D) a' b' := by
-    have hFun : (fun f => evalCoeffPoly c x ϑ (𝒜.β f) / evaluationHom2 c x 𝒜.D) =
+  have hJLe : 1 * J ≤ negativeLocalLogSum (fun f => evalCoeffPoly c x ϑ (𝒜.β f) / evaluationHom2 c x 𝒜.D) a' b' := by
+    have hFunEq : (fun f => evalCoeffPoly c x ϑ (𝒜.β f) / evaluationHom2 c x 𝒜.D) =
         fun f : ψ × Φ => 𝒞.auxiliary_structure_of_components v u f.1 ^ b * v f.2 ^ D := funext fun f => by rw [hβ f]; rfl
-    rw [hFun, AuxiliaryTower.negative_local_log_sum_pow_mul_pow (fun f : ψ × Φ => 𝒞.auxiliary_structure_of_components v u f.1) (fun f => v f.2)
+    rw [hFunEq, AuxiliaryTower.negative_local_log_sum_pow_mul_pow (fun f : ψ × Φ => 𝒞.auxiliary_structure_of_components v u f.1) (fun f => v f.2)
       (fun f => hScaledNeZero _) (fun f => hVNeZero _) b D a' b']
     have hS : negativeLocalLogSum (fun f : ψ × Φ => 𝒞.auxiliary_structure_of_components v u f.1) a' b' = negativeLocalLogSum (𝒞.auxiliary_structure_of_components v u) f₀ f₁ := rfl
     have hT : -(∑ f, logHeight₁ (v f)) ≤ negativeLocalLogSum (fun f : ψ × Φ => v f.2) a' b' := by
@@ -253,19 +253,19 @@ public theorem height_relation_from_decomposition : LaurentFrameAuxiliaryReducti
     have h4 := hWitness a₂
     rw [hgEq3]
     linarith
-  have hBeta : ∀ f, evalCoeffPoly c x ϑ (𝒜.β f) ≠ 0 := by
+  have hEvalNeZero : ∀ f, evalCoeffPoly c x ϑ (𝒜.β f) ≠ 0 := by
     intro f h0
     have h1 := hβ f
     rw [h0, zero_div] at h1
     exact mul_ne_zero (pow_ne_zero _ (hScaledNeZero f.1)) (pow_ne_zero _ (hVNeZero f.2)) h1.symm
-  have hFinite : ∀ (w : FinitePlace F) i, w (evalCoeffPoly c x ϑ (𝒜.z (b' w) i) / evaluationHom2 c x 𝒜.D) ≤ 1 := by
+  have hFinitePlaceLe : ∀ (w : FinitePlace F) i, w (evalCoeffPoly c x ϑ (𝒜.z (b' w) i) / evaluationHom2 c x 𝒜.D) ≤ 1 := by
     intro w i
     rw [hz (b' w) i]
     rcases i with i | o
     · exact hfin w i
     · exact normalized_value_le_one_of_maximal (fun z => w z) (map_mul w) (apply_nonneg w) (map_one w) v 𝓜.inv
         hinv (y₁ w) (hy₁ w) o
-  have hArchBound :
+  have hInfinitePlaceLe :
       ∀ (w : InfinitePlace F) i, w (evalCoeffPoly c x ϑ (𝒜.z (a' w) i) / evaluationHom2 c x 𝒜.D) ≤ 1 := by
     intro w i
     rw [hz (a' w) i]
@@ -274,7 +274,7 @@ public theorem height_relation_from_decomposition : LaurentFrameAuxiliaryReducti
     · exact normalized_value_le_one_of_maximal (fun z => w z) (map_mul w) (apply_nonneg w) (map_one w) v 𝓜.inv
         hinv (y₀ w) (hy₀ w) o
   obtain ⟨H, hHNonneg, hWeight, hCoeffBound, hEval⟩ :=
-    hConcavity F hdEq2.symm J c x ϑ a' b' hdisc hI hHtBound hxC hThetaHtLe hD0 hWNeZero hBeta hFinite hArchBound hJLowerBound
+    hConcavity F hdEq2.symm J c x ϑ a' b' hdisc hI hHtBound hxC hThetaHtLe hD0 hWNeZero hEvalNeZero hFinitePlaceLe hInfinitePlaceLe hJLe
   exact ⟨H, hHNonneg, hWeight.trans hELeG, fun α => (hCoeffBound α).trans_eq (inv_mul_eq_div _ _), hEval⟩
 
 end ArithmeticCore.V.FourPointHypotheses

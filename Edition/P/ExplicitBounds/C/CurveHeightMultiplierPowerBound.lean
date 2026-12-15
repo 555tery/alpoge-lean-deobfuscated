@@ -115,7 +115,8 @@ private theorem height_multiplier_le_of_common_bound {a N d u : ℕ} (ha : a ≤
           (Nat.mul_le_mul (Nat.mul_le_mul hd (by linarith))
             (by linarith [P 3 14 (by norm_num), O 14]))
       _ = 2622458 * u ^ 18 := by ring
-  have hCombinedCurveBound : Curves2.sumConstants (Curves2.curveHeightBound Curves2.heightConstant3) Curves2.combinedHeightConstant2 a N d ≤
+  have hCombinedCurveBound : Curves2.sumConstants (Curves2.curveHeightBound Curves2.heightConstant3)
+      Curves2.combinedHeightConstant2 a N d ≤
       2623796 * u ^ 18 :=
     calc Curves2.sumConstants (Curves2.curveHeightBound Curves2.heightConstant3) Curves2.combinedHeightConstant2 a N d
         = Curves2.curveHeightBound Curves2.heightConstant3 a N d + Curves2.combinedHeightConstant2 a N d := rfl

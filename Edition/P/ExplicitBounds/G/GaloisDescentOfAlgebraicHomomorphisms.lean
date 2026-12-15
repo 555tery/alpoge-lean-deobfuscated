@@ -10,7 +10,7 @@ import Mathlib.CategoryTheory.ExtremalEpi
 import P.ExplicitBounds.A.AlgebraicHomomorphismsOfGeometricPoints
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.AbelianVariety2
 
 open CategoryTheory AlgebraicGeometry Limits MonObj
@@ -64,7 +64,7 @@ end ArithBounds.AbelianVariety2
 end
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.AbelianVariety2
 
 open CategoryTheory AlgebraicGeometry Limits MonObj
@@ -262,7 +262,7 @@ end ArithBounds.AbelianVariety2
 end
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.AbelianVariety2
 
 open CategoryTheory AlgebraicGeometry Limits MonObj MonoidalCategory CartesianMonoidalCategory
@@ -364,7 +364,7 @@ end ArithBounds.AbelianVariety2
 end
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.AbelianVariety2
 
 open CategoryTheory AlgebraicGeometry Limits

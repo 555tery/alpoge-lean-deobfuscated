@@ -23,7 +23,8 @@ def jointLaw (Z : σ → IntRandomVariable) : Measure (σ → ℤ) := pairConsis
 def ApproxProductUniform (Z : σ → IntRandomVariable) (z : σ → ℝ) (π : ℝ) : Prop :=
   (∀ α, Loc (Z α)) ∧ totalVariationDistance (jointLaw Z) (Measure.pi fun α => box_estimate_of_components (z α)) ≤ π
 
-def ApproxUniform (X : IntRandomVariable) (x π : ℝ) : Prop := Loc X ∧ totalVariationDistance (pairConsistencyIndicator.map X) (box_estimate_of_components x) ≤ π
+def ApproxUniform (X : IntRandomVariable) (x π : ℝ) : Prop := Loc X ∧
+    totalVariationDistance (pairConsistencyIndicator.map X) (box_estimate_of_components x) ≤ π
 
 def FamilyDisagreementBound (Z Z' : σ → IntRandomVariable) (π : ℝ) : Prop :=
   prob (fun ω => ∃ α, Z α ω ≠ Z' α ω) ≤ π

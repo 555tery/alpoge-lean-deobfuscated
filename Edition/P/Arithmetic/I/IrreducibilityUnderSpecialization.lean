@@ -20,7 +20,7 @@ variable {k : Type} [Field k] [IsAlgClosed k]
 theorem exists_finite_no_common_zero_data {σ ι : Type} [Finite σ] (p : ι → MvPolynomial σ k)
     (hp : ∀ x : σ → k, ∃ i, MvPolynomial.eval x (p i) ≠ 0) :
     ∃ T : Finset k, ∀ (V : Subring k), (∀ a ∈ T, a ∈ V) → ∀ q : ι → MvPolynomial σ V,
-      (∀ i, MvPolynomial.map V.subtype (q i) = p i) → ∀ (hFirstCoord2 : Type) [Field hFirstCoord2] (r : V →+* hFirstCoord2) (x : σ → hFirstCoord2),
+      (∀ i, MvPolynomial.map V.subtype (q i) = p i) → ∀ (residueField6 : Type) [Field residueField6] (r : V →+* residueField6) (x : σ → residueField6),
         ∃ i, MvPolynomial.eval₂ r x (q i) ≠ 0 := by
   classical
   have h1 : (1 : MvPolynomial σ k) ∈ Ideal.span (Set.range p) := by
@@ -35,7 +35,7 @@ theorem exists_finite_no_common_zero_data {σ ι : Type} [Finite σ] (p : ι →
     obtain ⟨m, hm⟩ := hWitness
     simpa using hm
   obtain ⟨c, hc⟩ := Finsupp.mem_ideal_span_range_iff_exists_finsupp.mp h1
-  refine ⟨c.support.biUnion fun i => (c i).coeffs, fun V hT q hq hFirstCoord2 _ r x => ?_⟩
+  refine ⟨c.support.biUnion fun i => (c i).coeffs, fun V hT q hq residueField6 _ r x => ?_⟩
   have hlift : ∀ i, ∃ h : MvPolynomial σ V, MvPolynomial.map V.subtype h = c i := by
     intro i
     by_cases hi : i ∈ c.support
@@ -106,16 +106,16 @@ private theorem coeff_degree_le_of_mul_eq {R : Type} [CommRing R] [IsDomain R] {
   rw [← coeff_coeff_swap3, coeff_eq_zero_of_natDegree_lt (show (Bivariate.swap f).natDegree < i by omega)]
   simp
 
-private def factorizationDifference {R : Type} [CommRing R] (n1 hFirstBound4 N : ℕ) (G : R[X][Y]) :
-    (MvPolynomial ((Fin n1 × Fin (N + 1)) ⊕ (Fin hFirstBound4 × Fin (N + 1))) R)[X][Y] :=
-  monicBivariateTemplate n1 N (fun t => MvPolynomial.X (Sum.inl t)) * monicBivariateTemplate hFirstBound4 N (fun t => MvPolynomial.X (Sum.inr t)) -
+private def factorizationDifference {R : Type} [CommRing R] (n1 degree21 N : ℕ) (G : R[X][Y]) :
+    (MvPolynomial ((Fin n1 × Fin (N + 1)) ⊕ (Fin degree21 × Fin (N + 1))) R)[X][Y] :=
+  monicBivariateTemplate n1 N (fun t => MvPolynomial.X (Sum.inl t)) * monicBivariateTemplate degree21 N (fun t => MvPolynomial.X (Sum.inr t)) -
     G.map (mapRingHom MvPolynomial.C)
 
-private theorem map_factorization_difference {R S : Type} [CommRing R] [CommRing S] (n1 hFirstBound4 N : ℕ) (G : R[X][Y])
-    (φ : MvPolynomial ((Fin n1 × Fin (N + 1)) ⊕ (Fin hFirstBound4 × Fin (N + 1))) R →+* S) :
-    (factorizationDifference n1 hFirstBound4 N G).map (mapRingHom φ) =
+private theorem map_factorization_difference {R S : Type} [CommRing R] [CommRing S] (n1 degree21 N : ℕ) (G : R[X][Y])
+    (φ : MvPolynomial ((Fin n1 × Fin (N + 1)) ⊕ (Fin degree21 × Fin (N + 1))) R →+* S) :
+    (factorizationDifference n1 degree21 N G).map (mapRingHom φ) =
       monicBivariateTemplate n1 N (fun t => φ (MvPolynomial.X (Sum.inl t))) *
-        monicBivariateTemplate hFirstBound4 N (fun t => φ (MvPolynomial.X (Sum.inr t))) - G.map (mapRingHom (φ.comp MvPolynomial.C)) := by
+        monicBivariateTemplate degree21 N (fun t => φ (MvPolynomial.X (Sum.inr t))) - G.map (mapRingHom (φ.comp MvPolynomial.C)) := by
   simp only [factorizationDifference, Polynomial.map_sub, Polynomial.map_mul, map_monic_bivariate_template, Polynomial.map_map,
     mapRingHom_comp]
   rfl
@@ -124,23 +124,23 @@ private theorem coeff_coeff_map {A B : Type} [CommRing A] [CommRing B] (φ : A �
     ((P.map (mapRingHom φ)).coeff j).coeff i = φ ((P.coeff j).coeff i) := by
   simp [coeff_map]
 
-private theorem exists_finite_factor_exclusion_data (n1 hFirstBound4 N : ℕ) (h1 : 0 < n1) {G : k[X][Y]} (hG : Irreducible G) :
+private theorem exists_finite_factor_exclusion_data (n1 degree21 N : ℕ) (h1 : 0 < n1) {G : k[X][Y]} (hG : Irreducible G) :
     ∃ T : Finset k, ∀ V : Subring k, (∀ a ∈ T, a ∈ V) → ∀ G' : V[X][Y], G'.map (mapRingHom V.subtype) = G →
-      ∀ (hFirstCoord2 : Type) [Field hFirstCoord2] (r : V →+* hFirstCoord2) (c1 : Fin n1 × Fin (N + 1) → hFirstCoord2) (c2 : Fin hFirstBound4 × Fin (N + 1) → hFirstCoord2),
-        0 < hFirstBound4 → monicBivariateTemplate n1 N c1 * monicBivariateTemplate hFirstBound4 N c2 ≠ G'.map (mapRingHom r) := by
+      ∀ (residueField6 : Type) [Field residueField6] (r : V →+* residueField6) (c1 : Fin n1 × Fin (N + 1) → residueField6) (c2 : Fin degree21 × Fin (N + 1) → residueField6),
+        0 < degree21 → monicBivariateTemplate n1 N c1 * monicBivariateTemplate degree21 N c2 ≠ G'.map (mapRingHom r) := by
   classical
-  by_cases h2 : 0 < hFirstBound4
+  by_cases h2 : 0 < degree21
   swap
   · exact ⟨∅, fun _ _ _ _ _ _ _ _ _ h => absurd h h2⟩
-  have hp : ∀ x, ∃ termIndex : ℕ × ℕ, MvPolynomial.eval x (((factorizationDifference n1 hFirstBound4 N G).coeff termIndex.1).coeff termIndex.2) ≠ 0 := by
+  have hp : ∀ x, ∃ index12 : ℕ × ℕ, MvPolynomial.eval x (((factorizationDifference n1 degree21 N G).coeff index12.1).coeff index12.2) ≠ 0 := by
     intro x
-    by_contra imported_bound_spec
-    push Not at imported_bound_spec
-    have hm := map_factorization_difference n1 hFirstBound4 N G (MvPolynomial.eval x)
-    have h0 : (factorizationDifference n1 hFirstBound4 N G).map (mapRingHom (MvPolynomial.eval x)) = 0 := by
+    by_contra hCoeffNe18
+    push Not at hCoeffNe18
+    have hm := map_factorization_difference n1 degree21 N G (MvPolynomial.eval x)
+    have h0 : (factorizationDifference n1 degree21 N G).map (mapRingHom (MvPolynomial.eval x)) = 0 := by
       ext j i
       rw [coeff_coeff_map]
-      simpa using imported_bound_spec (j, i)
+      simpa using hCoeffNe18 (j, i)
     have hc : (MvPolynomial.eval x).comp MvPolynomial.C = RingHom.id k := by
       ext a
       simp
@@ -153,30 +153,30 @@ private theorem exists_finite_factor_exclusion_data (n1 hFirstBound4 N : ℕ) (h
       rw [nat_degree_monic_bivariate_template] at this
       omega
   obtain ⟨T, hT⟩ := exists_finite_no_common_zero_data _ hp
-  refine ⟨T, fun V hV G' hG' hFirstCoord2 _ r c1 c2 _ heq => ?_⟩
-  have hq : ∀ termIndex : ℕ × ℕ, MvPolynomial.map V.subtype (((factorizationDifference n1 hFirstBound4 N G').coeff termIndex.1).coeff termIndex.2) =
-      ((factorizationDifference n1 hFirstBound4 N G).coeff termIndex.1).coeff termIndex.2 := by
-    intro termIndex
-    have hm := map_factorization_difference n1 hFirstBound4 N G' (MvPolynomial.map V.subtype)
-    have hC : G'.map (mapRingHom ((MvPolynomial.map (σ := Fin n1 × Fin (N + 1) ⊕ Fin hFirstBound4 × Fin (N + 1))
+  refine ⟨T, fun V hV G' hG' residueField6 _ r c1 c2 _ heq => ?_⟩
+  have hq : ∀ index12 : ℕ × ℕ, MvPolynomial.map V.subtype (((factorizationDifference n1 degree21 N G').coeff index12.1).coeff index12.2) =
+      ((factorizationDifference n1 degree21 N G).coeff index12.1).coeff index12.2 := by
+    intro index12
+    have hm := map_factorization_difference n1 degree21 N G' (MvPolynomial.map V.subtype)
+    have hC : G'.map (mapRingHom ((MvPolynomial.map (σ := Fin n1 × Fin (N + 1) ⊕ Fin degree21 × Fin (N + 1))
         V.subtype).comp MvPolynomial.C)) = G.map (mapRingHom MvPolynomial.C) := by
       rw [MvPolynomial.map_comp_C, ← hG', Polynomial.map_map, mapRingHom_comp]
     simp only [MvPolynomial.map_X] at hm
     rw [hC] at hm
-    have := congrArg (fun P => (P.coeff termIndex.1).coeff termIndex.2) hm
+    have := congrArg (fun P => (P.coeff index12.1).coeff index12.2) hm
     rw [coeff_coeff_map] at this
     exact this
-  obtain ⟨termIndex, hji⟩ := hT V hV _ hq hFirstCoord2 r (Sum.elim c1 c2)
+  obtain ⟨index12, hji⟩ := hT V hV _ hq residueField6 r (Sum.elim c1 c2)
   apply hji
-  have hZeroTerm := map_factorization_difference n1 hFirstBound4 N G' (MvPolynomial.eval₂Hom r (Sum.elim c1 c2))
+  have hZeroTerm := map_factorization_difference n1 degree21 N G' (MvPolynomial.eval₂Hom r (Sum.elim c1 c2))
   simp only [MvPolynomial.eval₂Hom_X', Sum.elim_inl, Sum.elim_inr, MvPolynomial.eval₂Hom_comp_C] at hZeroTerm
   rw [heq, sub_self] at hZeroTerm
-  have := congrArg (fun P => (P.coeff termIndex.1).coeff termIndex.2) hZeroTerm
+  have := congrArg (fun P => (P.coeff index12.1).coeff index12.2) hZeroTerm
   simpa [coeff_coeff_map] using this
 
 theorem exists_finite_irreducibility_data {G : k[X][Y]} (hm : G.Monic) (hG : Irreducible G) :
     ∃ T : Finset k, ∀ (V : Subring k), (∀ a ∈ T, a ∈ V) → ∀ G' : V[X][Y],
-      G'.map (mapRingHom V.subtype) = G → ∀ (hFirstCoord2 : Type) [Field hFirstCoord2] (r : V →+* hFirstCoord2),
+      G'.map (mapRingHom V.subtype) = G → ∀ (residueField6 : Type) [Field residueField6] (r : V →+* residueField6),
         Irreducible (G'.map (mapRingHom r)) := by
   classical
   obtain ⟨n, hn⟩ : ∃ n, G.natDegree = n := ⟨_, rfl⟩
@@ -187,8 +187,8 @@ theorem exists_finite_irreducibility_data {G : k[X][Y]} (hm : G.Monic) (hG : Irr
     · rw [notMem_support_iff.mp hj, natDegree_zero]
       exact Nat.zero_le _
   have key : ∀ n1 : ℕ, ∃ T : Finset k, 0 < n1 → ∀ V : Subring k, (∀ a ∈ T, a ∈ V) → ∀ G' : V[X][Y],
-      G'.map (mapRingHom V.subtype) = G → ∀ (hFirstCoord2 : Type) [Field hFirstCoord2] (r : V →+* hFirstCoord2)
-        (c1 : Fin n1 × Fin (N + 1) → hFirstCoord2) (c2 : Fin (n - n1) × Fin (N + 1) → hFirstCoord2),
+      G'.map (mapRingHom V.subtype) = G → ∀ (residueField6 : Type) [Field residueField6] (r : V →+* residueField6)
+        (c1 : Fin n1 × Fin (N + 1) → residueField6) (c2 : Fin (n - n1) × Fin (N + 1) → residueField6),
         0 < n - n1 → monicBivariateTemplate n1 N c1 * monicBivariateTemplate (n - n1) N c2 ≠ G'.map (mapRingHom r) := by
     intro n1
     by_cases h1 : 0 < n1
@@ -196,7 +196,7 @@ theorem exists_finite_irreducibility_data {G : k[X][Y]} (hm : G.Monic) (hG : Irr
       exact ⟨T, fun _ => hT⟩
     · exact ⟨∅, fun h => absurd h h1⟩
   choose T hT using key
-  refine ⟨(Finset.range n).biUnion T, fun V hV G' hG' hFirstCoord2 _ r => ?_⟩
+  refine ⟨(Finset.range n).biUnion T, fun V hV G' hG' residueField6 _ r => ?_⟩
   have hinj : Function.Injective (mapRingHom V.subtype) := Polynomial.map_injective _ V.subtype_injective
   have hGPrimeMonic : G'.Monic := by
     have h := hm.leadingCoeff
@@ -226,7 +226,7 @@ theorem exists_finite_irreducibility_data {G : k[X][Y]} (hm : G.Monic) (hG : Irr
   have hgEq2 := coeff_degree_le_of_mul_eq hg.ne_zero hf.ne_zero ((mul_comm g f).trans hfg) hcoeff
   have hgDegree : g.natDegree = n - f.natDegree := by omega
   have hT' := hT f.natDegree (Nat.pos_of_ne_zero hNonzero.1) V
-    (fun a ha => hV a (Finset.mem_biUnion.mpr ⟨f.natDegree, Finset.mem_range.mpr (by omega), ha⟩)) G' hG' hFirstCoord2 r
+    (fun a ha => hV a (Finset.mem_biUnion.mpr ⟨f.natDegree, Finset.mem_range.mpr (by omega), ha⟩)) G' hG' residueField6 r
     (fun t => (f.coeff t.1).coeff t.2)
   rw [← hgDegree] at hT'
   exact hT' (fun t => (g.coeff t.1).coeff t.2) (Nat.pos_of_ne_zero hNonzero.2)

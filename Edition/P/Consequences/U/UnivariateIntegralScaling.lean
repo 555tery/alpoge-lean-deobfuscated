@@ -10,7 +10,7 @@ import P.Vojta.G.GrowthIterationAndJumpClosure
 
 noncomputable section
 namespace ArithmeticResults.LogCotangent2
-open NumberField ArithBounds.importedTwoVarietyStatement frobeniusPlaceExists MvPolynomial ArithmeticCore.V.Vojta
+open NumberField ArithBounds.Embedding6 frobeniusPlaceExists MvPolynomial ArithmeticCore.V.Vojta
 namespace PrimeAndFrobeniusLiftStatement
 
 theorem coeff_uniqueAlgEquiv2 (H : MvPolynomial Unit ℤ) (j : ℕ) :
@@ -64,7 +64,7 @@ theorem exceptional_integral_scaling_holds : PrimeAndFrobeniusLiftStatement := b
   let hE5 := eA.comp (φ : E →+* RationalAlgebraicClosure)
   refine ⟨p, normValuationSubring hE5, hp, g.lt_two_pow_self.trans hlo, hhi.trans hG, ?_, fun t ht => ?_, fun F hF => ⟨?_, ?_⟩⟩
   · rw [valuation_lt_one_iff_norm, map_natCast]
-    exact ImportedEmbedding.norm_natCast_lt_one_iff_dvd.2 dvd_rfl
+    exact torsionInput.norm_natCast_lt_one_iff_dvd.2 dvd_rfl
   · obtain ⟨c, hc0, hcg, hci⟩ := exists_bounded_integral_multiple3 (hV.2 t ht)
     have := norm_le_one_of_is_integral2 (hci.map hE5.toIntAlgHom)
     rw [map_zsmul, zsmul_eq_mul, norm_mul, padic_norm_int_eq_one_of_lt p hc0 (hcg.trans_lt hlo), one_mul] at this

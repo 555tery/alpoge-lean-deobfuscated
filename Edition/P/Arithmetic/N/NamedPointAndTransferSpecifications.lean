@@ -9,7 +9,7 @@ import P.Arithmetic.T.TangentSystemHeightReductions
 noncomputable section
 namespace ArithmeticCore.UniformExplicitBoundsForm.ImportedModel
 open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.One ArithmeticCore.V.WittConstruction
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.Main7.SubstMap (subst)
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
 open Fintype (card)
 open ArithmeticCore.ExtendedVars.PrimeDefects.TransferCertificate
@@ -118,7 +118,7 @@ def LiftedEquationsBoundedAndRegular : Prop := ∀ (σ γ' : Type) [Fintype σ] 
 def ModelTransferOfBoundedVanishing : Prop := ∀ (σ γ' γ Φ ψ Ψ : Type) [Fintype σ] [DecidableEq σ] [Fintype Ψ]
   (s r r' δ g e W D l' : ℕ) (𝓛 : RationalPolynomialData σ r)
   {F : Type} [Field F] {c₀ : 𝓛.γ → F} (𝒩 : EncodesPermutation σ s 𝓛.s r r' Φ ψ) (𝓜 : ImportedModel γ 𝓛.s Φ Unit)
-  (I : Ideal (MvPolynomial γ ℤ)) (c' : γ' → F) (cVar : 𝓛.γ ⊕ γ' → γ) (x : σ ⊕ Fin r → F) V A
+  (I : Ideal (MvPolynomial γ ℤ)) (c' : γ' → F) (varEmbed : 𝓛.γ ⊕ γ' → γ) (x : σ ⊕ Fin r → F) V A
   (ν : Matrix (Fin r') (σ ⊕ Fin r) F) (q : Φ → F) (num den : Ψ → MvPolynomial ((𝓛.γ ⊕ γ') ⊕ (σ ⊕ Fin r)) ℤ)
   (co : σ ⊕ Fin r → Φ) (sym : Ψ → Φ), ModelRelationsHold 𝓜 I → q ∘ co = x →
   CoordinateTransferData 𝓛 c₀ 𝒩 δ g W D l' x V A ν q (Sum.elim co sym) →
@@ -126,11 +126,11 @@ def ModelTransferOfBoundedVanishing : Prop := ∀ (σ γ' γ Φ ψ Ψ : Type) [F
     evaluationHom2 (Sum.elim c₀ c') x (den f) * q (sym f) = evaluationHom2 (Sum.elim c₀ c') x (num f)) →
   ∀ (S : Type) [CommRing S] (c : γ → S) (T : Fin 𝓛.s → S) (Θ : S) (v : Φ → S), VanishesOnIdeal I c → IsPoint2 𝓜 c T Θ v →
     (∀ i, v (co (.inl (𝓛.e i))) = T i) →
-    (∀ f, IsUnit (evaluationHom2 (c ∘ cVar) (v ∘ co) (den f)) ∧
-      v (sym f) * evaluationHom2 (c ∘ cVar) (v ∘ co) (den f) = evaluationHom2 (c ∘ cVar) (v ∘ co) (num f)) →
+    (∀ f, IsUnit (evaluationHom2 (c ∘ varEmbed) (v ∘ co) (den f)) ∧
+      v (sym f) * evaluationHom2 (c ∘ varEmbed) (v ∘ co) (den f) = evaluationHom2 (c ∘ varEmbed) (v ∘ co) (num f)) →
     (∀ h, Bounded2 (2 * (transferPolynomialSizeBound (card σ + r) g W D l' + 1) * (card Ψ * e + 1)) h →
-      evaluationHom2 (Sum.elim c₀ c') x h = 0 → evaluationHom2 (c ∘ cVar) (v ∘ co) h = 0) →
-    𝒩.SizeParams 𝓛 δ D W l' (c ∘ cVar ∘ Sum.inl) T v
+      evaluationHom2 (Sum.elim c₀ c') x h = 0 → evaluationHom2 (c ∘ varEmbed) (v ∘ co) h = 0) →
+    𝒩.SizeParams 𝓛 δ D W l' (c ∘ varEmbed ∘ Sum.inl) T v
 
 def RequiredCoordinateBoundsReduction : Prop := ImplicitDerivativeQuotientBound → QuotientOfSizeTransfer → CertificateMapCompatibility → CertificateSizeBounds → AdmissibleFiniteness →
   RequiredCoordinateBounds

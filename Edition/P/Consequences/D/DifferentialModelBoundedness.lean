@@ -26,8 +26,10 @@ theorem transcendental_div_of_linear_independent (hReduction : IsCurveFunctionFi
     rw [Algebra.smul_def, hc, div_mul_cancel₀ _ hs₁, neg_one_smul, add_neg_cancel])
   exact one_ne_zero (neg_eq_zero.mp h.2)
 
-theorem exists_transcendental_regular_pair (hsmooth : RegularDualBasisExistence) (hSpan : DifferentialBasisProperties) (hReduction : IsCurveFunctionField k K)
-    (hg : 2 ≤ genus2 k K) : ∃ t s : K, Transcendental k t ∧ s ≠ 0 ∧ IsRegularDifferentialCoeff k t s ∧ IsRegularDifferentialCoeff k t (t * s) := by
+theorem exists_transcendental_regular_pair (hsmooth : RegularDualBasisExistence) (hSpan : DifferentialBasisProperties)
+    (hReduction : IsCurveFunctionField k K)
+    (hg : 2 ≤ genus2 k K) : ∃ t s : K, Transcendental k t ∧ s ≠ 0 ∧ IsRegularDifferentialCoeff k t s ∧
+        IsRegularDifferentialCoeff k t (t * s) := by
   obtain ⟨t₀, ht₀, -⟩ := hReduction.1
   obtain ⟨𝓑, hBasis10, hClosed19⟩ := hsmooth k K hReduction t₀ ht₀
   obtain ⟨hli, -, -, hcard, hActBij⟩ := hSpan k K 𝓑

@@ -27,12 +27,14 @@ theorem replicated_tensor_apply (T : (∀ v, X v) → ℚ) (a₀ : A) (z : ∀ p
 
 def scheme_base_of_smooth_curve_inputs (h : V × A → P) (T : (∀ v, X v) → ℚ) (x : P → ∀ v, X v) : ℚ := replicate3 T A fun p => x (h p) p.1
 
-theorem regrouped_tensor_ne_zero [Nonempty A] (h : V × A → P) {T : (∀ v, X v) → ℚ} (hT : T ≠ 0) : scheme_base_of_smooth_curve_inputs h T ≠ 0 := by
+theorem regrouped_tensor_ne_zero [Nonempty A] (h : V × A → P) {T : (∀ v, X v) → ℚ} (hT : T ≠ 0) :
+    scheme_base_of_smooth_curve_inputs h T ≠ 0 := by
   obtain ⟨x, hx⟩ := Function.ne_iff.1 hT
   refine Function.ne_iff.2 ⟨fun _ => x, ?_⟩
   simpa [scheme_base_of_smooth_curve_inputs, replicated_tensor_apply T (Classical.arbitrary A)] using hx
 
-theorem copied_val_le_regrouped_val {Q : Type} (F : TensorValuation Q) [Fintype A] [DecidableEq A] [Nonempty A] [Fintype P] [DecidableEq P]
+theorem copied_val_le_regrouped_val {Q : Type} (F : TensorValuation Q) [Fintype A] [DecidableEq A] [Nonempty A]
+    [Fintype P] [DecidableEq P]
     (h : V × A → P) (T : (∀ v, X v) → ℚ) (y : P → Q) :
     F.val (mkLabeled (replicate3 T A) (y ∘ h)) ≤ F.val (mkLabeled (scheme_base_of_smooth_curve_inputs h T) y) := by
   classical
@@ -58,7 +60,8 @@ theorem copied_val_le_regrouped_val {Q : Type} (F : TensorValuation Q) [Fintype 
     exact h1.trans h2.symm
 
 open Pointwise in
-theorem support_integral_finset_sum {K : B → Set EuclideanPlane} (hK : ∀ b, (K b).Finite) (hNonzero : ∀ b, (K b).Nonempty) (s : Finset B) :
+theorem support_integral_finset_sum {K : B → Set EuclideanPlane} (hK : ∀ b, (K b).Finite) (hNonzero : ∀ b,
+    (K b).Nonempty) (s : Finset B) :
     halfSupportIntegral2 (∑ b ∈ s, K b) = ∑ b ∈ s, halfSupportIntegral2 (K b) := by
   classical
   have hsum : ∀ s : Finset B, (∑ b ∈ s, K b).Finite ∧ (∑ b ∈ s, K b).Nonempty := fun s =>
@@ -76,7 +79,8 @@ theorem nonempty_fiber_selection {node : A → B} (hn : Function.Surjective node
 
 open Pointwise in
 theorem half_support_fiber_selection_sum [Fintype A] [Fintype B] [DecidableEq B] {node : A → B} (hn : Function.Surjective node)
-    (pos : A → EuclideanPlane) : halfSupportIntegral (fun a : FiberSelection node => ∑ b, pos (a b)) = ∑ b, halfSupportIntegral2 (nodePositions node pos b) := by
+    (pos : A → EuclideanPlane) : halfSupportIntegral (fun a : FiberSelection node => ∑ b, pos (a b)) = ∑ b,
+        halfSupportIntegral2 (nodePositions node pos b) := by
   rw [halfSupport_eq_halfPerimeter, ← support_integral_finset_sum (K := nodePositions node pos) (fun b => (Set.toFinite _).image _)
     fun b => ⟨_, _, (hn b).choose_spec, rfl⟩]
   refine congrArg halfSupportIntegral2 (Set.ext fun p => ?_)
@@ -101,7 +105,8 @@ theorem flat_val_fiber_diagonal (G : Flat) [Fintype A] [Fintype P] [DecidableEq 
   simp [nodePositions]
 
 theorem flat_val_le_average_translates (G : Flat) {ι : Type} [Fintype ι] [Nonempty ι] (T : (∀ v, X v) → ℚ) (y : ι → V → EuclideanPlane)
-    (o : ι → EuclideanPlane) (meanDisplacement : V → EuclideanPlane) (hm : ∀ v, ∑ i, (y i v - o i) = (Fintype.card ι : ℝ) • meanDisplacement v) :
+    (o : ι → EuclideanPlane) (meanDisplacement : V → EuclideanPlane) (hm : ∀ v, ∑ i, (y i v - o i) =
+        (Fintype.card ι : ℝ) • meanDisplacement v) :
     Fintype.card ι * G.val (mkLabeled T meanDisplacement) ≤ ∑ i, G.val (mkLabeled T (y i)) := by
   have hN : (0 : ℝ) < Fintype.card ι := by exact_mod_cast Fintype.card_pos
   have h := (G.convexOn_val T).map_sum_le (t := univ) (w := fun _ => (Fintype.card ι : ℝ)⁻¹)

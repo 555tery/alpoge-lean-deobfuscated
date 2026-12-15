@@ -11,7 +11,8 @@ namespace UniformPoints2.TranscendenceHeights.W
 open MvPolynomial Set Module
 
 theorem box {R S τ : Type} [CommRing R] [CommRing S] [Algebra R S] [Fintype τ] [DecidableEq τ] (w : τ → S) (e : ℕ)
-    (h : ∀ A : MvPolynomial τ R, A.totalDegree ≤ Fintype.card τ * e → aeval w A = 0 → A = 0) : LinearIndependent R fun α : τ → Fin (e + 1) => ∏ i, w i ^ (α i : ℕ) := by
+    (h : ∀ A : MvPolynomial τ R, A.totalDegree ≤ Fintype.card τ * e → aeval w A = 0 →
+        A = 0) : LinearIndependent R fun α : τ → Fin (e + 1) => ∏ i, w i ^ (α i : ℕ) := by
   let f : (τ → Fin (e + 1)) → τ →₀ ℕ := fun α => Finsupp.equivFunOnFinite.symm fun i => (α i : ℕ)
   have bounds_pull : f.Injective := fun α β q => funext fun i => Fin.ext (congrFun (Finsupp.equivFunOnFinite.symm.injective q) i)
   refine Fintype.linearIndependent_iff.2 fun g z α => ?_
@@ -22,28 +23,37 @@ theorem box {R S τ : Type} [CommRing R] [CommRing S] [Algebra R S] [Fintype τ]
   · rw [map_sum, ← z]
     exact Finset.sum_congr rfl fun α _ => by rw [aeval_monomial, Finsupp.prod_fintype _ _ (fun _ => pow_zero _), Algebra.smul_def]; rfl
 
-theorem up {R S K : Type} [CommRing R] [CommRing S] [CommRing K] [Algebra R K] [Algebra S K] {A : Subalgebra R K} {B : Subalgebra S K} (h : ∀ a ∈ A, a ∈ B) {y : K}
+theorem up {R S K : Type} [CommRing R] [CommRing S] [CommRing K] [Algebra R K] [Algebra S K] {A : Subalgebra R K}
+    {B : Subalgebra S K} (h : ∀ a ∈ A, a ∈ B) {y : K}
     (a : IsAlgebraic A y) : IsAlgebraic B y :=
   a.ringHom_of_comp_eq (Subring.inclusion (S := A.toSubring) (T := B.toSubring) h) (RingHom.id K) (Subring.inclusion_injective _) rfl
 
-theorem left_independent_input_proof {k K α β : Type} [Field k] [Field K] [Algebra k K] [Fintype α] [Fintype β] {R : Subalgebra k K} {f : α → K} {g : β → K} (hf : LinearIndependent k f) (isFormula_satisfaction : ∀ a, f a ∈ R)
-    (hg : LinearIndependent R g) {V : Submodule k K} (fg : V.FG) {c : K} (c0 : c ≠ 0) (m : ∀ a b, c * (f a * g b) ∈ V) : Fintype.card α * Fintype.card β ≤ finrank k V := by
+theorem left_independent_input_proof {k K α β : Type} [Field k] [Field K] [Algebra k K] [Fintype α] [Fintype β]
+    {R : Subalgebra k K} {f : α → K} {g : β → K} (hf : LinearIndependent k f) (isFormula_satisfaction : ∀ a, f a ∈ R)
+    (hg : LinearIndependent R g) {V : Submodule k K} (fg : V.FG) {c : K} (c0 : c ≠ 0) (m : ∀ a b,
+        c * (f a * g b) ∈ V) : Fintype.card α * Fintype.card β ≤ finrank k V := by
   have one_le_I_two : LinearIndependent k fun a => (⟨f a, isFormula_satisfaction a⟩ : R) := LinearIndependent.of_comp R.val.toLinearMap hf
   have alpha_add_three_le_two_pow_I_two : LinearIndependent k fun p : α × β => f p.1 * g p.2 := linearIndependent_smul one_le_I_two hg
-  have one_le_second_constant := alpha_add_three_le_two_pow_I_two.map' (LinearMap.mulLeft k c) (LinearMap.ker_eq_bot.2 (mul_right_injective₀ c0))
-  have scaled_second_constant_le_aux : LinearIndependent k fun p : α × β => (⟨c * (f p.1 * g p.2), m p.1 p.2⟩ : V) := LinearIndependent.of_comp V.subtype one_le_second_constant
+  have one_le_second_constant := alpha_add_three_le_two_pow_I_two.map' (LinearMap.mulLeft k c)
+      (LinearMap.ker_eq_bot.2 (mul_right_injective₀ c0))
+  have scaled_second_constant_le_aux : LinearIndependent k fun p : α × β => (⟨c * (f p.1 * g p.2), m p.1 p.2⟩ : V) :=
+      LinearIndependent.of_comp V.subtype one_le_second_constant
   have := Module.Finite.iff_fg.2 fg
   exact (Fintype.card_prod α β).ge.trans scaled_second_constant_le_aux.fintype_card_le_finrank
 
-theorem exists_independent_subset_of_dependent {k K ι : Type} [Field k] [Field K] [Algebra k K] [Finite ι] {n t : ℕ} (x : ι → K) (top : IntermediateField.adjoin k (range x) = ⊤) (total_degree_aeval_le_sq : Algebra.trdeg k K = n)
-    (l : Fin t → K) (dep : ¬ AlgebraicIndependent k l) : ∃ (R : Subalgebra k K) (m r : ℕ) (y : Fin m → K), (∀ i, l i ∈ R) ∧ (∀ i, y i ∈ range x) ∧ AlgebraicIndependent R y ∧
+theorem exists_independent_subset_of_dependent {k K ι : Type} [Field k] [Field K] [Algebra k K] [Finite ι] {n t :
+    ℕ} (x : ι → K) (top : IntermediateField.adjoin k (range x) = ⊤) (total_degree_aeval_le_sq : Algebra.trdeg k K = n)
+    (l : Fin t → K) (dep : ¬ AlgebraicIndependent k l) : ∃ (R : Subalgebra k K) (m r : ℕ) (y : Fin m →
+        K), (∀ i, l i ∈ R) ∧ (∀ i, y i ∈ range x) ∧ AlgebraicIndependent R y ∧
       r + m = n + 1 ∧ r ≤ t := by
   have a0 : Algebra.IsAlgebraic (Algebra.adjoin k (range x)) K := IntermediateField.isAlgebraic_adjoin_iff_top.1 (by
     rw [top]
     exact ⟨fun y => isAlgebraic_algebraMap (⟨y, trivial⟩ : (⊤ : IntermediateField k K))⟩)
-  obtain ⟨R, lR, hR⟩ : ∃ R : Subalgebra k K, (∀ i, l i ∈ R) ∧ ∀ S a, a ∈ Algebra.adjoin k (range l ∪ S) ↔ a ∈ Algebra.adjoin R S := ⟨Algebra.adjoin k (range l),
+  obtain ⟨R, lR, hR⟩ : ∃ R : Subalgebra k K, (∀ i, l i ∈ R) ∧ ∀ S a, a ∈ Algebra.adjoin k (range l ∪ S) ↔
+      a ∈ Algebra.adjoin R S := ⟨Algebra.adjoin k (range l),
     fun i => Algebra.subset_adjoin ⟨i, rfl⟩, fun S a => by rw [Algebra.adjoin_union_eq_adjoin_adjoin, Subalgebra.mem_restrictScalars]⟩
-  have a1 : Algebra.IsAlgebraic (Algebra.adjoin R (range x)) K := ⟨fun y => up (fun a h => (hR _ a).1 (Algebra.adjoin_mono subset_union_right h)) (a0.1 y)⟩
+  have a1 : Algebra.IsAlgebraic (Algebra.adjoin R (range x)) K := ⟨fun y => up (fun a h =>
+      (hR _ a).1 (Algebra.adjoin_mono subset_union_right h)) (a0.1 y)⟩
   obtain ⟨m, y, yx, hY⟩ : ∃ (m : ℕ) (y : Fin m → K), (∀ i, y i ∈ range x) ∧ IsTranscendenceBasis R y := by
     obtain ⟨Y, yx, hY⟩ := exists_isTranscendenceBasis_subset (R := R) (range x)
     have := ((finite_range x).subset yx).fintype
@@ -53,16 +63,21 @@ theorem exists_independent_subset_of_dependent {k K ι : Type} [Field k] [Field 
     rw [total_degree_aeval_le_sq, Cardinal.mk_fin] at this
     exact_mod_cast this
   have rho_inv_mul_rho : n + 1 - m ≤ t := not_lt.1 fun q => dep <| by
-    have : Algebra.IsAlgebraic (Algebra.adjoin k (range (Sum.elim l y))) K := ⟨fun a => up (fun a h => by rwa [Sum.elim_range, hR]) (hY.isAlgebraic.1 a)⟩
+    have : Algebra.IsAlgebraic (Algebra.adjoin k (range (Sum.elim l y))) K := ⟨fun a =>
+        up (fun a h => by rwa [Sum.elim_range, hR]) (hY.isAlgebraic.1 a)⟩
     exact (Algebra.IsAlgebraic.isTranscendenceBasis_of_le_trdeg_of_finite k (Sum.elim l y) (by
       rw [total_degree_aeval_le_sq, Cardinal.mk_fintype, Fintype.card_sum, Fintype.card_fin, Fintype.card_fin]
       exact_mod_cast (by omega))).1.comp Sum.inl Sum.inl_injective
   exact ⟨R, m, _, y, lR, yx, hY.1, by omega, rho_inv_mul_rho⟩
 
-theorem normalize_with_positions {k K ι : Type} [Field k] [Field K] [Algebra k K] [Finite ι] {n s t : ℕ} (x : ι → K) (top : IntermediateField.adjoin k (range x) = ⊤) (total_degree_aeval_le_sq : Algebra.trdeg k K = n)
-    (H : ∀ b > 0, ∃ (V : Submodule k K) (c : K), c ≠ 0 ∧ V.FG ∧ finrank k V ≤ (s * b) ^ n ∧ ∀ (τ : Type) [Fintype τ] (w : τ → K) (a : τ → ℕ),
-      (∀ i, w i ∈ Submodule.span k (range x)) → ∑ i, a i ≤ b → c * ∏ i, w i ^ a i ∈ V) (l : Fin t → K) (hl : ∀ i, l i ∈ Submodule.span k (range x))
-    (dep : ¬ AlgebraicIndependent k l) : ∃ A ≠ (0 : MvPolynomial (Fin t) k), A.totalDegree ≤ (n + 1) * ((s * (n + 1)) ^ n + 1) ∧ aeval l A = 0 := by
+theorem normalize_with_positions {k K ι : Type} [Field k] [Field K] [Algebra k K] [Finite ι] {n s t : ℕ} (x : ι →
+    K) (top : IntermediateField.adjoin k (range x) = ⊤) (total_degree_aeval_le_sq : Algebra.trdeg k K = n)
+    (H : ∀ b > 0, ∃ (V : Submodule k K) (c : K), c ≠ 0 ∧ V.FG ∧ finrank k V ≤ (s * b) ^ n ∧
+        ∀ (τ : Type) [Fintype τ] (w : τ → K) (a : τ → ℕ),
+      (∀ i, w i ∈ Submodule.span k (range x)) → ∑ i, a i ≤ b → c * ∏ i, w i ^ a i ∈ V) (l : Fin t →
+          K) (hl : ∀ i, l i ∈ Submodule.span k (range x))
+    (dep : ¬ AlgebraicIndependent k l) : ∃ A ≠ (0 : MvPolynomial (Fin t) k), A.totalDegree ≤ (n + 1) * ((s *
+        (n + 1)) ^ n + 1) ∧ aeval l A = 0 := by
   classical
   obtain ⟨R, m, r, y, lR, yx, hY, hr⟩ := exists_independent_subset_of_dependent x top total_degree_aeval_le_sq l dep
   obtain ⟨e, he⟩ : ∃ e, e = (s * (n + 1)) ^ n + 1 := ⟨_, rfl⟩
@@ -73,7 +88,8 @@ theorem normalize_with_positions {k K ι : Type} [Field k] [Field K] [Algebra k 
     N (rename (Fin.castLE hr.2) A) (fun q => hEstimate14 (rename_injective _ (Fin.castLE_injective _) (q.trans (map_zero _).symm)))
       ((totalDegree_rename_le _ _).trans (d.trans (Nat.mul_le_mul_right _ (by rw [Fintype.card_fin]; omega)))) (by rwa [aeval_rename])
   obtain ⟨V, c, c0, fg, fr, mem⟩ := H ((n + 1) * e) (by rw [he]; positivity)
-  have := (left_independent_input_proof i0 (fun _ => prod_mem fun i _ => pow_mem (lR _) _) (box y e fun A _ z => hY.eq_zero_of_aeval_eq_zero A z) fg c0 fun p q => by
+  have := (left_independent_input_proof i0 (fun _ => prod_mem fun i _ => pow_mem (lR _) _) (box y e fun A _ z =>
+      hY.eq_zero_of_aeval_eq_zero A z) fg c0 fun p q => by
     have := mem (Fin r ⊕ Fin m) (Sum.elim (l ∘ Fin.castLE hr.2) y) (Sum.elim (fun i => p i) fun i => q i)
       (Sum.rec (fun i => hl _) fun i => Submodule.subset_span (yx i)) ((Finset.sum_le_card_nsmul _ _ e fun i _ => by
         rcases i with i | i

@@ -49,20 +49,30 @@ private theorem computable_add_add_two : Computable fun p : ℕ × ℕ => p.1 + 
 
 private theorem computable_primeThreshold : Computable fun p : ℕ × ℕ => hCompat8 p.1 p.2 := by
   unfold hCompat8 degreeBound17 ArithmeticCore.D.baseMultiplicity
-  exact computable_add5 (computable_add5 (computable_add5 (computable_mul7 (computable_mul7 (computable_mul7 (computable_nat_const 8) computable_nat_fst) (computable_pow_const computable_nat_snd 2)) (computable_add5 (computable_mul7 computable_nat_fst computable_nat_snd) (computable_nat_const 2)))
-    (computable_mul7 (computable_mul7 (computable_nat_const 2) computable_nat_fst) (computable_sub4 computable_nat_snd (computable_nat_const 1)))) (computable_mul7 (computable_mul7 (computable_nat_const 100) (computable_pow_const computable_nat_fst 2)) (computable_pow_const computable_nat_snd 4))) (computable_nat_const 5)
+  exact computable_add5 (computable_add5 (computable_add5 (computable_mul7 (computable_mul7 (computable_mul7
+      (computable_nat_const 8) computable_nat_fst) (computable_pow_const computable_nat_snd 2))
+      (computable_add5 (computable_mul7 computable_nat_fst computable_nat_snd) (computable_nat_const 2)))
+    (computable_mul7 (computable_mul7 (computable_nat_const 2) computable_nat_fst) (computable_sub4 computable_nat_snd
+        (computable_nat_const 1)))) (computable_mul7 (computable_mul7 (computable_nat_const 100)
+        (computable_pow_const computable_nat_fst 2)) (computable_pow_const computable_nat_snd 4)))
+        (computable_nat_const 5)
 
 private theorem computable_norm_coeff_bound_zero :
     Computable fun p : ℕ × ℕ => quadBound p.1 p.2 0 := by
-  have hN1 : Computable fun p : ℕ × ℕ => p.2 * (p.2 + 1) := computable_mul7 computable_nat_snd (computable_add5 computable_nat_snd (computable_nat_const 1))
+  have hN1 : Computable fun p : ℕ × ℕ => p.2 * (p.2 + 1) := computable_mul7 computable_nat_snd
+      (computable_add5 computable_nat_snd (computable_nat_const 1))
   have hbase : Computable fun p : ℕ × ℕ => (p.2 + 1) * (p.2 + 2) * (p.1 * p.2 + 1) ^ 2 :=
-    computable_mul7 (computable_mul7 (computable_add5 computable_nat_snd (computable_nat_const 1)) (computable_add5 computable_nat_snd (computable_nat_const 2))) (computable_pow_const (computable_add5 (computable_mul7 computable_nat_fst computable_nat_snd) (computable_nat_const 1)) 2)
+    computable_mul7 (computable_mul7 (computable_add5 computable_nat_snd (computable_nat_const 1))
+        (computable_add5 computable_nat_snd (computable_nat_const 2))) (computable_pow_const (computable_add5
+        (computable_mul7 computable_nat_fst computable_nat_snd) (computable_nat_const 1)) 2)
   unfold quadBound
-  exact computable_add5 (computable_mul7 (primrec_factorial10.to_comp.comp computable_nat_snd) (computable_pow_of_computable hbase hN1)) hN1
+  exact computable_add5 (computable_mul7 (primrec_factorial10.to_comp.comp computable_nat_snd)
+      (computable_pow_of_computable hbase hN1)) hN1
 
 private theorem computable_rootHeightBoundConst : Computable fun p : ℕ × ℕ => combinedBound2 p.1 p.2 := by
   unfold combinedBound2
-  exact computable_mul7 (computable_add5 computable_norm_coeff_bound_zero (computable_nat_const 1)) (computable_mul7 (computable_nat_const 64) (computable_pow_const computable_add_add_two 8))
+  exact computable_mul7 (computable_add5 computable_norm_coeff_bound_zero (computable_nat_const 1))
+      (computable_mul7 (computable_nat_const 64) (computable_pow_const computable_add_add_two 8))
 
 private theorem computable_elimination_height_constant : Computable fun p : ℕ × ℕ => eliminationHeightConstant p.1 p.2 := by
   unfold eliminationHeightConstant
@@ -90,7 +100,8 @@ private theorem computable_parameterInput {cm countable_algebraicClosure_rat cd 
     (hB : Computable B) : Computable fun p : ℕ × ℕ => auxiliary_arithmetic_input cm countable_algebraicClosure_rat cd cp B p.1 p.2 := by
   have hk := computable_primeThreshold
   unfold auxiliary_arithmetic_input
-  exact computable_mul7 (computable_mul7 (computable_mul7 (computable_mul7 (computable_mul7 (computable_nat_const 8) hk) (computable_add5 hm (computable_nat_const 1))) (computable_add5 hq (computable_nat_const 1)))
+  exact computable_mul7 (computable_mul7 (computable_mul7 (computable_mul7 (computable_mul7 (computable_nat_const 8) hk)
+      (computable_add5 hm (computable_nat_const 1))) (computable_add5 hq (computable_nat_const 1)))
     (computable_add5 (computable_add5 hd hp) (computable_nat_const 1))) (computable_add5 (hB.comp hk) (computable_nat_const 1))
 
 theorem computable_explicit_main_bound {B : ℕ → ℕ} (hB : Computable B) :
@@ -121,6 +132,7 @@ theorem computable_planeHeightParameter {B : ℕ → ℕ} (hB : Computable B) :
   have hg : Computable₂ fun δ N : ℕ => explicitMainBound B (28 * δ ^ 9) N :=
     (hc.comp (Computable.pair (computable_mul7 (computable_nat_const 28) (computable_pow_const Computable.fst 9)) Computable.snd)).to₂
   unfold planeHeightParameter
-  exact computable_mul7 (computable_mul7 (computable_nat_const 4) (computable_pow_const (computable_add5 Computable.id (computable_nat_const 2)) 216)) (computable_add5 (computable_sum_range_succ hg) (computable_nat_const 1))
+  exact computable_mul7 (computable_mul7 (computable_nat_const 4) (computable_pow_const (computable_add5 Computable.id
+      (computable_nat_const 2)) 216)) (computable_add5 (computable_sum_range_succ hg) (computable_nat_const 1))
 
 end ArithmeticCore.NumberFields

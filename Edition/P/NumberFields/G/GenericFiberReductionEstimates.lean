@@ -8,7 +8,7 @@ import P.NumberFields.M.MatrixAndSectionDegreeEstimates
 
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates
+namespace ArithmeticCore.NumberFields.BoxEstimates.Lengths
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates AuxiliaryTheory.LocalModels
 
 def LargePrimeReductionAndInjectivity : Prop :=
@@ -37,4 +37,4 @@ def PerfectFiltrationReducedFiberIdentity : Prop :=
     perfectFieldFiltration π.1 (fun v => residueProjectivePoint (N v : ZMod π.1)) (fun v => A.restrictValue π (z v)) (wittResiduePoint (π.2 s)) =
       E'.eval2 (Pair.upper_companion π s, 1)
 
-end ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates
+end ArithmeticCore.NumberFields.BoxEstimates.Lengths

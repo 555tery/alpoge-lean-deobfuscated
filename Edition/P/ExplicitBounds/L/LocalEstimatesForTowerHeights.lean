@@ -98,7 +98,8 @@ theorem auxiliary_place_sum_lower_bound : AuxiliaryLocalSumLowerBound := by
     exact abs_eq_one_of_reciprocal_max_le_one w.1 𝓜.inv v hWitness (hfb w) h1 g
   have hZeroOrLogNormLe : ∀ w, n w = 0 ∨ Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) ≤ n w := fun w => by
     subst hn; exact posLog_eq_zero_or_log_norm_le w (hVNeZero _)
-  obtain ⟨m, S, hm0, hMLe, hS, hnS, hSpec⟩ := ArithBounds.IdealPrimes.exists_integer_controlling_places F n A hA hSupportFinite hZeroOrLogNormLe
+  obtain ⟨m, S, hm0, hMLe, hS, hnS, hSpec⟩ := ArithBounds.IdealPrimes.exists_integer_controlling_places F n A
+      hA hSupportFinite hZeroOrLogNormLe
   have hLogTwoPos : 0 < Real.log 2 := Real.log_pos one_lt_two
   have hA1 : (1 : ℝ) ≤ A := Nat.one_le_cast.mpr hA
   have hAPos : (0 : ℝ) < A := by linarith

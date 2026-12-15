@@ -37,9 +37,9 @@ def recursiveThreshold (G : ℕ → ℕ) (dyadicThreshold : ℕ → ℕ → ℕ)
 def finalThreshold (G : ℕ → ℕ) (dyadicThreshold : ℕ → ℕ → ℕ) (d n : ℕ) : ℕ := recursiveThreshold G dyadicThreshold d (d + 2 * n + 5)
 
 def explicitThreshold (ackermannBound2 : ℕ → ℕ) (dyadicThreshold : ℕ → ℕ → ℕ) (d n : ℕ) : ℕ :=
-  finalThreshold (cumulativeComplexityBound ackermannBound2) (fun b m => 2 * ArithmeticCore.UniformSelection.UniformCountConsequences.rescaledThreshold ackermannArgument dyadicThreshold b m) d n
+  finalThreshold (cumulativeComplexityBound ackermannBound2) (fun b m => 2 * ArithmeticCore.UniformSelection.Height4.rescaledThreshold ackermannArgument dyadicThreshold b m) d n
 
-open ArithmeticCore.UniformSelection.HeightDescent in
+open ArithmeticCore.UniformSelection.PolyNorms in
 def SharpInequalityAllLevels : Prop :=
   ∀ (d : ℕ) (G : ℕ → ℕ) (dyadicThreshold : ℕ → ℕ → ℕ), Monotone G → (∀ b, 100 * (b + 1) ^ 5 ≤ G b) →
     BoundedRelationDescent G → HeightGrowthStatement G → RestrictedCoordinateHeightBound G → SmallRelationOrModel G → TangentMinorHeightBound d G dyadicThreshold → GlobalOrbitDeterminantBound → OrbitValueInvariance →

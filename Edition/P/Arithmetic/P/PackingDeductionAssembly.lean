@@ -1,6 +1,6 @@
 /- Reading edition
-Combines packing conditions, their transport and conjugation with the supplied arithmetic
-inputs to establish the packing statement.
+Deduces that a polynomial bijection onto ℕ from the natural lattice points below or on a
+ray of positive slope forces total degree two and rational slope.
 -/
 
 import P.Arithmetic.R.RationalSectorShearReduction
@@ -18,7 +18,7 @@ import P.Arithmetic.S.ShafarevichInputSpecialization
 
 namespace ArithmeticCore.Deduction2.sourceSectorPacking
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates where
+theorem packingReductions : PackingReductionLemmas where
   rational_sector_dichotomy_of_shear := rational_sector_dichotomy_of_shear
   nonroot_sparsity_from_edge_estimate := nonroot_sparsity_from_edge_estimate
   irrational_direction_dichotomy := irrational_direction_dichotomy
@@ -31,6 +31,6 @@ theorem slope_one_ingredients : AuxiliaryParameterEstimates where
   real_sector_packing_of_rat_results := real_sector_packing_of_rat_results
 
 theorem packingProof : sourceSectorPacking :=
-  slope_one_ingredients.top ArithmeticCore.Deduction2.BinaryValues2.slope_one_ingredients ArithmeticCore.Deduction2.BinaryValues2.base_scale_input ArithmeticCore.Deduction2.BinaryValues2.auxiliary_arithmetic_input
+  packingReductions.top ArithmeticCore.Deduction2.BinaryValues2.packingReductions ArithmeticCore.Deduction2.BinaryValues2.binary_jacobian_determinant_bound ArithmeticCore.Deduction2.BinaryValues2.auxiliary_arithmetic_input
 
 end ArithmeticCore.Deduction2.sourceSectorPacking

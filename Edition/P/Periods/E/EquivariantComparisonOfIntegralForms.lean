@@ -9,7 +9,7 @@ import P.Periods.P.PolarizationActionsAndCongruenceRigidity
 section
 
 open ArithBounds.EffectiveBounds
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix ExplicitArithmeticBounds RealInnerProductSpace
 
@@ -19,14 +19,14 @@ variable {κ : Type} [Fintype κ] [DecidableEq κ] {j U U' V : Matrix κ κ ℝ}
 
 private abbrev realCast : Matrix κ κ ℤ →+* Matrix κ κ ℝ := (Int.castRingHom ℝ).mapMatrix
 
-private theorem triple_form_mul (ha : a ∈ endomorphismRing j) (E : Matrix κ κ ℤ) :
+private theorem transpose_mul_realCast_mul (ha : a ∈ endomorphismRing j) (E : Matrix κ κ ℤ) :
     jᵀ * realCast (aᵀ * E) = (realCast a)ᵀ * (jᵀ * realCast E) := by
   rw [map_mul, ← mul_assoc, ← mul_assoc, ← transpose_mul,
     show j * realCast a = realCast a * j from (intertwines_self_iff_mem.2 ha).symm,
     transpose_mul]
   rfl
 
-private theorem exists_adjoint_endomorphism (h : IsPolarizationForm j E k) (X : Matrix κ κ ℤ) :
+private theorem exists_mul_eq_smul (h : IsPolarizationForm j E k) (X : Matrix κ κ ℤ) :
     ∃ b, E * b = k • X := by
   obtain ⟨D, hD⟩ := h.exponent
   refine ⟨-Dᵀ * X, ?_⟩
@@ -35,15 +35,15 @@ private theorem exists_adjoint_endomorphism (h : IsPolarizationForm j E k) (X : 
     smul_mul_assoc, one_mul]
 
 open scoped MatrixOrder in
-private theorem exists_triangular_factorization (h : IsPolarizationForm j E k) : ∃ U, IsUnit U ∧ jᵀ * realCast E = Uᵀ * U :=
+private theorem exists_unit_factorization3 (h : IsPolarizationForm j E k) : ∃ U, IsUnit U ∧ jᵀ * realCast E = Uᵀ * U :=
   CStarAlgebra.isStrictlyPositive_iff_eq_star_mul_self.1 h.positive.isStrictlyPositive
 
-private theorem polarized_adjoint_pairing_identity (hU : jᵀ * realCast E = Uᵀ * U) (hU' : jᵀ * realCast E' = U'ᵀ * U')
+private theorem mul_realCast_eq_smul_transpose (hU : jᵀ * realCast E = Uᵀ * U) (hU' : jᵀ * realCast E' = U'ᵀ * U')
     (hV : U * V = 1)
     (ha : a ∈ endomorphismRing j) (hb : E * b = k • (aᵀ * E')) :
       U * realCast b = k • ((U' * realCast a * V)ᵀ * U') := by
   have e := congrArg (fun X => Vᵀ * (jᵀ * realCast X)) hb
-  simp only [map_nsmul, mul_smul_comm, triple_form_mul ha, hU'] at e
+  simp only [map_nsmul, mul_smul_comm, transpose_mul_realCast_mul ha, hU'] at e
   rw [map_mul, ← mul_assoc jᵀ, hU, ← mul_assoc, ← mul_assoc, ← transpose_mul, hV, transpose_one,
     one_mul] at e
   simp only [e, transpose_mul, mul_assoc]
@@ -81,7 +81,7 @@ private theorem form_difference_posSemidef_of_trace_le (hU : jᵀ * realCast E =
   have key := gram_difference_posSemidef_of_trace_le (h.trans (mul_le_mul_of_nonneg_left (Nat.cast_le.2 ht) c.cast_nonneg))
     U
   rw [e, ← Nat.cast_mul, Nat.cast_smul_eq_nsmul, transpose_mul, ← mul_assoc, mul_assoc _ U'ᵀ] at key
-  rwa [map_sub, map_nsmul, mul_sub, mul_smul_comm, hU, map_mul, ← mul_assoc, triple_form_mul ha, hU']
+  rwa [map_sub, map_nsmul, mul_sub, mul_smul_comm, hU, map_mul, ← mul_assoc, transpose_mul_realCast_mul ha, hU']
 
 private theorem integral_embedding_with_scaled_dual {R : Subring (Matrix κ κ ℤ)} (le : R ≤ endomorphismRing j)
     (h : IsPolarizationForm j E k)
@@ -96,7 +96,7 @@ private theorem integral_embedding_with_scaled_dual {R : Subring (Matrix κ κ �
     ⟪ι x, ι y⟫ = (k * (x.1 * b).trace : ℤ) := by
     rw [hι, hι, inner, smul_mul_assoc, trace_smul, mul_assoc, mul_assoc, trace_mul_comm, mul_assoc,
       mul_assoc,
-      transpose_smul, smul_mul_assoc, ← polarized_adjoint_pairing_identity hU hU' hV (le y.2) hb, ← mul_assoc V,
+      transpose_smul, smul_mul_assoc, ← mul_realCast_eq_smul_transpose hU hU' hV (le y.2) hb, ← mul_assoc V,
         mul_eq_one_comm.1 hV, one_mul,
       ← map_mul, nsmul_eq_mul, Int.cast_mul, Int.cast_natCast]
     exact congrArg _ (AddMonoidHom.map_trace (Int.castRingHom ℝ) _).symm
@@ -105,9 +105,9 @@ private theorem integral_embedding_with_scaled_dual {R : Subring (Matrix κ κ �
       smul_eq_zero_iff_right (Nat.cast_ne_zero.2 k₀),
       (IsUnit.of_mul_eq_one_right U hV).mul_left_eq_zero, unit.mul_right_eq_zero] at ha
     exact Subtype.ext (map_injective Int.cast_injective (ha.trans (map_zero realCast).symm))
-  · exact (exists_adjoint_endomorphism h _).elim fun b hb => ⟨_, value x y b hb⟩
+  · exact (exists_mul_eq_smul h _).elim fun b hb => ⟨_, value x y b hb⟩
   obtain ⟨b, hb⟩ := dual φ
-  obtain ⟨y, hy⟩ := exists_adjoint_endomorphism h' (b.1ᵀ * E)
+  obtain ⟨y, hy⟩ := exists_mul_eq_smul h' (b.1ᵀ * E)
   refine ⟨⟨y, closed _ (nsmul_mem b.2 k) y (by rw [hy, transpose_smul, smul_mul_assoc])⟩, fun x =>
     ?_⟩
   rw [value x _ (k • k • b.1) (by
@@ -133,16 +133,16 @@ private theorem eq_left_mul_of_scaled_generators {R : Type} [Ring R] [Module.IsT
     smul_comm k (c _), map_sum,
     map_zsmul, one, Finset.mul_sum]
 
-private theorem computable_form_comparison_input : Computable inverseScale2 :=
+private theorem computable_form_comparison_input : Computable intertwinerBound :=
   have s : Computable fun t : ℕ => t * t := BasicComputability.computable_nat_mul4 .id .id
   have f : Computable fun t : ℕ => t.factorial ^ 4 :=
     BasicComputability.computable_nat_pow4 (BasicComputability.computable_factorial2 .id) (.const 4)
-  have c : Computable fun t : ℕ => primitiveRepBound (t * t) := computable_coordinate_bound.comp s
+  have c : Computable fun t : ℕ => approximationBound (t * t) := computable_coordinate_bound.comp s
   BasicComputability.computable_nat_add4 (BasicComputability.computable_nat_add4 s s)
     (BasicComputability.computable_nat_add4 f (BasicComputability.computable_nat_mul4 f c))
 
 theorem computable_form_comparison_bound : Computable formComparisonBound2 :=
-  have h : Computable fun t => latticeComparisonBound (inverseScale2 t) :=
+  have h : Computable fun t => latticeComparisonBound (intertwinerBound t) :=
     computable_lattice_comparison_bound.comp computable_form_comparison_input
   BasicComputability.computable_nat_mul4 h .id
 
@@ -156,9 +156,9 @@ theorem exists_unit_with_bounded_pullback : ∀ (κ : Type) [Fintype κ] [Decida
   unfold formComparisonBound2
   have k₀ := t.factorial_ne_zero
   generalize hk : t.factorial = k at *
-  obtain ⟨e, inner, norm⟩ := exists_differential_equiv_rat κ
-  obtain ⟨U, unit, hU⟩ := exists_triangular_factorization h
-  obtain ⟨U', unit', hU'⟩ := exists_triangular_factorization h'
+  obtain ⟨e, inner, norm⟩ := exists_matrix_frobenius_isometry2 κ
+  obtain ⟨U, unit, hU⟩ := exists_unit_factorization3 h
+  obtain ⟨U', unit', hU'⟩ := exists_unit_factorization3 h'
   obtain ⟨V, hV, hV'⟩ := isUnit_iff_exists.1 unit
   let ρ (X : Matrix κ κ ℝ) : R →+ Matrix κ κ ℝ :=
     .mk' (fun a => k • (X * realCast a * V)) fun a b => by
@@ -170,21 +170,21 @@ theorem exists_unit_with_bounded_pullback : ∀ (κ : Type) [Fintype κ] [Decida
   have dim : Module.finrank ℝ (EuclideanSpace ℝ (κ × κ)) ≤ t * t := by
     rw [finrank_euclideanSpace, Fintype.card_prod]
     gcongr
-  obtain ⟨r, hr, x, basis, n, n₀, span⟩ := emb.exists_padded_encoding (pow_ne_zero 4 k₀) dim
-  choose y hy using fun i => exists_adjoint_endomorphism h ((x i).1ᵀ * E)
+  obtain ⟨r, hr, x, basis, n, n₀, span⟩ := emb.exists_short_spanning_family (pow_ne_zero 4 k₀) dim
+  choose y hy using fun i => exists_mul_eq_smul h ((x i).1ᵀ * E)
   let w : Fin r ⊕ Fin r → R := Sum.elim (fun i => k • x i) fun i =>
     ⟨y i, closed _ (nsmul_mem (x i).2 k) _ (by rw [hy, transpose_smul, smul_mul_assoc])⟩
   have left (i) : U * realCast (w (.inl i)) * V = k • (U * realCast (x i) * V) := by
     rw [show (w (.inl i)).1 = k • (x i).1 from rfl, map_nsmul, mul_smul_comm, smul_mul_assoc]
   have right (i) : U * realCast (w (.inr i)) * V = (U * realCast (w (.inl i)) * V)ᵀ := by
-    rw [left, show (w (.inr i)).1 = y i from rfl, polarized_adjoint_pairing_identity hU hU hV (le (x i).2) (hy i),
+    rw [left, show (w (.inr i)).1 = y i from rfl, mul_realCast_eq_smul_transpose hU hU hV (le (x i).2) (hy i),
       smul_mul_assoc, mul_assoc, hV,
       mul_one, transpose_smul]
   have star (a) : U * realCast (w a.swap) * V = (U * realCast (w a) * V)ᵀ := by
     rcases a with i | i
     exacts [right i, by rw [right, transpose_transpose]; rfl]
-  have small (a) : ‖e (U * realCast (w a) * V)‖ ≤ inverseScale2 t := by
-    have s (i) : ‖e (U * realCast (w (.inl i)) * V)‖ ≤ inverseScale2 t := by
+  have small (a) : ‖e (U * realCast (w a) * V)‖ ≤ intertwinerBound t := by
+    have s (i) : ‖e (U * realCast (w (.inl i)) * V)‖ ≤ intertwinerBound t := by
       rw [left, ← hι]
       exact (basis.short i).trans (Nat.cast_le.2 (hk ▸ le_add_left le_add_self))
     rcases a with i | i
@@ -206,7 +206,7 @@ theorem exists_unit_with_bounded_pullback : ∀ (κ : Type) [Fintype κ] [Decida
       map_zsmul R.subtype _ _
   obtain ⟨u, comm, bound⟩ :=
     exists_equivariant_aut_norm_sq_le R _ _ (fun a => AddMonoidHom.mulRight (w a)) _ Sum.swap (ι U) (ι U') _
-    (inverseScale2 t)
+    (intertwinerBound t)
     (dim.trans (le_add_right le_self_add)) (by
       rw [Fintype.card_sum, Fintype.card_fin]
       exact le_add_right (add_le_add hr hr)) (pow_ne_zero 4 k₀) (hk ▸ le_add_left le_self_add) emb
@@ -223,7 +223,7 @@ theorem exists_unit_with_bounded_pullback : ∀ (κ : Type) [Fintype κ] [Decida
       exact (norm _ _).trans (mul_le_mul_of_nonneg_left (small a) (norm_nonneg _))
   have mul := eq_left_mul_of_scaled_generators (u := u) (mul_ne_zero k₀ n₀) span
     fun i => (congrArg u (one_mul _)).symm.trans (comm (.inl i) 1)
-  generalize latticeComparisonBound (inverseScale2 t) = c at bound
+  generalize latticeComparisonBound (intertwinerBound t) = c at bound
   refine ⟨u 1, (u 1).2,
     .of_mul_eq_one (u.symm 1).1 (congrArg Subtype.val ((mul _).symm.trans (u.apply_symm_apply 1))),
       ?_⟩
@@ -231,11 +231,11 @@ theorem exists_unit_with_bounded_pullback : ∀ (κ : Type) [Fintype κ] [Decida
   rw [← real_inner_self_eq_norm_sq, ← real_inner_self_eq_norm_sq, hι, hι, inner, inner] at key
   exact form_difference_posSemidef_of_trace_le hU hU' hV k₀ (le (u 1).2) hκ key
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix
 
@@ -287,29 +287,29 @@ theorem computable_equivariant_form_bound : Computable equivariantFormComparison
   computable_form_comparison_bound.comp (g := fun t : ℕ => t + ((16 ^ t) ^ t) ^ 2 * t.factorial) (by fun_prop)
 
 theorem exists_equivariant_unit_bounded_form : ∀ (κ G : Type) [Fintype κ] [DecidableEq κ] [Group G]
-    (j : Matrix κ κ ℝ) (ρ : G →* Matrix κ κ Constructions2) (χ : G →* Constructions2) (E E' : Matrix κ κ ℤ)
+    (j : Matrix κ κ ℝ) (ρ : G →* Matrix κ κ ProfiniteIntegers2) (χ : G →* ProfiniteIntegers2) (E E' : Matrix κ κ ℤ)
       (t : ℕ),
     Fintype.card κ ≤ t → HasTraceDuality j t.factorial → IsPolarizationForm j E t.factorial →
       IsPolarizationForm j E' t.factorial →
     (∀ s, ScalesPolarization (ρ s) (χ s) E E) → (∀ s, ScalesPolarization (ρ s) (χ s) E' E') →
-    (∀ s a, IntertwinesComplex j j a → ∃ a', IntertwinesComplex j j a' ∧ IntertwinesGalois (ρ s) (ρ s) a a') →
-    ∃ u, IsUnit u ∧ IntertwinesComplex j j u ∧ (∀ s, IntertwinesGalois (ρ s) (ρ s) u u) ∧
+    (∀ s a, IntertwinesComplex j j a → ∃ a', IntertwinesComplex j j a' ∧ Intertwines2 (ρ s) (ρ s) a a') →
+    ∃ u, IsUnit u ∧ IntertwinesComplex j j u ∧ (∀ s, Intertwines2 (ρ s) (ρ s) u u) ∧
       (jᵀ * (equivariantFormComparisonBound t • E - uᵀ * E' * u).map ((↑) : ℤ → ℝ)).PosSemidef := by
   intro κ G _ _ _ j ρ χ E E' t hκ dual right_base_of_compatible_forms admissible_eval conj conj' lin
   obtain ⟨α, hα⟩ := exists_centralizer_conjugation_action lin
   have trace (s a) : (α s a : Matrix κ κ ℤ).trace = (a : Matrix κ κ ℤ).trace := by
-    refine sub_eq_zero.1 (zero_dvd_iff.1 (Constructions2.of_dvd2 (Dvd.intro 0 ?_)))
-    have t (X : Matrix κ κ ℤ) : ((X.trace : ℤ) : Constructions2) = (X.map (↑)).trace := by
+    refine sub_eq_zero.1 (zero_dvd_iff.1 (ProfiniteIntegers2.int_dvd_of_coe_dvd (Dvd.intro 0 ?_)))
+    have t (X : Matrix κ κ ℤ) : ((X.trace : ℤ) : ProfiniteIntegers2) = (X.map (↑)).trace := by
       simp [Matrix.trace]
     rw [Int.cast_sub, t, t, hα, trace_mul_cycle, ← map_mul, inv_mul_cancel, map_one, one_mul,
       sub_self, mul_zero]
   have adjoint {F} (hF : ∀ s, ScalesPolarization (ρ s) (χ s) F F) (s) (a b : endomorphismRing j)
       (e : F * b = (a : Matrix κ κ ℤ)ᵀ * E) : F * α s b = (α s a : Matrix κ κ ℤ)ᵀ * E :=
-        Constructions2.mapFiltration_injective (by
+        ProfiniteIntegers2.map_intCast_injective (by
     rw [map_int_matrix_mul, map_int_matrix_mul, transpose_map, hα, hα, similitude_iff_twisted_form_action.1 (hF s),
       similitude_iff_twisted_form_action.1 (conj s), ← twisted_form_action_mul_right, ← twisted_form_action_transpose_mul, ← transpose_map,
       ← map_int_matrix_mul, ← map_int_matrix_mul, e])
-  let π : Constructions2 →+* ZMod 16 := Pi.evalRingHom (fun N : ℕ+ => ZMod N) 16
+  let π : ProfiniteIntegers2 →+* ZMod 16 := Pi.evalRingHom (fun N : ℕ+ => ZMod N) 16
   let φ := (π.mapMatrix.toMonoidHom.comp ρ).toHomUnits
   have ker {s} (hs : s ∈ φ.ker) : π.mapMatrix (ρ s) = 1 := congrArg Units.val hs
   have one (u) (hu : u ∈ φ.ker) : α u = 1 :=
@@ -327,15 +327,15 @@ theorem exists_equivariant_unit_bounded_form : ∀ (κ G : Type) [Fintype κ] [D
   have d := Nat.factorial_dvd_factorial (le_self_add (a := t)
     (b := ((16 ^ t) ^ t) ^ 2 * t.factorial))
   let β := QuotientGroup.lift _ α one
-  have closed {F} (hIndicatorF : IsPolarizationForm j F t.factorial) (hF : ∀ s,
+  have closed {F} (hPolarization2 : IsPolarizationForm j F t.factorial) (hF : ∀ s,
     ScalesPolarization (ρ s) (χ s) F F) :
       ∀ a ∈ fixedEndomorphismSubring β, ∀ b, F * b = aᵀ * E → b ∈ fixedEndomorphismSubring β := fun a ha b e => by
     obtain ⟨ha, fix⟩ := mem_fixedEndomorphismSubring_iff.1 ha
-    refine mem_fixedEndomorphismSubring_iff.2 ⟨hIndicatorF.mem_of_adjoint_relation right_base_of_compatible_forms ha e, ?_⟩
+    refine mem_fixedEndomorphismSubring_iff.2 ⟨hPolarization2.mem_of_adjoint_relation right_base_of_compatible_forms ha e, ?_⟩
     rintro ⟨s⟩
-    have := adjoint hF s ⟨a, ha⟩ ⟨b, hIndicatorF.mem_of_adjoint_relation right_base_of_compatible_forms ha e⟩ e
+    have := adjoint hF s ⟨a, ha⟩ ⟨b, hPolarization2.mem_of_adjoint_relation right_base_of_compatible_forms ha e⟩ e
     rw [show α s ⟨a, ha⟩ = ⟨a, ha⟩ from fix s, ← e] at this
-    obtain ⟨D, hD⟩ := hIndicatorF.exponent
+    obtain ⟨D, hD⟩ := hPolarization2.exponent
     have q := congrArg (D * ·) this
     simp only [← mul_assoc, hD, smul_mul_assoc, one_mul] at q
     exact Subtype.ext (Matrix.ext fun x y =>
@@ -354,8 +354,8 @@ theorem exists_equivariant_unit_bounded_form : ∀ (κ G : Type) [Fintype κ] [D
   refine ⟨u, unit, intertwines_self_iff_mem.2 hu, fun s => ?_, pos⟩
   have := hα s ⟨u, hu⟩
   rw [show α s ⟨u, hu⟩ = ⟨u, hu⟩ from fix s] at this
-  rw [IntertwinesGalois]
-  conv_rhs => rw [show u.map ((↑) : ℤ → Constructions2) = _ from this, mul_assoc, ← map_mul,
+  rw [Intertwines2]
+  conv_rhs => rw [show u.map ((↑) : ℤ → ProfiniteIntegers2) = _ from this, mul_assoc, ← map_mul,
     inv_mul_cancel, map_one, mul_one]
 
-end PeriodLatticeRealization
+end Reduction24

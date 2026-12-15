@@ -16,11 +16,11 @@ namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
 variable {A : LocalExpansionData} {n : ℕ} {L : LiftParameters A n}
 
 private theorem x_pos (hU : L.ParameterConditions) : 0 < L.x := by
-  have h1 : (100 : ℝ) ≤ L.U := by exact_mod_cast hU.hundred_le_scale.1
+  have h1 : (100 : ℝ) ≤ L.U := by exact_mod_cast hU.sizes2.1
   linarith [hU.size.2.2.2]
 
 private theorem one_le_J2 (hU : L.ParameterConditions) : 1 ≤ L.J := by
-  have h1 : (1 : ℝ) ≤ L.U := by exact_mod_cast le_trans (by norm_num) hU.hundred_le_scale.1
+  have h1 : (1 : ℝ) ≤ L.U := by exact_mod_cast le_trans (by norm_num) hU.sizes2.1
   have h2 : (1 : ℝ) ≤ (L.U : ℝ) ^ 36 := one_le_pow₀ h1
   have h3 := hU.size.1
   have h4 := hU.size.2.2.1
@@ -36,15 +36,15 @@ private theorem withinBounds_of_bounds (hU : L.ParameterConditions) {𝒜 σ : T
     (hEventually17 : ∀ l, L.x ≤ z l) (ha : ∑ q, (a q : ℝ) ≤ L.U) (hD : 4 * D ≤ L.U * L.J) (hk : k ≤ L.U)
     (hk' : k' ≤ L.U) : L.withinBounds z a (L.S.κ * D + k' * L.transferCost) k := by
   refine ⟨hcard, hEventually17, ha, ?_, hk⟩
-  have hHundredLeU : (100 : ℝ) ≤ L.U := by exact_mod_cast hU.hundred_le_scale.1
+  have hHundredLeU : (100 : ℝ) ≤ L.U := by exact_mod_cast hU.sizes2.1
   have hIndexJ := one_le_J2 hU
-  have hKappaPos : 0 ≤ L.S.κ := le_trans (by positivity) hU.lam.2.1
+  have hKappaNonneg2 : 0 ≤ L.S.κ := le_trans (by positivity) hU.lam.2.1
   have hκ := hU.lam.2.2
-  have hkMem2 : (k' : ℝ) ≤ L.U := by exact_mod_cast hk'
+  have hkLeU : (k' : ℝ) ≤ L.U := by exact_mod_cast hk'
   have hl : (0 : ℝ) ≤ (L.S.lam : ℝ) ^ 2 * L.J := mul_nonneg (sq_nonneg _) (by linarith)
   have h1 : L.S.κ * D ≤ (L.S.lam : ℝ) ^ 2 * L.J * L.U / 10 := by
     rcases le_total D 0 with h | h
-    · have h' : L.S.κ * D ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hKappaPos h
+    · have h' : L.S.κ * D ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hKappaNonneg2 h
       have h'' : 0 ≤ (L.S.lam : ℝ) ^ 2 * L.J * L.U / 10 := by
         have := mul_nonneg hl (by linarith : (0 : ℝ) ≤ L.U)
         linarith
@@ -55,11 +55,11 @@ private theorem withinBounds_of_bounds (hU : L.ParameterConditions) {𝒜 σ : T
       nlinarith
   have h2 : k' * L.transferCost ≤ (L.S.lam : ℝ) ^ 2 * L.J := by
     unfold LiftParameters.transferCost
-    have hPosT : (0 : ℝ) < L.U := by linarith
+    have hUPos : (0 : ℝ) < L.U := by linarith
     calc (k' : ℝ) * ((L.S.lam : ℝ) ^ 2 * L.J / L.U)
         = (L.S.lam : ℝ) ^ 2 * L.J * (k' / L.U) := by ring
       _ ≤ (L.S.lam : ℝ) ^ 2 * L.J * 1 :=
-          mul_le_mul_of_nonneg_left (div_le_one_of_le₀ hkMem2 hPosT.le) hl
+          mul_le_mul_of_nonneg_left (div_le_one_of_le₀ hkLeU hUPos.le) hl
       _ = (L.S.lam : ℝ) ^ 2 * L.J := mul_one _
   unfold LiftParameters.top
   nlinarith [mul_le_mul_of_nonneg_left hHundredLeU hl]
@@ -86,14 +86,14 @@ private theorem singleton_order_weights_eq_single (j : Fin n) :
   · have h' : (i : ℕ) ≠ j := fun e => h (Fin.ext e)
     simp [orderIndicator, h', h]
 
-private theorem prime_selection_one_row (basic : BasicLiftProperties) (hBasicEstimate : BasicOrderLiftProperties) (hU : L.ParameterConditions)
+private theorem prime_selection_one_row (basic : BasicLiftProperties) (hBasicBound2 : BasicOrderLiftProperties) (hU : L.ParameterConditions)
     (hB : L.Base (3 * L.x)) (m : ℕ) (hm : m ≤ n) :
     L.AbcCriteria (fun _ : Unit => 3 * L.x) (fun _ _ : Unit => (1 : A.CoordPolynomial)) (fun _ => m) 0 1 := by
   rcases Nat.eq_zero_or_pos m with rfl | hm0
   · have h0 :=
-      (hBasicEstimate L hU (fun _ : Unit => 3 * L.x) (fun _ _ : Unit => (1 : A.CoordPolynomial)) (fun _ => 0) 0 0).1
+      (hBasicBound2 L hU (fun _ : Unit => 3 * L.x) (fun _ _ : Unit => (1 : A.CoordPolynomial)) (fun _ => 0) 0 0).1
         unit_weights_frame
-    exact ((hBasicEstimate L hU _ _ (fun _ => 0) 0 0).2 h0).1 0 1 le_rfl zero_le_one
+    exact ((hBasicBound2 L hU _ _ (fun _ => 0) 0 0).2 h0).1 0 1 le_rfl zero_le_one
   · obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
     have hx := x_pos hU
     have hl := (basic L hU).1 (3 * L.x) (by linarith) hB ⟨k, by omega⟩
@@ -104,14 +104,14 @@ private theorem prime_selection_one_row (basic : BasicLiftProperties) (hBasicEst
     push_cast
     linarith
 
-private theorem prime_selection_nonzero_row (basic : BasicLiftProperties) (hBasicEstimate : BasicOrderLiftProperties) (hU : L.ParameterConditions)
+private theorem prime_selection_nonzero_row (basic : BasicLiftProperties) (hBasicBound2 : BasicOrderLiftProperties) (hU : L.ParameterConditions)
     (hB : L.Base (3 * L.x)) (hN : 1 ≤ L.N) (m : ℕ) (hm : m ≤ n) (δ : A.CoordPolynomial) (hδ : δ ≠ 0)
     (hLogBound28 : logNorm2 δ ≤ L.J) :
     L.AbcCriteria (fun _ : Unit => 3 * L.x) (fun _ _ : Unit => δ) (fun _ => m) 0 2 := by
-  have h := prime_selection_one_row basic hBasicEstimate hU hB m hm
+  have h := prime_selection_one_row basic hBasicBound2 hU hB m hm
   have hx := x_pos hU
   have hDetAux4 : (Matrix.of fun _ _ : Unit => δ).det = δ := by simp [Matrix.det_unique]
-  have h2 := ((hBasicEstimate L hU _ _ _ 0 1).2 h).2.2.1 (Matrix.of fun _ _ => δ) (fun _ => hm)
+  have h2 := ((hBasicBound2 L hU _ _ _ 0 1).2 h).2.2.1 (Matrix.of fun _ _ => δ) (fun _ => hm)
     (by rw [hDetAux4]; exact hδ) (by rw [hDetAux4]; exact hLogBound28)
     (fun _ _ _ => le_rfl) (fun _ => by linarith) (by simpa using hN)
   have he : (Matrix.of (fun _ _ : Unit => δ) * Matrix.of fun _ _ : Unit => (1 : A.CoordPolynomial)) =
@@ -121,7 +121,7 @@ private theorem prime_selection_nonzero_row (basic : BasicLiftProperties) (hBasi
   rwa [he] at h2
 
 theorem lift_combination_step : liftCombinationStep := by
-  intro house basic entire_extension_of_continuous_bound order move_agreeOn auxiliary_structure_of_components hBasicEstimate A n L hU hB 𝒜 σ _ _ _ _ z w o α δ Y D c hR
+  intro house basic hEntireExt order hMoveAgree hAuxStructure hBasicBound2 A n L hU hB 𝒜 σ _ _ _ _ z w o α δ Y D c hR
     hcard hsum hα hδ hlh hYBound hYAux hF hS
   obtain ⟨m, hm⟩ : ∃ m, m = o α - 1 := ⟨_, rfl⟩
   rw [← hm]
@@ -132,48 +132,48 @@ theorem lift_combination_step : liftCombinationStep := by
   have hIndexJ := one_le_J2 hU
   have hYNonneg : 0 ≤ Y := le_trans (mul_nonneg (by positivity) hx.le) hYBound
   have hLogBound28 : logNorm2 δ ≤ L.J := (house δ δ).2.1.trans hlh
-  have hCount2 := hR.left_independent_input_proof
-  have hW := prime_selection_nonzero_row basic hBasicEstimate hU hB (by omega) m hmn δ hδ hLogBound28
+  have hRProp := hR.left_independent_input_proof
+  have hW := prime_selection_nonzero_row basic hBasicBound2 hU hB (by omega) m hmn δ hδ hLogBound28
   have hEventually17 : ∀ l, L.x ≤ Sum.elim z (fun _ : Unit => 3 * L.x) l := by
     rintro (l | l)
     · exact hR.hundred_le_lam l
     · change L.x ≤ 3 * L.x
       linarith
-  have hCardE : Fintype.card (𝒜 ⊕ Unit) + 1 ≤ L.N := by
+  have hCardLeN : Fintype.card (𝒜 ⊕ Unit) + 1 ≤ L.N := by
     simp only [Fintype.card_sum, Fintype.card_unit]
     omega
-  have hUpperBound14 : ∀ β, Sum.elim o (fun _ : Unit => m) β ≤ n := by
+  have hOrderLe : ∀ β, Sum.elim o (fun _ : Unit => m) β ≤ n := by
     rintro (β | β)
     exacts [ho β, hmn]
-  have hSumMult : ∑ β, Sum.elim o (fun _ : Unit => m) β + n ≤ L.U := by
+  have hSumLeU : ∑ β, Sum.elim o (fun _ : Unit => m) β + n ≤ L.U := by
     rw [Fintype.sum_sum_type]
     simp only [Sum.elim_inl, Sum.elim_inr, Finset.univ_unique, Finset.sum_singleton]
     omega
-  have hValid : L.withinBounds (Sum.elim z fun _ : Unit => 3 * L.x) (orderIndicator (Sum.elim o fun _ : Unit => m))
+  have hValAt : L.withinBounds (Sum.elim z fun _ : Unit => 3 * L.x) (orderIndicator (Sum.elim o fun _ : Unit => m))
       (L.S.κ * (D + 0) + ((c + 2 + 1 : ℕ) : ℝ) * L.transferCost) (c + 2) :=
-    withinBounds_of_bounds hU _ _ _ _ _ (by omega) hEventually17 (sum_weights_le_of_order order _ hUpperBound14 (by omega))
+    withinBounds_of_bounds hU _ _ _ _ _ (by omega) hEventually17 (sum_weights_le_of_order order _ hOrderLe (by omega))
       (by linarith [le_abs_self D, hR.ht]) (by omega) (by omega)
-  have hSumEq18 := ((hBasicEstimate L hU z w o D c).2 hS).2.2.2.2.2 (fun _ : Unit => 3 * L.x)
-    (fun _ _ : Unit => δ) (fun _ => m) 0 2 hValid hW
-  have hMapEq : L.HasLabelSymmetry (Sum.elim z fun _ : Unit => 3 * L.x) (blockDiagWeights w fun _ _ : Unit => δ)
+  have hEstimate := ((hBasicBound2 L hU z w o D c).2 hS).2.2.2.2.2 (fun _ : Unit => 3 * L.x)
+    (fun _ _ : Unit => δ) (fun _ => m) 0 2 hValAt hW
+  have hBoundAt : L.HasLabelSymmetry (Sum.elim z fun _ : Unit => 3 * L.x) (blockDiagWeights w fun _ _ : Unit => δ)
       (fun _ : Unit => Sum.inl α) (fun _ => Sum.inr ()) Y := by
-    refine move_agreeOn L hU z (fun _ : Unit => 3 * L.x) w (fun _ _ : Unit => δ) (fun _ : Unit => α)
+    refine hMoveAgree L hU z (fun _ : Unit => 3 * L.x) w (fun _ _ : Unit => δ) (fun _ : Unit => α)
       (fun _ : Unit => ()) Y (by simp only [Fintype.card_unit]; omega) ?_
     intro N hN b
-    obtain ⟨F, hOneLeF, hNormSq⟩ := hF N hN
+    obtain ⟨F, hFLeft, hFRight⟩ := hF N hN
     refine ⟨F, fun l => ?_, fun β => ?_⟩
     · have e : 3 * L.x + 2 * L.x = 5 * L.x := by ring
       change |(F l : ℝ)| * Real.exp (3 * L.x + 2 * L.x) ≤ Real.exp (z l)
       rw [e]
-      exact hOneLeF l
-    · rw [hNormSq β]
+      exact hFLeft l
+    · rw [hFRight β]
       simp
-  have hApply : L.HarmonicBalance (Sum.elim z fun _ : Unit => 3 * L.x) (Sum.elim o fun _ : Unit => m) (D + 0)
+  have hBoundShift : L.HarmonicBalance (Sum.elim z fun _ : Unit => 3 * L.x) (Sum.elim o fun _ : Unit => m) (D + 0)
       (c + 2 + 2 - 5) :=
-    ⟨hCardE, hEventually17, hUpperBound14, hSumMult, by rw [add_zero]; exact hR.ht, by omega⟩
-  have hg := auxiliary_structure_of_components L hU (Sum.elim z fun _ : Unit => 3 * L.x) (blockDiagWeights w fun _ _ : Unit => δ)
-    (Sum.elim o fun _ : Unit => m) (Sum.inl α) (Sum.inr ()) Y (D + 0) (c + 2 + 2) hApply hm1 hMapEq
-    hYBound hYAux hSumEq18
+    ⟨hCardLeN, hEventually17, hOrderLe, hSumLeU, by rw [add_zero]; exact hR.ht, by omega⟩
+  have hg := hAuxStructure L hU (Sum.elim z fun _ : Unit => 3 * L.x) (blockDiagWeights w fun _ _ : Unit => δ)
+    (Sum.elim o fun _ : Unit => m) (Sum.inl α) (Sum.inr ()) Y (D + 0) (c + 2 + 2) hBoundShift hm1 hBoundAt
+    hYBound hYAux hEstimate
   have hrows : (blockDiagWeights w fun _ _ : Unit => δ) =
       Sum.elim (fun β => blockDiagWeights w (fun _ _ : Unit => δ) (Sum.inl β))
         (fun b => blockDiagWeights w (fun _ _ : Unit => δ) (Sum.inr b)) := by
@@ -184,20 +184,20 @@ theorem lift_combination_step : liftCombinationStep := by
   have hDetAux4 : (Matrix.of fun b b' : Unit => tripleForm (fun b => blockDiagWeights w (fun _ _ : Unit => δ)
       (Sum.inr b)) b ((fun _ : Unit => (Pi.single (Sum.inr ()) 1 : 𝒜 ⊕ Unit → ℤ)) b')).det = δ := by
     simp [Matrix.det_unique, tripleForm, Fintype.sum_sum_type, blockDiagWeights]
-  have hSwap :
+  have hSwapSumLeU :
       ∑ β, (Sum.elim o (fun _ : Unit => m) ∘ Equiv.swap (Sum.inl α) (Sum.inr ())) β ≤ L.U := by
     calc _ = ∑ β, Sum.elim o (fun _ : Unit => m) β := Equiv.sum_comp _ _
       _ ≤ L.U := by omega
-  have hExtendedPoint := withinBounds_of_bounds hU (Sum.elim z fun _ : Unit => 3 * L.x)
+  have hAux2 := withinBounds_of_bounds hU (Sum.elim z fun _ : Unit => 3 * L.x)
     (orderIndicator (n := n) (Sum.elim o (fun _ : Unit => m) ∘ Equiv.swap (Sum.inl α) (Sum.inr ())))
     (D + 0 - Y) (c + 2 + 2 + 1) (c + 2 + 2 + 1) (by omega) hEventually17
-    (sum_weights_le_of_order order _ (fun β => hUpperBound14 _) hSwap) (by linarith [le_abs_self D, hR.ht]) (by omega)
+    (sum_weights_le_of_order order _ (fun β => hOrderLe _) hSwapSumLeU) (by linarith [le_abs_self D, hR.ht]) (by omega)
     (by omega)
-  have hr := entire_extension_of_continuous_bound L hU (Sum.elim z fun _ : Unit => 3 * L.x)
+  have hr := hEntireExt L hU (Sum.elim z fun _ : Unit => 3 * L.x)
     (fun β => blockDiagWeights w (fun _ _ : Unit => δ) (Sum.inl β))
     (fun b : Unit => blockDiagWeights w (fun _ _ : Unit => δ) (Sum.inr b))
     (orderIndicator (Sum.elim o (fun _ : Unit => m) ∘ Equiv.swap (Sum.inl α) (Sum.inr ())))
-    (fun _ => Pi.single (Sum.inr ()) 1) _ _ hExtendedPoint (by simp only [Fintype.card_unit]; omega)
+    (fun _ => Pi.single (Sum.inr ()) 1) _ _ hAux2 (by simp only [Fintype.card_unit]; omega)
     (fun β b => by simp [tripleForm, Fintype.sum_sum_type, blockDiagWeights])
     (by rw [hDetAux4]; exact hδ)
     (by rw [hDetAux4]; nlinarith)
@@ -224,19 +224,19 @@ theorem lift_combination_step : liftCombinationStep := by
     have := transfer_cost_nonneg hU
     push_cast
     linarith
-  have hUpdate : ∀ β, Function.update o α m β ≤ n := by
+  have hUpdateLe : ∀ β, Function.update o α m β ≤ n := by
     intro β
     rcases eq_or_ne β α with rfl | h
     · simpa using hmn
     · simpa [Function.update_of_ne h] using ho β
-  have hSumUpdateLe : ∑ β, Function.update o α m β ≤ ∑ β, o β := by
+  have hUpdateSumLe : ∑ β, Function.update o α m β ≤ ∑ β, o β := by
     refine Finset.sum_le_sum fun β _ => ?_
     rcases eq_or_ne β α with rfl | h
     · simp
       omega
     · simp [Function.update_of_ne h]
-  have hfin := ((hBasicEstimate L hU _ _ _ _ _).2 hr').2.2.2.2.1 Sum.inl w Sum.inl_injective
-    (fun β v => by simp [tripleForm, Fintype.sum_sum_type, blockDiagWeights]) hEventually17 (by omega) hUpdate
+  have hfin := ((hBasicBound2 L hU _ _ _ _ _).2 hr').2.2.2.2.1 Sum.inl w Sum.inl_injective
+    (fun β v => by simp [tripleForm, Fintype.sum_sum_type, blockDiagWeights]) hEventually17 (by omega) hUpdateLe
     (by omega)
   have hz : (Sum.elim z fun _ : Unit => 3 * L.x) ∘ Sum.inl = z := Sum.elim_comp_inl _ _
   have e1 : D + 0 - Y = D - Y := by ring
@@ -273,9 +273,9 @@ private theorem block_projection_preserves_row_eval {A : LocalExpansionData} {n 
     rw [Finset.sum_eq_single α (fun β _ hβ => by simp [hβ]) (by simp)]
     simp
 
-private theorem exists_single_weight_approx_of_geodesic (hAssume : ModelPointGeometry) (hDistBound9 : FrameApproximationLawsHold) (hVectorCard : ShearFrameLaws) {A : LocalExpansionData}
+private theorem exists_single_weight_approx_of_geodesic (hModelGeom : ModelPointGeometry) (hFrameLaws : FrameApproximationLawsHold) (hShearLaws : ShearFrameLaws) {A : LocalExpansionData}
     {n : ℕ} {K : ValueContext A n} (hK : K.Std) {σ : Type} [Fintype σ] [DecidableEq σ] [IndexIntegrality σ]
-    (Z : σ × K.C → IntegerObservable) (z : σ → ℝ) (hBaseRelation : JointLawApproximation Z (K.shiftedHeight z) 0)
+    (Z : σ × K.C → IntegerObservable) (z : σ → ℝ) (hZero20 : JointLawApproximation Z (K.shiftedHeight z) 0)
     (hsize : ∀ α, K.Size2 (IndexIntegrality.int α) (z α)) (i : σ × Fin n) (t : ℝ≥0) :
     ∃ y, A.AdmissibleData (⌈(t : ℝ) * K.ρ₁⌉₊ + 1)
         ((t : ℝ) * (((i.2 : ℕ) + 1) * K.S.κ * z i.1 + K.invLogPow 90 * K.lam * K.J)) y ∧
@@ -283,22 +283,22 @@ private theorem exists_single_weight_approx_of_geodesic (hAssume : ModelPointGeo
         K.S.IsFrameApproximationAtPrime P Z (K.importedIteratedJumpAckermannBound σ) (Pi.single i t) y ((t : ℝ) * K.invLogPow 90 + 2) (100 * K.π) := by
   obtain ⟨α, j⟩ := i
   have hV : JointLawApproximation (fun I => Z (α, I)) (fun I => z α + freeCoordinateCost K.x I) 0 :=
-    ArithmeticCore.E.CoordIndex.box_approx_restrict Z (K.shiftedHeight z) 0 hBaseRelation ⟨Prod.mk α, Prod.mk_right_injective α⟩
+    ArithmeticCore.E.CoordIndex.box_approx_restrict Z (K.shiftedHeight z) 0 hZero20 ⟨Prod.mk α, Prod.mk_right_injective α⟩
   obtain ⟨y₁, ⟨hfin, hPoint, hD⟩, B, hB, hrep⟩ := hK.one (IndexIntegrality.int α) (z α) j _ (hsize α) hV
   obtain ⟨y, hyMem, hySpec, hyBound, hdist⟩ := A.exists_scaled_step_approx hfin hPoint.bounded2 t
   refine ⟨y, ⟨hyMem, hySpec, hyBound.trans (mul_le_mul_of_nonneg_left hD t.2)⟩, B, hB,
-    fun P hP hBControl => ?_⟩
-  have hframe : IsFrameAtPrime P (K.importedIteratedJumpAckermannBound σ) := ((hVectorCard K).1 σ).frame P
+    fun P hP hMem56 => ?_⟩
+  have hframe : IsFrameAtPrime P (K.importedIteratedJumpAckermannBound σ) := ((hShearLaws K).1 σ).frame P
   have h1 : K.S.IsFrameApproximationAtPrime P Z (fun _ : Unit => K.importedIteratedJumpAckermannBound σ α) (Pi.single ((), j) 1) y₁ (K.invLogPow 90)
       (100 * K.π) := by
-    have := (hDistBound9 K.S P _ _ _ _ _ _ hP (hrep P hP hBControl)).carry Z
+    have := (hFrameLaws K.S P _ _ _ _ _ _ hP (hrep P hP hMem56)).carry Z
       (fun (v : σ × K.C → ℤ) (I : K.C) => v (α, I)) _ 1 0 hV.1 (is_adapted_refl_zero _) (block_projection_preserves_row_eval K α)
     rwa [one_smul, sub_zero] at this
-  have h2 := (hDistBound9 K.S P _ _ _ _ _ _ hP h1).smul t
-  have h3 := (hDistBound9 K.S P _ _ _ _ _ _ hP h2).controlled_approx_of_same_point y ((t : ℝ) * K.invLogPow 90 + 2) (100 * K.π)
+  have h2 := (hFrameLaws K.S P _ _ _ _ _ _ hP h1).smul t
+  have h3 := (hFrameLaws K.S P _ _ _ _ _ _ hP h2).controlled_approx_of_same_point y ((t : ℝ) * K.invLogPow 90 + 2) (100 * K.π)
     (by linarith) le_rfl
   refine ⟨hframe, fun E hE => ?_⟩
-  have hsub := (hAssume K.S P (K.importedIteratedJumpAckermannBound σ) E hP hframe hE.1).sub (fun _ : Unit => α)
+  have hsub := (hModelGeom K.S P (K.importedIteratedJumpAckermannBound σ) E hP hframe hE.1).sub (fun _ : Unit => α)
     (Pi.single (α, j) t) (t • Pi.single ((), j) 1) (fun _ _ _ => Subsingleton.elim _ _)
     (fun _ j' => by by_cases h : j' = j <;> simp [h])
     (fun x hx => by
@@ -344,10 +344,10 @@ private theorem affine_height_eq_sum2 {A : LocalExpansionData} {n : ℕ} (K : Va
   exact Finset.sum_congr rfl fun α _ => Finset.sum_congr rfl fun j _ => by ring
 
 theorem bounded_witt_representatives_reduction : BoundedWittRepresentativesReduction := by
-  intro hInput hAssume hDistBound9 hAux hVectorCard A n K hK σ _ _ _ Z z a hBaseRelation hsize hcard hsum
+  intro hInput hModelGeom hFrameLaws hAux hShearLaws A n K hK σ _ _ _ Z z a hZero20 hsize hcard hsum
   have hN := hK.num
   choose y hobj hrep using fun i : σ × Fin n =>
-    exists_single_weight_approx_of_geodesic hAssume hDistBound9 hVectorCard hK Z z hBaseRelation hsize i (a i)
+    exists_single_weight_approx_of_geodesic hModelGeom hFrameLaws hShearLaws hK Z z hZero20 hsize i (a i)
   set N : ℕ := Fintype.card (σ × Fin n) with hNSpec
   set R : ℕ := K.Q ^ 29 * K.ρ₁ with hRDef
   have hNLeQ : N ≤ K.Q ^ 16 := by
@@ -422,7 +422,7 @@ theorem bounded_witt_representatives_reduction : BoundedWittRepresentativesReduc
       have : (i.2 : ℕ) + 1 ≤ n := i.2.isLt
       exact (by exact_mod_cast this : ((i.2 : ℕ) : ℝ) + 1 ≤ n).trans hN.n_le_Q
     obtain ⟨hzLower, hz2⟩ := nonneg_and_le_two_mul_J_of_size hN (hsize i.1)
-    have hκ := K.S.hKappaNonneg
+    have hκ := K.S.kappa_nonneg3
     exact mul_le_mul (mul_le_mul hj hN.ackermannBound2.2 hκ hN.qpow_pos.le) hz2 hzLower (by positivity)
   have hAffineHeightBound : K.affineHeight2 z a ≤ (K.Q : ℝ) ^ 28 * (K.Q * (2 / 5 * K.lam ^ 2) * (2 * K.J)) := by
     rw [affine_height_eq_sum2]
@@ -464,7 +464,7 @@ theorem bounded_witt_representatives_reduction : BoundedWittRepresentativesReduc
     have := (hInput K.S).all Finset.univ (K.μ / (K.Q : ℝ) ^ 20) _ fun i _ => hrep i
     rw [Finset.card_univ] at this
     exact (hInput K.S).mono this le_rfl fun P _ hP =>
-      ⟨((hVectorCard K).1 σ).frame P, fun i => hP i (Finset.mem_univ i)⟩
+      ⟨((hShearLaws K).1 σ).frame P, fun i => hP i (Finset.mem_univ i)⟩
   obtain ⟨x, ⟨hxSupport, hxAux, hxD⟩, hxSum⟩ := hAux K.S Z (K.importedIteratedJumpAckermannBound σ) (fun i => Pi.single i (a i)) y R
     (fun i => (a i : ℝ) * c i) (fun i => (a i : ℝ) * K.invLogPow 90 + 2) (100 * K.π) _ hApprox hNRBound hTotalCostBound hPolynomialFamilyBound
   have hsa : ∑ i, Pi.single i (a i) = a := Finset.univ_sum_single a
@@ -508,13 +508,13 @@ theorem bounded_witt_representatives_reduction : BoundedWittRepresentativesReduc
     linarith
   obtain ⟨B, hB, hq⟩ := hxSum
   refine ⟨x, ⟨hxSupport, hxAux.mono hNRLe, hxD.trans (hCostLeHeightAddError.trans hHeightAddErrorLeDOne)⟩,
-    ⟨⟨hxSupport, hxAux.mono (by rw [one_mul]; exact hNRLe.trans hRhoZeroLe), ?_⟩, B, ?_, fun P hP hBControl => ?_⟩,
+    ⟨⟨hxSupport, hxAux.mono (by rw [one_mul]; exact hNRLe.trans hRhoZeroLe), ?_⟩, B, ?_, fun P hP hMem56 => ?_⟩,
     hxD.trans hCostLeHeightAddError⟩
   · rw [Nat.cast_one, one_mul]
     exact (hxD.trans (hCostLeHeightAddError.trans hHeightAddErrorLeDOne)).trans hDOneLeDZero
   · rw [Nat.cast_one, one_mul]
     exact hB.trans (mul_le_mul_of_nonneg_right hTotalErrorLeMu (zero_le_one.trans A.one_le_dim2))
-  · obtain ⟨hfr, hd⟩ := hq P hP hBControl
+  · obtain ⟨hfr, hd⟩ := hq P hP hMem56
     refine ⟨hfr, fun E hE => (hd E ?_).trans hSumLeInvLogPow⟩
     simpa using hE
 

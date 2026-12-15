@@ -10,11 +10,11 @@ set_option autoImplicit false
 noncomputable section
 open MvPolynomial
 
-namespace ProjectiveVarieties2.D.hProductNonneg2
+namespace ProjectiveVarieties2.D.OperatorBounds
 variable {μ ι E K : Type} [Field E] [CharZero E] [Field K] [CharZero K] (a : ι → MvPolynomial (μ ⊕ ι) ℚ)
 
-def chainAction : MvPolynomial ι ℚ →ₐ[ℚ] MvPolynomial μ (MvPolynomial ι ℚ) := aeval fun i => aeval (Sum.elim X fun j => C (X j)) (a i)
-def G (y : ι → K) : MvPolynomial ι ℚ →+* MvPolynomial μ K := (map (aeval y : MvPolynomial ι ℚ →ₐ[ℚ] K).toRingHom).comp (chainAction a).toRingHom
+def substitutionHom2 : MvPolynomial ι ℚ →ₐ[ℚ] MvPolynomial μ (MvPolynomial ι ℚ) := aeval fun i => aeval (Sum.elim X fun j => C (X j)) (a i)
+def G (y : ι → K) : MvPolynomial ι ℚ →+* MvPolynomial μ K := (map (aeval y : MvPolynomial ι ℚ →ₐ[ℚ] K).toRingHom).comp (substitutionHom2 a).toRingHom
 
 theorem ev (y : ι → K) (γ : μ → K) (P : MvPolynomial ι ℚ) : eval γ (G a y P) = aeval (fun i => aeval (Sum.elim γ y) (a i)) P := by
   have e : ((eval γ).comp (map (aeval y : MvPolynomial ι ℚ →ₐ[ℚ] K).toRingHom)).comp (aeval (Sum.elim X fun j => C (X j)) : MvPolynomial (μ ⊕ ι) ℚ →ₐ[ℚ] _).toRingHom =
@@ -27,16 +27,16 @@ theorem toFamily2 {x : ι → E} {y : ι → K} (h : ∀ P : MvPolynomial ι ℚ
     (z : map (aeval x : MvPolynomial ι ℚ →ₐ[ℚ] E).toRingHom R = 0) : map (aeval y : MvPolynomial ι ℚ →ₐ[ℚ] K).toRingHom R = 0 :=
   MvPolynomial.ext _ _ fun β => (coeff_map _ _ _).trans (h _ ((coeff_map _ _ _).symm.trans (congrArg (fun p : MvPolynomial μ E => p.coeff β) z)))
 
-theorem co (y : ι → K) (P : MvPolynomial ι ℚ) (β : μ →₀ ℕ) : (G a y P).coeff β = aeval y ((chainAction a P).coeff β) := coeff_map _ _ _
+theorem co (y : ι → K) (P : MvPolynomial ι ℚ) (β : μ →₀ ℕ) : (G a y P).coeff β = aeval y ((substitutionHom2 a P).coeff β) := coeff_map _ _ _
 
-def isPairingInvolution (y : ι → K) (w u : MvPolynomial ι ℚ) : Prop := C (aeval y u) * G a y w = C (aeval y w) * G a y u
+def AreProportional (y : ι → K) (w u : MvPolynomial ι ℚ) : Prop := C (aeval y u) * G a y w = C (aeval y w) * G a y u
 
-theorem isPairingInvolution.toFamily2 {x : ι → E} {y : ι → K} (h : ∀ P : MvPolynomial ι ℚ, aeval x P = 0 → aeval y P = 0) {w u : MvPolynomial ι ℚ} (z : isPairingInvolution a x w u) : isPairingInvolution a y w u := by
-  have := hProductNonneg2.toFamily2 h (R := C u * chainAction a w - C w * chainAction a u) (by rw [map_sub, map_mul, map_mul, map_C, map_C]; exact sub_eq_zero.2 z)
+theorem AreProportional.toFamily2 {x : ι → E} {y : ι → K} (h : ∀ P : MvPolynomial ι ℚ, aeval x P = 0 → aeval y P = 0) {w u : MvPolynomial ι ℚ} (z : AreProportional a x w u) : AreProportional a y w u := by
+  have := OperatorBounds.toFamily2 h (R := C u * substitutionHom2 a w - C w * substitutionHom2 a u) (by rw [map_sub, map_mul, map_mul, map_C, map_C]; exact sub_eq_zero.2 z)
   rw [map_sub, map_mul, map_mul, map_C, map_C] at this
   exact sub_eq_zero.1 this
 
-theorem dense_torsion {Γ : Set (μ → ℚ)} (h : ∀ P : MvPolynomial μ ℚ, (∀ γ ∈ Γ, eval γ P = 0) → P = 0) {R : MvPolynomial μ K} (z : ∀ γ ∈ Γ, eval (Rat.cast ∘ γ) R = 0) : R = 0 := by
+theorem eq_zero_of_vanishes_on_zariski_dense {Γ : Set (μ → ℚ)} (h : ∀ P : MvPolynomial μ ℚ, (∀ γ ∈ Γ, eval γ P = 0) → P = 0) {R : MvPolynomial μ K} (z : ∀ γ ∈ Γ, eval (Rat.cast ∘ γ) R = 0) : R = 0 := by
   classical
   refine MvPolynomial.ext _ _ fun β => (Module.forall_dual_apply_eq_zero_iff ℚ _).1 fun l => by_contra fun n => n ?_
   have := congrArg (fun p : MvPolynomial μ ℚ => p.coeff β) (h (∑ α ∈ R.support, monomial α (l (R.coeff α))) fun γ m => by
@@ -65,28 +65,28 @@ theorem lift {L : Type} [Field L] {x : ι → E} (t : IntermediateField.adjoin �
 variable {a} {e : μ → ℚ} (he : ∀ (K : Type) [Field K] [CharZero K] (y : ι → K), (fun i => aeval (Sum.elim (Rat.cast ∘ e) y) (a i)) = y)
 include he
 
-theorem one2 (y : ι → K) (P : MvPolynomial ι ℚ) : eval (Rat.cast ∘ e) (G a y P) = aeval y P := by rw [ev, he]
+theorem eval_rat_point_eq_aeval (y : ι → K) (P : MvPolynomial ι ℚ) : eval (Rat.cast ∘ e) (G a y P) = aeval y P := by rw [ev, he]
 
-theorem inv2 {y : ι → K} {w u : MvPolynomial ι ℚ} {c : K} (h : G a y w = C c * G a y u) : isPairingInvolution a y w u := by
+theorem proportional_of_eq_C_mul {y : ι → K} {w u : MvPolynomial ι ℚ} {c : K} (h : G a y w = C c * G a y u) : AreProportional a y w u := by
   have := congrArg (eval (Rat.cast ∘ e)) h
-  rw [map_mul, eval_C, one2 he, one2 he] at this
-  rw [isPairingInvolution, h, this, map_mul]
+  rw [map_mul, eval_C, eval_rat_point_eq_aeval he, eval_rat_point_eq_aeval he] at this
+  rw [AreProportional, h, this, map_mul]
   ring
 
 theorem low {x : ι → E} (t : IntermediateField.adjoin ℚ (Set.range x) = ⊤) (st : ∀ P, aeval x P = 0 → G a x P = 0) {S : Set E}
-    (h : ∀ s ∈ S, ∃ w u, aeval x u ≠ 0 ∧ aeval x w = aeval x u * s ∧ isPairingInvolution a x w u) {w u : MvPolynomial ι ℚ} (u0 : aeval x u ≠ 0)
-    (al : IsAlgebraic (IntermediateField.adjoin ℚ S) (aeval x w / aeval x u)) : isPairingInvolution a x w u := by
+    (h : ∀ s ∈ S, ∃ w u, aeval x u ≠ 0 ∧ aeval x w = aeval x u * s ∧ AreProportional a x w u) {w u : MvPolynomial ι ℚ} (u0 : aeval x u ≠ 0)
+    (al : IsAlgebraic (IntermediateField.adjoin ℚ S) (aeval x w / aeval x u)) : AreProportional a x w u := by
   obtain ⟨Ω, _, _, j⟩ : ∃ (Ω : Type) (_ : Field Ω) (_ : IsAlgClosed Ω), Nonempty (E →+* Ω) := ⟨AlgebraicClosure E, inferInstance, inferInstance, ⟨algebraMap _ _⟩⟩
   obtain ⟨j⟩ := j
   have := j.charZero_iff j.injective |>.1 inferInstance
-  have basisVec2 : ∀ P : MvPolynomial ι ℚ, aeval (fun i => j (x i)) P = j (aeval x P) := fun P => (comp_aeval_apply x j.toRatAlgHom P).symm
-  generalize (fun i => j (x i)) = y at basisVec2
-  have s1 : ∀ P : MvPolynomial ι ℚ, aeval x P = 0 → aeval y P = 0 := fun P z => by rw [basisVec2, z, map_zero]
-  have s2 : ∀ P : MvPolynomial ι ℚ, aeval y P = 0 → aeval x P = 0 := fun P z => (map_eq_zero j).1 ((basisVec2 P).symm.trans z)
-  obtain ⟨L, _, k, integrable_fderiv_smul⟩ : ∃ (L : Type) (_ : Field L) (k : MvPolynomial μ Ω →+* L), Function.Injective k :=
+  have hAevalComp : ∀ P : MvPolynomial ι ℚ, aeval (fun i => j (x i)) P = j (aeval x P) := fun P => (comp_aeval_apply x j.toRatAlgHom P).symm
+  generalize (fun i => j (x i)) = y at hAevalComp
+  have s1 : ∀ P : MvPolynomial ι ℚ, aeval x P = 0 → aeval y P = 0 := fun P z => by rw [hAevalComp, z, map_zero]
+  have s2 : ∀ P : MvPolynomial ι ℚ, aeval y P = 0 → aeval x P = 0 := fun P z => (map_eq_zero j).1 ((hAevalComp P).symm.trans z)
+  obtain ⟨L, _, k, hkInj⟩ : ∃ (L : Type) (_ : Field L) (k : MvPolynomial μ Ω →+* L), Function.Injective k :=
     ⟨FractionRing (MvPolynomial μ Ω), inferInstance, algebraMap _ _, IsFractionRing.injective _ _⟩
-  obtain ⟨σ, hσ⟩ := lift t (k.comp (G a y)) fun P => (map_eq_zero_iff k integrable_fderiv_smul).trans
-    ⟨fun z => s2 P ((one2 he y P).symm.trans ((congrArg _ z).trans (map_zero _))), fun z => toFamily2 s1 (st P z)⟩
+  obtain ⟨σ, hσ⟩ := lift t (k.comp (G a y)) fun P => (map_eq_zero_iff k hkInj).trans
+    ⟨fun z => s2 P ((eval_rat_point_eq_aeval he y P).symm.trans ((congrArg _ z).trans (map_zero _))), fun z => toFamily2 s1 (st P z)⟩
   replace hσ : ∀ P, k (G a y P) = σ (aeval x P) := fun P => (hσ P).symm
   let _ := (k.comp C).toAlgebra
   have eq : (IntermediateField.adjoin ℚ S).toSubfield ≤ σ.eqLocusField ((algebraMap Ω L).comp j) := by
@@ -94,7 +94,7 @@ theorem low {x : ι → E} (t : IntermediateField.adjoin ℚ (Set.range x) = ⊤
     refine Subfield.closure_le.2 (Set.union_subset (Set.range_subset_iff.2 fun q => (map_ratCast σ q).trans (map_ratCast _ q).symm) fun s m => ?_)
     obtain ⟨w, u, u0, e, i⟩ := h s m
     have := congrArg k (i.toFamily2 a s1)
-    rw [map_mul, map_mul, hσ, hσ, basisVec2, basisVec2, e, map_mul, map_mul, map_mul, map_mul, mul_assoc, mul_comm (σ _)] at this
+    rw [map_mul, map_mul, hσ, hσ, hAevalComp, hAevalComp, e, map_mul, map_mul, map_mul, map_mul, mul_assoc, mul_comm (σ _)] at this
     exact mul_right_cancel₀ ((map_ne_zero σ).2 u0) (mul_left_cancel₀ ((map_ne_zero ((k.comp C).comp j)).2 u0) this)
   obtain ⟨Q, q0, q⟩ := al
   have i : IsAlgebraic Ω (σ (aeval x w / aeval x u)) := ⟨Q.map (j.comp (algebraMap _ E)), Polynomial.map_ne_zero q0, by
@@ -102,16 +102,16 @@ theorem low {x : ι → E} (t : IntermediateField.adjoin ℚ (Set.range x) = ⊤
       RingHom.ext fun c => (eq c.2).symm, ← Polynomial.hom_eval₂]
     exact (congrArg σ q).trans (map_zero σ)⟩
   obtain ⟨c, hc⟩ := minpoly.mem_range_of_degree_eq_one Ω _ (IsAlgClosed.degree_eq_one_of_irreducible Ω (minpoly.irreducible i.isIntegral))
-  refine (inv2 he (c := c) (integrable_fderiv_smul ?_)).toFamily2 a s2
+  refine (proportional_of_eq_C_mul he (c := c) (hkInj ?_)).toFamily2 a s2
   rw [map_mul, hσ, hσ, show k (C c) = _ from hc, ← map_mul, div_mul_cancel₀ _ u0]
 
 theorem fin {Γ : Set (μ → ℚ)} (d : ∀ P : MvPolynomial μ ℚ, (∀ γ ∈ Γ, eval γ P = 0) → P = 0) {x : ι → E} {w u : MvPolynomial ι ℚ} (u0 : aeval x u ≠ 0) {V : Set E}
-    (f : V.Finite) (h : ∀ γ ∈ Γ, eval (Rat.cast ∘ γ) (G a x u) ≠ 0 → eval (Rat.cast ∘ γ) (G a x w) / eval (Rat.cast ∘ γ) (G a x u) ∈ V) : isPairingInvolution a x w u := by
-  have := dense_torsion d (R := G a x u * ∏ v ∈ f.toFinset, (G a x w - C v * G a x u)) fun γ m => by
+    (f : V.Finite) (h : ∀ γ ∈ Γ, eval (Rat.cast ∘ γ) (G a x u) ≠ 0 → eval (Rat.cast ∘ γ) (G a x w) / eval (Rat.cast ∘ γ) (G a x u) ∈ V) : AreProportional a x w u := by
+  have := eq_zero_of_vanishes_on_zariski_dense d (R := G a x u * ∏ v ∈ f.toFinset, (G a x w - C v * G a x u)) fun γ m => by
     rw [map_mul, map_prod]
     refine mul_eq_zero.2 (or_iff_not_imp_left.2 fun n => Finset.prod_eq_zero (f.mem_toFinset.2 (h γ m n)) ?_)
     rw [map_sub, map_mul, eval_C, div_mul_cancel₀ _ n, sub_self]
-  obtain ⟨v, -, z⟩ := Finset.prod_eq_zero_iff.1 ((mul_eq_zero.1 this).resolve_left fun z => u0 ((one2 he x u).symm.trans ((congrArg _ z).trans (map_zero _))))
-  exact inv2 he (sub_eq_zero.1 z)
+  obtain ⟨v, -, z⟩ := Finset.prod_eq_zero_iff.1 ((mul_eq_zero.1 this).resolve_left fun z => u0 ((eval_rat_point_eq_aeval he x u).symm.trans ((congrArg _ z).trans (map_zero _))))
+  exact proportional_of_eq_C_mul he (sub_eq_zero.1 z)
 
-end ProjectiveVarieties2.D.hProductNonneg2
+end ProjectiveVarieties2.D.OperatorBounds

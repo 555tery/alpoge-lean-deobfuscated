@@ -58,7 +58,8 @@ theorem HasFilteredCommonMultiple.witt_gluing_of_variable_cover {ι ζ : Type} [
   have key : ∀ x (hx : VanishesOnIdeal3 I x) f, frobeniusScaledWittEval p z β R x f = Φ (quotientWittRealization x hx) := by
     intro x hx f
     rw [hPhiAux7 f]
-    simp only [frobeniusScaledWittEval, Pi.mul_apply, Pi.pow_apply, liftToZeroCoordinates_apply, hRStep f, quotient_witt_realization_variable]
+    simp only [frobeniusScaledWittEval, Pi.mul_apply, Pi.pow_apply, liftToZeroCoordinates_apply, hRStep f,
+        quotient_witt_realization_variable]
   refine ⟨R, hR, fun f => ?_, fun x hx _ f f' => by rw [key x hx f, key x hx f']⟩
   rw [key x₀ hx₀ f]
   exact hPhi

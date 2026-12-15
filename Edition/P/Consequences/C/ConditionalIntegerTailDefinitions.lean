@@ -25,7 +25,8 @@ def conditionalTailWeight (μ : FiniteDistribution Ω₁) (X : Ω₁ → ℤ) (l
   ∑ s ∈ ({1, -1} : Finset ℤ), ∑ l ∈ μ.supp.image lam, μ.hProb2 (fun ω => lam ω = l) *
     tailWeight (μ.hProb2 (fun ω => lam ω = l ∧ R < ((s * X ω : ℤ) : ℝ)) / μ.hProb2 (fun ω => lam ω = l))
 
-def TailContractionHypotheses (ε : ℝ) (μ₁ : FiniteDistribution Ω₁) (μ₂ : FiniteDistribution Ω₂) (X : Ω₁ → ℤ) (lam : Ω₁ → α) (Y : Ω₂ → ℤ) (mu : Ω₂ → β)
+def TailContractionHypotheses (ε : ℝ) (μ₁ : FiniteDistribution Ω₁) (μ₂ : FiniteDistribution Ω₂) (X : Ω₁ →
+    ℤ) (lam : Ω₁ → α) (Y : Ω₂ → ℤ) (mu : Ω₂ → β)
     (W : Ω₁ × Ω₂ → γ) : Prop :=
   μ₁.IsProbability ∧ μ₂.IsProbability ∧
   (∀ (l : α) (s : ℤ), s = 1 ∨ s = -1 → 2 * μ₁.hProb2 (fun ω => lam ω = l ∧ 0 < s * X ω) ≤ μ₁.hProb2 fun ω => lam ω = l) ∧

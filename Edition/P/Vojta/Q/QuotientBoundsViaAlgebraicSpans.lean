@@ -108,7 +108,7 @@ private theorem bounded_X_pow {a : ℕ} (i : σ) {k : ℕ} (hk : k ≤ a) :
 
 end Bounded
 
-section FieldEmbeddings
+section AuxLemmas13
 
 private theorem exists_indep_subfamily_algebraic {K ι : Type} [Field K] [CharZero K] [Finite ι] (w : ι → K) :
     ∃ s : Finset ι, AlgebraicIndependent ℚ (fun i : s => w i) ∧
@@ -171,7 +171,7 @@ private theorem mem_span_bounded_powers_of_mem_adjoin {F K ι : Type} [Field F] 
     a ∈ Submodule.span F (Set.range fun α : ι → Fin D => ∏ l, w l ^ (α l : ℕ)) := by
   classical
   set S := Submodule.span F (Set.range fun α : ι → Fin D => ∏ l, w l ^ (α l : ℕ))
-  have hPowBound8 : ∀ l n (α : ι → Fin D), w l ^ n * ∏ k ∈ Finset.univ.erase l, w k ^ (α k : ℕ) ∈ S := by
+  have hMonomialMem3 : ∀ l n (α : ι → Fin D), w l ^ n * ∏ k ∈ Finset.univ.erase l, w k ^ (α k : ℕ) ∈ S := by
     intro l n α
     set q := minpoly F (w l)
     have hlt : (Polynomial.X ^ n %ₘ q).natDegree < D :=
@@ -195,7 +195,7 @@ private theorem mem_span_bounded_powers_of_mem_adjoin {F K ι : Type} [Field F] 
       obtain ⟨α, rfl⟩ := hb
       dsimp only
       rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ l), ← mul_assoc, ← pow_succ']
-      exact hPowBound8 l _ α
+      exact hMonomialMem3 l _ α
     | zero => simp
     | add b c _ _ hb hc => rw [mul_add]; exact S.add_mem hb hc
     | smul r b _ hb => rw [mul_smul_comm]; exact S.smul_mem r hb
@@ -208,7 +208,7 @@ private theorem mem_span_bounded_powers_of_mem_adjoin {F K ι : Type} [Field F] 
   have h1 : (1 : K) ∈ S := Submodule.subset_span ⟨fun _ => ⟨0, hD⟩, by simp⟩
   simpa using imported_bound_spec 1 h1
 
-end FieldEmbeddings
+end AuxLemmas13
 
 section TranscendenceBasisAlgSize
 
@@ -261,11 +261,11 @@ private theorem add_mul_pow_le_next_iterate3 {G : ℕ → ℕ} (hG : Good G) {i 
     (hy : y ≤ G^[i] g) : x + y ≤ G^[i + 1] g ∧ x * y ≤ G^[i + 1] g ∧ x ^ y ≤ G^[i + 1] g := by
   rw [Function.iterate_succ_apply']
   set m := G^[i] g
-  have hPowBound8 : x ^ y ≤ G m :=
+  have hMonomialMem3 : x ^ y ≤ G m :=
     ((Nat.pow_le_pow_left (by omega) y).trans (Nat.pow_le_pow_right (by omega) (by omega))).trans
       (hG.2 m)
   have h2 : (m + 2) ^ 2 ≤ G m := (Nat.pow_le_pow_right (by omega) (by omega)).trans (hG.2 m)
-  exact ⟨by nlinarith, by nlinarith, hPowBound8⟩
+  exact ⟨by nlinarith, by nlinarith, hMonomialMem3⟩
 
 private theorem growth_and_succ_le_iterate_succ {G : ℕ → ℕ} (hG : Good G) {i g x : ℕ} (hx : x ≤ G^[i] g) :
     G x ≤ G^[i + 1] g ∧ x + 1 ≤ G^[i + 1] g := by

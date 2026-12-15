@@ -27,7 +27,8 @@ theorem bounded_graph_approximation : boundedGraphApproximation := by
     exact Q.as_sum
   have hMon : ∀ (ω : Option (Fin 3) → ℝ) (P : ℝ → Prop) (a : WittMultiIndex (fun _ : Option (Fin 3) => n))
       (c : PrimeCoordinates.PrimeFieldClosure p), P (indexWeight p ω a) →
-      ∀ b ∈ (monomial a c : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Option (Fin 3) => n)).support, P (indexWeight p ω b) := by
+      ∀ b ∈ (monomial a c : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Option (Fin 3) =>
+          n)).support, P (indexWeight p ω b) := by
     intro ω P a c h b hb
     rw [Finset.mem_singleton.1 (support_monomial_subset hb)]
     exact h
@@ -38,15 +39,18 @@ theorem bounded_graph_approximation : boundedGraphApproximation := by
   have hIdentity3 : Qh ∈ weightAtLeast p (fun _ : Option (Fin 3) => n) (PrimeCoordinates.PrimeFieldClosure p) auxOnlyWeight 1 := by
     rw [hHerm]
     exact Submodule.sum_mem _ fun a ha => mem_weightedDegGeOne.2 (hMon _ (1 ≤ ·) a _ (Finset.mem_filter.1 ha).2)
-  have hlAux2 : QuadraticGroupFunctions ∈ exactWeight p (fun _ : Option (Fin 3) => n) (PrimeCoordinates.PrimeFieldClosure p) (degreeWeights d) E := by
+  have hlAux2 : QuadraticGroupFunctions ∈ exactWeight p (fun _ : Option (Fin 3) =>
+      n) (PrimeCoordinates.PrimeFieldClosure p) (degreeWeights d) E := by
     rw [hQl]
     exact Submodule.sum_mem _ fun a ha =>
       mem_exactWeight_iff.2 (hMon _ (· = E) a _ (mem_exactWeight_iff.1 hQEstimate2 a (Finset.mem_filter.1 ha).1))
-  have hlt : QuadraticGroupFunctions ∈ weightAtLeast p (fun _ : Option (Fin 3) => n) (PrimeCoordinates.PrimeFieldClosure p) fiberWeights t := by
+  have hlt : QuadraticGroupFunctions ∈ weightAtLeast p (fun _ : Option (Fin 3) =>
+      n) (PrimeCoordinates.PrimeFieldClosure p) fiberWeights t := by
     rw [hQl]
     exact Submodule.sum_mem _ fun a ha =>
       mem_weightedDegGeOne.2 (hMon _ ((t : ℝ) ≤ ·) a _ (mem_weightedDegGeOne.1 hQLe2 a (Finset.mem_filter.1 ha).1))
-  have hlg : QuadraticGroupFunctions ∈ weightBelow p (fun _ : Option (Fin 3) => n) (PrimeCoordinates.PrimeFieldClosure p) auxOnlyWeight 1 := by
+  have hlg : QuadraticGroupFunctions ∈ weightBelow p (fun _ : Option (Fin 3) =>
+      n) (PrimeCoordinates.PrimeFieldClosure p) auxOnlyWeight 1 := by
     rw [hQl]
     exact Submodule.sum_mem _ fun a ha =>
       mem_weight_lt_iff.2 (hMon _ (· < 1) a _ (not_le.1 (Finset.mem_filter.1 ha).2))

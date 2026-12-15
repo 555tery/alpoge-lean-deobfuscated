@@ -69,8 +69,8 @@ private lemma pow_coeff_mem_base_mul {K S : Type} [Field K] [CommRing S] [Algebr
     rw [Finset.HasAntidiagonal.mem_antidiagonal] at hq
     have hAdd2 : indexWeight p (1 : Fin 1 → ℝ) J = indexWeight p 1 q.1 + indexWeight p 1 q.2 := by
       rw [← hq]; exact indexWeight_add _ _
-    by_cases hIsAlgebraic : indexWeight p (1 : Fin 1 → ℝ) q.1 ≤ 1
-    · have hm := Submodule.mul_mem_mul (hB _ hIsAlgebraic)
+    by_cases hLeOne12 : indexWeight p (1 : Fin 1 → ℝ) q.1 ≤ 1
+    · have hm := Submodule.mul_mem_mul (hB _ hLeOne12)
         (pow_coeff_mem_filtration N hN h1 hmul d P hP (c + 1) q.2)
       refine mul_le_mul' le_rfl (hN ?_) hm
       push_cast; nlinarith [(Nat.cast_nonneg d : (0 : ℝ) ≤ d)]
@@ -319,7 +319,7 @@ theorem one_var_elimination_bound : LayeredLineStatement := by
     induction n with
     | zero => exact ⟨1, by simpa using hT1, 0, Submodule.zero_mem _, by simp⟩
     | succ n ih =>
-      obtain ⟨q, hq, β, hβ, hzEq2⟩ := ih
+      obtain ⟨q, hq, β, hβ, hSpec70⟩ := ih
       obtain ⟨k, hk⟩ : ∃ k, k = e + n - s₀ 0 := ⟨_, rfl⟩
       have hsAux9 := hle s₀ hs₀
       have hkBound5 : z ^ (e + n) = z ^ k * z ^ s₀ 0 := by rw [← pow_add]; congr 1; omega
@@ -341,15 +341,15 @@ theorem one_var_elimination_bound : LayeredLineStatement := by
           have hnNonneg : (0 : ℝ) ≤ n := Nat.cast_nonneg n
           push_cast at hk' ⊢
           linarith
-      · rw [hzEq2, hkBound5, hkBound6, hH]
+      · rw [hSpec70, hkBound5, hkBound6, hH]
         have hai : algebraMap K S (h.coeff s₀)⁻¹ * algebraMap K S (h.coeff s₀) = 1 := by
           rw [← map_mul, inv_mul_cancel₀ hc₀, map_one]
         simp only [Algebra.smul_def]
         linear_combination (-(z ^ k * z ^ s₀ 0 * q)) * hai
-  obtain ⟨q, hq, β, hβ, hzEq2⟩ := hVanishAll t
+  obtain ⟨q, hq, β, hβ, hSpec70⟩ := hVanishAll t
   have hxz : ∀ n : ℕ, (x l).coeff 0 ^ (n * p ^ m) = z ^ n := fun n => by
     rw [hzDef, ← pow_mul, mul_comm]
-  rw [hxz, hxz, hzEq2]
+  rw [hxz, hxz, hSpec70]
   obtain ⟨G, hGDivE⟩ : ∃ G, G = importedProjectiveLevelBound (m + 2) 2 d := ⟨_, rfl⟩
   rw [← hGDivE] at hG ⊢
   have hN : 4 * (m + 1) * d + e + t * (e + 1) ≤ G * (t + 1) := by

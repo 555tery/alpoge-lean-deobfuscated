@@ -12,7 +12,7 @@ public import P.Vojta.G.GrowthIterationAndJumpClosure
 
 noncomputable section
 namespace ArithmeticCore.ProofSteps
-open StatementData MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.HeightBounds3 ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds
+open StatementData MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.Main7 ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds
 
 theorem pair_growth_bound : SpecialisationStep := by
   classical
@@ -38,7 +38,7 @@ theorem pair_growth_bound : SpecialisationStep := by
     refine ⟨?_, fun x hx => alg_of_size_mono2 hg1 ((Set.Finite.mem_toFinset hfin).mp hx)⟩
     rw [← Set.ncard_eq_toFinset_card _ hfin]
     exact hNcard2
-  obtain ⟨h, hSizeBound3, hhNonneg2, hPoint4⟩ := hPAux E _ (Fin (P.M + 1)) P.x hfin.toFinset product_le_saturatedFamily P.adjoin_eq_top hFewOpt
+  obtain ⟨h, hSizeBound3, hhNonneg2, hPoint4⟩ := hPAux E _ (Fin (P.M + 1)) P.x hfin.toFinset product_le_saturatedFamily P.auxProof hFewOpt
   by_cases hyh : aeval y h = 0
   · obtain ⟨H, hHNonneg, hEntropyB, hEstimate11⟩ := hEstimates.2.2.2.2.2.2.2.2.1 E (G (G (g + 1))) (Fin (P.M + 1)) P.x T h rfl
       (fun l => alg_of_size_mono2 ((by omega : g ≤ g + 1).trans (hg1.trans ((Nat.le_add_right _ 2).trans

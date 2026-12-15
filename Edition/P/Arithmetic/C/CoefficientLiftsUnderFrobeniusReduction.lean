@@ -17,10 +17,10 @@ open scoped Polynomial.Bivariate
 
 namespace FrobeniusPointReduction
 
-variable {k L hFirstCoord2 ExtendedLabel : Type} [Field k] [Field L] [Algebra k L] [Field hFirstCoord2] [Field ExtendedLabel] [Algebra hFirstCoord2 ExtendedLabel]
-  {R : FrobeniusPointReduction k L hFirstCoord2 ExtendedLabel}
+variable {k L residueField6 boundedField : Type} [Field k] [Field L] [Algebra k L] [Field residueField6] [Field boundedField] [Algebra residueField6 boundedField]
+  {R : FrobeniusPointReduction k L residueField6 boundedField}
 
-theorem isUnit_of_reduction_ne_zero {a : R.baseValuationSubring} (ha : R.coefficientHom2 a ≠ 0) : IsUnit a := by
+theorem isUnit_of_reduction_ne_zero {a : R.baseValuationSubring} (ha : R.baseMap9 a ≠ 0) : IsUnit a := by
   have hle : R.valuation4 (algebraMap k L a) ≤ 1 := mem_iff_valuation_le_one.1 a.2
   have hlt : ¬ R.valuation4 (algebraMap k L a) < 1 := by
     rw [← reduceBase_eq_zero_iff a.2, reduceBase_coe]
@@ -45,7 +45,7 @@ theorem exists_bivariate_lift_of_coeff_mem2 {P : F[X][Y]} (hP : ∀ j i, algebra
 omit [Algebra F L] [IsScalarTower F k L] in
 theorem lift_coeff_reduction_eq {P : F[X][Y]} {P' : R.baseValuationSubring[X][Y]}
     (h : P'.map (mapRingHom (algebraMap R.baseValuationSubring k)) = P.map (mapRingHom (algebraMap F k))) (j i : ℕ) :
-    ((P'.map (mapRingHom R.coefficientHom2)).coeff j).coeff i = R.reduceBase (algebraMap F k ((P.coeff j).coeff i)) := by
+    ((P'.map (mapRingHom R.baseMap9)).coeff j).coeff i = R.reduceBase (algebraMap F k ((P.coeff j).coeff i)) := by
   have e := congrArg (fun Q : k[X][Y] => (Q.coeff j).coeff i) h
   simp only [coeff_map, coe_mapRingHom] at e
   rw [coeff_map, coe_mapRingHom, coeff_map, ← e]

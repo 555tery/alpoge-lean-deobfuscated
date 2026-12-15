@@ -213,8 +213,10 @@ theorem torsion_order_to_cardinality : TorsionOrderToCardinality := by
   rintro hD ⟨N, hN⟩
   refine ⟨2 * ((N + 1) * (N + 1) * (2 * 4 ^ N)) + 1, fun A B hAB s hs => ?_⟩
   classical
-  set input_bound_double_exp := (Finset.range (N + 1) ×ˢ Finset.range (N + 1)).filter (fun exists_fourth_roots => exists_fourth_roots.1 < exists_fourth_roots.2)
-  set xs : Finset ℚ := input_bound_double_exp.biUnion fun exists_fourth_roots => (collisionPoly A B exists_fourth_roots.1 exists_fourth_roots.2).roots.toFinset
+  set input_bound_double_exp := (Finset.range (N + 1) ×ˢ Finset.range (N + 1)).filter (fun exists_fourth_roots =>
+      exists_fourth_roots.1 < exists_fourth_roots.2)
+  set xs : Finset ℚ := input_bound_double_exp.biUnion fun exists_fourth_roots =>
+      (collisionPoly A B exists_fourth_roots.1 exists_fourth_roots.2).roots.toFinset
   have hmaps : Set.MapsTo pointSignCode (s : Set (ShortCurvePoint A B))
       (insert none ((xs ×ˢ (Finset.univ : Finset Bool)).image some) :
         Finset (Option (ℚ × Bool))) := by
@@ -231,7 +233,8 @@ theorem torsion_order_to_cardinality : TorsionOrderToCardinality := by
         exact collisionPoly_eval_eq_zero hD hAB h he
   have hxs : xs.card ≤ (N + 1) * (N + 1) * (2 * 4 ^ N) := by
     refine Finset.card_biUnion_le.trans ?_
-    calc ∑ exists_fourth_roots ∈ input_bound_double_exp, (collisionPoly A B exists_fourth_roots.1 exists_fourth_roots.2).roots.toFinset.card
+    calc ∑ exists_fourth_roots ∈ input_bound_double_exp,
+        (collisionPoly A B exists_fourth_roots.1 exists_fourth_roots.2).roots.toFinset.card
         ≤ ∑ _ab ∈ input_bound_double_exp, 2 * 4 ^ N := by
           refine Finset.sum_le_sum fun exists_fourth_roots hab => ?_
           simp only [input_bound_double_exp, Finset.mem_filter, Finset.mem_product, Finset.mem_range] at hab

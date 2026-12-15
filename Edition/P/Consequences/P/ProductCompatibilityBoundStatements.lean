@@ -37,7 +37,7 @@ structure DifferentialBasisData (g : ℕ) (θ : S.k) {Ω : Type} [Field Ω] [Cha
   T : Finset (Fin (S.r + 1))
   p : ℕ
   lam : Fin p → Fin S.ω.g → S.E
-  renameToChartVariables : S.ω.InChart2 o ξ
+  inChart : S.ω.InChart2 o ξ
   has_transfer : P.Has2 ξ
   card : a + p + S.r + 1 ≤ g
   basis : IsTranscendenceBasis ℚ (Sum.elim (fun i => algebraMap C Ω (u i)) fun t : T => ξ t)
@@ -82,8 +82,8 @@ def BoundedUniversalPoint : Prop :=
   ∀ (S : ProductCompatibility) (g : ℕ) (θ : S.k), S.DataAndLawsOfSize g θ → ∀ (K : Type) [Field K] [Algebra S.k K] (o : Fin (S.r + 1))
     (ζ : Fin (S.r + 1) → K), S.ω.IsGenericPoint2 o ζ →
     ∃ (K₀ : Type) (_ : Field K₀) (_ : Algebra S.k K₀) (_ : Algebra S.E K₀) (_ : IsScalarTower S.k S.E K₀)
-      (Z : S.G.RationalPoint2 K₀) (pt0 : Fin (S.r + 1)) (zetaZero : Fin (S.r + 1) → K₀) (T₀ : Finset (Fin (S.r + 1))),
-      S.PointOfSize (G g) Z pt0 zetaZero T₀ ∧ S.specialisations Z = Set.univ
+      (Z : S.G.RationalPoint2 K₀) (chartIndex4 : Fin (S.r + 1)) (zetaZero : Fin (S.r + 1) → K₀) (T₀ : Finset (Fin (S.r + 1))),
+      S.PointOfSize (G g) Z chartIndex4 zetaZero T₀ ∧ S.specialisations Z = Set.univ
 
 def BoundedDifferentialBasis : Prop :=
   ∀ (S : ProductCompatibility) (g : ℕ) (θ : S.k), S.DataAndLawsOfSize g θ → ∀ (Ω : Type) [Field Ω] [CharZero Ω] [IsAlgClosed Ω] [Algebra S.k Ω]
@@ -104,34 +104,34 @@ def BoundedSubgroupDecomposition : Prop :=
 
 def BoundedDifferenceEquations : Prop :=
   ∀ (S : ProductCompatibility) (g : ℕ) (θ : S.k), S.DataAndLawsOfSize g θ → ∀ (K₀ : Type) [Field K₀] [Algebra S.k K₀] [Algebra S.E K₀] [IsScalarTower S.k S.E K₀]
-    (Z : S.G.RationalPoint2 K₀) (pt0 : Fin (S.r + 1)) (ζ : Fin (S.r + 1) → K₀) (T₀ : Finset (Fin (S.r + 1))),
-    S.PointOfSize g Z pt0 ζ T₀ → S.specialisations Z = Set.univ →
+    (Z : S.G.RationalPoint2 K₀) (chartIndex4 : Fin (S.r + 1)) (ζ : Fin (S.r + 1) → K₀) (T₀ : Finset (Fin (S.r + 1))),
+    S.PointOfSize g Z chartIndex4 ζ T₀ → S.specialisations Z = Set.univ →
     ∀ (L : Type) [Field L] [Algebra S.k L] [Algebra S.E L] [IsScalarTower S.k S.E L] (δ : S.G.RationalPoint2 L) o b T,
     S.PointOfSize g δ o b T →
     ∃ (R : Fin (S.r + 1) → Polynomial (MvPolynomial (Fin (S.r + 1)) ℤ)) (K₁ : Type) (_ : Field K₁)
       (_ : Algebra S.k K₁) (_ : Algebra S.E K₁) (κ : S.G.RationalPoint2 K₁),
       (∀ l, UnivariateCoefficientBound (G g) (R l) ∧ aeval ζ (R l).leadingCoeff ≠ 0) ∧
       ∀ (M : Type) [Field M] [Algebra S.k M] [Algebra S.E M] [IsScalarTower S.k S.E M] (X : S.G.RationalPoint2 M) x,
-        X.Has2 x → x pt0 = 1 →
-        (∀ (η : S.G.RationalPoint2 M) y, κ.Specialises2 S.E η → δ.Specialises2 S.E (X - η) → η.Has2 y → y pt0 = 1 →
+        X.Has2 x → x chartIndex4 = 1 →
+        (∀ (η : S.G.RationalPoint2 M) y, κ.Specialises2 S.E η → δ.Specialises2 S.E (X - η) → η.Has2 y → y chartIndex4 = 1 →
           ∀ l, (R l).eval₂ (aeval x).toRingHom (y l) = 0) ∧
         (IsAlgClosed M → (∀ l, aeval x (R l).leadingCoeff ≠ 0) → ∃ (η : S.G.RationalPoint2 M) (y : Fin (S.r + 1) → M),
-          κ.Specialises2 S.E η ∧ δ.Specialises2 S.E (X - η) ∧ η.Has2 y ∧ y pt0 = 1)
+          κ.Specialises2 S.E η ∧ δ.Specialises2 S.E (X - η) ∧ η.Has2 y ∧ y chartIndex4 = 1)
 
 def BoundedAvoidingTranslates : Prop :=
   ∀ (S : ProductCompatibility) (g : ℕ) (θ : S.k), S.DataAndLawsOfSize g θ → ∀ (K₀ : Type) [Field K₀] [Algebra S.k K₀] [Algebra S.E K₀] [IsScalarTower S.k S.E K₀]
-    (Z : S.G.RationalPoint2 K₀) (pt0 : Fin (S.r + 1)) (ζ : Fin (S.r + 1) → K₀) (T₀ : Finset (Fin (S.r + 1))),
-    S.PointOfSize g Z pt0 ζ T₀ → S.specialisations Z = Set.univ →
+    (Z : S.G.RationalPoint2 K₀) (chartIndex4 : Fin (S.r + 1)) (ζ : Fin (S.r + 1) → K₀) (T₀ : Finset (Fin (S.r + 1))),
+    S.PointOfSize g Z chartIndex4 ζ T₀ → S.specialisations Z = Set.univ →
     ∀ q : MvPolynomial (Fin (S.r + 1)) ℤ, Bounded2 g q → aeval ζ q ≠ 0 →
     ∃ (N : ℕ) (s : Fin N → S.G.RationalPoint2 S.E) (y : Fin N → Fin (S.r + 1) → S.E), N ≤ G g ∧
       (∀ j, (s j).Has2 (y j) ∧ ∀ l, Exceptional2 (G g) fun _ : Unit => y j l) ∧
       ∀ (M : Type) [Field M] [Algebra S.k M] [Algebra S.E M] [IsScalarTower S.k S.E M] (X : S.G.RationalPoint2 M),
-        ∃ j, ∀ τ, ∃ x, (X - S.const M (S.act2 τ (s j))).Has2 x ∧ x pt0 = 1 ∧ aeval x q ≠ 0
+        ∃ j, ∀ τ, ∃ x, (X - S.const M (S.act2 τ (s j))).Has2 x ∧ x chartIndex4 = 1 ∧ aeval x q ≠ 0
 
 def BoundedIntegralApproximation : Prop :=
   ∀ (S : ProductCompatibility) (g : ℕ) (θ : S.k), S.DataAndLawsOfSize g θ → ∀ (K₀ : Type) [Field K₀] [Algebra S.k K₀] [Algebra S.E K₀] [IsScalarTower S.k S.E K₀]
-    (Z : S.G.RationalPoint2 K₀) (pt0 : Fin (S.r + 1)) (ζ : Fin (S.r + 1) → K₀) (T₀ : Finset (Fin (S.r + 1))),
-    S.PointOfSize g Z pt0 ζ T₀ → S.specialisations Z = Set.univ →
+    (Z : S.G.RationalPoint2 K₀) (chartIndex4 : Fin (S.r + 1)) (ζ : Fin (S.r + 1) → K₀) (T₀ : Finset (Fin (S.r + 1))),
+    S.PointOfSize g Z chartIndex4 ζ T₀ → S.specialisations Z = Set.univ →
     ∀ (Ω C : Type) [Field Ω] [CharZero Ω] [IsAlgClosed Ω] [Algebra S.k Ω] [Algebra S.E Ω]
     [IsScalarTower S.k S.E Ω] [Field C] [Algebra S.k C] [Algebra S.E C] [IsScalarTower S.k S.E C] [Algebra C Ω]
     [IsScalarTower S.E C Ω] [IsScalarTower S.k C Ω] (P : S.G.RationalPoint2 Ω) (o : Fin (S.r + 1)) (ξ : Fin (S.r + 1) → Ω)

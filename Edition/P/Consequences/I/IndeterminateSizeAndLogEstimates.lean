@@ -60,8 +60,8 @@ theorem lift_bound_for_indeterminate_values : DeriveLogDerivativeHeightBound := 
   have hSizeControl2 : ∀ {i : ℕ} {x : K}, i ≤ 99 → AlgOfSize2 (G^[i] g) (combinedParameters c U ξ T) x →
       x ∈ z.A ∧ (x ≠ 0 → z.val x ≠ 0) := fun hi hx => hz _ (alg_of_size_mono2 hx (iterate_le_of_iteratedLift hIndexJ hi g))
   have hg2 : g ≤ G^[2] g := iterate_mono2 hG (i := 0) (by norm_num) le_rfl
-  have hXiBase : ξ o = 1 := Φ.renameToChartVariables.2.1
-  have hLambdaEmpty : ω.Λ o = ∅ := Φ.renameToChartVariables.1
+  have hXiBase : ξ o = 1 := Φ.inChart.2.1
+  have hLambdaEmpty : ω.Λ o = ∅ := Φ.inChart.1
   have hzEq : z.val (ξ o) = 1 := by rw [hXiBase, LocalDerivativeReduction.val_one2]
   have hMemA : ∀ j, algebraMap k K (c j) ∈ z.A := fun j => (hSizeControl2 (i := 0) (by norm_num) (alg_of_size_algebra_map_parameter hΦ j)).1
   have hXiMem : ∀ l, ξ l ∈ z.A := fun l => (hSizeControl2 (i := 0) (by norm_num) (algOfSize_coord hΦ l)).1
@@ -118,21 +118,21 @@ theorem lift_bound_for_indeterminate_values : DeriveLogDerivativeHeightBound := 
     have key : ∀ (q : K) (p : Option (AdmissiblePathPair g Φ c U T)) (J : Fin Φ.n → Fin (Φ.n + 1)),
         ExpandsAsSum Φ (representativeOrZero s) q (fun b β => src b β p) J → q ∈ z.A → z.val q ≠ 0 →
         ∃ f : Y, v (z.val q) ≤ (((r : ℝ) + 2) * 2 ^ g * ν v.1 ^ g) ^ Φ.n * v (z.val (frameLogJacobian4 Φ (concatCoords f.1))) := by
-      intro q p J hq hValGtOneA hqPos2
-      obtain ⟨b', β', τ, hb', hle⟩ := archimedean_val_expansion_le hρ Φ s c g hΦ.2.2.1 z hMemA hXiMem hrAux3 q _ J hq hValGtOneA
+      intro q p J hq hpMem16 hqPos2
+      obtain ⟨b', β', τ, hb', hle⟩ := archimedean_val_expansion_le hρ Φ s c g hΦ.2.2.1 z hMemA hXiMem hrAux3 q _ J hq hpMem16
         (hExists5 _ fun b β hb => hSrcSize b β p hb) v
-      have hJNonneg : frameLogJacobian4 Φ (fun m => augmentedChartCoords ξ b' β' (src b' β' p) (τ m)) ≠ 0 := by
+      have hEvalNe49 : frameLogJacobian4 Φ (fun m => augmentedChartCoords ξ b' β' (src b' β' p) (τ m)) ≠ 0 := by
         intro h
         rw [h, LocalDerivativeReduction.val_zero2, map_zero, mul_zero] at hle
         exact (not_le.2 (InfinitePlace.pos_iff.2 hqPos2)) hle
-      exact ⟨⟨(b', β', τ, p), hb', hJNonneg⟩, hle⟩
+      exact ⟨⟨(b', β', τ, p), hb', hEvalNe49⟩, hle⟩
     by_cases hc : ∃ β, a v = some β ∧ z.val (Φ.D β.1.2 β.1.1 / β.1.1) ≠ 0
     · obtain ⟨β, hβ, hNonzero⟩ := hc
       obtain ⟨f, hf⟩ := key _ (some β) _ (has_polynomial_expansion_log_deriv hρ Φ (representativeOrZero s) hLamBound β.1.1 β.1.2) (hProduct β) hNonzero
       refine ⟨f, ?_⟩
       simp only [hβ, Option.elim]
       exact log_le_add_log_of_le_mul (InfinitePlace.pos_iff.2 hNonzero) (apply_nonneg v _) hf hK
-    · have hLogNonneg : Real.log (v ((fun β : Option (AdmissiblePathPair g Φ c U T) =>
+    · have hLogZero : Real.log (v ((fun β : Option (AdmissiblePathPair g Φ c U T) =>
           β.elim 1 fun β => z.val (Φ.D β.1.2 β.1.1 / β.1.1)) (a v))) = 0 := by
         rcases hav : a v with _ | β
         · simp
@@ -143,7 +143,7 @@ theorem lift_bound_for_indeterminate_values : DeriveLogDerivativeHeightBound := 
       obtain ⟨f, hf⟩ := key 1 none Fin.succ (has_polynomial_expansion_one hρ Φ (representativeOrZero s) hLamBound _) (one_mem _)
         (by rw [LocalDerivativeReduction.val_one2]; exact one_ne_zero)
       refine ⟨f, ?_⟩
-      rw [hLogNonneg]
+      rw [hLogZero]
       rw [LocalDerivativeReduction.val_one2, map_one] at hf
       have := log_le_add_log_of_le_mul one_pos (apply_nonneg v _) hf hK
       rwa [Real.log_one] at this
@@ -177,15 +177,15 @@ theorem lift_bound_for_indeterminate_values : DeriveLogDerivativeHeightBound := 
           (∀ m, w (z.val (concatCoords f.1 m)) ≠ 1 → w (z.val (src b' β' p)) ≠ 1 ∨ encodedChartWitness w) ∧
           (∀ l, w (z.val (shiftedChartRatio ξ b' β' l)) ≠ 1 → encodedChartWitness w) ∧
           Real.log (w (z.val q)) ≤ Real.log (ν w.1 ^ (g * Φ.n)) + Real.log (w (z.val (frameLogJacobian4 Φ (concatCoords f.1)))) := by
-      intro q p J hq hValGtOneA hqPos2
+      intro q p J hq hpMem16 hqPos2
       obtain ⟨b', β', τ, hb', hle, hunit⟩ := val_expansion_bounds hρ Φ s c g hΦ.2.2.1 z hMemA hXiMem hrAux3 q _ J hq
-        hValGtOneA (hExists5 _ fun b β hb => hSrcSize b β p hb) w
+        hpMem16 (hExists5 _ fun b β hb => hSrcSize b β p hb) w
       have hqPos : 0 < w (z.val q) := FinitePlace.pos_iff.2 hqPos2
-      have hJNonneg : frameLogJacobian4 Φ (fun m => augmentedChartCoords ξ b' β' (src b' β' p) (τ m)) ≠ 0 := by
+      have hEvalNe49 : frameLogJacobian4 Φ (fun m => augmentedChartCoords ξ b' β' (src b' β' p) (τ m)) ≠ 0 := by
         intro h
         rw [h, LocalDerivativeReduction.val_zero2, map_zero, mul_zero] at hle
         linarith
-      refine ⟨⟨(b', β', τ, p), hb', hJNonneg⟩, b', β', fun m hm => ?_, hunit,
+      refine ⟨⟨(b', β', τ, p), hb', hEvalNe49⟩, b', β', fun m hm => ?_, hunit,
         log_le_add_log_of_le_mul hqPos (apply_nonneg w _) hle hK⟩
       rcases Fin.eq_zero_or_eq_succ (τ m) with h | ⟨l, h⟩
       · refine Or.inl ?_
@@ -198,14 +198,14 @@ theorem lift_bound_for_indeterminate_values : DeriveLogDerivativeHeightBound := 
         simpa [augmentedChartCoords] using hm'
     by_cases hc : ∃ β, b w = some β ∧ z.val (Φ.D β.1.2 β.1.1 / β.1.1) ≠ 0
     · obtain ⟨β, hβ, hNonzero⟩ := hc
-      obtain ⟨f, b', β', hLogNonneg9, -, hLogBound28⟩ :=
+      obtain ⟨f, b', β', hfMem18, -, hLogBound28⟩ :=
         key _ (some β) _ (has_polynomial_expansion_log_deriv hρ Φ (representativeOrZero s) hLamBound β.1.1 β.1.2) (hProduct β) hNonzero
       refine ⟨f, ?_⟩
       have hp := hPlaceCases w (∃ t, w (z.val (concatCoords f.1 t)) ≠ 1) (∃ t : Unit, w (z.val β.1.1) ≠ 1) (encodedChartWitness w)
-        (fun ⟨m, hm⟩ => (hLogNonneg9 m hm).imp (fun h => ⟨(), h⟩) id)
+        (fun ⟨m, hm⟩ => (hfMem18 m hm).imp (fun h => ⟨(), h⟩) id)
       simp only [hβ, Option.elim]
       linarith
-    · have hLogNonneg : Real.log (w ((fun β : Option (AdmissiblePathPair g Φ c U T) =>
+    · have hLogZero : Real.log (w ((fun β : Option (AdmissiblePathPair g Φ c U T) =>
           β.elim 1 fun β => z.val (Φ.D β.1.2 β.1.1 / β.1.1)) (b w))) = 0 := by
         rcases hbw : b w with _ | β
         · simp
@@ -213,12 +213,12 @@ theorem lift_bound_for_indeterminate_values : DeriveLogDerivativeHeightBound := 
             by_contra h
             exact hc ⟨β, hbw, h⟩
           simp [h0]
-      obtain ⟨f, b', β', hLogNonneg9, hLogEstimate5, hLogBound28⟩ := key 1 none Fin.succ (has_polynomial_expansion_one hρ Φ (representativeOrZero s) hLamBound _)
+      obtain ⟨f, b', β', hfMem18, hLogEstimate5, hLogBound28⟩ := key 1 none Fin.succ (has_polynomial_expansion_one hρ Φ (representativeOrZero s) hLamBound _)
         (one_mem _) (by rw [LocalDerivativeReduction.val_one2]; exact one_ne_zero)
       refine ⟨f, ?_⟩
       rw [LocalDerivativeReduction.val_one2, map_one, Real.log_one] at hLogBound28
       have hp := hPlaceCases w (∃ t, w (z.val (concatCoords f.1 t)) ≠ 1) False (encodedChartWitness w) (fun ⟨m, hm⟩ => by
-        rcases hLogNonneg9 m hm with h | h
+        rcases hfMem18 m hm with h | h
         · exact Or.inr (hLogEstimate5 o h)
         · exact Or.inr h)
       have hours : 0 ≤ (if ∃ t, w ((fun (β : Option (AdmissiblePathPair g Φ c U T)) (_ : Unit) =>
@@ -227,7 +227,7 @@ theorem lift_bound_for_indeterminate_values : DeriveLogDerivativeHeightBound := 
         · exact hNBound w
         · exact le_rfl
       rw [if_neg not_false] at hp
-      rw [hLogNonneg]
+      rw [hLogZero]
       linarith
   choose a' ha' using hExistsAtInfinity
   choose b' hb' using hFiniteClosure

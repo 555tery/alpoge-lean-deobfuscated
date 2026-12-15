@@ -13,7 +13,8 @@ open scoped Classical
 variable (holdsAtLocal : V.Vojta.PolynomialBoundProperties) (D : DefinableLogic) {Γ : GaussianRayAgreement}
 include holdsAtLocal D
 
-theorem definableValue_intCast {m : Γ.P → ℤ} (hm : ShiftChainCondition m) : IsDefinableValue Γ fun π _ => (m π : ℂ) := definableValue_intCast_aux holdsAtLocal D hm
+theorem definableValue_intCast {m : Γ.P → ℤ} (hm : ShiftChainCondition m) : IsDefinableValue Γ fun π _ =>
+    (m π : ℂ) := definableValue_intCast_aux holdsAtLocal D hm
 
 theorem definableValue_natCast {n : Γ.P → ℕ} (hn : ShiftChainCondition n) : IsDefinableValue Γ fun π _ => (n π : ℂ) :=
   (definableValue_intCast_aux holdsAtLocal D (m := fun π => (n π : ℤ)) hn.natCast_int).congr fun _ _ => (Int.cast_natCast _).symm
@@ -24,25 +25,32 @@ theorem definableValue_zero : IsDefinableValue Γ fun _ _ => (0 : ℂ) :=
 theorem definableValue_one : IsDefinableValue Γ fun _ _ => (1 : ℂ) :=
   (definableValue_intCast_aux holdsAtLocal D (m := fun _ => (1 : ℤ)) (.const _)).congr fun _ _ => Int.cast_one.symm
 
-theorem definableValue_aeval_binary {φ ψ : ∀ π, Γ.X π → ℂ} (h : IsDefinableValue Γ φ) (h' : IsDefinableValue Γ ψ) (f : MvPolynomial (Unit ⊕ Unit) ℤ) :
+theorem definableValue_aeval_binary {φ ψ : ∀ π, Γ.X π → ℂ} (h : IsDefinableValue Γ φ) (h' : IsDefinableValue Γ ψ)
+    (f : MvPolynomial (Unit ⊕ Unit) ℤ) :
     IsDefinableValue Γ fun π x => aeval (Sum.elim (fun _ => φ π x) fun _ => ψ π x) f :=
-  definableValue_aeval holdsAtLocal D (W := fun _ => Unit ⊕ Unit) (fun _ => f) (.const _) (definableFamily_sum_elim (definableFamily_unit h) (definableFamily_unit h'))
+  definableValue_aeval holdsAtLocal D (W := fun _ => Unit ⊕ Unit) (fun _ =>
+      f) (.const _) (definableFamily_sum_elim (definableFamily_unit h) (definableFamily_unit h'))
 
-theorem definableValue_add {φ ψ : ∀ π, Γ.X π → ℂ} (h : IsDefinableValue Γ φ) (h' : IsDefinableValue Γ ψ) : IsDefinableValue Γ fun π x => φ π x + ψ π x :=
+theorem definableValue_add {φ ψ : ∀ π, Γ.X π → ℂ} (h : IsDefinableValue Γ φ) (h' : IsDefinableValue Γ ψ) :
+    IsDefinableValue Γ fun π x => φ π x + ψ π x :=
   (definableValue_aeval_binary holdsAtLocal D h h' (X (.inl ()) + X (.inr ()))).congr fun _ _ => by simp
 
-theorem definableValue_sub {φ ψ : ∀ π, Γ.X π → ℂ} (h : IsDefinableValue Γ φ) (h' : IsDefinableValue Γ ψ) : IsDefinableValue Γ fun π x => φ π x - ψ π x :=
+theorem definableValue_sub {φ ψ : ∀ π, Γ.X π → ℂ} (h : IsDefinableValue Γ φ) (h' : IsDefinableValue Γ ψ) :
+    IsDefinableValue Γ fun π x => φ π x - ψ π x :=
   (definableValue_aeval_binary holdsAtLocal D h h' (X (.inl ()) - X (.inr ()))).congr fun _ _ => by simp
 
-theorem definableValue_mul {φ ψ : ∀ π, Γ.X π → ℂ} (h : IsDefinableValue Γ φ) (h' : IsDefinableValue Γ ψ) : IsDefinableValue Γ fun π x => φ π x * ψ π x :=
+theorem definableValue_mul {φ ψ : ∀ π, Γ.X π → ℂ} (h : IsDefinableValue Γ φ) (h' : IsDefinableValue Γ ψ) :
+    IsDefinableValue Γ fun π x => φ π x * ψ π x :=
   (definableValue_aeval_binary holdsAtLocal D h h' (X (.inl ()) * X (.inr ()))).congr fun _ _ => by simp
 
 theorem definableValue_neg {φ : ∀ π, Γ.X π → ℂ} (h : IsDefinableValue Γ φ) : IsDefinableValue Γ fun π x => -φ π x :=
   (definableValue_aeval_binary holdsAtLocal D h h (-X (.inl ()))).congr fun _ _ => by simp
 
-theorem definableValue_pow {φ : ∀ π, Γ.X π → ℂ} {n : Γ.P → ℕ} (h : IsDefinableValue Γ φ) (hn : ShiftChainCondition n) : IsDefinableValue Γ fun π x => φ π x ^ n π :=
+theorem definableValue_pow {φ : ∀ π, Γ.X π → ℂ} {n : Γ.P → ℕ} (h : IsDefinableValue Γ φ) (hn : ShiftChainCondition n) :
+    IsDefinableValue Γ fun π x => φ π x ^ n π :=
   (definableValue_aeval holdsAtLocal D (W := fun _ => Unit) (fun π => X () ^ n π)
-    (shiftChain_size_of_bounded (g := fun π => n π * 1) (hn.mul (.const 1)) fun π => bounded_pow7 holdsAtLocal (bounded_X7 holdsAtLocal _) _) (definableFamily_unit h)).congr
+    (shiftChain_size_of_bounded (g := fun π => n π * 1) (hn.mul (.const 1)) fun π =>
+        bounded_pow7 holdsAtLocal (bounded_X7 holdsAtLocal _) _) (definableFamily_unit h)).congr
     fun _ _ => by simp
 
 omit holdsAtLocal D in
@@ -53,10 +61,13 @@ theorem eq_inv_iff_mul_eq_one_or_both_zero2 (a φ : ℂ) : a = φ⁻¹ ↔ a * �
     simp [h]
 
 theorem definableValue_inv {φ : ∀ π, Γ.X π → ℂ} (h : IsDefinableValue Γ φ) : IsDefinableValue Γ fun π x => (φ π x)⁻¹ :=
-  definableValue_of_graph D fun _ ρ _ ha => (D.or (definable_eq_values D (definableValue_mul holdsAtLocal D ha (h.pull ρ)) (definableValue_one holdsAtLocal D))
-    (D.and (definable_eq_values D (h.pull ρ) (definableValue_zero holdsAtLocal D)) (definable_eq_values D ha (definableValue_zero holdsAtLocal D)))).congr fun _ _ => eq_inv_iff_mul_eq_one_or_both_zero2 _ _
+  definableValue_of_graph D fun _ ρ _ ha => (D.or (definable_eq_values D (definableValue_mul holdsAtLocal D ha
+      (h.pull ρ)) (definableValue_one holdsAtLocal D))
+    (D.and (definable_eq_values D (h.pull ρ) (definableValue_zero holdsAtLocal D)) (definable_eq_values D ha
+        (definableValue_zero holdsAtLocal D)))).congr fun _ _ => eq_inv_iff_mul_eq_one_or_both_zero2 _ _
 
-theorem definableValue_div {φ ψ : ∀ π, Γ.X π → ℂ} (h : IsDefinableValue Γ φ) (h' : IsDefinableValue Γ ψ) : IsDefinableValue Γ fun π x => φ π x / ψ π x :=
+theorem definableValue_div {φ ψ : ∀ π, Γ.X π → ℂ} (h : IsDefinableValue Γ φ) (h' : IsDefinableValue Γ ψ) :
+    IsDefinableValue Γ fun π x => φ π x / ψ π x :=
   (definableValue_mul holdsAtLocal D h (definableValue_inv holdsAtLocal D h')).congr fun _ _ => div_eq_mul_inv _ _
 
 omit holdsAtLocal in

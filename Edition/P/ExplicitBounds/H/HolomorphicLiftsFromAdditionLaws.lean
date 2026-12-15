@@ -89,17 +89,17 @@ theorem exists_open_differentiable_root2 {W : Set E} (hW : IsOpen W) {r : E → 
     rw [eq_C_of_derivative_eq_zero a, b, C_0]
   induction d with
   | zero =>
-    rintro f h1 - ⟨z, hOneLeZ2, topGram⟩ h4
-    exact (topGram (c f z (by rw [derivative_of_natDegree_zero (Nat.le_zero.1 h1), Polynomial.map_zero])
+    rintro f h1 - ⟨z, hOneLeZ2, hMulVec8⟩ h4
+    exact (hMulVec8 (c f z (by rw [derivative_of_natDegree_zero (Nat.le_zero.1 h1), Polynomial.map_zero])
       (h4 z hOneLeZ2))).elim
   | succ d ih =>
-    rintro f h1 h2 ⟨z, hOneLeZ2, topGram⟩ h4
+    rintro f h1 h2 ⟨z, hOneLeZ2, hMulVec8⟩ h4
     have d2 : ∀ n, DifferentiableOn ℂ ((derivative f).coeff n) W := fun n => by
       rw [coeff_derivative]
       exact (h2 _).mul (differentiableOn_const (n + 1 : ℂ))
     by_cases e : ∀ z ∈ W, (derivative f).eval₂ (Pi.evalRingHom _ z) (r z) = 0
     · exact ih _ ((natDegree_derivative_le f).trans (by omega)) d2
-        ⟨z, hOneLeZ2, fun a => topGram (c f z a (h4 z hOneLeZ2))⟩ e
+        ⟨z, hOneLeZ2, fun a => hMulVec8 (c f z a (h4 z hOneLeZ2))⟩ e
     push Not at e
     refine ⟨{z | z ∈ W ∧ (derivative f).eval₂ (Pi.evalRingHom _ z) (r z) ≠ 0}, fun _ h => h.1,
       isOpen_iff_mem_nhds.2 fun y hy => (hW.eventually_mem hy.1).and
@@ -126,7 +126,7 @@ theorem exists_open_differentiable_root2 {W : Set E} (hW : IsOpen W) {r : E → 
       exact .fun_sum fun n _ => ((h2 n).differentiableAt (hW.mem_nhds hy.1)).mul_const _)
       (h4 y hy.1) (D1.inv₀ D2)).const_sub (r y)
     refine this.congr_of_eventuallyEq ?_
-    filter_upwards [hW.mem_nhds hy.1, D1.eventually_ne D2] with w hWidthBound two_mul_dist_le_of_geodesics
+    filter_upwards [hW.mem_nhds hy.1, D1.eventually_ne D2] with w hWidthBound hNotMemRange
     have := ThetaBoundsFromHalfPeriods w
     rw [h4 w hWidthBound] at this
     rw [Pi.inv_apply]
@@ -259,7 +259,7 @@ theorem exists_local_holomorphic_lift2 (h : HasAdditionLaw 2 p)
   have o : IsOpen {z | p (α z) i ≠ 0} := isOpen_iff_mem_nhds.2 fun z e =>
     ((((continuous_apply i).continuousAt.comp (height_bound_of_offdiag i z e)).eventually_ne (y := 0)
       (by simpa using e)).mono fun w hw => by simpa using hw :)
-  obtain ⟨W', hWidthBound, two_mul_dist_le_of_geodesics, ⟨z₁, hMul7⟩, hScaleLe4⟩ : ∃ W' ⊆ W ∩ {z | p (α z) i ≠ 0}, IsOpen W' ∧ W'.Nonempty ∧
+  obtain ⟨W', hWidthBound, hNotMemRange, ⟨z₁, hMul7⟩, hScaleLe4⟩ : ∃ W' ⊆ W ∩ {z | p (α z) i ≠ 0}, IsOpen W' ∧ W'.Nonempty ∧
       ∀ k ∈ Finset.univ, DifferentiableOn ℂ (fun z => ((p (α z) i)⁻¹ • p (α z)) k) W' := by
     induction (Finset.univ : Finset I) using Finset.induction_on with
     | empty => exact ⟨_, subset_rfl, hW.inter o, ⟨z₀, hz, hi⟩, by simp⟩
@@ -282,10 +282,10 @@ theorem exists_local_holomorphic_lift2 (h : HasAdditionLaw 2 p)
     ring
   have hSecondProduct : ∀ᶠ z in 𝓝 x, DifferentiableAt ℂ q z := by
     have : ∀ᶠ z in 𝓝 x, z - (x - z₁) ∈ W' := (continuousAt_id.sub continuousAt_const).eventually
-      (two_mul_dist_le_of_geodesics.mem_nhds (by simpa using hMul7))
+      (hNotMemRange.mem_nhds (by simpa using hMul7))
     refine this.mono fun z e => differentiableAt_pi.2 fun k => (h1 k i' _).comp z (.prodMk
       (differentiableAt_pi.2 fun l => ?_) (differentiableAt_const _))
-    exact ((hScaleLe4 l (Finset.mem_univ l)).differentiableAt (two_mul_dist_le_of_geodesics.mem_nhds e)).comp z
+    exact ((hScaleLe4 l (Finset.mem_univ l)).differentiableAt (hNotMemRange.mem_nhds e)).comp z
       (differentiableAt_id.sub_const _)
   refine ⟨q, (hSecondProduct.and (hSecondProduct.self_of_nhds.continuousAt.eventually_ne (y := 0) ?_)).mono
     fun z e => ⟨e.1, fun a ha => ?_⟩⟩
@@ -300,7 +300,7 @@ end ArithBounds.ThetaUniformization
 
 section
 
-open ArithBounds.AbelianVariety2 ArithBounds.importedTwoVarietyStatement ArithBounds.CoordinateBoundParameters
+open ArithBounds.AbelianVariety2 ArithBounds.Embedding6 ArithBounds.CoordinateBoundParameters
 namespace ArithBounds.ThetaUniformization
 
 open CategoryTheory AlgebraicGeometry Matrix Filter Topology

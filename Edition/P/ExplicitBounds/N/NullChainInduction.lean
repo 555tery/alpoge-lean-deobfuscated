@@ -53,7 +53,8 @@ private theorem null_chain_induction {p : ℕ} [Fact p.Prime] {K : Type} [Field 
     have hF : Submodule.span K {F j} * weightAtMost p _ K 1 (lowerWeight : ℝ) ≤ S * weightAtMost p _ K 1 (k : ℝ) := by
       rcases Nat.eq_zero_or_pos j with rfl | hj
       · calc Submodule.span K {F 0} * weightAtMost p _ K 1 (lowerWeight : ℝ)
-            ≤ (ArithmeticCore.null p K n k rel τ γ U 1 ⊔ ArithmeticCore.relationSpace p K n k rel) * weightAtMost p _ K 1 (lowerWeight : ℝ) *
+            ≤ (ArithmeticCore.null p K n k rel τ γ U 1 ⊔ ArithmeticCore.relationSpace p K n k rel) *
+                weightAtMost p _ K 1 (lowerWeight : ℝ) *
                 weightAtMost p _ K 1 (lowerWeight : ℝ) :=
               mul_le_mul' ((Submodule.span_singleton_le_iff_mem _ _).2 h₀) le_rfl
           _ = (ArithmeticCore.null p K n k rel τ γ U 1 ⊔ ArithmeticCore.relationSpace p K n k rel) *
@@ -70,14 +71,17 @@ private theorem null_chain_induction {p : ℕ} [Fact p.Prime] {K : Type} [Field 
       exact sup_le (mul_le_mul' le_sup_left hWeightAtMostLe) hF
     exact hle (hStepDistLe j (by omega) f)
 
-theorem interpolated_chain_mem_null (p : ℕ) [Fact p.Prime] (d r m k lowerWeight : ℕ) (τ : ArithmeticCore.HeightElimination.AuxVar2 r → ℝ) (γ : ℕ →
+theorem interpolated_chain_mem_null (p : ℕ) [Fact p.Prime] (d r m k lowerWeight : ℕ) (τ :
+    ArithmeticCore.HeightElimination.AuxVar2 r → ℝ) (γ : ℕ →
     ℝ)
     (g : ℕ → ℕ) (F : ℕ → CoordPolynomial (PrimeFieldClosure p) (uniformDepthProd d r m)) (hd : 1 ≤ d) (hk : 2 * lowerWeight ≤ k)
-    (h₀ : F 0 ∈ (ArithmeticCore.HeightElimination.relationNullSubmodule p (PrimeFieldClosure p) d r m k τ γ g 1 ⊔ relationSubspaceProd p (PrimeFieldClosure p) d r m
+    (h₀ : F 0 ∈ (ArithmeticCore.HeightElimination.relationNullSubmodule p (PrimeFieldClosure p) d r m k τ γ g 1 ⊔
+        relationSubspaceProd p (PrimeFieldClosure p) d r m
         k) *
       weightAtMost p (uniformDepthProd d r m) _ 1 (lowerWeight : ℝ))
     (hStepDistLe : ∀ j < d, F (j + 1) ∈
-      (Submodule.span (PrimeFieldClosure p) {(∏ i, wittFrobeniusSubstitution p (uniformDepthProd d r m) _ (X (ArithmeticCore.HeightElimination.AuxVar2.c, i))) ^ g
+      (Submodule.span (PrimeFieldClosure p) {(∏ i, wittFrobeniusSubstitution p (uniformDepthProd d r m) _ (X
+          (ArithmeticCore.HeightElimination.AuxVar2.c, i))) ^ g
           (j + 1)} ⊔
           relationSubspaceProd p (PrimeFieldClosure p) d r m k ⊔ Submodule.span (PrimeFieldClosure p) {F j}) *
         weightAtMost p (uniformDepthProd d r m) _ 1 (lowerWeight : ℝ))
@@ -92,9 +96,11 @@ theorem algebraic_step_of_aux_and_split : ArithmeticCore.HeightElimination.nullM
   obtain ⟨h, δ, h0, hh, hδ, hLocalSpec⟩ := hC p (PrimeFieldClosure p) (r ^ 2) (by omega) (by omega)
   refine ⟨cExponent d κ δ, mExponent d κ, ?_⟩
   rw [← interpolatedProduct_full_eq (PrimeFieldClosure p) d r κ δ h]
-  exact interpolated_chain_mem_null p d r m k (ArithmeticCore.HeightElimination.requiredDegree d r s l m κ / 2) τ (ArithmeticCore.HeightElimination.indicatorWeight d r s l m κ τ)
+  exact interpolated_chain_mem_null p d r m k (ArithmeticCore.HeightElimination.requiredDegree d r s l m κ /
+      2) τ (ArithmeticCore.HeightElimination.indicatorWeight d r s l m κ τ)
       (ArithmeticCore.HeightElimination.vanishingOrders d s l m κ)
-    (fun j => wittFrobeniusSubstitution p (uniformDepthProd d r m) _ (interpolatedProduct (PrimeFieldClosure p) d r h κ δ j)) hd (by omega)
+    (fun j => wittFrobeniusSubstitution p (uniformDepthProd d r m) _ (interpolatedProduct
+        (PrimeFieldClosure p) d r h κ δ j)) hd (by omega)
     (interpolatedProduct_zero_mem s l m κ d r k hd hr hl hk p hp h δ h0 hh hδ hLocalSpec τ hτ)
     (fun j hj => interpolatedProduct_succ_mem s l m κ d r k hd hr hl hk p hp h δ h0 hh hδ j hj)
     fun j hj₁ hj₂ =>

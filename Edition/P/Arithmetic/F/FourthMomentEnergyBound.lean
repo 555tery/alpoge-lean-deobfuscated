@@ -85,7 +85,8 @@ private theorem norm_term_le_energy_term {d : ℕ} (a : (Fin d → ℤ) → ℂ)
   have e : x₁ + x₂ + -x₃ + -x₄ = 0 ↔ x₁ + x₂ = x₃ + x₄ := by
     rw [show x₁ + x₂ + -x₃ + -x₄ = x₁ + x₂ - (x₃ + x₄) by abel, sub_eq_zero]
   by_cases h : x₁ + x₂ = x₃ + x₄
-  · rw [ite_eq_left_of_eq_true _ _ (eq_true (e.mpr h)), ite_eq_left_of_eq_true _ _ (eq_true h), mul_one, norm_mul, norm_mul, norm_mul, Complex.norm_conj, Complex.norm_conj]
+  · rw [ite_eq_left_of_eq_true _ _ (eq_true (e.mpr h)), ite_eq_left_of_eq_true _ _ (eq_true h), mul_one,
+      norm_mul, norm_mul, norm_mul, Complex.norm_conj, Complex.norm_conj]
   · rw [ite_eq_right_of_eq_false _ _ (eq_false (mt e.mp h)), ite_eq_right_of_eq_false _ _ (eq_false h), mul_zero, norm_zero]
 
 end FourthMomentEnergyBound

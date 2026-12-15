@@ -30,10 +30,10 @@ theorem map_iterate_frobenius2 {p : ℕ} [Fact p.Prime] {S S' : Type} [CommRing 
 end WittRepresentationFactorization
 
 theorem witt_representation_factorization (h : BranchSelectorEvaluation) : WittRepresentationFactorization := by
-  intro p _ ι _ _ dep c K _ _ _ A E _ _ _ _ D t ht f T hc hEstimate hf hT hcoeff hVal2
+  intro p _ ι _ _ dep c K _ _ _ A E _ _ _ _ D t ht f T hc hAuxInput hf hT hcoeff hFinalInput
   obtain ⟨M, hM⟩ := Finite.exists_le fun β : CoordIndex dep => D + β.1.2 + 1
   obtain ⟨n, h1, h2, h3⟩ := hT.exists_restricted_action hc K M fun I β hI => hf (by
-    rw [hcoeff, map_zero, hEstimate I β ((Nat.pow_le_pow_right (Fact.out : p.Prime).pos (hM β)).trans hI)])
+    rw [hcoeff, map_zero, hAuxInput I β ((Nat.pow_le_pow_right (Fact.out : p.Prime).pos (hM β)).trans hI)])
   refine ⟨n, M, ⟨fun β i => ?_, h2, fun β x hx => hf ?_⟩, hM, fun x => ?_⟩
   · refine (Submodule.span_le.2 ?_ : coeffSpan p K T _ ≤ _) (h1 β i)
     rintro _ ⟨I, hI, rfl⟩
@@ -41,10 +41,10 @@ theorem witt_representation_factorization (h : BranchSelectorEvaluation) : WittR
   · have hb : gradedPiece p K t (fun w => p ^ (D + β.1.2 + 1) ≤ w β) ≤ ⊥ := by
       refine Submodule.span_le.2 ?_
       rintro _ ⟨I, hI, rfl⟩
-      exact hEstimate I β hI
+      exact hAuxInput I β hI
     rw [map_zero]
     exact hb ((mem_pullbackFiltration_iff ht).1 hx)
-  · rw [← hVal2 x, h3, map_prod (ev A _ _)]
+  · rw [← hFinalInput x, h3, map_prod (ev A _ _)]
     refine congrArg f (Finset.prod_congr rfl fun β _ => ?_)
     rw [map_prod]
     refine Finset.prod_congr rfl fun i _ => ?_

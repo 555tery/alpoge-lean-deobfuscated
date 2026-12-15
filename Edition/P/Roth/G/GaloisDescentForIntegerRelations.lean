@@ -289,7 +289,8 @@ theorem rational_subspace_bound_reduction : RationalSubspaceBoundReduction := by
     unfold subspaceHeightParameter placesNormProduct
     rw [Finset.prod_empty, Real.log_one, add_zero]
   rw [hEmptyPlaceFormula] at hyh
-  exact height_le_rationalSubspaceConstant_mul A C n R d t e hExtensionSpec hZBound hyh hHeightLe23 hHeightNonneg12 (hHeightAux M n (R * e) L' ∅).1 hdisc
+  exact height_le_rationalSubspaceConstant_mul A C n R d t e hExtensionSpec hZBound hyh hHeightLe23 hHeightNonneg12
+      (hHeightAux M n (R * e) L' ∅).1 hdisc
     (hHeightAux F n R L ∅).1
 
 end ArithmeticCore.Roth2.Subspace2

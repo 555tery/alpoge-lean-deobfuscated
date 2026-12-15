@@ -105,11 +105,11 @@ private theorem exists_dominating_valuation_le (hψ : ∀ s, ψ s ∈ O) : ∃ O
     exact ⟨r.1, r.2, congrArg Subtype.val hr⟩
   refine ⟨B, ?_, fun a ↦ hle ⟨a, 0, by simp, by simp⟩, fun a ha ↦ ?_⟩
   · intro x hx
-    by_contra hXIntegral
-    have hinv := (O.mem_or_inv_mem x).resolve_left hXIntegral
-    have hx0 : x ≠ 0 := by rintro rfl; exact hXIntegral O.zero_mem
+    by_contra hxNotMem5
+    have hinv := (O.mem_or_inv_mem x).resolve_left hxNotMem5
+    have hx0 : x ≠ 0 := by rintro rfl; exact hxNotMem5 O.zero_mem
     have hlt : O.valuation x⁻¹ < 1 := by
-      refine lt_of_le_of_ne ((O.valuation_le_one_iff _).mpr hinv) fun h ↦ hXIntegral ?_
+      refine lt_of_le_of_ne ((O.valuation_le_one_iff _).mpr hinv) fun h ↦ hxNotMem5 ?_
       rw [map_inv₀, inv_eq_one] at h
       exact (O.valuation_le_one_iff x).mp h.le
     have hy : x⁻¹ ∈ residueExtensionRing O ψ hψ := ⟨0, x⁻¹, hlt, by simp⟩
@@ -117,7 +117,7 @@ private theorem exists_dominating_valuation_le (hψ : ∀ s, ψ s ∈ O) : ∃ O
       IsUnit.of_mul_eq_one ⟨x, hx⟩ (Subtype.ext (inv_mul_cancel₀ hx0))
     obtain ⟨r, hr, hxr⟩ := hunit _ hy (hle hy) hUpperBound7
     have : r = x := by rw [← one_mul r, ← mul_inv_cancel₀ hx0, mul_assoc, hxr, mul_one]
-    exact hXIntegral (this ▸ hR r hr)
+    exact hxNotMem5 (this ▸ hR r hr)
   · have hy : ψ a ∈ residueExtensionRing O ψ hψ := ⟨a, 0, by simp, by simp⟩
     have hB : ψ a ∈ B := hle hy
     have := (B.valuation_lt_one_iff ⟨ψ a, hB⟩).mp

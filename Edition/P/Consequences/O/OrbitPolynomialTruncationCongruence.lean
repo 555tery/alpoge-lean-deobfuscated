@@ -261,7 +261,8 @@ theorem orbit_coeff_truncation_approximation {Ω : Type} [Field Ω] (ν : AddVal
     have h1 := congrArg (fun P : MvPolynomial (Option ι) Ω => P.coeff m)
       (map_orbit_polynomial hRNonneg3.subtype E evalPoint2)
     rw [MvPolynomial.coeff_map] at h1
-    rw [show (((permutationProductPolynomial E evalPoint2).coeff m : hRNonneg3) : Ω) = hRNonneg3.subtype ((permutationProductPolynomial E evalPoint2).coeff m)
+    rw [show (((permutationProductPolynomial E evalPoint2).coeff m : hRNonneg3) : Ω) =
+        hRNonneg3.subtype ((permutationProductPolynomial E evalPoint2).coeff m)
       from rfl, h1]
     exact congrArg (fun P : MvPolynomial (Option ι) Ω => P.coeff m)
       (congrArg (permutationProductPolynomial E) (funext fun a => hRealization (S a)))

@@ -27,7 +27,8 @@ theorem prob_nonneg (A : SampleDomain → Prop) : 0 ≤ prob A := measureReal_no
 theorem tv_mod_le {Z : σ → SampleDomain → ℤ} (l : ∀ α, Loc (Z α)) (Q : σ → ℤ) (hQ : ∀ α, 1 ≤ Q α) (p : Measure (σ → ℤ))
     [IsProbabilityMeasure p] :
     totalVariationDistance (pairConsistencyIndicator.map fun ω α => Z α ω % Q α) (Measure.pi fun α => uniformMod (Q α)) ≤
-      totalVariationDistance (pairConsistencyIndicator.map fun ω α => Z α ω) p + totalVariationDistance (p.map fun x α => x α % Q α) (Measure.pi fun α => uniformMod (Q α)) := by
+      totalVariationDistance (pairConsistencyIndicator.map fun ω α => Z α ω) p + totalVariationDistance (p.map fun x α =>
+          x α % Q α) (Measure.pi fun α => uniformMod (Q α)) := by
   have := fun α => isProbabilityMeasure_uniformMod (hQ α)
   exact (total_variation_triangle _ _ _).trans (add_le_add (tv_map_le (PrimeCoordinates.Loc.stack l) (fun x α => x α % Q α) p) le_rfl)
 
@@ -59,7 +60,8 @@ theorem map_val_eq_uniform {E : SampleDomain → σ → ZMod q} (h : Uniform2 E)
       exact ⟨Nat.cast_nonneg _, Int.ofNat_lt.2 (ZMod.val_lt _)⟩
     rw [e, measureReal_empty, Finset.prod_eq_zero (Finset.mem_univ α) (by simp [hα])]
 
-theorem tv_mod_le_prob_ne {Z : σ → SampleDomain → ℤ} (l : ∀ α, Loc (Z α)) {E : σ → SampleDomain → ZMod q} (h : Uniform2 fun ω α => E α ω) :
+theorem tv_mod_le_prob_ne {Z : σ → SampleDomain → ℤ} (l : ∀ α, Loc (Z α)) {E : σ → SampleDomain →
+    ZMod q} (h : Uniform2 fun ω α => E α ω) :
     totalVariationDistance (pairConsistencyIndicator.map fun ω α => Z α ω % (q : ℤ)) (Measure.pi fun _ => uniformMod q) ≤
       prob fun ω => ∃ α, E α ω ≠ (Z α ω : ZMod q) := by
   rw [← map_val_eq_uniform h]
@@ -112,7 +114,8 @@ end Hom
 variable {R : GrowthScale} {σ τ : Type} [Fintype σ] [Fintype τ]
 
 theorem eventually_prime : ∀ᶠ p in R.primeDensityFilter, p.2.Prime := by
-  filter_upwards [R.eventually_mem_primeWindow, R.tendsto_fst_primeFilter.eventually (tendsto_scale_atTop.eventually_ge_atTop 1)] with p h hIndexJ
+  filter_upwards [R.eventually_mem_primeWindow, R.tendsto_fst_primeFilter.eventually
+      (tendsto_scale_atTop.eventually_ge_atTop 1)] with p h hIndexJ
   exact (R.mem_coefficient_window_iff h hIndexJ).1
 
 theorem isBigO_primes_iff {f g : ℕ × ℕ → ℝ} :
@@ -127,10 +130,12 @@ theorem equidist_iff {Z : σ → IntegerProcess} : R.UniformPrimePowerResidues Z
   simp only [Nat.cast_pow]
   exact isBigO_primes_iff
 
-theorem eventually_J_mul_pow_le_exp : ∀ᶠ p in R.indexedPrimeFilter, R.J p.1 * (((p.2 : ℕ) ^ R.n : ℕ) : ℝ) ≤ Real.exp (R.logSquaredScale p.1) := by
+theorem eventually_J_mul_pow_le_exp : ∀ᶠ p in R.indexedPrimeFilter, R.J p.1 * (((p.2 : ℕ) ^ R.n : ℕ) :
+    ℝ) ≤ Real.exp (R.logSquaredScale p.1) := by
   rw [R.eventually_primesFilter_iff]
   have hLogBound28 := (Real.tendsto_log_atTop.comp (tendsto_scale_atTop (R := R))).eventually_ge_atTop ((11 * R.n + 1 : ℕ) : ℝ)
-  filter_upwards [R.eventually_mem_primeWindow, R.tendsto_fst_primeFilter.eventually (tendsto_scale_atTop.eventually_ge_atTop 2), R.tendsto_fst_primeFilter.eventually hLogBound28]
+  filter_upwards [R.eventually_mem_primeWindow, R.tendsto_fst_primeFilter.eventually
+      (tendsto_scale_atTop.eventually_ge_atTop 2), R.tendsto_fst_primeFilter.eventually hLogBound28]
     with p h hIndexJ hl _
   have hP := (R.mem_coefficient_window_iff h (by linarith)).2.2.1
   have hJPos : 0 < R.J p.1 := by linarith
@@ -149,7 +154,8 @@ theorem eventually_J_mul_pow_le_exp : ∀ᶠ p in R.indexedPrimeFilter, R.J p.1 
         rw [logSquaredScale, sq]
         exact Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right hl hLogJNonneg)
 
-theorem eventually_J_mul_le_exp {z : ℕ → ℝ} (hz : R.AdmissibleLogWidth z) {Q : ℕ → ℕ} (h1 : ∀ i, 1 ≤ Q i) (hQ : R.ExpBounded (constantLift Q))
+theorem eventually_J_mul_le_exp {z : ℕ → ℝ} (hz : R.AdmissibleLogWidth z) {Q : ℕ → ℕ} (h1 : ∀ i, 1 ≤ Q i) (hQ :
+    R.ExpBounded (constantLift Q))
     (h : R.budget (fun i => Real.log (Q i)) < R.budget z) : ∀ᶠ i in (R.U : Filter ℕ), R.J i * Q i ≤ Real.exp (z i) := by
   have hLogBound28 : Tendsto (fun i => Real.log (R.J i) / R.J i) (R.U : Filter ℕ) (𝓝 0) :=
     Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero.comp tendsto_scale_atTop
@@ -167,7 +173,8 @@ theorem eventually_isUnit_mod {u : IntegerSequence} (hu : R.ExpBounded u) (h0 : 
   push_cast
   exact ((Nat.prime_iff_prime_int.1 p.2.2).coprime_iff_not_dvd.2 hp).pow_left
 
-theorem tags_map_surjective [DecidableEq σ] [DecidableEq τ] {Z : σ → IntegerProcess} {E} (h : R.PrimePowerApproximation Z E) {Z' : τ → IntegerProcess}
+theorem tags_map_surjective [DecidableEq σ] [DecidableEq τ] {Z : σ → IntegerProcess} {E} (h :
+    R.PrimePowerApproximation Z E) {Z' : τ → IntegerProcess}
     (Φ : ∀ p : ℕ × Nat.Primes, (σ → ZMod ((p.2 : ℕ) ^ R.n)) →+ (τ → ZMod ((p.2 : ℕ) ^ R.n)))
     (hΦ : ∀ᶠ p in R.indexedPrimeFilter, Function.Surjective (Φ p))
     (hDataZ : ∀ p ω, Φ p (fun α => (Z α p.1 ω : ZMod _)) = fun β => (Z' β p.1 ω : ZMod _)) :

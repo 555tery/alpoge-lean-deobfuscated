@@ -6,7 +6,7 @@ the computable Ackermann function.
 import P.Arithmetic.F.FinalBoundPropositions
 
 namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds
-open ArithmeticCore.V.HeightBounds3
+open ArithmeticCore.V.Main7
 
 theorem final_bound_computable_holds : FinalBoundComputable := by
   unfold FinalBoundComputable

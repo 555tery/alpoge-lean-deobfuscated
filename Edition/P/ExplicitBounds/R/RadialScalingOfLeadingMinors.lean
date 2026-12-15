@@ -124,7 +124,8 @@ theorem exists_local_pivot_order (w : AbsoluteValue L ℝ) (integerShift : Gauss
           ∃ ρ : L,
         w (u * ρ) ≤ 1 ∧ (integerShift.kind ≠ 1 → ρ = 0) ∧ ∀ l, w (∑ b, C a b * z.V l b - ρ * integerShift.e l) ≤ 1 := by
   classical
-  obtain ⟨τ, ne, hτ⟩ := leadPermutationStatement_holds L _ w _ (of fun l c => integerShift.radialRowFactor u l * integerShift.forms2 z l c) integerShift.τ (by
+  obtain ⟨τ, ne, hτ⟩ := leadPermutationStatement_holds L _ w _ (of fun l c => integerShift.radialRowFactor u l *
+      integerShift.forms2 z l c) integerShift.τ (by
     rw [GaussianRayAgreement.lead_radially_scaled_forms]
     exact mul_ne_zero (zpow_ne_zero _ u0) (w.ne_zero_iff.1 (left_ne_zero_of_mul_eq_one
       (integerShift.abs_final_lead_mul_coord_prod z w ε (fun h => (hk h).1) hV))))
@@ -231,7 +232,8 @@ theorem exists_local_pivot_order (w : AbsoluteValue L ℝ) (integerShift : Gauss
           · have := key l
             rw [GaussianRayAgreement.radialRowFactor, if_neg fun h => e h.2, if_pos ⟨h, e⟩, one_mul] at this
             rwa [show Y l - Y integerShift.i₀ / integerShift.e integerShift.i₀ * integerShift.e l =
-                (integerShift.e integerShift.i₀ * Y l - integerShift.e l * Y integerShift.i₀) / integerShift.e integerShift.i₀ by field_simp,
+                (integerShift.e integerShift.i₀ * Y l - integerShift.e l * Y integerShift.i₀) /
+                    integerShift.e integerShift.i₀ by field_simp,
               map_div₀, (hk h).1, div_one]
       · exact ⟨0, by simp, fun _ => rfl, fun l => by simpa [GaussianRayAgreement.radialRowFactor, h] using key l⟩
 

@@ -136,7 +136,8 @@ theorem zero_sum_tail_height_bounds : zeroSumTailHeightBounds := by
   have hTailHeightLe : relativeMultiplicativeHeight (fun j : Fin n => x j.succ) ≤ relativeMultiplicativeHeight x := by
     rw [hR, hTailHeightEq]
     exact mul_le_mul_of_nonneg_right hP1 hTailFiniteProdPos.le
-  have hHeightLeScaledTail : relativeMultiplicativeHeight x ≤ (n : ℝ) ^ Module.finrank ℚ K * relativeMultiplicativeHeight (fun j : Fin n => x j.succ) := by
+  have hHeightLeScaledTail : relativeMultiplicativeHeight x ≤ (n : ℝ) ^ Module.finrank ℚ K *
+      relativeMultiplicativeHeight (fun j : Fin n => x j.succ) := by
     rw [hR, hTailHeightEq, ← mul_assoc]
     exact mul_le_mul_of_nonneg_right hP2 hTailFiniteProdPos.le
   constructor

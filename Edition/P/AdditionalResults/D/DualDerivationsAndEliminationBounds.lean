@@ -55,8 +55,8 @@ theorem vars_pderiv_subset2 {R : Type*} [CommSemiring R] (k : Fin 10) (p : MvPol
   · rw [Finsupp.mem_support_iff] at hBetaWitness ⊢
     rw [Finsupp.add_apply]; omega
 
-theorem dual_apply_pair (z : ℕ) (η : Fin 10 → ValuedField) (d : Derivation ℚ ValuedField ValuedField) (k : Fin 10) (hk : k.val < z)
-    (hd : IsDualDerivationFamily z η d k) (p : MvPolynomial (Fin 10) ℤ) (hp : p.vars ⊆ lowerIndexFinset z) :
+theorem derivation_aeval_eq_pderiv3 (z : ℕ) (η : Fin 10 → ValuedField) (d : Derivation ℚ ValuedField ValuedField) (k : Fin 10) (hk : k.val < z)
+    (hd : IsDualDerivationOn z η d k) (p : MvPolynomial (Fin 10) ℤ) (hp : p.vars ⊆ lowerIndexFinset z) :
     d (aeval η p) = aeval η (pderiv k p) := by
   classical
   rw [chain_of_normal d (derivation_map_int_eq_zero d) η p, Finset.sum_eq_single k]
@@ -70,8 +70,8 @@ theorem dual_apply_pair (z : ℕ) (η : Fin 10 → ValuedField) (d : Derivation 
   · intro h; exact absurd (Finset.mem_univ k) h
 
 theorem dual_derivation_unique (z δ : ℕ) {F : Type*} [Field F] [CharZero F] (ξ : Fin 10 → F)
-    (m : Fin 10 → MvPolynomial (Fin 10) ℤ) (η : Fin 10 → ValuedField) (hG : universalWittCertificateTransfer z δ ξ m η) (i : Fin 10)
-    (d d' : Derivation ℚ ValuedField ValuedField) (hd : IsDualDerivationFamily z η d i) (hd' : IsDualDerivationFamily z η d' i) : d = d' := by
+    (m : Fin 10 → MvPolynomial (Fin 10) ℤ) (η : Fin 10 → ValuedField) (hG : IsGenericModel z δ ξ m η) (i : Fin 10)
+    (d d' : Derivation ℚ ValuedField ValuedField) (hd : IsDualDerivationOn z η d i) (hd' : IsDualDerivationOn z η d' i) : d = d' := by
   obtain ⟨-, -, -, -, hfin, -, -⟩ := hG
   haveI := hfin
   haveI : Algebra.IsSeparable (baseField5 z η) ValuedField := Algebra.IsAlgebraic.isSeparable_of_perfectField
@@ -103,7 +103,7 @@ theorem int_derivation_map_rat_eq_zero (D : Derivation ℤ ValuedField ValuedFie
   rw [Derivation.leibniz, D.map_natCast, smul_zero, add_zero, D.map_intCast, smul_eq_mul] at h2
   exact (mul_eq_zero.mp h2).resolve_left hden
 
-def exists_derivation_over_algebraic (D : Derivation ℤ ValuedField ValuedField) : Derivation ℚ ValuedField ValuedField :=
+def intToRat (D : Derivation ℤ ValuedField ValuedField) : Derivation ℚ ValuedField ValuedField :=
   Derivation.mk'
     { toFun := D
       map_add' := D.map_add
@@ -112,42 +112,42 @@ def exists_derivation_over_algebraic (D : Derivation ℤ ValuedField ValuedField
           RingHom.id_apply, Algebra.smul_def] }
     (fun a b => D.leibniz a b)
 
-theorem to_rat_derivation_apply (D : Derivation ℤ ValuedField ValuedField) (x : ValuedField) : exists_derivation_over_algebraic D x = D x := rfl
+theorem to_rat_derivation_apply (D : Derivation ℤ ValuedField ValuedField) (x : ValuedField) : intToRat D x = D x := rfl
 
 open scoped IntermediateField.algebraAdjoinAdjoin in
 theorem exists_dual_derivation (z δ : ℕ) {F : Type} [Field F] [CharZero F] (ξ : Fin 10 → F)
-    (m : Fin 10 → MvPolynomial (Fin 10) ℤ) (η : Fin 10 → ValuedField) (hG : universalWittCertificateTransfer z δ ξ m η) (i : Fin 10)
-    (hi : i.val < z) : ∃ d : Derivation ℚ ValuedField ValuedField, IsDualDerivationFamily z η d i := by
+    (m : Fin 10 → MvPolynomial (Fin 10) ℤ) (η : Fin 10 → ValuedField) (hG : IsGenericModel z δ ξ m η) (i : Fin 10)
+    (hi : i.val < z) : ∃ d : Derivation ℚ ValuedField ValuedField, IsDualDerivationOn z η d i := by
   classical
   obtain ⟨-, hind, -, -, hfin, -, -⟩ := hG
   let ι := {i : Fin 10 // i.val < z}
   let x : ι → ValuedField := fun i => η i.1
-  let upperThreshold := Algebra.adjoin ℚ (Set.range x)
-  let sets2 := IntermediateField.adjoin ℚ (Set.range x)
-  have hFinite : FiniteDimensional sets2 ValuedField := by
+  let generatedAlgebra := Algebra.adjoin ℚ (Set.range x)
+  let generatedField := IntermediateField.adjoin ℚ (Set.range x)
+  have hFiniteOverAdjoin : FiniteDimensional generatedField ValuedField := by
     show FiniteDimensional (IntermediateField.adjoin ℚ (Set.range x)) ValuedField
     rw [range_restrict_eq_image_initial]; exact hfin
-  let e : MvPolynomial ι ℚ ≃ₐ[ℚ] upperThreshold := hind.aevalEquiv
-  let productIndex : Derivation ℚ upperThreshold upperThreshold :=
+  let e : MvPolynomial ι ℚ ≃ₐ[ℚ] generatedAlgebra := hind.aevalEquiv
+  let partialDerivation : Derivation ℚ generatedAlgebra generatedAlgebra :=
     Derivation.mk' (e.toLinearMap ∘ₗ (pderiv ⟨i, hi⟩ : Derivation ℚ _ _).toLinearMap ∘ₗ
         e.symm.toLinearMap) (fun a b => by
       show e (pderiv ⟨i, hi⟩ (e.symm (a * b))) =
         a • e (pderiv ⟨i, hi⟩ (e.symm b)) + b • e (pderiv ⟨i, hi⟩ (e.symm a))
       rw [map_mul, Derivation.leibniz, map_add, smul_eq_mul, smul_eq_mul, map_mul, map_mul,
         AlgEquiv.apply_symm_apply, AlgEquiv.apply_symm_apply, smul_eq_mul, smul_eq_mul])
-  obtain ⟨D1, hD1, -⟩ := CyclicIsogenyBounds.G.unique_derivation_localization ℤ upperThreshold sets2 (nonZeroDivisors upperThreshold) (productIndex.restrictScalars ℤ)
-  obtain ⟨ThetaBoundsFromHalfPeriods, hDLower, -⟩ := CyclicIsogenyBounds.G.unique_finite_field_derivation_ext ℤ sets2 ValuedField D1
-  refine ⟨exists_derivation_over_algebraic ThetaBoundsFromHalfPeriods, fun j hj => ?_⟩
+  obtain ⟨D1, hD1, -⟩ := CyclicIsogenyBounds.G.unique_derivation_localization ℤ generatedAlgebra generatedField (nonZeroDivisors generatedAlgebra) (partialDerivation.restrictScalars ℤ)
+  obtain ⟨extendedDerivation, hExtensionSpec, -⟩ := CyclicIsogenyBounds.G.unique_finite_field_derivation_ext ℤ generatedField ValuedField D1
+  refine ⟨intToRat extendedDerivation, fun j hj => ?_⟩
   rw [to_rat_derivation_apply]
-  have hCoordEq7 : η j = algebraMap sets2 ValuedField (algebraMap upperThreshold sets2 (e (X ⟨j, hj⟩))) := by
-    show η j = ((e (X ⟨j, hj⟩) : upperThreshold) : ValuedField)
+  have hEtaMap : η j = algebraMap generatedField ValuedField (algebraMap generatedAlgebra generatedField (e (X ⟨j, hj⟩))) := by
+    show η j = ((e (X ⟨j, hj⟩) : generatedAlgebra) : ValuedField)
     rw [AlgebraicIndependent.aevalEquiv_apply_coe, aeval_X]
-  rw [hCoordEq7, hDLower, hD1]
-  have h2 : (productIndex.restrictScalars ℤ) (e (X ⟨j, hj⟩)) = e (pderiv ⟨i, hi⟩ (X ⟨j, hj⟩)) := by
+  rw [hEtaMap, hExtensionSpec, hD1]
+  have h2 : (partialDerivation.restrictScalars ℤ) (e (X ⟨j, hj⟩)) = e (pderiv ⟨i, hi⟩ (X ⟨j, hj⟩)) := by
     show e (pderiv ⟨i, hi⟩ (e.symm (e _))) = _
     rw [AlgEquiv.symm_apply_apply]
   rw [h2]
-  show ((e (pderiv ⟨i, hi⟩ (X ⟨j, hj⟩)) : upperThreshold) : ValuedField) = _
+  show ((e (pderiv ⟨i, hi⟩ (X ⟨j, hj⟩)) : generatedAlgebra) : ValuedField) = _
   rw [AlgebraicIndependent.aevalEquiv_apply_coe, pderiv_X, Pi.single_apply]
   by_cases hji : j = i
   · subst hji; simp
@@ -215,7 +215,7 @@ theorem diagonal_prod_degree_le (z δ : ℕ) (m : Fin 10 → MvPolynomial (Fin 1
   exact (totalDegree_pderiv_le12 j (m j)).trans (hT j hz).2.1
 
 theorem implicit_derivative_eq_neg_sum (d : Derivation ℚ ValuedField ValuedField) (η : Fin 10 → ValuedField) (j : Fin 10)
-    (p : MvPolynomial (Fin 10) ℤ) (hp : p.vars ⊆ le_ack_five_factorial_add j) (h0 : aeval η p = 0) :
+    (p : MvPolynomial (Fin 10) ℤ) (hp : p.vars ⊆ indicesLe j) (h0 : aeval η p = 0) :
     aeval η (pderiv j p) * d (η j) =
       -∑ k ∈ Finset.univ.filter (· < j), aeval η (pderiv k p) * d (η k) := by
   classical
@@ -228,7 +228,7 @@ theorem implicit_derivative_eq_neg_sum (d : Derivation ℚ ValuedField ValuedFie
       simp only [Finset.mem_filter, Finset.mem_univ, true_and, not_lt] at hk
       exact lt_of_le_of_ne hk (Ne.symm hkj)
     have hkv : k ∉ p.vars := fun hkv => by
-      have := hp hkv; simp only [le_ack_five_factorial_add, Finset.mem_filter, Finset.mem_univ, true_and] at this
+      have := hp hkv; simp only [indicesLe, Finset.mem_filter, Finset.mem_univ, true_and] at this
       exact absurd this (not_le.mpr hjk)
     rw [pderiv_eq_zero_of_notMem_vars hkv, map_zero, zero_mul]
   rw [h2] at h
@@ -236,7 +236,7 @@ theorem implicit_derivative_eq_neg_sum (d : Derivation ℚ ValuedField ValuedFie
 
 theorem exists_prefix_derivative_numerator (z δ : ℕ) (m : Fin 10 → MvPolynomial (Fin 10) ℤ) (η : Fin 10 → ValuedField)
     (d : Derivation ℚ ValuedField ValuedField) (i : Fin 10) (hT : IsSplitGadget z δ m)
-    (hm : ∀ j : Fin 10, z ≤ j.val → aeval η (m j) = 0) (hd : IsDualDerivationFamily z η d i) :
+    (hm : ∀ j : Fin 10, z ≤ j.val → aeval η (m j) = 0) (hd : IsDualDerivationOn z η d i) :
     ∀ j : Fin 10, ∃ G : MvPolynomial (Fin 10) ℚ,
       G.totalDegree ≤ δ * ((upperIndices z).filter (· ≤ j)).card ∧
       aeval η (weightAt m ((upperIndices z).filter (· ≤ j))) * d (η j) = aeval η G := by
@@ -263,31 +263,31 @@ theorem exists_prefix_derivative_numerator (z δ : ℕ) (m : Fin 10 → MvPolyno
       split_ifs <;> simp
     · push_neg at hzAux3
       set T := (upperIndices z).filter (· < j) with hTDef
-      have hjT : j ∉ T := by simp [T]
-      have hTermLeSup : (upperIndices z).filter (· ≤ j) = insert j T := by
+      have hJNotMem : j ∉ T := by simp [T]
+      have hFilterInsert : (upperIndices z).filter (· ≤ j) = insert j T := by
         ext k
         simp only [T, upperIndices, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert]
         constructor
-        · rintro ⟨hkBound5, hkBound6⟩
-          rcases lt_or_eq_of_le hkBound6 with h | h
-          · exact Or.inr ⟨hkBound5, h⟩
+        · rintro ⟨hMem, hLeJ⟩
+          rcases lt_or_eq_of_le hLeJ with h | h
+          · exact Or.inr ⟨hMem, h⟩
           · exact Or.inl h
-        · rintro (h | ⟨hkBound5, hkBound6⟩)
+        · rintro (h | ⟨hMem, hLeJ⟩)
           · subst h; exact ⟨hzAux3, le_refl _⟩
-          · exact ⟨hkBound5, le_of_lt hkBound6⟩
+          · exact ⟨hMem, le_of_lt hLeJ⟩
       have hsub : ∀ k : Fin 10, k < j → (upperIndices z).filter (· ≤ k) ⊆ T := by
         intro k hkj x hx
         simp only [T, upperIndices, Finset.mem_filter, Finset.mem_univ, true_and] at hx ⊢
         exact ⟨hx.1, lt_of_le_of_lt hx.2 hkj⟩
-      have hIAux3 : ∀ k : Fin 10, k < j → ∃ G : MvPolynomial (Fin 10) ℚ,
+      have hEarlierPolyExists : ∀ k : Fin 10, k < j → ∃ G : MvPolynomial (Fin 10) ℚ,
           G.totalDegree ≤ δ * ((upperIndices z).filter (· ≤ k)).card ∧
           aeval η (weightAt m ((upperIndices z).filter (· ≤ k))) * d (η k) = aeval η G :=
         fun k hk => ih k.val (by rw [← hjn]; exact hk) k rfl
-      choose! hgLe2 hLinearBound3 hFactorEq9 using hIAux3
+      choose! hgLe2 hLinearBound3 hFactorEq9 using hEarlierPolyExists
       have hrel := implicit_derivative_eq_neg_sum d η j (m j) (hT j hzAux3).1.1.1 (hm j hzAux3)
       refine ⟨-∑ k ∈ Finset.univ.filter (· < j),
         hqMem3 (pderiv k (m j)) * hqMem3 (weightAt m (T \ (upperIndices z).filter (· ≤ k))) * hgLe2 k, ?_, ?_⟩
-      · rw [totalDegree_neg, hTermLeSup, Finset.card_insert_of_notMem hjT]
+      · rw [totalDegree_neg, hFilterInsert, Finset.card_insert_of_notMem hJNotMem]
         refine totalDegree_finsetSum_le fun k hk => ?_
         have hkj : k < j := by simpa using hk
         have h1 := diagonal_prod_degree_le z δ m hT (T \ (upperIndices z).filter (· ≤ k))
@@ -301,7 +301,7 @@ theorem exists_prefix_derivative_numerator (z δ : ℕ) (m : Fin 10 → MvPolyno
         rw [total_degree_map_int_to_rat, total_degree_map_int_to_rat]
         have h4 := hLinearBound3 k hkj
         nlinarith
-      · rw [hTermLeSup, weightAt, Finset.prod_insert hjT, ← weightAt, map_mul, mul_comm (aeval η (pderiv j (m j))),
+      · rw [hFilterInsert, weightAt, Finset.prod_insert hJNotMem, ← weightAt, map_mul, mul_comm (aeval η (pderiv j (m j))),
           mul_assoc, hrel, map_neg, map_sum, mul_neg, Finset.mul_sum]
         congr 1
         refine Finset.sum_congr rfl fun k hk => ?_
@@ -321,7 +321,7 @@ open MvPolynomial
 theorem coordinate_derivative_numerator_bound : DerivationDenominatorBound := by
   classical
   intro F _ _ ValuedField _ _ z δ ξ m η d i _ hT hG _ _ hd j
-  obtain ⟨G, hGOne, hGSq⟩ := DualDerivationBounds.exists_prefix_derivative_numerator z δ m η d i hT hG.2.2.2.1 hd j
+  obtain ⟨G, hGSpec, hGRelation⟩ := DualDerivationBounds.exists_prefix_derivative_numerator z δ m η d i hT hG.2.2.2.1 hd j
   have hsub : (upperIndices z).filter (· ≤ j) ⊆ upperIndices z := Finset.filter_subset _ _
   refine ⟨DualDerivationBounds.hqMem3 (DualDerivationBounds.weightAt m (upperIndices z \ (upperIndices z).filter (· ≤ j))) * G, ?_, ?_⟩
   · refine (totalDegree_mul _ _).trans ?_
@@ -335,7 +335,7 @@ theorem coordinate_derivative_numerator_bound : DerivationDenominatorBound := by
     have h4 : δ * (upperIndices (n := 10) z).card ≤ 10 * δ := by nlinarith
     omega
   · show aeval η (DualDerivationBounds.weightAt m (upperIndices z)) * d (η j) = _
-    rw [DualDerivationBounds.diagonal_prod_eq_sdiff_mul m hsub, map_mul, map_mul, DualDerivationBounds.aeval_map_int_to_rat, mul_assoc, hGSq]
+    rw [DualDerivationBounds.diagonal_prod_eq_sdiff_mul m hsub, map_mul, map_mul, DualDerivationBounds.aeval_map_int_to_rat, mul_assoc, hGRelation]
 
 end CyclicIsogenyBounds.E
 
@@ -347,25 +347,25 @@ noncomputable section
 
 variable {ValuedField : Type} [Field ValuedField] [CharZero ValuedField]
 
-theorem qr_polynomial_degree_le_three : (CyclicIsogenyBounds.HasSecondDerivAtZero ℤ).totalDegree ≤ 3 := by
-  unfold CyclicIsogenyBounds.HasSecondDerivAtZero CyclicIsogenyBounds.qVar CyclicIsogenyBounds.rVar
+theorem qr_polynomial_degree_le_three : (CyclicIsogenyBounds.qCubeSubRSquare ℤ).totalDegree ≤ 3 := by
+  unfold CyclicIsogenyBounds.qCubeSubRSquare CyclicIsogenyBounds.qVar CyclicIsogenyBounds.rVar
   refine (totalDegree_sub _ _).trans (max_le ?_ ?_)
   · rw [totalDegree_X_pow]
   · rw [totalDegree_X_pow]; norm_num
 
-def Vbase (lam : Fin 10 → MvPolynomial (Fin 10) ℤ) : MvPolynomial (Fin 10) ℤ :=
-  bind₁ (fun i => lam (Fin.castAdd 5 i)) (CyclicIsogenyBounds.HasSecondDerivAtZero ℤ) * bind₁ (fun i => lam (Fin.natAdd 5 i)) (CyclicIsogenyBounds.HasSecondDerivAtZero ℤ)
+def pairDiscriminantPoly (lam : Fin 10 → MvPolynomial (Fin 10) ℤ) : MvPolynomial (Fin 10) ℤ :=
+  bind₁ (fun i => lam (Fin.castAdd 5 i)) (CyclicIsogenyBounds.qCubeSubRSquare ℤ) * bind₁ (fun i => lam (Fin.natAdd 5 i)) (CyclicIsogenyBounds.qCubeSubRSquare ℤ)
 
 def Upper (z : ℕ) (lam m : Fin 10 → MvPolynomial (Fin 10) ℤ) : MvPolynomial (Fin 10) ℤ :=
-  jacobianProduct z m * Vbase lam
+  jacobianProduct z m * pairDiscriminantPoly lam
 
 theorem paired_substitution_degree_le_six (δ : ℕ) (lam mu : Fin 10 → MvPolynomial (Fin 10) ℤ) (hL : IsBoundedLinearCoordChange δ lam mu) :
-    (Vbase lam).totalDegree ≤ 6 := by
+    (pairDiscriminantPoly lam).totalDegree ≤ 6 := by
   have h1 : ∀ i, (lam i).totalDegree ≤ 1 := fun i => (hL.1 i).1.totalDegree_le
   refine (totalDegree_mul _ _).trans ?_
-  have a := (CyclicIsogenyBounds.G.polynomial_substitution_bounds (Fin 5) (Fin 10) (CyclicIsogenyBounds.HasSecondDerivAtZero ℤ) (fun i => lam (Fin.castAdd 5 i))).2
+  have a := (CyclicIsogenyBounds.G.polynomial_substitution_bounds (Fin 5) (Fin 10) (CyclicIsogenyBounds.qCubeSubRSquare ℤ) (fun i => lam (Fin.castAdd 5 i))).2
     (fun i => h1 _)
-  have b := (CyclicIsogenyBounds.G.polynomial_substitution_bounds (Fin 5) (Fin 10) (CyclicIsogenyBounds.HasSecondDerivAtZero ℤ) (fun i => lam (Fin.natAdd 5 i))).2
+  have b := (CyclicIsogenyBounds.G.polynomial_substitution_bounds (Fin 5) (Fin 10) (CyclicIsogenyBounds.qCubeSubRSquare ℤ) (fun i => lam (Fin.natAdd 5 i))).2
     (fun i => h1 _)
   have c := qr_polynomial_degree_le_three
   omega
@@ -382,15 +382,15 @@ theorem upper_unit_polynomial_degree_le (z δ : ℕ) (lam mu m : Fin 10 → MvPo
   (totalDegree_mul _ _).trans (add_le_add (full_diagonal_prod_degree_le z δ m hT) (paired_substitution_degree_le_six δ lam mu hL))
 
 theorem upper_unit_eq_aeval (z : ℕ) (lam m : Fin 10 → MvPolynomial (Fin 10) ℤ) (η : Fin 10 → ValuedField) :
-    upperUnit z lam m η = aeval η (Upper z lam m) := by
-  unfold upperUnit Upper Vbase
+    jacobianDiscrProduct z lam m η = aeval η (Upper z lam m) := by
+  unfold jacobianDiscrProduct Upper pairDiscriminantPoly
   rw [map_mul, map_mul, aeval_bind₁, aeval_bind₁, mul_assoc]
   rfl
 
-theorem mul_error_mem_two_mul (z δ : ℕ) {F : Type} [Field F] [CharZero F] (ξ : Fin 10 → F)
+theorem exists_derivation_numerator (z δ : ℕ) {F : Type} [Field F] [CharZero F] (ξ : Fin 10 → F)
     (m : Fin 10 → MvPolynomial (Fin 10) ℤ) (η : Fin 10 → ValuedField) (d : Derivation ℚ ValuedField ValuedField) (i : Fin 10)
-    (hδ : 1 ≤ δ) (hT : IsSplitGadget z δ m) (hG : universalWittCertificateTransfer z δ ξ m η) (hΔ : aeval η (jacobianProduct z m) ≠ 0)
-    (hi : i.val < z) (hd : IsDualDerivationFamily z η d i) (X : MvPolynomial (Fin 10) ℚ) :
+    (hδ : 1 ≤ δ) (hT : IsSplitGadget z δ m) (hG : IsGenericModel z δ ξ m η) (hΔ : aeval η (jacobianProduct z m) ≠ 0)
+    (hi : i.val < z) (hd : IsDualDerivationOn z η d i) (X : MvPolynomial (Fin 10) ℚ) :
     ∃ A : MvPolynomial (Fin 10) ℚ, A.totalDegree ≤ X.totalDegree + 10 * δ ∧
       aeval η (jacobianProduct z m) * d (aeval η X) = aeval η A := by
   choose derivCoeff hCoeffDegree3 hCoeffMap3 using CyclicIsogenyBounds.E.coordinate_derivative_numerator_bound F ValuedField z δ ξ m η d i hδ hT hG hΔ hi hd
@@ -414,7 +414,7 @@ theorem dual_derivation_filtration_shift : FiltrationClosedUnderDerivations := b
   have hu' : aeval η (DualDerivationBounds.Upper z lam m) ≠ 0 := by rwa [← DualDerivationBounds.upper_unit_eq_aeval]
   have hΔ : aeval η (jacobianProduct z m) ≠ 0 := by
     intro h; apply hu'; rw [DualDerivationBounds.Upper, map_mul, h, zero_mul]
-  have hUAux3 := DualDerivationBounds.upper_unit_polynomial_degree_le z δ lam mu m hL hT
+  have hDualBounds := DualDerivationBounds.upper_unit_polynomial_degree_le z δ lam mu m hL hT
   refine ⟨fun k => ⟨⟨0, by simp, by simp⟩, fun φ ψ hφ hψ => ?_⟩, ?_, ?_, ?_⟩
   · obtain ⟨hOneLe11, h1, rfl⟩ := hφ
     obtain ⟨G2, h2, rfl⟩ := hψ
@@ -438,14 +438,14 @@ theorem dual_derivation_filtration_shift : FiltrationClosedUnderDerivations := b
       field_simp
   · intro d i hi hd k φ hφ
     obtain ⟨G, h1, rfl⟩ := hφ
-    obtain ⟨Siegel2, hAuxPolyBound, hAuxPolySpec⟩ := DualDerivationBounds.mul_error_mem_two_mul z δ ξ m η d i hδ hT hG hΔ hi hd G
-    obtain ⟨MixedShimura2, hPolyBound8, hPolyWitness2⟩ := DualDerivationBounds.mul_error_mem_two_mul z δ ξ m η d i hδ hT hG hΔ hi hd
+    obtain ⟨Siegel2, hAuxPolyBound, hAuxPolySpec⟩ := DualDerivationBounds.exists_derivation_numerator z δ ξ m η d i hδ hT hG hΔ hi hd G
+    obtain ⟨auxPoly, hPolyBound8, hPolyWitness2⟩ := DualDerivationBounds.exists_derivation_numerator z δ ξ m η d i hδ hT hG hΔ hi hd
       (DualDerivationBounds.hqMem3 (DualDerivationBounds.Upper z lam m))
     rw [DualDerivationBounds.total_degree_map_int_to_rat] at hPolyBound8
     rw [DualDerivationBounds.aeval_map_int_to_rat, ← DualDerivationBounds.upper_unit_eq_aeval] at hPolyWitness2
-    have hAuxEq6 := DualDerivationBounds.paired_substitution_degree_le_six δ lam mu hL
-    refine ⟨DualDerivationBounds.hqMem3 (DualDerivationBounds.Upper z lam m) * DualDerivationBounds.hqMem3 (DualDerivationBounds.Vbase lam) * Siegel2 -
-      C (k : ℚ) * G * DualDerivationBounds.hqMem3 (DualDerivationBounds.Vbase lam) * MixedShimura2, ?_, ?_⟩
+    have hLamMuSpec := DualDerivationBounds.paired_substitution_degree_le_six δ lam mu hL
+    refine ⟨DualDerivationBounds.hqMem3 (DualDerivationBounds.Upper z lam m) * DualDerivationBounds.hqMem3 (DualDerivationBounds.pairDiscriminantPoly lam) * Siegel2 -
+      C (k : ℚ) * G * DualDerivationBounds.hqMem3 (DualDerivationBounds.pairDiscriminantPoly lam) * auxPoly, ?_, ?_⟩
     · refine (totalDegree_sub _ _).trans (max_le ?_ ?_)
       · refine (totalDegree_mul _ _).trans ?_
         refine (Nat.add_le_add_right (totalDegree_mul _ _) _).trans ?_
@@ -456,18 +456,18 @@ theorem dual_derivation_filtration_shift : FiltrationClosedUnderDerivations := b
         refine (Nat.add_le_add_right (Nat.add_le_add_right (totalDegree_mul _ _) _) _).trans ?_
         rw [DualDerivationBounds.total_degree_map_int_to_rat, totalDegree_C]
         nlinarith
-    · have hUV : upperUnit z lam m η = aeval η (jacobianProduct z m) * aeval η (DualDerivationBounds.Vbase lam) := by
+    · have hUV : jacobianDiscrProduct z lam m η = aeval η (jacobianProduct z m) * aeval η (DualDerivationBounds.pairDiscriminantPoly lam) := by
         rw [DualDerivationBounds.upper_unit_eq_aeval, DualDerivationBounds.Upper, map_mul]
-      set u := upperUnit z lam m η with huDef
+      set u := jacobianDiscrProduct z lam m η with huDef
       set a := aeval η G
       set Δ' := aeval η (jacobianProduct z m)
-      set v := aeval η (DualDerivationBounds.Vbase lam)
+      set v := aeval η (DualDerivationBounds.pairDiscriminantPoly lam)
       rw [map_sub, map_mul, map_mul, map_mul, map_mul, map_mul, DualDerivationBounds.aeval_map_int_to_rat,
         DualDerivationBounds.aeval_map_int_to_rat, ← DualDerivationBounds.upper_unit_eq_aeval, aeval_C, ← hAuxPolySpec, ← hPolyWitness2, Derivation.leibniz_div,
         Derivation.leibniz_pow]
       simp only [smul_eq_mul, nsmul_eq_mul]
-      have hWitness : v ≠ 0 := by intro h; apply hu; rw [hUV, h, mul_zero]
-      have hDiscrEq : Δ' ≠ 0 := hΔ
+      have hVNeZero : v ≠ 0 := by intro h; apply hu; rw [hUV, h, mul_zero]
+      have hDeltaNeZero : Δ' ≠ 0 := hΔ
       rcases k with _ | k
       · simp only [pow_zero, Nat.cast_zero, zero_mul, sub_zero, inv_one, one_pow, one_mul,
           zero_add, mul_zero]
@@ -514,7 +514,7 @@ theorem adapted_valuation_last_coordinate (z : ℕ) (η : Fin 10 → ValuedField
   | mem x hx =>
     obtain ⟨j, hj, rfl⟩ := hx
     have hj' : j.val < z := hj
-    by_cases hValAux3 : j.val + 1 = z
+    by_cases hSuccEq3 : j.val + 1 = z
     · have : j = w := Fin.ext (by omega)
       subst this; exact hP.2.1
     · have hk : η j ∈ predecessorField z η :=
@@ -525,7 +525,7 @@ theorem adapted_valuation_last_coordinate (z : ℕ) (η : Fin 10 → ValuedField
   | mul x y _ _ hx hy => rw [AddValuation.map_mul]; exact add_nonneg hx hy
 
 theorem adapted_valuation_generator_bound (z δ : ℕ) {F : Type} [Field F] [CharZero F] (ξ : Fin 10 → F)
-    (m : Fin 10 → MvPolynomial (Fin 10) ℤ) (η : Fin 10 → ValuedField) (hG : universalWittCertificateTransfer z δ ξ m η) (w : Fin 10)
+    (m : Fin 10 → MvPolynomial (Fin 10) ℤ) (η : Fin 10 → ValuedField) (hG : IsGenericModel z δ ξ m η) (w : Fin 10)
     (hw : w.val + 1 = z) (nu : AddValuation ValuedField (WithTop ℤ)) (π : ValuedField)
     (hP : CyclicIsogenyBounds.G.IsAdaptedValuation (κ := predecessorField z η) (η w) nu π) (G : MvPolynomial (Fin 10) ℚ) :
     0 ≤ nu (aeval η G) := by
@@ -541,7 +541,7 @@ theorem clear_denominators_degree_le (G : MvPolynomial (Fin 10) ℚ) :
       IntGL.totalDegree ≤ G.totalDegree := by
   classical
   obtain ⟨b, hb⟩ := IsLocalization.exist_integer_multiples_of_finset (nonZeroDivisors ℤ) G.coeffs
-  have hNonneg6 : (b : ℤ) ≠ 0 := nonZeroDivisors.coe_ne_zero b
+  have hbNeZero3 : (b : ℤ) ≠ 0 := nonZeroDivisors.coe_ne_zero b
   have hmem : C ((b : ℤ) : ℚ) * G ∈ Set.range (map (algebraMap ℤ ℚ)) := by
     rw [mem_range_map_iff_coeffs_subset]
     intro c hc
@@ -556,11 +556,11 @@ theorem clear_denominators_degree_le (G : MvPolynomial (Fin 10) ℚ) :
     refine ⟨r, ?_⟩
     rw [hr, Algebra.smul_def]
     rfl
-  obtain ⟨IntGL, hFiltration3⟩ := hmem
-  refine ⟨b, hNonneg6, IntGL, hFiltration3, ?_⟩
+  obtain ⟨IntGL, hMapEq52⟩ := hmem
+  refine ⟨b, hbNeZero3, IntGL, hMapEq52, ?_⟩
   rw [← total_degree_map_int_to_rat]
   show (map (algebraMap ℤ ℚ) IntGL).totalDegree ≤ _
-  rw [hFiltration3]
+  rw [hMapEq52]
   refine (totalDegree_mul _ _).trans ?_
   rw [totalDegree_C, zero_add]
 
@@ -573,53 +573,53 @@ namespace CyclicIsogenyBounds.E
 open MvPolynomial
 
 theorem filtered_valuation_bound_of_aux (h5 : ValuationUpperBound) : FiltrationValuationBound := by
-  intro F _ _ ValuedField _ _ z δ ξ lam mu m η w hw hδ hL hT hG hu nu π hP φ hφ hPhiNonneg
-  obtain ⟨G, hG2, rfl⟩ := hφ
+  intro F _ _ ValuedField _ _ z δ ξ lam mu m η w hw hδ hL hT hG hu nu π hP φ hφ hPhiCond
+  obtain ⟨G, hGMem, rfl⟩ := hφ
   have hδ1 : 1 ≤ δ := by omega
   have hu' : aeval η (DualDerivationBounds.Upper z lam m) ≠ 0 := by rwa [← DualDerivationBounds.upper_unit_eq_aeval]
-  have ha0 : aeval η G ≠ 0 := by intro h; apply hPhiNonneg; rw [h, zero_div]
-  obtain ⟨b, hNonneg6, IntGL, hFiltration3, hScaledPolySpec⟩ := DualDerivationBounds.clear_denominators_degree_le G
+  have ha0 : aeval η G ≠ 0 := by intro h; apply hPhiCond; rw [h, zero_div]
+  obtain ⟨b, hbNeZero3, IntGL, hMapEq52, hScaledPolySpec⟩ := DualDerivationBounds.clear_denominators_degree_le G
   have hScaledEval : aeval η IntGL = (b : ValuedField) * aeval η G := by
-    rw [← DualDerivationBounds.aeval_map_int_to_rat, hFiltration3, map_mul, aeval_C]; simp
+    rw [← DualDerivationBounds.aeval_map_int_to_rat, hMapEq52, map_mul, aeval_C]; simp
   have hScaledEvalNeZero : aeval η IntGL ≠ 0 := by
-    rw [hScaledEval]; exact mul_ne_zero (Int.cast_ne_zero.mpr hNonneg6) ha0
+    rw [hScaledEval]; exact mul_ne_zero (Int.cast_ne_zero.mpr hbNeZero3) ha0
   have hnb : nu (b : ValuedField) = 0 := by
-    have := DualDerivationBounds.adapted_valuation_base_estimate z η w nu π hP (b : ℚ) (Int.cast_ne_zero.mpr hNonneg6)
+    have := DualDerivationBounds.adapted_valuation_base_estimate z η w nu π hP (b : ℚ) (Int.cast_ne_zero.mpr hbNeZero3)
     simpa using this
-  have hA := h5 F ValuedField z δ (30 * δ * 20) ξ m η IntGL w hw hδ (by omega) hT hG (hScaledPolySpec.trans hG2) hScaledEvalNeZero nu π hP
+  have hA := h5 F ValuedField z δ (30 * δ * 20) ξ m η IntGL w hw hδ (by omega) hT hG (hScaledPolySpec.trans hGMem) hScaledEvalNeZero nu π hP
   rw [hScaledEval, AddValuation.map_mul, hnb, zero_add] at hA
-  obtain ⟨a, ha⟩ := CyclicIsogenyBounds.G.DiscreteValuationEstimates.val_coe nu ha0
-  have hA7 : 0 ≤ a := by
+  obtain ⟨a, ha⟩ := CyclicIsogenyBounds.G.DiscreteValuationEstimates.exists_int_eq nu ha0
+  have hANonneg : 0 ≤ a := by
     have := DualDerivationBounds.adapted_valuation_generator_bound z δ ξ m η hG w hw nu π hP G
     rw [ha] at this; exact_mod_cast this
-  have haAux6 : a ≤ ((δ ^ 24 * (30 * δ * 20) : ℕ) : ℤ) := by rw [ha] at hA; exact_mod_cast hA
+  have hAUpper : a ≤ ((δ ^ 24 * (30 * δ * 20) : ℕ) : ℤ) := by rw [ha] at hA; exact_mod_cast hA
   have hB := h5 F ValuedField z δ (10 * δ + 6) ξ m η (DualDerivationBounds.Upper z lam m) w hw hδ (by omega) hT hG
     (DualDerivationBounds.upper_unit_polynomial_degree_le z δ lam mu m hL hT) hu' nu π hP
   rw [← DualDerivationBounds.upper_unit_eq_aeval] at hB
-  obtain ⟨c, hc⟩ := CyclicIsogenyBounds.G.DiscreteValuationEstimates.val_coe nu hu
+  obtain ⟨c, hc⟩ := CyclicIsogenyBounds.G.DiscreteValuationEstimates.exists_int_eq nu hu
   have hc1 : 0 ≤ c := by
     have := DualDerivationBounds.adapted_valuation_generator_bound z δ ξ m η hG w hw nu π hP (DualDerivationBounds.hqMem3 (DualDerivationBounds.Upper z lam m))
     rw [DualDerivationBounds.aeval_map_int_to_rat, ← DualDerivationBounds.upper_unit_eq_aeval, hc] at this; exact_mod_cast this
-  have hcBound3 : c ≤ ((δ ^ 24 * (10 * δ + 6) : ℕ) : ℤ) := by rw [hc] at hB; exact_mod_cast hB
-  have hTwentyLeC : nu (upperUnit z lam m η ^ 20) = ((20 * c : ℤ) : WithTop ℤ) := by
+  have hCUpper : c ≤ ((δ ^ 24 * (10 * δ + 6) : ℕ) : ℤ) := by rw [hc] at hB; exact_mod_cast hB
+  have hNuPowTwenty : nu (jacobianDiscrProduct z lam m η ^ 20) = ((20 * c : ℤ) : WithTop ℤ) := by
     rw [AddValuation.map_pow, hc, ← WithTop.coe_nsmul, nsmul_eq_mul]; norm_num
-  rw [CyclicIsogenyBounds.G.DiscreteValuationEstimates.val_div_of_mem nu ha hTwentyLeC (pow_ne_zero _ hu)]
-  have hDistLe5 : 600 ≤ δ ^ 2 := by nlinarith
+  rw [CyclicIsogenyBounds.G.DiscreteValuationEstimates.valuation_div3 nu ha hNuPowTwenty (pow_ne_zero _ hu)]
+  have hSixHundredLeSq : 600 ≤ δ ^ 2 := by nlinarith
   have n1 : δ ^ 24 * (30 * δ * 20) ≤ δ ^ 27 := by
     have : 30 * δ * 20 ≤ δ ^ 3 := by
       rw [show δ ^ 3 = δ * δ ^ 2 by ring]; nlinarith
     calc δ ^ 24 * (30 * δ * 20) ≤ δ ^ 24 * δ ^ 3 := Nat.mul_le_mul_left _ this
       _ = δ ^ 27 := by ring
-  have hFirstBound4 : 20 * (δ ^ 24 * (10 * δ + 6)) ≤ δ ^ 27 := by
+  have hScaledBoundLePow : 20 * (δ ^ 24 * (10 * δ + 6)) ≤ δ ^ 27 := by
     have : 20 * (10 * δ + 6) ≤ δ ^ 3 := by
       rw [show δ ^ 3 = δ * δ ^ 2 by ring]; nlinarith
     calc 20 * (δ ^ 24 * (10 * δ + 6)) = δ ^ 24 * (20 * (10 * δ + 6)) := by ring
       _ ≤ δ ^ 24 * δ ^ 3 := Nat.mul_le_mul_left _ this
       _ = δ ^ 27 := by ring
-  have hValAux10 : (((δ ^ 24 * (30 * δ * 20) : ℕ) : ℤ)) ≤ ((valuationBound δ : ℕ) : ℤ) := by
+  have hABoundLeThreshold : (((δ ^ 24 * (30 * δ * 20) : ℕ) : ℤ)) ≤ ((valuationBound δ : ℕ) : ℤ) := by
     unfold valuationBound; exact_mod_cast n1
-  have hDegBound17 : 20 * (((δ ^ 24 * (10 * δ + 6) : ℕ) : ℤ)) ≤ ((valuationBound δ : ℕ) : ℤ) := by
-    unfold valuationBound; exact_mod_cast hFirstBound4
+  have hScaledCBoundLeThreshold : 20 * (((δ ^ 24 * (10 * δ + 6) : ℕ) : ℤ)) ≤ ((valuationBound δ : ℕ) : ℤ) := by
+    unfold valuationBound; exact_mod_cast hScaledBoundLePow
   constructor
   · exact_mod_cast (show -((valuationBound δ : ℕ) : ℤ) ≤ a - 20 * c by omega)
   · exact_mod_cast (show a - 20 * c ≤ ((valuationBound δ : ℕ) : ℤ) by omega)
@@ -709,7 +709,7 @@ theorem iterated_derivation_zero2 (d : Fin 10 → Derivation ℚ ValuedField Val
   | cons k L ih => show d k (iteratedDerivation d L 0) = 0; rw [ih, map_zero]
 
 theorem iterated_dual_apply_sum_mul_pow (z : ℕ) (η : Fin 10 → ValuedField) (d : Fin 10 → Derivation ℚ ValuedField ValuedField)
-    (hDual : ∀ i : Fin 10, i.val < z → IsDualDerivationFamily z η (d i) i) (lv : ValuedField)
+    (hDigitSpec3 : ∀ i : Fin 10, i.val < z → IsDualDerivationOn z η (d i) i) (lv : ValuedField)
     (hKer : ∀ i : Fin 10, i.val < z → d i lv = 0) (L : List (Fin 10)) (hL : ∀ k ∈ L, k.val < z)
     {n : ℕ} (p : Fin n → MvPolynomial (Fin 10) ℤ) (hp : ∀ i, (p i).vars ⊆ lowerIndexFinset z) :
     iteratedDerivation d L (∑ i, aeval η (p i) * lv ^ i.val) = ∑ i, aeval η (iteratedPderiv2 L (p i)) * lv ^ i.val := by
@@ -722,7 +722,7 @@ theorem iterated_dual_apply_sum_mul_pow (z : ℕ) (η : Fin 10 → ValuedField) 
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [Derivation.leibniz, Derivation.leibniz_pow, hKer k hk]
     simp only [smul_zero, mul_zero, zero_mul, zero_add, smul_eq_mul]
-    rw [dual_apply_pair z η (d k) k hk (hDual k hk) _ ((iterated_pderiv_vars_subset L _).trans (hp i)), iterated_pderiv_cons, mul_comm]
+    rw [derivation_aeval_eq_pderiv3 z η (d k) k hk (hDigitSpec3 k hk) _ ((iterated_pderiv_vars_subset L _).trans (hp i)), iterated_pderiv_cons, mul_comm]
 
 end
 
@@ -730,11 +730,11 @@ end CyclicIsogenyBounds.E.DualDerivationBounds
 
 namespace CyclicIsogenyBounds.E.DualDerivationBounds
 
-theorem small_errors_le (z δ : ℕ) (hz : z ≤ 10) (hδ : 1024 ≤ δ) :
+theorem degree_constants_le (z δ : ℕ) (hz : z ≤ 10) (hδ : 1024 ≤ δ) :
     eliminationOrder δ + 1 + eliminationUnknownCount z δ 1 * (2 * (δ ^ 2 * eliminationOrder δ) + eliminationUnknownCount z δ 1) + eliminationOrder δ ≤ δ ^ 20000 := by
   have h1 : 1 ≤ δ := by omega
   have hp : ∀ a b : ℕ, a ≤ b → δ ^ a ≤ δ ^ b := fun a b h => Nat.pow_le_pow_right h1 h
-  have hDouble : ∀ a b : ℕ, b = a + 1 → δ ^ a + δ ^ a ≤ δ ^ b := fun a b hb => by
+  have hDoublePowLeSucc : ∀ a b : ℕ, b = a + 1 → δ ^ a + δ ^ a ≤ δ ^ b := fun a b hb => by
     rw [hb, pow_succ]
     have := Nat.mul_le_mul_left (δ ^ a) (show 2 ≤ δ by omega)
     omega
@@ -743,12 +743,12 @@ theorem small_errors_le (z δ : ℕ) (hz : z ≤ 10) (hδ : 1024 ≤ δ) :
     have : 11 ^ 10 ≤ δ ^ 4 := le_trans (by norm_num) (Nat.pow_le_pow_left hδ 4)
     calc 11 ^ 10 * δ ^ 10 ≤ δ ^ 4 * δ ^ 10 := Nat.mul_le_mul_right _ this
       _ = δ ^ 14 := by ring
-  have hFour : δ ^ 14 + 1 ≤ δ ^ 15 := by
-    have := hDouble 14 15 rfl
+  have hPowAddOneLe : δ ^ 14 + 1 ≤ δ ^ 15 := by
+    have := hDoublePowLeSucc 14 15 rfl
     have : 1 ≤ δ ^ 14 := Nat.one_le_pow _ _ (by omega)
     omega
   have hK1 : eliminationOrder δ + 1 ≤ δ ^ 15 := by omega
-  have hAux2 : 10 ≤ δ ^ 15 := le_trans (by omega : 10 ≤ δ) (by simpa using hp 1 15 (by norm_num))
+  have hTenLePow : 10 ≤ δ ^ 15 := le_trans (by omega : 10 ≤ δ) (by simpa using hp 1 15 (by norm_num))
   have hN : eliminationUnknownCount z δ 1 ≤ δ ^ 166 := by
     unfold eliminationUnknownCount
     have a1 : (eliminationOrder δ * 1 + 1) ^ z ≤ δ ^ 150 :=
@@ -760,26 +760,26 @@ theorem small_errors_le (z δ : ℕ) (hz : z ≤ 10) (hδ : 1024 ≤ δ) :
         _ = δ ^ 165 := by ring
     have a3 : 10 * (δ ^ 14 * 1 + 1) ^ 10 ≤ δ ^ 165 :=
       calc 10 * (δ ^ 14 * 1 + 1) ^ 10 ≤ δ ^ 15 * (δ ^ 15) ^ 10 :=
-            Nat.mul_le_mul hAux2 (Nat.pow_le_pow_left (by omega) 10)
+            Nat.mul_le_mul hTenLePow (Nat.pow_le_pow_left (by omega) 10)
         _ = δ ^ 165 := by ring
-    have := hDouble 165 166 rfl
+    have := hDoublePowLeSucc 165 166 rfl
     omega
   have hM : 2 * (δ ^ 2 * eliminationOrder δ) + eliminationUnknownCount z δ 1 ≤ δ ^ 167 := by
-    have b1 : δ ^ 2 * eliminationOrder δ ≤ δ ^ 16 :=
+    have hSqMulOrderLe : δ ^ 2 * eliminationOrder δ ≤ δ ^ 16 :=
       calc δ ^ 2 * eliminationOrder δ ≤ δ ^ 2 * δ ^ 14 := Nat.mul_le_mul_left _ hK
         _ = δ ^ 16 := by ring
-    have b2 := hDouble 16 17 rfl
-    have first_index_card_le_two_pow_T := hp 17 166 (by norm_num)
-    have first_construction_cost_le_size := hDouble 166 167 rfl
+    have hDoublePowSixteen := hDoublePowLeSucc 16 17 rfl
+    have hPowSeventeenLe := hp 17 166 (by norm_num)
+    have hDoublePowLarge := hDoublePowLeSucc 166 167 rfl
     omega
   have hE : eliminationUnknownCount z δ 1 * (2 * (δ ^ 2 * eliminationOrder δ) + eliminationUnknownCount z δ 1) ≤ δ ^ 333 :=
     calc _ ≤ δ ^ 166 * δ ^ 167 := Nat.mul_le_mul hN hM
       _ = δ ^ 333 := by ring
   have c1 := hp 15 333 (by norm_num)
   have c2 := hp 14 333 (by norm_num)
-  have finiteness_branch_of_auxiliary_results := hDouble 333 334 rfl
-  have slotLabels := hDouble 334 335 rfl
-  have widthFactor := hp 335 20000 (by norm_num)
+  have hDoublePowLower := hDoublePowLeSucc 333 334 rfl
+  have hDoublePowUpper := hDoublePowLeSucc 334 335 rfl
+  have hPowLeFinal := hp 335 20000 (by norm_num)
   omega
 
 end CyclicIsogenyBounds.E.DualDerivationBounds
@@ -791,19 +791,19 @@ open MvPolynomial
 theorem exists_bounded_annihilator_of_kernel (h5 : IntegralEliminationExists) (F : Type) [Field F] [CharZero F] (y q : Fin 5 → F) (z δ : ℕ)
     (ξ : Fin 10 → F) (lam mu m : Fin 10 → MvPolynomial (Fin 10) ℤ) (ValuedField : Type) [Field ValuedField]
     [CharZero ValuedField] (η : Fin 10 → ValuedField) (d : Fin 10 → Derivation ℚ ValuedField ValuedField)
-    (hδ : 1024 ≤ δ) (hS : isRegularAtPoint (jInvariantFromQR y q) z δ ξ lam mu m) (hG : universalWittCertificateTransfer z δ ξ m η)
-    (hDual : ∀ i : Fin 10, i.val < z → IsDualDerivationFamily z η (d i) i)
-    (hKer : ∀ i : Fin 10, i.val < z → d i (selectedMultiplicity lam η 0) = 0) :
+    (hδ : 1024 ≤ δ) (hS : IsEliminationSetup (jInvariantFromQR y q) z δ ξ lam mu m) (hG : IsGenericModel z δ ξ m η)
+    (hDigitSpec3 : ∀ i : Fin 10, i.val < z → IsDualDerivationOn z η (d i) i)
+    (hKer : ∀ i : Fin 10, i.val < z → d i (firstHalfEval lam η 0) = 0) :
     ∃ BoundedGeneratingFamily : Polynomial ℤ, BoundedGeneratingFamily ≠ 0 ∧ Polynomial.aeval (y 0) BoundedGeneratingFamily = 0 ∧ BoundedGeneratingFamily.natDegree ≤ eliminationOrder δ ∧
-      ∀ n, (BoundedGeneratingFamily.coeff n).natAbs ≤ HasAlgCoords z δ 1 (δ ^ 2) := by
+      ∀ n, (BoundedGeneratingFamily.coeff n).natAbs ≤ eliminationHeightBound2 z δ 1 (δ ^ 2) := by
   classical
   obtain ⟨hz, hL, hx, hT, -⟩ := hS
   have hδ2 : 1 ≤ δ ^ 2 := Nat.one_le_pow _ _ (by omega)
-  obtain ⟨b, ⟨i0, hiBound3⟩, hb, A, -, hrel⟩ := h5 z δ 1 (δ ^ 2) m 1 (lam 0) hz hδ le_rfl hδ2 hT
+  obtain ⟨b, ⟨i0, hCoeffNeZero⟩, hb, A, -, hrel⟩ := h5 z δ 1 (δ ^ 2) m 1 (lam 0) hz hδ le_rfl hδ2 hT
     (by rw [totalDegree_one]; exact Nat.zero_le _) (hL.1 0).1.totalDegree_le
     (CyclicIsogenyBounds.G.Bounds20.coeff_norm_one_le2.trans Nat.one_le_two_pow) (hL.1 0).2
   set lv := aeval η (lam 0) with hlv
-  have hKerEq : ∀ i : Fin 10, i.val < z → d i lv = 0 := fun i hi => hKer i hi
+  have hDerivLvZero : ∀ i : Fin 10, i.val < z → d i lv = 0 := fun i hi => hKer i hi
   have hsum : ∑ i : Fin (eliminationOrder δ + 1), aeval η (b i) * lv ^ i.val = 0 := by
     have h := congrArg (aeval η) hrel
     simp only [map_sum, map_mul, map_pow, map_one, one_pow, mul_one] at h
@@ -813,10 +813,10 @@ theorem exists_bounded_annihilator_of_kernel (h5 : IntegralEliminationExists) (F
     rw [hG.2.2.2.1 j hzAux3, mul_zero]
   set U := Finset.univ.biUnion (fun i => (b i).support) with hU
   have hNonzero : (b i0).support.Nonempty := Finset.nonempty_iff_ne_empty.mpr (by rwa [Ne, support_eq_empty])
-  obtain ⟨hBetaPos, hBeta⟩ := hNonzero
+  obtain ⟨supportWitness, hSupportWitness⟩ := hNonzero
   obtain ⟨α, hAlphaMem6, hMaxDegree⟩ := Finset.exists_max_image U (fun β => Finsupp.degree β)
-    ⟨hBetaPos, Finset.mem_biUnion.mpr ⟨i0, Finset.mem_univ _, hBeta⟩⟩
-  obtain ⟨one_le_I_two, -, hAlphaMem3⟩ := Finset.mem_biUnion.mp hAlphaMem6
+    ⟨supportWitness, Finset.mem_biUnion.mpr ⟨i0, Finset.mem_univ _, hSupportWitness⟩⟩
+  obtain ⟨coeffIndex, -, hAlphaMem3⟩ := Finset.mem_biUnion.mp hAlphaMem6
   have hmax : ∀ i, ∀ β ∈ (b i).support, α ≤ β → β = α := by
     intro i β hβ hle
     have h1 := hMaxDegree β (Finset.mem_biUnion.mpr ⟨i, Finset.mem_univ _, hβ⟩)
@@ -824,24 +824,24 @@ theorem exists_bounded_annihilator_of_kernel (h5 : IntegralEliminationExists) (F
       rw [← map_add, add_tsub_cancel_of_le hle]
     have h3 : β - α = 0 := (Finsupp.degree_eq_zero_iff _).mp (by omega)
     exact le_antisymm (tsub_eq_zero_iff_le.mp h3) hle
-  have hRewriteAux : ∀ k, α k ≠ 0 → k.val < z := by
+  have hAlphaSupportLt : ∀ k, α k ≠ 0 → k.val < z := by
     intro k hk
-    have hkv : k ∈ (b one_le_I_two).vars := by
+    have hkv : k ∈ (b coeffIndex).vars := by
       rw [mem_vars_iff_mem_support]; exact ⟨α, hAlphaMem3, Finsupp.mem_support_iff.mpr hk⟩
-    have := (hb one_le_I_two).1 hkv
+    have := (hb coeffIndex).1 hkv
     simpa [lowerIndexFinset] using this
-  set L := (Finsupp.toMultiset α).toList with hLDef
-  have hCount : ∀ k, L.count k = α k := by
+  set L := (Finsupp.toMultiset α).toList with hSlopeDef2
+  have hCountEqAlpha : ∀ k, L.count k = α k := by
     intro k; rw [← Multiset.coe_count, Multiset.coe_toList, Finsupp.count_toMultiset]
-  have hLinearAux2 : ∀ k ∈ L, k.val < z := by
-    intro k hk; apply hRewriteAux; rw [← hCount]; exact (List.count_pos_iff.mpr hk).ne'
-  have hab2 := iterated_dual_apply_sum_mul_pow z η d hDual lv hKerEq L hLinearAux2 b (fun i => (hb i).1)
-  rw [hsum, iterated_derivation_zero2] at hab2
+  have hListIndexLt : ∀ k ∈ L, k.val < z := by
+    intro k hk; apply hAlphaSupportLt; rw [← hCountEqAlpha]; exact (List.count_pos_iff.mpr hk).ne'
+  have hListDerivRelation := iterated_dual_apply_sum_mul_pow z η d hDigitSpec3 lv hDerivLvZero L hListIndexLt b (fun i => (hb i).1)
+  rw [hsum, iterated_derivation_zero2] at hListDerivRelation
   have hpd : ∀ i, iteratedPderiv2 L (b i) = C ((b i).coeff α * LaurentPoly L α) := by
     intro i
     conv_lhs => rw [as_sum (b i)]
     rw [iterated_pderiv_sum2, Finset.sum_eq_single α]
-    · rw [iterated_pderiv_monomial2, show α - derivativeMultiIndex L = 0 by ext k; simp [derivative_multi_index_apply, hCount]]
+    · rw [iterated_pderiv_monomial2, show α - derivativeMultiIndex L = 0 by ext k; simp [derivative_multi_index_apply, hCountEqAlpha]]
       rfl
     · intro β hβ hNonzero
       have hW : LaurentPoly L β = 0 := by
@@ -853,35 +853,35 @@ theorem exists_bounded_annihilator_of_kernel (h5 : IntegralEliminationExists) (F
         apply hcon
         unfold LaurentPoly
         refine Finset.prod_eq_zero (Finset.mem_univ k) ?_
-        rw [Nat.descFactorial_eq_zero_iff_lt.mpr (by rw [hCount]; exact hk)]; rfl
+        rw [Nat.descFactorial_eq_zero_iff_lt.mpr (by rw [hCountEqAlpha]; exact hk)]; rfl
       rw [iterated_pderiv_monomial2, hW, mul_zero, monomial_zero]
     · intro hα
       rw [iterated_pderiv_monomial2, notMem_support_iff.mp hα, zero_mul, monomial_zero]
-  have hWNeZero : LaurentPoly L α ≠ 0 := by
+  have hFactorNeZero : LaurentPoly L α ≠ 0 := by
     unfold LaurentPoly
     rw [Finset.prod_ne_zero_iff]
     intro k _
-    rw [hCount k, Nat.descFactorial_self]
+    rw [hCountEqAlpha k, Nat.descFactorial_self]
     exact_mod_cast Nat.factorial_ne_zero _
-  have hSumLe3 : ∑ i : Fin (eliminationOrder δ + 1), (((b i).coeff α : ℤ) : ValuedField) * lv ^ i.val = 0 := by
-    simp only [hpd, aeval_C, algebraMap_int_eq, eq_intCast, Int.cast_mul, map_mul, map_intCast] at hab2
+  have hCoeffSumZero : ∑ i : Fin (eliminationOrder δ + 1), (((b i).coeff α : ℤ) : ValuedField) * lv ^ i.val = 0 := by
+    simp only [hpd, aeval_C, algebraMap_int_eq, eq_intCast, Int.cast_mul, map_mul, map_intCast] at hListDerivRelation
     have h' : ∑ i : Fin (eliminationOrder δ + 1), (((b i).coeff α : ℤ) : ValuedField) * ((LaurentPoly L α : ℤ) : ValuedField) * lv ^ i.val =
         ((LaurentPoly L α : ℤ) : ValuedField) * ∑ i : Fin (eliminationOrder δ + 1), (((b i).coeff α : ℤ) : ValuedField) * lv ^ i.val := by
       rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun i _ => by ring
-    rw [← hab2] at h'
-    exact ((mul_eq_zero.mp h'.symm).resolve_left (Int.cast_ne_zero.mpr hWNeZero))
-  have hQParam : aeval η (∑ i : Fin (eliminationOrder δ + 1), C (((b i).coeff α : ℤ) : ℚ) * hqMem3 (lam 0) ^ i.val) = 0 := by
+    rw [← hListDerivRelation] at h'
+    exact ((mul_eq_zero.mp h'.symm).resolve_left (Int.cast_ne_zero.mpr hFactorNeZero))
+  have hAevalSumZero : aeval η (∑ i : Fin (eliminationOrder δ + 1), C (((b i).coeff α : ℤ) : ℚ) * hqMem3 (lam 0) ^ i.val) = 0 := by
     simp only [map_sum, map_mul, map_pow, aeval_C, aeval_map_int_to_rat, eq_ratCast, Rat.cast_intCast]
-    exact hSumLe3
-  have hParamSpec5 := hG.2.2.2.2.2.2 _ hQParam
+    exact hCoeffSumZero
+  have hParamSpec5 := hG.2.2.2.2.2.2 _ hAevalSumZero
   have hy0 : aeval ξ (lam 0) = y 0 := by
     rw [hx 0]; exact Fin.append_left y q (0 : Fin 5)
   simp only [map_sum, map_mul, map_pow, aeval_C, aeval_map_int_to_rat, hy0, eq_ratCast, Rat.cast_intCast] at hParamSpec5
   refine ⟨∑ i : Fin (eliminationOrder δ + 1), Polynomial.C ((b i).coeff α) * Polynomial.X ^ i.val, ?_, ?_, ?_, ?_⟩
   · intro h0
-    have h := congrArg (fun P : Polynomial ℤ => P.coeff one_le_I_two.val) h0
+    have h := congrArg (fun P : Polynomial ℤ => P.coeff coeffIndex.val) h0
     simp only [Polynomial.finset_sum_coeff, Polynomial.coeff_C_mul_X_pow, Polynomial.coeff_zero] at h
-    rw [Finset.sum_eq_single one_le_I_two (fun j _ hj => if_neg (fun h' => hj (Fin.ext h'.symm)))
+    rw [Finset.sum_eq_single coeffIndex (fun j _ hj => if_neg (fun h' => hj (Fin.ext h'.symm)))
       (fun h' => absurd (Finset.mem_univ _) h'), if_pos rfl] at h
     exact (mem_support_iff.mp hAlphaMem3) h
   · simp only [map_sum, map_mul, map_pow, Polynomial.aeval_C, Polynomial.aeval_X, eq_intCast,
@@ -905,38 +905,38 @@ end CyclicIsogenyBounds.E.DualDerivationBounds
 namespace CyclicIsogenyBounds.E
 
 theorem elimination_bound_of_dual_kernel (h5 : IntegralEliminationExists) : HeightBoundFromDerivations := by
-  intro F _ _ y q z δ ξ lam mu m ValuedField _ _ η d hδ hS hG hDual hKer
+  intro F _ _ y q z δ ξ lam mu m ValuedField _ _ η d hδ hS hG hDigitSpec3 hKer
   have hz : z ≤ 10 := hS.1
-  obtain ⟨BoundedGeneratingFamily, hPz0, hPz, hdeg, hcb⟩ :=
-    DualDerivationBounds.exists_bounded_annihilator_of_kernel h5 F y q z δ ξ lam mu m ValuedField η d hδ hS hG hDual hKer
-  have hh := CyclicIsogenyBounds.G.polynomial_root_height_bound F BoundedGeneratingFamily (y 0) hPz0 hPz
+  obtain ⟨BoundedGeneratingFamily, hPolyNeZero, hPz, hDegreeBound, hcb⟩ :=
+    DualDerivationBounds.exists_bounded_annihilator_of_kernel h5 F y q z δ ξ lam mu m ValuedField η d hδ hS hG hDigitSpec3 hKer
+  have hh := CyclicIsogenyBounds.G.polynomial_root_height_bound F BoundedGeneratingFamily (y 0) hPolyNeZero hPz
   set K := eliminationOrder δ with hK
   set E := eliminationUnknownCount z δ 1 * (2 * (δ ^ 2 * K) + eliminationUnknownCount z δ 1) with hE
-  have hScalePowEq : HasAlgCoords z δ 1 (δ ^ 2) = 2 ^ E := by unfold HasAlgCoords; rfl
+  have hScalePowEq : eliminationHeightBound2 z δ 1 (δ ^ 2) = 2 ^ E := by unfold eliminationHeightBound2; rfl
   have hnorm : CyclicIsogenyBounds.G.polynomialCoeffNorm2 BoundedGeneratingFamily ≤ 2 ^ (K + 1 + E) := by
     unfold CyclicIsogenyBounds.G.polynomialCoeffNorm2
-    calc ∑ i ∈ BoundedGeneratingFamily.support, (BoundedGeneratingFamily.coeff i).natAbs ≤ ∑ i ∈ BoundedGeneratingFamily.support, HasAlgCoords z δ 1 (δ ^ 2) :=
+    calc ∑ i ∈ BoundedGeneratingFamily.support, (BoundedGeneratingFamily.coeff i).natAbs ≤ ∑ i ∈ BoundedGeneratingFamily.support, eliminationHeightBound2 z δ 1 (δ ^ 2) :=
           Finset.sum_le_sum fun n _ => hcb n
-      _ = BoundedGeneratingFamily.support.card * HasAlgCoords z δ 1 (δ ^ 2) := by rw [Finset.sum_const, smul_eq_mul]
-      _ ≤ (K + 1) * HasAlgCoords z δ 1 (δ ^ 2) := Nat.mul_le_mul_right _
+      _ = BoundedGeneratingFamily.support.card * eliminationHeightBound2 z δ 1 (δ ^ 2) := by rw [Finset.sum_const, smul_eq_mul]
+      _ ≤ (K + 1) * eliminationHeightBound2 z δ 1 (δ ^ 2) := Nat.mul_le_mul_right _
           ((Finset.card_le_card (Polynomial.supp_subset_range_natDegree_succ.trans
             (Finset.range_mono (by omega)))).trans (Finset.card_range _).le)
       _ ≤ 2 ^ (K + 1) * 2 ^ E := by rw [hScalePowEq]; exact Nat.mul_le_mul_right _ Nat.lt_two_pow_self.le
       _ = 2 ^ (K + 1 + E) := by rw [← pow_add]
-  have hLogNormBound : Real.log (CyclicIsogenyBounds.G.polynomialCoeffNorm2 BoundedGeneratingFamily) ≤ ((K + 1 + E : ℕ) : ℝ) := by
-    have h1 : (1 : ℝ) ≤ CyclicIsogenyBounds.G.polynomialCoeffNorm2 BoundedGeneratingFamily := CyclicIsogenyBounds.G.HeightEstimates12.one_le_polynomialCoeffNorm BoundedGeneratingFamily hPz0
+  have hLogSizeLe : Real.log (CyclicIsogenyBounds.G.polynomialCoeffNorm2 BoundedGeneratingFamily) ≤ ((K + 1 + E : ℕ) : ℝ) := by
+    have h1 : (1 : ℝ) ≤ CyclicIsogenyBounds.G.polynomialCoeffNorm2 BoundedGeneratingFamily := CyclicIsogenyBounds.G.HeightEstimates12.one_le_polynomialCoeffNorm BoundedGeneratingFamily hPolyNeZero
     have h2 : (CyclicIsogenyBounds.G.polynomialCoeffNorm2 BoundedGeneratingFamily : ℝ) ≤ (2 : ℝ) ^ (K + 1 + E) := by exact_mod_cast hnorm
     have h3 := Real.log_two_lt_d9
     have h4 : (0 : ℝ) ≤ ((K + 1 + E : ℕ) : ℝ) := Nat.cast_nonneg _
     calc Real.log _ ≤ Real.log ((2 : ℝ) ^ (K + 1 + E)) := Real.log_le_log (by linarith) h2
       _ = ((K + 1 + E : ℕ) : ℝ) * Real.log 2 := by rw [Real.log_pow]
       _ ≤ ((K + 1 + E : ℕ) : ℝ) := by nlinarith [Real.log_pos (by norm_num : (1 : ℝ) < 2)]
-  have hLogNonneg5 : Real.log (BoundedGeneratingFamily.natDegree : ℝ) ≤ (K : ℝ) :=
-    (Real.log_le_self (Nat.cast_nonneg _)).trans (by exact_mod_cast hdeg)
-  have hfin : K + 1 + E + K ≤ signedCoordinateSum δ := by
-    unfold signedCoordinateSum; exact DualDerivationBounds.small_errors_le z δ hz hδ
+  have hLogDegreeLe : Real.log (BoundedGeneratingFamily.natDegree : ℝ) ≤ (K : ℝ) :=
+    (Real.log_le_self (Nat.cast_nonneg _)).trans (by exact_mod_cast hDegreeBound)
+  have hfin : K + 1 + E + K ≤ degreeBound22 δ := by
+    unfold degreeBound22; exact DualDerivationBounds.degree_constants_le z δ hz hδ
   calc affineHeight2 (y 0) ≤ _ := hh
-    _ ≤ ((K + 1 + E : ℕ) : ℝ) + (K : ℝ) := add_le_add hLogNormBound hLogNonneg5
-    _ ≤ (signedCoordinateSum δ : ℝ) := by exact_mod_cast hfin
+    _ ≤ ((K + 1 + E : ℕ) : ℝ) + (K : ℝ) := add_le_add hLogSizeLe hLogDegreeLe
+    _ ≤ (degreeBound22 δ : ℝ) := by exact_mod_cast hfin
 
 end CyclicIsogenyBounds.E

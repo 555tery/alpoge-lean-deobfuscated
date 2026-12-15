@@ -20,8 +20,8 @@ theorem bounded_prod10 {ι τ : Type} (s : Finset τ) (b : τ → MvPolynomial �
   refine ⟨(totalDegree_finsetProd s b).trans ?_, ?_⟩
   · have h := Finset.sum_le_card_nsmul s (fun t => (b t).totalDegree) e fun t ht => (hb t ht).1
     simpa using h
-  · have h₁ := ArithmeticCore.UniformSelection.HeightDescent.coeff_l1_norm_prod_le s b
-    have h₂ : ∏ t ∈ s, ArithmeticCore.UniformSelection.HeightDescent.coeffNatAbsSum5 (b t) ≤ ∏ _t ∈ s, 2 ^ e :=
+  · have h₁ := ArithmeticCore.UniformSelection.PolyNorms.coeff_l1_norm_prod_le s b
+    have h₂ : ∏ t ∈ s, ArithmeticCore.UniformSelection.PolyNorms.coeffNatAbsSum5 (b t) ≤ ∏ _t ∈ s, 2 ^ e :=
       Finset.prod_le_prod fun t ht => (hb t ht).2
     rw [Finset.prod_const, ← pow_mul, mul_comm e] at h₂
     exact h₁.trans h₂
@@ -64,16 +64,16 @@ theorem exists_point_of_bounded {K F ι : Type} [Field K] [Field F] (w : ι → 
         simp only [Set.mem_ofPred_eq, map_mul] at hp hq ⊢
         exact mul_ne_zero hp hq
       one_mem' := by simp }
-  have hM5 : ∀ s : M₀, aeval w' (s : MvPolynomial ι ℤ) ≠ 0 := fun s => s.2
+  have hEvalNeZero : ∀ s : M₀, aeval w' (s : MvPolynomial ι ℤ) ≠ 0 := fun s => s.2
   let ψ : Localization M₀ →+* K := IsLocalization.lift (M := M₀) (S := Localization M₀)
-    (g := (aeval w).toRingHom) fun s => Ne.isUnit fun h => hM5 s (hw _ h)
+    (g := (aeval w).toRingHom) fun s => Ne.isUnit fun h => hEvalNeZero s (hw _ h)
   let ψ' : Localization M₀ →+* F := IsLocalization.lift (M := M₀) (S := Localization M₀)
-    (g := (aeval w').toRingHom) fun s => Ne.isUnit (hM5 s)
+    (g := (aeval w').toRingHom) fun s => Ne.isUnit (hEvalNeZero s)
   have hψ : ∀ p, ψ (algebraMap (MvPolynomial ι ℤ) (Localization M₀) p) = aeval w p :=
     fun p => IsLocalization.lift_eq _ _
   have hψ' : ∀ p, ψ' (algebraMap (MvPolynomial ι ℤ) (Localization M₀) p) = aeval w' p :=
     fun p => IsLocalization.lift_eq _ _
-  have hKer : ∀ x ∈ RingHom.ker ψ, ψ' x = 0 := by
+  have hKerVanish : ∀ x ∈ RingHom.ker ψ, ψ' x = 0 := by
     intro x hx
     rw [RingHom.mem_ker] at hx
     obtain ⟨⟨p, s⟩, e⟩ := IsLocalization.surj M₀ x
@@ -82,10 +82,10 @@ theorem exists_point_of_bounded {K F ι : Type} [Field K] [Field F] (w : ι → 
     have e₂ := congrArg ψ' e
     rw [map_mul, hψ, hψ, hx, zero_mul] at e₁
     rw [map_mul, hψ', hψ', hw p e₁.symm] at e₂
-    exact (mul_eq_zero.mp e₂).resolve_right (hM5 s)
+    exact (mul_eq_zero.mp e₂).resolve_right (hEvalNeZero s)
   let φ : ψ.range →+* F :=
-    (Ideal.Quotient.lift (RingHom.ker ψ) ψ' hKer).comp (RingHom.quotientKerEquivRange ψ).symm.toRingHom
-  have hVal2 : ∀ x, (RationalPoint2.mk ψ.range φ).val (ψ x) = ψ' x := by
+    (Ideal.Quotient.lift (RingHom.ker ψ) ψ' hKerVanish).comp (RingHom.quotientKerEquivRange ψ).symm.toRingHom
+  have hLiftApply : ∀ x, (RationalPoint2.mk ψ.range φ).val (ψ x) = ψ' x := by
     intro x
     unfold RationalPoint2.val
     split_ifs with hm
@@ -105,7 +105,7 @@ theorem exists_point_of_bounded {K F ι : Type} [Field K] [Field F] (w : ι → 
     rw [← hab, mul_comm]
   · show w l ∈ ψ.range
     exact RingHom.mem_range.mpr ⟨algebraMap (MvPolynomial ι ℤ) (Localization M₀) (X l), by rw [hψ, aeval_X]⟩
-  · have e := hVal2 (algebraMap (MvPolynomial ι ℤ) (Localization M₀) (X l))
+  · have e := hLiftApply (algebraMap (MvPolynomial ι ℤ) (Localization M₀) (X l))
     rwa [hψ, hψ', aeval_X, aeval_X] at e
 
 end BoundedQuotientSpecialization

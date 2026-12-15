@@ -222,7 +222,8 @@ theorem hyperelliptic_family_of_cubic_square {c : ℕ → ℕ} (hc : cubicSquare
       K * Q := by
     have hProdLe4 : K * Q = 10 * Q + 5 * (towerConst2 d k * Q) + 4 * (K₁ * Q) := by
       rw [hK, hK₁]; ring
-    linarith only [hte hr₁, hte hr₂, hte hr₃, hHtBound5, hFactorSpec4, hBoundAux4, hDeltaHeight2, hQDef, hHNonneg, hDiscNeZero, hQLower, hProdLe4]
+    linarith only [hte hr₁, hte hr₂, hte hr₃, hHtBound5, hFactorSpec4, hBoundAux4, hDeltaHeight2, hQDef,
+        hHNonneg, hDiscNeZero, hQLower, hProdLe4]
   have hc' : (c (finrank ℚ L) : ℝ) ≤ coeffSum2 :=
     Finset.single_le_sum (f := fun j => (c j : ℝ)) (fun j _ => Nat.cast_nonneg _)
       (Finset.mem_range.2 (by omega))

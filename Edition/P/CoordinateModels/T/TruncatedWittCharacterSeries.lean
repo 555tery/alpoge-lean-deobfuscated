@@ -36,6 +36,7 @@ theorem exists_witt_character_sequence : ∃ c, IsWittCharacterSequence p c := b
   intro S _ hS n ν hν ξ η
   let f : ℤ_[p] →+* S := (ZMod.castHom (ringChar.dvd hS) S).comp PadicInt.toZMod
   have hf (i : ℕ) : ((PadicInt.toZMod (b i)).val : S) = f (b i) := ZMod.natCast_val _
-  simpa only [wittCharacterSeries, LogDerivSeries.truncWittExp, hf] using LogDerivSeries.truncWittExp_add_of_nilpotent hBZero (hb n) f hν ξ η
+  simpa only [wittCharacterSeries, LogDerivSeries.truncWittExp,
+      hf] using LogDerivSeries.truncWittExp_add_of_nilpotent hBZero (hb n) f hν ξ η
 
 end AuxiliaryTheory.CoordinateModels.WittPolynomials

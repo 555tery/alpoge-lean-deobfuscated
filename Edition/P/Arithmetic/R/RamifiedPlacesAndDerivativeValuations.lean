@@ -58,7 +58,8 @@ theorem iteratedTwistedDerivative_add (ρ : Ω) (N M : ℕ) (w w' : Ω) :
   rw [map_add]
   ring
 
-theorem iteratedTwistedDerivative_smul (ρ : Ω) (N M : ℕ) (a : AlgNumbers) (w : Ω) : C.iteratedTwistedDerivative ρ N M (a • w) = a • C.iteratedTwistedDerivative ρ N M w := by
+theorem iteratedTwistedDerivative_smul (ρ : Ω) (N M : ℕ) (a : AlgNumbers) (w : Ω) : C.iteratedTwistedDerivative ρ N M (a •
+    w) = a • C.iteratedTwistedDerivative ρ N M w := by
   refine foldl_smul_of_smul _ a (fun u p => ?_) _ w
   rw [C.d.map_smul]
   simp only [Algebra.smul_def]
@@ -81,7 +82,8 @@ theorem valuation_le_one_of_isIntegral7 {v : FunctionFieldPlace Ω} (hWitness : 
       map_add' := fun _ _ => rfl }
   exact (Valuation.integer.integers v.1).mem_of_integral (hf.map_of_comp_eq φ (RingHom.id Ω) rfl)
 
-theorem valuation_derivation_le_of_integral (hLocalAux2 : LocalDerivativeLeadingTermEstimate) {v : FunctionFieldPlace Ω} {b : AlgNumbers} {e : ℕ} (hWitness : C.Over v b e) {f : Ω}
+theorem valuation_derivation_le_of_integral (hLocalAux2 : LocalDerivativeLeadingTermEstimate) {v :
+    FunctionFieldPlace Ω} {b : AlgNumbers} {e : ℕ} (hWitness : C.Over v b e) {f : Ω}
     (hf : v.1 f ≤ 1) : v.1 (C.d f) ≤ exp (e - 1 : ℤ) := by
   have : coordinateData.V.hasGraphSizeBound AlgNumbers Ω := ⟨⟨C.t, C.transcendental, C.finite⟩⟩
   obtain ⟨a, ha⟩ := coordinateData.V.exists_residue_representative (k := AlgNumbers) (F := Ω) v hf
@@ -106,7 +108,8 @@ theorem valuation_derivation_le_of_integral (hLocalAux2 : LocalDerivativeLeading
   rw [valuation_eq_exp_sub_of_mul hWitness.1.ne' hWitness.2 h2, exp_le_exp]
   omega
 
-theorem valuation_derivation_of_uniformizer (hLocalAux2 : LocalDerivativeLeadingTermEstimate) {v : FunctionFieldPlace Ω} {b : AlgNumbers} {e : ℕ} (hWitness : C.Over v b e)
+theorem valuation_derivation_of_uniformizer (hLocalAux2 : LocalDerivativeLeadingTermEstimate) {v :
+    FunctionFieldPlace Ω} {b : AlgNumbers} {e : ℕ} (hWitness : C.Over v b e)
     {f : Ω} (hf : v.1 f = exp (-1 : ℤ)) : v.1 (C.d f) = exp (e - 1 : ℤ) := by
   have hValEq15 : v.1 (((1 : ℤ) : Ω) * f) = v.1 f := by rw [Int.cast_one, one_mul]
   have h2 : v.1 (e * (C.t - algebraMap AlgNumbers Ω b) * C.d f) = exp (-1 : ℤ) := by
@@ -150,7 +153,8 @@ theorem ImportedModel.is_integral_y_over_adjoin_t (hg : M.ForGenericSequence i C
   rw [eval₂_map, hψ]
   exact hg.1
 
-theorem ImportedModel.degree_bounds_of_generic_sequence (hg : M.ForGenericSequence i C y) : 1 ≤ C.coveringDegree ∧ C.coveringDegree ≤ δ := by
+theorem ImportedModel.degree_bounds_of_generic_sequence (hg : M.ForGenericSequence i C y) : 1 ≤ C.coveringDegree ∧
+    C.coveringDegree ≤ δ := by
   obtain ⟨h0, -, hd⟩ := hg
   refine ⟨?_, hd ▸ M.degree⟩
   rw [hd, Nat.one_le_iff_ne_zero]
@@ -158,7 +162,8 @@ theorem ImportedModel.degree_bounds_of_generic_sequence (hg : M.ForGenericSequen
   rw [eq_one_of_monic_natDegree_zero M.monic h] at h0
   simp [value2] at h0
 
-theorem ImportedModel.ramified_places_finite_and_ncard_le (hPAux2 : FinitePlaceBoundsAndIntegrality) (hU : RamifiedPlaceUniformizerRepresentation) (hg : M.ForGenericSequence i C y) :
+theorem ImportedModel.ramified_places_finite_and_ncard_le (hPAux2 : FinitePlaceBoundsAndIntegrality) (hU :
+    RamifiedPlaceUniformizerRepresentation) (hg : M.ForGenericSequence i C y) :
     C.ramifiedPlaces.Finite ∧ C.ramifiedPlaces.ncard ≤ 2 * δ ^ 4 := by
   classical
   have hφ : Function.Injective (i.comp (algebraMap (𝓞 K) K)) := i.injective.comp RingOfIntegers.coe_injective

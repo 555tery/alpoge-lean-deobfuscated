@@ -33,14 +33,14 @@ def SystemReduction : Prop := ∀ (S : System) (lead : S.B → S.σ), S.IsCompat
     S.isNormalized lead x → ∃ (a : InfinitePlace F → S.Frame) (b : FinitePlace F → S.Frame),
       (∀ w, S.frameLogJacobian lead x v (a w) ≠ 0) ∧ (∀ w, S.frameLogJacobian lead x v (b w) ≠ 0) ∧
       logHeight (S.restrictedTuple v) ≤ placeLogSum (S.frameLogJacobian lead x v) (S.frameRatio2 lead x) a b +
-        ∑ s, WeightedHeightBounds.blockLogHeight S.β x (S.β (.inl s)) + G (card (S.σ ⊕ S.ν)) * finrank ℚ F
+        ∑ s, HeightFunctions.blockLogHeight S.β x (S.β (.inl s)) + G (card (S.σ ⊕ S.ν)) * finrank ℚ F
 
 def ExceptionalOfGridBoundaryExceptional : Prop := ∀ (S : System) (lead : S.B → S.σ) (g : ℕ), S.IsCompatibleLead lead → card S.σ ≤ g →
   ∀ (F : Type) [Field F] (x : S.σ ⊕ S.ν → F), S.isNormalized lead x →
     (Exceptional2 g fun t : S.GridBoundary lead => x (.inl t)) → S.Exceptional2 (G g) x
 
 def NormalizedSystemHeightBound : Prop := ∀ (S : System) (lead : S.B → S.σ) (n : ℕ), S.IsCompatibleLead lead → card (S.σ ⊕ S.ν) ≤ n →
-  (∀ i, WeightedHeightBounds.Small2 S.β n (S.ρ i)) → S.SystemHeightBound lead (1 / (n + 1)) (G n) fun d => G (n + d)
+  (∀ i, HeightFunctions.Small2 S.β n (S.ρ i)) → S.SystemHeightBound lead (1 / (n + 1)) (G n) fun d => G (n + d)
 
 def UniformBoundsOfCompatibleLeads : Prop := ∀ (S : System) (ε : ℝ) (e : ℕ) (C : ℕ → ℝ), 0 < ε → 1 ≤ e → (∀ d, 0 ≤ C d) →
   (∀ lead, S.IsCompatibleLead lead → S.SystemHeightBound lead ε e C) → S.UniformCoordinateBounds ε e C
@@ -74,9 +74,9 @@ def PeriodChartSpecializationBound : Prop := ∀ (g : ℕ) (P : Pair) (T : Fin P
     ∀ (F : Type) [Field F] [NumberField F] (z : RationalPoint2 P.K F), (∀ y ∈ 𝒢, y ∈ z.A) →
       (fun i => z.val (f i)) ≠ 0 ∧ (∀ a, z.val (P.logJacobian2 (u a)) ≠ 0) ∧ (∀ a i, z.val (u a i) ≠ 0) ∧
       (∃ j, aeval (fun b => z.val (P.x b)) (P.g j) ≠ 0) ∧
-      ∃ (archChart : Fin m → InfinitePlace F → Fin n) (hLoc2 : Fin m → FinitePlace F → Fin n),
+      ∃ (infiniteIdx : Fin m → InfinitePlace F → Fin n) (finiteIdx : Fin m → FinitePlace F → Fin n),
         LocalChartBounds k R (fun i => z.val (f i)) (fun b => z.val (P.x b)) (fun a => z.val (P.logJacobian2 (u a)))
-          (fun a i => z.val (u a i)) (IsBadFinitePlace P fun b => z.val (P.x b)) archChart hLoc2
+          (fun a i => z.val (u a i)) (IsBadFinitePlace P fun b => z.val (P.x b)) infiniteIdx finiteIdx
 
 def SpecialisedPolynomialHeightBound : Prop :=
   ∀ (g : ℕ) (P : Pair) (T : Fin P.n → Fin (P.M + 1)) (m k N : ℕ) (f : Fin N → P.K) (𝒞 : importedCharts.PeriodRepresentation P m k f)
@@ -93,12 +93,12 @@ def FrameHeightBoundOfLift : Prop := ∀ G G', Lift G G' → SystemReduction G'
 def SystemExceptionOfBoundaryException : Prop := ∀ G G', Lift G G' → ExceptionalOfGridBoundaryExceptional G'
 def SystemHeightOfFrameBounds : Prop := IsCenteredGaussian → ∀ G G', Lift G G' → TwoVarietyStatement G → SystemReduction G →
   ExceptionalOfGridBoundaryExceptional G → NormalizedSystemHeightBound G'
-def EliminationOfSystemHeight : Prop := UniformBoundsOfCompatibleLeads → ∀ G G', Lift G G' → NormalizedSystemHeightBound G → WeightedHeightBounds.EliminationBound G' (growthValue G')
+def EliminationOfSystemHeight : Prop := UniformBoundsOfCompatibleLeads → ∀ G G', Lift G G' → NormalizedSystemHeightBound G → HeightFunctions.EliminationBound G' (growthValue G')
 def TupleHeightOfQuotientJacobian : Prop := ∀ G G', Lift G G' → TwoVarietyStatement G → TupleHeightConductorBound G' (growthValue G')
 def PrimitiveSumOfTupleHeight : Prop := ∀ G G', Lift G G' → TupleHeightConductorBound G (growthValue G) → AbcRadicalBound G' G'
 def HomogeneousRelationsOfBoxEstimates : Prop := ∀ G G', Lift G G' → Size2.BoxEstimates G → polynomialFamilyBounds G'
 def MapHeightOfHomogeneousRelations : Prop := ∀ G G', Lift G G' → polynomialFamilyBounds G → PolynomialSystemEstimate G'
-def HomogeneousBoundOfElimination : Prop := ∀ G G', Lift G G' → PolynomialSystemEstimate G → WeightedHeightBounds.EliminationBound G (growthValue G) →
+def HomogeneousBoundOfElimination : Prop := ∀ G G', Lift G G' → PolynomialSystemEstimate G → HeightFunctions.EliminationBound G (growthValue G) →
   HomogeneousHypersurfaceHeightBound G' (growthValue G')
 def SpecializedJacobianOfTangentBound : Prop := ∀ G G', Lift G G' → Size2.BoxEstimates G → finiteSetHeightStatement G → TangentMinorHeightBound G (growthValue G) →
   SpecialisedFrameBound G'

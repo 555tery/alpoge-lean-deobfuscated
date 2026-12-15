@@ -21,15 +21,15 @@ private lemma specialization_X_ne_zero (hθ : thetaFunctionNonvanishing) {g M : 
   intro h
   have hmem : X d ∈ thetaRelationIdeal L i τ M := hρ ▸ RingHom.mem_ker.mpr h
   obtain ⟨z, hz⟩ := hθ g M τ hτ d
-  have hZeroTerm := RingHom.mem_ker.mp hmem
-  rw [eval₂Hom_X'] at hZeroTerm
-  exact hz (congrFun hZeroTerm z)
+  have hEvalZero := RingHom.mem_ker.mp hmem
+  rw [eval₂Hom_X'] at hEvalZero
+  exact hz (congrFun hEvalZero z)
 
 theorem theta_coordinate_nonvanishing : thetaCoordinateNonvanishingReduction := by
   intro hθ g M hM τ hτ L _ i F _ _ ρ hρ c h
-  have hVal2 := congrArg Subtype.val h
-  change ρ (X c) / ρ (X (zeroCharacteristic hM)) = 0 at hVal2
-  rcases div_eq_zero_iff.mp hVal2 with hc | h0
+  have hVal := congrArg Subtype.val h
+  change ρ (X c) / ρ (X (zeroCharacteristic hM)) = 0 at hVal
+  rcases div_eq_zero_iff.mp hVal with hc | h0
   · exact specialization_X_ne_zero hθ hτ hρ c hc
   · exact specialization_X_ne_zero hθ hτ hρ _ h0
 

@@ -33,7 +33,7 @@ variable {A : LocalExpansionData} {n : ℕ}
 structure Over (S₀ : FrobeniusData A.d₀ n) (S : IntervalDimensionModel A n) : Prop where
   mem : ∀ P ∈ S.W, P.1 ∈ S₀.W
   card : S₀.W.card - 3 * logRootDiscriminant A.F ≤ S.card
-  eq : S.c₀ = 2000 ∧ S.pmin = S₀.pmin ∧ S.linearTerm = S₀.linearTerm ∧ S.lam = S₀.lam ∧ S.κ = S₀.κ' ∧ S.depth5 = S₀.depth5 ∧ S.Db = S₀.Db ∧ S.η = S₀.η
+  eq : S.c₀ = 2000 ∧ S.pmin = S₀.pmin ∧ S.logP2 = S₀.logP2 ∧ S.lam = S₀.lam ∧ S.κ = S₀.κ' ∧ S.depth5 = S₀.depth5 ∧ S.Db = S₀.Db ∧ S.η = S₀.η
   zeta : S.ζ = S₀.ζ'
 def liftContext (S : IntervalDimensionModel A n) (U r : ℕ) (J t : ℝ) : LiftParameters A n :=
   ⟨S, J, U, Real.exp (-10 * t), t ^ 2, interpolationHeightBound2 A.F n (U ^ 13), J ^ (11 / 2 : ℝ), 2 * 2 ^ r⟩
@@ -49,7 +49,7 @@ def frameValueContext (S : IntervalDimensionModel A n) (Q U j₀ : ℕ) (J t : �
   D₀ := J ^ 2
   D₁ := J ^ (5 / 4 : ℝ)
   hXAux := t ^ 2
-  zInW := quadraticErrorBound Q G.r J t
+  kernelMap := quadraticErrorBound Q G.r J t
   ρ := ⌊J ^ (1 / 10 : ℝ)⌋₊
   ρ₀ := Q ^ 45 * (liftContext S U G.r J t).ρ
   ρ₁ := (liftContext S U G.r J t).ρ

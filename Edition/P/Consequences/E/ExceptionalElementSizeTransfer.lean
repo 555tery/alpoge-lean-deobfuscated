@@ -28,21 +28,21 @@ private theorem iterate_le_of_iterated_lift {G G' : ℕ → ℕ} (hIndexJ : Iter
 
 private theorem alg_of_size_of_exceptional_singleton {τ C : Type} [CommRing C] {e : ℕ} (u : τ → C) {t : C}
     (ht : Exceptional2 e fun _ : Unit => t) : AlgOfSize2 e u t := by
-  obtain ⟨H, hHNonneg, hErrorBound, hHeightBound2⟩ := ht
+  obtain ⟨H, hPolyNeZero8, hPolyBound18, hHeightBound2⟩ := ht
   have hRename := (ArithmeticCore.V.Vojta.polynomial_bound_properties2 Unit (Option τ) e 0 H H).2.2.2.2.2.2.2.2.2.1
-  refine ⟨rename (fun _ => (none : Option τ)) H, ?_, hRename hErrorBound _, ?_⟩
-  · exact fun h => hHNonneg (rename_injective _ (fun _ _ _ => rfl) (h.trans (map_zero _).symm))
+  refine ⟨rename (fun _ => (none : Option τ)) H, ?_, hRename hPolyBound18 _, ?_⟩
+  · exact fun h => hPolyNeZero8 (rename_injective _ (fun _ _ _ => rfl) (h.trans (map_zero _).symm))
   · rw [aeval_rename]; exact hHeightBound2
 
 private theorem alg_of_size_mono2 {τ C : Type} [CommRing C] {e e' : ℕ} (u : τ → C) {t : C} (he : e ≤ e')
     (ht : AlgOfSize2 e u t) : AlgOfSize2 e' u t := by
-  obtain ⟨H, hHNonneg, hErrorBound, hHeightBound2⟩ := ht
-  exact ⟨H, hHNonneg, (ArithmeticCore.V.Vojta.polynomial_bound_properties2 _ τ e e' H H).1 he hErrorBound, hHeightBound2⟩
+  obtain ⟨H, hPolyNeZero8, hPolyBound18, hHeightBound2⟩ := ht
+  exact ⟨H, hPolyNeZero8, (ArithmeticCore.V.Vojta.polynomial_bound_properties2 _ τ e e' H H).1 he hPolyBound18, hHeightBound2⟩
 
 private theorem exceptional_singleton_algebra_map {A B : Type} [CommRing A] [CommRing B] [Algebra A B] {e : ℕ} {t : A}
     (ht : Exceptional2 e fun _ : Unit => t) : Exceptional2 e fun _ : Unit => algebraMap A B t := by
-  obtain ⟨H, hHNonneg, hErrorBound, hHeightBound2⟩ := ht
-  refine ⟨H, hHNonneg, hErrorBound, ?_⟩
+  obtain ⟨H, hPolyNeZero8, hPolyBound18, hHeightBound2⟩ := ht
+  refine ⟨H, hPolyNeZero8, hPolyBound18, ?_⟩
   have : (fun _ : Unit => algebraMap A B t) = algebraMap A B ∘ fun _ : Unit => t := rfl
   rw [this, MvPolynomial.aeval_algebraMap_apply, hHeightBound2, map_zero]
 
@@ -79,10 +79,10 @@ theorem exceptional_size_transfer_holds : CoordinateHeightReduction := by
   have hW : ∀ i, AlgOfSize2 m₀ u (W i) := by
     intro i
     refine alg_of_size_mono2 u hgm₀ ?_
-    rcases i with _ | i | jacobian_eq_prod_mul_log_jacobian
+    rcases i with _ | i | idx34
     · exact alg_of_size_of_exceptional_singleton u (exceptional_singleton_algebra_map (B := C) ⟨μ, hμ0, hSpan5, hRelBound4⟩)
     · exact alg_of_size_of_exceptional_singleton u (exceptional_singleton_algebra_map (B := C) (hLamBound i))
-    · exact hY2 jacobian_eq_prod_mul_log_jacobian
+    · exact hY2 idx34
   obtain ⟨T₀, hind, hAtomCount2⟩ := CoordinateHeightReduction.exists_bounded_independent_subfamily hT.1 u hu W m₀ hcard hW
   have hST : ∀ {F : Type} [Field F] [NumberField F] (T : Finset (FinitePlace F)),
       0 ≤ ∑ v ∈ T, Real.log (Ideal.absNorm v.maximalIdeal.asIdeal) :=
@@ -132,7 +132,7 @@ theorem exceptional_size_transfer_holds : CoordinateHeightReduction := by
     intro F _ _ x hx _ T _
     have hx1 : ∀ i, logHeight₁ (x i) ≤ 2 * ((G m₀ : ℝ) + 1) * finrank ℚ F := by
       intro i
-      obtain ⟨H, hHNonneg, hErrorBound, hHeightBound2⟩ := hAtomCount2 i
+      obtain ⟨H, hPolyNeZero8, hPolyBound18, hHeightBound2⟩ := hAtomCount2 i
       have hinj : Function.Injective fun _ : Option (↥(∅ : Finset (Option ((Fin p × Fin S.ω.g) ⊕
           (Fin N × Fin (S.r + 1)))))) => () := by
         intro a b _
@@ -142,8 +142,8 @@ theorem exceptional_size_transfer_holds : CoordinateHeightReduction := by
           · simp at ht'
         · simp at ht
       set μ' : MvPolynomial Unit ℤ := rename (fun _ => ()) H
-      have hMuPrimeNe : μ' ≠ 0 := fun h0 => hHNonneg (rename_injective _ hinj (h0.trans (map_zero _).symm))
-      have hMuSize : Bounded2 (G m₀) μ' := (ArithmeticCore.V.Vojta.polynomial_bound_properties2 _ Unit _ 0 H H).2.2.2.2.2.2.2.2.2.1 hErrorBound _
+      have hMuPrimeNe : μ' ≠ 0 := fun h0 => hPolyNeZero8 (rename_injective _ hinj (h0.trans (map_zero _).symm))
+      have hMuSize : Bounded2 (G m₀) μ' := (ArithmeticCore.V.Vojta.polynomial_bound_properties2 _ Unit _ 0 H H).2.2.2.2.2.2.2.2.2.1 hPolyBound18 _
       have hMuEvalW : aeval (fun _ : Unit => W i) μ' = 0 := by
         rw [aeval_rename]
         have hFun : ((fun _ : Unit => W i) ∘ fun _ => ()) = fun o : Option (↥(∅ : Finset (Option

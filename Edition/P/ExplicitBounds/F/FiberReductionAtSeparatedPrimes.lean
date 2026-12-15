@@ -55,7 +55,8 @@ def fiberReductionPrimePartition : Prop :=
       (∀ v, ((s.1 - N v * s.2 : ℤ) : ZMod P) ≠ 0) ∧
       dist (A.restrictValue P (F.fiber2 s))
           (perfectFieldFiltration (K := AlgebraicClosure (ZMod P)) P (fun v => residueProjectivePoint (N v : ZMod P))
-        (fun v => A.restrictValue P (F.nodeIntegralSupportData.z v)) (residueProjectivePoint ((s.1 : ZMod P) / s.2))) ≤ √(4 * (k * ρ) * S.η)
+        (fun v => A.restrictValue P (F.nodeIntegralSupportData.z v)) (residueProjectivePoint ((s.1 :
+            ZMod P) / s.2))) ≤ √(4 * (k * ρ) * S.η)
 
 theorem fiber_reduction_prime_partition : fiberReductionPrimePartition := by
   rintro A σ _ _ Z α γ y ρ k H N π' F d n S s T ⟨-, hs₂, hsSpec⟩ hH hT

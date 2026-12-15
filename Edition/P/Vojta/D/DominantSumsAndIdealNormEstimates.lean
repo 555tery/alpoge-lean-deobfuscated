@@ -122,7 +122,7 @@ theorem finite_place_sum_bound {ζ φ : Type} [Fintype ζ] [Fintype φ] (A : ℕ
         (fun f _ => neg_nonneg.mpr (hLogSupMNonpos w f)) (Finset.mem_univ (b w))
       simp only [Finset.sum_neg_distrib] at h
       linarith
-  have hThetaLeRoot := product_formula_of_finite_support hΘ S hThetaOutsideS
+  have hApplied := product_formula_of_finite_support hΘ S hThetaOutsideS
   have horder : negativeLocalLogSum β a b =
       -(∑ v : InfinitePlace F, v.mult * Real.log (v (β (a v))) + ∑ w ∈ S, Real.log (w (β (b w)))) := by
     unfold negativeLocalLogSum
@@ -156,6 +156,6 @@ theorem finite_place_sum_bound {ζ φ : Type} [Fintype ζ] [Fintype φ] (A : ℕ
         ∑ w ∈ S, Real.log (w Θ) := by
     rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib, Finset.mul_sum]
   rw [horder]
-  nlinarith [hPlaceLogSumBound, e1, e2, hThetaLeRoot, mul_le_mul_of_nonneg_left hnS hA]
+  nlinarith [hPlaceLogSumBound, e1, e2, hApplied, mul_le_mul_of_nonneg_left hnS hA]
 
 end ArithmeticCore.V.QuotientClosure.SectionBounds

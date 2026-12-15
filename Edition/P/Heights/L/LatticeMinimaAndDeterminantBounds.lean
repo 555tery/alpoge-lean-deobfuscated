@@ -13,9 +13,9 @@ variable {r : ℕ}
 def intToRealVec (n : Fin r → ℤ) : Fin r → ℝ := fun i => n i
 
 theorem first (A : Matrix (Fin r) (Fin r) ℝ) {ε : ℝ} (e0 : 0 < ε) (d : A.det ≠ 0) (h : ∀ n ≠ 0, ε ≤ A *ᵥ intToRealVec n ⬝ᵥ A *ᵥ intToRealVec n) : ε ^ r ≤ r ^ r * A.det ^ 2 := by
-  rcases Nat.eq_zero_or_pos r with rfl | hrZeroCond
+  rcases Nat.eq_zero_or_pos r with rfl | hRPos25
   · simp
-  have r1 : (0 : ℝ) < r := Nat.cast_pos.2 hrZeroCond
+  have r1 : (0 : ℝ) < r := Nat.cast_pos.2 hRPos25
   obtain ⟨t, t0, rfl⟩ : ∃ t : ℝ, 0 < t ∧ ε = r * t ^ 2 := ⟨√(ε / r), by positivity, by rw [Real.sq_sqrt (by positivity), mul_div_cancel₀ _ r1.ne']⟩
   rw [mul_pow, ← pow_mul, pow_mul']
   refine mul_le_mul_of_nonneg_left (sq_le_sq.2 ((abs_of_pos (pow_pos t0 r)).trans_le (not_lt.1 fun l => ?_))) (by positivity)
@@ -30,7 +30,7 @@ theorem first (A : Matrix (Fin r) (Fin r) ℝ) {ε : ℝ} (e0 : 0 < ε) (d : A.d
       exact (ENNReal.ofReal_lt_ofReal_iff_of_nonneg (by positivity)).2 (lt_mul_of_one_lt_right (by positivity) ((one_lt_inv_mul₀ (abs_pos.2 d)).2 l)))
   choose n hn using ((Pi.basisFun ℝ (Fin r)).mem_span_iff_repr_mem ℤ x).1 m
   obtain rfl : intToRealVec n = x := funext hn
-  have : Nonempty (Fin r) := ⟨⟨0, hrZeroCond⟩⟩
+  have : Nonempty (Fin r) := ⟨⟨0, hRPos25⟩⟩
   refine (h n fun z => x0 (Subtype.ext (funext fun i => by simp [z, intToRealVec]))).not_gt ((Finset.sum_lt_sum_of_nonempty Finset.univ_nonempty (g := fun _ => t ^ 2) fun i _ => ?_).trans_eq (by simp))
   rw [← sq]
   exact sq_lt_sq.2 (((norm_le_pi_norm _ i).trans_lt (mem_ball_zero_iff.1 hx)).trans_eq (abs_of_pos t0).symm)

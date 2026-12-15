@@ -100,7 +100,8 @@ theorem edge_diagonal_of_fiber_card_prod_le {E' : Type} [Fintype E'] [DecidableE
   simp only [EmbeddingLike.apply_eq_iff_eq, funext_iff]
   exact ⟨fun h e e' => by have := h e'; rwa [e'.2] at this, fun h e' => h _ ⟨e', rfl⟩⟩
 
-theorem edge_diagonal_of_card_le (h : ∀ e, Fintype.card (A e) ≤ Fintype.card (B e)) : IntRestricts (edgeDiagonal en A) (edgeDiagonal en B) :=
+theorem edge_diagonal_of_card_le (h : ∀ e, Fintype.card (A e) ≤ Fintype.card (B e)) : IntRestricts (edgeDiagonal en A)
+    (edgeDiagonal en B) :=
   edge_diagonal_of_fiber_card_prod_le id fun e => by simpa [filter_eq'] using h e
 
 abbrev EdgeDimensionBound (en : E → Bool → V) (S : (∀ v, X v) → ℚ) (n : E → ℕ) : Prop :=

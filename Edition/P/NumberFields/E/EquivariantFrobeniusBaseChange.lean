@@ -21,11 +21,13 @@ theorem left_mul_matrix_map_aut {K F n : Type} [Field K] [Field F] [Algebra K F]
 
 variable {K K' : Type} [Field K] [Field K'] [Algebra K K']
 
-def baseChangeOrderHom {M : FiniteRankModel.{0} K} {N : FiniteRankModel.{0} K'} (B : FiniteRankModel.BaseChange M N) (ι : Type) [Fintype ι] :
+def baseChangeOrderHom {M : FiniteRankModel.{0} K} {N : FiniteRankModel.{0} K'} (B : FiniteRankModel.BaseChange M N)
+    (ι : Type) [Fintype ι] :
     M.Sub ι →o N.Sub ι :=
   ⟨B.app ι, OrderHomClass.mono _⟩
 
-theorem base_change_rel {M : FiniteRankModel.{0} K} {N : FiniteRankModel.{0} K'} (B : FiniteRankModel.BaseChange M N) {ι : Type} [Fintype ι]
+theorem base_change_rel {M : FiniteRankModel.{0} K} {N : FiniteRankModel.{0} K'} (B : FiniteRankModel.BaseChange M N)
+    {ι : Type} [Fintype ι]
     (S S' : M.Sub ι) : N.rel (B.app ι S) (B.app ι S') = M.rel S S' := by
   simp only [FiniteRankModel.rel_eq_ofReal, ValuedLattice.rel, FiniteRankModel.val_eq_dim, ← InfHomClass.map_inf, B.hDimPreserved]
 
@@ -44,9 +46,11 @@ theorem equivariant_of_base_change (A : EquivariantModel K) {N : FiniteRankModel
       (fun i => (A.F (PartitionPath.listSum2 (List.ofFn (x i)))).step (a i))
       (fun t j => A.power c t (fun i => x (j i)) (fun i => a (j i)) fun i => hx (j i)) v id
 
-theorem base_change_map_dim_bound [Fintype K] {M : FiniteRankModel.{0} K} {N : FiniteRankModel.{0} K'} (B : FiniteRankModel.BaseChange M N)
+theorem base_change_map_dim_bound [Fintype K] {M : FiniteRankModel.{0} K} {N : FiniteRankModel.{0} K'} (B :
+    FiniteRankModel.BaseChange M N)
     {ι κ : Type} [Fintype ι] [Fintype κ] (t : Matrix κ ι K') (S : M.Sub ι) :
-    FiniteRankModel.size2 (M := N) ((B.app ι S).map (t.map fun x => x ^ Fintype.card K)) = FiniteRankModel.size2 (M := N) ((B.app ι S).map t) := by
+    FiniteRankModel.size2 (M := N) ((B.app ι S).map (t.map fun x => x ^ Fintype.card K)) = FiniteRankModel.size2 (M :=
+        N) ((B.app ι S).map t) := by
   obtain ⟨F, _, s, -, rfl⟩ := ScalarExtension.exists_finite_field_lift_matrix t (⊥ : IntermediateField K K')
   let φ := FiniteField.frobeniusAlgEquivOfAlgebraic K F
   let b := Module.finBasis K F
@@ -61,7 +65,8 @@ theorem base_change_map_dim_bound [Fintype K] {M : FiniteRankModel.{0} K} {N : F
   simp only [Matrix.of_apply, Matrix.map_apply]
   rw [left_mul_matrix_map_aut]
 
-theorem exists_frobenius_base_change [Fintype K] {A : EquivariantModel ℚ} {T : Closed2} {b : PlaceEmbedding A.M T} (r : FrobeniusPointReduction A b K) :
+theorem exists_frobenius_base_change [Fintype K] {A : EquivariantModel ℚ} {T : Closed2} {b : PlaceEmbedding A.M T}
+    (r : FrobeniusPointReduction A b K) :
     ∃ r' : FrobeniusPointReduction A b K', ∀ {ι κ : Type} [Fintype ι] [Fintype κ] (t : Matrix κ ι K') (S : A.M.Sub ι),
       FiniteRankModel.size2 (M := r'.res.M) ((r'.red S).map (t.map fun x => x ^ Fintype.card K)) =
         FiniteRankModel.size2 (M := r'.res.M) ((r'.red S).map t) := by

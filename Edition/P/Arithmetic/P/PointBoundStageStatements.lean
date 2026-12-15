@@ -10,7 +10,7 @@ import P.Arithmetic.T.TangentSystemHeightReductions
 
 noncomputable section
 namespace ArithmeticCore.PointBounds2
-open MvPolynomial NumberField Module Height ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta ArithmeticCore.NumberFields ArithmeticCore.NumberFields.PeriodBounds
+open MvPolynomial NumberField Module Height ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2
 open ArithmeticCore.UniformExplicitBoundsForm (FieldInequalityAt height2 HasBoundedMatchedGenerators HasHeightGap)
 open StatementData (ht expTower)
 open Fintype (card)
@@ -62,8 +62,8 @@ def KernelGeneratorAlternative : Prop := ∀ (F : Type) [Field F] [NumberField F
 
 def TangentParameterReduction : Prop := ∀ (F : Type) [Field F] [NumberField F] (σ : Type) [Fintype σ] [DecidableEq σ] (r g : ℕ)
   (𝓛 : RationalPolynomialData σ r) (c₀ : 𝓛.γ → F) (x : σ ⊕ Fin r → F) V A (h : ℝ), card σ ≤ a → 𝓛.Size2 g → FieldInequalityAt 𝓛 c₀ x V A →
-  (HasBoundedRelation g h fun i => x (.inl (𝓛.e i))) → ∃ (extendedSystem : RationalPolynomialData σ r) (c' : extendedSystem.γ → F) (A' : _), extendedSystem.Size2 (G g) ∧
-    FieldInequalityAt extendedSystem c' x V A' ∧ extendedSystem.s < 𝓛.s ∧ height2 c' ≤ height2 c₀ + G g * h ∧ ∀ i f, 𝓛.ρ i = rename .inr f → extendedSystem.ρ i = rename .inr f
+  (HasBoundedRelation g h fun i => x (.inl (𝓛.e i))) → ∃ (extendedLattice : RationalPolynomialData σ r) (c' : extendedLattice.γ → F) (A' : _), extendedLattice.Size2 (G g) ∧
+    FieldInequalityAt extendedLattice c' x V A' ∧ extendedLattice.s < 𝓛.s ∧ height2 c' ≤ height2 c₀ + G g * h ∧ ∀ i f, 𝓛.ρ i = rename .inr f → extendedLattice.ρ i = rename .inr f
 
 def ZeroParameterHeightBound : Prop := ∀ (F : Type) [Field F] [NumberField F] (σ : Type) [Fintype σ] [DecidableEq σ] (r g : ℕ)
   (𝓛 : RationalPolynomialData σ r) (c₀ : 𝓛.γ → F) (x : σ ⊕ Fin r → F) V A, card σ + r ≤ a → 𝓛.Size2 g → FieldInequalityAt 𝓛 c₀ x V A → 𝓛.s = 0 →
@@ -81,8 +81,8 @@ def IsGrowthBound : Prop := ∀ (F : Type) [Field F] [NumberField F] (σ : Type)
   (K + 1) * (2 * l + δ + 10 * K + 20) ≤ 2 ^ y → 100 * k * (K + 1) ^ 2 * (y + K + 1) ≤ l → 2 ^ (l + 1) ≤ a →
   𝓛.Size2 g → FieldInequalityAt 𝓛 c₀ x V A → ∑ i, ht (x i) = H → HasHeightGap x V (H / k) → logDegreeDiscScale (G (G g)) F ≤ η →
   ((Q : ℝ) + 2) ^ G (G g) * (1 + 2 ^ G g) * (height2 c₀ + η) ≤ H →
-    Exceptional2 (2 ^ G g) (x ∘ .inl) ∨ ∃ (extendedSystem : RationalPolynomialData σ r) (c' : extendedSystem.γ → F) (A' : Matrix (Fin extendedSystem.s) (σ ⊕ Fin r) F),
-      extendedSystem.Size2 (G^[3] g) ∧ FieldInequalityAt extendedSystem c' x V A' ∧ extendedSystem.s < 𝓛.s ∧ (∀ i f, 𝓛.ρ i = rename .inr f → extendedSystem.ρ i = rename .inr f) ∧
+    Exceptional2 (2 ^ G g) (x ∘ .inl) ∨ ∃ (extendedLattice : RationalPolynomialData σ r) (c' : extendedLattice.γ → F) (A' : Matrix (Fin extendedLattice.s) (σ ⊕ Fin r) F),
+      extendedLattice.Size2 (G^[3] g) ∧ FieldInequalityAt extendedLattice c' x V A' ∧ extendedLattice.s < 𝓛.s ∧ (∀ i f, 𝓛.ρ i = rename .inr f → extendedLattice.ρ i = rename .inr f) ∧
       height2 c' ≤ height2 c₀ + G^[3] g * max (2 ^ G g * (height2 c₀ + η)) (H / ((Q : ℝ) + 1))
 
 def TangentRelationFromHeightGap : Prop := ∀ (F : Type) [Field F] [NumberField F] (σ : Type) [Fintype σ] [DecidableEq σ] (r K k δ l y g : ℕ)
@@ -106,9 +106,9 @@ def NonzeroTangentExtension : Prop := ∀ (F : Type) [Field F] [NumberField F] (
       ∀ l, x l ≠ 0 → x' (f l) = x l ∧ ∀ s, v' s (f l) = v s l
 
 def LinearPeriodBounds : Prop := IntegralScalingEstimates → SpecialisedGeneratorBounds
-def PointBoundReduction : Prop := HeightBounds3.RationalExtensions.RegularSystemExtension → ∀ a G G', ForwardStep a G G' → QuotientHeightBound G →
+def PointBoundReduction : Prop := Main7.SubstMap.RegularSystemExtension → ∀ a G G', ForwardStep a G G' → QuotientHeightBound G →
   boundedAlgebraicRelation a G → EffectiveMonicGeneratorExists a G → BoundedInverseAtRoot G → divisorHeightBound a G → KernelGeneratorAlternative a G'
-def ScaledPointBound : Prop := heightScaleProperties → Nullstellensatz2.HeightTransfer2 → Nullstellensatz2.SmallHeightSolutionExists → SpecialisedGeneratorBounds →
+def ScaledPointBound : Prop := heightScaleProperties → HeightGrowth.HeightTransfer2 → HeightGrowth.SmallHeightSolutionExists → SpecialisedGeneratorBounds →
   ∀ a G G', ForwardStep a G G' → KernelGeneratorAlternative a G → genericTangentGeneratorExistence a G → generatorDataDefinable a G → standardRegularLocusDefinable a G →
   AuxiliaryOrTangentAlternative a G' fun g => 2 ^ G' g
 def TangentReductionFromWeightCutout : Prop := QuantitativeMatrixDescent.CutOutInWeight2 → ∀ a G G', ForwardStep a G G' → TangentParameterReduction a G'

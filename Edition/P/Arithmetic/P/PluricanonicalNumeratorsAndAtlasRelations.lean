@@ -50,9 +50,9 @@ private theorem IsPlaneModel.finite_order_bounds_and_differential {x y : K} {G :
   have hle : P.ord2 t ≤ G.natDegree := by
     rw [h.natDegree_eq]; exact order_sub_const_le_finrank h.transcendental P _
   refine ⟨hpos, hle, ?_⟩
-  have hd : derivWithRespectTo k P.u x = derivWithRespectTo k P.u t := by
+  have hd : derivativeWrt k P.u x = derivativeWrt k P.u t := by
     rw [map_sub, Derivation.map_algebraMap, sub_zero]
-  rw [differentialOrder, hd, (deriv_order_eq_order_sub_one P hPos12 (int_cast_ne_zero_of_pos_le hk hpos hle)).2]
+  rw [differentialOrder, hd, (valuation_derivative_eq_sub_one P hPos12 (int_cast_ne_zero_of_pos_le hk hpos hle)).2]
 
 private theorem IsPlaneModel.pole_order_bounds_and_differential {x y : K} {G : k[X][Y]} (h : IsPlaneModel x y G)
     (hk : NonzeroNatCastsThrough k G.natDegree) {P : Place2 k K} (hx : ¬P.1 x ≤ 1) :
@@ -65,12 +65,12 @@ private theorem IsPlaneModel.pole_order_bounds_and_differential {x y : K} {G : k
     rw [degree_pole_divisor_eq_finrank h.transcendental, neg_part_coord_weight_apply, ← h.natDegree_eq] at this
     omega
   refine ⟨hpos, hle, ?_⟩
-  rw [differentialOrder, (deriv_order_eq_order_sub_one P hx0 (by
+  rw [differentialOrder, (valuation_derivative_eq_sub_one P hx0 (by
     rw [show P.ord2 x = -(-P.ord2 x) by ring, Int.cast_neg, neg_ne_zero]
     exact int_cast_ne_zero_of_pos_le hk hpos hle)).2]
 
 private theorem IsPlaneModel.mul_derivative_pow_mem_pole_space {x y : K} {G : k[X][Y]} (h : IsPlaneModel x y G)
-    (hd : TotalDegreeLE G.natDegree G) (hk : NonzeroNatCastsThrough k G.natDegree) (hsep : isSeparatingParameter k x) {w : ℕ} (hw : 0 < w)
+    (hd : TotalDegreeLE G.natDegree G) (hk : NonzeroNatCastsThrough k G.natDegree) (hsep : IsSeparatingElement k x) {w : ℕ} (hw : 0 < w)
     {s : K} (hs : s ∈ pluricanonicalSpace k x w) :
     s * aevalAeval x y (derivative G) ^ (w * G.natDegree - 1) ∈
       combinedStageValue ((((w * G.natDegree - 1) * (G.natDegree - 1) : ℕ) : ℤ) • (principalDivisorOfFunction k x)⁻) := by
@@ -87,7 +87,7 @@ private theorem IsPlaneModel.mul_derivative_pow_mem_pole_space {x y : K} {G : k[
   have h2 := (mem_riemann_roch_iff_neg_le_order hg).1 hgSpec P
   have hnNonneg : 0 < n := h.nat_degree_pos
   set W := w * n - 1 with hW
-  simp only [Finsupp.smul_apply, smul_eq_mul, differential_divisor_apply hsep, neg_part_coord_weight_apply] at h1 h2 ⊢
+  simp only [Finsupp.smul_apply, smul_eq_mul, differentialDivisor_apply hsep, neg_part_coord_weight_apply] at h1 h2 ⊢
   rw [P.order_mul3 hs0 (pow_ne_zero _ hg), ← zpow_natCast, P.order_zpow2]
   have hn1 : ((n - 1 : ℕ) : ℤ) = n - 1 := by omega
   have hWNeZero : (0 : ℤ) ≤ W := by positivity
@@ -101,7 +101,7 @@ private theorem IsPlaneModel.mul_derivative_pow_mem_pole_space {x y : K} {G : k[
     obtain ⟨he0, hElim2, hdx⟩ := h.finite_order_bounds_and_differential hk hx
     rcases hg1.eq_or_lt with hg0 | hg0
     · have hGood : IsRegularChartAt x y G P := ⟨hx, by rw [P.v_eq_sum_V hg, ← hg0, neg_zero, WithZero.exp_zero]⟩
-      have := hGood.differentialOrder_eq_zero h.monic h.aeval_eq_zero h.adjoin_eq_top2
+      have := hGood.differentialOrder_eq_zero h.monic h.aeval_eq_zero h.heightBound22
       rw [this] at h1
       rw [← hg0]
       simp only [mul_zero, neg_zero, add_zero] at h1 ⊢
@@ -130,29 +130,29 @@ private theorem normalized_eval_sum {α : Type} (s : Finset α) (x y : K) (G : k
     normalizedEval x y G n w (∑ a ∈ s, u a) = ∑ a ∈ s, normalizedEval x y G n w (u a) := by
   simp only [normalizedEval, map_sum, Finset.sum_div]
 
-private theorem pluricanonical_change_parameter2 {ξ t : K} (hξ : isSeparatingParameter k ξ) (ht : isSeparatingParameter k t) {w : ℕ} {s : K}
-    (hs : s ∈ pluricanonicalSpace k ξ w) : s / derivWithRespectTo k ξ t ^ w ∈ pluricanonicalSpace k t w := by
-  have hD : derivWithRespectTo k ξ t ≠ 0 := (separating_iff_deriv_ne_zero hξ).1 ht
+private theorem pluricanonical_change_parameter2 {ξ t : K} (hξ : IsSeparatingElement k ξ) (ht : IsSeparatingElement k t) {w : ℕ} {s : K}
+    (hs : s ∈ pluricanonicalSpace k ξ w) : s / derivativeWrt k ξ t ^ w ∈ pluricanonicalSpace k t w := by
+  have hD : derivativeWrt k ξ t ≠ 0 := (isSeparating_iff_derivative_ne_zero hξ).1 ht
   rcases eq_or_ne s 0 with rfl | hs0
   · simp
   rw [pluricanonicalSpace, mem_riemann_roch_iff_effective hs0] at hs
-  rw [pluricanonicalSpace, mem_riemann_roch_iff_effective (div_ne_zero hs0 (pow_ne_zero _ hD)), differential_divisor_change_variable hξ ht, div_eq_mul_inv,
+  rw [pluricanonicalSpace, mem_riemann_roch_iff_effective (div_ne_zero hs0 (pow_ne_zero _ hD)), differentialDivisor_change hξ ht, div_eq_mul_inv,
     principal_divisor_mul hs0 (inv_ne_zero (pow_ne_zero _ hD)), ← zpow_natCast, ← zpow_neg, principal_divisor_zpow]
   convert hs using 1
   rw [smul_add, neg_smul]
   abel
 
-private theorem neg_twice_pole_le_differential_order {x : K} (hx : isSeparatingParameter k x) (P : Place2 k K) : -(2 * (principalDivisorOfFunction k x)⁻ P) ≤ differentialOrder k x P := by
+private theorem neg_twice_pole_le_differential_order {x : K} (hx : IsSeparatingElement k x) (P : Place2 k K) : -(2 * (principalDivisorOfFunction k x)⁻ P) ≤ differentialOrder k x P := by
   rw [neg_part_coord_weight_apply]
   by_cases h1 : P.1 x ≤ 1
   · have := (P.order_nonneg_iff_valuation_le_one2 x).2 h1
-    have h0 : 0 ≤ differentialOrder k x P := (P.order_nonneg_iff_valuation_le_one2 _).2 (uniformizer_deriv_preserves_integral P h1)
+    have h0 : 0 ≤ differentialOrder k x P := (P.order_nonneg_iff_valuation_le_one2 _).2 (valuation_derivative_le_one P h1)
     rw [max_eq_right (by omega)]
     omega
   · have hneg : P.ord2 x < 0 := by have := (P.order_nonneg_iff_valuation_le_one2 x).not.2 h1; omega
     have hx0 : x ≠ 0 := fun e => h1    (by simp [e])
-    have hd : derivWithRespectTo k P.u x ≠ 0 :=   (separating_iff_deriv_ne_zero (uniformizer_is_separating P)).1 hx
-    have hWitness := valuation_uniformizer_deriv_le            P hx0
+    have hd : derivativeWrt k P.u x ≠ 0 :=   (isSeparating_iff_derivative_ne_zero (uniformizer_isSeparating P)).1 hx
+    have hWitness := valuation_derivative_le            P hx0
     rw [P.v_eq_sum_V hd, WithZero.exp_le_exp] at hWitness
     rw [max_eq_left (by omega), differentialOrder]
     omega
@@ -162,7 +162,7 @@ theorem IsPlaneModel.exists_bounded_section_numerator {x y : K} {G : k[X][Y]} {n
     (hs : s ∈ pluricanonicalSpace k x w) : ∃ u : k[X][Y], u.degree < n ∧ TotalDegreeLE (w * n ^ 2) u ∧ s = normalizedEval x y G n w u := by
   subst hn
   have hnNonneg := h.nat_degree_pos
-  have hsep : isSeparatingParameter k x := separating_of_finrank_ne_zero h.transcendental h.adjoin_eq_top2
+  have hsep : IsSeparatingElement k x := separating_of_finrank_ne_zero h.transcendental h.heightBound22
     (by rw [← h.natDegree_eq]; exact hk _ hnNonneg le_rfl)
   have hg := h.derivative_ne_zero_iff_separating.2 hsep
   obtain ⟨q, hqBound, hqt, hq⟩ := h.exists_reduced_derivative_numerator hd hsep (h.mul_derivative_pow_mem_pole_space hd hk hsep hw hs)
@@ -185,25 +185,25 @@ theorem PlaneChartConditions.exists_bounded_chart_numerator (h : σ.PlaneChartCo
     ∃ u : k[X][Y], TotalDegreeLE (w * σ.chartDegree2 ^ 2) u ∧ s = σ.chartSectionEval ξ υ G N c w u := by
   obtain ⟨-, hξ, -⟩ := h.base_chart_properties
   have hxc := h.is_separating_parameter2 c
-  have hD : derivWithRespectTo k ξ (σ.chartX3 ξ υ G N c) ≠ 0 := (separating_iff_deriv_ne_zero hξ).1 hxc
+  have hD : derivativeWrt k ξ (σ.chartX3 ξ υ G N c) ≠ 0 := (isSeparating_iff_derivative_ne_zero hξ).1 hxc
   obtain ⟨u, -, hu, e⟩ := (h.importedPlaneHeightTheorem c).exists_bounded_section_numerator (h.natDegree_eq c) (h.isDeg c) hk hw
     (pluricanonical_change_parameter2 hξ hxc hs)
   refine ⟨u, hu, ?_⟩
   rw [chartSectionEval, ← e, div_mul_cancel₀ _ (pow_ne_zero _ hD)]
 
 private theorem IsPlaneAtlas.fourth_derivative_ratio_mem_pole_space (h : σ.IsPlaneAtlas ξ υ G N) (c : σ.Γ) :
-    derivWithRespectTo k ξ (σ.chartX3 ξ υ G N c) ^ 4 / σ.chartTriple ξ υ G N c 0 ∈
+    derivativeWrt k ξ (σ.chartX3 ξ υ G N c) ^ 4 / σ.chartTriple ξ υ G N c 0 ∈
       combinedStageValue (((9 : ℕ) : ℤ) • (principalDivisorOfFunction k (σ.chartX3 ξ υ G N c))⁻) := by
   obtain ⟨-, hξ, -⟩ := h.to_chart_system.base_chart_properties
   have hc := h.chart2 c
-  have hxc : isSeparatingParameter k (σ.chartX3 ξ υ G N c) := hc.is_separating_parameter2
-  have hD : derivWithRespectTo k ξ (σ.chartX3 ξ υ G N c) ≠ 0 := (separating_iff_deriv_ne_zero hξ).1 hxc
+  have hxc : IsSeparatingElement k (σ.chartX3 ξ υ G N c) := hc.is_separating_parameter2
+  have hD : derivativeWrt k ξ (σ.chartX3 ξ υ G N c) ≠ 0 := (isSeparating_iff_derivative_ne_zero hξ).1 hxc
   have hs0 := hc.ne_zero_of_ne_zero.1
   refine (mem_riemann_roch_iff_neg_le_order (div_ne_zero (pow_ne_zero _ hD) hs0)).2 fun P => ?_
   have e1 := congrArg (· P) hc.chart_x_pole_divisor_eq
-  have e2 := congrArg (· P) (differential_divisor_change_variable hξ hxc)
+  have e2 := congrArg (· P) (differentialDivisor_change hξ hxc)
   have e3 := neg_twice_pole_le_differential_order hxc P
-  simp only [Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul, principal_divisor_apply, differential_divisor_apply hxc] at e1 e2 ⊢
+  simp only [Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul, principal_divisor_apply, differentialDivisor_apply hxc] at e1 e2 ⊢
   rw [div_eq_mul_inv, P.order_mul3 (pow_ne_zero _ hD) (inv_ne_zero hs0), ← zpow_natCast, P.order_zpow2,
     ← zpow_neg_one, P.order_zpow2]
   push_cast at e1 ⊢
@@ -215,7 +215,7 @@ theorem IsPlaneAtlas.exists_derivative_power_congruence (h : σ.IsPlaneAtlas ξ 
   obtain ⟨-, hξ, -⟩ := h.to_chart_system.base_chart_properties
   have hc := h.chart2 c
   have hp := hc.importedPlaneHeightTheorem
-  have hD : derivWithRespectTo k ξ (σ.chartX3 ξ υ G N c) ≠ 0 := (separating_iff_deriv_ne_zero hξ).1 hc.is_separating_parameter2
+  have hD : derivativeWrt k ξ (σ.chartX3 ξ υ G N c) ≠ 0 := (isSeparating_iff_derivative_ne_zero hξ).1 hc.is_separating_parameter2
   have hs0 := hc.ne_zero_of_ne_zero.1
   have hg := hp.derivative_ne_zero_iff_separating.2 hc.is_separating_parameter2
   obtain ⟨q, -, hq, e⟩ := hp.exists_reduced_derivative_numerator hc.isDeg hc.is_separating_parameter2 (h.fourth_derivative_ratio_mem_pole_space c)
@@ -238,7 +238,7 @@ theorem IsPlaneAtlas.exists_base_chart_power_relation (h : σ.IsPlaneAtlas ξ υ
     rw [h.natDegree_eq c] at this
     exact this.symm
   have hg : 2 * genus2 k K + 1 ≤ σ.chartDegree2 := by
-    rw [h.genus_eq_sum_basis_degrees_sub_one, chartDegree2]
+    rw [h.genusEq, chartDegree2]
     have := σ.two_le
     omega
   obtain ⟨q, q', hq, hq', e⟩ := exists_two_chart_homogeneous_decomposition (h.chart2 (σ.base 0)) (h.chart2 (σ.base 1)) hA hg h.cover
@@ -272,20 +272,20 @@ theorem IsPlaneAtlas.exists_base_power_decomposition (h : σ.IsPlaneAtlas ξ υ 
       (¬P.1 ξ ≤ 1 → W P = -2 ∧ P.ord2 s0 = 1 - 4 * W P) := by
     intro P
     have e := congrArg (· P) hPrincipalSpec
-    have hW : W P = differentialOrder k ξ P := differential_divisor_apply hξ P
+    have hW : W P = differentialOrder k ξ P := differentialDivisor_apply hξ P
     simp only [neg_part_coord_weight_apply, Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul, principal_divisor_apply] at e
     push_cast at e
     constructor
     · intro hx1
       have := (P.order_nonneg_iff_valuation_le_one2 ξ).2 hx1
-      have h0 : 0 ≤ differentialOrder k ξ P := (P.order_nonneg_iff_valuation_le_one2 _).2 (uniformizer_deriv_preserves_integral P hx1)
+      have h0 : 0 ≤ differentialOrder k ξ P := (P.order_nonneg_iff_valuation_le_one2 _).2 (valuation_derivative_le_one P hx1)
       rw [max_eq_right (by omega)] at e
       omega
     · intro hx1
       have hneg : P.ord2 ξ < 0 := by have := (P.order_nonneg_iff_valuation_le_one2 ξ).not.2 hx1; omega
-      have h1 : P.ord2 ξ = -1 := by have := h.exists_bad_primes P; omega
+      have h1 : P.ord2 ξ = -1 := by have := h.degreeEq2 P; omega
       have hXiNeZero : ξ ≠ 0 := fun e0 => hx1 (by simp [e0])
-      have hd := (deriv_order_eq_order_sub_one P hXiNeZero (by rw [h1]; simp)).2
+      have hd := (valuation_derivative_eq_sub_one P hXiNeZero (by rw [h1]; simp)).2
       rw [max_eq_left (by omega)] at e
       have hMulLe2 : W P = -2 := by rw [hW, differentialOrder, hd, h1]; norm_num
       exact ⟨hMulLe2, by omega⟩
@@ -323,7 +323,7 @@ theorem IsPlaneAtlas.exists_base_power_decomposition (h : σ.IsPlaneAtlas ξ υ 
     have e : (76 : ℤ) • W - (36 : ℤ) • W - (36 : ℤ) • W = ((4 : ℕ) : ℤ) • W := by
       rw [← sub_smul, ← sub_smul]
       norm_num
-    rw [e, hA, h.genus_eq_sum_basis_degrees_sub_one, chartDegree2]
+    rw [e, hA, h.genusEq, chartDegree2]
     have := σ.two_le
     omega
   have hw : σ.chartTriple ξ υ G N (σ.base 1) 0 ^ 19 ∈ combinedStageValue ((76 : ℤ) • W) := by

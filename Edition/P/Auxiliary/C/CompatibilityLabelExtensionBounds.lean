@@ -58,10 +58,12 @@ theorem WeightedTensor.upper_stack_attach_copies (a : WeightedTensor) (v₀ : a.
   exact (congrArg _ sum_const_zero).trans (add_zero _)
 
 omit [Fintype A] in
-private theorem shifted_step_le_origin_copies (s : ℝ) (t : Compatibility B) (e : Compatibility A) (π : C → A) (c : C → M) (q : Q → EuclideanPlane) {q₀ : Q}
+private theorem shifted_step_le_origin_copies (s : ℝ) (t : Compatibility B) (e : Compatibility A) (π : C →
+    A) (c : C → M) (q : Q → EuclideanPlane) {q₀ : Q}
     (h₀ : q q₀ = 0) (k : B → C → ℚ) : (contract2 s t (e.component2 π c q) k).Reaches
       ((contract2 s t (e.component2 π c fun _ : Unit => 0) k).diagonalColorTensor (M := M) (.inr (.inr ())) (fun x => x) q) := by
-  refine WeightedTensor.Reaches.of_local_factorization (Sum.elim (Sum.map id (Sum.map id fun _ => q₀)) fun p => .inr (.inr p)) ?_ (fun _ _ => 1)
+  refine WeightedTensor.Reaches.of_local_factorization (Sum.elim (Sum.map id (Sum.map id fun _ => q₀)) fun p =>
+      .inr (.inr p)) ?_ (fun _ _ => 1)
     (fun | .inl (.inl _) => id | .inl (.inr (.inl _)) => id | .inl (.inr (.inr _)) => id | .inr _ => id)
     (fun z => ?_) fun z _ => ?_
   · rintro ((l | l | l) | p)
@@ -71,16 +73,20 @@ private theorem shifted_step_le_origin_copies (s : ℝ) (t : Compatibility B) (e
       (sum_congr rfl fun γ _ => (mul_left_comm ..).trans (congrArg _ ((mul_assoc ..).symm.trans ?_))))))
     refine congrArg (· * _) ((rat_indicator_and _ _).symm.trans (congrArg ratIndicator (propext ?_)))
     exact ⟨fun h p => (h.1 p).trans (h.2 ()), fun h => ⟨fun p => (h p).trans (h q₀).symm, fun _ => h q₀⟩⟩
-  · refine ((kernel_pair_upper_stack ..).trans (Eq.symm ((WeightedTensor.upper_stack_attach_copies ..).trans ((kernel_pair_upper_stack ..).trans ?_)))).le
-    exact congrArg₂ (· + ·) rfl ((Compatibility.upper_stack_shifted_step ..).trans (Compatibility.upper_stack_shifted_step e π c q fun l => z (.inr l)).symm)
+  · refine ((kernel_pair_upper_stack ..).trans (Eq.symm ((WeightedTensor.upper_stack_attach_copies ..).trans
+      ((kernel_pair_upper_stack ..).trans ?_)))).le
+    exact congrArg₂ (· + ·) rfl ((Compatibility.upper_stack_shifted_step ..).trans
+        (Compatibility.upper_stack_shifted_step e π c q fun l => z (.inr l)).symm)
 
 omit [Fintype A] in
-theorem ex_shifted_step_le_origin (s : ℝ) (t : Compatibility B) (e : Compatibility A) (π : C → A) (c : C → M) (q : Q → EuclideanPlane) {q₀ : Q} (h₀ : q q₀ = 0)
+theorem ex_shifted_step_le_origin (s : ℝ) (t : Compatibility B) (e : Compatibility A) (π : C → A) (c : C →
+    M) (q : Q → EuclideanPlane) {q₀ : Q} (h₀ : q q₀ = 0)
     (k : B → C → ℚ) (hR : 0 ≤ R) (hq : ∀ p, ‖q p‖ ≤ R) (hG : 0 < G) : (contract2 s t (e.component2 π c q) k).ex F G ≤
       (contract2 s t (e.component2 π c fun _ : Unit => 0) k).ex F G *
         Real.exp (Real.pi * R * Real.log (Fintype.card M) / G) :=
   ((shifted_step_le_origin_copies s t e π c q h₀ k).ex_le F hG).trans
-    (WeightedTensor.ex_attach_copies_le F (M := M) (contract2 s t (e.component2 π c fun _ : Unit => 0) k) (.inr (.inr ())) (fun x => x) q hR
+    (WeightedTensor.ex_attach_copies_le F (M := M) (contract2 s t (e.component2 π c fun _ : Unit =>
+        0) k) (.inr (.inr ())) (fun x => x) q hR
       (fun p => (dist_zero_right _).trans_le (hq p)) hG)
 
 omit [Fintype A] in
@@ -89,7 +95,8 @@ theorem Compatibility.matrix_block_reindex_loc (a : ι → Compatibility A) (f :
     (matrixBlock fun p => a (f p)).Loc ((matrixBlock a).component2 (Prod.map f id) Prod.fst (matrixBlock a).d) := by
   let n (p : P) (y : ∀ l, (a (f p)).X l) : ∀ l, ((matrixBlock a).component2 (Prod.map f id) Prod.fst (matrixBlock a).d).X l :=
     Sum.rec (copyIndex a (f p) y) fun _ => p
-  let φ (x : ∀ l, ((matrixBlock a).component2 (Prod.map f id) Prod.fst (matrixBlock a).d).X l) : ∀ o, (matrixBlock fun p => a (f p)).X o :=
+  let φ (x : ∀ l, ((matrixBlock a).component2 (Prod.map f id) Prod.fst (matrixBlock a).d).X l) : ∀ o,
+      (matrixBlock fun p => a (f p)).X o :=
     Option.rec (x (.inr none)) fun q =>
       if x (.inr (some ⟨f q.1, q.2⟩)) = q.1 then x (.inl (some ⟨f q.1, q.2⟩)) else none
   have hφ (p y) : φ (n p y) = copyIndex (fun p => a (f p)) p y := (eq_copy_index_iff _).2
@@ -97,7 +104,8 @@ theorem Compatibility.matrix_block_reindex_loc (a : ι → Compatibility A) (f :
   refine Loc.of_finite_expansion (fun ω => n ω.1) (fun ω => (a (f ω.1)).T ω.2) (fun ω x => ?_)
     (indicator_mem_of_local_forall (matrixBlock fun p => a (f p)).d (fun o x x' => x o = φ x' o) (fun o _ _ x x' h h' => ?_)
       fun _ _ => funext_iff) (fun ω x => by simp only [hφ, matrix_block_tensor_expansion]) fun ω x y _ h => ?_
-  · refine (congrArg _ (matrix_block_tensor_expansion ..)).trans ((mul_sum ..).trans (sum_congr rfl fun y _ => (mul_assoc ..).symm.trans ?_))
+  · refine (congrArg _ (matrix_block_tensor_expansion ..)).trans ((mul_sum ..).trans (sum_congr rfl fun y _ =>
+      (mul_assoc ..).symm.trans ?_))
     refine congrArg (· * _) ((rat_indicator_and _ _).symm.trans (congrArg ratIndicator (propext ⟨fun h => funext ?_, ?_⟩)))
     · rintro (l | l)
       exacts [congrFun h.2 l, h.1 l]
@@ -110,11 +118,13 @@ theorem Compatibility.matrix_block_reindex_loc (a : ι → Compatibility A) (f :
           (h' (.inr (some ⟨f q.1, q.2⟩)) rfl) (h' (.inl (some ⟨f q.1, q.2⟩)) rfl)
     simp only [e, h o rfl]
   · obtain rfl := (rat_indicator_ne_zero_iff.1 h).trans (hφ _ _)
-    exact ((upper_stack_copy_index (a := fun p => a (f p)) y).trans ((upper_stack_shifted_step ..).trans (upper_stack_copy_index y)).symm).le
+    exact ((upper_stack_copy_index (a := fun p => a (f p)) y).trans ((upper_stack_shifted_step ..).trans
+        (upper_stack_copy_index y)).symm).le
 
 omit [Fintype B] in
 theorem Compatibility.origin_shift_reindex_loc (a : ι → Compatibility A) (f : P → ι) (c : P → ℚ) (k : B → ι × A → ℚ) :
-    (((matrixBlock a).component2 (Prod.map f id) Prod.fst fun _ : Unit => 0).ratio_scalar_descends fun β α => c α.1 * k β (Prod.map f id α)).Loc
+    (((matrixBlock a).component2 (Prod.map f id) Prod.fst fun _ : Unit => 0).ratio_scalar_descends fun β α =>
+        c α.1 * k β (Prod.map f id α)).Loc
       ((matrixBlock a).ratio_scalar_descends k) := by
   refine Loc.of_weighted_pullback (fun x l => x (.inl l)) (fun l _ _ h => h (.inl l) rfl)
     (fun x => c (x (.inr ())) * ratIndicator (x (.inl none) = f (x (.inr ()))))
@@ -131,13 +141,16 @@ theorem Compatibility.origin_shift_reindex_loc (a : ι → Compatibility A) (f :
   · rw [rat_indicator_of_false h, mul_zero, zero_mul]
     exact mul_eq_zero_of_right _ (matrix_block_tensor_zero_of_tag_ne h)
 
-theorem ex_reindexed_matrix_block_le (s : ℝ) (t : Compatibility B) (a : ι → Compatibility A) (f : P → ι) (c : P → ℚ) (k : B → ι × A → ℚ) (hR : 0 ≤ R)
+theorem ex_reindexed_matrix_block_le (s : ℝ) (t : Compatibility B) (a : ι → Compatibility A) (f : P → ι) (c : P →
+    ℚ) (k : B → ι × A → ℚ) (hR : 0 ≤ R)
     (ha : ∀ i l, ‖(a i).d l‖ ≤ R) (hG : 0 < G) :
     (contract2 s t (Compatibility.matrixBlock fun p => a (f p)) fun β α => c α.1 * k β (Prod.map f id α)).ex F G ≤
       (contract2 s t (Compatibility.matrixBlock a) k).ex F G * Real.exp (Real.pi * R * Real.log (Fintype.card P) / G) := by
-  refine ((kernel_pair_forward_of_loc (Compatibility.Loc.refl2 t) (Compatibility.matrix_block_reindex_loc a f) _).commutant_bound_of_pow_sub.ex_le F hG).trans
+  refine ((kernel_pair_forward_of_loc (Compatibility.Loc.refl2 t) (Compatibility.matrix_block_reindex_loc a
+      f) _).commutant_bound_of_pow_sub.ex_le F hG).trans
     ((ex_shifted_step_le_origin F s t _ _ _ (Compatibility.matrixBlock a).d (q₀ := none) rfl _ hR ?_ hG).trans (mul_le_mul_of_nonneg_right
-      ((kernel_pair_forward_of_contract_loc t (Compatibility.origin_shift_reindex_loc a f c k)).commutant_bound_of_pow_sub.ex_le F hG) (Real.exp_pos _).le))
+      ((kernel_pair_forward_of_contract_loc t (Compatibility.origin_shift_reindex_loc a f c
+          k)).commutant_bound_of_pow_sub.ex_le F hG) (Real.exp_pos _).le))
   rintro (_ | ⟨i, l⟩)
   · exact norm_zero.trans_le hR
   · exact ha i l
@@ -162,7 +175,8 @@ theorem ex_mixed_matrix_block_le (s : ℝ) (t : Compatibility B) (a : ι → Com
           refine sum_congr rfl fun i' _ => ?_
           simp only [mul_sum, sum_mul]
           exact sum_comm.trans (sum_congr rfl fun _ _ => sum_congr rfl fun _ _ => by ring)
-  have h₁ := (kernel_pair_forward_of_loc (s := s) (Compatibility.Loc.refl2 t) (Compatibility.matrix_block_comap_loc_reindexed a' fun p : P => p.1.2) k').commutant_bound_of_pow_sub
+  have h₁ := (kernel_pair_forward_of_loc (s := s) (Compatibility.Loc.refl2 t)
+      (Compatibility.matrix_block_comap_loc_reindexed a' fun p : P => p.1.2) k').commutant_bound_of_pow_sub
   have h₂ := kernel_pair_mono (s := s) (Relation.ReflTransGen.refl (a := t)) (Compatibility.matrix_block_mono2 fun p : P => h _ _ p.2) k'
   have h₃ := ex_reindexed_matrix_block_le F s t a (fun p : P => p.1.1) (fun p => q p.1.1 p.1.2) k hR ha hG
   have h₄ : Real.log (Fintype.card P) ≤ Real.log (Fintype.card (ι × ι')) := by

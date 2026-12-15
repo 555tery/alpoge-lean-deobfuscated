@@ -18,11 +18,11 @@ variable {k : Type} [Field k] {r : ℕ} {ι : Type} {ρ : ι → MvPolynomial (F
 
 def differenceChartEquations (G : ω.importedGroupLaw) (o o' : Fin (r + 1)) : Set (MvPolynomial (Fin (r + 1) ⊕ Fin (r + 1)) k) :=
   Set.range (fun i => rename Sum.inl (ρ i)) ∪ Set.range (fun i => rename Sum.inr (ρ i)) ∪
-    {X (Sum.inl o) - 1, X (Sum.inr o') - 1} ∪ {q | ∃ j oDoublePrime, ω.Λ oDoublePrime = ∅ ∧ q = G.law j oDoublePrime}
+    {X (Sum.inl o) - 1, X (Sum.inr o') - 1} ∪ {q | ∃ j chartIdx, ω.Λ chartIdx = ∅ ∧ q = G.law j chartIdx}
 
 theorem aeval_eq_zero_or_difference_law (G : ω.importedGroupLaw) {o o' : Fin (r + 1)} {L : Type} [Field L] [Algebra k L]
     {x y : Fin (r + 1) → L} (hx : ω.InChart2 o x) (hy : ω.InChart2 o' y) {q} (hq : q ∈ differenceChartEquations G o o') :
-    aeval (Sum.elim x y) q = 0 ∨ ∃ j oDoublePrime, ω.Λ oDoublePrime = ∅ ∧ q = G.law j oDoublePrime := by
+    aeval (Sum.elim x y) q = 0 ∨ ∃ j chartIdx, ω.Λ chartIdx = ∅ ∧ q = G.law j chartIdx := by
   rcases hq with ((⟨i, rfl⟩ | ⟨i, rfl⟩) | hq) | hq
   · left
     rw [aeval_rename, Sum.elim_comp_inl]
@@ -60,10 +60,10 @@ theorem span_difference_equations_eq_top (hρ : Homogeneous2 ρ) (G : ω.importe
   obtain ⟨P, hP⟩ := RationalPoint2.exists_point_of_equations hρ hx.2.2 ⟨o, ho, by rw [hx.2.1]; exact one_ne_zero⟩
   obtain ⟨Q, hQ⟩ := RationalPoint2.exists_point_of_equations hρ hy.2.2 ⟨o', ho', by rw [hy.2.1]; exact one_ne_zero⟩
   obtain ⟨j, l, hjl⟩ := G.complete _ P Q _ _ hP hQ
-  obtain ⟨oDoublePrime, hoBound, hz⟩ := (G.sound _ P Q _ _ hP hQ j l hjl).has_open_chart
+  obtain ⟨chartIdx, hoBound, hz⟩ := (G.sound _ P Q _ _ hP hQ j l hjl).has_open_chart
   apply hz
   rw [Sum.elim_comp_inl_inr]
-  exact hZeroTerm _ (Or.inr ⟨j, oDoublePrime, hoBound, rfl⟩)
+  exact hZeroTerm _ (Or.inr ⟨j, chartIdx, hoBound, rfl⟩)
 
 theorem aeval_mem_valuation_subring5 {σ L : Type} [Field L] [Algebra k L] (O : ValuationSubring L) (p : MvPolynomial σ k)
     (hp : ∀ t ∈ p.coeffs, algebraMap k L t ∈ O) {x : σ → L} (hx : ∀ i, x i ∈ O) : aeval x p ∈ O := by
@@ -95,30 +95,30 @@ theorem integral_difference_of_sum_eq_one (G : ω.importedGroupLaw) {o o' : Fin 
     (hx : ω.InChart2 o x) (hy : ω.InChart2 o' y) (hPx : P.Has2 x) (hQLe8 : Q.Has2 y) (hXIntegral : ∀ l, x l ∈ O)
     (hY5 : ∀ l, y l ∈ O) : ∃ z, (P - Q).Has2 z ∧ HasIntegralChartWithEmptyBoundary ω.Λ O z := by
   have hMemWitt : ∀ s, Sum.elim x y s ∈ O := fun s => by cases s <;> simp [hXIntegral, hY5]
-  obtain ⟨j, oDoublePrime, hoBound, hv1⟩ : ∃ j oDoublePrime, ω.Λ oDoublePrime = ∅ ∧ 1 ≤ O.valuation (aeval (Sum.elim x y) (G.law j oDoublePrime)) := by
+  obtain ⟨j, chartIdx, hoBound, hv1⟩ : ∃ j chartIdx, ω.Λ chartIdx = ∅ ∧ 1 ≤ O.valuation (aeval (Sum.elim x y) (G.law j chartIdx)) := by
     by_contra hno
     push_neg at hno
     have hsum : O.valuation (∑ i, aeval (Sum.elim x y) (f i) * aeval (Sum.elim x y) (g i)) < 1 := by
       refine Valuation.map_sum_lt _ one_ne_zero fun i _ => ?_
-      rcases aeval_eq_zero_or_difference_law G hx hy (hg i) with h0 | ⟨j, oDoublePrime, hoBound, hgi⟩
+      rcases aeval_eq_zero_or_difference_law G hx hy (hg i) with h0 | ⟨j, chartIdx, hoBound, hgi⟩
       · rw [h0, mul_zero, map_zero]
         exact zero_lt_one
       · rw [map_mul, hgi]
         exact (mul_le_of_le_one_left' ((O.valuation_le_one_iff _).2 (aeval_mem_valuation_subring5 O _ (hf i) hMemWitt))).trans_lt
-          (hno j oDoublePrime hoBound)
+          (hno j chartIdx hoBound)
     have h1 := congrArg (aeval (Sum.elim x y)) hfg
     simp only [map_sum, map_mul, map_one] at h1
     rw [h1, map_one] at hsum
     exact lt_irrefl _ hsum
-  have hle : O.valuation (aeval (Sum.elim x y) (G.law j oDoublePrime)) ≤ 1 :=
-    (O.valuation_le_one_iff _).2 (aeval_mem_valuation_subring5 O _ (hDistEq j oDoublePrime) hMemWitt)
+  have hle : O.valuation (aeval (Sum.elim x y) (G.law j chartIdx)) ≤ 1 :=
+    (O.valuation_le_one_iff _).2 (aeval_mem_valuation_subring5 O _ (hDistEq j chartIdx) hMemWitt)
   have h1 := le_antisymm hle hv1
-  have hz : aeval (Sum.elim x y) (G.law j oDoublePrime) ≠ 0 := fun h0 => by
+  have hz : aeval (Sum.elim x y) (G.law j chartIdx) ≠ 0 := fun h0 => by
     rw [h0, map_zero] at h1
     exact zero_ne_one h1
-  have hinv : (aeval (Sum.elim x y) (G.law j oDoublePrime))⁻¹ ∈ O := by
+  have hinv : (aeval (Sum.elim x y) (G.law j chartIdx))⁻¹ ∈ O := by
     rw [← O.valuation_le_one_iff, map_inv₀, h1, inv_one]
-  refine ⟨_, G.sound L P Q x y hPx hQLe8 j oDoublePrime hz, oDoublePrime, hoBound, hz, fun l => ?_⟩
+  refine ⟨_, G.sound L P Q x y hPx hQLe8 j chartIdx hz, chartIdx, hoBound, hz, fun l => ?_⟩
   rw [div_eq_mul_inv]
   exact mul_mem (aeval_mem_valuation_subring5 O _ (hDistEq j l) hMemWitt) hinv
 

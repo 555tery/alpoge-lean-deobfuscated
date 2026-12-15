@@ -34,7 +34,8 @@ theorem form_height_cons_one_le {F : Type} [Field F] [NumberField F] {n : ℕ} (
   have hle : mulHeight a ≤ mulHeight u := by
     rw [hcomp]
     exact mulHeight_comp_le _ u
-  show Real.log (relativeMultiplicativeHeight a) / (Module.finrank ℚ F : ℝ) ≤ Real.log (relativeMultiplicativeHeight u) / (Module.finrank ℚ F : ℝ)
+  show Real.log (relativeMultiplicativeHeight a) / (Module.finrank ℚ F : ℝ) ≤ Real.log (relativeMultiplicativeHeight u) /
+      (Module.finrank ℚ F : ℝ)
   rw [e1, e2]
   exact div_le_div_of_nonneg_right (Real.log_le_log (mulHeight_pos a) hle) (Nat.cast_nonneg _)
 

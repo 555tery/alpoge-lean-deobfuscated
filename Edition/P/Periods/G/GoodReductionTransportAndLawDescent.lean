@@ -9,11 +9,11 @@ import P.Periods.L.LocalRingExtensionsAndReduction
 section
 
 open ArithBounds.IsArithmeticSubgroup ArithBounds.ThetaAlgebraization
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open CategoryTheory AlgebraicGeometry MonoidalCategory CartesianMonoidalCategory MonObj
 
-theorem Isomorphic2.nonempty_group_object_iso {K : AlgebraicIntermediateField2} {A B : AbelianVariety5 K} (h : Isomorphic2 A B) :
+theorem AreIsomorphic.nonempty_group_object_iso {K : AlgebraicIntermediateField2} {A B : AbelianVariety5 K} (h : AreIsomorphic A B) :
     Nonempty (Grp.mk A.X ≅ Grp.mk B.X) := by
   obtain ⟨f, φ, h⟩ := h
   have : IsIntegral A.X.left := GeometricallyIntegral.isIntegral_of_subsingleton A.X.hom
@@ -36,32 +36,32 @@ theorem Isomorphic2.nonempty_group_object_iso {K : AlgebraicIntermediateField2} 
   rw [Hom.mul_def, ← lift_map_assoc, ← mul, ← Category.assoc, ← Hom.mul_def, one_eq_one,
     _root_.mul_one]
 
-theorem good_reduction_of_isomorphic2 : ModelInvariantUnderIso := fun _ _ _ _ _ h ⟨G, proper, smooth, ⟨ψ⟩⟩ =>
+theorem good_reduction_of_isomorphic2 : GoodReductionIsogenyInvariant := fun _ _ _ _ _ h ⟨G, proper, smooth, ⟨ψ⟩⟩ =>
   ⟨G, proper, smooth, h.nonempty_group_object_iso.map (· ≪≫ ψ)⟩
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 
-open ArithBounds.IsArithmeticSubgroup ArithBounds.importedTwoVarietyStatement ArithBounds.ThetaAlgebraization
-namespace PeriodLatticeRealization
+open ArithBounds.IsArithmeticSubgroup ArithBounds.Embedding6 ArithBounds.ThetaAlgebraization
+namespace Reduction24
 
 open NumberField MvPolynomial TensorProduct
 
-theorem localGroupLawEstimate.comap2 {K : AlgebraicIntermediateField2} {A : AbelianVariety5 K} {ι F Ω : Type} [Field F] [Field Ω]
+theorem LocalChartIntegrality2.comap2 {K : AlgebraicIntermediateField2} {A : AbelianVariety5 K} {ι F Ω : Type} [Field F] [Field Ω]
     {c : importedCharts A.X ι} {O : Subring K}
-    {π : O} {i : K →+* F} (ψ : F →+* Ω) {T : Subring Ω} (law : localGroupLawEstimate c O π (ψ.comp i) T) :
-    localGroupLawEstimate c O π i (T.comap ψ) := by
+    {π : O} {i : K →+* F} (ψ : F →+* Ω) {T : Subring Ω} (law : LocalChartIntegrality2 c O π (ψ.comp i) T) :
+    LocalChartIntegrality2 c O π i (T.comap ψ) := by
   let c' : ProjectiveCoordinateCover A.X ι := ⟨c.1, c.2, c.3, c.4, c.5, c.6, c.7, c.8⟩
-  have gen : ∀ {x : ι → F}, Generates2 (T.comap ψ) x 1 ↔ Generates2 T (fun k => ψ (x k)) 1 := by
-    simp [Generates2]
+  have gen : ∀ {x : ι → F}, IsProjectiveNormalizer (T.comap ψ) x 1 ↔ IsProjectiveNormalizer T (fun k => ψ (x k)) 1 := by
+    simp [IsProjectiveNormalizer]
   have co : ∀ {P : Points4 A i} {x}, c.HasChartCoordinates P.toSchemeHom x →
       c.HasChartCoordinates (Points4.mapPoints A ψ rfl P).toSchemeHom fun k => ψ (x k) :=
         fun h => ProjectiveCoordinateCover.HasProjectiveCoords.map c' ψ h
-  refine ⟨fun P Q x y hx hy chainAction gy => ?_, fun Φ Ψ n m hΦ hΨ rel P x hx chainAction => ?_⟩
-  · obtain ⟨z', hz', -, all, j, ne, inv⟩ := law.sub _ _ _ _ (co hx) (co hy) (gen.1 chainAction) (gen.1 gy)
+  refine ⟨fun P Q x y hx hy hxGen2 gy => ?_, fun Φ Ψ n m hΦ hΨ rel P x hx hxGen2 => ?_⟩
+  · obtain ⟨z', hz', -, all, j, ne, inv⟩ := law.sub _ _ _ _ (co hx) (co hy) (gen.1 hxGen2) (gen.1 gy)
     obtain ⟨z, hz⟩ := c'.exists_projective_coords_of_local_ring (P - Q).toSchemeHom
     obtain ⟨a, rfl⟩ :=
       (ProjectiveCoordinateCover.HasProjectiveCoords.coordinates_iff_unit_smul c' (co hz)).1
@@ -72,10 +72,10 @@ theorem localGroupLawEstimate.comap2 {K : AlgebraicIntermediateField2} {A : Abel
       by simp [Units.smul_def, z₀]⟩
     refine Subring.mem_comap.2 (Set.mem_of_eq_of_mem ?_ (mul_mem (all k) inv))
     simp [Units.smul_def, field]
-  · have := law.reduced Φ Ψ n m hΦ hΨ rel _ _ (co hx) (gen.1 chainAction)
+  · have := law.reduced Φ Ψ n m hΦ hΨ rel _ _ (co hx) (gen.1 hxGen2)
     rwa [Subring.mem_comap, map_div₀, eval₂_comp_left]
 
-theorem local_group_law_of_complex_estimates : LocalLawFromComplexCase := by
+theorem local_group_law_of_complex_estimates : ChartIntegralityLocalToGlobal := by
   intro K _ A w E e ι c π law F _ _ _ _ R _ hR
   let := (e.comp (algebraMap K AlgebraicClosureRat)).toAlgebra
   have : Algebra.IsAlgebraic ℚ AlgebraicClosureRat := AlgebraicClosure.isAlgebraic ℚ
@@ -85,10 +85,10 @@ theorem local_group_law_of_complex_estimates : LocalLawFromComplexCase := by
     ext z
     exact E.above z
   obtain ⟨T, _, rfl, hT⟩ :=
-    exists_common_local_extension ψ ⟨e, fun _ => rfl⟩ (S := abc_and_gap E.e) hR (Subring.ext fun z =>
+    exists_common_local_extension ψ ⟨e, fun _ => rfl⟩ (S := padicValuationSubring2 E.e) hR (Subring.ext fun z =>
     (IndexSet.val_le_one_iff_norm_le_one (E.e.comp (algebraMap K AlgebraicClosureRat))).symm.trans (hw ▸ .rfl))
   exact .comap2 _ (ψ.comp_algebraMap.symm ▸ law T hT)
 
-end PeriodLatticeRealization
+end Reduction24
 
 end

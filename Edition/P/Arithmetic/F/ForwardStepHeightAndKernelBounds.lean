@@ -331,8 +331,8 @@ theorem implicit_derivative_height_bound_forward : ImplicitDerivativeHeightBound
       _ = (p.natDegree + 1) * (2 * B) := by simp
       _ ≤ (g + 1) * (2 * B) := by
           gcongr
-  have hRoot5 := ArithmeticCore.V.Bounded2.root_height_bound2 F p x hp hpx
-  have hSelection := ArithmeticCore.V.Bounded2.ExplicitInequalities2.ImplicitDerivativeHeightFromQuotient.log_height_coeff_le_sum_normalized p hp
+  have hBoundedV := ArithmeticCore.V.Bounded2.root_height_bound2 F p x hp hpx
+  have hFormulaV := ArithmeticCore.V.Bounded2.ExplicitInequalities2.ImplicitDerivativeHeightFromQuotient.log_height_coeff_le_sum_normalized p hp
   have hc : (2 * ((g : ℝ) + 1) ^ 2 + 1) ≤ G' g := by exact_mod_cast two_mul_succ_sq_add_one_le_forward_growth hGrowth3 g
   show logHeight₁ x / d ≤ _
   rw [div_le_iff₀ hd]
@@ -357,7 +357,7 @@ section
 
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds
-open MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.HeightBounds3.RationalExtensions.KernelBoundOfHeightEstimate
+open MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.HeightBounds3.SubstMap.KernelBoundOfHeightEstimate
 open Fintype (card)
 
 namespace boundedLinearSolution
@@ -398,7 +398,7 @@ theorem bounded_polynomial_kernel_after_forward_step : BoundedPolynomialKernelAf
   intro a G G' hS g κ π μ ι _ _ p A hι hA hAux
   classical
   set M : μ → ι → κ := fun m l => aeval p (A m l)
-  obtain ⟨r, f, e, hMapSpec, hSpan⟩ := Size2.BoundedLinearSolution.exists_nonsingular_minor_spanning_rows2 M
+  obtain ⟨r, f, e, hMapSpec, hDecomp⟩ := Size2.BoundedLinearSolution.exists_nonsingular_minor_spanning_rows2 M
   have he := injective_of_det_ne_zero M hMapSpec
   obtain ⟨l₀, hl₀⟩ := exists_not_mem_range_of_kernel_nonzero M hMapSpec hAux
   set P : Matrix (Fin r) (Fin r) (MvPolynomial π ℤ) := Matrix.of fun i j => A (f i) (e j)
@@ -453,7 +453,7 @@ theorem bounded_polynomial_kernel_after_forward_step : BoundedPolynomialKernelAf
     simp only [cramerVector, Pi.add_apply, Function.extend_apply' _ _ _ (fun ⟨k, hk⟩ => hl₀ ⟨k, hk⟩),
       Pi.zero_apply, Pi.single_eq_same, zero_add, ne_eq, neg_eq_zero]
     exact hMapSpec
-  · have h := sum_mul_cramerVector_eq_zero M he l₀ hSpan m
+  · have h := sum_mul_cramerVector_eq_zero M he l₀ hDecomp m
     rw [← h]
     refine Finset.sum_congr rfl fun l _ => ?_
     change M m l * φ (Q l) = _

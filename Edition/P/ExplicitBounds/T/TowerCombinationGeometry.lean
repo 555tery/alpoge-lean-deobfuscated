@@ -87,7 +87,8 @@ def towerMetricIdentities : Prop :=
   ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimeFrameData d n) {σ : Type} [Fintype σ] [DecidableEq σ]
       (P : Nat.Primes) (E : σ → SampleDomain → ZMod ((P : ℕ) ^ n)) (a b : σ × Fin n → ℝ≥0),
     P ∈ S.primeDivisors → Uniform2 (fun ω α => E α ω) →
-    dist (S.spanningFamily P E a) (S.spanningFamily P E b) = coefficientDistance S a b ∧ norm2 (S.spanningFamily P E a) = coefficientDistance S a 0 ∧
+    dist (S.spanningFamily P E a) (S.spanningFamily P E b) = coefficientDistance S a b ∧ norm2 (S.spanningFamily P E a) =
+        coefficientDistance S a 0 ∧
       pairing2 (S.spanningFamily P E a) (S.spanningFamily P E b) = blockGramForm S (fun x => (a x : ℝ)) fun x => (b x : ℝ)
 
 section SupportingLemmas2
@@ -128,7 +129,8 @@ theorem tower_metric_identities : towerMetricIdentities := by
     ring
   have hdist : dist (S.spanningFamily P E a) (S.spanningFamily P E b) ^ 2 =
       blockGramForm S (fun x => (a x : ℝ) - b x) fun x => (a x : ℝ) - b x := by
-    rw [coeff_gram_sub_self, ← hip, ← hip, ← hip, ← hip, MetricCone.pairing2, MetricCone.pairing2, MetricCone.pairing2, MetricCone.pairing2,
+    rw [coeff_gram_sub_self, ← hip, ← hip, ← hip, ← hip, MetricCone.pairing2, MetricCone.pairing2,
+        MetricCone.pairing2, MetricCone.pairing2,
       dist_self, dist_self, dist_comm (S.spanningFamily P E b)]
     ring
   refine ⟨?_, ?_, hip a b⟩

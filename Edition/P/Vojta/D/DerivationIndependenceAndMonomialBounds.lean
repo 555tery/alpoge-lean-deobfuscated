@@ -119,9 +119,9 @@ private lemma aeval_monomial_relation {K γ κ : Type} [Field K] [Fintype κ] [D
   simp [genericCombinationPoly]
 
 private lemma coeff_l1_norm_add_le5 {σ : Type} (P Q : MvPolynomial σ ℤ) :
-    UniformSelection.HeightDescent.coeffNatAbsSum5 (P + Q) ≤ UniformSelection.HeightDescent.coeffNatAbsSum5 P + UniformSelection.HeightDescent.coeffNatAbsSum5 Q := by
+    UniformSelection.PolyNorms.coeffNatAbsSum5 (P + Q) ≤ UniformSelection.PolyNorms.coeffNatAbsSum5 P + UniformSelection.PolyNorms.coeffNatAbsSum5 Q := by
   classical
-  unfold UniformSelection.HeightDescent.coeffNatAbsSum5
+  unfold UniformSelection.PolyNorms.coeffNatAbsSum5
   calc ∑ a ∈ (P + Q).support, ((P + Q).coeff a).natAbs
       ≤ ∑ a ∈ P.support ∪ Q.support, ((P + Q).coeff a).natAbs :=
         Finset.sum_le_sum_of_subset MvPolynomial.support_add
@@ -136,18 +136,18 @@ private lemma coeff_l1_norm_add_le5 {σ : Type} (P Q : MvPolynomial σ ℤ) :
           simp only [MvPolynomial.mem_support_iff, not_not] at ha; simp [ha]
 
 private lemma coeff_l1_norm_sum_le5 {σ α : Type} (s : Finset α) (P : α → MvPolynomial σ ℤ) :
-    UniformSelection.HeightDescent.coeffNatAbsSum5 (∑ i ∈ s, P i) ≤ ∑ i ∈ s, UniformSelection.HeightDescent.coeffNatAbsSum5 (P i) := by
+    UniformSelection.PolyNorms.coeffNatAbsSum5 (∑ i ∈ s, P i) ≤ ∑ i ∈ s, UniformSelection.PolyNorms.coeffNatAbsSum5 (P i) := by
   classical
   induction s using Finset.induction_on with
-  | empty => simp [UniformSelection.HeightDescent.coeffNatAbsSum5]
+  | empty => simp [UniformSelection.PolyNorms.coeffNatAbsSum5]
   | insert i s hi ih =>
     rw [Finset.sum_insert hi, Finset.sum_insert hi]
     exact (coeff_l1_norm_add_le5 _ _).trans (Nat.add_le_add_left ih _)
 
 private lemma coeff_l1_norm_monomial_one {σ : Type} (d : σ →₀ ℕ) :
-    UniformSelection.HeightDescent.coeffNatAbsSum5 (MvPolynomial.monomial d (1 : ℤ)) = 1 := by
+    UniformSelection.PolyNorms.coeffNatAbsSum5 (MvPolynomial.monomial d (1 : ℤ)) = 1 := by
   classical
-  unfold UniformSelection.HeightDescent.coeffNatAbsSum5
+  unfold UniformSelection.PolyNorms.coeffNatAbsSum5
   rw [MvPolynomial.support_monomial]
   simp
 
@@ -161,7 +161,7 @@ private lemma prod_var_pow_eq_monomial {R κ : Type} [CommSemiring R] [Fintype �
 private lemma subst_monomial_relation_ne_zero {K γ κ : Type} [Field K] [Fintype κ] [DecidableEq κ]
     (N : ℕ)
     (g : (κ → Fin N) → γ) (y : γ → K) (hy : ∃ m, y (g m) ≠ 0) :
-    HeightBounds3.RationalExtensions.subst y (genericCombinationPoly N g) ≠ 0 := by
+    Main7.SubstMap.subst y (genericCombinationPoly N g) ≠ 0 := by
   classical
   obtain ⟨m₀, hm₀⟩ := hy
   let E : (κ → Fin N) → κ →₀ ℕ := fun m => Finsupp.equivFunOnFinite.symm fun o => (m o : ℕ)
@@ -169,9 +169,9 @@ private lemma subst_monomial_relation_ne_zero {K γ κ : Type} [Field K] [Fintyp
     constructor
     · intro h; funext o; have := DFunLike.congr_fun h o; simp [E] at this; exact Fin.ext this
     · rintro rfl; rfl
-  have hs : HeightBounds3.RationalExtensions.subst y (genericCombinationPoly N g) =
+  have hs : Main7.SubstMap.subst y (genericCombinationPoly N g) =
       ∑ m, MvPolynomial.monomial (E m) (y (g m)) := by
-    simp only [HeightBounds3.RationalExtensions.subst, genericCombinationPoly, map_sum, map_mul, map_prod, map_pow,
+    simp only [Main7.SubstMap.subst, genericCombinationPoly, map_sum, map_mul, map_prod, map_pow,
       MvPolynomial.aeval_X, Sum.elim_inl, Sum.elim_inr]
     refine Finset.sum_congr rfl fun m _ => ?_
     rw [prod_var_pow_eq_monomial, MvPolynomial.C_mul_monomial, mul_one]
@@ -198,13 +198,13 @@ private lemma bounded_monomial_relation {γ κ : Type} [Fintype κ] [DecidableEq
     simp only [MvPolynomial.totalDegree_X_pow] at h1
     have := hsum m
     omega
-  · have hPointwise : ∀ m : κ → Fin N, UniformSelection.HeightDescent.coeffNatAbsSum5 (MvPolynomial.X (Sum.inl (g m)) *
+  · have hPointwise : ∀ m : κ → Fin N, UniformSelection.PolyNorms.coeffNatAbsSum5 (MvPolynomial.X (Sum.inl (g m)) *
         ∏ o, MvPolynomial.X (Sum.inr o) ^ (m o : ℕ) : MvPolynomial (γ ⊕ κ) ℤ) = 1 := by
       intro m
       simp only [MvPolynomial.X_pow_eq_monomial]
       rw [← MvPolynomial.monomial_sum_one, MvPolynomial.X, MvPolynomial.monomial_mul_monomial, mul_one,
         coeff_l1_norm_monomial_one]
-    have hl : UniformSelection.HeightDescent.coeffNatAbsSum5 (genericCombinationPoly N g) ≤ N ^ card κ := by
+    have hl : UniformSelection.PolyNorms.coeffNatAbsSum5 (genericCombinationPoly N g) ≤ N ^ card κ := by
       refine (coeff_l1_norm_sum_le5 _ _).trans ?_
       simp only [hPointwise, Finset.sum_const, Finset.card_univ, smul_eq_mul, mul_one, Fintype.card_fun,
         Fintype.card_fin, le_refl]
@@ -212,7 +212,7 @@ private lemma bounded_monomial_relation {γ κ : Type} [Fintype κ] [DecidableEq
 
 private lemma small_box_monomial {κ : Type} [Fintype κ] (X N M : ℕ) (m : κ → Fin N) (hX : 1 ≤ X)
     (hM : card κ * N ≤ M) :
-    UniformSelection.HeightDescent.Small2 X M (MvPolynomial.monomial (Finsupp.equivFunOnFinite.symm fun o => (m o : ℕ)) (1 : ℤ)) := by
+    UniformSelection.PolyNorms.Small2 X M (MvPolynomial.monomial (Finsupp.equivFunOnFinite.symm fun o => (m o : ℕ)) (1 : ℤ)) := by
   classical
   refine ⟨?_, ?_⟩
   · rw [MvPolynomial.totalDegree_monomial _ one_ne_zero, Finsupp.sum_fintype _ _ fun _ => rfl]
@@ -245,7 +245,7 @@ private lemma monomial_reduction_parameter_bounds {a k r K h j₀ N : ℕ} (hk :
   have hK1 : 1 ≤ K := by
     rw [hK]; have := Nat.one_le_pow r (4 * a * k + 1) (by omega); omega
   obtain ⟨A, hADef⟩ : ∃ A, A = a + 3 := ⟨_, rfl⟩
-  have hInd2 : up r a = A ^ (40 * (r + 1) ^ 2) := by rw [up, hADef]
+  have hUpEq : up r a = A ^ (40 * (r + 1) ^ 2) := by rw [up, hADef]
   have hA : 4 ≤ A := by omega
   have hB : 4 * a * k + 1 ≤ A ^ 3 := by
     have h1 : 4 * a * k ≤ 4 * a * a := Nat.mul_le_mul_left _ hka
@@ -286,7 +286,7 @@ private lemma monomial_reduction_parameter_bounds {a k r K h j₀ N : ℕ} (hk :
     have h3 : A ^ (6 * E + 3 * r     + 5 + 1) = A ^ (6 * E + 3 * r + 5) * A := pow_succ _ _
     have h4 : A ^ (6 * E + 3 * r     + 5 + 1) ≤ A ^ (40 * (r + 1) ^ 2) := hmono _ _
         (by rw [hE]; exact e0)
-    rw [hInd2]
+    rw [hUpEq]
     have h5 : a ≤ A ^ (6 * E + 3     * r + 5) := le_trans (by omega) (hUpper3 (6 * E + 3 * r + 4))
     have h6 : 2 * A ^ (6 * E + 3 * r + 5) ≤ A ^ (6 * E + 3 * r + 5) * A := by
       rw [mul_comm 2]; exact Nat.mul_le_mul_left _ (by omega)
@@ -302,7 +302,7 @@ private lemma monomial_reduction_parameter_bounds {a k r K h j₀ N : ℕ} (hk :
       rw [← pow_succ', ← pow_add]
     have h4 : E + 1 + (E + (3 * r + 3)) ≤ 40 * (r + 1) ^ 2 := by
       have := e1; rw [← hE] at this; omega
-    rw [hInd2]; exact h2.trans (h3.le.trans (hmono _ _ h4))
+    rw [hUpEq]; exact h2.trans (h3.le.trans (hmono _ _ h4))
   · have h1 : r + 1 ≤ A ^ r := by
       have : r + 1 ≤ 2 ^ r := Nat.lt_two_pow_self
       exact this.trans (Nat.pow_le_pow_left (by omega) r)
@@ -313,8 +313,8 @@ private lemma monomial_reduction_parameter_bounds {a k r K h j₀ N : ℕ} (hk :
     have h5 : A ^ (r + (3 * r + 1) + 1) ≤ A ^ (40 * (r + 1) ^ 2) := hmono _ _ e2
     have h6 : 2 * A ^ (r + (3 * r + 1)) ≤ A ^ (r + (3 * r + 1)) * A := by
       rw [mul_comm 2]; exact Nat.mul_le_mul_left _ (by omega)
-    rw [hInd2]; omega
-  · rw [hInd2]; exact hControl.trans (hmono _ _ (by rw [hE]; exact e3))
+    rw [hUpEq]; omega
+  · rw [hUpEq]; exact hControl.trans (hmono _ _ (by rw [hE]; exact e3))
 
 private lemma sum_smul_rows_eq_vec_mul {R : Type} [CommRing R] {κ ι : Type} [Fintype κ] (M : Matrix κ ι R)
     (g : κ → R) : ∑ b, g b • M.row b = g ᵥ* M := by
@@ -327,13 +327,13 @@ private lemma rows_independent_iff_vec_mul_kernel {R : Type} [CommRing R] {κ ι
   simp only [sum_smul_rows_eq_vec_mul]
   exact ⟨fun h g hg => funext (h g hg), fun h g hg => congrFun (h g hg)⟩
 
-private lemma deriv_rows_independent_of_basis_rows (hWeight3 : GermBasicProperties) (hHoms : PerturbationStabilityStatement) (𝒢 : Germ ℚ) {a X L : ℕ} {κ ι : Type}
+private lemma deriv_rows_independent_of_basis_rows (germBasics : GermBasicProperties) (chainRule3 : PerturbationStabilityStatement) (𝒢 : Germ ℚ) {a X L : ℕ} {κ ι : Type}
     [Finite κ] (v : κ → Derivation ℚ 𝒢.K 𝒢.K) (f : ι → 𝒢.K) (hR : 𝒢.Admissible4 a X L 2)
     (hWitness : 𝒢.GridBoundary X L v) (hf : ∀ l, 𝒢.weightedSimplex X L (f l)) (hD : LinearIndependent ℚ (𝒢.importedIteratedJumpAckermannBound 𝒢.D f).row) :
     LinearIndependent ℚ (𝒢.importedIteratedJumpAckermannBound v f).row := by
   have := Fintype.ofFinite κ
   classical
-  have hSizeAux := hWeight3 ℚ 𝒢 a X L
+  have hSizeAux := germBasics ℚ 𝒢 a X L
   have hsa := hR.1
   have hX := hR.2.2.1
   have hDerivations2 := (hSizeAux.2.1 hX).1
@@ -360,7 +360,7 @@ private lemma deriv_rows_independent_of_basis_rows (hWeight3 : GermBasicProperti
   have hRankM2 : M.rank = card κ := by
     rw [Matrix.rank_eq_finrank_span_row]
     exact ((linearIndependent_iff_card_eq_finrank_span).mp hRowIndep).symm
-  have hrank := (hHoms ℚ 𝒢 a X L hR).1 κ (Fin 𝒢.s) M (by simpa using hsa)
+  have hrank := (chainRule3 ℚ 𝒢 a X L hR).1 κ (Fin 𝒢.s) M (by simpa using hsa)
     fun b i => hWitness.2 b i
   rw [hRankM2] at hrank
   have hMappedRowIndep : LinearIndependent ℚ (M.map 𝒢.z.val).row := by
@@ -387,7 +387,7 @@ private lemma rows_independent_of_left_mul {κ ι : Type} [Fintype κ] [Decidabl
   exact Matrix.eq_zero_of_vecMul_eq_zero hM (hV _ hg)
 
 theorem assemble_derivation_reduction : ExtensionOrFirstIntegralsAssembly := by
-  intro hSubsetF hWeight3 hHoms hDual3 hAux10 𝒢 a a' k X L r J ι β _ _ f v u hk hka hInd2 hReduction9 hDerivSpec2
+  intro hSubsetF germBasics chainRule3 hDual3 hAux10 𝒢 a a' k X L r J ι β _ _ f v u hk hka hUpEq hReduction9 hDerivSpec2
   classical
   obtain ⟨rescaledSupportFiber, hFiberSpec, ⟨hFamily12, hcard⟩, hInv⟩ := hDerivSpec2
   have hD := hReduction9
@@ -400,7 +400,7 @@ theorem assemble_derivation_reduction : ExtensionOrFirstIntegralsAssembly := by
   have hc1 := hSixAux 1 (by norm_num)
   have hcBound3 := hSixAux 2 (by norm_num)
   have hc3 := hSixAux 3 (by norm_num)
-  have hPowerBound17 := (hWeight3 ℚ 𝒢 a' X L).2.2.2.2.2.2 _ _ hReduction9
+  have hPowerBound17 := (germBasics ℚ 𝒢 a' X L).2.2.2.2.2.2 _ _ hReduction9
   have hLogXNonneg : 0 ≤ Real.log X := Real.log_nonneg (by exact_mod_cast (show 1 ≤ X by omega))
   have hIndexJ : 0 ≤ J := le_trans (by positivity) hPowerBound17.1
   have hStageBound : ∀ L₀ k₀, L ≤ L₀ → L₀ + endpointCutWeight a' k₀ ≤ L + endpointCutWeight a' 7 → 𝒢.Admissible4 a' X L₀ k₀ :=
@@ -410,17 +410,17 @@ theorem assemble_derivation_reduction : ExtensionOrFirstIntegralsAssembly := by
       fun L₀ L₀' h1 h2 =>
     (hPowerBound17.2 a' L₀ L₀' hSLeA (by omega) (by omega)).1 h2
   have hmono : ∀ {L₀ L₁ : ℕ} {g : 𝒢.K}, L₀ ≤ L₁ → 𝒢.weightedSimplex X L₀ g → 𝒢.weightedSimplex X L₁ g := fun h hg =>
-    (hWeight3 ℚ 𝒢 a' X _).1 X _ _ (by omega) le_rfl h hg
+    (germBasics ℚ 𝒢 a' X _).1 X _ _ (by omega) le_rfl h hg
   have hDerivative : ∀ L₀ (g : 𝒢.K) (d : Derivation ℚ 𝒢.K 𝒢.K), L ≤ L₀ → L₀ + endpointCutWeight a' 2 ≤ L + endpointCutWeight a' 7 →
       𝒢.weightedSimplex X L₀ g → (∀ i, 𝒢.weightedSimplex X L₀ (d (𝒢.T i))) → 𝒢.weightedSimplex X (L₀ + endpointCutWeight a' 2) (d g) :=
-    fun L₀ g d h1 h2 hg hd => (hWeight3 ℚ 𝒢 a' X L₀).2.2.2.2.2.1 g d (hStageBound L₀ 2 h1 h2) hg hd
+    fun L₀ g d h1 h2 hg hd => (germBasics ℚ 𝒢 a' X L₀).2.2.2.2.2.1 g d (hStageBound L₀ 2 h1 h2) hg hd
   have hfx : ∀ l, 𝒢.z.val (f l) ≠ 0 := fun l => (rescaledSupportFiber.1.2 l).2
   have hNonzero : ∀ {g : 𝒢.K}, 𝒢.z.val g ≠ 0 → g ≠ 0 := fun h h0 => h (by rw [h0, val_zero2])
   have hVFamily : 𝒢.GridBoundary X L v :=
     ⟨hFamily12.1.comp Sum.inl Sum.inl_injective, fun b i => hFamily12.2 (Sum.inl b) i⟩
   have hrs : r ≤ a' := by simp at hcard; omega
   have hVRowIndep : LinearIndependent ℚ (𝒢.importedIteratedJumpAckermannBound v f).row :=
-    deriv_rows_independent_of_basis_rows hWeight3 hHoms 𝒢 v f (hStageBound L 2 le_rfl (by omega)) hVFamily (fun l => (rescaledSupportFiber.1.2 l).1) hFiberSpec
+    deriv_rows_independent_of_basis_rows germBasics chainRule3 𝒢 v f (hStageBound L 2 le_rfl (by omega)) hVFamily (fun l => (rescaledSupportFiber.1.2 l).1) hFiberSpec
   obtain ⟨I, hISpec4, -⟩ := hSubsetF ℚ ι (Fin r) AbsoluteValue.trivial (𝒢.z.val ∘ f) (𝒢.importedIteratedJumpAckermannBound v f) hfx hVRowIndep
   set t : Fin r → 𝒢.K := f ∘ I with ht
   have hIInj : Function.Injective I := by
@@ -476,8 +476,8 @@ theorem assemble_derivation_reduction : ExtensionOrFirstIntegralsAssembly := by
   have hValPsi : ∀ l, 𝒢.z.val ∘ Ψ l = fun m => ∏ o, 𝒢.z.val (c l o) ^ (m o : ℕ) := fun l => by
     funext m; exact val_prod_pow_of_mem _ _ _ fun o => (hCoeffSimplexNe l o).1.1
   have hΨ : ∀ l, 𝒢.NonexceptionalSUnitValuationBound a' X L₁ (Ψ l) := fun l => by
-    refine ⟨by rw [hν]; exact le_trans hMonoLeft hInd2, fun m => ⟨?_, ?_⟩⟩
-    · have := (hWeight3 ℚ 𝒢 a' X L).2.2.2.1 (Option (Fin r)) (c l) _ hSLeA hALeL2 hX
+    refine ⟨by rw [hν]; exact le_trans hMonoLeft hUpEq, fun m => ⟨?_, ?_⟩⟩
+    · have := (germBasics ℚ 𝒢 a' X L).2.2.2.1 (Option (Fin r)) (c l) _ hSLeA hALeL2 hX
         (by simp; exact le_trans (Nat.succ_le_succ hrs) Nat.lt_two_pow_self)
             (fun o => (hCoeffSimplexNe l o).1)
         (small_box_monomial X K (size L) m (by omega) (by
@@ -511,7 +511,7 @@ theorem assemble_derivation_reduction : ExtensionOrFirstIntegralsAssembly := by
         logHeight₁ (𝒢.z.val (y m)) ≤ (card (Option (Fin r) → Fin K) * h + 1 : ℕ) * J ∧ ∀ i, v' i
             (y m) = 0 :=
     fun l => hAux10 𝒢 a a' k h j₀ X L₁ r J ι (Option (Fin r) → Fin K) f v' (Ψ l) hk hka
-      (by rw [hν]; exact sampleDegrees.trans hInd2) (by rw [hν]; exact n1) hFirstBound4
+      (by rw [hν]; exact sampleDegrees.trans hUpEq) (by rw [hν]; exact n1) hFirstBound4
       (hAdmissibleRange L₁ _ (by omega) (by omega)) hRecursiveStep2 hBasisChange2 hRowsIndependent3 hcomm' (hΨ l) (hHeight l)
   by_cases hS : ∃ l : ι, 𝒢.HasExtensionWitness a' X (L₁ + endpointCutWeight a' 6) J f v' (J / (k : ℝ))
   · left
@@ -522,12 +522,12 @@ theorem assemble_derivation_reduction : ExtensionOrFirstIntegralsAssembly := by
   · right
     simp only [not_exists] at hS
     have hrel := fun l => (hAuxApplied l).resolve_left (hS l)
-    choose Y hYNonneg hYSpec20 hPairSpec3 using hrel
+    choose Y hNe50 hYSpec20 hPairSpec3 using hrel
     let e := Fintype.equivFin (ι × (Option (Fin r) → Fin K))
     let y : Fin (card (ι × (Option (Fin r) → Fin K))) → 𝒢.K := fun q => Y (e.symm q).1 (e.symm q).2
     have hCardIota := rescaledSupportFiber.1.1
     have hB : card ι * K ^ (r + 1) * (K ^ (r + 1) * h + 1) ≤ a' :=
-      le_trans (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ hCardIota)) (hPeriod2.trans hInd2)
+      le_trans (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ hCardIota)) (hPeriod2.trans hUpEq)
     refine ⟨I, card (ι × (Option (Fin r) → Fin K)), y, hInvSize, ?_, fun q => ?_, ?_, fun l => ?_⟩
     · rw [Fintype.card_prod, hν]
       exact le_trans (Nat.le_mul_of_pos_right _ (by omega)) hB
@@ -548,9 +548,9 @@ theorem assemble_derivation_reduction : ExtensionOrFirstIntegralsAssembly := by
             rw [Finset.sum_const, Finset.card_univ, Fintype.card_prod, nsmul_eq_mul, hν]; push_cast; ring
         _ ≤ a' * J := mul_le_mul_of_nonneg_right (by exact_mod_cast hB) hIndexJ
     · refine ⟨genericCombinationPoly K (fun m => e (l, m)), bounded_monomial_relation K a' _ ?_ ?_, ?_, ?_⟩
-      · simp only [Fintype.card_option, Fintype.card_fin]; exact hPeriod3.trans hInd2
-      · simp only [Fintype.card_option, Fintype.card_fin]; exact hMonoLeft.trans hInd2
-      · obtain ⟨m, hm⟩ := Function.ne_iff.mp (hYNonneg l)
+      · simp only [Fintype.card_option, Fintype.card_fin]; exact hPeriod3.trans hUpEq
+      · simp only [Fintype.card_option, Fintype.card_fin]; exact hMonoLeft.trans hUpEq
+      · obtain ⟨m, hm⟩ := Function.ne_iff.mp (hNe50 l)
         exact subst_monomial_relation_ne_zero K _ y ⟨m, by simpa [y] using hm⟩
       · rw [aeval_monomial_relation]
         simpa [y, Ψ, c, t, Fintype.prod_option] using hYSpec20 l

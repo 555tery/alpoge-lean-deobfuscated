@@ -132,7 +132,8 @@ theorem coordinate_substitution_at_generator {F : Type} [Field F] [NumberField F
 
 def scaledCoordinateRingHom {F : Type} [Field F] [NumberField F] {d : ℕ} (co : 𝓞 F →+ (Fin d → ℤ)) {W : Type} [CommRing W]
     (u β : W) (h1 : u * aeval β (coordinatePolynomial3 co 1) = 1)
-    (hm : ∀ x y, u * aeval β (coordinatePolynomial3 co (x * y)) = u * aeval β (coordinatePolynomial3 co x) * (u * aeval β (coordinatePolynomial3 co y))) :
+    (hm : ∀ x y, u * aeval β (coordinatePolynomial3 co (x * y)) = u * aeval β (coordinatePolynomial3 co x) *
+        (u * aeval β (coordinatePolynomial3 co y))) :
     𝓞 F →+* W where
   toFun x := u * aeval β (coordinatePolynomial3 co x)
   map_one' := h1
@@ -178,7 +179,8 @@ theorem witt_embeddings_of_simple_root_lifts : HenselImpliesWittEmbeddings := by
   have hrel : ∀ i x y, (Δ : WittVector p (PrimeCoordinates.PrimeFieldClosure p)) * aeval (α i) (coordinatePolynomial3 co (x * y)) =
       aeval (α i) (coordinatePolynomial3 co x) * aeval (α i) (coordinatePolynomial3 co y) := by
     intro i x y
-    have := aeval_zero_of_generator_relation hT (α i) (hα i).1 (C Δ * coordinatePolynomial3 co (x * y) - coordinatePolynomial3 co x * coordinatePolynomial3 co y) (by
+    have := aeval_zero_of_generator_relation hT (α i) (hα i).1 (C Δ * coordinatePolynomial3 co (x * y) -
+        coordinatePolynomial3 co x * coordinatePolynomial3 co y) (by
       simp only [map_sub, map_mul, aeval_C, coordinate_substitution_at_generator hT, eq_intCast, map_intCast]
       ring)
     simp only [map_sub, map_mul, aeval_C, eq_intCast, map_intCast, sub_eq_zero] at this
@@ -199,7 +201,8 @@ theorem witt_embeddings_of_simple_root_lifts : HenselImpliesWittEmbeddings := by
       AlgebraicClosure (FractionRing (WittVector p (PrimeCoordinates.PrimeFieldClosure p))) :=
     (algebraMap (FractionRing (WittVector p (PrimeCoordinates.PrimeFieldClosure p)))
       (AlgebraicClosure (FractionRing (WittVector p (PrimeCoordinates.PrimeFieldClosure p))))).comp
-      (algebraMap (WittVector p (PrimeCoordinates.PrimeFieldClosure p)) (FractionRing (WittVector p (PrimeCoordinates.PrimeFieldClosure p))))
+      (algebraMap (WittVector p (PrimeCoordinates.PrimeFieldClosure p)) (FractionRing (WittVector p
+          (PrimeCoordinates.PrimeFieldClosure p))))
   have hι : Function.Injective ι :=
     (algebraMap (FractionRing (WittVector p (PrimeCoordinates.PrimeFieldClosure p)))
       (AlgebraicClosure (FractionRing (WittVector p (PrimeCoordinates.PrimeFieldClosure p))))).injective.comp
@@ -237,7 +240,8 @@ theorem witt_embeddings_of_simple_root_lifts : HenselImpliesWittEmbeddings := by
       simp only [Finset.mem_image, Finset.mem_univ, true_and, not_exists]
       exact fun i h => hno i h.symm
     have hc := (Finset.card_le_card hsub).trans ((Multiset.toFinset_card_le _).trans (card_roots' fL))
-    rw [Finset.card_insert_of_notMem hnot, Finset.card_image_of_injective _ (show Function.Injective (fun i => ι (α i)) from hι.comp hAlphaInjective),
+    rw [Finset.card_insert_of_notMem hnot, Finset.card_image_of_injective _ (show Function.Injective (fun i =>
+        ι (α i)) from hι.comp hAlphaInjective),
       Finset.card_univ, Fintype.card_fin, hfAux2, hT.monic.natDegree_map, hT.natDegree_eq2] at hc
     omega
   choose Φ hΦ using hex
@@ -253,7 +257,8 @@ theorem witt_embeddings_of_simple_root_lifts : HenselImpliesWittEmbeddings := by
     have e2 := aeval_ringHom_apply2 ι (α (Φ τ)) (coordinatePolynomial3 co x)
     have hThetaImage : (τ.toRingHom.comp (algebraMap (𝓞 F) F)) θ = ι (α (Φ τ)) := hΦ τ
     rw [hThetaImage, e2, coordinate_substitution_at_generator hT] at e1
-    have hEvalEq : aeval (α (Φ τ)) (coordinatePolynomial3 co x) = (Δ : WittVector p (PrimeCoordinates.PrimeFieldClosure p)) * σ (Φ τ) x := by
+    have hEvalEq : aeval (α (Φ τ)) (coordinatePolynomial3 co x) =
+        (Δ : WittVector p (PrimeCoordinates.PrimeFieldClosure p)) * σ (Φ τ) x := by
       simp only [σ, scaled_coordinate_ring_hom_apply]
       rw [← mul_assoc, mul_comm (Δ : WittVector p (PrimeCoordinates.PrimeFieldClosure p)) u, hInvDelta, one_mul]
     rw [hEvalEq, map_mul, map_mul, map_intCast, map_intCast] at e1

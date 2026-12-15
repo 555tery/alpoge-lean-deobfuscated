@@ -12,13 +12,15 @@ open AuxiliaryTheory ArithmeticCore.NumberFields
 namespace WittShearFrameLaws
 variable {p : ℕ} [Fact p.Prime] {ι A : Type} [Fintype ι] [DecidableEq ι]
 
-theorem sheared_rows_eq_matrix_mul (dep : ι → ℕ) (y : ι → ResidueClosureWittVectors p) (w : G.IsPlaneNorm dep → A → ResidueClosureWittVectors p) :
+theorem sheared_rows_eq_matrix_mul (dep : ι → ℕ) (y : ι → ResidueClosureWittVectors p) (w : G.IsPlaneNorm dep →
+    A → ResidueClosureWittVectors p) :
     Matrix.of (G.survives dep y w) = wittShearMatrix dep y * Matrix.of w := by
   ext ⟨β, b⟩ a
   cases b <;>
     simp [G.survives, wittShearMatrix, Matrix.mul_apply, Pi.single_apply, add_mul, Finset.sum_add_distrib]
 
-theorem shear_matrix_mul_neg_eq_one (dep : ι → ℕ) (y : ι → ResidueClosureWittVectors p) : wittShearMatrix dep y * wittShearMatrix dep (-y) = 1 := by
+theorem shear_matrix_mul_neg_eq_one (dep : ι → ℕ) (y : ι → ResidueClosureWittVectors p) : wittShearMatrix dep y *
+    wittShearMatrix dep (-y) = 1 := by
   refine (sheared_rows_eq_matrix_mul dep y (wittShearMatrix dep (-y))).symm.trans ?_
   ext ⟨β, b⟩ a
   cases b <;> simp [G.survives, wittShearMatrix, Matrix.one_apply, Pi.single_apply, eq_comm]

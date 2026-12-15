@@ -104,7 +104,8 @@ theorem mem_range_of_is_algebraic_of_stable {P : S.G.RationalPoint2 K}
     intro τ
     have h1 := hloc p hLabelBound _ (importedLogForms.RationalPoint2.has_rep p)
     have h2 := hloc _ (hstab τ.symm p hLabelBound) _
-      (importedLogForms.importedGroupLaw.map_has_coords S.G S.homogeneous (τ.symm : S.E →ₐ[S.k] S.E) (importedLogForms.RationalPoint2.has_rep p))
+      (importedLogForms.importedGroupLaw.map_has_coords S.G S.homogeneous (τ.symm : S.E →ₐ[S.k] S.E)
+          (importedLogForms.RationalPoint2.has_rep p))
     rw [MvPolynomial.aeval_map_algebraMap, MvPolynomial.aeval_map_algebraMap] at h1 h2
     rw [aeval_comp_alg_hom3, aeval_comp_alg_hom3] at h2
     have h3 : aeval p.1.rep a' = τ β * aeval p.1.rep b' := by

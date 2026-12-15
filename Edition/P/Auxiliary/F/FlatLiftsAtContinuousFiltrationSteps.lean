@@ -83,13 +83,13 @@ private theorem exists_admissible_limit_of_degree_bdd_below {T : ℕ → S.Submo
     exact ((Metric.tendsto_nhds.1 (tm n).tendsto_normalized_degree _ pos).mono fun i hi => (dist_comm _ _).trans_le hi.le).and
       (controlled_approx_of_same_point.eventually_le_const (lt_add_of_pos_right _ pos))
   replace hm := hm.mono fun i hi => hi _ le_rfl
-  have hAdmissible11 : S.AdmissibleSubspaceSequence fun i => T (m i) i := by
+  have hRepresents2 : S.AdmissibleSubspaceSequence fun i => T (m i) i := by
     refine ⟨fun i => (tm _).word i, C + 1, ?_⟩
     filter_upwards [hm, S.eventually_one_le_lam, FiltrationApproximation.eventually_one_le_J R] with i hi h₁ h₂
     have one : 1 / ((m i : ℝ) + 1) ≤ 1 := div_le_one_of_le₀ (by simp) (by positivity)
     rw [← neg_mul, ← le_div_iff₀ (by positivity)]
     linarith [(abs_le.1 hi.1).2, bdd (m i)]
-  refine ⟨_, hAdmissible11, ?_, fun δ hδ => tendsto_nhds_unique hAdmissible11.tendsto_normalized_degree ((hδ.comp top).congr_dist ?_)⟩
+  refine ⟨_, hRepresents2, ?_, fun δ hδ => tendsto_nhds_unique hRepresents2.tendsto_normalized_degree ((hδ.comp top).congr_dist ?_)⟩
   · refine (eq_of_valDist_eq_zero (tendsto_nhds_unique (S.latticeUltralimit.tendsto_dist _ (S.outputMatrix s)) ?_)).trans (S.class_representative s)
     exact squeeze_zero' (.of_forall fun _ => valDist_nonneg _ _) (hm.mono fun _ hi => hi.2)
       (by simpa only [add_zero, Function.comp_def] using (lim.add small).comp top)
@@ -112,10 +112,10 @@ theorem exists_liftStep (x : S.X) {β : ℝ} (hc : ContinuousAt (fun c => val ((
       (val_mono (le_inf (low n) ((S.copyIndex x).anti (by linarith [pos n]))))
   have one : ∀ n, √(ε n) ≤ 1 := fun n => Real.sqrt_le_one.2
     ((sub_le_self _ (Filtration2.val_nonneg _)).trans ((Filtration2.val_le_total _).trans_eq limitLattice_mass_eq_one))
-  obtain ⟨V, hAdmissible11, cls, deg⟩ := exists_admissible_limit_of_degree_bdd_below tm (squeeze_zero (fun _ => valDist_nonneg _ _) controlled_approx_of_same_point hε)
+  obtain ⟨V, hRepresents2, cls, deg⟩ := exists_admissible_limit_of_degree_bdd_below tm (squeeze_zero (fun _ => valDist_nonneg _ _) controlled_approx_of_same_point hε)
     (C := 2 * norm2 z₀) fun n => by
       linarith [(tm n).adjusted_degree_sub_norm_le_degree z₀, bound n z₀ h₀ e₀, mul_le_of_le_one_right (dist_nonneg : 0 ≤ norm2 z₀) (one n)]
-  refine ⟨V, cls, fun z top e => ⟨hAdmissible11, ?_⟩⟩
+  refine ⟨V, cls, fun z top e => ⟨hRepresents2, ?_⟩⟩
   have root : Tendsto (fun n => √(ε n)) atTop (𝓝 0) := by simpa only [Real.sqrt_zero] using hε.sqrt
   have psi : Tendsto (fun n => S.adjustedDegree z (T n)) atTop (𝓝 0) :=
     tendsto_of_tendsto_of_tendsto_of_le_of_le (by simpa only [mul_zero, neg_zero] using (root.const_mul (norm2 z)).neg)
@@ -124,7 +124,7 @@ theorem exists_liftStep (x : S.X) {β : ℝ} (hc : ContinuousAt (fun c => val ((
     refine tendsto_iff_dist_tendsto_zero.2 (squeeze_zero (fun _ => dist_nonneg) (fun n => ?_)
       (by simpa only [zero_mul] using root.mul_const (norm2 z)))
     have close : dist (S.valClosure (T n)) (S.valClosure V) ≤ √(ε n) :=
-      Real.le_sqrt_of_sq_le (((tm n).dist_sq_le_lattice_dist hAdmissible11).trans (cls ▸ controlled_approx_of_same_point n))
+      Real.le_sqrt_of_sq_le (((tm n).dist_sq_le_lattice_dist hRepresents2).trans (cls ▸ controlled_approx_of_same_point n))
     have := mul_le_mul_of_nonneg_right close (dist_nonneg : 0 ≤ norm2 z)
     exact abs_sub_le_iff.2 ⟨(basePairing_sub_le_dist_mul_norm _ _ z).trans this, (basePairing_sub_le_dist_mul_norm _ _ z).trans (dist_comm (S.valClosure V) _ ▸ this)⟩
   rw [adjustedDegree, deg _ (by simpa only [adjustedDegree, add_sub_cancel_right] using psi.sub hTendsto), zero_sub, neg_add_cancel]

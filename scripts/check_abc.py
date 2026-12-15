@@ -29,6 +29,8 @@ run_cmd do
       ``Elimination.monic_relation_of_filtration,
       ``Elimination.eliminate_variable_from_pair, ``Elimination.reduce_ideal_powers,
       ``Elimination.descend_from_ideal_power, ``Elimination.ideal_power_descent,
+      ``Elimination.extract_irreducible_factor,
+      ``Elimination.one_slot_grid_vanishing,
       ``Elimination.weighted_simplex_lower_bound, ``Elimination.weighted_simplex_upper_bound,
       ``Elimination.finite_weight_sublevel,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
@@ -42,7 +44,14 @@ run_cmd do
       ``LocalEstimate.finite_truncatedSpace, ``LocalEstimate.finrank_le_gain,
       ``LocalEstimate.point_in_translated_span, ``LocalEstimate.cancel_mem_dualWeightAtLeast,
       ``LocalEstimate.point_pairing_eq_zero, ``LocalEstimate.weight_pairing_eq_zero,
-      ``LocalEstimate.cutoffConstraints_le,
+      ``LocalEstimate.cutoffConstraints_le, ``LocalEstimate.lift_length_bounds,
+      ``LocalEstimate.action_sub_mem, ``LocalEstimate.pair_action,
+      ``LocalEstimate.coefficientPolynomial_support, ``LocalEstimate.pair_grid_eq_zero,
+      ``LocalEstimate.pair_constraints_eq_zero, ``LocalEstimate.projection_cutoffs,
+      ``LocalEstimate.low_weight_projection_vanishes,
+      ``LocalEstimate.GridAction.supported_monomial,
+      ``LocalEstimate.GridAction.nilpotent_of_constant_zero,
+      ``LocalEstimate.monomial_shift_and_units,
       ``Certificates.certificate_from_balance, ``Certificates.certificates_of_elimination,
       ``abc_and_logGap_of_elimination, ``WeightedPoint.polynomial_bounds,
       ``WeightedPoint.point_and_weights, ``WeightedPoint.prime_avoiding_bc,
@@ -219,7 +228,7 @@ def elimination_comparisons(directory):
     """Compare individual inputs to elimination, without assuming elimination itself."""
     return "\n".join([
         original(directory, "P.M90124", (3, 8), (10, 12), (14, 34), (36, 40), (78, 87), (89, 90), (92, 95), (99, 100), (102, 102)),
-        original(directory, "P.M00775", (6, 7), (15, 16), (34, 41), (108, 108)),
+        original(directory, "P.M00775", (6, 7), (15, 16), (34, 41), (43, 46), (70, 73), (86, 86), (108, 108)),
         original(directory, "P.M72643").removeprefix("import Mathlib\n"),
         # Compare original theorem headers, not the archived proof bodies.
         "section",
@@ -270,6 +279,11 @@ example : w917975 := descend_from_ideal_power
 example : w805746 := ideal_power_descent
 example : w247159 := ideal_power_derivative_bound
 example : w144530 := product_weight_extremes
+example : w457580 = IrreducibleFactorCriterion := rfl
+example : w451583 = IrreducibleFactorFromExtremes := rfl
+example : w451583 := extract_irreducible_factor
+example : w401401 = OneSlotGridVanishing := rfl
+example : w401401 := one_slot_grid_vanishing
 end
 """,
     ])

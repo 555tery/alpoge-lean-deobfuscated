@@ -25,7 +25,7 @@ theorem explicit_abc_inputs : ExplicitAbcInputs where
   ring := constant_taylor_jet_closure
   mapColumn := different_annihilates_differentials
   conductor := taylor_generation_cubic_scaling
-  not_dvd_different_of_not_mem := reduction_with_scaled_taylor_lifting
+  hPowerJet := reduction_with_scaled_taylor_lifting
   element := flat_multiplier_reduction
   arch := small_archimedean_combination
   place := place_reduction

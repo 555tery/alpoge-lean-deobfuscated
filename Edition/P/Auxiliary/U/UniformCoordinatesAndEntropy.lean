@@ -19,7 +19,8 @@ open PrimeCoordinates
 
 section Uniform2
 variable {Γ Δ : Type} [Fintype Γ] [Fintype Δ]
-theorem nondegenerate_comp_equiv {E : SampleDomain → Γ} (h : Uniform2 E) (e : Γ ≃ Δ) : Uniform2 fun ω => e (E ω) := h.comp (uniform_fibers_equiv e)
+theorem nondegenerate_comp_equiv {E : SampleDomain → Γ} (h : Uniform2 E) (e : Γ ≃ Δ) : Uniform2 fun ω =>
+    e (E ω) := h.comp (uniform_fibers_equiv e)
 theorem nondegenerate_unit {E : SampleDomain → Γ} (h : Uniform2 E) : Uniform2 fun ω (_ : Unit) => E ω :=
   nondegenerate_comp_equiv h (Equiv.funUnique Unit Γ).symm
 theorem nondegenerate_fin_two_iff_pair {E : Fin 2 → SampleDomain → Γ} : (Uniform2 fun ω α => E α ω) ↔ Uniform2 (pair2 (E 0) (E 1)) := by
@@ -27,7 +28,8 @@ theorem nondegenerate_fin_two_iff_pair {E : Fin 2 → SampleDomain → Γ} : (Un
   convert nondegenerate_comp_equiv h (finTwoArrowEquiv Γ).symm using 1
   funext ω α
   fin_cases α <;> rfl
-theorem nondegenerate_pair_add_left [AddCommGroup Γ] {A B : SampleDomain → Γ} (h : Uniform2 (pair2 A B)) : Uniform2 (pair2 (fun ω => A ω + B ω) B) := by
+theorem nondegenerate_pair_add_left [AddCommGroup Γ] {A B : SampleDomain → Γ} (h : Uniform2 (pair2 A B)) :
+    Uniform2 (pair2 (fun ω => A ω + B ω) B) := by
   obtain ⟨hA, hB, hi⟩ := nondegenerate_pair_iff.1 h
   obtain ⟨h₁, h₂⟩ := hi.shearMatrix hA fun b => Equiv.addRight b
   exact nondegenerate_pair_iff.2 ⟨h₁, hB, h₂⟩
@@ -88,7 +90,8 @@ theorem nondegenerate_pair_fin_coord {q l₁ l₂ : ℕ} (hq : 2 ≤ q) (hl : l�
     intro a b e
     fin_cases a <;> fin_cases b <;> simp_all [eq_comm]
   have he : ∀ l ω, zmodFinEquiv q (coord2 q l ω) = finCoord hq l ω := fun l ω => Fin.ext (ZMod.val_cast_of_lt (raw_coord_lt hq l ω))
-  have := nondegenerate_comp_equiv (nondegenerate_fin_two_iff_pair.1 (nondegenerate_coord_family hq ⟨_, inj⟩)) ((zmodFinEquiv q).prodCongr (zmodFinEquiv q))
+  have := nondegenerate_comp_equiv (nondegenerate_fin_two_iff_pair.1 (nondegenerate_coord_family hq ⟨_,
+      inj⟩)) ((zmodFinEquiv q).prodCongr (zmodFinEquiv q))
   simpa [he] using this
 
 def partialSwapEquiv {M q : ℕ} (h : M ≤ q) : Fin q × Fin M ≃ Fin M × Fin q where
@@ -97,7 +100,8 @@ def partialSwapEquiv {M q : ℕ} (h : M ≤ q) : Fin q × Fin M ≃ Fin M × Fin
   left_inv x := by by_cases hx : (x.1 : ℕ) < M <;> simp [hx]
   right_inv y := by by_cases hy : (y.2 : ℕ) < M <;> simp [hy]
 
-theorem exists_glb_finite_approx {Γ Δ : Type} [Fintype Δ] {M q : ℕ} (hM : 0 < M) (h : M ≤ q) {E : SampleDomain → Γ} {X : SampleDomain → Fin q}
+theorem exists_glb_finite_approx {Γ Δ : Type} [Fintype Δ] {M q : ℕ} (hM : 0 < M) (h : M ≤ q) {E : SampleDomain →
+    Γ} {X : SampleDomain → Fin q}
     {Z : SampleDomain → Δ} (hu : Uniform2 (pair2 X Z)) (hi : Indep E (pair2 X Z)) :
     ∃ Y : SampleDomain → Fin M, Uniform2 (pair2 Y Z) ∧ Indep E (pair2 Y Z) ∧ prob (fun ω => (X ω : ℕ) ≠ Y ω) ≤ (q - M : ℕ) / q := by
   have : Nonempty (Fin M) := ⟨⟨0, hM⟩⟩
@@ -122,8 +126,10 @@ theorem exists_glb_finite_approx {Γ Δ : Type} [Fintype Δ] {M q : ℕ} (hM : 0
       gcongr
       exact Finset.card_le_card_of_injOn Fin.val (fun x hx => by simpa using hx) Fin.val_injective.injOn
 
-theorem exists_nearby_uniform_residue {Γ : Type} {N q l₁ l₂ : ℕ} [NeZero N] (hq : 2 ≤ q) (hl : l₁ ≠ l₂) (hN : N ≤ q) {E : SampleDomain → Γ}
-    (hi : Indep E (pair2 (natCoordinate q l₁) (natCoordinate q l₂))) : ∃ Y : SampleDomain → ℕ, (∀ ω, Y ω < q) ∧ Uniform2 (fun ω => (Y ω : ZMod N)) ∧
+theorem exists_nearby_uniform_residue {Γ : Type} {N q l₁ l₂ : ℕ} [NeZero N] (hq : 2 ≤ q) (hl : l₁ ≠ l₂) (hN :
+    N ≤ q) {E : SampleDomain → Γ}
+    (hi : Indep E (pair2 (natCoordinate q l₁) (natCoordinate q l₂))) : ∃ Y : SampleDomain → ℕ, (∀ ω, Y ω < q) ∧
+        Uniform2 (fun ω => (Y ω : ZMod N)) ∧
       Indep (fun ω => (Y ω : ZMod N)) (pair2 (fun ω => Y ω / N) (natCoordinate q l₂)) ∧ Indep E (pair2 Y (natCoordinate q l₂)) ∧
       prob (fun ω => natCoordinate q l₁ ω ≠ Y ω) ≤ N / q := by
   have hNPos := NeZero.pos N

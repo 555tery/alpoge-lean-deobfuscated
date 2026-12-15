@@ -51,7 +51,7 @@ private lemma integrable_on_inv_sqrt_abs_sub (a : ℝ) {u v : ℝ} (huv : u ≤ 
 
 private lemma inv_sqrt_cubic_le_sum_roots {x y z : ℂ} (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z)
     {t v : ℝ} (hWitness : 0 < v) (hfv : (v : ℂ) = 4 * ((t : ℂ) - x) * ((t : ℂ) - y) * ((t : ℂ) - z))
-    (htx : t ≠ x.re) (hScaledY : t ≠ y.re) (hStable : t ≠ z.re) :
+    (htx : t ≠ x.re) (hTNeY : t ≠ y.re) (hTNeZ : t ≠ z.re) :
     (√v)⁻¹ ≤ √‖(4 * (x - y) * (x - z))⁻¹‖ * (√|t - x.re|)⁻¹ +
       √‖(4 * (y - x) * (y - z))⁻¹‖ * (√|t - y.re|)⁻¹ +
       √‖(4 * (z - x) * (z - y))⁻¹‖ * (√|t - z.re|)⁻¹ := by
@@ -85,8 +85,8 @@ private lemma inv_sqrt_cubic_le_sum_roots {x y z : ℂ} (hxy : x ≠ y) (hxz : x
     refine (norm_add₃_le).trans ?_
     gcongr
     · exact term x _ hxBound3 htx
-    · exact term y _ hyBound2 hScaledY
-    · exact term z _ hDist7 hStable
+    · exact term y _ hyBound2 hTNeY
+    · exact term z _ hDist7 hTNeZ
   have hs : ∀ (A : ℂ) (u : ℝ), √(‖A‖ / |u|) = √‖A‖ * (√|u|)⁻¹ := by
     intro A u
     rw [Real.sqrt_div' _ (abs_nonneg u), div_eq_mul_inv]
@@ -175,12 +175,12 @@ theorem real_period_integrability : RealPeriodIntegrability := by
       rw [ae_iff]
       simp
     refine Integrable.mono' hGMem hmeas.restrict (ae_restrict_of_ae ?_)
-    filter_upwards [hNonzero x.re, hNonzero y.re, hNonzero z.re] with t htx hScaledY hStable
+    filter_upwards [hNonzero x.re, hNonzero y.re, hNonzero z.re] with t htx hTNeY hTNeZ
     rw [Real.norm_eq_abs, abs_of_nonneg (inv_nonneg.mpr (Real.sqrt_nonneg _))]
     rcases le_or_gt (importedTwoCubic W t) 0 with hle | hgt
     · rw [Real.sqrt_eq_zero'.mpr hle, inv_zero, hG]
       positivity
-    · exact inv_sqrt_cubic_le_sum_roots hxy hxz hyz hgt (hVal2 t) htx hScaledY hStable
+    · exact inv_sqrt_cubic_le_sum_roots hxy hxz hyz hgt (hVal2 t) htx hTNeY hTNeZ
   · have hMBound : 0 < M := by linarith
     refine Integrable.mono'     (integrableOn_Ioi_rpow_of_lt (by norm_num : (-(3 / 2) : ℝ) < -1) hMBound)
       hmeas.restrict (ae_restrict_of_forall_mem measurableSet_Ioi fun x hx ↦ ?_)

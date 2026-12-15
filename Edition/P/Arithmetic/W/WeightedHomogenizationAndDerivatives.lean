@@ -246,10 +246,10 @@ theorem pderiv_one_homogeneous_lift (H : (BinaryPolynomial K)[X]) :
 
 theorem pderiv_two_lift (H : (BinaryPolynomial K)[X]) :
     MvPolynomial.pderiv (2 : Fin 3) (embedCurveThreeVars H) = embedCurveThreeVars (coefficientPartialDerivative 1 H) := by
-  have hAdd2 : ∀ p q : (BinaryPolynomial K)[X], coefficientPartialDerivative 1 (p + q) = coefficientPartialDerivative 1 p + coefficientPartialDerivative 1 q := fun p q => by
+  have hCoordWeightAdd : ∀ p q : (BinaryPolynomial K)[X], coefficientPartialDerivative 1 (p + q) = coefficientPartialDerivative 1 p + coefficientPartialDerivative 1 q := fun p q => by
     ext1 n
     simp only [coeff_coeffwise_pderiv, Polynomial.coeff_add, map_add]
-  have hMon : ∀ (n : ℕ) (c : BinaryPolynomial K), coefficientPartialDerivative 1 (monomial n c) = monomial n (MvPolynomial.pderiv 1 c) := fun n c => by
+  have hCoordWeightMonomial : ∀ (n : ℕ) (c : BinaryPolynomial K), coefficientPartialDerivative 1 (monomial n c) = monomial n (MvPolynomial.pderiv 1 c) := fun n c => by
     ext1 m
     rw [coeff_coeffwise_pderiv, Polynomial.coeff_monomial, Polynomial.coeff_monomial]
     split_ifs <;> simp
@@ -257,11 +257,11 @@ theorem pderiv_two_lift (H : (BinaryPolynomial K)[X]) :
     intro x y h
     fin_cases x <;> fin_cases y <;> simp_all
   induction H using Polynomial.induction_on' with
-  | add p q hp hq => rw [hAdd2, flatten_add, flatten_add, map_add, hp, hq]
+  | add p q hp hq => rw [hCoordWeightAdd, flatten_add, flatten_add, map_add, hp, hq]
   | monomial n c =>
     have hr := MvPolynomial.pderiv_rename hinj (1 : Fin 2) c
     simp only [Matrix.cons_val_one, Matrix.head_cons, Matrix.cons_val_zero] at hr
-    rw [hMon]
+    rw [hCoordWeightMonomial]
     simp only [embedCurveThreeVars, Polynomial.eval₂_monomial, Derivation.leibniz, Derivation.leibniz_pow,
       AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, hr, MvPolynomial.pderiv_X, smul_eq_mul]
     simp [Pi.single_apply]
@@ -279,14 +279,14 @@ theorem weighted_homogeneous_frobenius_identity {p : ℕ} [Fact p.Prime] [CharP 
         (∑ j, renameToZerothCoordinates K (MvPolynomial.pderiv j W ^ p) * MvPolynomial.X (j, 1) + renameToZerothCoordinates K C0) -
       renameToZerothCoordinates K (MvPolynomial.pderiv 1 W) ^ p * liftRelationMiddle p a - renameToZerothCoordinates K (MvPolynomial.pderiv 2 W) ^ p * HeightSizeComparisons p -
       MvPolynomial.X (0, 0) ^ p * renameToZerothCoordinates K C0 = (e : hInitialBound3 K) * MvPolynomial.X (0, 1) * renameToZerothCoordinates K W ^ p := by
-  have hEstimate20 : ∀ n : ℕ, ((n : hInitialBound3 K)) ^ p = n := fun n => by rw [← frobenius_def, map_natCast]
-  have hENonneg := hW.sum_weight_X_mul_pderiv
+  have hNatCastFrob : ∀ n : ℕ, ((n : hInitialBound3 K)) ^ p = n := fun n => by rw [← frobenius_def, map_natCast]
+  have hSumWeight := hW.sum_weight_X_mul_pderiv
   simp only [Fin.sum_univ_three, hMul7, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
-    Matrix.cons_val_two, Matrix.tail_cons, one_smul, nsmul_eq_mul] at hENonneg
-  have hE := congrArg (renameToZerothCoordinates K) hENonneg
+    Matrix.cons_val_two, Matrix.tail_cons, one_smul, nsmul_eq_mul] at hSumWeight
+  have hE := congrArg (renameToZerothCoordinates K) hSumWeight
   simp only [map_add, map_mul, map_natCast, renameToZerothCoordinates, MvPolynomial.rename_X] at hE
   have hP := congrArg (· ^ p) hE
-  simp only [add_pow_char, mul_pow, hEstimate20] at hP
+  simp only [add_pow_char, mul_pow, hNatCastFrob] at hP
   simp only [map_pow, Fin.sum_univ_three, liftRelationMiddle, HeightSizeComparisons, renameToZerothCoordinates]
   linear_combination MvPolynomial.X ((0 : Fin 3), (1 : Fin 2)) * hP
 

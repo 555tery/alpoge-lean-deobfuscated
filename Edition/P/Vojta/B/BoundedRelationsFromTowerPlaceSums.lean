@@ -67,7 +67,7 @@ theorem bounded_relation_from_tower_inputs : towerBoundedRelationReduction := by
   intro family cover sizes product γ Φ B _ _ _ s 𝓜 I hIMem hcomp n k hn C
   obtain ⟨D', hD'⟩ := family γ Φ B s 𝓜 I hIMem hcomp n hn
   obtain ⟨e, he⟩ := hD' k (⌈(D' : ℝ) * Fintype.card Φ * max C 0⌉₊ + 1)
-  set tensorPow : ℕ := ⌈(D' : ℝ) * Fintype.card Φ * max C 0⌉₊ + 1 with hTensorPowDef
+  set tensorPow : ℕ := ⌈(D' : ℝ) * Fintype.card Φ * max C 0⌉₊ + 1 with hNDef7
   refine ⟨e, fun 𝒞 l D p₀ d C' h𝒞 hC r hr => ?_⟩
   have : Fintype 𝒞 := h𝒞.fintype
   obtain ⟨𝒜, hLimit, hCover, hCoverAux⟩ :=
@@ -81,9 +81,9 @@ theorem bounded_relation_from_tower_inputs : towerBoundedRelationReduction := by
       intro i f
       obtain ⟨R₀, hR0Mem, hRZeroRefines⟩ := hR₀ f.1 f.2
       exact (hA i).2 f.1 l D R₀ hR0Mem hRZeroRefines
-    choose R hBezout2 hTenBound using hR
-    refine ⟨m, Q, A, R, h, hh, hWeight, hQSpec, fun i => ⟨mem_weight_at_most_of_le12 (hA i).1 ?_, fun f => ⟨mem_weight_at_most_of_le12 (hBezout2 i f) ?_,
-      hCover p n c f (Q i) (R i f) (hTenBound i f)⟩⟩⟩ <;> exact Nat.cast_le.2 (le_max_left _ _)
+    choose R hQMem15 hRDeg using hR
+    refine ⟨m, Q, A, R, h, hh, hWeight, hQSpec, fun i => ⟨mem_weight_at_most_of_le12 (hA i).1 ?_, fun f => ⟨mem_weight_at_most_of_le12 (hQMem15 i f) ?_,
+      hCover p n c f (Q i) (R i f) (hRDeg i f)⟩⟩⟩ <;> exact Nat.cast_le.2 (le_max_left _ _)
   obtain ⟨ρ, hρ, hProd⟩ := product γ (Fin s) Bool (TowerConstants2 Φ s) 𝒞 𝒜 I n (max e p₀) e d trivial hn (hLimit I hIMem) hForms2
     1 one_pos (max (max C C') 0) r hr
   refine ⟨ρ, hρ, ?_⟩
@@ -133,7 +133,7 @@ theorem bounded_relation_from_tower_inputs : towerBoundedRelationReduction := by
     calc ∑ g, logHeight₁ (v g) ≤ ∑ _g : Φ, (d : ℝ) * (max C 0 * J) := Finset.sum_le_sum fun g _ => hg g
       _ = Fintype.card Φ * (d * (max C 0 * J)) := by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
   have hTensorPowGe : (D' : ℝ) * Fintype.card Φ * max C 0 + 1 ≤ tensorPow := by
-    rw [hTensorPowDef]; push_cast; linarith [Nat.le_ceil ((D' : ℝ) * Fintype.card Φ * max C 0)]
+    rw [hNDef7]; push_cast; linarith [Nat.le_ceil ((D' : ℝ) * Fintype.card Φ * max C 0)]
   have hJLe : 1 * J ≤ negativeLocalLogSum (fun f : 𝒞 => evalCoeffPoly c (Sum.elim t fun j => (u j : F)) ϑ (𝒜.β f) /
       evaluationHom2 c (Sum.elim t fun j => (u j : F)) 𝒜.D) a' b' := by
     rw [hRatio, hsum, hS]

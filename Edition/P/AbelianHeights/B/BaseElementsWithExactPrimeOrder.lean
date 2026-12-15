@@ -18,10 +18,10 @@ private lemma span_eq_pow_mul_of_exact_order {A : Type*} [CommRing A] [IsDedekin
   have hdvd : w ^ j ∣ Ideal.span {a} :=
     Ideal.dvd_iff_le.mpr ((Ideal.span_singleton_le_iff_mem _).mpr ha)
   obtain ⟨J, hIndexJ⟩ := hdvd
-  refine ⟨J, fun hJAux3 => ha' ?_, hIndexJ⟩
+  refine ⟨J, fun hJMem7 => ha' ?_, hIndexJ⟩
   have hle : Ideal.span {a} ≤ w ^ (j + 1) := by
     rw [hIndexJ, pow_succ]
-    exact Ideal.mul_mono_right hJAux3
+    exact Ideal.mul_mono_right hJMem7
   exact (Ideal.span_singleton_le_iff_mem _).mp hle
 
 theorem exists_local_uniformizer_elem : existsLocalUniformizerElem := by
@@ -34,7 +34,7 @@ theorem exists_local_uniformizer_elem : existsLocalUniformizerElem := by
   have ha0 : a ≠ 0 := by
     rintro rfl
     exact ha' (Ideal.zero_mem _)
-  obtain ⟨J, hJAux3, hIndexJ⟩ := span_eq_pow_mul_of_exact_order ha ha'
+  obtain ⟨J, hJMem7, hIndexJ⟩ := span_eq_pow_mul_of_exact_order ha ha'
   obtain ⟨I₀, hI₀⟩ := hm
   have hNotLe2 : ¬ I₀ ≤ P := by
     intro h
@@ -43,7 +43,7 @@ theorem exists_local_uniformizer_elem : existsLocalUniformizerElem := by
     exact mul_dvd_mul_left _ (Ideal.dvd_iff_le.mpr h)
   have hJP : ¬ J.map (algebraMap (𝓞 F) (𝓞 L)) ≤ P := by
     intro h
-    exact hJAux3 (Ideal.map_le_iff_le_comap.mp h)
+    exact hJMem7 (Ideal.map_le_iff_le_comap.mp h)
   refine ⟨a, ha0, ha, I₀ * J.map (algebraMap (𝓞 F) (𝓞 L)), ?_, ?_⟩
   · intro h
     rcases (Ideal.IsPrime.mul_le inferInstance).mp h with h | h

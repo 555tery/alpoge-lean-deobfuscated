@@ -9,7 +9,7 @@ public import P.Arithmetic.L.LatticeConvolutionArithmeticReduction
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.PeriodBounds.LatticeConvolution
+namespace ArithmeticCore.ExtendedVars.Constants2.LatticeConvolution
 open ArithmeticCore.V.QuotientClosure NumberField Module StatementData
 open ArithmeticCore.HeightElimination (logHouse onePlusLogAbsDiscriminant)
 
@@ -106,4 +106,4 @@ theorem reduction_of_residue_bounds : IdealRepresentationFromResidues := by
   have hDegreeBound : ((d : ℝ) - 1) * logHouse L₀ ≤ d * H := by nlinarith
   nlinarith
 
-end ArithmeticCore.ExtendedVars.PeriodBounds.LatticeConvolution
+end ArithmeticCore.ExtendedVars.Constants2.LatticeConvolution

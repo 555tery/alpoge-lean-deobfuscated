@@ -191,7 +191,8 @@ private theorem root_mul_derivative_eq_sum_coeff (j : Fin N) :
   push_cast
   ring
 
-private theorem represents_root_derivative_power_sum (E : ℕ) : WittChartReduction.RepresentsRootDerivativePowerSum E (rootDerivativePowerSumPoly N
+private theorem represents_root_derivative_power_sum (E : ℕ) : WittChartReduction.RepresentsRootDerivativePowerSum E
+    (rootDerivativePowerSumPoly N
     E) := by
   intro S _ ε
   simp only [rootDerivativePowerSumPoly, map_sum, map_mul, map_prod, map_natCast, aeval_universal_monic_coeff,

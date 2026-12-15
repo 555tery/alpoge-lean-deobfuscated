@@ -15,7 +15,7 @@ namespace ArithmeticResults
 open StatementData IsDedekindDomain NumberField Real Module UpperHalfPlane Matrix
 open scoped MatrixGroups Classical
 
-section Bounds9
+section NumberFieldBounds5
 
 variable {K : Type} [Field K] [NumberField K] (u : HeightOneSpectrum (𝓞 K))
 
@@ -118,7 +118,7 @@ private lemma valuation_root_sub_one_of_unit_p {p : ℕ} (hp : p ≠ 0) {μ : K}
   calc u.valuation K (μ - 1) ≤ max (u.valuation K μ) (u.valuation K 1) := Valuation.map_sub _ _ _
     _ = 1 := by rw [valuation_eq_one_of_pow_eq_one2 u hp hμ, map_one, max_self]
 
-end Bounds9
+end NumberFieldBounds5
 
 
 section Torsion

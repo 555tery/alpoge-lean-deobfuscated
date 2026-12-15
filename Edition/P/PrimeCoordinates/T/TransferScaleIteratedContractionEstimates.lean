@@ -125,10 +125,10 @@ theorem _root_.ArithmeticCore.canTransfer.eventually_exception_rate_bounds : ∀
     rw [mul_pow, mul_pow, Real.sq_sqrt r.cast_nonneg]
     nlinarith [mul_le_mul_of_nonneg_right hr (hInvLambdaPowPos 16).le]
 theorem _root_.ArithmeticCore.canTransfer.eventually_sqrt_error_le_scaled_bound (a : ℕ)
-    (hCoeffAux3 : 2 * a + 3 ≤ ArithmeticCore.canTransfer.logT.al) : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, 3 + 20 * √(2 * s.t ^ 2 * s.lam + 1) ≤ s.invLogPow a * s.lam := by
+    (hAlpha8 : 2 * a + 3 ≤ ArithmeticCore.canTransfer.logT.al) : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, 3 + 20 * √(2 * s.t ^ 2 * s.lam + 1) ≤ s.invLogPow a * s.lam := by
   filter_upwards [ArithmeticCore.canTransfer.eventually_mul_log_pow_le_lambda (43 ^ 2) (2 * (a + 1)) (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.canTransfer.eventually_scale_pos] with s h ⟨ht, hl, _⟩
-  clear hCoeffAux3
+  clear hAlpha8
   have root : 43 * s.t ^ (a + 1) ≤ √s.lam := Real.le_sqrt_of_sq_le (by rw [mul_pow, ← pow_mul']; exact h)
   have one : 1 ≤ s.t * √s.lam := one_le_mul_of_one_le_of_one_le (by linarith) (Real.one_le_sqrt.2 (by linarith))
   have sq : (s.t * √s.lam) ^ 2 = s.t ^ 2 * s.lam := by rw [mul_pow, Real.sq_sqrt (by linarith)]

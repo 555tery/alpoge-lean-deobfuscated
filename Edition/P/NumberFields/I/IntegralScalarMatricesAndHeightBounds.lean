@@ -155,7 +155,7 @@ theorem log_scalar_matrix_height_le :
       have := house_mul_le (a : 𝔽) ((ω i' : 𝓞 𝔽) : 𝔽)
       push_cast
       exact this.trans (mul_le_mul_of_nonneg_left hw (house_nonneg _))
-    have hUpperBound10 := house_nonneg (a : 𝔽)
+    have hHouseNonneg4 := house_nonneg (a : 𝔽)
     by_cases h : k = i
     · subst h
       have e : integralScalarMatrix ω ι a (k, k') (k, i') = ω.repr (a * ω i') k' := by
@@ -165,29 +165,29 @@ theorem log_scalar_matrix_height_le :
       calc |(ω.repr (a * ω i') k' : ℝ)| ≤ C₁ * house (((a * ω i' : 𝓞 𝔽)) : 𝔽) := hrep _ _
         _ ≤ C₁ * (house (a : 𝔽) * W) := mul_le_mul_of_nonneg_left hHouseMulLe hC₁
         _ = (C₁ * W) * house (a : 𝔽) := by ring
-        _ ≤ K * house (a : 𝔽) := mul_le_mul_of_nonneg_right (by rw [hKEq]; linarith) hUpperBound10
+        _ ≤ K * house (a : 𝔽) := mul_le_mul_of_nonneg_right (by rw [hKEq]; linarith) hHouseNonneg4
     · have e : integralScalarMatrix ω ι a (k, k') (i, i') = 0 := by
         simp [integralScalarMatrix, restrict_scalars_scalar_matrix, Matrix.kroneckerMap_apply, h]
       rw [e]
       simp only [Int.cast_zero, abs_zero]
-      exact mul_nonneg (by linarith) hUpperBound10
+      exact mul_nonneg (by linarith) hHouseNonneg4
   have hsup := matrix_height_le_of_entry_bound (mul_nonneg (by linarith) (house_nonneg (a : 𝔽))) hentry
   have hlh : 0 ≤ logHouse a := Real.log_nonneg (le_max_left _ _)
   have hLogKNonneg : 0 ≤ Real.log K := Real.log_nonneg hK
   rcases (Nat.cast_nonneg (α := ℝ) (matrixHeight (integralScalarMatrix ω ι a))).eq_or_lt with h0 | hpos
   · rw [← h0, Real.log_zero]
     linarith
-  · have hUpperBound10 : 0 < house (a : 𝔽) := by
+  · have hHouseNonneg4 : 0 < house (a : 𝔽) := by
       by_contra hle
       push Not at hle
       have : K * house (a : 𝔽) ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (by linarith) hle
       linarith
     calc Real.log (matrixHeight (integralScalarMatrix ω ι a)) ≤ Real.log (K * house (a : 𝔽)) :=
           Real.log_le_log hpos hsup
-      _ = Real.log K + Real.log (house (a : 𝔽)) := Real.log_mul (by linarith) hUpperBound10.ne'
+      _ = Real.log K + Real.log (house (a : 𝔽)) := Real.log_mul (by linarith) hHouseNonneg4.ne'
       _ ≤ Real.log K + logHouse a := by
           gcongr
-          exact Real.log_le_log hUpperBound10 (le_max_right _ _)
+          exact Real.log_le_log hHouseNonneg4 (le_max_right _ _)
       _ = logHouse a + Real.log K := add_comm _ _
 
 theorem rowLogCost_le_sizeLogCost {κ μ : Type} [Fintype κ] [Fintype μ] (g : Matrix κ μ ℤ) :

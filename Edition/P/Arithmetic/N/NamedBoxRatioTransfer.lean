@@ -86,10 +86,10 @@ private theorem aeval_aeval_of_forall_eq {R : Type} [CommRing R] (θ : coeffInde
   exact congrArg (aeval · P) (funext h)
 
 private theorem transfer (hB : PolynomialBoundProperties) {b G : ℕ} (hG : 2 * b + 2 ≤ G) {θ : coeffIndex2 → MvPolynomial (γ ⊕ Ξ) ℤ}
-    (hθ : ∀ k, Bounded2 1 (θ k)) {y : γ ⊕ Ξ → ℚ} {w : γ ⊕ Ξ → S} (hBound : BoundedVanishingTransfer G y w) {evalValues : coeffIndex2 → ℚ}
-    {hEvalSingle : coeffIndex2 → S} (hy : ∀ k, aeval y (θ k) = evalValues k) (hw : ∀ k, aeval w (θ k) = hEvalSingle k) {P Q : MvPolynomial coeffIndex2 ℤ}
+    (hθ : ∀ k, Bounded2 1 (θ k)) {y : γ ⊕ Ξ → ℚ} {w : γ ⊕ Ξ → S} (hTransfer54 : BoundedVanishingTransfer G y w) {evalValues : coeffIndex2 → ℚ}
+    {evalValues3 : coeffIndex2 → S} (hy : ∀ k, aeval y (θ k) = evalValues k) (hw : ∀ k, aeval w (θ k) = evalValues3 k) {P Q : MvPolynomial coeffIndex2 ℤ}
     (hP : Bounded2 b P) (hQ : Bounded2 b Q) (o : Option Ξ) (h : aeval evalValues Q * o.elim 1 (y ∘ .inr) = aeval evalValues P) :
-    aeval hEvalSingle Q * o.elim 1 (w ∘ .inr) = aeval hEvalSingle P := by
+    aeval evalValues3 Q * o.elim 1 (w ∘ .inr) = aeval evalValues3 P := by
   have hP' := (hB coeffIndex2 (γ ⊕ Ξ) b 1 P P).2.2.2.2.2.2.2.2.2.2.2.1 hP θ hθ
   have hQ' := (hB coeffIndex2 (γ ⊕ Ξ) b 1 Q Q).2.2.2.2.2.2.2.2.2.2.2.1 hQ θ hθ
   have ho : Bounded2 1 (o.elim 1 (X ∘ .inr) : MvPolynomial (γ ⊕ Ξ) ℤ) := by
@@ -106,38 +106,38 @@ private theorem transfer (hB : PolynomialBoundProperties) {b G : ℕ} (hG : 2 * 
     intro R _ u e he
     rw [map_add, map_neg, map_mul, aeval_aeval_of_forall_eq θ u e he, aeval_aeval_of_forall_eq θ u e he, ← sub_eq_add_neg]
     cases o <;> simp
-  have h0 := hBound _ hE (by rw [hEvalSpec y evalValues hy, h, sub_self])
-  rwa [hEvalSpec w hEvalSingle hw, sub_eq_zero] at h0
+  have h0 := hTransfer54 _ hE (by rw [hEvalSpec y evalValues hy, h, sub_self])
+  rwa [hEvalSpec w evalValues3 hw, sub_eq_zero] at h0
 
 private theorem box_eval_vanishing_transfer (hB : PolynomialBoundProperties) {b G : ℕ} (hG : 2 * b + 2 ≤ G)
     {θ : coeffIndex2 → MvPolynomial (γ ⊕ Ξ) ℤ} (hθ : ∀ k, Bounded2 1 (θ k)) {y : γ ⊕ Ξ → ℚ} {w : γ ⊕ Ξ → S}
-    (hBound : BoundedVanishingTransfer G y w) {evalValues : coeffIndex2 → ℚ} {hEvalSingle : coeffIndex2 → S} (hy : ∀ k, aeval y (θ k) = evalValues k)
-    (hw : ∀ k, aeval w (θ k) = hEvalSingle k) {Φ : Type} {q : Φ → ℚ} {v : Φ → S} {nm : Ξ → Φ}
+    (hTransfer54 : BoundedVanishingTransfer G y w) {evalValues : coeffIndex2 → ℚ} {evalValues3 : coeffIndex2 → S} (hy : ∀ k, aeval y (θ k) = evalValues k)
+    (hw : ∀ k, aeval w (θ k) = evalValues3 k) {Φ : Type} {q : Φ → ℚ} {v : Φ → S} {nm : Ξ → Φ}
     (hq : ∀ p, y (.inr p) = q (nm p)) (hWitness : ∀ p, w (.inr p) = v (nm p)) (isReal2 : Bool)
     (μ : Option (Φ × (Bool × Bool → ℤ))) (hμ : ∀ m, μ = some m → m.1 ∈ Set.range nm)
     (Y : MvPolynomial coeffIndex2 ℤ × MvPolynomial coeffIndex2 ℤ × ℤ × ℤ) (h₁ : Bounded2 b Y.1) (h₂ : Bounded2 b Y.2.1)
     (h : RepresentsDifferenceQuotient q isReal2 μ (Prod.map (aeval evalValues) (Prod.map (aeval evalValues) id) Y)) :
-    RepresentsDifferenceQuotient v isReal2 μ (Prod.map (aeval hEvalSingle) (Prod.map (aeval hEvalSingle) id) Y) := by
+    RepresentsDifferenceQuotient v isReal2 μ (Prod.map (aeval evalValues3) (Prod.map (aeval evalValues3) id) Y) := by
   cases μ with
   | none =>
     have h' : aeval evalValues Y.1 = 0 := h
-    have := transfer hB hG hθ hBound hy hw h₁ (bounded_zero hB b) none (by rw [map_zero, zero_mul, h'])
-    show aeval hEvalSingle Y.1 = 0
+    have := transfer hB hG hθ hTransfer54 hy hw h₁ (bounded_zero hB b) none (by rw [map_zero, zero_mul, h'])
+    show aeval evalValues3 Y.1 = 0
     rw [← this, map_zero, zero_mul]
   | some m =>
     obtain ⟨p, hp⟩ := hμ m rfl
     obtain ⟨hd, he⟩ := h
     refine ⟨?_, he⟩
-    have := transfer hB hG hθ hBound hy hw h₁ h₂ (some p)
+    have := transfer hB hG hθ hTransfer54 hy hw h₁ h₂ (some p)
       (by show aeval evalValues Y.2.1 * y (.inr p) = _; rw [hq, hp]; exact hd)
-    change aeval hEvalSingle Y.2.1 * w (.inr p) = aeval hEvalSingle Y.1 at this
+    change aeval evalValues3 Y.2.1 * w (.inr p) = aeval evalValues3 Y.1 at this
     rwa [hWitness, hp] at this
 
 end ChartClassValueTransfer
 
 open ChartClassValueTransfer in
 theorem box_ratio_transfer : ChartClassValueTransfer := by
-  intro hB hN σ Φ ψ Ξ S _ _ _ s r r' δ g W D l' 𝓛 𝒩 x V A ν q nm c v hValueSpec hBound hunit z f
+  intro hB hN σ Φ ψ Ξ S _ _ _ s r r' δ g W D l' 𝓛 𝒩 x V A ν q nm c v hValueSpec hTransfer54 hunit z f
   have hs : 𝓛.s ≤ card σ := by simpa using Fintype.card_le_of_embedding 𝓛.e
   have hl := hValueSpec.chartCondition f
   obtain ⟨hKronecker, hbase, hEntryBound, hAux⟩ := certificate_size_bounds hB σ s 𝓛.s r r' D W l' (𝒩.chart2 f) hs hl
@@ -153,7 +153,7 @@ theorem box_ratio_transfer : ChartClassValueTransfer := by
   have unit : ∀ P, Bounded2 (boxPolynomialSizeBound (card σ + r) W D l') P → ∀ p,
       q (nm p) = aeval (boxCoord (normalizedColumnExchange 𝒩.ε x V A ν)) P → IsUnit (aeval (boxCoord z) P) := by
     intro P hP p hp
-    have := transfer hB hG hθ hBound hy hw hP (bounded_one hB _) (some p) (by rw [map_one, one_mul]; exact hp)
+    have := transfer hB hG hθ hTransfer54 hy hw hP (bounded_one hB _) (some p) (by rw [map_one, one_mul]; exact hp)
     rw [map_one, one_mul] at this
     rw [← this]
     exact hunit _
@@ -167,12 +167,12 @@ theorem box_ratio_transfer : ChartClassValueTransfer := by
   · have h := (hValueSpec.chartRelations f).1
     rw [hSpec2] at h
     rw [hSpec]
-    exact box_eval_vanishing_transfer hB hG hθ hBound hy hw (q := q) (v := v) (nm := nm) (fun _ => rfl) (fun _ => rfl) _ _
+    exact box_eval_vanishing_transfer hB hG hθ hTransfer54 hy hw (q := q) (v := v) (nm := nm) (fun _ => rfl) (fun _ => rfl) _ _
       (fun m hm => by cases hm; exact (hValueSpec.classes f).1) _ hAux.1 hAux.2 h
   · have h := (hValueSpec.chartRelations f).2 i
     rw [hHt4] at h
     rw [hHt]
-    exact box_eval_vanishing_transfer hB hG hθ hBound hy hw (q := q) (v := v) (nm := nm) (fun _ => rfl) (fun _ => rfl) _ _
+    exact box_eval_vanishing_transfer hB hG hθ hTransfer54 hy hw (q := q) (v := v) (nm := nm) (fun _ => rfl) (fun _ => rfl) _ _
       ((hValueSpec.classes f).2 i) _ (hEntryBound i).1 (hEntryBound i).2 h
 
 end ArithmeticCore.ExtendedVars.PrimeDefects.TransferCertificate

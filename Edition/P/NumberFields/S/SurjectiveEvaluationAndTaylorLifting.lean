@@ -10,7 +10,7 @@ noncomputable section
 namespace ArithmeticCore.NumberFields
 open NumberField MvPolynomial
 
-section MatrixConstruction
+section Substitution2
 variable {R : Type} [CommRing R] {r : ℕ}
 
 private def degreeIdeal3 (R : Type) [CommRing R] (r m : ℕ) : Ideal (MvPolynomial (Fin r) R) where
@@ -94,17 +94,17 @@ private theorem prod_mem_and_sub_prod_mem_degree_ideal {ι : Type} (S : Finset �
     obtain ⟨h1, h2⟩ := ih (fun j hj => hx j (Finset.mem_insert_of_mem hj))
       (fun j hj => hxy j (Finset.mem_insert_of_mem hj))
     have hXAtK := hx k (Finset.mem_insert_self k S)
-    have hkBound6 := hxy k (Finset.mem_insert_self k S)
+    have hSqLe25 := hxy k (Finset.mem_insert_self k S)
     rw [Finset.prod_insert hk, Finset.prod_insert hk, Finset.sum_insert hk]
     refine ⟨mul_mem_degree_ideal hXAtK h1, ?_⟩
     have e : x k * ∏ j ∈ S, x j - y k * ∏ j ∈ S, y j =
         (x k - y k) * ∏ j ∈ S, x j + y k * (∏ j ∈ S, x j - ∏ j ∈ S, y j) := by ring
     rw [e]
     refine Ideal.add_mem _ ?_ ?_
-    · have h3 := mul_mem_degree_ideal hkBound6 h1
+    · have h3 := mul_mem_degree_ideal hSqLe25 h1
       rwa [show a k + 1 + ∑ j ∈ S, a j = a k + ∑ j ∈ S, a j + 1 by ring] at h3
     · have hyk : y k ∈ degreeIdeal3 R r (a k) := by
-        have h4 := Ideal.sub_mem _ hXAtK (degree_ideal_antitone (Nat.le_succ _) hkBound6)
+        have h4 := Ideal.sub_mem _ hXAtK (degree_ideal_antitone (Nat.le_succ _) hSqLe25)
         simpa using h4
       have h5 := mul_mem_degree_ideal hyk h2
       rwa [← add_assoc] at h5
@@ -116,7 +116,7 @@ private theorem pow_mem_and_sub_pow_mem_degree_ideal {a : ℕ} {x y : MvPolynomi
     (fun _ _ => hx) (fun _ _ => hxy)
   simpa [Finset.prod_const, Finset.sum_const, Finset.card_range] using h
 
-end MatrixConstruction
+end Substitution2
 
 section Taylor
 variable {F : Type} [Field F] {r : ℕ}
@@ -230,20 +230,20 @@ private theorem taylor_lift_pow_mul_of_mem_order_ideal {s : Fin r → 𝓞 F} (h
       (degree_ideal_antitone (by omega) (monomial_mem_order_ideal_degree ν _)))
 
 private theorem taylor_lift_pow_sq_mul {s : Fin r → 𝓞 F} (hs : Function.Surjective (fun P : MvPolynomial (Fin r) ℤ => aeval s P))
-    {detInfProd : MvPolynomial (Fin r) ℤ} {Q : Fin r → MvPolynomial (Fin r) ℤ}
-    (hQ : ∀ i, taylorExpansion s detInfProd * X i - taylorExpansion s (Q i) ∈ degreeIdeal3 (𝓞 F) r 2) (k : ℕ)
-    (η : MvPolynomial (Fin r) (𝓞 F)) : TaylorRepresentable s k (taylorExpansion s detInfProd ^ (k ^ 2) * η) := by
+    {denom3 : MvPolynomial (Fin r) ℤ} {Q : Fin r → MvPolynomial (Fin r) ℤ}
+    (hQ : ∀ i, taylorExpansion s denom3 * X i - taylorExpansion s (Q i) ∈ degreeIdeal3 (𝓞 F) r 2) (k : ℕ)
+    (η : MvPolynomial (Fin r) (𝓞 F)) : TaylorRepresentable s k (taylorExpansion s denom3 ^ (k ^ 2) * η) := by
   induction k with
   | zero => exact taylor_representable_of_mem_order s (mem_order_ideal_zero _)
   | succ k ih =>
     obtain ⟨P, hP⟩ := ih
     obtain ⟨Q', hQ'⟩ := taylor_lift_pow_mul_of_mem_order_ideal hs hQ k hP
-    refine ⟨detInfProd ^ (2 * k + 1) * P + detInfProd ^ (k + 1) * Q', ?_⟩
+    refine ⟨denom3 ^ (2 * k + 1) * P + denom3 ^ (k + 1) * Q', ?_⟩
     rw [subst_taylor_add, ArithmeticCore.NumberFields.subst_taylor_mul, ArithmeticCore.NumberFields.subst_taylor_mul, subst_taylor_pow,
       subst_taylor_pow]
-    rw [show taylorExpansion s detInfProd ^ ((k + 1) ^ 2) * η -
-        (taylorExpansion s detInfProd ^ (2 * k + 1) * taylorExpansion s P + taylorExpansion s detInfProd ^ (k + 1) * taylorExpansion s Q') =
-        taylorExpansion s detInfProd ^ (k + 1) * (taylorExpansion s detInfProd ^ k * (taylorExpansion s detInfProd ^ (k ^ 2) * η -
+    rw [show taylorExpansion s denom3 ^ ((k + 1) ^ 2) * η -
+        (taylorExpansion s denom3 ^ (2 * k + 1) * taylorExpansion s P + taylorExpansion s denom3 ^ (k + 1) * taylorExpansion s Q') =
+        taylorExpansion s denom3 ^ (k + 1) * (taylorExpansion s denom3 ^ k * (taylorExpansion s denom3 ^ (k ^ 2) * η -
           taylorExpansion s P) - taylorExpansion s Q') by ring]
     exact Ideal.mul_mem_left _ _ hQ'
 
@@ -266,11 +266,11 @@ theorem taylor_generation_cubic_scaling : TaylorLiftingOfLinearLifts := by
   rcases Nat.eq_zero_or_pos m with rfl | hm
   · exact ⟨0, fun μ hμ => absurd hμ (Nat.not_lt_zero _)⟩
   choose Q hQ using hδ
-  obtain ⟨detInfProd, hPolyDelta⟩ := exists_aeval_eq_of_surjective s hs δ
-  set d := taylorExpansion s detInfProd with hd
+  obtain ⟨denom3, hPolyDelta⟩ := exists_aeval_eq_of_surjective s hs δ
+  set d := taylorExpansion s denom3 with hd
   have hε : C δ - d ∈ degreeIdeal3 (𝓞 F) r 1 := by
     have h := sub_constant_mem_order_ideal_one (R := 𝓞 F) (r := r) (a := δ) (η := C δ) (by simp)
-    have h' := sub_constant_mem_order_ideal_one (R := 𝓞 F) (η := d) ((taylor_coeff_zero2 s detInfProd).trans hPolyDelta)
+    have h' := sub_constant_mem_order_ideal_one (R := 𝓞 F) (η := d) ((taylor_coeff_zero2 s denom3).trans hPolyDelta)
     simpa using Ideal.sub_mem _ h h'
   have hScaledVarSubMemOrderTwo : ∀ i, d * X i - taylorExpansion s (Q i) ∈ degreeIdeal3 (𝓞 F) r 2 := fun i => by
     have h1 := mul_mem_degree_ideal hε (variable_mem_order_ideal_one (R := 𝓞 F) i)
@@ -282,7 +282,7 @@ theorem taylor_generation_cubic_scaling : TaylorLiftingOfLinearLifts := by
     rw [map_pow, show C δ = d + (C δ - d) by ring, add_pow, Finset.sum_mul]
     refine taylor_representable_sum _ _ fun k hk => ?_
     rw [Finset.mem_range] at hk
-    by_cases hkm2 : m ≤ m ^ 3 - k
+    by_cases hLe52 : m ≤ m ^ 3 - k
     · refine taylor_representable_of_mem_order s ?_
       have h := (pow_mem_and_sub_pow_mem_degree_ideal (y := C δ - d) hε
         (by rw [sub_self]; exact Submodule.zero_mem _) (m ^ 3 - k)).1
@@ -290,14 +290,14 @@ theorem taylor_generation_cubic_scaling : TaylorLiftingOfLinearLifts := by
       set c : MvPolynomial (Fin r) (𝓞 F) := ((m ^ 3).choose k : MvPolynomial (Fin r) (𝓞 F))
       rw [show d ^ k * (C δ - d) ^ (m ^ 3 - k) * c * η =
         (C δ - d) ^ (m ^ 3 - k) * (d ^ k * c * η) by ring]
-      exact Ideal.mul_mem_right _ _ (degree_ideal_antitone hkm2 h)
-    · have hkBound6 : m ^ 2 ≤ k := square_le_of_cube_lt_add hm (by omega)
+      exact Ideal.mul_mem_right _ _ (degree_ideal_antitone hLe52 h)
+    · have hSqLe25 : m ^ 2 ≤ k := square_le_of_cube_lt_add hm (by omega)
       set c : MvPolynomial (Fin r) (𝓞 F) := ((m ^ 3).choose k : MvPolynomial (Fin r) (𝓞 F))
       have h := (taylor_lift_pow_sq_mul hs hScaledVarSubMemOrderTwo m ((C δ - d) ^ (m ^ 3 - k) * c * η)).subst_taylor_mul
-        (detInfProd ^ (k - m ^ 2))
+        (denom3 ^ (k - m ^ 2))
       rw [subst_taylor_pow, ← hd] at h
       convert h using 1
-      rw [← Nat.sub_add_cancel hkBound6, pow_add, Nat.add_sub_cancel]
+      rw [← Nat.sub_add_cancel hSqLe25, pow_add, Nat.add_sub_cancel]
       ring
   obtain ⟨P, hP⟩ := hScaledEta
   exact ⟨P, (congruent_iff_sub_mem_degree_ideal (R := 𝓞 F)).2 (by rw [← neg_sub]; exact (Ideal.neg_mem_iff _).2 hP)⟩

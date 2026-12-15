@@ -11,7 +11,8 @@ open Filter Topology
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.ScaleApproximation.Setup2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+    AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
 
 private theorem scale_prime_ceil_and_bounds {J : ℝ} (hIndexJ : 0 ≤ J) {P : Nat.Primes} (hP : P ∈ ArithBounds.scalePrimes J) :
     ⌈J ^ 10⌉₊ ≤ (P : ℕ) ∧ J ^ 10 ≤ ((P : ℕ) : ℝ) ∧ ((P : ℕ) : ℝ) ≤ 2 * J ^ 10 := by
@@ -20,7 +21,8 @@ private theorem scale_prime_ceil_and_bounds {J : ℝ} (hIndexJ : 0 ≤ J) {P : N
   obtain ⟨⟨h1, h2⟩, -⟩ := hP'
   exact ⟨h1, Nat.ceil_le.1 h1, (Nat.le_floor_iff (by positivity)).1 h2⟩
 
-private theorem coordinate_gram_error_bounds (n k t J lam L ackermannBound2 card s P : ℝ) (hn : 0 ≤ n) (hnt : n ≤ t) (ht : 20 ≤ t) (hIndexJ : 20 ≤ J)
+private theorem coordinate_gram_error_bounds (n k t J lam L ackermannBound2 card s P : ℝ) (hn : 0 ≤ n) (hnt :
+    n ≤ t) (ht : 20 ≤ t) (hIndexJ : 20 ≤ J)
     (hTPowSevenLeJ : t ^ 7 ≤ J) (hL : 0 ≤ L) (hLLeLam : L ≤ lam)
     (hAckermannEstimate : |ackermannBound2 - (1 - (1 / 2 : ℝ) ^ 2) / 2 * L ^ 2| ≤ 3 * (t⁻¹ ^ 2) * L ^ 2)
     (hc0 : 0 ≤ card) (hc : card ≤ 2 * t ^ 2) (hKNonneg9 : 0 ≤ k) (hk : k ≤ J) (hs0 : 0 ≤ s) (hs : s ≤ J)
@@ -74,7 +76,8 @@ private theorem coordinate_gram_error_bounds (n k t J lam L ackermannBound2 card
   have hQDivPBound : Q / P ≤ 1 / (10 * t ^ 2) := by
     rw [div_le_div_iff₀ P0 (by positivity)]
     linarith
-  have hNLamSqMulRatioBound : n * lam ^ 2 * (Q / P) ≤ n * lam ^ 2 * (1 / (10 * t ^ 2)) := mul_le_mul_of_nonneg_left hQDivPBound hNLamSqNonneg
+  have hNLamSqMulRatioBound : n * lam ^ 2 * (Q / P) ≤ n * lam ^ 2 * (1 / (10 * t ^ 2)) :=
+      mul_le_mul_of_nonneg_left hQDivPBound hNLamSqNonneg
   have T1 : t⁻¹ ^ 2 * (n * ackermannBound2) ≤ t⁻¹ ^ 2 * (n * (2 / 5 * lam ^ 2)) :=
     mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hAckermannBoundLe hn) hInvTSqNonneg
   have hsum : t⁻¹ ^ 2 * (n * (2 / 5 * lam ^ 2)) + n * lam ^ 2 * (1 / (10 * t ^ 2)) = n * lam ^ 2 / (2 * t ^ 2) := by
@@ -101,7 +104,8 @@ theorem coordinate_update_reduction : coordinateUpdateReduction := by
     obtain ⟨hc, h1, h2⟩ := scale_prime_ceil_and_bounds hIndexJ hP
     obtain ⟨zeta, hζ⟩ := hFamily P h1 h2
     have hTwoKAddEightLeP : 2 * k + 8 ≤ (P : ℕ) := hk.trans hc
-    have key := baseParam hPowNeZero a ha k (P : ℕ) (A.res P) (etaOfScale W.t) W.Λ (𝒥 P h1 h2) ((ceilLogPow W.b W.t : ℕ) : ℝ) zeta hη.1 hη.2
+    have key := baseParam hPowNeZero a ha k (P : ℕ) (A.res P) (etaOfScale W.t) W.Λ (𝒥 P h1 h2) ((ceilLogPow W.b W.t :
+        ℕ) : ℝ) zeta hη.1 hη.2
       hl hTwoKAddEightLeP
     rw [hζ]
     intro E N β χ s hE hN hβ hs

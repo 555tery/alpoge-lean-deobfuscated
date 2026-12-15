@@ -47,17 +47,36 @@ public import P.Roth.W.WeightedMultiplicitySumBound
 namespace ArithmeticCore.Roth2.MonicPolynomialData
 
 theorem auxiliary_polynomial_exists2 : NonvanishingAuxiliaryExistence :=
-  auxiliary_polynomial_of_components weight_product_dvd_degree (auxiliary_parameters_exist lattice_point_count_lower_bound) (exists_divisible_auxiliary_polynomial exists_linear_divisibility_test exists_weighted_linear_expansion expansion_coeffs_divisible)
-    (wronskian_degree_inequality (twisted_wronskian_det_ne_zero twisted_derivative_prime_iterate twisted_derivative_properties) (wronskian_divisible_by_power (divisible_expansion_twisted_derivative twisted_derivative_properties) twisted_derivative_properties) (twisted_wronskian_weight_bound twisted_derivative_properties) weighted_multiplicity_sum_le)
-    divisible_expansion_zero_of_admissible (divisible_expansion_twisted_derivative twisted_derivative_properties) divisible_expansion_C_mul_pow
-    (eval_ne_zero_of_exact_expansion_order witt_eval_const (lowered_euler_identity witt_constant_coeff_eq_lowest_reduction (second_witt_coordinate_formula witt_constant_coeff_eq_lowest_reduction)) witt_constant_coeff_eq_lowest_reduction twisted_derivative_properties twisted_derivative_formulas (divisible_expansion_twisted_derivative twisted_derivative_properties))
-    twisted_derivative_properties (directional_auxiliary_is_admissible twisted_derivative_formulas) (pencil_polynomial_admissible twisted_derivative_formulas) point_binomial_rel_prime witt_eval_const witt_constant_coeff_eq_lowest_reduction
+  auxiliary_polynomial_of_components weight_product_dvd_degree (auxiliary_parameters_exist lattice_point_count_lower_bound)
+      (exists_divisible_auxiliary_polynomial exists_linear_divisibility_test exists_weighted_linear_expansion
+      expansion_coeffs_divisible)
+    (wronskian_degree_inequality (twisted_wronskian_det_ne_zero twisted_derivative_prime_iterate twisted_derivative_properties)
+        (wronskian_divisible_by_power (divisible_expansion_twisted_derivative twisted_derivative_properties)
+        twisted_derivative_properties) (twisted_wronskian_weight_bound twisted_derivative_properties)
+        weighted_multiplicity_sum_le)
+    divisible_expansion_zero_of_admissible (divisible_expansion_twisted_derivative twisted_derivative_properties)
+        divisible_expansion_C_mul_pow
+    (eval_ne_zero_of_exact_expansion_order witt_eval_const (lowered_euler_identity witt_constant_coeff_eq_lowest_reduction
+        (second_witt_coordinate_formula witt_constant_coeff_eq_lowest_reduction)) witt_constant_coeff_eq_lowest_reduction
+        twisted_derivative_properties twisted_derivative_formulas (divisible_expansion_twisted_derivative
+        twisted_derivative_properties))
+    twisted_derivative_properties (directional_auxiliary_is_admissible twisted_derivative_formulas)
+        (pencil_polynomial_admissible twisted_derivative_formulas) point_binomial_rel_prime witt_eval_const
+        witt_constant_coeff_eq_lowest_reduction
 
 theorem auxiliary_congruence_expansion : BoundedWittCertificateExpansion :=
-  bounded_witt_certificate_expansion weight_product_dvd_degree exists_weighted_linear_expansion expansion_coeffs_divisible splitPowerCoordinates variable_power_bezout_identity (exists_coprime_directional_pair weight_product_dvd_degree) (lowered_euler_identity witt_constant_coeff_eq_lowest_reduction (second_witt_coordinate_formula witt_constant_coeff_eq_lowest_reduction))
-    witt_constant_coeff_eq_lowest_reduction (second_witt_coordinate_formula witt_constant_coeff_eq_lowest_reduction) exact_weight_decomposition certificate_weight_bound (directional_auxiliary_is_admissible twisted_derivative_formulas)
+  bounded_witt_certificate_expansion weight_product_dvd_degree exists_weighted_linear_expansion
+      expansion_coeffs_divisible splitPowerCoordinates variable_power_bezout_identity
+      (exists_coprime_directional_pair weight_product_dvd_degree)
+      (lowered_euler_identity witt_constant_coeff_eq_lowest_reduction (second_witt_coordinate_formula
+      witt_constant_coeff_eq_lowest_reduction))
+    witt_constant_coeff_eq_lowest_reduction (second_witt_coordinate_formula witt_constant_coeff_eq_lowest_reduction)
+        exact_weight_decomposition certificate_weight_bound (directional_auxiliary_is_admissible
+        twisted_derivative_formulas)
 
 theorem weighted_auxiliary_poly_exists : WeightedAuxiliaryPolyExists :=
-  weighted_auxiliary_poly_of_components (exists_bad_prime_discriminant_bound weight_product_dvd_degree) (exists_coprime_directional_pair weight_product_dvd_degree) auxiliary_polynomial_exists2 divisible_expansion_direction_independent certificate_weight_bound auxiliary_congruence_expansion
+  weighted_auxiliary_poly_of_components (exists_bad_prime_discriminant_bound weight_product_dvd_degree)
+      (exists_coprime_directional_pair weight_product_dvd_degree) auxiliary_polynomial_exists2
+      divisible_expansion_direction_independent certificate_weight_bound auxiliary_congruence_expansion
 
 end ArithmeticCore.Roth2.MonicPolynomialData

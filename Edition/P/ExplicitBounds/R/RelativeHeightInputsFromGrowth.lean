@@ -27,7 +27,8 @@ theorem relative_height_inputs_of_growth (additionLawsExistIff : GrowthPropertie
   inverse := inverse_bound_after_forward_step
   parameters := regular_system_elimination_step
   factor := mv_divisor_height_bound_step
-  generator := effective_monic_relation_of_inputs generic_relation_from_elimination generic_derivative_extraction minimal_factor_extraction
+  generator := effective_monic_relation_of_inputs generic_relation_from_elimination generic_derivative_extraction
+      minimal_factor_extraction
   model := ProjectiveEstimates.WittBounds.point_model_above_level_four
 
 end ArithBounds.ProjectiveEstimates.WittBounds

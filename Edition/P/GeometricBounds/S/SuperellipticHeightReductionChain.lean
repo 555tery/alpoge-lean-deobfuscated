@@ -18,7 +18,8 @@ def pairScoreBounds : Prop := ∀ (E : Type) [Field E] [NumberField E] (d : ℕ)
   (∀ v, 1 ≤ placeSeparationRatio α v) ∧ {v | placeSeparationRatio α v ≠ 1}.Finite ∧ (d - 2 : ℝ) * localPairScore α ≤ d * diffHeight2 α
 
 def twistedGoodReductionExists : Prop := ∀ (F : Type) [Field F] [NumberField F] (m : ℕ) (f : F[X]), f.Monic → m ∣ f.natDegree →
-  f.discr ≠ 0 → {w | ¬ HasTwistedGoodReduction m f w}.Finite ∧ ∀ w, HasTwistedGoodReduction m f w → ∃ (a b t : F) (g : F[X]), a ≠ 0 ∧ t ≠ 0 ∧
+  f.discr ≠ 0 → {w | ¬ HasTwistedGoodReduction m f w}.Finite ∧ ∀ w, HasTwistedGoodReduction m f w →
+      ∃ (a b t : F) (g : F[X]), a ≠ 0 ∧ t ≠ 0 ∧
     g = C (t ^ m / a ^ f.natDegree) * f.comp (C a * X + C b) ∧ (∀ i, w (g.coeff i) ≤ 1) ∧ w g.discr = 1
 
 def pairRatioAtGoodModel : Prop := ∀ (E : Type) [Field E] [NumberField E] (d : ℕ) (g : E[X]) (β : Fin d → E)
@@ -38,10 +39,12 @@ def discrImpliesTwistedReduction : Prop := DiscrRootFormula → twistedGoodReduc
 
 def discrImpliesPairRatio : Prop := DiscrRootFormula → pairRatioAtGoodModel
 
-def badPlaceBoundAssembly : Prop := DiscrRootFormula → FinitePlaceFacts → GoodReductionRootFacts → pairScoreBounds → twistedGoodReductionExists →
+def badPlaceBoundAssembly : Prop := DiscrRootFormula → FinitePlaceFacts → GoodReductionRootFacts → pairScoreBounds →
+    twistedGoodReductionExists →
     pairRatioAtGoodModel → conductorSumLowerBound → badPlaceSumBound
 
-def SuperellipticBoundOfPolynomialRootBound : Prop := FinitePlaceFacts → pairScoreBounds → badPlaceSumBound → PolynomialRootsHeightBound → SuperellipticRootHeightBound
+def SuperellipticBoundOfPolynomialRootBound : Prop := FinitePlaceFacts → pairScoreBounds → badPlaceSumBound →
+    PolynomialRootsHeightBound → SuperellipticRootHeightBound
 
 def thueImpliesSuperellipticBound : Prop := BinaryFormRadicalBound2 → SuperellipticPointBound2
 
@@ -54,7 +57,8 @@ structure AuxiliaryParameterEstimates : Prop where
   firstConclusion : SuperellipticBoundOfPolynomialRootBound
   secondConclusion : thueImpliesSuperellipticBound
 
-theorem AuxiliaryParameterEstimates.top (s : AuxiliaryParameterEstimates) (h₁ : DiscrRootFormula) (h₂ : FinitePlaceFacts) (h₃ : GoodReductionRootFacts) (h₄ : PolynomialRootsHeightBound) (h₅ : BinaryFormRadicalBound2) :
+theorem AuxiliaryParameterEstimates.top (s : AuxiliaryParameterEstimates) (h₁ : DiscrRootFormula) (h₂ :
+    FinitePlaceFacts) (h₃ : GoodReductionRootFacts) (h₄ : PolynomialRootsHeightBound) (h₅ : BinaryFormRadicalBound2) :
     SuperellipticRootHeightBound ∧ SuperellipticPointBound2 := by
   have leftInput3 := s.leftInput3 h₁
   have rightInput3 := s.rightInput3 h₁

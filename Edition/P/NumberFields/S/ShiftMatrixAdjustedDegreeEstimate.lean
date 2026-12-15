@@ -16,7 +16,7 @@ namespace ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 namespace ShiftDegreeReduction
-open SubmoduleModel SubmoduleModel.Sub ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates.VolumeAxioms
+open SubmoduleModel SubmoduleModel.Sub ArithmeticCore.NumberFields.BoxEstimates.Lengths.ClosureAxioms
 
 variable (A : LocalExpansionData) (ℓ : Nat.Primes) {ι κ μ : Type} [Fintype ι] [Fintype κ] [Fintype μ]
 
@@ -50,17 +50,17 @@ theorem univariateOver_intMatrixCast3 (t : Matrix κ ι ℤ) : toFieldMatrix (in
   simp [toFieldMatrix, intMatrixCast]
 
 theorem op_one2 [DecidableEq ι] (X : (A.bracket2 ℓ).T.toSubmoduleModel.Sub ι) : A.B.op ℓ (1 : Matrix ι ι A.CoordPolynomial) X = X := by
-  have e := A.B.opIntMatrixCast ℓ (1 : Matrix ι ι ℤ) X
+  have e := A.B.op_intMatrix ℓ (1 : Matrix ι ι ℤ) X
   rwa [show intMatrixCast (𝓞 A.F) (1 : Matrix ι ι ℤ) = 1 from Matrix.map_one _ Int.cast_zero Int.cast_one,
     SubmoduleModel.Sub.map_one2] at e
 
 theorem frobenius_lift_map_of_left_inverse [DecidableEq ι] {t t' : Matrix ι ι A.CoordPolynomial} (h : t' * t = 1) (S : A.M.Sub ι) :
     A.B.placeImage ℓ (S.map (toFieldMatrix t)) = A.B.op ℓ t (A.B.placeImage ℓ S) := by
-  refine le_antisymm ?_ (A.B.opMatrixCompat ℓ t S)
+  refine le_antisymm ?_ (A.B.op_sub ℓ t S)
   have h' : t * t' = 1 := mul_eq_one_comm.1 h
   calc A.B.placeImage ℓ (S.map (toFieldMatrix t)) = A.B.op ℓ t (A.B.op ℓ t' (A.B.placeImage ℓ (S.map (toFieldMatrix t)))) := by
         rw [← A.B.op_mul, h', op_one2]
-    _ ≤ A.B.op ℓ t (A.B.placeImage ℓ ((S.map (toFieldMatrix t)).map (toFieldMatrix t'))) := op_mono A ℓ t (A.B.opMatrixCompat ℓ t' _)
+    _ ≤ A.B.op ℓ t (A.B.placeImage ℓ ((S.map (toFieldMatrix t)).map (toFieldMatrix t'))) := op_mono A ℓ t (A.B.op_sub ℓ t' _)
     _ = A.B.op ℓ t (A.B.placeImage ℓ S) := by
         rw [SubmoduleModel.Sub.map_map2, ← univariateOver_mul, h, univariate_over_one, SubmoduleModel.Sub.map_one2]
 
@@ -76,7 +76,7 @@ theorem frobenius_lift_map_standard_shift (e : ℕ) (Y : A.M.Sub (Fin e)) :
     A.B.placeImage ℓ (Y.map (toFieldMatrix (LocalModels.shiftMatrix (1 : A.CoordPolynomial) 0 e))) = (A.B.placeImage ℓ Y).map (LocalModels.shiftMatrix (1 : ℤ) 0 e) := by
   obtain ⟨r, hr⟩ := standard_shift_has_int_left_inverse e
   rw [standard_shift_eq_int_matrix_cast, univariateOver_intMatrixCast3]
-  exact ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary.LocalEvalDefectLowerBound.lift_map_eq_map_of_left_inverse A ℓ hr Y
+  exact ArithmeticCore.NumberFields.BoxEstimates.Inputs3.LocalEvalDefectLowerBound.lift_map_eq_map_of_left_inverse A ℓ hr Y
 
 theorem exists_triangular_factorization (hM : EvalShiftChangeOfBasis) {s Q : A.CoordPolynomial} (hc : IsCoprime s Q) (e : ℕ) :
     ∃ (u u' : Matrix (Fin (e + 1)) (Fin (e + 1)) A.CoordPolynomial) (w w' : Matrix (Fin e) (Fin e) A.CoordPolynomial),
@@ -90,7 +90,7 @@ theorem frobenius_lift_map_coprime_shift (hM : EvalShiftChangeOfBasis) {s Q : A.
   obtain ⟨u, u', w, w', hu, hw, hl⟩ := exists_triangular_factorization A hM hc e
   rw [hl, univariateOver_mul, univariateOver_mul, ← SubmoduleModel.Sub.map_map2, ← SubmoduleModel.Sub.map_map2,
     frobenius_lift_map_of_left_inverse A ℓ (mul_eq_one_comm.1 hu), frobenius_lift_map_standard_shift, frobenius_lift_map_of_left_inverse A ℓ hw,
-    ← A.B.opIntMatrixCast, ← standard_shift_eq_int_matrix_cast, ← A.B.op_mul, ← A.B.op_mul, Matrix.mul_assoc]
+    ← A.B.op_intMatrix, ← standard_shift_eq_int_matrix_cast, ← A.B.op_mul, ← A.B.op_mul, Matrix.mul_assoc]
 
 theorem local_height_map_coprime_shift (hM : EvalShiftChangeOfBasis) (hL : ModelOperatorLaws A.B) {q : Nat.Primes} {n : A.X q}
     (hn : A.B.IsStableUnderIntegers q n) {s Q : A.CoordPolynomial} (hc : IsCoprime s Q) (e : ℕ) (S : A.M.Sub (Fin e)) :
@@ -98,8 +98,8 @@ theorem local_height_map_coprime_shift (hM : EvalShiftChangeOfBasis) (hL : Model
   obtain ⟨u, u', w, w', hu, hw, hl⟩ := exists_triangular_factorization A hM hc e
   obtain ⟨r, hr⟩ := standard_shift_has_int_left_inverse e
   rw [hl, univariateOver_mul, univariateOver_mul, ← SubmoduleModel.Sub.map_map2, ← SubmoduleModel.Sub.map_map2,
-    hL.hDetUnit q u' u _ n (mul_eq_one_comm.1 hu) hn, ArithmeticModel2.localHeight, frobenius_lift_map_standard_shift,
-    Closed2.heightAt_map_invertible hr (A.B.pure2 q _).1 n.pt.2, ← ArithmeticModel2.localHeight, hL.hDetUnit q w w' S n hw hn]
+    hL.map_sub_of_mul_eq_one q u' u _ n (mul_eq_one_comm.1 hu) hn, ArithmeticModel2.localHeight, frobenius_lift_map_standard_shift,
+    Closed2.heightAt_map_invertible hr (A.B.pure2 q _).1 n.pt.2, ← ArithmeticModel2.localHeight, hL.map_sub_of_mul_eq_one q w w' S n hw hn]
 
 
 omit [Fintype ι] in
@@ -139,7 +139,7 @@ theorem shift_inverse_defect_eq_val_mul_dim (hM : EvalShiftChangeOfBasis) {s : A
   rw [SubmoduleModel.Sub.map_one2, show intMatrixCast A.F (1 : Matrix (Fin e) (Fin e) ℤ) = 1 from
     Matrix.map_one _ Int.cast_zero Int.cast_one, SubmoduleModel.Sub.map_one2] at hk
   rw [ArithmeticModel2.opDefect, map_map_of_mul_eq_smul_one A hQ hr, frobenius_lift_map_coprime_shift A ℓ hM hc, ← A.B.op_mul, hr,
-    show ((Q : A.CoordPolynomial) ^ e) = (((Q : ℤ) ^ e : ℤ) : A.CoordPolynomial) by push_cast; rfl, ← intMatrixCast_smul_one, A.B.opIntMatrixCast,
+    show ((Q : A.CoordPolynomial) ^ e) = (((Q : ℤ) ^ e : ℤ) : A.CoordPolynomial) by push_cast; rfl, ← intMatrixCast_smul_one, A.B.op_intMatrix,
     A.B.shiftOverlap ℓ _ (A.B.pure2 ℓ S).1.1 _ hq]
   exact hk
 
@@ -163,9 +163,9 @@ theorem sum_log_mul_valuation_pow {Q : ℕ} (hQ : 0 < Q) (e : ℕ) :
 
 theorem logHouse_monomial_le2 {s : A.CoordPolynomial} {Q : ℕ} (hQ : 0 < Q) (hs : house (s : A.F) ≤ Q) {e : ℕ} {x : A.CoordPolynomial}
     (hx : x = 0 ∨ ∃ a < e, x = s ^ a * (Q : A.CoordPolynomial) ^ (e - 1 - a)) : logHouse x ≤ ((e - 1 : ℕ) : ℝ) * Real.log Q := by
-  have hQLower : (1 : ℝ) ≤ Q := by exact_mod_cast hQ
+  have hOneLeQ6 : (1 : ℝ) ≤ Q := by exact_mod_cast hQ
   have key : max 1 (house (x : A.F)) ≤ (Q : ℝ) ^ (e - 1) := by
-    refine max_le (one_le_pow₀ hQLower) ?_
+    refine max_le (one_le_pow₀ hOneLeQ6) ?_
     rcases hx with rfl | ⟨a, ha, rfl⟩
     · simp [NumberField.house]
     · have e' : ((s ^ a * (Q : A.CoordPolynomial) ^ (e - 1 - a) : A.CoordPolynomial) : A.F) = ((Q ^ (e - 1 - a) : ℕ) : A.F) * (s : A.F) ^ a := by
@@ -191,8 +191,8 @@ open ShiftDegreeReduction in
 theorem shift_degree_reduction : ShiftDegreeReduction := by
   intro hM hD A q n s Q e S hSubspace hn hQ hc hs hS
   obtain ⟨r, hr, hRSpec⟩ := hD A.CoordPolynomial s (Q : A.CoordPolynomial) e
-  have hQLower : (1 : ℝ) ≤ Q := by exact_mod_cast hQ
-  have hc0 : (0 : ℝ) ≤ ((e - 1 : ℕ) : ℝ) * Real.log Q := mul_nonneg (Nat.cast_nonneg _) (Real.log_nonneg hQLower)
+  have hOneLeQ6 : (1 : ℝ) ≤ Q := by exact_mod_cast hQ
+  have hc0 : (0 : ℝ) ≤ ((e - 1 : ℕ) : ℝ) * Real.log Q := mul_nonneg (Nat.cast_nonneg _) (Real.log_nonneg hOneLeQ6)
   obtain ⟨-, K⟩ := hSubspace.2 r (S.map (toFieldMatrix (LocalModels.shiftMatrix (Q : A.CoordPolynomial) (-s) e))) _ (primesUpTo2 Q)
     (SubmoduleModel.Generated.map _ hS) hc0 fun k i => logHouse_monomial_le2 A hQ hs (hRSpec k i)
   have hsum : ∑ ℓ ∈ primesUpTo2 Q, Real.log ℓ *
@@ -203,7 +203,7 @@ theorem shift_degree_reduction : ShiftDegreeReduction := by
       rw [shift_inverse_defect_eq_val_mul_dim A ℓ hM hQ hc hr, ENNReal.toReal_ofReal (mul_nonneg (Nat.cast_nonneg _) (FiniteRankModel.dim_nonneg _)),
         mul_assoc]
     rw [Finset.sum_congr rfl fun ℓ _ => ht ℓ, ← Finset.sum_mul, sum_log_mul_valuation_pow hQ]
-  rw [inf_endo_ker_eq_bot_of_injective A hQ hr, map_map_of_mul_eq_smul_one A hQ hr, (ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates.VolumeAxioms.deg_bot_top_zero A).1, Fintype.card_fin, Fintype.card_fin, hsum,
+  rw [inf_endo_ker_eq_bot_of_injective A hQ hr, map_map_of_mul_eq_smul_one A hQ hr, (ArithmeticCore.NumberFields.BoxEstimates.Lengths.ClosureAxioms.deg_bot_top_zero A).1, Fintype.card_fin, Fintype.card_fin, hsum,
     show e + 1 + e = 2 * e + 1 by omega] at K
   unfold degreeWithLocalHeight degreeMapError
   rw [local_height_map_coprime_shift A hM hSubspace.1 hn hc]
@@ -211,7 +211,7 @@ theorem shift_degree_reduction : ShiftDegreeReduction := by
   rw [Fintype.card_fin] at hlg
   have hDimNonneg := FiniteRankModel.dim_nonneg S
   have hσ : 0 ≤ degreeErrorConstant2 A.F := by unfold degreeErrorConstant2; positivity
-  have hLogQNonneg := Real.log_nonneg hQLower
+  have hLogQNonneg := Real.log_nonneg hOneLeQ6
   have hmid : FiniteRankModel.size2 S * Real.log Q ≤ e * Real.log Q * FiniteRankModel.size2 S - FiniteRankModel.size2 S * (((e - 1 : ℕ) : ℝ) * Real.log Q) := by
     rcases e with _ | e
     · have : FiniteRankModel.size2 S = 0 := le_antisymm (by simpa using hlg) hDimNonneg

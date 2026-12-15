@@ -28,7 +28,8 @@ theorem add_weighted_value_le_tensor {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v
     (fun z hz => by
       simp only [tensor2, multiplicity_slice_apply, scale2]
       rw [ite_eq_left fun v => (hz v).1, ite_eq_left fun v => (hz v).2, prod_mul_distrib])
-    (fun z hz v => ⟨(of_multiplicity_slice_ne_zero (left_ne_zero_of_mul hz)).1 v, (of_multiplicity_slice_ne_zero (right_ne_zero_of_mul hz)).1 v⟩)
+    (fun z hz v => ⟨(of_multiplicity_slice_ne_zero (left_ne_zero_of_mul hz)).1 v, (of_multiplicity_slice_ne_zero
+        (right_ne_zero_of_mul hz)).1 v⟩)
     (w := frequencyWeight ws σ + frequencyWeight wt τ) fun z hz => by
       rw [← weight_sum_of_slice_ne_zero (left_ne_zero_of_mul hz), ← weight_sum_of_slice_ne_zero (right_ne_zero_of_mul hz)]
       simp only [sum_add_distrib, le_refl]

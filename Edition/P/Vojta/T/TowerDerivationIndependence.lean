@@ -22,11 +22,11 @@ theorem exists_derivation_on_transcendence_basis {K : Type} [Field K] [CharZero 
     MvPolynomial.algHom_ext fun i => by
       show (hSigmaNonneg (MvPolynomial.X i)).fst = MvPolynomial.aeval x (MvPolynomial.X i)
       simp only [hSigmaNonneg, MvPolynomial.aeval_X, fst_add, fst_inl, fst_inr, add_zero]
-  have hAtZero : ∀ p, (hSigmaNonneg p).fst = MvPolynomial.aeval x p := fun p => by
+  have hFstEval : ∀ p, (hSigmaNonneg p).fst = MvPolynomial.aeval x p := fun p => by
     rw [← h0]; rfl
   have hunit : ∀ y : nonZeroDivisors (MvPolynomial ι κ), IsUnit (hSigmaNonneg y) := by
     intro y
-    rw [isUnit_iff_isUnit_fst, hAtZero, isUnit_iff_ne_zero]
+    rw [isUnit_iff_isUnit_fst, hFstEval, isUnit_iff_ne_zero]
     intro h
     exact nonZeroDivisors.coe_ne_zero y (hx.1 (by rw [h, map_zero]))
   let σ1 : FractionRing (MvPolynomial ι κ) →+* TrivSqZeroExt K K :=
@@ -39,19 +39,19 @@ theorem exists_derivation_on_transcendence_basis {K : Type} [Field K] [CharZero 
   have he : ∀ p, (e (algebraMap (MvPolynomial ι κ) (FractionRing (MvPolynomial ι κ)) p) : K) =
       MvPolynomial.aeval x p := hx.1.aevalEquivField_algebraMap_apply_coe
   let L := IntermediateField.adjoin κ (Set.range x)
-  let sigmaLift : L →+* TrivSqZeroExt K K := σ1.comp e.symm.toRingHom
-  have hfst : ∀ l : L, (sigmaLift l).fst = l := by
+  let sigmaDual : L →+* TrivSqZeroExt K K := σ1.comp e.symm.toRingHom
+  have hfst : ∀ l : L, (sigmaDual l).fst = l := by
     intro l
     obtain ⟨a, rfl⟩ := e.surjective l
     have key : (fstHom ℚ K K).toRingHom.comp σ1 = L.val.toRingHom.comp e.toRingHom := by
       refine IsLocalization.ringHom_ext (nonZeroDivisors (MvPolynomial ι κ)) (RingHom.ext fun p => ?_)
       show (σ1 (algebraMap _ _ p)).fst = ((e (algebraMap _ _ p) : L) : K)
-      rw [hσ1, hAtZero, he]
+      rw [hσ1, hFstEval, he]
     show (σ1 (e.symm (e a))).fst = ((e a : L) : K)
     rw [RingEquiv.symm_apply_apply]
     exact RingHom.congr_fun key a
   have hValEq14 : ∀ (p : MvPolynomial ι κ) (y : K) (hy : y ∈ L), MvPolynomial.aeval x p = y →
-      sigmaLift ⟨y, hy⟩ = hSigmaNonneg p := by
+      sigmaDual ⟨y, hy⟩ = hSigmaNonneg p := by
     intro p y hy hpy
     have : e.symm ⟨y, hy⟩ = algebraMap (MvPolynomial ι κ) (FractionRing (MvPolynomial ι κ)) p := by
       rw [RingEquiv.symm_apply_eq]
@@ -61,11 +61,11 @@ theorem exists_derivation_on_transcendence_basis {K : Type} [Field K] [CharZero 
   have : Algebra.IsAlgebraic L K := hx.isAlgebraic_field
   have : Algebra.IsSeparable L K := Algebra.IsAlgebraic.isSeparable_of_perfectField
   have : Algebra.FormallyEtale L K := Algebra.FormallyEtale.of_isSeparable L K
-  let : Algebra L (TrivSqZeroExt K K) := sigmaLift.toAlgebra
+  let : Algebra L (TrivSqZeroExt K K) := sigmaDual.toAlgebra
   let π : TrivSqZeroExt K K →ₐ[L] K :=
     { (fstHom ℚ K K).toRingHom with commutes' := fun l => hfst l }
   have hπ : Function.Surjective π := fun y => ⟨inl y, rfl⟩
-  have hKer : IsNilpotent (RingHom.ker π) := by
+  have hKerNilpotent : IsNilpotent (RingHom.ker π) := by
     refine ⟨2, ?_⟩
     rw [pow_two, Ideal.zero_eq_bot, eq_bot_iff, Ideal.mul_le]
     intro a ha b hb
@@ -74,9 +74,9 @@ theorem exists_derivation_on_transcendence_basis {K : Type} [Field K] [CharZero 
     change b.fst = 0 at hb
     rw [Ideal.mem_bot]
     ext <;> simp [ha, hb]
-  let σ : K →ₐ[L] TrivSqZeroExt K K := Algebra.FormallySmooth.liftOfSurjective (AlgHom.id L K) π hπ hKer
-  have hσ : ∀ y, (σ y).fst = y := fun y => Algebra.FormallySmooth.liftOfSurjective_apply _ π hπ hKer y
-  have hLAux5 : ∀ (y : K) (hy : y ∈ L), σ y = sigmaLift ⟨y, hy⟩ := fun y hy => σ.commutes ⟨y, hy⟩
+  let σ : K →ₐ[L] TrivSqZeroExt K K := Algebra.FormallySmooth.liftOfSurjective (AlgHom.id L K) π hπ hKerNilpotent
+  have hσ : ∀ y, (σ y).fst = y := fun y => Algebra.FormallySmooth.liftOfSurjective_apply _ π hπ hKerNilpotent y
+  have hLAux5 : ∀ (y : K) (hy : y ∈ L), σ y = sigmaDual ⟨y, hy⟩ := fun y hy => σ.commutes ⟨y, hy⟩
   let f : K →+ K :=
     { toFun := fun y => (σ y).snd
       map_zero' := by simp
@@ -239,7 +239,7 @@ theorem derivation_apply_eq_sum_tower_basis (ext : LogJacobianBounds.DerivationB
   have h := ext K 𝒯.κ K₁ (Fin s) 𝒯.T 𝒯.basis Δ hκ hb
   have h1 : ∀ k : K, E (algebraMap K K₁ k) - ∑ a, c a * 𝒯.D a (algebraMap K K₁ k) = 0 := fun k =>
     congrArg (fun d : Derivation ℚ K K₁ => d k) h
-  haveI := 𝒯.hAlgebraic2
+  haveI := 𝒯.logDeriv6
   have : Algebra.IsSeparable K K₁ := Algebra.IsAlgebraic.isSeparable_of_perfectField
   have : Algebra.FormallyEtale K K₁ := Algebra.FormallyEtale.of_isSeparable K K₁
   let Δ' : Derivation K K₁ K₁ :=
@@ -357,12 +357,12 @@ theorem tower_derivation_compatibility : TowerPlaceSumComparisonReduction := by
       exact ⟨y₀ i, hJac2 i⟩
     intro p
     have hp : p ∈ IntermediateField.adjoin ℚ (Set.range P.x) := by
-      rw [P.adjoin_eq_top]
+      rw [P.auxProof]
       exact IntermediateField.mem_top
     exact hle hp
   obtain ⟨ι', hι'⟩ := nonempty_lift_int J ι hrange
   have hFG9 : (⊤ : IntermediateField ℚ P.K).FG :=
-    ⟨Finset.univ.image P.x, by rw [Finset.coe_image, Finset.coe_univ, Set.image_univ, P.adjoin_eq_top]⟩
+    ⟨Finset.univ.image P.x, by rw [Finset.coe_image, Finset.coe_univ, Set.image_univ, P.auxProof]⟩
   have hTLe2 : T₀ = ι' ∘ (P.x ∘ hCard7) := funext fun k => J.injective (by
     show M.subtype (j (T₀ k)) = J (ι' (P.x (hCard7 k)))
     rw [hι']

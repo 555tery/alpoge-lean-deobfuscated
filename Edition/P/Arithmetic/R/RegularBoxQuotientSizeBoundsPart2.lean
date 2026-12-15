@@ -9,7 +9,7 @@ import P.Arithmetic.T.TangentQuotientBoundsFromCramer
 noncomputable section
 namespace ArithmeticCore.UniformExplicitBoundsForm.ImportedModel
 open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.One
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.Main7.SubstMap (subst)
 open Fintype (card)
 open ImplicitDerivativeBoundReduction (evalParamsVars_eq_aeval2 aeval_pderiv_subst quotOfSize_mono5 bounded_zero bounded_pderiv bounded_rename31)
 open ArithmeticCore.ExtendedVars.PrimeDefects.TransferCertificate
@@ -104,9 +104,9 @@ theorem quotOfSize_ratio_eval (hB : PolynomialBoundProperties) (hT : ImplicitDer
     (hBound27 : FieldInequalityAt 𝓛 c₀ x V A) (hν : ∀ b l, QuotOfSize2 g (Sum.elim c' x) (ν b l)) (hr' : r' ≤ card σ) (W D l' b : ℕ)
     {y : F} (P Q : MvPolynomial (Incidence (σ ⊕ Fin r) s 𝓛.s r') ℤ) (hP : Bounded2 b P) (hQb : Bounded2 b Q)
     (hb : b ≤ boxPolynomialSizeBound (card σ + r) W D l' + liftedSizeBound2 (card σ + r) g)
-    (hyAux2 : y = aeval (boxCoord (normalizedColumnExchange ε x V A ν)) P / aeval (boxCoord (normalizedColumnExchange ε x V A ν)) Q) (hy : y ≠ 0) :
+    (hYEq12 : y = aeval (boxCoord (normalizedColumnExchange ε x V A ν)) P / aeval (boxCoord (normalizedColumnExchange ε x V A ν)) Q) (hy : y ≠ 0) :
     QuotOfSize2 (certificateHeightBound (card σ + r) g W D l') (Sum.elim (Sum.elim c₀ c') x) y := by
-  subst hyAux2
+  subst hYEq12
   have h := hQ hB b (liftedSizeBound2 (card σ + r) g + g + 1) _ (Incidence (σ ⊕ Fin r) s 𝓛.s r') F
     (Sum.elim (Sum.elim c₀ c') x) (boxCoord (normalizedColumnExchange ε x V A ν)) (rename Sum.inr P) (rename Sum.inr Q)
     (quotOfSize_boxCoord_normalizedColumns 𝓛 ε c' x V A ν hB hT hS hBound27 hν) (bounded_rename31 hB hP _) (bounded_rename31 hB hQb _)
@@ -175,7 +175,7 @@ theorem point_size_bound_reduction_holds : RequiredCoordinateBoundsReduction := 
     rintro n y PowerOfTwoConstraints hP hn rfl
     exact quotOfSize_mono5 hB hn (quotOfSize_aeval2 hB w hP)
   classical
-  obtain ⟨hfin, hCount⟩ := hL σ s 𝓛.s r W
+  obtain ⟨hfin, hSpec⟩ := hL σ s 𝓛.s r W
   let T : GaussianRayAgreement σ s 𝓛.s r → Finset F := fun κ => insert (κ.base_proof z)
     (insert ((κ.auxiliary_structure_of_components z D W l').1 / (κ.auxiliary_structure_of_components z D W l').2.1)
       (Finset.univ.image (κ.leadingMinor z) ∪ Finset.univ.image fun i => (κ.int_matrix_ext_of_mod_mul_vec z i).1 / (κ.int_matrix_ext_of_mod_mul_vec z i).2.1))
@@ -216,7 +216,7 @@ theorem point_size_bound_reduction_holds : RequiredCoordinateBoundsReduction := 
     rw [Set.ncard_coe_finset]
     refine hFc.trans ?_
     have hK : hfin.toFinset.card ≤ agreementCountBound (card σ + r) 𝓛.s W := by
-      rw [← Set.ncard_eq_toFinset_card _ hfin]; exact hCount
+      rw [← Set.ncard_eq_toFinset_card _ hfin]; exact hSpec
     have h1 := card_incidence_le2 𝓛 hs hs' hr'
     have h2 := card_adaptedRescalingIndex_le (r := r) hr'
     have h3 : card σ + r + 3 + card (SystemVarIndex (σ ⊕ Fin r) r' r) ≤ 8 * (card σ + r + 1) ^ 2 := by nlinarith

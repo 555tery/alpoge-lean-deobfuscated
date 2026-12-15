@@ -20,7 +20,8 @@ def ImportedBelow [Fintype ρ] [Fintype κ] (J : Functional BinaryIndex) (W : �
   ∀ sh w, IsSubgradient J s sh → IsTransport s.v sh w → r + transportEntropy s.v w ≤ W * J s
 
 section sum
-variable [Fintype ρ] [Fintype κ] [Fintype ρ'] [Fintype κ'] {s : Scheme2 BinaryIndex ρ κ} {s' : Scheme2 BinaryIndex ρ' κ'} {sh : κ ⊕ κ' → ℝ}
+variable [Fintype ρ] [Fintype κ] [Fintype ρ'] [Fintype κ'] {s : Scheme2 BinaryIndex ρ κ} {s' :
+    Scheme2 BinaryIndex ρ' κ'} {sh : κ ⊕ κ' → ℝ}
   {w : Matrix (ρ ⊕ ρ') (κ ⊕ κ') ℝ}
 
 theorem transport_left_block (h : IsTransport (s.sum2 s').v sh w) : IsTransport s.v (fun i => sh (.inl i)) w.toBlocks₁₁ where
@@ -71,7 +72,8 @@ theorem subgradient_sum_right (h : IsSubgradient J (s.sum2 s') sh) : IsSubgradie
   simp only [Scheme2.sum2, Scheme2.glue2, Sum.elim_inl, Sum.elim_inr, sub_self, mul_zero, sum_const_zero] at h₁
   linarith
 
-theorem ImportedBelow.sum2 {r r' : ℝ} (h : ImportedBelow J W s r) (h' : ImportedBelow J W s' r') : ImportedBelow J W (s.sum2 s') (r + r') := by
+theorem ImportedBelow.sum2 {r r' : ℝ} (h : ImportedBelow J W s r) (h' : ImportedBelow J W s' r') :
+    ImportedBelow J W (s.sum2 s') (r + r') := by
   intro sh w hShift14 hw
   have h₁ := h _ _ (subgradient_sum_left hAddRelation hs hs' hShift14) (transport_left_block hw)
   have h₂ := h' _ _ (subgradient_sum_right hAddRelation hs hs' hShift14) (transport_right_block hw)
@@ -113,7 +115,8 @@ theorem defect_entropy_bound_iff_imported {P : Finset ℕ} {Δ : ℕ → Functio
       linarith
     linarith
 
-def entropyBoundSubmonoid (hAddRelation : IsSumAdditive I E J) (hdiag : IsDiagonalNormalized I E J) (W : ℝ) : AddSubmonoid (SchemeClass I E × ℝ) where
+def entropyBoundSubmonoid (hAddRelation : IsSumAdditive I E J) (hdiag : IsDiagonalNormalized I E J) (W : ℝ) :
+    AddSubmonoid (SchemeClass I E × ℝ) where
   carrier := {x | ∃ a : FiniteLocalScheme I E, x.1 = weightLevelSet a.valid ∧ ImportedBelow J W a.s x.2}
   zero_mem' := ⟨⟨empty_scheme_standard⟩, rfl, by
     simpa [empty2] using imported_below_diagonal (W := W) hdiag (x := Empty.elim) (fun j => j.elim) Empty.elim⟩

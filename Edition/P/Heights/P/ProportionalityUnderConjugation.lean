@@ -38,11 +38,11 @@ theorem conjugate_proportional_iff_map_eq {T W : Type} {mem : T → I → Prop} 
     (h4 : ∀ P Q j, mem P j → mem Q j → (∀ i, val P j i = val Q j i) → P = Q) {u : W → T} {Θ : W → I → ℂ} (t : ∀ w i, mem (u w) i → ∃ κ : ℂ, κ ≠ 0 ∧ Θ w = κ • val (u w) i)
     {S : T → T} (hS : ∀ P i, mem P i → mem (S P) i ∧ ∀ l, val (S P) i l = σ (val P i l)) (w w' : W) : IsConjugateProportional σ (Θ w) (Θ w') ↔ S (u w) = u w' := by
   obtain ⟨i, p⟩ := h0 (u w)
-  obtain ⟨κ, hKappa, e⟩ := t w i p
+  obtain ⟨κ, hKappaMem, e⟩ := t w i p
   obtain ⟨q, r⟩ := hS _ i p
   have k : ∀ j, mem (u w') j → (IsConjugateProportional σ (Θ w) (Θ w') ↔ ∃ c : ℂ, val (S (u w)) i = c • val (u w') j) := fun j o => by
-    obtain ⟨κ', hKappa2, e'⟩ := t w' j o
-    rw [e, e', conjProportional_smul_iff hKappa hKappa2, funext r]
+    obtain ⟨κ', hKappaMem2, e'⟩ := t w' j o
+    rw [e, e', conjProportional_smul_iff hKappaMem hKappaMem2, funext r]
     rfl
   refine ⟨fun o => ?_, fun o => (k i (o ▸ q)).2 ⟨1, by rw [o, one_smul]⟩⟩
   obtain ⟨j, p'⟩ := h0 (u w')

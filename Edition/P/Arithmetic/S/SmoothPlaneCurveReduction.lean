@@ -53,9 +53,9 @@ theorem plane_curve_packaging_sixth_power : D.SmoothPlaneCurveHeightReduction (f
     rintro rfl
     obtain ⟨i, hi⟩ := hS.2 (fun _ => 1) fun h => one_ne_zero (congrFun h 0)
     simp at hi
-  obtain ⟨u, v, hu, hv, hc⟩ := PlaneCurveChart.exists_bounded_nat_pair_eval_ne_zero hS.1 hGNeZero
-  obtain ⟨j, hj, hR⟩ := PlaneCurveChart.exists_direction_common_divisor_degree_lt hN hS hc
-  have hH := PlaneCurveChart.nested_coeff_height_sum_masked_pushforward_le (F := F) hS.1 hu hv
+  obtain ⟨u, v, hu, hv, hc⟩ := heights.exists_bounded_nat_pair_eval_ne_zero hS.1 hGNeZero
+  obtain ⟨j, hj, hR⟩ := heights.exists_direction_common_divisor_degree_lt hN hS hc
+  have hH := heights.nested_coeff_height_sum_masked_pushforward_le (F := F) hS.1 hu hv
   have hA := source_hp_nonneg G
   set A := multivariateCoeffHeightSum G with hADef
   set Q : ℝ := ((N : ℝ) + 1) ^ 6 with hQDef
@@ -64,9 +64,9 @@ theorem plane_curve_packaging_sixth_power : D.SmoothPlaneCurveHeightReduction (f
   have hSquareLeQ : ((N : ℝ) + 1) ^ 2 ≤ Q := pow_le_pow_right₀ hN1 (by norm_num)
   have hCubeLeQ : ((N : ℝ) + 1) ^ 3 ≤ Q := pow_le_pow_right₀ hN1 (by norm_num)
   have hQANonneg : 0 ≤ Q * A := mul_nonneg (by linarith) hA
-  refine ⟨PlaneCurveChart.normalizedSpecialization G u v, 1, j, MvPolynomial.C ((j : F) ^ 2),
-    ⟨le_rfl, by omega, PlaneCurveChart.coord_dual_masked_pushforward hS.1 hc, MvPolynomial.isHomogeneous_C _ _,
-      PlaneCurveChart.irreducible_lift_masked_pushforward hS hc, hR⟩, ?_, ?_⟩
+  refine ⟨heights.normalizedSpecialization G u v, 1, j, MvPolynomial.C ((j : F) ^ 2),
+    ⟨le_rfl, by omega, heights.coord_dual_masked_pushforward hS.1 hc, MvPolynomial.isHomogeneous_C _ _,
+      heights.irreducible_lift_masked_pushforward hS hc, hR⟩, ?_, ?_⟩
   · have hj1 : (j : ℝ) ≤ 2 * Q := by
       have : j ≤ 2 * (N + 1) ^ 6 :=
         hj.trans (Nat.mul_le_mul_left 2 ((Nat.pow_le_pow_left (Nat.le_succ N) 3).trans
@@ -90,7 +90,7 @@ theorem plane_curve_packaging_sixth_power : D.SmoothPlaneCurveHeightReduction (f
     nlinarith
   · intro P _ hPG i k hi
     push_cast
-    rcases PlaneCurveChart.height_ratio_bound_or_affine_chart hS.1 hu hv hc hPG hi with h | ⟨s, t, hst, h⟩
+    rcases heights.height_ratio_bound_or_affine_chart hS.1 hu hv hc hPG hi with h | ⟨s, t, hst, h⟩
     · left
       nlinarith
     · right

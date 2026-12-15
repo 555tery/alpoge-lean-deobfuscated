@@ -7,6 +7,7 @@ import P.NumberFields.T.TranslatedPairDistanceReduction
 
 namespace ArithmeticCore.NumberFields.CMFieldProperties2
 
-theorem translated_pair_distance_reduction2 : ArithmeticCore.NumberFields.translatedPairDistanceReduction := ArithmeticCore.NumberFields.translated_pair_distance_reduction
+theorem translated_pair_distance_reduction2 : ArithmeticCore.NumberFields.translatedPairDistanceReduction :=
+    ArithmeticCore.NumberFields.translated_pair_distance_reduction
 
 end ArithmeticCore.NumberFields.CMFieldProperties2

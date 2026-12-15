@@ -49,10 +49,12 @@ theorem RingSize2.exists_coordinate_denominator2 {R : Type} [CommRing R] (ν : R
   have hNatDegLe3 : shiftedPoly.natDegree ≤ m :=
     (natDegree_sub_le_of_le (natDegree_map_le.trans hπ.2) (natDegree_C _).le).trans (max_le le_rfl (Nat.zero_le _))
   have hLin2 : ν.doubleCoverPoly.size (C ρ * X + C c) ≤ G^[i + 3] b :=
-    ν.doubleCoverPoly.val_add_le hG (ν.doubleCoverPoly.val_prod_le_add hG (hG.up (ν.polySize_C_le_iterate hG hRho6) (by omega)) (ν.polySize_X_le_iterate hG))
+    ν.doubleCoverPoly.val_add_le hG (ν.doubleCoverPoly.val_prod_le_add hG (hG.up (ν.polySize_C_le_iterate hG hRho6)
+        (by omega)) (ν.polySize_X_le_iterate hG))
       (hG.up (ν.polySize_C_le_iterate hG hc) (by omega))
   have hHeightSize : ν.importedPlaneHeightTheorem.size shiftedPoly ≤ G^[i + 5] b :=
-    hG.up (ν.importedPlaneHeightTheorem.scheme_sub_le_sum_pair hG (hG.up (ν.bivariateSize_map_C_le hG hπ') (by omega)) (ν.doubleCoverPoly.polySize_C_le_iterate hG hLin2)) (by omega)
+    hG.up (ν.importedPlaneHeightTheorem.scheme_sub_le_sum_pair hG (hG.up (ν.bivariateSize_map_C_le hG hπ')
+        (by omega)) (ν.doubleCoverPoly.polySize_C_le_iterate hG hLin2)) (by omega)
   have hRankAux3 : ν.importedPlaneHeightTheorem.size (r.map C) ≤ G^[i + 5] b := ν.bivariateSize_map_C_le hG hr
   have hrd : r.natDegree ≤ G^[i + 5] b := ν.natDegree_le2 hG hr
   have hMulBound10 : m ≤ G^[i + 5] b := hG.up hm' (by omega)
@@ -62,7 +64,8 @@ theorem RingSize2.exists_coordinate_denominator2 {R : Type} [CommRing R] (ν : R
     ν.doubleCoverPoly.resultant_size_le2 hG hHeightSize hRankAux3 hMulBound10 hrd
   set w : R[X] := C ρ' * (π - C c)
   have hw : ν.doubleCoverPoly.size w ≤ G^[i + 2] b :=
-    ν.doubleCoverPoly.val_prod_le_add hG (hG.up (ν.polySize_C_le_iterate hG hRhoSecond) (by omega)) (ν.doubleCoverPoly.scheme_sub_le_sum_pair hG hπ' (ν.polySize_C_le_iterate hG hc))
+    ν.doubleCoverPoly.val_prod_le_add hG (hG.up (ν.polySize_C_le_iterate hG hRhoSecond) (by omega))
+        (ν.doubleCoverPoly.scheme_sub_le_sum_pair hG hπ' (ν.polySize_C_le_iterate hG hc))
   set ψ : R[X][X] →+* R[X] := eval₂RingHom (compRingHom w) X
   have hSizeBound31 : ν.doubleCoverPoly.size (ψ b') ≤ G^[i + 24] b := by
     have he : ψ b' = (b'.map (compRingHom w)).eval X := by
@@ -75,7 +78,8 @@ theorem RingSize2.exists_coordinate_denominator2 {R : Type} [CommRing R] (ν : R
       rw [coeff_map, coe_compRingHom_apply]
       exact ν.bounded_comp hG (ν.doubleCoverPoly.size_coeff_le_iterate hG hb' j) (hG.up hw (by omega))
     rw [he]
-    exact ν.doubleCoverPoly.size_eval_le_iterate hG (ν.doubleCoverPoly.polySize_le_of_degree_coeff_bound hG hdeg hCoeffBound) (ν.polySize_X_le_iterate hG)
+    exact ν.doubleCoverPoly.size_eval_le_iterate hG (ν.doubleCoverPoly.polySize_le_of_degree_coeff_bound hG
+        hdeg hCoeffBound) (ν.polySize_X_le_iterate hG)
   have hPsiC : ∀ s : R[X], ψ (s.map C) = s := fun s => by
     have : (compRingHom w).comp C = C := RingHom.ext fun a => by simp
     simp only [ψ, coe_eval₂RingHom, eval₂_map, this, eval₂_C_X]
@@ -90,7 +94,8 @@ theorem RingSize2.exists_coordinate_denominator2 {R : Type} [CommRing R] (ν : R
     rw [map_add, map_mul, map_mul, hPsi4, zero_mul, zero_add, hPsiC, hPsiNonneg] at this
     exact this.symm
   refine ⟨C (ψ b') * v, resultant shiftedPoly (r.map C) m r.natDegree,
-    hG.up (ν.importedPlaneHeightTheorem.val_prod_le_add hG (i := i + 24) (ν.doubleCoverPoly.polySize_C_le_iterate hG hSizeBound31) (hG.up hWitness (by omega))) (by omega),
+    hG.up (ν.importedPlaneHeightTheorem.val_prod_le_add hG (i :=
+        i + 24) (ν.doubleCoverPoly.polySize_C_le_iterate hG hSizeBound31) (hG.up hWitness (by omega))) (by omega),
     hG.up hD (by omega), ⟨-(C (ψ b') * u), ?_⟩, ?_⟩
   · rw [hcomp, C_mul]
     linear_combination (C (ψ b')) * huv
@@ -113,7 +118,8 @@ theorem heightControlledRing.exists_mulCoeffOne_companion {Ω : Type} {F : Ω �
   obtain ⟨l, hl', hl⟩ := exists_poly_of_bounded_degree_coeff_mem
     (fun o => X ^ s o * (C (D.map (value2 o)).leadingCoeff⁻¹ * (1 : (heightControlledRing F H)[X]).map (value2 o)))
     (D.natDegree + (1 : (heightControlledRing F H)[X]).natDegree)
-    (fun o => (natDegree_shifted_scaled_map_le 1 o (s o) _).trans (Nat.add_le_add_right (Nat.sub_le _ _) _)) (shifted_normalized_coeff_mem 1 D s)
+    (fun o => (natDegree_shifted_scaled_map_le 1 o (s o) _).trans (Nat.add_le_add_right (Nat.sub_le _ _) _))
+        (shifted_normalized_coeff_mem 1 D s)
   refine ⟨l, values_jointly_detect_zero.coeffProduct_eq_one_map fun o => ?_, by simpa using hl'⟩
   unfold MulCoeffOne
   rw [hl, Polynomial.map_one, mul_one, mul_assoc]

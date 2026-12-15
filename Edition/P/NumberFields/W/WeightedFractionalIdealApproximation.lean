@@ -61,16 +61,16 @@ private theorem unit_ideal_weighted_approximation (I : (FractionalIdeal (𝓞 F)
   set l := logRootDiscriminant F
   set b : Fin d → euclidean.mixedSpace F := fun i ↦ weightedMixedEmbedding F N (indexedIdealBasis I i)
   have hd : (1 : ℝ) ≤ d := Nat.one_le_cast.mpr finrank_pos
-  have hs2 : 0 < √(d : ℝ) := Real.sqrt_pos.mpr (by linarith)
+  have hSqrtDPos : 0 < √(d : ℝ) := Real.sqrt_pos.mpr (by linarith)
   have hl := Real.exp_pos l
   have hli : LinearIndependent ℝ b :=
     weightedMixedEmbedding_independent F N (fun w ↦ (hN w).ne') _ (indexedIdealBasis I).linearIndependent
-  have hSpan : span ℤ (Set.range b) =
+  have hSpanRangeEqMap : span ℤ (Set.range b) =
       (span ℤ (Set.range (indexedIdealBasis I))).map (weightedMixedEmbedding F N).toIntLinearMap := by
     rw [← span_image, ← Set.range_comp]; rfl
   have hsub : weightedMixedEmbedding F N '' (I : Set F) ⊆ span ℤ (Set.range b) := by
     rintro _ ⟨u, hu, rfl⟩
-    rw [hSpan]
+    rw [hSpanRangeEqMap]
     refine mem_map_of_mem ?_
     rw [indexedIdealBasis, Basis.range_reindex]
     exact (mem_span_basisOfFractionalIdeal F).mpr hu
@@ -81,26 +81,26 @@ private theorem unit_ideal_weighted_approximation (I : (FractionalIdeal (𝓞 F)
     exact_mod_cast lt_of_le_of_ne h0 (Ne.symm h1)
   set ρ := Real.exp l / √(d : ℝ)
   have hρ : ∀ y ∈ span ℝ (Set.range b), y ≠ 0 → isTraceFreeDualVector (span ℤ (Set.range b)) y → 1 ≤ ρ * ‖y‖ := by
-    intro y _ hy0 hyStep
-    have hyApprox2 : isTraceFreeDualVector (span ℤ (weightedMixedEmbedding F N '' (I : Set F))) y :=
-      fun z hz ↦ hyStep z (span_le.mpr hsub hz)
-    have key := dual_ideal_lattice_norm_lower_bound F I (Units.ne_zero I) N hN y hy0 hyApprox2
-    have hExp := exp_neg_fieldConstant_le_root (F := F) hI0 hnorm
+    intro y _ hy0 hAvoid8
+    have hSpanImageAtY : isTraceFreeDualVector (span ℤ (weightedMixedEmbedding F N '' (I : Set F))) y :=
+      fun z hz ↦ hAvoid8 z (span_le.mpr hsub hz)
+    have key := dual_ideal_lattice_norm_lower_bound F I (Units.ne_zero I) N hN y hy0 hSpanImageAtY
+    have hNormEstimate := exp_neg_fieldConstant_le_root (F := F) hI0 hnorm
     calc (1 : ℝ) = ρ * (√(d : ℝ) * Real.exp (-l)) := by
           simp only [ρ, Real.exp_neg]; field_simp
       _ ≤ ρ * ‖y‖ := by
           refine mul_le_mul_of_nonneg_left (le_trans ?_ key) (by positivity)
-          exact mul_le_mul_of_nonneg_left hExp hs2.le
+          exact mul_le_mul_of_nonneg_left hNormEstimate hSqrtDPos.le
   have hx : weightedEuclideanMap N x ∈ span ℝ (Set.range b) := by
     rw [hli.span_eq_top_of_card_eq_finrank' (by rw [Fintype.card_fin, euclidean.finrank])]
     exact mem_top
-  obtain ⟨v, hWitness, hxv⟩ := lattice_approx_of_dual_bound _ hli ρ hρ _ hx
-  rw [hSpan] at hWitness
-  obtain ⟨z, hz, rfl⟩ := hWitness
+  obtain ⟨v, hVMemSpan, hxv⟩ := lattice_approx_of_dual_bound _ hli ρ hρ _ hx
+  rw [hSpanRangeEqMap] at hVMemSpan
+  obtain ⟨z, hz, rfl⟩ := hVMemSpan
   rw [indexedIdealBasis, Basis.range_reindex] at hz
   refine ⟨z, (mem_span_basisOfFractionalIdeal F).mp hz, fun w ↦ ?_⟩
   have hw := hN w
-  have hxVal : ‖weightedEuclideanMap N (x - mixedEmbedding F z)‖ ≤ d * √(d : ℝ) * ρ / 2 := by
+  have hEmbeddingErrorLe : ‖weightedEuclideanMap N (x - mixedEmbedding F z)‖ ≤ d * √(d : ℝ) * ρ / 2 := by
     rw [map_sub]; exact hxv
   have hr : (d : ℝ) * √(d : ℝ) * ρ / 2 = d * Real.exp l / 2 := by simp only [ρ]; field_simp
   have hc : (d : ℝ) * Real.exp l / 2 ≤ idealApproximationConstant F := by
@@ -112,7 +112,7 @@ private theorem unit_ideal_weighted_approximation (I : (FractionalIdeal (𝓞 F)
     linarith
   calc normAtPlace w (x - mixedEmbedding F z) ≤ N w * ‖weightedEuclideanMap N (x - mixedEmbedding F z)‖ :=
         normAtPlace_le_weight_mul_norm hN w _
-    _ ≤ N w * (d * √(d : ℝ) * ρ / 2) := mul_le_mul_of_nonneg_left hxVal hw.le
+    _ ≤ N w * (d * √(d : ℝ) * ρ / 2) := mul_le_mul_of_nonneg_left hEmbeddingErrorLe hw.le
     _ ≤ idealApproximationConstant F * N w := by rw [hr, mul_comm]; exact mul_le_mul_of_nonneg_right hc hw.le
 
 theorem fractional_ideal_approximation : fractionalIdealApproximation := by

@@ -9,26 +9,26 @@ public import Mathlib
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.isDetControlled
+namespace ArithmeticCore.AbelianHeights2.SlotRelation
 
-def floorMismatchSet (p : ℕ) {K : Type*} [CommRing K] (a b : K) : K :=
+def wittCarrySubtrahend (p : ℕ) {K : Type*} [CommRing K] (a b : K) : K :=
   ∑ i ∈ Finset.Ioo 0 p, a ^ i * b ^ (p - i) * ((p.choose i / p : ℕ) : K)
 
 structure IsPDerivation (p : ℕ) {A K : Type*} [CommRing A] [CommRing K] (π : A →+* K) (ε : K)
     (δ : A → K) : Prop where
-  map_add : ∀ a b, δ (a + b) = δ a + δ b - ε * floorMismatchSet p (π a) (π b)
+  map_add : ∀ a b, δ (a + b) = δ a + δ b - ε * wittCarrySubtrahend p (π a) (π b)
   map_mul : ∀ a b, δ (a * b) = π a ^ p * δ b + π b ^ p * δ a
 
 variable {p : ℕ} {A A' K K' : Type*} [CommRing A] [CommRing A'] [CommRing K] [CommRing K']
 
-theorem map_carry (φ : K →+* K') (a b : K) : φ (floorMismatchSet p a b) = floorMismatchSet p (φ a) (φ b) := by
-  simp [floorMismatchSet]
+theorem map_carry (φ : K →+* K') (a b : K) : φ (wittCarrySubtrahend p a b) = wittCarrySubtrahend p (φ a) (φ b) := by
+  simp [wittCarrySubtrahend]
 
 theorem add_pow_eq_carry (hp : p.Prime) (a b : K) :
-    (a + b) ^ p = a ^ p + b ^ p + p * floorMismatchSet p a b :=
+    (a + b) ^ p = a ^ p + b ^ p + p * wittCarrySubtrahend p a b :=
   add_pow_prime_eq' hp a b
 
-theorem carry_zero_left (b : K) : floorMismatchSet p 0 b = 0 :=
+theorem carry_zero_left (b : K) : wittCarrySubtrahend p 0 b = 0 :=
   Finset.sum_eq_zero fun i hi => by
     rw [zero_pow (Finset.mem_Ioo.1 hi).1.ne', zero_mul, zero_mul]
 
@@ -84,7 +84,7 @@ theorem int_fermat_quotient [hp : Fact p.Prime] [CharP K p] :
   have hd : ∀ n : ℤ, (p : ℤ) * ((n - n ^ p) / p) = n - n ^ p := fun n =>
     Int.mul_ediv_cancel' ((ZMod.intCast_zmod_eq_zero_iff_dvd _ p).1 (by simp))
   refine ⟨fun a b => ?_, fun a b => ?_⟩
-  · have : (a + b - (a + b) ^ p) / p = (a - a ^ p) / p + (b - b ^ p) / p - floorMismatchSet p a b := by
+  · have : (a + b - (a + b) ^ p) / p = (a - a ^ p) / p + (b - b ^ p) / p - wittCarrySubtrahend p a b := by
       refine mul_left_cancel₀ hp0 ?_
       rw [mul_sub, mul_add, hd, hd, hd, add_pow_eq_carry hp.out]; ring
     rw [this, ← map_carry]; simp
@@ -97,4 +97,4 @@ theorem int_fermat_quotient [hp : Fact p.Prime] [CharP K p] :
       linear_combination (-b ^ p - p * ((b - b ^ p) / p)) * ha - a * hb + mul_pow a b p * (-1)
     rw [this]; simp
 
-end ArithmeticCore.AbelianHeights2.isDetControlled
+end ArithmeticCore.AbelianHeights2.SlotRelation

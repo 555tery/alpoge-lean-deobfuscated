@@ -9,7 +9,8 @@ import P.ExplicitBounds.P.PowerHeightArithmetic
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.ScaleApproximation.Setup2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+    AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
 
 theorem centered_coordinate_certificates : centeredCoordinateCertificates := by
   intro A d n W j z hz hz'
@@ -186,7 +187,8 @@ theorem coordinate_approx_of_certificates : certificateToCoordinateApprox := by
   have hD := d.D_nonneg fin
   have hsum : ∑ P ∈ ArithBounds.scalePrimes W.J, err P * Real.log ((P : ℕ) : ℝ) ≤ W.J ^ 2 := by
     linarith [sl.height (ArithBounds.scalePrimes W.J)]
-  have hM2 := card_le_twice_fourth_power hJNonneg (large_error_card_mul_le (ArithBounds.scalePrimes W.J) err sl.low_digit_sum_nonneg (ε := W.J⁻¹ ^ 2) hsum)
+  have hM2 := card_le_twice_fourth_power hJNonneg (large_error_card_mul_le (ArithBounds.scalePrimes W.J) err
+      sl.low_digit_sum_nonneg (ε := W.J⁻¹ ^ 2) hsum)
   have hB1 : (((ArithBounds.scalePrimes W.J).filter fun P : Nat.Primes => P.1 ∈ badLocus).card : ℝ) ≤ badLocus.card := by
     have hsub : ((ArithBounds.scalePrimes W.J).filter fun P : Nat.Primes => P.1 ∈ badLocus).map ⟨Subtype.val, Subtype.val_injective⟩ ⊆
         badLocus := by
@@ -202,7 +204,8 @@ theorem coordinate_approx_of_certificates : certificateToCoordinateApprox := by
     rw [hTPowMulEq, hTPowSquareEq] at h0
     exact h0
   · have hsub : ((ArithBounds.scalePrimes W.J).filter fun P => P.1 ∈ badLocus ∨ W.J⁻¹ ^ 2 < err P) ⊆
-        ((ArithBounds.scalePrimes W.J).filter fun P : Nat.Primes => P.1 ∈ badLocus) ∪ ((ArithBounds.scalePrimes W.J).filter fun P => W.J⁻¹ ^ 2 < err P) := by
+        ((ArithBounds.scalePrimes W.J).filter fun P : Nat.Primes =>
+            P.1 ∈ badLocus) ∪ ((ArithBounds.scalePrimes W.J).filter fun P => W.J⁻¹ ^ 2 < err P) := by
       intro P hP
       rw [Finset.mem_filter] at hP
       rw [Finset.mem_union, Finset.mem_filter, Finset.mem_filter]

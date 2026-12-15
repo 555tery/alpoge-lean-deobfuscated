@@ -78,7 +78,8 @@ theorem extend_add (x y : AdicCompletion I R) : extend2 I d (x + y) = extend2 I 
   obtain ⟨a, ha⟩ := Submodule.Quotient.mk_surjective _ (x.val (n + 1))
   obtain ⟨b, hb⟩ := Submodule.Quotient.mk_surjective _ (y.val (n + 1))
   show importedProjectiveLevelBound I d (x + y) n = importedProjectiveLevelBound I d x n + importedProjectiveLevelBound I d y n
-  rw [importedLevelBound_apply_mk I d (x + y) n (a + b) ?_, importedLevelBound_apply_mk I d x n a ha, importedLevelBound_apply_mk I d y n b hb, map_add,
+  rw [importedLevelBound_apply_mk I d (x + y) n (a + b) ?_, importedLevelBound_apply_mk I d x n a ha,
+      importedLevelBound_apply_mk I d y n b hb, map_add,
     Submodule.Quotient.mk_add]
   rw [Submodule.Quotient.mk_add, ha, hb]
   rfl
@@ -88,8 +89,10 @@ theorem extend_leibniz (x y : AdicCompletion I R) :
   refine AdicCompletion.ext fun n => ?_
   obtain ⟨a, ha⟩ := Submodule.Quotient.mk_surjective _ (x.val (n + 1))
   obtain ⟨b, hb⟩ := Submodule.Quotient.mk_surjective _ (y.val (n + 1))
-  show importedProjectiveLevelBound I d (x * y) n = x.val n * importedProjectiveLevelBound I d y n + y.val n * importedProjectiveLevelBound I d x n
-  rw [importedLevelBound_apply_mk I d (x * y) n (a * b) ?_, importedLevelBound_apply_mk I d x n a ha, importedLevelBound_apply_mk I d y n b hb,
+  show importedProjectiveLevelBound I d (x * y) n = x.val n * importedProjectiveLevelBound I d y n + y.val n *
+      importedProjectiveLevelBound I d x n
+  rw [importedLevelBound_apply_mk I d (x * y) n (a * b) ?_, importedLevelBound_apply_mk I d x n a ha,
+      importedLevelBound_apply_mk I d y n b hb,
     val_eq_mk_of_val_succ_eq I x n a ha, val_eq_mk_of_val_succ_eq I y n b hb, Derivation.leibniz]
   · rfl
   · rw [AdicCompletion.val_mul, ← ha, ← hb]

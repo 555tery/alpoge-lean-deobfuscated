@@ -85,7 +85,7 @@ private theorem growth_scale_nonneg3 (hk : 1 ≤ k) (j : ℕ) : 0 ≤ growthScal
 theorem growth_scale_le_one (hk : 1 ≤ k) (j : ℕ) : growthScale k s j ≤ 1 := by
   have he0 := inverse_twelve_square_pos4 hk
   have he1 := inverse_twelve_square_le_one hk
-  have hkBound5 : (1 : ℝ) ≤ k := by exact_mod_cast hk
+  have hOneLeK15 : (1 : ℝ) ≤ k := by exact_mod_cast hk
   unfold growthScale quadraticFactor
   split_ifs
   · norm_num
@@ -103,7 +103,7 @@ theorem error_threshold_nonneg (hk : 1 ≤ k) : 0 ≤ errorThreshold2 k s := by
   exact div_nonneg (mul_nonneg (growth_scale_nonneg3 hk 1) (inverse_twelve_square_pos4 hk).le) (by positivity)
 
 theorem error_threshold_le_one (hk : 1 ≤ k) : errorThreshold2 k s ≤ 1 := by
-  have hkBound5 : (1 : ℝ) ≤ k := by exact_mod_cast hk
+  have hOneLeK15 : (1 : ℝ) ≤ k := by exact_mod_cast hk
   unfold errorThreshold2
   rw [div_le_one (by positivity)]
   have := mul_le_mul (growth_scale_le_one (s := s) hk 1) (inverse_twelve_square_le_one hk) (inverse_twelve_square_pos4 hk).le zero_le_one
@@ -203,7 +203,7 @@ theorem base_weight_eq_coordinate_weight_or_one (x : RuleParameters ι φ s k) (
 theorem base_weight_bounds (hR : 3 ≤ Size2.sz k) (x : RuleParameters ι φ s k) (l : AuxiliaryBounds ι κ φ s) :
     2 / (Size2.sz k : ℝ) ≤ (baseWeight3 x l : ℝ) ∧ (baseWeight3 x l : ℝ) ≤ 1 := by
   have hSizePos2 : (0 : ℝ) < Size2.sz k := by exact_mod_cast (show 0 < Size2.sz k by omega)
-  have hRAux3 : (3 : ℝ) ≤ Size2.sz k := by exact_mod_cast hR
+  have hThreeLeSize2 : (3 : ℝ) ≤ Size2.sz k := by exact_mod_cast hR
   rcases base_weight_eq_coordinate_weight_or_one x l with ⟨l', h⟩ | h
   · rw [h]
     have hb := coordinate_weight_bounds hR x l'
@@ -306,7 +306,7 @@ theorem sum_atom_count_stage_rule_k_le_size (hL : ScaleBounds3 ι κ φ n s k) (
   omega
 
 section SizeEstimates
-variable (hk : 1 ≤ k) (hs : s ≤ k) (hR : (k : ℝ) ^ 2 + 2 * k + 2 ≤ Size2.sz k) (hRAux3 : 3 ≤ Size2.sz k)
+variable (hk : 1 ≤ k) (hs : s ≤ k) (hR : (k : ℝ) ^ 2 + 2 * k + 2 ≤ Size2.sz k) (hThreeLeSize2 : 3 ≤ Size2.sz k)
 include hk hR
 
 theorem every_atom_base_constraint : (baseConstraint κ n : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (b_le_T2 ι n s k)))).everyAtom (BoundedSupportedConstraint ι κ φ s (b_le_T2 ι n s k) k) :=
@@ -323,7 +323,7 @@ theorem every_atom_grid_expression (i : Fin s) :
     obtain ⟨g, -, rfl⟩ := List.mem_map.1 hw
     exact ⟨(within_bounds_t_iff _ _ _ _).2 ⟨⟨_, unit_slot_mem_stage_slots i⟩, by linarith, by nlinarith⟩, grid_vertex_mem_nonstage_vertices _ i _⟩
 
-include hs hRAux3 in
+include hs hThreeLeSize2 in
 theorem every_atom_stage_rule_k (x : RuleParameters ι φ s k) (i : Fin s) (P : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (b_le_T2 ι n s k))))
     (hP : P.everyAtom (BoundedSupportedConstraint ι κ φ s (b_le_T2 ι n s k) k)) :
     ((stageRule2 κ n x i P).K (.inl ())).everyAtom (BoundedSupportedConstraint ι κ φ s (b_le_T2 ι n s k) k) := by
@@ -335,7 +335,7 @@ theorem every_atom_stage_rule_k (x : RuleParameters ι φ s k) (i : Fin s) (P : 
     · show stageWeight3 κ x i l ≤ 1
       unfold stageWeight3
       split_ifs
-      exacts [base_weight_le_one3 hRAux3 x l, zero_le_one]
+      exacts [base_weight_le_one3 hThreeLeSize2 x l, zero_le_one]
     · show 1 / 2 ≤ stageWeight3 κ x i (Sum.inr (Sum.inr (Sum.inr (Sum.inr ()))))
       unfold stageWeight3
       rw [if_pos (unit_slot_mem_stage_slots i)]
@@ -357,13 +357,13 @@ theorem every_atom_stage_rule_k (x : RuleParameters ι φ s k) (i : Fin s) (P : 
         rw [hgf]
         nlinarith
 
-include hs hRAux3 in
+include hs hThreeLeSize2 in
 theorem every_atom_prefix_expression (x : RuleParameters ι φ s k) : ∀ j : ℕ, (stageExpression2 κ n x j).everyAtom (BoundedSupportedConstraint ι κ φ s (b_le_T2 ι n s k) k)
   | 0 => every_atom_base_constraint hk hR
   | j + 1 => by
     rw [prefix_expression_succ]
     split_ifs with h
-    · exact (every_atom_inf_iff3 _ _ _).2 ⟨every_atom_prefix_expression x j, every_atom_stage_rule_k hk hs hR hRAux3 x ⟨j, h⟩ _ (every_atom_prefix_expression x j)⟩
+    · exact (every_atom_inf_iff3 _ _ _).2 ⟨every_atom_prefix_expression x j, every_atom_stage_rule_k hk hs hR hThreeLeSize2 x ⟨j, h⟩ _ (every_atom_prefix_expression x j)⟩
     · exact every_atom_prefix_expression x j
 end SizeEstimates
 
@@ -379,7 +379,7 @@ theorem tuple_rule_systems_well_formed : SizeAndRuleSystemWellFormed := by
     have := Size2.hundred_le_lam k
     nlinarith [Nat.mul_le_mul hk (le_refl (k ^ 2)), Nat.mul_le_mul hk (le_refl k)]
   have hR : k ^ 2 + 2 * k + 2 ≤ Size2.sz k := by nlinarith
-  have hRAux3 : 3 ≤ Size2.sz k := by nlinarith
+  have hThreeLeSize2 : 3 ≤ Size2.sz k := by nlinarith
   have hSqLeSz : (k : ℝ) ^ 2 + 2 * k + 2 ≤ Size2.sz k := by exact_mod_cast hR
   refine ⟨by nlinarith, fun x => ?_⟩
   refine ⟨⟨?_, (show n ≤ Size2.sz k by omega), (show 0 < Size2.sz k by omega)⟩, ⟨Sum.inr (Sum.inr (Sum.inr (Sum.inr ())))⟩, ?_, ?_, ?_, ?_, ?_⟩
@@ -394,7 +394,7 @@ theorem tuple_rule_systems_well_formed : SizeAndRuleSystemWellFormed := by
     exacts [⟨hn, le_rfl⟩, ⟨hn, le_rfl⟩, ⟨Nat.one_pos, hn⟩, ⟨hn, le_rfl⟩, ⟨hn, le_rfl⟩]
   · intro l
     show 2 / ((Size2.sz k : ℕ) : ℝ) ≤ (baseWeight3 x l : ℝ) ∧ (baseWeight3 x l : ℝ) ≤ 2 - 1 / ((Size2.sz k : ℕ) : ℝ)
-    have h := StageExpressionBounds.base_weight_bounds hRAux3 x l
+    have h := StageExpressionBounds.base_weight_bounds hThreeLeSize2 x l
     have hSizePos2 : (1 : ℝ) ≤ Size2.sz k := by exact_mod_cast (show 1 ≤ Size2.sz k by omega)
     have : 1 / ((Size2.sz k : ℕ) : ℝ) ≤ 1 := by rw [div_le_one (by linarith)]; exact hSizePos2
     exact ⟨h.1, by linarith [h.2]⟩
@@ -405,7 +405,7 @@ theorem tuple_rule_systems_well_formed : SizeAndRuleSystemWellFormed := by
     exact StageExpressionBounds.sum_atom_count_stage_rule_k_le_size hL hφ x
   · intro r hr
     obtain ⟨i, -, rfl⟩ := List.mem_map.1 hr
-    refine ⟨?_, StageExpressionBounds.every_atom_stage_rule_k hk hs hSqLeSz hRAux3 x i _ (StageExpressionBounds.every_atom_prefix_expression hk hs hSqLeSz hRAux3 x i), ?_⟩
+    refine ⟨?_, StageExpressionBounds.every_atom_stage_rule_k hk hs hSqLeSz hThreeLeSize2 x i _ (StageExpressionBounds.every_atom_prefix_expression hk hs hSqLeSz hThreeLeSize2 x i), ?_⟩
     · show Constraint.withinBounds (Size2.sz k) (Constraint.t (Sum.inr (Sum.inl i) : VertexInputIndex ι s (b_le_T2 ι n s k)) (stageSlots2 κ i) (errorThreshold2 k s))
       exact (StageExpressionBounds.within_bounds_t_iff _ _ _ _).2 ⟨⟨_, StageExpressionBounds.unit_slot_mem_stage_slots i⟩, StageExpressionBounds.error_threshold_nonneg hk,
         by nlinarith [StageExpressionBounds.error_threshold_le_one (s := s) hk]⟩

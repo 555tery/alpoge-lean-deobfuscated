@@ -51,7 +51,7 @@ theorem relative_index_ne_zero_of_le (G : AddSubgroup (Fin n → F)) (N : ℕ) (
         funext k
         refine (congrArg (Ideal.Quotient.mk I) ?_).trans (map_add _ _ _)
         exact RingOfIntegers.ext (by simp [mul_add]) }
-  have hKer : f.ker ≤ (integralVectorSubgroup F n).addSubgroupOf G := by
+  have hKerLe : f.ker ≤ (integralVectorSubgroup F n).addSubgroupOf G := by
     intro a ha
     rw [AddSubgroup.mem_addSubgroupOf]
     intro k
@@ -67,7 +67,7 @@ theorem relative_index_ne_zero_of_le (G : AddSubgroup (Fin n → F)) (N : ℕ) (
   have hf : f.ker.index ≠ 0 := by
     rw [AddSubgroup.index_ker]
     exact Nat.card_ne_zero.2 ⟨inferInstance, inferInstance⟩
-  exact ne_zero_of_dvd_ne_zero hf (AddSubgroup.index_dvd_of_le hKer)
+  exact ne_zero_of_dvd_ne_zero hf (AddSubgroup.index_dvd_of_le hKerLe)
 
 end AdmissibleSubgroupIndexProperties
 

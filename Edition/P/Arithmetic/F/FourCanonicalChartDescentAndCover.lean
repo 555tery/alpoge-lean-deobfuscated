@@ -38,7 +38,7 @@ def IsChartPairCover {α : Type} [Fintype α] (e : α → X.K) (la la' : Fin 3 �
 structure PluricanonicalNumerator (u v : X.K) (G : X.F[X][Y]) (k : ℕ) (s : X.K) (N : X.F[X][Y]) : Prop where
   degree_lt : N.degree < (8 * g - 8 : ℕ)
   total_degree_le : TotalDegreeLE (k * (8 * g - 8) ^ 2) N
-  eq : aevalAeval u v N * derivWithRespectTo X.F X.x u ^ k = s * aevalAeval u v (derivative G) ^ (k * (8 * g - 8))
+  eq : aevalAeval u v N * derivativeWrt X.F X.x u ^ k = s * aevalAeval u v (derivative G) ^ (k * (8 * g - 8))
 
 variable {X} {α : Type} [Fintype α] {e : α → X.K} {la la' : Fin 3 → α → Fin (c + 1)} {G G' : X.F[X][Y]}
 
@@ -62,12 +62,12 @@ private theorem algebraMap_chart_y (s : Fin 3 → X.K) :
     algebraMap X.K X.L (chartY s) = chartY fun i => algebraMap X.K X.L (s i) :=
   map_div₀ _ _ _
 
-private theorem base_change_is_separating : isSeparatingParameter X.closure2 (algebraMap X.K X.L X.x) :=
+private theorem base_change_is_separating : IsSeparatingElement X.closure2 (algebraMap X.K X.L X.x) :=
   separating_of_transcendental_map X.closure2 X.L X.transcendental
 
 theorem four_canonical_degree (hg : 2 ≤ g) : X.fourCanonicalDivisor.degree = (8 * g - 8 : ℕ) := by
-  have hd := (canonical_degree_and_dimension (base_change_is_separating (X := X))).1
-  rw [X.genus_eq_sum_basis_degrees_sub_one] at hd
+  have hd := (degree_and_dimension_differentialDivisor (base_change_is_separating (X := X))).1
+  rw [X.genusEq] at hd
   rw [fourCanonicalDivisor, map_zsmul, hd, smul_eq_mul, Nat.cast_sub (by omega)]
   push_cast
   ring
@@ -111,11 +111,11 @@ theorem IsFourCanonicalChart.total_degree_le (hg : 2 ≤ g) (h : X.IsFourCanonic
 
 theorem IsFourCanonicalChart.ne_zero_of_ne_zero (h : X.IsFourCanonicalChart e la G) : evalLinearTriple e la 0 ≠ 0 ∧
     aevalAeval (chartX (evalLinearTriple e la)) (chartY (evalLinearTriple e la)) (derivative G) ≠ 0 ∧
-    derivWithRespectTo X.F X.x (chartX (evalLinearTriple e la)) ≠ 0 := by
+    derivativeWrt X.F X.x (chartX (evalLinearTriple e la)) ≠ 0 := by
   have hc : IsSeparatingPlaneChart _ _ _ := h
   have hy := hc.importedPlaneHeightTheorem.derivative_ne_zero_iff_separating.2 hc.is_separating_parameter2
   rw [← algebraMap_chart_x, ← algebraMap_chart_y, derivative_map, aevalAeval_base_change] at hy
-  have hx := (separating_iff_deriv_ne_zero base_change_is_separating).1 hc.is_separating_parameter2
+  have hx := (isSeparating_iff_derivative_ne_zero base_change_is_separating).1 hc.is_separating_parameter2
   rw [← algebraMap_chart_x, ← differential_base_change X.closure2 X.L X.transcendental] at hx
   refine ⟨fun h0 => hc.ne_zero_of_ne_zero.1 (by rw [h0, map_zero]), fun h0 => hy (by rw [h0, map_zero]),
     fun h0 => hx (by rw [h0, map_zero])⟩
@@ -129,7 +129,7 @@ theorem exists_covering_chart_pair (hg : 2 ≤ g) (hc : 8 * (8 * g - 8) ^ 4 ≤ 
       fun i => algebraMap X.K X.L (evalLinearTriple e la i) := funext fun i => (algebraMap_section_triple i).symm
   have heBound2 : Submodule.span X.closure2 (Set.range fun a => algebraMap X.K X.L (e a)) = combinedStageValue X.fourCanonicalDivisor :=
     span_basis_eq_pluricanonical X.transcendental he
-  have hg' : 2 * genus2 X.closure2 X.L + 1 ≤ 8 * g - 8 := by rw [X.genus_eq_sum_basis_degrees_sub_one]; omega
+  have hg' : 2 * genus2 X.closure2 X.L + 1 ≤ 8 * g - 8 := by rw [X.genusEq]; omega
   obtain ⟨la, la', G₁, groupOnePrime, h₁, h₁', hUpperEstimate, -, hcov⟩ :=
     exists_covering_separating_charts (four_canonical_degree hg) hg' (nonzeroNatCasts_of_charZero _ c) hc heBound2
   obtain ⟨G, hG, hGAux⟩ := exists_chart_equation h₁

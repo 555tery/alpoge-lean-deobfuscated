@@ -71,7 +71,7 @@ private theorem exists_bounded_derivative_multiplier (hG : Good G) (hb : s.Polyn
   have hNonzero : ∀ o, aevalAeval ((V.C o).chartX3 (s.lineChart η)) ((V.C o).chartY3 (s.lineChart η))
       ((derivative (t.equation2 (s.lineChart η)) ^ s.σ.chartDegree2 * Polynomial.C (derivative (t.linePolynomial2 η))).map
         (mapRingHom (V.value2 o))) ≠ 0 := fun o => by
-    have hP := ((V.C o).isChart_ev_range (s.lineChart η)).ne_zero_of_ne_zero.2.1
+    have hP := ((V.C o).localCharts (s.lineChart η)).ne_zero_of_ne_zero.2.1
     rw [Polynomial.map_mul, Polynomial.map_pow, ← derivative_map, hGAux, map_mul, map_pow, Polynomial.map_C,
       aevalAeval_C]
     refine mul_ne_zero (pow_ne_zero _ hP) ?_
@@ -96,21 +96,21 @@ private theorem exists_bounded_derivative_multiplier (hG : Good G) (hb : s.Polyn
     (t.equation_monic_of_degree _) (t.restrict_to_line_monic_of_degree η) hρ (hH.up (hNonneg6.model.plane_degree_le_iterate hH) (by norm_num))
     (hH.up (hNonneg6.lineDegree_le_iterate hH η) (by norm_num)) (hH.up (equation_trivial_size_le hH hNonneg6 t _) (by norm_num)) hE
     (hH.up (line_restriction_trivial_size_le hH hNonneg6 t η) (by norm_num)) (trivialSize_le _) (trivialSize_le _) (trivialSize_le _)
-  exact ⟨U, D, fun o => hD _ _ (V.value2 o) _ _ (by rw [hGAux]; exact ((V.C o).isChart_ev_range _).plane_model) (hNonzero o), hdvd,
+  exact ⟨U, D, fun o => hD _ _ (V.value2 o) _ _ (by rw [hGAux]; exact ((V.C o).localCharts _).plane_model) (hNonzero o), hdvd,
     hU, (trivialSize_poly_eq_natDegree D).symm.trans_le hSumBound7⟩
 
 end BoundedDatumFamily
 
 theorem ReducedBasisFamily.exists_bounded_chart_branch_data (hG : Good G) (hs : s.Admissible5) (hb : s.PolynomialSizeBound b)
-    (V : ReducedBasisFamily hT s d Ω) {U invU q quotOfSize_inv : V.coefficientRing} (hU : U * invU = 1) (hq : q * quotOfSize_inv = 1) :
-    ∃ t : ChartBranchData s V.coefficientRing, t.U = U ∧ t.invU = invU ∧ t.q = q ∧ t.quotOfSize_inv = quotOfSize_inv ∧
+    (V : ReducedBasisFamily hT s d Ω) {U invU q scale33 : V.coefficientRing} (hU : U * invU = 1) (hq : q * scale33 = 1) :
+    ∃ t : ChartBranchData s V.coefficientRing, t.U = U ∧ t.invU = invU ∧ t.q = q ∧ t.scale33 = scale33 ∧
       (∀ o, (V.C o).CompatibleBranchData (V.f o) (t.filtrationRingMap (V.value2 o))) ∧
       ∀ o, (t.filtrationRingMap (V.value2 o)).PolynomialSizeBound (trivialSize _) (jump2^[2] G b) := by
   classical
   have hH : Good (jump2 G) := hG.jump_iterate_step_bounded 1
   have hNonneg6 : s.PolynomialSizeBound ((jump2 G)^[0] b) := hb
   obtain ⟨x, y, HasCompatibleGaloisLift, w, W, hKey5, hSecondAux8, hLAux4, hGAux, hπ, hVal2, hw0, hFrame, hValid3, hOutsideRange2⟩ := V.exists_common_chart_branch_parameters hs
-  let t₀ : ChartBranchData s V.coefficientRing := ⟨x, y, HasCompatibleGaloisLift, U, invU, q, quotOfSize_inv, 0, 0, 0, 0⟩
+  let t₀ : ChartBranchData s V.coefficientRing := ⟨x, y, HasCompatibleGaloisLift, U, invU, q, scale33, 0, 0, 0, 0⟩
   choose Uc D hD hUc hEta8 hDs using BoundedDatumFamily.exists_bounded_derivative_multiplier hG hb V.toBoundedDatumFamily t₀ hGAux hπ hSecondAux8
   choose l hl hln using fun η => heightControlledRing.exists_mulCoeffOne_companion (D η) (hD η)
   have key : ∀ η, t₀.equation2 (s.lineChart η) ∣
@@ -120,10 +120,10 @@ theorem ReducedBasisFamily.exists_bounded_chart_branch_data (hG : Good G) (hs : 
     have := (hUc η).mul_left (Polynomial.C (Polynomial.C (t₀.lineScale η)) * t₀.auxiliaryNumerator2 η)
     convert this using 1
     ring
-  let t : ChartBranchData s V.coefficientRing := ⟨x, y, HasCompatibleGaloisLift, U, invU, q, quotOfSize_inv,
+  let t : ChartBranchData s V.coefficientRing := ⟨x, y, HasCompatibleGaloisLift, U, invU, q, scale33,
     fun η => Polynomial.C (Polynomial.C (t₀.lineScale η)) * t₀.auxiliaryNumerator2 η * Uc η, D, l, fun η => (D η).natDegree⟩
   have hSmooth : t.Valid2 := ⟨hKey5, hSecondAux8, hLAux4, hU, hq, hl, key⟩
-  have hKappaBound : ∀ η, (trivialSize V.coefficientRing).importedPlaneHeightTheorem.size (t.deflatedFiber η) ≤ (jump2 G)^[66] b := fun η =>
+  have hKappaBound : ∀ η, (trivialSize V.coefficientRing).importedPlaneHeightTheorem.size (t.numer3 η) ≤ (jump2 G)^[66] b := fun η =>
     (trivialSize _).importedPlaneHeightTheorem.val_prod_le_add hH
       ((trivialSize _).importedPlaneHeightTheorem.val_prod_le_add hH ((trivialSize _).doubleCoverPoly.polySize_C_le_iterate hH ((trivialSize _).polySize_C_le_iterate hH (trivialSize_le _)))
         (hH.up (auxiliary_numerator_trivial_size_le hH hNonneg6 t₀ η) (by norm_num)))

@@ -24,7 +24,7 @@ import P.Arithmetic.P.PlacewiseRegularityBounds
 import P.Arithmetic.L.LocalHeightEstimateAtPlaces
 
 namespace ArithmeticCore.MilnorWood2.Cone
-open ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.Complete2 ArithmeticCore.ProofSteps CombinedExplicitBoundsForm
+open ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.Complete2 ArithmeticCore.ProofSteps CombinedExplicitBoundsForm
 
 theorem four_jump_bound_of_tangent_frames {G₀ G : ℕ → ℕ} (t : QuantitativeInputs G) (le : ∀ b, G₀ b ≤ G b) (frames : DegreeBoundStatement G₀ G₀) :
     ConePlaceAndPairInputs (jump2 (jump2 (jump2 (jump2 G)))) := by
@@ -39,7 +39,7 @@ theorem four_jump_bound_of_tangent_frames {G₀ G : ℕ → ℕ} (t : Quantitati
   have paired_bounds_of_height_and_growth := h₀.holds_above_succ_of_lift 0 fun _ h => quot_height_bound_holds _ _ h
   have channelSide := h₀.holds_above_succ_of_lift 0 fun _ h => Field.label_height_of_monic_relation _ _ h (t.additionLawsExistIff.at h₀ 0)
   have isJacobianMinor := h₀.holds_above_succ_of_lift 0 fun _ h =>
-    valuation_jacobian_bound t.derivationDetCriterion _ _ h (t.additionLawsExistIff.at h₀ 0) (t.absorb_shift.at h₀ 0) (t.bounded_images_form_sublattice.at h₀ 0)
+    valuation_jacobian_bound t.derivativeInput _ _ h (t.additionLawsExistIff.at h₀ 0) (t.absorb_shift.at h₀ 0) (t.bounded_images_form_sublattice.at h₀ 0)
   have limitForm := h₀.holds_above_succ_of_lift 1 fun _ h => Field.independence_of_quotient_bounds _ _ h (t.additionLawsExistIff.at h₀ 1) (paired_bounds_of_height_and_growth.at h₀ 1)
   have shiftedTeich := h₀.holds_above_succ_of_lift 1 fun _ h => HeightTransfer2.valuation_to_absolute_value_reduction _ _ h (t.additionLawsExistIff.at h₀ 1) (channelSide.at h₀ 1)
   have thetaPowerProducts := h₀.holds_above_succ_of_lift 2 fun _ h => Compatibility.pair_place_sum_of_tangent_sum _ _ h (t.additionLawsExistIff.at h₀ 2) (limitForm.at h₀ 2) (fr.at h₀ 2)
@@ -50,8 +50,8 @@ theorem four_jump_bound_of_tangent_frames {G₀ G : ℕ → ℕ} (t : Quantitati
     unit_height_step _ _ h (t.additionLawsExistIff.at h₀ 4) (sh.at h₀ 4) (isJacobianMinor.at h₀ 4)
   have l₁ := t.additionLawsExistIff.next h₀
   have c₁ := t.alg_of_size_finite_card_le2.next h₀
-  have logDetDefect := h₁.holds_above_succ_of_lift 0 fun _ h => IdealSheafHeightBounds.derive_valuation_jacobian_witness t.dual t.ext t.boundedLogDerivative _ _ h (l₁.at h₁ 0)
-    (c₁.at h₁ 0) (t.hAlgebraic2.at h₁ 0) (t.model.at h₁ 0)
+  have logDetDefect := h₁.holds_above_succ_of_lift 0 fun _ h => IdealSheafHeightBounds.derive_valuation_jacobian_witness t.dual t.ext t.auxEstimate _ _ h (l₁.at h₁ 0)
+    (c₁.at h₁ 0) (t.logDeriv6.at h₁ 0) (t.model.at h₁ 0)
   have pa := h₁.holds_above_succ_of_lift 1 fun _ h => IdealSheafHeightBounds.transfer_jacobian_witness_to_places pl _ _ h (l₁.at h₁ 1) (c₁.at h₁ 1)
     ((pt.next h₀).at h₁ 1) (logDetDefect.at h₁ 1)
   have project2 := h₁.holds_above_jump_of_iterated_lift (P := fun H => UnitFrameImprovement H fun _ => True) fun _ h => placewise_regularity_bound pl _ _ h ((isAscending.next h₀).at h₁ 0)

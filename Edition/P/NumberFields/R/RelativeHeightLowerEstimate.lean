@@ -38,12 +38,12 @@ theorem rel_height_lower_of_summable (h : JoinDefectSummable) : RelHeightLower :
   have hc : 0 ≤ c := by positivity
   have le : A.B.placeImage ℓ U' ≤ A.B.placeImage ℓ (U ⊔ U') := (A.B.placeImage ℓ).monotone le_sup_right
   have hLiftLeLiftSup : A.B.placeImage ℓ U ≤ A.B.placeImage ℓ (U ⊔ U') := (A.B.placeImage ℓ).monotone le_sup_left
-  have key := scaled_diff_le_rel_sum (S := A.B.placeImage ℓ U) le hc (FiniteRankModel.dim_nonneg U') (A.B.opNonzeroScalar ℓ a (U ⊔ U') ha)
-    (A.B.opNonzeroScalar ℓ a U' ha)
+  have key := scaled_diff_le_rel_sum (S := A.B.placeImage ℓ U) le hc (FiniteRankModel.dim_nonneg U') (A.B.rel_scalar ℓ a (U ⊔ U') ha)
+    (A.B.rel_scalar ℓ a U' ha)
   have hRelLiftSupFinite : T.rel (A.B.placeImage ℓ (U ⊔ U')) (A.B.placeImage ℓ U ⊔ A.B.placeImage ℓ U') ≠ ∞ := (h A U U' hU hU').1 ℓ
   have hRelLiftSupWFinite : T.rel (A.B.placeImage ℓ U) (A.B.placeImage ℓ U' ⊔ W) ≠ ∞ := by
     refine ne_top_of_le_ne_top ?_ ((T.rel_mono_left hLiftLeLiftSup _).trans (T.rel_anti_right _ le_sup_right))
-    exact (A.B.opNonzeroScalar ℓ a (U ⊔ U') ha).trans_ne ENNReal.ofReal_ne_top
+    exact (A.B.rel_scalar ℓ a (U ⊔ U') ha).trans_ne ENNReal.ofReal_ne_top
   rw [ENNReal.ofReal_le_iff_le_toReal (ENNReal.add_ne_top.2 ⟨hRelLiftSupWFinite, hRelLiftSupFinite⟩),
     ENNReal.toReal_add hRelLiftSupWFinite hRelLiftSupFinite] at key
   rw [ValuedLattice.rel_eq_val_sup_sub, FiniteRankModel.val_eq_dim, FiniteRankModel.val_eq_dim]

@@ -298,7 +298,8 @@ theorem torsion_x_congruence_of_inputs : SpecialJTorsionCongruenceReduction := b
               α * (scaledX _ (galoisPointMap W σ (galoisPointMap W σ P₀)) - α * scaledX _ (galoisPointMap W σ P₀)) +
               (α ^ 3 - 1) * scaledX _ P₀ := by rw [hX1]; ring
         rw [e]
-        exact valuation_add_lt_of_lt (valuation_add_lt_of_lt (hKPow _ t2) (valuation_mul_lt_of_le_one hα1 (hKPow _ t1))) (valuation_mul_lt hα3 le_rfl hXiNeZero)
+        exact valuation_add_lt_of_lt (valuation_add_lt_of_lt (hKPow _ t2) (valuation_mul_lt_of_le_one hα1 (hKPow _ t1)))
+            (valuation_mul_lt hα3 le_rfl hXiNeZero)
       · rw [(hsP P₀).2]
         have e : scaledY _ (galoisPointMap W σ (galoisPointMap W σ (galoisPointMap W σ P₀))) - s * scaledY _ P₀ =
             (scaledY _ (galoisPointMap W σ (galoisPointMap W σ (galoisPointMap W σ P₀))) -
@@ -306,7 +307,8 @@ theorem torsion_x_congruence_of_inputs : SpecialJTorsionCongruenceReduction := b
               χ * (scaledY _ (galoisPointMap W σ (galoisPointMap W σ P₀)) - χ * scaledY _ (galoisPointMap W σ P₀)) +
               (χ ^ 3 - s) * scaledY _ P₀ := by rw [hYBound]; ring
         rw [e]
-        exact valuation_add_lt_of_lt (valuation_add_lt_of_lt (E2 _ t2) (valuation_mul_lt_of_le_one hEvalAux19 (E2 _ t1))) (valuation_mul_lt hChiCubeSmall le_rfl hEta)
+        exact valuation_add_lt_of_lt (valuation_add_lt_of_lt (E2 _ t2) (valuation_mul_lt_of_le_one hEvalAux19
+            (E2 _ t1))) (valuation_mul_lt hChiCubeSmall le_rfl hEta)
     have hDvdCubeSub : (p : ℤ) ∣ n * n * n - s := by
       apply hdvd; rw [sub_smul, ← hPowLe3, h3, sub_self]
     have hns : ¬ (p : ℤ) ∣ n - s := by

@@ -42,7 +42,7 @@ private theorem smooth_of_away_cover {P S κ : Type*} [CommRing P] [CommRing S] 
   rintro _ ⟨l, rfl⟩
   exact (h l).formallySmooth
 
-private theorem span_algebra_map_eq_top {R κ : Type*} [CommRing R] (u : κ → R) (t : R)
+private theorem span_algebraMap_eq_top_of_mem_radical {R κ : Type*} [CommRing R] (u : κ → R) (t : R)
     (ht : t ∈ (Ideal.span (Set.range u)).radical) :
     Ideal.span (Set.range fun l ↦ algebraMap R (Localization.Away t) (u l)) = ⊤ := by
   obtain ⟨n, hn⟩ := ht
@@ -60,7 +60,7 @@ private theorem etale_away_of_mem_radical {P R κ : Type*} [CommRing P] [CommRin
     (u : κ → R) (t : R) (ht : t ∈ (Ideal.span (Set.range u)).radical)
     (h : ∀ l, Algebra.Etale P (Localization.Away (u l))) :
     Algebra.Etale P (Localization.Away t) := by
-  refine etale_of_away_cover _ (span_algebra_map_eq_top u t ht) fun l ↦ ?_
+  refine etale_of_away_cover _ (span_algebraMap_eq_top_of_mem_radical u t ht) fun l ↦ ?_
   have : Algebra.Etale (Localization.Away (u l))
       (Localization.Away (algebraMap R (Localization.Away (u l)) t)) :=
     .of_isLocalizationAway (algebraMap R _ t)
@@ -72,7 +72,7 @@ theorem smooth_away_of_mem_radical {A R κ : Type*} [CommRing A] [CommRing R] [A
     (u : κ → R) (t : R) (ht : t ∈ (Ideal.span (Set.range u)).radical)
     (h : ∀ l, Algebra.Smooth A (Localization.Away (u l))) :
     Algebra.Smooth A (Localization.Away t) := by
-  refine smooth_of_away_cover _ (span_algebra_map_eq_top u t ht) fun l ↦ ?_
+  refine smooth_of_away_cover _ (span_algebraMap_eq_top_of_mem_radical u t ht) fun l ↦ ?_
   have : Algebra.Smooth (Localization.Away (u l))
       (Localization.Away (algebraMap R (Localization.Away (u l)) t)) :=
     ⟨Algebra.FormallySmooth.of_isLocalization

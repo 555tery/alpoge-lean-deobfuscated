@@ -157,7 +157,8 @@ lemma singular_multiplicative_parameter_ne_zero (h : IsSingularPoint2 E x₀ y�
 
 lemma tangent_ratio_add (h : IsSingularPoint2 E x₀ y₀) (hsum : α + β = -E.a₁)
     (hProdBound : α * β = -(E.a₂ + 3 * x₀)) (P Q : E.toAffine.Point) :
-    singularMultiplicativeParameter x₀ y₀ α β (P + Q) = singularMultiplicativeParameter x₀ y₀ α β P * singularMultiplicativeParameter x₀ y₀ α β Q := by
+    singularMultiplicativeParameter x₀ y₀ α β (P + Q) = singularMultiplicativeParameter x₀ y₀ α β P *
+        singularMultiplicativeParameter x₀ y₀ α β Q := by
   have hα : α ^ 2 + E.a₁ * α - (E.a₂ + 3 * x₀) = 0 := by linear_combination α * hsum - hProdBound
   have hβ : β ^ 2 + E.a₁ * β - (E.a₂ + 3 * x₀) = 0 := by linear_combination β * hsum - hProdBound
   have hsum' : β + α = -E.a₁ := by linear_combination hsum
@@ -211,7 +212,8 @@ lemma limit_summand_add (h : IsSingularPoint2 E x₀ y₀) (hsum : α + α = -E.
 
 noncomputable def tangentRatioHom (h : IsSingularPoint2 E x₀ y₀) (hsum : α + β = -E.a₁)
     (hProdBound : α * β = -(E.a₂ + 3 * x₀)) : E.toAffine.Point →+ Additive Lˣ where
-  toFun P := Additive.ofMul (Units.mk0 (singularMultiplicativeParameter x₀ y₀ α β P) (singular_multiplicative_parameter_ne_zero h hsum hProdBound P))
+  toFun P := Additive.ofMul (Units.mk0 (singularMultiplicativeParameter x₀ y₀ α β P)
+      (singular_multiplicative_parameter_ne_zero h hsum hProdBound P))
   map_zero' := by
     show Additive.ofMul _ = Additive.ofMul 1
     congr 1

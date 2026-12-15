@@ -33,7 +33,7 @@ theorem specialization_bound_of_height_bound (P : Pair) (m k : ℕ) {N : ℕ} (f
   have hφ (r : MvPolynomial (Fin (P.M + 1)) ℤ) : aeval (fun i => φ (g i)) r = φ (aeval g r) := by
     simpa using (DFunLike.congr_fun (comp_aeval g (φ : U.A →+* F).toIntAlgHom) r).symm
   have hSmulCompat : (fun i => aeval (fun j => φ (g j)) (p i)) =
-      φ ⟨aeval P.x q, hSizeEstimate⟩ • fun i => φ ⟨f i, U.mem_subring i⟩ := by
+      φ ⟨aeval P.x q, hSizeEstimate⟩ • fun i => φ ⟨f i, U.adjoinMem i⟩ := by
     funext i
     rw [hφ, Pi.smul_apply, smul_eq_mul, ← map_mul]
     congr 1

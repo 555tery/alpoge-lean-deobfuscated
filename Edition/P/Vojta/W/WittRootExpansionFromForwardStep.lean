@@ -103,7 +103,7 @@ theorem root_expansion_from_forward_step : SimpleRootToPowerBasisExpansion := by
   · exact (Nat.le_mul_of_pos_left _ (Nat.succ_pos g)).trans
       (Nat.mul_le_mul_left _ (Nat.le_mul_of_pos_left _ (Nat.succ_pos g)))
   classical
-  obtain ⟨a₀, basisLift, b₀, e₀, hLocal7⟩ := hC2
+  obtain ⟨a₀, hA2, b₀, e₀, hE⟩ := hC2
   by_cases hU : Nontrivial (UniversalRootRing 𝓜 c)
   swap
   · refine ⟨0, fun _ => Submodule.zero_mem _, fun S _ _ T Θ v hCoeffBound15 => ?_⟩
@@ -111,110 +111,110 @@ theorem root_expansion_from_forward_step : SimpleRootToPowerBasisExpansion := by
     · exact Subsingleton.elim _ _
     obtain ⟨φ, -, -⟩ := exists_specialization_of_is_point 𝓜 c hCoeffBound15
     exact absurd φ.domain_nontrivial hU
-  obtain ⟨thetaLift, parameterSlot, hThetaPos, hTheta4⟩ := exists_witt_point_lifting_universal_root 𝓜 c hM hc
+  obtain ⟨wittFrame, hFrame, hFrameSpec, hTheta⟩ := exists_witt_point_lifting_universal_root 𝓜 c hM hc
   set tU := universalWittVars 𝓜 c with hTU
   set cLift := liftedParams 𝓜 c with hcU
   set thetaZero := AdjoinRoot.root (localizedModelPolynomial 𝓜 c) with hθ₀
   set D := evaluationHom2 cLift tU 𝓜.dl with hDDef
-  have hD : IsUnit D := hTheta4.1
+  have hD : IsUnit D := hTheta.1
   have hD0 : IsUnit (D.coeff 0) := by
     simpa [WittVector.constantCoeff_apply] using hD.map (WittVector.constantCoeff (p := p) (R := UniversalRootRing 𝓜 c))
   set u : UniversalRootRing 𝓜 c := ↑hD0.unit⁻¹ with huEq
-  have hUD : D.coeff 0 * u = 1 := hD0.mul_val_inv
+  have hDZeroMulU : D.coeff 0 * u = 1 := hD0.mul_val_inv
   set x : Option (Fin s) → WittVector p (UniversalRootRing 𝓜 c) := fun o => o.elim (WittVector.teichmuller p thetaZero) tU with hx
   set y : Option (Option (Fin s)) → WittVector p (UniversalRootRing 𝓜 c) := fun o => o.elim (WittVector.teichmuller p u) x with hy
-  obtain ⟨-, -, -, -, hint, hIntOne, hIntTwo, hsub⟩ := PeriodRepresentation.weighted_span_laws p (PrimeFieldClosure p) n _ (UniversalRootRing 𝓜 c) y
+  obtain ⟨-, -, -, -, hint, hSpanAdd, hSpanMul, hsub⟩ := PeriodRepresentation.weighted_span_laws p (PrimeFieldClosure p) n _ (UniversalRootRing 𝓜 c) y
   have hTy' : ∀ l, PeriodRepresentation.WittWeightBound p (PrimeFieldClosure p) n y 1 (tU l) := fun l =>
     PeriodRepresentation.weightedSpanBound_generator p (PrimeFieldClosure p) n y (some (some l))
-  have hTeichZero : PeriodRepresentation.WittWeightBound p (PrimeFieldClosure p) n y 1 (WittVector.teichmuller p thetaZero) :=
+  have hTeichThetaBound : PeriodRepresentation.WittWeightBound p (PrimeFieldClosure p) n y 1 (WittVector.teichmuller p thetaZero) :=
     PeriodRepresentation.weightedSpanBound_generator p (PrimeFieldClosure p) n y (some none)
-  have hTeichU2 : PeriodRepresentation.WittWeightBound p (PrimeFieldClosure p) n y 1 (WittVector.teichmuller p u) :=
+  have hTeichUBound : PeriodRepresentation.WittWeightBound p (PrimeFieldClosure p) n y 1 (WittVector.teichmuller p u) :=
     PeriodRepresentation.weightedSpanBound_generator p (PrimeFieldClosure p) n y none
-  have hThetaSpec2 : PeriodRepresentation.WittWeightBound p (PrimeFieldClosure p) n y ((1 : ℕ) : ℝ) (WittVector.teichmuller p thetaZero) := by
-    rw [Nat.cast_one]; exact hTeichZero
+  have hTeichThetaCastBound : PeriodRepresentation.WittWeightBound p (PrimeFieldClosure p) n y ((1 : ℕ) : ℝ) (WittVector.teichmuller p thetaZero) := by
+    rw [Nat.cast_one]; exact hTeichThetaBound
   have huy : PeriodRepresentation.WittWeightBound p (PrimeFieldClosure p) n y ((1 : ℕ) : ℝ) (WittVector.teichmuller p u) := by
-    rw [Nat.cast_one]; exact hTeichU2
-  have hCoeff3 : ∀ i, PeriodRepresentation.WittWeightBound p (PrimeFieldClosure p) n y 1 (cLift i) := fun i => by
+    rw [Nat.cast_one]; exact hTeichUBound
+  have hCLiftBound : ∀ i, PeriodRepresentation.WittWeightBound p (PrimeFieldClosure p) n y 1 (cLift i) := fun i => by
     have h := algebraMap_forward (n := n) y (c i) 1
     rw [Nat.cast_one] at h
     exact h
-  have hTMul2 : ∀ l, PeriodRepresentation.WittWeightBound p (PrimeFieldClosure p) n x 1 (tU l) := fun l =>
+  have hTBoundX : ∀ l, PeriodRepresentation.WittWeightBound p (PrimeFieldClosure p) n x 1 (tU l) := fun l =>
     PeriodRepresentation.weightedSpanBound_generator p (PrimeFieldClosure p) n x (some l)
   have hcx : ∀ i, PeriodRepresentation.WittWeightBound p (PrimeFieldClosure p) n x 1 (cLift i) := fun i => by
     have h := algebraMap_forward (n := n) x (c i) 1
     rw [Nat.cast_one] at h
     exact h
-  have hInt5 : ∀ m : ℤ, PeriodRepresentation.WittWeightBound p (PrimeFieldClosure p) n y g (m : WittVector p (UniversalRootRing 𝓜 c)) := fun m =>
+  have hIntCastBound : ∀ m : ℤ, PeriodRepresentation.WittWeightBound p (PrimeFieldClosure p) n y g (m : WittVector p (UniversalRootRing 𝓜 c)) := fun m =>
     weighted_span_bound_mono2 (c := 0) (by simpa using hint m) (Nat.zero_le g)
-  set mappedPoly := 𝓜.W.map (evaluationHom2 cLift tU) with hWAux
-  have hMappedWDeg : mappedPoly.natDegree ≤ g := Polynomial.natDegree_map_le.trans hWMem.1
-  have hCoeff5 : ∀ k, PeriodRepresentation.WittWeightBound p (PrimeFieldClosure p) n y ((2 * g + 1 : ℕ) : ℝ) (mappedPoly.coeff k) := fun k => by
-    rw [hWAux, Polynomial.coeff_map]
-    exact weighted_span_bound_mono2 (weight_eval_bounded y cLift tU hCoeff3 hTy' _ (hWMem.2 k).1) (by omega)
-  have hMappedWEval : mappedPoly.eval thetaLift = 0 := by rw [hWAux, Polynomial.eval_map]; exact hTheta4.2.1
-  have hPreserved : VanishesOnIdeal I cLift := vanishes_on_ideal_comp4 (WittVector.map (algebraMap (PrimeFieldClosure p) (UniversalRootRing 𝓜 c))) hc
-  obtain ⟨-, -, hValE⟩ := hLocal7 (WittVector p (UniversalRootRing 𝓜 c)) cLift tU thetaLift parameterSlot hPreserved hTheta4.1 hTheta4.2.1 hTheta4.2.2
-  have hDerivativeCoeffInv : (parameterSlot e₀).coeff 0 * ((Polynomial.derivative mappedPoly).eval thetaLift).coeff 0 = 1 := by
-    rw [hWAux, Polynomial.derivative_map, Polynomial.eval_map, ← WittVector.mul_coeff_zero]
-    change (parameterSlot e₀ * evalCoeffPoly cLift tU thetaLift (Polynomial.derivative 𝓜.W)).coeff 0 = 1
-    rw [hValE, WittVector.one_coeff_zero]
+  set mappedW := 𝓜.W.map (evaluationHom2 cLift tU) with hPolyDef4
+  have hMappedWDeg : mappedW.natDegree ≤ g := Polynomial.natDegree_map_le.trans hWMem.1
+  have hMappedWCoeffBound : ∀ k, PeriodRepresentation.WittWeightBound p (PrimeFieldClosure p) n y ((2 * g + 1 : ℕ) : ℝ) (mappedW.coeff k) := fun k => by
+    rw [hPolyDef4, Polynomial.coeff_map]
+    exact weighted_span_bound_mono2 (weight_eval_bounded y cLift tU hCLiftBound hTy' _ (hWMem.2 k).1) (by omega)
+  have hMappedWEval : mappedW.eval wittFrame = 0 := by rw [hPolyDef4, Polynomial.eval_map]; exact hTheta.2.1
+  have hCLift : VanishesOnIdeal I cLift := vanishes_on_ideal_comp4 (WittVector.map (algebraMap (PrimeFieldClosure p) (UniversalRootRing 𝓜 c))) hc
+  obtain ⟨-, -, hParameterSpec⟩ := hE (WittVector p (UniversalRootRing 𝓜 c)) cLift tU wittFrame hFrame hCLift hTheta.1 hTheta.2.1 hTheta.2.2
+  have hDerivativeCoeffInv : (hFrame e₀).coeff 0 * ((Polynomial.derivative mappedW).eval wittFrame).coeff 0 = 1 := by
+    rw [hPolyDef4, Polynomial.derivative_map, Polynomial.eval_map, ← WittVector.mul_coeff_zero]
+    change (hFrame e₀ * evalCoeffPoly cLift tU wittFrame (Polynomial.derivative 𝓜.W)).coeff 0 = 1
+    rw [hParameterSpec, WittVector.one_coeff_zero]
   have hPolyEvalCoeff : ∀ a' : Polynomial (MvPolynomial (γ ⊕ Fin s) ℤ),
-      (evalCoeffPoly cLift tU thetaLift a').coeff 0 = (evalCoeffPoly cLift tU (WittVector.teichmuller p thetaZero) a').coeff 0 := by
+      (evalCoeffPoly cLift tU wittFrame a').coeff 0 = (evalCoeffPoly cLift tU (WittVector.teichmuller p thetaZero) a').coeff 0 := by
     intro a'
-    have e1 := map_eval_coeff_poly2 WittVector.constantCoeff cLift tU thetaLift a'
+    have e1 := map_eval_coeff_poly2 WittVector.constantCoeff cLift tU wittFrame a'
     have e2 := map_eval_coeff_poly2 WittVector.constantCoeff cLift tU (WittVector.teichmuller p thetaZero) a'
     simp only [WittVector.constantCoeff_apply] at e1 e2
-    rw [e1, e2, hThetaPos, WittVector.teichmuller_coeff_zero]
-  have hCoeffZero7 : (parameterSlot e₀).coeff 0 =
+    rw [e1, e2, hFrameSpec, WittVector.teichmuller_coeff_zero]
+  have hParameterCoeffZero : (hFrame e₀).coeff 0 =
       u * (evalCoeffPoly cLift tU (WittVector.teichmuller p thetaZero) (𝓜.el e₀)).coeff 0 := by
-    rw [← hPolyEvalCoeff, ← hTheta4.2.2 e₀, WittVector.mul_coeff_zero, ← mul_assoc, mul_comm u, hUD, one_mul]
-  have hWittApprox : PeriodRepresentation.WittWeightBound p (PrimeFieldClosure p) n y ((2 * g + 1 : ℕ) : ℝ)
-      (WittVector.teichmuller p ((parameterSlot e₀).coeff 0)) := by
-    rw [hCoeffZero7, map_mul]
-    have hz := weighted_span_bound_teichmuller_coeff_zero2 (weight_eval_of_bounded y cLift tU hCoeff3 hTy' (𝓜.el e₀) (hElMem e₀) hThetaSpec2)
-    exact weighted_span_bound_mono2 (hIntTwo _ _ _ _ huy hz) (by omega)
-  have hC1 : PeriodRepresentation.WittWeightBound p (PrimeFieldClosure p) n y c₁ thetaLift :=
-    hR₁ p (PrimeFieldClosure p) _ (UniversalRootRing 𝓜 c) y mappedPoly thetaLift ((parameterSlot e₀).coeff 0) hMappedWDeg hCoeff5 hMappedWEval hDerivativeCoeffInv
-      (by rw [hThetaPos]; exact weighted_span_bound_mono2 hThetaSpec2 (by omega)) hWittApprox
+    rw [← hPolyEvalCoeff, ← hTheta.2.2 e₀, WittVector.mul_coeff_zero, ← mul_assoc, mul_comm u, hDZeroMulU, one_mul]
+  have hEvalBound : PeriodRepresentation.WittWeightBound p (PrimeFieldClosure p) n y ((2 * g + 1 : ℕ) : ℝ)
+      (WittVector.teichmuller p ((hFrame e₀).coeff 0)) := by
+    rw [hParameterCoeffZero, map_mul]
+    have hz := weighted_span_bound_teichmuller_coeff_zero2 (weight_eval_of_bounded y cLift tU hCLiftBound hTy' (𝓜.el e₀) (hElMem e₀) hTeichThetaCastBound)
+    exact weighted_span_bound_mono2 (hSpanMul _ _ _ _ huy hz) (by omega)
+  have hThetaLiftBound : PeriodRepresentation.WittWeightBound p (PrimeFieldClosure p) n y c₁ wittFrame :=
+    hR₁ p (PrimeFieldClosure p) _ (UniversalRootRing 𝓜 c) y mappedW wittFrame ((hFrame e₀).coeff 0) hMappedWDeg hMappedWCoeffBound hMappedWEval hDerivativeCoeffInv
+      (by rw [hFrameSpec]; exact weighted_span_bound_mono2 hTeichThetaCastBound (by omega)) hEvalBound
   set dInv : WittVector p (UniversalRootRing 𝓜 c) := ↑hD.unit⁻¹ with hTSq
   have hDMulInv : D * dInv = 1 := hD.mul_val_inv
   have hDInvCoeffZero : dInv.coeff 0 = u := by
     apply hD0.mul_left_cancel
-    rw [hUD, ← WittVector.mul_coeff_zero, hDMulInv, WittVector.one_coeff_zero]
+    rw [hDZeroMulU, ← WittVector.mul_coeff_zero, hDMulInv, WittVector.one_coeff_zero]
   set q : Polynomial (WittVector p (UniversalRootRing 𝓜 c)) := Polynomial.C D * Polynomial.X - 1 with hq
   have hQDegLeOne : q.natDegree ≤ 1 := by rw [hq]; compute_degree
-  have hqCoeff2 : ∀ k, PeriodRepresentation.WittWeightBound p (PrimeFieldClosure p) n y g (q.coeff k) := by
+  have hQCoeffBound : ∀ k, PeriodRepresentation.WittWeightBound p (PrimeFieldClosure p) n y g (q.coeff k) := by
     intro k
-    have hD2 : PeriodRepresentation.WittWeightBound p (PrimeFieldClosure p) n y g D := weight_eval_bounded y cLift tU hCoeff3 hTy' _ hBSpec.1
+    have hDBound : PeriodRepresentation.WittWeightBound p (PrimeFieldClosure p) n y g D := weight_eval_bounded y cLift tU hCLiftBound hTy' _ hBSpec.1
     rw [hq, Polynomial.coeff_sub, Polynomial.coeff_C_mul_X, Polynomial.coeff_one, sub_eq_add_neg]
     have hA' : PeriodRepresentation.WittWeightBound p (PrimeFieldClosure p) n y g (if k = 1 then D else 0) := by
       split_ifs
-      · exact hD2
-      · simpa using hInt5 0
+      · exact hDBound
+      · simpa using hIntCastBound 0
     have hB' : PeriodRepresentation.WittWeightBound p (PrimeFieldClosure p) n y g (if k = 0 then 1 else 0) := by
       split_ifs
-      · simpa using hInt5 1
-      · simpa using hInt5 0
-    exact (hIntOne g _ _ hA' (hIntOne g _ _ hB' hB').2).1
+      · simpa using hIntCastBound 1
+      · simpa using hIntCastBound 0
+    exact (hSpanAdd g _ _ hA' (hSpanAdd g _ _ hB' hB').2).1
   have hQEvalDInv : q.eval dInv = 0 := by simp [hq, hDMulInv]
   have hUMulDerivativeCoeff : u * ((Polynomial.derivative q).eval dInv).coeff 0 = 1 := by
-    simp [hq, mul_comm u, hUD]
-  have hC2_2 : PeriodRepresentation.WittWeightBound p (PrimeFieldClosure p) n y c₂ dInv :=
-    hR₂ p (PrimeFieldClosure p) _ (UniversalRootRing 𝓜 c) y q dInv u hQDegLeOne hqCoeff2 hQEvalDInv hUMulDerivativeCoeff
+    simp [hq, mul_comm u, hDZeroMulU]
+  have hDInvBound : PeriodRepresentation.WittWeightBound p (PrimeFieldClosure p) n y c₂ dInv :=
+    hR₂ p (PrimeFieldClosure p) _ (UniversalRootRing 𝓜 c) y q dInv u hQDegLeOne hQCoeffBound hQEvalDInv hUMulDerivativeCoeff
       (by rw [hDInvCoeffZero]; exact weighted_span_bound_mono2 huy hg1) (weighted_span_bound_mono2 huy hg1)
-  have hvy : ∀ f, PeriodRepresentation.WittWeightBound p (PrimeFieldClosure p) n y (c₂ + (g + g * c₁) : ℕ) (parameterSlot f) := by
+  have hvy : ∀ f, PeriodRepresentation.WittWeightBound p (PrimeFieldClosure p) n y (c₂ + (g + g * c₁) : ℕ) (hFrame f) := by
     intro f
-    have e : parameterSlot f = dInv * evalCoeffPoly cLift tU thetaLift (𝓜.el f) := by
-      rw [← hTheta4.2.2 f, ← mul_assoc, mul_comm dInv, hDMulInv, one_mul]
+    have e : hFrame f = dInv * evalCoeffPoly cLift tU wittFrame (𝓜.el f) := by
+      rw [← hTheta.2.2 f, ← mul_assoc, mul_comm dInv, hDMulInv, one_mul]
     rw [e]
-    exact hIntTwo _ _ _ _ hC2_2 (weight_eval_of_bounded y cLift tU hCoeff3 hTy' (𝓜.el f) (hElMem f) hC1)
-  have hPy : ev (PrimeFieldClosure p) _ parameterSlot P ∈ PeriodRepresentation.evalSpace p (PrimeFieldClosure p) n y (((c₂ + (g + g * c₁)) * g : ℕ) : ℝ) := by
+    exact hSpanMul _ _ _ _ hDInvBound (weight_eval_of_bounded y cLift tU hCLiftBound hTy' (𝓜.el f) (hElMem f) hThetaLiftBound)
+  have hEvalMemSpan : ev (PrimeFieldClosure p) _ hFrame P ∈ PeriodRepresentation.evalSpace p (PrimeFieldClosure p) n y (((c₂ + (g + g * c₁)) * g : ℕ) : ℝ) := by
     rw [Nat.cast_mul]
-    exact hsub Φ parameterSlot _ g hvy ⟨P, hP, rfl⟩
-  have hCoeff2 : PeriodRepresentation.WittWeightBound p (PrimeFieldClosure p) n x g (WittVector.teichmuller p (D.coeff 0)) :=
-    weighted_span_bound_teichmuller_coeff_zero2 (weight_eval_bounded x cLift tU hcx hTMul2 _ hBSpec.1)
-  have hClosed4 := PeriodRepresentation.clearInverseWeight_holds p (PrimeFieldClosure p) n (Option (Fin s)) (UniversalRootRing 𝓜 c) x (D.coeff 0) u g
-    ((c₂ + (g + g * c₁)) * g) hn hUD hCoeff2 _ hPy
+    exact hsub Φ hFrame _ g hvy ⟨P, hP, rfl⟩
+  have hTeichDZeroBound : PeriodRepresentation.WittWeightBound p (PrimeFieldClosure p) n x g (WittVector.teichmuller p (D.coeff 0)) :=
+    weighted_span_bound_teichmuller_coeff_zero2 (weight_eval_bounded x cLift tU hcx hTBoundX _ hBSpec.1)
+  have hInvBoundAux := PeriodRepresentation.clearInverseWeight_holds p (PrimeFieldClosure p) n (Option (Fin s)) (UniversalRootRing 𝓜 c) x (D.coeff 0) u g
+    ((c₂ + (g + g * c₁)) * g) hn hDZeroMulU hTeichDZeroBound _ hEvalMemSpan
   set ω : Fin 𝓜.W.natDegree → CoordPolynomial (PrimeFieldClosure p) (fun _ : Fin s => n) := fun k =>
     evaluationHom2 (fun g => (C ((c g).coeff 0) : CoordPolynomial (PrimeFieldClosure p) fun _ : Fin s => n))
       (fun l => (X ⟨(l, 0), hn⟩ : CoordPolynomial (PrimeFieldClosure p) fun _ : Fin s => n)) (𝓜.W.coeff k) with hω
@@ -224,7 +224,7 @@ theorem root_expansion_from_forward_step : SimpleRootToPowerBasisExpansion := by
     have hq' : (0 : ℝ) ≤ (p : ℝ) / p ^ n := (div_pos hp (pow_pos hp n)).le
     refine mem_weightAtMost_iff.2 fun d hd => (mem_weightAtMost_iff.1 (eval_params_vars_mem_weight_at_most hn _ _) d hd).trans ?_
     exact mul_le_mul_of_nonneg_right (by exact_mod_cast (hWMem.2 k).1) hq'
-  have hEvalConstCoeff : ∀ k : ℕ, ev (PrimeFieldClosure p) _ tU (evaluationHom2 (fun g => (C ((c g).coeff 0) : CoordPolynomial (PrimeFieldClosure p) fun _ : Fin s => n))
+  have hEvalCoeff : ∀ k : ℕ, ev (PrimeFieldClosure p) _ tU (evaluationHom2 (fun g => (C ((c g).coeff 0) : CoordPolynomial (PrimeFieldClosure p) fun _ : Fin s => n))
       (fun l => (X ⟨(l, 0), hn⟩ : CoordPolynomial (PrimeFieldClosure p) fun _ : Fin s => n)) (𝓜.W.coeff k)) =
         evaluationHom2 (toUniversalRootRing2 𝓜 c ∘ residueParams c) (toUniversalRootRing2 𝓜 c ∘ residueVars p s) (𝓜.W.coeff k) := by
     intro k
@@ -242,11 +242,11 @@ theorem root_expansion_from_forward_step : SimpleRootToPowerBasisExpansion := by
     have h0 := eval_coeff_poly_at_universal_root 𝓜 c
     rw [evalCoeffPoly, Polynomial.eval₂_eq_sum_range, Finset.sum_range_succ, 𝓜.monic.1.coeff_natDegree,
       map_one, one_mul] at h0
-    simp only [hω, hEvalConstCoeff]
+    simp only [hω, hEvalCoeff]
     rw [← Finset.sum_range (fun k => evaluationHom2 (toUniversalRootRing2 𝓜 c ∘ residueParams c) (toUniversalRootRing2 𝓜 c ∘ residueVars p s)
       (𝓜.W.coeff k) * thetaZero ^ k)]
     linear_combination h0
-  obtain ⟨A, hA, hAEq⟩ := exists_witt_relation ω hOmegaWeight hθ hClosed4
+  obtain ⟨A, hA, hASpec⟩ := exists_witt_relation ω hOmegaWeight hθ hInvBoundAux
   refine ⟨A, fun j => mem_weightAtMost_iff.2 fun d hd => (mem_weightAtMost_iff.1 (hA j) d hd).trans ?_, fun S _ _ T Θ v hCoeffBound15 => ?_⟩
   · have h := hbound
     have h' : ((g : ℝ) + 1) * (((g + 1) * ((c₂ + (g + g * c₁)) * g) : ℕ) : ℝ) ≤ (G' g : ℝ) := by
@@ -255,7 +255,7 @@ theorem root_expansion_from_forward_step : SimpleRootToPowerBasisExpansion := by
   rcases subsingleton_or_nontrivial S with hS' | hS'
   · exact Subsingleton.elim _ _
   have : CharP S p := char_p_of_residue_closure_hom3 (algebraMap (PrimeFieldClosure p) S)
-  obtain ⟨φ, hφ, hComp8⟩ := exists_specialization_of_is_point 𝓜 c hCoeffBound15
+  obtain ⟨φ, hφ, hPhiSpec⟩ := exists_specialization_of_is_point 𝓜 c hCoeffBound15
   set cS : γ → WittVector p S := fun g => WittVector.map (algebraMap (PrimeFieldClosure p) S) (c g) with hSRel
   have hf : ∀ k, φ (algebraMap (PrimeFieldClosure p) (UniversalRootRing 𝓜 c) k) = algebraMap (PrimeFieldClosure p) S k := fun k => by
     rw [← to_universal_root_ring_C, hφ, eval₂_C]
@@ -263,18 +263,18 @@ theorem root_expansion_from_forward_step : SimpleRootToPowerBasisExpansion := by
     funext g; ext j; simp [cLift, liftedParams, cS, WittVector.map_coeff, hf]
   have hC : WittVector.map φ ∘ tU = T := by
     funext i; ext j; simp [tU, universalWittVars, WittVector.map_coeff, hφ]
-  have hS2 := is_point_map3 𝓜 (WittVector.map φ) hTheta4
+  have hS2 := is_point_map3 𝓜 (WittVector.map φ) hTheta
   rw [hP', hC] at hS2
-  have hΘ : WittVector.map φ thetaLift = Θ := by
+  have hΘ : WittVector.map φ wittFrame = Θ := by
     refine witt_root_unique_of_unit_derivative2 (𝓜.W.map (evaluationHom2 cS T)) ?_ ?_ ?_ ?_
     · rw [Polynomial.eval_map]; exact hCoeffBound15.2.1
     · rw [Polynomial.eval_map]; exact hS2.2.1
-    · rw [WittVector.map_coeff, hThetaPos, hComp8]
+    · rw [WittVector.map_coeff, hFrameSpec, hPhiSpec]
     · rw [Polynomial.derivative_map, Polynomial.eval_map]
-      have hcSLe : VanishesOnIdeal I cS := vanishes_on_ideal_comp4 (WittVector.map (algebraMap (PrimeFieldClosure p) S)) hc
-      exact ((hM (WittVector p S) cS T Θ v hcSLe hCoeffBound15.1 hCoeffBound15.2.1 hCoeffBound15.2.2).1).map
+      have hMappedConstraint : VanishesOnIdeal I cS := vanishes_on_ideal_comp4 (WittVector.map (algebraMap (PrimeFieldClosure p) S)) hc
+      exact ((hM (WittVector p S) cS T Θ v hMappedConstraint hCoeffBound15.1 hCoeffBound15.2.1 hCoeffBound15.2.2).1).map
         WittVector.constantCoeff
-  have hMapEqV : (fun f => WittVector.map φ (parameterSlot f)) = v := by
+  have hMapEqV : (fun f => WittVector.map φ (hFrame f)) = v := by
     funext f
     apply hCoeffBound15.1.mul_left_cancel
     rw [hCoeffBound15.2.2 f]
@@ -283,9 +283,9 @@ theorem root_expansion_from_forward_step : SimpleRootToPowerBasisExpansion := by
     exact this
   have hD' : φ (D.coeff 0) = (evaluationHom2 cS T 𝓜.dl).coeff 0 := by
     rw [← WittVector.map_coeff, hDDef, map_eval_params_vars4, hP', hC]
-  have key := congrArg φ hAEq
+  have key := congrArg φ hASpec
   simp only [map_mul, map_pow, map_sum] at key
-  rw [hD', hComp8, ← ev_map_algHom φ hf parameterSlot P, hMapEqV] at key
+  rw [hD', hPhiSpec, ← ev_map_algHom φ hf hFrame P, hMapEqV] at key
   simp only [← ev_map_algHom φ hf tU, show (fun l => WittVector.map φ (tU l)) = T from hC] at key
   exact key
 

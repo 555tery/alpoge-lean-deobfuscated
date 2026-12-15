@@ -18,7 +18,8 @@ def graphRelationCoord (R : ℕ) {n : ℕ} (v : CoordIndex fun _ : Option (Fin 3
 def extendedFactorCoord (R : ℕ) {n : ℕ} (v : CoordIndex fun _ : Option (Fin 3) => n) : CoordIndex fun _ : FactorSystemVar R => n :=
   ⟨(Option.elim v.1.1 (baseCoordIndex R 0) (baseCoordIndex R), v.1.2), v.2⟩
 
-private theorem index_weight_map_domain_of_preserves_weight {p : ℕ} [Fact p.Prime] {ι ι' : Type} {dep : ι → ℕ} {depPrime : ι' → ℕ} (ω : ι → ℝ) (ω' : ι' → ℝ)
+private theorem index_weight_map_domain_of_preserves_weight {p : ℕ} [Fact p.Prime] {ι ι' : Type} {dep : ι →
+    ℕ} {depPrime : ι' → ℕ} (ω : ι → ℝ) (ω' : ι' → ℝ)
     (f : CoordIndex dep → CoordIndex depPrime) (a : WittMultiIndex dep)
     (hf : ∀ v ∈ a.support, ω' (f v).1.1 * coordWeight p (f v) = ω v.1.1 * coordWeight p v) :
     indexWeight p ω' (Finsupp.mapDomain f a) = indexWeight p ω a := by
@@ -61,7 +62,8 @@ theorem graph_substitution_mem_relation_mul : SubstitutionMemRelation := by
   have haAux : 1 ≤ indexWeight p auxOnlyWeight a := mem_weightedDegGeOne.1 hg a ha
   set algebraic_coord := a.filter fun v => v.1.1 = none with hFilterDef3
   set sign2 := a.filter fun v => ¬ v.1.1 = none with hFilterNotDef
-  have hsplit : indexWeight p (degreeWeights d) a = indexWeight p (degreeWeights d) algebraic_coord + indexWeight p (degreeWeights d) sign2 := by
+  have hsplit : indexWeight p (degreeWeights d) a = indexWeight p (degreeWeights d) algebraic_coord +
+      indexWeight p (degreeWeights d) sign2 := by
     rw [← multiIndexWeight_add, hFilterDef3, hFilterNotDef, Finsupp.filter_add_filter_not]
   have hWeightNonneg7 : 0 ≤ indexWeight p (degreeWeights d) algebraic_coord := indexWeight_nonneg hw0 algebraic_coord
   have hWeightLe9 : indexWeight p auxOnlyWeight algebraic_coord ≤ k := by
@@ -74,8 +76,10 @@ theorem graph_substitution_mem_relation_mul : SubstitutionMemRelation := by
     ← Finsupp.prod_filter_mul_prod_filter_not (fun v => v.1.1 = none)]
   refine Submodule.mul_mem_mul ?_ ?_
   ·
-    have hdeg : indexWeight p 1 (Finsupp.mapDomain (graphRelationCoord R) algebraic_coord) = indexWeight p auxOnlyWeight algebraic_coord := by
-      refine index_weight_map_domain_of_preserves_weight auxOnlyWeight 1 (graphRelationCoord R (n := n)) algebraic_coord fun v hWitness => ?_
+    have hdeg : indexWeight p 1 (Finsupp.mapDomain (graphRelationCoord R) algebraic_coord) =
+        indexWeight p auxOnlyWeight algebraic_coord := by
+      refine index_weight_map_domain_of_preserves_weight auxOnlyWeight 1 (graphRelationCoord R (n :=
+          n)) algebraic_coord fun v hWitness => ?_
       rw [hFilterDef3, Finsupp.support_filter, Finset.mem_filter] at hWitness
       have h1 : auxOnlyWeight v.1.1 = 1 := by simp [auxOnlyWeight, hWitness.2]
       rw [h1, Pi.one_apply]

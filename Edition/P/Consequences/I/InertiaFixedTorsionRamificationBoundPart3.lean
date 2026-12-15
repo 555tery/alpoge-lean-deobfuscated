@@ -78,7 +78,8 @@ theorem prime_le_of_inertia_fixes_torsion_x (hD : InertiaScalarActionData p v P 
       Finset.sum_nonpos fun c _ => hD.projectiveVanishingOrder_le c
     omega
   set g := projectiveLineRep p c0
-  have hDivBound : projectiveVanishingOrder P (normalizedTorsionProduct W p (e g)) = Nat.card (inertiaSubgroup2 F P) * projectiveVanishingOrder v (ρ c0) := by
+  have hDivBound : projectiveVanishingOrder P (normalizedTorsionProduct W p (e g)) =
+      Nat.card (inertiaSubgroup2 F P) * projectiveVanishingOrder v (ρ c0) := by
     rw [← hD.ratio, hD.order_algebraMap_eq_ramification_mul]
   have hNeg5 : projectiveVanishingOrder P (normalizedTorsionProduct W p (e g)) < 0 := by
     rw [hDivBound]

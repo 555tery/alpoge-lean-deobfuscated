@@ -67,7 +67,7 @@ private theorem level_root_eq_higher_root_pow {k : ℕ} (N₀ : M * k ≠ 0) :
   push_cast
   field_simp
 
-private theorem phase_eq_pow (b : LayeredIndex (Fin g) M) :
+private theorem phase_eq_ex_pow (b : LayeredIndex (Fin g) M) :
     thetaCharacteristicPhase b = ex (1 / M ^ 2) ^ (∑ i, (b.1 i : ℕ) * (b.2 i : ℕ)) := by
   rw [← zpow_natCast, ← ex_int_mul, thetaCharacteristicPhase]
   congr 1
@@ -81,9 +81,9 @@ private theorem exists_theta_fourth_power_expansion2 {Ω : Matrix (Fin g) (Fin g
     (∀ x, Fintype.card (LayeredIndex (Fin g) 2) * thetaChar Ω ((1 / 2 : ℝ) • x) ^ 4 = ∑ b, c b * trivialAbelianVariety 2 Ω x b) ∧
       ∀ b x, c b * trivialAbelianVariety 2 Ω x b = ∑ d : LayeredIndex (Fin g) 2, ex (-2 * sym (point2 b) (localShiftPoint (up d))) *
         (ex ((up d).1 ⬝ᵥ (up d).2 : ℤ) * (ex (sym (localShiftPoint (up d)) x) * thetaChar Ω ((1 / 2 : ℝ) • (x + localShiftPoint (up d))) ^ 4)) := by
-  have holomorphic : IsHolomorphicAtIdentity Ω 1 fun x => thetaChar Ω ((1 / 2 : ℝ) • x) ^ 4 := by
+  have hScaledFourth : IsHolomorphicAtIdentity Ω 1 fun x => thetaChar Ω ((1 / 2 : ℝ) • x) ^ 4 := by
     simpa only [add_zero, pow_succ, pow_zero, one_mul] using four_theta_product_holomorphic h (a := 0) (b := 0) (c := 0) (d := 0) (by simp)
-  choose c hc using projection_eq_smul_translate_theta (m := 2) h even_two holomorphic fun l => funext fun x => by
+  choose c hc using projection_eq_smul_translate_theta (m := 2) h even_two hScaledFourth fun l => funext fun x => by
     rw [translateWitt, smul_add, smul_smul, Nat.cast_ofNat, one_div_mul_cancel two_ne_zero, one_smul, theta_lattice_shift h, ← ex_intCast,
       ← ex_add, mul_pow, ← mul_assoc, ← zpow_natCast (ex _), ← ex_int_mul, ← ex_add,
       ex_eq_of_sub_even (t := 0) (2 * (l.1 ⬝ᵥ l.2)), ex_zero, one_mul]
@@ -97,7 +97,7 @@ private theorem exists_theta_fourth_power_expansion2 {Ω : Matrix (Fin g) (Fin g
     refine (congrFun (hc b) x).symm.trans ?_
     simp only [P, S, translateWitt, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, ofReal_one, one_mul]
 
-theorem normalized_theta_pow_four_mem_span {Ω : Matrix (Fin g) (Fin g) ℂ} (h : CellAssignment Ω) {κ : ℂ} (kappa : κ ≠ 0) {K : Subfield ℂ}
+theorem normalized_theta_pow_four_mem_span {Ω : Matrix (Fin g) (Fin g) ℂ} (h : CellAssignment Ω) {κ : ℂ} (hKappaNe6 : κ ≠ 0) {K : Subfield ℂ}
     (four : ∀ d : LayeredIndex (Fin g) 4, thetaChar Ω (point2 d) / κ ∈ K) (M₀ : M ≠ 0) (hM : 4 ∣ M) (root : ex (1 / M ^ 2) ∈ K)
     (r : LayeredIndex (Fin g) M) : (thetaNullValue M Ω r / κ) ^ 4 ∈ Submodule.span K (Set.range fun r => thetaNullValue M Ω r / κ) := by
   obtain ⟨c, hc, hc'⟩ := exists_theta_fourth_power_expansion2 h
@@ -111,14 +111,14 @@ theorem normalized_theta_pow_four_mem_span {Ω : Matrix (Fin g) (Fin g) ℂ} (h 
     congr 1
     push_cast
     ring
-  have hInvLogQuarter : ∀ l, localShiftPoint l = torsion_of_smooth_case (ν := Fin g) 4 ((4 : ℤ) • l) := fun l => by
+  have hFourTorsion : ∀ l, localShiftPoint l = torsion_of_smooth_case (ν := Fin g) 4 ((4 : ℤ) • l) := fun l => by
     rw [torsion_of_smooth_case, hBetaLe5.latticePoint_zsmul, smul_smul]
     norm_num
-  have cellsFromWires : ∀ l, torsion_of_smooth_case 2 l = torsion_of_smooth_case (ν := Fin g) 4 ((2 : ℤ) • l) := fun l => by
+  have hTwoTorsion : ∀ l, torsion_of_smooth_case 2 l = torsion_of_smooth_case (ν := Fin g) 4 ((2 : ℤ) • l) := fun l => by
     rw [torsion_of_smooth_case, torsion_of_smooth_case, hBetaLe5.latticePoint_zsmul, smul_smul]
     norm_num
   have coeff : ∀ b, c b / κ ^ 3 ∈ K := fun b => by
-    obtain ⟨b', hb⟩ := Function.ne_iff.1 (extended_coord_ne_zero h even_two two_ne_zero 0)
+    obtain ⟨b', hb⟩ := Function.ne_iff.1 (trivialAbelianVariety_ne_zero h even_two two_ne_zero 0)
     rw [theta_const_eq_translate h, translateWitt, zero_add] at hb
     have ne : trivialAbelianVariety 2 Ω (torsion_of_smooth_case 2 (hBetaLe5.up b' - hBetaLe5.up b)) b ≠ 0 := by
       have e : torsion_of_smooth_case 2 (hBetaLe5.up b' - hBetaLe5.up b) + point2 b = point2 b' := by
@@ -129,7 +129,7 @@ theorem normalized_theta_pow_four_mem_span {Ω : Matrix (Fin g) (Fin g) ℂ} (h 
     generalize hBetaLe5.up b' - hBetaLe5.up b = l at ne e
     have value : trivialAbelianVariety 2 Ω (torsion_of_smooth_case 2 l) b / κ ∈ K := by
       obtain ⟨n, r, e⟩ := theta_division_eq_phase_mul_value h four_ne_zero (by norm_num : 2 ∣ 4) ((2 : ℤ) • l) b
-      rw [cellsFromWires, e, mul_div_assoc]
+      rw [hTwoTorsion, e, mul_div_assoc]
       exact mul_mem (zpow_mem small n) (four r)
     have sum : c b * trivialAbelianVariety 2 Ω (torsion_of_smooth_case 2 l) b / κ ^ 4 ∈ K := by
       rw [e, Finset.sum_div]
@@ -143,8 +143,8 @@ theorem normalized_theta_pow_four_mem_span {Ω : Matrix (Fin g) (Fin g) ℂ} (h 
       refine mul_mem ?_ (mul_mem (hBetaLe5.ex_intCast _ ▸ zpow_mem (neg_mem (one_mem _)) _) (mul_mem ?_
         (pow_mem (mul_mem (zpow_mem small n) (four r)) 4)))
       · have := phase (-2) ((2 : ℤ) • hBetaLe5.up b) ((4 : ℤ) • hBetaLe5.up d)
-        rwa [← hInvLogQuarter, ← cellsFromWires, torsion_of_smooth_case, ← hBetaLe5.torsionPoint_eq_inv_smul, Int.cast_neg, Int.cast_ofNat] at this
-      · simpa only [← hInvLogQuarter, ← cellsFromWires, Int.cast_one, one_mul] using phase 1 ((4 : ℤ) • hBetaLe5.up d) ((2 : ℤ) • l)
+        rwa [← hFourTorsion, ← hTwoTorsion, torsion_of_smooth_case, ← hBetaLe5.torsionPoint_eq_inv_smul, Int.cast_neg, Int.cast_ofNat] at this
+      · simpa only [← hFourTorsion, ← hTwoTorsion, Int.cast_one, one_mul] using phase 1 ((4 : ℤ) • hBetaLe5.up d) ((2 : ℤ) • l)
     convert div_mem sum value using 1
     field_simp
   have mem : ∀ b, trivialAbelianVariety 2 Ω (torsion_of_smooth_case M ((2 : ℤ) • hBetaLe5.up r)) b / κ ∈
@@ -175,16 +175,16 @@ theorem exists_theta_level_extension (M₀ : M ≠ 0) (h₄ : 4 ∣ M) {k : ℕ}
   have N₀ : M * k ≠ 0 := mul_ne_zero M₀ hk
   have value : ∀ b : LayeredIndex (Fin g) M,
       ex (1 / M ^ 2) ^ (∑ i, (b.1 i : ℕ) * (b.2 i : ℕ)) * thetaNullValue M Ω b = κ * i (y b) := fun b =>
-    phase_eq_pow b ▸ (theta_constant_eq_phase_mul_char h.1 b).symm.trans (congrFun hκ b)
-  have kappa : κ ≠ 0 := by
+    phase_eq_ex_pow b ▸ (theta_constant_eq_phase_mul_char h.1 b).symm.trans (congrFun hκ b)
+  have hKappaNe6 : κ ≠ 0 := by
     rintro rfl
-    refine extended_coord_ne_zero (Ω := Ω) h (even_iff_two_dvd.2 (dvd_trans (by norm_num) h₄)) M₀ 0 (funext fun b => ?_)
+    refine trivialAbelianVariety_ne_zero (Ω := Ω) h (even_iff_two_dvd.2 (dvd_trans (by norm_num) h₄)) M₀ 0 (funext fun b => ?_)
     have e : thetaChar Ω (point2 b) = 0 :=
       (mul_eq_zero.1 ((value b).trans (zero_mul _))).resolve_left (pow_ne_zero _ (hBetaLe5.ex_ne_zero _))
     rw [theta_const_eq_translate h, translateWitt, zero_add, e, mul_zero, Pi.zero_apply]
   let := i.toAlgebra
   let u : Unit → ℂ := fun _ => ex (1 / (M * k : ℕ) ^ 2)
-  obtain ⟨hClosed, le₁⟩ := adjoin_degree_le_prod_of_pow_mem (K := L) (y := u) (n := fun _ => 2 * (M * k) ^ 2)
+  obtain ⟨hAdjoinL, le₁⟩ := adjoin_degree_le_prod_of_pow_mem (K := L) (y := u) (n := fun _ => 2 * (M * k) ^ 2)
     (fun _ => Nat.le_mul_of_pos_right 2 (by positivity)) fun _ => by
       have : ((M * k : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.2 N₀
       rw [← zpow_natCast, ← ex_int_mul, hBetaLe5.ex_eq_of_sub_even (t := 0) 1 (by
@@ -194,7 +194,7 @@ theorem exists_theta_level_extension (M₀ : M ≠ 0) (h₄ : 4 ∣ M) {k : ℕ}
       exact Submodule.subset_span (Set.mem_insert _ _)
   set E := IntermediateField.adjoin L (Set.range u)
   have root : ex (1 / (M * k : ℕ) ^ 2) ∈ E := IntermediateField.subset_adjoin _ _ ⟨(), rfl⟩
-  have hSizeBound10 : ex (1 / M ^ 2) ∈ E := level_root_eq_higher_root_pow N₀ ▸ zpow_mem root _
+  have hExpMem : ex (1 / M ^ 2) ∈ E := level_root_eq_higher_root_pow N₀ ▸ zpow_mem root _
   have four : ∀ d : LayeredIndex (Fin g) 4, thetaChar Ω (point2 d) / κ ∈ E := fun d => by
     obtain ⟨j, hj⟩ := h₄
     have e : point2 d = torsion_of_smooth_case M ((j : ℤ) • hBetaLe5.up d) := by
@@ -205,19 +205,19 @@ theorem exists_theta_level_extension (M₀ : M ≠ 0) (h₄ : 4 ∣ M) {k : ℕ}
       field_simp
     obtain ⟨n, r, e'⟩ := theta_torsion_eq_phase_mul_value h M₀ ((j : ℤ) • hBetaLe5.up d)
     rw [e, e', mul_div_assoc]
-    refine mul_mem (zpow_mem hSizeBound10 n) ?_
-    convert div_mem (E.algebraMap_mem (y r)) (pow_mem hSizeBound10 (∑ i, (r.1 i : ℕ) * (r.2 i : ℕ))) using 1
-    rw [div_eq_div_iff kappa (pow_ne_zero _ (hBetaLe5.ex_ne_zero _)), mul_comm, value, mul_comm]
+    refine mul_mem (zpow_mem hExpMem n) ?_
+    convert div_mem (E.algebraMap_mem (y r)) (pow_mem hExpMem (∑ i, (r.1 i : ℕ) * (r.2 i : ℕ))) using 1
+    rw [div_eq_div_iff hKappaNe6 (pow_ne_zero _ (hBetaLe5.ex_ne_zero _)), mul_comm, value, mul_comm]
     rfl
   let x : LayeredIndex (Fin g) (M * k) → ℂ := fun r => thetaNullValue (M * k) Ω r / κ
-  obtain ⟨hTrunc, le₂⟩ := adjoin_degree_le_prod_of_pow_mem (K := E) (y := x) (n := fun _ => 4) (fun _ => by norm_num) fun r =>
+  obtain ⟨hAdjoinE, le₂⟩ := adjoin_degree_le_prod_of_pow_mem (K := E) (y := x) (n := fun _ => 4) (fun _ => by norm_num) fun r =>
     Submodule.span_mono (Set.subset_insert _ _)
-      (normalized_theta_pow_four_mem_span h kappa (K := E.toSubfield) four N₀ (h₄.mul_right k) root r)
+      (normalized_theta_pow_four_mem_span h hKappaNe6 (K := E.toSubfield) four N₀ (h₄.mul_right k) root r)
   set F := IntermediateField.adjoin E (Set.range x)
   have : FiniteDimensional L F := FiniteDimensional.trans L E F
   refine ⟨F, inferInstance, NumberField.of_module_finite L F, inferInstance,
     ⟨Ω, algebraMap F ℂ, fun r => ⟨x r, IntermediateField.subset_adjoin _ _ ⟨r, rfl⟩⟩, h,
-      ⟨algebraMap E F ⟨_, root⟩, rfl⟩, κ, kappa, funext fun r => (mul_div_cancel₀ _ kappa).symm⟩, rfl, rfl, ?_⟩
+      ⟨algebraMap E F ⟨_, root⟩, rfl⟩, κ, hKappaNe6, funext fun r => (mul_div_cancel₀ _ hKappaNe6).symm⟩, rfl, rfl, ?_⟩
   have := Module.Free.of_divisionRing E F
   rw [← finrank_mul_finrank L E F]
   exact Nat.mul_le_mul (le₁.trans_eq (by simp)) (le₂.trans_eq (by simp [two_mul, pow_add]))

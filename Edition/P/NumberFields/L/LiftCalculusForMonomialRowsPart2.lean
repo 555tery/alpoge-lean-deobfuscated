@@ -31,13 +31,13 @@ def h : ℝ := (L.S.lam : ℝ) ^ 2 * L.J / (L.U : ℝ) ^ 3
 def κ₁ : ℝ := L.S.κ + (L.S.lam : ℝ) ^ 2 / L.U
 def top : ℝ := L.U * (L.S.lam : ℝ) ^ 2 * L.J
 structure Admissible6 : Prop where
-  hundred_le_scale : 100 ≤ L.U ∧ 0 < n ∧ 10 * n ≤ L.U
+  sizes2 : 100 ≤ L.U ∧ 0 < n ∧ 10 * n ≤ L.U
   lam : (L.U : ℝ) ^ 30 ≤ L.S.lam ∧ (L.S.lam : ℝ) ^ 2 / 3 ≤ L.S.κ ∧ L.S.κ ≤ 2 / 5 * (L.S.lam : ℝ) ^ 2
   low : L.U ^ 15 * L.ρ ≤ L.S.depth5 ∧ (L.U : ℝ) ^ 16 * L.top ≤ L.S.Db ∧ L.S.translateWitt ≤ 1 ∧ 2 * L.U ^ 13 < L.S.pmin
   exponent_le_vanishing_bound : (L.U : ℝ) ^ 60 * (L.S.c₀ * (L.S.depth5 : ℝ) ^ 3) ≤ L.J
   levelBounds3 : (L.U : ℝ) ^ 15 * L.S.levelBounds3 ≤ L.μ₁ ∧ 40 * L.S.depth5 * ((L.U : ℝ) ^ 14 * L.top) / L.S.η ≤ L.μ₁ ∧
     (L.U : ℝ) ^ 15 * L.J ^ 2 ≤ L.μ₁ ∧ (L.U : ℝ) ^ 2 * L.μ₁ < L.S.card
-  hProb2 : 0 < L.π ∧ L.π ≤ 1 / 1000 ∧ (L.U : ℝ) ^ 20 * L.N * Real.exp (n * L.S.linearTerm - L.x) ≤ L.π ∧ 0 ≤ L.S.linearTerm ∧ 1 ≤ L.N ∧
+  piBound2 : 0 < L.π ∧ L.π ≤ 1 / 1000 ∧ (L.U : ℝ) ^ 20 * L.N * Real.exp (n * L.S.logP2 - L.x) ≤ L.π ∧ 0 ≤ L.S.logP2 ∧ 1 ≤ L.N ∧
     ∀ p, 0 ≤ p → p ≤ 300 * L.π → L.U * L.N * L.S.conditionalEntropy_le_error_bound p ≤ L.ε / 10
   size : (L.U : ℝ) ^ 36 * (L.H + L.x) ≤ L.J ∧ degreeErrorConstant A.F ≤ L.H ∧ 1 ≤ L.H ∧ L.U ≤ L.x
 

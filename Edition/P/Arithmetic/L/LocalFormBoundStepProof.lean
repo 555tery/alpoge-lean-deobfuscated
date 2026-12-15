@@ -11,7 +11,7 @@ public import P.Arithmetic.S.ShiftChainIterationAndJacobianBounds
 
 noncomputable section
 namespace ArithmeticCore.EffectiveTranscendence
-open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.V.HeightBounds3.HeightTransfer2
+open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.V.Main7.HeightTransfer2
 open ArithmeticCore.V.SchemeSetting2 ArithmeticCore.Complete2 ArithmeticCore.EffectiveHeights ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds ArithmeticCore.ProofSteps Real
 
 namespace LocalFormBoundStep
@@ -129,7 +129,7 @@ theorem local_form_bound_step : EffectiveTranscendence.LocalFormBoundStep := by
   have hPartition7 := hPartitionAux.2.1
   have hFrameEstimate := (hPIn g P T m k r f hFewOpt hPartitionAux hT).1
   let B : IndependentParameterField := ⟨P.K, Fin P.n, P.x ∘ T, hBControl.2.1⟩
-  have hMAux8 := hG.arithmetic
+  have hMAux8 := hG.independence3
   have law := hG.field P.K P.n (P.x ∘ T) hFewOpt.1 hFewOpt.2.1
   have hTopLeftEq3 : a + g + 2 ≤ G g := hG.val_add_le g
   have c0 : g ≤ G g := by omega

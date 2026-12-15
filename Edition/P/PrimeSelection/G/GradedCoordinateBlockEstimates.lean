@@ -12,7 +12,8 @@ open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.PrimeBounds
 open AuxiliaryTheory AuxiliaryTheory.FiniteRankModel AuxiliaryTheory.SubmoduleModel
-open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (PrimeFieldClosure2 logT coordinateFamily respectsWeights GeometricPoint2 Orthogonal2 coordLevel lowerUnit)
+open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (PrimeFieldClosure2 logT coordinateFamily respectsWeights
+    GeometricPoint2 Orthogonal2 coordLevel lowerUnit)
 open AuxiliaryTheory.CoordinateModels.WittPolynomials (CoordIndex)
 
 private theorem val_inf_le_of_complement_split {L : Type*} [CompleteValuedLattice L] {V V' Y T E Z : L} (hV : IsCompl V V')

@@ -180,7 +180,7 @@ private lemma square_bound_by_radical_period_regulator {C : ℕ → ℕ → ℕ}
   have hOmegaPos := (hCurveAux (2 * n + 1) W hΔ hMin2).1
   rw [hidx] at hOmegaPos
   have hR := hWeight3 k W hΔ hMin2 Q hQ
-  have hlog := one_le_log_invariant_size W hΔ
+  have hLogLe58 := one_le_log_invariant_size W hΔ
   have hDeltaNonneg : 0 < δ := by
     rw [hδ]
     positivity
@@ -190,7 +190,7 @@ private lemma square_bound_by_radical_period_regulator {C : ℕ → ℕ → ℕ}
   set Ω := realPeriod (W.map (Int.castRingHom ℝ))
   set ρ := heightPairingDet2 (W.baseChange ℚ) Q
   set N := (curveWeightedRadical W : ℝ)
-  have hRhoBound20 : 1 ≤ (R k : ℝ) * ρ := le_trans (one_le_pow₀ hlog) hR
+  have hRhoBound20 : 1 ≤ (R k : ℝ) * ρ := le_trans (one_le_pow₀ hLogLe58) hR
   have hPBound10 : 1 ≤ (P (2 * n + 1) : ℝ) * (N ^ (1 / 2 + δ) * Ω) := by
     have hsplit : N ^ (1 / 2 + δ) * N ^ (-(1 / 2 + δ / 2)) = N ^ (δ / 2) := by
       rw [← rpow_add hNPos]
@@ -332,14 +332,14 @@ private lemma divisor_le_weighted_radical_mul_level_pow {m l : ℕ} {C : ℕ →
     have hCube2 : (t : ℝ) ≤ 3 * p₀ := by exact_mod_cast hLe2
     have hClosed4 : (c : ℝ) * p₀ ≤ (m * log (2 * M)) * (l * log (2 * M)) :=
       mul_le_mul hConstBound2 hCastNe (Nat.cast_nonneg _) (mul_nonneg (Nat.cast_nonneg _) hX.le)
-    have hlog := log_two_mul_sq_le_rpow hM1 n hδ
+    have hLogLe58 := log_two_mul_sq_le_rpow hM1 n hδ
     rw [huReal]
     calc (c : ℝ) * t ≤ c * (3 * p₀) := mul_le_mul_of_nonneg_left hCube2 (Nat.cast_nonneg _)
       _ = 3 * (c * p₀) := by ring
       _ ≤ 3 * ((m * log (2 * M)) * (l * log (2 * M))) := by linarith
       _ = 3 * m * l * log (2 * M) ^ 2 := by ring
       _ ≤ 3 * m * l * (32 * ((n : ℝ) + 1) ^ 2 * (M : ℝ) ^ (δ / 2)) :=
-          mul_le_mul_of_nonneg_left hlog (by positivity)
+          mul_le_mul_of_nonneg_left hLogLe58 (by positivity)
   have hCoeffBound2 : ‖G 1‖ ≤ (C 0 (4 * n + 3) : ℝ) * (M : ℝ) ^ (θ + δ / 4) := by
     have := hSzpiro 0 (4 * n + 3) M f a G θ hM hf hE.2.1 hR hG hθ
     rw [iteratedDeriv_zero, hidx] at this

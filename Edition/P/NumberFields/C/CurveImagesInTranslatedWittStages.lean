@@ -18,5 +18,5 @@ theorem curve_image_le_translated_stage : curveImageInTranslatedStage := by
   obtain ⟨D, ⟨u, hu⟩, hSquareBound⟩ := (hDataSpec.and (hMSq p (CoordIndex dep) (coordLevel dep) W.M κ d.interp P hValid c)).exists
   obtain ⟨m, hm⟩ := hSquareBound u
   refine ⟨d, D, m, fun y hy x hx T hT d' a ha => ?_⟩
-  refine hm x (four_point_height_bound dep T) _ hT (fun b => ?_) d' a ha
-  exact hu y hy x hx (four_point_height_bound dep T) b
+  refine hm x (coordinatesOverSlots dep T) _ hT (fun b => ?_) d' a ha
+  exact hu y hy x hx (coordinatesOverSlots dep T) b

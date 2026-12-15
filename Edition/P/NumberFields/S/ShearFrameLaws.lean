@@ -17,7 +17,7 @@ namespace ShearFrameLaws
 variable {A : LocalExpansionData} {n : ℕ} (K : ValueContext A n)
 
 theorem row_empty_eq_one (b : Bool) : K.row b ∅ = 1 := by
-  cases b <;> simp [ValueContext.row, K.unitSection]
+  cases b <;> simp [ValueContext.row, K.monEmptyEq]
 
 theorem jump_matrix_empty_column {σ : Type} [DecidableEq σ] [IndexIntegrality σ] (α γ : σ) :
     K.importedIteratedJumpAckermannBound σ α (γ, ∅) = if γ = α then 1 else 0 := by

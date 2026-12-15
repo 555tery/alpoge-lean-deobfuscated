@@ -36,13 +36,13 @@ private theorem level_exponent_le_three_mul_pow_five {n k : ℕ} {γ : ℕ → �
   unfold levelExponent
   linarith
 
-private theorem base_weight_mul_level_exponent_le {n k : ℕ} {γ : ℕ → ℝ} {i : ℕ} (hk : 1 ≤ k) (hn : n ≤ k) (hGamma : 0 ≤ γ i)
+private theorem base_weight_mul_level_exponent_le {n k : ℕ} {γ : ℕ → ℝ} {i : ℕ} (hk : 1 ≤ k) (hn : n ≤ k) (hGammaNonneg18 : 0 ≤ γ i)
     (hγ : γ i ≤ (k : ℝ) ^ 2 / 4) : baseWeight3 n k * (levelExponent n k γ i : ℝ) ≤ levelWeight3 k γ i := by
   have hK : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
   have hK0 : (k : ℝ) ≠ 0 := by positivity
   have hn1 : (n : ℝ) + 1 ≠ 0 := by positivity
   have hFactorPos : (0 : ℝ) < (stageCount n k : ℝ) := by rw [scale_const_cast]; positivity
-  have hr0 : (0 : ℝ) ≤ (stageCount n k : ℝ) * γ i := mul_nonneg hFactorPos.le hGamma
+  have hr0 : (0 : ℝ) ≤ (stageCount n k : ℝ) * γ i := mul_nonneg hFactorPos.le hGammaNonneg18
   have hD1 : (levelExponent n k γ i : ℝ) ≤ (stageCount n k : ℝ) * γ i + ((n : ℝ) + 1) * (k : ℝ) := by
     unfold levelExponent
     push_cast
@@ -92,8 +92,8 @@ theorem lifting_parameter_bounds : LevelExponentAndDegreeBounds := by
     push_cast
     have hpos : (0 : ℝ) ≤ 4 * ((n : ℝ) + 1) * (k : ℝ) ^ 2 := by positivity
     nlinarith [mul_le_mul_of_nonneg_left h4 hpos]
-  · obtain ⟨-, hGamma, hγ⟩ := hGammaCondition i hi
-    refine ⟨?_, ?_, base_weight_mul_level_exponent_le hk hnk hGamma hγ⟩
+  · obtain ⟨-, hGammaNonneg18, hγ⟩ := hGammaCondition i hi
+    refine ⟨?_, ?_, base_weight_mul_level_exponent_le hk hnk hGammaNonneg18 hγ⟩
     · unfold levelExponent
       push_cast
       linarith [Nat.le_ceil ((stageCount n k : ℝ) * γ i)]

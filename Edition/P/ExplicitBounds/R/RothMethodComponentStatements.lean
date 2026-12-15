@@ -18,9 +18,11 @@ abbrev constDepth (n : ℕ) : Fin 2 → ℕ := fun _ => n
 
 def linearWittForm (p : ℕ) [Fact p.Prime] (n : ℕ) (α β : WittVector p (PrimeCoordinates.PrimeFieldClosure p)) :
     WittVector p (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n)) :=
-  WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n))) α * wittVariables p (constDepth n)
+  WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial
+      (PrimeCoordinates.PrimeFieldClosure p) (constDepth n))) α * wittVariables p (constDepth n)
       (PrimeCoordinates.PrimeFieldClosure p) 0 +
-    WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n))) β * wittVariables p (constDepth n)
+    WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial
+        (PrimeCoordinates.PrimeFieldClosure p) (constDepth n))) β * wittVariables p (constDepth n)
         (PrimeCoordinates.PrimeFieldClosure p) 1
 
 def wittEvalForm (p : ℕ) [Fact p.Prime] (n : ℕ) (F : MvPolynomial (Fin 2) ℤ) : WittVector p
@@ -43,7 +45,8 @@ def graphWittFamily (p : ℕ) [Fact p.Prime] (n : ℕ) (F : MvPolynomial (Fin 2)
 
 def goodReductionStatement : Prop :=
   ∀ (d : ℕ) (F : MvPolynomial (Fin 2) ℤ), 1 ≤ d → SquarefreeHomogeneousForm d F → evalBinaryPoly F 1 0 ≠ 0 →
-    ∃ D : ℤ, D ≠ 0 ∧ ArithmeticCore.integerLogHeight D ≤ (2 * d) ^ 3 * (1 + Real.log (binaryPolyCoeffL1Norm F)) ∧ ∀ (p : ℕ) [Fact p.Prime], ¬
+    ∃ D : ℤ, D ≠ 0 ∧ ArithmeticCore.integerLogHeight D ≤ (2 * d) ^ 3 * (1 + Real.log (binaryPolyCoeffL1Norm F)) ∧
+        ∀ (p : ℕ) [Fact p.Prime], ¬
         (p : ℤ) ∣ D →
       ¬ (p : ℤ) ∣ evalBinaryPoly F 1 0 ∧ Squarefree (MvPolynomial.map (Int.castRingHom (PrimeCoordinates.PrimeFieldClosure p)) F)
 
@@ -58,7 +61,8 @@ def wittFactorizationStatement : Prop :=
 def existsAuxPolynomial (n d e ν : ℕ) : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (α β : Fin d → WittVector p (PrimeCoordinates.PrimeFieldClosure p)),
     (∀ i, (α i).coeff 0 ≠ 0 ∨ (β i).coeff 0 ≠ 0) →
-    ∃ Q : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n), Q ≠ 0 ∧ Q ∈ exactWeight p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) 1 e ∧
+    ∃ Q : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n), Q ≠ 0 ∧
+        Q ∈ exactWeight p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) 1 e ∧
       ∀ i, Q ∈ approximationIdeal p (PrimeCoordinates.PrimeFieldClosure p) (constDepth n) n (linearWittForm p n (α i) (β i)) ν
 
 def auxExistenceBinomialStatement : Prop :=
@@ -84,16 +88,19 @@ def productVanishingStatement : Prop :=
 def derivativeLossStatement : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (n : ℕ) (α β : WittVector p (PrimeCoordinates.PrimeFieldClosure p))
       (Q : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n))
-    (ν c : ℝ) (I : WittMultiIndex (constDepth n)), Q ∈ approximationIdeal p (PrimeCoordinates.PrimeFieldClosure p) (constDepth n) n (linearWittForm p n α β) ν →
+    (ν c : ℝ) (I : WittMultiIndex (constDepth n)), Q ∈ approximationIdeal p (PrimeCoordinates.PrimeFieldClosure p)
+        (constDepth n) n (linearWittForm p n α β) ν →
         indexWeight p 1 I ≤ c →
-    D p (PrimeCoordinates.PrimeFieldClosure p) I Q ∈ approximationIdeal p (PrimeCoordinates.PrimeFieldClosure p) (constDepth n) n (linearWittForm p n α β) (ν - c)
+    D p (PrimeCoordinates.PrimeFieldClosure p) I Q ∈ approximationIdeal p (PrimeCoordinates.PrimeFieldClosure p)
+        (constDepth n) n (linearWittForm p n α β) (ν - c)
 
 def derivativeHomogeneousStatement : Prop :=
   ∀ (n N₁ : ℕ) (p : ℕ) [Fact p.Prime], 1 ≤ n → polynomialCertificateDegreeBound (2 * (n - 1)) N₁ < p →
     ∀ (K : Type) [Field K] [CharP K p] (Q : CoordPolynomial K (constDepth n)) (γ : ℝ), Q ≠ 0 →
         Q ∈ exactWeight p (constDepth n) K 1 γ → γ ≤ N₁ →
       ∃ (h : MvPolynomial (Fin 2) K) (δ : ℕ), h ≠ 0 ∧ h.IsHomogeneous δ ∧
-        δ ≤ polynomialCertificateDegreeBound (2 * (n - 1)) N₁ ∧ wittFrobeniusSubstitution p (constDepth n) K h ∈ derivativeIdeal p (4 * n - 1) Q
+        δ ≤ polynomialCertificateDegreeBound (2 * (n - 1)) N₁ ∧ wittFrobeniusSubstitution p (constDepth n) K h ∈
+            derivativeIdeal p (4 * n - 1) Q
 
 def monomialCombinationStatement : Prop :=
   ∀ (K : Type) [Field K] (h : MvPolynomial (Fin 2) K) (δ H : ℕ), h ≠ 0 → h.IsHomogeneous δ → δ ≤ H →
@@ -107,7 +114,8 @@ def graphReductionStatement : Prop :=
       (A : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n))
     (E κ lam s : ℝ) (τ : Fin 3 → ℝ), 1 ≤ n → F.IsHomogeneous d → A ∈ exactWeight p (constDepth n)
         (PrimeCoordinates.PrimeFieldClosure p) 1 E →
-    E ≤ k → A ∈ approximationIdeal p (PrimeCoordinates.PrimeFieldClosure p) (constDepth n) n (wittEvalForm p n F) t → 0 ≤ κ → 0 ≤ lam → 0 ≤ s →
+    E ≤ k → A ∈ approximationIdeal p (PrimeCoordinates.PrimeFieldClosure p) (constDepth n) n (wittEvalForm p n F) t →
+        0 ≤ κ → 0 ≤ lam → 0 ≤ s →
     0 ≤ τ 0 → τ 0 ≤ (1 + s) * lam → 0 ≤ τ 1 → τ 1 ≤ (1 + s) * lam → 0 ≤ τ 2 → τ 2 ≤
         (d * (1 + s) - κ) * lam →
     ∃ P ∈ weightAtMost p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) 1 k ⊓
@@ -118,7 +126,8 @@ def graphReductionStatement : Prop :=
 def frobeniusEvalNonzeroStatement : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (n H : ℕ) (F : MvPolynomial (Fin 2) ℤ) (x y : ℤ), 1 ≤ n → ¬
       (p : ℤ) ∣ x * y →
-    ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin 3 => n) (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) (graphPoint F x y))
+    ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin 3 =>
+        n) (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) (graphPoint F x y))
       (wittFrobeniusSubstitution p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) (X 0 * X 1) ^ (2 * H)) ≠ 0
 
 def binomialTailScalingStatement : Prop :=
@@ -165,7 +174,8 @@ theorem simple_roth_bound_of_components (hP : simpleParameterChoiceStatement) (h
     auxExistenceCountingStatement)
     (hA : assemblyStatement) (h1 : goodReductionStatement) (h2 : wittFactorizationStatement)
     (h4 : productVanishingStatement) (hIsolation : derivativeLossStatement) (h7 : derivativeHomogeneousStatement)
-        (hSecond9 : monomialCombinationStatement) (hFourth7 : graphReductionStatement) (hPowerLowerBound : frobeniusEvalNonzeroStatement) :
+        (hSecond9 : monomialCombinationStatement) (hFourth7 : graphReductionStatement) (hPowerLowerBound :
+            frobeniusEvalNonzeroStatement) :
     RothParametersExistWith polynomialRothIndexBound ThueSiegelAdmissibleChernoff := by
   intro n d t hn hd κ hκ hβ
   obtain ⟨K, h, e, t₀, ν, lam, hG, hA', he, hl, hc⟩ := hP n d t hn hd κ hκ hβ

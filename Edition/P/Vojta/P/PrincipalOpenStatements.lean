@@ -19,7 +19,8 @@ def FgSubalgebraInPrincipalOpen : Prop :=
     ∃ g : MvPolynomial (Fin (P.M + 1)) ℚ, aeval P.x g ≠ 0 ∧ A ≤ P.adjoinCoordinatesAndInv g
 
 def PrincipalOpenMonotone : Prop :=
-  ∀ (P : Pair) (g h : MvPolynomial (Fin (P.M + 1)) ℚ), aeval P.x (g * h) ≠ 0 → P.adjoinCoordinatesAndInv g ≤ P.adjoinCoordinatesAndInv (g * h)
+  ∀ (P : Pair) (g h : MvPolynomial (Fin (P.M + 1)) ℚ), aeval P.x (g * h) ≠ 0 → P.adjoinCoordinatesAndInv g ≤
+      P.adjoinCoordinatesAndInv (g * h)
 
 def AlgHomExtOnCoords : Prop :=
   ∀ (P : Pair) (g : MvPolynomial (Fin (P.M + 1)) ℚ) (F : Type) [Field F] [CharZero F] (φ ψ : P.adjoinCoordinatesAndInv g →ₐ[ℚ] F),

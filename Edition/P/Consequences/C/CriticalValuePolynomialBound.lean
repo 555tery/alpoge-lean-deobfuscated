@@ -162,7 +162,8 @@ theorem exists_critical_value_polynomial {p : ℚ[X]} {e H : ℕ} (hp1 : 1 ≤ p
       _ = ((n + 1) * H) ^ Multiset.card s * P'.mahlerMeasure ^ n := by
           rw [mahlerMeasure_eq_leadingCoeff_mul_prod_roots, mul_pow, ← hm]; ring
       _ ≤ _ := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (mahlerMeasure_nonneg _) hAux8 n) (by positivity)
-  refine ⟨χ, hChiNeZero, ⟨hdeg.trans (by omega), fun i => ⟨criticalResultant.coeff i, ?_, by rw [← hChiSpec8, coeff_map, eq_intCast]⟩⟩, ?_, ?_⟩
+  refine ⟨χ, hChiNeZero, ⟨hdeg.trans (by omega), fun i => ⟨criticalResultant.coeff i, ?_, by rw [← hChiSpec8,
+      coeff_map, eq_intCast]⟩⟩, ?_, ?_⟩
   ·
     have hc : |(criticalResultant.coeff i : ℝ)| ≤ 2 ^ e * (((n + 1) * H) ^ Multiset.card s * (n * (n * H)) ^ n) := by
       rw [← Complex.norm_intCast, ← eq_intCast (Int.castRingHom ℂ), ← coeff_map, hResultantMapComplex]

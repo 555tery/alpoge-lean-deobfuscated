@@ -80,7 +80,8 @@ private theorem iterate_deriv_adjoin_mem {n M : ℕ} {z : Fin n → K} {D : Fin 
 
 variable {n : ℕ} {z : Fin n → K} {D : Fin n → Derivation ℚ K K} {i : Fin n}
 
-private theorem valuation_eq_coord_mul_deriv (hS : TranscendenceBasisAlgSize) (hO : ValuationPowerRelation) (hL : DivisorialDerivationGrowth) (ht : IsTranscendenceBasis ℚ z)
+private theorem valuation_eq_coord_mul_deriv (hS : TranscendenceBasisAlgSize) (hO : ValuationPowerRelation) (hL :
+    DivisorialDerivationGrowth) (ht : IsTranscendenceBasis ℚ z)
     (hD : isDualDerivationBasis D z) (hA : isCoordinateDivisorial O z i) {a : K} (ha : a ≠ 0) (hlt : O.valuation a < 1) :
     O.valuation a = O.valuation (z i) * O.valuation (D i a) := by
   obtain ⟨h, hh⟩ := (hS K n z).2 ht a
@@ -128,7 +129,8 @@ private theorem valuation_eq_coord_mul_deriv (hS : TranscendenceBasisAlgSize) (h
   rw [hu', map_div₀, div_eq_one_iff_eq ((Valuation.ne_zero_iff _).2 ha), map_mul] at hu1
   exact hu1.symm
 
-private theorem exists_valuation_eq_coord_pow (hS : TranscendenceBasisAlgSize) (hO : ValuationPowerRelation) (hL : DivisorialDerivationGrowth) (ht : IsTranscendenceBasis ℚ z)
+private theorem exists_valuation_eq_coord_pow (hS : TranscendenceBasisAlgSize) (hO : ValuationPowerRelation)
+    (hL : DivisorialDerivationGrowth) (ht : IsTranscendenceBasis ℚ z)
     (hD : isDualDerivationBasis D z) (hA : isCoordinateDivisorial O z i) (k : ℕ) : ∀ a : K, (∀ j ≤ k, (⇑(D i))^[j] a ∈ O) →
     a / z i ^ k ∉ O → ∃ j : ℕ, O.valuation a = O.valuation (z i) ^ j := by
   have hValZNeZero : O.valuation (z i) ≠ 0 := (Valuation.ne_zero_iff _).2 (ht.1.ne_zero i)
@@ -149,8 +151,10 @@ private theorem exists_valuation_eq_coord_pow (hS : TranscendenceBasisAlgSize) (
       exact ⟨j + 1, by rw [hva, hj, pow_succ, mul_comm]⟩
     · exact ⟨0, by rw [heq, pow_zero]⟩
 
-private theorem div_coord_mem_of_valuation_lt_one {N : ℕ} {y : K} {W : Polynomial (MvPolynomial (Fin n) ℤ)} (hS : TranscendenceBasisAlgSize)
-    (hF : ValuationIntegralityCriterion) (hO : ValuationPowerRelation) (hL : DivisorialDerivationGrowth) (hC : DerivativeClearsIntegralElements) (ht : IsTranscendenceBasis ℚ z)
+private theorem div_coord_mem_of_valuation_lt_one {N : ℕ} {y : K} {W : Polynomial (MvPolynomial (Fin n) ℤ)} (hS :
+    TranscendenceBasisAlgSize)
+    (hF : ValuationIntegralityCriterion) (hO : ValuationPowerRelation) (hL : DivisorialDerivationGrowth) (hC :
+        DerivativeClearsIntegralElements) (ht : IsTranscendenceBasis ℚ z)
     (hD : isDualDerivationBasis D z) (hA : isCoordinateDivisorial O z i) (hW : IsGenerator2 z y W)
     (hN : z i ^ N / evalRelation z y W.derivative ∈ O) (hy : ∀ k ≤ N + 1, (⇑(D i))^[k] y ∈ O) {a : K}
     (hlt : O.valuation a < 1) : a / z i ∈ O := by

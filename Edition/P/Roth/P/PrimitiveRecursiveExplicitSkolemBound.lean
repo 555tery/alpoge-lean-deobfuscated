@@ -47,7 +47,7 @@ theorem expTower (h : ℕ) {f : α → ℕ} (hf : Primrec f) : Primrec fun a => 
 end PrimrecClosure
 
 open PrimrecClosure in
-theorem primrec_skolem_explicit : Primrec₂ skolemExplicit2 := by
+theorem primrec_skolem_explicit : Primrec₂ explicitSkolemSearchBound := by
   have c : ∀ n : ℕ, Primrec fun _ : ℕ × ℕ => n := fun n => Primrec.const n
   have N : Primrec fun p : ℕ × ℕ => p.1 := Primrec.fst
   have M : Primrec fun p : ℕ × ℕ => p.2 := Primrec.snd
@@ -63,9 +63,9 @@ theorem primrec_skolem_explicit : Primrec₂ skolemExplicit2 := by
     (mul (mul hNPos4 (mul pairedRowProduct (mul (c 2) (pow F (c 3))))) (add M (c 2)))
   have T := add (add (mul (mul hNPos4 (mul pairedRowProduct W)) S) R) (c 1)
   have B := add (add (mul hNPos4 (mul P (add T (c 1)))) N) P
-  exact Primrec₂.mk (B.of_eq fun p => by simp only [skolemExplicit2])
+  exact Primrec₂.mk (B.of_eq fun p => by simp only [explicitSkolemSearchBound])
 
-theorem skolemBoundComputabilityProof : Computable₂ skolemExplicit2 :=
+theorem explicit_skolem_bound_computable : Computable₂ explicitSkolemSearchBound :=
   primrec_skolem_explicit.to_comp
 
 end ArithmeticCore.Roth2.Subspace2

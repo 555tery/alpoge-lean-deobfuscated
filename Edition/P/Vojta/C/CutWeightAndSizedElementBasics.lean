@@ -69,7 +69,7 @@ theorem sized_zero (hX : 1 ≤ X) : Sized2 X L y (0 : K) := by
   · rw [totalDegree_X]
     exact (by norm_num : 1 ≤ 2).trans (two_le_size5 L)
   · classical
-    simp [ArithmeticCore.UniformSelection.HeightDescent.coeffNatAbsSum5, support_X, coeff_X]
+    simp [ArithmeticCore.UniformSelection.PolyNorms.coeffNatAbsSum5, support_X, coeff_X]
     exact Nat.one_le_pow _ _ hX
 
 theorem sized_one (hX : 2 ≤ X) : Sized2 X L y (1 : K) := by
@@ -89,7 +89,7 @@ theorem sized_one (hX : 2 ≤ X) : Sized2 X L y (1 : K) := by
       by_contra hc
       push Not at hc
       simp [Ne.symm hc.1, Ne.symm hc.2] at hm
-    calc ArithmeticCore.UniformSelection.HeightDescent.coeffNatAbsSum5 (MvPolynomial.X none - 1 : MvPolynomial (Option σ) ℤ)
+    calc ArithmeticCore.UniformSelection.PolyNorms.coeffNatAbsSum5 (MvPolynomial.X none - 1 : MvPolynomial (Option σ) ℤ)
         ≤ ∑ m ∈ {Finsupp.single none 1, 0}, ((MvPolynomial.X none - 1 : MvPolynomial (Option σ) ℤ).coeff m).natAbs :=
           Finset.sum_le_sum_of_subset hs
       _ = 2 := by

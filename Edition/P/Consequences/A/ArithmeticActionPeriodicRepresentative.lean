@@ -27,7 +27,7 @@ open MvPolynomial ArithmeticCore.V.Vojta
 
 theorem exists_periodic_rep_mod_subgroup (hUsesSteps : UsesStepsOfStabilizerClosure) (hGenus : InvariantDifferentialDecomposition) {G G' G'' : ℕ → ℕ} (hIndexJ : IteratedLift 1 G G')
     (hJ' : IteratedLift 1 G' G'') (hT : QuantitativeInputs G) (hGEstimate : BoundedGenericLift G G') (hCut : BoundedRelationsGiveSpecialisation G) (hRpowLe : SpecialisationSizeBound G)
-    (hMLe4 : BoundedIntegerPointCombination G) (hCurveAux : FactorialAutomorphismStability G) (S : ProductCompatibility) (g : ℕ) (θ : S.k) (hS : S.DataAndLawsOfSize g θ)
+    (hMLe4 : BoundedIntegerPointCombination G) (hStability : FactorialAutomorphismStability G) (S : ProductCompatibility) (g : ℕ) (θ : S.k) (hS : S.DataAndLawsOfSize g θ)
     (Ω : Type) [Field Ω] [Algebra S.k Ω] [Algebra S.E Ω] [IsScalarTower S.k S.E Ω]
     (P : S.G.RationalPoint2 Ω) (o : Fin (S.r + 1)) (ξ : Fin (S.r + 1) → Ω) (T : Finset (Fin (S.r + 1)))
     (Ψ : S.SpecialisationSubgroupData g P o ξ T) (σ : S.E ≃ₐ[S.k] S.E) (hSigmaImage : ∀ t ∈ Ψ.V, σ t = t)
@@ -185,7 +185,7 @@ theorem exists_periodic_rep_mod_subgroup (hUsesSteps : UsesStepsOfStabilizerClos
   have hBaseMapAlgebraic : ∀ l, IsAlgebraic (gen fun invLambdaPow : Fin q × (Fin n × Fin Ψ.p) => e invLambdaPow.1 invLambdaPow.2) (baseMap l) := fun l =>
     is_algebraic_over_log_basis_entries hGenus S hn Ψ.lam (fun i : Fin n => CoordinateFamily i.castSucc) (by simpa [hnBase] using hframe) e hMatrixAux8 hCombMem
       hSpan (baseMap l) fun D hD => hVanish2 D (by simpa [hnBase] using hD) l
-  obtain ⟨hasLocalProduct_zeroSet, M, hxq, hMBound, hMAux4, hMq⟩ := exists_periodic_coset_representative hG hT hCurveAux S W T' modularRelationBound m hIndep4 hsize hspec hActionAux hExpFactor
+  obtain ⟨hasLocalProduct_zeroSet, M, hxq, hMBound, hMAux4, hMq⟩ := exists_periodic_coset_representative hG hT hStability S W T' modularRelationBound m hIndep4 hsize hspec hActionAux hExpFactor
     hrm σ s₀ a b hab hs₀ (ArithmeticPeriodReduction.companionBlockMatrix Φ Ψ.p) (ArithmeticPeriodReduction.isUnit_companionMatrix Ψ.p h0) _ hV e
     hMatrixAux8 hCombMem hKronecker hSpan hquot (boxCoord 0) (CoordinateFamily 0) (hPAux 0) baseMap Q₀ hQ3 hChartData Ψ.H hPointMem T hIndepAux8 hgBound5 hBaseMapSize hBaseMapAlgebraic x
     (by simpa [modularRelationBound, boxCoord] using hxw)

@@ -97,7 +97,8 @@ theorem Closed2.all_of_dense_Ici {P : (ℝ → K) → Prop} (h : Closed2 P) {D :
   rw [← Set.Ici_inter_Iio, ← Set.compl_Ici]
   exact h.inter2 measurableSet_Ici measurableSet_Ici.compl (basic a ha) (h.indicator_compl2 measurableSet_Ici (basic b hb))
 
-theorem rank_sub_tendsto_of_eventually_eq {M : FiniteRankModel.{0} K} (C : MeasureLattice X (M.Sub Unit)) {f : X → K} {g : ℕ → X → K} (hf : CountablyValued f)
+theorem rank_sub_tendsto_of_eventually_eq {M : FiniteRankModel.{0} K} (C : MeasureLattice X (M.Sub Unit)) {f : X →
+    K} {g : ℕ → X → K} (hf : CountablyValued f)
     (hg : ∀ n, CountablyValued (g n)) (lim : ∀ x, ∀ᶠ n in atTop, g n x = f x) :
     Tendsto (fun n => FiniteRankModel.growthRate (funCalc C (g n) - funCalc C f)) atTop (𝓝 0) := by
   have := C.fin

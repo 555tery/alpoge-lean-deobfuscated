@@ -8,8 +8,8 @@ import P.Vojta.Q.QuotientHeightEstimates
 
 noncomputable section
 namespace ArithmeticCore.UniformExplicitBoundsForm
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.UniformSelection.WittPolynomialInputs HeightElimination
-open ArithmeticCore.NumberFields ArithmeticCore.NumberFields.PeriodBounds
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.UniformSelection.SplitGadget HeightElimination
+open ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2
 open StatementData (ht)
 open ArithmeticCore.V.QuotientClosure (specialize WeightedCopyFamily hasSmallHomogeneousRelation GridBoundary HasTranscendenceBound QuotientRepresentation)
 open ArithmeticCore.V.Vojta (Bounded2 QuotientHeightBound)

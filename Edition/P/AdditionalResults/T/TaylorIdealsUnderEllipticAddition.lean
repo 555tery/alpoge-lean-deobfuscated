@@ -28,7 +28,7 @@ theorem iterated_deriv_intertwine {n : ℕ} (δ : Fin n → Derivation ℂ B B) 
   induction n with
   | zero => rfl
   | succ n ih =>
-    rw [LatticeCounting.multi_deriv_fin_succ, LatticeCounting.multi_deriv_fin_succ,
+    rw [TaylorSeries2.multi_deriv_fin_succ, TaylorSeries2.multi_deriv_fin_succ,
       ih (fun j => δ j.succ) (fun j => δ' j.succ) (fun j b => h j.succ b)]
     have hc : Function.Semiconj φ (δ' 0) (δ 0) := fun b => h 0 b
     exact ((hc.iterate_right (μ 0)) _).symm
@@ -39,7 +39,7 @@ theorem iterated_deriv_add_single {n : ℕ} (δ : Fin n → Derivation ℂ B B)
   induction n with
   | zero => exact j.elim0
   | succ n ih =>
-    rw [LatticeCounting.multi_deriv_fin_succ, LatticeCounting.multi_deriv_fin_succ]
+    rw [TaylorSeries2.multi_deriv_fin_succ, TaylorSeries2.multi_deriv_fin_succ]
     refine Fin.cases ?_ (fun j => ?_) j
     · have h1 : (μ + Finsupp.single 0 1).tail = μ.tail := by
         ext k
@@ -99,7 +99,7 @@ theorem iterated_deriv_of_annihilated {n : ℕ} (δ : Fin n → Derivation ℂ B
   induction n with
   | zero => left; rfl
   | succ n ih =>
-    rw [LatticeCounting.multi_deriv_fin_succ]
+    rw [TaylorSeries2.multi_deriv_fin_succ]
     have hz : ∀ k, (⇑(δ 0))^[k] (0 : B) = 0 := fun k => Function.iterate_fixed (map_zero _) k
     rcases ih (fun j => δ j.succ) (fun j => h j.succ) μ.tail with e | e <;> rw [e]
     · rcases Nat.eq_zero_or_pos (μ 0) with h0 | h0
@@ -116,19 +116,19 @@ theorem taylor_zero_of_annihilated {n : ℕ} (δ : Fin n → Derivation ℂ B B)
   unfold formalTaylorSeries2
   rcases iterated_deriv_of_annihilated δ g h μ with e | e <;> rw [e] <;> simp [hα]
 
-theorem series_eq_of_pderiv_and_constant {n : ℕ} {X : Type} (δ : Fin n → X → X) (frameInv psi4 : X → MvPowerSeries (Fin n) ℂ)
-    (h1 : ∀ j b, MvPowerSeries.pderiv j (frameInv b) = frameInv (δ j b))
-    (h2 : ∀ j b, MvPowerSeries.pderiv j (psi4 b) = psi4 (δ j b))
-    (h0 : ∀ b, MvPowerSeries.constantCoeff (frameInv b) = MvPowerSeries.constantCoeff (psi4 b))
-    (b : X) : frameInv b = psi4 b := by
+theorem series_eq_of_pderiv_and_constant {n : ℕ} {X : Type} (δ : Fin n → X → X) (seriesF seriesG : X → MvPowerSeries (Fin n) ℂ)
+    (h1 : ∀ j b, MvPowerSeries.pderiv j (seriesF b) = seriesF (δ j b))
+    (h2 : ∀ j b, MvPowerSeries.pderiv j (seriesG b) = seriesG (δ j b))
+    (h0 : ∀ b, MvPowerSeries.constantCoeff (seriesF b) = MvPowerSeries.constantCoeff (seriesG b))
+    (b : X) : seriesF b = seriesG b := by
   ext μ
   revert b
   refine Finsupp.induction μ ?_ ?_
   · intro b
     rw [MvPowerSeries.coeff_zero_eq_constantCoeff_apply, MvPowerSeries.coeff_zero_eq_constantCoeff_apply, h0]
   · intro a k f _ _ ih
-    have key : ∀ t : ℕ, ∀ b, MvPowerSeries.coeff (Finsupp.single a t + f) (frameInv b) =
-        MvPowerSeries.coeff (Finsupp.single a t + f) (psi4 b) := by
+    have key : ∀ t : ℕ, ∀ b, MvPowerSeries.coeff (Finsupp.single a t + f) (seriesF b) =
+        MvPowerSeries.coeff (Finsupp.single a t + f) (seriesG b) := by
       intro t
       induction t with
       | zero => simpa using ih
@@ -179,10 +179,10 @@ def setFirstVariableZeroHom (k : ℕ) : MvPowerSeries (Fin (k + 1)) ℂ →+* Mv
       (fun q => (q.1.tail, q.2.tail)) ?_ ?_ ?_ ?_ ?_
     · intro p hp
       have hp' : p.1 + p.2 = μ := Finset.HasAntidiagonal.mem_antidiagonal.1 hp
-      rw [Finset.HasAntidiagonal.mem_antidiagonal, LatticeCounting.finsupp_cons_add_cons, hp']
+      rw [Finset.HasAntidiagonal.mem_antidiagonal, TaylorSeries2.finsupp_cons_add_cons, hp']
     · intro q hq
       have hq' : q.1 + q.2 = Finsupp.cons 0 μ := Finset.HasAntidiagonal.mem_antidiagonal.1 hq
-      rw [Finset.HasAntidiagonal.mem_antidiagonal, ← LatticeCounting.finsupp_tail_add, hq',
+      rw [Finset.HasAntidiagonal.mem_antidiagonal, ← TaylorSeries2.finsupp_tail_add, hq',
         Finsupp.tail_cons]
     · intro p _
       simp [Finsupp.tail_cons]
@@ -240,9 +240,9 @@ theorem derivation_two_mul {A : Type} [CommRing A] [Algebra ℂ A] (D : Derivati
     D (2 * p) = 2 * D p := by
   rw [two_mul, map_add, two_mul]
 
-section DerivationPair
+section LocalLemmas3
 
-variable {l : ℂ} (Λ : UnitSubobject l)
+variable {l : ℂ} (Λ : PeriodData l)
 
 def leftCurveDerivation (i : Fin 4) : Derivation ℂ PairedCoordinatePolynomial PairedCoordinatePolynomial :=
   (2 * fixCoord i) • MvPolynomial.pderiv (Sum.inl (Fin.castAdd 4 i)) +
@@ -262,26 +262,26 @@ theorem left_deriv_left_y (v : Fin 4 → ℂ) (i : Fin 4) :
     MvPolynomial.pderiv_X]
   fin_cases i <;> simp [Fin.ext_iff, hFixX]
 
-theorem left_deriv_right_x (v : Fin 4 → ℂ) (i : Fin 4) : leftDirectionalDerivation Λ v (thetaVar2 i) = 0 := by
-  simp only [leftDirectionalDerivation, leftCurveDerivation, Fin.sum_univ_four, Derivation.add_apply, Derivation.smul_apply, thetaVar2,
+theorem left_deriv_right_x (v : Fin 4 → ℂ) (i : Fin 4) : leftDirectionalDerivation Λ v (secondVariable i) = 0 := by
+  simp only [leftDirectionalDerivation, leftCurveDerivation, Fin.sum_univ_four, Derivation.add_apply, Derivation.smul_apply, secondVariable,
     MvPolynomial.pderiv_X]
   simp
 
-theorem left_deriv_right_y (v : Fin 4 → ℂ) (i : Fin 4) : leftDirectionalDerivation Λ v (activeLayerWeight i) = 0 := by
-  simp only [leftDirectionalDerivation, leftCurveDerivation, Fin.sum_univ_four, Derivation.add_apply, Derivation.smul_apply, activeLayerWeight,
+theorem left_deriv_right_y (v : Fin 4 → ℂ) (i : Fin 4) : leftDirectionalDerivation Λ v (fourthVariable i) = 0 := by
+  simp only [leftDirectionalDerivation, leftCurveDerivation, Fin.sum_univ_four, Derivation.add_apply, Derivation.smul_apply, fourthVariable,
     MvPolynomial.pderiv_X]
   simp
 
-theorem right_deriv_right_x (v : Fin 4 → ℂ) (i : Fin 4) : rightDirectionalDerivation Λ v (thetaVar2 i) = v i • (2 * activeLayerWeight i) := by
-  simp only [rightDirectionalDerivation, rightCurveDerivation, Fin.sum_univ_four, Derivation.add_apply, Derivation.smul_apply, thetaVar2,
+theorem right_deriv_right_x (v : Fin 4 → ℂ) (i : Fin 4) : rightDirectionalDerivation Λ v (secondVariable i) = v i • (2 * fourthVariable i) := by
+  simp only [rightDirectionalDerivation, rightCurveDerivation, Fin.sum_univ_four, Derivation.add_apply, Derivation.smul_apply, secondVariable,
     MvPolynomial.pderiv_X]
-  fin_cases i <;> simp [Fin.ext_iff, activeLayerWeight]
+  fin_cases i <;> simp [Fin.ext_iff, fourthVariable]
 
 theorem right_deriv_right_y (v : Fin 4 → ℂ) (i : Fin 4) :
-    rightDirectionalDerivation Λ v (activeLayerWeight i) = v i • Polynomial.aeval (thetaVar2 i) (Polynomial.derivative (Λ.toPoint2 i)) := by
-  simp only [rightDirectionalDerivation, rightCurveDerivation, Fin.sum_univ_four, Derivation.add_apply, Derivation.smul_apply, activeLayerWeight,
+    rightDirectionalDerivation Λ v (fourthVariable i) = v i • Polynomial.aeval (secondVariable i) (Polynomial.derivative (Λ.toPoint2 i)) := by
+  simp only [rightDirectionalDerivation, rightCurveDerivation, Fin.sum_univ_four, Derivation.add_apply, Derivation.smul_apply, fourthVariable,
     MvPolynomial.pderiv_X]
-  fin_cases i <;> simp [Fin.ext_iff, thetaVar2]
+  fin_cases i <;> simp [Fin.ext_iff, secondVariable]
 
 theorem right_deriv_left_x (v : Fin 4 → ℂ) (i : Fin 4) : rightDirectionalDerivation Λ v (hFixX i) = 0 := by
   simp only [rightDirectionalDerivation, rightCurveDerivation, Fin.sum_univ_four, Derivation.add_apply, Derivation.smul_apply, hFixX,
@@ -296,8 +296,8 @@ theorem right_deriv_left_y (v : Fin 4 → ℂ) (i : Fin 4) : rightDirectionalDer
 def IsCurveDerivation (D : Derivation ℂ PairedCoordinatePolynomial PairedCoordinatePolynomial) (c : Fin 4 ⊕ Fin 4 → ℂ) : Prop :=
   ∀ i, D (hFixX i) = c (Sum.inl i) • (2 * fixCoord i) ∧
     D (fixCoord i) = c (Sum.inl i) • Polynomial.aeval (hFixX i) (Polynomial.derivative (Λ.toPoint2 i)) ∧
-    D (thetaVar2 i) = c (Sum.inr i) • (2 * activeLayerWeight i) ∧
-    D (activeLayerWeight i) = c (Sum.inr i) • Polynomial.aeval (thetaVar2 i) (Polynomial.derivative (Λ.toPoint2 i))
+    D (secondVariable i) = c (Sum.inr i) • (2 * fourthVariable i) ∧
+    D (fourthVariable i) = c (Sum.inr i) • Polynomial.aeval (secondVariable i) (Polynomial.derivative (Λ.toPoint2 i))
 
 theorem left_is_curve_derivation (v : Fin 4 → ℂ) : IsCurveDerivation Λ (leftDirectionalDerivation Λ v) (Sum.elim v 0) := fun i =>
   ⟨left_deriv_left_x Λ v i, left_deriv_left_y Λ v i, by rw [left_deriv_right_x]; simp, by rw [left_deriv_right_y]; simp⟩
@@ -316,11 +316,11 @@ theorem curve_derivations_commute {D1 D2 : Derivation ℂ PairedCoordinatePolyno
     rw [(h2 i).2.1, (h1 i).2.1, Derivation.map_smul, Derivation.map_smul, Derivation.map_aeval, Derivation.map_aeval,
       (h1 i).1, (h2 i).1]
     simp only [MvPolynomial.smul_eq_C_mul]; ring
-  · show D1 (D2 (thetaVar2 i)) = D2 (D1 (thetaVar2 i))
+  · show D1 (D2 (secondVariable i)) = D2 (D1 (secondVariable i))
     rw [(h2 i).2.2.1, (h1 i).2.2.1, Derivation.map_smul, Derivation.map_smul, derivation_two_mul, derivation_two_mul, (h1 i).2.2.2,
       (h2 i).2.2.2]
     simp only [MvPolynomial.smul_eq_C_mul]; ring
-  · show D1 (D2 (activeLayerWeight i)) = D2 (D1 (activeLayerWeight i))
+  · show D1 (D2 (fourthVariable i)) = D2 (D1 (fourthVariable i))
     rw [(h2 i).2.2.2, (h1 i).2.2.2, Derivation.map_smul, Derivation.map_smul, Derivation.map_aeval, Derivation.map_aeval,
       (h1 i).2.2.1, (h2 i).2.2.1]
     simp only [MvPolynomial.smul_eq_C_mul]; ring
@@ -331,14 +331,14 @@ theorem curve_deriv_left_relation {D : Derivation ℂ PairedCoordinatePolynomial
   simp only [MvPolynomial.smul_eq_C_mul, nsmul_eq_mul, smul_eq_mul]; ring
 
 theorem curve_deriv_right_relation {D : Derivation ℂ PairedCoordinatePolynomial PairedCoordinatePolynomial} {c : Fin 4 ⊕ Fin 4 → ℂ} (h : IsCurveDerivation Λ D c)
-    (i : Fin 4) : D (activeLayerWeight i ^ 2 - Polynomial.aeval (thetaVar2 i) (Λ.toPoint2 i)) = 0 := by
+    (i : Fin 4) : D (fourthVariable i ^ 2 - Polynomial.aeval (secondVariable i) (Λ.toPoint2 i)) = 0 := by
   rw [map_sub, Derivation.leibniz_pow, Derivation.map_aeval, (h i).2.2.1, (h i).2.2.2]
   simp only [MvPolynomial.smul_eq_C_mul, nsmul_eq_mul, smul_eq_mul]; ring
 
-theorem directional_deriv_lie_zero (v w : Fin 4 → ℂ) (p : ArithmeticCompatibleForms) : Λ.coordWeight v (Λ.coordWeight w p) = Λ.coordWeight w (Λ.coordWeight v p) := by
+theorem coordWeight_comm (v w : Fin 4 → ℂ) (p : ArithmeticCompatibleForms) : Λ.coordWeight v (Λ.coordWeight w p) = Λ.coordWeight w (Λ.coordWeight v p) := by
   refine derivations_commute_of_commute_X _ _ (fun k => ?_) p
   rcases fin_eight_cases k with ⟨i, rfl⟩ | ⟨i, rfl⟩
-  · show Λ.coordWeight v (Λ.coordWeight w (outsidePoint i)) = Λ.coordWeight w (Λ.coordWeight v (outsidePoint i))
+  · show Λ.coordWeight v (Λ.coordWeight w (periodVariable i)) = Λ.coordWeight w (Λ.coordWeight v (periodVariable i))
     rw [MultiplicityGeometry.directional_deriv_x, MultiplicityGeometry.directional_deriv_x, Derivation.map_smul, Derivation.map_smul, derivation_two_mul, derivation_two_mul,
       MultiplicityGeometry.directional_deriv_y, MultiplicityGeometry.directional_deriv_y]
     simp only [MvPolynomial.smul_eq_C_mul]; ring
@@ -348,16 +348,16 @@ theorem directional_deriv_lie_zero (v w : Fin 4 → ℂ) (p : ArithmeticCompatib
     simp only [MvPolynomial.smul_eq_C_mul]; ring
 
 theorem directional_deriv_curve_relation (v : Fin 4 → ℂ) (i : Fin 4) :
-    Λ.coordWeight v (conicParam i ^ 2 - Polynomial.aeval (outsidePoint i) (Λ.toPoint2 i)) = 0 := by
+    Λ.coordWeight v (conicParam i ^ 2 - Polynomial.aeval (periodVariable i) (Λ.toPoint2 i)) = 0 := by
   rw [map_sub, Derivation.leibniz_pow, Derivation.map_aeval, MultiplicityGeometry.directional_deriv_x, MultiplicityGeometry.directional_deriv_y]
   simp only [MvPolynomial.smul_eq_C_mul, nsmul_eq_mul, smul_eq_mul]; ring
 
-theorem spec_left_x (Q : Fin 8 → ℂ) (i : Fin 4) : spec Q (hFixX i) = outsidePoint i := by simp [spec, hFixX, outsidePoint]
+theorem spec_left_x (Q : Fin 8 → ℂ) (i : Fin 4) : spec Q (hFixX i) = periodVariable i := by simp [spec, hFixX, periodVariable]
 theorem spec_left_y (Q : Fin 8 → ℂ) (i : Fin 4) : spec Q (fixCoord i) = conicParam i := by simp [spec, fixCoord, conicParam]
-theorem spec_right_x (Q : Fin 8 → ℂ) (i : Fin 4) : spec Q (thetaVar2 i) = C (Q (Fin.castAdd 4 i)) := by
-  simp [spec, thetaVar2]
-theorem spec_right_y (Q : Fin 8 → ℂ) (i : Fin 4) : spec Q (activeLayerWeight i) = C (Q (Fin.natAdd 4 i)) := by
-  simp [spec, activeLayerWeight]
+theorem spec_right_x (Q : Fin 8 → ℂ) (i : Fin 4) : spec Q (secondVariable i) = C (Q (Fin.castAdd 4 i)) := by
+  simp [spec, secondVariable]
+theorem spec_right_y (Q : Fin 8 → ℂ) (i : Fin 4) : spec Q (fourthVariable i) = C (Q (Fin.natAdd 4 i)) := by
+  simp [spec, fourthVariable]
 
 theorem spec_left_deriv_X (Q : Fin 8 → ℂ) (v : Fin 4 → ℂ) (k : Fin 8 ⊕ Fin 8) :
     spec Q (leftDirectionalDerivation Λ v (X k)) = Λ.coordWeight v (spec Q (X k)) := by
@@ -366,9 +366,9 @@ theorem spec_left_deriv_X (Q : Fin 8 → ℂ) (v : Fin 4 → ℂ) (k : Fin 8 ⊕
     rw [left_deriv_left_x, spec_left_x, MultiplicityGeometry.directional_deriv_x, map_smul, map_mul, spec_left_y, map_ofNat]
   · show spec Q (leftDirectionalDerivation Λ v (fixCoord i)) = Λ.coordWeight v (spec Q (fixCoord i))
     rw [left_deriv_left_y, spec_left_y, MultiplicityGeometry.directional_deriv_y, map_smul, ← Polynomial.aeval_algHom_apply, spec_left_x]
-  · show spec Q (leftDirectionalDerivation Λ v (thetaVar2 i)) = Λ.coordWeight v (spec Q (thetaVar2 i))
+  · show spec Q (leftDirectionalDerivation Λ v (secondVariable i)) = Λ.coordWeight v (spec Q (secondVariable i))
     rw [left_deriv_right_x, spec_right_x, map_zero, MvPolynomial.derivation_C]
-  · show spec Q (leftDirectionalDerivation Λ v (activeLayerWeight i)) = Λ.coordWeight v (spec Q (activeLayerWeight i))
+  · show spec Q (leftDirectionalDerivation Λ v (fourthVariable i)) = Λ.coordWeight v (spec Q (fourthVariable i))
     rw [left_deriv_right_y, spec_right_y, map_zero, MvPolynomial.derivation_C]
 
 theorem spec_left_deriv (Q : Fin 8 → ℂ) (v : Fin 4 → ℂ) (h : PairedCoordinatePolynomial) :
@@ -393,26 +393,26 @@ theorem aeval_spec_eq_eval_pair (P Q : Fin 8 → ℂ) (h : PairedCoordinatePolyn
   exact DFunLike.congr_fun e h
 
 theorem aeval_shifted_cubic {A : Type} [CommRing A] [Algebra ℂ A] (i : Fin 4) (t : A) :
-    Polynomial.aeval t (Λ.toPoint2 i) = (t + algebraMap ℂ A (alpha_vanishes_on_grade_two l / 3)) ^ 3 -
-      algebraMap ℂ A ((Λ.matrixBlock i).g₂ / 4) * (t + algebraMap ℂ A (alpha_vanishes_on_grade_two l / 3)) -
+    Polynomial.aeval t (Λ.toPoint2 i) = (t + algebraMap ℂ A (legendreA2Coeff l / 3)) ^ 3 -
+      algebraMap ℂ A ((Λ.matrixBlock i).g₂ / 4) * (t + algebraMap ℂ A (legendreA2Coeff l / 3)) -
         algebraMap ℂ A ((Λ.matrixBlock i).g₃ / 4) := by
-  simp [UnitSubobject.toPoint2, ad_cube_zero_real_cast]
+  simp [PeriodData.toPoint2, ad_cube_zero_real_cast]
 
 theorem aeval_shifted_cubic_derivative {A : Type} [CommRing A] [Algebra ℂ A] (i : Fin 4) (t : A) :
     Polynomial.aeval t (Polynomial.derivative (Λ.toPoint2 i)) =
-      3 * (t + algebraMap ℂ A (alpha_vanishes_on_grade_two l / 3)) ^ 2 - algebraMap ℂ A ((Λ.matrixBlock i).g₂ / 4) := by
-  simp only [UnitSubobject.toPoint2, ad_cube_zero_real_cast, Polynomial.derivative_sub, Polynomial.derivative_pow,
+      3 * (t + algebraMap ℂ A (legendreA2Coeff l / 3)) ^ 2 - algebraMap ℂ A ((Λ.matrixBlock i).g₂ / 4) := by
+  simp only [PeriodData.toPoint2, ad_cube_zero_real_cast, Polynomial.derivative_sub, Polynomial.derivative_pow,
     Polynomial.derivative_add, Polynomial.derivative_X, Polynomial.derivative_C,
     Polynomial.derivative_mul, map_sub, map_mul, map_add, map_pow, Polynomial.aeval_X,
     Polynomial.aeval_C, map_natCast, Nat.cast_ofNat, Nat.reduceSub, zero_mul, mul_zero, add_zero,
     sub_zero, mul_one, zero_add, map_ofNat]
 
-def hInvol (i : Fin 4) : PairedCoordinatePolynomial := hFixX i - thetaVar2 i
+def hInvol (i : Fin 4) : PairedCoordinatePolynomial := hFixX i - secondVariable i
 
 def addYNumerator (l : ℂ) (i : Fin 4) : PairedCoordinatePolynomial :=
-  -(fixCoord i * hInvol i ^ 3 + (fixCoord i - activeLayerWeight i) * (additionXNumerator l i - hFixX i * hInvol i ^ 2))
+  -(fixCoord i * hInvol i ^ 3 + (fixCoord i - fourthVariable i) * (additionXNumerator l i - hFixX i * hInvol i ^ 2))
 
-theorem constant_eq_three_mul_third : (C (alpha_vanishes_on_grade_two l) : PairedCoordinatePolynomial) = 3 * C (alpha_vanishes_on_grade_two l / 3) := by
+theorem constant_eq_three_mul_third : (C (legendreA2Coeff l) : PairedCoordinatePolynomial) = 3 * C (legendreA2Coeff l / 3) := by
   rw [← map_ofNat (C : ℂ →+* PairedCoordinatePolynomial) 3, ← map_mul]
   congr 1
   ring
@@ -420,10 +420,10 @@ theorem constant_eq_three_mul_third : (C (alpha_vanishes_on_grade_two l) : Paire
 theorem add_x_deriv_error_identity {D : Derivation ℂ PairedCoordinatePolynomial PairedCoordinatePolynomial} {c : Fin 4 ⊕ Fin 4 → ℂ} (h : IsCurveDerivation Λ D c) (i : Fin 4) :
     hInvol i * D (additionXNumerator l i) - 2 * additionXNumerator l i * D (hInvol i) -
         2 * C (c (Sum.inl i) + c (Sum.inr i)) * addYNumerator l i =
-      (2 * (C (c (Sum.inl i)) - C (c (Sum.inr i))) * (activeLayerWeight i - fixCoord i)) *
+      (2 * (C (c (Sum.inl i)) - C (c (Sum.inr i))) * (fourthVariable i - fixCoord i)) *
           (fixCoord i ^ 2 - Polynomial.aeval (hFixX i) (Λ.toPoint2 i)) -
-        (2 * (C (c (Sum.inl i)) - C (c (Sum.inr i))) * (activeLayerWeight i - fixCoord i)) *
-          (activeLayerWeight i ^ 2 - Polynomial.aeval (thetaVar2 i) (Λ.toPoint2 i)) := by
+        (2 * (C (c (Sum.inl i)) - C (c (Sum.inr i))) * (fourthVariable i - fixCoord i)) *
+          (fourthVariable i ^ 2 - Polynomial.aeval (secondVariable i) (Λ.toPoint2 i)) := by
   simp only [additionXNumerator, hInvol, addYNumerator, map_sub, map_add, map_neg, Derivation.leibniz, Derivation.leibniz_pow,
     MvPolynomial.derivation_C, smul_eq_mul, nsmul_eq_mul, (h i).1, (h i).2.1, (h i).2.2.1,
     (h i).2.2.2, MvPolynomial.smul_eq_C_mul, Nat.cast_ofNat, Nat.reduceSub, pow_one, mul_zero,
@@ -434,9 +434,9 @@ theorem add_x_deriv_error_identity {D : Derivation ℂ PairedCoordinatePolynomia
 theorem add_y_deriv_error_identity {D : Derivation ℂ PairedCoordinatePolynomial PairedCoordinatePolynomial} {c : Fin 4 ⊕ Fin 4 → ℂ} (h : IsCurveDerivation Λ D c) (i : Fin 4) :
     hInvol i * D (addYNumerator l i) - 3 * addYNumerator l i * D (hInvol i) -
         C (c (Sum.inl i) + c (Sum.inr i)) *
-          (3 * (additionXNumerator l i + C (alpha_vanishes_on_grade_two l / 3) * hInvol i ^ 2) ^ 2 - C ((Λ.matrixBlock i).g₂ / 4) * hInvol i ^ 4) =
-      ((-3) * (C ((Λ.matrixBlock i).g₃ / 4)) * (C (c (Sum.inl i))) + (-3) * (C (c (Sum.inr i))) * (C (alpha_vanishes_on_grade_two l / 3))^3 + (-3) * (C (c (Sum.inr i))) * (thetaVar2 i)^3 + (-3) * (C (c (Sum.inr i))) * (fixCoord i)^2 + (3) * (C ((Λ.matrixBlock i).g₃ / 4)) * (C (c (Sum.inr i))) + (3) * (C (c (Sum.inr i))) * (hFixX i)^3 + (3) * (C (c (Sum.inl i))) * (C (alpha_vanishes_on_grade_two l / 3))^3 + (3) * (C (c (Sum.inl i))) * (fixCoord i)^2 + (-9) * (C (c (Sum.inr i))) * (thetaVar2 i) * (C (alpha_vanishes_on_grade_two l / 3))^2 + (-6) * (C (c (Sum.inr i))) * (C (alpha_vanishes_on_grade_two l / 3)) * (thetaVar2 i)^2 + (-6) * (C (c (Sum.inr i))) * (thetaVar2 i) * (hFixX i)^2 + (-6) * (C (c (Sum.inl i))) * (activeLayerWeight i) * (fixCoord i) + (-3) * (C ((Λ.matrixBlock i).g₂ / 4)) * (C (c (Sum.inl i))) * (C (alpha_vanishes_on_grade_two l / 3)) + (-3) * (C ((Λ.matrixBlock i).g₂ / 4)) * (C (c (Sum.inl i))) * (thetaVar2 i) + (-3) * (C (c (Sum.inl i))) * (C (alpha_vanishes_on_grade_two l / 3)) * (hFixX i)^2 + (-3) * (C (c (Sum.inl i))) * (thetaVar2 i) * (hFixX i)^2 + (3) * (C ((Λ.matrixBlock i).g₂ / 4)) * (C (c (Sum.inr i))) * (C (alpha_vanishes_on_grade_two l / 3)) + (3) * (C ((Λ.matrixBlock i).g₂ / 4)) * (C (c (Sum.inr i))) * (thetaVar2 i) + (3) * (C (c (Sum.inr i))) * (C (alpha_vanishes_on_grade_two l / 3)) * (hFixX i)^2 + (3) * (C (c (Sum.inr i))) * (hFixX i) * (thetaVar2 i)^2 + (6) * (C (c (Sum.inr i))) * (activeLayerWeight i) * (fixCoord i) + (6) * (C (c (Sum.inl i))) * (C (alpha_vanishes_on_grade_two l / 3)) * (thetaVar2 i)^2 + (6) * (C (c (Sum.inl i))) * (hFixX i) * (thetaVar2 i)^2 + (9) * (C (c (Sum.inl i))) * (thetaVar2 i) * (C (alpha_vanishes_on_grade_two l / 3))^2 + (-6) * (C (c (Sum.inr i))) * (C (alpha_vanishes_on_grade_two l / 3)) * (thetaVar2 i) * (hFixX i) + (6) * (C (c (Sum.inl i))) * (C (alpha_vanishes_on_grade_two l / 3)) * (thetaVar2 i) * (hFixX i)) * (fixCoord i ^ 2 - Polynomial.aeval (hFixX i) (Λ.toPoint2 i)) +
-        ((-3) * (C ((Λ.matrixBlock i).g₃ / 4)) * (C (c (Sum.inr i))) + (-3) * (C (c (Sum.inl i))) * (C (alpha_vanishes_on_grade_two l / 3))^3 + (-3) * (C (c (Sum.inl i))) * (hFixX i)^3 + (-3) * (C (c (Sum.inl i))) * (activeLayerWeight i)^2 + (3) * (C ((Λ.matrixBlock i).g₃ / 4)) * (C (c (Sum.inl i))) + (3) * (C (c (Sum.inr i))) * (C (alpha_vanishes_on_grade_two l / 3))^3 + (3) * (C (c (Sum.inr i))) * (activeLayerWeight i)^2 + (3) * (C (c (Sum.inl i))) * (thetaVar2 i)^3 + (-9) * (C (c (Sum.inl i))) * (hFixX i) * (C (alpha_vanishes_on_grade_two l / 3))^2 + (-6) * (C (c (Sum.inr i))) * (activeLayerWeight i) * (fixCoord i) + (-6) * (C (c (Sum.inl i))) * (C (alpha_vanishes_on_grade_two l / 3)) * (hFixX i)^2 + (-6) * (C (c (Sum.inl i))) * (hFixX i) * (thetaVar2 i)^2 + (-3) * (C ((Λ.matrixBlock i).g₂ / 4)) * (C (c (Sum.inr i))) * (C (alpha_vanishes_on_grade_two l / 3)) + (-3) * (C ((Λ.matrixBlock i).g₂ / 4)) * (C (c (Sum.inr i))) * (hFixX i) + (-3) * (C (c (Sum.inr i))) * (C (alpha_vanishes_on_grade_two l / 3)) * (thetaVar2 i)^2 + (-3) * (C (c (Sum.inr i))) * (hFixX i) * (thetaVar2 i)^2 + (3) * (C ((Λ.matrixBlock i).g₂ / 4)) * (C (c (Sum.inl i))) * (C (alpha_vanishes_on_grade_two l / 3)) + (3) * (C ((Λ.matrixBlock i).g₂ / 4)) * (C (c (Sum.inl i))) * (hFixX i) + (3) * (C (c (Sum.inl i))) * (C (alpha_vanishes_on_grade_two l / 3)) * (thetaVar2 i)^2 + (3) * (C (c (Sum.inl i))) * (thetaVar2 i) * (hFixX i)^2 + (6) * (C (c (Sum.inr i))) * (C (alpha_vanishes_on_grade_two l / 3)) * (hFixX i)^2 + (6) * (C (c (Sum.inr i))) * (thetaVar2 i) * (hFixX i)^2 + (6) * (C (c (Sum.inl i))) * (activeLayerWeight i) * (fixCoord i) + (9) * (C (c (Sum.inr i))) * (hFixX i) * (C (alpha_vanishes_on_grade_two l / 3))^2 + (-6) * (C (c (Sum.inl i))) * (C (alpha_vanishes_on_grade_two l / 3)) * (thetaVar2 i) * (hFixX i) + (6) * (C (c (Sum.inr i))) * (C (alpha_vanishes_on_grade_two l / 3)) * (thetaVar2 i) * (hFixX i)) * (activeLayerWeight i ^ 2 - Polynomial.aeval (thetaVar2 i) (Λ.toPoint2 i)) := by
+          (3 * (additionXNumerator l i + C (legendreA2Coeff l / 3) * hInvol i ^ 2) ^ 2 - C ((Λ.matrixBlock i).g₂ / 4) * hInvol i ^ 4) =
+      ((-3) * (C ((Λ.matrixBlock i).g₃ / 4)) * (C (c (Sum.inl i))) + (-3) * (C (c (Sum.inr i))) * (C (legendreA2Coeff l / 3))^3 + (-3) * (C (c (Sum.inr i))) * (secondVariable i)^3 + (-3) * (C (c (Sum.inr i))) * (fixCoord i)^2 + (3) * (C ((Λ.matrixBlock i).g₃ / 4)) * (C (c (Sum.inr i))) + (3) * (C (c (Sum.inr i))) * (hFixX i)^3 + (3) * (C (c (Sum.inl i))) * (C (legendreA2Coeff l / 3))^3 + (3) * (C (c (Sum.inl i))) * (fixCoord i)^2 + (-9) * (C (c (Sum.inr i))) * (secondVariable i) * (C (legendreA2Coeff l / 3))^2 + (-6) * (C (c (Sum.inr i))) * (C (legendreA2Coeff l / 3)) * (secondVariable i)^2 + (-6) * (C (c (Sum.inr i))) * (secondVariable i) * (hFixX i)^2 + (-6) * (C (c (Sum.inl i))) * (fourthVariable i) * (fixCoord i) + (-3) * (C ((Λ.matrixBlock i).g₂ / 4)) * (C (c (Sum.inl i))) * (C (legendreA2Coeff l / 3)) + (-3) * (C ((Λ.matrixBlock i).g₂ / 4)) * (C (c (Sum.inl i))) * (secondVariable i) + (-3) * (C (c (Sum.inl i))) * (C (legendreA2Coeff l / 3)) * (hFixX i)^2 + (-3) * (C (c (Sum.inl i))) * (secondVariable i) * (hFixX i)^2 + (3) * (C ((Λ.matrixBlock i).g₂ / 4)) * (C (c (Sum.inr i))) * (C (legendreA2Coeff l / 3)) + (3) * (C ((Λ.matrixBlock i).g₂ / 4)) * (C (c (Sum.inr i))) * (secondVariable i) + (3) * (C (c (Sum.inr i))) * (C (legendreA2Coeff l / 3)) * (hFixX i)^2 + (3) * (C (c (Sum.inr i))) * (hFixX i) * (secondVariable i)^2 + (6) * (C (c (Sum.inr i))) * (fourthVariable i) * (fixCoord i) + (6) * (C (c (Sum.inl i))) * (C (legendreA2Coeff l / 3)) * (secondVariable i)^2 + (6) * (C (c (Sum.inl i))) * (hFixX i) * (secondVariable i)^2 + (9) * (C (c (Sum.inl i))) * (secondVariable i) * (C (legendreA2Coeff l / 3))^2 + (-6) * (C (c (Sum.inr i))) * (C (legendreA2Coeff l / 3)) * (secondVariable i) * (hFixX i) + (6) * (C (c (Sum.inl i))) * (C (legendreA2Coeff l / 3)) * (secondVariable i) * (hFixX i)) * (fixCoord i ^ 2 - Polynomial.aeval (hFixX i) (Λ.toPoint2 i)) +
+        ((-3) * (C ((Λ.matrixBlock i).g₃ / 4)) * (C (c (Sum.inr i))) + (-3) * (C (c (Sum.inl i))) * (C (legendreA2Coeff l / 3))^3 + (-3) * (C (c (Sum.inl i))) * (hFixX i)^3 + (-3) * (C (c (Sum.inl i))) * (fourthVariable i)^2 + (3) * (C ((Λ.matrixBlock i).g₃ / 4)) * (C (c (Sum.inl i))) + (3) * (C (c (Sum.inr i))) * (C (legendreA2Coeff l / 3))^3 + (3) * (C (c (Sum.inr i))) * (fourthVariable i)^2 + (3) * (C (c (Sum.inl i))) * (secondVariable i)^3 + (-9) * (C (c (Sum.inl i))) * (hFixX i) * (C (legendreA2Coeff l / 3))^2 + (-6) * (C (c (Sum.inr i))) * (fourthVariable i) * (fixCoord i) + (-6) * (C (c (Sum.inl i))) * (C (legendreA2Coeff l / 3)) * (hFixX i)^2 + (-6) * (C (c (Sum.inl i))) * (hFixX i) * (secondVariable i)^2 + (-3) * (C ((Λ.matrixBlock i).g₂ / 4)) * (C (c (Sum.inr i))) * (C (legendreA2Coeff l / 3)) + (-3) * (C ((Λ.matrixBlock i).g₂ / 4)) * (C (c (Sum.inr i))) * (hFixX i) + (-3) * (C (c (Sum.inr i))) * (C (legendreA2Coeff l / 3)) * (secondVariable i)^2 + (-3) * (C (c (Sum.inr i))) * (hFixX i) * (secondVariable i)^2 + (3) * (C ((Λ.matrixBlock i).g₂ / 4)) * (C (c (Sum.inl i))) * (C (legendreA2Coeff l / 3)) + (3) * (C ((Λ.matrixBlock i).g₂ / 4)) * (C (c (Sum.inl i))) * (hFixX i) + (3) * (C (c (Sum.inl i))) * (C (legendreA2Coeff l / 3)) * (secondVariable i)^2 + (3) * (C (c (Sum.inl i))) * (secondVariable i) * (hFixX i)^2 + (6) * (C (c (Sum.inr i))) * (C (legendreA2Coeff l / 3)) * (hFixX i)^2 + (6) * (C (c (Sum.inr i))) * (secondVariable i) * (hFixX i)^2 + (6) * (C (c (Sum.inl i))) * (fourthVariable i) * (fixCoord i) + (9) * (C (c (Sum.inr i))) * (hFixX i) * (C (legendreA2Coeff l / 3))^2 + (-6) * (C (c (Sum.inl i))) * (C (legendreA2Coeff l / 3)) * (secondVariable i) * (hFixX i) + (6) * (C (c (Sum.inr i))) * (C (legendreA2Coeff l / 3)) * (secondVariable i) * (hFixX i)) * (fourthVariable i ^ 2 - Polynomial.aeval (secondVariable i) (Λ.toPoint2 i)) := by
   simp only [additionXNumerator, hInvol, addYNumerator, map_sub, map_add, map_neg, Derivation.leibniz, Derivation.leibniz_pow,
     MvPolynomial.derivation_C, smul_eq_mul, nsmul_eq_mul, (h i).1, (h i).2.1, (h i).2.2.1,
     (h i).2.2.2, MvPolynomial.smul_eq_C_mul, Nat.cast_ofNat, Nat.reduceSub, pow_one, mul_zero,
@@ -444,7 +444,7 @@ theorem add_y_deriv_error_identity {D : Derivation ℂ PairedCoordinatePolynomia
   simp only [aeval_shifted_cubic, aeval_shifted_cubic_derivative, MvPolynomial.algebraMap_eq, constant_eq_three_mul_third, map_add]
   ring
 
-end DerivationPair
+end LocalLemmas3
 
 theorem shifted_weierstrass_add (L : PeriodPair) (c a b : ℂ) (ha : a ∉ L.lattice) (hb : b ∉ L.lattice)
     (hab : a + b ∉ L.lattice) (hNonzero : U.hxPowPos L c a ≠ U.hxPowPos L c b) :
@@ -466,20 +466,20 @@ theorem shifted_weierstrass_add (L : PeriodPair) (c a b : ℂ) (ha : a ∉ L.lat
     WeierstrassCurve.Affine.negY]
   simp only [U.shiftedWeierstrassCurve]; ring
 
-section AffineChartFieldMaps
+section specializationData4
 
-variable {l : ℂ} (Λ : UnitSubobject l)
+variable {l : ℂ} (Λ : PeriodData l)
 
-theorem latticePoint_add (i : Fin 4) (a b : ℂ) (ha : a ∉ (Λ.matrixBlock i).lattice) (hb : b ∉ (Λ.matrixBlock i).lattice)
+theorem shiftedWeierstrassX_add (i : Fin 4) (a b : ℂ) (ha : a ∉ (Λ.matrixBlock i).lattice) (hb : b ∉ (Λ.matrixBlock i).lattice)
     (hab : a + b ∉ (Λ.matrixBlock i).lattice) (hNonzero : Λ.shiftedWeierstrassX3 i a ≠ Λ.shiftedWeierstrassX3 i b) :
-    Λ.shiftedWeierstrassX3 i (a + b) = ((Λ.weierstrassY3 i a - Λ.weierstrassY3 i b) ^ 2 - (alpha_vanishes_on_grade_two l + Λ.shiftedWeierstrassX3 i a + Λ.shiftedWeierstrassX3 i b) *
+    Λ.shiftedWeierstrassX3 i (a + b) = ((Λ.weierstrassY3 i a - Λ.weierstrassY3 i b) ^ 2 - (legendreA2Coeff l + Λ.shiftedWeierstrassX3 i a + Λ.shiftedWeierstrassX3 i b) *
         (Λ.shiftedWeierstrassX3 i a - Λ.shiftedWeierstrassX3 i b) ^ 2) * ((Λ.shiftedWeierstrassX3 i a - Λ.shiftedWeierstrassX3 i b)⁻¹) ^ 2 ∧
       Λ.weierstrassY3 i (a + b) = -(Λ.weierstrassY3 i a * (Λ.shiftedWeierstrassX3 i a - Λ.shiftedWeierstrassX3 i b) ^ 3 + (Λ.weierstrassY3 i a - Λ.weierstrassY3 i b) *
-        (((Λ.weierstrassY3 i a - Λ.weierstrassY3 i b) ^ 2 - (alpha_vanishes_on_grade_two l + Λ.shiftedWeierstrassX3 i a + Λ.shiftedWeierstrassX3 i b) * (Λ.shiftedWeierstrassX3 i a - Λ.shiftedWeierstrassX3 i b) ^ 2) -
+        (((Λ.weierstrassY3 i a - Λ.weierstrassY3 i b) ^ 2 - (legendreA2Coeff l + Λ.shiftedWeierstrassX3 i a + Λ.shiftedWeierstrassX3 i b) * (Λ.shiftedWeierstrassX3 i a - Λ.shiftedWeierstrassX3 i b) ^ 2) -
           Λ.shiftedWeierstrassX3 i a * (Λ.shiftedWeierstrassX3 i a - Λ.shiftedWeierstrassX3 i b) ^ 2)) * ((Λ.shiftedWeierstrassX3 i a - Λ.shiftedWeierstrassX3 i b)⁻¹) ^ 3 := by
-  obtain ⟨h1, h2⟩ := shifted_weierstrass_add (Λ.matrixBlock i) (alpha_vanishes_on_grade_two l) a b ha hb hab hNonzero
+  obtain ⟨h1, h2⟩ := shifted_weierstrass_add (Λ.matrixBlock i) (legendreA2Coeff l) a b ha hb hab hNonzero
   have hd : Λ.shiftedWeierstrassX3 i a - Λ.shiftedWeierstrassX3 i b ≠ 0 := sub_ne_zero.mpr hNonzero
-  have e1 : Λ.shiftedWeierstrassX3 i (a + b) = ((Λ.weierstrassY3 i a - Λ.weierstrassY3 i b) / (Λ.shiftedWeierstrassX3 i a - Λ.shiftedWeierstrassX3 i b)) ^ 2 - alpha_vanishes_on_grade_two l -
+  have e1 : Λ.shiftedWeierstrassX3 i (a + b) = ((Λ.weierstrassY3 i a - Λ.weierstrassY3 i b) / (Λ.shiftedWeierstrassX3 i a - Λ.shiftedWeierstrassX3 i b)) ^ 2 - legendreA2Coeff l -
       Λ.shiftedWeierstrassX3 i a - Λ.shiftedWeierstrassX3 i b := h1
   have e2 : Λ.weierstrassY3 i (a + b) = -((Λ.weierstrassY3 i a - Λ.weierstrassY3 i b) / (Λ.shiftedWeierstrassX3 i a - Λ.shiftedWeierstrassX3 i b) *
       (Λ.shiftedWeierstrassX3 i (a + b) - Λ.shiftedWeierstrassX3 i a) + Λ.weierstrassY3 i a) := h2
@@ -491,7 +491,7 @@ theorem uniformized_y_sq_eq_cubic (i : Fin 4) (w : ℂ) (hw : w ∉ (Λ.matrixBl
     Λ.weierstrassY3 i w ^ 2 = Polynomial.eval (Λ.shiftedWeierstrassX3 i w) (Λ.toPoint2 i) :=
   (MultiplicityGeometry.shifted_cubic_eval_weierstrass _ _ _ hw).symm
 
-end AffineChartFieldMaps
+end specializationData4
 
 end
 
@@ -506,36 +506,36 @@ noncomputable section
 def partialAddCoords (l : ℂ) (J : Finset (Fin 4)) {n : ℕ} (Ω : PairedCoordinatePolynomial →+* MvPowerSeries (Fin n) ℂ) :
     Fin 8 → MvPowerSeries (Fin n) ℂ := fun k =>
   Fin.addCases (motive := fun _ => MvPowerSeries (Fin n) ℂ)
-    (fun i => if i ∈ J then Ω (additionXNumerator l i) * (Ω (hInvol i))⁻¹ ^ 2 else Ω (thetaVar2 i))
-    (fun i => if i ∈ J then Ω (addYNumerator l i) * (Ω (hInvol i))⁻¹ ^ 3 else Ω (activeLayerWeight i)) k
+    (fun i => if i ∈ J then Ω (additionXNumerator l i) * (Ω (hInvol i))⁻¹ ^ 2 else Ω (secondVariable i))
+    (fun i => if i ∈ J then Ω (addYNumerator l i) * (Ω (hInvol i))⁻¹ ^ 3 else Ω (fourthVariable i)) k
 
 def partialAddHom (l : ℂ) (J : Finset (Fin 4)) {n : ℕ} (Ω : PairedCoordinatePolynomial →+* MvPowerSeries (Fin n) ℂ) :
     ArithmeticCompatibleForms →ₐ[ℂ] MvPowerSeries (Fin n) ℂ :=
   MvPolynomial.aeval (partialAddCoords l J Ω)
 
-section adjustedDegree
+section exponentialTransportMatrix
 
-variable {l : ℂ} (Λ : UnitSubobject l) {n : ℕ} (J : Finset (Fin 4))
+variable {l : ℂ} (Λ : PeriodData l) {n : ℕ} (J : Finset (Fin 4))
 
 def pairCurveIdeal : Ideal PairedCoordinatePolynomial :=
   Ideal.span {p | (∃ i ∈ J, p = fixCoord i ^ 2 - Polynomial.aeval (hFixX i) (Λ.toPoint2 i)) ∨
-    ∃ i, p = activeLayerWeight i ^ 2 - Polynomial.aeval (thetaVar2 i) (Λ.toPoint2 i)}
+    ∃ i, p = fourthVariable i ^ 2 - Polynomial.aeval (secondVariable i) (Λ.toPoint2 i)}
 
 theorem left_relation_mem_pair_curve_ideal {i : Fin 4} (hi : i ∈ J) : fixCoord i ^ 2 - Polynomial.aeval (hFixX i) (Λ.toPoint2 i) ∈ pairCurveIdeal Λ J :=
   Ideal.subset_span (Or.inl ⟨i, hi, rfl⟩)
 
-theorem sq_sub_mem_ideal (i : Fin 4) : activeLayerWeight i ^ 2 - Polynomial.aeval (thetaVar2 i) (Λ.toPoint2 i) ∈ pairCurveIdeal Λ J :=
+theorem sq_sub_mem_ideal (i : Fin 4) : fourthVariable i ^ 2 - Polynomial.aeval (secondVariable i) (Λ.toPoint2 i) ∈ pairCurveIdeal Λ J :=
   Ideal.subset_span (Or.inr ⟨i, rfl⟩)
 
 
 theorem partial_add_hom_x (Ω : PairedCoordinatePolynomial →+* MvPowerSeries (Fin n) ℂ) (i : Fin 4) :
-    partialAddHom l J Ω (outsidePoint i) = if i ∈ J then Ω (additionXNumerator l i) * (Ω (hInvol i))⁻¹ ^ 2 else Ω (thetaVar2 i) := by
-  unfold partialAddHom outsidePoint
+    partialAddHom l J Ω (periodVariable i) = if i ∈ J then Ω (additionXNumerator l i) * (Ω (hInvol i))⁻¹ ^ 2 else Ω (secondVariable i) := by
+  unfold partialAddHom periodVariable
   rw [MvPolynomial.aeval_X]
   simp only [partialAddCoords, Fin.addCases_left]
 
 theorem partial_add_hom_y (Ω : PairedCoordinatePolynomial →+* MvPowerSeries (Fin n) ℂ) (i : Fin 4) :
-    partialAddHom l J Ω (conicParam i) = if i ∈ J then Ω (addYNumerator l i) * (Ω (hInvol i))⁻¹ ^ 3 else Ω (activeLayerWeight i) := by
+    partialAddHom l J Ω (conicParam i) = if i ∈ J then Ω (addYNumerator l i) * (Ω (hInvol i))⁻¹ ^ 3 else Ω (fourthVariable i) := by
   unfold partialAddHom conicParam
   rw [MvPolynomial.aeval_X]
   simp only [partialAddCoords, Fin.addCases_right]
@@ -543,7 +543,7 @@ theorem partial_add_hom_y (Ω : PairedCoordinatePolynomial →+* MvPowerSeries (
 theorem pderiv_partial_add_hom (Ω : PairedCoordinatePolynomial →+* MvPowerSeries (Fin n) ℂ)
     (pairDerivations : Fin n → Derivation ℂ PairedCoordinatePolynomial PairedCoordinatePolynomial) (c : Fin n → Fin 4 ⊕ Fin 4 → ℂ)
     (vec : Fin n → Fin 4 → ℂ) (hCD : ∀ j, IsCurveDerivation Λ (pairDerivations j) (c j))
-    (thetaLevel : ∀ j i, vec j i = c j (Sum.inl i) + c j (Sum.inr i))
+    (coefficientVector4 : ∀ j i, vec j i = c j (Sum.inl i) + c j (Sum.inr i))
     (hoff : ∀ j, ∀ i ∉ J, c j (Sum.inl i) = 0)
     (hPos22 : ∀ j H, MvPowerSeries.pderiv j (Ω H) = Ω (pairDerivations j H))
     (hOmegaConst : ∀ a, Ω (C a) = algebraMap ℂ _ a) (hVanish2 : ∀ p ∈ pairCurveIdeal Λ J, Ω p = 0)
@@ -553,7 +553,7 @@ theorem pderiv_partial_add_hom (Ω : PairedCoordinatePolynomial →+* MvPowerSer
       partialAddHom l J Ω (Λ.coordWeight (vec j) (X k)) := by
     intro k
     rcases fin_eight_cases k with ⟨i, rfl⟩ | ⟨i, rfl⟩
-    · have hk : (X (Fin.castAdd 4 i) : ArithmeticCompatibleForms) = outsidePoint i := rfl
+    · have hk : (X (Fin.castAdd 4 i) : ArithmeticCompatibleForms) = periodVariable i := rfl
       rw [hk, MultiplicityGeometry.directional_deriv_x, map_smul, map_mul, map_ofNat, partial_add_hom_x, partial_add_hom_y]
       by_cases hi : i ∈ J
       · rw [if_pos hi, if_pos hi]
@@ -566,12 +566,12 @@ theorem pderiv_partial_add_hom (Ω : PairedCoordinatePolynomial →+* MvPowerSer
         have key := hVanish2 _ mem
         simp only [map_sub, map_mul, map_ofNat, hOmegaConst] at key
         rw [Derivation.leibniz, Derivation.leibniz_pow, MvPowerSeries.pderiv_inv', hPos22, hPos22,
-          thetaLevel j i]
+          coefficientVector4 j i]
         simp only [smul_eq_mul, nsmul_eq_mul, Algebra.smul_def, Nat.cast_ofNat, Nat.reduceSub,
           pow_one] at key ⊢
         linear_combination ((Ω (hInvol i))⁻¹ ^ 3) * key +
           (-(Ω (pairDerivations j (additionXNumerator l i))) * (Ω (hInvol i))⁻¹ ^ 2) * hinv
-      · rw [if_neg hi, if_neg hi, hPos22, (hCD j i).2.2.1, thetaLevel, hoff j i hi, zero_add,
+      · rw [if_neg hi, if_neg hi, hPos22, (hCD j i).2.2.1, coefficientVector4, hoff j i hi, zero_add,
           MvPolynomial.smul_eq_C_mul, map_mul, hOmegaConst, map_mul, map_ofNat, Algebra.smul_def]
     · have hk : (X (Fin.natAdd 4 i) : ArithmeticCompatibleForms) = conicParam i := rfl
       rw [hk, MultiplicityGeometry.directional_deriv_y, map_smul, ← Polynomial.aeval_algHom_apply, partial_add_hom_x, partial_add_hom_y]
@@ -580,7 +580,7 @@ theorem pderiv_partial_add_hom (Ω : PairedCoordinatePolynomial →+* MvPowerSer
         have hinv : Ω (hInvol i) * (Ω (hInvol i))⁻¹ = 1 := MvPowerSeries.mul_inv_cancel _ (hu i hi)
         have mem : hInvol i * pairDerivations j (addYNumerator l i) - 3 * addYNumerator l i * pairDerivations j (hInvol i) -
             C (c j (Sum.inl i) + c j (Sum.inr i)) *
-              (3 * (additionXNumerator l i + C (alpha_vanishes_on_grade_two l / 3) * hInvol i ^ 2) ^ 2 - C ((Λ.matrixBlock i).g₂ / 4) * hInvol i ^ 4) ∈
+              (3 * (additionXNumerator l i + C (legendreA2Coeff l / 3) * hInvol i ^ 2) ^ 2 - C ((Λ.matrixBlock i).g₂ / 4) * hInvol i ^ 4) ∈
               pairCurveIdeal Λ J := by
           rw [add_y_deriv_error_identity Λ (hCD j) i]
           exact Ideal.add_mem _ (Ideal.mul_mem_left _ _ (left_relation_mem_pair_curve_ideal Λ J hi))
@@ -588,7 +588,7 @@ theorem pderiv_partial_add_hom (Ω : PairedCoordinatePolynomial →+* MvPowerSer
         have key := hVanish2 _ mem
         simp only [map_sub, map_mul, map_ofNat, map_add, map_pow, hOmegaConst] at key
         rw [Derivation.leibniz, Derivation.leibniz_pow, MvPowerSeries.pderiv_inv', hPos22, hPos22,
-          thetaLevel j i]
+          coefficientVector4 j i]
         simp only [smul_eq_mul, nsmul_eq_mul, Algebra.smul_def, Nat.cast_ofNat, Nat.reduceSub,
           map_add] at key ⊢
         linear_combination ((Ω (hInvol i))⁻¹ ^ 4) * key +
@@ -596,15 +596,15 @@ theorem pderiv_partial_add_hom (Ω : PairedCoordinatePolynomial →+* MvPowerSer
               algebraMap ℂ _ (c j (Sum.inr i))) *
             ((Ω (hInvol i)) ^ 3 * (Ω (hInvol i))⁻¹ ^ 3 + (Ω (hInvol i)) ^ 2 * (Ω (hInvol i))⁻¹ ^ 2 +
               Ω (hInvol i) * (Ω (hInvol i))⁻¹ + 1) +
-            3 * (algebraMap ℂ _ (alpha_vanishes_on_grade_two l / 3)) ^ 2 * (algebraMap ℂ _ (c j (Sum.inl i)) +
+            3 * (algebraMap ℂ _ (legendreA2Coeff l / 3)) ^ 2 * (algebraMap ℂ _ (c j (Sum.inl i)) +
               algebraMap ℂ _ (c j (Sum.inr i))) *
             ((Ω (hInvol i)) ^ 3 * (Ω (hInvol i))⁻¹ ^ 3 + (Ω (hInvol i)) ^ 2 * (Ω (hInvol i))⁻¹ ^ 2 +
               Ω (hInvol i) * (Ω (hInvol i))⁻¹ + 1) +
-            6 * algebraMap ℂ _ (alpha_vanishes_on_grade_two l / 3) * Ω (additionXNumerator l i) * (algebraMap ℂ _ (c j (Sum.inl i)) +
+            6 * algebraMap ℂ _ (legendreA2Coeff l / 3) * Ω (additionXNumerator l i) * (algebraMap ℂ _ (c j (Sum.inl i)) +
               algebraMap ℂ _ (c j (Sum.inr i))) *
               (Ω (hInvol i) * (Ω (hInvol i))⁻¹ ^ 3 + (Ω (hInvol i))⁻¹ ^ 2) -
             Ω (pairDerivations j (addYNumerator l i)) * (Ω (hInvol i))⁻¹ ^ 3) * hinv
-      · rw [if_neg hi, if_neg hi, aeval_shifted_cubic_derivative, hPos22, (hCD j i).2.2.2, thetaLevel, hoff j i hi, zero_add,
+      · rw [if_neg hi, if_neg hi, aeval_shifted_cubic_derivative, hPos22, (hCD j i).2.2.2, coefficientVector4, hoff j i hi, zero_add,
           MvPolynomial.smul_eq_C_mul, map_mul, hOmegaConst, aeval_shifted_cubic_derivative]
         simp only [MvPolynomial.algebraMap_eq, map_sub, map_mul, map_pow, map_add, map_ofNat, hOmegaConst,
           Algebra.smul_def]
@@ -629,7 +629,7 @@ theorem constant_coeff_partial_add_hom (Ω : PairedCoordinatePolynomial →+* Mv
       simp [partialAddHom, h k]
   exact DFunLike.congr_fun e b
 
-end adjustedDegree
+end exponentialTransportMatrix
 
 end
 
@@ -647,16 +647,16 @@ theorem taylor_series_smul {B : Type} [CommRing B] [Algebra ℂ B] {n : ℕ} (δ
   ext μ
   rw [MvPowerSeries.coeff_smul]
   show formalTaylorSeries2 δ φ.toRingHom (a • b) μ = a * formalTaylorSeries2 δ φ.toRingHom b μ
-  rw [LatticeCounting.taylor_series_apply, LatticeCounting.taylor_series_apply, LatticeCounting.divided_multi_deriv_smul]
+  rw [TaylorSeries2.taylor_series_apply, TaylorSeries2.taylor_series_apply, TaylorSeries2.divided_multi_deriv_smul]
   simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, map_smul, smul_eq_mul]
 
 theorem taylor_ring_hom_C {n : ℕ} (δ : Fin n → Derivation ℂ PairedCoordinatePolynomial PairedCoordinatePolynomial) (φ : PairedCoordinatePolynomial →ₐ[ℂ] ℂ) (a : ℂ) :
-    LatticeCounting.taylorSeriesRingHom δ φ.toRingHom (C a) = algebraMap ℂ _ a := by
+    TaylorSeries2.taylorSeriesRingHom δ φ.toRingHom (C a) = algebraMap ℂ _ a := by
   have e : (C a : PairedCoordinatePolynomial) = a • 1 := by rw [MvPolynomial.smul_eq_C_mul, mul_one]
   rw [e]
   show formalTaylorSeries2 δ φ.toRingHom (a • 1) = _
   rw [taylor_series_smul]
-  show a • LatticeCounting.taylorSeriesRingHom δ φ.toRingHom 1 = _
+  show a • TaylorSeries2.taylorSeriesRingHom δ φ.toRingHom 1 = _
   rw [map_one, Algebra.algebraMap_eq_smul_one]
 
 def setFirstTwoVariablesZero (k : ℕ) : MvPowerSeries (Fin (k + 2)) ℂ →+* MvPowerSeries (Fin k) ℂ :=
@@ -667,20 +667,20 @@ theorem set_first_two_zero_taylor_series {B : Type} [CommRing B] [Algebra ℂ B]
   ext μ
   show formalTaylorSeries2 δ α b (Finsupp.cons 0 (Finsupp.cons 0 μ)) = formalTaylorSeries2 (fun j => δ j.succ.succ) α b μ
   unfold formalTaylorSeries2
-  rw [LatticeCounting.multi_deriv_fin_succ, LatticeCounting.multi_deriv_fin_succ]
+  rw [TaylorSeries2.multi_deriv_fin_succ, TaylorSeries2.multi_deriv_fin_succ]
   simp only [Finsupp.cons_zero, Finsupp.tail_cons, Function.iterate_zero, id, Fin.prod_univ_succ,
     Finsupp.cons_succ, Nat.factorial_zero, Nat.cast_one, one_mul]
 
-section HasPointExpansion
+section ThetaRelations3
 
 variable {k : ℕ}
 
-def mappedD (a b : ℕ) (f : MvPowerSeries (Fin (k + 2)) ℂ) : MvPowerSeries (Fin (k + 2)) ℂ :=
+def iteratedPderiv4 (a b : ℕ) (f : MvPowerSeries (Fin (k + 2)) ℂ) : MvPowerSeries (Fin (k + 2)) ℂ :=
   (⇑(MvPowerSeries.pderiv (0 : Fin (k + 2))))^[a]
     ((⇑(MvPowerSeries.pderiv ((0 : Fin (k + 1)).succ)))^[b] f)
 
 def HodgeDecomposition (a b : ℕ) (g : MvPowerSeries (Fin (k + 2)) ℂ) : Ideal (MvPowerSeries (Fin (k + 2)) ℂ) :=
-  Ideal.span {x | ∃ a' b', a' ≤ a ∧ b' ≤ b ∧ x = mappedD a' b' g}
+  Ideal.span {x | ∃ a' b', a' ≤ a ∧ b' ≤ b ∧ x = iteratedPderiv4 a' b' g}
 
 theorem mixed_deriv_ideal_mono {a b a' b' : ℕ} (ha : a ≤ a') (hb : b ≤ b') (g : MvPowerSeries (Fin (k + 2)) ℂ) :
     HodgeDecomposition a b g ≤ HodgeDecomposition a' b' g :=
@@ -705,7 +705,7 @@ theorem first_pderiv_mem_mixed_deriv_ideal {a b : ℕ} {g x : MvPowerSeries (Fin
   | mem y hy =>
     obtain ⟨a', b', ha, hb, rfl⟩ := hy
     exact Ideal.subset_span ⟨a' + 1, b', by omega, hb, by
-      simp only [mappedD, Function.iterate_succ_apply']⟩
+      simp only [iteratedPderiv4, Function.iterate_succ_apply']⟩
   | zero => rw [map_zero]; exact Ideal.zero_mem _
   | add y w _ _ hy hw => rw [map_add]; exact Ideal.add_mem _ hy hw
   | smul r y hy' hy =>
@@ -721,7 +721,7 @@ theorem second_pderiv_mem_mixed_deriv_ideal {a b : ℕ} {g x : MvPowerSeries (Fi
     refine Ideal.subset_span ⟨a', b' + 1, ha, by omega, ?_⟩
     have hc : Function.Commute ⇑(MvPowerSeries.pderiv ((0 : Fin (k + 1)).succ))
         ⇑(MvPowerSeries.pderiv (0 : Fin (k + 2))) := fun f => power_series_pderiv_commute _ _ f
-    simp only [mappedD]
+    simp only [iteratedPderiv4]
     rw [(hc.iterate_right a') _, Function.iterate_succ_apply']
   | zero => rw [map_zero]; exact Ideal.zero_mem _
   | add y w _ _ hy hw => rw [map_add]; exact Ideal.add_mem _ hy hw
@@ -730,7 +730,7 @@ theorem second_pderiv_mem_mixed_deriv_ideal {a b : ℕ} {g x : MvPowerSeries (Fi
     exact Ideal.add_mem _ (Ideal.mul_mem_left _ _ hy)
       (Ideal.mul_mem_right _ _ (mixed_deriv_ideal_mono le_rfl (Nat.le_succ b) g hy'))
 
-theorem mixed_deriv_mul_mem_ideal (f g : MvPowerSeries (Fin (k + 2)) ℂ) (a b : ℕ) : mappedD a b (f * g) ∈ HodgeDecomposition a b g := by
+theorem mixed_deriv_mul_mem_ideal (f g : MvPowerSeries (Fin (k + 2)) ℂ) (a b : ℕ) : iteratedPderiv4 a b (f * g) ∈ HodgeDecomposition a b g := by
   have hb : ∀ b, (⇑(MvPowerSeries.pderiv ((0 : Fin (k + 1)).succ)))^[b] (f * g) ∈ HodgeDecomposition 0 b g := by
     intro b
     induction b with
@@ -747,15 +747,15 @@ theorem mixed_deriv_mul_mem_ideal (f g : MvPowerSeries (Fin (k + 2)) ℂ) (a b :
     exact first_pderiv_mem_mixed_deriv_ideal ih
 
 theorem restricted_mixed_deriv_mul_mem_span (f g : MvPowerSeries (Fin (k + 2)) ℂ) (a b : ℕ) :
-    setFirstTwoVariablesZero k (mappedD a b (f * g)) ∈
-      Ideal.span {y | ∃ a' b', a' ≤ a ∧ b' ≤ b ∧ y = setFirstTwoVariablesZero k (mappedD a' b' g)} := by
+    setFirstTwoVariablesZero k (iteratedPderiv4 a b (f * g)) ∈
+      Ideal.span {y | ∃ a' b', a' ≤ a ∧ b' ≤ b ∧ y = setFirstTwoVariablesZero k (iteratedPderiv4 a' b' g)} := by
   have h := Ideal.mem_map_of_mem (setFirstTwoVariablesZero k) (mixed_deriv_mul_mem_ideal f g a b)
   rw [HodgeDecomposition, Ideal.map_span] at h
   refine Ideal.span_mono ?_ h
   rintro _ ⟨x, ⟨a', b', ha, hb, rfl⟩, rfl⟩
   exact ⟨a', b', ha, hb, rfl⟩
 
-end HasPointExpansion
+end ThetaRelations3
 
 end
 
@@ -769,11 +769,11 @@ noncomputable section
 
 def addDenominatorProduct (J : Finset (Fin 4)) (D : ℕ) : PairedCoordinatePolynomial := ∏ i ∈ J, hInvol i ^ (2 * D)
 
-theorem factor_coeff_bound_le_two_pow {l : ℂ} {n : ℕ} (Ω : PairedCoordinatePolynomial →+* MvPowerSeries (Fin n) ℂ)
+theorem map_parameterSet_eq_mul {l : ℂ} {n : ℕ} (Ω : PairedCoordinatePolynomial →+* MvPowerSeries (Fin n) ℂ)
     (hOmegaConst : ∀ a, Ω (C a) = algebraMap ℂ _ a) (J : Finset (Fin 4)) (D : ℕ)
     (F : MvPolynomial (Fin 4) ℂ) (hdeg : ∀ i, F.degreeOf i < D)
     (hinv : ∀ i ∈ J, Ω (hInvol i) * (Ω (hInvol i))⁻¹ = 1) :
-    Ω (ParameterSet l J D F) = Ω (addDenominatorProduct J D) * partialAddHom l J Ω (embedXVariables F) := by
+    Ω (transformedPolynomial2 l J D F) = Ω (addDenominatorProduct J D) * partialAddHom l J Ω (embedXVariables F) := by
   have hF : partialAddHom l J Ω (embedXVariables F) = ∑ μ ∈ F.support, algebraMap ℂ _ (F.coeff μ) *
       ∏ i, (partialAddCoords l J Ω (Fin.castAdd 4 i)) ^ μ i := by
     rw [embedXVariables, partialAddHom, MvPolynomial.aeval_rename, MvPolynomial.aeval_def, MvPolynomial.eval₂_eq']
@@ -781,7 +781,7 @@ theorem factor_coeff_bound_le_two_pow {l : ℂ} {n : ℕ} (Ω : PairedCoordinate
   have hden : Ω (addDenominatorProduct J D) = ∏ i, (if i ∈ J then Ω (hInvol i) ^ (2 * D) else 1) := by
     rw [addDenominatorProduct, map_prod, Finset.prod_ite_mem, Finset.univ_inter]
     simp only [map_pow]
-  rw [hF, CyclicIsogenyBounds.PeriodMethod.Z.ParameterSet, map_sum, Finset.mul_sum]
+  rw [hF, CyclicIsogenyBounds.PeriodMethod.Z.transformedPolynomial2, map_sum, Finset.mul_sum]
   refine Finset.sum_congr rfl (fun μ hμ => ?_)
   rw [map_mul, hOmegaConst, hden, map_prod]
   rw [show (∏ i, (if i ∈ J then Ω (hInvol i) ^ (2 * D) else 1)) *
@@ -805,22 +805,22 @@ theorem factor_coeff_bound_le_two_pow {l : ℂ} {n : ℕ} (Ω : PairedCoordinate
 
 section Local
 
-variable {l : ℂ} (Λ : UnitSubobject l) {m : ℕ} (u : Fin m → Fin 4 → ℂ)
+variable {l : ℂ} (Λ : PeriodData l) {m : ℕ} (u : Fin m → Fin 4 → ℂ)
 
-def extendedDirections : Fin (m + 2) → Fin 4 → ℂ := Fin.cons Λ.hWidthBound (Fin.cons Λ.two_mul_dist_le_of_geodesics u)
+def extendedDirections : Fin (m + 2) → Fin 4 → ℂ := Fin.cons Λ.hWidthBound (Fin.cons Λ.periodVector3 u)
 
 def remainderTerm : Fin (m + 2) → Derivation ℂ ArithmeticCompatibleForms ArithmeticCompatibleForms := fun j => Λ.coordWeight (extendedDirections Λ u j)
 
 def pairDirections : Fin (m + 2) → Fin 4 ⊕ Fin 4 → ℂ :=
-  Fin.cons (Sum.elim 0 Λ.hWidthBound) (Fin.cons (Sum.elim 0 Λ.two_mul_dist_le_of_geodesics) (fun j => Sum.elim (u j) 0))
+  Fin.cons (Sum.elim 0 Λ.hWidthBound) (Fin.cons (Sum.elim 0 Λ.periodVector3) (fun j => Sum.elim (u j) 0))
 
 def pairDerivations : Fin (m + 2) → Derivation ℂ PairedCoordinatePolynomial PairedCoordinatePolynomial :=
-  Fin.cons (rightDirectionalDerivation Λ Λ.hWidthBound) (Fin.cons (rightDirectionalDerivation Λ Λ.two_mul_dist_le_of_geodesics) (fun j => leftDirectionalDerivation Λ (u j)))
+  Fin.cons (rightDirectionalDerivation Λ Λ.hWidthBound) (Fin.cons (rightDirectionalDerivation Λ Λ.periodVector3) (fun j => leftDirectionalDerivation Λ (u j)))
 
 theorem pair_deriv_is_curve_derivation (j : Fin (m + 2)) : IsCurveDerivation Λ (pairDerivations Λ u j) (pairDirections Λ u j) := by
   refine Fin.cases ?_ (fun j => Fin.cases ?_ (fun j => ?_) j) j
   · simp only [pairDerivations, pairDirections, Fin.cons_zero]; exact right_is_curve_derivation Λ Λ.hWidthBound
-  · simp only [pairDerivations, pairDirections, Fin.cons_zero, Fin.cons_succ]; exact right_is_curve_derivation Λ Λ.two_mul_dist_le_of_geodesics
+  · simp only [pairDerivations, pairDirections, Fin.cons_zero, Fin.cons_succ]; exact right_is_curve_derivation Λ Λ.periodVector3
   · simp only [pairDerivations, pairDirections, Fin.cons_succ]; exact left_is_curve_derivation Λ (u j)
 
 theorem extended_direction_eq_pair_sum (j : Fin (m + 2)) (i : Fin 4) :
@@ -828,7 +828,7 @@ theorem extended_direction_eq_pair_sum (j : Fin (m + 2)) (i : Fin 4) :
   refine Fin.cases ?_ (fun j => Fin.cases ?_ (fun j => ?_) j) j <;>
     simp [extendedDirections, pairDirections, Fin.cons_zero, Fin.cons_succ]
 
-theorem pair_left_direction_zero_off (J : Finset (Fin 4)) (hu : ∀ j, u j ∈ levelLiftExponent J) (j : Fin (m + 2)) :
+theorem pair_left_direction_zero_off (J : Finset (Fin 4)) (hu : ∀ j, u j ∈ coordinateSubspace J) (j : Fin (m + 2)) :
     ∀ i ∉ J, pairDirections Λ u j (Sum.inl i) = 0 := by
   intro i hi
   refine Fin.cases ?_ (fun j => Fin.cases ?_ (fun j => ?_) j) j
@@ -841,13 +841,13 @@ theorem pair_derivations_commute (i j : Fin (m + 2)) (b : PairedCoordinatePolyno
   curve_derivations_commute Λ (pair_deriv_is_curve_derivation Λ u i) (pair_deriv_is_curve_derivation Λ u j) b
 
 theorem extended_derivations_commute (i j : Fin (m + 2)) (b : ArithmeticCompatibleForms) : remainderTerm Λ u i (remainderTerm Λ u j b) = remainderTerm Λ u j (remainderTerm Λ u i b) :=
-  directional_deriv_lie_zero Λ _ _ b
+  coordWeight_comm Λ _ _ b
 
 def pairTaylorHom (P Q : Fin 8 → ℂ) : PairedCoordinatePolynomial →+* MvPowerSeries (Fin (m + 2)) ℂ :=
-  LatticeCounting.taylorSeriesRingHom (pairDerivations Λ u) (evalPair P Q).toRingHom
+  TaylorSeries2.taylorSeriesRingHom (pairDerivations Λ u) (evalPair P Q).toRingHom
 
 def extendedTaylorHom (R : Fin 8 → ℂ) : ArithmeticCompatibleForms →+* MvPowerSeries (Fin (m + 2)) ℂ :=
-  LatticeCounting.taylorSeriesRingHom (remainderTerm Λ u) (MvPolynomial.aeval R).toRingHom
+  TaylorSeries2.taylorSeriesRingHom (remainderTerm Λ u) (MvPolynomial.aeval R).toRingHom
 
 theorem pderiv_pair_taylor (P Q : Fin 8 → ℂ) (j : Fin (m + 2)) (H : PairedCoordinatePolynomial) :
     MvPowerSeries.pderiv j (pairTaylorHom Λ u P Q H) = pairTaylorHom Λ u P Q (pairDerivations Λ u j H) :=
@@ -869,10 +869,10 @@ theorem eval_pair_left_x (P Q : Fin 8 → ℂ) (i : Fin 4) : evalPair P Q (hFixX
   simp [evalPair, hFixX]
 theorem eval_pair_left_y (P Q : Fin 8 → ℂ) (i : Fin 4) : evalPair P Q (fixCoord i) = P (Fin.natAdd 4 i) := by
   simp [evalPair, fixCoord]
-theorem eval_pair_right_x (P Q : Fin 8 → ℂ) (i : Fin 4) : evalPair P Q (thetaVar2 i) = Q (Fin.castAdd 4 i) := by
-  simp [evalPair, thetaVar2]
-theorem eval_pair_right_y (P Q : Fin 8 → ℂ) (i : Fin 4) : evalPair P Q (activeLayerWeight i) = Q (Fin.natAdd 4 i) := by
-  simp [evalPair, activeLayerWeight]
+theorem eval_pair_right_x (P Q : Fin 8 → ℂ) (i : Fin 4) : evalPair P Q (secondVariable i) = Q (Fin.castAdd 4 i) := by
+  simp [evalPair, secondVariable]
+theorem eval_pair_right_y (P Q : Fin 8 → ℂ) (i : Fin 4) : evalPair P Q (fourthVariable i) = Q (Fin.natAdd 4 i) := by
+  simp [evalPair, fourthVariable]
 
 theorem pair_taylor_vanishes_on_curve_ideal (J : Finset (Fin 4)) (P Q : Fin 8 → ℂ)
     (hP : ∀ i ∈ J, P (Fin.natAdd 4 i) ^ 2 = Polynomial.eval (P (Fin.castAdd 4 i)) (Λ.toPoint2 i))
@@ -897,12 +897,12 @@ theorem eval_pair_x_difference (P Q : Fin 8 → ℂ) (i : Fin 4) :
     evalPair P Q (hInvol i) = P (Fin.castAdd 4 i) - Q (Fin.castAdd 4 i) := by
   rw [hInvol, map_sub, eval_pair_left_x, eval_pair_right_x]
 
-theorem partial_add_pair_taylor_eq_extended (J : Finset (Fin 4)) (hu : ∀ j, u j ∈ levelLiftExponent J) (P Q R : Fin 8 → ℂ)
+theorem partial_add_pair_taylor_eq_extended (J : Finset (Fin 4)) (hu : ∀ j, u j ∈ coordinateSubspace J) (P Q R : Fin 8 → ℂ)
     (hP : ∀ i ∈ J, P (Fin.natAdd 4 i) ^ 2 = Polynomial.eval (P (Fin.castAdd 4 i)) (Λ.toPoint2 i))
     (hQ : ∀ i, Q (Fin.natAdd 4 i) ^ 2 = Polynomial.eval (Q (Fin.castAdd 4 i)) (Λ.toPoint2 i))
     (hNonzero : ∀ i ∈ J, P (Fin.castAdd 4 i) ≠ Q (Fin.castAdd 4 i))
-    (hRescale : ∀ i ∈ J, R (Fin.castAdd 4 i) = evalPair P Q (additionXNumerator l i) * (evalPair P Q (hInvol i))⁻¹ ^ 2)
-    (hR3 : ∀ i ∈ J, R (Fin.natAdd 4 i) = evalPair P Q (addYNumerator l i) * (evalPair P Q (hInvol i))⁻¹ ^ 3)
+    (hCastAddEq : ∀ i ∈ J, R (Fin.castAdd 4 i) = evalPair P Q (additionXNumerator l i) * (evalPair P Q (hInvol i))⁻¹ ^ 2)
+    (hNatAddEq : ∀ i ∈ J, R (Fin.natAdd 4 i) = evalPair P Q (addYNumerator l i) * (evalPair P Q (hInvol i))⁻¹ ^ 3)
     (hoff : ∀ i ∉ J, R (Fin.castAdd 4 i) = Q (Fin.castAdd 4 i) ∧
       R (Fin.natAdd 4 i) = Q (Fin.natAdd 4 i)) (b : ArithmeticCompatibleForms) :
     partialAddHom l J (pairTaylorHom Λ u P Q) b = extendedTaylorHom Λ u R b := by
@@ -915,11 +915,11 @@ theorem partial_add_pair_taylor_eq_extended (J : Finset (Fin 4)) (hu : ∀ j, u 
     rcases fin_eight_cases k with ⟨i, rfl⟩ | ⟨i, rfl⟩
     · simp only [partialAddCoords, Fin.addCases_left]
       split_ifs with hi
-      · rw [map_mul, map_pow, MvPowerSeries.constantCoeff_inv, constant_coeff_pair_taylor, constant_coeff_pair_taylor, hRescale i hi]
+      · rw [map_mul, map_pow, MvPowerSeries.constantCoeff_inv, constant_coeff_pair_taylor, constant_coeff_pair_taylor, hCastAddEq i hi]
       · rw [constant_coeff_pair_taylor, eval_pair_right_x, (hoff i hi).1]
     · simp only [partialAddCoords, Fin.addCases_right]
       split_ifs with hi
-      · rw [map_mul, map_pow, MvPowerSeries.constantCoeff_inv, constant_coeff_pair_taylor, constant_coeff_pair_taylor, hR3 i hi]
+      · rw [map_mul, map_pow, MvPowerSeries.constantCoeff_inv, constant_coeff_pair_taylor, constant_coeff_pair_taylor, hNatAddEq i hi]
       · rw [constant_coeff_pair_taylor, eval_pair_right_y, (hoff i hi).2]
   refine series_eq_of_pderiv_and_constant (fun j => ⇑(Λ.coordWeight (extendedDirections Λ u j))) _ _ (fun j b => ?_)
     (fun j b => pderiv_extended_taylor Λ u R j b) (fun b => ?_) b
@@ -952,26 +952,26 @@ theorem restrict_extended_taylor (R : Fin 8 → ℂ) (b : ArithmeticCompatibleFo
   rw [hδ]
 
 theorem pair_taylor_mixed_deriv (P Q : Fin 8 → ℂ) (κ : Fin 2 → ℕ) (H : PairedCoordinatePolynomial) :
-    pairTaylorHom Λ u P Q (rightMixedDerivative Λ κ H) = mappedD (κ 0) (κ 1) (pairTaylorHom Λ u P Q H) := by
+    pairTaylorHom Λ u P Q (rightMixedDerivative Λ κ H) = iteratedPderiv4 (κ 0) (κ 1) (pairTaylorHom Λ u P Q H) := by
   have h0 : ∀ x, MvPowerSeries.pderiv (0 : Fin (m + 2)) (pairTaylorHom Λ u P Q x) =
       pairTaylorHom Λ u P Q (rightDirectionalDerivation Λ Λ.hWidthBound x) := fun x => by
     rw [pderiv_pair_taylor]; simp [pairDerivations, Fin.cons_zero]
   have h1 : ∀ x, MvPowerSeries.pderiv ((0 : Fin (m + 1)).succ) (pairTaylorHom Λ u P Q x) =
-      pairTaylorHom Λ u P Q (rightDirectionalDerivation Λ Λ.two_mul_dist_le_of_geodesics x) := fun x => by
+      pairTaylorHom Λ u P Q (rightDirectionalDerivation Λ Λ.periodVector3 x) := fun x => by
     rw [pderiv_pair_taylor]; simp [pairDerivations, Fin.cons_zero, Fin.cons_succ]
-  simp only [mappedD]
+  simp only [iteratedPderiv4]
   rw [iterate_intertwine _ _ _ h1 (κ 1) H, iterate_intertwine _ _ _ h0 (κ 0)]
   rfl
 
 theorem extended_taylor_mixed_deriv (R : Fin 8 → ℂ) (κ : Fin 2 → ℕ) (b : ArithmeticCompatibleForms) :
-    extendedTaylorHom Λ u R (Λ.hDerivXi κ b) = mappedD (κ 0) (κ 1) (extendedTaylorHom Λ u R b) := by
+    extendedTaylorHom Λ u R (Λ.iteratedDerivation4 κ b) = iteratedPderiv4 (κ 0) (κ 1) (extendedTaylorHom Λ u R b) := by
   have h0 : ∀ x, MvPowerSeries.pderiv (0 : Fin (m + 2)) (extendedTaylorHom Λ u R x) =
       extendedTaylorHom Λ u R (Λ.coordWeight Λ.hWidthBound x) := fun x => by
     rw [pderiv_extended_taylor]; simp [remainderTerm, extendedDirections, Fin.cons_zero]
   have h1 : ∀ x, MvPowerSeries.pderiv ((0 : Fin (m + 1)).succ) (extendedTaylorHom Λ u R x) =
-      extendedTaylorHom Λ u R (Λ.coordWeight Λ.two_mul_dist_le_of_geodesics x) := fun x => by
+      extendedTaylorHom Λ u R (Λ.coordWeight Λ.periodVector3 x) := fun x => by
     rw [pderiv_extended_taylor]; simp [remainderTerm, extendedDirections, Fin.cons_zero, Fin.cons_succ]
-  simp only [mappedD]
+  simp only [iteratedPderiv4]
   rw [iterate_intertwine _ _ _ h1 (κ 1) b, iterate_intertwine _ _ _ h0 (κ 0)]
   rfl
 
@@ -995,7 +995,7 @@ theorem not_mem_lattice_of_two_mul {L : PeriodPair} {w : ℂ} (h : 2 * w ∉ L.l
 
 theorem eval_pair_add_x_numerator {l : ℂ} (P Q : Fin 8 → ℂ) (i : Fin 4) :
     evalPair P Q (additionXNumerator l i) = (P (Fin.natAdd 4 i) - Q (Fin.natAdd 4 i)) ^ 2 -
-      (alpha_vanishes_on_grade_two l + P (Fin.castAdd 4 i) + Q (Fin.castAdd 4 i)) *
+      (legendreA2Coeff l + P (Fin.castAdd 4 i) + Q (Fin.castAdd 4 i)) *
         (P (Fin.castAdd 4 i) - Q (Fin.castAdd 4 i)) ^ 2 := by
   rw [additionXNumerator]
   simp only [map_sub, map_mul, map_pow, map_add, eval_pair_left_x, eval_pair_left_y, eval_pair_right_x, eval_pair_right_y,
@@ -1005,22 +1005,22 @@ theorem eval_pair_add_y_numerator {l : ℂ} (P Q : Fin 8 → ℂ) (i : Fin 4) :
     evalPair P Q (addYNumerator l i) = -(P (Fin.natAdd 4 i) * (P (Fin.castAdd 4 i) - Q (Fin.castAdd 4 i)) ^ 3 +
       (P (Fin.natAdd 4 i) - Q (Fin.natAdd 4 i)) *
         (((P (Fin.natAdd 4 i) - Q (Fin.natAdd 4 i)) ^ 2 -
-          (alpha_vanishes_on_grade_two l + P (Fin.castAdd 4 i) + Q (Fin.castAdd 4 i)) *
+          (legendreA2Coeff l + P (Fin.castAdd 4 i) + Q (Fin.castAdd 4 i)) *
             (P (Fin.castAdd 4 i) - Q (Fin.castAdd 4 i)) ^ 2) -
           P (Fin.castAdd 4 i) * (P (Fin.castAdd 4 i) - Q (Fin.castAdd 4 i)) ^ 2)) := by
   rw [addYNumerator]
   simp only [map_neg, map_add, map_mul, map_pow, map_sub, eval_pair_left_x, eval_pair_left_y, eval_pair_right_y,
     eval_pair_x_difference, eval_pair_add_x_numerator]
 
-theorem translated_taylor_span_inclusions {l : ℂ} (Λ : UnitSubobject l) (F : MvPolynomial (Fin 4) ℂ) (D n : ℕ) (p : Ideal ArithmeticCompatibleForms)
+theorem translated_taylor_span_inclusions {l : ℂ} (Λ : PeriodData l) (F : MvPolynomial (Fin 4) ℂ) (D n : ℕ) (p : Ideal ArithmeticCompatibleForms)
     (J : Finset (Fin 4)) (Γ : Finset (Fin 4 → ℂ)) (p1 : Fin 4 → ℂ) {m : ℕ}
-    (u : Fin m → Fin 4 → ℂ) (hdeg : ∀ i, F.degreeOf i < D) (huMem3 : ∀ j, u j ∈ levelLiftExponent J)
-    (hΓ : ∀ γ ∈ Γ, γ ∈ levelLiftExponent J) (hgen : GeneralPosition2 Λ p J Γ p1) (γ : Fin 4 → ℂ) (hγ : γ ∈ Γ)
+    (u : Fin m → Fin 4 → ℂ) (hdeg : ∀ i, F.degreeOf i < D) (huMem3 : ∀ j, u j ∈ coordinateSubspace J)
+    (hΓ : ∀ γ ∈ Γ, γ ∈ coordinateSubspace J) (hgen : GeneralPosition2 Λ p J Γ p1) (γ : Fin 4 → ℂ) (hγ : γ ∈ Γ)
     (z : Fin 4 → ℂ) (hz : IsAdmissibleExtension Λ p J Γ p1 z) :
     (∀ κ : Fin 2 → ℕ, κ 0 + κ 1 ≤ n →
-      directionalTaylorSeries Λ u (p1 + γ) (spec (Λ.energy (z - p1)) (rightMixedDerivative Λ κ (ParameterSet l J D F))) ∈
+      directionalTaylorSeries Λ u (p1 + γ) (spec (Λ.energy (z - p1)) (rightMixedDerivative Λ κ (transformedPolynomial2 l J D F))) ∈
         translatedTaylorIdeal Λ F n p J Γ p1 u γ) ∧
-    (∀ b ∈ scaledIdealSubmodule Λ F n, directionalTaylorSeries Λ u (z + γ) b ∈
+    (∀ b ∈ vanishingIdeal5 Λ F n, directionalTaylorSeries Λ u (z + γ) b ∈
       Ideal.span (directionalTaylorSeries Λ u (p1 + γ) '' specializedTranslationPolynomials Λ F D n p J Γ p1)) := by
   have hShifted : avoidsCoordinateLattices Λ (z + γ) := (hz.2.2 γ hγ).1
   have hP : ∀ i ∈ J, Λ.energy (p1 + γ) (Fin.natAdd 4 i) ^ 2 =
@@ -1039,17 +1039,17 @@ theorem translated_taylor_span_inclusions {l : ℂ} (Λ : UnitSubobject l) (F : 
     exact (hz.2.2 γ hγ).2 i hi
   have hsum : ∀ i, (z + γ) i = (p1 + γ) i + (z - p1) i := fun i => by
     simp only [Pi.add_apply, Pi.sub_apply]; ring
-  have hCoordAdd := fun i (hi : i ∈ J) => latticePoint_add Λ i ((p1 + γ) i) ((z - p1) i)
+  have hCoordAdd := fun i (hi : i ∈ J) => shiftedWeierstrassX_add Λ i ((p1 + γ) i) ((z - p1) i)
     (not_mem_lattice_of_two_mul ((hgen.2 i hi).1 γ hγ)) (hz.2.1 i) (by rw [← hsum]; exact hShifted i)
     ((hz.2.2 γ hγ).2 i hi)
-  have hRescale : ∀ i ∈ J, Λ.energy (z + γ) (Fin.castAdd 4 i) =
+  have hCastAddEq : ∀ i ∈ J, Λ.energy (z + γ) (Fin.castAdd 4 i) =
       evalPair (Λ.energy (p1 + γ)) (Λ.energy (z - p1)) (additionXNumerator l i) *
         (evalPair (Λ.energy (p1 + γ)) (Λ.energy (z - p1)) (hInvol i))⁻¹ ^ 2 := by
     intro i hi
     rw [eval_pair_add_x_numerator, eval_pair_x_difference]
     simp only [MultiplicityGeometry.uniformization_x_coordinate, MultiplicityGeometry.uniformization_y_coordinate]
     rw [hsum, (hCoordAdd i hi).1]
-  have hR3 : ∀ i ∈ J, Λ.energy (z + γ) (Fin.natAdd 4 i) =
+  have hNatAddEq : ∀ i ∈ J, Λ.energy (z + γ) (Fin.natAdd 4 i) =
       evalPair (Λ.energy (p1 + γ)) (Λ.energy (z - p1)) (addYNumerator l i) *
         (evalPair (Λ.energy (p1 + γ)) (Λ.energy (z - p1)) (hInvol i))⁻¹ ^ 3 := by
     intro i hi
@@ -1065,11 +1065,11 @@ theorem translated_taylor_span_inclusions {l : ℂ} (Λ : UnitSubobject l) (F : 
     refine ⟨?_, ?_⟩
     · rw [MultiplicityGeometry.uniformization_x_coordinate, MultiplicityGeometry.uniformization_x_coordinate, e]
     · rw [MultiplicityGeometry.uniformization_y_coordinate, MultiplicityGeometry.uniformization_y_coordinate, e]
-  have hKey := partial_add_pair_taylor_eq_extended Λ u J huMem3 _ _ _ hP hQ hNonzero hRescale hR3 hoff
+  have hKey := partial_add_pair_taylor_eq_extended Λ u J huMem3 _ _ _ hP hQ hNonzero hCastAddEq hNatAddEq hoff
   have hEnergyProduct : ∀ i ∈ J, pairTaylorHom Λ u (Λ.energy (p1 + γ)) (Λ.energy (z - p1)) (hInvol i) *
       (pairTaylorHom Λ u (Λ.energy (p1 + γ)) (Λ.energy (z - p1)) (hInvol i))⁻¹ = 1 := fun i hi =>
     MvPowerSeries.mul_inv_cancel _ (by rw [constant_coeff_pair_taylor, eval_pair_x_difference]; exact sub_ne_zero.mpr (hNonzero i hi))
-  have hnum := factor_coeff_bound_le_two_pow (l := l) (pairTaylorHom Λ u (Λ.energy (p1 + γ)) (Λ.energy (z - p1))) (taylor_ring_hom_C _ _) J D F
+  have hnum := map_parameterSet_eq_mul (l := l) (pairTaylorHom Λ u (Λ.energy (p1 + γ)) (Λ.energy (z - p1))) (taylor_ring_hom_C _ _) J D F
     hdeg hEnergyProduct
   rw [hKey] at hnum
   have hConstCoeffNe : MvPowerSeries.constantCoeff
@@ -1080,7 +1080,7 @@ theorem translated_taylor_span_inclusions {l : ℂ} (Λ : UnitSubobject l) (F : 
   have hMulInv := MvPowerSeries.mul_inv_cancel _ hConstCoeffNe
   have hShiftEval2 : extendedTaylorHom Λ u (Λ.energy (z + γ)) (embedXVariables F) =
       (pairTaylorHom Λ u (Λ.energy (p1 + γ)) (Λ.energy (z - p1)) (addDenominatorProduct J D))⁻¹ *
-        pairTaylorHom Λ u (Λ.energy (p1 + γ)) (Λ.energy (z - p1)) (ParameterSet l J D F) := by
+        pairTaylorHom Λ u (Λ.energy (p1 + γ)) (Λ.energy (z - p1)) (transformedPolynomial2 l J D F) := by
     rw [hnum]
     linear_combination (-(extendedTaylorHom Λ u (Λ.energy (z + γ)) (embedXVariables F))) * hMulInv
   have hSpecEq : ∀ H, directionalTaylorSeries Λ u (p1 + γ) (spec (Λ.energy (z - p1)) H) =
@@ -1088,16 +1088,16 @@ theorem translated_taylor_span_inclusions {l : ℂ} (Λ : UnitSubobject l) (F : 
     (restrict_pair_taylor_eq_spec_taylor Λ u _ _ H).symm
   have hEvalEq : ∀ b, directionalTaylorSeries Λ u (z + γ) b = setFirstTwoVariablesZero m (extendedTaylorHom Λ u (Λ.energy (z + γ)) b) := fun b =>
     (restrict_extended_taylor Λ u _ b).symm
-  have hEvalMulLeft : ∀ a' b', setFirstTwoVariablesZero m (mappedD a' b' (extendedTaylorHom Λ u (Λ.energy (z + γ)) (embedXVariables F))) =
-      directionalTaylorSeries Λ u (z + γ) (Λ.hDerivXi ![a', b'] (embedXVariables F)) := by
+  have hEvalMulLeft : ∀ a' b', setFirstTwoVariablesZero m (iteratedPderiv4 a' b' (extendedTaylorHom Λ u (Λ.energy (z + γ)) (embedXVariables F))) =
+      directionalTaylorSeries Λ u (z + γ) (Λ.iteratedDerivation4 ![a', b'] (embedXVariables F)) := by
     intro a' b'
     have h2 := extended_taylor_mixed_deriv Λ u (Λ.energy (z + γ)) ![a', b'] (embedXVariables F)
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at h2
     rw [hEvalEq, h2]
-  have hEvalMulRight : ∀ a' b', setFirstTwoVariablesZero m (mappedD a' b' (pairTaylorHom Λ u (Λ.energy (p1 + γ)) (Λ.energy (z - p1)) (ParameterSet l J D F))) =
-      directionalTaylorSeries Λ u (p1 + γ) (spec (Λ.energy (z - p1)) (rightMixedDerivative Λ ![a', b'] (ParameterSet l J D F))) := by
+  have hEvalMulRight : ∀ a' b', setFirstTwoVariablesZero m (iteratedPderiv4 a' b' (pairTaylorHom Λ u (Λ.energy (p1 + γ)) (Λ.energy (z - p1)) (transformedPolynomial2 l J D F))) =
+      directionalTaylorSeries Λ u (p1 + γ) (spec (Λ.energy (z - p1)) (rightMixedDerivative Λ ![a', b'] (transformedPolynomial2 l J D F))) := by
     intro a' b'
-    have h2 := pair_taylor_mixed_deriv Λ u (Λ.energy (p1 + γ)) (Λ.energy (z - p1)) ![a', b'] (ParameterSet l J D F)
+    have h2 := pair_taylor_mixed_deriv Λ u (Λ.energy (p1 + γ)) (Λ.energy (z - p1)) ![a', b'] (transformedPolynomial2 l J D F)
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at h2
     rw [hSpecEq, h2]
   refine ⟨fun κ hκ => ?_, fun b hb => ?_⟩
@@ -1106,26 +1106,26 @@ theorem translated_taylor_span_inclusions {l : ℂ} (Λ : UnitSubobject l) (F : 
     rintro _ ⟨a', b', ha, hb, rfl⟩
     rw [hEvalMulLeft]
     refine Ideal.subset_span ⟨z, _, hz, ?_, rfl⟩
-    unfold scaledIdealSubmodule
+    unfold vanishingIdeal5
     exact Ideal.mem_sup_right (Ideal.subset_span ⟨![a', b'], by simp; omega, rfl⟩)
-  · unfold scaledIdealSubmodule at hb
+  · unfold vanishingIdeal5 at hb
     obtain ⟨y, hy, w, hw, rfl⟩ := Submodule.mem_sup.mp hb
     have hE : ∀ c, directionalTaylorSeries Λ u (z + γ) c =
-        LatticeCounting.taylorSeriesRingHom (fun j => Λ.coordWeight (u j)) (MvPolynomial.aeval (Λ.energy (z + γ))).toRingHom c :=
+        TaylorSeries2.taylorSeriesRingHom (fun j => Λ.coordWeight (u j)) (MvPolynomial.aeval (Λ.energy (z + γ))).toRingHom c :=
       fun c => rfl
     rw [hE, map_add]
-    have hy0 : LatticeCounting.taylorSeriesRingHom (fun j => Λ.coordWeight (u j))
+    have hy0 : TaylorSeries2.taylorSeriesRingHom (fun j => Λ.coordWeight (u j))
         (MvPolynomial.aeval (Λ.energy (z + γ))).toRingHom y = 0 := by
-      have hle : compat_commutator Λ ≤ RingHom.ker (LatticeCounting.taylorSeriesRingHom (fun j => Λ.coordWeight (u j))
+      have hle : curveIdeal Λ ≤ RingHom.ker (TaylorSeries2.taylorSeriesRingHom (fun j => Λ.coordWeight (u j))
           (MvPolynomial.aeval (Λ.energy (z + γ))).toRingHom) := by
-        rw [compat_commutator, Ideal.span_le]
+        rw [curveIdeal, Ideal.span_le]
         rintro _ ⟨i, rfl⟩
         rw [SetLike.mem_coe, RingHom.mem_ker]
         refine taylor_zero_of_annihilated _ _ _ (fun j => directional_deriv_curve_relation Λ (u j) i) ?_
         exact curve_ideal_vanishes_on_uniformization l Λ (z + γ) hShifted _ (Ideal.subset_span ⟨i, rfl⟩)
       exact hle hy
     rw [hy0, zero_add]
-    have hMemMap := Ideal.mem_map_of_mem (LatticeCounting.taylorSeriesRingHom (fun j => Λ.coordWeight (u j))
+    have hMemMap := Ideal.mem_map_of_mem (TaylorSeries2.taylorSeriesRingHom (fun j => Λ.coordWeight (u j))
       (MvPolynomial.aeval (Λ.energy (z + γ))).toRingHom) hw
     rw [Ideal.map_span] at hMemMap
     refine Ideal.span_le.mpr ?_ hMemMap

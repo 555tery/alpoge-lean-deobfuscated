@@ -15,12 +15,14 @@ open Fintype (card)
 private theorem exists_small_residue_representative (d : ℕ) (F : Type) [Field F] [NumberField F]
     (hd : finrank ℚ F = d) (x : 𝓞 F) (m : ℤ) (hm : m ≠ 0) :
     ∃ y : 𝓞 F, (m : 𝓞 F) ∣ x - y ∧
-      logHouse y ≤ ArithmeticCore.integerLogHeight m + (2 * (d : ℝ) * (IntegralCoordinateTransfer.coordinateHeightFactor d : ℝ) + d) * onePlusLogAbsDiscriminant
+      logHouse y ≤ ArithmeticCore.integerLogHeight m + (2 * (d : ℝ) * (IntegralCoordinateTransfer.coordinateHeightFactor d :
+          ℝ) + d) * onePlusLogAbsDiscriminant
           F := by
   obtain ⟨θ, f, Δ, co, hT⟩ := PeriodBounds.QuotientAndDeterminantSizeBounds.exists_integral_coordinate_data2 F d hd
   have hD : 1 ≤ onePlusLogAbsDiscriminant F := PeriodBounds.QuotientAndDeterminantSizeBounds.one_le_log_discr_bound
   have hK : logHouse θ ≤ (IntegralCoordinateTransfer.coordinateHeightFactor d : ℝ) * onePlusLogAbsDiscriminant F := hT.hLogHouseLe3
-  have hΔ : ArithmeticCore.integerLogHeight Δ ≤ (IntegralCoordinateTransfer.coordinateHeightFactor d : ℝ) * onePlusLogAbsDiscriminant F := hT.deltaHeight
+  have hΔ : ArithmeticCore.integerLogHeight Δ ≤ (IntegralCoordinateTransfer.coordinateHeightFactor d :
+      ℝ) * onePlusLogAbsDiscriminant F := hT.deltaHeight
   have hMulNe : Δ * m ≠ 0 := mul_ne_zero hT.ne_zero hm
   set q : Fin d → ℤ := fun a => co x a / (Δ * m) with hq
   set y : 𝓞 F := x - (m : 𝓞 F) * ∑ a : Fin d, q a • θ ^ (a : ℕ) with hy
@@ -45,7 +47,8 @@ private theorem exists_small_residue_representative (d : ℕ) (F : Type) [Field 
   have h1 := NumberFieldReduction2.logHouse_le_of_mul y _ hDeltaNe
   rw [hd, NumberFieldReduction2.logHouse_intCast] at h1
   have hTermBound : ∀ a ∈ (Finset.univ : Finset (Fin d)),
-      logHouse ((co x a % (Δ * m)) • θ ^ (a : ℕ)) ≤ ArithmeticCore.integerLogHeight Δ + ArithmeticCore.integerLogHeight m + d * logHouse θ := by
+      logHouse ((co x a % (Δ * m)) • θ ^ (a : ℕ)) ≤ ArithmeticCore.integerLogHeight Δ +
+          ArithmeticCore.integerLogHeight m + d * logHouse θ := by
     intro a _
     have r1 := PeriodBounds.QuotientAndDeterminantSizeBounds.log_house_int_smul_le (co x a % (Δ * m)) (θ ^ (a : ℕ))
     have r2 : ArithmeticCore.integerLogHeight (co x a % (Δ * m)) ≤ ArithmeticCore.integerLogHeight (Δ * m) := by
@@ -61,15 +64,19 @@ private theorem exists_small_residue_representative (d : ℕ) (F : Type) [Field 
       mul_le_mul_of_nonneg_right (by exact_mod_cast a.isLt.le) (PeriodBounds.QuotientAndDeterminantSizeBounds.log_house_nonneg4 θ)
     linarith
   have hB : 0 ≤ ArithmeticCore.integerLogHeight Δ + ArithmeticCore.integerLogHeight m + d * logHouse θ := by
-    have := PeriodBounds.QuotientAndDeterminantSizeBounds.integer_log_height_nonneg Δ; have := PeriodBounds.QuotientAndDeterminantSizeBounds.integer_log_height_nonneg m
+    have := PeriodBounds.QuotientAndDeterminantSizeBounds.integer_log_height_nonneg Δ; have :=
+        PeriodBounds.QuotientAndDeterminantSizeBounds.integer_log_height_nonneg m
     have := mul_nonneg (Nat.cast_nonneg d : (0 : ℝ) ≤ d) (PeriodBounds.QuotientAndDeterminantSizeBounds.log_house_nonneg4 θ)
     linarith
   have h2 := PeriodBounds.QuotientAndDeterminantSizeBounds.log_house_sum_le_add_card Finset.univ _ hB hTermBound
   rw [← key, Finset.card_univ, Fintype.card_fin] at h2
-  have hDeltaLe : ((d : ℝ) - 1) * ArithmeticCore.integerLogHeight Δ ≤ d * ArithmeticCore.integerLogHeight Δ := by nlinarith [PeriodBounds.QuotientAndDeterminantSizeBounds.integer_log_height_nonneg Δ]
-  have hDeltaBound : (d : ℝ) * ArithmeticCore.integerLogHeight Δ ≤ d * ((IntegralCoordinateTransfer.coordinateHeightFactor d : ℝ) * onePlusLogAbsDiscriminant F) :=
+  have hDeltaLe : ((d : ℝ) - 1) * ArithmeticCore.integerLogHeight Δ ≤ d * ArithmeticCore.integerLogHeight
+      Δ := by nlinarith [PeriodBounds.QuotientAndDeterminantSizeBounds.integer_log_height_nonneg Δ]
+  have hDeltaBound : (d : ℝ) * ArithmeticCore.integerLogHeight Δ ≤ d * ((IntegralCoordinateTransfer.coordinateHeightFactor d :
+      ℝ) * onePlusLogAbsDiscriminant F) :=
     mul_le_mul_of_nonneg_left hΔ (Nat.cast_nonneg d)
-  have hThetaBound : (d : ℝ) * logHouse θ ≤ d * ((IntegralCoordinateTransfer.coordinateHeightFactor d : ℝ) * onePlusLogAbsDiscriminant F) :=
+  have hThetaBound : (d : ℝ) * logHouse θ ≤ d * ((IntegralCoordinateTransfer.coordinateHeightFactor d :
+      ℝ) * onePlusLogAbsDiscriminant F) :=
     mul_le_mul_of_nonneg_left hK (Nat.cast_nonneg d)
   have hDLeDMul : (d : ℝ) ≤ d * onePlusLogAbsDiscriminant F := le_mul_of_one_le_right (Nat.cast_nonneg d) hD
   nlinarith
@@ -215,21 +222,25 @@ private theorem small_basis_of_independence (indep : ShortFullRankVectors) (d : 
           rw [← Real.exp_add, ← Real.exp_add]
       _ < Real.exp (Real.log w) := Real.exp_lt_exp.mpr h3
       _ = w := hExpLogW
-  have hRelationAux := PeriodBounds.QuotientAndDeterminantSizeBounds.congruence_comap_of_no_small_relation hT y w B hB1 hY hsize hLogBSizeBound hrel
+  have hRelationAux := PeriodBounds.QuotientAndDeterminantSizeBounds.congruence_comap_of_no_small_relation hT
+      y w B hB1 hY hsize hLogBSizeBound hrel
   have hU : ∀ m : μ × Fin d → ℤ,
-      (w : ℤ) • m ∈ (PeriodBounds.QuotientAndDeterminantSizeBounds.congruenceSubgroup2 y w).comap (PeriodBounds.QuotientAndDeterminantSizeBounds.powerCoordinateMap (d := d)
+      (w : ℤ) • m ∈ (PeriodBounds.QuotientAndDeterminantSizeBounds.congruenceSubgroup2 y w).comap
+          (PeriodBounds.QuotientAndDeterminantSizeBounds.powerCoordinateMap (d := d)
           θ) := by
     intro m
     rw [AddSubgroup.mem_comap, PeriodBounds.QuotientAndDeterminantSizeBounds.mem_congruenceSubgroup_iff]
     refine ⟨0, PeriodBounds.QuotientAndDeterminantSizeBounds.powerCoordinateMap θ m, fun i => ?_⟩
-    rw [zero_mul, zero_add, PeriodBounds.QuotientAndDeterminantSizeBounds.powerCoordinateMap_apply, PeriodBounds.QuotientAndDeterminantSizeBounds.powerCoordinateMap_apply,
+    rw [zero_mul, zero_add, PeriodBounds.QuotientAndDeterminantSizeBounds.powerCoordinateMap_apply,
+        PeriodBounds.QuotientAndDeterminantSizeBounds.powerCoordinateMap_apply,
         Finset.mul_sum]
     refine Finset.sum_congr rfl (fun a _ => ?_)
     rw [Pi.smul_apply, smul_eq_mul, zsmul_eq_mul, zsmul_eq_mul]
     push_cast
     ring
   obtain ⟨v, hVMem, hDetAux, hVAlgOfSize⟩ :=
-    indep (μ × Fin d) ((PeriodBounds.QuotientAndDeterminantSizeBounds.congruenceSubgroup2 y w).comap (PeriodBounds.QuotientAndDeterminantSizeBounds.powerCoordinateMap (d := d)
+    indep (μ × Fin d) ((PeriodBounds.QuotientAndDeterminantSizeBounds.congruenceSubgroup2 y w).comap
+        (PeriodBounds.QuotientAndDeterminantSizeBounds.powerCoordinateMap (d := d)
         θ)) w B
     (by omega) (by omega) hU hRelationAux
   rw [← hM] at hVAlgOfSize
@@ -299,11 +310,13 @@ private theorem small_basis_of_independence (indep : ShortFullRankVectors) (d : 
           congr 1
           rw [hz]
           ring
-  have hCoordLogHouseBound : ∀ k i, logHouse (PeriodBounds.QuotientAndDeterminantSizeBounds.powerCoordinateMap θ (v (e k)) i) ≤ Real.log w - L / 2 + (C - 1) *
+  have hCoordLogHouseBound : ∀ k i, logHouse (PeriodBounds.QuotientAndDeterminantSizeBounds.powerCoordinateMap θ
+      (v (e k)) i) ≤ Real.log w - L / 2 + (C - 1) *
       D := by
     intro k i
     have hExponentNonneg : 0 ≤ Real.log w + 2 * M + (C1 * D - L) / 2 := by linarith
-    have h1 := PeriodBounds.QuotientAndDeterminantSizeBounds.logHouse_powerCoordinateMap_le θ (v (e k)) i hExponentNonneg (fun a => hVAbsBound k (i, a))
+    have h1 := PeriodBounds.QuotientAndDeterminantSizeBounds.logHouse_powerCoordinateMap_le θ (v
+        (e k)) i hExponentNonneg (fun a => hVAbsBound k (i, a))
     have h2 : (d : ℝ) * logHouse θ ≤ d * (K * D) := mul_le_mul_of_nonneg_left hθ hDCastNonneg
     have h3 : (C - 1) * D = C * D - D := by ring
     linarith
@@ -326,11 +339,13 @@ private theorem small_basis_of_independence (indep : ShortFullRankVectors) (d : 
       linarith
     · linarith
     · have hmul := PeriodBounds.QuotientAndDeterminantSizeBounds.log_house_le_log_house_nat_cast_mul hw1 (U k i + Q k * y i)
-      have hsub : (w : 𝓞 F) * (U k i + Q k * y i) = PeriodBounds.QuotientAndDeterminantSizeBounds.powerCoordinateMap θ (v (e k)) i + -(T k *
+      have hsub : (w : 𝓞 F) * (U k i + Q k * y i) = PeriodBounds.QuotientAndDeterminantSizeBounds.powerCoordinateMap θ
+          (v (e k)) i + -(T k *
           y i) := by
         rw [← hentry]
         ring
-      have h1 := NumberFieldReduction2.logHouse_add_le (PeriodBounds.QuotientAndDeterminantSizeBounds.powerCoordinateMap θ (v (e k)) i) (-(T k * y i))
+      have h1 := NumberFieldReduction2.logHouse_add_le (PeriodBounds.QuotientAndDeterminantSizeBounds.powerCoordinateMap θ
+          (v (e k)) i) (-(T k * y i))
       rw [NumberFieldReduction2.logHouse_neg] at h1
       have h2 := hCoordLogHouseBound k i
       have h3 : (C - 1) * D = C * D - D := by ring

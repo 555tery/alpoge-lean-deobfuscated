@@ -12,31 +12,31 @@ open MvPolynomial
 
 variable {L K ι : Type} [Field L] [Field K] {k : ℕ}
 
-noncomputable def applyCoeffFunctional {R S : Type} [CommRing R] [CommRing S] (φ : S →+ R) (G : MvPolynomial ι S) :
+noncomputable def mapCoeffsAddHom2 {R S : Type} [CommRing R] [CommRing S] (φ : S →+ R) (G : MvPolynomial ι S) :
     MvPolynomial ι R :=
   ∑ m ∈ G.support, monomial m (φ (G.coeff m))
 
-theorem coeff_apply_coeff_functional {R S : Type} [CommRing R] [CommRing S] (φ : S →+ R) (G : MvPolynomial ι S)
-    (m : ι →₀ ℕ) : (applyCoeffFunctional φ G).coeff m = φ (G.coeff m) := by
+theorem coeff_mapCoeffsAddHom2 {R S : Type} [CommRing R] [CommRing S] (φ : S →+ R) (G : MvPolynomial ι S)
+    (m : ι →₀ ℕ) : (mapCoeffsAddHom2 φ G).coeff m = φ (G.coeff m) := by
   classical
-  simp only [applyCoeffFunctional, coeff_sum, coeff_monomial, Finset.sum_ite_eq', mem_support_iff]
+  simp only [mapCoeffsAddHom2, coeff_sum, coeff_monomial, Finset.sum_ite_eq', mem_support_iff]
   split_ifs with hm
   · rfl
   · rw [not_not.mp hm, map_zero]
 
 theorem apply_coeff_functional_mul_map {R S : Type} [CommRing R] [CommRing S] [Algebra R S] (φ : S →ₗ[R] R)
     (G : MvPolynomial ι S) (H : MvPolynomial ι R) :
-    applyCoeffFunctional φ.toAddMonoidHom (G * map (algebraMap R S) H) = applyCoeffFunctional φ.toAddMonoidHom G * H := by
+    mapCoeffsAddHom2 φ.toAddMonoidHom (G * map (algebraMap R S) H) = mapCoeffsAddHom2 φ.toAddMonoidHom G * H := by
   classical
   ext m
-  simp only [coeff_apply_coeff_functional, coeff_mul, map_sum, coeff_map, LinearMap.toAddMonoidHom_coe]
+  simp only [coeff_mapCoeffsAddHom2, coeff_mul, map_sum, coeff_map, LinearMap.toAddMonoidHom_coe]
   refine Finset.sum_congr rfl fun p _ => ?_
   rw [mul_comm, ← Algebra.smul_def, map_smul, smul_eq_mul, mul_comm]
 
 theorem eval_apply_coeff_functional {R S : Type} [CommRing R] [CommRing S] [Algebra R S] (φ : S →ₗ[R] R)
     (G : MvPolynomial ι S) (x : ι → R) :
-    eval x (applyCoeffFunctional φ.toAddMonoidHom G) = φ (eval (algebraMap R S ∘ x) G) := by
-  rw [applyCoeffFunctional, eval_eq (algebraMap R S ∘ x), map_sum, map_sum]
+    eval x (mapCoeffsAddHom2 φ.toAddMonoidHom G) = φ (eval (algebraMap R S ∘ x) G) := by
+  rw [mapCoeffsAddHom2, eval_eq (algebraMap R S ∘ x), map_sum, map_sum]
   refine Finset.sum_congr rfl fun m _ => ?_
   simp only [eval_monomial, LinearMap.toAddMonoidHom_coe, Function.comp, ← map_pow, ← map_prod]
   rw [mul_comm (G.coeff m), ← Algebra.smul_def, map_smul, smul_eq_mul, mul_comm]
@@ -44,11 +44,11 @@ theorem eval_apply_coeff_functional {R S : Type} [CommRing R] [CommRing S] [Alge
 
 theorem exists_basis_coeff_decomposition {R S β : Type} [CommRing R] [CommRing S] [Algebra R S]
     (b : Module.Basis β R S) (G : MvPolynomial ι S) :
-    ∃ T : Finset β, G = ∑ t ∈ T, C (b t) * map (algebraMap R S) (applyCoeffFunctional (b.coord t).toAddMonoidHom G) := by
+    ∃ T : Finset β, G = ∑ t ∈ T, C (b t) * map (algebraMap R S) (mapCoeffsAddHom2 (b.coord t).toAddMonoidHom G) := by
   classical
   refine ⟨G.support.biUnion fun m => (b.repr (G.coeff m)).support, ?_⟩
   ext m
-  simp only [coeff_sum, coeff_C_mul, coeff_map, coeff_apply_coeff_functional, LinearMap.toAddMonoidHom_coe,
+  simp only [coeff_sum, coeff_C_mul, coeff_map, coeff_mapCoeffsAddHom2, LinearMap.toAddMonoidHom_coe,
     Module.Basis.coord_apply]
   have hsub : (b.repr (G.coeff m)).support ⊆ G.support.biUnion fun m => (b.repr (G.coeff m)).support := by
     by_cases hm : m ∈ G.support
@@ -69,7 +69,7 @@ theorem mem_span_of_homogeneous_vanishing (j : K →+* ℂ) {α : Type} (x : α 
   refine Submodule.sum_mem _ fun t _ => ?_
   rw [← smul_eq_C_mul]
   refine Submodule.smul_mem _ _ (Submodule.subset_span ⟨_, ⟨fun m hm => hG ?_, fun a => ?_⟩, rfl⟩)
-  · rw [coeff_apply_coeff_functional] at hm
+  · rw [coeff_mapCoeffsAddHom2] at hm
     exact fun h0 => hm (by rw [h0, map_zero])
   · rw [eval_apply_coeff_functional, show eval (algebraMap K ℂ ∘ x a) G = 0 from h a, map_zero]
 
@@ -85,33 +85,33 @@ theorem mem_map_comap_of_conjugates_mem [Algebra L K] [FiniteDimensional L K] (j
   rw [map_mul, map_map]
   refine Ideal.mul_mem_left _ _ (Ideal.mem_map_of_mem _ (Ideal.mem_comap.mpr ?_))
   set y := ((Algebra.traceForm L K).toDual (traceForm_nondegenerate L K)).symm (b.coord t) with hy
-  have key : map (j.comp (algebraMap L K)) (applyCoeffFunctional (b.coord t).toAddMonoidHom H)
+  have key : map (j.comp (algebraMap L K)) (mapCoeffsAddHom2 (b.coord t).toAddMonoidHom H)
       = ∑ s : K →ₐ[L] ℂ, C (s y) * map (s : K →+* ℂ) H := by
     ext m
     have e : b.coord t (H.coeff m) = Algebra.trace L K (y * H.coeff m) := by
       rw [← Algebra.traceForm_apply, hy, LinearMap.BilinForm.apply_toDual_symm_apply]
-    simp only [coeff_map, coeff_apply_coeff_functional, LinearMap.toAddMonoidHom_coe, coeff_sum, coeff_C_mul, e]
+    simp only [coeff_map, coeff_mapCoeffsAddHom2, LinearMap.toAddMonoidHom_coe, coeff_sum, coeff_C_mul, e]
     refine (trace_eq_sum_embeddings ℂ).trans ?_
     simp only [map_mul, RingHom.coe_coe]
   rw [key]
   exact Ideal.sum_mem _ fun s _ => Ideal.mul_mem_left _ _ (h _ s.comp_algebraMap)
 
-theorem exists_sub_smul_mem_of_covBy (i : L →+* ℂ) {I : Ideal (MvPolynomial ι L)} {P Q : MvPolynomial ι L} {c : ℂ}
+theorem exists_sub_smul_mem_of_map (i : L →+* ℂ) {I : Ideal (MvPolynomial ι L)} {P Q : MvPolynomial ι L} {c : ℂ}
     (h : map i P - C c * map i Q ∈ I.map (map i)) : ∃ a, P - C a * Q ∈ I := by
   let := i.toAlgebra
   obtain ⟨φ, hφ⟩ := Module.Projective.exists_dual_eq_one L (one_ne_zero (α := ℂ))
-  have key : ∀ G ∈ I.map (map i), ∀ R, applyCoeffFunctional φ.toAddMonoidHom (R * G) ∈ I := by
+  have key : ∀ G ∈ I.map (map i), ∀ R, mapCoeffsAddHom2 φ.toAddMonoidHom (R * G) ∈ I := by
     intro G hG
     induction hG using Submodule.span_induction with
     | mem G hG =>
       obtain ⟨H, hH, rfl⟩ := hG
       exact fun R => apply_coeff_functional_mul_map φ R H ▸ I.mul_mem_left _ hH
-    | zero => intro R; simp [applyCoeffFunctional]
+    | zero => intro R; simp [mapCoeffsAddHom2]
     | add G G' _ _ h1 h2 =>
       intro R
       convert I.add_mem (h1 R) (h2 R) using 1
       ext m
-      simp [coeff_apply_coeff_functional, mul_add]
+      simp [coeff_mapCoeffsAddHom2, mul_add]
     | smul a G _ h1 =>
       intro R
       rw [smul_eq_mul, ← mul_assoc]
@@ -122,6 +122,6 @@ theorem exists_sub_smul_mem_of_covBy (i : L →+* ℂ) {I : Ideal (MvPolynomial 
     rw [mul_comm, show i a * d = a • d from (Algebra.smul_def a d).symm, map_smul, smul_eq_mul, mul_comm]
   have e1 : ∀ a : L, φ (i a) = a := fun a => by simpa [hφ] using e 1 a
   ext m
-  simp [coeff_apply_coeff_functional, coeff_map, e, e1]
+  simp [coeff_mapCoeffsAddHom2, coeff_map, e, e1]
 
 end PeriodLatticeRealization

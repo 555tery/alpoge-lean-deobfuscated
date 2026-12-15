@@ -9,11 +9,11 @@ import P.Periods.P.PolarizationBoundsAndLevelExtension
 section
 
 open ArithBounds.IsArithmeticSubgroup
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix NumberField CategoryTheory AlgebraicGeometry
 
-abbrev Constructions2 : Type := ∀ N : ℕ+, ZMod N
+abbrev ProfiniteIntegers2 : Type := ∀ N : ℕ+, ZMod N
 
 abbrev symplecticIndex (g : ℕ) : Type := Fin g ⊕ Fin g
 
@@ -30,13 +30,13 @@ def HasTraceDuality (j : Matrix κ κ ℝ) (d : ℕ) : Prop :=
 
 def IntertwinesComplex (j j' : Matrix κ κ ℝ) (a : Matrix κ κ ℤ) : Prop := a.map (↑) * j = j' * a.map (↑)
 
-def IntertwinesGalois (r r' : Matrix κ κ Constructions2) (a a' : Matrix κ κ ℤ) : Prop :=
+def Intertwines2 (r r' : Matrix κ κ ProfiniteIntegers2) (a a' : Matrix κ κ ℤ) : Prop :=
   r' * a.map (↑) = a'.map (↑) * r
 
-def ScalesPolarization (r : Matrix κ κ Constructions2) (c : Constructions2) (E E' : Matrix κ κ ℤ) : Prop :=
+def ScalesPolarization (r : Matrix κ κ ProfiniteIntegers2) (c : ProfiniteIntegers2) (E E' : Matrix κ κ ℤ) : Prop :=
   rᵀ * E'.map (↑) * r = c • E.map (↑)
 
-def GaloisPreservesPolarizations (j : Matrix κ κ ℝ) (ρ : G →* Matrix κ κ Constructions2) (χ : G →* Constructions2)
+def GaloisPreservesPolarizations (j : Matrix κ κ ℝ) (ρ : G →* Matrix κ κ ProfiniteIntegers2) (χ : G →* ProfiniteIntegers2)
     (E : Matrix κ κ ℤ) : Prop :=
   (∀ s, ∃ E' : Matrix κ κ ℤ, E'ᵀ = -E' ∧ (jᵀ * E'.map ((↑) : ℤ → ℝ)).PosDef ∧
     ScalesPolarization (ρ s) (χ s) E E') ∧
@@ -44,45 +44,45 @@ def GaloisPreservesPolarizations (j : Matrix κ κ ℝ) (ρ : G →* Matrix κ �
 
 end
 
-def IsCyclotomicCharacter {K : AlgebraicIntermediateField2} (χ : absoluteFixingGroup2 K →* Constructions2) : Prop :=
+def IsCyclotomicCharacter {K : AlgebraicIntermediateField2} (χ : absoluteFixingGroup2 K →* ProfiniteIntegers2) : Prop :=
   ∀ (s : absoluteFixingGroup2 K) (N : ℕ+) (ζ : AlgebraicClosureRat), ζ ^ (N : ℕ) = 1 → s.1 ζ = ζ ^ (χ s N).val
 
-structure UniformizationData {K : AlgebraicIntermediateField2} (A : AbelianVariety5 K) (e : AlgebraicClosureRat →+* ℂ) (g : ℕ) where
+structure AnalyticUniformization2 {K : AlgebraicIntermediateField2} (A : AbelianVariety5 K) (e : AlgebraicClosureRat →+* ℂ) (g : ℕ) where
   chart_iff_is_unit_and_coords_eq : A.X.left.Opens
   parameter : Fin g → Γ(A.X.left, chart_iff_is_unit_and_coords_eq)
   exp : (Fin g → ℂ) →+ Points4 A (e.comp (algebraMap K AlgebraicClosureRat))
   period : Matrix (Fin g) (symplecticIndex g) ℂ
   complex : Matrix (symplecticIndex g) (symplecticIndex g) ℝ
   torsion : (symplecticIndex g → ℚ) →+ GeometricPoints2 A
-  law : absoluteFixingGroup2 K →* Matrix (symplecticIndex g) (symplecticIndex g) Constructions2
+  law : absoluteFixingGroup2 K →* Matrix (symplecticIndex g) (symplecticIndex g) ProfiniteIntegers2
   dim_eq : dimension6 A = g
-  expCompat : IsNormalizedUniformization2 parameter exp
-  periodCompat : IsComplexStructure period complex
+  exponential : IsNormalizedUniformization2 parameter exp
+  riemann_form : IsComplexStructure period complex
   kernel : ∀ z, exp z = 0 ↔ ∃ m : symplecticIndex g → ℤ, z = period *ᵥ fun i => (m i : ℂ)
   map_torsion : ∀ q, Points4.mapPoints A e rfl (torsion q) = exp (period *ᵥ fun i => (q i : ℂ))
   hGaloisAction : ∀ (s : absoluteFixingGroup2 K) (N : ℕ+) (m m' : symplecticIndex g → ℤ),
     s • torsion (fun i => m i / N) = torsion (fun i => m' i / N) ↔
       (law s).map (· N) *ᵥ (fun i => (m i : ZMod N)) = fun i => (m' i : ZMod N)
 
-def AdelicRepresentationExists : Prop :=
-  ∀ (K : AlgebraicIntermediateField2) [NumberField K], (∃ χ : absoluteFixingGroup2 K →* Constructions2, IsCyclotomicCharacter χ) ∧
-  ∀ (A : AbelianVariety5 K) (e : AlgebraicClosureRat →+* ℂ), Nonempty (UniformizationData A e (dimension6 A)) ∧
-    ∀ g (F : UniformizationData A e g) (N : ℕ+),
+def HasGaloisTorsionLaws : Prop :=
+  ∀ (K : AlgebraicIntermediateField2) [NumberField K], (∃ χ : absoluteFixingGroup2 K →* ProfiniteIntegers2, IsCyclotomicCharacter χ) ∧
+  ∀ (A : AbelianVariety5 K) (e : AlgebraicClosureRat →+* ℂ), Nonempty (AnalyticUniformization2 A e (dimension6 A)) ∧
+    ∀ g (F : AnalyticUniformization2 A e g) (N : ℕ+),
     ∃ Z : Finset AlgebraicClosureRat, ∀ s : absoluteFixingGroup2 K, (∀ z ∈ Z, s.1 z = z) → (F.law s).map (· N) = 1
 
-def TateIsogenyStatement : Prop :=
+def GaloisIntertwinerLifts : Prop :=
   ∀ (K : AlgebraicIntermediateField2) [NumberField K] (A B : AbelianVariety5 K) (e : AlgebraicClosureRat →+* ℂ) (g : ℕ)
-  (F : UniformizationData A e g)
-  (F' : UniformizationData B e g) (a : Matrix (symplecticIndex g) (symplecticIndex g) ℤ), IntertwinesComplex F.complex F'.complex a →
-    (∀ s, ∃ a', IntertwinesComplex F.complex F'.complex a' ∧ IntertwinesGalois (F.law s) (F'.law s) a a') ∧
-      (IsUnit a → (∀ s, IntertwinesGalois (F.law s) (F'.law s) a a) →
+  (F : AnalyticUniformization2 A e g)
+  (F' : AnalyticUniformization2 B e g) (a : Matrix (symplecticIndex g) (symplecticIndex g) ℤ), IntertwinesComplex F.complex F'.complex a →
+    (∀ s, ∃ a', IntertwinesComplex F.complex F'.complex a' ∧ Intertwines2 (F.law s) (F'.law s) a a') ∧
+      (IsUnit a → (∀ s, Intertwines2 (F.law s) (F'.law s) a a) →
         ∃ (f : A.X ≅ B.X) (φ : GeometricPoints2 A →+ GeometricPoints2 B),
         (∀ P, (φ P).toOverHom = P.toOverHom ≫ f.hom) ∧ ∀ q,
           φ (F.torsion q) = F'.torsion (a.map (↑) *ᵥ q))
 
-def PolarizationGaloisCompatible : Prop :=
+def PolarizationsGaloisInvariant : Prop :=
   ∀ (K : AlgebraicIntermediateField2) [NumberField K] (A : AbelianVariety5 K) (e : AlgebraicClosureRat →+* ℂ) (g : ℕ)
-  (F : UniformizationData A e g) χ,
+  (F : AnalyticUniformization2 A e g) χ,
   IsCyclotomicCharacter χ → ∀ E k, IsPolarizationForm F.complex E k → GaloisPreservesPolarizations F.complex F.law χ E
 
 def AveragedPolarizationBound : Prop :=
@@ -98,43 +98,43 @@ def AveragedPolarizationBound : Prop :=
 
 def InvariantPolarizationBound : Prop :=
   ∃ H : ℕ → ℕ, Computable H ∧ ∀ (κ G : Type) [Fintype κ] [DecidableEq κ] [Group G]
-  (j : Matrix κ κ ℝ) (ρ : G →* Matrix κ κ Constructions2) (χ : G →* Constructions2) (E : Matrix κ κ ℤ) (t : ℕ),
+  (j : Matrix κ κ ℝ) (ρ : G →* Matrix κ κ ProfiniteIntegers2) (χ : G →* ProfiniteIntegers2) (E : Matrix κ κ ℤ) (t : ℕ),
   Fintype.card κ ≤ t → HasTraceDuality j t.factorial → IsPolarizationForm j E t.factorial →
     GaloisPreservesPolarizations j ρ χ E →
-  (∀ s a, IntertwinesComplex j j a → ∃ a', IntertwinesComplex j j a' ∧ IntertwinesGalois (ρ s) (ρ s) a a') →
+  (∀ s a, IntertwinesComplex j j a → ∃ a', IntertwinesComplex j j a' ∧ Intertwines2 (ρ s) (ρ s) a a') →
   ∃ E', IsPolarizationForm j E' (H t).factorial ∧ ∀ s, ScalesPolarization (ρ s) (χ s) E' E'
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 
 open ArithBounds.IsArithmeticSubgroup ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix NumberField
 
 def HoldsForBoundedPeriodData (b n : ℕ) (P : ∀ {K : AlgebraicIntermediateField2} {A : AbelianVariety5 K} {e g},
-    UniformizationData A e g → Prop) : Prop :=
+    AnalyticUniformization2 A e g → Prop) : Prop :=
   ∀ (K : AlgebraicIntermediateField2) [NumberField K] (A : AbelianVariety5 K) (e : AlgebraicClosureRat →+* ℂ) (g : ℕ)
-    (F : UniformizationData A e g),
+    (F : AnalyticUniformization2 A e g),
     Module.finrank ℚ K ≤ b → g ≤ b → Module.finrank ℚ K ≤ n ∧ (discr K).natAbs ≤ n →
     (∀ (w : Place4 K) (E : PadicEmbeddingAtPlace w), n < E.p → InertiaFixesTorsion2 A w) → P F
 
-def isEverywhereRegular {g : ℕ} (Λ : AddSubgroup (Fin g → ℂ)) (Ω : Matrix (Fin g) (Fin g) ℂ) (k : ℕ) : Prop :=
+def IsCommensuratePeriodLattice {g : ℕ} (Λ : AddSubgroup (Fin g → ℂ)) (Ω : Matrix (Fin g) (Fin g) ℂ) (k : ℕ) : Prop :=
   IsPeriodMatrix Ω ∧
   ∃ N : Matrix (Fin g) (Fin g) ℂ, N.det ≠ 0 ∧ (∀ z, N *ᵥ z ∈ Λ → z ∈ periodLattice3 Ω) ∧ ∀ z ∈ periodLattice3 Ω,
     k • N *ᵥ z ∈ Λ
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 
-open ArithBounds.AbelianVariety2 ArithBounds.importedTwoVarietyStatement ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+open ArithBounds.AbelianVariety2 ArithBounds.Embedding6 ArithBounds.CoordinateBoundParameters
+namespace Reduction24
 
 open Matrix CategoryTheory
 
@@ -144,22 +144,22 @@ open AlgebraicGeometry
 variable {K : AlgebraicIntermediateField} {A B : AbelianVariety4 K} {e : RationalAlgebraicClosure →+* ℂ} {U : A.X.left.Opens}
     {U' : B.X.left.Opens}
   {t : Fin (dimension2 A) → Γ(A.X.left, U)} {t' : Fin (dimension2 B) → Γ(B.X.left, U')}
-  {u : (Fin (dimension2 A) → ℂ) →+ LevelBounds.ComplexPoints2 A e} {u' : (Fin (dimension2 B) →
-    ℂ) →+ LevelBounds.ComplexPoints2 B e}
+  {u : (Fin (dimension2 A) → ℂ) →+ Abelian2.ComplexPoints2 A e} {u' : (Fin (dimension2 B) →
+    ℂ) →+ Abelian2.ComplexPoints2 B e}
 
-theorem exists_linear_lift_of_geometric_hom {φ : AlgebraicPoints2 A →+ AlgebraicPoints2 B} (h : IsAlgebraicHom φ)
+theorem exists_linear_of_algebraicHom {φ : AlgebraicPoints2 A →+ AlgebraicPoints2 B} (h : IsAlgebraicHom φ)
     (x : IsNormalizedComplexUniformization (U := U) t u)
     (x' : IsNormalizedComplexUniformization (U := U') t' u') :
       ∃ T : Matrix _ _ ℂ, ∀ z, valuation_controlled_extension h e rfl rfl (u z) = u' (T *ᵥ z) :=
-  let ⟨_, k⟩ := LevelBounds.exists_algebraic_matrix_lift h ⟨U, t, fun σ =>
+  let ⟨_, k⟩ := Abelian2.exists_algebraic_matrix_lift h ⟨U, t, fun σ =>
     uniformization_embedding_transfer _ _ _ _ _ σ _ x⟩
     ⟨U', t', fun σ => uniformization_embedding_transfer _ _ _ _ _ σ _ x'⟩
   ⟨_, k e _ _ rfl rfl u u' x x'⟩
 
-theorem exists_exponential_transition_matrix {V} {s : Fin (dimension2 A) →
-    _} {v : _ →+ LevelBounds.ComplexPoints2 A e} (x : IsNormalizedComplexUniformization (U := U) t u)
+theorem normalizedUniformization_lattice {V} {s : Fin (dimension2 A) →
+    _} {v : _ →+ Abelian2.ComplexPoints2 A e} (x : IsNormalizedComplexUniformization (U := U) t u)
     (y : IsNormalizedComplexUniformization (U := V) s v) : ∃ T : Matrix _ _ ℂ, ∀ z, u z = v (T *ᵥ z) := by
-  refine (exists_linear_lift_of_geometric_hom (is_algebraic_hom_id A) x y).imp fun T h z =>
+  refine (exists_linear_of_algebraicHom (is_algebraic_hom_id A) x y).imp fun T h z =>
     Eq.trans (Points2.ext ?_) (h z)
   have : representingMorphism (is_algebraic_hom_id A) = Limits.pullback.fst _ _ := base_change_hom_ext
     ((representing_morphism_over_base _).trans Limits.pullback.condition.symm) fun P =>
@@ -167,36 +167,36 @@ theorem exists_exponential_transition_matrix {V} {s : Fin (dimension2 A) →
   change _ = baseChangePoint e rfl (u z) ≫ representingMorphism (is_algebraic_hom_id A)
   rw [this, quotient_local_point_fst]
 
-theorem exists_geometric_hom_of_kernel_map [NumberField K] (x : IsNormalizedComplexUniformization (U := U) t u)
+theorem algebraicHom_of_linear [NumberField K] (x : IsNormalizedComplexUniformization (U := U) t u)
     (x' : IsNormalizedComplexUniformization (U := U') t' u')
     {T : Matrix (Fin (dimension2 B)) (Fin (dimension2 A)) ℂ} (k : ∀ z, u z = 0 →
       u' (T *ᵥ z) = 0) : ∃ φ : AlgebraicPoints2 A →+ AlgebraicPoints2 B,
       IsAlgebraicHom φ ∧ ∀ P z, Points2.mapPoints A e rfl P = u z →
         Points2.mapPoints B e rfl (φ P) = u' (T *ᵥ z) := by
-  obtain ⟨ε, hε⟩ := HasJacobianPowerIdentity.exists_algebraic_exp_pi_i_lift e
-  obtain ⟨_, _, X, _, b⟩ := LevelBounds.exists_compatible_torsion_model A hε rfl
-  obtain ⟨_, _, Y, _, b'⟩ := LevelBounds.exists_compatible_torsion_model B hε rfl
+  obtain ⟨ε, hε⟩ := oddChar.exists_algebraic_exp_pi_i_lift e
+  obtain ⟨_, _, X, _, b⟩ := Abelian2.exists_compatible_torsion_model A hε rfl
+  obtain ⟨_, _, Y, _, b'⟩ := Abelian2.exists_compatible_torsion_model B hε rfl
   obtain ⟨j, r, -⟩ := b.hAnalytic2
   obtain ⟨j', r', -⟩ := b'.hAnalytic2
   obtain ⟨_, _, v, N, y, -, hj⟩ := r.exp
   obtain ⟨_, _, v', N', y', N₀, hj'⟩ := r'.exp
-  obtain ⟨J, hIndexJ⟩ := exists_exponential_transition_matrix y x
-  obtain ⟨J', hJ'⟩ := exists_exponential_transition_matrix x' y'
-  obtain ⟨f, hf⟩ : ∃ f : LevelBounds.ComplexPoints2 A e →+ LevelBounds.ComplexPoints2 B e, ∀ z,
+  obtain ⟨J, hIndexJ⟩ := normalizedUniformization_lattice y x
+  obtain ⟨J', hJ'⟩ := normalizedUniformization_lattice x' y'
+  obtain ⟨f, hf⟩ : ∃ f : Abelian2.ComplexPoints2 A e →+ Abelian2.ComplexPoints2 B e, ∀ z,
     f (u z) = u' (T *ᵥ z) :=
     ⟨_, u.liftOfRightInverse_comp_apply _ (Function.rightInverse_surjInv x.surj)
       ⟨u'.comp T.mulVecLin.toAddMonoidHom, k⟩⟩
   obtain ⟨φ, a, c⟩ :=
-    LevelBounds.exists_algebraic_hom_of_equivariance f fun σ s =>
-    r.linear_hom_commutes_with_galois r' Y.hFinMod (N := N'⁻¹ * (J' * (T * (J * N)))) (fun a a' q => by
+    Abelian2.exists_algebraic_hom_of_equivariance f fun σ s =>
+    r.linear_hom_commutes_with_galois r' Y.thetaRelation (N := N'⁻¹ * (J' * (T * (J * N)))) (fun a a' q => by
     rw [hj, hIndexJ, hf, hJ', hj', q, mulVec_mulVec, mulVec_mulVec, mulVec_mulVec, mulVec_mulVec,
       mul_nonsing_inv_cancel_left _ _ (Ne.isUnit N₀), Matrix.mul_assoc, Matrix.mul_assoc]) s
   exact ⟨φ, a, fun P z h => by rw [c, h, hf]⟩
 
-theorem geometric_hom_ext_on_torsion {φ ψ : AlgebraicPoints2 A →+ AlgebraicPoints2 B} (h : IsAlgebraicHom φ)
+theorem ext_of_torsion {φ ψ : AlgebraicPoints2 A →+ AlgebraicPoints2 B} (h : IsAlgebraicHom φ)
     (k : IsAlgebraicHom ψ)
     (z : ∀ P, IsOfFinAddOrder P → φ P = ψ P) : φ = ψ :=
-  add_neg_eq_zero.1 (LevelBounds.algebraic_hom_eq_zero_of_torsion (h.add k.neg2) fun P p =>
+  add_neg_eq_zero.1 (Abelian2.algebraic_hom_eq_zero_of_torsion (h.add k.neg2) fun P p =>
     add_neg_eq_zero.2 (z P p))
 
 end
@@ -251,99 +251,99 @@ theorem intertwiner_iff_period_matrix_map (p : IsComplexStructure P j) (p' : IsC
       ← Matrix.mul_assoc,
       ← Matrix.mul_assoc, ← h, p'.1, Matrix.smul_mul, ← h, Matrix.mul_assoc, p.1, Matrix.mul_smul]
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 
 open ArithBounds.AbelianVariety2 ArithBounds.IsArithmeticSubgroup
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix CategoryTheory
 
 variable {K : AlgebraicIntermediateField2} {A B : AbelianVariety5 K} {e : AlgebraicClosureRat →+* ℂ} {g g' : ℕ}
 
-abbrev IsGeometricHom (φ : GeometricPoints2 A →+ GeometricPoints2 B) : Prop :=
-  IsAlgebraicHom (A := LevelBounds.toVariety4 A) (B := LevelBounds.toVariety4 B) φ
+abbrev IsAlgebraicPointsHom (φ : GeometricPoints2 A →+ GeometricPoints2 B) : Prop :=
+  IsAlgebraicHom (A := Abelian2.toVariety4 A) (B := Abelian2.toVariety4 B) φ
 
-private theorem mapFiltration_injective :
+private theorem points_injective :
     Function.Injective (Points4.mapPoints A e rfl : GeometricPoints2 A →+ _) :=
-    map_points_injective_of_fields (LevelBounds.toVariety4 A) e rfl
+    map_points_injective_of_fields (Abelian2.toVariety4 A) e rfl
 
-namespace UniformizationData
+namespace AnalyticUniformization2
 
-private theorem exists_matrix_coordinate_vectors (F : UniformizationData A e g) (F' : UniformizationData B e g')
+private theorem exists_analytic_lift2 (F : AnalyticUniformization2 A e g) (F' : AnalyticUniformization2 B e g')
     {φ : GeometricPoints2 A →+ GeometricPoints2 B}
-    (h : IsGeometricHom φ) : ∃ T : Matrix _ _ ℂ, ∀ P z, Points4.mapPoints A e rfl P = F.exp z →
+    (h : IsAlgebraicPointsHom φ) : ∃ T : Matrix _ _ ℂ, ∀ P z, Points4.mapPoints A e rfl P = F.exp z →
       Points4.mapPoints B e rfl (φ P) = F'.exp (T *ᵥ z) := by
   have d := F.dim_eq
   have d' := F'.dim_eq
   subst d d'
   obtain ⟨T, k⟩ :=
-    exists_linear_lift_of_geometric_hom (A := LevelBounds.toVariety4 A) (B := LevelBounds.toVariety4 B) (e := e)
+    exists_linear_of_algebraicHom (A := Abelian2.toVariety4 A) (B := Abelian2.toVariety4 B) (e := e)
     (t := F.parameter) (t' := F'.parameter)
-    (u := F.exp) (u' := F'.exp) h ⟨F.expCompat.1, F.expCompat.2, F.expCompat.3, F.expCompat.4⟩
-    ⟨F'.expCompat.1, F'.expCompat.2, F'.expCompat.3, F'.expCompat.4⟩
+    (u := F.exp) (u' := F'.exp) h ⟨F.exponential.1, F.exponential.2, F.exponential.3, F.exponential.4⟩
+    ⟨F'.exponential.1, F'.exponential.2, F'.exponential.3, F'.exponential.4⟩
   exact ⟨T, fun P z p => (extended_hom_on_geometric_points h rfl rfl P).symm.trans ((congrArg _ p).trans (k z))⟩
 
-private theorem exists_hom_of_kernel_preserving [NumberField K] (F : UniformizationData A e g) (F' : UniformizationData B e g')
+private theorem exists_hom_of_exp_kernel2 [NumberField K] (F : AnalyticUniformization2 A e g) (F' : AnalyticUniformization2 B e g')
     {T : Matrix _ _ ℂ}
     (k : ∀ z, F.exp z = 0 → F'.exp (T *ᵥ z) = 0) :
-      ∃ φ : GeometricPoints2 A →+ GeometricPoints2 B, IsGeometricHom φ ∧
+      ∃ φ : GeometricPoints2 A →+ GeometricPoints2 B, IsAlgebraicPointsHom φ ∧
       ∀ P z, Points4.mapPoints A e rfl P = F.exp z →
         Points4.mapPoints B e rfl (φ P) = F'.exp (T *ᵥ z) := by
   have d := F.dim_eq
   have d' := F'.dim_eq
   subst d d'
-  exact exists_geometric_hom_of_kernel_map (A := LevelBounds.toVariety4 A) (B := LevelBounds.toVariety4 B) (u := F.exp) (u' :=
+  exact algebraicHom_of_linear (A := Abelian2.toVariety4 A) (B := Abelian2.toVariety4 B) (u := F.exp) (u' :=
     F'.exp)
-    ⟨F.expCompat.1, F.expCompat.2, F.expCompat.3, F.expCompat.4⟩ ⟨F'.expCompat.1, F'.expCompat.2, F'.expCompat.3, F'.expCompat.4⟩ k
+    ⟨F.exponential.1, F.exponential.2, F.exponential.3, F.exponential.4⟩ ⟨F'.exponential.1, F'.exponential.2, F'.exponential.3, F'.exponential.4⟩ k
 
-variable (F : UniformizationData A e g) (F' : UniformizationData B e g) {a a' : Matrix (symplecticIndex g) (symplecticIndex g) ℤ}
+variable (F : AnalyticUniformization2 A e g) (F' : AnalyticUniformization2 B e g) {a a' : Matrix (symplecticIndex g) (symplecticIndex g) ℤ}
     {φ φ' : GeometricPoints2 A →+ GeometricPoints2 B}
 
-def RepresentsTorsionMap (φ : GeometricPoints2 A →+ GeometricPoints2 B) (a : Matrix (symplecticIndex g) (symplecticIndex g) ℤ) : Prop :=
+def TorsionCompatible (φ : GeometricPoints2 A →+ GeometricPoints2 B) (a : Matrix (symplecticIndex g) (symplecticIndex g) ℤ) : Prop :=
   ∀ q, φ (F.torsion q) = F'.torsion (a.map (↑) *ᵥ q)
 
-private theorem represents_torsion_of_period_map {T : Matrix _ _ ℂ} (h : T * F.period = F'.period * a.map ((↑) : ℤ → ℂ))
+private theorem torsionCompatible_of_analytic {T : Matrix _ _ ℂ} (h : T * F.period = F'.period * a.map ((↑) : ℤ → ℂ))
     (k : ∀ P z, Points4.mapPoints A e rfl P = F.exp z →
-      Points4.mapPoints B e rfl (φ P) = F'.exp (T *ᵥ z)) : RepresentsTorsionMap F F' φ a :=
-  fun q => mapFiltration_injective (e := e) (by
+      Points4.mapPoints B e rfl (φ P) = F'.exp (T *ᵥ z)) : TorsionCompatible F F' φ a :=
+  fun q => points_injective (e := e) (by
     rw [k _ _ (F.map_torsion q), F'.map_torsion, mulVec_mulVec, h, ← mulVec_mulVec]
     congr 2
     funext i
     simp [mulVec, dotProduct])
 
 theorem exists_hom_of_complex_intertwiner [NumberField K] (h : IntertwinesComplex F.complex F'.complex a) :
-    ∃ φ, IsGeometricHom φ ∧ RepresentsTorsionMap F F' φ a := by
-  obtain ⟨T, hT⟩ := (intertwiner_iff_period_matrix_map F.periodCompat F'.periodCompat).1 h
-  obtain ⟨φ, p, k⟩ := exists_hom_of_kernel_preserving F F' (T := T) fun z hz => by
+    ∃ φ, IsAlgebraicPointsHom φ ∧ TorsionCompatible F F' φ a := by
+  obtain ⟨T, hT⟩ := (intertwiner_iff_period_matrix_map F.riemann_form F'.riemann_form).1 h
+  obtain ⟨φ, p, k⟩ := exists_hom_of_exp_kernel2 F F' (T := T) fun z hz => by
     obtain ⟨m, rfl⟩ := (F.kernel z).1 hz
     refine (F'.kernel _).2 ⟨a *ᵥ m, ?_⟩
     rw [mulVec_mulVec, hT, ← mulVec_mulVec]
     congr 1
     funext i
     simp [mulVec, dotProduct]
-  exact ⟨φ, p, represents_torsion_of_period_map F F' hT k⟩
+  exact ⟨φ, p, torsionCompatible_of_analytic F F' hT k⟩
 
-theorem exists_intertwiner_of_hom (h : IsGeometricHom φ) :
-    ∃ a, IntertwinesComplex F.complex F'.complex a ∧ RepresentsTorsionMap F F' φ a := by
-  obtain ⟨T, k⟩ := exists_matrix_coordinate_vectors F F' h
+theorem exists_intertwiner_of_hom (h : IsAlgebraicPointsHom φ) :
+    ∃ a, IntertwinesComplex F.complex F'.complex a ∧ TorsionCompatible F F' φ a := by
+  obtain ⟨T, k⟩ := exists_analytic_lift2 F F' h
   choose c hc using fun l : symplecticIndex g => (F'.kernel _).1 ((k 0 _ ((map_zero _).trans
     ((F.kernel _).2 ⟨Pi.single l 1, rfl⟩).symm)).symm.trans (by rw [map_zero, map_zero]))
   have hT : T * F.period = F'.period * (of fun i l => c l i).map ((↑) : ℤ → ℂ) := by
     ext i l
     simpa [mulVec, dotProduct, Pi.single_apply, mul_apply] using congrFun (hc l) i
-  exact ⟨_, (intertwiner_iff_period_matrix_map F.periodCompat F'.periodCompat).2 ⟨T, hT⟩, represents_torsion_of_period_map F F' hT k⟩
+  exact ⟨_, (intertwiner_iff_period_matrix_map F.riemann_form F'.riemann_form).2 ⟨T, hT⟩, torsionCompatible_of_analytic F F' hT k⟩
 
-theorem exists_torsion_coordinates {P : GeometricPoints2 A} (h : IsOfFinAddOrder P) :
+theorem exists_torsion_coords {P : GeometricPoints2 A} (h : IsOfFinAddOrder P) :
     ∃ (N : ℕ+) (m : symplecticIndex g → ℤ), F.torsion (fun i => m i / N) = P := by
   obtain ⟨n, n₀, hn⟩ := h.exists_nsmul_eq_zero
-  obtain ⟨z, hz⟩ := F.expCompat.surj (Points4.mapPoints A e rfl P)
+  obtain ⟨z, hz⟩ := F.exponential.surj (Points4.mapPoints A e rfl P)
   obtain ⟨m, hm⟩ := (F.kernel (n • z)).1 (by rw [map_nsmul, hz, ← map_nsmul, hn, map_zero])
   refine ⟨⟨n, n₀⟩, m,
-    mapFiltration_injective (e := e) ((F.map_torsion _).trans ((congrArg F.exp ?_).trans hz))⟩
+    points_injective (e := e) ((F.map_torsion _).trans ((congrArg F.exp ?_).trans hz))⟩
   refine nsmul_right_injective n₀.ne' (Eq.trans ?_ hm.symm)
   beta_reduce
   rw [← mulVec_smul]
@@ -353,8 +353,8 @@ theorem exists_torsion_coordinates {P : GeometricPoints2 A} (h : IsOfFinAddOrder
 
 variable {F F'}
 
-theorem galois_compat_iff_torsion_action (h : RepresentsTorsionMap F F' φ a) (h' : RepresentsTorsionMap F F' φ' a') (s : absoluteFixingGroup2 K) :
-    IntertwinesGalois (F.law s) (F'.law s) a a' ↔ ∀ (N : ℕ+) (m : symplecticIndex g → ℤ),
+theorem intertwinesGalois_iff (h : TorsionCompatible F F' φ a) (h' : TorsionCompatible F F' φ' a') (s : absoluteFixingGroup2 K) :
+    Intertwines2 (F.law s) (F'.law s) a a' ↔ ∀ (N : ℕ+) (m : symplecticIndex g → ℤ),
       s • φ (F.torsion fun i => m i / N) = φ' (s • F.torsion fun i => m i / N) := by
   have div : ∀ (c : Matrix (symplecticIndex g) (symplecticIndex g) ℤ) (N : ℚ) (m : symplecticIndex g → ℤ),
       (c.map ((↑) : ℤ → ℚ) *ᵥ fun i => (m i : ℚ) / N) = fun i => ((c *ᵥ m) i : ℚ) / N :=
@@ -363,16 +363,16 @@ theorem galois_compat_iff_torsion_action (h : RepresentsTorsionMap F F' φ a) (h
     simp [mulVec, dotProduct, add_div, Finset.sum_div, mul_div_assoc]
   have cast : ∀ (c : Matrix (symplecticIndex g) (symplecticIndex g) ℤ) (N : ℕ+) (m : symplecticIndex g → ℤ),
     (fun i => ((c *ᵥ m) i : ZMod N)) =
-      (c.map ((↑) : ℤ → Constructions2)).map (· N) *ᵥ fun i => (m i : ZMod N) := fun c N m => by
+      (c.map ((↑) : ℤ → ProfiniteIntegers2)).map (· N) *ᵥ fun i => (m i : ZMod N) := fun c N m => by
     funext i
     simp [mulVec, dotProduct]
-  have mul : ∀ (N : ℕ+) (x y : Matrix (symplecticIndex g) (symplecticIndex g) Constructions2),
+  have mul : ∀ (N : ℕ+) (x y : Matrix (symplecticIndex g) (symplecticIndex g) ProfiniteIntegers2),
     (x * y).map (· N) = x.map (· N) * y.map (· N) :=
     fun N x y => Matrix.map_mul (f := Pi.evalRingHom (fun N : ℕ+ => ZMod N) N)
   have key : ∀ (N : ℕ+) (m : symplecticIndex g → ℤ), s • φ (F.torsion fun i =>
     m i / N) = φ' (s • F.torsion fun i => m i / N) ↔
-      (F'.law s * a.map ((↑) : ℤ → Constructions2)).map (· N) *ᵥ (fun i => (m i : ZMod N)) =
-        (a'.map ((↑) : ℤ → Constructions2) * F.law s).map (· N) *ᵥ fun i => (m i : ZMod N) :=
+      (F'.law s * a.map ((↑) : ℤ → ProfiniteIntegers2)).map (· N) *ᵥ (fun i => (m i : ZMod N)) =
+        (a'.map ((↑) : ℤ → ProfiniteIntegers2) * F.law s).map (· N) *ᵥ fun i => (m i : ZMod N) :=
           fun N m => by
     choose n hn using fun i => ZMod.intCast_surjective (((F.law s).map (· N) *ᵥ fun i =>
       (m i : ZMod N)) i)
@@ -383,28 +383,28 @@ theorem galois_compat_iff_torsion_action (h : RepresentsTorsionMap F F' φ a) (h
   refine ⟨fun k N m => by rw [show _ = _ from k], fun k => Matrix.ext fun i l => funext fun N => ?_⟩
   simpa [mulVec, dotProduct, Pi.single_apply] using congrFun (k N (Pi.single l 1)) i
 
-private theorem left_inverse_of_matrix_left_inverse {b : Matrix (symplecticIndex g) (symplecticIndex g) ℤ} {ψ : GeometricPoints2 B →+ GeometricPoints2 A}
-    (p : IsGeometricHom φ)
-    (q : IsGeometricHom ψ) (h : RepresentsTorsionMap F F' φ a) (k : RepresentsTorsionMap F' F ψ b) (one : b * a = 1)
+private theorem left_inverse_of_matrix_inverse {b : Matrix (symplecticIndex g) (symplecticIndex g) ℤ} {ψ : GeometricPoints2 B →+ GeometricPoints2 A}
+    (p : IsAlgebraicPointsHom φ)
+    (q : IsAlgebraicPointsHom ψ) (h : TorsionCompatible F F' φ a) (k : TorsionCompatible F' F ψ b) (one : b * a = 1)
       (P : GeometricPoints2 A) :
     ψ (φ P) = P :=
-  DFunLike.congr_fun (geometric_hom_ext_on_torsion (q.comp p) (is_algebraic_hom_id _) fun P t => by
-    obtain ⟨N, m, rfl⟩ := F.exists_torsion_coordinates t
+  DFunLike.congr_fun (ext_of_torsion (q.comp p) (is_algebraic_hom_id _) fun P t => by
+    obtain ⟨N, m, rfl⟩ := F.exists_torsion_coords t
     change ψ (φ _) = _
     rw [h, k, mulVec_mulVec, show b.map ((↑) : ℤ → ℚ) * a.map (↑) = (b * a).map (↑) from
       (Matrix.map_mul (f := Int.castRingHom ℚ)).symm, one,
         Matrix.map_one _ Int.cast_zero Int.cast_one, one_mulVec]
     rfl) P
 
-end UniformizationData
+end AnalyticUniformization2
 
-open UniformizationData in
-theorem galois_descent_of_period_matrices : TateIsogenyStatement := by
+open AnalyticUniformization2 in
+theorem galois_descent_of_period_matrices : GaloisIntertwinerLifts := by
   intro K _ A B e g F F' a linear
   obtain ⟨φ, p, h⟩ := F.exists_hom_of_complex_intertwiner F' linear
   refine ⟨fun s => ?_, fun unit fixed => ?_⟩
   · obtain ⟨a', l', h'⟩ := F.exists_intertwiner_of_hom F' (is_algebraic_hom_galois_conjugate p s)
-    exact ⟨a', l', (galois_compat_iff_torsion_action h h' s).2 fun N m =>
+    exact ⟨a', l', (intertwinesGalois_iff h h' s).2 fun N m =>
       congrArg (s • φ ·) (inv_smul_smul s _).symm⟩
   obtain ⟨b, right, left⟩ := isUnit_iff_exists.1 unit
   have mul : ∀ x y : Matrix (symplecticIndex g) (symplecticIndex g) ℤ, x * y = 1 → x.map ((↑) : ℤ → ℝ) * y.map (↑) = 1 :=
@@ -416,29 +416,29 @@ theorem galois_descent_of_period_matrices : TateIsogenyStatement := by
       Matrix.mul_assoc _ F'.complex, ← show _ = _ from linear, ← Matrix.mul_assoc, mul b a left,
         Matrix.one_mul])
   have smul : ∀ (s : absoluteFixingGroup2 K) P, φ (s • P) = s • φ P := fun s P => by
-    have := geometric_hom_ext_on_torsion (is_algebraic_hom_galois_conjugate p s⁻¹) p fun P t => by
-      obtain ⟨N, m, rfl⟩ := F.exists_torsion_coordinates t
+    have := ext_of_torsion (is_algebraic_hom_galois_conjugate p s⁻¹) p fun P t => by
+      obtain ⟨N, m, rfl⟩ := F.exists_torsion_coords t
       change s⁻¹ • φ (s⁻¹⁻¹ • _) = φ _
-      rw [inv_inv, ← (galois_compat_iff_torsion_action h h s).1 (fixed s), inv_smul_smul]
+      rw [inv_inv, ← (intertwinesGalois_iff h h s).1 (fixed s), inv_smul_smul]
     have : s⁻¹ • φ (s⁻¹⁻¹ • P) = φ P := DFunLike.congr_fun this P
     rw [← this, inv_inv, smul_inv_smul]
-  have one := left_inverse_of_matrix_left_inverse p q h k left
-  have two := left_inverse_of_matrix_left_inverse q p k h right
+  have one := left_inverse_of_matrix_inverse p q h k left
+  have two := left_inverse_of_matrix_inverse q p k h right
   have smul4 : ∀ (s : absoluteFixingGroup2 K) P, ψ (s • P) = s • ψ P :=
     fun s P => by rw [← two P, ← smul, one, one]
   obtain ⟨f, hf⟩ :=
-    exists_descended_morphism (A := LevelBounds.toVariety4 A) (B := LevelBounds.toVariety4 B) (φ := φ) ⟨p, smul⟩
+    exists_descended_morphism (A := Abelian2.toVariety4 A) (B := Abelian2.toVariety4 B) (φ := φ) ⟨p, smul⟩
   obtain ⟨f', hf'⟩ :=
-    exists_descended_morphism (A := LevelBounds.toVariety4 B) (B := LevelBounds.toVariety4 A) (φ := ψ) ⟨q, smul4⟩
-  refine ⟨⟨f, f', over_hom_ext_geometric_points (A := LevelBounds.toVariety4 A) (B := LevelBounds.toVariety4 A) fun P =>
+    exists_descended_morphism (A := Abelian2.toVariety4 B) (B := Abelian2.toVariety4 A) (φ := ψ) ⟨q, smul4⟩
+  refine ⟨⟨f, f', over_hom_ext_geometric_points (A := Abelian2.toVariety4 A) (B := Abelian2.toVariety4 A) fun P =>
     ?_,
-    over_hom_ext_geometric_points (A := LevelBounds.toVariety4 B) (B := LevelBounds.toVariety4 B) fun P => ?_⟩, φ, hf,
+    over_hom_ext_geometric_points (A := Abelian2.toVariety4 B) (B := Abelian2.toVariety4 B) fun P => ?_⟩, φ, hf,
       h⟩
   · rw [← Category.assoc, ← hf, ← hf', Category.comp_id]
     exact congrArg _ (one P)
   · rw [← Category.assoc, ← hf', ← hf, Category.comp_id]
     exact congrArg _ (two P)
 
-end PeriodLatticeRealization
+end Reduction24
 
 end

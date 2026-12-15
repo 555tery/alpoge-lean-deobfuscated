@@ -24,7 +24,7 @@ theorem logJacobian_ne_zero_of_transcendence_basis (P : Pair) {w : Fin P.n → P
     simp [hA, Matrix.diagonal_mul, div_eq_inv_mul]
   have hsurj : Function.Surjective A.mulVec := by
     intro v
-    obtain ⟨D, hD⟩ := ArithmeticCore.V.PairHeightApplications.exists_derivation_of_transcendence_basis2 hw v
+    obtain ⟨D, hD⟩ := ArithmeticCore.V.Northcott3.exists_derivation_of_transcendence_basis2 hw v
     refine ⟨P.shiftDerivation.repr D, funext fun i => ?_⟩
     have h := congrArg (fun E : Derivation ℚ P.K P.K => E (w i)) (P.shiftDerivation.sum_repr D)
     have key : ∀ (t : Finset (Fin P.n)) (f : Fin P.n → Derivation ℚ P.K P.K),

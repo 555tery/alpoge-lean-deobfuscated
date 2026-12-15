@@ -36,10 +36,10 @@ theorem lead {f : L[X]} {y : L} (h : ∀ i, IsIntegral ℤ (f.coeff i)) (e : f.I
   obtain ⟨g, rfl⟩ := (mem_lifts f).1 ((lifts_iff_coeff_lifts (f := algebraMap (integralClosure ℤ L) L) f).2 fun i => ⟨⟨_, h i⟩, rfl⟩)
   rw [leadingCoeff_map_of_injective Subtype.val_injective, ← Algebra.smul_def]
   exact isIntegral_trans _ (isIntegral_leadingCoeff_smul g y (by rwa [IsRoot, eval_map_algebraMap] at e))
-theorem norm_root_le_of_coeff_bounds {f : ℂ[X]} {y : ℂ} {A B : ℝ} (hAtZero3 : f ≠ 0) (e : f.IsRoot y) (hEstimate14 : 0 ≤ A) (h : ∀ i < f.natDegree, ‖f.coeff i‖ ≤ A) (l : ‖f.leadingCoeff⁻¹‖ ≤ B) :
+theorem norm_root_le_of_coeff_bounds {f : ℂ[X]} {y : ℂ} {A B : ℝ} (hfNe2 : f ≠ 0) (e : f.IsRoot y) (hANonneg17 : 0 ≤ A) (h : ∀ i < f.natDegree, ‖f.coeff i‖ ≤ A) (l : ‖f.leadingCoeff⁻¹‖ ≤ B) :
     ‖y‖ ≤ A * B + 1 := by
-  have q : ‖y‖ ≤ (((Finset.range f.natDegree).sup fun i => ‖f.coeff i‖₊ : NNReal) : ℝ) / ‖f.leadingCoeff‖ + 1 := (e.norm_lt_cauchyBound hAtZero3).le
-  have s : ((Finset.range f.natDegree).sup fun i => ‖f.coeff i‖₊) ≤ (⟨A, hEstimate14⟩ : NNReal) := Finset.sup_le fun i hi => h i (Finset.mem_range.1 hi)
+  have q : ‖y‖ ≤ (((Finset.range f.natDegree).sup fun i => ‖f.coeff i‖₊ : NNReal) : ℝ) / ‖f.leadingCoeff‖ + 1 := (e.norm_lt_cauchyBound hfNe2).le
+  have s : ((Finset.range f.natDegree).sup fun i => ‖f.coeff i‖₊) ≤ (⟨A, hANonneg17⟩ : NNReal) := Finset.sup_le fun i hi => h i (Finset.mem_range.1 hi)
   rw [div_eq_mul_inv, ← norm_inv] at q
-  exact q.trans (add_le_add_left (mul_le_mul (NNReal.coe_le_coe.2 s) l (norm_nonneg _) hEstimate14) 1)
+  exact q.trans (add_le_add_left (mul_le_mul (NNReal.coe_le_coe.2 s) l (norm_nonneg _) hANonneg17) 1)
 end SmoothHypersurfaces2.hMulLe17

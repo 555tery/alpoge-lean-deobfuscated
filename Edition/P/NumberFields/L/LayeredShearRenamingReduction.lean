@@ -28,32 +28,32 @@ theorem is_unit_prime_cast_zmod_prime_pow {q P : Nat.Primes} (h : P ≠ q) (k : 
 end RenamedShearBound
 
 theorem layered_shear_renaming_reduction : chainShearConsequence := by
-  intro hMost hInitApp hInput2 hMainApp A n ι _ _ K dep τ hN hS R q m g hoff
-  obtain ⟨hEmbedding2, -, -, -, hComponentSpec, -, -, -, -, -, -, -, -, -, -, -, -, scaleBound3, hComponent2,
-    -, -, -, -, offsetBound3, -, hRenameBound, -⟩ := witt_coordinate_laws
-  have hApproximation5 : HasBoundedFibers.IndependentApproximation := HasBoundedFibers.isWindowWeight.PrimePowerApproximation.exists_indep_modular_approximation witt_coordinate_laws
+  intro hMost hInitApp hInput hMainApp A n ι _ _ K dep τ hN hS R q m g hoff
+  obtain ⟨hEmbedding, -, -, -, hComponentSpec, -, -, -, -, -, -, -, -, -, -, -, -, scaleBound, hComponent,
+    -, -, -, -, offsetBound3, -, hLowerBound35, -⟩ := witt_coordinate_laws
+  have hAux : HasBoundedFibers.IndependentApproximation := HasBoundedFibers.isWindowWeight.PrimePowerApproximation.exists_indep_modular_approximation witt_coordinate_laws
   have hInit := hInitApp K dep τ hN hS
-  have sl := hInput2 K dep τ hN hS
-  have hπ : 0 < K.π := hN.hProb2.1
+  have sl := hInput K dep τ hN hS
+  have hπ : 0 < K.π := hN.piBound2.1
   let e₀ : IsPlaneNorm dep × K.C ↪ LayeredIndex K dep × K.C :=
     Function.Embedding.inr.prodMap (Function.Embedding.refl _)
-  have hBaseRelation : JointLawApproximation (R.Z ∘ e₀) (K.flipFirstBlock (budget K dep ∘ Sum.inr)) 0 :=
-    hEmbedding2 R.Z (K.flipFirstBlock (budget K dep)) 0 R.hCoordFamily e₀
-  have hFrameCond := ((hMainApp K hN).2 (R.Z ∘ e₀) (budget K dep ∘ Sum.inr) hBaseRelation hInit.card.2.2).1
+  have hZero : JointLawApproximation (R.Z ∘ e₀) (K.flipFirstBlock (budget K dep ∘ Sum.inr)) 0 :=
+    hEmbedding R.Z (K.flipFirstBlock (budget K dep)) 0 R.hCoordFamily e₀
+  have hApp := ((hMainApp K hN).2 (R.Z ∘ e₀) (budget K dep ∘ Sum.inr) hZero hInit.card.2.2).1
     (fun α => (hInit.size (.inr α)).2) 1 le_rfl
   let u : ℤ := ((q : ℕ) : ℤ) ^ m
   let L : IsPlaneNorm dep × K.C → IntegerObservable := fun β ω => map_mem2 (mapFirstCoordinate (chainPowerSum K dep τ u)) R.Z (base_proof K dep τ β.1, β.2) ω
-  have hAdaptedQuarter : IsAdapted L (renameFamily2 g R.F) (K.π / 4) :=
+  have hEst : IsAdapted L (renameFamily2 g R.F) (K.π / 4) :=
     offsetBound3 _ _ _ (hComponentSpec _ _ _ hoff fun (β : IsPlaneNorm dep × K.C) v => v (base_proof K dep τ β.1, β.2))
   change K.S.ForMostGoodPrimes 1 _
-  refine (hMost K.S).mono ((hMost K.S).ne q) le_rfl fun P hP hPrimeBound => ?_
-  obtain ⟨E₀, hEZero⟩ := hFrameCond P hP
+  refine (hMost K.S).mono ((hMost K.S).ne q) le_rfl fun P hP hPMost => ?_
+  obtain ⟨E₀, hEZero⟩ := hApp P hP
   obtain ⟨E, hE, hind⟩ :=
-    hApproximation5 _ (R.Z ∘ e₀) R.I R.I' E₀ _ (fun α => R.compat3 α.1 α.2) R.hDisjoint7 hEZero
+    hAux _ (R.Z ∘ e₀) R.I R.I' E₀ _ (fun α => R.hFinrankEq7 α.1 α.2) R.hDisjoint7 hEZero
   have hq : IsUnit (((q : ℕ) : ZMod ((P.1 : ℕ) ^ n))) :=
-    RenamedShearBound.is_unit_prime_cast_zmod_prime_pow hPrimeBound n
+    RenamedShearBound.is_unit_prime_cast_zmod_prime_pow hPMost n
   let U : (ZMod ((P.1 : ℕ) ^ n))ˣ := hq.unit ^ m
-  let fs : SignedDigitExpansion dep → (DigitLayerIndex K dep → ℤ) → ℤ := fun β => (sl.existsCoordinateFunction u β).choose
+  let fs : SignedDigitExpansion dep → (DigitLayerIndex K dep → ℤ) → ℤ := fun β => (sl.integralCoeffs u β).choose
   let Y : PrimeCoordinates.Locality.localConfig R.I → K.C → DigitLayerIndex K dep → ℤ :=
     fun c I x => R.Z (.inl x, I) (extend2 R.I c)
   let w : IsPlaneNorm dep × K.C → (ZMod ((P.1 : ℕ) ^ n))ˣ := fun α =>
@@ -72,9 +72,9 @@ theorem layered_shear_renaming_reduction : chainShearConsequence := by
     intro ω h β
     obtain ⟨⟨β, b⟩, I⟩ := β
     cases b
-    · have hl := (sl.existsCoordinateFunction u β).choose_spec (fun α => R.Z (α, I) ω)
+    · have hl := (sl.integralCoeffs u β).choose_spec (fun α => R.Z (α, I) ω)
       have hY : Y (PrimeCoordinates.restrictTo R.I ω) I = (fun α => R.Z (α, I) ω) ∘ Sum.inl :=
-        funext fun x => PrimeCoordinates.Locality.apply_extend_restrict (R.split2 x I) ω
+        funext fun x => PrimeCoordinates.Locality.apply_extend_restrict (R.hBasis16 x I) ω
       have hw : ((w ((β, false), I) : (ZMod ((P.1 : ℕ) ^ n))ˣ) : ZMod ((P.1 : ℕ) ^ n)) =
           ((u ^ slotExponent K τ (G.SignedDigitExpansion.slot β) : ℤ) : ZMod ((P.1 : ℕ) ^ n)) := by
         simp only [w, U, u, Bool.false_eq_true, ite_false, Units.val_pow_eq_pow_val,
@@ -103,7 +103,7 @@ theorem layered_shear_renaming_reduction : chainShearConsequence := by
           simp only [s, w, ite_true, Units.val_one, one_mul, zero_add, h ((β, true), I)]
           rfl
         _ = _ := rfl
-  have hWithin : ModApprox ((P.1 : ℕ) ^ n) L E₁ ((1 : ℕ) * K.π) := by
+  have hEOneBound : ModApprox ((P.1 : ℕ) ^ n) L E₁ ((1 : ℕ) * K.π) := by
     refine ⟨hU, le_trans ?_ hE.2⟩
     refine MeasureTheory.measureReal_mono (fun ω hω => ?_)
     simp only [Set.mem_ofPred_eq] at hω ⊢
@@ -111,17 +111,17 @@ theorem layered_shear_renaming_reduction : chainShearConsequence := by
     push Not at hc
     obtain ⟨α, hα⟩ := hω
     exact hα (key ω hc α)
-  have hESecond : ModApprox ((P.1 : ℕ) ^ n) (renameFamily2 g R.F) E₁ ((1 : ℕ) * K.π + K.π / 4) :=
-    scaleBound3 _ _ _ E₁ _ (K.π / 4) hWithin hAdaptedQuarter
+  have hEOneBoundF : ModApprox ((P.1 : ℕ) ^ n) (renameFamily2 g R.F) E₁ ((1 : ℕ) * K.π + K.π / 4) :=
+    scaleBound _ _ _ E₁ _ (K.π / 4) hEOneBound hEst
   have hloc : ∀ β, Loc (renameFamily2 g R.F β) := fun β => (R.hCoordFamily.1 (base_proof K dep τ β.1, β.2)).rename2 g
-  have hInverseComponent := hComponent2 _ (renameFamily2 g R.F) E₁ _ hESecond hloc g⁻¹
+  have hInverseComponent := hComponent _ (renameFamily2 g R.F) E₁ _ hEOneBoundF hloc g⁻¹
   have hRenameInv : renameFamily2 g⁻¹ (renameFamily2 g R.F) = R.F := by
     funext β
     change rename2 (g⁻¹ * g) (R.F β) = R.F β
     rw [inv_mul_cancel]
     rfl
   rw [hRenameInv] at hInverseComponent
-  refine ⟨fun α => rename2 g⁻¹ (E₁ α), hRenameBound _ _ _ _ _ hInverseComponent (by push_cast; linarith), ?_⟩
+  refine ⟨fun α => rename2 g⁻¹ (E₁ α), hLowerBound35 _ _ _ _ _ hInverseComponent (by push_cast; linarith), ?_⟩
   have hfix : (fun ω α => rename2 g ((fun α => rename2 g⁻¹ (E₁ α)) α) ω) = fun ω α => E₁ α ω := by
     funext ω α
     change rename2 (g * g⁻¹) (E₁ α) ω = E₁ α ω

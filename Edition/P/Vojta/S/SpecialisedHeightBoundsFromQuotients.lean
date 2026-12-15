@@ -51,7 +51,8 @@ theorem mem_and_val_mul {K F : Type} [Field K] [Field F] (z : ArithmeticCore.V.R
   rw [val_eq_phi_of_mem10 z hx, val_eq_phi_of_mem10 z hx', val_eq_phi_of_mem10 z (z.A.mul_mem hx hx'), ← map_mul]
   rfl
 
-theorem aeval_mem_and_val_aeval22 {ι K F : Type} [Field K] [Field F] (z : ArithmeticCore.V.RationalPoint2 K F) {w : ι → K} (hw : ∀ l, w l ∈ z.A)
+theorem aeval_mem_and_val_aeval22 {ι K F : Type} [Field K] [Field F] (z : ArithmeticCore.V.RationalPoint2 K F) {w : ι →
+    K} (hw : ∀ l, w l ∈ z.A)
     (p : MvPolynomial ι ℤ) : aeval w p ∈ z.A ∧ z.val (aeval w p) = aeval (fun l => z.val (w l)) p := by
   let v : ι → z.A := fun l => ⟨w l, hw l⟩
   have he : aeval w p = z.A.subtype (aeval v p) := by

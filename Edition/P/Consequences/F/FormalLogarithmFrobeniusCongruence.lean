@@ -64,7 +64,7 @@ private lemma formalLog_expand (q : ℕ) (hq : q ≠ 0) {W : WeierstrassCurve A}
 
 end Maps
 
-section AdmissiblePathPair
+section Estimates26
 
 open scoped Classical
 
@@ -198,7 +198,7 @@ private lemma frobenius_combination_den_coprime (hT : FormalThirdIntersectionExi
   rw [hz] at hc
   exact hc.deep hD n
 
-end AdmissiblePathPair
+end Estimates26
 
 private lemma coeff_frobenius_combination (W : WeierstrassCurve ℤ) (p : ℕ) (hp : p ≠ 0)
     (φ : ℚ⟦X⟧) (n : ℕ) :

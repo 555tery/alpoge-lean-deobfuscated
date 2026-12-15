@@ -55,7 +55,8 @@ private lemma mul_neg_log_le_two_mul_sqrt {x : ℝ} (hx : 0 < x) : x * -Real.log
   rw [hl]
   nlinarith
 
-private lemma exists_log_cost_le_tail_weight_add {om s P : ℝ} (eq_zero_of_vanishing : 0 < om) (hom1 : om ≤ 1 / 256) (hs0 : 0 < s) (hs1 : s ≤ om ^ 2 / 64)
+private lemma exists_log_cost_le_tail_weight_add {om s P : ℝ} (eq_zero_of_vanishing : 0 < om) (hom1 :
+    om ≤ 1 / 256) (hs0 : 0 < s) (hs1 : s ≤ om ^ 2 / 64)
     (hsLeOmega : s ≤ om / 16384) (hP : 0 ≤ P) (hP1 : P ≤ 1) {δ : ℝ} (hδ : 0 < δ) :
     ∃ t : ℝ, 0 < t ∧ t < 1 ∧ 2 * s ^ 2 * P * -Real.log t + -Real.log (1 - t) ≤ om * tailWeight P + δ := by
   have hLogP : Real.log P ≤ 0 := Real.log_nonpos hP hP1
@@ -92,7 +93,8 @@ private lemma exists_log_cost_le_tail_weight_add {om s P : ℝ} (eq_zero_of_vani
     rw [h2, hφ, e]
     nlinarith
 
-private lemma exists_log_cost_bound_of_prob_lt_threshold {om s P : ℝ} (eq_zero_of_vanishing : 0 < om) (hom1 : om ≤ 1 / 256) (hs0 : 0 < s) (hs1 : s ≤ om ^ 2 / 64)
+private lemma exists_log_cost_bound_of_prob_lt_threshold {om s P : ℝ} (eq_zero_of_vanishing : 0 < om) (hom1 :
+    om ≤ 1 / 256) (hs0 : 0 < s) (hs1 : s ≤ om ^ 2 / 64)
     (hsLeOmega : s ≤ om / 16384) (hP : 0 ≤ P) (hP1 : P ≤ 1) {w : ℝ} (hw : 0 ≤ w)
     (hSqrtLe4 : Real.log s ≤ (1 / om) * Real.log om) (hPs : P < s) : ∃ q : ℝ, 0 < q ∧ q < 1 ∧
     P * -Real.log q + (2 * s ^ 2 * P + w) * -Real.log (1 - q) ≤ 2 * om * tailWeight P + 2 * om * w := by
@@ -123,7 +125,8 @@ private lemma exists_log_cost_bound_of_prob_lt_threshold {om s P : ℝ} (eq_zero
   rw [hφ, hEstimate12]
   linarith
 
-private lemma exists_log_cost_bound_of_threshold_le_prob {om s P : ℝ} (eq_zero_of_vanishing : 0 < om) (hom1 : om ≤ 1 / 256) (hs0 : 0 < s) (hs1 : s ≤ om ^ 2 / 64)
+private lemma exists_log_cost_bound_of_threshold_le_prob {om s P : ℝ} (eq_zero_of_vanishing : 0 < om) (hom1 :
+    om ≤ 1 / 256) (hs0 : 0 < s) (hs1 : s ≤ om ^ 2 / 64)
     (hsLeOmega : s ≤ om / 16384) (hP : 0 ≤ P) (hP1 : P ≤ 1) {w : ℝ} (hw : 0 ≤ w) (hwAux11 : w ≤ s ^ 2) (hPs : s ≤ P) :
     ∃ q : ℝ, 0 < q ∧ q < 1 ∧
     P * -Real.log q + (2 * s ^ 2 * P + w) * -Real.log (1 - q) ≤ 2 * om * tailWeight P + 2 * om * w := by

@@ -12,7 +12,7 @@ import P.Vojta.B.BoundedIntegerPolynomialClosure
 
 namespace ArithmeticCore.TangentBounds
 
-open ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm
+open ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm
 
 theorem inequalities_hold_above_const (s : AuxiliaryParameterEstimates) : HoldsAbove const fun H =>
     SmallTangentFrameBound H ∧ SingleTangentLogSumBound H ∧ ProjectiveTangentHeightBound H ∧ MultilinearTangentBound H :=

@@ -68,7 +68,8 @@ theorem gridPoint_corner (hm : 0 < m) (a b : Bool) :
 
 def centerPoint (m : ℕ) : ExtendedGridPoint m := fun _ => ⟨2 * m, by omega⟩
 
-theorem center_dist_le_four (hm : 0 < m) {d : ExtendedGridPoint m → ExtendedGridPoint m → ℝ} (hd : BoundedOffDiagonals d) (p : ExtendedGridPoint m) : d (centerPoint m) p ≤ 4 := by
+theorem center_dist_le_four (hm : 0 < m) {d : ExtendedGridPoint m → ExtendedGridPoint m →
+    ℝ} (hd : BoundedOffDiagonals d) (p : ExtendedGridPoint m) : d (centerPoint m) p ≤ 4 := by
   have h0 : ∀ i, extendedGridEmbedding (centerPoint m) i = 0 := fun i => by
     have : (m : ℝ) ≠ 0 := by positivity
     simp [extendedGridEmbedding, centerPoint, this]
@@ -83,7 +84,8 @@ private theorem gridCorner_injective (hm : 0 < m) {a b a' b' : Bool} (h : gridCo
   have h1 := congrArg (fun p => (p 1 : ℕ)) h
   cases a <;> cases b <;> cases a' <;> cases b' <;> simp [gridCorner] at h0 h1 ⊢ <;> omega
 
-private theorem adjacent_corner_dist_le_four (hm : 0 < m) {d : ExtendedGridPoint m → ExtendedGridPoint m → ℝ} (hd : BoundedOffDiagonals d) {a b a' b' : Bool}
+private theorem adjacent_corner_dist_le_four (hm : 0 < m) {d : ExtendedGridPoint m → ExtendedGridPoint m →
+    ℝ} (hd : BoundedOffDiagonals d) {a b a' b' : Bool}
     (h : a = a' ∨ b = b') : d (gridCorner m a b) (gridCorner m a' b') ≤ 4 := by
   refine (hd _ _ fun a₀ b₀ h₀ => ?_).trans ((dist_le_sum_abs_sub _ _).trans ?_)
   · obtain ⟨h1, h2⟩ := Prod.ext_iff.1 h₀
@@ -93,7 +95,8 @@ private theorem adjacent_corner_dist_le_four (hm : 0 < m) {d : ExtendedGridPoint
   · rw [gridPoint_corner hm, gridPoint_corner hm]
     cases a <;> cases b <;> cases a' <;> cases b' <;> simp at h ⊢ <;> norm_num
 
-theorem diagonal_sum_le_eight_mul_sqrt_two (hm : 0 < m) (F : TensorValuation (ExtendedGridPoint m)) (hd : BoundedOffDiagonals F.d) : diagonalCost F.d ≤ 8 * √2 := by
+theorem diagonal_sum_le_eight_mul_sqrt_two (hm : 0 < m) (F : TensorValuation (ExtendedGridPoint m)) (hd :
+    BoundedOffDiagonals F.d) : diagonalCost F.d ≤ 8 * √2 := by
   have sq : ∀ {a b a' b' : Bool}, a = a' ∨ b = b' → F.d (gridCorner m a b) (gridCorner m a' b') ^ 2 ≤ 4 ^ 2 := fun h =>
     pow_le_pow_left₀ (F.d_nonneg ..) (adjacent_corner_dist_le_four hm hd h) 2
   have hq := F.distance_bounds (gridCorner m true true) (gridCorner m true false) (gridCorner m false false) (gridCorner m false true)

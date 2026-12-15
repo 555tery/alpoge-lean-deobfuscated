@@ -30,7 +30,7 @@ theorem ideal_sheaf_inputs : IdealHeightPrerequisites where
   map7 := affine_valuation_center
   comap := divisorial_comap_of_algebraic
   base := divisorial_over_number_field
-  boundedLogDerivative := derive_log_derivative_escape
+  auxEstimate := derive_log_derivative_escape
   relations2 := derive_ideal_jacobian_valuation_bound
   generators := ideal_support_and_generators
   local_weil_equation_bound := local_weil_bound_reduction

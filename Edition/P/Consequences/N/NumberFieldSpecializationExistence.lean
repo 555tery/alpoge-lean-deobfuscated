@@ -97,7 +97,8 @@ theorem exists_numberField_hom_of_fg {k E C : Type} [Field k] [NumberField k] [F
     simp only [w, map_mul, map_units_inv, IsUnit.unit_spec, hYDef, hAevalSub]
     rw [← div_eq_mul_inv, div_eq_iff (hQ t)]
     exact (hPQ t).symm
-  let θ : MvPolynomial (s : Set K') ℚ →+* L := eval₂Hom ((algebraMap (MvPolynomial (Fin (r + 1)) E) L).comp (algebraMap ℚ (MvPolynomial (Fin (r + 1)) E))) w
+  let θ : MvPolynomial (s : Set K') ℚ →+* L := eval₂Hom ((algebraMap (MvPolynomial (Fin (r + 1)) E) L).comp
+      (algebraMap ℚ (MvPolynomial (Fin (r + 1)) E))) w
   let π : MvPolynomial (s : Set K') ℚ →ₐ[ℚ] Algebra.adjoin ℚ (s : Set K') :=
     aeval fun t => ⟨t, Algebra.subset_adjoin t.2⟩
   have hPiAeval : ∀ g, (π g : K') = aeval Subtype.val g := fun g =>

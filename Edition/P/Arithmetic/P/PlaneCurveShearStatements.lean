@@ -42,6 +42,7 @@ def ShearCoeffHeightBound : Prop :=
     G.IsHomogeneous N → coeffHeight2 (shearFamily Λ G) ≤ coeffHeight2 (fun _ : Unit => G) + finrank ℚ F * Real.log N
 
 def PlaneCurveBoundAssembly : Prop :=
-  homogeneousImageHeightLowerBound → TangentDimLeOne → TangentCrossProductGradient → ShearFamilyNoCommonZero → ShearValueHeightBound → ShearCoeffHeightBound → planeCurveMinorLowerBound
+  homogeneousImageHeightLowerBound → TangentDimLeOne → TangentCrossProductGradient → ShearFamilyNoCommonZero →
+      ShearValueHeightBound → ShearCoeffHeightBound → planeCurveMinorLowerBound
 
 end ArithmeticCore.WeightedCopyFamily.ProjectiveLineIndex

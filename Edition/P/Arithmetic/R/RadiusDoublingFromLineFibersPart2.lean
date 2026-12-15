@@ -28,18 +28,25 @@ theorem extend_to_larger_size : doublingOfFiberApprox := by
   have ok := wide.ok
   have hWideExponent := wide.exponent
   have h₀ : (10 : ℕ) ≤ 10 := le_rfl
-  obtain ⟨c₂, rfl, hEven3⟩ := ArithmeticCore.Scales.level_step_approximable_of_local_bounds (n := n) hA h₀ 4 (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
-  have ev : ∀ {P : Sc → Prop}, (∀ᶠ s in ArithmeticCore.Scales.scaleFilter, P s) → P s := fun h => ArithmeticCore.Scales.eventually_scale_iff.1 h s ok
+  obtain ⟨c₂, rfl, hEven3⟩ := ArithmeticCore.Scales.level_step_approximable_of_local_bounds (n :=
+      n) hA h₀ 4 (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
+  have ev : ∀ {P : Sc → Prop}, (∀ᶠ s in ArithmeticCore.Scales.scaleFilter, P s) → P s := fun h =>
+      ArithmeticCore.Scales.eventually_scale_iff.1 h s ok
   have hEven3 := ev hEven3
   have hApproxAtN := ev (ArithmeticCore.Scales.eventually_split_scale_coords n (C₀ := 10) (by omega))
-  have hloc := ev (ArithmeticCore.Scales.exists_pair_approx_linear_combination n h₀ 1 (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)))
+  have hloc := ev (ArithmeticCore.Scales.exists_pair_approx_linear_combination n h₀ 1
+      (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)))
   have hApproxAuxAtN := ev (ArithmeticCore.Scales.eventually_box_law_size_params n (C₀ := 10) (by omega))
   obtain ⟨hΔ, -⟩ := ev (ArithmeticCore.Scales.eventually_size_and_log_bounds n (C₀ := 10) (by omega))
   obtain ⟨-, hApproxRight⟩ := ev ArithmeticCore.Scales.eventually_scaled_variance_bounds
-  have hti := ev (ArithmeticCore.Scales.eventually_invLambda_le_invLogPow 8 6 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)) (by omega))
+  have hti := ev (ArithmeticCore.Scales.eventually_invLambda_le_invLogPow 8 6 (ArithmeticCore.Scales.le_T_of_le_million
+      (by norm_num)) (by omega))
   obtain ⟨-, -, pos, -⟩ := ev ArithmeticCore.Scales.eventually_invPowers_pos_antitone
-  have hκ := ev (ArithmeticCore.Scales.eventually_mul_log_pow_le_lambda 2 7 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)) (by omega))
-  have hApproxTwoOne := ev (ArithmeticCore.Scales.eventually_mul_lambda_pow_le_J 2 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)))
+  have hκ := ev (ArithmeticCore.Scales.eventually_mul_log_pow_le_lambda 2 7 (ArithmeticCore.Scales.le_T_of_le_million
+      (by norm_num)) (by omega))
+  have hApproxTwoOne := ev (ArithmeticCore.Scales.eventually_mul_lambda_pow_le_J 2 1
+      (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)) (ArithmeticCore.Scales.affineLineGrading
+      (by intro _ _; omega)))
   obtain ⟨ht, hTLeLam, hLamLeJ⟩ := ev ArithmeticCore.Scales.eventually_scale_pos
   have hSixteenLeT := ev (ArithmeticCore.Scales.eventually_le_log 16 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)))
   have h21 : s.lam ^ 21 ≤ s.J := ok.lam_pow_le_J (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
@@ -61,26 +68,34 @@ theorem extend_to_larger_size : doublingOfFiberApprox := by
   choose g hg using fun v : Fin k => hg (branchSpace k v) (by
     simpa [branchSpace] using (Nat.cast_le.2 v.2.le).trans hKLeLam)
   choose E' hSupportAux using hSupportAux
-  choose E₁ E₂ exists_uniform_multiplier_of_lifts controlled_approx_of_same_point hu using fun p => hloc p (𝒮 p).W ((𝒮 p).T.interpolated j 1) ((𝒮 p).T.G j) _ _
-    (halfExpFloor z) (E' p) (levelStep_symmetric _ hj m₁) (zero p ▸ levelStep_symmetric _ hj m₀) (levelStep_le_partitionElement _ hj m₁) (zero p ▸ levelStep_le_partitionElement _ hj m₀) hShiftedEstimate.compare_of_coordinate_dependence sY.compare_of_coordinate_dependence
+  choose E₁ E₂ exists_uniform_multiplier_of_lifts controlled_approx_of_same_point hu using fun p =>
+      hloc p (𝒮 p).W ((𝒮 p).T.interpolated j 1) ((𝒮 p).T.G j) _ _
+    (halfExpFloor z) (E' p) (levelStep_symmetric _ hj m₁) (zero p ▸ levelStep_symmetric _ hj m₀)
+        (levelStep_le_partitionElement _ hj m₁) (zero p ▸ levelStep_le_partitionElement _ hj m₀)
+        hShiftedEstimate.compare_of_coordinate_dependence sY.compare_of_coordinate_dependence
     (hApproxAuxAtN z _ (by linarith) hSupport) (hSupportAux p).1 (hSupportAux p).2.1 (hSupportAux p).2.2
   obtain ⟨y₁, r₁, l₁⟩ := h₁ _ hShiftedEstimate
   obtain ⟨y₂, r₂, l₂⟩ := h₂ _ sY
-  let U : ArithmeticCore.Scales.FinitePlace2 d 𝒮 j k 1 ε₁ ε₂ D₁ D₂ := ⟨_, _, hShiftedEstimate.compare_of_coordinate_dependence, sY.compare_of_coordinate_dependence, y₁, y₂, r₁, r₂, one ▸ l₁, l₂, g, E₁, E₂,
-    exists_uniform_multiplier_of_lifts, fun p v => line_pair_approx_of_rename_error (by linarith) (exists_uniform_multiplier_of_lifts p) (controlled_approx_of_same_point p) (hg v)⟩
+  let U : ArithmeticCore.Scales.FinitePlace2 d 𝒮 j k 1 ε₁ ε₂ D₁ D₂ := ⟨_, _,
+      hShiftedEstimate.compare_of_coordinate_dependence, sY.compare_of_coordinate_dependence, y₁, y₂, r₁, r₂,
+      one ▸ l₁, l₂, g, E₁, E₂,
+    exists_uniform_multiplier_of_lifts, fun p v => line_pair_approx_of_rename_error (by linarith)
+        (exists_uniform_multiplier_of_lifts p) (controlled_approx_of_same_point p) (hg v)⟩
   obtain ⟨w, hFibre, hFibreAux⟩ := fibre (Q := halfExpFloor z) U hA wide hFAux hj hQ (by linarith) hε₁ hε₂ hDBound hNondeg
   have t1 : 1 ≤ encoding_of_combined_input s := by linarith
   have hFirstAtT := inv_pow_six_le_induction_error t1
   have hSecondAtT := induction_error_le_inv_pow_five t1
   have hInvEncodingPowBound : (encoding_of_combined_input s)⁻¹ ^ 5 ≤ 1 / 16 := by
     have : (encoding_of_combined_input s)⁻¹ ≤ 16⁻¹ := by gcongr
-    calc (encoding_of_combined_input s)⁻¹ ^ 5 ≤ (encoding_of_combined_input s)⁻¹ := pow_le_of_le_one (by positivity) (by linarith) (by norm_num)
+    calc (encoding_of_combined_input s)⁻¹ ^ 5 ≤ (encoding_of_combined_input s)⁻¹ :=
+        pow_le_of_le_one (by positivity) (by linarith) (by norm_num)
       _ ≤ 1 / 16 := by linarith
   have hEightMulLeErrorRate : 8 * s.invLambdaPow 1 ≤ inductionError (encoding_of_combined_input s) := hti.trans hFirstAtT
   have hLogFloorProductBound : residueRatio s * Real.log (halfExpFloor z) ≤ s.lam * s.J :=
     mul_le_mul hApproxRight (by linarith) (Real.log_natCast_nonneg _) (by linarith)
   have hPosAtOne := pos 1
-  have hfin := hEven3 𝒮 j 1 z _ _ (ε₁ + ε₂ + 4 * inductionError (encoding_of_combined_input s)) _ _ w _ hj m₁ (by linarith) hSupport hFibre ?_ hFibreAux hu
+  have hfin := hEven3 𝒮 j 1 z _ _ (ε₁ + ε₂ + 4 * inductionError (encoding_of_combined_input s)) _ _ w _ hj m₁
+      (by linarith) hSupport hFibre ?_ hFibreAux hu
     (by linarith) (by linarith) ?_
   · rw [one] at hfin
     refine ArithmeticCore.Scales.approximable_mono hfin le_rfl ?_

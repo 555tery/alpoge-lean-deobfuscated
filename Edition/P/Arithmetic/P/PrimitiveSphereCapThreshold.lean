@@ -12,7 +12,8 @@ public section
 
 noncomputable section
 namespace ArithmeticCore.IntegralPointCounting2.SphereCaps
-open MvPolynomial ArithmeticCore.V.Vojta ArithmeticResults.RelativeHeightBounds ArithmeticCore.IntegralPointCounting2.Frames2 ArithmeticCore.IntegralPointCounting2.CellDecomposition
+open MvPolynomial ArithmeticCore.V.Vojta ArithmeticResults.RelativeHeightBounds
+    ArithmeticCore.IntegralPointCounting2.Frames2 ArithmeticCore.IntegralPointCounting2.CellDecomposition
 
 namespace PrimitiveCapAssembly
 open ArithmeticCore.V.Vojta.PolynomialBoundProperties
@@ -190,8 +191,10 @@ theorem div_le_genusParam {δ : ℝ} (hDeltaFour : δ ≤ 1 / 4) : 40 / δ ≤ (
   push_cast
   linarith [Nat.le_ceil (40 / δ)]
 
-theorem card_max_coord_cap_le {G : ℕ → ℕ} (fibre : UnrestrictedDenseHeightBound G) (saturated_of_lift_base : IntegralPointBound G) (count : CellRestrictionPointBound)
-    (vertical : TangentVectorsExist) (score : HeightScoreLowerBound) (assembled_and_closing_hold : NoPolynomialCurveOnFibre) (pow_mem_sup_span_of_approx : FibreDimLeOne)
+theorem card_max_coord_cap_le {G : ℕ → ℕ} (fibre : UnrestrictedDenseHeightBound G) (saturated_of_lift_base :
+    IntegralPointBound G) (count : CellRestrictionPointBound)
+    (vertical : TangentVectorsExist) (score : HeightScoreLowerBound) (assembled_and_closing_hold :
+        NoPolynomialCurveOnFibre) (pow_mem_sup_span_of_approx : FibreDimLeOne)
     {δ : ℝ} (hδ : 0 < δ) (hDeltaFour : δ ≤ 1 / 4) {m : ℕ} (hm : 1 ≤ m)
     (hLogBound28 : (4 + 4 * (G (genusParam δ + 1) : ℝ)) / δ ≤ Real.log m) {S : Finset (Fin 3 → ℤ)}
     (hS : ∀ x ∈ S, normSq4 x = m ∧ content2 x = 1) {x₀ : Fin 3 → ℤ} (hx₀ : x₀ ∈ S)
@@ -310,7 +313,8 @@ theorem primitive_cap_threshold_holds : PrimitiveCapAssembly := by
       (by push_cast at hcast ⊢; linarith [Real.exp_pos a])
     calc (S.card : ℝ) ≤ ∑ c : Fin 3, ((S.filter fun x => ∀ i, |x i| ≤ |x c|).card : ℝ) := hcard
       _ ≤ ∑ _c : Fin 3, 2 * (G (G (genusParam δ) + genusParam δ) : ℝ) * (m : ℝ) ^ (δ / 2) :=
-          Finset.sum_le_sum fun c _ => card_max_coord_cap_le fibre saturated_of_lift_base count vertical score assembled_and_closing_hold pow_mem_sup_span_of_approx hδ hDeltaFour
+          Finset.sum_le_sum fun c _ => card_max_coord_cap_le fibre saturated_of_lift_base count vertical score
+              assembled_and_closing_hold pow_mem_sup_span_of_approx hδ hDeltaFour
             (by exact_mod_cast hm1.le) (by rw [← ha]; exact hLogBound28) hS hx₀ hd c
       _ = 6 * (G (G (genusParam δ) + genusParam δ) : ℝ) * (m : ℝ) ^ (δ / 2) := by
           simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]; ring

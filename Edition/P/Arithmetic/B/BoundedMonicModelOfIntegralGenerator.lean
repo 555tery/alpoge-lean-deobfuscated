@@ -22,35 +22,35 @@ theorem degree_mul_log_sum_le_height_bound (d : ℕ) (X L : ℝ) (hX : 1 ≤ X) 
   have e1 : (d : ℝ) * (Real.log 2 + L) ≤ (d : ℝ) * (X + 2 * (d + 1) * X) := by
     apply mul_le_mul_of_nonneg_left _ hd; linarith
   have e2 : (d : ℝ) * (X + 2 * (d + 1) * X) = ((d : ℝ) * (1 + 2 * (d + 1))) * X := by ring
-  have e3 : (d : ℝ) * (1 + 2 * (d + 1)) ≤ 16 * ((d : ℝ) + 1) ^ 3 := by nlinarith
-  have hEstimate12 : ((d : ℝ) * (1 + 2 * (d + 1))) * X ≤ 16 * ((d : ℝ) + 1) ^ 3 * X :=
-    mul_le_mul_of_nonneg_right e3 (by linarith)
+  have hCubeBound : (d : ℝ) * (1 + 2 * (d + 1)) ≤ 16 * ((d : ℝ) + 1) ^ 3 := by nlinarith
+  have hCubeMulBound : ((d : ℝ) * (1 + 2 * (d + 1))) * X ≤ 16 * ((d : ℝ) + 1) ^ 3 * X :=
+    mul_le_mul_of_nonneg_right hCubeBound (by linarith)
   linarith
 
 theorem log_height_le_of_abs_le_pow_mul_pow (c : ℤ) (d : ℕ) (H : ℝ) (hH : 1 ≤ H) (hc : |(c : ℝ)| ≤ H ^ d * 2 ^ d) :
     integerLogHeight c ≤ (d : ℝ) * (Real.log 2 + Real.log H) := by
   unfold integerLogHeight
   have hpos : (0 : ℝ) < 2 * H := by linarith
-  have hControl4 : (1 : ℝ) ≤ (2 * H) ^ d := one_le_pow₀ (by linarith)
+  have hOneLePow : (1 : ℝ) ≤ (2 * H) ^ d := one_le_pow₀ (by linarith)
   have hm : max 1 |(c : ℝ)| ≤ (2 * H) ^ d := by
     rw [mul_pow]; apply max_le _ (by linarith)
-    linarith [show (1:ℝ) ≤ 2 ^ d * H ^ d from by rw [← mul_pow]; exact hControl4]
+    linarith [show (1:ℝ) ≤ 2 ^ d * H ^ d from by rw [← mul_pow]; exact hOneLePow]
   calc Real.log (max 1 |(c : ℝ)|) ≤ Real.log ((2 * H) ^ d) :=
         Real.log_le_log (lt_of_lt_of_le one_pos (le_max_left _ _)) hm
     _ = (d : ℝ) * (Real.log 2 + Real.log H) := by
         rw [Real.log_pow, Real.log_mul (by norm_num) (by linarith)]
 
 theorem exists_bounded_monic_model : primitivePolynomialHeightBound := by
-  intro F _ _ d θ hd hdeg hH
+  intro F _ _ d θ hd hMinpoly hH
   have hint : IsIntegral ℤ (θ : F) := RingOfIntegers.isIntegral_coe θ
   have hMinpolyMap : minpoly ℚ (θ : F) = (minpoly ℤ (θ : F)).map (algebraMap ℤ ℚ) :=
     minpoly.isIntegrallyClosed_eq_field_fractions' ℚ hint
-  have hNatDegEq2 : (minpoly ℤ (θ : F)).natDegree = d := by
-    rw [← hdeg, hMinpolyMap, Polynomial.natDegree_map_eq_of_injective (RingHom.injective_int _)]
-  refine ⟨minpoly ℤ (θ : F), minpoly.monic hint, hNatDegEq2, ?_, ?_, ?_⟩
+  have hNatDegree : (minpoly ℤ (θ : F)).natDegree = d := by
+    rw [← hMinpoly, hMinpolyMap, Polynomial.natDegree_map_eq_of_injective (RingHom.injective_int _)]
+  refine ⟨minpoly ℤ (θ : F), minpoly.monic hint, hNatDegree, ?_, ?_, ?_⟩
   · rw [RingOfIntegers.minpoly_coe]; exact minpoly.aeval ℤ θ
   · have h1 := linearIndependent_pow (K := ℚ) (θ : F)
-    rw [hdeg] at h1
+    rw [hMinpoly] at h1
     have h2 : LinearIndependent ℤ (fun a : Fin d => (θ : F) ^ (a : ℕ)) :=
       (LinearIndependent.iff_fractionRing ℤ ℚ).2 h1
     refine LinearIndependent.of_comp ((algebraMap (𝓞 F) F).toAddMonoidHom.toIntLinearMap) ?_

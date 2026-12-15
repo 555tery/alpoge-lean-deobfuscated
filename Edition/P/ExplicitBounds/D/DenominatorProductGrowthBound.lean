@@ -8,7 +8,8 @@ import P.ExplicitBounds.G.GrowthAndScaleTransferEstimates
 
 noncomputable section
 namespace ArithBounds.ProjectiveEstimates.OrderedLevels
-open ArithmeticCore ArithmeticCore.V AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials NumberField Module ArithmeticCore.V.Vojta
+open ArithmeticCore ArithmeticCore.V AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials NumberField
+    Module ArithmeticCore.V.Vojta
 open ArithmeticCore.HeightElimination (logHouse onePlusLogAbsDiscriminant)
 open Fintype (card)
 
@@ -145,7 +146,8 @@ theorem denominator_product_bound2 : LevelPropagation := by
     rw [key]
     exact mul_le_mul_of_nonneg_left hnorm (Nat.cast_nonneg _)
   · intro p _ hp hpAux s hs
-    exact independent_section_condition_mono (hk' p (PrimeCoordinates.PrimeFieldClosure p) α β σ (PeriodBounds.QuotientAndDeterminantSizeBounds.specialize (s ∘ c) den)
+    exact independent_section_condition_mono (hk' p (PrimeCoordinates.PrimeFieldClosure p) α β σ
+        (PeriodBounds.QuotientAndDeterminantSizeBounds.specialize (s ∘ c) den)
       (fun l => PeriodBounds.QuotientAndDeterminantSizeBounds.specialize (s ∘ c) (num l)) e u τ γ' (k : ℝ) (hDenBound _ _)
           (fun l => hNumBound l _ _) hs
       hτ (hM p (lt_of_le_of_lt (le_max_left _ _) hp) hpAux s)) (le_max_right _ _)

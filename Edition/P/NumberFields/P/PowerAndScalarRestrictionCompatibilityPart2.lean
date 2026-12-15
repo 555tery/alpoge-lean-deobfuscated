@@ -10,7 +10,7 @@ noncomputable section
 namespace ArithmeticCore.NumberFields
 open AuxiliaryTheory NumberField Module HeightElimination
 
-section WeightBounds3
+section MatrixAux3
 variable {n ι κ : Type} [Fintype n] [DecidableEq n]
 
 private theorem blockLeftMul_selectionMatrix {𝔽 : Type} [Field 𝔽] [Algebra ℚ 𝔽] (b : Basis n ℚ 𝔽) (f : κ → ι) :
@@ -19,7 +19,7 @@ private theorem blockLeftMul_selectionMatrix {𝔽 : Type} [Field 𝔽] [Algebra
   by_cases h1 : i.1 = f k.1 <;> by_cases h2 : k.2 = i.2 <;>
     simp [restrictScalarsMatrix, selectionMatrix, Matrix.one_apply, Prod.ext_iff, h1, h2, eq_comm]
 
-end WeightBounds3
+end MatrixAux3
 
 namespace TensorIdentityEquivalence
 variable {T T' : Closed2} {n : Type} [Fintype n] [DecidableEq n] (h : TensorIdentityEquivalence T T' n) {ι κ : Type} [Fintype ι] [Fintype κ]

@@ -8,7 +8,7 @@ import Mathlib.LinearAlgebra.FreeModule.IdealQuotient
 import P.ExplicitBounds.A.AlgebraicClosureFixersAndPadicInertia
 import P.ExplicitBounds.U.UltrametricEmbeddingDiscriminantBounds
 
-namespace ArithBounds.importedTwoVarietyStatement.IndexSet
+namespace ArithBounds.Embedding6.IndexSet
 
 open NumberField IsDedekindDomain WithZero
 section Ultra
@@ -88,7 +88,7 @@ def primeOfPadicEmbedding : HeightOneSpectrum (𝓞 k) where
     intro h
     have h1 : ‖ι ((p : 𝓞 k) : k)‖ < 1 := by
       rw [show ((p : 𝓞 k) : k) = p from map_natCast (algebraMap (𝓞 k) k) p, map_natCast,
-        ImportedEmbedding.norm_natCast_lt_one_iff_dvd]
+        torsionInput.norm_natCast_lt_one_iff_dvd]
     have h2 : (p : 𝓞 k) ∈ (⊥ : Ideal (𝓞 k)) := h ▸ h1
     exact hp.out.ne_zero (by exact_mod_cast Ideal.mem_bot.1 h2)
 
@@ -104,7 +104,7 @@ theorem natCast_mem_ideal_iff_dvd {n : ℕ} :
     (n : 𝓞 k) ∈ (primeOfPadicEmbedding ι).asIdeal ↔ p ∣ n := by
   rw [mem_ideal_iff_norm_lt_one,
     show ((n : 𝓞 k) : k) = n from map_natCast (algebraMap (𝓞 k) k) n, map_natCast,
-    ImportedEmbedding.norm_natCast_lt_one_iff_dvd]
+    torsionInput.norm_natCast_lt_one_iff_dvd]
 
 theorem exists_num_den_of_val_le_one {z : k}
     (h : (primeOfPadicEmbedding ι).valuation k z ≤ 1) :
@@ -188,7 +188,7 @@ theorem integral_norm_exponents_of_not_dvd_discr (h : ¬ (p : ℤ) ∣ discr k) 
   have h2 := norm_eq_uniformizer_norm_pow ι (valuation_eq_of_mem_not_sq
     ((natCast_mem_ideal_iff_dvd ι).2 dvd_rfl) h1) hz
   rw [show ((p : 𝓞 k) : k) = p from map_natCast (algebraMap (𝓞 k) k) p, map_natCast,
-    ImportedEmbedding.norm_prime_eq_inv3,
+    torsionInput.norm_prime_eq_inv3,
     inv_zpow'] at h2
   exact ⟨_, h2⟩
 
@@ -223,9 +223,9 @@ theorem exists_exponent_pow_near_one : ∃ N : ℕ, N ≠ 0 ∧ ¬ p ∣ N ∧ p
       (ι z ^ (q - 1) - 1) * ι d ^ (q - 1) by ring, norm_mul, norm_pow, hd, one_pow, mul_one] at h4
     exact h4
 
-end ArithBounds.importedTwoVarietyStatement.IndexSet
+end ArithBounds.Embedding6.IndexSet
 
-namespace ArithBounds.importedTwoVarietyStatement.IndexSet
+namespace ArithBounds.Embedding6.IndexSet
 
 open NumberField Module
 section Indep
@@ -378,7 +378,7 @@ theorem embedding_eq_of_contraction {ι τ : K →+* PadicAlgCl p} {c : ℝ} (hc
   have h0 := h (RingOfIntegers.basis K i)
   have h3 := h' _ (norm_nonneg _) h0 (fun z hz => sub_norm_le_of_integer_bound (h0.trans_le hc) h1 hz) _
     (norm_integer_le_one2 ι (RingOfIntegers.basis K i))
-  have h4 : (p : ℝ)⁻¹ < 1 := inv_lt_one_of_one_lt₀ ImportedEmbedding.one_lt_prime_real
+  have h4 : (p : ℝ)⁻¹ < 1 := inv_lt_one_of_one_lt₀ torsionInput.one_lt_prime_real
   have h5 : ∀ x : 𝓞 K, ι x = τ x := fun x => by
     refine sub_eq_zero.1 (norm_le_zero_iff.1 ((h1 x).trans ?_))
     nlinarith [norm_nonneg (ι (RingOfIntegers.basis K i) - τ (RingOfIntegers.basis K i))]
@@ -391,27 +391,27 @@ theorem exists_separating_integer_unramified (hu : HasIntegralPadicNormExponents
   simp only [one_mul, not_exists, not_le] at h
   refine hNonzero (embedding_eq_of_contraction le_rfl h fun δ h0 h1 h2 x hx => ?_)
   obtain ⟨N, -, -, hN, h3⟩ := exists_exponent_pow_near_one ι
-  have hPowBound8 : ∀ i : ℕ, ‖ι x ^ i‖ ≤ 1 :=
+  have hPowNorm : ∀ i : ℕ, ‖ι x ^ i‖ ≤ 1 :=
     fun i => by rw [norm_pow]; exact pow_le_one₀ (norm_nonneg _) hx
   have h4 : ‖ι (x ^ (N + 1) - x)‖ < 1 := by
     rw [map_sub, map_pow, show ι x ^ (N + 1) - ι x = ι x * (ι x ^ N - 1) by ring, norm_mul]
     rcases hx.eq_or_lt with h5 | h5
     · rw [h5, one_mul]; exact h3 x h5
     · exact mul_lt_one_of_nonneg_of_lt_one_left (norm_nonneg _) h5
-        (norm_sub_le2 (hPowBound8 N) norm_one.le)
-  have hp0 : (0 : ℝ) < p := zero_lt_one.trans ImportedEmbedding.one_lt_prime_real
+        (norm_sub_le2 (hPowNorm N) norm_one.le)
+  have hp0 : (0 : ℝ) < p := zero_lt_one.trans torsionInput.one_lt_prime_real
   have h5 : ‖ι ((x ^ (N + 1) - x) / p)‖ ≤ 1 := by
-    rw [map_div₀, norm_div, map_natCast, ImportedEmbedding.norm_prime_eq_inv3, div_le_one (by
+    rw [map_div₀, norm_div, map_natCast, torsionInput.norm_prime_eq_inv3, div_le_one (by
       positivity)]
     rcases eq_or_ne (x ^ (N + 1) - x) 0 with h5 | h5
     · simp [h5]
     obtain ⟨m, hm⟩ := hu ι _ h5
-    rw [hm, zpow_lt_one_iff_right₀ ImportedEmbedding.one_lt_prime_real] at h4
-    rw [hm, ← zpow_neg_one, zpow_le_zpow_iff_right₀ ImportedEmbedding.one_lt_prime_real]
+    rw [hm, zpow_lt_one_iff_right₀ torsionInput.one_lt_prime_real] at h4
+    rw [hm, ← zpow_neg_one, zpow_le_zpow_iff_right₀ torsionInput.one_lt_prime_real]
     omega
   have h6 := h2 _ h5
   rw [map_div₀, map_div₀, map_natCast, map_natCast, ← sub_div, norm_div,
-    ImportedEmbedding.norm_prime_eq_inv3,
+    torsionInput.norm_prime_eq_inv3,
     div_le_iff₀ (by positivity), mul_comm] at h6
   set S := ∑ i ∈ Finset.range (N + 1), ι x ^ i * τ x ^ (N + 1 - 1 - i) with hS
   have h7 : ‖S‖ < 1 := by
@@ -426,15 +426,15 @@ theorem exists_separating_integer_unramified (hu : HasIntegralPadicNormExponents
     refine norm_sub_lt ?_ (norm_sum_lt _ one_pos fun i _ => ?_)
     · rw [norm_mul]
       exact mul_lt_one_of_nonneg_of_lt_one_left (norm_nonneg _)
-        (ImportedEmbedding.norm_natCast_lt_one_iff_dvd.2 hN) (hPowBound8 N)
+        (torsionInput.norm_natCast_lt_one_iff_dvd.2 hN) (hPowNorm N)
     · rw [norm_mul]
-      exact mul_lt_one_of_nonneg_of_lt_one_right (hPowBound8 i) (norm_nonneg _)
-        ((h2 _ (by rw [map_pow]; exact hPowBound8 _)).trans_lt h1)
-  have hAuxBound : ‖1 - S‖ = 1 := by simpa using norm_eq_of_sub_lt (a := 1) (b := 1 - S) (by
+      exact mul_lt_one_of_nonneg_of_lt_one_right (hPowNorm i) (norm_nonneg _)
+        ((h2 _ (by rw [map_pow]; exact hPowNorm _)).trans_lt h1)
+  have hBound104 : ‖1 - S‖ = 1 := by simpa using norm_eq_of_sub_lt (a := 1) (b := 1 - S) (by
     simpa using h7)
-  have hGrowth : ι (x ^ (N + 1) - x) - τ (x ^ (N + 1) - x) = -((1 - S) * (ι x - τ x)) := by
+  have hDiffEq : ι (x ^ (N + 1) - x) - τ (x ^ (N + 1) - x) = -((1 - S) * (ι x - τ x)) := by
     rw [sub_mul, hS, geom_sum₂_mul, map_sub, map_sub, map_pow, map_pow]; ring
-  rwa [hGrowth, norm_neg, norm_mul, hAuxBound, one_mul] at h6
+  rwa [hDiffEq, norm_neg, norm_mul, hBound104, one_mul] at h6
 
 theorem exists_separating_integer_of_galois [IsGalois ℚ K] (ι τ : K →+* PadicAlgCl p)
     (hNonzero : ι ≠ τ) :
@@ -443,19 +443,19 @@ theorem exists_separating_integer_of_galois [IsGalois ℚ K] (ι τ : K →+* Pa
   set m := finrank ℚ K with hm
   have hm0 : m ≠ 0 := finrank_pos.ne'
   have hmp : m * p ≠ 0 := mul_ne_zero hm0 hp.out.ne_zero
-  have hComparison15 : (1 : ℝ) ≤ (m * p : ℕ) := by exact_mod_cast Nat.pos_of_ne_zero hmp
+  have hMpGe : (1 : ℝ) ≤ (m * p : ℕ) := by exact_mod_cast Nat.pos_of_ne_zero hmp
   let _ : Algebra K (PadicAlgCl p) := ι.toAlgebra
   have : IsScalarTower ℚ K (PadicAlgCl p) :=
     IsScalarTower.of_algebraMap_eq' (Subsingleton.elim _ _)
   let σ : K ≃ₐ[ℚ] K := τ.toRatAlgHom.restrictNormal' K
   have hσ : ∀ z, ι (σ z) = τ z := fun z => τ.toRatAlgHom.restrictNormal_commutes K z
-  have hSigmaEq4 : σ ^ m = 1 := by rw [hm, ← IsGalois.card_aut_eq_finrank, pow_card_eq_one']
+  have hSigmaPow : σ ^ m = 1 := by rw [hm, ← IsGalois.card_aut_eq_finrank, pow_card_eq_one']
   refine hNonzero (embedding_eq_of_contraction (c := ((m * p : ℕ) : ℝ)⁻¹)
-    (inv_le_one_of_one_le₀ hComparison15)
+    (inv_le_one_of_one_le₀ hMpGe)
     (fun x => ?_) fun δ h0 h1 h2 x hx => ?_)
   · rw [← one_div, lt_div_iff₀' (by positivity)]
     exact not_le.1 fun h' => h ⟨x, h'⟩
-  have hδ : δ ≤ 1 := h1.le.trans (inv_le_one_of_one_le₀ hComparison15)
+  have hδ : δ ≤ 1 := h1.le.trans (inv_le_one_of_one_le₀ hMpGe)
   have h3 : ∀ i : ℕ, ‖ι ((σ ^ i) x) - ι x‖ ≤ δ := by
     intro i
     induction i with
@@ -468,7 +468,7 @@ theorem exists_separating_integer_of_galois [IsGalois ℚ K] (ι τ : K →+* Pa
   have h4 : ι T - τ T = 0 := by
     rw [hT, map_sum, map_sum, ← Finset.sum_sub_distrib]
     have := Finset.sum_range_sub' (fun i => ι ((σ ^ i) x)) m
-    simp only [hSigmaEq4, pow_zero, sub_self] at this
+    simp only [hSigmaPow, pow_zero, sub_self] at this
     rw [← this]
     exact Finset.sum_congr rfl fun i _ => by rw [← hσ, ← AlgEquiv.mul_apply, ← pow_succ']
   have h5 : ‖ι T - m * ι x‖ ≤ δ := by
@@ -480,21 +480,21 @@ theorem exists_separating_integer_of_galois [IsGalois ℚ K] (ι τ : K →+* Pa
     rw [map_div₀, norm_div, map_natCast, div_le_one hn, map_sub, map_mul, map_natCast]
     refine h5.trans (h1.le.trans ?_)
     rw [← one_div, div_le_iff₀ (by positivity)]
-    exact ImportedEmbedding.one_le_norm_natCast_mul hmp
+    exact torsionInput.one_le_norm_natCast_mul hmp
   have h7 := h2 _ h6
-  have hAuxBound : ι x - τ x = -(p * (ι ((T - m * x) / (m * p : ℕ)) - τ ((T - m * x) / (m * p : ℕ)))) := by
+  have hBound104 : ι x - τ x = -(p * (ι ((T - m * x) / (m * p : ℕ)) - τ ((T - m * x) / (m * p : ℕ)))) := by
     have : (m : PadicAlgCl p) ≠ 0 := Nat.cast_ne_zero.2 hm0
     have : (p : PadicAlgCl p) ≠ 0 := Nat.cast_ne_zero.2 hp.out.ne_zero
     simp only [map_div₀, map_sub, map_mul, map_natCast, Nat.cast_mul]
     rw [sub_eq_zero.1 h4]
     field_simp
     ring
-  rw [hAuxBound, norm_neg, norm_mul, ImportedEmbedding.norm_prime_eq_inv3]
+  rw [hBound104, norm_neg, norm_mul, torsionInput.norm_prime_eq_inv3]
   gcongr
 
-end ArithBounds.importedTwoVarietyStatement.IndexSet
+end ArithBounds.Embedding6.IndexSet
 
-namespace ArithBounds.importedTwoVarietyStatement.IndexSet
+namespace ArithBounds.Embedding6.IndexSet
 
 open NumberField IntermediateField
 variable {p : ℕ} [hp : Fact p.Prime] {e : RationalAlgebraicClosure →+* PadicAlgCl p}
@@ -526,4 +526,4 @@ instance : (openUnitIdeal e).IsPrime := by
     have ⟨h3, h4⟩ := not_or.1 h2
     exact absurd h1 (not_lt.2 (one_le_mul_of_one_le_of_one_le (not_lt.1 h3) (not_lt.1 h4)))
 
-end ArithBounds.importedTwoVarietyStatement.IndexSet
+end ArithBounds.Embedding6.IndexSet

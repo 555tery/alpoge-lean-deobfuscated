@@ -41,12 +41,14 @@ theorem has_normalized_difference {p q : S.G.RationalPoint2 S.E} {a w : Fin (S.r
   rw [he]
   exact hs
 
-theorem normalized_difference_mixed_bound (hO : S.IntegralGroupLaw O) {j : Fin S.G.n} {o : Fin (S.r + 1)} {γ γ' : O.ValueGroup} (hγ : γ < 1)
+theorem normalized_difference_mixed_bound (hO : S.IntegralGroupLaw O) {j : Fin S.G.n} {o : Fin (S.r + 1)} {γ γ' :
+    O.ValueGroup} (hγ : γ < 1)
     (hγ' : γ' < 1) {x x₀ y y₀ : Fin (S.r + 1) → S.E} (hx : ∀ l, x l ∈ O) (hx₀ : ∀ l, x₀ l ∈ O)
     (hy : ∀ l, y l ∈ O) (hy₀ : ∀ l, y₀ l ∈ O) (hxx : ∀ l, O.valuation (x l - x₀ l) ≤ γ)
     (hYY : ∀ l, O.valuation (y l - y₀ l) ≤ γ')
     (hc : O.valuation (aeval (Sum.elim x₀ y₀) (S.G.law j o)) = 1) :
-    (∀ l, (normalizedDifference j o x y l, normalizedDifference j o x y₀ l, normalizedDifference j o x₀ y l, normalizedDifference j o x₀ y₀ l) ∈
+    (∀ l, (normalizedDifference j o x y l, normalizedDifference j o x y₀ l, normalizedDifference j o x₀ y l,
+        normalizedDifference j o x₀ y₀ l) ∈
       mixedDifferenceSubring O γ γ') ∧ O.valuation (aeval (Sum.elim x y) (S.G.law j o)) = 1 ∧
       O.valuation (aeval (Sum.elim x y₀) (S.G.law j o)) = 1 ∧
       O.valuation (aeval (Sum.elim x₀ y) (S.G.law j o)) = 1 := by
@@ -182,7 +184,8 @@ end localGroupLawEstimate
 
 open localGroupLawEstimate in
 theorem local_addition_and_torsion : localGroupLawEstimate := fun _ _ hO =>
-  ⟨fun _ _ he h0 hMemWitt _ _ _ _ _ _ hp hq hxo hyo hγ hγ' hxe hyEq2 => addition_error_le_product hO he h0 hMemWitt hp hq hxo hyo hγ hγ' hxe hyEq2,
+  ⟨fun _ _ he h0 hMemWitt _ _ _ _ _ _ hp hq hxo hyo hγ hγ' hxe hyEq2 =>
+      addition_error_le_product hO he h0 hMemWitt hp hq hxo hyo hγ hγ' hxe hyEq2,
     fun _ _ hu hm hmAux => eq_zero_of_unit_smul_eq_zero hO hu hm hmAux⟩
 
 end ArithmeticResults.LogCotangent2

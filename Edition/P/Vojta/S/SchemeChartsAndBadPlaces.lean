@@ -49,7 +49,7 @@ structure SmoothProjModel (k : Type) [Field k] : Type 1 where
     ((Scheme.ΓSpecIso (CommRingCat.of k)).inv ≫ toBase.appTop ≫ X.presheaf.germ ⊤ (genericPoint X) trivial).hom
   M : ℕ
   coord : Fin (M + 1) → X.functionField
-  coord_ne_zero5 : ∀ i, coord i ≠ 0
+  coordNeZero : ∀ i, coord i ≠ 0
   chart2 : Fin (M + 1) → X.affineOpens
   mem_chart_iff2 : ∀ b x, x ∈ (chart2 b).1 ↔ ∀ i, IsRegularAt2 x (coord i / coord b)
   covers2 : ∀ x, ∃ b, x ∈ (chart2 b).1

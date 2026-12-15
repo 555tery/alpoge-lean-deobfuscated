@@ -40,9 +40,9 @@ theorem discrete_power_gap_and_exp_neg_eight (u : WithZero (Multiplicative ℤ))
 
 theorem prime_sum_le_sum_log_abs_norm {F : Type} [Field F] [NumberField F] (P : HeightOneSpectrum (𝓞 F) → Prop)
     (T : Set (HeightOneSpectrum (𝓞 F))) (hT : T.Finite) (h : ∀ v, P v → v ∈ T) :
-    count2 P ≤ ∑ v ∈ hT.toFinset, Real.log (Ideal.absNorm v.asIdeal) := by
+    primeLogNormSum P ≤ ∑ v ∈ hT.toFinset, Real.log (Ideal.absNorm v.asIdeal) := by
   have hsub : {v | P v} ⊆ T := h
-  calc count2 P = ∑ᶠ (v) (_ : v ∈ {v | P v}), Real.log (Ideal.absNorm v.asIdeal) := rfl
+  calc primeLogNormSum P = ∑ᶠ (v) (_ : v ∈ {v | P v}), Real.log (Ideal.absNorm v.asIdeal) := rfl
     _ = ∑ v ∈ (hT.subset hsub).toFinset, Real.log (Ideal.absNorm v.asIdeal) :=
         finsum_mem_eq_finite_toFinset_sum _ _
     _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg

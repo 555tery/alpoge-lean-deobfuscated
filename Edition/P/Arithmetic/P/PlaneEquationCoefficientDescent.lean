@@ -129,7 +129,7 @@ theorem IsPlaneModel.galois_descent [Algebra.IsAlgebraic F k]
     simp
   · apply adjoin_eq_top_of_base_change (k := k) (L := L)
     rw [Set.image_pair]
-    exact h.adjoin_eq_top2
+    exact h.heightBound22
   · rw [← natDegree_map_eq_of_injective hinj, hG₀, h.natDegree_eq,
       finrank_simple_adjoin_base_change k L hx]
 

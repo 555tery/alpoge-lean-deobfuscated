@@ -11,7 +11,7 @@ noncomputable section
 namespace ArithmeticCore.PrimeBounds
 open AuxiliaryTheory AuxiliaryTheory.SubmoduleModel MvPolynomial
 open AuxiliaryTheory.CoordinateModels (LatticeExpression)
-open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (PrimeFieldClosure2 GeometricPoint2 Orthogonal2 coordLevel four_point_height_bound)
+open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (PrimeFieldClosure2 GeometricPoint2 Orthogonal2 coordLevel coordinatesOverSlots)
 open AuxiliaryTheory.CoordinateModels.WittPolynomials (WittMultiIndex CoordIndex CoordPolynomial truncatedSpace TruncatedDual truncatedAnnihilator dualIndexWeight dualWeightLE dualWeightGE WittDualityData weightBelow translatedWeightAbove indicatorWeight2 integerWittPoint)
 
 section Degrees
@@ -82,21 +82,21 @@ private theorem mem_of_unit_mul_mem [Fact p.Prime] {K : Type} [CommRing K] {N : 
 variable [Fintype ι] [DecidableEq ι]
 
 private theorem weightedCoordSum_eq_sum (ω : ι → ℝ) (t : CoordIndex dep → ℕ) :
-    weightedCoordSum p ω t = ∑ l, ω l * ∑ β ∈ four_point_height_bound dep {l}, scaledCoord2 p t β := by
-  simp only [weightedCoordSum, four_point_height_bound, Finset.mul_sum, Finset.mem_singleton]
+    weightedCoordSum p ω t = ∑ l, ω l * ∑ β ∈ coordinatesOverSlots dep {l}, scaledCoord2 p t β := by
+  simp only [weightedCoordSum, coordinatesOverSlots, Finset.mul_sum, Finset.mem_singleton]
   rw [← Finset.sum_fiberwise Finset.univ (fun β : CoordIndex dep => β.1.1)]
   refine Finset.sum_congr rfl fun l _ => Finset.sum_congr rfl fun β hβ => ?_
   rw [(Finset.mem_filter.1 hβ).2]
 
 private theorem dualWeight_eq_of_level_sums {a : WittMultiIndex dep} {t : CoordIndex dep → ℕ}
-    (h : ∀ l, dualIndexWeight p (indicatorWeight2 {l}) a = ∑ β ∈ four_point_height_bound dep {l}, scaledCoord2 p t β) (ω : ι → ℝ) :
+    (h : ∀ l, dualIndexWeight p (indicatorWeight2 {l}) a = ∑ β ∈ coordinatesOverSlots dep {l}, scaledCoord2 p t β) (ω : ι → ℝ) :
     dualIndexWeight p ω a = weightedCoordSum p ω t := by
   rw [dual_index_weight_eq_sum_indicator, weightedCoordSum_eq_sum]
   exact Finset.sum_congr rfl fun l _ => by rw [h l]
 
 private theorem weightedCoordSum_indicator (T : Finset ι) (t : CoordIndex dep → ℕ) :
-    weightedCoordSum p (indicatorWeight2 T) t = ∑ β ∈ four_point_height_bound dep T, scaledCoord2 p t β := by
-  simp [weightedCoordSum, four_point_height_bound, indicatorWeight2, Finset.sum_filter]
+    weightedCoordSum p (indicatorWeight2 T) t = ∑ β ∈ coordinatesOverSlots dep T, scaledCoord2 p t β := by
+  simp [weightedCoordSum, coordinatesOverSlots, indicatorWeight2, Finset.sum_filter]
 end Degrees
 
 section Reduction2
@@ -243,7 +243,7 @@ private theorem proj_coeffPolynomial_expr_zero (hd : WittDualityData p dep (Prim
     (hc : ∀ (ω : ι → ℝ≥0) (γ : ℝ), (∀ l, ω l ≤ 1) → model3.L.lift (initialNodeLabel X P (.c ω γ)) ≤
       model3.G.sub2 {t | (γ - e) * P.N ≤ weightedCoordSum p (fun l => ω l) t ∨
         (1 - e) * P.N ≤ weightedCoordSum p 1 t})
-    (hT : ∀ T : Finset ι, ((four_point_height_bound dep T).card : ℝ) * (P.Δ - 6) ≤ e * P.N)
+    (hT : ∀ T : Finset ι, ((coordinatesOverSlots dep T).card : ℝ) * (P.Δ - 6) ≤ e * P.N)
     (K : LatticeExpression (Constraint ι (ι → ℤ))) :
     K.everyAtom Admissible3 → ∀ x ∈ (K.eval model3.transportModel).1, ∀ F (hF : F ∈ truncatedSpace p dep (PrimeFieldClosure2 p) ((1 - e) * P.N)),
       F ∈ exprSubmodule p dep P.N ((1 - e) * P.N) (K.map (of_radius_le e)) →
@@ -253,7 +253,7 @@ private theorem proj_coeffPolynomial_expr_zero (hd : WittDualityData p dep (Prim
     intro hK x hx F hF hFMem
     cases l with
     | t z T θ =>
-      have hx' : x ∈ ((model3.G.sub2 {t | ∑ β ∈ four_point_height_bound dep T, (scaledCoord2 p t β - P.Δ + 6) ≤
+      have hx' : x ∈ ((model3.G.sub2 {t | ∑ β ∈ coordinatesOverSlots dep T, (scaledCoord2 p t β - P.Δ + 6) ≤
         θ * P.N}).mapEnd (model3.ϱ (E z))).1 ⊔ (model3.L.lift (X.CoordPolynomial P)).1 := hx
       obtain ⟨y, hy, o, ho, rfl⟩ := Submodule.mem_sup.1 hx'
       obtain ⟨w, hw, rfl⟩ := Submodule.mem_map.1 hy
@@ -266,7 +266,7 @@ private theorem proj_coeffPolynomial_expr_zero (hd : WittDualityData p dep (Prim
       refine proj_eval_mul_vanishes hd hNLePrime z T _ ?_ hF hFMem4
       refine coeffPolynomial_mem_support ρ f hw fun a t ht hat => ?_
       change dualIndexWeight p (indicatorWeight2 T) a ≤ (θ + e) * P.N
-      have ht' : ∑ β ∈ four_point_height_bound dep T, (scaledCoord2 p t β - P.Δ + 6) ≤ θ * P.N := ht
+      have ht' : ∑ β ∈ coordinatesOverSlots dep T, (scaledCoord2 p t β - P.Δ + 6) ≤ θ * P.N := ht
       rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_const, Finset.sum_const,
         nsmul_eq_mul, nsmul_eq_mul] at ht'
       rw [hat, weightedCoordSum_indicator]
@@ -330,11 +330,11 @@ theorem lowWeightProjectionVanishes : vanishingReduction := by
   have hN1 : (1 - e) * P.N ≤ P.N := by linarith [sub_mul 1 e P.N]
   have hNLePrime : (1 - e) * P.N ≤ p := by linarith [S.prime, le_self_pow₀ hσ (by norm_num : (3 : ℕ) ≠ 0)]
   have hLowerLeHeight : (1 - e) * P.N ≤ (⌈P.N⌉₊ : ℕ) := hN1.trans (Nat.le_ceil _)
-  have hT : ∀ T : Finset ι, ((four_point_height_bound dep T).card : ℝ) * (P.Δ - 6) ≤ e * P.N := fun T => by
-    have hcard : ((four_point_height_bound dep T).card : ℝ) ≤ Fintype.card (CoordIndex dep) := by
+  have hT : ∀ T : Finset ι, ((coordinatesOverSlots dep T).card : ℝ) * (P.Δ - 6) ≤ e * P.N := fun T => by
+    have hcard : ((coordinatesOverSlots dep T).card : ℝ) ≤ Fintype.card (CoordIndex dep) := by
       exact_mod_cast Finset.card_le_univ _
     have hDeltaNonneg : 0 ≤ P.Δ := by linarith
-    nlinarith [mul_le_mul_of_nonneg_right hcard hDeltaNonneg, (four_point_height_bound dep T).card.cast_nonneg (α := ℝ)]
+    nlinarith [mul_le_mul_of_nonneg_right hcard hDeltaNonneg, (coordinatesOverSlots dep T).card.cast_nonneg (α := ℝ)]
   rw [eq_bot_iff, Sub.le_iff_mem]
   intro y hy
   obtain ⟨x, hx, rfl⟩ := Submodule.mem_map.1 hy

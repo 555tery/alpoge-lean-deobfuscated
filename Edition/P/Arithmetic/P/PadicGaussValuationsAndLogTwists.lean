@@ -24,7 +24,8 @@ def mk (x : ℝ) (k : ℤ) : Γ := ((Multiplicative.ofAdd (toLex (x, k)) : Multi
 
 def ex {p : ℕ} [Fact p.Prime] (a : PadicClosure2 p) (P : (PadicClosure2 p)[X]) : (PadicClosure2 p)[X] := P.comp (X + C a)
 
-def shiftedWeightedPolynomialValuation {p : ℕ} [Fact p.Prime] (a : PadicClosure2 p) (t : Bool) (s : ℝ) (k : ℤ) (P : (PadicClosure2 p)[X]) : Γ :=
+def shiftedWeightedPolynomialValuation {p : ℕ} [Fact p.Prime] (a : PadicClosure2 p) (t : Bool) (s : ℝ) (k :
+    ℤ) (P : (PadicClosure2 p)[X]) : Γ :=
   (ex a P).support.sup fun n =>
     mk ((if t then Real.log ‖(ex a P).coeff n‖ else 0) + (n : ℝ) * s) (k * (n : ℤ))
 
@@ -314,22 +315,28 @@ theorem exists_ratfunc_derivation (K : Type*) [Field K] :
 
 theorem exists_padic_ratfunc_derivation (p : ℕ) [Fact p.Prime] :
     ∃ D : Derivation (PadicClosure2 p) (PadicRatFunc2 p) (PadicRatFunc2 p), D RatFunc.X = 1 ∧
-      ∀ P : (PadicClosure2 p)[X], D (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) P) = algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) (derivative P) := by
+      ∀ P : (PadicClosure2 p)[X], D (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) P) =
+          algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) (derivative P) := by
   exact exists_ratfunc_derivation (PadicClosure2 p)
 
-def ratFuncDerivation2 (p : ℕ) [Fact p.Prime] : Derivation (PadicClosure2 p) (PadicRatFunc2 p) (PadicRatFunc2 p) := Classical.choose (exists_padic_ratfunc_derivation p)
+def ratFuncDerivation2 (p : ℕ) [Fact p.Prime] : Derivation (PadicClosure2 p) (PadicRatFunc2 p) (PadicRatFunc2 p) :=
+    Classical.choose (exists_padic_ratfunc_derivation p)
 
 def IsApproximateLogarithm (p : ℕ) [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) : Prop :=
   (∀ a b, a ≠ 0 → b ≠ 0 → ‖l (a * b) - l a - l b‖ ≤ ‖(p : PadicClosure2 p)‖) ∧
   (∀ a b, ‖(a + b) * l (a + b) - a * l a - b * l b‖ ≤ ‖(p : PadicClosure2 p)‖ * max ‖a‖ ‖b‖) ∧
   ‖l p - 1‖ ≤ ‖(p : PadicClosure2 p)‖
 
-def shiftedCoefficientLogTransform {p : ℕ} [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (b : PadicClosure2 p) (P : (PadicClosure2 p)[X]) : (PadicClosure2 p)[X] :=
+def shiftedCoefficientLogTransform {p : ℕ} [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (b :
+    PadicClosure2 p) (P : (PadicClosure2 p)[X]) : (PadicClosure2 p)[X] :=
   ((ex b P).sum fun n c => C (c * l c) * X ^ n).comp (X - C b)
 
-def ratFuncApproximateDerivation {p : ℕ} [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (b : PadicClosure2 p) (g : PadicRatFunc2 p) : PadicRatFunc2 p :=
-  (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) g.denom * algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) (shiftedCoefficientLogTransform l b g.num) -
-    algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) g.num * algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) (shiftedCoefficientLogTransform l b g.denom)) /
+def ratFuncApproximateDerivation {p : ℕ} [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (b :
+    PadicClosure2 p) (g : PadicRatFunc2 p) : PadicRatFunc2 p :=
+  (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) g.denom * algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p)
+      (shiftedCoefficientLogTransform l b g.num) -
+    algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) g.num * algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p)
+        (shiftedCoefficientLogTransform l b g.denom)) /
     algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) g.denom ^ 2
 
 theorem norm_add_le_max4 {p : ℕ} [Fact p.Prime] (x y : PadicClosure2 p) : ‖x + y‖ ≤ max ‖x‖ ‖y‖ :=
@@ -421,7 +428,8 @@ theorem log_norm_le_of_norm_bound {p : ℕ} [Fact p.Prime] {e a : PadicClosure2 
   rw [norm_zero, mul_zero] at h
   exact he (norm_le_zero_iff.mp h)
 
-theorem log_twist_add_error_bound {p : ℕ} [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (hl : IsApproximateLogarithm p l) {ι : Type*}
+theorem log_twist_add_error_bound {p : ℕ} [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (hl :
+    IsApproximateLogarithm p l) {ι : Type*}
     (s : Finset ι) (f : ι → PadicClosure2 p) (r : ℝ) (hr : 0 ≤ r) (h : ∀ i ∈ s, ‖f i‖ ≤ r) :
     ‖(∑ i ∈ s, f i) * l (∑ i ∈ s, f i) - ∑ i ∈ s, f i * l (f i)‖ ≤ ‖(p : PadicClosure2 p)‖ * r := by
   classical
@@ -442,12 +450,16 @@ theorem log_twist_add_error_bound {p : ℕ} [Fact p.Prime] (l : PadicClosure2 p 
     refine (norm_add_le_max4 _ _).trans (max_le (h1.trans ?_) h2)
     exact mul_le_mul_of_nonneg_left (max_le h4 h3) (norm_nonneg _)
 
-theorem log_twist_mul_coeff_bound {p : ℕ} [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (hl : IsApproximateLogarithm p l) (b : PadicClosure2 p)
+theorem log_twist_mul_coeff_bound {p : ℕ} [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (hl :
+    IsApproximateLogarithm p l) (b : PadicClosure2 p)
     (s : ℝ) (k : ℤ) (A B : (PadicClosure2 p)[X]) :
-    shiftedWeightedPolynomialValuation b true s k (shiftedCoefficientLogTransform l b (A + B) - shiftedCoefficientLogTransform l b A - shiftedCoefficientLogTransform l b B) ≤
-      mk (Real.log ‖(p : PadicClosure2 p)‖) 0 * max (shiftedWeightedPolynomialValuation b true s k A) (shiftedWeightedPolynomialValuation b true s k B) := by
+    shiftedWeightedPolynomialValuation b true s k (shiftedCoefficientLogTransform l b (A + B) -
+        shiftedCoefficientLogTransform l b A - shiftedCoefficientLogTransform l b B) ≤
+      mk (Real.log ‖(p : PadicClosure2 p)‖) 0 * max (shiftedWeightedPolynomialValuation b true s k A)
+          (shiftedWeightedPolynomialValuation b true s k B) := by
   refine gauss_value_le_of_coeff_bounds b s k _ _ fun n hn => ?_
-  have hc : (ex b (shiftedCoefficientLogTransform l b (A + B) - shiftedCoefficientLogTransform l b A - shiftedCoefficientLogTransform l b B)).coeff n =
+  have hc : (ex b (shiftedCoefficientLogTransform l b (A + B) - shiftedCoefficientLogTransform l b A -
+      shiftedCoefficientLogTransform l b B)).coeff n =
       ((ex b A).coeff n + (ex b B).coeff n) * l ((ex b A).coeff n + (ex b B).coeff n) -
         (ex b A).coeff n * l ((ex b A).coeff n) - (ex b B).coeff n * l ((ex b B).coeff n) := by
     simp only [expansion_mul2, coeff_sub, expansion_log_twist, expansion_add2, coeff_add]
@@ -497,12 +509,16 @@ theorem log_twist_mul_error_bound {p : ℕ} [Fact p.Prime] (l : PadicClosure2 p 
     rw [norm_mul, mul_comm]
     exact mul_le_mul (hl.1 _ _ h0 h1) (hmax y hy) (norm_nonneg _) (norm_nonneg _)
 
-theorem log_twist_product_estimate {p : ℕ} [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (hl : IsApproximateLogarithm p l) (b : PadicClosure2 p)
+theorem log_twist_product_estimate {p : ℕ} [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (hl :
+    IsApproximateLogarithm p l) (b : PadicClosure2 p)
     (s : ℝ) (k : ℤ) (A H : (PadicClosure2 p)[X]) :
-    shiftedWeightedPolynomialValuation b true s k (shiftedCoefficientLogTransform l b (A * H) - A * shiftedCoefficientLogTransform l b H - shiftedCoefficientLogTransform l b A * H) ≤
-      mk (Real.log ‖(p : PadicClosure2 p)‖) 0 * (shiftedWeightedPolynomialValuation b true s k A * shiftedWeightedPolynomialValuation b true s k H) := by
+    shiftedWeightedPolynomialValuation b true s k (shiftedCoefficientLogTransform l b (A * H) - A *
+        shiftedCoefficientLogTransform l b H - shiftedCoefficientLogTransform l b A * H) ≤
+      mk (Real.log ‖(p : PadicClosure2 p)‖) 0 * (shiftedWeightedPolynomialValuation b true s k A *
+          shiftedWeightedPolynomialValuation b true s k H) := by
   refine gauss_value_le_of_coeff_bounds b s k _ _ fun n hn => ?_
-  have hc : (ex b (shiftedCoefficientLogTransform l b (A * H) - A * shiftedCoefficientLogTransform l b H - shiftedCoefficientLogTransform l b A * H)).coeff n =
+  have hc : (ex b (shiftedCoefficientLogTransform l b (A * H) - A * shiftedCoefficientLogTransform l b H -
+      shiftedCoefficientLogTransform l b A * H)).coeff n =
       (∑ y ∈ Finset.HasAntidiagonal.antidiagonal n, (ex b A).coeff y.1 * (ex b H).coeff y.2) *
         l (∑ y ∈ Finset.HasAntidiagonal.antidiagonal n, (ex b A).coeff y.1 * (ex b H).coeff y.2)
       - ∑ y ∈ Finset.HasAntidiagonal.antidiagonal n, (ex b A).coeff y.1 *
@@ -529,16 +545,20 @@ theorem log_twist_product_estimate {p : ℕ} [Fact p.Prime] (l : PadicClosure2 p
   rw [e]
   exact mul_le_mul' (gauss_coeff_le b s k A _ hA) (gauss_coeff_le b s k H _ hH)
 
-def logTwistQuotient {p : ℕ} [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (b : PadicClosure2 p) (A B : (PadicClosure2 p)[X]) : PadicRatFunc2 p :=
-  (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) B * algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) (shiftedCoefficientLogTransform l b A) -
-    algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) A * algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) (shiftedCoefficientLogTransform l b B)) /
+def logTwistQuotient {p : ℕ} [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (b : PadicClosure2 p) (A B :
+    (PadicClosure2 p)[X]) : PadicRatFunc2 p :=
+  (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) B * algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p)
+      (shiftedCoefficientLogTransform l b A) -
+    algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) A * algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p)
+        (shiftedCoefficientLogTransform l b B)) /
     algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) B ^ 2
 
 theorem log_twist_quotient_eq {p : ℕ} [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (b : PadicClosure2 p) (g : PadicRatFunc2 p) :
     ratFuncApproximateDerivation l b g = logTwistQuotient l b g.num g.denom := rfl
 
 theorem ratfunc_gauss_map_polynomial {p : ℕ} [Fact p.Prime] (b : PadicClosure2 p) (s : ℝ) (k : ℤ) (P : (PadicClosure2 p)[X]) :
-    chosenDirectionalValuation b true s k (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) P) = shiftedWeightedPolynomialValuation b true s k P :=
+    chosenDirectionalValuation b true s k (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) P) =
+        shiftedWeightedPolynomialValuation b true s k P :=
   Classical.choose_spec (exists_ratfunc_gauss_valuation p b true s k) P
 
 theorem ratfunc_gauss_prime {p : ℕ} [Fact p.Prime] (b : PadicClosure2 p) (s : ℝ) (k : ℤ) :
@@ -560,11 +580,13 @@ theorem quotient_error_identity {F : Type*} [Field F] (x y h hxBound3 hyBound2 d
   field_simp
   ring
 
-theorem log_twist_quotient_error_bound {p : ℕ} [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (hl : IsApproximateLogarithm p l) (b : PadicClosure2 p) (s : ℝ)
+theorem log_twist_quotient_error_bound {p : ℕ} [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (hl :
+    IsApproximateLogarithm p l) (b : PadicClosure2 p) (s : ℝ)
     (k : ℤ) (X Y H : (PadicClosure2 p)[X]) (hY : Y ≠ 0) (hH : H ≠ 0) :
     chosenDirectionalValuation b true s k (logTwistQuotient l b (X * H) (Y * H) - logTwistQuotient l b X Y) ≤
       chosenDirectionalValuation b true s k (p : PadicRatFunc2 p) *
-        chosenDirectionalValuation b true s k (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) X / algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) Y) := by
+        chosenDirectionalValuation b true s k (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) X /
+            algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) Y) := by
   have hY' : algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) Y ≠ 0 := by simpa using hY
   have hHReal : algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) H ≠ 0 := by simpa using hH
   have hm := log_twist_product_estimate l hl b s k
@@ -572,14 +594,16 @@ theorem log_twist_quotient_error_bound {p : ℕ} [Fact p.Prime] (l : PadicClosur
   unfold logTwistQuotient
   rw [map_mul, map_mul, quotient_error_identity _ _ _ _ _ _ _ _ hY' hHReal]
   refine Valuation.map_sub_le _ ?_ ?_
-  · refine valuation_error_le_of_mul _ _ _ (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) X * algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) H)
+  · refine valuation_error_le_of_mul _ _ _ (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) X * algebraMap
+      (PadicClosure2 p)[X] (PadicRatFunc2 p) H)
       _ _ ?_ (by field_simp)
     rw [ratfunc_gauss_prime, map_mul]
     exact hm X H
   · refine valuation_error_le_of_mul _ _ _ (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) X *
       (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) Y * algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) H)) _ _ ?_ (by field_simp)
     rw [ratfunc_gauss_prime, map_mul, map_mul]
-    calc _ ≤ chosenDirectionalValuation b true s k (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) X) * (mk (Real.log ‖(p : PadicClosure2 p)‖) 0 *
+    calc _ ≤ chosenDirectionalValuation b true s k (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) X) *
+        (mk (Real.log ‖(p : PadicClosure2 p)‖) 0 *
           (chosenDirectionalValuation b true s k (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) Y) *
             chosenDirectionalValuation b true s k (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) H))) := mul_le_mul_right (hm Y H) _
       _ = _ := by rw [map_mul]; exact mul_left_comm _ _ _
@@ -593,13 +617,17 @@ theorem valuation_two_errors_le {F : Type*} [Field F] (v : Valuation F Γ) (c : 
   · rw [max_eq_left h'] at h
     exact (valuation_error_le_of_mul v c e t1 y hOneLeZ2 h h1).trans (mul_le_mul_right (le_max_left _ _) _)
 
-theorem generator_pencil_quotient_bound {p : ℕ} [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (hl : IsApproximateLogarithm p l) (b : PadicClosure2 p) (s : ℝ)
+theorem generator_pencil_quotient_bound {p : ℕ} [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (hl :
+    IsApproximateLogarithm p l) (b : PadicClosure2 p) (s : ℝ)
     (k : ℤ) (A B : (PadicClosure2 p)[X]) (hB : B ≠ 0) :
     chosenDirectionalValuation b true s k (logTwistQuotient l b A B -
-        ratFuncApproximateDerivation l b (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) A / algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) B)) ≤
+        ratFuncApproximateDerivation l b (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) A / algebraMap
+            (PadicClosure2 p)[X] (PadicRatFunc2 p) B)) ≤
       chosenDirectionalValuation b true s k (p : PadicRatFunc2 p) *
-        chosenDirectionalValuation b true s k (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) A / algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) B) := by
-  have hM := RatFunc.denom_ne_zero (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) A / algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) B)
+        chosenDirectionalValuation b true s k (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) A /
+            algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) B) := by
+  have hM := RatFunc.denom_ne_zero (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) A / algebraMap (PadicClosure2 p)[X]
+      (PadicRatFunc2 p) B)
   have hB' : algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) B ≠ 0 := by simpa using hB
   have hND := RatFunc.num_div_denom
     (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) A / algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) B)
@@ -622,7 +650,8 @@ theorem generator_pencil_quotient_bound {p : ℕ} [Fact p.Prime] (l : PadicClosu
   · have := log_twist_quotient_error_bound l hl b s k g.num g.denom B hM hB
     rwa [hND] at this
 
-theorem quotient_add_error_identity {F : Type*} [Field F] (a scaleK c e hDA2 hDistBound5 coeffDerivation de sigmaTensor errB hCoprimeSymm errE : F)
+theorem quotient_add_error_identity {F : Type*} [Field F] (a scaleK c e hDA2 hDistBound5 coeffDerivation de
+    sigmaTensor errB hCoprimeSymm errE : F)
     (hb : scaleK ≠ 0) (he : e ≠ 0) :
     ((scaleK * e) * sigmaTensor - (a * e + c * scaleK) * errE) / (scaleK * e) ^ 2 - (scaleK * hDA2 - a * hDistBound5) / scaleK ^ 2 -
         (e * coeffDerivation - c * de) / e ^ 2 =
@@ -641,13 +670,18 @@ theorem quotient_mul_error_identity {F : Type*} [Field F] (a scaleK c e hDA2 hDi
   field_simp
   ring
 
-theorem generator_pencil_add_bound {p : ℕ} [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (hl : IsApproximateLogarithm p l) (b : PadicClosure2 p)
+theorem generator_pencil_add_bound {p : ℕ} [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (hl :
+    IsApproximateLogarithm p l) (b : PadicClosure2 p)
     (s : ℝ) (k : ℤ) (x : PadicRatFunc2 p) (X H : (PadicClosure2 p)[X]) :
-    chosenDirectionalValuation b true s k (x * (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) (shiftedCoefficientLogTransform l b (X * H)) -
-        algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) X * algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) (shiftedCoefficientLogTransform l b H) -
-        algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) (shiftedCoefficientLogTransform l b X) * algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) H)) ≤
+    chosenDirectionalValuation b true s k (x * (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p)
+        (shiftedCoefficientLogTransform l b (X * H)) -
+        algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) X * algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p)
+            (shiftedCoefficientLogTransform l b H) -
+        algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) (shiftedCoefficientLogTransform l b X) * algebraMap
+            (PadicClosure2 p)[X] (PadicRatFunc2 p) H)) ≤
       chosenDirectionalValuation b true s k (p : PadicRatFunc2 p) *
-        chosenDirectionalValuation b true s k (x * (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) X * algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) H)) := by
+        chosenDirectionalValuation b true s k (x * (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) X *
+            algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) H)) := by
   have hm := log_twist_product_estimate l hl b s k X H
   simp only [← ratfunc_gauss_map_polynomial, map_sub, map_mul] at hm
   rw [ratfunc_gauss_prime, map_mul, map_mul]
@@ -658,20 +692,27 @@ theorem generator_pencil_add_bound {p : ℕ} [Fact p.Prime] (l : PadicClosure2 p
       rw [Valuation.map_mul (chosenDirectionalValuation b true s k) (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) X)]
       exact mul_left_comm _ _ _
 
-theorem generator_pencil_mul_bound {p : ℕ} [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (hl : IsApproximateLogarithm p l) (b : PadicClosure2 p)
+theorem generator_pencil_mul_bound {p : ℕ} [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (hl :
+    IsApproximateLogarithm p l) (b : PadicClosure2 p)
     (s : ℝ) (k : ℤ) (X H : (PadicClosure2 p)[X]) :
-    chosenDirectionalValuation b true s k (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) (shiftedCoefficientLogTransform l b (X + H)) -
-        algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) (shiftedCoefficientLogTransform l b X) - algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) (shiftedCoefficientLogTransform l b H)) ≤
-      chosenDirectionalValuation b true s k (p : PadicRatFunc2 p) * max (chosenDirectionalValuation b true s k (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) X))
+    chosenDirectionalValuation b true s k (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p)
+        (shiftedCoefficientLogTransform l b (X + H)) -
+        algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) (shiftedCoefficientLogTransform l b X) - algebraMap
+            (PadicClosure2 p)[X] (PadicRatFunc2 p) (shiftedCoefficientLogTransform l b H)) ≤
+      chosenDirectionalValuation b true s k (p : PadicRatFunc2 p) * max (chosenDirectionalValuation b true s k
+          (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) X))
         (chosenDirectionalValuation b true s k (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) H)) := by
   have ha := log_twist_mul_coeff_bound l hl b s k X H
   simp only [← ratfunc_gauss_map_polynomial, map_sub] at ha
   rwa [ratfunc_gauss_prime]
 
-theorem generator_pencil_constant_bound {p : ℕ} [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (hl : IsApproximateLogarithm p l) (b : PadicClosure2 p)
+theorem generator_pencil_constant_bound {p : ℕ} [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (hl :
+    IsApproximateLogarithm p l) (b : PadicClosure2 p)
     (s : ℝ) (k : ℤ) (g h : PadicRatFunc2 p) :
-    chosenDirectionalValuation b true s k (ratFuncApproximateDerivation l b (g + h) - ratFuncApproximateDerivation l b g - ratFuncApproximateDerivation l b h) ≤
-      chosenDirectionalValuation b true s k (p : PadicRatFunc2 p) * max (chosenDirectionalValuation b true s k g) (chosenDirectionalValuation b true s k h) := by
+    chosenDirectionalValuation b true s k (ratFuncApproximateDerivation l b (g + h) - ratFuncApproximateDerivation l b g -
+        ratFuncApproximateDerivation l b h) ≤
+      chosenDirectionalValuation b true s k (p : PadicRatFunc2 p) * max (chosenDirectionalValuation b true s k g)
+          (chosenDirectionalValuation b true s k h) := by
   have hg := RatFunc.num_div_denom g
   have hh := RatFunc.num_div_denom h
   have hB := RatFunc.denom_ne_zero g
@@ -691,7 +732,8 @@ theorem generator_pencil_constant_bound {p : ℕ} [Fact p.Prime] (l : PadicClosu
           logTwistQuotient l b g.num g.denom - logTwistQuotient l b h.num h.denom) := by
     rw [log_twist_quotient_eq l b g, log_twist_quotient_eq l b h]; ring
   rw [e]
-  have hmax : chosenDirectionalValuation b true s k (g + h) ≤ max (chosenDirectionalValuation b true s k g) (chosenDirectionalValuation b true s k h) :=
+  have hmax : chosenDirectionalValuation b true s k (g + h) ≤ max (chosenDirectionalValuation b true s k g)
+      (chosenDirectionalValuation b true s k h) :=
     Valuation.map_add _ _ _
   refine Valuation.map_add_le _ ?_ ?_
   · rw [Valuation.map_neg]
@@ -701,7 +743,8 @@ theorem generator_pencil_constant_bound {p : ℕ} [Fact p.Prime] (l : PadicClosu
     map_add (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p)) (g.num * h.denom) (h.num * g.denom),
     map_mul (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p)) g.num h.denom,
     map_mul (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p)) h.num g.denom,
-    quotient_add_error_identity _ _ _ _ _ _ _ _ _ (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) (shiftedCoefficientLogTransform l b (g.num * h.denom)))
+    quotient_add_error_identity _ _ _ _ _ _ _ _ _ (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p)
+        (shiftedCoefficientLogTransform l b (g.num * h.denom)))
       (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) (shiftedCoefficientLogTransform l b (h.num * g.denom))) _ hB' hEPrime]
   have hGoodAll : algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) g.num * algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) h.denom /
       (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) g.denom * algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) h.denom) = g := by
@@ -724,15 +767,19 @@ theorem generator_pencil_constant_bound {p : ℕ} [Fact p.Prime] (l : PadicClosu
     exact (valuation_error_le_of_mul _ _ _ _ _ _ hm hEvalZero5).trans (mul_le_mul_right (le_max_right _ _) _)
   · have hm := generator_pencil_add_bound l hl b s k
       (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) g.num * algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) h.denom +
-        algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) h.num * algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) g.denom) g.denom h.denom
+        algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) h.num * algebraMap (PadicClosure2 p)[X]
+            (PadicRatFunc2 p) g.denom) g.denom h.denom
     refine (valuation_error_le_of_mul _ _ _ _ _ (g + h) hm ?_).trans (mul_le_mul_right hmax _)
     conv_rhs => rw [← hg, ← hh]
     field_simp
 
-theorem generator_pencil_prime_bound {p : ℕ} [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (hl : IsApproximateLogarithm p l) (b : PadicClosure2 p)
+theorem generator_pencil_prime_bound {p : ℕ} [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (hl :
+    IsApproximateLogarithm p l) (b : PadicClosure2 p)
     (s : ℝ) (k : ℤ) (g h : PadicRatFunc2 p) :
-    chosenDirectionalValuation b true s k (ratFuncApproximateDerivation l b (g * h) - g * ratFuncApproximateDerivation l b h - h * ratFuncApproximateDerivation l b g) ≤
-      chosenDirectionalValuation b true s k (p : PadicRatFunc2 p) * (chosenDirectionalValuation b true s k g * chosenDirectionalValuation b true s k h) := by
+    chosenDirectionalValuation b true s k (ratFuncApproximateDerivation l b (g * h) - g *
+        ratFuncApproximateDerivation l b h - h * ratFuncApproximateDerivation l b g) ≤
+      chosenDirectionalValuation b true s k (p : PadicRatFunc2 p) * (chosenDirectionalValuation b true s k g *
+          chosenDirectionalValuation b true s k h) := by
   have hg := RatFunc.num_div_denom g
   have hh := RatFunc.num_div_denom h
   have hB := RatFunc.denom_ne_zero g
@@ -774,12 +821,14 @@ theorem generator_pencil_prime_bound {p : ℕ} [Fact p.Prime] (l : PadicClosure2
     conv_rhs => rw [← hg, ← hh]
     field_simp
 
-theorem generator_pencil_gauss_estimates {p : ℕ} [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (hl : IsApproximateLogarithm p l) (b : PadicClosure2 p)
+theorem generator_pencil_gauss_estimates {p : ℕ} [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (hl :
+    IsApproximateLogarithm p l) (b : PadicClosure2 p)
     (s : ℝ) (k : ℤ) :
     chosenDirectionalValuation b true s k (ratFuncApproximateDerivation l b (p : PadicRatFunc2 p) - p) ≤
       chosenDirectionalValuation b true s k (p : PadicRatFunc2 p) * chosenDirectionalValuation b true s k (p : PadicRatFunc2 p) := by
   have hp0 : (p : PadicClosure2 p) ≠ 0 := by exact_mod_cast (Fact.out : p.Prime).ne_zero
-  have hp : algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) (C (p : PadicClosure2 p)) / algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) 1 =
+  have hp : algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) (C (p : PadicClosure2 p)) / algebraMap (PadicClosure2 p)[X]
+      (PadicRatFunc2 p) 1 =
       (p : PadicRatFunc2 p) := by simp
   have hR := generator_pencil_quotient_bound l hl b s k (C (p : PadicClosure2 p)) 1 one_ne_zero
   rw [hp] at hR
@@ -810,7 +859,8 @@ theorem generator_pencil_gauss_estimates {p : ℕ} [Fact p.Prime] (l : PadicClos
     rw [norm_mul]; exact mul_le_mul_of_nonneg_left h2 (norm_nonneg _)
   simpa using weighted_term_le_of_norm_bound s k 0 _ _ he hp0 hb
 
-theorem exists_bounded_generator_pencil (p : ℕ) [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (hl : IsApproximateLogarithm p l) (b : PadicClosure2 p) (s : ℝ)
+theorem exists_bounded_generator_pencil (p : ℕ) [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (hl :
+    IsApproximateLogarithm p l) (b : PadicClosure2 p) (s : ℝ)
     (k : ℤ) : IsApproximateDerivation2 p (chosenDirectionalValuation b true s k) (ratFuncApproximateDerivation l b) :=
   ⟨generator_pencil_constant_bound l hl b s k, generator_pencil_prime_bound l hl b s k, generator_pencil_gauss_estimates l hl b s k⟩
 
@@ -861,7 +911,8 @@ theorem norm_nat_cast_le_one {p : ℕ} [Fact p.Prime] (j : ℕ) : ‖(j : PadicC
     push_cast
     exact (padic_norm_add_le_max _ _).trans (max_le ih norm_one.le)
 
-theorem approx_log_nat_mul_bound {p : ℕ} [Fact p.Prime] {l : PadicClosure2 p → PadicClosure2 p} (hl : IsApproximateLogarithm p l) (j : ℕ) :
+theorem approx_log_nat_mul_bound {p : ℕ} [Fact p.Prime] {l : PadicClosure2 p → PadicClosure2 p} (hl :
+    IsApproximateLogarithm p l) (j : ℕ) :
     ‖(j : PadicClosure2 p) * l j‖ ≤ ‖(p : PadicClosure2 p)‖ := by
   induction j with
   | zero => simp
@@ -878,7 +929,8 @@ theorem approx_log_nat_mul_bound {p : ℕ} [Fact p.Prime] {l : PadicClosure2 p �
     refine (padic_norm_add_le_max _ _).trans (max_le h3 ((padic_norm_add_le_max _ _).trans (max_le ih ?_)))
     simpa using approx_log_one_bound hl
 
-theorem approx_log_power_bound {p : ℕ} [Fact p.Prime] {l : PadicClosure2 p → PadicClosure2 p} (hl : IsApproximateLogarithm p l) {β : PadicClosure2 p}
+theorem approx_log_power_bound {p : ℕ} [Fact p.Prime] {l : PadicClosure2 p → PadicClosure2 p} (hl :
+    IsApproximateLogarithm p l) {β : PadicClosure2 p}
     (hβ : β ≠ 0) (m : ℕ) : ‖l (β ^ m) - (m : PadicClosure2 p) * l β‖ ≤ ‖(p : PadicClosure2 p)‖ := by
   induction m with
   | zero => simpa using approx_log_one_bound hl
@@ -890,7 +942,8 @@ theorem approx_log_power_bound {p : ℕ} [Fact p.Prime] {l : PadicClosure2 p →
     rw [e]
     exact (padic_norm_add_le_max _ _).trans (max_le h ih)
 
-theorem approx_log_binomial_bound {p : ℕ} [Fact p.Prime] {l : PadicClosure2 p → PadicClosure2 p} (hl : IsApproximateLogarithm p l) {ι : Type*}
+theorem approx_log_binomial_bound {p : ℕ} [Fact p.Prime] {l : PadicClosure2 p → PadicClosure2 p} (hl :
+    IsApproximateLogarithm p l) {ι : Type*}
     (s : Finset ι) (f : ι → PadicClosure2 p) {M : ℝ} (hM : 0 ≤ M) (h : ∀ i ∈ s, ‖f i‖ ≤ M) :
     ‖(∑ i ∈ s, f i) * l (∑ i ∈ s, f i) - ∑ i ∈ s, f i * l (f i)‖ ≤ ‖(p : PadicClosure2 p)‖ * M := by
   classical
@@ -915,7 +968,8 @@ theorem approx_log_binomial_bound {p : ℕ} [Fact p.Prime] {l : PadicClosure2 p 
     rw [e]
     exact (padic_norm_add_le_max _ _).trans (max_le h3 (ih hs))
 
-theorem approx_log_coeff_sum_bound {p : ℕ} [Fact p.Prime] {l : PadicClosure2 p → PadicClosure2 p} (hl : IsApproximateLogarithm p l) (c β : PadicClosure2 p)
+theorem approx_log_coeff_sum_bound {p : ℕ} [Fact p.Prime] {l : PadicClosure2 p → PadicClosure2 p} (hl :
+    IsApproximateLogarithm p l) (c β : PadicClosure2 p)
     (hβ : β ≠ 0) (n k : ℕ) {M : ℝ} (hM : 0 ≤ M) (hc : k ≤ n → ‖c * β ^ (n - k)‖ ≤ M) :
     ‖c * (n.choose k : PadicClosure2 p) * β ^ (n - k) * l (c * (n.choose k : PadicClosure2 p) * β ^ (n - k)) -
       c * (n.choose k : PadicClosure2 p) * β ^ (n - k) * (l c + ((n - k : ℕ) : PadicClosure2 p) * l β)‖ ≤
@@ -960,7 +1014,8 @@ theorem approx_log_coeff_sum_bound {p : ℕ} [Fact p.Prime] {l : PadicClosure2 p
     (max_le ((padic_norm_add_le_max _ _).trans (max_le b1 b2)) first_index_card_le_two_pow_T)) first_construction_cost_le_size)
 
 theorem real_gauss_coeff_le {p : ℕ} [Fact p.Prime] (a : PadicClosure2 p) (s : ℝ) (P : (PadicClosure2 p)[X]) :
-    chosenDirectionalValuation a true s 0 (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) P) = shiftedWeightedPolynomialValuation a true s 0 P :=
+    chosenDirectionalValuation a true s 0 (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) P) =
+        shiftedWeightedPolynomialValuation a true s 0 P :=
   Classical.choose_spec (exists_ratfunc_gauss_valuation p a true s 0) P
 
 theorem real_gauss_le_of_coeff_bounds {p : ℕ} [Fact p.Prime] (a : PadicClosure2 p) (s : ℝ) (P : (PadicClosure2 p)[X]) (n : ℕ)
@@ -1019,7 +1074,8 @@ theorem gauss_shifted_linear_le {p : ℕ} [Fact p.Prime] (a b : PadicClosure2 p)
 
 theorem gauss_shifted_power_le {p : ℕ} [Fact p.Prime] (a b : PadicClosure2 p) (s t : ℝ) (hb : ‖b - a‖ ≤ Real.exp s)
     (N : ℕ) (e : ℕ → PadicClosure2 p) (h : ∀ k ∈ Finset.range N, ‖e k‖ ≤ Real.exp (t - k * s)) :
-    chosenDirectionalValuation a true s 0 (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) (∑ k ∈ Finset.range N, C (e k) * (X - C b) ^ k)) ≤
+    chosenDirectionalValuation a true s 0 (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) (∑ k ∈ Finset.range N,
+        C (e k) * (X - C b) ^ k)) ≤
       mk t 0 := by
   rw [map_sum]
   refine Valuation.map_sum_le _ fun k hk => ?_
@@ -1122,7 +1178,8 @@ theorem sum_weighted_sum_swap {p : ℕ} [Fact p.Prime] (N : ℕ) (w : ℕ → Pa
   rw [C_mul]
   ring
 
-theorem log_twist_change_center_identity {p : ℕ} [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (a b : PadicClosure2 p) (P : (PadicClosure2 p)[X]) :
+theorem log_twist_change_center_identity {p : ℕ} [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (a b :
+    PadicClosure2 p) (P : (PadicClosure2 p)[X]) :
     shiftedCoefficientLogTransform l b P - shiftedCoefficientLogTransform l a P - C ((b - a) * l (b - a)) * derivative P =
       ∑ k ∈ Finset.range (P.natDegree + 1), C ((ex b P).coeff k * l ((ex b P).coeff k) -
         ∑ n ∈ Finset.range (P.natDegree + 1), (ex a P).coeff n * (n.choose k : PadicClosure2 p) *
@@ -1160,11 +1217,13 @@ theorem translated_coeff_norm_bound {p : ℕ} [Fact p.Prime] (c β : PadicClosur
       congr 1
       ring
 
-theorem log_twist_change_center_bound {p : ℕ} [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (hl : IsApproximateLogarithm p l) (a b : PadicClosure2 p)
+theorem log_twist_change_center_bound {p : ℕ} [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (hl :
+    IsApproximateLogarithm p l) (a b : PadicClosure2 p)
     (s : ℝ) (hb : ‖b - a‖ ≤ Real.exp s) (hba : b ≠ a) (P : (PadicClosure2 p)[X]) :
     chosenDirectionalValuation a true s 0 (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p)
       (shiftedCoefficientLogTransform l b P - shiftedCoefficientLogTransform l a P - C ((b - a) * l (b - a)) * derivative P)) ≤
-      chosenDirectionalValuation a true s 0 (p : PadicRatFunc2 p) * chosenDirectionalValuation a true s 0 (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) P) := by
+      chosenDirectionalValuation a true s 0 (p : PadicRatFunc2 p) * chosenDirectionalValuation a true s 0
+          (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) P) := by
   by_cases hP : P = 0
   · subst hP
     simp [shiftedCoefficientLogTransform, ex]
@@ -1237,9 +1296,11 @@ theorem log_twist_change_center_bound {p : ℕ} [Fact p.Prime] (l : PadicClosure
         (mk_real_mul _ _).symm
     _ ≤ _ := mul_le_mul' (prime_weight_le_gauss_value a s) (real_gauss_le_of_coeff_bounds a s P n0 (mem_support_iff.mp hnNonneg))
 
-theorem generator_pencil_change_center_bound (p : ℕ) [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (hl : IsApproximateLogarithm p l) (a b : PadicClosure2 p) (s : ℝ)
+theorem generator_pencil_change_center_bound (p : ℕ) [Fact p.Prime] (l : PadicClosure2 p →
+    PadicClosure2 p) (hl : IsApproximateLogarithm p l) (a b : PadicClosure2 p) (s : ℝ)
     (hb : ‖b - a‖ ≤ Real.exp s) (g : PadicRatFunc2 p) :
-    chosenDirectionalValuation a true s 0 (ratFuncApproximateDerivation l b g - ratFuncApproximateDerivation l a g - algebraMap (PadicClosure2 p) (PadicRatFunc2 p) ((b - a) * l (b - a)) * ratFuncDerivation2 p g) ≤
+    chosenDirectionalValuation a true s 0 (ratFuncApproximateDerivation l b g - ratFuncApproximateDerivation l a g -
+        algebraMap (PadicClosure2 p) (PadicRatFunc2 p) ((b - a) * l (b - a)) * ratFuncDerivation2 p g) ≤
       chosenDirectionalValuation a true s 0 (p : PadicRatFunc2 p) * chosenDirectionalValuation a true s 0 g := by
   by_cases hba : b = a
   · subst hba
@@ -1250,7 +1311,8 @@ theorem generator_pencil_change_center_bound (p : ℕ) [Fact p.Prime] (l : Padic
     (RatFunc.num_div_denom g).symm
   have hD : ∀ P : (PadicClosure2 p)[X], ratFuncDerivation2 p (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) P) =
       algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) (derivative P) := (Classical.choose_spec (exists_padic_ratfunc_derivation p)).2
-  have hCAux : ∀ x : PadicClosure2 p, algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) (C x) = algebraMap (PadicClosure2 p) (PadicRatFunc2 p) x :=
+  have hCAux : ∀ x : PadicClosure2 p, algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) (C x) =
+      algebraMap (PadicClosure2 p) (PadicRatFunc2 p) x :=
     fun x => by
       rw [IsScalarTower.algebraMap_apply (PadicClosure2 p) (PadicClosure2 p)[X] (PadicRatFunc2 p), Polynomial.algebraMap_eq]
   have hKey : ratFuncDerivation2 p g = (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) g.denom *
@@ -1260,11 +1322,14 @@ theorem generator_pencil_change_center_bound (p : ℕ) [Fact p.Prime] (l : Padic
     conv_lhs => rw [hg]
     rw [Derivation.leibniz_div, hD, hD, smul_eq_mul, smul_eq_mul, smul_eq_mul]
     field_simp
-  have key : ratFuncApproximateDerivation l b g - ratFuncApproximateDerivation l a g - algebraMap (PadicClosure2 p) (PadicRatFunc2 p) ((b - a) * l (b - a)) * ratFuncDerivation2 p g =
+  have key : ratFuncApproximateDerivation l b g - ratFuncApproximateDerivation l a g - algebraMap (PadicClosure2 p)
+      (PadicRatFunc2 p) ((b - a) * l (b - a)) * ratFuncDerivation2 p g =
       (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) g.denom * algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p)
-        (shiftedCoefficientLogTransform l b g.num - shiftedCoefficientLogTransform l a g.num - C ((b - a) * l (b - a)) * derivative g.num) -
+        (shiftedCoefficientLogTransform l b g.num - shiftedCoefficientLogTransform l a g.num - C ((b - a) *
+            l (b - a)) * derivative g.num) -
         algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) g.num * algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p)
-        (shiftedCoefficientLogTransform l b g.denom - shiftedCoefficientLogTransform l a g.denom - C ((b - a) * l (b - a)) * derivative g.denom)) /
+        (shiftedCoefficientLogTransform l b g.denom - shiftedCoefficientLogTransform l a g.denom - C ((b -
+            a) * l (b - a)) * derivative g.denom)) /
         algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) g.denom ^ 2 := by
     unfold ratFuncApproximateDerivation
     rw [hKey]
@@ -1273,9 +1338,11 @@ theorem generator_pencil_change_center_bound (p : ℕ) [Fact p.Prime] (l : Padic
   set v := chosenDirectionalValuation a true s 0
   have hA : v (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) g.denom) ≠ 0 := (Valuation.ne_zero_iff v).mpr hQ
   have hnum : v (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) g.denom * algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p)
-        (shiftedCoefficientLogTransform l b g.num - shiftedCoefficientLogTransform l a g.num - C ((b - a) * l (b - a)) * derivative g.num) -
+        (shiftedCoefficientLogTransform l b g.num - shiftedCoefficientLogTransform l a g.num - C ((b - a) *
+            l (b - a)) * derivative g.num) -
         algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) g.num * algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p)
-        (shiftedCoefficientLogTransform l b g.denom - shiftedCoefficientLogTransform l a g.denom - C ((b - a) * l (b - a)) * derivative g.denom)) ≤
+        (shiftedCoefficientLogTransform l b g.denom - shiftedCoefficientLogTransform l a g.denom - C ((b -
+            a) * l (b - a)) * derivative g.denom)) ≤
       v (p : PadicRatFunc2 p) * v (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) g.num) *
         v (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) g.denom) := by
     refine (Valuation.map_sub v _ _).trans (max_le ?_ ?_)
@@ -1293,7 +1360,8 @@ theorem generator_pencil_change_center_bound (p : ℕ) [Fact p.Prime] (l : Padic
   conv_rhs => rw [hg]
   rw [map_div₀, map_div₀, map_pow, div_eq_mul_inv, div_eq_mul_inv]
   calc _ ≤ v (p : PadicRatFunc2 p) * v (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) g.num) *
-        v (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) g.denom) * (v (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) g.denom) ^ 2)⁻¹ :=
+        v (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) g.denom) * (v (algebraMap (PadicClosure2 p)[X]
+            (PadicRatFunc2 p) g.denom) ^ 2)⁻¹ :=
         mul_le_mul' hnum le_rfl
     _ = _ := by
       rw [pow_two, mul_inv_rev, ← mul_assoc, mul_assoc _ (v (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) g.denom)),
@@ -1309,7 +1377,8 @@ def discRepresentatives {p : ℕ} [Fact p.Prime] (Z : Finset (PadicClosure2 p)) 
   if ∃ y ∈ Z, ‖y - x‖ < Real.exp s then Classical.epsilon fun y => y ∈ Z ∧ ‖y - x‖ < Real.exp s
   else x
 
-def discDirections {p : ℕ} [Fact p.Prime] (Z : Finset (PadicClosure2 p)) (a : PadicClosure2 p) (s : ℝ) : DiscDirection a s → PadicClosure2 p
+def discDirections {p : ℕ} [Fact p.Prime] (Z : Finset (PadicClosure2 p)) (a : PadicClosure2 p) (s : ℝ) :
+    DiscDirection a s → PadicClosure2 p
   | none => a
   | some x => discRepresentatives Z s x.1
 
@@ -1370,7 +1439,8 @@ theorem valuation_eq_num_div_denom {p : ℕ} [Fact p.Prime] (v : Valuation (Padi
     exact RatFunc.denom_ne_zero g
 
 theorem dim_eq_of_polynomial_eq {p : ℕ} [Fact p.Prime] (v w : Valuation (PadicRatFunc2 p) Γ)
-    (h : ∀ P, size2 (v (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) P)) = size2 (w (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) P)))
+    (h : ∀ P, size2 (v (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) P)) = size2 (w (algebraMap (PadicClosure2 p)[X]
+        (PadicRatFunc2 p) P)))
     (g : PadicRatFunc2 p) : size2 (v g) = size2 (w g) := by
   by_cases hg : g = 0
   · simp [hg]
@@ -1379,14 +1449,16 @@ theorem dim_eq_of_polynomial_eq {p : ℕ} [Fact p.Prime] (v w : Valuation (Padic
   rw [hWitness, hw, dim_div7 _ _ hv1 hVSpec3, dim_div7 _ _ hw1 hWeightAux4, h, h]
 
 theorem order_zero_of_polynomial_order_zero {p : ℕ} [Fact p.Prime] (v : Valuation (PadicRatFunc2 p) Γ)
-    (h : ∀ P, secondaryOrder (v (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) P)) = 0) (g : PadicRatFunc2 p) : secondaryOrder (v g) = 0 := by
+    (h : ∀ P, secondaryOrder (v (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) P)) = 0) (g : PadicRatFunc2 p) :
+        secondaryOrder (v g) = 0 := by
   by_cases hg : g = 0
   · simp [hg, valuation_order_zero9]
   obtain ⟨hWitness, hv1, hVSpec3⟩ := valuation_eq_num_div_denom v g hg
   rw [hWitness, valuation_order_div11 _ _ hv1 hVSpec3, h, h, sub_zero]
 
 theorem gauss_valuation_polynomial_eq {p : ℕ} [Fact p.Prime] (a : PadicClosure2 p) (t : Bool) (s : ℝ) (k : ℤ)
-    (P : (PadicClosure2 p)[X]) : chosenDirectionalValuation a t s k (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) P) = shiftedWeightedPolynomialValuation a t s k P := by
+    (P : (PadicClosure2 p)[X]) : chosenDirectionalValuation a t s k (algebraMap (PadicClosure2 p)[X]
+        (PadicRatFunc2 p) P) = shiftedWeightedPolynomialValuation a t s k P := by
   unfold chosenDirectionalValuation; exact Classical.choose_spec (exists_ratfunc_gauss_valuation p a t s k) P
 
 theorem expansion_eq_translate {p : ℕ} [Fact p.Prime] (a : PadicClosure2 p) (P : (PadicClosure2 p)[X]) :
@@ -1525,7 +1597,8 @@ theorem gauss_scaled_coordinate_value {p : ℕ} [Fact p.Prime] (a ρ : PadicClos
 
 theorem gauss_scaled_coordinate_order {p : ℕ} [Fact p.Prime] (a ρ : PadicClosure2 p) (s : ℝ) (hρ : ρ ≠ 0)
     (hRhoAux5 : Real.log ‖ρ‖ = s) (g : PadicRatFunc2 p) :
-    ∃ x : PadicClosure2 p, chosenDirectionalValuation a true s 0 g = chosenDirectionalValuation a true s 0 (algebraMap (PadicClosure2 p) (PadicRatFunc2 p) x) := by
+    ∃ x : PadicClosure2 p, chosenDirectionalValuation a true s 0 g = chosenDirectionalValuation a true s 0
+        (algebraMap (PadicClosure2 p) (PadicRatFunc2 p) x) := by
   by_cases hg : g = 0
   · exact ⟨0, by simp [hg]⟩
   obtain ⟨hWitness, -, -⟩ := valuation_eq_num_div_denom (chosenDirectionalValuation a true s 0) g hg
@@ -1600,7 +1673,8 @@ theorem exists_polynomial_of_mem_adjoin {p : ℕ} [Fact p.Prime] (g : PadicRatFu
     aeval_X_left_apply]⟩
 
 theorem ratfunc_derivation_map_polynomial {p : ℕ} [Fact p.Prime] (P : (PadicClosure2 p)[X]) :
-    ratFuncDerivation2 p (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) P) = algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) (derivative P) := by
+    ratFuncDerivation2 p (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) P) = algebraMap (PadicClosure2 p)[X]
+        (PadicRatFunc2 p) (derivative P) := by
   unfold ratFuncDerivation2; exact (Classical.choose_spec (exists_padic_ratfunc_derivation p)).2 P
 
 theorem generator_pencil_on_adjoin {p : ℕ} [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (s : ℝ) :
@@ -1622,17 +1696,20 @@ theorem generator_pencil_on_adjoin {p : ℕ} [Fact p.Prime] (l : PadicClosure2 p
     obtain ⟨n, -, he⟩ := gauss_dim_eq_sup_weight b s (-1) P hP
     rw [he, valuation_order_mk2]; omega
 
-theorem exists_disc_valuation_data (p : ℕ) [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (Z : Finset (PadicClosure2 p)) (a c : PadicClosure2 p) :
+theorem exists_disc_valuation_data (p : ℕ) [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (Z :
+    Finset (PadicClosure2 p)) (a c : PadicClosure2 p) :
     (∀ d : DiscDirection a (Real.log ‖c‖), ‖discDirections Z a (Real.log ‖c‖) d - a‖ ≤ Real.exp (Real.log ‖c‖)) ∧
     chosenDirectionalValuation a true (Real.log ‖c‖) 0 (p : PadicRatFunc2 p) < 1 ∧
     (∀ g, secondaryOrder (chosenDirectionalValuation a true (Real.log ‖c‖) 0 g) = 0) ∧
     (∀ (b : PadicClosure2 p) (k : ℤ) (g : PadicRatFunc2 p), ‖b - a‖ ≤ Real.exp (Real.log ‖c‖) →
       size2 (chosenDirectionalValuation b true (Real.log ‖c‖) k g) = size2 (chosenDirectionalValuation a true (Real.log ‖c‖) 0 g)) ∧
-    (∀ (b : PadicClosure2 p) (k : ℤ) (x : PadicClosure2 p), secondaryOrder (chosenDirectionalValuation b true (Real.log ‖c‖) k (algebraMap (PadicClosure2 p) (PadicRatFunc2 p) x)) = 0) ∧
+    (∀ (b : PadicClosure2 p) (k : ℤ) (x : PadicClosure2 p), secondaryOrder (chosenDirectionalValuation b true
+        (Real.log ‖c‖) k (algebraMap (PadicClosure2 p) (PadicRatFunc2 p) x)) = 0) ∧
     (∀ g, ∃ x : PadicClosure2 p, chosenDirectionalValuation a true (Real.log ‖c‖) 0 g =
       chosenDirectionalValuation a true (Real.log ‖c‖) 0 (algebraMap (PadicClosure2 p) (PadicRatFunc2 p) x)) ∧
     (∃ s : PadicRatFunc2 p, (∀ P : (PadicClosure2 p)[X], chosenDirectionalValuation a true (Real.log ‖c‖) 0 (Polynomial.aeval s P) =
-        P.support.sup fun n => chosenDirectionalValuation a true (Real.log ‖c‖) 0 (algebraMap (PadicClosure2 p) (PadicRatFunc2 p) (P.coeff n))) ∧
+        P.support.sup fun n => chosenDirectionalValuation a true (Real.log ‖c‖) 0 (algebraMap (PadicClosure2 p)
+            (PadicRatFunc2 p) (P.coeff n))) ∧
       ∀ g, g ≠ 0 → ∃ P Q : (PadicClosure2 p)[X], chosenDirectionalValuation a true (Real.log ‖c‖) 0
         (g - Polynomial.aeval s P / Polynomial.aeval s Q) < chosenDirectionalValuation a true (Real.log ‖c‖) 0 g) ∧
     (∀ g ∈ Algebra.adjoin (PadicClosure2 p) {(RatFunc.X : PadicRatFunc2 p)},
@@ -1716,7 +1793,8 @@ def linearFactor3 {p : ℕ} [Fact p.Prime] (α : PadicClosure2 p) : PadicRatFunc
   algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) (X - C α)
 
 theorem gauss_map_polynomial {p : ℕ} [Fact p.Prime] (b : PadicClosure2 p) (s : ℝ) (k : ℤ) (P : (PadicClosure2 p)[X]) :
-    chosenDirectionalValuation b true s k (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) P) = shiftedWeightedPolynomialValuation b true s k P :=
+    chosenDirectionalValuation b true s k (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) P) =
+        shiftedWeightedPolynomialValuation b true s k P :=
   Classical.choose_spec (exists_ratfunc_gauss_valuation p b true s k) P
 
 theorem ratfunc_constant_eq_map {p : ℕ} [Fact p.Prime] (x : PadicClosure2 p) :
@@ -1785,7 +1863,8 @@ theorem valuation_order_linear_factor_prod {p : ℕ} [Fact p.Prime] (V : Valuati
     simp
 
 theorem valuation_order_eq_sum_roots {p : ℕ} [Fact p.Prime] (V : Valuation (PadicRatFunc2 p) Γ)
-    (hV : ∀ x : PadicClosure2 p, secondaryOrder (V (algebraMap (PadicClosure2 p) (PadicRatFunc2 p) x)) = 0) (g : PadicRatFunc2 p) (hg : g ≠ 0) :
+    (hV : ∀ x : PadicClosure2 p, secondaryOrder (V (algebraMap (PadicClosure2 p) (PadicRatFunc2 p) x)) =
+        0) (g : PadicRatFunc2 p) (hg : g ≠ 0) :
     secondaryOrder (V g) = (g.num.roots.map fun α => secondaryOrder (V (linearFactor3 α))).sum -
       (g.denom.roots.map fun α => secondaryOrder (V (linearFactor3 α))).sum := by
   have hn : g.num ≠ 0 := fun h => hg (by rw [← RatFunc.num_div_denom g, h, map_zero, zero_div])
@@ -1805,7 +1884,8 @@ theorem valuation_order_eq_sum_roots {p : ℕ} [Fact p.Prime] (V : Valuation (Pa
   ring
 
 theorem gauss_linear_factor_positive_weight {p : ℕ} [Fact p.Prime] (b : PadicClosure2 p) (s : ℝ) (α : PadicClosure2 p) :
-    chosenDirectionalValuation b true s (-1) (algebraMap (PadicClosure2 p) (PadicRatFunc2 p) (b - α)) < mk s (-1) ↔ ‖α - b‖ < Real.exp s := by
+    chosenDirectionalValuation b true s (-1) (algebraMap (PadicClosure2 p) (PadicRatFunc2 p) (b - α)) < mk s (-1) ↔
+        ‖α - b‖ < Real.exp s := by
   rw [norm_sub_rev]
   by_cases h : b - α = 0
   · rw [h, map_zero, map_zero, norm_zero]
@@ -1848,7 +1928,8 @@ theorem disc_rep_eq_of_dist_lt {p : ℕ} [Fact p.Prime] (s : ℝ) {x y : PadicCl
   · intro hz; exact lt_of_le_of_lt (norm_sub_le_max2 z x y) (max_lt hz h)
   · intro hz; exact lt_of_le_of_lt (norm_sub_le_max2 z y x) (max_lt hz (by rwa [norm_sub_rev]))
 
-theorem disc_rep_idempotent {p : ℕ} [Fact p.Prime] (s : ℝ) (α : PadicClosure2 p) : chooseInOpenBall s (chooseInOpenBall s α) = chooseInOpenBall s α :=
+theorem disc_rep_idempotent {p : ℕ} [Fact p.Prime] (s : ℝ) (α : PadicClosure2 p) : chooseInOpenBall s
+    (chooseInOpenBall s α) = chooseInOpenBall s α :=
   disc_rep_eq_of_dist_lt s (disc_rep_dist_lt s α)
 
 theorem disc_rep_fixed_of_eq {p : ℕ} [Fact p.Prime] (s : ℝ) {x : PadicClosure2 p} (hx : chooseInOpenBall s x = x)
@@ -1870,7 +1951,8 @@ theorem disc_rep_mem_of_dist_le {p : ℕ} [Fact p.Prime] (a : PadicClosure2 p) (
 
 theorem disc_representative_fixed {p : ℕ} [Fact p.Prime] (Z : Finset (PadicClosure2 p)) (s : ℝ) {x : PadicClosure2 p}
     (hx : chooseInOpenBall s x = x) (α : PadicClosure2 p) :
-    secondaryOrder (chosenDirectionalValuation (discRepresentatives Z s x) true s (-1) (linearFactor3 α)) = if chooseInOpenBall s α = x then 1 else 0 := by
+    secondaryOrder (chosenDirectionalValuation (discRepresentatives Z s x) true s (-1) (linearFactor3 α)) =
+        if chooseInOpenBall s α = x then 1 else 0 := by
   rw [gauss_linear_factor_of_weight_ne_zero _ s (by norm_num) α]; simp only [gauss_linear_factor_positive_weight]
   have : ‖α - discRepresentatives Z s x‖ < Real.exp s ↔ chooseInOpenBall s α = x := by
     rw [← disc_rep_fixed_of_eq s hx α]; constructor
@@ -1882,7 +1964,8 @@ theorem disc_representative_fixed {p : ℕ} [Fact p.Prime] (Z : Finset (PadicClo
   simp only [this, neg_neg]
 
 def rootDirection {p : ℕ} [Fact p.Prime] (a : PadicClosure2 p) (s : ℝ) (α : PadicClosure2 p) : DiscDirection a s :=
-  if h : ‖chooseInOpenBall s α - a‖ ≤ Real.exp s ∧ chooseInOpenBall s (chooseInOpenBall s α) = chooseInOpenBall s α then some ⟨chooseInOpenBall s α, h⟩
+  if h : ‖chooseInOpenBall s α - a‖ ≤ Real.exp s ∧ chooseInOpenBall s (chooseInOpenBall s α) =
+      chooseInOpenBall s α then some ⟨chooseInOpenBall s α, h⟩
   else none
 
 theorem root_direction_mem {p : ℕ} [Fact p.Prime] (Z : Finset (PadicClosure2 p)) (a : PadicClosure2 p) (s : ℝ)
@@ -1895,7 +1978,8 @@ theorem root_direction_mem {p : ℕ} [Fact p.Prime] (Z : Finset (PadicClosure2 p
     have hd : rootDirection a s α = some ⟨chooseInOpenBall s α, hWitness⟩ := by
       unfold rootDirection; rw [dif_pos hWitness]
     rw [hd] at h1
-    have hPoint4 : ∀ d ∈ S, secondaryOrder (chosenDirectionalValuation (discDirections Z a s d) true s (directionSign d) (linearFactor3 α)) =
+    have hPoint4 : ∀ d ∈ S, secondaryOrder (chosenDirectionalValuation (discDirections Z a s d) true s (directionSign d)
+        (linearFactor3 α)) =
         (if d = none then -1 else 0) + (if d = some ⟨chooseInOpenBall s α, hWitness⟩ then 1 else 0) := by
       intro d _
       rcases d with _ | x
@@ -1945,7 +2029,8 @@ theorem sum_direction_orders_polynomial {p : ℕ} [Fact p.Prime] (Z : Finset (Pa
   · exact absurd (Finset.mem_insert_self _ _) hd
   rw [valuation_order_eq_sum_roots _ (gauss_constant_order _ _ _) g hg]
   have hz : ∀ α ∈ g.num.roots + g.denom.roots,
-      secondaryOrder (chosenDirectionalValuation (discDirections Z a s (some x)) true s (directionSign (some x)) (linearFactor3 α)) = 0 := by
+      secondaryOrder (chosenDirectionalValuation (discDirections Z a s (some x)) true s (directionSign (some x))
+          (linearFactor3 α)) = 0 := by
     intro α hα; apply linear_factor_direction_order; intro he; apply hd
     exact Finset.mem_insert_of_mem (Finset.mem_image.mpr ⟨α, Multiset.mem_toFinset.mpr hα, he⟩)
   rw [Multiset.sum_eq_zero, Multiset.sum_eq_zero, sub_zero]
@@ -1954,12 +2039,15 @@ theorem sum_direction_orders_polynomial {p : ℕ} [Fact p.Prime] (Z : Finset (Pa
   · intro y hy; obtain ⟨α, hα, rfl⟩ := Multiset.mem_map.mp hy
     exact hz α (Multiset.mem_add.mpr (Or.inl hα))
 
-theorem sum_direction_orders_ratfunc {p : ℕ} [Fact p.Prime] (Z : Finset (PadicClosure2 p)) (a : PadicClosure2 p) (s : ℝ) (g : PadicRatFunc2 p) :
-    {d : DiscDirection a s | secondaryOrder (chosenDirectionalValuation (discDirections Z a s d) true s (directionSign d) g) ≠ 0}.Finite :=
+theorem sum_direction_orders_ratfunc {p : ℕ} [Fact p.Prime] (Z : Finset (PadicClosure2 p)) (a : PadicClosure2 p)
+    (s : ℝ) (g : PadicRatFunc2 p) :
+    {d : DiscDirection a s | secondaryOrder (chosenDirectionalValuation (discDirections Z a s d) true s
+        (directionSign d) g) ≠ 0}.Finite :=
   (ratfuncDirections a s g).finite_toSet.subset fun d hd => by
     by_contra h; exact hd (sum_direction_orders_polynomial Z a s g d h)
 
-theorem direction_order_vanishes_off_support {p : ℕ} [Fact p.Prime] (Z : Finset (PadicClosure2 p)) (a : PadicClosure2 p) (s : ℝ) (g : PadicRatFunc2 p) :
+theorem direction_order_vanishes_off_support {p : ℕ} [Fact p.Prime] (Z : Finset (PadicClosure2 p)) (a :
+    PadicClosure2 p) (s : ℝ) (g : PadicRatFunc2 p) :
     ∑ᶠ d : DiscDirection a s, secondaryOrder (chosenDirectionalValuation (discDirections Z a s d) true s (directionSign d) g) = 0 := by
   rw [finsum_eq_sum_of_support_subset _ (s := ratfuncDirections a s g) fun d hd => by
     by_contra h; exact (Function.mem_support.mp hd) (sum_direction_orders_polynomial Z a s g d h)]
@@ -2009,8 +2097,10 @@ theorem valuation_order_pow9 {γ : Γ} (h : γ ≠ 0) (n : ℕ) : secondaryOrder
   | zero => simp [order_one3]
   | succ n ih => rw [pow_succ, order_mul15 (pow_ne_zero _ h) h, ih]; push_cast; ring
 
-theorem ratfunc_linear_factor_product {p : ℕ} [Fact p.Prime] (y : PadicRatFunc2 p) (c : PadicClosure2 p → PadicClosure2 p) (e : PadicClosure2 p → ℕ)
-    (u : PadicClosure2 p → PadicRatFunc2 p) (h : ∀ α, linearFactor3 α = algebraMap (PadicClosure2 p) (PadicRatFunc2 p) (c α) * y ^ e α * u α)
+theorem ratfunc_linear_factor_product {p : ℕ} [Fact p.Prime] (y : PadicRatFunc2 p) (c : PadicClosure2 p →
+    PadicClosure2 p) (e : PadicClosure2 p → ℕ)
+    (u : PadicClosure2 p → PadicRatFunc2 p) (h : ∀ α, linearFactor3 α = algebraMap (PadicClosure2 p)
+        (PadicRatFunc2 p) (c α) * y ^ e α * u α)
     (M : Multiset (PadicClosure2 p)) : (M.map linearFactor3).prod =
       algebraMap (PadicClosure2 p) (PadicRatFunc2 p) (M.map c).prod * y ^ (M.map e).sum * (M.map u).prod := by
   induction M using Multiset.induction_on with
@@ -2033,7 +2123,8 @@ theorem gauss_order_ratfunc_of_ne_zero {p : ℕ} [Fact p.Prime] (b : PadicClosur
       (∀ α, linearFactor3 α = algebraMap (PadicClosure2 p) (PadicRatFunc2 p) (c α) * linearFactor3 b ^ e α * u α) ∧
       ∀ α, chosenDirectionalValuation b true s k (u α - 1) < 1 := by
   have hLUpper : linearFactor3 b ≠ 0 := linear_factor_ne_zero b
-  refine ⟨fun α => if chosenDirectionalValuation b true s k (algebraMap (PadicClosure2 p) (PadicRatFunc2 p) (b - α)) < mk s k then 1 else b - α,
+  refine ⟨fun α => if chosenDirectionalValuation b true s k (algebraMap (PadicClosure2 p) (PadicRatFunc2 p)
+      (b - α)) < mk s k then 1 else b - α,
     fun α => if chosenDirectionalValuation b true s k (algebraMap (PadicClosure2 p) (PadicRatFunc2 p) (b - α)) < mk s k then 1 else 0,
     fun α => if chosenDirectionalValuation b true s k (algebraMap (PadicClosure2 p) (PadicRatFunc2 p) (b - α)) < mk s k then
       linearFactor3 α / linearFactor3 b else linearFactor3 α / algebraMap (PadicClosure2 p) (PadicRatFunc2 p) (b - α),
@@ -2095,13 +2186,15 @@ theorem gauss_order_as_root_sum {p : ℕ} [Fact p.Prime] (b : PadicClosure2 p) (
   have hA : algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) g.num = algebraMap (PadicClosure2 p) (PadicRatFunc2 p) g.num.leadingCoeff *
       (algebraMap (PadicClosure2 p) (PadicRatFunc2 p) stepBound * ExtendedLabel ^ nN * UniformResiduesBelowDepth) := by
     rw [map_polynomial_factorization, ratfunc_linear_factor_product ExtendedLabel c e u hDecomp]
-  have hB : algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) g.denom = algebraMap (PadicClosure2 p) (PadicRatFunc2 p) g.denom.leadingCoeff *
+  have hB : algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) g.denom = algebraMap (PadicClosure2 p)
+      (PadicRatFunc2 p) g.denom.leadingCoeff *
       (algebraMap (PadicClosure2 p) (PadicRatFunc2 p) isChartPlace * ExtendedLabel ^ hErr * denomRootProd) := by
     rw [map_polynomial_factorization, ratfunc_linear_factor_product ExtendedLabel c e u hDecomp]
   set c0 := g.num.leadingCoeff * stepBound / (g.denom.leadingCoeff * isChartPlace) with hc0
   have hCZeroAux : c0 ≠ 0 := div_ne_zero (mul_ne_zero hln hPowPos4) (mul_ne_zero hLogD hProdNeZero2)
   have hCNonneg : algebraMap (PadicClosure2 p) (PadicRatFunc2 p) c0 ≠ 0 := (_root_.map_ne_zero _).mpr hCZeroAux
-  have hAux : g * ExtendedLabel ^ hErr = algebraMap (PadicClosure2 p) (PadicRatFunc2 p) c0 * ExtendedLabel ^ nN * (UniformResiduesBelowDepth / denomRootProd) := by
+  have hAux : g * ExtendedLabel ^ hErr = algebraMap (PadicClosure2 p) (PadicRatFunc2 p) c0 * ExtendedLabel ^ nN *
+      (UniformResiduesBelowDepth / denomRootProd) := by
     have hg' := RatFunc.num_div_denom g
     rw [hA, hB] at hg'
     rw [← hg', hc0, map_div₀, map_mul, map_mul]
@@ -2109,7 +2202,8 @@ theorem gauss_order_as_root_sum {p : ℕ} [Fact p.Prime] (b : PadicClosure2 p) (
     have h2 : algebraMap (PadicClosure2 p) (PadicRatFunc2 p) isChartPlace ≠ 0 := (_root_.map_ne_zero _).mpr hProdNeZero2
     field_simp
   have reduction_main2 : secondaryOrder (V (g * ExtendedLabel ^ hErr)) =
-      secondaryOrder (V (algebraMap (PadicClosure2 p) (PadicRatFunc2 p) c0 * ExtendedLabel ^ nN * (UniformResiduesBelowDepth / denomRootProd))) := by rw [hAux]
+      secondaryOrder (V (algebraMap (PadicClosure2 p) (PadicRatFunc2 p) c0 * ExtendedLabel ^ nN *
+          (UniformResiduesBelowDepth / denomRootProd))) := by rw [hAux]
   rw [valuation_order_mul8 V hg (pow_ne_zero _ hLUpper),
     valuation_order_mul8 V (mul_ne_zero hCNonneg (pow_ne_zero _ hLUpper)) hWNeZero,
     valuation_order_mul8 V hCNonneg (pow_ne_zero _ hLUpper), map_pow, map_pow,
@@ -2129,7 +2223,8 @@ theorem gauss_order_as_root_sum {p : ℕ} [Fact p.Prime] (b : PadicClosure2 p) (
   rw [hg2, ← mul_sub_one, map_mul, hVc, one_mul]; exact hW
 
 theorem gauss_dim_compare_centers {p : ℕ} [Fact p.Prime] (b b' : PadicClosure2 p) (s : ℝ) (k k' : ℤ) (x : PadicClosure2 p) :
-    chosenDirectionalValuation b true s k (algebraMap (PadicClosure2 p) (PadicRatFunc2 p) x) = chosenDirectionalValuation b' true s k' (algebraMap (PadicClosure2 p) (PadicRatFunc2 p) x) := by
+    chosenDirectionalValuation b true s k (algebraMap (PadicClosure2 p) (PadicRatFunc2 p) x) =
+        chosenDirectionalValuation b' true s k' (algebraMap (PadicClosure2 p) (PadicRatFunc2 p) x) := by
   by_cases hx : x = 0
   · simp [hx]
   rw [gauss_constant_ne_zero b s k hx, gauss_constant_ne_zero b' s k' hx]
@@ -2140,12 +2235,14 @@ theorem disc_direction_order_balance (p : ℕ) [Fact p.Prime] (Z : Finset (Padic
       ∃ x : PadicClosure2 p, chosenDirectionalValuation (discDirections Z a (Real.log ‖c‖) d) true (Real.log ‖c‖) (directionSign d)
         (g - algebraMap (PadicClosure2 p) (PadicRatFunc2 p) x) < 1) ∧
     (∀ g : PadicRatFunc2 p, {d : DiscDirection a (Real.log ‖c‖) |
-      secondaryOrder (chosenDirectionalValuation (discDirections Z a (Real.log ‖c‖) d) true (Real.log ‖c‖) (directionSign d) g) ≠ 0}.Finite) ∧
+      secondaryOrder (chosenDirectionalValuation (discDirections Z a (Real.log ‖c‖) d) true (Real.log ‖c‖)
+          (directionSign d) g) ≠ 0}.Finite) ∧
     (∀ g : PadicRatFunc2 p, ∑ᶠ d : DiscDirection a (Real.log ‖c‖),
       secondaryOrder (chosenDirectionalValuation (discDirections Z a (Real.log ‖c‖) d) true (Real.log ‖c‖) (directionSign d) g) = 0) ∧
     (∀ g : PadicRatFunc2 p, (∀ d : DiscDirection a (Real.log ‖c‖),
       chosenDirectionalValuation (discDirections Z a (Real.log ‖c‖) d) true (Real.log ‖c‖) (directionSign d) g ≤ 1) →
-      ∃ x : PadicClosure2 p, chosenDirectionalValuation a true (Real.log ‖c‖) 0 (g - algebraMap (PadicClosure2 p) (PadicRatFunc2 p) x) < 1) := by
+      ∃ x : PadicClosure2 p, chosenDirectionalValuation a true (Real.log ‖c‖) 0 (g - algebraMap (PadicClosure2 p)
+          (PadicRatFunc2 p) x) < 1) := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro d g hg
     rcases d with _ | x
@@ -2162,7 +2259,8 @@ theorem disc_direction_order_balance (p : ℕ) [Fact p.Prime] (Z : Finset (Padic
     by_cases h0 : h = 0
     · rw [h0, map_zero]; exact zero_lt_one
     have hAtomCount2 : ∀ d : DiscDirection a s,
-        size2 (chosenDirectionalValuation (discDirections Z a s d) true s (directionSign d) h) = size2 (chosenDirectionalValuation a true s 0 h) :=
+        size2 (chosenDirectionalValuation (discDirections Z a s d) true s (directionSign d) h) =
+            size2 (chosenDirectionalValuation a true s 0 h) :=
       fun d => hE.2.2.2.1 _ _ h (hE.1 d)
     have hNonzero : ∀ (b : PadicClosure2 p) (k : ℤ), chosenDirectionalValuation b true s k h ≠ 0 :=
       fun b k => (Valuation.ne_zero_iff _).mpr h0
@@ -2177,7 +2275,8 @@ theorem disc_direction_order_balance (p : ℕ) [Fact p.Prime] (Z : Finset (Padic
     have hxv : chosenDirectionalValuation a true s 1 (algebraMap (PadicClosure2 p) (PadicRatFunc2 p) x) ≤ 1 := by
       have : algebraMap (PadicClosure2 p) (PadicRatFunc2 p) x = g - h := by rw [hh]; ring
       rw [this]; exact le_trans (Valuation.map_sub _ _ _) (max_le (hreg none) hx.le)
-    have hdn : ∀ y, 0 ≤ secondaryOrder (chosenDirectionalValuation (discDirections Z a s (some y)) true s (directionSign (some y)) h) := by
+    have hdn : ∀ y, 0 ≤ secondaryOrder (chosenDirectionalValuation (discDirections Z a s (some y)) true s
+        (directionSign (some y)) h) := by
       intro y
       have h1 : chosenDirectionalValuation (discDirections Z a s (some y)) true s (directionSign (some y)) h ≤ 1 := by
         rw [hh]; refine le_trans (Valuation.map_sub _ _ _) (max_le (hreg (some y)) ?_)
@@ -2198,11 +2297,13 @@ theorem disc_direction_order_balance (p : ℕ) [Fact p.Prime] (Z : Finset (Padic
       rcases d with _ | y
       · exact absurd rfl (Finset.ne_of_mem_erase hd)
       · exact hdn y
-    have : 0 < secondaryOrder (chosenDirectionalValuation (discDirections Z a s none) true s (directionSign (none : DiscDirection a s)) h) := by
+    have : 0 < secondaryOrder (chosenDirectionalValuation (discDirections Z a s none) true s (directionSign (none :
+        DiscDirection a s)) h) := by
       show 0 < secondaryOrder (chosenDirectionalValuation a true s 1 h); linarith
     linarith
 
-def star (p : ℕ) [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (hl : IsApproximateLogarithm p l) (Z : Finset (PadicClosure2 p)) (a c : PadicClosure2 p) :
+def star (p : ℕ) [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (hl : IsApproximateLogarithm p l) (Z :
+    Finset (PadicClosure2 p)) (a c : PadicClosure2 p) :
     DirectionalValuationSystem p (PadicClosure2 p) (PadicRatFunc2 p) (ratFuncDerivation2 p) where
   projectedUnitValuation := chosenDirectionalValuation a true (Real.log ‖c‖) 0
   δ0 := ratFuncApproximateDerivation l a
@@ -2262,11 +2363,13 @@ theorem value_order_mk (x : ℝ) (k : ℤ) : secondaryOrder (mk x k) = -k := by
   · rfl
 
 theorem valuation_map_eq_weighted_gauss {p : ℕ} [Fact p.Prime] (c : PadicClosure2 p) (t : Bool) (s : ℝ) (k : ℤ)
-    (P : (PadicClosure2 p)[X]) : chosenDirectionalValuation c t s k (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) P) = shiftedWeightedPolynomialValuation c t s k P :=
+    (P : (PadicClosure2 p)[X]) : chosenDirectionalValuation c t s k (algebraMap (PadicClosure2 p)[X]
+        (PadicRatFunc2 p) P) = shiftedWeightedPolynomialValuation c t s k P :=
   Classical.choose_spec (exists_ratfunc_gauss_valuation p c t s k) P
 
 theorem ratfunc_valuation_num_denom {p : ℕ} [Fact p.Prime] (v : Valuation (PadicRatFunc2 p) Γ) (g : PadicRatFunc2 p) :
-    v g = v (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) g.num) / v (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) g.denom) := by
+    v g = v (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) g.num) / v (algebraMap (PadicClosure2 p)[X]
+        (PadicRatFunc2 p) g.denom) := by
   conv_lhs => rw [← RatFunc.num_div_denom g]
   rw [map_div₀]
 
@@ -2319,7 +2422,8 @@ theorem trivial_gauss_derivative_bound {p : ℕ} [Fact p.Prime] (c : PadicClosur
           ring
     _ ≤ _ := mul_le_mul_left this _
 
-theorem expansion_log_twist_coeff {p : ℕ} [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (c : PadicClosure2 p) (P : (PadicClosure2 p)[X])
+theorem expansion_log_twist_coeff {p : ℕ} [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (c :
+    PadicClosure2 p) (P : (PadicClosure2 p)[X])
     (n : ℕ) : (ex c (shiftedCoefficientLogTransform l c P)).coeff n = (ex c P).coeff n * l ((ex c P).coeff n) := by
   have : ex c (shiftedCoefficientLogTransform l c P) = (ex c P).sum fun n x => C (x * l x) * X ^ n := by
     simp [ex, shiftedCoefficientLogTransform, Polynomial.comp_assoc]
@@ -2331,7 +2435,8 @@ theorem expansion_log_twist_coeff {p : ℕ} [Fact p.Prime] (l : PadicClosure2 p 
   · rw [Polynomial.notMem_support_iff.1 h, zero_mul]
 
 theorem trivial_gauss_log_twist_bound {p : ℕ} [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (c : PadicClosure2 p) (k : ℤ)
-    (P : (PadicClosure2 p)[X]) : shiftedWeightedPolynomialValuation c false 0 k (shiftedCoefficientLogTransform l c P) ≤ shiftedWeightedPolynomialValuation c false 0 k P := by
+    (P : (PadicClosure2 p)[X]) : shiftedWeightedPolynomialValuation c false 0 k (shiftedCoefficientLogTransform l c P) ≤
+        shiftedWeightedPolynomialValuation c false 0 k P := by
   rw [trivial_gauss_polynomial_bound, trivial_gauss_polynomial_bound]
   refine Finset.sup_mono fun n hn => ?_
   rw [Polynomial.mem_support_iff] at hn ⊢
@@ -2367,12 +2472,14 @@ theorem trivial_gauss_constant_order {p : ℕ} [Fact p.Prime] (c : PadicClosure2
     simp [ex, Polynomial.support_C hx, value_order_mk]
 
 theorem derivation_map_eq_map_derivative {p : ℕ} [Fact p.Prime] (P : (PadicClosure2 p)[X]) :
-    ratFuncDerivation2 p (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) P) = algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) (derivative P) :=
+    ratFuncDerivation2 p (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) P) = algebraMap (PadicClosure2 p)[X]
+        (PadicRatFunc2 p) (derivative P) :=
   (Classical.choose_spec (exists_padic_ratfunc_derivation p)).2 P
 
 theorem trivial_gauss_derivation_bound {p : ℕ} [Fact p.Prime] (c : PadicClosure2 p) (k : ℤ) (g : PadicRatFunc2 p) :
     chosenDirectionalValuation c false 0 k (ratFuncDerivation2 p g) ≤ chosenDirectionalValuation c false 0 k g * mk 0 (-k) := by
-  have mem_closure_int : ∀ P : (PadicClosure2 p)[X], chosenDirectionalValuation c false 0 k (ratFuncDerivation2 p (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) P)) ≤
+  have mem_closure_int : ∀ P : (PadicClosure2 p)[X], chosenDirectionalValuation c false 0 k (ratFuncDerivation2 p
+      (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) P)) ≤
       chosenDirectionalValuation c false 0 k (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) P) * mk 0 (-k) := by
     intro P
     rw [derivation_map_eq_map_derivative, valuation_map_eq_weighted_gauss, valuation_map_eq_weighted_gauss]
@@ -2399,7 +2506,8 @@ theorem trivial_gauss_derivation_bound {p : ℕ} [Fact p.Prime] (c : PadicClosur
     _ = u N / u M * mk 0 (-k) := by
       rw [inv_mul_cancel₀ hMBound, one_mul, div_eq_mul_inv, mul_comm (u N)]
 
-theorem trivial_gauss_pencil_bound {p : ℕ} [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (c : PadicClosure2 p) (k : ℤ) (g : PadicRatFunc2 p) :
+theorem trivial_gauss_pencil_bound {p : ℕ} [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (c :
+    PadicClosure2 p) (k : ℤ) (g : PadicRatFunc2 p) :
     chosenDirectionalValuation c false 0 k (ratFuncApproximateDerivation l c g) ≤ chosenDirectionalValuation c false 0 k g := by
   have hMBound : chosenDirectionalValuation c false 0 k (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) g.denom) ≠ 0 := by
     rw [Valuation.ne_zero_iff]
@@ -2458,7 +2566,8 @@ theorem trivial_gauss_order_of_ne_zero {p : ℕ} [Fact p.Prime] (c : PadicClosur
       RatFunc.num_div_denom, map_constant_to_ratfunc]
   have hNM : shiftedWeightedPolynomialValuation c false 0 k g.num ≤ mk 0 (k * i) := by
     rw [ratfunc_valuation_num_denom, valuation_map_eq_weighted_gauss, valuation_map_eq_weighted_gauss, hScale29] at hg
-    calc shiftedWeightedPolynomialValuation c false 0 k g.num = shiftedWeightedPolynomialValuation c false 0 k g.num / mk 0 (k * i) * mk 0 (k * i) := by
+    calc shiftedWeightedPolynomialValuation c false 0 k g.num = shiftedWeightedPolynomialValuation c false 0 k g.num /
+        mk 0 (k * i) * mk 0 (k * i) := by
           rw [div_mul_cancel₀ _ (value_mk_ne_zero _ _)]
       _ ≤ 1 * mk 0 (k * i) := mul_le_mul_left hg _
       _ = _ := one_mul _
@@ -2555,9 +2664,11 @@ theorem unit_weight_log_twist_estimate {p : ℕ} [Fact p.Prime] (l : PadicClosur
       (∀ g, ratFuncDerivation2 p g ≠ 0 → (0 ≤ secondaryOrder (u g) → n ≤ secondaryOrder (u (ratFuncDerivation2 p g))) ∧
         n - 1 ≤ secondaryOrder (u (ratFuncDerivation2 p g)) - secondaryOrder (u g)) ∧
       (∀ g, u (ratFuncApproximateDerivation l c g) ≤ u g) ∧
-      ∀ g ∈ T, secondaryOrder (chosenDirectionalValuation c true s k g) = secondaryOrder (u g) ∧ (chosenDirectionalValuation c true s k g ≤ 1 → u g ≤ 1) := by
+      ∀ g ∈ T, secondaryOrder (chosenDirectionalValuation c true s k g) = secondaryOrder (u g) ∧
+          (chosenDirectionalValuation c true s k g ≤ 1 → u g ≤ 1) := by
   subst hn
-  refine ⟨chosenDirectionalValuation c false 0 k, trivial_gauss_dim_zero c k, trivial_gauss_constant_order c k, ?_, trivial_gauss_pencil_bound l c k,
+  refine ⟨chosenDirectionalValuation c false 0 k, trivial_gauss_dim_zero c k, trivial_gauss_constant_order c k,
+      ?_, trivial_gauss_pencil_bound l c k,
     ?_⟩
   · intro g hKey
     have hg : g ≠ 0 := by
@@ -2597,7 +2708,8 @@ theorem unit_weight_log_twist_estimate {p : ℕ} [Fact p.Prime] (l : PadicClosur
       unit_weight_derivative_estimate c hk s g hUpper2 (P := g.num) (by simp) (RatFunc.num_ne_zero hStepAux5)
     obtain ⟨j, hj, huNonzero2, hwj⟩ :=
       unit_weight_derivative_estimate c hk s g hUpper2 (P := g.denom) (by simp) (RatFunc.denom_ne_zero g)
-    rw [ratfunc_valuation_num_denom (chosenDirectionalValuation c true s k), ratfunc_valuation_num_denom (chosenDirectionalValuation c false 0 k), valuation_map_eq_weighted_gauss,
+    rw [ratfunc_valuation_num_denom (chosenDirectionalValuation c true s k), ratfunc_valuation_num_denom
+        (chosenDirectionalValuation c false 0 k), valuation_map_eq_weighted_gauss,
       valuation_map_eq_weighted_gauss, valuation_map_eq_weighted_gauss, valuation_map_eq_weighted_gauss, hui, huNonzero2, hwi, hwj,
       mk_div_mk, mk_div_mk, value_order_mk, value_order_mk]
     refine ⟨rfl, fun hle => ?_⟩
@@ -2621,7 +2733,8 @@ theorem unit_weight_log_twist_estimate {p : ℕ} [Fact p.Prime] (l : PadicClosur
     · linarith
     · linarith [h.1]
 
-theorem trivial_gauss_pencil_estimates (p : ℕ) [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (hl : IsApproximateLogarithm p l) (Z : Finset (PadicClosure2 p))
+theorem trivial_gauss_pencil_estimates (p : ℕ) [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (hl :
+    IsApproximateLogarithm p l) (Z : Finset (PadicClosure2 p))
     (a c : PadicClosure2 p) (T : Set (PadicRatFunc2 p)) :
     ((∀ g ∈ T, ∀ σ ∈ coefficientTieLogRadii a g, σ < Real.log ‖c‖) →
       (star p l hl Z a c).hasCompatibleOrderValuation T 2 (none : DiscDirection a (Real.log ‖c‖))) ∧
@@ -2756,7 +2869,8 @@ theorem denom_roots_subset_poles {p : ℕ} [Fact p.Prime] (Z : Finset (PadicClos
   exact add_mem (mul_mem (map_polynomial_mem_pole_subalgebra Z _) (mul_mem (neg_mem (pow_mem hu 2))
     (map_polynomial_mem_pole_subalgebra Z _))) (mul_mem hu (map_polynomial_mem_pole_subalgebra Z _))
 
-theorem generator_pencil_mem_pole_subalgebra {p : ℕ} [Fact p.Prime] (Z : Finset (PadicClosure2 p)) (l : PadicClosure2 p → PadicClosure2 p) (b : PadicClosure2 p)
+theorem generator_pencil_mem_pole_subalgebra {p : ℕ} [Fact p.Prime] (Z : Finset (PadicClosure2 p)) (l : PadicClosure2 p →
+    PadicClosure2 p) (b : PadicClosure2 p)
     {g : PadicRatFunc2 p} (hg : g ∈ poleSubalgebra Z) : ratFuncApproximateDerivation l b g ∈ poleSubalgebra Z := by
   have hd := exists_pole_denominator Z hg
   unfold ratFuncApproximateDerivation
@@ -2816,8 +2930,10 @@ theorem polynomial_order_of_roots_outside {p : ℕ} [Fact p.Prime] (z : PadicClo
 
 theorem pole_polynomial_order_bound {p : ℕ} [Fact p.Prime] (Z : Finset (PadicClosure2 p)) (z : PadicClosure2 p) (s : ℝ)
     (hz : ∀ y ∈ Z, Real.exp s ≤ ‖y - z‖) (n : ℕ) :
-    ∃ x : ℝ, chosenDirectionalValuation z true s (-1) (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) (polePolynomial Z ^ n)) = mk x 0 := by
-  have hWitness : ∀ P : (PadicClosure2 p)[X], chosenDirectionalValuation z true s (-1) (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) P) =
+    ∃ x : ℝ, chosenDirectionalValuation z true s (-1) (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p)
+        (polePolynomial Z ^ n)) = mk x 0 := by
+  have hWitness : ∀ P : (PadicClosure2 p)[X], chosenDirectionalValuation z true s (-1) (algebraMap (PadicClosure2 p)[X]
+      (PadicRatFunc2 p) P) =
       shiftedWeightedPolynomialValuation z true s (-1) P := Classical.choose_spec (exists_ratfunc_gauss_valuation p z true s (-1))
   have h1 : ∃ x : ℝ, chosenDirectionalValuation z true s (-1) (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) (polePolynomial Z)) =
       mk x 0 := by
@@ -2845,14 +2961,16 @@ theorem pole_subalgebra_order_bound {p : ℕ} [Fact p.Prime] (Z : Finset (PadicC
   by_cases hP : P = 0
   · subst hP
     simp [secondaryOrder]
-  have hWitness : ∀ P : (PadicClosure2 p)[X], chosenDirectionalValuation z true s (-1) (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) P) =
+  have hWitness : ∀ P : (PadicClosure2 p)[X], chosenDirectionalValuation z true s (-1) (algebraMap (PadicClosure2 p)[X]
+      (PadicRatFunc2 p) P) =
       shiftedWeightedPolynomialValuation z true s (-1) P := Classical.choose_spec (exists_ratfunc_gauss_valuation p z true s (-1))
   obtain ⟨x, m, hx⟩ := polynomial_order_of_roots_outside z s hP
   obtain ⟨y, hy⟩ := pole_polynomial_order_bound Z z s hz n
   rw [map_mul, map_inv₀, hy, hWitness, hx, mk_inverse_coords, mk_product_coords, mk_order_eq_neg]
   simp
 
-theorem pencil_order_bound_away_from_poles (p : ℕ) [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (hl : IsApproximateLogarithm p l) (Z : Finset (PadicClosure2 p))
+theorem pencil_order_bound_away_from_poles (p : ℕ) [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (hl :
+    IsApproximateLogarithm p l) (Z : Finset (PadicClosure2 p))
     (base : Set (PadicRatFunc2 p)) (hB : IsAdmissibleBase Z base) (a c : PadicClosure2 p)
     (z : {x : PadicClosure2 p // ‖x - a‖ ≤ Real.exp (Real.log ‖c‖) ∧ chooseInOpenBall (Real.log ‖c‖) x = x})
     (hz : ∀ y ∈ Z, Real.exp (Real.log ‖c‖) ≤ ‖y - z.1‖) :
@@ -2864,7 +2982,8 @@ theorem pencil_order_bound_away_from_poles (p : ℕ) [Fact p.Prime] (l : PadicCl
     rintro ⟨y, hy, hlt⟩
     exact absurd (hz y hy) (not_le.mpr hlt)
   refine ⟨poleSubalgebra Z, fun g hg => adjoin_le_pole_subalgebra hB hg,
-    fun g hg => ⟨denom_roots_subset_poles Z hg, generator_pencil_mem_pole_subalgebra Z l (discDirections Z a (Real.log ‖c‖) (some z)) hg, ?_⟩⟩
+    fun g hg => ⟨denom_roots_subset_poles Z hg, generator_pencil_mem_pole_subalgebra Z l (discDirections Z a
+        (Real.log ‖c‖) (some z)) hg, ?_⟩⟩
   show 0 ≤ secondaryOrder (chosenDirectionalValuation (discDirections Z a (Real.log ‖c‖) (some z)) true (Real.log ‖c‖) (-1) g)
   rw [hc]
   exact pole_subalgebra_order_bound Z z.1 _ hz hg
@@ -2967,7 +3086,8 @@ theorem exists_gap_in_finite_set {p : ℕ} [Fact p.Prime] (W : Finset ℝ) (hNon
       · obtain ⟨j, hj, e⟩ := imported_bound_spec w hw
         exact ⟨j + 1, by omega, e⟩
 
-theorem exists_common_breakpoint_bounds (p : ℕ) [Fact p.Prime] (base : Set (PadicRatFunc2 p)) (T : PadicClosure2 p → Set (PadicRatFunc2 p))
+theorem exists_common_breakpoint_bounds (p : ℕ) [Fact p.Prime] (base : Set (PadicRatFunc2 p)) (T : PadicClosure2 p →
+    Set (PadicRatFunc2 p))
     (hb : base.Finite) (hT : ∀ b, (T b).Finite) :
     ∃ (Z : Finset (PadicClosure2 p)) (m : ℕ) (radius2 : ℕ → PadicClosure2 p), IsAdmissibleBase Z base ∧ Good p Z T m radius2 := by
   let Z : Finset (PadicClosure2 p) := insert 0
@@ -3088,20 +3208,24 @@ theorem disc_cluster_eq_of_dist_lt {p : ℕ} [Fact p.Prime] (Z : Finset (PadicCl
 def vec2 {p : ℕ} [Fact p.Prime] (Z : Finset (PadicClosure2 p)) (m : ℕ) (radius2 : ℕ → PadicClosure2 p) : Type :=
   {x : ℕ × PadicClosure2 p // x.1 ≤ m ∧ x.2 ∈ Z ∧ discCluster Z (Real.log ‖radius2 x.1‖) x.2 = x.2}
 
-def rootDiscCluster {p : ℕ} [Fact p.Prime] (Z : Finset (PadicClosure2 p)) (m : ℕ) (radius2 : ℕ → PadicClosure2 p) (h0 : (0 : PadicClosure2 p) ∈ Z) :
+def rootDiscCluster {p : ℕ} [Fact p.Prime] (Z : Finset (PadicClosure2 p)) (m : ℕ) (radius2 : ℕ →
+    PadicClosure2 p) (h0 : (0 : PadicClosure2 p) ∈ Z) :
     vec2 Z m radius2 :=
   ⟨(0, discCluster Z (Real.log ‖radius2 0‖) 0), Nat.zero_le _, (mem_disc_cluster_self _ h0).1,
     disc_cluster_eq_of_dist_lt Z _ (mem_disc_cluster_self _ h0).2⟩
 
-def starFamily (p : ℕ) [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (hl : IsApproximateLogarithm p l) (Z : Finset (PadicClosure2 p)) (m : ℕ)
-    (radius2 : ℕ → PadicClosure2 p) (x : vec2 Z m radius2) : DirectionalValuationSystem p (PadicClosure2 p) (PadicRatFunc2 p) (ratFuncDerivation2 p) :=
+def starFamily (p : ℕ) [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (hl : IsApproximateLogarithm p l)
+    (Z : Finset (PadicClosure2 p)) (m : ℕ)
+    (radius2 : ℕ → PadicClosure2 p) (x : vec2 Z m radius2) : DirectionalValuationSystem p (PadicClosure2 p)
+        (PadicRatFunc2 p) (ratFuncDerivation2 p) :=
   star p l hl Z x.1.2 (radius2 x.1.1)
 
 def familyDirection {p : ℕ} [Fact p.Prime] {Z : Finset (PadicClosure2 p)} {m : ℕ} {radius2 : ℕ → PadicClosure2 p} (x : vec2 Z m radius2)
     (d : DiscDirection x.1.2 (Real.log ‖radius2 x.1.1‖)) (y : vec2 Z m radius2) : Prop :=
   y.1.1 = x.1.1 + 1 ∧ ∃ z, d = some z ∧ ‖z.1 - y.1.2‖ < ‖radius2 x.1.1‖
 
-def signedStarFamily (p : ℕ) [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (hl : IsApproximateLogarithm p l) (Z : Finset (PadicClosure2 p)) (m : ℕ)
+def signedStarFamily (p : ℕ) [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (hl : IsApproximateLogarithm p l)
+    (Z : Finset (PadicClosure2 p)) (m : ℕ)
     (radius2 : ℕ → PadicClosure2 p) (e e' : Σ x : vec2 Z m radius2, (starFamily p l hl Z m radius2 x).Dir) : Prop :=
   (familyDirection e.1 e.2 e'.1 ∧ e'.2 = none) ∨ (familyDirection e'.1 e'.2 e.1 ∧ e.2 = none)
 
@@ -3130,12 +3254,16 @@ theorem representative_idempotent {p : ℕ} [Fact p.Prime] (s : ℝ) (x : PadicC
     chooseInOpenBall s (chooseInOpenBall s x) = chooseInOpenBall s x :=
   representative_eq_of_near s (representative_dist_lt s x)
 
-theorem signed_star_family_estimates (p : ℕ) [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (hl : IsApproximateLogarithm p l) (base : Set (PadicRatFunc2 p))
-    (pairing_radical_bound : (PadicRatFunc2 p → PadicRatFunc2 p) → Set (PadicRatFunc2 p)) (Z : Finset (PadicClosure2 p)) (m : ℕ) (radius2 : ℕ → PadicClosure2 p)
-    (hG : Good p Z (fun b => pairing_radical_bound (ratFuncApproximateDerivation l b)) m radius2) (hB : IsAdmissibleBase Z base) (x : vec2 Z m radius2)
+theorem signed_star_family_estimates (p : ℕ) [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (hl :
+    IsApproximateLogarithm p l) (base : Set (PadicRatFunc2 p))
+    (pairing_radical_bound : (PadicRatFunc2 p → PadicRatFunc2 p) → Set (PadicRatFunc2 p)) (Z :
+        Finset (PadicClosure2 p)) (m : ℕ) (radius2 : ℕ → PadicClosure2 p)
+    (hG : Good p Z (fun b => pairing_radical_bound (ratFuncApproximateDerivation l b)) m radius2) (hB :
+        IsAdmissibleBase Z base) (x : vec2 Z m radius2)
     (d : (starFamily p l hl Z m radius2 x).Dir) :
     (∃ e', signedStarFamily p l hl Z m radius2 ⟨x, d⟩ e') ∨ (starFamily p l hl Z m radius2 x).HasStableIntegralSubalgebra base d ∨
-      ∃ n : ℤ, 0 ≤ n ∧ (starFamily p l hl Z m radius2 x).hasCompatibleOrderValuation (pairing_radical_bound ((starFamily p l hl Z m radius2 x).δ d)) n d := by
+      ∃ n : ℤ, 0 ≤ n ∧ (starFamily p l hl Z m radius2 x).hasCompatibleOrderValuation (pairing_radical_bound
+          ((starFamily p l hl Z m radius2 x).δ d)) n d := by
   obtain ⟨⟨j, a⟩, hj, ha, hca⟩ := x
   have hr : ∀ i ≤ m, Real.exp (Real.log ‖radius2 i‖) = ‖radius2 i‖ := fun i hi =>
     Real.exp_log (norm_pos_iff.mpr (hG.2.1 i hi))
@@ -3212,11 +3340,13 @@ theorem coord_mk_div (x x' : ℝ) (k k' : ℤ) : mk x k / mk x' k' = mk (x - x')
   rfl
 
 theorem gauss_valuation_eq_polynomial_sup {p : ℕ} [Fact p.Prime] (a : PadicClosure2 p) (t : Bool) (s : ℝ) (k : ℤ)
-    (P : (PadicClosure2 p)[X]) : chosenDirectionalValuation a t s k (algebraMap (PadicClosure2 p)[X] (PadicRatFunc2 p) P) = shiftedWeightedPolynomialValuation a t s k P :=
+    (P : (PadicClosure2 p)[X]) : chosenDirectionalValuation a t s k (algebraMap (PadicClosure2 p)[X]
+        (PadicRatFunc2 p) P) = shiftedWeightedPolynomialValuation a t s k P :=
   Classical.choose_spec (exists_ratfunc_gauss_valuation p a t s k) P
 
 theorem gauss_valuation_eq_ratfunc_quotient {p : ℕ} [Fact p.Prime] (a : PadicClosure2 p) (t : Bool) (s : ℝ) (k : ℤ)
-    (g : PadicRatFunc2 p) : chosenDirectionalValuation a t s k g = shiftedWeightedPolynomialValuation a t s k g.num / shiftedWeightedPolynomialValuation a t s k g.denom := by
+    (g : PadicRatFunc2 p) : chosenDirectionalValuation a t s k g = shiftedWeightedPolynomialValuation a t s k g.num /
+        shiftedWeightedPolynomialValuation a t s k g.denom := by
   conv_lhs => rw [← RatFunc.num_div_denom g]
   rw [map_div₀, gauss_valuation_eq_polynomial_sup, gauss_valuation_eq_polynomial_sup]
 
@@ -3321,7 +3451,8 @@ theorem ratfunc_affine_of_dominant_coeffs {p : ℕ} [Fact p.Prime] (b : PadicClo
 theorem gauss_affine_between_breakpoints {p : ℕ} [Fact p.Prime] (b : PadicClosure2 p) (lo hi : ℝ) (hlt : lo < hi)
     (g : PadicRatFunc2 p) (hc : ∀ σ ∈ coefficientTieLogRadii b g, ¬ (lo < σ ∧ σ < hi)) :
     secondaryOrder (chosenDirectionalValuation b true lo 1 g) = -secondaryOrder (chosenDirectionalValuation b true hi (-1) g) ∧
-    size2 (chosenDirectionalValuation b true lo 1 g) = size2 (chosenDirectionalValuation b true hi (-1) g) - (hi - lo) * secondaryOrder (chosenDirectionalValuation b true hi (-1) g) ∧
+    size2 (chosenDirectionalValuation b true lo 1 g) = size2 (chosenDirectionalValuation b true hi (-1) g) -
+        (hi - lo) * secondaryOrder (chosenDirectionalValuation b true hi (-1) g) ∧
     (chosenDirectionalValuation b true hi (-1) g ≤ 1 ↔ chosenDirectionalValuation b true lo 1 g ≤ 1) := by
   by_cases hg : g = 0
   · subst hg
@@ -3447,8 +3578,10 @@ theorem exists_common_affine_intervals {p : ℕ} [Fact p.Prime] (T : PadicClosur
     exact hz
 
 theorem star_family_affine_on_intervals (p : ℕ) [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (hl : IsApproximateLogarithm p l)
-    (pairing_radical_bound : (PadicRatFunc2 p → PadicRatFunc2 p) → Set (PadicRatFunc2 p)) (Z : Finset (PadicClosure2 p)) (m : ℕ) (radius2 : ℕ → PadicClosure2 p)
-    (hG : Good p Z (fun b => pairing_radical_bound (ratFuncApproximateDerivation l b)) m radius2) (e e' : Σ x : vec2 Z m radius2, (starFamily p l hl Z m radius2 x).Dir)
+    (pairing_radical_bound : (PadicRatFunc2 p → PadicRatFunc2 p) → Set (PadicRatFunc2 p)) (Z :
+        Finset (PadicClosure2 p)) (m : ℕ) (radius2 : ℕ → PadicClosure2 p)
+    (hG : Good p Z (fun b => pairing_radical_bound (ratFuncApproximateDerivation l b)) m radius2) (e e' : Σ x :
+        vec2 Z m radius2, (starFamily p l hl Z m radius2 x).Dir)
     (h : signedStarFamily p l hl Z m radius2 e e') :
     (starFamily p l hl Z m radius2 e.1).δ e.2 = (starFamily p l hl Z m radius2 e'.1).δ e'.2 ∧ ∃ len : ℝ, 0 < len ∧
       ∀ g ∈ pairing_radical_bound ((starFamily p l hl Z m radius2 e.1).δ e.2),
@@ -3482,7 +3615,8 @@ theorem star_family_affine_on_intervals (p : ℕ) [Fact p.Prime] (l : PadicClosu
           chosenDirectionalValuation y.1.2 true (Real.log ‖radius2 x.1.1‖) (-1) g := by
         show chosenDirectionalValuation (discRepresentatives Z (Real.log ‖radius2 x.1.1‖) z.1) true (Real.log ‖radius2 x.1.1‖) (-1) g = _
         rw [hc]
-      have hWeightAux4 : (starFamily p l hl Z m radius2 y).w none g = chosenDirectionalValuation y.1.2 true (Real.log ‖radius2 y.1.1‖) 1 g :=
+      have hWeightAux4 : (starFamily p l hl Z m radius2 y).w none g = chosenDirectionalValuation y.1.2 true
+          (Real.log ‖radius2 y.1.1‖) 1 g :=
         rfl
       dsimp only
       rw [hw1, hWeightAux4]
@@ -3511,7 +3645,8 @@ theorem star_family_affine_on_intervals (p : ℕ) [Fact p.Prime] (l : PadicClosu
           chosenDirectionalValuation y.1.2 true (Real.log ‖radius2 x.1.1‖) (-1) g := by
         show chosenDirectionalValuation (discRepresentatives Z (Real.log ‖radius2 x.1.1‖) z.1) true (Real.log ‖radius2 x.1.1‖) (-1) g = _
         rw [hc]
-      have hWeightAux4 : (starFamily p l hl Z m radius2 y).w none g = chosenDirectionalValuation y.1.2 true (Real.log ‖radius2 y.1.1‖) 1 g :=
+      have hWeightAux4 : (starFamily p l hl Z m radius2 y).w none g = chosenDirectionalValuation y.1.2 true
+          (Real.log ‖radius2 y.1.1‖) 1 g :=
         rfl
       dsimp only
       rw [hw1, hWeightAux4]
@@ -3542,7 +3677,8 @@ theorem disc_representatives_eq_of_close {p : ℕ} [Fact p.Prime] (s : ℝ) {x x
     rw [sub_add_sub_cancel, ← norm_neg (x' - x), neg_sub] at this
     exact this.trans_lt (max_lt h1 h)
 
-theorem growth_function_disc_compatibility {p : ℕ} [Fact p.Prime] {Z : Finset (PadicClosure2 p)} {T : PadicClosure2 p → Set (PadicRatFunc2 p)}
+theorem growth_function_disc_compatibility {p : ℕ} [Fact p.Prime] {Z : Finset (PadicClosure2 p)} {T : PadicClosure2 p →
+    Set (PadicRatFunc2 p)}
     {m : ℕ} {radius2 : ℕ → PadicClosure2 p} (hG : Good p Z T m radius2) {j : ℕ} (hj : j ≤ m) :
     Real.exp (Real.log ‖radius2 j‖) = ‖radius2 j‖ :=
   Real.exp_log (norm_pos_iff.mpr (hG.2.1 j hj))
@@ -3564,7 +3700,8 @@ theorem growth_function_interval_bound {p : ℕ} [Fact p.Prime] {Z : Finset (Pad
   rw [Prod.mk.injEq]
   exact ⟨rfl, hc'.symm.trans (disc_cluster_eq_of_dist_lt Z _ hd)⟩
 
-theorem growth_function_direction_bound {p : ℕ} [Fact p.Prime] {Z : Finset (PadicClosure2 p)} {T : PadicClosure2 p → Set (PadicRatFunc2 p)}
+theorem growth_function_direction_bound {p : ℕ} [Fact p.Prime] {Z : Finset (PadicClosure2 p)} {T : PadicClosure2 p →
+    Set (PadicRatFunc2 p)}
     {m : ℕ} {radius2 : ℕ → PadicClosure2 p} (hG : Good p Z T m radius2) (x : vec2 Z m radius2) (i : ℕ)
     (hi : x.1.1 = i + 1) :
     ∃ (y : vec2 Z m radius2) (d : DiscDirection y.1.2 (Real.log ‖radius2 y.1.1‖)),
@@ -3586,7 +3723,8 @@ theorem growth_function_direction_bound {p : ℕ} [Fact p.Prime] {Z : Finset (Pa
   show ‖chooseInOpenBall (Real.log ‖radius2 i‖) x.1.2 - x.1.2‖ < ‖radius2 i‖
   exact hr.trans_eq (growth_function_disc_compatibility hG hMapAux4)
 
-theorem star_family_growth_estimates (p : ℕ) [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (hl : IsApproximateLogarithm p l) (Z : Finset (PadicClosure2 p))
+theorem star_family_growth_estimates (p : ℕ) [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (hl :
+    IsApproximateLogarithm p l) (Z : Finset (PadicClosure2 p))
     (T : PadicClosure2 p → Set (PadicRatFunc2 p)) (m : ℕ) (radius2 : ℕ → PadicClosure2 p) (hG : Good p Z T m radius2) :
     (∀ x, Relation.ReflTransGen (fun y z => ∃ d d', signedStarFamily p l hl Z m radius2 ⟨y, d⟩ ⟨z, d'⟩)
       (rootDiscCluster Z m radius2 hG.1) x) ∧
@@ -3639,8 +3777,10 @@ theorem signed_family_compatibility {p : ℕ} [Fact p.Prime] (Z : Finset (PadicC
       obtain ⟨rfl, rfl⟩ := hh
       rfl)
 
-def discClusterComplex (p : ℕ) [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (hl : IsApproximateLogarithm p l) (base : Set (PadicRatFunc2 p))
-    (pairing_radical_bound : (PadicRatFunc2 p → PadicRatFunc2 p) → Set (PadicRatFunc2 p)) (Z : Finset (PadicClosure2 p)) (m : ℕ) (radius2 : ℕ → PadicClosure2 p)
+def discClusterComplex (p : ℕ) [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (hl : IsApproximateLogarithm p l)
+    (base : Set (PadicRatFunc2 p))
+    (pairing_radical_bound : (PadicRatFunc2 p → PadicRatFunc2 p) → Set (PadicRatFunc2 p)) (Z :
+        Finset (PadicClosure2 p)) (m : ℕ) (radius2 : ℕ → PadicClosure2 p)
     (hG : Good p Z (fun b => pairing_radical_bound (ratFuncApproximateDerivation l b)) m radius2) (hB : IsAdmissibleBase Z base) :
     Complex p (PadicClosure2 p) (PadicRatFunc2 p) (ratFuncDerivation2 p) base pairing_radical_bound where
   V := vec2 Z m radius2
@@ -3653,10 +3793,13 @@ def discClusterComplex (p : ℕ) [Fact p.Prime] (l : PadicClosure2 p → PadicCl
   edge e e' h := star_family_affine_on_intervals p l hl pairing_radical_bound Z m radius2 hG e e' h
   conn := (star_family_growth_estimates p l hl Z _ m radius2 hG).1
 
-def combinedStarData (p : ℕ) [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (hl : IsApproximateLogarithm p l) (base : Set (PadicRatFunc2 p))
-    (pairing_radical_bound : (PadicRatFunc2 p → PadicRatFunc2 p) → Set (PadicRatFunc2 p)) (Z : Finset (PadicClosure2 p)) (m : ℕ) (radius2 : ℕ → PadicClosure2 p)
+def combinedStarData (p : ℕ) [Fact p.Prime] (l : PadicClosure2 p → PadicClosure2 p) (hl : IsApproximateLogarithm p l)
+    (base : Set (PadicRatFunc2 p))
+    (pairing_radical_bound : (PadicRatFunc2 p → PadicRatFunc2 p) → Set (PadicRatFunc2 p)) (Z :
+        Finset (PadicClosure2 p)) (m : ℕ) (radius2 : ℕ → PadicClosure2 p)
     (hG : Good p Z (fun b => pairing_radical_bound (ratFuncApproximateDerivation l b)) m radius2) (hB : IsAdmissibleBase Z base) :
-    (discClusterComplex p l hl base pairing_radical_bound Z m radius2 hG hB).RootedPolynomialStructure (Algebra.adjoin (PadicClosure2 p) {(RatFunc.X : PadicRatFunc2 p)}) where
+    (discClusterComplex p l hl base pairing_radical_bound Z m radius2 hG hB).RootedPolynomialStructure
+        (Algebra.adjoin (PadicClosure2 p) {(RatFunc.X : PadicRatFunc2 p)}) where
   up _ := none
   height x := m - x.1.1
   independence x := (exists_disc_valuation_data p l Z x.1.2 (radius2 x.1.1)).2.2.2.2.2.2.1
@@ -3684,7 +3827,9 @@ theorem combined_consequences_of_approx_logs : RatFuncComplexExistenceReduction 
   intro base pairing_radical_bound hb ht
   obtain ⟨Z, m, radius2, hB, hG⟩ := ArithmeticCore.ValuationComplexes.combined_consequences_of_approx_logs.exists_common_breakpoint_bounds p base
     (fun b => pairing_radical_bound (ArithmeticCore.ValuationComplexes.combined_consequences_of_approx_logs.ratFuncApproximateDerivation l b)) hb (fun b => ht _)
-  exact ⟨ArithmeticCore.ValuationComplexes.combined_consequences_of_approx_logs.discClusterComplex p l hl base pairing_radical_bound Z m radius2 hG hB,
-    ⟨ArithmeticCore.ValuationComplexes.combined_consequences_of_approx_logs.combinedStarData p l hl base pairing_radical_bound Z m radius2 hG hB⟩⟩
+  exact ⟨ArithmeticCore.ValuationComplexes.combined_consequences_of_approx_logs.discClusterComplex p l hl base
+      pairing_radical_bound Z m radius2 hG hB,
+    ⟨ArithmeticCore.ValuationComplexes.combined_consequences_of_approx_logs.combinedStarData p l hl base
+        pairing_radical_bound Z m radius2 hG hB⟩⟩
 
 end ArithmeticCore.ValuationComplexes

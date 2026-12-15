@@ -6,7 +6,7 @@ recursion and derives characteristic zero from a nonvanishing successor sequence
 import Mathlib
 set_option autoImplicit false
 noncomputable section
-namespace FieldClosureComparison.FieldModelAxioms
+namespace Complexes.FieldModelAxioms
 open Polynomial
 variable {K : Type} [Field K]
 def hornerEval (e : ℕ → K) (x : K) : ℕ → K
@@ -45,4 +45,4 @@ theorem charZero_of_cast_recurrence (c : ℕ → K) (c0 : c 0 = 0) (cs : ∀ n, 
     | zero => exact Nat.cast_zero.trans c0.symm
     | succ n ih => rw [Nat.cast_succ, ih, (cs n).1]
   exact charZero_of_inj_zero fun n h => Nat.casesOn n (fun _ => rfl) (fun n h => ((cs n).2 h).elim) ((this n).symm.trans h)
-end FieldClosureComparison.FieldModelAxioms
+end Complexes.FieldModelAxioms

@@ -15,7 +15,8 @@ def gridBound (d n M : ℕ) : ℕ := (n - 1).factorial * (2 * n * d * M + 1) ^ n
 
 def auxiliaryEliminationBound (s m l : ℕ) : ℕ := certificateDegreeBound 2 m (2 * (8 * (m + 1) ^ 2 * (l + s)))
 
-def certificateSizeBound (l : ℕ) : ℕ := auxiliaryEliminationBound (E.LocalCertificateExistence.growthBound5 + 2) (E.LocalCertificateExistence.basePowerFourBound l) l
+def certificateSizeBound (l : ℕ) : ℕ := auxiliaryEliminationBound (E.LocalCertificateExistence.growthBound5 +
+    2) (E.LocalCertificateExistence.basePowerFourBound l) l
 
 end ArithmeticCore.PolynomialElimination
 
@@ -39,7 +40,8 @@ def GridExtension (B : ℕ → ℕ → ℕ → ℕ) : Prop :=
       ∀ z : Fin d → ℤ, Q ∈ translatedWeightAbove dep K (integerWittPoint p K fun l => eval z (Ξ l)) (indicatorWeight2 T) θ'
 
 def WittEliminationOver (p : ℕ) [Fact p.Prime] (K : Type) [Field K] : Prop :=
-  ∀ (r m N : ℕ) (Q : CoordPolynomial K (constantDepth r (m + 1))) (γ : ℝ), 1 ≤ N → certificateDegreeBound r m N < p → Q ≠ 0 → Q ∈ exactWeight p _ K 1 γ → γ ≤ N →
+  ∀ (r m N : ℕ) (Q : CoordPolynomial K (constantDepth r (m + 1))) (γ : ℝ), 1 ≤ N → certificateDegreeBound r m N < p →
+      Q ≠ 0 → Q ∈ exactWeight p _ K 1 γ → γ ≤ N →
     ∃ (h : MvPolynomial (Fin r) K) (δ : ℕ), h ≠ 0 ∧ h.IsHomogeneous δ ∧ δ ≤ certificateDegreeBound r m N ∧
       wittFrobeniusSubstitution p _ K h ∈ derivativeIdeal p (2 * (r * m) + 1 + r) Q
 
@@ -49,6 +51,7 @@ def AuxiliaryPolynomialExistence2 (s m l : ℕ) : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [Infinite K] [CharP K p] (r : ℕ), r < p →
     ∃ P, P ≠ 0 ∧ P ∈ hasSizeBound p K m r l (8 * (m + 1) ^ 2 : ℕ) s
 
-def AuxiliaryToBoundedConclusion : Prop := ∀ s m l : ℕ, 0 < s → AuxiliaryPolynomialExistence2 s m l → HeightElimination.LocalCertificate (s + 1) l m (auxiliaryEliminationBound s m l)
+def AuxiliaryToBoundedConclusion : Prop := ∀ s m l : ℕ, 0 < s → AuxiliaryPolynomialExistence2 s m l →
+    HeightElimination.LocalCertificate (s + 1) l m (auxiliaryEliminationBound s m l)
 
 end ArithmeticCore.PolynomialElimination

@@ -29,7 +29,7 @@ theorem eval_binary_monomial (a b : ℕ) (c : K) (x : Fin 2 → K) :
   rw [degree_le_of_bounded_shear, eval_monomial, Finsupp.prod_add_index' (fun _ => pow_zero _) (fun _ _ _ => pow_add _ _ _)]
   simp [mul_assoc]
 
-theorem norm_eq2 (v : AbsoluteValue K ℝ) (p : MvPolynomial (Fin 2) K) :
+theorem sum_coeff_abs_eq (v : AbsoluteValue K ℝ) (p : MvPolynomial (Fin 2) K) :
     (AddMonoidAlgebra.coeff p).sum (fun _ c => v c) = ∑ s ∈ p.support, v (p.coeff s) := rfl
 
 theorem coeff_abs_sum_add_le5 (v : AbsoluteValue K ℝ) (p q : MvPolynomial (Fin 2) K) :
@@ -64,25 +64,25 @@ theorem binary_monomial_coeff_abs_le (v : AbsoluteValue K ℝ) (a b : ℕ) (c : 
   · exact le_rfl
   · rw [map_zero]; exact v.nonneg _
 
-def projector2 : MvPolynomial (Fin 2) K :=
+def jNumeratorPoly2 : MvPolynomial (Fin 2) K :=
   degree_le_of_bounded_shear 6 0 (256 : K) + degree_le_of_bounded_shear 5 1 (-768) + degree_le_of_bounded_shear 4 2 1536 + degree_le_of_bounded_shear 3 3 (-1792) + degree_le_of_bounded_shear 2 4 1536 +
     degree_le_of_bounded_shear 1 5 (-768) + degree_le_of_bounded_shear 0 6 256
 
 def hMulBound6 : MvPolynomial (Fin 2) K :=
   degree_le_of_bounded_shear 4 2 (1 : K) + degree_le_of_bounded_shear 3 3 (-2) + degree_le_of_bounded_shear 2 4 1
 
-def pp : Fin 2 → MvPolynomial (Fin 2) K := ![projector2, hMulBound6]
+def pp : Fin 2 → MvPolynomial (Fin 2) K := ![jNumeratorPoly2, hMulBound6]
 
 theorem j_forms_homogeneous_six : ∀ i, (pp (K := K) i).IsHomogeneous 6 := by
   intro i
   fin_cases i
-  · simp only [pp, Fin.zero_eta, Matrix.cons_val_zero, projector2]
+  · simp only [pp, Fin.zero_eta, Matrix.cons_val_zero, jNumeratorPoly2]
     exact (((((((binary_monomial_homogeneous 6 0 _).add (binary_monomial_homogeneous 5 1 _)).add (binary_monomial_homogeneous 4 2 _)).add
       (binary_monomial_homogeneous 3 3 _)).add (binary_monomial_homogeneous 2 4 _)).add (binary_monomial_homogeneous 1 5 _)).add (binary_monomial_homogeneous 0 6 _))
   · simp only [pp, Fin.mk_one, Matrix.cons_val_one, hMulBound6]
     exact ((binary_monomial_homogeneous 4 2 _).add (binary_monomial_homogeneous 3 3 _)).add (binary_monomial_homogeneous 2 4 _)
 
-theorem norm_add_le2 (v : AbsoluteValue K ℝ) {p q : MvPolynomial (Fin 2) K} {A B : ℝ}
+theorem coeffAbsSum_add_le7 (v : AbsoluteValue K ℝ) {p q : MvPolynomial (Fin 2) K} {A B : ℝ}
     (hp : ∑ s ∈ p.support, v (p.coeff s) ≤ A) (hq : ∑ s ∈ q.support, v (q.coeff s) ≤ B) :
     ∑ s ∈ (p + q).support, v ((p + q).coeff s) ≤ A + B :=
   (coeff_abs_sum_add_le5 v p q).trans (add_le_add hp hq)
@@ -95,11 +95,11 @@ theorem neg_nat_monomial_coeff_sum_le (v : AbsoluteValue K ℝ) (a b n : ℕ) :
     ∑ s ∈ (degree_le_of_bounded_shear a b (-(n : K))).support, v ((degree_le_of_bounded_shear a b (-(n : K))).coeff s) ≤ n :=
   (binary_monomial_coeff_sum_le v a b _).trans (by rw [map_neg_eq_map]; exact v.apply_nat_le_self n)
 
-theorem j_numerator_nat_cast_expansion : (projector2 : MvPolynomial (Fin 2) K) =
+theorem j_numerator_nat_cast_expansion : (jNumeratorPoly2 : MvPolynomial (Fin 2) K) =
     degree_le_of_bounded_shear 6 0 ((256 : ℕ) : K) + degree_le_of_bounded_shear 5 1 (-((768 : ℕ) : K)) + degree_le_of_bounded_shear 4 2 ((1536 : ℕ) : K) +
       degree_le_of_bounded_shear 3 3 (-((1792 : ℕ) : K)) + degree_le_of_bounded_shear 2 4 ((1536 : ℕ) : K) + degree_le_of_bounded_shear 1 5 (-((768 : ℕ) : K)) +
       degree_le_of_bounded_shear 0 6 ((256 : ℕ) : K) := by
-  simp only [projector2, Nat.cast_ofNat]
+  simp only [jNumeratorPoly2, Nat.cast_ofNat]
 
 theorem j_denominator_nat_cast_expansion : (hMulBound6 : MvPolynomial (Fin 2) K) =
     degree_le_of_bounded_shear 4 2 ((1 : ℕ) : K) + degree_le_of_bounded_shear 3 3 (-((2 : ℕ) : K)) + degree_le_of_bounded_shear 2 4 ((1 : ℕ) : K) := by
@@ -108,9 +108,9 @@ theorem j_denominator_nat_cast_expansion : (hMulBound6 : MvPolynomial (Fin 2) K)
 theorem j_forms_coeff_sum_le_6912 (v : AbsoluteValue K ℝ) (j : Fin 2) :
     ∑ s ∈ (pp (K := K) j).support, v ((pp j).coeff s) ≤ 6912 := by
   fin_cases j
-  · show ∑ s ∈ (projector2 : MvPolynomial (Fin 2) K).support, v (projector2.coeff s) ≤ 6912
+  · show ∑ s ∈ (jNumeratorPoly2 : MvPolynomial (Fin 2) K).support, v (jNumeratorPoly2.coeff s) ≤ 6912
     rw [j_numerator_nat_cast_expansion]
-    have := norm_add_le2 v (norm_add_le2 v (norm_add_le2 v (norm_add_le2 v (norm_add_le2 v (norm_add_le2 v
+    have := coeffAbsSum_add_le7 v (coeffAbsSum_add_le7 v (coeffAbsSum_add_le7 v (coeffAbsSum_add_le7 v (coeffAbsSum_add_le7 v (coeffAbsSum_add_le7 v
       (nat_monomial_coeff_sum_le v 6 0 256) (neg_nat_monomial_coeff_sum_le v 5 1 768)) (nat_monomial_coeff_sum_le v 4 2 1536))
       (neg_nat_monomial_coeff_sum_le v 3 3 1792)) (nat_monomial_coeff_sum_le v 2 4 1536)) (neg_nat_monomial_coeff_sum_le v 1 5 768))
       (nat_monomial_coeff_sum_le v 0 6 256)
@@ -118,7 +118,7 @@ theorem j_forms_coeff_sum_le_6912 (v : AbsoluteValue K ℝ) (j : Fin 2) :
     norm_num
   · show ∑ s ∈ (hMulBound6 : MvPolynomial (Fin 2) K).support, v (hMulBound6.coeff s) ≤ 6912
     rw [j_denominator_nat_cast_expansion]
-    have := norm_add_le2 v (norm_add_le2 v (nat_monomial_coeff_sum_le v 4 2 1) (neg_nat_monomial_coeff_sum_le v 3 3 2))
+    have := coeffAbsSum_add_le7 v (coeffAbsSum_add_le7 v (nat_monomial_coeff_sum_le v 4 2 1) (neg_nat_monomial_coeff_sum_le v 3 3 2))
       (nat_monomial_coeff_sum_le v 2 4 1)
     refine this.trans ?_
     norm_num
@@ -139,7 +139,7 @@ theorem nonarch_neg_nat_monomial_coeff_le_one {v : AbsoluteValue K ℝ} (hWitnes
 theorem nonarch_j_forms_coeff_le_one {v : AbsoluteValue K ℝ} (hWitness : IsNonarchimedean v) (j : Fin 2) :
     ∀ s, v ((pp (K := K) j).coeff s) ≤ 1 := by
   fin_cases j
-  · show ∀ s, v ((projector2 : MvPolynomial (Fin 2) K).coeff s) ≤ 1
+  · show ∀ s, v ((jNumeratorPoly2 : MvPolynomial (Fin 2) K).coeff s) ≤ 1
     rw [j_numerator_nat_cast_expansion]
     exact nonarch_coeff_add_le_one hWitness (nonarch_coeff_add_le_one hWitness (nonarch_coeff_add_le_one hWitness (nonarch_coeff_add_le_one hWitness (nonarch_coeff_add_le_one hWitness (nonarch_coeff_add_le_one hWitness
       (nonarch_nat_monomial_coeff_le_one hWitness 6 0 256) (nonarch_neg_nat_monomial_coeff_le_one hWitness 5 1 768)) (nonarch_nat_monomial_coeff_le_one hWitness 4 2 1536))
@@ -148,7 +148,7 @@ theorem nonarch_j_forms_coeff_le_one {v : AbsoluteValue K ℝ} (hWitness : IsNon
     rw [j_denominator_nat_cast_expansion]
     exact nonarch_coeff_add_le_one hWitness (nonarch_coeff_add_le_one hWitness (nonarch_nat_monomial_coeff_le_one hWitness 4 2 1) (nonarch_neg_nat_monomial_coeff_le_one hWitness 3 3 2)) (nonarch_nat_monomial_coeff_le_one hWitness 2 4 1)
 
-theorem absorb_presentation_height_terms (L : Type*) [Field L] [NumberField L] :
+theorem mulHeightBound_le (L : Type*) [Field L] [NumberField L] :
     mulHeightBound (pp (K := L)) ≤ 6912 ^ totalWeight L := by
   rw [mulHeightBound_eq]
   have hn : ∏ᶠ v : nonarchAbsVal (K := L),
@@ -163,15 +163,15 @@ theorem absorb_presentation_height_terms (L : Type*) [Field L] [NumberField L] :
       ≤ (archAbsVal.map fun _ ↦ (6912 : ℝ)).prod :=
         Multiset.prod_map_le_prod_map₀ _ _
           (fun v _ => Real.iSup_nonneg fun j => by
-            rw [norm_eq2]; exact Finset.sum_nonneg fun _ _ => v.nonneg _)
-          (fun v _ => ciSup_le fun j => by rw [norm_eq2]; exact j_forms_coeff_sum_le_6912 v j)
+            rw [sum_coeff_abs_eq]; exact Finset.sum_nonneg fun _ _ => v.nonneg _)
+          (fun v _ => ciSup_le fun j => by rw [sum_coeff_abs_eq]; exact j_forms_coeff_sum_le_6912 v j)
     _ = 6912 ^ totalWeight L := by simp [totalWeight]
 
 theorem eval_j_forms (g : K) :
     (fun j => eval ![g, 1] (pp j)) = ![256 * (g ^ 2 - g + 1) ^ 3, g ^ 2 * (g - 1) ^ 2] := by
   funext j
   fin_cases j
-  · simp [pp, projector2, eval_binary_monomial]; ring
+  · simp [pp, jNumeratorPoly2, eval_binary_monomial]; ring
   · simp [pp, hMulBound6, eval_binary_monomial]; ring
 
 theorem legendre_j_log_height_bound (L : Type*) [Field L] [NumberField L] (g : L) :
@@ -180,7 +180,7 @@ theorem legendre_j_log_height_bound (L : Type*) [Field L] [NumberField L] (g : L
   have h := logHeight_eval_le (j_forms_homogeneous_six (K := L)) ![g, 1]
   rw [eval_j_forms, ← logHeight₁_div_eq_logHeight, ← logHeight₁_eq_logHeight] at h
   have hm : max (mulHeightBound (pp (K := L))) 1 ≤ 6912 ^ totalWeight L :=
-    max_le (absorb_presentation_height_terms L) (one_le_pow₀ (by norm_num))
+    max_le (mulHeightBound_le L) (one_le_pow₀ (by norm_num))
   have hb : Real.log (max (mulHeightBound (pp (K := L))) 1) ≤
       (Module.finrank ℚ L : ℝ) * Real.log 6912 := by
     calc Real.log (max (mulHeightBound (pp (K := L))) 1) ≤ Real.log (6912 ^ totalWeight L) :=
@@ -208,7 +208,7 @@ namespace CyclicIsogenyBounds.G
 open NumberField IntermediateField
 
 theorem legendre_j_height_bound : LegendreJHeightBound := by
-  intro F _ _ t hPos12 htLower
+  intro F _ _ t htProp htAux
   by_cases hi : IsIntegral ℚ t
   · have : FiniteDimensional ℚ ℚ⟮t⟯ := adjoin.finiteDimensional hi
     have : NumberField ℚ⟮t⟯ := {}
@@ -233,7 +233,7 @@ theorem legendre_j_height_bound : LegendreJHeightBound := by
       have : FiniteDimensional ℚ ℚ⟮j⟯ := adjoin.finiteDimensional hj
       have : Algebra.IsAlgebraic ℚ ℚ⟮j⟯ := Algebra.IsAlgebraic.of_finite ℚ ℚ⟮j⟯
       have hden : t ^ 2 * (t - 1) ^ 2 ≠ 0 :=
-        mul_ne_zero (pow_ne_zero _ hPos12) (pow_ne_zero _ (sub_ne_zero.mpr htLower))
+        mul_ne_zero (pow_ne_zero _ htProp) (pow_ne_zero _ (sub_ne_zero.mpr htAux))
       have hrel : j * (t ^ 2 * (t - 1) ^ 2) = 256 * (t ^ 2 - t + 1) ^ 3 := by
         rw [hjInvDef]; exact div_mul_cancel₀ _ hden
       have halg : IsAlgebraic ℚ⟮j⟯ t := by

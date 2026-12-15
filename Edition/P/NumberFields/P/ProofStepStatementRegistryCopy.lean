@@ -131,41 +131,41 @@ def contextLawsReduction : Prop := ForMostGoodPrimesLawsHold → LogNormAndHouse
 
 structure AuxiliaryParameterEstimates : Prop where
   finish : representationTransferReduction
-  hBaseFinish : representationConsequence
+  slopeChain : representationConsequence
   hTransferFinish : ScaleAssemblyReduction
   hPrelimFinish : CenteredLiftEstimateReduction
-  hStepFinish2 : witnessReduction
-  hStepFinish : heightReductionStatement
-  omega_exists : integralBasisConsequenceStep
-  bounded_exponent_order_properties : weightVectorGramStatement
-  hOrderAux3 : weightVectorGramConsequence
+  finalStep2 : witnessReduction
+  stepFinish : heightReductionStatement
+  stepEstimate3 : integralBasisConsequenceStep
+  stepLimit : weightVectorGramStatement
+  exponentStep : weightVectorGramConsequence
   swapAt : swapAtStep
-  hBaseOrder : frameGramOrderStep
-  bounded_block_shear : shearDisplacementLiftStep
+  tensorBound2 : frameGramOrderStep
+  stepAux : shearDisplacementLiftStep
   hIntermediateOrder : liftCombineStep
   hOrderTransfer : transferBoundStep
   hStageBase : baseInputStatement
-  hSlopeReduction : longChainStep
-  hSlopeFinish : shearChainStep
+  slopeTransferStep : longChainStep
+  slopePrelim : shearChainStep
   hOrderFinish2 : liftOrderStep
-  hCombinedOrder : liftCombinationStep
-  hCombinedFinish : liftDoublingStep
-  hIntAll : liftIterationStep
-  hOrderFinish : orderedLiftStep
+  chainStep3 : liftCombinationStep
+  finishStep : liftDoublingStep
+  pairedProcess : liftIterationStep
+  pairStep2 : orderedLiftStep
   hOrderConclusion : liftMergeStep
-  hFinalOrder : liftFinalStep
+  filtrationLaws : liftFinalStep
   bounded_filtration_laws : heightTransferImplication
   firstConsequence : transferInputReduction
-  hStageInput : auxiliaryStatement
-  hBaseStage : transferChainReduction
+  representationInput : auxiliaryStatement
+  pairedRep : transferChainReduction
   stepConsequence : PairedWeightShearReduction
-  hStageReduction : laminationConsequence
+  slopeControlStep : laminationConsequence
   secondConsequence : metricEstimatesReduction
   extraInput : singleStepContractionStatement2
-  hStepStage : BoundedWittRepresentativesReduction
-  hIntermediateStep : muBoundReduction
+  expansionInput2 : BoundedWittRepresentativesReduction
+  slopeStep : muBoundReduction
   combinedConsequence : primeSelectionInputReduction
-  slope_transfer : heightTransferConsequence
+  filtrationStep2 : heightTransferConsequence
   replicate2 : DisjointSupportSwaps
   upperBound : upperLengthBoundStatement
   towerBound5 : localLiouvilleStatement
@@ -178,7 +178,7 @@ structure AuxiliaryParameterEstimates : Prop where
   initialExtraConsequence : partialShearReduction
   hLocalShift : contractionConsequence
   stage_reduction : chainShearConsequence
-  quartic_height_constant_bounds_holds : frobeniusValueBoundReduction
+  midpointBound : frobeniusValueBoundReduction
   secondaryConsequence : valueBoundConsequence
   hTop11 : frobeniusStageReduction
   combinedInitialStep : expansionLowerBoundReduction
@@ -207,12 +207,12 @@ structure AuxiliaryParameterEstimates : Prop where
   pairedConsequence : houseTransferReduction
   hPairedProcess : pairedProcessReduction
   hCombinedIngredients : liouvilleChainImplication
-  hStageAux : auxiliaryBaseStatement
-  hStageData : sizeGridBoundsReduction
+  chartBounds : auxiliaryBaseStatement
+  chartSize : sizeGridBoundsReduction
   stepOne : houseConsequenceStatement
-  hPullbackAux2 : parameterConsequenceStep
-  hCountingStage : gridBaseReduction
-  hCombinedStage : parameterAssemblyStep
+  presentation2 : parameterConsequenceStep
+  auxSizes : gridBaseReduction
+  liftCondition : parameterAssemblyStep
   hPullbackInput : houseReduction
   hStepConclusion3 : contextLawsReduction
 

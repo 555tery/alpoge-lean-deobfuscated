@@ -23,11 +23,13 @@ def HasAdmissibleGraph (M : SubmoduleModel.{u} R) (f : M.W →ₗ[R] M.W) : Prop
   ∃ Γ ∈ M.D (Unit ⊕ Unit), ∀ x, x ∈ Γ ↔ x (.inr ()) = f (x (.inl ()))
 private theorem hasAdmissibleGraph_iff_exists_graph {f : M.W →ₗ[R] M.W} : M.HasAdmissibleGraph f ↔ ∃ Γ, SubmoduleGraphs.IsGraph Γ f :=
   ⟨fun ⟨Γ, hΓ, h⟩ => ⟨⟨Γ, hΓ⟩, h⟩, fun ⟨Γ, h⟩ => ⟨Γ.1, Γ.2, h⟩⟩
-theorem HasAdmissibleGraph.mul {f g : Module.End R M.W} (hf : M.HasAdmissibleGraph f) (hg : M.HasAdmissibleGraph g) : M.HasAdmissibleGraph (f * g) := by
+theorem HasAdmissibleGraph.mul {f g : Module.End R M.W} (hf : M.HasAdmissibleGraph f) (hg : M.HasAdmissibleGraph g) :
+    M.HasAdmissibleGraph (f * g) := by
   obtain ⟨Γ, hΓ⟩ := hasAdmissibleGraph_iff_exists_graph.1 hf
   obtain ⟨Δ, hΔ⟩ := hasAdmissibleGraph_iff_exists_graph.1 hg
   exact hasAdmissibleGraph_iff_exists_graph.2 ⟨_, hΓ.mul hΔ⟩
-theorem HasAdmissibleGraph.add {f g : Module.End R M.W} (hf : M.HasAdmissibleGraph f) (hg : M.HasAdmissibleGraph g) : M.HasAdmissibleGraph (f + g) := by
+theorem HasAdmissibleGraph.add {f g : Module.End R M.W} (hf : M.HasAdmissibleGraph f) (hg : M.HasAdmissibleGraph g) :
+    M.HasAdmissibleGraph (f + g) := by
   obtain ⟨Γ, hΓ⟩ := hasAdmissibleGraph_iff_exists_graph.1 hf
   obtain ⟨Δ, hΔ⟩ := hasAdmissibleGraph_iff_exists_graph.1 hg
   exact hasAdmissibleGraph_iff_exists_graph.2 ⟨_, hΓ.add hΔ⟩
@@ -72,7 +74,8 @@ theorem Sub.mapEnd_pow (f : M.endomorphismAlgebra) (U : M.Sub Unit) : (U.pow ι)
     exact ⟨fun i => x i (), Sub.mem_step_iff_fixed.2 hx, funext fun i => congrFun (e i) ()⟩
 def endMatrixAction (t : Matrix κ ι M.endomorphismAlgebra) : (ι → M.W) →ₗ[R] (κ → M.W) :=
   LinearMap.pi fun k => ∑ i, (t k i).1 ∘ₗ LinearMap.proj i
-theorem endMatrixAction_apply (t : Matrix κ ι M.endomorphismAlgebra) (x : ι → M.W) (k : κ) : endMatrixAction t x k = ∑ i, (t k i).1 (x i) := by
+theorem endMatrixAction_apply (t : Matrix κ ι M.endomorphismAlgebra) (x : ι → M.W) (k : κ) : endMatrixAction t x k =
+    ∑ i, (t k i).1 (x i) := by
   simp [endMatrixAction]
 theorem exists_endMatrixAction_graph (t : Matrix κ ι M.endomorphismAlgebra) :
     ∃ Γ ∈ M.D (ι ⊕ κ), ∀ x, x ∈ Γ ↔ (fun k => x (.inr k)) = endMatrixAction t fun i => x (.inl i) := by
@@ -85,8 +88,10 @@ theorem map_endMatrixAction_mem (t : Matrix κ ι M.endomorphismAlgebra) (A : M.
 theorem comap_endMatrixAction_mem (t : Matrix κ ι M.endomorphismAlgebra) (B : M.Sub κ) : B.1.comap (endMatrixAction t) ∈ M.D ι := by
   obtain ⟨Γ, hΓ, mem⟩ := exists_endMatrixAction_graph t
   exact SubmoduleGraphs.graphPreimage_eq_comap (G := ⟨Γ, hΓ⟩) mem B ▸ Subtype.prop _
-def Sub.mapEndMatrix (t : Matrix κ ι M.endomorphismAlgebra) (A : M.Sub ι) : M.Sub κ := ⟨A.1.map (endMatrixAction t), map_endMatrixAction_mem t A⟩
-def Sub.comapEndMatrix (t : Matrix κ ι M.endomorphismAlgebra) (B : M.Sub κ) : M.Sub ι := ⟨B.1.comap (endMatrixAction t), comap_endMatrixAction_mem t B⟩
+def Sub.mapEndMatrix (t : Matrix κ ι M.endomorphismAlgebra) (A : M.Sub ι) : M.Sub κ := ⟨A.1.map (endMatrixAction t),
+    map_endMatrixAction_mem t A⟩
+def Sub.comapEndMatrix (t : Matrix κ ι M.endomorphismAlgebra) (B : M.Sub κ) : M.Sub ι := ⟨B.1.comap (endMatrixAction t),
+    comap_endMatrixAction_mem t B⟩
 def evalGraphClosure (f : M.endomorphismAlgebra) : M.Sub (Unit ⊕ Unit) := ⟨f.2.choose, f.2.choose_spec.1⟩
 theorem mem_endGraph {f : M.endomorphismAlgebra} {x} : x ∈ (evalGraphClosure f).1 ↔ x (.inr ()) = f.1 (x (.inl ())) := f.2.choose_spec.2 x
 theorem exists_projector_of_isCompl {A B : M.Sub Unit} (h : IsCompl A B) :
@@ -143,18 +148,21 @@ theorem exists_hom_of_unit (f : M.endomorphismAlgebraˣ) : ∃ φ : M.Hom M, ∀
   · change (B.comap2 t).mapEnd f.1 = (B.mapEnd f.1).comap2 t
     simp only [Sub.mapEnd_unit_eq_comapEnd_inv, Sub.comapEnd_comap]
 private theorem endGraph_isGraph (f : M.endomorphismAlgebra) : SubmoduleGraphs.IsGraph (evalGraphClosure f) f.1 := fun _ => mem_endGraph
-private theorem mapEnd_eq_graph_image (f : M.endomorphismAlgebra) (A : M.Sub ι) : A.mapEnd f = SubmoduleGraphs.graphImage (SubmoduleGraphs.coordinateGraph ι (evalGraphClosure f)) A :=
+private theorem mapEnd_eq_graph_image (f : M.endomorphismAlgebra) (A : M.Sub ι) : A.mapEnd f =
+    SubmoduleGraphs.graphImage (SubmoduleGraphs.coordinateGraph ι (evalGraphClosure f)) A :=
   Subtype.ext (SubmoduleGraphs.graphImage_eq_map (endGraph_isGraph f).mem_coordinateGraph_iff A).symm
 private theorem comapEnd_eq_graph_preimage (f : M.endomorphismAlgebra) (A : M.Sub ι) :
     A.comapEnd f = SubmoduleGraphs.graphPreimage (SubmoduleGraphs.coordinateGraph ι (evalGraphClosure f)) A :=
   Subtype.ext (SubmoduleGraphs.graphPreimage_eq_comap (endGraph_isGraph f).mem_coordinateGraph_iff A).symm
-theorem Hom.exists_endomorphismAlgebraHom {N : SubmoduleModel.{u} R} (φ : M.Hom N) : ∃ ψ : M.endomorphismAlgebra →ₐ[R] N.endomorphismAlgebra,
+theorem Hom.exists_endomorphismAlgebraHom {N : SubmoduleModel.{u} R} (φ : M.Hom N) : ∃ ψ :
+    M.endomorphismAlgebra →ₐ[R] N.endomorphismAlgebra,
     (∀ f, φ.app _ (evalGraphClosure f) = evalGraphClosure (ψ f)) ∧
     (∀ f ι [Fintype ι] (A : M.Sub ι), φ.app ι (A.mapEnd f) = (φ.app ι A).mapEnd (ψ f)) ∧
     ∀ f ι [Fintype ι] (A : M.Sub ι), φ.app ι (A.comapEnd f) = (φ.app ι A).comapEnd (ψ f) := by
   choose g hg using fun f : M.endomorphismAlgebra => (endGraph_isGraph f).map_mem2 φ
   let ψ : M.endomorphismAlgebra → N.endomorphismAlgebra := fun f => ⟨g f, hasAdmissibleGraph_iff_exists_graph.2 ⟨_, hg f⟩⟩
-  have spec : ∀ {f : M.endomorphismAlgebra} {f' : N.endomorphismAlgebra} {Γ}, SubmoduleGraphs.IsGraph Γ f.1 → SubmoduleGraphs.IsGraph (φ.app _ Γ) f'.1 → ψ f = f' :=
+  have spec : ∀ {f : M.endomorphismAlgebra} {f' : N.endomorphismAlgebra} {Γ}, SubmoduleGraphs.IsGraph Γ f.1 →
+      SubmoduleGraphs.IsGraph (φ.app _ Γ) f'.1 → ψ f = f' :=
     fun hΓ h => Subtype.ext ((hg _).map_unique ((endGraph_isGraph _).graph_unique hΓ ▸ h))
   have scalar : ∀ r, ψ (algebraMap R _ r) = algebraMap R _ r := fun r =>
     spec (SubmoduleGraphs.isGraph_scalarGraph r) (SubmoduleGraphs.app_scalarGraph φ r ▸ SubmoduleGraphs.isGraph_scalarGraph r)
@@ -169,7 +177,8 @@ theorem Hom.exists_endomorphismAlgebraHom {N : SubmoduleModel.{u} R} (φ : M.Hom
             commutes' := scalar }, hMapGen, fun f ι _ A => ?_, fun f ι _ A => ?_⟩
   · rw [mapEnd_eq_graph_image, mapEnd_eq_graph_image, SubmoduleGraphs.app_graphImage, SubmoduleGraphs.app_coordinateGraph, hMapGen]
     rfl
-  · rw [comapEnd_eq_graph_preimage, comapEnd_eq_graph_preimage, SubmoduleGraphs.app_graphPreimage, SubmoduleGraphs.app_coordinateGraph, hMapGen]
+  · rw [comapEnd_eq_graph_preimage, comapEnd_eq_graph_preimage, SubmoduleGraphs.app_graphPreimage,
+      SubmoduleGraphs.app_coordinateGraph, hMapGen]
     rfl
 end SubmoduleModel
 

@@ -7,10 +7,10 @@ coordinate ratios.
 import Mathlib
 set_option autoImplicit false
 
-namespace ProjectiveVarieties2.B.OrbitVanishing
+namespace ProjectiveVarieties2.B.Homogenize3
 open MvPolynomial IntermediateField Set
 variable {K R R₂ ι : Type} [Field K] [Field R] [Field R₂] [Algebra K R] [Algebra K R₂]
-theorem first_joint_of_inputs {y : ι → R} {y₂ : ι → R₂} (t : adjoin K (range y) = ⊤) (t₂ : adjoin K (range y₂) = ⊤) (h : ∀ P : MvPolynomial ι K, aeval y P = 0 ↔ aeval y₂ P = 0) : Nonempty (R ≃ₐ[K] R₂) := by
+theorem nonempty_algEquiv_of_same_relations {y : ι → R} {y₂ : ι → R₂} (t : adjoin K (range y) = ⊤) (t₂ : adjoin K (range y₂) = ⊤) (h : ∀ P : MvPolynomial ι K, aeval y P = 0 ↔ aeval y₂ P = 0) : Nonempty (R ≃ₐ[K] R₂) := by
   let I := RingHom.ker (aeval y : MvPolynomial ι K →ₐ[K] R)
   have l : ∀ {S : Type} [Field S] [Algebra K S] {z : ι → S}, adjoin K (range z) = ⊤ → (∀ P : MvPolynomial ι K, aeval y P = 0 ↔ aeval z P = 0) →
       Nonempty (FractionRing (MvPolynomial ι K ⧸ I) ≃ₐ[K] S) := fun {S} _ _ z t h => by
@@ -22,24 +22,24 @@ theorem first_joint_of_inputs {y : ι → R} {y₂ : ι → R₂} (t : adjoin K 
   obtain ⟨e⟩ := l t fun _ => Iff.rfl
   obtain ⟨e'⟩ := l t₂ h
   exact ⟨e.symm.trans e'⟩
-theorem scalarFamily [Fintype ι] {P : MvPolynomial ι K} {d : ℕ} (h : P.IsHomogeneous d) (c : R) (x : ι → R) : aeval (c • x) P = c ^ d * aeval x P := by
+theorem aeval_smul_of_isHomogeneous22 [Fintype ι] {P : MvPolynomial ι K} {d : ℕ} (h : P.IsHomogeneous d) (c : R) (x : ι → R) : aeval (c • x) P = c ^ d * aeval x P := by
   rw [aeval_def, aeval_def, eval₂_eq', eval₂_eq', Finset.mul_sum]
   refine Finset.sum_congr rfl fun α m => ?_
   have : ∑ i, α i = d := by_contra fun n => mem_support_iff.1 m (h.coeff_eq_zero (by rwa [Finsupp.degree_eq_sum]))
   simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, this]
   ring
-theorem hProductBound3 [Fintype ι] (l : ι) (P : MvPolynomial ι K) : ∃ Q : MvPolynomial ι K, Q.IsHomogeneous P.totalDegree ∧ ∀ (S : Type) [Field S] [Algebra K S] (x : ι → S), x l ≠ 0 →
+theorem exists_homogenization_iff [Fintype ι] (l : ι) (P : MvPolynomial ι K) : ∃ Q : MvPolynomial ι K, Q.IsHomogeneous P.totalDegree ∧ ∀ (S : Type) [Field S] [Algebra K S] (x : ι → S), x l ≠ 0 →
     (aeval x Q = 0 ↔ aeval ((x l)⁻¹ • x) P = 0) := by
   have h : (∑ k ∈ Finset.range (P.totalDegree + 1), X l ^ (P.totalDegree - k) * homogeneousComponent k P).IsHomogeneous P.totalDegree := .sum _ _ _ fun k m => by
     simpa [Nat.sub_add_cancel (Nat.le_of_lt_succ (Finset.mem_range.1 m))] using ((isHomogeneous_X K l).pow (P.totalDegree - k)).mul (homogeneousComponent_isHomogeneous k P)
   refine ⟨_, h, fun S _ _ x n => ?_⟩
-  rw [← mul_eq_zero_iff_left (pow_ne_zero P.totalDegree (inv_ne_zero n)), ← scalarFamily h]
+  rw [← mul_eq_zero_iff_left (pow_ne_zero P.totalDegree (inv_ne_zero n)), ← aeval_smul_of_isHomogeneous22 h]
   conv_rhs => rw [← sum_homogeneousComponent P]
   simp [n]
 theorem norm2 {x : ι → R} {l : ι} (n : x l ≠ 0) (t : adjoin K {w | ∃ i j, w = x i / x j} = ⊤) : adjoin K (range ((x l)⁻¹ • x)) = ⊤ := top_unique (t.ge.trans (adjoin_le_iff.2 (by
   rintro _ ⟨i, j, rfl⟩
   rw [← mul_div_mul_left _ _ (inv_ne_zero n)]
   exact div_mem (subset_adjoin _ _ ⟨i, rfl⟩) (subset_adjoin _ _ ⟨j, rfl⟩))))
-theorem fg_adjoin_range_of_finite [Finite ι] {x : ι → R} (t : adjoin K {w | ∃ i j, w = x i / x j} = ⊤) : (⊤ : IntermediateField K R).FG :=
+theorem fg_of_adjoin_ratios [Finite ι] {x : ι → R} (t : adjoin K {w | ∃ i j, w = x i / x j} = ⊤) : (⊤ : IntermediateField K R).FG :=
   t ▸ fg_adjoin_of_finite ((finite_range fun p : ι × ι => x p.1 / x p.2).subset fun _ ⟨i, j, e⟩ => ⟨(i, j), e.symm⟩)
-end ProjectiveVarieties2.B.OrbitVanishing
+end ProjectiveVarieties2.B.Homogenize3

@@ -37,8 +37,8 @@ theorem vanishing_reduction_of_main_inputs (h1 : ExistsIntegralGenerator) (h2 : 
 
 theorem vanishing_reduction_of_auxiliary_inputs (t0 : primitiveElementAssembly) (t1 : smallIntegralPrimitiveElement) (t2 : primitivePolynomialHeightBound) (hEstimate13 : boundedBezoutDenominator) (zilber_pink_of_orthogonal_to_both : powerBasisCoordinateHeightBound)
     (n1 : NormFormSmallCoefficients) (r1 : RestrictScalarsHeightBound) (e0 : HenselImpliesWittEmbeddings) (e1 : HenselWittLift) (a1 : ExistsGoodPrimeIntegerVanishing)
-    (x0 : WittLemmasImplyTransfer) (x1 : SubstPreservesWeight) (scaled_C_zero_add_beta_le_C_zero_aux : EvalCompSubst) (cubic_constant_bound_le_n : SubstFrobeniusLift) (Delta_le_v_zero_mul_two_pow_T : NullSpaceMonotone) (n_pos : WeightSpaceShift) (n_le_T : RelationSpaceMonotone)
-    (scaled_h_le_C_zero_mul_capacity : RestrictedScalarsRelations) (scaled_C_sq_le_C_zero : NormFormFactorization) : numberFieldVanishingReduction importedBlockSize :=
-  vanishing_reduction_of_main_inputs (t0 t1 t2 hEstimate13 zilber_pink_of_orthogonal_to_both) n1 r1 (e0 e1) a1 (x0 x1 scaled_C_zero_add_beta_le_C_zero_aux cubic_constant_bound_le_n Delta_le_v_zero_mul_two_pow_T n_pos n_le_T scaled_h_le_C_zero_mul_capacity scaled_C_sq_le_C_zero)
+    (x0 : WittLemmasImplyTransfer) (x1 : SubstPreservesWeight) (scaled_C_zero_add_beta_le_C_zero_aux : EvalCompSubst) (cubic_constant_bound_le_n : SubstFrobeniusLift) (hNullMono : NullSpaceMonotone) (hWeightShift4 : WeightSpaceShift) (hRelMono : RelationSpaceMonotone)
+    (hRelBound6 : RestrictedScalarsRelations) (hFinalStep7 : NormFormFactorization) : numberFieldVanishingReduction importedBlockSize :=
+  vanishing_reduction_of_main_inputs (t0 t1 t2 hEstimate13 zilber_pink_of_orthogonal_to_both) n1 r1 (e0 e1) a1 (x0 x1 scaled_C_zero_add_beta_le_C_zero_aux cubic_constant_bound_le_n hNullMono hWeightShift4 hRelMono hRelBound6 hFinalStep7)
 
 end ArithmeticCore

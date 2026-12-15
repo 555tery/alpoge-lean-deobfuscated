@@ -28,12 +28,12 @@ private theorem coeff_nongap_linear_combination {C : SaturatedFiltration R g} (h
   rw [HahnSeries.coeff_sum]
   simp only [HahnSeries.coeff_smul, smul_eq_mul]
   rw [Finset.sum_eq_single k]
-  · simp [hC.exists_integral_basis3 k hk k hk]
+  · simp [hC.coeffSingle k hk k hk]
   · intro h _ hNonzero
     by_cases hh : h.1 ∈ C.order_nonpos_and_gap_encard_eq
     · rw [hWitness h hh, zero_mul]
     · have hKH : (k : ℕ) ≠ h := fun e => hNonzero (Fin.ext e.symm)
-      simp [hC.exists_integral_basis3 h hh k hk, hKH]
+      simp [hC.coeffSingle h hh k hk, hKH]
   · intro h
     exact absurd (Finset.mem_univ k) h
 

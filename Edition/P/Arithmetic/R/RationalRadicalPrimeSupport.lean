@@ -14,11 +14,11 @@ def rationalRadicalSupport (a c : ℕ) : Set (HeightOneSpectrum (𝓞 ℚ)) :=
 theorem norm_mem_prime_factors_of_support (hV : PrimeNormValuationCriterion) {a b c : ℕ} (ha : 0 < a) (hb : 0 < b) (habc : a + b = c)
     (v : HeightOneSpectrum (𝓞 ℚ)) (hWitness : v ∈ rationalRadicalSupport a c) :
     Ideal.absNorm v.asIdeal ∈ (a * b * c).primeFactors := by
-  obtain ⟨hp, hVal2⟩ := hV v
+  obtain ⟨hp, hcPos⟩ := hV v
   have hc : 0 < c := by omega
   have key : ∀ n : ℕ, 0 < n → v.valuation ℚ (((n : ℤ) : ℚ)) ≠ 1 → Ideal.absNorm v.asIdeal ∣ n := by
     intro n hn h
-    have h' := (hVal2 (n : ℤ) (by exact_mod_cast hn.ne')).1 h
+    have h' := (hcPos (n : ℤ) (by exact_mod_cast hn.ne')).1 h
     exact_mod_cast h'
   have e1 : ((a : ℚ) / c) = ((a : ℤ) : ℚ) / ((c : ℤ) : ℚ) := by
     rw [Int.cast_natCast, Int.cast_natCast]
@@ -37,14 +37,14 @@ theorem norm_mem_prime_factors_of_support (hV : PrimeNormValuationCriterion) {a 
     have vb : v.valuation ℚ (((b : ℤ) : ℚ)) = 1 := by
       by_contra h
       exact h2 (key b hb h)
-    have flattenMatrix : v.valuation ℚ (((c : ℤ) : ℚ)) = 1 := by
+    have hVal : v.valuation ℚ (((c : ℤ) : ℚ)) = 1 := by
       by_contra h
       exact h3 (key c hc h)
     rcases hWitness with hWitness | hWitness
     · apply hWitness
-      rw [e1, map_div₀, va, flattenMatrix, div_one]
+      rw [e1, map_div₀, va, hVal, div_one]
     · apply hWitness
-      rw [e2, Valuation.map_neg, map_div₀, vb, flattenMatrix, div_one]
+      rw [e2, Valuation.map_neg, map_div₀, vb, hVal, div_one]
   rw [Nat.mem_primeFactors]
   refine ⟨hp, ?_, by positivity⟩
   rcases hdvd with h | h | h

@@ -28,6 +28,12 @@ class RecoveryTest(unittest.TestCase):
         self.lib.by_name = {"P.Base": base}
         self.lib.by_source = {(p, base.original): base for p in base.projects}
 
+    def test_counts_only_installed_wraps_once_per_module_and_line(self):
+        changes = (("b", 7, 2), ("b", 7, 2), ("b", 8, 4), ("t", 9, 1))
+        self.lib.by_name["P.Step"] = edition.Module(("a", "b"), "P.M00012", "P.Step", (), spacing=changes)
+        self.lib.by_name["P.End"] = edition.Module(("a",), "P.M00013", "P.End", (), spacing=(("b", 7, 2),))
+        self.assertEqual(self.lib.wrap_counts(), (2, 3, 4))
+
     def test_final_blank_lines_before_trailing_spaces(self):
         edits = (("n", 2, 2), ("t", 2, 1))
         self.assertEqual(edition.undo_spacing(b"theorem\n", edits), b"theorem\n \n\n")

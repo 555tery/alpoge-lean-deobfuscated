@@ -63,11 +63,11 @@ private theorem abs_initial_le_input_height (p : List ℤ × List ℤ) (i : ℕ)
     exact Int.natCast_nonneg _
 
 private def hasZeroThrough (p : List ℤ × List ℤ) : ℕ → Bool
-  | 0 => decide (recSeqList2 p.1 p.2 0 = 0)
-  | n + 1 => hasZeroThrough p n || decide (recSeqList2 p.1 p.2 (n + 1) = 0)
+  | 0 => decide (paddedSkolemSequence p.1 p.2 0 = 0)
+  | n + 1 => hasZeroThrough p n || decide (paddedSkolemSequence p.1 p.2 (n + 1) = 0)
 
 private theorem has_zero_through_iff (p : List ℤ × List ℤ) (n : ℕ) :
-    hasZeroThrough p n = true ↔ ∃ k ≤ n, recSeqList2 p.1 p.2 k = 0 := by
+    hasZeroThrough p n = true ↔ ∃ k ≤ n, paddedSkolemSequence p.1 p.2 k = 0 := by
   induction n with
   | zero =>
     rw [hasZeroThrough, decide_eq_true_iff]
@@ -90,16 +90,16 @@ private theorem computable_decide_int_eq_zero {α : Type} [Primcodable α] {f : 
 
 private theorem computable_has_zero_through (hu : RecSeqListComputableSpec) :
     Computable fun x : (List ℤ × List ℤ) × ℕ => hasZeroThrough x.1 x.2 := by
-  have hu' : Computable fun q : (List ℤ × List ℤ) × ℕ => recSeqList2 q.1.1 q.1.2 q.2 := hu
+  have hu' : Computable fun q : (List ℤ × List ℤ) × ℕ => paddedSkolemSequence q.1.1 q.1.2 q.2 := hu
   have hd := computable_decide_int_eq_zero hu'
-  have h0 : Computable fun x : (List ℤ × List ℤ) × ℕ => decide (recSeqList2 x.1.1 x.1.2 0 = 0) :=
+  have h0 : Computable fun x : (List ℤ × List ℤ) × ℕ => decide (paddedSkolemSequence x.1.1 x.1.2 0 = 0) :=
     (hd.comp (Computable.fst.pair (Computable.const 0))).of_eq fun _ => rfl
   have hz : Computable fun y : ((List ℤ × List ℤ) × ℕ) × (ℕ × Bool) =>
-      decide (recSeqList2 y.1.1.1 y.1.1.2 (y.2.1 + 1) = 0) :=
+      decide (paddedSkolemSequence y.1.1.1 y.1.1.2 (y.2.1 + 1) = 0) :=
     (hd.comp ((Computable.fst.comp Computable.fst).pair
       (Computable.succ.comp (Computable.fst.comp Computable.snd)))).of_eq fun _ => rfl
   have hs : Computable₂ fun (x : (List ℤ × List ℤ) × ℕ) (y : ℕ × Bool) =>
-      (y.2 || decide (recSeqList2 x.1.1 x.1.2 (y.1 + 1) = 0)) :=
+      (y.2 || decide (paddedSkolemSequence x.1.1 x.1.2 (y.1 + 1) = 0)) :=
     ((Primrec.or.to_comp.comp (Computable.snd.comp Computable.snd) hz).of_eq fun _ => rfl).to₂
   refine (Computable.nat_rec Computable.snd h0 hs).of_eq ?_
   rintro ⟨p, n⟩
@@ -110,13 +110,13 @@ private theorem computable_has_zero_through (hu : RecSeqListComputableSpec) :
 
 theorem skolem_decidable_of_computable_bound : SkolemDecidableOfBoundSpec := by
   intro hu B hB hbound
-  unfold SkolemDecidable2
+  unfold SkolemZeroExistenceDecidable
   rw [ComputablePred.computable_iff]
-  have hBounded3 : Computable fun p : List ℤ × List ℤ => B p.1.length (recurrenceInputHeight p) :=
+  have hComputable : Computable fun p : List ℤ × List ℤ => B p.1.length (recurrenceInputHeight p) :=
     (hB.comp (Computable.list_length.comp Computable.fst) primrec_recurrence_input_height.to_comp).of_eq
       fun _ => rfl
   refine ⟨fun p => hasZeroThrough p (B p.1.length (recurrenceInputHeight p)),
-    ((computable_has_zero_through hu).comp (Computable.id.pair hBounded3)).of_eq fun _ => rfl, ?_⟩
+    ((computable_has_zero_through hu).comp (Computable.id.pair hComputable)).of_eq fun _ => rfl, ?_⟩
   funext p
   refine propext ⟨fun h => (has_zero_through_iff p _).2 ?_, fun h => ?_⟩
   · exact hbound p.1.length (recurrenceInputHeight p) (fun i => p.1.get i) (fun i => p.2.getD i 0)

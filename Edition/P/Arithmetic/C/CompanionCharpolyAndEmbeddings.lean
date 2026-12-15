@@ -13,7 +13,7 @@ section
 noncomputable section
 namespace ArithmeticCore.One
 namespace ReflectedAuxiliaryListProperties
-open Polynomial ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.PolynomialBoundProperties SymbolDenominatorBounds
+open Polynomial ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.PolynomialBoundProperties EffectiveBounds4
 
 theorem coeff_bound_at_X (D d : ℕ) (i : ℕ) :
     ScaledBounded D 0 (3 * d + 2) ((monicOfCoeffs (MvPolynomial.X : Fin d → MvPolynomial (Fin d) ℚ)).coeff
@@ -106,11 +106,11 @@ theorem factorial_mul_add_le_factorialBound (d x' : ℕ) :
 
 end ReflectedAuxiliaryListProperties
 
-open ReflectedAuxiliaryListProperties SymbolDenominatorBounds ArithmeticCore.V.Vojta.PolynomialBoundProperties in
+open ReflectedAuxiliaryListProperties EffectiveBounds4 ArithmeticCore.V.Vojta.PolynomialBoundProperties in
 theorem reflected_auxiliary_list_properties : ReflectedAuxiliaryListProperties := by
-  refine ⟨fun R S _ _ _ _ φ d t => SymbolNaturality.symbols_comp_alg_hom φ t, fun d => ?_⟩
+  refine ⟨fun R S _ _ _ _ φ d t => Descent4.symbols_comp_alg_hom φ t, fun d => ?_⟩
   intro 𝒮
-  refine ⟨SymbolNaturality.length_symbols_le _, fun f hf =>
+  refine ⟨Descent4.length_symbols_le _, fun f hf =>
     ⟨InvariantDegreeBounds.total_degree_generic_symbol_le d f hf, ?_⟩⟩
   have hD0 : 0 < d.factorial := Nat.factorial_pos d
   have key : ∃ x', x' + 1 ≤ d.factorial ^ 2 * (0 + 1) ∧

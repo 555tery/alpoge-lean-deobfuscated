@@ -11,7 +11,7 @@ public import P.Vojta.L.LogJacobianTranscendenceCriterion
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.HeightTransfer2
+namespace ArithmeticCore.V.Main7.HeightTransfer2
 open StatementData ArithmeticCore.V.Vojta ArithmeticCore.V.TensorValuationExtension ArithmeticCore.V.TensorValuationExtension.isNormalizedIntegral ArithmeticCore.V.AbcCriteria LogJacobianBounds LocalLogJacobianLowerBound.Frames2
 open ArithmeticCore.V.AbcCriteria.FirstIntegralHeightBound.Local2 (placeAbsoluteValue place_absolute_value_apply place_norm_nonneg)
 open ArithmeticCore.V.AbcCriteria.FirstIntegralHeightBound.DerivationCriterion (sum_smul_derivations_apply algebraic_independent_of_log_dual)
@@ -192,7 +192,7 @@ theorem frame_statement_holds : LocalLogJacobianReduction := by
       rw [hz, zero_div, div_eq_zero_iff] at h
       rw [ite_eq_right hai]
       exact h.resolve_right (hTauNonneg i)
-  choose Db hUpperBound2 using fun a => lift X.K (subgroupXPolynomial a)
+  choose variables2 hUpperBound2 using fun a => lift X.K (subgroupXPolynomial a)
   let M := AlgebraicClosure X.K
   let c' : X.γ ⊕ Fin b → M := fun o => algebraMap X.K M (Sum.elim X.c t o)
   have hGenEq4 : gen c' = (adjoinParameters X.κ t).map (IsScalarTower.toAlgHom ℚ X.K M) := by
@@ -222,7 +222,7 @@ theorem frame_statement_holds : LocalLogJacobianReduction := by
         ∀ a₀, S a₀ → (∀ j, O.valuation (algebraMap X.K M (ξ j)) = 1) →
           ∃ B : Fin b → Fin X.s, 1 < O.valuation (algebraMap X.K M (logJacobianDet (D ∘ B) embedVals)) := by
     intro O hQ S hr
-    have hbound : ∀ a, DerivativeGrowthOnSizedElements limitExtension O (S a) (Db a) (gen c') (G g) := by
+    have hbound : ∀ a, DerivativeGrowthOnSizedElements limitExtension O (S a) (variables2 a) (gen c') (G g) := by
       intro a f hf hFrameEstimate
       obtain ⟨f', hf', rfl⟩ := hGenLift f hf
       by_cases h0 : f' = 0
@@ -233,14 +233,14 @@ theorem frame_statement_holds : LocalLogJacobianReduction := by
         · rw [map_zero, map_zero] at h
           exact absurd h zero_ne_one
       · have hfPrimeMem : f' ∈ values5 := (hMemIff9 f').2 ⟨hf', h0, hAlgSizeMapIff.1 hFrameEstimate⟩
-        have heq : Db a (algebraMap X.K M f') / algebraMap X.K M f' = algebraMap X.K M (r a ⟨f', hfPrimeMem⟩) := by
+        have heq : variables2 a (algebraMap X.K M f') / algebraMap X.K M f' = algebraMap X.K M (r a ⟨f', hfPrimeMem⟩) := by
           rw [hUpperBound2, ← map_div₀, hDAux4]
         refine ⟨?_, fun hs hu => ?_⟩
         · rw [heq]
           exact (hr a ⟨f', hfPrimeMem⟩).1
         · rw [heq]
           exact (hr a ⟨f', hfPrimeMem⟩).2 hs hu
-    choose D'' hAgree hBounded3 using fun a => hE limitExtension O g (X.γ ⊕ Fin b) c' hQ product_le_saturatedFamily (S a) (Db a) (hbound a)
+    choose D'' hAgree hBounded3 using fun a => hE limitExtension O g (X.γ ⊕ Fin b) c' hQ product_le_saturatedFamily (S a) (variables2 a) (hbound a)
     refine exists_logJacobian_valuation_gt_one X.κ ext hXiAux2 hXi8 O embedVals hTauNonneg S D'' (fun a x hx => ?_) (fun a i => ?_) fun a j => ?_
     · rw [hAgree a _ (hGenIff x ((le_sup_left : X.κ ≤ adjoinParameters X.κ t) hx)), hUpperBound2, hDerivConst2 a x hx, map_zero]
     · rw [hAgree a _ (hGenIff _ ((hMemIff9 _).1 (hValuesMem3 i)).1), hUpperBound2, hDerivEmbed]
@@ -412,4 +412,4 @@ theorem frame_statement_holds : LocalLogJacobianReduction := by
     obtain ⟨a₀, ha₀⟩ := hnot
     exact hstrict q hw hq hAdmissibleWidth (fun B => not_lt.1 fun h => hCases ⟨q, hw, hq, hAdmissibleWidth, B, h⟩) a₀ ha₀
 
-end ArithmeticCore.V.HeightBounds3.HeightTransfer2
+end ArithmeticCore.V.Main7.HeightTransfer2

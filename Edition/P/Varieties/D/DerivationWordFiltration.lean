@@ -14,15 +14,15 @@ namespace ProjectiveVarieties2.K.DifferentialWordFiltration
 
 variable {k E : Type} [Field k] [Field E] [Algebra k E] {r : ℕ}
 
-def constraintOp (η : Fin r → Derivation k E E) (w : List (Fin r)) (a : E) : E := w.foldr (fun i f => η i f) a
+def wordAction (η : Fin r → Derivation k E E) (w : List (Fin r)) (a : E) : E := w.foldr (fun i f => η i f) a
 
-def shift2 (η : Fin r → Derivation k E E) (L : ℕ) : Submodule E (E → E) := span E (constraintOp η '' {w | w.length < L})
+def derivationWordSpan (η : Fin r → Derivation k E E) (L : ℕ) : Submodule E (E → E) := span E (wordAction η '' {w | w.length < L})
 
-theorem shift_monotone (η : Fin r → Derivation k E E) (L : ℕ) : shift2 η L ≤ shift2 η (L + 1) :=
+theorem mono_succ (η : Fin r → Derivation k E E) (L : ℕ) : derivationWordSpan η L ≤ derivationWordSpan η (L + 1) :=
   span_mono (image_mono fun _ h => Nat.lt_succ_of_lt h)
 
-theorem derivation_mem_shift_succ (η : Fin r → Derivation k E E) (L : ℕ) (i : Fin r) (T : E → E) (h : T ∈ shift2 η L) :
-    (fun a => η i (T a)) ∈ shift2 η (L + 1) := by
+theorem derivation_mem_shift_succ (η : Fin r → Derivation k E E) (L : ℕ) (i : Fin r) (T : E → E) (h : T ∈ derivationWordSpan η L) :
+    (fun a => η i (T a)) ∈ derivationWordSpan η (L + 1) := by
   induction h using span_induction with
   | mem T h =>
     obtain ⟨w, hw, rfl⟩ := h
@@ -36,30 +36,30 @@ theorem derivation_mem_shift_succ (η : Fin r → Derivation k E E) (L : ℕ) (i
   | smul c T h hT =>
     have : (fun a => η i ((c • T) a)) = c • (fun a => η i (T a)) + η i c • T := by
       funext a; simp [mul_comm]
-    rw [this]; exact add_mem (smul_mem _ _ hT) (smul_mem _ _ (shift_monotone η L h))
+    rw [this]; exact add_mem (smul_mem _ _ hT) (smul_mem _ _ (mono_succ η L h))
 
-theorem perm_matrix (η : Fin r → Derivation k E E)
-    (hClosed4 : ∀ i j, ∃ b : Fin r → E, ∀ a, η i (η j a) - η j (η i a) = ∑ l, b l * η l a) {w w' : List (Fin r)}
-    (h : w.Perm w') : constraintOp η w - constraintOp η w' ∈ shift2 η w.length := by
+theorem wordAction_perm_sub_mem (η : Fin r → Derivation k E E)
+    (hCommutator2 : ∀ i j, ∃ b : Fin r → E, ∀ a, η i (η j a) - η j (η i a) = ∑ l, b l * η l a) {w w' : List (Fin r)}
+    (h : w.Perm w') : wordAction η w - wordAction η w' ∈ derivationWordSpan η w.length := by
   induction h with
   | nil => simp
   | @cons i w w' _ ih =>
-    have : constraintOp η (i :: w) - constraintOp η (i :: w') = fun a => η i ((constraintOp η w - constraintOp η w') a) := by
-      funext a; simp [constraintOp]
+    have : wordAction η (i :: w) - wordAction η (i :: w') = fun a => η i ((wordAction η w - wordAction η w') a) := by
+      funext a; simp [wordAction]
     rw [this]; exact derivation_mem_shift_succ η _ i _ ih
   | swap i j w =>
-    obtain ⟨b, hb⟩ := hClosed4 j i
-    have : constraintOp η (j :: i :: w) - constraintOp η (i :: j :: w) = ∑ l, b l • constraintOp η (l :: w) := by
+    obtain ⟨b, hb⟩ := hCommutator2 j i
+    have : wordAction η (j :: i :: w) - wordAction η (i :: j :: w) = ∑ l, b l • wordAction η (l :: w) := by
       funext a
-      have := hb (constraintOp η w a)
-      simpa [constraintOp, Finset.sum_apply] using this
+      have := hb (wordAction η w a)
+      simpa [wordAction, Finset.sum_apply] using this
     rw [this]
     exact sum_mem fun l _ => smul_mem _ _ (subset_span ⟨l :: w, by simp, rfl⟩)
   | trans h1 _ ih1 ih2 =>
     have := add_mem ih1 (h1.length_eq ▸ ih2)
     simpa using this
 
-theorem exists_finite_coset_reps (r L : ℕ) : ∃ rep : (Fin r → Fin (L + 1)) → List (Fin r), (∀ e, (rep e).length ≤ L) ∧
+theorem exists_sorted_word_representatives (r L : ℕ) : ∃ rep : (Fin r → Fin (L + 1)) → List (Fin r), (∀ e, (rep e).length ≤ L) ∧
     ∀ w : List (Fin r), w.length ≤ L → ∃ e, w.Perm (rep e) := by
   classical
   have : ∀ e : Fin r → Fin (L + 1), ∃ w : List (Fin r), w.length ≤ L ∧
@@ -73,26 +73,26 @@ theorem exists_finite_coset_reps (r L : ℕ) : ∃ rep : (Fin r → Fin (L + 1))
     h2 _ w hw fun _ => rfl⟩⟩
 
 theorem vanish_of_perm_vanish (η : Fin r → Derivation k E E)
-    (hClosed4 : ∀ i j, ∃ b : Fin r → E, ∀ a, η i (η j a) - η j (η i a) = ∑ l, b l * η l a) {J : Type} [Fintype J]
-    (a b : J → E) (L : ℕ) (h : ∀ w : List (Fin r), w.length ≤ L → ∃ w', w.Perm w' ∧ ∑ j, a j * constraintOp η w' (b j) = 0) :
-    ∀ w : List (Fin r), w.length ≤ L → ∑ j, a j * constraintOp η w (b j) = 0 := by
+    (hCommutator2 : ∀ i j, ∃ b : Fin r → E, ∀ a, η i (η j a) - η j (η i a) = ∑ l, b l * η l a) {J : Type} [Fintype J]
+    (a b : J → E) (L : ℕ) (h : ∀ w : List (Fin r), w.length ≤ L → ∃ w', w.Perm w' ∧ ∑ j, a j * wordAction η w' (b j) = 0) :
+    ∀ w : List (Fin r), w.length ≤ L → ∑ j, a j * wordAction η w (b j) = 0 := by
   let φ : (E → E) →ₗ[E] E := ∑ j, a j • LinearMap.proj (b j)
   have hφ : ∀ T, φ T = ∑ j, a j * T (b j) := fun T => by simp [φ, LinearMap.sum_apply]
-  have : ∀ m, ∀ w : List (Fin r), w.length = m → w.length ≤ L → φ (constraintOp η w) = 0 := fun m => by
+  have : ∀ m, ∀ w : List (Fin r), w.length = m → w.length ≤ L → φ (wordAction η w) = 0 := fun m => by
     induction m using Nat.strong_induction_on with
     | _ m ih =>
       intro w hm hw
       obtain ⟨w', hp, h0⟩ := h w hw
-      have h1 : shift2 η w.length ≤ LinearMap.ker φ := span_le.2 (by
+      have h1 : derivationWordSpan η w.length ≤ LinearMap.ker φ := span_le.2 (by
         rintro _ ⟨v, hWitness, rfl⟩
         exact ih v.length (hm ▸ hWitness) v rfl ((le_of_lt hWitness).trans hw))
-      have h2 := h1 (perm_matrix η hClosed4 hp)
-      rw [LinearMap.mem_ker, map_sub, hφ (constraintOp η w'), h0, sub_zero] at h2
+      have h2 := h1 (wordAction_perm_sub_mem η hCommutator2 hp)
+      rw [LinearMap.mem_ker, map_sub, hφ (wordAction η w'), h0, sub_zero] at h2
       exact h2
   intro w hw
   rw [← hφ]; exact this _ w rfl hw
 
-theorem shift_le_shift_iff {W : Submodule k E} (h : (1 : E) ∈ W) {m m' : ℕ} (hm : m ≤ m') : W ^ m ≤ W ^ m' := by
+theorem pow_mono_of_one_mem {W : Submodule k E} (h : (1 : E) ∈ W) {m m' : ℕ} (hm : m ≤ m') : W ^ m ≤ W ^ m' := by
   induction hm with
   | refl => exact le_rfl
   | step _ ih =>
@@ -100,7 +100,7 @@ theorem shift_le_shift_iff {W : Submodule k E} (h : (1 : E) ∈ W) {m m' : ℕ} 
     rw [pow_succ, ← mul_one a]
     exact mul_mem_mul (ih ha) h
 
-theorem tensorPow_mul {W : Submodule k E} {m m' : ℕ} {a b : E} (ha : a ∈ W ^ m) (hb : b ∈ W ^ m') : a * b ∈ W ^ (m + m') := by
+theorem mul_mem_pow_add {W : Submodule k E} {m m' : ℕ} {a b : E} (ha : a ∈ W ^ m) (hb : b ∈ W ^ m') : a * b ∈ W ^ (m + m') := by
   rw [pow_add]; exact mul_mem_mul ha hb
 
 theorem prod_pow_mem_pow {W : Submodule k E} (h : (1 : E) ∈ W) {n M : ℕ} (y : Fin n → E) (hy : ∀ i, y i ∈ W)
@@ -110,7 +110,7 @@ theorem prod_pow_mem_pow {W : Submodule k E} (h : (1 : E) ∈ W) {n M : ℕ} (y 
     | empty => simp [Submodule.one_le.1 le_rfl]
     | insert i s hi ih =>
       rw [Finset.prod_insert hi, Finset.card_insert_of_notMem hi, Nat.succ_mul, add_comm]
-      exact tensorPow_mul (shift_le_shift_iff h (Nat.le_of_lt_succ (e i).2) (pow_mem_pow W (hy i) _)) ih
+      exact mul_mem_pow_add (pow_mono_of_one_mem h (Nat.le_of_lt_succ (e i).2) (pow_mem_pow W (hy i) _)) ih
   simpa using this Finset.univ
 
 theorem derivation_mem_pow_add {W : Submodule k E} (h : (1 : E) ∈ W) {c : ℕ} (D : Derivation k E E) (hD : ∀ a ∈ W, D a ∈ W ^ c) (m : ℕ) :
@@ -126,14 +126,14 @@ theorem derivation_mem_pow_add {W : Submodule k E} (h : (1 : E) ∈ W) {c : ℕ}
     rw [pow_succ] at ha
     refine Submodule.mul_induction_on ha (fun x hx y hy => ?_) fun x y hx hy => by rw [map_add]; exact add_mem hx hy
     rw [D.leibniz, smul_eq_mul, smul_eq_mul]
-    refine add_mem (shift_le_shift_iff h (by omega) (tensorPow_mul hx (hD y hy))) (shift_le_shift_iff h (by omega) (tensorPow_mul (m := 1) ?_ (ih x hx)))
+    refine add_mem (pow_mono_of_one_mem h (by omega) (mul_mem_pow_add hx (hD y hy))) (pow_mono_of_one_mem h (by omega) (mul_mem_pow_add (m := 1) ?_ (ih x hx)))
     rwa [pow_one]
 
 theorem word_mem_pow_add_length {W : Submodule k E} (h : (1 : E) ∈ W) {c : ℕ} (η : Fin r → Derivation k E E)
     (hD : ∀ i, ∀ a ∈ W, η i a ∈ W ^ c) (m : ℕ) (a : E) (ha : a ∈ W ^ m) (w : List (Fin r)) :
-    constraintOp η w a ∈ W ^ (m + c * w.length) := by
+    wordAction η w a ∈ W ^ (m + c * w.length) := by
   induction w with
-  | nil => simpa [constraintOp] using ha
+  | nil => simpa [wordAction] using ha
   | cons i w ih =>
     rw [List.length_cons, Nat.mul_succ, ← add_assoc]
     exact derivation_mem_pow_add h (η i) (hD i) _ _ ih
@@ -146,13 +146,13 @@ theorem exists_pow_mem_of_adjoin {W : Submodule k E} (h : (1 : E) ∈ W) {s : Se
   | add x y _ _ hx hy =>
     obtain ⟨c, hc⟩ := hx
     obtain ⟨d, hd⟩ := hy
-    exact ⟨c + d, add_mem (shift_le_shift_iff h (by omega) hc) (shift_le_shift_iff h (by omega) hd)⟩
+    exact ⟨c + d, add_mem (pow_mono_of_one_mem h (by omega) hc) (pow_mono_of_one_mem h (by omega) hd)⟩
   | mul x y _ _ hx hy =>
     obtain ⟨c, hc⟩ := hx
     obtain ⟨d, hd⟩ := hy
-    exact ⟨c + d, tensorPow_mul hc hd⟩
+    exact ⟨c + d, mul_mem_pow_add hc hd⟩
 
-theorem graded_span_denominator_containment {n : ℕ} (z : Fin n → E) (η : Fin r → Derivation k E E) (A : Subalgebra k E) (hA : A.FG)
+theorem exists_generating_span_closed {n : ℕ} (z : Fin n → E) (η : Fin r → Derivation k E E) (A : Subalgebra k E) (hA : A.FG)
     (hz : ∀ i, z i ∈ A) (hη : ∀ i, ∀ a ∈ A, η i a ∈ A) : ∃ (l c : ℕ) (x : Fin l → E),
     (∀ i, z i ∈ span k (range (Fin.cons 1 x : Fin (l + 1) → E)) ^ c) ∧
       ∀ i, ∀ a ∈ span k (range (Fin.cons 1 x : Fin (l + 1) → E)),
@@ -165,14 +165,14 @@ theorem graded_span_denominator_containment {n : ℕ} (z : Fin n → E) (η : Fi
   choose c hc using fun i => exists_pow_mem_of_adjoin h1 hs (hz i)
   choose d hd using fun (p : Fin r × Fin s.card) =>
     exists_pow_mem_of_adjoin h1 hs (hη p.1 (x p.2) (Algebra.subset_adjoin (s.equivFin.symm p.2).2))
-  refine ⟨s.card, ∑ i, c i + ∑ p, d p, x, fun i => shift_le_shift_iff h1 ?_ (hc i), fun i a ha => ?_⟩
+  refine ⟨s.card, ∑ i, c i + ∑ p, d p, x, fun i => pow_mono_of_one_mem h1 ?_ (hc i), fun i a ha => ?_⟩
   · exact (Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)).trans (Nat.le_add_right _ _)
   · induction ha using span_induction with
     | mem a ha =>
       obtain ⟨j, rfl⟩ := ha
       refine Fin.cases ?_ (fun j => ?_) j
       · simp
-      · exact shift_le_shift_iff h1 ((Finset.single_le_sum (f := d) (fun _ _ => Nat.zero_le _) (Finset.mem_univ (i, j))).trans
+      · exact pow_mono_of_one_mem h1 ((Finset.single_le_sum (f := d) (fun _ _ => Nat.zero_le _) (Finset.mem_univ (i, j))).trans
           (Nat.le_add_left _ _)) (hd (i, j))
     | zero => simp
     | add a b _ _ ha hb => rw [map_add]; exact add_mem ha hb
@@ -191,7 +191,7 @@ theorem coeff_sum_monomial_ex {R : Type} [CommRing R] {n M : ℕ} (g : (Fin n �
     exact h (funext fun i => Fin.ext (by simpa [ex] using DFunLike.congr_fun h' i))
   · simp
 
-theorem sum_eq_sum_extend_zero {n M : ℕ} (g : (Fin n → Fin (M + 1)) → E) (F : (Fin n →₀ ℕ) → E) (P : MvPolynomial (Fin n) E)
+theorem sum_support_coeff_eq_sum {n M : ℕ} (g : (Fin n → Fin (M + 1)) → E) (F : (Fin n →₀ ℕ) → E) (P : MvPolynomial (Fin n) E)
     (hP : P = ∑ e', monomial (ex e') (g e')) : ∑ α : P.support, P.coeff α * F α = ∑ e, g e * F (ex e) := by
   let ψ : MvPolynomial (Fin n) E →ₗ[E] E := (basisMonomials (Fin n) E).constr E F
   have hψ : ∀ α c, ψ (monomial α c) = c * F α := fun α c => by
@@ -205,7 +205,7 @@ theorem sum_eq_sum_extend_zero {n M : ℕ} (g : (Fin n → Fin (M + 1)) → E) (
   rw [← h1, hP, map_sum]
   exact Finset.sum_congr rfl fun α _ => hψ _ _
 
-theorem discriminant_estimates_le_bound (n r C c H : ℕ) : ∃ M, (C * ((n + (r + 1)) * M) + 1) ^ r *
+theorem exists_degree_counting_bound (n r C c H : ℕ) : ∃ M, (C * ((n + (r + 1)) * M) + 1) ^ r *
     (H * (c * ((n + (r + 1)) * M) + (c * ((n + (r + 1)) * M) + c * (C * ((n + (r + 1)) * M))) + 1) ^ n) <
       (M + 1) ^ (r + 1) * (M + 1) ^ n := by
   set s := n + (r + 1)
@@ -222,27 +222,27 @@ theorem discriminant_estimates_le_bound (n r C c H : ℕ) : ∃ M, (C * ((n + (r
     _ < (M + 1) * ((M + 1) ^ r * (M + 1) ^ n) := Nat.mul_lt_mul_of_pos_right (Nat.lt_succ_self M) (by positivity)
     _ = _ := by ring
 
-theorem normalize_with_positions {n : ℕ} (z : Fin n → E) (hz : AlgebraicIndependent k z) (η : Fin r → Derivation k E E)
-    (hClosed4 : ∀ i j, ∃ b : Fin r → E, ∀ a, η i (η j a) - η j (η i a) = ∑ l, b l * η l a) (V W : Submodule k E)
+theorem exists_differential_polynomial_relation {n : ℕ} (z : Fin n → E) (hz : AlgebraicIndependent k z) (η : Fin r → Derivation k E E)
+    (hCommutator2 : ∀ i j, ∃ b : Fin r → E, ∀ a, η i (η j a) - η j (η i a) = ∑ l, b l * η l a) (V W : Submodule k E)
     (hV : (1 : E) ∈ V) (hzV : ∀ i, z i ∈ V) (u : Fin (r + 1) → E) (hu : ∀ i, u i ∈ V) (hW : (1 : E) ∈ W) (hfg : W.FG)
     (c H C : ℕ) (hVW : V ≤ W ^ c) (hη : ∀ i, ∀ a ∈ W, η i a ∈ W ^ c)
     (hH : ∀ N, Module.finrank k ↥(W ^ N) ≤ H * (N + 1) ^ n)
     (hIndexJ : ∀ (N : ℕ) (J : Type) [Fintype J] (a b : J → E), (∀ j, a j ∈ V ^ N ∧ b j ∈ V ^ N) →
-      (∀ w : List (Fin r), w.length ≤ C * N → ∑ j, a j * constraintOp η w (b j) = 0) → ∀ w, ∑ j, a j * constraintOp η w (b j) = 0) :
-    ∃ P : MvPolynomial (Fin (r + 1)) E, P ≠ 0 ∧ ∀ w, ∑ α : P.support, P.coeff α * constraintOp η w (∏ i, u i ^ α.1 i) = 0 := by
+      (∀ w : List (Fin r), w.length ≤ C * N → ∑ j, a j * wordAction η w (b j) = 0) → ∀ w, ∑ j, a j * wordAction η w (b j) = 0) :
+    ∃ P : MvPolynomial (Fin (r + 1)) E, P ≠ 0 ∧ ∀ w, ∑ α : P.support, P.coeff α * wordAction η w (∏ i, u i ^ α.1 i) = 0 := by
   classical
-  obtain ⟨M, hM⟩ := discriminant_estimates_le_bound n r C c H
+  obtain ⟨M, hM⟩ := exists_degree_counting_bound n r C c H
   set N := (n + (r + 1)) * M with hN
-  obtain ⟨rep, hr1, hR5⟩ := exists_finite_coset_reps r (C * N)
+  obtain ⟨rep, hr1, hR5⟩ := exists_sorted_word_representatives r (C * N)
   have hZBound2 : ∀ β : Fin n → Fin (M + 1), ∏ i, z i ^ (β i : ℕ) ∈ V ^ N := fun β =>
-    shift_le_shift_iff hV (Nat.mul_le_mul_right _ (Nat.le_add_right _ _)) (prod_pow_mem_pow hV z hzV β)
+    pow_mono_of_one_mem hV (Nat.mul_le_mul_right _ (Nat.le_add_right _ _)) (prod_pow_mem_pow hV z hzV β)
   have hLocU : ∀ α : Fin (r + 1) → Fin (M + 1), ∏ i, u i ^ (α i : ℕ) ∈ V ^ N := fun α =>
-    shift_le_shift_iff hV (Nat.mul_le_mul_right _ (Nat.le_add_left _ _)) (prod_pow_mem_pow hV u hu α)
+    pow_mono_of_one_mem hV (Nat.mul_le_mul_right _ (Nat.le_add_left _ _)) (prod_pow_mem_pow hV u hu α)
   have hInd2 : V ^ N ≤ W ^ (c * N) := (pow_le_pow_left' hVW N).trans_eq (pow_mul W c N).symm
   let K := c * N + (c * N + c * (C * N))
   let v : (Fin (r + 1) → Fin (M + 1)) × (Fin n → Fin (M + 1)) → (Fin r → Fin (C * N + 1)) → ↥(W ^ K) := fun p e =>
-    ⟨(∏ i, z i ^ (p.2 i : ℕ)) * constraintOp η (rep e) (∏ i, u i ^ (p.1 i : ℕ)), tensorPow_mul (hInd2 (hZBound2 p.2))
-      (shift_le_shift_iff hW (Nat.add_le_add_left (Nat.mul_le_mul_left _ (hr1 e)) _) (word_mem_pow_add_length hW η hη _ _ (hInd2 (hLocU p.1)) (rep e)))⟩
+    ⟨(∏ i, z i ^ (p.2 i : ℕ)) * wordAction η (rep e) (∏ i, u i ^ (p.1 i : ℕ)), mul_mem_pow_add (hInd2 (hZBound2 p.2))
+      (pow_mono_of_one_mem hW (Nat.add_le_add_left (Nat.mul_le_mul_left _ (hr1 e)) _) (word_mem_pow_add_length hW η hη _ _ (hInd2 (hLocU p.1)) (rep e)))⟩
   have : Module.Finite k ↥(W ^ K) := Module.Finite.iff_fg.2 (hfg.pow K)
   have hWitness : ¬ LinearIndependent k v := fun h => by
     have h1 := h.fintype_card_le_finrank
@@ -264,9 +264,9 @@ theorem normalize_with_positions {n : ℕ} (z : Fin n → E) (hz : AlgebraicInde
   · have h2 := coeff_sum_monomial_ex a α₀
     rw [h] at h2
     simpa using h2.symm
-  · rw [sum_eq_sum_extend_zero a (fun γ => constraintOp η w (∏ i, u i ^ γ i)) _ rfl]
+  · rw [sum_support_coeff_eq_sum a (fun γ => wordAction η w (∏ i, u i ^ γ i)) _ rfl]
     refine hIndexJ N _ a (fun α => ∏ i, u i ^ (α i : ℕ)) (fun α => ⟨sum_mem fun β _ => smul_mem _ _ (hZBound2 β), hLocU α⟩)
-      (vanish_of_perm_vanish η hClosed4 _ _ _ fun w hw => ?_) w
+      (vanish_of_perm_vanish η hCommutator2 _ _ _ fun w hw => ?_) w
     obtain ⟨e, he⟩ := hR5 w hw
     refine ⟨_, he, ?_⟩
     have h1 := congrArg Subtype.val (congrFun hg e)

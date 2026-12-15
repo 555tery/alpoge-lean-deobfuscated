@@ -13,13 +13,19 @@ namespace ArithmeticCore.ExtendedVars.RationalPlaces
 
 open ArithmeticResults
 
-theorem main_bounds_of_modular_inputs (hThreshold6 : ThetaWeightExists) (hWeil : FiniteWeilRepresentation) (hMod : ThetaEtaTransformationAndExpansion)
-    (hLevel4 : LevelOneDiscriminantExpansion) (hLargePrime : ModularValueBoundOfExpansion) (hGaloisCompat : ModularValueGaloisCompatibility) (hCompat28 : EisensteinFormsWithGaloisAction)
-    (hThetaInput : BoundedFundamentalDomainModulus) (hImported5 : ThetaRealizationOfModularData) (hIndependence2 : SparseQuadraticCharacterIndependence)
-    (hFinalInput2 : SumNonvanishingOfIndependence) (hSupport26 : JPoleNonvanishingOfModularBounds) (hSum2 : JPoleBoundOfTorsionData) (hMainApp : AnisotropicQuadraticBoxCount)
-    (hAmbiguity : MatrixCoefficientAmbiguityBound) (hConcentration : UnaryThetaConcentrationBounds) (hCuspNonvanishing : CuspNonvanishingOfThetaEstimates)
+theorem main_bounds_of_modular_inputs (hThreshold6 : ThetaWeightExists) (hWeil : FiniteWeilRepresentation) (hMod :
+    ThetaEtaTransformationAndExpansion)
+    (hLevel4 : LevelOneDiscriminantExpansion) (hLargePrime : ModularValueBoundOfExpansion) (hGaloisCompat :
+        ModularValueGaloisCompatibility) (hCompat28 : EisensteinFormsWithGaloisAction)
+    (hThetaInput : BoundedFundamentalDomainModulus) (hImported5 : ThetaRealizationOfModularData) (hIndependence2 :
+        SparseQuadraticCharacterIndependence)
+    (hFinalInput2 : SumNonvanishingOfIndependence) (hSupport26 : JPoleNonvanishingOfModularBounds) (hSum2 :
+        JPoleBoundOfTorsionData) (hMainApp : AnisotropicQuadraticBoxCount)
+    (hAmbiguity : MatrixCoefficientAmbiguityBound) (hConcentration : UnaryThetaConcentrationBounds) (hCuspNonvanishing :
+        CuspNonvanishingOfThetaEstimates)
     (hTheta18 : CyclotomicAlternativeOfThetaData) (hOrder2 : LocalBoundsOfTorsionRealization) (hSplit14 : RadicalAlternativeOfLocalBounds)
-    (hEffectiveHeight : ConsequencesOfRadicalAlternative) (hReduce9 : TruncatedXAdditionLaw) (hLocal8 : TorsionProductValuationBounds) (hTorsionProd : GeometricTorsionProductIdentity)
+    (hEffectiveHeight : ConsequencesOfRadicalAlternative) (hReduce9 : TruncatedXAdditionLaw) (hLocal8 :
+        TorsionProductValuationBounds) (hTorsionProd : GeometricTorsionProductIdentity)
     (hUniformization4 : ComplexUniformization3) (hFinal19 : VariableChangePointEquivalence) :
     heightOrRadicalBound ∧ heightBoundStatement ∧ uniformPrimeBound := by
   have hIntegral49 := hLargePrime hLevel4
@@ -27,7 +33,8 @@ theorem main_bounds_of_modular_inputs (hThreshold6 : ThetaWeightExists) (hWeil :
   have truncatedSupportFiber := hSupport26 (hFinalInput2 hIndependence2) hMod hIntegral49
   have hAuxBound17 := hSum2 hReduce9 hFinal19 hTorsionProd hTransformData hThreshold6 hWeil hThetaInput
   have hCx := hCuspNonvanishing hMainApp hAmbiguity hConcentration
-  have hThetaData2 := hTheta18 hThreshold6 hWeil hMod hIntegral49 hGaloisCompat hThetaInput hTransformData truncatedSupportFiber hAuxBound17 hCx
+  have hThetaData2 := hTheta18 hThreshold6 hWeil hMod hIntegral49 hGaloisCompat hThetaInput hTransformData
+      truncatedSupportFiber hAuxBound17 hCx
   have hSplitData := hSplit14 hThetaData2 (hOrder2 hLocal8 hTorsionProd hFinal19 hTransformData hThreshold6 hWeil hThetaInput)
   exact ⟨hSplitData, hEffectiveHeight hSplitData⟩
 

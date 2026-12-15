@@ -16,7 +16,8 @@ namespace AuxiliaryTheory
 namespace SquareGeometry
 variable {P : Type}
 
-theorem dist_sq_convex_of_dist_add (F : TensorValuation P) {x c v : P} {p q : ℝ} (h₁ : F.d x c = p) (h₂ : F.d c v = q) (h : F.d x v = p + q)
+theorem dist_sq_convex_of_dist_add (F : TensorValuation P) {x c v : P} {p q : ℝ} (h₁ : F.d x c = p) (h₂ : F.d c v =
+    q) (h : F.d x v = p + q)
     (z : P) : (p + q) * F.d c z ^ 2 ≤ q * F.d x z ^ 2 + p * F.d v z ^ 2 - p * q * (p + q) := by
   have hp : 0 ≤ p := h₁ ▸ F.d_nonneg _ _
   have hq : 0 ≤ q := h₂ ▸ F.d_nonneg _ _
@@ -73,7 +74,8 @@ theorem rotate2 (h : IsMetricSquare F L A B C D) : IsMetricSquare F L B C D A :=
 theorem reflect3 (h : IsMetricSquare F L A B C D) : IsMetricSquare F L B A D C :=
   ⟨F.d_comm A B ▸ h.selectedCoordinates, F.d_comm D A ▸ h.hDALe, F.d_comm C D ▸ h.cd, F.d_comm B C ▸ h.hBCLe, h.rowSchedule, h.ac⟩
 
-theorem half_side_sq_le_midpoint_dist_sq (h : IsMetricSquare G.toTensorValuation L A B C D) : L ^ 2 / 2 ≤ G.d (G.interp A C (1 / 2)) B ^ 2 := by
+theorem half_side_sq_le_midpoint_dist_sq (h : IsMetricSquare G.toTensorValuation L A B C D) : L ^ 2 / 2 ≤
+    G.d (G.interp A C (1 / 2)) B ^ 2 := by
   have hr : (1 / 2 : ℝ) ∈ Icc (0 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
   obtain ⟨h₁, h₂⟩ := G.interp_distances A C _ hr
   have hD := G.dist_sq_le_of_segment hr h₁ h₂ D
@@ -98,7 +100,8 @@ theorem diagonal_dist_to_corner_lower (h : IsMetricSquare G.toTensorValuation L 
     nlinarith
   have e₁ : G.d (G.interp A C t) (G.interp A C (1 / 2)) = (1 / 2 - t) * G.d A C := by
     rw [G.d_geodesic_geodesic A C ht hr, abs_of_nonpos (by linarith), neg_sub]
-  have key := dist_sq_convex_of_dist_add G.toTensorValuation e₁ (G.interp_distances A C _ hr).2 (by rw [(G.interp_distances A C t ht).2]; ring) B
+  have key := dist_sq_convex_of_dist_add G.toTensorValuation e₁ (G.interp_distances A C _ hr).2
+      (by rw [(G.interp_distances A C t ht).2]; ring) B
   rw [G.d_comm C B, h.hBCLe] at key
   have hm := mul_le_mul_of_nonneg_left h.half_side_sq_le_midpoint_dist_sq (show 0 ≤ 1 - t by linarith)
   have hMidpointDistBound : (1 - t) * G.d (G.interp A C (1 / 2)) B ^ 2 ≤ G.d (G.interp A C t) B ^ 2 / 2 + (1 / 2 - t) * L ^ 2 -
@@ -127,7 +130,8 @@ theorem side_point_dist_sq_lower (h : IsMetricSquare G.toTensorValuation L A B C
   rw [div_mul_eq_mul_div, div_le_iff₀ hp]
   nlinarith
 
-theorem side_le_opposite_points_dist (h : IsMetricSquare G.toTensorValuation L A B C D) {z u : P} {r : ℝ} (hr : r ≤ 1) (z₁ : G.d A z = r * L)
+theorem side_le_opposite_points_dist (h : IsMetricSquare G.toTensorValuation L A B C D) {z u : P} {r : ℝ} (hr :
+    r ≤ 1) (z₁ : G.d A z = r * L)
     (z₂ : G.d z B = (1 - r) * L) (u₁ : G.d D u = r * L) (secondVolume : G.d u C = (1 - r) * L) : L ≤ G.d z u := by
   have hz := h.reflect3.side_point_dist_sq_lower (u := z) (r := 1 - r) (by linarith) (G.d_comm z B ▸ z₂)
     (by rw [G.d_comm, z₁]; ring)

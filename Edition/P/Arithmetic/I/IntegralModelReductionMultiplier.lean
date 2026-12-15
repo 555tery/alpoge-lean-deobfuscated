@@ -80,7 +80,8 @@ theorem integral_model_reduction_holds : integralModelReduction scaledMonicPolyn
   have hFormAux := WittFiltrationCriterion.resultant_isHomogeneous hD.form
   have hDiscNeZero := resultant_derivative_ne_zero hD
   obtain ⟨j, hJLe, hJZero, hwj⟩ := exists_shift_weighted_dist_le t⁻¹
-    (MvPolynomial.aeval (![Polynomial.X, 1] : Fin 2 → F[X]) (normInAdjoinRoot G (derivative G))) (dehomogenize_ne_zero2 hFormAux hDiscNeZero)
+    (MvPolynomial.aeval (![Polynomial.X, 1] : Fin 2 → F[X]) (normInAdjoinRoot G (derivative G)))
+        (dehomogenize_ne_zero2 hFormAux hDiscNeZero)
   have hJLeD : j ≤ Module.finrank ℚ F + D := hJLe.trans (Nat.add_le_add_left (natDegree_dehomogenize_le2 hFormAux) _)
   have hCompanionEvalNeZero : MvPolynomial.eval ![-(j : F), 1] (normInAdjoinRoot G (derivative G)) ≠ 0 := by
     rwa [eval_aeval_dehomogenize] at hJZero
@@ -114,7 +115,8 @@ theorem integral_model_reduction_holds : integralModelReduction scaledMonicPolyn
     rw [hDivEqInvShift, (ArithmeticCore.F.hA8 F (t⁻¹ + (j : F))).2.2.1]
     have h := height_sub_nat_cast_le (t⁻¹ + (j : F)) j
     rwa [add_sub_cancel_right, (ArithmeticCore.F.hA8 F t).2.2.1] at h
-  obtain ⟨m, hm0, hml, hyEq3, hExists13, hAlphaBound7, hBetaY⟩ := exists_bounded_common_multiplier2 exists_bounded_common_denominator5 G α β lam
+  obtain ⟨m, hm0, hml, hyEq3, hExists13, hAlphaBound7, hBetaY⟩ :=
+      exists_bounded_common_multiplier2 exists_bounded_common_denominator5 G α β lam
   have hB0 : 0 ≤ inputHeight G α β lam + 2 * fieldConstant2 F := by linarith
   obtain ⟨ParameterInputIndex, α₁, β₁, lamInt, hMapEq5, hFBound, hData6, hCoeffBound2, hDBound6, hRootBound, hBetaBound, hLamCoeffAux⟩ :=
     exists_integral_model_of_common_denominator hD hm0 hB0 hEllNonneg hml hyEq3 hExists13 hAlphaBound7 hBetaY j hℓ
@@ -140,7 +142,8 @@ theorem integral_model_reduction_holds : integralModelReduction scaledMonicPolyn
       shearScale (m : F) (j : F) (normInAdjoinRoot G (derivative G)) := by
     rw [hMapEq5]
     exact resultant_map_linear_subst hD.form.monic _ _
-  have hCompanionAtZeroNeZero : MvPolynomial.eval ![0, 1] (normInAdjoinRoot (chartTransform ParameterInputIndex) (derivative (chartTransform ParameterInputIndex))) ≠ 0 := by
+  have hCompanionAtZeroNeZero : MvPolynomial.eval ![0, 1] (normInAdjoinRoot (chartTransform ParameterInputIndex)
+      (derivative (chartTransform ParameterInputIndex))) ≠ 0 := by
     rw [hDerivativePairEq, eval_shear, show (m : F) * (0 - (j : F) * 1) = (m : F) * -(j : F) by ring,
       eval_smul_of_homogeneous13 hFormAux]
     exact mul_ne_zero (pow_ne_zero _ hLeading2) hCompanionEvalNeZero
@@ -153,7 +156,8 @@ theorem integral_model_reduction_holds : integralModelReduction scaledMonicPolyn
       ring
     · simp only [Fin.mk_one, Matrix.cons_val_one, Matrix.cons_val_zero]
       field_simp
-  have hEvalEq : MvPolynomial.eval ![1, t / (1 + (j : F) * t)] (normInAdjoinRoot (chartTransform ParameterInputIndex) (derivative (chartTransform ParameterInputIndex))) =
+  have hEvalEq : MvPolynomial.eval ![1, t / (1 + (j : F) * t)] (normInAdjoinRoot (chartTransform ParameterInputIndex)
+      (derivative (chartTransform ParameterInputIndex))) =
       ((m : F) / (1 + (j : F) * t)) ^ (N * (a * (N - 1))) * MvPolynomial.eval ![1, t] (normInAdjoinRoot G (derivative G)) := by
     rw [hDerivativePairEq, eval_shear, hScaledPoint, eval_smul_of_homogeneous13 hFormAux]
   have hEval2Eq : (chartTransform ParameterInputIndex).eval₂ (MvPolynomial.eval ![1, t / (1 + (j : F) * t)])
@@ -183,8 +187,10 @@ theorem integral_model_reduction_holds : integralModelReduction scaledMonicPolyn
     linarith
   · right
     refine ⟨ParameterInputIndex, α₁, β₁, lamInt, ((m : F) / (1 + (j : F) * t)) ^ a * s, t / (1 + (j : F) * t),
-      { nonneg := hLambdaNonneg, form := hFBound, size := fun i e => (hCoeffBound2 i e).trans hMLeLambda, lead := hCompanionAtZeroNeZero, data := hData6,
-        small := ⟨hRootBound.trans hMLeLambda, hBetaBound.trans hMLeLambda, fun e => (hLamCoeffAux e).trans hMLeLambda⟩ }, ?_, hEval2Eq, ?_, hw'⟩
+      { nonneg := hLambdaNonneg, form := hFBound, size := fun i e => (hCoeffBound2 i e).trans hMLeLambda, lead :=
+          hCompanionAtZeroNeZero, data := hData6,
+        small := ⟨hRootBound.trans hMLeLambda, hBetaBound.trans hMLeLambda, fun e => (hLamCoeffAux e).trans hMLeLambda⟩ },
+            ?_, hEval2Eq, ?_, hw'⟩
     · rw [hEvalEq]
       exact mul_ne_zero (pow_ne_zero _ (div_ne_zero hLeading2 hDenomNeZero)) hz
     · have hCrQNonneg : (0 : ℝ) ≤ cr * Q := by positivity

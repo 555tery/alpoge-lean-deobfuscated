@@ -109,7 +109,7 @@ private theorem quotientLocalPoint_apply_gen {ι A S : Type} [CommRing A] [CommR
 
 theorem negativeLocalLogSum_lt (hPAux2 : LocalLogSumBound) {A φ : Type} [CommRing A] [Algebra.FiniteType ℤ A]
     [Finite φ] {Z : φ → Set A} (hDataZ : ∀ f, (Z f).Finite) {β : φ → A} (hβ : ∀ f, IsUnit (β f))
-    (hForms : hasUniformFrobeniusBound Z β) {Ω : Type*} {F : Ω → Type} [∀ o, Field (F o)] [∀ o, NumberField (F o)] {d : ℕ}
+    (hCommon3 : hasUniformFrobeniusBound Z β) {Ω : Type*} {F : Ω → Type} [∀ o, Field (F o)] [∀ o, NumberField (F o)] {d : ℕ}
     (hd : ∀ o, finrank ℚ (F o) = d) {J : Ω → ℝ} (t : ∀ o, A →+* F o)
     (ht' : ∀ a : A, ∃ C : ℝ, ∀ o, ht (t o a) ≤ C * max 1 (J o)) (hIndexJ : ∀ o, 1 ≤ J o) {δ : ℝ} (hδ : 0 < δ) :
     ∃ ρ > (0 : ℝ), ∀ (o : Ω) (a : InfinitePlace (F o) → φ) (b : FinitePlace (F o) → φ), onePlusLogAbsDiscriminant (F o) ≤ ρ * J o →
@@ -117,7 +117,7 @@ theorem negativeLocalLogSum_lt (hPAux2 : LocalLogSumBound) {A φ : Type} [CommRi
       negativeLocalLogSum (fun f => t o (β f)) a b < δ * J o := by
   classical
   have : Fintype φ := Fintype.ofFinite φ
-  obtain ⟨k, hk⟩ := hForms
+  obtain ⟨k, hk⟩ := hCommon3
   obtain ⟨s, hs⟩ := (Algebra.FiniteType.out : (⊤ : Subalgebra ℤ A).FG)
   let T : Finset A := s ∪ (Set.finite_iUnion hDataZ).toFinset ∪ Finset.univ.image β ∪ {0}
   have hSqrtBound : ∀ a ∈ s, a ∈ T := fun a ha => by simp [T, ha]

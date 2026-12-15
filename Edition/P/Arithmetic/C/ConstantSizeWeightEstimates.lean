@@ -75,7 +75,8 @@ private theorem base_weight_le_one (x : RuleParameters ι φ s k) (l : Auxiliary
   · exact coordWeight_le_one x l
   · simp [baseWeight3]
 
-theorem stage_weight_inl_eq_coordinate_weight (x : RuleParameters ι φ s k) (i : Fin s) (l : ι) : (stageWeight3 κ x i (.inl l) : ℝ) = roundedWeight x l := by
+theorem stage_weight_inl_eq_coordinate_weight (x : RuleParameters ι φ s k) (i : Fin s) (l : ι) :
+    (stageWeight3 κ x i (.inl l) : ℝ) = roundedWeight x l := by
   have hT : (Sum.inl l : AuxiliaryBounds ι κ φ s) ∈ stageSlots2 κ i := by simp [stageSlots2]
   simp only [stageWeight3, hT, ↓reduceIte]
   rfl
@@ -113,9 +114,11 @@ theorem index_weight_map_domain_include_witt_coord (ω : AuxiliaryBounds ι κ �
     simp only [indexWeight, Finsupp.weight_single]
     rfl
 
-theorem copy_index_mem_weight_at_most {ω : AuxiliaryBounds ι κ φ s → ℝ} {γ : ℝ} {P : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n)}
+theorem copy_index_mem_weight_at_most {ω : AuxiliaryBounds ι κ φ s → ℝ} {γ : ℝ} {P : CoordPolynomial
+    (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n)}
     (h : P ∈ weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) (fun l => ω (.inl l)) γ) :
-    copyIndex (κ := κ) (φ := φ) (s := s) p n P ∈ weightAtMost p (coordinateDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p) ω γ := by
+    copyIndex (κ := κ) (φ := φ) (s := s) p n P ∈ weightAtMost p (coordinateDepth ι κ φ n s)
+        (PrimeCoordinates.PrimeFieldClosure p) ω γ := by
   classical
   refine mem_weightAtMost_iff.2 fun a ha => ?_
   change a ∈ (rename (includeWittCoord (κ := κ) (φ := φ) (s := s) n) P).support at ha
@@ -147,7 +150,8 @@ theorem weighted_rule_statement_holds : CopiedProductWeightBound := by
   have hKBound := three_mul_div_size_le_inverse_twelve_square hk
   have he : 0 ≤ hEvalAux7 k := by unfold hEvalAux7; positivity
   have hfac : ∀ a, copyIndex (κ := κ) (φ := φ) (s := s) p n (P a) ∈
-      weightAtMost p (coordinateDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p) (fun l => (stageWeight3 κ x i l : ℝ)) (roundedThreshold x i) := by
+      weightAtMost p (coordinateDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p) (fun l =>
+          (stageWeight3 κ x i l : ℝ)) (roundedThreshold x i) := by
     intro a
     apply copy_index_mem_weight_at_most
     refine mem_weightAtMost_iff.2 fun b hb => ?_
@@ -158,7 +162,8 @@ theorem weighted_rule_statement_holds : CopiedProductWeightBound := by
       mul_le_mul_of_nonneg_left h1 hc
     have hDivMul : hEvalAux7 k / k * k = hEvalAux7 k := by field_simp
     have hDivMulEq : 3 / (importedConstantSizeC k : ℝ) * k = 3 * k / importedConstantSizeC k := by ring
-    have h4 : (hEvalAux7 k / k + 3 / importedConstantSizeC k) * k = hEvalAux7 k + 3 * k / importedConstantSizeC k := by rw [add_mul, hDivMul, hDivMulEq]
+    have h4 : (hEvalAux7 k / k + 3 / importedConstantSizeC k) * k = hEvalAux7 k + 3 * k /
+        importedConstantSizeC k := by rw [add_mul, hDivMul, hDivMulEq]
     have h5 := hTauSpec i
     have key : indexWeight p (fun l => τ l + (hEvalAux7 k / k + 3 / importedConstantSizeC k)) b ≤ roundedThreshold x i := by
       rw [index_weight_add_const]

@@ -206,16 +206,16 @@ theorem assemble_volume_excess_recursion : AtlasAssemblyReduction := by
       (∀ i, 𝒢'.weightedSimplex X' L₂ (γ i)) ∧
       𝒢'.z.val ∘ γ = (γ₀ i₀)⁻¹ • ((ratioMinorMatrix (𝒢.z.val ∘ f) (𝒢.importedIteratedJumpAckermannBound v f) I)⁻¹ *ᵥ θ) ∧
       (∀ i, logDerivPairing (ε.j ∘ f ∘ I) γ (v' (.inl i)) = g i) ∧ ratioCombinationsInRange R F γ := fun I hI => by
-    obtain ⟨γ, hCardLe2, hGammaNorm, hCycle, hγt⟩ := hγ I (by rwa [hRewrite5, hPreimageEq])
-    refine ⟨γ, fun i => weighted_simplex_mono (by omega) le_rfl hLogBound11 (hCardLe2 i), ?_, hCycle, ?_⟩
-    · rw [hGammaNorm, hRewrite5, hPreimageEq, hgEq, mulVec_smul]
+    obtain ⟨γ, hGammaLevel, hGammaSpan, hGammaEq13, hγt⟩ := hγ I (by rwa [hRewrite5, hPreimageEq])
+    refine ⟨γ, fun i => weighted_simplex_mono (by omega) le_rfl hLogBound11 (hGammaLevel i), ?_, hGammaEq13, ?_⟩
+    · rw [hGammaSpan, hRewrite5, hPreimageEq, hgEq, mulVec_smul]
     · intro l e he
       rcases hγt l e he with h | ⟨m, hm⟩
       · exact Or.inl h
       · exact Or.inr ⟨.inr m, hm⟩
   have hcF : ∀ i, c i ∈ Set.range F ∨ c i + 1 ∈ Set.range F := by
-    obtain ⟨γ, -, -, hCycle, hγt⟩ := hγ' I₀ hI₀
-    have hGammaStep : γ = g₀ := pairing_injective_on_lifted ε f I₀ v v' hSizeAux hLocalTwo2 hFamily6 hfU hLiftInl hI₀ γ g₀ hCycle
+    obtain ⟨γ, -, -, hGammaEq13, hγt⟩ := hγ' I₀ hI₀
+    have hGammaStep : γ = g₀ := pairing_injective_on_lifted ε f I₀ v v' hSizeAux hLocalTwo2 hFamily6 hfU hLiftInl hI₀ γ g₀ hGammaEq13
     rw [hGammaStep] at hγt
     intro i
     simpa [hg₀, i.2] using mem_range_or_succ_mem_range hRBound F g₀ i₀ (by simp [hg₀]) hγt i.1 i.2
@@ -282,14 +282,14 @@ theorem assemble_volume_excess_recursion : AtlasAssemblyReduction := by
       ∀ i, 𝒢'.weightedSimplex X' L₂ (γ i) ∧ (placeNorm w (γ₀ i₀ * 𝒢'.z.val (γ i)) ≤ w.elim (Real.exp (-Λ)) fun _ => 1) ∧
         ∀ q ∉ S, |padicValRat (q : ℕ) (𝒢'.z.val (F (I i)))| ≤ R := fun w => by
     obtain ⟨I, hI, hRepEq2⟩ := exists_log_minor_inv_mul_vec_bound hPL hB2 hSubsetF _ _ θ _ hx hIndependent4 hθ w
-    obtain ⟨γ, hCardLe2, hGammaNorm, hCycle, hγt⟩ := hγ' I hI
+    obtain ⟨γ, hGammaLevel, hGammaSpan, hGammaEq13, hγt⟩ := hγ' I hI
     refine ⟨Sum.inl ∘ I, γ, fun y => log_deriv_pairing_eq_of_mem_span2 _ _ _ _ v' (fun m => ?_) (hBasisProperty2 y), hγt,
-      fun i => ⟨hCardLe2 i, ?_, fun q hq => ?_⟩⟩
+      fun i => ⟨hGammaLevel i, ?_, fun q hq => ?_⟩⟩
     · rcases m with m | m
-      · exact hCycle m
+      · exact hGammaEq13 m
       · simp [logDerivPairing, hnew, hF]
     · have hInvMem : 𝒢'.z.val (γ i) = (γ₀ i₀)⁻¹ * ((ratioMinorMatrix (𝒢.z.val ∘ f) (𝒢.importedIteratedJumpAckermannBound v f) I)⁻¹ *ᵥ θ) i :=
-        congrFun hGammaNorm i
+        congrFun hGammaSpan i
       rw [hInvMem, ← mul_assoc, mul_inv_cancel₀ hi₀, one_mul]
       exact hRepEq2 i
     · simpa [hF, hfv'] using hSo q hq (I i)

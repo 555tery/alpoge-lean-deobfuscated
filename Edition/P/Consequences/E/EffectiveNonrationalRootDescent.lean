@@ -22,11 +22,13 @@ def scaledEvaluationHeightBound (e H : ℕ) : ℕ := (e + 1) * polynomialFactorS
 def descentAuxiliaryHeightBound (e H : ℕ) : ℕ :=
   (e + 2) * 2 * (2 * scaledEvaluationHeightBound e H + 1) ^ e * criticalValueHeightBound e (polynomialFactorSizeBound e H) + 1
 
-def descentFactorHeightBound (e H : ℕ) : ℕ := polynomialFactorSizeBound e H + polynomialFactorSizeBound (2 * e + 1) (descentAuxiliaryHeightBound e H)
+def descentFactorHeightBound (e H : ℕ) : ℕ := polynomialFactorSizeBound e H + polynomialFactorSizeBound (2 *
+    e + 1) (descentAuxiliaryHeightBound e H)
 
 def descentDegreeBound (e : ℕ) : ℕ := (2 * e + 1) * (2 * e + 1)
 
-def descentHeightBound (e H : ℕ) : ℕ := H + polynomialFactorSizeBound e H + compositionFactorBound (2 * e + 1) (descentFactorHeightBound e H)
+def descentHeightBound (e H : ℕ) : ℕ := H + polynomialFactorSizeBound e H + compositionFactorBound (2 * e + 1)
+    (descentFactorHeightBound e H)
 
 theorem le_descent_degree_bound (e : ℕ) : e ≤ descentDegreeBound e :=
   (by omega : e ≤ 2 * e + 1).trans (Nat.le_mul_of_pos_right _ (by omega))
@@ -133,7 +135,8 @@ theorem exists_bounded_root_descent {f : ℚ[X]} {e H : ℕ} (hf : f.Separable) 
     (hs : RationalPolynomialSize f e H) :
     ∃ p g G : ℚ[X], 1 ≤ p.natDegree ∧ p ∣ f ∧ g.Separable ∧ nonrationalRootCount g < nonrationalRootCount f ∧
       g.comp p = derivative p * G ∧ G ≠ 0 ∧ (∃ N : ℕ, g.comp p ∣ G ^ N) ∧ f ∣ G ∧
-      IntegralPolynomialSize p (descentDegreeBound e) (descentHeightBound e H) ∧ IntegralPolynomialSize g (descentDegreeBound e) (descentHeightBound e H) ∧
+      IntegralPolynomialSize p (descentDegreeBound e) (descentHeightBound e H) ∧
+          IntegralPolynomialSize g (descentDegreeBound e) (descentHeightBound e H) ∧
       IntegralPolynomialSize G (descentDegreeBound e) (descentHeightBound e H) := by
   classical
   have hfNeZero2 : f ≠ 0 := hf.ne_zero
@@ -221,7 +224,8 @@ theorem exists_bounded_root_descent {f : ℚ[X]} {e H : ℕ} (hf : f.Separable) 
     obtain ⟨l, hl, hLowerBound⟩ := Multiset.mem_map.1 h
     have := (hRootIff2 l hl (algebraMap ℚ ℂ (eval l q) + 1)).1 (by rw [hLowerBound, map_zero])
     norm_num at this
-  obtain ⟨c₁, hc₁, hRadicalDvd⟩ := exists_integral_rescaling_of_dvd ha0 (has_transfer.to_rational_polynomial_size (Nat.le_add_left _ _)) (radical_dvd_self (a := a))
+  obtain ⟨c₁, hc₁, hRadicalDvd⟩ := exists_integral_rescaling_of_dvd ha0 (has_transfer.to_rational_polynomial_size
+      (Nat.le_add_left _ _)) (radical_dvd_self (a := a))
   set g₀ : ℚ[X] := C c₁ * radical a with hg₀
   have hG0Separable : g₀.Separable := by
     rw [hg₀, mul_comm]

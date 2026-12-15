@@ -20,12 +20,12 @@ theorem orthonormalColumnBasis_holds : CurveDifferentialRankLowerBound := by
   let rootBasis := (AdjoinRoot.powerBasis' hA.monic).basis
   have : Module.Free K[X] (AdjoinRoot G) := Module.Free.of_basis rootBasis
   have : Module.Finite K[X] (AdjoinRoot G) := Module.Finite.of_basis rootBasis
-  set x : AdjoinRoot G := AdjoinRoot.mk G (derivative G ^ p) with hxDef
+  set x : AdjoinRoot G := AdjoinRoot.mk G (derivative G ^ p) with hxEq3
   set y : AdjoinRoot G := AdjoinRoot.mk G (coeffwiseDerivative2 G ^ p) with hyDef2
-  set w : AdjoinRoot G := AdjoinRoot.mk G ((u * derivative G + v * coeffwiseDerivative2 G) ^ p) with hwDef
+  set w : AdjoinRoot G := AdjoinRoot.mk G ((u * derivative G + v * coeffwiseDerivative2 G) ^ p) with hwEq3
   set Φ := Algebra.norm K[X] (AdjoinRoot.mk G (u * derivative G + v * coeffwiseDerivative2 G)) with hPhiDef
   have hw : w = AdjoinRoot.mk G (u ^ p) * x + AdjoinRoot.mk G (v ^ p) * y := by
-    rw [hwDef, hxDef, hyDef2, add_pow_char, mul_pow, mul_pow, map_add, map_mul, map_mul]
+    rw [hwEq3, hxEq3, hyDef2, add_pow_char, mul_pow, mul_pow, map_add, map_mul, map_mul]
   have hDeltaNeZero : Δ ≠ 0 := by
     intro h
     have := hA.degree_lt_norm_natDegree
@@ -35,8 +35,8 @@ theorem orthonormalColumnBasis_holds : CurveDifferentialRankLowerBound := by
     intro h
     have := hR Δ dvd_rfl (by rw [h]; exact dvd_zero _)
     omega
-  have hnx : Algebra.norm K[X] x = Δ ^ p := by rw [hxDef, map_pow, map_pow, ← hA.norm]
-  have hNormWEq : Algebra.norm K[X] w = Φ ^ p := by rw [hwDef, map_pow, map_pow]
+  have hnx : Algebra.norm K[X] x = Δ ^ p := by rw [hxEq3, map_pow, map_pow, ← hA.norm]
+  have hNormWEq : Algebra.norm K[X] w = Φ ^ p := by rw [hwEq3, map_pow, map_pow]
   have hx0 : x ≠ 0 := by
     intro h
     rw [h, Algebra.norm_zero] at hnx

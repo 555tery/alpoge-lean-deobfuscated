@@ -41,7 +41,8 @@ def LatticePointVolumeErrorBound : Prop :=
     |(((truncatedDiscriminantLattice σ X Z).ncard : ℕ) : ℝ) - (volume (truncatedDiscriminantRegion σ X Z)).toReal| ≤
       8 * (Z ^ ((1 : ℝ) / 3) + X ^ ((1 : ℝ) / 2))
 
-def LatticeEstimateFromSlices : Prop := VerticalSliceLatticeBound → SliceSumVolumeBound → TruncatedLatticeFiniteness → LatticePointVolumeErrorBound
+def LatticeEstimateFromSlices : Prop := VerticalSliceLatticeBound → SliceSumVolumeBound → TruncatedLatticeFiniteness →
+    LatticePointVolumeErrorBound
 
 def PrimitiveLatticeMoebiusFormula : Prop :=
   ∀ σ : ℤ, (σ = 1 ∨ σ = -1) → ∀ X Z : ℝ, 0 ≤ Z → ∀ M : ℕ, X < ((M : ℝ) + 1) ^ 12 →
@@ -61,7 +62,8 @@ def TruncatedPrimitiveAsymptotic : Prop :=
       (512 * unitDiscriminantVolume σ + 20) * X ^ ((2 : ℝ) / 3)
 
 def TruncatedAsymptoticReduction : Prop :=
-  DiscriminantVolumeScaling → DiscriminantVolumeTailBound → LatticePointVolumeErrorBound → TruncatedLatticeFiniteness → PrimitiveLatticeMoebiusFormula →
+  DiscriminantVolumeScaling → DiscriminantVolumeTailBound → LatticePointVolumeErrorBound → TruncatedLatticeFiniteness →
+      PrimitiveLatticeMoebiusFormula →
     MoebiusZetaTenTailBound → TruncatedPrimitiveAsymptotic
 
 def PrimitiveDiscriminantTailFamily (C : ℕ → ℕ) : Prop :=

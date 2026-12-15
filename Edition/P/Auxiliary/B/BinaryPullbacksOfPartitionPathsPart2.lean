@@ -23,7 +23,8 @@ universe u
 namespace PartitionPath
 variable {I I' : Finset CoordSlot} {x x' : PartitionPath CoordSlot} (k : ℕ)
 set_option linter.unusedVariables false in
-theorem pull_chain_and_adapted (hx : x.ImportedChain) (h : x.Adapted2 I) : (x.pull k).ImportedChain ∧ (x.pull k).Adapted2 (CoordSlot.bitIndices k I) :=
+theorem pull_chain_and_adapted (hx : x.ImportedChain) (h : x.Adapted2 I) : (x.pull k).ImportedChain ∧
+    (x.pull k).Adapted2 (CoordSlot.bitIndices k I) :=
   DyadicApproximation.pull_chain_and_adapted k h
 theorem disjoint_binary_index_sets (h : Disjoint I I') (k' : ℕ) : Disjoint (CoordSlot.bitIndices k I) (CoordSlot.bitIndices k' I') := by
   refine Finset.disjoint_left.2 fun b hb hb' => ?_
@@ -48,7 +49,8 @@ theorem comparable_pull (hx : x.ImportedChain) (hx' : x'.ImportedChain) (h : Com
   · rw [DyadicApproximation.join_at_of_nonpos c' ht]; exact Or.inr le_sup_right
   have := h.2.2 s t
   rw [DyadicApproximation.join_at_of_pos h.1 hs, DyadicApproximation.join_at_of_pos h.2.1 ht] at this
-  rw [DyadicApproximation.join_at_of_pos on hs, DyadicApproximation.join_at_of_pos hApprox ht, pull, pull, ite_eq_right hs.not_ge, ite_eq_right ht.not_ge]
+  rw [DyadicApproximation.join_at_of_pos on hs, DyadicApproximation.join_at_of_pos hApprox ht, pull, pull,
+      ite_eq_right hs.not_ge, ite_eq_right ht.not_ge]
   exact this.imp (fun le => DyadicApproximation.comap_mono2 _ le) fun le => DyadicApproximation.comap_mono2 _ le
 theorem tendsto_quantileInner_pull (hx : x.ImportedChain) (hx' : x'.ImportedChain) (h : Comparable3 I x x') :
     Tendsto (fun k => quantileInner (CoordSlot.bitIndices k I) (x.pull k) (x'.pull k)) atTop (𝓝 (quantileInner I x x')) :=
@@ -66,9 +68,11 @@ theorem PointModel.cauchySeq_map_pull (m : PointModel BinaryIndex) {x : Partitio
   refine ⟨k, fun k' le => ?_⟩
   have sub := DyadicApproximation.bitIndices_mono le (subset_refl I)
   rw [dist_comm]
-  exact (close (CoordSlot.bitIndices k' I) _ _ (DyadicApproximation.agreeOn_le_comap_approx sub) (DyadicApproximation.agreeOn_le_comap_approx subset_rfl)
+  exact (close (CoordSlot.bitIndices k' I) _ _ (DyadicApproximation.agreeOn_le_comap_approx sub)
+      (DyadicApproximation.agreeOn_le_comap_approx subset_rfl)
     ((DyadicApproximation.prob_not_agreeOn_le le sub).trans hk.le)).trans_lt (half_lt_self hε)
-theorem PointModel.exists_localRenaming_pull_tendsto (m : PointModel BinaryIndex) {I : Finset CoordSlot} {g : Equiv.Perm (Config CoordSlot)}
+theorem PointModel.exists_localRenaming_pull_tendsto (m : PointModel BinaryIndex) {I : Finset CoordSlot} {g :
+    Equiv.Perm (Config CoordSlot)}
     (hg : Renaming g I) : ∃ h : ℕ → Equiv.Perm (Config BinaryIndex), (∀ k, IsLocalRenaming (h k)) ∧
       ∀ x : PartitionPath CoordSlot, x.ImportedChain → x.Adapted2 I →
         Tendsto (fun k => dist (m.F ((x.move g).pull k)) (m.F ((x.pull k).move (h k)))) atTop (𝓝 0) := by

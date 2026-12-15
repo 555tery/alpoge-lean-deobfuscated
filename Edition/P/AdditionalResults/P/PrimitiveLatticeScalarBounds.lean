@@ -31,24 +31,24 @@ theorem period_coords_integral_of_mem_lattice (L : PeriodPair) (s t : ℝ) (h : 
   have := real_period_relation_eq_zero L (s - m) (t - n) (by push_cast; linear_combination -hmn)
   exact ⟨⟨m, by linarith [this.1]⟩, ⟨n, by linarith [this.2]⟩⟩
 
-variable {l : ℂ} (Λ : UnitSubobject l)
+variable {l : ℂ} (Λ : PeriodData l)
 
 theorem mem_target_lattice_of_mem_source {x : ℂ} (hx : x ∈ Λ.L1.lattice) : x ∈ Λ.L2.lattice := by
   obtain ⟨m, n, rfl⟩ := PeriodPair.mem_lattice.mp hx
   refine PeriodPair.mem_lattice.mpr ⟨m * Λ.M 0 0 + n * Λ.M 1 0, m * Λ.M 0 1 + n * Λ.M 1 1, ?_⟩
-  rw [Λ.hMBound, Λ.hM1]
+  rw [Λ.hOmegaOne2, Λ.hM1]
   push_cast
   ring
 
 theorem det_mul_mem_source_lattice {x : ℂ} (hx : x ∈ Λ.L2.lattice) : (Λ.M.det : ℂ) * x ∈ Λ.L1.lattice := by
   obtain ⟨m, n, rfl⟩ := PeriodPair.mem_lattice.mp hx
   refine PeriodPair.mem_lattice.mpr ⟨m * Λ.M 1 1 - n * Λ.M 1 0, -(m * Λ.M 0 1) + n * Λ.M 0 0, ?_⟩
-  rw [Λ.hMBound, Λ.hM1, Matrix.det_fin_two]
+  rw [Λ.hOmegaOne2, Λ.hM1, Matrix.det_fin_two]
   push_cast
   ring
 
 theorem index_mul_mem_source_lattice {x : ℂ} (hx : x ∈ Λ.L2.lattice) : (Λ.N : ℂ) * x ∈ Λ.L1.lattice := by
-  unfold UnitSubobject.N
+  unfold PeriodData.N
   rcases Int.natAbs_eq Λ.M.det with h | h
   · have e : ((Λ.M.det.natAbs : ℕ) : ℂ) = ((Λ.M.det.natAbs : ℤ) : ℂ) := (Int.cast_natCast _).symm
     rw [e, ← h]
@@ -87,24 +87,24 @@ theorem dvd_of_dvd_mul (k n : ℤ) (H : ∀ i j, n ∣ k * Λ.M i j) : n ∣ k :
 theorem source_to_target_scalar_is_int (hN : Λ.N ≠ 0)
     (hE : ∀ β : ℂ, (∀ z ∈ Λ.L1.lattice, β * z ∈ Λ.L1.lattice) → ∃ k : ℤ, β = k)
     (β : ℂ) (hβ : ∀ z ∈ Λ.L1.lattice, β * z ∈ Λ.L2.lattice) : ∃ k : ℤ, β = k := by
-  obtain ⟨hK6, hkReal⟩ := hE ((Λ.N : ℂ) * β) fun z hz => by
+  obtain ⟨numerator, hkReal⟩ := hE ((Λ.N : ℂ) * β) fun z hz => by
     rw [mul_assoc]; exact index_mul_mem_source_lattice Λ (hβ z hz)
-  have hContN : (Λ.N : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hN
-  have hNLeReal : (Λ.N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hN
-  have hb : β = (hK6 : ℂ) / Λ.N := by rw [← hkReal]; field_simp
+  have hNCNeZero : (Λ.N : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hN
+  have hNRNeZero : (Λ.N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hN
+  have hb : β = (numerator : ℂ) / Λ.N := by rw [← hkReal]; field_simp
   have key : ∀ x y : ℤ, β * ((x : ℂ) * Λ.L2.ω₁ + (y : ℂ) * Λ.L2.ω₂) ∈ Λ.L2.lattice →
-      (Λ.N : ℤ) ∣ hK6 * x ∧ (Λ.N : ℤ) ∣ hK6 * y := by
+      (Λ.N : ℤ) ∣ numerator * x ∧ (Λ.N : ℤ) ∣ numerator * y := by
     intro x y hxy
-    have := period_coords_integral_of_mem_lattice Λ.L2 ((hK6 * x : ℤ) / (Λ.N : ℝ)) ((hK6 * y : ℤ) / (Λ.N : ℝ)) (by
+    have := period_coords_integral_of_mem_lattice Λ.L2 ((numerator * x : ℤ) / (Λ.N : ℝ)) ((numerator * y : ℤ) / (Λ.N : ℝ)) (by
       convert hxy using 1
       rw [hb]; push_cast; ring)
     obtain ⟨⟨p, hp⟩, ⟨q, hq⟩⟩ := this
     refine ⟨⟨p, ?_⟩, ⟨q, ?_⟩⟩
-    · field_simp at hp; exact_mod_cast (by linarith : ((hK6 * x : ℤ) : ℝ) = (Λ.N : ℝ) * p)
-    · field_simp at hq; exact_mod_cast (by linarith : ((hK6 * y : ℤ) : ℝ) = (Λ.N : ℝ) * q)
-  have h0 := key (Λ.M 0 0) (Λ.M 0 1) (by rw [← Λ.hMBound]; exact hβ _ Λ.L1.ω₁_mem_lattice)
+    · field_simp at hp; exact_mod_cast (by linarith : ((numerator * x : ℤ) : ℝ) = (Λ.N : ℝ) * p)
+    · field_simp at hq; exact_mod_cast (by linarith : ((numerator * y : ℤ) : ℝ) = (Λ.N : ℝ) * q)
+  have h0 := key (Λ.M 0 0) (Λ.M 0 1) (by rw [← Λ.hOmegaOne2]; exact hβ _ Λ.L1.ω₁_mem_lattice)
   have h1 := key (Λ.M 1 0) (Λ.M 1 1) (by rw [← Λ.hM1]; exact hβ _ Λ.L1.ω₂_mem_lattice)
-  obtain ⟨q, hq⟩ := dvd_of_dvd_mul Λ hK6 Λ.N (fun i j => by
+  obtain ⟨q, hq⟩ := dvd_of_dvd_mul Λ numerator Λ.N (fun i j => by
     fin_cases i <;> fin_cases j
     · exact h0.1
     · exact h0.2
@@ -123,25 +123,25 @@ theorem target_to_source_scalar_dvd_by_index
   refine ⟨k, rfl, ?_⟩
   obtain ⟨m, n, hmn⟩ := PeriodPair.mem_lattice.mp (hβ _ Λ.L2.ω₁_mem_lattice)
   obtain ⟨m', n', hmn'⟩ := PeriodPair.mem_lattice.mp (hβ _ Λ.L2.ω₂_mem_lattice)
-  rw [Λ.hMBound, Λ.hM1] at hmn hmn'
-  have one_le_I_two := int_comb_eq_zero Λ.L2 (m * Λ.M 0 0 + n * Λ.M 1 0 - k) (m * Λ.M 0 1 + n * Λ.M 1 1)
+  rw [Λ.hOmegaOne2, Λ.hM1] at hmn hmn'
+  have hShiftFirst := int_comb_eq_zero Λ.L2 (m * Λ.M 0 0 + n * Λ.M 1 0 - k) (m * Λ.M 0 1 + n * Λ.M 1 1)
     (by push_cast; linear_combination hmn)
-  have alpha_add_three_le_two_pow_I_two := int_comb_eq_zero Λ.L2 (m' * Λ.M 0 0 + n' * Λ.M 1 0) (m' * Λ.M 0 1 + n' * Λ.M 1 1 - k)
+  have hShiftSecond := int_comb_eq_zero Λ.L2 (m' * Λ.M 0 0 + n' * Λ.M 1 0) (m' * Λ.M 0 1 + n' * Λ.M 1 1 - k)
     (by push_cast; linear_combination hmn')
-  have e1 : m * Λ.M 0 0 + n * Λ.M 1 0 = k := by linarith [one_le_I_two.1]
-  have e2 : m * Λ.M 0 1 + n * Λ.M 1 1 = 0 := one_le_I_two.2
-  have e3 : m' * Λ.M 0 0 + n' * Λ.M 1 0 = 0 := alpha_add_three_le_two_pow_I_two.1
-  have hEstimate12 : m' * Λ.M 0 1 + n' * Λ.M 1 1 = k := by linarith [alpha_add_three_le_two_pow_I_two.2]
+  have e1 : m * Λ.M 0 0 + n * Λ.M 1 0 = k := by linarith [hShiftFirst.1]
+  have e2 : m * Λ.M 0 1 + n * Λ.M 1 1 = 0 := hShiftFirst.2
+  have hFirstCoordZero : m' * Λ.M 0 0 + n' * Λ.M 1 0 = 0 := hShiftSecond.1
+  have hSecondCoordEq : m' * Λ.M 0 1 + n' * Λ.M 1 1 = k := by linarith [hShiftSecond.2]
   have hd : Λ.M.det ∣ k := by
     apply dvd_of_dvd_mul Λ k Λ.M.det
     intro i j
     rw [Matrix.det_fin_two]
     fin_cases i <;> fin_cases j
-    · exact ⟨n', by simp; linear_combination (Λ.M 0 1) * e3 + (-(Λ.M 0 0)) * hEstimate12⟩
+    · exact ⟨n', by simp; linear_combination (Λ.M 0 1) * hFirstCoordZero + (-(Λ.M 0 0)) * hSecondCoordEq⟩
     · exact ⟨-n, by simp; linear_combination (-(Λ.M 0 1)) * e1 + (Λ.M 0 0) * e2⟩
-    · exact ⟨-m', by simp; linear_combination (Λ.M 1 1) * e3 + (-(Λ.M 1 0)) * hEstimate12⟩
+    · exact ⟨-m', by simp; linear_combination (Λ.M 1 1) * hFirstCoordZero + (-(Λ.M 1 0)) * hSecondCoordEq⟩
     · exact ⟨m, by simp; linear_combination (-(Λ.M 1 1)) * e1 + (Λ.M 1 0) * e2⟩
-  unfold UnitSubobject.N
+  unfold PeriodData.N
   exact Int.natAbs_dvd.mpr hd
 
 theorem le_sq_of_integral_ratio (m N : ℕ) (k : ℤ) (p q : ℂ) (hq : q ≠ 0) (hk : (k : ℂ) = m * p / q)
@@ -156,12 +156,12 @@ theorem le_sq_of_integral_ratio (m N : ℕ) (k : ℤ) (p q : ℂ) (hq : q ≠ 0)
     have := congrArg (· ^ 2) this
     simp only [mul_pow, sq_abs] at this
     exact this
-  have hkBound5 : (1 : ℝ) ≤ (k : ℝ) ^ 2 := by
+  have hOneLeKSq : (1 : ℝ) ≤ (k : ℝ) ^ 2 := by
     have h0 : 0 < k ^ 2 := by positivity
     have : (1 : ℤ) ≤ k ^ 2 := by omega
     exact_mod_cast this
   have : (N : ℝ) ≤ (m : ℝ) ^ 2 := by
-    have hNBound : (0 : ℝ) ≤ N := Nat.cast_nonneg N
+    have hNNonneg : (0 : ℝ) ≤ N := Nat.cast_nonneg N
     have h3 : (N : ℝ) * (k : ℝ) ^ 2 * ‖q‖ ^ 2 ≤ (m : ℝ) ^ 2 * ‖q‖ ^ 2 := by
       calc (N : ℝ) * (k : ℝ) ^ 2 * ‖q‖ ^ 2 = (m : ℝ) ^ 2 * ((N : ℝ) * ‖p‖ ^ 2) := by
             rw [mul_assoc, h1]; ring
@@ -171,7 +171,7 @@ theorem le_sq_of_integral_ratio (m N : ℕ) (k : ℤ) (p q : ℂ) (hq : q ≠ 0)
   exact_mod_cast this
 
 theorem le_sq_of_divisible_integral_ratio (m N : ℕ) (k : ℤ) (p q : ℂ) (hq : q ≠ 0) (hk : (k : ℂ) = m * p / q)
-    (hkReal : k ≠ 0) (hNLeK : (N : ℤ) ∣ k) (hN1 : 1 ≤ N) (hpq : ‖p‖ ^ 2 ≤ (N : ℝ) * ‖q‖ ^ 2) :
+    (hkReal : k ≠ 0) (hNDvdK : (N : ℤ) ∣ k) (hN1 : 1 ≤ N) (hpq : ‖p‖ ^ 2 ≤ (N : ℝ) * ‖q‖ ^ 2) :
     N ≤ m ^ 2 := by
   have hq' : 0 < ‖q‖ := norm_pos_iff.mpr hq
   have h1 : (k : ℝ) ^ 2 * ‖q‖ ^ 2 = (m : ℝ) ^ 2 * ‖p‖ ^ 2 := by
@@ -184,16 +184,16 @@ theorem le_sq_of_divisible_integral_ratio (m N : ℕ) (k : ℤ) (p q : ℂ) (hq 
     simp only [mul_pow, sq_abs] at this
     exact this
   have hNSqLeKSq : (N : ℝ) ^ 2 ≤ (k : ℝ) ^ 2 := by
-    have h5 : (N : ℤ) ≤ |k| := Int.le_of_dvd (abs_pos.mpr hkReal) ((dvd_abs _ _).mpr hNLeK)
-    have h6 : ((N : ℤ) : ℝ) ≤ |(k : ℝ)| := by exact_mod_cast h5
+    have h5 : (N : ℤ) ≤ |k| := Int.le_of_dvd (abs_pos.mpr hkReal) ((dvd_abs _ _).mpr hNDvdK)
+    have hNLeAbsK : ((N : ℤ) : ℝ) ≤ |(k : ℝ)| := by exact_mod_cast h5
     have h7 : (0 : ℝ) ≤ N := Nat.cast_nonneg N
-    push_cast at h6
+    push_cast at hNLeAbsK
     nlinarith [sq_abs (k : ℝ), abs_nonneg (k : ℝ)]
   have : (N : ℝ) ≤ (m : ℝ) ^ 2 := by
     have h3 : (k : ℝ) ^ 2 * ‖q‖ ^ 2 ≤ (m : ℝ) ^ 2 * (N : ℝ) * ‖q‖ ^ 2 := by
       rw [h1, mul_assoc]; gcongr
     have h4 : (k : ℝ) ^ 2 ≤ (m : ℝ) ^ 2 * (N : ℝ) := le_of_mul_le_mul_right h3 (by positivity)
-    have hOneLeN3 : (1 : ℝ) ≤ N := by exact_mod_cast hN1
+    have hOneLeN : (1 : ℝ) ≤ N := by exact_mod_cast hN1
     nlinarith
   exact_mod_cast this
 

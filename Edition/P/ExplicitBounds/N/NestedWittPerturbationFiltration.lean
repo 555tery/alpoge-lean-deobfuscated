@@ -65,7 +65,8 @@ end Weight
 section Filtration
 variable (p : ℕ) [Fact p.Prime] {K : Type} [CommRing K] {Φ ι κ : Type} (n : ℕ) (N : ℝ)
 
-def levelSubgroup (x : ℤ) : AddSubgroup (CoordPolynomial (CoordPolynomial (CoordPolynomial K fun _ : Φ => n) fun _ : ι => n) fun _ : κ => n) where
+def levelSubgroup (x : ℤ) : AddSubgroup (CoordPolynomial (CoordPolynomial (CoordPolynomial K fun _ : Φ =>
+    n) fun _ : ι => n) fun _ : κ => n) where
   carrier := {G | ∀ J a, (G.coeff J).coeff a ∈ weightAtMost p _ K 1 (N * indexWeight p 1 J) ∧
     (x < pWeight p a → (G.coeff J).coeff a = 0)}
   zero_mem' := fun J a => ⟨by simp, fun _ => by simp⟩
@@ -81,7 +82,8 @@ def levelSubgroup (x : ℤ) : AddSubgroup (CoordPolynomial (CoordPolynomial (Coo
 variable {p n N}
 
 theorem C_C_mem_level_of_nonneg {h : CoordPolynomial K fun _ : Φ => n} (hh : h ∈ weightAtMost p _ K 1 0) {x : ℤ} (hx : 0 ≤ x) :
-    (C (C h) : CoordPolynomial (CoordPolynomial (CoordPolynomial K fun _ : Φ => n) fun _ : ι => n) fun _ : κ => n) ∈ levelSubgroup p n N x := by
+    (C (C h) : CoordPolynomial (CoordPolynomial (CoordPolynomial K fun _ : Φ => n) fun _ : ι => n) fun _ : κ =>
+        n) ∈ levelSubgroup p n N x := by
   classical
   intro J a
   rw [coeff_C]
@@ -97,7 +99,8 @@ theorem C_C_mem_level_of_nonneg {h : CoordPolynomial K fun _ : Φ => n} (hh : h 
 
 theorem map_C_mem_level_zero {P : CoordPolynomial (CoordPolynomial K fun _ : Φ => n) fun _ : κ => n}
     (hP : ∀ J, P.coeff J ∈ weightAtMost p _ K 1 (N * indexWeight p 1 J)) :
-    (MvPolynomial.map C P : CoordPolynomial (CoordPolynomial (CoordPolynomial K fun _ : Φ => n) fun _ : ι => n) fun _ : κ => n) ∈ levelSubgroup p
+    (MvPolynomial.map C P : CoordPolynomial (CoordPolynomial (CoordPolynomial K fun _ : Φ => n) fun _ : ι =>
+        n) fun _ : κ => n) ∈ levelSubgroup p
         n N 0 := by
   classical
   intro J a
@@ -123,7 +126,8 @@ theorem C_X_mem_level (v : CoordIndex fun _ : ι => n) :
   · exact ⟨by simp, fun _ => by simp⟩
 
 variable (p n N) in
-def levelFiltration : WittAuxiliary.Filtration2 (CoordPolynomial (CoordPolynomial (CoordPolynomial K fun _ : Φ => n) fun _ : ι => n) fun _ : κ => n) where
+def levelFiltration : WittAuxiliary.Filtration2 (CoordPolynomial (CoordPolynomial (CoordPolynomial K fun _ : Φ =>
+    n) fun _ : ι => n) fun _ : κ => n) where
   F := levelSubgroup p n N
   one := by simpa using C_C_mem_level_of_nonneg (ι := ι) (κ := κ) (N := N) (C_mem_weightAtMost_zero p (1 : K)) le_rfl
   mul := by

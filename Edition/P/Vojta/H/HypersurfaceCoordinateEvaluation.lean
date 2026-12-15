@@ -82,12 +82,12 @@ theorem eq_zero_of_dvd_and_last_absent {F Q : MvPolynomial (Fin (n + 2)) K} (hl 
   obtain ⟨H, rfl⟩ := h
   by_contra hQNonneg
   have hF0 : F ≠ 0 := left_ne_zero_of_mul hQNonneg
-  have hHNonneg : H ≠ 0 := right_ne_zero_of_mul hQNonneg
+  have hHNeZero6 : H ≠ 0 := right_ne_zero_of_mul hQNonneg
   have hF : Fin.last _ ∈ F.vars := by
     by_contra h
     exact hl (pderiv_eq_zero_of_notMem_vars h)
   obtain ⟨m, hm, hi⟩ := (mem_vars _).1 hF
-  have h1 := degreeOf_mul_eq (n := Fin.last (n + 1)) hF0 hHNonneg
+  have h1 := degreeOf_mul_eq (n := Fin.last (n + 1)) hF0 hHNeZero6
   have h2 : degreeOf (Fin.last (n + 1)) (F * H) ≤ 0 := degreeOf_le_iff.2 fun m' hm' => by
     by_contra h'
     exact hQ ((mem_vars _).2 ⟨m', hm', Finsupp.mem_support_iff.2 (by omega)⟩)
@@ -121,9 +121,9 @@ theorem dehomogenized_polynomial_ne_zero {N : ℕ} {F : MvPolynomial (Fin (n + 2
   have hinj := IsFractionRing.injective (MvPolynomial (Fin (n + 2)) K) (FractionRing (MvPolynomial (Fin (n + 2)) K))
   have ha0 : a 0 ≠ 0 := (map_ne_zero_iff _ hinj).2 (X_ne_zero 0)
   have h1 : eval₂ ι' a F ≠ 0 := by
-    have h6 : algebraMap _ (FractionRing (MvPolynomial (Fin (n + 2)) K)) (eval₂ C X F) = eval₂ ι' a F :=
+    have hEvalMap : algebraMap _ (FractionRing (MvPolynomial (Fin (n + 2)) K)) (eval₂ C X F) = eval₂ ι' a F :=
       eval₂_comp_left _ _ _ _
-    rw [← h6, eval₂_eta]
+    rw [← hEvalMap, eval₂_eta]
     exact (map_ne_zero_iff _ hinj).2 hF0
   have h2 := congrArg (Polynomial.eval₂ (eval₂Hom ι' (fun j => a (mid j) / a 0)) (a (Fin.last _) / a 0)) h
   rw [eval2_last_variable_substitution, Polynomial.eval₂_zero] at h2
@@ -171,11 +171,11 @@ theorem quotient_coord_ne_zero {N : ℕ} (hN : 2 ≤ N) (hF : F.IsHomogeneous N)
     weightLevelSet F i ≠ 0 := by
   intro h
   obtain ⟨H, hH⟩ := (quotient_image_eq_zero_iff_dvd F (X i)).1 h
-  have hHNonneg : H ≠ 0 := by
+  have hHNeZero6 : H ≠ 0 := by
     rintro rfl
     exact X_ne_zero (R := K) i (by simpa using hH)
   have h1 := congrArg totalDegree hH
-  rw [totalDegree_X, totalDegree_mul_of_isDomain hF0 hHNonneg, hF.totalDegree hF0] at h1
+  rw [totalDegree_X, totalDegree_mul_of_isDomain hF0 hHNeZero6, hF.totalDegree hF0] at h1
   omega
 
 def coordinateRatio3 (i : Fin (n + 2)) : HypersurfaceFractionField F := weightLevelSet F i / weightLevelSet F 0

@@ -32,18 +32,18 @@ variable [W.IsDense] (D : WeightedSupportSystem W) {E₁ E₂ : SampleDomain →
 theorem controlled_approx_prefix_sum_of_unit (hp : 3 ≤ p) (h : Uniform2 (pair2 E₁ E₂)) {g : Matrix (Fin 2) (Fin 2) (ZMod (p ^ (j + 1)))}
     (hg : IsUnit g) {γ γ' : ℕ → ℝ → ℝ≥0} (hγ : ∀ i, isAdmissibleWeight p (γ i)) (hγ' : ∀ i, isAdmissibleWeight p (γ' i)) :
     ControlledApprox (prefixPartitionSum W (j + 1) E₁ ⊞₂ prefixPartitionSum W (j + 1) E₂)
-      (weighted_digit_sum_mem D (j + 1) γ (ratio_scalar_descends (g 0) ![E₁, E₂]) ⊞₂ weighted_digit_sum_mem D (j + 1) γ' (ratio_scalar_descends (g 1) ![E₁, E₂]))
-      (weighted_digit_sum_mem D (j + 1) γ (bracket2 (slotCompression p 0 (g 0 0)) (slotCompression p 0 (g 0 1)) E₁ E₂) ⊞₂
-        weighted_digit_sum_mem D (j + 1) γ' (bracket2 (slotCompression p 0 (g 1 0)) (slotCompression p 0 (g 1 1)) E₁ E₂)) := by
+      (weightedDigitConeSum D (j + 1) γ (ratio_scalar_descends (g 0) ![E₁, E₂]) ⊞₂ weightedDigitConeSum D (j + 1) γ' (ratio_scalar_descends (g 1) ![E₁, E₂]))
+      (weightedDigitConeSum D (j + 1) γ (bracket2 (slotCompression p 0 (g 0 0)) (slotCompression p 0 (g 0 1)) E₁ E₂) ⊞₂
+        weightedDigitConeSum D (j + 1) γ' (bracket2 (slotCompression p 0 (g 1 0)) (slotCompression p 0 (g 1 1)) E₁ E₂)) := by
   obtain ⟨u, u', -⟩ := nondegenerate_pair_iff.1 (nondegenerate_unit_matrix_transform h hg)
   have hGammaPair : ∀ α i, isAdmissibleWeight p (![γ, γ'] α i) := Fin.forall_fin_two.2 ⟨hγ, hγ'⟩
   have := chart2 (D := D) (nondegenerate_fin_two h) g hg ![γ, γ'] hGammaPair
-    (fun α => weighted_digit_sum_mem D (j + 1) (![γ, γ'] α) (ratio_scalar_descends (g α) ![E₁, E₂]))
+    (fun α => weightedDigitConeSum D (j + 1) (![γ, γ'] α) (ratio_scalar_descends (g α) ![E₁, E₂]))
     (fun α => (weighted_digit_sum_symmetric (hGammaPair α)).eqv.perm_apply_eq_of_fixes_torsion ((Fin.forall_fin_two (p := fun α => Uniform2 (ratio_scalar_descends (g α) ![E₁, E₂]))).2
       ⟨u, u'⟩ α)) (fun _ => controlled_refl _ _) hp
   rw [familyPrefixPartitionSum, finsetBoxSum_split_pair, finsetBoxSum_split_pair, finsetBoxSum_split_pair] at this
   have e : ∀ α (γ : ℕ → ℝ → ℝ≥0), (coneSum (Finset.range (j + 1)) fun i => D.fibre_interp_indicator_eq_box_add (γ i) (digitLinearCombination i (g α) ![E₁, E₂])) =
-      weighted_digit_sum_mem D (j + 1) γ (bracket2 (slotCompression p 0 (g α 0)) (slotCompression p 0 (g α 1)) E₁ E₂) := fun α γ => finsetBoxSum_congr fun i hi => by
+      weightedDigitConeSum D (j + 1) γ (bracket2 (slotCompression p 0 (g α 0)) (slotCompression p 0 (g α 1)) E₁ E₂) := fun α γ => finsetBoxSum_congr fun i hi => by
     rw [slot_digitLinearCombo _ _ _ _ (Finset.mem_range.1 hi)]
     congr 1
     funext ω
@@ -100,7 +100,7 @@ structure PairingBoxLowerBound (W : ResidueClosureModel p) (j d : ℕ) (Ξ targe
     asymptoticDist Ξ x y = asymptoticDist (prefixPartitionSum W (j + 1) (inputCoord p j a) ⊞₂ prefixPartitionSum W (j + 1) (inputCoord p j b)) x y
   slotCompression : ∀ (D : WeightedSupportSystem W) (γ : ℕ → ℝ → ℝ≥0), (∀ i, isAdmissibleWeight p (γ i)) → ∀ L, Uniform2 L →
     (∀ i < j + 1, determinedBy (slotCompression p i ∘ L) fun ω (α : Fin d) => slotCompression p i (inputCoord p j α ω)) →
-    Filtration2.CancelsOnSteps Ξ targetFiltration (weighted_digit_sum_mem D (j + 1) γ L)
+    Filtration2.CancelsOnSteps Ξ targetFiltration (weightedDigitConeSum D (j + 1) γ L)
   neg : ∀ I ⊆ initialCoordSet (p ^ (j + 1)) evenEmbedding d, Filtration2.CancelsOnSteps Ξ targetFiltration (indexElement W I)
 
 variable [W.IsDense]
@@ -119,7 +119,7 @@ theorem exists_pairing_box_lower_bound (W : ResidueClosureModel p) [W.IsDense] (
     inFixedPolar_and_fixed_prefix (generalPosition_inputCoord l).exists_uniform_multiplier_of_lifts
   have hNondegAll2 : ∀ (D : WeightedSupportSystem W) (γ : ℕ → ℝ → ℝ≥0), (∀ i, isAdmissibleWeight p (γ i)) → ∀ L, Uniform2 L →
       (∀ i < j + 1, determinedBy (PrimeCoordinates.slotCompression p i ∘ L) fun ω (α : Fin d) => PrimeCoordinates.slotCompression p i (inputCoord p j α ω)) →
-      Filtration2.CancelsOnSteps (familyPrefixPartitionSum W (j + 1) fun α : Fin d => inputCoord p j α) targetFiltration (weighted_digit_sum_mem D (j + 1) γ L) := fun D γ hγ L hL h =>
+      Filtration2.CancelsOnSteps (familyPrefixPartitionSum W (j + 1) fun α : Fin d => inputCoord p j α) targetFiltration (weightedDigitConeSum D (j + 1) γ L) := fun D γ hγ L hL h =>
     (flat_cancels_on_steps of_equiv2).coneSum fun i hi => slotCompression i (Finset.mem_range.1 hi) _
       (((D.eqv _ (hγ i)).perm_apply_eq_of_fixes_torsion (hL.comp (balanced_digit (Finset.mem_range.1 hi)))).mono (h i (Finset.mem_range.1 hi)))
   refine ⟨_, targetFiltration, of_equiv2, fun x hx => ?_, fun a ha b hb hab x y hx hy => ?_, hNondegAll2, fun I hI => ?_⟩

@@ -315,12 +315,12 @@ lemma affine_coeff_eq_of_hyperplane_subst (κ : Fin c → K) (j₀ : Fin c) (hκ
     · simp
     · intro j' _ hj'; simp [hj']
     · intro hj'; exact absurd (Finset.mem_erase.2 ⟨hj, Finset.mem_univ j⟩) hj'
-  have hSqrtLe4 : ∑ j' ∈ Finset.univ.erase j₀, b j' * (Pi.single j (1 : K) : Fin c → K) j' = b j := by
+  have hSumErase : ∑ j' ∈ Finset.univ.erase j₀, b j' * (Pi.single j (1 : K) : Fin c → K) j' = b j := by
     rw [Finset.sum_eq_single j]
     · simp
     · intro j' _ hj'; simp [hj']
     · intro hj'; exact absurd (Finset.mem_erase.2 ⟨hj, Finset.mem_univ j⟩) hj'
-  rw [hs1, hSqrtLe4, hb₀] at h1
+  rw [hs1, hSumErase, hb₀] at h1
   field_simp at h1
   linear_combination h1
 
@@ -331,59 +331,59 @@ lemma cluster_coeff_sum_eq_zero {n : ℕ} (L : Fin n → MvPolynomial (Fin c) K)
     (hsum : ∑ l, affineLinearForm2 0 (a l) * ∏ k ∈ Finset.univ.erase l, L k = 0) :
     ∑ l ∈ S, a l j₀ = 0 := by
   classical
-  have hLUpper : affineLinearForm2 1 κ ≠ 0 := fun h => by
+  have hFormNe : affineLinearForm2 1 κ ≠ 0 := fun h => by
     have := congrArg (aeval (0 : Fin c → K)) h
     rw [aeval_rowForm_eq_mul, map_zero] at this
     simp at this
-  have hEvalCompat4 : ∀ l ∉ S, aeval (hyperplaneSubst κ j₀) (L l) ≠ 0 := by
+  have hEvalNe : ∀ l ∉ S, aeval (hyperplaneSubst κ j₀) (L l) ≠ 0 := by
     intro l hl h
     obtain ⟨b₀, b, hL, hb⟩ := hT l hl
     rw [hL] at h
     exact hb (affine_coeff_eq_of_hyperplane_subst κ j₀ hκ b₀ b h)
-  have hRpowLe : ∀ l ∉ S, L l ≠ 0 := fun l hl h => hEvalCompat4 l hl (by rw [h, map_zero])
+  have hLNe : ∀ l ∉ S, L l ≠ 0 := fun l hl h => hEvalNe l hl (by rw [h, map_zero])
   set m := S.card
-  have hProdBound : ∏ k, L k = affineLinearForm2 1 κ ^ m * ∏ k ∈ Sᶜ, L k := by
+  have hProdSplit : ∏ k, L k = affineLinearForm2 1 κ ^ m * ∏ k ∈ Sᶜ, L k := by
     rw [← Finset.prod_mul_prod_compl S, Finset.prod_congr rfl hS, Finset.prod_const]
   rcases S.eq_empty_or_nonempty with hS0 | hNonzero
   · simp [hS0]
-  have hPowBound8 : affineLinearForm2 1 κ ^ m = affineLinearForm2 1 κ ^ (m - 1) * affineLinearForm2 1 κ := by
+  have hPowSplit : affineLinearForm2 1 κ ^ m = affineLinearForm2 1 κ ^ (m - 1) * affineLinearForm2 1 κ := by
     rw [← pow_succ, Nat.sub_add_cancel (Finset.card_pos.2 hNonzero)]
-  have hProdAux9 : ∀ l ∈ S,
+  have hProdEraseS : ∀ l ∈ S,
       ∏ k ∈ Finset.univ.erase l, L k = affineLinearForm2 1 κ ^ (m - 1) * ∏ k ∈ Sᶜ, L k := by
     intro l hl
-    apply mul_right_cancel₀ hLUpper
+    apply mul_right_cancel₀ hFormNe
     have h1 : (∏ k ∈ Finset.univ.erase l, L k) * L l = ∏ k, L k :=
       Finset.prod_erase_mul _ _ (Finset.mem_univ l)
-    rw [hS l hl, hProdBound, hPowBound8] at h1
+    rw [hS l hl, hProdSplit, hPowSplit] at h1
     rw [h1]
     ring
-  have hProdAux7 : ∀ l ∈ Sᶜ,
+  have hProdEraseCompl : ∀ l ∈ Sᶜ,
       ∏ k ∈ Finset.univ.erase l, L k = affineLinearForm2 1 κ ^ m * ∏ k ∈ Sᶜ.erase l, L k := by
     intro l hl
-    apply mul_right_cancel₀ (hRpowLe l (Finset.mem_compl.1 hl))
-    rw [Finset.prod_erase_mul _ _ (Finset.mem_univ l), hProdBound, mul_assoc,
+    apply mul_right_cancel₀ (hLNe l (Finset.mem_compl.1 hl))
+    rw [Finset.prod_erase_mul _ _ (Finset.mem_univ l), hProdSplit, mul_assoc,
       Finset.prod_erase_mul _ _ hl]
   have hsplit : ∑ l, affineLinearForm2 0 (a l) * ∏ k ∈ Finset.univ.erase l, L k = affineLinearForm2 1 κ ^ (m - 1) *
       (affineLinearForm2 0 (fun j => ∑ l ∈ S, a l j) * ∏ k ∈ Sᶜ, L k +
         affineLinearForm2 1 κ * ∑ l ∈ Sᶜ, affineLinearForm2 0 (a l) * ∏ k ∈ Sᶜ.erase l, L k) := by
     have e1 : ∑ l ∈ S, affineLinearForm2 0 (a l) * ∏ k ∈ Finset.univ.erase l, L k =
         ∑ l ∈ S, affineLinearForm2 0 (a l) * (affineLinearForm2 1 κ ^ (m - 1) * ∏ k ∈ Sᶜ, L k) :=
-      Finset.sum_congr rfl fun l hl => by rw [hProdAux9 l hl]
+      Finset.sum_congr rfl fun l hl => by rw [hProdEraseS l hl]
     have e2 : ∑ l ∈ Sᶜ, affineLinearForm2 0 (a l) * ∏ k ∈ Finset.univ.erase l, L k =
         ∑ l ∈ Sᶜ, affineLinearForm2 0 (a l) * (affineLinearForm2 1 κ ^ m * ∏ k ∈ Sᶜ.erase l, L k) :=
-      Finset.sum_congr rfl fun l hl => by rw [hProdAux7 l hl]
+      Finset.sum_congr rfl fun l hl => by rw [hProdEraseCompl l hl]
     rw [← Finset.sum_add_sum_compl S, e1, e2, ← sum_affine_linear_form_zero, mul_add, Finset.sum_mul,
       Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
     congr 1
     · exact Finset.sum_congr rfl fun l _ => by ring
-    · exact Finset.sum_congr rfl fun l _ => by rw [hPowBound8]; ring
+    · exact Finset.sum_congr rfl fun l _ => by rw [hPowSplit]; ring
   rw [hsplit] at hsum
-  have h2 := (mul_eq_zero.1 hsum).resolve_left (pow_ne_zero _ hLUpper)
+  have h2 := (mul_eq_zero.1 hsum).resolve_left (pow_ne_zero _ hFormNe)
   have h3 := congrArg (aeval (hyperplaneSubst κ j₀)) h2
   rw [map_add, map_mul, map_mul, aeval_hyperplane_subst_self κ j₀ hκ, zero_mul, add_zero, map_zero] at h3
   have hR : aeval (hyperplaneSubst κ j₀) (∏ k ∈ Sᶜ, L k) ≠ 0 := by
     rw [map_prod]
-    exact Finset.prod_ne_zero_iff.2 fun l hl => hEvalCompat4 l (Finset.mem_compl.1 hl)
+    exact Finset.prod_ne_zero_iff.2 fun l hl => hEvalNe l (Finset.mem_compl.1 hl)
   have h4 := (mul_eq_zero.1 h3).resolve_right hR
   simpa using affine_coeff_eq_of_hyperplane_subst κ j₀ hκ 0 _ h4 j₀
 

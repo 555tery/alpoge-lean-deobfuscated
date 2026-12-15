@@ -9,7 +9,7 @@ import P.ExplicitBounds.C.ComputabilityRulesAndIntegerEnumeration
 section
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.AbelianVariety2
 
 open CategoryTheory AlgebraicGeometry Limits NumberField IsDedekindDomain
@@ -34,7 +34,7 @@ end ArithBounds.AbelianVariety2
 end
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.AbelianVariety2
 
 open CategoryTheory AlgebraicGeometry NumberField IsDedekindDomain
@@ -51,7 +51,7 @@ end ArithBounds.AbelianVariety2
 end
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.AbelianVariety2
 
 open CategoryTheory AlgebraicGeometry Limits MonObj
@@ -75,7 +75,7 @@ end ArithBounds.AbelianVariety2
 end
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.AbelianVariety2
 
 open NumberField CategoryTheory AlgebraicGeometry Limits MonObj

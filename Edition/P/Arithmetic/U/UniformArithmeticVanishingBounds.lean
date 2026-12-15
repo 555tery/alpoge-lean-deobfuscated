@@ -11,7 +11,8 @@ section
 namespace ArithmeticCore
 open HeightElimination
 
-def encodedLevelBound (s : ℕ) (levelParam kf : ℕ → ℕ) (d t : ℕ) : ℕ := requiredDegree d (exponentR d t) s (certificateScaleIndex s d t) (levelParam (certificateScaleIndex s d t)) (kf (certificateScaleIndex s d t))
+def encodedLevelBound (s : ℕ) (levelParam kf : ℕ → ℕ) (d t : ℕ) : ℕ := requiredDegree d (exponentR d t) s
+    (certificateScaleIndex s d t) (levelParam (certificateScaleIndex s d t)) (kf (certificateScaleIndex s d t))
 
 def uniformIntegerVanishing (B : ℕ → ℕ) : Prop :=
   ∀ (ι κ φ : Type) [Fintype ι] [Fintype κ] [Fintype φ] (n s k : ℕ), Fintype.card ι ≤ k → Fintype.card κ ≤ k →

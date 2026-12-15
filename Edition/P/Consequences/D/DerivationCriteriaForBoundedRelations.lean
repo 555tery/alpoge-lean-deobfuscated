@@ -13,7 +13,7 @@ noncomputable section
 namespace ArithmeticResults.LogCotangent2.UniformArithmeticBoundsReduction
 open MvPolynomial ArithmeticCore.V.Vojta
 
-namespace MinimalVectorConjugates
+namespace AlgebraicCriterion
 
 theorem is_algebraic_of_deriv_vanishing {E C : Type} [Field E] [CharZero E] [Field C] [CharZero C] [Algebra E C]
     [Algebra.IsAlgebraic ℚ E] {κ : Type} (y : κ → C) (c : C)
@@ -60,7 +60,7 @@ theorem kernel_inclusion_base_change {E Ω : Type} [Field E] [Field Ω] [Algebra
       simp_rw [Finset.smul_sum, mul_smul]
     _ = 0 := by simp [hw]
 
-end MinimalVectorConjugates
+end AlgebraicCriterion
 
 open CosetListReduction.BoundedAlgebraicRelations
 
@@ -73,7 +73,7 @@ theorem bounded_relation_of_deriv_vanishing {G : ℕ → ℕ} (hG : Size2.BoxEst
       R.eval₂ (aeval y).toRingHom c = 0 := by
   classical
   have hCastAlg : IsAlgebraic (Algebra.adjoin ℚ (Set.range y)) c :=
-    IntermediateField.isAlgebraic_adjoin_iff.1 (MinimalVectorConjugates.is_algebraic_of_deriv_vanishing y c hD)
+    IntermediateField.isAlgebraic_adjoin_iff.1 (AlgebraicCriterion.is_algebraic_of_deriv_vanishing y c hD)
   obtain ⟨t, htBound5⟩ := (AlgebraicIndependent.matroid ℚ C).exists_isBasis (Set.range y)
   obtain ⟨hind, hScaledY, -⟩ := AlgebraicIndependent.matroid_isBasis_iff.1 htBound5
   have hct : IsAlgebraic (Algebra.adjoin ℚ t) c :=
@@ -134,7 +134,7 @@ theorem kernel_equivalence_base_change {E Ω : Type} [Field E] [Field Ω] [Algeb
     (alpha2 : Fin p' → Fin n → E)
     (h : ∀ v : Fin n → E, (∀ i, ∑ a, lam i a * v a = 0) ↔ ∀ i, ∑ a, alpha2 i a * v a = 0) (w : Fin n → Ω) :
     (∀ i, ∑ a, lam i a • w a = 0) ↔ ∀ i, ∑ a, alpha2 i a • w a = 0 := by
-  exact ⟨fun hw => MinimalVectorConjugates.kernel_inclusion_base_change lam alpha2 (fun v => (h v).1) w hw,
-    fun hw => MinimalVectorConjugates.kernel_inclusion_base_change alpha2 lam (fun v => (h v).2) w hw⟩
+  exact ⟨fun hw => AlgebraicCriterion.kernel_inclusion_base_change lam alpha2 (fun v => (h v).1) w hw,
+    fun hw => AlgebraicCriterion.kernel_inclusion_base_change alpha2 lam (fun v => (h v).2) w hw⟩
 
 end ArithmeticResults.LogCotangent2.UniformArithmeticBoundsReduction

@@ -13,7 +13,8 @@ namespace ArithmeticCore.V.TensorValuationExtension
 
 variable {M : Type} [Field M] [CharZero M] {O : ValuationSubring M}
 
-theorem DerivationExtensionProperty.trans {K₀ K₁ K₂ : IntermediateField ℚ M} (h₀₁ : DerivationExtensionProperty O K₀ K₁) (h₁₂ : DerivationExtensionProperty O K₁ K₂)
+theorem DerivationExtensionProperty.trans {K₀ K₁ K₂ : IntermediateField ℚ M} (h₀₁ : DerivationExtensionProperty O K₀ K₁)
+    (h₁₂ : DerivationExtensionProperty O K₁ K₂)
     (hle : K₀ ≤ K₁) : DerivationExtensionProperty O K₀ K₂ := by
   intro Ξ hFiltrationRelation
   obtain ⟨auxSet, hAuxSet, h₁⟩ := h₁₂ Ξ hFiltrationRelation
@@ -39,7 +40,8 @@ theorem extends_to_relative_closure [IsAlgClosed M] (alg : AlgebraicLogDerivativ
     (K : IntermediateField ℚ M) : DerivationExtensionProperty O K (relativeAlgebraicClosure2 K) := by
   classical
   intro Ξ hFiltrationRelation
-  choose! candidates hCandidatesMem h using fun x (hx : x ∈ Ξ) => alg M O hRatMem2 K x (mem_relative_algebraic_closure_iff.1 (hFiltrationRelation x hx))
+  choose! candidates hCandidatesMem h using fun x (hx : x ∈ Ξ) =>
+      alg M O hRatMem2 K x (mem_relative_algebraic_closure_iff.1 (hFiltrationRelation x hx))
   refine ⟨Ξ.biUnion candidates, fun g hg => ?_, fun strict D hD => ⟨D, fun _ _ => rfl, fun x hx =>
     h x hx strict D fun g hg => hD g (Finset.mem_biUnion.2 ⟨x, hx, hg⟩)⟩⟩
   obtain ⟨x, hx, hg⟩ := Finset.mem_biUnion.1 hg

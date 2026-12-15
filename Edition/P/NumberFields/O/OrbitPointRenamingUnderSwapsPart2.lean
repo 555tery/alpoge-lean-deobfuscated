@@ -23,7 +23,7 @@ theorem controlled_smul {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureM
 
 theorem renaming_compat_basis_step {p : ℕ} [Fact p.Prime] {m : ℕ} {ι : ℕ ↪ ℕ} {h : finiteRenamingGroup} {g : LinearGroup p m} {i k c : ℕ} {w : WittCoordinates3 p}
     (hw0 : w 0 = 0) (hwi : w i = 0) (hk : w k ≠ 0) (hH : modularAction g (hyp 1 0) = hyp 1 0) (hgi : g.1 (basisVector k) i = 0)
-    (hRepr3 : rename2 h (coordForm ι (basisVector k : LevelVector p m)) = coordForm ι (g.1 (basisVector k))) :
+    (hRenameEq3 : rename2 h (coordForm ι (basisVector k : LevelVector p m)) = coordForm ι (g.1 (basisVector k))) :
     let a : LevelVector p m := (p : ZMod (p ^ (m + 1))) ^ c • basisVector k
     a 0 = 0 ∧ a i = 0 ∧ g.1 a 0 = 0 ∧ g.1 a i = 0 ∧ rename2 h (coordForm ι a) = coordForm ι (g.1 a) := by
   intro a
@@ -36,7 +36,7 @@ theorem renaming_compat_basis_step {p : ℕ} [Fact p.Prime] {m : ℕ} {ι : ℕ 
   · simp only [a, map_smul, Finsupp.smul_apply, hgi, _root_.smul_zero]
   · simp only [a, map_smul, coordForm, PrimeCoordinates.linear_form_smul]
     funext ω
-    have e := congrFun hRepr3 ω
+    have e := congrFun hRenameEq3 ω
     simp only [rename2, Function.comp_apply, coordForm] at e ⊢
     rw [e]
 

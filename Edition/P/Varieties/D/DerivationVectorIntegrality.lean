@@ -8,14 +8,14 @@ import Mathlib
 
 set_option autoImplicit false
 noncomputable section
-namespace ProjectiveVarieties2.B.hBetaLe5
+namespace ProjectiveVarieties2.B.AuxInequalities
 open MvPolynomial hiding funext
 variable {σ A K R : Type} [CommRing A] [Field K] [Field R] [Algebra K R] {n c : ℕ} {V : ValuationSubring R} (D : Fin n → Derivation K R R)
-def coordWeight (w : R) : Fin n → R := fun a => D a w
-theorem base_scale_input [Fintype σ] [DecidableEq σ] (φ : A →+* V) (hφ : ∀ t a, D a (φ t) = 0) {x : σ → V} (F : Fin c → MvPolynomial σ A) (κ : Fin c → σ) (hF : ∀ i, eval₂ φ x (F i) = 0)
-    (u : IsUnit (eval₂ φ x (Matrix.of fun i j => pderiv (κ j) (F i)).det)) {M : Submodule V (Fin n → R)} (off : ∀ j ∉ Set.range κ, coordWeight D (x j) ∈ M) (f : MvPolynomial σ A) :
-    coordWeight D (eval₂ φ x f : V) ∈ M := by
-  have ch : ∀ f : MvPolynomial σ A, coordWeight D (eval₂ φ x f : V) = ∑ j, eval₂ φ x (pderiv j f) • coordWeight D (x j) := fun f => funext fun a => by
+def derivVector2 (w : R) : Fin n → R := fun a => D a w
+theorem derivVector_eval_mem_of_unit_jacobian [Fintype σ] [DecidableEq σ] (φ : A →+* V) (hφ : ∀ t a, D a (φ t) = 0) {x : σ → V} (F : Fin c → MvPolynomial σ A) (κ : Fin c → σ) (hF : ∀ i, eval₂ φ x (F i) = 0)
+    (u : IsUnit (eval₂ φ x (Matrix.of fun i j => pderiv (κ j) (F i)).det)) {M : Submodule V (Fin n → R)} (off : ∀ j ∉ Set.range κ, derivVector2 D (x j) ∈ M) (f : MvPolynomial σ A) :
+    derivVector2 D (eval₂ φ x f : V) ∈ M := by
+  have ch : ∀ f : MvPolynomial σ A, derivVector2 D (eval₂ φ x f : V) = ∑ j, eval₂ φ x (pderiv j f) • derivVector2 D (x j) := fun f => funext fun a => by
     rw [Finset.sum_apply]
     show D a (eval₂ φ x f : V) = ∑ j, (eval₂ φ x (pderiv j f) : V) * D a (x j)
     induction f using MvPolynomial.induction_on with
@@ -29,21 +29,21 @@ theorem base_scale_input [Fintype σ] [DecidableEq σ] (φ : A →+* V) (hφ : �
   rw [← coe_eval₂Hom, RingHom.map_det] at u
   obtain ⟨B, hB⟩ := ((Matrix.isUnit_iff_isUnit_det _).2 u).exists_left_inv
   have i : κ.Injective := fun a b e => by_contra fun n => u.ne_zero (Matrix.det_zero_of_column_eq n fun k => by simp [e])
-  have z : ∀ k, ∑ j, eval₂ φ x (pderiv (κ j) (F k)) • M.mkQ (coordWeight D (x (κ j))) = 0 := fun k => by
-    rw [Fintype.sum_of_injective κ i _ (fun j => M.mkQ (eval₂ φ x (pderiv j (F k)) • coordWeight D (x j))) (fun j h => (Submodule.Quotient.mk_eq_zero M).2 (M.smul_mem _ (off j h)))
+  have z : ∀ k, ∑ j, eval₂ φ x (pderiv (κ j) (F k)) • M.mkQ (derivVector2 D (x (κ j))) = 0 := fun k => by
+    rw [Fintype.sum_of_injective κ i _ (fun j => M.mkQ (eval₂ φ x (pderiv j (F k)) • derivVector2 D (x j))) (fun j h => (Submodule.Quotient.mk_eq_zero M).2 (M.smul_mem _ (off j h)))
       fun j => (map_smul _ _ _).symm, ← map_sum, ← ch, hF]
     exact (congrArg _ (funext fun a => map_zero (D a))).trans (map_zero _)
   rw [ch]
   refine M.sum_mem fun j _ => M.smul_mem _ (by_contra fun h => ?_)
   obtain ⟨k, rfl⟩ : j ∈ Set.range κ := by_contra fun o => h (off j o)
-  have e : ∑ l, B k l • ∑ j, eval₂ φ x (pderiv (κ j) (F l)) • M.mkQ (coordWeight D (x (κ j))) = ∑ j, (1 : Matrix (Fin c) (Fin c) V) k j • M.mkQ (coordWeight D (x (κ j))) := by
+  have e : ∑ l, B k l • ∑ j, eval₂ φ x (pderiv (κ j) (F l)) • M.mkQ (derivVector2 D (x (κ j))) = ∑ j, (1 : Matrix (Fin c) (Fin c) V) k j • M.mkQ (derivVector2 D (x (κ j))) := by
     simp only [← hB, Matrix.mul_apply, Finset.smul_sum, Finset.sum_smul, smul_smul]
     exact Finset.sum_comm
   simp only [z, smul_zero, Finset.sum_const_zero, Matrix.one_apply, ite_smul, one_smul, zero_smul, Finset.sum_ite_eq, Finset.mem_univ, if_true] at e
   exact h ((Submodule.Quotient.mk_eq_zero M).1 e.symm)
-theorem denominator_mul_inv_height_pow_le {M : Submodule V (Fin n → R)} {a b : V} (i : (b : R)⁻¹ ∈ V) (p : coordWeight D a ∈ M) (q : coordWeight D b ∈ M) : coordWeight D (a / b) ∈ M :=
-  (funext fun k => (D k).leibniz_div a b : coordWeight D (a / b) = (⟨_, i⟩ : V) ^ 2 • (b • coordWeight D a - a • coordWeight D b)) ▸ M.smul_mem _ (M.sub_mem (M.smul_mem _ p) (M.smul_mem _ q))
-theorem bound {s u : Fin n → R} (h : ∀ i, coordWeight D (u i) ∈ Submodule.span V (Set.range fun k => coordWeight D (s k))) :
+theorem derivVector_div_mem {M : Submodule V (Fin n → R)} {a b : V} (i : (b : R)⁻¹ ∈ V) (p : derivVector2 D a ∈ M) (q : derivVector2 D b ∈ M) : derivVector2 D (a / b) ∈ M :=
+  (funext fun k => (D k).leibniz_div a b : derivVector2 D (a / b) = (⟨_, i⟩ : V) ^ 2 • (b • derivVector2 D a - a • derivVector2 D b)) ▸ M.smul_mem _ (M.sub_mem (M.smul_mem _ p) (M.smul_mem _ q))
+theorem bound {s u : Fin n → R} (h : ∀ i, derivVector2 D (u i) ∈ Submodule.span V (Set.range fun k => derivVector2 D (s k))) :
     V.valuation (Matrix.of fun a b => D a (u b)).det ≤ V.valuation (Matrix.of fun a b => D a (s b)).det := by
   choose t ht using fun i => (Submodule.mem_span_range_iff_exists_fun V).1 (h i)
   have e : (Matrix.of fun a b => D a (u b)) = (Matrix.of fun a b => D a (s b)) * V.subtype.mapMatrix (Matrix.of fun k i => t i k) := Matrix.ext fun a b => by
@@ -80,7 +80,7 @@ theorem norm2 (B : Subalgebra K R) [IsFractionRing B R] [IsIntegrallyClosed B] {
   show δ ^ s * ((a : R) * (δ ^ s)⁻¹) ∈ B
   rw [mul_left_comm, mul_inv_cancel₀ (pow_ne_zero s δ0), mul_one]
   exact a.2
-theorem field_point_ext_of_base_change {T : Set R} {p w : R} (p0 : p ≠ 0) (p1 : V.valuation p < 1) (m : w ∈ V) (st : ∀ t ∈ T, V.valuation t < 1 → ∃ t' ∈ T, t = p * t') (k : ℕ) : p ^ k * w ∈ T → w ∈ T := by
+theorem mem_of_pow_mul_mem {T : Set R} {p w : R} (p0 : p ≠ 0) (p1 : V.valuation p < 1) (m : w ∈ V) (st : ∀ t ∈ T, V.valuation t < 1 → ∃ t' ∈ T, t = p * t') (k : ℕ) : p ^ k * w ∈ T → w ∈ T := by
   induction k with
   | zero => exact fun h => by rwa [pow_zero, one_mul] at h
   | succ k ih =>
@@ -94,15 +94,15 @@ theorem hundred_le_lam [Fintype σ] [Nonempty σ] (O : ValuationSubring R) {x : 
   obtain ⟨a, e⟩ := (O.valuation_le_iff _ _).1 (h j)
   rw [← e, mul_div_cancel_right₀ _ (n0 l)]
   exact a.2
-theorem exists_int_lift_of_reduction (ψ : A →+* R) (hψ : ∀ t, ψ t ∈ V) {z : σ → R} (hz : ∀ j, z j ∈ V) :
+theorem exists_restriction_to_valuationSubring (ψ : A →+* R) (hψ : ∀ t, ψ t ∈ V) {z : σ → R} (hz : ∀ j, z j ∈ V) :
     ∃ (φ : A →+* V) (x : σ → V), (∀ t, (φ t : R) = ψ t) ∧ (∀ j, (x j : R) = z j) ∧ ∀ f, ((eval₂ φ x f : V) : R) = eval₂ ψ z f :=
   ⟨ψ.codRestrict V hψ, fun j => ⟨z j, hz j⟩, fun _ => rfl, fun _ => rfl, eval₂_comp_left V.subtype _ _⟩
 theorem derivative_vector_mem_of_unit_jacobian [Fintype σ] [DecidableEq σ] (ψ : A →+* R) (hψ : ∀ t, ψ t ∈ V) (kl : ∀ t a, D a (ψ t) = 0) {z : σ → R} (hz : ∀ j, z j ∈ V) (F : Fin c → MvPolynomial σ A) (κ : Fin c → σ)
-    (hF : ∀ i, eval₂ ψ z (F i) = 0) (u : V.valuation (eval₂ ψ z (Matrix.of fun i j => pderiv (κ j) (F i)).det) = 1) {M : Submodule V (Fin n → R)} (off : ∀ j ∉ Set.range κ, coordWeight D (z j) ∈ M)
-    (f : MvPolynomial σ A) : coordWeight D (eval₂ ψ z f) ∈ M := by
-  obtain ⟨φ, x, a, b, e⟩ := exists_int_lift_of_reduction ψ hψ hz
+    (hF : ∀ i, eval₂ ψ z (F i) = 0) (u : V.valuation (eval₂ ψ z (Matrix.of fun i j => pderiv (κ j) (F i)).det) = 1) {M : Submodule V (Fin n → R)} (off : ∀ j ∉ Set.range κ, derivVector2 D (z j) ∈ M)
+    (f : MvPolynomial σ A) : derivVector2 D (eval₂ ψ z f) ∈ M := by
+  obtain ⟨φ, x, a, b, e⟩ := exists_restriction_to_valuationSubring ψ hψ hz
   simp only [← a, ← b, ← e] at kl hF u off ⊢
-  exact base_scale_input D φ kl F κ (fun i => Subtype.ext (hF i)) ((V.valuation_eq_one_iff _).2 u) off f
+  exact derivVector_eval_mem_of_unit_jacobian D φ kl F κ (fun i => Subtype.ext (hF i)) ((V.valuation_eq_one_iff _).2 u) off f
 theorem hProductBound3 (ψ : A →+* R) {z : σ → R} {l : σ} (o : z l = 1) (t : MvPolynomial σ A) : ∃ (f : MvPolynomial σ A) (k : ℕ), f.IsHomogeneous k ∧ eval₂ ψ z f = eval₂ ψ z t := by
   induction t using MvPolynomial.induction_on with
   | C a => exact ⟨_, 0, isHomogeneous_C _ a, rfl⟩
@@ -115,7 +115,7 @@ theorem hProductBound3 (ψ : A →+* R) {z : σ → R} {l : σ} (o : z l = 1) (t
     exact ⟨f * X i, _, h.mul (isHomogeneous_X _ i), by simp [e]⟩
 theorem valuation_le_pow_iff_div_mem {g ρ : R} (h : ρ ≠ 0) (m : ℕ) : V.valuation g ≤ V.valuation ρ ^ m ↔ g / ρ ^ m ∈ V := by
   rw [← V.valuation_le_one_iff, map_div₀, map_pow, div_le_one₀ (pow_pos (zero_lt_iff.2 ((map_ne_zero _).2 h)) m)]
-theorem size_one2 {δ : R} : V.valuation δ = 1 ↔ δ ≠ 0 ∧ δ ∈ V ∧ δ⁻¹ ∈ V := by
+theorem valuation_eq_one_iff7 {δ : R} : V.valuation δ = 1 ↔ δ ≠ 0 ∧ δ ∈ V ∧ δ⁻¹ ∈ V := by
   rw [← V.valuation_le_one_iff, ← V.valuation_le_one_iff, map_inv₀]
   exact ⟨fun h => ⟨fun z => by simp [z] at h, h.le, by rw [h, inv_one]⟩, fun h => h.2.1.antisymm ((inv_le_one₀ (zero_lt_iff.2 ((map_ne_zero _).2 h.1))).1 h.2.2)⟩
 variable {O : ValuationSubring K} [IsDiscreteValuationRing O] {π : O} (ir : Irreducible π)
@@ -126,7 +126,7 @@ theorem exists_uniformizer_pow_mul_mem (t : K) : ∃ (k : ℕ) (a : O), algebraM
   refine ⟨k, a * u, by
     rw [← map_pow, ← map_mul, ← show (b : K) * (u : O) = (π : K) ^ k from congrArg Subtype.val e, mul_right_comm]
     exact congrArg (fun y : K => algebraMap K R (y * (u : O))) (mul_div_cancel₀ (a : K) fun z => nonZeroDivisors.ne_zero h (Subtype.ext z))⟩
-theorem overHomOfComp (h : ∀ c ∈ O, algebraMap K R c ∈ V) (i : (algebraMap K R π)⁻¹ ∈ V) (t : K) : algebraMap K R t ∈ V := by
+theorem algebraMap_mem_of_inv_uniformizer_mem (h : ∀ c ∈ O, algebraMap K R c ∈ V) (i : (algebraMap K R π)⁻¹ ∈ V) (t : K) : algebraMap K R t ∈ V := by
   obtain ⟨k, a, e⟩ := exists_uniformizer_pow_mul_mem (R := R) ir t
   rw [← eq_inv_mul_iff_mul_eq₀ (pow_ne_zero k ((map_ne_zero _).2 fun z => ir.ne_zero (Subtype.ext z))), ← inv_pow] at e
   exact e ▸ mul_mem (pow_mem i k) (h a a.2)
@@ -144,4 +144,4 @@ theorem den {T : Subring R} (h : ∀ c : O, algebraMap K R c ∈ T) {S : Set R} 
     obtain ⟨k, a⟩ := a
     obtain ⟨l, b⟩ := b
     exact ⟨k + l, by rw [pow_add, mul_mul_mul_comm]; exact mul_mem a b⟩
-end ProjectiveVarieties2.B.hBetaLe5
+end ProjectiveVarieties2.B.AuxInequalities

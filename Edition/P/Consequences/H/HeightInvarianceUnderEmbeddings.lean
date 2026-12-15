@@ -23,7 +23,8 @@ private lemma weightedMass_one_sq_zero {F : Type} [Field F] [NumberField F] (t :
   field_simp
   ring
 
-private lemma ht_map_of_disc_ne_zero (importedMixedShimuraHeightsProof : WeightedMassHeightProperties) {F E : Type} [Field F] [NumberField F] [Field E]
+private lemma ht_map_of_disc_ne_zero (importedMixedShimuraHeightsProof : WeightedMassHeightProperties) {F E :
+    Type} [Field F] [NumberField F] [Field E]
     [NumberField E] (f : F →+* E) (t : F) (hPos12 : 4 + 27 * t ^ 4 ≠ 0) : ht (f t) = ht t := by
   obtain ⟨C, -, h⟩ := importedMixedShimuraHeightsProof
   have hd : 4 * (1 : F) ^ 3 + 27 * (t ^ 2) ^ 2 ≠ 0 := by

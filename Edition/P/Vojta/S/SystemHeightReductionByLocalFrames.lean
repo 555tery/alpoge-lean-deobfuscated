@@ -11,7 +11,7 @@ public import P.Vojta.L.LeadingSystemHeightEstimate
 
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
-open Finset NumberField Height Module ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs ArithmeticCore.V.CenteredGaussianCombinations WeightedHeightBounds System
+open Finset NumberField Height Module ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs ArithmeticCore.V.CenteredGaussianCombinations HeightFunctions System
   LeadingSystemHeights LocalFrameBounds
 
 private theorem exists_frames_with_height_bound (S : System) (lead : S.B → S.σ) (hl : S.IsCompatibleLead lead)
@@ -63,48 +63,48 @@ private theorem exists_frames_with_height_bound (S : System) (lead : S.B → S.�
       simp only [hn, ↓reduceIte, sub_zero, hJAux3]
     apply finsum_eq_sum_of_support_subset
     intro w hw
-    by_contra hTEstimate
+    by_contra hPlace8
     apply hw
     dsimp only
-    rw [hJacobianUnitsOutside w (hOutsideJacobianPlaces w hTEstimate) (b w) (hb w).1, Real.log_one]
+    rw [hJacobianUnitsOutside w (hOutsideJacobianPlaces w hPlace8) (b w) (hb w).1, Real.log_one]
   have hvb : ∀ w : InfinitePlace F, P w ≤ infiniteLogJacobian w + ∑ s, M s w + c0 := by
     intro w
-    have hJPos : 0 < w (S.frameLogJacobian lead x v (a w)) := w.1.pos (ha w).1
-    have hSupPos : ∀ s, 0 < ⨆ l : {l // S.β l = S.β (.inl s)}, w (x l) := fun s =>
+    have hAbsPos5 : 0 < w (S.frameLogJacobian lead x v (a w)) := w.1.pos (ha w).1
+    have hFiberSupPos : ∀ s, 0 < ⨆ l : {l // S.β l = S.β (.inl s)}, w (x l) := fun s =>
       lt_of_lt_of_le zero_lt_one (le_ciSup_of_le (Finite.bddAbove_range _)
         (⟨.inl (lead (S.β (.inl s))), hl s⟩ : {l // S.β l = S.β (.inl s)})
         (by rw [hN.2 s, map_one]))
-    have hGeneratedAux : 0 < ⨆ J, w (S.restrictedTuple v J) := lt_of_lt_of_le zero_lt_one
+    have hSupPos4 : 0 < ⨆ J, w (S.restrictedTuple v J) := lt_of_lt_of_le zero_lt_one
       (le_ciSup_of_le (Finite.bddAbove_range _) ⟨Sum.inl, rfl⟩ (by rw [auxiliaryBlockCompatibility, map_one]))
     have hK : 0 < ((Fintype.card S.σ : ℝ) + 1) ^ Fintype.card S.σ * 3 ^ Fintype.card S.σ := by
       positivity
     have hProductSqBound : 0 < ∏ s, ⨆ l : {l // S.β l = S.β (.inl s)}, w (x l) :=
-      Finset.prod_pos fun s _ => hSupPos s
+      Finset.prod_pos fun s _ => hFiberSupPos s
     have hle : (⨆ J, w (S.restrictedTuple v J)) ≤
         (((Fintype.card S.σ : ℝ) + 1) ^ Fintype.card S.σ * 3 ^ Fintype.card S.σ) *
         ((∏ s, ⨆ l : {l // S.β l = S.β (.inl s)}, w (x l)) * w (S.frameLogJacobian lead x v (a w))) :=
       Real.iSup_le (hab w) (by positivity)
-    have hLogBound28 := Real.log_le_log hGeneratedAux hle
-    rw [Real.log_mul hK.ne' (mul_pos hProductSqBound hJPos).ne', Real.log_mul hProductSqBound.ne' hJPos.ne',
-      Real.log_prod (fun s _ => (hSupPos s).ne'), ← mul_pow, Real.log_pow] at hLogBound28
+    have hLogBound28 := Real.log_le_log hSupPos4 hle
+    rw [Real.log_mul hK.ne' (mul_pos hProductSqBound hAbsPos5).ne', Real.log_mul hProductSqBound.ne' hAbsPos5.ne',
+      Real.log_prod (fun s _ => (hFiberSupPos s).ne'), ← mul_pow, Real.log_pow] at hLogBound28
     simp only [hP, hPosVal, hM, hc0]
     linarith
   have hwb : ∀ w : FinitePlace F, P' w ≤ finiteLogJacobian w + ∑ s, M' s w := by
     intro w
-    have hJPos : 0 < w (S.frameLogJacobian lead x v (b w)) := w.1.pos (hb w).1
-    have hSupPos : ∀ s, 0 < ⨆ l : {l // S.β l = S.β (.inl s)}, w (x l) := fun s =>
+    have hAbsPos5 : 0 < w (S.frameLogJacobian lead x v (b w)) := w.1.pos (hb w).1
+    have hFiberSupPos : ∀ s, 0 < ⨆ l : {l // S.β l = S.β (.inl s)}, w (x l) := fun s =>
       lt_of_lt_of_le zero_lt_one (le_ciSup_of_le (Finite.bddAbove_range _)
         (⟨.inl (lead (S.β (.inl s))), hl s⟩ : {l // S.β l = S.β (.inl s)})
         (by rw [hN.2 s, map_one]))
-    have hGeneratedAux : 0 < ⨆ J, w (S.restrictedTuple v J) := lt_of_lt_of_le zero_lt_one
+    have hSupPos4 : 0 < ⨆ J, w (S.restrictedTuple v J) := lt_of_lt_of_le zero_lt_one
       (le_ciSup_of_le (Finite.bddAbove_range _) ⟨Sum.inl, rfl⟩ (by rw [auxiliaryBlockCompatibility, map_one]))
     have hProductSqBound : 0 < ∏ s, ⨆ l : {l // S.β l = S.β (.inl s)}, w (x l) :=
-      Finset.prod_pos fun s _ => hSupPos s
+      Finset.prod_pos fun s _ => hFiberSupPos s
     have hle : (⨆ J, w (S.restrictedTuple v J)) ≤
         (∏ s, ⨆ l : {l // S.β l = S.β (.inl s)}, w (x l)) * w (S.frameLogJacobian lead x v (b w)) :=
       Real.iSup_le (hImageEq9 w) (by positivity)
-    have hLogBound28 := Real.log_le_log hGeneratedAux hle
-    rw [Real.log_mul hProductSqBound.ne' hJPos.ne', Real.log_prod (fun s _ => (hSupPos s).ne')] at hLogBound28
+    have hLogBound28 := Real.log_le_log hSupPos4 hle
+    rw [Real.log_mul hProductSqBound.ne' hAbsPos5.ne', Real.log_prod (fun s _ => (hFiberSupPos s).ne')] at hLogBound28
     simp only [hP', hJAux3, hM']
     linarith
   have hSumMultEqFinrank : ∑ w : InfinitePlace F, (w.mult : ℝ) = finrank ℚ F := by

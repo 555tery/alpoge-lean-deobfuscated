@@ -45,7 +45,8 @@ theorem log_derivative_const (D : Derivation S.E K K) (c : S.G.RationalPoint2 S.
   have hx' := importedLogForms.importedGroupLaw.map_has_coords S.G S.homogeneous (IsScalarTower.toAlgHom S.k S.E K) hx
   funext a
   rw [show S.const K c = S.G.map S.homogeneous (IsScalarTower.toAlgHom S.k S.E K) c from rfl,
-    log_derivative_eq_sum_aeval_mul_derive S D (importedLogForms.importedGroupLaw.map_has_coords S.G S.homogeneous _ hx) (in_chart_map S _ ho)]
+    log_derivative_eq_sum_aeval_mul_derive S D (importedLogForms.importedGroupLaw.map_has_coords S.G S.homogeneous _ hx)
+        (in_chart_map S _ ho)]
   simp
 
 private theorem exists_derivation_extension2 (f : K →ₐ[S.E] L) (D : Derivation S.E K K) :
@@ -144,8 +145,10 @@ theorem exists_derivation_map_iff (f : K →ₐ[S.E] L) (P : S.G.RationalPoint2 
   · rintro ⟨D', hD'⟩
     have hmem := (derivation_values_span_iff S f (n := Unit) (fun _ => P) (fun _ a => algebraMap S.E L (v a))).1
       ⟨D', fun _ => hD'⟩
-    obtain ⟨m, e, σ, he, -, homogeneous_eq_span_variable_pow⟩ := FieldDerivations.exists_coordinate_basis (LinearMap.range (logDerivativeLinearMap2 S P))
-    have auxiliaryBlockCompatibility : ∀ z ∈ Submodule.span L (Set.range fun (D : Derivation S.E K K) (_ : Unit) a => f (S.logDerivative D P a)),
+    obtain ⟨m, e, σ, he, -, homogeneous_eq_span_variable_pow⟩ := FieldDerivations.exists_coordinate_basis
+        (LinearMap.range (logDerivativeLinearMap2 S P))
+    have auxiliaryBlockCompatibility : ∀ z ∈ Submodule.span L (Set.range fun (D : Derivation S.E K K) (_ : Unit) a =>
+        f (S.logDerivative D P a)),
         z () = ∑ s, z () (σ s) • fun a => f (e s a) := by
       intro z hz
       induction hz using Submodule.span_induction with

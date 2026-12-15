@@ -6,7 +6,7 @@ identifying it with the bottom submodule and using additivity of degree over sum
 import P.NumberFields.M.MatrixAndSectionDegreeEstimates
 
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates
+namespace ArithmeticCore.NumberFields.BoxEstimates.Lengths
 open AuxiliaryTheory ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 theorem degree_fin_zero_eq_zero : EmptyCoordinateDegreeZero := by
@@ -19,4 +19,4 @@ theorem degree_fin_zero_eq_zero : EmptyCoordinateDegreeZero := by
     rw [← A.dg.reindex (Equiv.sumEmpty Unit (Fin 0)).symm ⊥ (SubmoduleModel.Generated.bot _), SubmoduleModel.Sub.map_bot2]
   linarith
 
-end ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates
+end ArithmeticCore.NumberFields.BoxEstimates.Lengths

@@ -15,7 +15,7 @@ namespace ArithmeticResults.GeneratedCotangent2
 open MvPolynomial
 
 variable {ι F : Type} [Fintype ι] [Field F] {T : Finset ι}
-  {residueMap : ι → MvPolynomial ι ℤ} {x : ι → F}
+  {polys5 : ι → MvPolynomial ι ℤ} {x : ι → F}
   {w : ι → MvPowerSeries T F} {r d : ℕ}
 variable {k : Type} [Field k] [Algebra k F] {Index3 : Type} {ρ : Index3 → MvPolynomial (Fin (r + 1)) k}
 
@@ -27,42 +27,42 @@ private theorem adjoin_preimage_generators_eq_top2 {E L : Type} [Field E] [Field
   exact fun s hs => ⟨⟨s, IntermediateField.subset_adjoin E S hs⟩, rfl⟩
 
 theorem specialized_derivation_eq_sum [CharZero F] (ω : CotangentGenerators ρ) (o : Fin (r + 1))
-    (hx : ArithmeticCore.V.Vojta.IsRegularSystemAt T residueMap x) (hw0 : ∀ i, MvPowerSeries.constantCoeff (w i) = x i)
-    (hTEstimate : ∀ t : T, w t = algebraMap F (MvPowerSeries T F) (x t) + MvPowerSeries.X t)
-    (hw : ∀ i ∉ T, aeval w (residueMap i) = 0) (indexedWittVariables : Fin (r + 1) → ι) {c : ℕ} (C : Fin c ⊕ Fin d ≃ T)
-    (cLift : Fin d → T → MvPowerSeries T F) (hcU : ∀ j t, IsRegularFraction x w (cLift j t))
+    (hx : ArithmeticCore.V.Vojta.IsRegularSystemAt T polys5 x) (hw0 : ∀ i, MvPowerSeries.constantCoeff (w i) = x i)
+    (hShiftX3 : ∀ t : T, w t = algebraMap F (MvPowerSeries T F) (x t) + MvPowerSeries.X t)
+    (hw : ∀ i ∉ T, aeval w (polys5 i) = 0) (indexedWittVariables : Fin (r + 1) → ι) {c : ℕ} (C : Fin c ⊕ Fin d ≃ T)
+    (coeffMatrix17 : Fin d → T → MvPowerSeries T F) (hcU : ∀ j t, IsRegularFraction x w (coeffMatrix17 j t))
     (Φ : MvPowerSeries T F →ₐ[F] MvPowerSeries (Fin d) (AlgebraicClosure F))
-    (hPhi : ∀ f, MvPowerSeries.constantCoeff (Φ f) =
+    (hConstCoeff8 : ∀ f, MvPowerSeries.constantCoeff (Φ f) =
       algebraMap F (AlgebraicClosure F) (MvPowerSeries.constantCoeff f))
-    (hPhiSpec3 : ∀ j f, MvPowerSeries.pderiv j (Φ f) = Φ (∑ t, cLift j t * MvPowerSeries.pderiv t f))
+    (hPhiSpec3 : ∀ j f, MvPowerSeries.pderiv j (Φ f) = Φ (∑ t, coeffMatrix17 j t * MvPowerSeries.pderiv t f))
     (ψ : regularSubalgebra x w →ₐ[F] formalCoordinateField Φ w indexedWittVariables)
     (hψ : ∀ f, (ψ f : FormalFractionField F d) = algebraMap _ (FormalFractionField F d) (Φ f))
     (Θ : Fin d → Derivation (AlgebraicClosure F) (formalCoordinateField Φ w indexedWittVariables) (formalCoordinateField Φ w indexedWittVariables))
-    (hΘ : ∀ j f, Θ j (ψ f) = ψ ⟨∑ t, cLift j t * MvPowerSeries.pderiv t (f : MvPowerSeries T F),
+    (hΘ : ∀ j f, Θ j (ψ f) = ψ ⟨∑ t, coeffMatrix17 j t * MvPowerSeries.pderiv t (f : MvPowerSeries T F),
       isRegularAt_sum_mul (hcU j) fun t =>
-        (mem_regular_subalgebra_iff.mp f.2).pderiv2 hx hw0 hTEstimate hw t⟩)
+        (mem_regular_subalgebra_iff.mp f.2).pderiv2 hx hw0 hShiftX3 hw t⟩)
     (Q : Fin c → MvPowerSeries T F) (hQ : ∀ i, IsRegularFraction x w (Q i))
-    (hLogQUpper : ∀ i j, ∑ t, cLift j t * MvPowerSeries.pderiv t (Q i) = 0)
+    (hAnnihilate2 : ∀ i j, ∑ t, coeffMatrix17 j t * MvPowerSeries.pderiv t (Q i) = 0)
     (hQMu : MvPowerSeries.constantCoeff
       (Matrix.of fun i j => MvPowerSeries.pderiv (C (.inl j)) (Q i)).det ≠ 0)
     (P : Fin d → Fin ω.g)
-    (hP : ∀ i j, ∑ t, cLift j t * formalCotangentEntry ω o w indexedWittVariables (P i) t = if i = j then 1 else 0)
+    (hP : ∀ i j, ∑ t, coeffMatrix17 j t * formalCotangentEntry ω o w indexedWittVariables (P i) t = if i = j then 1 else 0)
     (D : Derivation (AlgebraicClosure F) (formalCoordinateField Φ w indexedWittVariables) (formalCoordinateField Φ w indexedWittVariables)) :
     ∃ a : Fin d → formalCoordinateField Φ w indexedWittVariables, ∀ m, D m = ∑ j, a j * Θ j m := by
   classical
   let A : Matrix (Fin c) T (formalCoordinateField Φ w indexedWittVariables) := Matrix.of fun i t =>
-    ψ ⟨MvPowerSeries.pderiv t (Q i), (hQ i).pderiv2 hx hw0 hTEstimate hw t⟩
-  let u : Fin d → T → formalCoordinateField Φ w indexedWittVariables := fun j t => ψ ⟨cLift j t, hcU j t⟩
+    ψ ⟨MvPowerSeries.pderiv t (Q i), (hQ i).pderiv2 hx hw0 hShiftX3 hw t⟩
+  let u : Fin d → T → formalCoordinateField Φ w indexedWittVariables := fun j t => ψ ⟨coeffMatrix17 j t, hcU j t⟩
   let B : Matrix (Fin d) T (formalCoordinateField Φ w indexedWittVariables) := Matrix.of fun i t =>
-    ψ ⟨formalCotangentEntry ω o w indexedWittVariables (P i) t, isRegularAt_formalCotangentEntry ω o hx hw0 hTEstimate hw indexedWittVariables (P i) t⟩
+    ψ ⟨formalCotangentEntry ω o w indexedWittVariables (P i) t, isRegularAt_formalCotangentEntry ω o hx hw0 hShiftX3 hw indexedWittVariables (P i) t⟩
   let y : T → formalCoordinateField Φ w indexedWittVariables := fun t => D (ψ ⟨w t, isRegularAt_coordinate (t : ι)⟩)
-  have hAuxResult4 := lifted_deriv_free_coord_eq_coeff hx hw0 hTEstimate hw indexedWittVariables cLift hcU Φ ψ Θ hΘ
+  have hAuxResult4 := lifted_deriv_free_coord_eq_coeff hx hw0 hShiftX3 hw indexedWittVariables coeffMatrix17 hcU Φ ψ Θ hΘ
   have hA : (Matrix.of fun i j => A i (C (.inl j))).det ≠ 0 :=
-    specialized_jacobian_det_ne_zero hx hw0 hTEstimate hw indexedWittVariables Φ ψ C Q hQ hQMu
+    specialized_jacobian_det_ne_zero hx hw0 hShiftX3 hw indexedWittVariables Φ ψ C Q hQ hQMu
   have hu : ∀ j, A.mulVec (u j) = 0 := by
     intro j
     funext i
-    have h := sum_deriv_coord_mul_pderiv_eq_zero hx hw0 hTEstimate hw indexedWittVariables cLift Φ hPhi hPhiSpec3 ψ hψ Q hQ hLogQUpper (Θ j) i
+    have h := sum_deriv_coord_mul_pderiv_eq_zero hx hw0 hShiftX3 hw indexedWittVariables coeffMatrix17 Φ hConstCoeff8 hPhiSpec3 ψ hψ Q hQ hAnnihilate2 (Θ j) i
     simp only [hAuxResult4] at h
     simp only [Matrix.mulVec, dotProduct, Matrix.of_apply, A, u, Pi.zero_apply]
     rw [← h]
@@ -70,8 +70,8 @@ theorem specialized_derivation_eq_sum [CharZero F] (ω : CotangentGenerators ρ)
   have hB : ∀ i j, (B.mulVec (u j)) i = if i = j then 1 else 0 := by
     intro i j
     have e : (∑ t, (⟨formalCotangentEntry ω o w indexedWittVariables (P i) t,
-        isRegularAt_formalCotangentEntry ω o hx hw0 hTEstimate hw indexedWittVariables (P i) t⟩ : regularSubalgebra x w) *
-        ⟨cLift j t, hcU j t⟩) = if i = j then 1 else 0 := by
+        isRegularAt_formalCotangentEntry ω o hx hw0 hShiftX3 hw indexedWittVariables (P i) t⟩ : regularSubalgebra x w) *
+        ⟨coeffMatrix17 j t, hcU j t⟩) = if i = j then 1 else 0 := by
       apply Subtype.ext
       simp only [AddSubmonoidClass.coe_finsetSum, Subalgebra.coe_mul]
       rw [Finset.sum_congr rfl fun t _ => mul_comm _ _, hP i j]
@@ -83,7 +83,7 @@ theorem specialized_derivation_eq_sum [CharZero F] (ω : CotangentGenerators ρ)
     split_ifs <;> simp
   have hy : A.mulVec y = 0 := by
     funext i
-    have h := sum_deriv_coord_mul_pderiv_eq_zero hx hw0 hTEstimate hw indexedWittVariables cLift Φ hPhi hPhiSpec3 ψ hψ Q hQ hLogQUpper D i
+    have h := sum_deriv_coord_mul_pderiv_eq_zero hx hw0 hShiftX3 hw indexedWittVariables coeffMatrix17 Φ hConstCoeff8 hPhiSpec3 ψ hψ Q hQ hAnnihilate2 D i
     simp only [Matrix.mulVec, dotProduct, Matrix.of_apply, A, y, Pi.zero_apply]
     rw [← h]
     exact Finset.sum_congr rfl fun t _ => mul_comm _ _
@@ -115,12 +115,12 @@ theorem specialized_derivation_eq_sum [CharZero F] (ω : CotangentGenerators ρ)
     intro f
     have h1 : D (ψ f) = ∑ t : T, D (ψ ⟨w t, isRegularAt_coordinate (t : ι)⟩) *
         ψ ⟨MvPowerSeries.pderiv t (f : MvPowerSeries T F),
-          (mem_regular_subalgebra_iff.mp f.2).pderiv2 hx hw0 hTEstimate hw t⟩ :=
-      derivation_map_regular_fraction hx hw0 hTEstimate hw ψ (D.restrictScalars F) f
+          (mem_regular_subalgebra_iff.mp f.2).pderiv2 hx hw0 hShiftX3 hw t⟩ :=
+      derivation_map_regular_fraction hx hw0 hShiftX3 hw ψ (D.restrictScalars F) f
     have h2 : D' (ψ f) = ∑ t : T, D' (ψ ⟨w t, isRegularAt_coordinate (t : ι)⟩) *
         ψ ⟨MvPowerSeries.pderiv t (f : MvPowerSeries T F),
-          (mem_regular_subalgebra_iff.mp f.2).pderiv2 hx hw0 hTEstimate hw t⟩ :=
-      derivation_map_regular_fraction hx hw0 hTEstimate hw ψ (D'.restrictScalars F) f
+          (mem_regular_subalgebra_iff.mp f.2).pderiv2 hx hw0 hShiftX3 hw t⟩ :=
+      derivation_map_regular_fraction hx hw0 hShiftX3 hw ψ (D'.restrictScalars F) f
     rw [h1, h2]
     simp only [hCoord]
   have hDLe : D = D' := by

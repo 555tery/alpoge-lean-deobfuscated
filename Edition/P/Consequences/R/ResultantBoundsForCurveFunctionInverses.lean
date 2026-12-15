@@ -288,7 +288,7 @@ private lemma resultant_ne_zero_of_eval_ne_zero {P A : F[X][X]} {t y : K} (hM : 
     rw [← IntermediateField.restrictScalars_eq_top_iff (K := F),
       IntermediateField.adjoin_simple_adjoin_simple]
     exact hM.adjoin_eq
-  have hDegree12 : (minpoly F⟮t⟯ y).natDegree = (P.map ψ).natDegree := by
+  have hMinpolyDeg : (minpoly F⟮t⟯ y).natDegree = (P.map ψ).natDegree := by
     rw [natDegree_map_eq_of_injective hψ, hM.natDegree_eq, ← IntermediateField.adjoin.finrank hint,
       htop, IntermediateField.finrank_top']
   have hRoot5 : aeval y (P.map ψ) = 0 := by rw [hRealization]; exact hM.root
@@ -300,11 +300,11 @@ private lemma resultant_ne_zero_of_eval_ne_zero {P A : F[X][X]} {t y : K} (hM : 
     exact lt_irrefl 0 this
   have hu0 : u ≠ 0 := by rintro rfl; rw [mul_zero] at hu; exact hP0 hu
   have hm0 : minpoly F⟮t⟯ y ≠ 0 := minpoly.ne_zero hint
-  have huDegreeZero : u.natDegree = 0 := by
+  have hUDegZero : u.natDegree = 0 := by
     have := congrArg natDegree hu
-    rw [natDegree_mul hm0 hu0, ← hDegree12] at this
+    rw [natDegree_mul hm0 hu0, ← hMinpolyDeg] at this
     omega
-  have hcu : u = C (u.coeff 0) := eq_C_of_natDegree_eq_zero huDegreeZero
+  have hcu : u = C (u.coeff 0) := eq_C_of_natDegree_eq_zero hUDegZero
   have hc0 : u.coeff 0 ≠ 0 := by
     intro h; rw [h, map_zero] at hcu; exact hu0 hcu
   have hMinpolyCoprime : IsCoprime (minpoly F⟮t⟯ y) (A.map ψ) := by
@@ -312,11 +312,11 @@ private lemma resultant_ne_zero_of_eval_ne_zero {P A : F[X][X]} {t y : K} (hM : 
     rintro ⟨w, hw⟩
     apply hNonneg
     rw [← hRealization, hw, map_mul, minpoly.aeval, zero_mul]
-  have huCoprime : IsCoprime u (A.map ψ) := by
+  have hUCoprime : IsCoprime u (A.map ψ) := by
     rw [hcu]
     exact isCoprime_one_left.of_isCoprime_of_dvd_left (isUnit_C.mpr hc0.isUnit).dvd
   have hcop : IsCoprime (P.map ψ) (A.map ψ) := by
-    rw [hu]; exact hMinpolyCoprime.mul_left huCoprime
+    rw [hu]; exact hMinpolyCoprime.mul_left hUCoprime
   have hres := resultant_ne_zero _ _ hcop
   rw [natDegree_map_eq_of_injective hψ, natDegree_map_eq_of_injective hψ, resultant_map_map] at hres
   intro h0

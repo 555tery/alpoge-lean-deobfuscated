@@ -10,7 +10,7 @@ public import P.Arithmetic.E.EffectiveNullstellensatzStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.Nullstellensatz2
+namespace ArithmeticCore.HeightGrowth
 open MvPolynomial Finset
 open Fintype (card)
 
@@ -125,7 +125,7 @@ theorem algebraic_dependence_degree : AlgebraicDependenceBound := by
   · refine totalDegree_finsetSum_le fun α _ => (totalDegree_monomial_le _ _).trans ?_
     have := mem_monomialsDegreeLe_iff.mp α.2
     simpa [Finsupp.sum, sum_support_eq_sum_univ] using this
-  · have hdeg : (aeval f (polyOfCoeffs10 c)).totalDegree ≤ g * D := by
+  · have hAevalDegreeLe : (aeval f (polyOfCoeffs10 c)).totalDegree ≤ g * D := by
       rw [polyOfCoeffs10, map_sum]
       refine totalDegree_finsetSum_le fun α _ => (totalDegree_aeval_monomial_le hf _ _).trans ?_
       exact Nat.mul_le_mul_left _ (mem_monomialsDegreeLe_iff.mp α.2)
@@ -135,4 +135,4 @@ theorem algebraic_dependence_degree : AlgebraicDependenceBound := by
     · exact congrFun (LinearMap.mem_ker.mp hc) ⟨β, mem_monomialsDegreeLe_iff.mpr hβ⟩
     · exact coeff_eq_zero_of_totalDegree_lt (by rw [sum_support_eq_sum_univ]; omega)
 
-end ArithmeticCore.Nullstellensatz2
+end ArithmeticCore.HeightGrowth

@@ -11,7 +11,7 @@ noncomputable section
 namespace ArithmeticCore.TangentBounds
 
 open StatementData NumberField Height MvPolynomial Module Matrix ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.AbcCriteria
-open ArithmeticCore.V.AbcCriteria.Compatibility ArithmeticCore.V.HeightBounds3
+open ArithmeticCore.V.AbcCriteria.Compatibility ArithmeticCore.V.Main7
 open Fintype (card)
 
 def coord2 (X : GaussianRayAgreement) : Fin (X.m + X.s) → X.K := X.y ∘ finSumFinEquiv.symm
@@ -27,7 +27,7 @@ structure AbsoluteFrame (X : GaussianRayAgreement) where
 abbrev AbsoluteFrame.chart2 {X : GaussianRayAgreement} (A : AbsoluteFrame X) : GaussianRayAgreement where
   K := X.K
   κ := ⊥
-  fg2 := IntermediateField.fg_bot
+  finiteSet := IntermediateField.fg_bot
   fg := A.fg
   s := X.m + X.s
   T := coord2 X
@@ -106,18 +106,18 @@ def LogHeightRadicalDiscriminantBound : Prop := ∀ (g : ℕ) (F : Type) [Field 
   logHeight₁ a ≤ (∑ᶠ (w : FinitePlace F) (_ : w a ≠ 1 ∨ w (1 - a) ≠ 1), importedCharts.logNorm2 w) + Real.log |(discr F : ℝ)| +
     logHeight₁ a / (g + 1) + G g
 
-def AbsoluteFrameReduction : Prop := DualDerivationsExist → LogJacobianBounds.DerivationBasisExtensionality → ArithmeticFoundations.DerivationBasisExpansion → ExistsAbsoluteFrame
+def AbsoluteFrameReduction : Prop := DualDerivationsExist → LogJacobianBounds.DerivationBasisExtensionality → Assumptions2.DerivationBasisExpansion → ExistsAbsoluteFrame
 def KernelSmallReduction : Prop := FinitePlaceRamificationDiscriminantBounds → SmallOfKernelExpansion
-def LocalRowLiftReduction : Prop := BlockRowDetFormula → AbcCriteria.RationalPlaces.ProductFormulaProperties → ∀ G G', Lift G G' → Size2.BoxEstimates G → PlaceResidueProperties G →
+def LocalRowLiftReduction : Prop := BlockRowDetFormula → AbcCriteria.stages2.ProductFormulaProperties → ∀ G G', Lift G G' → Size2.BoxEstimates G → PlaceResidueProperties G →
   ChartLiftStatement G → LocalRowLiftBound G'
-def RationalRowBoundReduction : Prop := AdmissibleSpecializationTransfer → HeightBounds3.RationalPlaces.ExistsRepresentingFamily → RationalRowExtension → ∀ G G', Lift G G' →
-  PlaceResidueProperties G → LocalRowLiftBound G → HeightBounds3.Compatibility.RationalRowTransformBound G → InvertibleRationalRowBound G'
+def RationalRowBoundReduction : Prop := AdmissibleSpecializationTransfer → Main7.stages2.ExistsRepresentingFamily → RationalRowExtension → ∀ G G', Lift G G' →
+  PlaceResidueProperties G → LocalRowLiftBound G → Main7.Compatibility.RationalRowTransformBound G → InvertibleRationalRowBound G'
 def SpanningSpecializationReduction : Prop := LogJacobianBounds.DualDerivationsExist2 → LogJacobianBounds.DerivationBasisExtensionality → ∀ G G', Lift G G' → Size2.BoxEstimates G →
   Size2.BoundedLinearSystemSolution G → SpecializedDerivationEstimates G'
 def SpecializedTangentFrameReduction : Prop := AdmissibleSpecializationTransfer → ExistsAbsoluteFrame → SmallOfKernelExpansion → ∀ G G', Lift G G' → Size2.BoxEstimates G → PlaceResidueProperties G →
-  HeightBounds3.Compatibility.SimpleRootTowerLift G → HeightTransfer2.UniformKernelSeriesExpansion G → InvertibleRationalRowBound G → SpecializedDerivationEstimates G → SpecializedTangentFrame G'
-def LowHeightEquivReduction : Prop := HeightBounds3.Compatibility.MinpolyCoefficientHeightBound → ∀ G G', Lift G G' → Lang2.ImplicitDerivativeHeightBound G → LowHeightExceptionalEquiv G'
-def ArithmeticTransferStatement : Prop := RationalExtensions.ExistsUniversallyAdmissibleSpecialization → HeightBounds3.Compatibility.MinpolyCoefficientHeightBound → ∀ G H G', Good G → (∀ b, G b ≤ H b) →
+  Main7.Compatibility.SimpleRootTowerLift G → HeightTransfer2.UniformKernelSeriesExpansion G → InvertibleRationalRowBound G → SpecializedDerivationEstimates G → SpecializedTangentFrame G'
+def LowHeightEquivReduction : Prop := Main7.Compatibility.MinpolyCoefficientHeightBound → ∀ G G', Lift G G' → Lang2.ImplicitDerivativeHeightBound G → LowHeightExceptionalEquiv G'
+def ArithmeticTransferStatement : Prop := SubstMap.ExistsUniversallyAdmissibleSpecialization → Main7.Compatibility.MinpolyCoefficientHeightBound → ∀ G H G', Good G → (∀ b, G b ≤ H b) →
   Lift H G' → RationalExtensionExistence G H → SpecializedTangentFrame G → LowHeightExceptionalEquiv H → SmallTangentFrameBound G'
 def SingleTangentBoundReduction : Prop := FinitePlaceRamificationDiscriminantBounds → ∀ G G', Lift G G' → LowHeightExceptionalEquiv G → SmallTangentFrameBound G → SingleTangentLogSumBound G'
 def HeightTransferFromQuotientBound : Prop := FinitePlaceRamificationDiscriminantBounds → ∀ G G', Lift G G' → QuotientHeightBound G → SingleTangentLogSumBound G → ProjectiveTangentHeightBound G'
@@ -135,7 +135,7 @@ structure AuxiliaryParameterEstimates : Prop where
   derivJacobian : SpanningSpecializationReduction
   deep : SpecializedTangentFrameReduction
   low : LowHeightEquivReduction
-  heightBound9 : ArithmeticTransferStatement
+  bridge : ArithmeticTransferStatement
   tautological : SingleTangentBoundReduction
   tensorInput2 : HeightTransferFromQuotientBound
   tensor : LocalBoundFromDiscriminantAndUniformizer
@@ -146,22 +146,22 @@ theorem arithmetic_estimates_after_four_jumps {G : ℕ → ℕ} (s : AuxiliaryPa
   have t : HoldsAbove G^[99 ^ 0] StrongArithmeticEstimates := jump_iterate_property
   have h₁ := h₀.jump2
   have h₃ := h₁.jump2.jump2
-  have li := h₀.holds_above_succ_of_lift 0 fun _ h => s.lifts s.relation_fiber_bound_holds k.slot_optional_label_card_le _ _ h (t.at h₀ 0).toImportedCharts.1.1 (t.at h₀ 0).toImportedCharts.2.1
-    (t.at h₀ 0).toImportedCharts.1.2.2.2.2.2.1
-  have ta := h₀.holds_above_succ_of_lift 0 fun _ h => s.derivJacobian k.hDualDerivations k.ext _ _ h (t.at h₀ 0).toImportedCharts.1.1 (t.at h₀ 0).toImportedCharts.1.2.1
-  have lo := h₀.holds_above_succ_of_lift 0 fun _ h => s.low g.minpoly _ _ h (t.at h₀ 0).weak.rootHeightSum
-  have polyOfCoeffs := h₀.holds_above_succ_of_lift 1 fun _ h => s.pole l.mono l.level s.baseInput8 _ _ h (t.at h₀ 1).toImportedCharts.2.1 (li.at h₀ 1)
+  have li := h₀.holds_above_succ_of_lift 0 fun _ h => s.lifts s.relation_fiber_bound_holds k.slot_optional_label_card_le _ _ h (t.at h₀ 0).toChartAtlas.1.1 (t.at h₀ 0).toChartAtlas.2.1
+    (t.at h₀ 0).toChartAtlas.1.2.2.2.2.2.1
+  have ta := h₀.holds_above_succ_of_lift 0 fun _ h => s.derivJacobian k.hDualDerivations k.ext _ _ h (t.at h₀ 0).toChartAtlas.1.1 (t.at h₀ 0).toChartAtlas.1.2.1
+  have lo := h₀.holds_above_succ_of_lift 0 fun _ h => s.low g.minpoly _ _ h (t.at h₀ 0).weak.hSections5
+  have polyOfCoeffs := h₀.holds_above_succ_of_lift 1 fun _ h => s.pole l.mono l.level s.baseInput8 _ _ h (t.at h₀ 1).toChartAtlas.2.1 (li.at h₀ 1)
     (t.at h₀ 1).pole
   have de := h₀.holds_above_succ_of_lift 2 fun _ h => s.deep l.mono (s.absolute k.dual k.ext k.expansion) (s.splitGadgetPolynomial k.above) _ _ h
-    (t.at h₀ 2).toImportedCharts.1.1 (t.at h₀ 2).toImportedCharts.2.1 (t.at h₀ 2).toImportedCharts.2.2.2.2.2.2.2.2.2.2.2.2.1
-    (t.at h₀ 2).toImportedCharts.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 (polyOfCoeffs.at h₀ 2) (ta.at h₀ 2)
+    (t.at h₀ 2).toChartAtlas.1.1 (t.at h₀ 2).toChartAtlas.2.1 (t.at h₀ 2).toChartAtlas.2.2.2.2.2.2.2.2.2.2.2.2.1
+    (t.at h₀ 2).toChartAtlas.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 (polyOfCoeffs.at h₀ 2) (ta.at h₀ 2)
   replace lo := ((lo.next h₀).next h₁).next h₁.jump2
   have t₃ := ((t.next h₀).next h₁).next h₁.jump2
-  have d := h₃.holds_above_succ_of_lift 0 fun _ h => s.heightBound9 g.base g.minpoly _ _ _ h₁
+  have d := h₃.holds_above_succ_of_lift 0 fun _ h => s.bridge g.base g.minpoly _ _ _ h₁
     (fun b => (h₁.le_jump b).trans (h₁.jump2.le_jump b)) h (((t.next h₀).at h₁ 0).adjoin h₁ _ fun _ => le_rfl)
     ((de.next h₀).at h₁ 0) (lo.at h₃ 0)
   have u := h₃.holds_above_succ_of_lift 1 fun _ h => s.tautological k.above _ _ h (lo.at h₃ 1) (d.at h₃ 1)
-  have c := h₃.holds_above_succ_of_lift 2 fun _ h => s.tensorInput2 k.above _ _ h (t₃.at h₃ 2).toImportedCharts.1.2.2.1 (u.at h₃ 2)
+  have c := h₃.holds_above_succ_of_lift 2 fun _ h => s.tensorInput2 k.above _ _ h (t₃.at h₃ 2).toChartAtlas.1.2.2.1 (u.at h₃ 2)
   exact fun H le => ⟨(d.next h₃) H le, (u.next h₃) H le, (c.next h₃) H le,
     s.tensor k.above s.exists_bounded_uniformizer_quotient _ ((d.next h₃) H le)⟩
 

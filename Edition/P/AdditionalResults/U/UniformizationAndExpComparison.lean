@@ -14,7 +14,7 @@ import P.AdditionalResults.U.UniformizationAndLatticeConsequences
 import P.AdditionalResults.S.SpectrumCompositionAndPointStructure
 import P.AdditionalResults.P.PointBaseChangeAndTorsionLifting
 
-namespace flagWeightsSatisfy
+namespace Torsion5
 
 open CategoryTheory AlgebraicGeometry Limits MvPolynomial AbelianVarietyArithmetic Hypotheses
 variable {E E' : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
@@ -41,7 +41,7 @@ theorem eq_iff_exists_smul_coords {σ : K →+* ℂ} {P Q : CoordinateFamily A �
     exact CoordinateFamily.ext (congrArg (·.left) (ProjectiveCoordCover.FieldInequalityAt.ext c (P := P.hom) (Q := Q.hom) h
       ((ProjectiveCoordCover.FieldInequalityAt.smul c k).2 ⟨Units.mk0 a a0, e⟩)))
 
-theorem descend_point_through_preimmersion {R : Type} [CommRing R] {Y : Scheme} {U : Y.Opens} (hU : IsAffineOpen U)
+theorem optionVariable {R : Type} [CommRing R] {Y : Scheme} {U : Y.Opens} (hU : IsAffineOpen U)
     {P : Spec (.of R) ⟶ Y} (h : ⊤ ≤ P ⁻¹ᵁ U) : ∃ Z : Γ(Y, U) →+* R,
       (∀ s, Z s = ev P U s) ∧ P = specMap2 Z ≫ hU.fromSpec := by
   refine ⟨(P.appLE U ⊤ h ≫ (Scheme.ΓSpecIso (.of R)).hom).hom, fun s => by
@@ -58,12 +58,12 @@ theorem holomorphic (h : ThetaCoordinateProperties e Λ f) (k : ProjectiveUnifor
   have n : ∀ᶠ z in 𝓝 0, f z j ≠ 0 := (d j).continuousAt.eventually_ne hj
   have m : ∀ z, f z j ≠ 0 → ⊤ ≤ (u z).exists_morphism_of_point_map ⁻¹ᵁ c.U j := fun z hz =>
     (ProjectiveCoordCover.FieldInequalityAt.chart2 c (k.co z) j).1.2 hz.isUnit
-  choose Z hOneLeZ2 topGram using fun z hz => descend_point_through_preimmersion (c.hSegment j) (m z hz)
+  choose Z hzMem14 hMulVec8 using fun z hz => optionVariable (c.isAffineOpen_chart j) (m z hz)
   let Z' : E → Γ(A.X.left, c.U j) →+* ℂ := fun z => if hz : f z j ≠ 0 then Z z hz else Z 0 hj
   have e1 : ∀ᶠ z in 𝓝 0, (∀ s, Z' z s = ev (u z).exists_morphism_of_point_map (c.U j) s) ∧
-      (u z).exists_morphism_of_point_map = specMap2 (Z' z) ≫ (c.hSegment j).fromSpec := n.mono fun z hz => by
+      (u z).exists_morphism_of_point_map = specMap2 (Z' z) ≫ (c.isAffineOpen_chart j).fromSpec := n.mono fun z hz => by
     simp only [Z', dif_pos hz]
-    exact ⟨hOneLeZ2 z hz, topGram z hz⟩
+    exact ⟨hzMem14 z hz, hMulVec8 z hz⟩
   have e2 : ∀ s, DifferentiableAt ℂ (fun z => Z' z s) 0 := fun s => by
     obtain ⟨p, hp⟩ := c.gen j s
     refine DifferentiableAt.congr_of_eventuallyEq (f := fun z => eval₂ (e.comp (algebraMap K AlgNumbers))
@@ -80,9 +80,9 @@ theorem holomorphic (h : ThetaCoordinateProperties e Λ f) (k : ProjectiveUnifor
       rw [(ProjectiveCoordCover.FieldInequalityAt.chart2 c (k.co z) j).2 hz.1.isUnit i, mul_div_cancel_left₀ _ hz.1]
       rfl
   refine ⟨u.map_zero, fun W s hs => ?_⟩
-  obtain ⟨k1_2, k2⟩ := ComplexUniformization.eventually_mem_and_eval_diff_at_zero (c.hSegment j).fromSpec e2 (e1.self_of_nhds.2 ▸ hs) s
-  exact ⟨(k1_2.and e1).mono fun x hx => hx.2.2 ▸ hx.1,
-    k2.congr_of_eventuallyEq (e1.mono fun x hx => congrArg (ev · W s) hx.2)⟩
+  obtain ⟨hEvMem, hEvalDiff⟩ := ComplexUniformization.eventually_mem_and_eval_diff_at_zero (c.isAffineOpen_chart j).fromSpec e2 (e1.self_of_nhds.2 ▸ hs) s
+  exact ⟨(hEvMem.and e1).mono fun x hx => hx.2.2 ▸ hx.1,
+    hEvalDiff.congr_of_eventuallyEq (e1.mono fun x hx => congrArg (ev · W s) hx.2)⟩
 
 theorem left_independent_input_proof {X : Type} [Countable X] (g : ℂ → X) : ∃ s t, s ≠ t ∧ g s = g t := by
   by_contra! h
@@ -182,4 +182,4 @@ theorem ProjectiveUniformization.exp (h : ThetaCoordinateProperties e Λ f) (k :
   · rw [hM, ContinuousLinearEquiv.trans_apply, M.apply_symm_apply]
     rfl
 
-end flagWeightsSatisfy
+end Torsion5

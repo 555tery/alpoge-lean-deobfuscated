@@ -10,13 +10,13 @@ noncomputable section
 namespace ArithmeticCore.E.DegreeCompatible.isWindowWeight.StructuralData
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible
 
-theorem prime_pow_le_exp_of_log_le (n : ℕ) {linearTerm : ℝ} (P : Nat.Primes) (h : Real.log (P : ℕ) ≤ linearTerm) :
-    ((P : ℕ) : ℝ) ^ n ≤ Real.exp (n * linearTerm) := by
+theorem prime_pow_le_exp_of_log_le (n : ℕ) {logP2 : ℝ} (P : Nat.Primes) (h : Real.log (P : ℕ) ≤ logP2) :
+    ((P : ℕ) : ℝ) ^ n ≤ Real.exp (n * logP2) := by
   have hp : (0 : ℝ) < (P : ℕ) := by exact_mod_cast P.2.pos
-  have h1 : ((P : ℕ) : ℝ) ≤ Real.exp linearTerm := by
+  have h1 : ((P : ℕ) : ℝ) ≤ Real.exp logP2 := by
     rw [← Real.exp_log hp]; exact Real.exp_le_exp.mpr h
-  calc ((P : ℕ) : ℝ) ^ n ≤ Real.exp linearTerm ^ n := pow_le_pow_left₀ hp.le h1 n
-    _ = Real.exp (n * linearTerm) := by rw [← Real.exp_nat_mul]
+  calc ((P : ℕ) : ℝ) ^ n ≤ Real.exp logP2 ^ n := pow_le_pow_left₀ hp.le h1 n
+    _ = Real.exp (n * logP2) := by rw [← Real.exp_nat_mul]
 
 theorem graded_family_of_first_step : GeodesicGradingReduction := by
   intro hV _

@@ -9,8 +9,8 @@ public import P.Vojta.E.ExplicitIntermediateStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.V.HeightBounds3.RationalPlaces
-open MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.HeightBounds3
+namespace ArithmeticCore.V.Main7.stages2
+open MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.Main7
 
 private lemma coeffNorm_eq_sum_of_support_subset6 {σ : Type} (P : MvPolynomial σ ℤ) {s : Finset (σ →₀ ℕ)}
     (h : P.support ⊆ s) :
@@ -157,4 +157,4 @@ theorem represents_few_optimal_holds : ExistsRepresentingFamily := by
   · simp [Φ]
   · simp [Φ, hf, hfNeZero2]
 
-end ArithmeticCore.V.HeightBounds3.RationalPlaces
+end ArithmeticCore.V.Main7.stages2

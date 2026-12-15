@@ -55,7 +55,8 @@ theorem vanishingOrder_eq_multiplicity {r : 𝓞 L} (hr : r ≠ 0) :
     projectiveVanishingOrder w (algebraMap (𝓞 L) L r) = multiplicity w.asIdeal (Ideal.span {r}) := by
   rw [projectiveVanishingOrder, w.valuation_of_algebraMap, w.intValuation_eq_exp_neg_multiplicity hr, WithZero.log_exp, neg_neg]
 
-theorem vanishingOrder_mul3 {x y : L} (hx : x ≠ 0) (hy : y ≠ 0) : projectiveVanishingOrder w (x * y) = projectiveVanishingOrder w x + projectiveVanishingOrder w y := by
+theorem vanishingOrder_mul3 {x y : L} (hx : x ≠ 0) (hy : y ≠ 0) : projectiveVanishingOrder w (x * y) =
+    projectiveVanishingOrder w x + projectiveVanishingOrder w y := by
   simp only [projectiveVanishingOrder, map_mul]
   rw [WithZero.log_mul ((Valuation.ne_zero_iff _).2 hx) ((Valuation.ne_zero_iff _).2 hy), neg_add]
 
@@ -125,7 +126,8 @@ theorem finite_multiplicity_support {I : Ideal (𝓞 L)} (hI : I ≠ ⊥) :
     (multiplicity_ne_zero (FiniteMultiplicity.of_prime_left w.prime hI)).1 h
 
 variable (L) in
-theorem logRootDiscriminant_eq_average : rootDiscriminant K = finiteHeightSum fun w : HeightOneSpectrum (𝓞 L) => multiplicity w.asIdeal (coordinateChart L K) := by
+theorem logRootDiscriminant_eq_average : rootDiscriminant K = finiteHeightSum fun w : HeightOneSpectrum (𝓞 L) =>
+    multiplicity w.asIdeal (coordinateChart L K) := by
   have hf := finite_multiplicity_support (extendedDifferent_ne_bot L K)
   have h1 : Ideal.absNorm (coordinateChart L K) = (discr K).natAbs ^ finrank K L := by
     rw [coordinateChart, Ideal.absNorm_algebraMap, absNorm_differentIdeal K,
@@ -184,11 +186,13 @@ theorem ramanujanSystem_holds : IsRamanujanSystem := fun L K _ _ _ _ _ _ => by
   · refine (Ideal.finite_factors (extendedDifferent_ne_bot L L)).subset fun w ⟨σ, h1, h2⟩ => ?_
     by_contra h
     exact h2 (AlgEquiv.ext ((not_dvd_different_iff_inertia_fixes w L).1 h σ h1))
-  have e : 2 * rootDiscriminant K = finiteHeightSum fun w : HeightOneSpectrum (𝓞 L) => 2 * multiplicity w.asIdeal (coordinateChart L K) := by
+  have e : 2 * rootDiscriminant K = finiteHeightSum fun w : HeightOneSpectrum (𝓞 L) =>
+      2 * multiplicity w.asIdeal (coordinateChart L K) := by
     rw [logRootDiscriminant_eq_average L K, finiteHeightSum, finiteHeightSum, ← mul_div_assoc, mul_finsum]
     simp only [mul_assoc]
   rw [e]
-  refine monotone_of_le (fun w => ?_) (fun w => ?_) ((finite_multiplicity_support (extendedDifferent_ne_bot L K)).subset fun w hw h => hw (by simp [h]))
+  refine monotone_of_le (fun w => ?_) (fun w => ?_) ((finite_multiplicity_support (extendedDifferent_ne_bot L
+      K)).subset fun w hw h => hw (by simp [h]))
   · rw [ramificationIndex_eq_multiplicity]
     positivity
   split_ifs with h

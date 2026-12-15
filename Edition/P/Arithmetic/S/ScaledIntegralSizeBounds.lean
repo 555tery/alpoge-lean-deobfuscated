@@ -11,7 +11,7 @@ section
 
 noncomputable section
 namespace ArithmeticCore.One
-namespace SymbolDenominatorBounds
+namespace EffectiveBounds4
 open Polynomial ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.PolynomialBoundProperties
 
 variable {σ : Type}
@@ -85,7 +85,7 @@ theorem bounded_charpoly_coeff {n s : ℕ} (A : Matrix (Fin n) (Fin n) (MvPolyno
     · exact bounded_add2 (polynomial_bound_mono (by omega) (bounded_X _))
         (polynomial_bound_mono (by omega) (bounded_neg2 (bounded_rename20 (hA i j) _)))
     · rw [zero_add]; exact polynomial_bound_mono (by omega) (bounded_neg2 (bounded_rename20 (hA i j) _))
-  have hDetAux4 := bounded_det B hB
+  have hDetCondition := bounded_det B hB
   have hDetEqCharpoly : MvPolynomial.optionEquivLeft ℤ σ B.det = A.charpoly := by
     rw [AlgEquiv.map_det, Matrix.charpoly]
     congr 1
@@ -97,7 +97,7 @@ theorem bounded_charpoly_coeff {n s : ℕ} (A : Matrix (Fin n) (Fin n) (MvPolyno
           MvPolynomial.optionEquivLeft_X_none]
     · change MvPolynomial.optionEquivLeft ℤ σ (B i j) = _
       simp [B, Matrix.charmatrix_apply, hij, option_equiv_left_rename_some2]
-  have h := (univariate_bound_option_equiv_left hDetAux4).2 k
+  have h := (univariate_bound_option_equiv_left hDetCondition).2 k
   rw [hDetEqCharpoly] at h
   simpa using h
 
@@ -189,7 +189,7 @@ theorem scaled_bound_aux_charpoly_coeff_explicit {n D x s k : ℕ} (hD : (n + 1)
   set ι := MvPolynomial.map (σ := σ) (Int.castRingHom ℚ)
   have hh := scaled_bound_normalized_derivative_coeff hD hg hc
   choose H hH hErrorBound using hh
-  choose G hG hCoeffBound2 using hc
+  choose G hG hGDeg2 using hc
   let scaledMatrix : Matrix (Fin n) (Fin n) (MvPolynomial σ ℤ) := Matrix.of fun i j =>
     if j.1 + 1 = n then -H i else if i.1 = j.1 + 1 then MvPolynomial.C ((D : ℤ) ^ (x + 1)) else 0
   have hMapScaledMatrix : scaledMatrix.map ι = (MvPolynomial.C ((D : ℚ) ^ (x + 1)) : MvPolynomial σ ℚ) •
@@ -239,7 +239,7 @@ theorem scaled_bound_aux_charpoly_coeff_explicit {n D x s k : ℕ} (hD : (n + 1)
       D * ((n + 1) * (x + 1)) + (2 * n + 1) + s + (n + 1) * (D + s + n)) ?_
       (bounded_mul35 (bounded_mul35 (bounded_mul35
           (bounded_C_nat_pow (D := D) (y := (n + 1 - m) * (x + 1)) le_rfl)
-        (bounded_c_of_nat_abs_le2 (g := 2 * n + 1) (m := ((m + k).choose k : ℤ)) ?_)) (hCoeffBound2 (m + k)))
+        (bounded_c_of_nat_abs_le2 (g := 2 * n + 1) (m := ((m + k).choose k : ℤ)) ?_)) (hGDeg2 (m + k)))
         (bounded_matrix_pow_entry hEntryBound m i j))
     · simpa [map_mul, mul_assoc] using this
     · have hm' : m ≤ n + 1 := Nat.lt_succ_iff.mp (Finset.mem_range.mp hm)
@@ -333,5 +333,5 @@ theorem exists_scaled_bound_of_mem_recursive_coeffs {D : ℕ} (hD0 : 0 < D) : �
             Nat.mul_le_mul_left _ (by nlinarith)
           _ = _ := by ring
 
-end SymbolDenominatorBounds
+end EffectiveBounds4
 end ArithmeticCore.One

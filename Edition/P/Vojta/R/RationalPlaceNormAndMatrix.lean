@@ -12,7 +12,8 @@ noncomputable section
 namespace ArithmeticCore.V.AbcCriteria.RationalPlaces
 open Module StatementData Filter
 
-def importedIteratedJumpAckermannBound {𝒮 : ProductCompatibility} (X : ScaledEmbedding 𝒮) {κ : Type} (Φ : Finset X.K) (m : X.K → κ → 𝒮.𝔸.L) (i : ℕ)
+def importedIteratedJumpAckermannBound {𝒮 : ProductCompatibility} (X : ScaledEmbedding 𝒮) {κ : Type} (Φ :
+    Finset X.K) (m : X.K → κ → 𝒮.𝔸.L) (i : ℕ)
     (w : Option Nat.Primes) :
     Φ → κ → ℚ := fun f a => by classical exact if X.admissibleTermAssignment i w f then 𝒮.𝔸.val i (m f a) else 0
 

@@ -64,7 +64,8 @@ theorem coeff_singleVariableSeries (j : σ) (c : ℕ → E) (I : σ →₀ ℕ) 
     MvPowerSeries.coeff I (singleVariableSeries j c) = if I = Finsupp.single j (I j) then c (I j) else 0 := rfl
 
 theorem hom_singleVariableSeries (τ : σ → K) (j : σ) (c : ℕ → E) (k : ℕ) : hom τ (singleVariableSeries j c) k = τ j ^ k • c k := by
-  rw [hom, sum_eq_single_of_mem (Finsupp.single j k) (mem_finsuppAntidiag_iff_degree.2 (Finsupp.degree_single _ _)) fun I hI hINeSingle => ?_]
+  rw [hom, sum_eq_single_of_mem (Finsupp.single j k) (mem_finsuppAntidiag_iff_degree.2
+      (Finsupp.degree_single _ _)) fun I hI hINeSingle => ?_]
   · rw [coeff_singleVariableSeries, Finsupp.single_eq_same, ite_eq_left rfl, prod_eq_single_of_mem j (mem_univ j) fun i _ hi => ?_,
       Finsupp.single_eq_same]
     rw [Finsupp.single_eq_of_ne hi, pow_zero]
@@ -77,7 +78,8 @@ end Hom
 
 variable (G : IntegerGrading M) (A : Subalgebra K M.toSubmoduleModel.endomorphismAlgebra)
 
-structure HasGradedExpansion (f : (σ → K) → M.toSubmoduleModel.endomorphismAlgebra) (c : MvPowerSeries σ M.toSubmoduleModel.endomorphismAlgebra) : Prop where
+structure HasGradedExpansion (f : (σ → K) → M.toSubmoduleModel.endomorphismAlgebra) (c :
+    MvPowerSeries σ M.toSubmoduleModel.endomorphismAlgebra) : Prop where
   zero : MvPowerSeries.coeff 0 c = 1
   deg : ∀ I a, G.π a * MvPowerSeries.coeff I c = MvPowerSeries.coeff I c * G.π (a + I.degree)
   up : ∀ τ a b, b < a → G.π a * f τ * G.π b = 0
@@ -111,7 +113,8 @@ theorem one2 : HasGradedExpansion G A (1 : (σ → K) → M.toSubmoduleModel.end
     split_ifs
     exacts [A.one_mem, A.zero_mem]
 
-private theorem graded_product_eq_zero_of_outside (h : HasGradedExpansion G A f c) (h' : HasGradedExpansion G A g d) (τ : σ → K) {a b e : ℤ} (he : e < a ∨ b < e) :
+private theorem graded_product_eq_zero_of_outside (h : HasGradedExpansion G A f c) (h' : HasGradedExpansion G A g d)
+    (τ : σ → K) {a b e : ℤ} (he : e < a ∨ b < e) :
     G.π a * f τ * G.π e * (g τ * G.π b) = 0 := by
   rcases he with he | he
   · rw [h.up τ a e he, zero_mul]
@@ -128,7 +131,8 @@ theorem mul (h : HasGradedExpansion G A f c) (h' : HasGradedExpansion G A g d) :
     exact mul_eq_zero_of_proj G fun e => graded_product_eq_zero_of_outside h h' τ (by omega)
   poly τ a k := by
     rw [Pi.mul_apply, ← mul_assoc, mul_assoc _ (g τ), hom_mul, sum_mul,
-      mul_eq_sum_proj_mul G ((antidiagonal k).image fun l => a + l.1) fun e he => graded_product_eq_zero_of_outside h h' τ ?_, sum_image ?_]
+      mul_eq_sum_proj_mul G ((antidiagonal k).image fun l => a + l.1) fun e he =>
+          graded_product_eq_zero_of_outside h h' τ ?_, sum_image ?_]
     · refine sum_congr rfl fun l hl => ?_
       have second := h'.poly τ (a + l.1) l.2
       have commute := h'.proj_mul_hom τ (a + l.1) l.2
@@ -150,7 +154,8 @@ end HasGradedExpansion
 
 variable {G A}
 
-theorem exists_expansion_list_prod (l : List ((σ → K) → M.toSubmoduleModel.endomorphismAlgebra)) (h : ∀ f ∈ l, ∃ c, HasGradedExpansion G A f c) :
+theorem exists_expansion_list_prod (l : List ((σ → K) → M.toSubmoduleModel.endomorphismAlgebra)) (h : ∀ f ∈ l,
+    ∃ c, HasGradedExpansion G A f c) :
     ∃ c, HasGradedExpansion G A l.prod c :=
   List.prod_induction (fun f => ∃ c, HasGradedExpansion G A f c) (fun _ _ ⟨_, h⟩ ⟨_, h'⟩ => ⟨_, h.mul h'⟩) ⟨1, HasGradedExpansion.one2⟩ h
 
@@ -185,7 +190,8 @@ theorem exists_expansion_of_scaled_blocks {u : M.toSubmoduleModel.endomorphismAl
       exact A.mul_mem (hπ a) (A.mul_mem (A.mul_mem (hπ _) hu) (hπ b))
     · exact A.zero_mem
 
-theorem conjugated_block_eq_pow_smul {u : M.toSubmoduleModel.endomorphismAlgebra} (up : ∀ a b, b < a → G.π a * u * G.π b = 0) {t : K} (ht : t ≠ 0) (a b : ℤ) :
+theorem conjugated_block_eq_pow_smul {u : M.toSubmoduleModel.endomorphismAlgebra} (up : ∀ a b, b < a →
+    G.π a * u * G.π b = 0) {t : K} (ht : t ≠ 0) (a b : ℤ) :
     G.π a * (G.subst_computed_inputs (fun i => t⁻¹ ^ i) * u * G.subst_computed_inputs fun i => t ^ i) * G.π b =
       t ^ (b - a).toNat • (G.π a * u * G.π b) := by
   rw [block_diag_mul_diag]
@@ -204,14 +210,16 @@ theorem one_block_eq_zero_pow_smul {u : M.toSubmoduleModel.endomorphismAlgebra} 
 variable {G' : IntegerGrading M} (h : ∀ i, G'.lowerTail i = G.lowerTail i) (φ : ℤ → K)
 include h
 
-theorem diagonal_block_eq_zero_of_lt {a b : ℤ} (hab : b < a) : G.π a * G'.subst_computed_inputs φ * G.π b = 0 := mul_eq_zero_of_proj G' fun e => by
+theorem diagonal_block_eq_zero_of_lt {a b : ℤ} (hab : b < a) : G.π a * G'.subst_computed_inputs φ * G.π b = 0 :=
+    mul_eq_zero_of_proj G' fun e => by
   rw [mul_assoc (G.π a), G'.diagonal_mul_proj, mul_smul_comm, smul_mul_assoc]
   rcases lt_or_ge e a with he | he
   · rw [proj_mul_proj_eq_zero_of_lt h he, zero_mul, smul_zero]
   · rw [mul_assoc, proj_mul_proj_eq_zero_of_lt (fun i => (h i).symm) (hab.trans_le he), mul_zero, smul_zero]
 
 theorem diagonal_block_eq_smul_proj (a : ℤ) : G.π a * G'.subst_computed_inputs φ * G.π a = φ a • G.π a := by
-  rw [mul_eq_proj_mul_of_single G' a fun e he => ?_, mul_assoc (G.π a), G'.diagonal_mul_proj, mul_smul_comm, smul_mul_assoc, proj_mul_proj_mul_proj_self h]
+  rw [mul_eq_proj_mul_of_single G' a fun e he => ?_, mul_assoc (G.π a), G'.diagonal_mul_proj, mul_smul_comm,
+      smul_mul_assoc, proj_mul_proj_mul_proj_self h]
   rw [mul_assoc (G.π a), G'.diagonal_mul_proj, mul_smul_comm, smul_mul_assoc]
   rcases lt_or_gt_of_ne he with he | he
   · rw [proj_mul_proj_eq_zero_of_lt h he, zero_mul, smul_zero]

@@ -48,10 +48,10 @@ private theorem exists_iterate_bounded_at_all_places (x : F) (hC : IterateReturn
   have hinj : Function.Injective g := by
     intro i j hij
     by_contra hij'
-    have hWitness : (i : ℕ) ≠ (j : ℕ) := fun h => hij' (Fin.ext h)
+    have hValNe : (i : ℕ) ≠ (j : ℕ) := fun h => hij' (Fin.ext h)
     have hi := i.isLt
     have hj := j.isLt
-    rcases Nat.lt_or_gt_of_ne hWitness with h | h
+    rcases Nat.lt_or_gt_of_ne hValNe with h | h
     · have h1 := hC (finrank ℚ F) ((g i).embedding x) i j h (by omega) (hg i)
       have h2 := hg j
       rw [← hij] at h2
@@ -70,8 +70,8 @@ end
 private theorem two_mul_sixteen_pow_le_exp (d : ℕ) : (2 : ℝ) * 16 ^ d ≤ Real.exp (3 * d + 1) := by
   have e1 : (2 : ℝ) ≤ Real.exp 1 := by
     have := Real.add_one_le_exp (1 : ℝ); linarith
-  have e3 : (16 : ℝ) ≤ Real.exp 3 := by
-    have hPow27 : (2.7 : ℝ) ≤ Real.exp 1 := by
+  have hSixteenLeExpThree : (16 : ℝ) ≤ Real.exp 3 := by
+    have hExpOneLower : (2.7 : ℝ) ≤ Real.exp 1 := by
       have := Real.exp_one_gt_d9; linarith
     have h3 : Real.exp 1 ^ 3 = Real.exp 3 := by
       rw [Real.exp_one_pow]; norm_num
@@ -98,19 +98,19 @@ private theorem iterate_height_and_defect_bounds (hH : QuadMapHeightComparison) 
   | succ k ih =>
     obtain ⟨h5, hle, affine_height_linear_forms_le_add_const, hMemA4⟩ := ih
     obtain ⟨h0, h1, hm1⟩ := ne_zero_one_neg_one_of_five_le_ht _ h5
-    have hHReal := hH F _ hm1
+    have hHAtF := hH F _ hm1
     have hN' := hN F _ h0 h1 hm1
     rw [Function.iterate_succ_apply']
     push_cast
-    refine ⟨by linarith [hHReal.1], by linarith [hHReal.1], ?_, by linarith [hHReal.1, hN']⟩
+    refine ⟨by linarith [hHAtF.1], by linarith [hHAtF.1], ?_, by linarith [hHAtF.1, hN']⟩
     rw [pow_succ]
-    linarith [hHReal.2]
+    linarith [hHAtF.2]
 
 end
 
 theorem large_defect_reduction : LargeDefectReduction := by
   unfold LargeDefectReduction Bounded2
-  intro hH hN hC F _ _ x δ hDeltaNonneg hδ1 hMemRadical hx
+  intro hH hN hC F _ _ x δ hDeltaPos hδ1 hDeltaBound hx
   obtain ⟨k, hk, hw⟩ := exists_iterate_bounded_at_all_places x hC
   obtain ⟨h5, hle, affine_height_linear_forms_le_add_const, hMemA4⟩ := iterate_height_and_defect_bounds hH hN x hx k
   obtain ⟨h0, h1, -⟩ := ne_zero_one_neg_one_of_five_le_ht _ h5
@@ -120,16 +120,16 @@ theorem large_defect_reduction : LargeDefectReduction := by
     exact (hw w).trans (two_mul_sixteen_pow_le_exp _)
   · have hk' : (k : ℝ) ≤ finrank ℚ F := by exact_mod_cast hk
     have hx0 : 0 ≤ StatementData.ht x + 5 := by linarith
-    have hTwoK : (2 : ℝ) ^ k ≤ 2 ^ finrank ℚ F := pow_le_pow_right₀ (by norm_num) hk
+    have hTwoPowLeFinrank : (2 : ℝ) ^ k ≤ 2 ^ finrank ℚ F := pow_le_pow_right₀ (by norm_num) hk
     have hX : StatementData.ht (energy^[k] x) ≤ 2 ^ finrank ℚ F * (StatementData.ht x + 5) := by
-      nlinarith [mul_le_mul_of_nonneg_right hTwoK hx0]
+      nlinarith [mul_le_mul_of_nonneg_right hTwoPowLeFinrank hx0]
     have hc : δ / 2 ^ (finrank ℚ F + 2) * StatementData.ht (energy^[k] x) ≤ δ * (StatementData.ht x + 5) / 4 := by
       calc δ / 2 ^ (finrank ℚ F + 2) * StatementData.ht (energy^[k] x)
           ≤ δ / 2 ^ (finrank ℚ F + 2) * (2 ^ finrank ℚ F * (StatementData.ht x + 5)) :=
             mul_le_mul_of_nonneg_left hX (by positivity)
         _ = δ * (StatementData.ht x + 5) / 4 := by
             rw [pow_add]; field_simp <;> ring
-    have hp : 0 ≤ δ * StatementData.ht x := mul_nonneg hDeltaNonneg (by linarith)
+    have hp : 0 ≤ δ * StatementData.ht x := mul_nonneg hDeltaPos (by linarith)
     nlinarith
 
 end ArithmeticCore.F

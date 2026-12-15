@@ -24,7 +24,8 @@ theorem norm_le_max_norm_sub_norm (x y : K) : ‖x‖ ≤ max ‖x - y‖ ‖y�
 def choosePreferZero (S : Set K) : K := if 0 ∈ S then 0 else Classical.epsilon (· ∈ S)
 def openDisc (b r : K) : Set K := {x | ‖x - b‖ < ‖r‖}
 def closedDisc (b r : K) : Set K := {x | ‖x - b‖ ≤ ‖r‖}
-def chooseDiscRepresentative (Z : Set K) (r b : K) : K := if (Z ∩ openDisc b r).Nonempty then choosePreferZero (Z ∩ openDisc b r) else choosePreferZero (openDisc b r)
+def chooseDiscRepresentative (Z : Set K) (r b : K) : K := if (Z ∩ openDisc b r).Nonempty then choosePreferZero (Z ∩
+    openDisc b r) else choosePreferZero (openDisc b r)
 
 theorem chosen_mem_of_nonempty {S : Set K} (h : S.Nonempty) : choosePreferZero S ∈ S := by
   unfold choosePreferZero
@@ -59,7 +60,8 @@ theorem norm_center_lt_one {c a : K} (h : InOpenDiscOrAnnulus c a ∨ a = 0) : �
 theorem move {c a b r : K} (h : ‖c‖ < max ‖a‖ ‖r‖) (hb : ‖a - b‖ ≤ ‖r‖) : ‖c‖ < max ‖b‖ ‖r‖ :=
   h.trans_le (max_le ((norm_le_max_norm_sub_norm a b).trans (max_le (hb.trans (le_max_right _ _)) (le_max_left _ _))) (le_max_right _ _))
 
-theorem supported_of_mem_ball_avoiding_zero {c a r b x : K} (h : AdmissibleRadius c a r) (hb : ‖b - a‖ ≤ ‖r‖) (h0 : 0 ∉ openDisc b r) (hx : x ∈ openDisc b r) :
+theorem supported_of_mem_ball_avoiding_zero {c a r b x : K} (h : AdmissibleRadius c a r) (hb : ‖b - a‖ ≤ ‖r‖)
+    (h0 : 0 ∉ openDisc b r) (hx : x ∈ openDisc b r) :
     InOpenDiscOrAnnulus c x := by
   have hxa : ‖x - a‖ ≤ ‖r‖ := (norm_sub_le_max_norm_sub x b a).trans (max_le (le_of_lt hx) hb)
   have hr : ‖r‖ ≤ ‖x‖ := by
@@ -83,12 +85,14 @@ structure ExtendedGridPoint (c : K) where
   dist : ∀ z ∈ Z, ∀ z' ∈ Z, z ≠ z' → ∃ g ∈ G, ‖g‖ = ‖z - z'‖
 
 variable {c : PadicAlgCl p} (Q : ExtendedGridPoint c)
-def ExtendedGridPoint.V : Type := {q : K × K // q.1 ∈ Q.Z ∧ q.2 ∈ Q.G ∧ AdmissibleRadius c q.1 q.2 ∧ choosePreferZero (Q.Z ∩ closedDisc q.1 q.2) = q.1}
+def ExtendedGridPoint.V : Type := {q : K × K // q.1 ∈ Q.Z ∧ q.2 ∈ Q.G ∧ AdmissibleRadius c q.1 q.2 ∧
+    choosePreferZero (Q.Z ∩ closedDisc q.1 q.2) = q.1}
 def ExtendedGridPoint.ConsecutiveRadii (r r' : K) : Prop := ‖r‖ < ‖r'‖ ∧ ∀ g ∈ Q.G, ¬ (‖r‖ < ‖g‖ ∧ ‖g‖ < ‖r'‖)
 
 theorem ExtendedGridPoint.finite_vertices : Finite Q.V :=
   ((Q.fin.prod Q.G.finite_toSet).subset fun _ h => ⟨h.1, h.2.1⟩ :
-    {q : K × K | q.1 ∈ Q.Z ∧ q.2 ∈ Q.G ∧ AdmissibleRadius c q.1 q.2 ∧ choosePreferZero (Q.Z ∩ closedDisc q.1 q.2) = q.1}.Finite).to_subtype
+    {q : K × K | q.1 ∈ Q.Z ∧ q.2 ∈ Q.G ∧ AdmissibleRadius c q.1 q.2 ∧ choosePreferZero (Q.Z ∩ closedDisc q.1 q.2) =
+        q.1}.Finite).to_subtype
 
 theorem ExtendedGridPoint.exists_vertex_covering_center {z r : K} (hz : z ∈ Q.Z) (hr : r ∈ Q.G) (h : ‖c‖ < max ‖z‖ ‖r‖) :
     ∃ x : Q.V, x.1.2 = r ∧ ‖z - x.1.1‖ ≤ ‖r‖ := by
@@ -100,7 +104,8 @@ theorem ExtendedGridPoint.exists_vertex_covering_center {z r : K} (hz : z ∈ Q.
 theorem ExtendedGridPoint.center_eq_zero_of_norm_le_radius (x : Q.V) (h : ‖x.1.1‖ ≤ ‖x.1.2‖) : x.1.1 = 0 :=
   x.2.2.2.2.symm.trans (chosen_eq_zero_of_zero_mem ⟨Q.zero, by simpa [closedDisc] using h⟩)
 
-theorem ExtendedGridPoint.inter_open_disc_eq_inter_closed_disc {a r r' : K} (ha : a ∈ Q.Z) (h : Q.ConsecutiveRadii r r') : Q.Z ∩ openDisc a r' = Q.Z ∩ closedDisc a r := by
+theorem ExtendedGridPoint.inter_open_disc_eq_inter_closed_disc {a r r' : K} (ha : a ∈ Q.Z) (h :
+    Q.ConsecutiveRadii r r') : Q.Z ∩ openDisc a r' = Q.Z ∩ closedDisc a r := by
   ext z
   refine and_congr_right fun hz => ⟨fun h1 => ?_, fun h1 => lt_of_le_of_lt h1 h.1⟩
   by_contra h2
@@ -108,12 +113,14 @@ theorem ExtendedGridPoint.inter_open_disc_eq_inter_closed_disc {a r r' : K} (ha 
   obtain ⟨g, hg, e⟩ := Q.dist z hz a ha (by rintro rfl; simp at h3; exact absurd h3 (not_lt.2 (norm_nonneg _)))
   exact h.2 g hg ⟨e ▸ h3, e ▸ h1⟩
 
-theorem ExtendedGridPoint.representative_at_next_radius (x : Q.V) {r' : K} (h : Q.ConsecutiveRadii x.1.2 r') : chooseDiscRepresentative Q.Z r' x.1.1 = x.1.1 := by
+theorem ExtendedGridPoint.representative_at_next_radius (x : Q.V) {r' : K} (h : Q.ConsecutiveRadii x.1.2 r') :
+    chooseDiscRepresentative Q.Z r' x.1.1 = x.1.1 := by
   unfold chooseDiscRepresentative
   rw [Q.inter_open_disc_eq_inter_closed_disc x.2.1 h, if_pos ⟨_, x.2.1, center_mem_closed_ball _ _⟩, x.2.2.2.2]
 
 theorem ExtendedGridPoint.representative_close_and_supported (x : Q.V) (b : K) (hb : ‖b - x.1.1‖ ≤ ‖x.1.2‖) :
-    ‖chooseDiscRepresentative Q.Z x.1.2 b - b‖ < ‖x.1.2‖ ∧ (InOpenDiscOrAnnulus c (chooseDiscRepresentative Q.Z x.1.2 b) ∨ chooseDiscRepresentative Q.Z x.1.2 b = 0) := by
+    ‖chooseDiscRepresentative Q.Z x.1.2 b - b‖ < ‖x.1.2‖ ∧ (InOpenDiscOrAnnulus c (chooseDiscRepresentative Q.Z x.1.2 b) ∨
+        chooseDiscRepresentative Q.Z x.1.2 b = 0) := by
   have hm := choose_disc_representative_mem Q.Z x.2.2.2.1.2.1 b
   refine ⟨hm, ?_⟩
   by_cases h0 : (Q.Z ∩ openDisc b x.1.2).Nonempty
@@ -146,7 +153,8 @@ theorem ExtendedGridPoint.top : ∃ x : Q.V, x.1.1 = 0 ∧ Q.ConsecutiveRadii x.
   have e' : y.1.2 = g := Q.inj _ y.2.2.1 _ hg (le_antisymm (hle _ y.2.2.1) (not_lt.1 fun h => hy ⟨g, hg, h⟩))
   exact Subtype.ext (Prod.ext ((key y e').trans (key x e).symm) (e'.trans e.symm))
 
-theorem ExtendedGridPoint.low : ∃ x : Q.V, x.1.1 = 0 ∧ Q.ConsecutiveRadii c x.1.2 ∧ ∀ y : Q.V, y.1.1 = 0 → Q.ConsecutiveRadii c y.1.2 → y = x := by
+theorem ExtendedGridPoint.low : ∃ x : Q.V, x.1.1 = 0 ∧ Q.ConsecutiveRadii c x.1.2 ∧ ∀ y : Q.V, y.1.1 = 0 →
+    Q.ConsecutiveRadii c y.1.2 → y = x := by
   obtain ⟨g, hg, hn⟩ := Q.exists_next_radius c Q.hundred_le_lam
   obtain ⟨x, e, hx⟩ := Q.exists_vertex_covering_center Q.zero hg (lt_max_of_lt_right hn.1)
   have x0 : x.1.1 = 0 := Q.center_eq_zero_of_norm_le_radius x (by rw [e]; simpa using hx)

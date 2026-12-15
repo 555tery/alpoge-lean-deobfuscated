@@ -30,9 +30,9 @@ structure BoundedTaylorRelations (s : Fin r → 𝓞 F) (m : ℕ) (i₁ i₂ : F
   a : Fin r → 𝓞 F
   h : Fin r → MvPolynomial (Fin r) (𝓞 F)
   first : a i₁ = 0 ∧ h i₁ = 0
-  ack_le_growth_of_le_nine : ∀ i, i ≠ i₂ → house ((a i : 𝓞 F) : F) ≤ Real.exp β
+  houseBound4 : ∀ i, i ≠ i₂ → house ((a i : 𝓞 F) : F) ≤ Real.exp β
   placeBounds : ∀ w : InfinitePlace F, Real.exp A ≤ w (a i₂) ∧ w (a i₂) ≤ 3 * Real.exp A
-  polyDegreeBounds : ∀ i, congrBelowDegree 2 (h i) 0 ∧ (h i).totalDegree < m
+  hVanishDeg : ∀ i, congrBelowDegree 2 (h i) 0 ∧ (h i).totalDegree < m
   h_le : ∀ i μ, house (((h i).coeff μ : 𝓞 F) : F) ≤ Real.exp β
   rel : ∀ i, i ≠ i₁ → ∃ P, congrBelowDegree m (taylorExpansion s P) (shearedCoordinate2 i₁ a h i)
 def BoundedTaylorRelations.jets {s : Fin r → 𝓞 F} {m : ℕ} {i₁ i₂ : Fin r} {β A : ℝ} (N : BoundedTaylorRelations s m i₁ i₂ β A) (i : Fin r) :
@@ -46,7 +46,7 @@ structure WeightedTaylorShiftFlag (s : Fin r → 𝓞 F) (m k : ℕ) (ℓ H E : 
   rank : (Fin r →₀ ℕ) → ℕ
   rank_inj : Set.InjOn rank (positiveDegreeIndicesBelow r m)
   step : (Fin r →₀ ℕ) → 𝓞 F
-  bound15 : ∀ μ, step μ ≠ 0 ∧ house ((step μ : 𝓞 F) : F) ≤ Real.exp H
+  step_bound2 : ∀ μ, step μ ≠ 0 ∧ house ((step μ : 𝓞 F) : F) ≤ Real.exp H
   wt : (Fin r →₀ ℕ) → ℝ
   weaken_factorial_parameter : ∀ μ ∈ positiveDegreeIndicesBelow r m, |wt μ| ≤ H
   shift : ∀ μ ∈ positiveDegreeIndicesBelow r m, ∀ N : ℤ, ∃ P, P ∈ evaluationIdeal s ∧ (aeval Φ (taylorExpansion s P)).coeff μ = N * step μ ∧

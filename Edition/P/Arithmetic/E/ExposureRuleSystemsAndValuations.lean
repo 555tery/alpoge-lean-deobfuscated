@@ -34,11 +34,13 @@ end Constraint
 
 section
 variable {ι V : Type} [Fintype ι] [DecidableEq ι] (p : ℕ) [Fact p.Prime] (dep : ι → ℕ) (N : ℝ) (y : V → ι → ℤ)
-def constraintSpace : Constraint ι V → Submodule (PrimeCoordinates.PrimeFieldClosure p) (TruncatedDual p dep (PrimeCoordinates.PrimeFieldClosure p) N)
+def constraintSpace : Constraint ι V → Submodule (PrimeCoordinates.PrimeFieldClosure p) (TruncatedDual p dep
+    (PrimeCoordinates.PrimeFieldClosure p) N)
   | .t z T θ => truncatedAnnihilator p dep _ N (translatedWeightAbove dep _ (integerWittPoint p _ (y z)) (indicatorWeight2 T) (θ * N))
   | .c ω γ => truncatedAnnihilator p dep _ N (weightBelow p dep _ (fun l => (ω l : ℝ)) (γ * N))
 def relativeDimensionGain (x x' : LatticeExpression (Constraint ι V)) : ℝ :=
-  dimensionGain (x.eval (constraintSpace p dep N y)) (x'.eval (constraintSpace p dep N y)) / Module.finrank (PrimeCoordinates.PrimeFieldClosure p) (TruncatedDual p dep (PrimeCoordinates.PrimeFieldClosure p) N)
+  dimensionGain (x.eval (constraintSpace p dep N y)) (x'.eval (constraintSpace p dep N y)) / Module.finrank
+      (PrimeCoordinates.PrimeFieldClosure p) (TruncatedDual p dep (PrimeCoordinates.PrimeFieldClosure p) N)
 end
 
 structure RulePiece (ι V : Type) where
@@ -78,7 +80,8 @@ structure WellFormed : Prop where
   tau : ∀ l, 2 / (T.k : ℝ) ≤ T.τ l ∧ (T.τ l : ℝ) ≤ 2 - 1 / T.k
   zero : T.o ∈ T.small
   size : (T.rules.map fun r => CoordinateModels.AuxiliaryEstimate.atomCount (r.K T.o)).sum ≤ T.k
-  rule : ∀ r ∈ T.rules, r.S.everyAtom (Constraint.withinBounds T.k) ∧ (r.K T.o).everyAtom (fun a => a.withinBounds T.k ∧ a.Support2 T.small) ∧
+  rule : ∀ r ∈ T.rules, r.S.everyAtom (Constraint.withinBounds T.k) ∧ (r.K T.o).everyAtom (fun a =>
+      a.withinBounds T.k ∧ a.Support2 T.small) ∧
     ∀ f ∈ r.pl, T.dep f.ϖ = 1 ∧ 0 ≤ f.g
 def rulesInequality (p : ℕ) [Fact p.Prime] (N : ℝ) (y : T.V → T.ι → ℤ) (dp : T.V → T.ι → ℝ) : Prop :=
   ∀ r ∈ T.rules, ((r.pl.map fun f => dp r.z f.ϖ * f.g).sum - r.γ) * relativeDimensionGain p T.dep N y r.S (r.K T.o) ≤
@@ -98,19 +101,22 @@ def IsGradeExposed (J₀ Q : ℕ) : Prop :=
       T.rulesInequality p N y fun v l => integerLogHeight (y v l) / J
 end RuleSystem
 def gradeExposedConj : Prop := ∀ T : RuleSystem, T.WellFormed → ∃ J₀ Q : ℕ, T.IsGradeExposed J₀ Q
-def ComputableExposureThreshold : Prop := ∃ F : ℕ → ℕ, Computable F ∧ Monotone F ∧ ∀ T : RuleSystem, T.WellFormed → T.IsGradeExposed (F T.k) (F T.k)
+def ComputableExposureThreshold : Prop := ∃ F : ℕ → ℕ, Computable F ∧ Monotone F ∧ ∀ T : RuleSystem, T.WellFormed →
+    T.IsGradeExposed (F T.k) (F T.k)
 
 section
 variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K] {ι κ φ : Type} (n k : ℕ)
 def relationSpace (r : CoordinateFamily p κ (CoordPolynomial K fun _ : ι => n)) : Submodule K (CoordPolynomial K fun _ : ι => n) :=
   (weightAtLeast p (fun _ : κ => n) K 1 1 ⊓ weightAtMost p (fun _ : κ => n) K 1 k).map (ev K (fun _ : κ => n) r).toLinearMap
-def null (r : CoordinateFamily p κ (CoordPolynomial K fun _ : ι => n)) (τ : ι → ℝ) (γ : ℕ → ℝ) (U : ℕ → φ → CoordPolynomial K fun _ : ι => n) :
+def null (r : CoordinateFamily p κ (CoordPolynomial K fun _ : ι => n)) (τ : ι → ℝ) (γ : ℕ → ℝ) (U : ℕ → φ →
+    CoordPolynomial K fun _ : ι => n) :
     ℕ → Submodule K (CoordPolynomial K fun _ : ι => n)
   | 0 => ⊥
   | j + 1 => null r τ γ U j ⊔ weightAtMost p _ K 1 k ⊓ weightAtMost p _ K τ (γ j) ⊓
       ⨅ f, (Submodule.span K {U j f} ⊔ relationSpace p K n k r ⊔ null r τ γ U j) * weightAtMost p _ K 1 k
 end
-def SmallHeight {ι : Type} (k Q : ℕ) (J : ℝ) (F : MvPolynomial ι ℤ) : Prop := F.totalDegree ≤ k ∧ ∀ a, Q * integerLogHeight (F.coeff a) ≤ J
+def SmallHeight {ι : Type} (k Q : ℕ) (J : ℝ) (F : MvPolynomial ι ℤ) : Prop := F.totalDegree ≤ k ∧
+    ∀ a, Q * integerLogHeight (F.coeff a) ≤ J
 
 def PrimeSelectionBound (ι κ φ : Type) [Fintype ι] [Fintype κ] [Fintype φ] (n s k J₀ Q : ℕ) : Prop :=
   ∀ (J : ℝ) (z : ι → ℤ) (ρ : κ → MvPolynomial ι ℤ) (u : ℕ → φ → MvPolynomial ι ℤ) (g : ℕ → φ → ℕ) (τ : ι → ℝ)
@@ -121,7 +127,8 @@ def PrimeSelectionBound (ι κ φ : Type) [Fintype ι] [Fintype κ] [Fintype φ]
       0 ≤ γ j ∧ γ j + 1 / k ≤ ∑ f, g j f * (integerLogHeight (eval z (u j f)) / J)) →
     M ≠ 0 → integerLogHeight M ≤ k * J →
     ∃ (p : ℕ) (_ : Fact p.Prime), ¬ (p : ℤ) ∣ M ∧ k < p ∧
-      ∀ F ∈ null p (PrimeCoordinates.PrimeFieldClosure p) n k (fun i => aeval (wittVariables p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p)) (ρ i)) τ γ
+      ∀ F ∈ null p (PrimeCoordinates.PrimeFieldClosure p) n k (fun i => aeval (wittVariables p (fun _ : ι =>
+          n) (PrimeCoordinates.PrimeFieldClosure p)) (ρ i)) τ γ
         (fun j f => wittFrobeniusSubstitution p _ _ (MvPolynomial.map (Int.castRingHom _) (u j f)) ^ g j f) s,
         ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) z) F = 0
 

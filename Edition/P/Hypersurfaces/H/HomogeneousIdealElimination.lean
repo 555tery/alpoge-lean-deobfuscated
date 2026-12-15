@@ -5,7 +5,7 @@ homogeneous ideal and relates smoothness to radical membership in the gradient i
 
 import Mathlib
 
-namespace SmoothHypersurfaces2.FirstAuxIndex
+namespace SmoothHypersurfaces2.IdealClosure
 open MvPolynomial hiding funext
 open Set
 variable {R L : Type} [CommRing R] [Field L]
@@ -90,4 +90,4 @@ theorem X_mem_radical_span_pderiv {F : MvPolynomial (Fin n) L} (h0 : (m : L) ≠
     fun j => Ideal.algebraMap_residueField_eq_zero.2 (a j))
 theorem ev {k : Type} [CommRing k] (ψ : MvPolynomial (Fin n) L →+* k) (Q : MvPolynomial (Fin n) L) : eval₂ (ψ.comp C) (ψ ∘ X) Q = ψ Q := by
   rw [← eval₂_comp_left, eval₂_eta]
-end SmoothHypersurfaces2.FirstAuxIndex
+end SmoothHypersurfaces2.IdealClosure

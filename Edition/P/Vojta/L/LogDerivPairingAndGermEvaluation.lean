@@ -12,7 +12,7 @@ public import P.Vojta.C.CutWeightAndSizedElementBasics
 noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly
 open Matrix Height ArithmeticCore.V.Vojta ArithmeticCore.V.AbcCriteria MvPolynomial
-open ArithmeticCore.UniformSelection.HeightDescent (Small2 coeffNatAbsSum5)
+open ArithmeticCore.UniformSelection.PolyNorms (Small2 coeffNatAbsSum5)
 open ArithmeticCore.V.AtlasAssembly.CutWeightBasics
 open Fintype (card)
 
@@ -270,7 +270,7 @@ theorem val_log_deriv_pairing (F G : κ → 𝒢.K) (d : Derivation ℚ 𝒢.K �
   rw [mem_and_val_mul (hG i) (hm i), mem_and_val_mul (hd i) (hF' i), val_inv_of_mem (hF i) (hF' i), div_eq_mul_inv]
 
 theorem mem_and_val_log_deriv_two_form (F G : κ → 𝒢.K) (v h : Derivation ℚ 𝒢.K 𝒢.K) (hValFormula2 : ∀ i, v (G i) ∈ 𝒢.z.A)
-    (hhLeG : ∀ i, h (G i) ∈ 𝒢.z.A) (hFamily6 : ∀ i, v (F i) ∈ 𝒢.z.A) (coordFun : ∀ i, h (F i) ∈ 𝒢.z.A)
+    (hHGMem : ∀ i, h (G i) ∈ 𝒢.z.A) (hVFMem : ∀ i, v (F i) ∈ 𝒢.z.A) (hHFMem : ∀ i, h (F i) ∈ 𝒢.z.A)
     (hF : ∀ i, F i ∈ 𝒢.z.A) (hF' : ∀ i, (F i)⁻¹ ∈ 𝒢.z.A) :
     logDifferentialPairing F G v h ∈ 𝒢.z.A ∧ 𝒢.z.val (logDifferentialPairing F G v h) =
       ∑ i, (𝒢.z.val (h (G i)) * (𝒢.z.val (v (F i)) / 𝒢.z.val (F i)) -
@@ -279,14 +279,14 @@ theorem mem_and_val_log_deriv_two_form (F G : κ → 𝒢.K) (v h : Derivation �
       ∑ i, (h (G i) * (v (F i) * (F i)⁻¹) - v (G i) * (h (F i) * (F i)⁻¹)) := by
     simp [logDifferentialPairing, div_eq_mul_inv]
   have hm : ∀ i, h (G i) * (v (F i) * (F i)⁻¹) - v (G i) * (h (F i) * (F i)⁻¹) ∈ 𝒢.z.A := fun i =>
-    sub_mem (mul_mem (hhLeG i) (mul_mem (hFamily6 i) (hF' i))) (mul_mem (hValFormula2 i) (mul_mem (coordFun i) (hF' i)))
+    sub_mem (mul_mem (hHGMem i) (mul_mem (hVFMem i) (hF' i))) (mul_mem (hValFormula2 i) (mul_mem (hHFMem i) (hF' i)))
   obtain ⟨h1, h2⟩ := sum_mem_and_val_sum6 Finset.univ hm
   rw [he]
   refine ⟨h1, h2.trans (Finset.sum_congr rfl fun i _ => ?_)⟩
-  rw [val_sub_of_mem2 (mul_mem (hhLeG i) (mul_mem (hFamily6 i) (hF' i)))
-      (mul_mem (hValFormula2 i) (mul_mem (coordFun i) (hF' i))),
-    mem_and_val_mul (hhLeG i) (mul_mem (hFamily6 i) (hF' i)), mem_and_val_mul (hValFormula2 i) (mul_mem (coordFun i) (hF' i)),
-    mem_and_val_mul (hFamily6 i) (hF' i), mem_and_val_mul (coordFun i) (hF' i), val_inv_of_mem (hF i) (hF' i), div_eq_mul_inv,
+  rw [val_sub_of_mem2 (mul_mem (hHGMem i) (mul_mem (hVFMem i) (hF' i)))
+      (mul_mem (hValFormula2 i) (mul_mem (hHFMem i) (hF' i))),
+    mem_and_val_mul (hHGMem i) (mul_mem (hVFMem i) (hF' i)), mem_and_val_mul (hValFormula2 i) (mul_mem (hHFMem i) (hF' i)),
+    mem_and_val_mul (hVFMem i) (hF' i), mem_and_val_mul (hHFMem i) (hF' i), val_inv_of_mem (hF i) (hF' i), div_eq_mul_inv,
     div_eq_mul_inv]
 
 variable {a X M : ℕ} (hR : GermBasicProperties)
@@ -299,13 +299,13 @@ theorem germ_bound_log_deriv_pairing (hs : 𝒢.s ≤ a) (haM : a ≤ M) (hX : 2
   have hr0 : 𝒢.Admissible4 a X M 0 :=
     locally_realizable_of_level_add_weight_le2 hr haM (by have := endpoint_cut_weight_mono_right3 a (show 0 ≤ 2 by omega); omega)
   have h1 : 1 ≤ endpointCutWeight a 2 := one_le_endpoint_cut_weight a 2
-  have hFamily6 : ∀ i, 𝒢.weightedSimplex X (M + endpointCutWeight a 2) (v (F i)) := fun i => weighted_simplex_derivation hR hr (hF i) hWitness
+  have hVFMem : ∀ i, 𝒢.weightedSimplex X (M + endpointCutWeight a 2) (v (F i)) := fun i => weighted_simplex_derivation hR hr (hF i) hWitness
   have hFi : ∀ i, 𝒢.weightedSimplex X (M + endpointCutWeight a 2) (F i)⁻¹ := fun i =>
     weighted_simplex_mono (by omega) le_rfl (by omega) (weighted_simplex_inv hR hr0 (hF i))
   have ht : ∀ i, 𝒢.weightedSimplex X (M + endpointCutWeight a 2 + endpointCutWeight a 1 + endpointCutWeight a 1) (G i * (v (F i) * (F i)⁻¹)) :=
     fun i =>
     weighted_simplex_mul3 hR hs (by omega) hX ha (weighted_simplex_mono (by omega) le_rfl (by omega) (hG i))
-      (weighted_simplex_mul3 hR hs (by omega) hX ha (hFamily6 i) (hFi i))
+      (weighted_simplex_mul3 hR hs (by omega) hX ha (hVFMem i) (hFi i))
   have hsum := germ_bound_sum hR hs (by omega) hX hκ ht
   have he : logDerivPairing F G v = ∑ i, G i * (v (F i) * (F i)⁻¹) := by simp [logDerivPairing, div_eq_mul_inv]
   rw [he]
@@ -351,21 +351,21 @@ theorem lie_rat_smul_right {K : Type} [Field K] [CharZero K] (q : ℚ) (d e : De
 
 theorem log_deriv_pairing_lie_sum_block {K κ : Type} [Field K] [CharZero K] [Fintype κ] {r c : ℕ} (f g : κ → K)
     (b : (Fin r ⊕ Fin c) ⊕ Unit → Derivation ℚ K K)
-    (hMemRadical : ∀ a x, logDerivPairing f g ⁅b (.inl (.inl a)), b (.inl x)⁆ = 0)
-    (hAdmissible4 xPrime : Fin r → ℚ) (y y' : Fin c → ℚ) :
-    logDerivPairing f g ⁅∑ x, Sum.elim hAdmissible4 y x • b (.inl x), ∑ x, Sum.elim xPrime y' x • b (.inl x)⁆ =
+    (hPairingBracketZero : ∀ a x, logDerivPairing f g ⁅b (.inl (.inl a)), b (.inl x)⁆ = 0)
+    (xCoeffs otherCoeffs : Fin r → ℚ) (y y' : Fin c → ℚ) :
+    logDerivPairing f g ⁅∑ x, Sum.elim xCoeffs y x • b (.inl x), ∑ x, Sum.elim otherCoeffs y' x • b (.inl x)⁆ =
       ∑ i, ∑ j, (y i : K) * ((y' j : K) * logDerivPairing f g ⁅b (.inl (.inr i)), b (.inl (.inr j))⁆) := by
   have hAnti3 : ∀ i a, logDerivPairing f g ⁅b (.inl (.inr i)), b (.inl (.inl a))⁆ = 0 := fun i a => by
-    rw [← lie_skew, log_deriv_pairing_neg, hMemRadical, neg_zero]
-  have hBounds2 : ∀ d : Derivation ℚ K K, logDerivPairing f g ⁅d, ∑ x, Sum.elim xPrime y' x • b (.inl x)⁆ =
-      ∑ x, ((Sum.elim xPrime y' x : ℚ) : K) * logDerivPairing f g ⁅d, b (.inl x)⁆ := fun d => by
+    rw [← lie_skew, log_deriv_pairing_neg, hPairingBracketZero, neg_zero]
+  have hBounds2 : ∀ d : Derivation ℚ K K, logDerivPairing f g ⁅d, ∑ x, Sum.elim otherCoeffs y' x • b (.inl x)⁆ =
+      ∑ x, ((Sum.elim otherCoeffs y' x : ℚ) : K) * logDerivPairing f g ⁅d, b (.inl x)⁆ := fun d => by
     rw [lie_sum, log_deriv_pairing_sum]
     exact Finset.sum_congr rfl fun x _ => by rw [lie_rat_smul_right, log_deriv_pairing_rat_smul]
   rw [sum_lie, log_deriv_pairing_sum, Fintype.sum_sum_type]
   have h1 : ∀ a, logDerivPairing f g
-      ⁅Sum.elim hAdmissible4 y (.inl a) • b (.inl (.inl a)), ∑ x, Sum.elim xPrime y' x • b (.inl x)⁆ = 0 := by
+      ⁅Sum.elim xCoeffs y (.inl a) • b (.inl (.inl a)), ∑ x, Sum.elim otherCoeffs y' x • b (.inl x)⁆ = 0 := by
     intro a
-    rw [lie_rat_smul_left, log_deriv_pairing_rat_smul, hBounds2, Finset.sum_eq_zero fun x _ => by rw [hMemRadical, mul_zero],
+    rw [lie_rat_smul_left, log_deriv_pairing_rat_smul, hBounds2, Finset.sum_eq_zero fun x _ => by rw [hPairingBracketZero, mul_zero],
       mul_zero]
   rw [Finset.sum_eq_zero fun a _ => h1 a, zero_add]
   refine Finset.sum_congr rfl fun i _ => ?_

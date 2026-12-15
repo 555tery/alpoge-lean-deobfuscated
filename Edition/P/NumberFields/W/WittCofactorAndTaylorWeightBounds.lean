@@ -8,8 +8,8 @@ import P.NumberFields.R.ReducedProductAndLeadPowerConditions
 noncomputable section
 namespace ArithmeticCore.NumberFields.CoordDual.MonicPolynomialData
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.NumberFields
-open ArithmeticCore.SquarefreeHomogeneousForm (omittedFactorProduct)
-open ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData (BoundedWittInverseNumerator WittArithmeticWeightBounds LowWeightTaylorWeightBound lowWeightTaylorSum frobeniusRootMatrix)
+open ArithmeticCore.Gadget (omittedFactorProduct)
+open ArithmeticCore.Gadget.MonicPolynomialData (BoundedWittInverseNumerator WittArithmeticWeightBounds LowWeightTaylorWeightBound lowWeightTaylorSum frobeniusRootMatrix)
 
 namespace RootTaylorWeightBounds
 
@@ -24,26 +24,26 @@ theorem mem_weight_le_of_le {ω : Constraint r → ℝ} {γ γ' : ℝ} {Q : Coor
     (hγ : γ ≤ γ') : Q ∈ weightAtMost p (auxVarDepth r m) K ω γ' :=
   mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 h a ha).trans hγ
 
-theorem CoeffWeightBounded2.mono {ω : Constraint r → ℝ} {lam alpha2 : ℝ} {x : WittVector p (CoordPolynomial K (auxVarDepth r m))}
-    (h : CoeffWeightBounded2 p K r m ω lam x) (hle : lam ≤ alpha2) : CoeffWeightBounded2 p K r m ω alpha2 x := fun j hj =>
+theorem CoeffWeightBounded2.mono {ω : Constraint r → ℝ} {lam lamBig : ℝ} {x : WittVector p (CoordPolynomial K (auxVarDepth r m))}
+    (h : CoeffWeightBounded2 p K r m ω lam x) (hle : lam ≤ lamBig) : CoeffWeightBounded2 p K r m ω lamBig x := fun j hj =>
   mem_weight_le_of_le (h j hj) (by gcongr)
 
 variable {ω : Constraint r → ℝ}
 
 theorem CoeffWeightBounded2.mul (hW : WittArithmeticWeightBounds) (hω : ∀ l, 0 ≤ ω l) {lam mu : ℝ} {x y : WittVector p (CoordPolynomial K (auxVarDepth r m))}
-    (hLamLowerBound : 0 ≤ lam) (hmAux : 0 ≤ mu) (hx : CoeffWeightBounded2 p K r m ω lam x) (hy : CoeffWeightBounded2 p K r m ω mu y) :
+    (hLamLowerBound : 0 ≤ lam) (hMuNonneg5 : 0 ≤ mu) (hx : CoeffWeightBounded2 p K r m ω lam x) (hy : CoeffWeightBounded2 p K r m ω mu y) :
     CoeffWeightBounded2 p K r m ω (lam + mu) (x * y) := fun j hj =>
-  ((hW p K (auxVarDepth r m) m ω hω).1 x y lam mu hLamLowerBound hmAux hx hy j hj).1
+  ((hW p K (auxVarDepth r m) m ω hω).1 x y lam mu hLamLowerBound hMuNonneg5 hx hy j hj).1
 
 theorem CoeffWeightBounded2.add (hW : WittArithmeticWeightBounds) (hω : ∀ l, 0 ≤ ω l) {lam mu : ℝ} {x y : WittVector p (CoordPolynomial K (auxVarDepth r m))}
-    (hLamLowerBound : 0 ≤ lam) (hmAux : 0 ≤ mu) (hx : CoeffWeightBounded2 p K r m ω lam x) (hy : CoeffWeightBounded2 p K r m ω mu y) :
+    (hLamLowerBound : 0 ≤ lam) (hMuNonneg5 : 0 ≤ mu) (hx : CoeffWeightBounded2 p K r m ω lam x) (hy : CoeffWeightBounded2 p K r m ω mu y) :
     CoeffWeightBounded2 p K r m ω (max lam mu) (x + y) := fun j hj =>
-  ((hW p K (auxVarDepth r m) m ω hω).1 x y lam mu hLamLowerBound hmAux hx hy j hj).2.1
+  ((hW p K (auxVarDepth r m) m ω hω).1 x y lam mu hLamLowerBound hMuNonneg5 hx hy j hj).2.1
 
 theorem CoeffWeightBounded2.sub2 (hW : WittArithmeticWeightBounds) (hω : ∀ l, 0 ≤ ω l) {lam mu : ℝ} {x y : WittVector p (CoordPolynomial K (auxVarDepth r m))}
-    (hLamLowerBound : 0 ≤ lam) (hmAux : 0 ≤ mu) (hx : CoeffWeightBounded2 p K r m ω lam x) (hy : CoeffWeightBounded2 p K r m ω mu y) :
+    (hLamLowerBound : 0 ≤ lam) (hMuNonneg5 : 0 ≤ mu) (hx : CoeffWeightBounded2 p K r m ω lam x) (hy : CoeffWeightBounded2 p K r m ω mu y) :
     CoeffWeightBounded2 p K r m ω (max lam mu) (x - y) := fun j hj =>
-  ((hW p K (auxVarDepth r m) m ω hω).1 x y lam mu hLamLowerBound hmAux hx hy j hj).2.2
+  ((hW p K (auxVarDepth r m) m ω hω).1 x y lam mu hLamLowerBound hMuNonneg5 hx hy j hj).2.2
 
 theorem CoeffWeightBounded2.const (hW : WittArithmeticWeightBounds) (hω : ∀ l, 0 ≤ ω l) (c : WittVector p K) :
     CoeffWeightBounded2 p K r m ω 0 (WittVector.map C c) := fun j _ => by
@@ -286,10 +286,10 @@ theorem root_taylor_input_weight_bounds (hW : WittArithmeticWeightBounds) (hτ :
         Y * w) ∧
     CoeffWeightBounded2 p K r m τ (((m + 1) * ((q : ℝ) - 1) + 1) * binaryWeightBound q r τ) (Z * w) := by
   have hχ : 0 ≤ binaryWeightBound q r τ := binary_weight_bound_nonneg hτ
-  have hqLower : (0 : ℝ) ≤ (q : ℝ) - 1 := by
+  have hqGe : (0 : ℝ) ≤ (q : ℝ) - 1 := by
     have : (1 : ℝ) ≤ q := by exact_mod_cast hq
     linarith
-  have h0 : 0 ≤ ((q : ℝ) - 1) * binaryWeightBound q r τ := mul_nonneg hqLower hχ
+  have h0 : 0 ≤ ((q : ℝ) - 1) * binaryWeightBound q r τ := mul_nonneg hqGe hχ
   have h1 : 0 ≤ (m + 1 : ℝ) * (((q : ℝ) - 1) * binaryWeightBound q r τ) := mul_nonneg (by positivity) h0
   have h2 : 0 ≤ (m : ℝ) * (((q : ℝ) - 1) * binaryWeightBound q r τ) := mul_nonneg (by positivity) h0
   have h3 : 0 ≤ (q : ℝ) * binaryWeightBound q r τ := mul_nonneg (Nat.cast_nonneg _) hχ
@@ -305,14 +305,14 @@ theorem root_taylor_input_weight_bounds (hW : WittArithmeticWeightBounds) (hτ :
       (WittVector.teichmuller p (y.coeff 0 ^ (m + 1)) * wittVariables p (auxVarDepth r m) K Constraint.denominatorVar) :=
     hL.mono (by nlinarith [first_weight_le_binary_bound (q := q) (τ := τ)])
   have hProd := hY.mul hW hτ h3 h2 hw
-  have hZAux8 := hDataZ.mul hW hτ h3 h2 hw
+  have hMulBound31 := hDataZ.mul hW hτ h3 h2 hw
   have hConstMul := (CoeffWeightBounded2.const (r := r) (m := m) hW hτ θ).mul hW hτ le_rfl hΛ hL'
-  refine ⟨hc, hL', ?_, hZAux8.mono (le_of_eq (by ring))⟩
+  refine ⟨hc, hL', ?_, hMulBound31.mono (le_of_eq (by ring))⟩
   refine (hConstMul.add hW hτ (by linarith) (by linarith) hProd).mono ?_
   rw [zero_add]
   exact max_le le_rfl (le_of_eq (by ring))
 
-theorem scaled_root_taylor_sum_weight_bound (hW : WittArithmeticWeightBounds) (hWeightInput : LowWeightTaylorWeightBound) (hτ : ∀ l, 0 ≤ τ l) (hq : 1 ≤ q)
+theorem scaled_root_taylor_sum_weight_bound (hW : WittArithmeticWeightBounds) (auxBound11 : LowWeightTaylorWeightBound) (hτ : ∀ l, 0 ≤ τ l) (hq : 1 ≤ q)
     {y w Y Z : WittVector p (CoordPolynomial K (auxVarDepth r m))} (θ : WittVector p K)
     (hy : CoeffWeightBounded2 p K r m τ (((q : ℝ) - 1) * binaryWeightBound q r τ) y)
     (hw : CoeffWeightBounded2 p K r m τ (m * (((q : ℝ) - 1) * binaryWeightBound q r τ)) w)
@@ -325,13 +325,13 @@ theorem scaled_root_taylor_sum_weight_bound (hW : WittArithmeticWeightBounds) (h
               Y * w]
           ![0, Z * w] ∈
       weightAtMost p (auxVarDepth r m) K τ ((((q : ℝ) - 1) * ((m + 1) * D) + D) * binaryWeightBound q r τ) := by
-  obtain ⟨hc, hL, hx1, hZAux8⟩ := root_taylor_input_weight_bounds hW hτ hq θ hy hw hY hDataZ
+  obtain ⟨hc, hL, hx1, hMulBound31⟩ := root_taylor_input_weight_bounds hW hτ hq θ hy hw hY hDataZ
   have hχ : 0 ≤ binaryWeightBound q r τ := binary_weight_bound_nonneg hτ
-  have hqLower : (0 : ℝ) ≤ (q : ℝ) - 1 := by
+  have hqGe : (0 : ℝ) ≤ (q : ℝ) - 1 := by
     have : (1 : ℝ) ≤ q := by exact_mod_cast hq
     linarith
   have hΛ : 0 ≤ ((m + 1) * ((q : ℝ) - 1) + 1) * binaryWeightBound q r τ := mul_nonneg (by nlinarith) hχ
-  have hWittEval := hWeightInput p K (auxVarDepth r m) m τ P
+  have hWittEval := auxBound11 p K (auxVarDepth r m) m τ P
     ![WittVector.teichmuller p (y.coeff 0 ^ (m + 1)) * wittVariables p (auxVarDepth r m) K Constraint.denominatorVar,
       WittVector.map C θ * (WittVector.teichmuller p (y.coeff 0 ^ (m + 1)) * wittVariables p (auxVarDepth r m) K Constraint.denominatorVar) +
         Y * w] ![0, Z * w] _ _ hΛ hτ ?_ hP
@@ -352,7 +352,7 @@ theorem scaled_root_taylor_sum_weight_bound (hW : WittArithmeticWeightBounds) (h
     fin_cases i
     · refine ⟨hL j hj, ?_⟩
       simp
-    · exact ⟨hx1 j hj, hZAux8 j hj⟩
+    · exact ⟨hx1 j hj, hMulBound31 j hj⟩
 
 end Root
 

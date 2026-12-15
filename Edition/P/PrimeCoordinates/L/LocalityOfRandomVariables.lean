@@ -32,17 +32,20 @@ theorem restrict_dependsOn (I : Finset CoordSlot) : DependsOn (restrictTo I) (I 
 
 theorem loc_restrict (I : Finset CoordSlot) : Loc (restrictTo I) := ⟨I, restrict_dependsOn I⟩
 
-theorem dependsOn_of_determined {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ} {S : Set CoordSlot} (h : DependsOn Z S) (h' : determinedBy Z' Z) :
+theorem dependsOn_of_determined {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ} {S : Set CoordSlot} (h :
+    DependsOn Z S) (h' : determinedBy Z' Z) :
     DependsOn Z' S := fun _ _ e => h' _ _ (h e)
 
-theorem pair_dependsOn_support {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ} {I I' : Finset CoordSlot} (h : DependsOn Z (I : Set CoordSlot))
+theorem pair_dependsOn_support {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ} {I I' : Finset CoordSlot} (h :
+    DependsOn Z (I : Set CoordSlot))
     (h' : DependsOn Z' (I' : Set CoordSlot)) : DependsOn (pair2 Z Z') ((I ∪ I' : Finset CoordSlot) : Set CoordSlot) :=
   fun _ _ e => Prod.ext (h fun n hn => e n (by simp [show n ∈ I from hn]))
     (h' fun n hn => e n (by simp [show n ∈ I' from hn]))
 
 theorem determined_comp (Z : SampleDomain → Γ) (f : Γ → Δ) : determinedBy (fun ω => f (Z ω)) Z := fun _ _ e => congrArg f e
 
-theorem exists_pred_of_determined {Z : SampleDomain → Γ} {A : SampleDomain → Prop} (h : determinedBy A Z) : ∃ P : Γ → Prop, A = fun ω => P (Z ω) :=
+theorem exists_pred_of_determined {Z : SampleDomain → Γ} {A : SampleDomain → Prop} (h : determinedBy A Z) : ∃ P : Γ →
+    Prop, A = fun ω => P (Z ω) :=
   ⟨fun c => ∃ ω, Z ω = c ∧ A ω, funext fun ω => propext
     ⟨fun a => ⟨ω, rfl, a⟩, fun ⟨ω', e, a⟩ => h ω' ω e ▸ a⟩⟩
 end Locality
@@ -72,7 +75,8 @@ theorem Loc.finite_range2 {Z : SampleDomain → Γ} (h : Loc Z) : (Set.range Z).
 
 theorem ker_rename (g : RenamingGroup) (Z : SampleDomain → Γ) : Setoid.ker (rename2 g Z) = CoordIndex.move g.1 (Setoid.ker Z) := rfl
 theorem ker_restrict (I : Finset CoordSlot) : Setoid.ker (restrictTo I) = agreeOn I := rfl
-theorem rename_eq_self_iff {g : RenamingGroup} {Z : SampleDomain → Γ} : rename2 g Z = Z ↔ g ∈ diagonal_equalizer_stable (Setoid.ker Z) := by
+theorem rename_eq_self_iff {g : RenamingGroup} {Z : SampleDomain → Γ} : rename2 g Z = Z ↔
+    g ∈ diagonal_equalizer_stable (Setoid.ker Z) := by
   refine ⟨fun h ω => ?_, fun h => funext fun ω => ?_⟩
   · simpa using (congrFun h (g.1 ω)).symm
   · simpa using (h (g.1.symm ω)).symm
@@ -119,7 +123,8 @@ theorem Loc.rename2 {Z : SampleDomain → Γ} (h : Loc Z) (g : RenamingGroup) : 
   let ⟨I, hI, hg⟩ := Locality.exists_common_support h g
   ⟨I, Locality.dependsOn_rename hg hI⟩
 
-theorem prob_eq_local {A : SampleDomain → Prop} {I : Finset CoordSlot} (h : DependsOn A (I : Set CoordSlot)) : prob A = finiteProb I A := by
+theorem prob_eq_local {A : SampleDomain → Prop} {I : Finset CoordSlot} (h : DependsOn A (I : Set CoordSlot)) :
+    prob A = finiteProb I A := by
   classical
   have e : {ω | A ω} = restrictTo I ⁻¹' (Finset.univ.filter fun x => A (extend2 I x) : Finset (Locality.localConfig I)) := by
     ext ω
@@ -190,7 +195,8 @@ theorem sum_projections_eq_self {Z : SampleDomain → Γ} (hDataZ : Loc Z) {s : 
   rw [prob_eq_one fun _ => trivial] at h
   simpa using h
 
-theorem prob_uniform_pred [Fintype Γ] {E : SampleDomain → Γ} (h : Uniform2 E) (P : Γ → Prop) : prob (fun ω => P (E ω)) = FiniteEntropy.prob P := by
+theorem prob_uniform_pred [Fintype Γ] {E : SampleDomain → Γ} (h : Uniform2 E) (P : Γ → Prop) : prob (fun ω =>
+    P (E ω)) = FiniteEntropy.prob P := by
   rw [prob_pred_eq_sum h.1 P (s := Finset.univ) fun _ => Finset.mem_univ _, FiniteEntropy.prob]
   simp [h.2, div_eq_mul_inv]
 

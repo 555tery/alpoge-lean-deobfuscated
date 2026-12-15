@@ -22,7 +22,7 @@ theorem rel_frobeniusLift_sup_op_ne_top {A₀ : ArithmeticModel} {F : Type} [Fie
     (ℓ : Nat.Primes) {a : 𝓞 F} (ha : a ≠ 0) (U V : B.M.Sub Unit) :
     (B.pl ℓ).T.rel (B.placeImage ℓ U) (B.placeImage ℓ V ⊔ B.op ℓ (Matrix.of fun _ _ : Unit => a) (B.pl ℓ).T.o) ≠ ⊤ := by
   refine ne_top_of_le_ne_top ?_ (MeasuredSystem2.rel_anti_right _ _ le_sup_right)
-  rw [B.opNonzeroScalar ℓ a U ha]
+  rw [B.rel_scalar ℓ a U ha]
   exact ENNReal.ofReal_ne_top
 
 end RelHeightSup

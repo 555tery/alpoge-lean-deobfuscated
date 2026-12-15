@@ -85,9 +85,9 @@ theorem BasePointFreeGeneratingTriple.chart_y_mem_pole_space (h : BasePointFreeG
 
 theorem BasePointFreeGeneratingTriple.exists_chart_model (h : BasePointFreeGeneratingTriple A s) (hn : (A.degree : k) ≠ 0) :
     ∃ G, IsSeparatingPlaneChart A s G := by
-  have hsep : isSeparatingParameter k (chartX s) := separating_of_finrank_ne_zero h.transcendental
-    h.adjoin_eq_top2 (by rwa [← Int.cast_natCast, h.finrank_eq_degree])
-  obtain ⟨G, hG, hd⟩ := exists_plane_model_total_degree hsep h.adjoin_eq_top2 h.chart_y_mem_pole_space
+  have hsep : IsSeparatingElement k (chartX s) := separating_of_finrank_ne_zero h.transcendental
+    h.heightBound22 (by rwa [← Int.cast_natCast, h.finrank_eq_degree])
+  obtain ⟨G, hG, hd⟩ := exists_plane_model_total_degree hsep h.heightBound22 h.chart_y_mem_pole_space
   exact ⟨G, h, hG, hd, hsep⟩
 
 theorem IsSeparatingPlaneChart.natDegree_eq3 (h : IsSeparatingPlaneChart A s G) : (G.natDegree : ℤ) = A.degree := by

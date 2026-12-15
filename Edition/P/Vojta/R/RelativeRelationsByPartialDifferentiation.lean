@@ -154,12 +154,12 @@ private theorem bounded_relation_by_pderiv_descent {γ ι K : Type} [Field K] [C
         aeval (Sum.elim c z) Q = 0 ∧ ∃ i, aeval (Sum.elim c z) (pderiv (.inr i) Q) ≠ 0 := by
   induction m using Nat.strong_induction_on with
   | _ m ih =>
-  intro k P hdeg hAuxBound6 hnorm hP0 hPz
+  intro k P hPDeg hPAux hnorm hP0 hPz
   obtain ⟨i, hi⟩ := exists_pderiv_ne_zero_of_aeval_eq_zero z hP0 (by rwa [aeval_specialize_left])
   rw [← specialize_left_pderiv] at hi
   by_cases hPi : aeval (Sum.elim c z) (pderiv (.inr i) P) = 0
   · have hlt := total_degree_pderiv_lt_of_ne_zero2 fun h => hi (by rw [h, specializeLeft, map_zero])
-    refine ih _ (hlt.trans_le hdeg) (k + 1) _ le_rfl (by omega) ?_ hi hPi
+    refine ih _ (hlt.trans_le hPDeg) (k + 1) _ le_rfl (by omega) ?_ hi hPi
     calc coeffL1Norm6 (pderiv (.inr i) P) ≤ P.totalDegree * coeffL1Norm6 P := coeff_l1_norm_pderiv_le2 _ _
       _ ≤ D * (D ^ k * 2 ^ D) := Nat.mul_le_mul (by omega) hnorm
       _ = D ^ (k + 1) * 2 ^ D := by ring
@@ -189,9 +189,9 @@ private theorem exists_independent_dependence_witness {γ ι K : Type} [Finite �
     by_cases hj : j ∈ s
     · exact isAlgebraic_algebraMap (⟨c j, IntermediateField.subset_adjoin _ _ ⟨j, hj, rfl⟩⟩ : F)
     · rw [IntermediateField.isAlgebraic_adjoin_iff]
-      by_contra hStepError
-      have hInsert := (AlgebraicIndepOn.insert_iff (by simpa using hj)).mpr ⟨hs, hStepError⟩
-      have := hmax (insert j s) (by simpa using hInsert)
+      by_contra hNotAlg3
+      have hIndepInsert := (AlgebraicIndepOn.insert_iff (by simpa using hj)).mpr ⟨hs, hNotAlg3⟩
+      have := hmax (insert j s) (by simpa using hIndepInsert)
       rw [Finset.card_insert_of_notMem hj] at this
       omega
   have hF : AlgebraicIndependent F z := by
@@ -215,25 +215,25 @@ private theorem exists_independent_dependence_witness {γ ι K : Type} [Finite �
 
 private theorem alg_of_size_mono2 {τ K : Type} [CommRing K] {y : τ → K} {x : K} {g g' : ℕ} (h : g ≤ g')
     (hx : AlgOfSize2 g y x) : AlgOfSize2 g' y x := by
-  obtain ⟨H, hH, ⟨hd, hn⟩, hHx⟩ := hx
-  exact ⟨H, hH, ⟨hd.trans h, hn.trans (Nat.pow_le_pow_right two_pos h)⟩, hHx⟩
+  obtain ⟨H, hH, ⟨hd, hn⟩, hHProp⟩ := hx
+  exact ⟨H, hH, ⟨hd.trans h, hn.trans (Nat.pow_le_pow_right two_pos h)⟩, hHProp⟩
 
 private theorem growth_double_sq_add_growth_double_le_lift {G G' : ℕ → ℕ} (hG : Lift G G') (g : ℕ) :
     G (g + g) * G (g + g) + G (g + g) ≤ G' g := by
-  obtain ⟨⟨hmono, hPowBound8⟩, hIterate⟩ := hG
+  obtain ⟨⟨hmono, hGBase⟩, hGRest⟩ := hG
   have hsq : ∀ b, b * b + b ≤ G b := fun b => le_trans (by
-    nlinarith [Nat.pow_le_pow_right (show 0 < b + 2 by omega) (show 2 ≤ b + 2 by omega)]) (hPowBound8 b)
-  have auxiliaryBlockCompatibility : id ≤ G := fun b => (Nat.le_add_left b (b * b)).trans (hsq b)
+    nlinarith [Nat.pow_le_pow_right (show 0 < b + 2 by omega) (show 2 ≤ b + 2 by omega)]) (hGBase b)
+  have hIdLe : id ≤ G := fun b => (Nat.le_add_left b (b * b)).trans (hsq b)
   have h1 : g + g ≤ G g := le_trans (by nlinarith) (hsq g)
   calc G (g + g) * G (g + g) + G (g + g) ≤ G (G (g + g)) := hsq _
     _ ≤ G^[3] g := hmono (hmono h1)
-    _ ≤ G^[99] g := Function.monotone_iterate_of_id_le auxiliaryBlockCompatibility (by norm_num) g
-    _ ≤ G' g := hIterate g
+    _ ≤ G^[99] g := Function.monotone_iterate_of_id_le hIdLe (by norm_num) g
+    _ ≤ G' g := hGRest g
 
 theorem relative_dependence_bound_of_lift : RelativeRelationOfDependence := by
-  intro G G' hG hOneLe E g γ ι _ _ c z hc hz hind
+  intro G G' hG hLemma E g γ ι _ _ c z hc hz hind
   classical
-  obtain ⟨s, hs, hAtomCount2⟩ := exists_independent_dependence_witness c z hind
+  obtain ⟨s, hs, hSBasis⟩ := exists_independent_dependence_witness c z hind
   have hFrameCond : E.StructuralData (g + g) (Sum.elim (fun j : s => c j) z) := by
     refine ⟨by have := hc.1; omega, ?_, ?_⟩
     · rw [Fintype.card_sum, Fintype.card_coe]
@@ -244,7 +244,7 @@ theorem relative_dependence_bound_of_lift : RelativeRelationOfDependence := by
     · rintro (j | l)
       · exact alg_of_size_mono2 (by omega) (hc.2.2 j)
       · exact alg_of_size_mono2 (by omega) (hz.2.2 l)
-  obtain ⟨H, hHNonneg, ⟨hHDegree, hNormLe14⟩, hEigen⟩ := hOneLe E (g + g) (s ⊕ ι) _ hFrameCond hAtomCount2
+  obtain ⟨H, hHNonneg, ⟨hHDegree, hNormLe⟩, hEigen⟩ := hLemma E (g + g) (s ⊕ ι) _ hFrameCond hSBasis
   have hinj : Function.Injective (Sum.map (Subtype.val : s → γ) (id : ι → ι)) :=
     Sum.map_injective.mpr ⟨Subtype.val_injective, Function.injective_id⟩
   have hIndep33 :
@@ -256,13 +256,13 @@ theorem relative_dependence_bound_of_lift : RelativeRelationOfDependence := by
   have hsub : specializeLeft c (rename (Sum.map Subtype.val id) H) ≠ 0 := by
     rw [specializeLeft, aeval_rename, Sum.elim_comp_map]
     exact fun h0 => hHNonneg (algebraicIndependent_iff.mp hIndep33 H h0)
-  obtain ⟨Q, hDegBound2, hQNorm, hQ, i, hi⟩ := bounded_relation_by_pderiv_descent c z (G (g + g)) (G (g + g)) 0
+  obtain ⟨Q, hQNonzero, hQDegLe, hQ, i, hi⟩ := bounded_relation_by_pderiv_descent c z (G (g + g)) (G (g + g)) 0
     (rename (Sum.map Subtype.val id) H) ((totalDegree_rename_le _ _).trans hHDegree)
     (Nat.add_zero _).le
-    (by rw [coeff_l1_norm_rename_of_injective2 hinj, pow_zero, one_mul]; exact hNormLe14) hsub
+    (by rw [coeff_l1_norm_rename_of_injective2 hinj, pow_zero, one_mul]; exact hNormLe) hsub
     (by rw [aeval_rename, Sum.elim_comp_map]; exact hEigen)
   have hb := growth_double_sq_add_growth_double_le_lift hG g
-  refine ⟨Q, ⟨by omega, hQNorm.trans ?_⟩, hQ, i, hi⟩
+  refine ⟨Q, ⟨by omega, hQDegLe.trans ?_⟩, hQ, i, hi⟩
   calc G (g + g) ^ G (g + g) * 2 ^ G (g + g) ≤ (2 ^ G (g + g)) ^ G (g + g) * 2 ^ G (g + g) :=
         Nat.mul_le_mul_right _ (Nat.pow_le_pow_left (Nat.lt_two_pow_self).le _)
     _ = 2 ^ (G (g + g) * G (g + g) + G (g + g)) := by rw [← pow_mul, ← pow_add]

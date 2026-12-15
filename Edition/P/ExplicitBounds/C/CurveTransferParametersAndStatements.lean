@@ -49,7 +49,8 @@ def LargeHeightAuxiliaryConstruction (c : ℕ → ℕ → ℕ → ℕ) : Prop :=
       M ≠ 0 ∧ integerLogHeight M ≤ Curves2.curveSelectionDegreeBound a N d * J ∧
       ∀ (p : ℕ) [Fact p.Prime] (σ : 𝓞 F →+* WittVector p (PrimeFieldClosure p)), ¬ (p : ℤ) ∣ M →
           Curves2.curveSelectionDegreeBound a N d < p →
-        ∃ (α' β' : PrimeFieldClosure p) (homogeneousCoeffs : BinaryPolynomial (PrimeFieldClosure p)), Curves2.WeightedMonicFormOverRing a N (poly4.map
+        ∃ (α' β' : PrimeFieldClosure p) (homogeneousCoeffs : BinaryPolynomial (PrimeFieldClosure p)),
+            Curves2.WeightedMonicFormOverRing a N (poly4.map
             (MvPolynomial.map σ)) ∧
           Curves2.ReducedCurveData a N ((poly4.map (MvPolynomial.map σ)).map (MvPolynomial.map
               Curves2.wittReduction)) α' β' homogeneousCoeffs ∧

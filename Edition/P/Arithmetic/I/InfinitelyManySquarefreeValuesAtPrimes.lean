@@ -63,7 +63,8 @@ private lemma tsum_le_three_tsums {t A B D : ℕ → ℝ} (ht : ∀ n, 0 ≤ t n
   rwa [Summable.tsum_add (hA.add hB) hD, Summable.tsum_add hA hB] at hle
 
 open scoped Classical in
-theorem infinite_squarefree_primes_of_bad_count (hB : LargePrimeSquareLogSumBound) (hP : DirichletBoundOfPartialSums) (hA : PositiveGoodResidueDensity)
+theorem infinite_squarefree_primes_of_bad_count (hB : LargePrimeSquareLogSumBound) (hP : DirichletBoundOfPartialSums)
+    (hA : PositiveGoodResidueDensity)
     (hL : MangoldtResidueSeriesLowerBound) (hT : NonprimeMangoldtSeriesBound) : InfiniteSquarefreePrimesOfBadCount := by
   intro f η hsep hdeg hloc hη hEightEq hBadCard
   by_contra hfin
@@ -99,7 +100,8 @@ theorem infinite_squarefree_primes_of_bad_count (hB : LargePrimeSquareLogSumBoun
           _ = max K 0 * Real.log z / z * X := by ring
       linarith)
   obtain ⟨MinimalLieDomainGaloisTransport, hCAux3⟩ := hT
-  set M : ℝ := max (C₁ + MinimalLieDomainGaloisTransport + ∑ n ∈ Finset.range (N + 1), ArithmeticFunction.vonMangoldt n + CP) 0 + 1 with hM
+  set M : ℝ := max (C₁ + MinimalLieDomainGaloisTransport + ∑ n ∈ Finset.range (N + 1),
+      ArithmeticFunction.vonMangoldt n + CP) 0 + 1 with hM
   have hMPos : 0 < M := by positivity
   set δ : ℝ := min 1 (c₀ / (4 * M))
   have hDeltaPos2 : 0 < δ := lt_min one_pos (by positivity)
@@ -167,7 +169,8 @@ theorem infinite_squarefree_primes_of_bad_count (hB : LargePrimeSquareLogSumBoun
     linarith
   have hsplit : c₀ / δ = c₀ / 2 / δ + c₀ / 2 / δ := by ring
   have hSizeBound : C₁ + MinimalLieDomainGaloisTransport + ∑ n ∈ Finset.range (N + 1), ArithmeticFunction.vonMangoldt n + CP < M := by
-    rw [hM]; linarith [le_max_left (C₁ + MinimalLieDomainGaloisTransport + ∑ n ∈ Finset.range (N + 1), ArithmeticFunction.vonMangoldt n + CP) 0]
+    rw [hM]; linarith [le_max_left (C₁ + MinimalLieDomainGaloisTransport + ∑ n ∈ Finset.range (N + 1),
+        ArithmeticFunction.vonMangoldt n + CP) 0]
   linarith
 
 end ArithmeticCore.PolynomialValues2

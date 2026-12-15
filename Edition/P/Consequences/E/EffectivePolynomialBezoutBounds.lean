@@ -93,7 +93,8 @@ theorem exists_bounded_bezout_representation {p q f : ℚ[X]} {e H H' : ℕ} (hp
     (hf : IntegralPolynomialSize f (2 * max p.natDegree q.natDegree - 1) H') :
     ∃ c d : ℚ[X], c.natDegree ≤ max p.natDegree q.natDegree - 1 ∧
       d.natDegree ≤ max p.natDegree q.natDegree - 1 ∧ c * p + d * q = f ∧
-      RationalPolynomialSize c e (polynomialCountBound e H * (H' + 1)) ∧ RationalPolynomialSize d e (polynomialCountBound e H * (H' + 1)) := by
+      RationalPolynomialSize c e (polynomialCountBound e H * (H' + 1)) ∧
+          RationalPolynomialSize d e (polynomialCountBound e H * (H' + 1)) := by
   have hNe : max p.natDegree q.natDegree ≤ e := max_le hp.1 hq.1
   have hNotDvd : p.natDegree ≤ max p.natDegree q.natDegree := le_max_left _ _
   have hqAux3 : q.natDegree ≤ max p.natDegree q.natDegree := le_max_right _ _

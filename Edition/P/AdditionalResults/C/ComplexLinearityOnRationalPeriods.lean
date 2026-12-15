@@ -7,9 +7,9 @@ import P.AdditionalResults.R.RationalThetaAxiomsAndCoords
 import P.AdditionalResults.C.ComputableFunctionAndPredicateRules
 import P.AdditionalResults.A.AbelianVarietyPointsAndFinitePlaces
 
-namespace BoundedRepresentation
+namespace Jacobian2
 
-open AbelianVarietyArithmetic flagWeightsSatisfy Transcendence.K Matrix
+open AbelianVarietyArithmetic Torsion5 Transcendence.K Matrix
 open Hypotheses NumberField
 section
 variable {n n' : Type} [Fintype n] [DecidableEq n] [Fintype n'] [DecidableEq n']
@@ -19,4 +19,4 @@ def IsPeriodLinear (Ω : Matrix n n ℂ) (Ω' : Matrix n' n' ℂ) (φ : RatCharS
 
 end
 
-end BoundedRepresentation
+end Jacobian2

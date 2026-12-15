@@ -20,7 +20,8 @@ variable (P : ProjectivePlaneFiltrationData p M) {n : ℕ}
 theorem plane_space_le_stage_zero : P.E n ≤ chain_of_normal P n 0 := fun _ hx =>
   ⟨hx, (mem_sigmaTensor_iff _ _).2 fun m => by simpa using ((mem_E_iff P).1 hx).1 m⟩
 
-theorem terminal_stage_zero_face {x : WittMultiIndex n → M.W} (hx : x ∈ (chain_of_normal P n (n + 1)).1) {m : WittMultiIndex n} (hm : m.1 0 = 0) :
+theorem terminal_stage_zero_face {x : WittMultiIndex n → M.W} (hx : x ∈ (chain_of_normal P n (n + 1)).1) {m :
+    WittMultiIndex n} (hm : m.1 0 = 0) :
     x m = 0 := by
   have := (mem_sigmaTensor_iff _ _).1 hx.2 m
   simp only [hm, Nat.cast_zero, sub_zero, Nat.zero_lt_succ, ite_true, P.c.int.2.2] at this
@@ -41,7 +42,8 @@ theorem restrict_up_zero_mem {g : Matrix (Fin 3) (Fin 3) K} (hg : g.det ≠ 0) (
   rw [inverse_polynomial_action_cancel hg] at e
   refine ⟨y ∘ up 1, (mem_sigmaTensor_iff _ _).2 fun m => ?_, ?_⟩
   · simpa [up_apply] using (mem_sigmaTensor_iff _ _).1 hy (up 1 m)
-  · rw [e, arithmeticAction_comp_apply, ← homogeneous_substitution_matrix_mul, Matrix.nonsing_inv_mul g hg.isUnit, homogeneous_substitution_matrix_one, arithmeticAction_one_apply]
+  · rw [e, arithmeticAction_comp_apply, ← homogeneous_substitution_matrix_mul, Matrix.nonsing_inv_mul g hg.isUnit,
+      homogeneous_substitution_matrix_one, arithmeticAction_one_apply]
 
 theorem terminal_dim_le_prev_plane_dim : size2 (chain_of_normal P (n + 1) (n + 2)) ≤ size2 (P.E n) := by
   have ker : chain_of_normal P (n + 1) (n + 2) ⊓ comap2 (selectionMatrix K (up 0)) (⊥ : M.Sub (WittMultiIndex n)) = ⊥ :=
@@ -68,12 +70,17 @@ def coordinateTransform {k : ℕ} (D : Data2 M k) : Data2 M k where
 
 variable [Infinite K]
 
-def joinedRays : Data2 M (primeFieldProjectivePoints p K).card := coordinateTransform (chartSupportData (primeFieldProjectivePoints p K) (extendProjectiveFamily p P.H) ((p + 1) * P.c.R))
+def joinedRays : Data2 M (primeFieldProjectivePoints p K).card := coordinateTransform (chartSupportData
+    (primeFieldProjectivePoints p K) (extendProjectiveFamily p P.H) ((p + 1) * P.c.R))
 
-theorem line_family_fiber_eq_infty : (joinedRays P).supportFiltration.eval2 (1, 0) = truncatedSupportFiber (primeFieldProjectivePoints p K) (extendProjectiveFamily p P.H) ((p + 1) * P.c.R) OnePoint.infty := by
-  simpa [truncatedSupportFiber, point2] using support_genericFiber_changeCoordinates _ (joinedRays P) !![1, 0; 0, -1] (by simp) (fun _ => rfl) rfl (1, 0)
+theorem line_family_fiber_eq_infty : (joinedRays P).supportFiltration.eval2 (1, 0) =
+    truncatedSupportFiber (primeFieldProjectivePoints p K) (extendProjectiveFamily p P.H) ((p + 1) *
+    P.c.R) OnePoint.infty := by
+  simpa [truncatedSupportFiber, point2] using support_genericFiber_changeCoordinates _ (joinedRays P) !![1,
+      0; 0, -1] (by simp) (fun _ => rfl) rfl (1, 0)
 
-theorem line_family_total_radius : (joinedRays P).degree2 = (p + 1) * ((p + 1) * P.c.R) := totalRadius_projective_line (extendProjectiveFamily p P.H) ((p + 1) * P.c.R)
+theorem line_family_total_radius : (joinedRays P).degree2 = (p + 1) * ((p + 1) * P.c.R) :=
+    totalRadius_projective_line (extendProjectiveFamily p P.H) ((p + 1) * P.c.R)
 
 theorem line_family_chart_and_value (v : Fin (primeFieldProjectivePoints p K).card) :
     ∃ j, ∃ c : K, directionMatrix K j 0 = c • (joinedRays P).g v 0 ∧ (joinedRays P).z v = P.H j := by
@@ -119,22 +126,26 @@ theorem stage_dim_le_next_add_slot_dim {i : ℕ} (hi : i ≤ n) : size2 (chain_o
     · simpa only [Nat.lt_succ_iff_lt_or_eq, hm, or_false] using (mem_sigmaTensor_iff _ _).1 hx.1.2 m
 
 theorem supportFiltration_eval_boundedBy :
-    IsIntegerStep (truncatedSupportFiber (primeFieldProjectivePoints p K) (extendProjectiveFamily p P.H) ((p + 1) * P.c.R) OnePoint.infty) ((p + 1) * ((p + 1) * P.c.R)) := by
+    IsIntegerStep (truncatedSupportFiber (primeFieldProjectivePoints p K) (extendProjectiveFamily p P.H)
+        ((p + 1) * P.c.R) OnePoint.infty) ((p + 1) * ((p + 1) * P.c.R)) := by
   rw [← line_family_fiber_eq_infty, ← line_family_total_radius]
   exact (joinedRays P).supportFiltration_eval_boundedBy (by simp)
 
 theorem line_fiber_inf_le_plane_step (i r : ℕ) :
-    oppositeCell P.c (P.c.R - i) ⊓ ((joinedRays P).supportFiltration.eval2 (1, 0)).step ((joinedRays P).degree2 - ((primeFieldProjectivePoints p K).card * i + r : ℕ)) ≤
+    oppositeCell P.c (P.c.R - i) ⊓ ((joinedRays P).supportFiltration.eval2 (1, 0)).step ((joinedRays P).degree2 -
+        ((primeFieldProjectivePoints p K).card * i + r : ℕ)) ≤
       P.signedCoordinateSum.step ((p ^ 2 + p + 1) * P.c.R - (i + r : ℕ)) := by
   rw [line_family_total_radius, line_family_fiber_eq_infty, card_embedded_projective_line]
-  refine le_trans (inf_le_inf_left _ (Filtration2.anti _ (le_of_eq ?_))) ((oppositeCell_inf_step_le_box_step P.c (supportFiltration_eval_boundedBy P)
+  refine le_trans (inf_le_inf_left _ (Filtration2.anti _ (le_of_eq ?_))) ((oppositeCell_inf_step_le_box_step P.c
+      (supportFiltration_eval_boundedBy P)
     (Fact.out : p.Prime).ne_zero _ ((p + 1) * ((p + 1) * P.c.R) - ((p + 1) * i + r))).trans (Filtration2.anti _ (le_of_eq ?_)))
   all_goals push_cast; ring
 
 theorem plane_dim_le_terminal_add_sum (n : ℕ) : size2 (P.E n) ≤ size2 (chain_of_normal P n (n + 1)) +
     ∑ d ∈ Finset.range (n + 1), size2 (P.signedCoordinateSum.step ((p ^ 2 + p + 1) * P.c.R - d)) := by
   let Y : ℕ → ℕ → M.Sub Unit := fun i r =>
-    oppositeCell P.c (P.c.R - i) ⊓ ((joinedRays P).supportFiltration.eval2 (1, 0)).step ((joinedRays P).degree2 - ((primeFieldProjectivePoints p K).card * i + r : ℕ))
+    oppositeCell P.c (P.c.R - i) ⊓ ((joinedRays P).supportFiltration.eval2 (1, 0)).step ((joinedRays P).degree2 -
+        ((primeFieldProjectivePoints p K).card * i + r : ℕ))
   have h : ∀ N ≤ n + 1, size2 (P.E n) ≤ size2 (chain_of_normal P n N) +
       ∑ i ∈ Finset.range N, ∑ r ∈ Finset.range (n + 1 - i), size2 (Y i r) := fun N hN => by
     induction N with

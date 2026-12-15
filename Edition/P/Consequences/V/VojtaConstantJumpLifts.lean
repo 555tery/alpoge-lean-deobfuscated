@@ -12,34 +12,43 @@ import P.Vojta.S.SpecializationOfBoundedQuotients
 import P.Vojta.F.FrameBoundsFromSpecialisedRelations
 
 namespace ArithmeticResults.LogCotangent2
-open ArithmeticCore ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.EffectiveDiophantineBounds2 ArithmeticCore.Effective.GeneratedCotangent2
+open ArithmeticCore ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.EffectiveDiophantineBounds2
+    ArithmeticCore.Effective.GeneratedCotangent2
 
 private theorem baseBound_isGrowth : Good (importedBaseBound E.importedConstantZero importedBlockSize) :=
   (baseBound_properties E.importedConstantZero importedBlockSize uniform_integer_vanishing number_field_vanishing_reduction).1
 
 private theorem jump_iterate_lift (i j k : ℕ) (h : i + j = k) :
-    IteratedLift i (ArithmeticCore.V.Vojta.jump2^[j] (importedBaseBound E.importedConstantZero importedBlockSize)) (ArithmeticCore.V.Vojta.jump2^[k] (importedBaseBound E.importedConstantZero importedBlockSize)) :=
+    IteratedLift i (ArithmeticCore.V.Vojta.jump2^[j] (importedBaseBound E.importedConstantZero importedBlockSize))
+        (ArithmeticCore.V.Vojta.jump2^[k] (importedBaseBound E.importedConstantZero importedBlockSize)) :=
   ⟨baseBound_isGrowth.jump_iterate_step_bounded j, fun b => le_of_eq (by rw [← h, Function.iterate_add_apply])⟩
 
-private theorem lift_of_jump_le {G' : ℕ → ℕ} (h : ∀ b, ArithmeticCore.V.Vojta.jump2 importedVojtaConst b ≤ G' b) : Lift importedVojtaConst G' :=
+private theorem lift_of_jump_le {G' : ℕ → ℕ} (h : ∀ b, ArithmeticCore.V.Vojta.jump2 importedVojtaConst b ≤ G' b) :
+    Lift importedVojtaConst G' :=
   have hIndexJ : Lift importedVojtaConst (ArithmeticCore.V.Vojta.jump2 importedVojtaConst) :=
     IteratedLift.lift (i := 0) ⟨imported_vojta_const_is_growth, fun b => by rw [zero_add, Function.iterate_one]⟩
   ⟨imported_vojta_const_is_growth, fun b => (hIndexJ.2 b).trans (h b)⟩
 
 theorem jump_vojta_holdsAbove : HoldsAbove (ArithmeticCore.V.Vojta.jump2 importedVojtaConst) QuantitativeInputs := by
   intro G' h
-  have hWitness : importedVojtaConst = ArithmeticCore.V.Vojta.jump2^[7] (importedBaseBound E.importedConstantZero importedBlockSize) := rfl
+  have hWitness : importedVojtaConst = ArithmeticCore.V.Vojta.jump2^[7] (importedBaseBound E.importedConstantZero
+      importedBlockSize) := rfl
   have hle : ∀ b, importedVojtaConst b ≤ G' b := fun b => (imported_vojta_const_is_growth.le_jump b).trans (h b)
   have hL := lift_of_jump_le h
   have hsize : Size2.BoxEstimates importedVojtaConst := box_estimates_above_vojta_const _ fun _ => le_rfl
-  have hJumpSix : Size2.BoxEstimates (ArithmeticCore.V.Vojta.jump2^[6] (importedBaseBound E.importedConstantZero importedBlockSize)) := size_holds_of_iterated_lift _ _ (jump_iterate_lift 3 3 6 rfl)
-  have hIteratedBound2 : QuotientHeightBound (ArithmeticCore.V.Vojta.jump2^[6] (importedBaseBound E.importedConstantZero importedBlockSize)) :=
+  have hJumpSix : Size2.BoxEstimates (ArithmeticCore.V.Vojta.jump2^[6] (importedBaseBound E.importedConstantZero
+      importedBlockSize)) := size_holds_of_iterated_lift _ _ (jump_iterate_lift 3 3 6 rfl)
+  have hIteratedBound2 : QuotientHeightBound (ArithmeticCore.V.Vojta.jump2^[6]
+      (importedBaseBound E.importedConstantZero importedBlockSize)) :=
     quot_height_bound_holds _ _ (IteratedLift.lift (i := 0) (jump_iterate_lift 1 5 6 rfl))
-  have hIteratedLift : Lift (ArithmeticCore.V.Vojta.jump2^[6] (importedBaseBound E.importedConstantZero importedBlockSize)) importedVojtaConst := by
+  have hIteratedLift : Lift (ArithmeticCore.V.Vojta.jump2^[6] (importedBaseBound E.importedConstantZero
+      importedBlockSize)) importedVojtaConst := by
     rw [hWitness]; exact IteratedLift.lift (i := 0) (jump_iterate_lift 1 6 7 rfl)
   have hquot : QuotientHeightBound importedVojtaConst := quot_height_bound_holds _ _ hIteratedLift
-  have hwAux7 : Field.finiteSetHeightStatement importedVojtaConst := Field.independence_of_quotient_bounds _ _ hIteratedLift hJumpSix hIteratedBound2
-  have hRoot5 : Lang2.ImplicitDerivativeHeightBound importedVojtaConst := Lang2.implicit_derivative_height_from_quotient _ _ hIteratedLift hIteratedBound2
+  have hwAux7 : Field.finiteSetHeightStatement importedVojtaConst :=
+      Field.independence_of_quotient_bounds _ _ hIteratedLift hJumpSix hIteratedBound2
+  have hRoot5 : Lang2.ImplicitDerivativeHeightBound importedVojtaConst :=
+      Lang2.implicit_derivative_height_from_quotient _ _ hIteratedLift hIteratedBound2
   have hScale4 : Field.finiteFamilyBounds importedVojtaConst := bounded_domain_above_vojta_const _ fun _ => le_rfl
   exact ⟨box_estimates_above_vojta_const G' hle, Field.regularity_of_specialisation, bounded_domain_above_vojta_const G' hle,
     integral_bound_above_vojta_const G' hle, Field.independence_of_quotient_bounds _ _ hL hsize hquot, quot_height_bound_holds _ _ hL,

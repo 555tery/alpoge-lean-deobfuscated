@@ -21,14 +21,14 @@ private theorem algebraMap_mem_of_ratCast_mem {k K : Type} [Field k] [NumberFiel
   have hc : IsAlgebraic ℤ c :=
     (IsFractionRing.isAlgebraic_iff ℤ ℚ k).mpr (Algebra.IsIntegral.isIntegral c).isAlgebraic
   obtain ⟨y, hy, hyc⟩ := hc.exists_integral_multiple
-  have hWitness : O.valuation.Integers O :=
+  have hIntegers : O.valuation.Integers O :=
     { hom_inj := Subtype.coe_injective
       map_le_one := O.valuation_le_one
       exists_of_le_one := fun {x} h => ⟨⟨x, (O.valuation_le_one_iff x).mp h⟩, rfl⟩ }
   have h1 : IsIntegral O (algebraMap k K (y • c)) :=
     (hyc.map (IsScalarTower.toAlgHom ℤ k K)).tower_top
   have h2 : algebraMap k K (y • c) ∈ O :=
-    (O.valuation_le_one_iff _).mp (hWitness.isIntegral_iff_v_le_one.mp h1)
+    (O.valuation_le_one_iff _).mp (hIntegers.isIntegral_iff_v_le_one.mp h1)
   have h3 : (((y : ℚ)⁻¹ : ℚ) : K) ∈ O := hO _
   have : CharZero K := charZero_of_injective_algebraMap (algebraMap k K).injective
   have hy' : (y : K) ≠ 0 := Int.cast_ne_zero.mpr hy
@@ -52,25 +52,25 @@ end AffineCanonicalFormReduction
 
 open AffineCanonicalFormReduction in
 theorem affine_canonical_form_reduction : AffineCanonicalFormReduction := by
-  intro hOrthogonalCore hTorsionProd hExistsSigma k _ _ V U s t K ω κ O hU ht hK hκ hO
-  obtain ⟨x, hxU, -, O', hOPrime2, hdom⟩ := hOrthogonalCore k V U O hU fun f hf =>
+  intro hOrthogonalCore hCore hExtra k _ _ V U s t K ω κ O hU ht hK hκ hO
+  obtain ⟨x, hxU, -, O', hOPrime, hdom⟩ := hOrthogonalCore k V U O hU fun f hf =>
     mem_of_mem_adjoin_coords O t (algebraMap_mem_of_ratCast_mem O hO.1) hO.2 ((ht f).mp hf)
-  obtain ⟨I, -, hI⟩ := hTorsionProd k V U s t x ht hxU
-  have htRegular : ∀ j, IsRegularAt2 x (t j) := fun j =>
+  obtain ⟨I, -, hI⟩ := hCore k V U s t x ht hxU
+  have hGenerators : ∀ j, IsRegularAt2 x (t j) := fun j =>
     (ht (t j)).mpr (Algebra.subset_adjoin ⟨j, rfl⟩) x hxU
-  choose y hy using fun l => htRegular (I l)
-  have hEvalEq6 : IsRegularFormAt2 x (κ⁻¹ • ω) := by
+  choose y hy using fun l => hGenerators (I l)
+  have hScaledForm : IsRegularFormAt2 x (κ⁻¹ • ω) := by
     rw [hK.2]
     have h := (hκ x hxU).2.2
     rwa [inv_div, div_eq_mul_inv, mul_comm] at h
-  obtain ⟨T, c, z, hc, hz, hω⟩ := hEvalEq6
+  obtain ⟨T, c, z, hc, hz, hω⟩ := hScaledForm
   choose c' hc' using hc
   choose z' hz' using hz
-  obtain ⟨σ, hσ⟩ := hExistsSigma k V.K (V.X.presheaf.stalk x) V.dim y (fun a => by
+  obtain ⟨σ, hσ⟩ := hExtra k V.K (V.X.presheaf.stalk x) V.dim y (fun a => by
       obtain ⟨e, he, hD⟩ := hI (algebraMap _ V.K a) ⟨a, rfl⟩
       choose e' heBound2 using he
       exact ⟨e', by simp only [heBound2, hy, hD]⟩) T c' z'
-  refine ⟨I, algebraMap _ V.K σ, hOPrime2 (hdom.1 σ), ?_⟩
+  refine ⟨I, algebraMap _ V.K σ, hOPrime (hdom.1 σ), ?_⟩
   rw [hω]
   simpa only [wedge2, hc', hz', hy, Function.comp_def] using hσ
 

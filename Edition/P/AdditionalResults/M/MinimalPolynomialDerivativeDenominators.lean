@@ -18,10 +18,10 @@ namespace FunctionFields
 
 variable {k F : Type} [Field k] [IsAlgClosed k] [Field F] [Algebra k F] [hasGraphSizeBound k F]
 
-variable {x : F} (hx : isSeparatingParameter k x)
+variable {x : F} (hx : IsSeparatingElement k x)
 include hx
 
-theorem deriv_minpoly_mul_mem_adjoin {y : F} (hy : ∀ P : Place2 k F, 0 ≤ P.ord2 x → 0 ≤ P.ord2 y)
+theorem derivative_minpoly_mul_mem_adjoin {y : F} (hy : ∀ P : Place2 k F, 0 ≤ P.ord2 x → 0 ≤ P.ord2 y)
     (hgen : IntermediateField.adjoin k {x, y} = ⊤) (f : F)
     (hf : ∀ P : Place2 k F, 0 ≤ P.ord2 x → 0 ≤ P.ord2 f) :
     Polynomial.aeval y (Polynomial.derivative (minpoly k⟮x⟯ y)) * f ∈ Algebra.adjoin k {x, y} := by
@@ -30,8 +30,8 @@ theorem deriv_minpoly_mul_mem_adjoin {y : F} (hy : ∀ P : Place2 k F, 0 ≤ P.o
   have : Algebra.IsSeparable k⟮x⟯ F := hx.2
   have : UniqueFactorizationMonoid (Algebra.adjoin k {x}) :=
     Transcendental.uniqueFactorizationMonoid_adjoin (h := hx.1)
-  have hYIntegralAdjoin : IsIntegral (Algebra.adjoin k {x}) y := (integral_iff_nonnegative_orders hx y).mpr hy
-  have hFIntegralAdjoin : IsIntegral (Algebra.adjoin k {x}) f := (integral_iff_nonnegative_orders hx f).mpr hf
+  have hYIntegralAdjoin : IsIntegral (Algebra.adjoin k {x}) y := (isIntegral_adjoin_iff_valuation_nonneg hx y).mpr hy
+  have hFIntegralAdjoin : IsIntegral (Algebra.adjoin k {x}) f := (isIntegral_adjoin_iff_valuation_nonneg hx f).mpr hf
   have hYIntegralField : IsIntegral k⟮x⟯ y := Algebra.IsIntegral.isIntegral y
   have hAdjoinEqTop : k⟮x⟯⟮y⟯ = ⊤ := by
     apply IntermediateField.restrictScalars_injective k

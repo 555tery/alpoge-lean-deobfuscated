@@ -137,8 +137,8 @@ private theorem is_integral_of_mul_preserves_span {R : Subalgebra F K} {m : ℕ}
 private theorem basis_mem_integral_slice (𝓑 : IntegralBasisData F K) (l : Fin (𝓑.m + 1)) :
     𝓑.ω l ∈ riemannRochSpace F 𝓑.t (𝓑.d l) := by
   have hPos12 : 𝓑.t ≠ 0 := 𝓑.transcendental.ne_zero
-  refine ⟨is_integral_of_mul_preserves_span 𝓑.ω 𝓑.s_zero _ fun k => ?_, is_integral_of_mul_preserves_span
-    (fun k => 𝓑.ω k / 𝓑.t ^ 𝓑.d k) (by simp [𝓑.s_zero, 𝓑.d_zero]) _ fun k => ?_⟩
+  refine ⟨is_integral_of_mul_preserves_span 𝓑.ω 𝓑.atZero _ fun k => ?_, is_integral_of_mul_preserves_span
+    (fun k => 𝓑.ω k / 𝓑.t ^ 𝓑.d k) (by simp [𝓑.atZero, 𝓑.d_zero]) _ fun k => ?_⟩
   · rw [𝓑.mul_eq]
     exact Submodule.sum_mem _ fun j _ => Submodule.smul_mem _
       (⟨_, aeval_mem_adjoin_singleton F _⟩ : Algebra.adjoin F {𝓑.t})
@@ -398,7 +398,7 @@ private theorem trace_eq_first_coord_mul_finrank (𝓑 : IntegralBasisData F K) 
   simp_rw [← coe_aeval_adjoin_gen 𝓑.t, ← IntermediateField.algebraMap_apply, ← Algebra.smul_def,
     map_sum, map_smul, smul_eq_mul]
   rw [Finset.sum_eq_single 0 (fun k _ hk => by rw [𝓑.trace_pow_eq k hk, mul_zero]) (by simp),
-    𝓑.s_zero, ← map_one (algebraMap F⟮𝓑.t⟯ K), Algebra.trace_algebraMap, nsmul_eq_mul, mul_one]
+    𝓑.atZero, ← map_one (algebraMap F⟮𝓑.t⟯ K), Algebra.trace_algebraMap, nsmul_eq_mul, mul_one]
 
 private theorem normalized_trace_eq_first_coord [CharZero F] (𝓑 : IntegralBasisData F K) (c : Fin (𝓑.m + 1) → F[X]) :
     ((Algebra.trace F⟮𝓑.t⟯ K (∑ k, aeval 𝓑.t (c k) * 𝓑.ω k) : F⟮𝓑.t⟯) : K) /
@@ -485,7 +485,7 @@ theorem basis_replacement_of_lattice_basis : PoleSpaceBasisFromTwoChartExistence
       ∀ a i, 𝓑.d l + 𝓑.d l' < i + 𝓑.d a → (c a).coeff i = 0 :=
     fun l l' => hAux _ _ (weightedSpanBound.mul 𝓑 (hnew l) (hnew l'))
   choose of_has_mono hUnitTerm hDegreeBound22 using hEvalEq4
-  have hw0 : w 0 = 1 := by simp [w, C', Fin.sum_univ_succ, Fin.succ_ne_zero, 𝓑.s_zero]
+  have hw0 : w 0 = 1 := by simp [w, C', Fin.sum_univ_succ, Fin.succ_ne_zero, 𝓑.atZero]
   have hOmega2 : ω' 0 = 1 := by rw [hOmega, hw0]
   refine ⟨⟨𝓑.t, 𝓑.transcendental, 𝓑.m, ω', 𝓑.d, hOmega2, 𝓑.d_zero, 𝓑.d_pos, ?_, of_has_mono,
       ?_, ?_, (Algebra.traceForm F⟮𝓑.t⟯ K).dualBasis hnd ω', ?_, 𝓑.D, 𝓑.hTrans4⟩,
@@ -513,6 +513,6 @@ theorem basis_replacement_of_lattice_basis : PoleSpaceBasisFromTwoChartExistence
     rw [hP.natDegree_eq, hb.2.1, normalized_trace_eq_first_coord, hOmega]
     simp only [w, C', hl, ite_false]
     rw [Fin.sum_univ_succ, Fin.sum_univ_succ (fun k => aeval 𝓑.t (C (𝓑.d l) l k) * 𝓑.ω k)]
-    simp [Fin.succ_ne_zero, 𝓑.s_zero]
+    simp [Fin.succ_ne_zero, 𝓑.atZero]
 
 end ArithmeticResults.Curves2

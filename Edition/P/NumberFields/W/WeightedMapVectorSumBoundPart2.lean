@@ -26,7 +26,7 @@ theorem integral_index_weight_eq_unit_sum {A : LocalExpansionData} {y : A.M.F} {
     ∫ a, A.indexWeight (y.step a) = 1 * ∑ i ∈ Finset.Ioc (-(r : ℤ)) r, A.indexWeight (y.step (i * 1)) :=
   GridBounded.integral_eq_sum one_pos hy A.indexWeight A.deg_bot A.deg_top (by rwa [mul_one])
 
-theorem tsum_log_mul_map_vector_le (merge : LiftedConvolution.WeightedGridConvolutionBound) (sup : JoinMeetEstimates.IndexWeightJoinMeetBound) {A : LocalExpansionData} {y z : A.M.F} {R : ℕ}
+theorem tsum_log_mul_map_vector_le (merge : BoxBounds.WeightedGridConvolutionBound) (sup : JoinMeetEstimates.IndexWeightJoinMeetBound) {A : LocalExpansionData} {y z : A.M.F} {R : ℕ}
     (hR : 1 ≤ R) (compatibility_of_successive_data : A.isFiniteBasic y) (hFixedPair : A.isFiniteBasic z) (hy : LocalModels.IsIntegerStep y R) (hz : LocalModels.IsIntegerStep z R) :
     ∑' ℓ : Nat.Primes, Real.log ℓ * A.B.mapVector ℓ y z ≤
       A.D y + A.D z - A.D (y ⊞₂ z) + 96 * R * Real.log (2 * R) := by
@@ -47,7 +47,7 @@ theorem tsum_log_mul_map_vector_le (merge : LiftedConvolution.WeightedGridConvol
 end MapVectorSumBound
 
 open MapVectorSumBound in
-theorem map_vector_sum_bound_of_merge (merge : LiftedConvolution.WeightedGridConvolutionBound) (sup : JoinMeetEstimates.IndexWeightJoinMeetBound) (eq : MapVectorStepSumFormula)
+theorem map_vector_sum_bound_of_merge (merge : BoxBounds.WeightedGridConvolutionBound) (sup : JoinMeetEstimates.IndexWeightJoinMeetBound) (eq : MapVectorStepSumFormula)
     (fin : StepDefectLogSummability) : MapVectorSumBound := by
   intro A y z R hR compatibility_of_successive_data hFixedPair hy hz
   refine ⟨fun ℓ => map_vector_nonneg A ℓ y z, fun s => ?_⟩

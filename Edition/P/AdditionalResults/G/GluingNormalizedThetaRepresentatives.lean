@@ -18,9 +18,9 @@ open Metric
 section
 variable {E F : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] {L : (E → F) → E → Prop}
   (congr : ∀ f f' x, L f x → f =ᶠ[𝓝 x] f' → L f' x)
-  (eventually_sizeParams_of_large_radius : ∀ f f' x, L f x → L f' x → ∃ f'', (∀ y, L f' y → L f'' y) ∧ f'' =ᶠ[𝓝 x] f)
+  (hLocalGlue : ∀ f f' x, L f x → L f' x → ∃ f'', (∀ y, L f' y → L f'' y) ∧ f'' =ᶠ[𝓝 x] f)
   (ident : ∀ (U : Set E) f f' x, IsPreconnected U → (∀ y ∈ U, L f y ∧ L f' y) → x ∈ U → f =ᶠ[𝓝 x] f' → ∀ y ∈ U, f =ᶠ[𝓝 y] f')
-include congr eventually_sizeParams_of_large_radius ident
+include congr hLocalGlue ident
 
 theorem exists_power_series_correction {V G : Set E} {U : E → Set E} (hV : Convex ℝ V) (hU : ∀ y, Convex ℝ (U y))
     {f : E → F} (hf : ∀ x ∈ V, L f x) (h₁ : ∀ y ∈ G, y ∈ U y ∧ ∃ f, ∀ x ∈ U y, L f x)
@@ -32,7 +32,7 @@ theorem exists_power_series_correction {V G : Set E} {U : E → Set E} (hV : Con
     · exact ⟨f, fun a => (hy a).elim⟩
     obtain ⟨f₁, a⟩ := (h₁ y hy).2
     obtain ⟨w, ⟨b, -⟩, c⟩ := (h₂ y hy).self_of_nhds.2.2
-    obtain ⟨f₂, d, e⟩ := eventually_sizeParams_of_large_radius f f₁ w (hf w c) (a w b)
+    obtain ⟨f₂, d, e⟩ := hLocalGlue f f₁ w (hf w c) (a w b)
     exact ⟨f₂, fun _ => ⟨fun x hx => d x (a x hx), ident _ _ _ w ((hU y).inter hV).isPreconnected
       (fun x hx => ⟨d x (a x hx.1), hf x hx.2⟩) ⟨b, c⟩ e⟩⟩
   choose u hu using k
@@ -62,7 +62,7 @@ theorem exists_pow_eval_lower_bound [ProperSpace E] (ex : ∀ x, ∃ f, ∀ᶠ y
       | succ n ih =>
         push_cast at hn ⊢
         obtain ⟨f, hf⟩ := ih (by linarith)
-        refine exists_power_series_correction congr eventually_sizeParams_of_large_radius ident (convex_ball _ _) (fun y => convex_ball y (ε + ε)) hf
+        refine exists_power_series_correction congr hLocalGlue ident (convex_ball _ _) (fun y => convex_ball y (ε + ε)) hf
           (fun y hy => ⟨mem_ball_self (by positivity), a y ((mem_ball_zero_iff.1 hy).le.trans hn)⟩)
           fun y hy => ?_
         obtain ⟨w, c, d⟩ := exists_dist_lt_lt (x := y) (z := 0) ε0
@@ -77,7 +77,7 @@ theorem exists_pow_eval_lower_bound [ProperSpace E] (ex : ∀ x, ∃ f, ∀ᶠ y
     obtain ⟨f, hf⟩ := b ⌊ρ / ε⌋₊ (by linarith)
     exact ⟨f, fun x hx => hf x (ball_subset_ball d.le hx)⟩
   obtain ⟨f, hf⟩ := k 1 zero_le_one
-  obtain ⟨f', h'⟩ := exists_power_series_correction congr eventually_sizeParams_of_large_radius ident (G := Set.univ) (convex_ball _ _)
+  obtain ⟨f', h'⟩ := exists_power_series_correction congr hLocalGlue ident (G := Set.univ) (convex_ball _ _)
     (fun y => convex_ball 0 (‖y‖ + 1)) hf (fun y _ => ⟨by simp, k _ (by positivity)⟩) fun y _ => by
       filter_upwards [isOpen_ball.mem_nhds (show y ∈ ball 0 (‖y‖ + 1) by simp)] with y' e
       exact ⟨trivial, e, 0, ⟨mem_ball_self (by positivity), mem_ball_self (by positivity)⟩,

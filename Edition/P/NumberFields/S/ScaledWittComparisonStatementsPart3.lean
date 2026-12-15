@@ -22,7 +22,7 @@ variable {dep p} [NeZero p] {W : ResidueClosureModel p} {n : ℕ}
 
 def translatedStage (ξ : WittFrameCombination W n) (E : G.IsPlaneNorm dep → SampleDomain → ZMod (p ^ n)) (z : ι → ResidueClosureWittVectors p) (T : Finset ι) (a : ℝ) :
     W.M.Sub Unit :=
-  stageSubmodule2 ξ E (standardFrame dep p) 1 ⟨z, ratIndicator (four_point_height_bound dep T), 0, a⟩
+  stageSubmodule2 ξ E (standardFrame dep p) 1 ⟨z, ratIndicator (coordinatesOverSlots dep T), 0, a⟩
 end Frame
 
 section Constants

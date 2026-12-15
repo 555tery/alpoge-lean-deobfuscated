@@ -28,7 +28,8 @@ def reciprocalRootNormalization : Prop :=
       (∏ i, (x - a i)) * (x - a 0)⁻¹ ^ (m + 1) = c * ∏ j, ((x - a 0)⁻¹ - b j)
 
 def reductionToSplitCase : Prop :=
-  splittingFieldFactorialBound → affineRootNormalization → reciprocalRootNormalization → (∀ N k e : ℕ, Hyperbolic2 N (k + 2) → Split2 N k e) →
+  splittingFieldFactorialBound → affineRootNormalization → reciprocalRootNormalization → (∀ N k e : ℕ,
+      Hyperbolic2 N (k + 2) → Split2 N k e) →
     UniformSuperellipticPointBound2
 
 end ArithmeticCore.ReciprocalDifferenceHeights

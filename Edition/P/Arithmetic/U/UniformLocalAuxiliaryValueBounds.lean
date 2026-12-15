@@ -20,19 +20,19 @@ open Polynomial NumberField ArithmeticCore.UniformSelection.Core
 def FinitePlaceFrameBounds (δ k₁ k₂ cN : ℕ) : Prop :=
   ∀ (L η ζ A : Type) (E : ζ → Type) [Field L] [NumberField L] [IsGalois ℚ L]
     [Fintype η] [Fintype ζ] [Fintype A] [∀ i, Fintype (E i)] [∀ i, DecidableEq (E i)] (𝒞 : LocalPolynomialData ℚ η ζ)
-    (S : 𝒞.SplittingData (algebraMap ℚ L) A E) (a₀ : A) (badPrime : Bool) (Ps : Finset ℕ) (w : ℕ → pairConsistencyIndicator L) (centralizerAlgebra : ℕ → ℕ),
+    (S : 𝒞.SplittingData (algebraMap ℚ L) A E) (a₀ : A) (isActive2 : Bool) (Ps : Finset ℕ) (w : ℕ → pairConsistencyIndicator L) (exponentOf : ℕ → ℕ),
     Nat.card (L ≃ₐ[ℚ] L) ≤ δ → Fintype.card A ≤ δ → (∀ i, Fintype.card (E i) ≤ δ) → 𝒞.D ≠ 0 →
     let v : ℚ[X] → L → L := fun a x => aeval x a / (𝒞.D : L)
-    (∀ q ∈ Ps, Over (w q) q ∧ Bounded2 S.Θ (w q) q (centralizerAlgebra q) ∧ (∀ i, Bounded2 (S.ρ i) (w q) q (centralizerAlgebra q)) ∧
-      (∀ a, ValuationAtMostPow (w q) q (-centralizerAlgebra q) (v 𝒞.be (S.Θ a)) ∧ ∀ j, ValuationAtMostPow (w q) q (-centralizerAlgebra q) (v (𝒞.y j) (S.Θ a))) ∧
-      (∀ i σ, ValuationAtMostPow (w q) q (-centralizerAlgebra q) (v (𝒞.traceOrthogonalCenter i) (S.ρ i σ))) ∧
-      (∀ j, ValuationAtMostPow (w q) q 0 (v (𝒞.y j) (S.Θ a₀))) ∧ (∀ i, ValuationAtMostPow (w q) q 0 (v (𝒞.traceOrthogonalCenter i) (S.ρ i (S.s i a₀)))) ∧
-      (w q).valuation L ((q : L) ^ centralizerAlgebra q) ≤ (w q).valuation L (v 𝒞.be (S.Θ a₀)) ∧
-      (badPrime = false → δ < q ∧ ∀ i, IsFixedByInertia (w q) (S.ρ i (S.s i a₀)))) →
-    ∃ θ e' e vp β, Small2 δ (cN * (1 + ∑ q ∈ Ps, (centralizerAlgebra q + 1) * Real.log q)) θ e' e vp β ∧
+    (∀ q ∈ Ps, Over (w q) q ∧ Bounded2 S.Θ (w q) q (exponentOf q) ∧ (∀ i, Bounded2 (S.ρ i) (w q) q (exponentOf q)) ∧
+      (∀ a, ValuationAtMostPow (w q) q (-exponentOf q) (v 𝒞.be (S.Θ a)) ∧ ∀ j, ValuationAtMostPow (w q) q (-exponentOf q) (v (𝒞.y j) (S.Θ a))) ∧
+      (∀ i σ, ValuationAtMostPow (w q) q (-exponentOf q) (v (𝒞.extraSets i) (S.ρ i σ))) ∧
+      (∀ j, ValuationAtMostPow (w q) q 0 (v (𝒞.y j) (S.Θ a₀))) ∧ (∀ i, ValuationAtMostPow (w q) q 0 (v (𝒞.extraSets i) (S.ρ i (S.s i a₀)))) ∧
+      (w q).valuation L ((q : L) ^ exponentOf q) ≤ (w q).valuation L (v 𝒞.be (S.Θ a₀)) ∧
+      (isActive2 = false → δ < q ∧ ∀ i, IsFixedByInertia (w q) (S.ρ i (S.s i a₀)))) →
+    ∃ θ e' e vp β, Small2 δ (cN * (1 + ∑ q ∈ Ps, (exponentOf q + 1) * Real.log q)) θ e' e vp β ∧
       (S.fillSegmentVertices θ e' e vp β).GeneralPosition2 k₂ ∧ ∀ q ∈ Ps,
         (∀ T, (S.fillSegmentVertices θ e' e vp β).AdmissibleScale T → T.withinBounds k₁ k₂ → ∀ t ∈ T.forms2, ValuationAtMostPow (w q) q 0 t) ∧
-        normalizedValue2 (w q) q (v 𝒞.be (S.Θ a₀)) - 1 - conditionalDegreeBound δ badPrime * (k₁ + 1) ≤ padicValRat q β
+        normalizedValue2 (w q) q (v 𝒞.be (S.Θ a₀)) - 1 - conditionalDegreeBound δ isActive2 * (k₁ + 1) ≤ padicValRat q β
 
 def ArchimedeanFrameBounds (δ k₁ k₂ c cN : ℕ) : Prop :=
   ∀ (L η ζ A : Type) (E : ζ → Type) [Field L] [NumberField L] [IsGalois ℚ L]
@@ -43,10 +43,10 @@ def ArchimedeanFrameBounds (δ k₁ k₂ c cN : ℕ) : Prop :=
     let v : ℚ[X] → L → ℝ := fun a x => ‖τ (aeval x a / (𝒞.D : L))‖
     (∀ a, ‖τ (S.Θ a)‖ ≤ Real.exp B ∧ v 𝒞.be (S.Θ a) ≤ Real.exp B ∧ (∀ j, v (𝒞.y j) (S.Θ a) ≤ Real.exp B) ∧
       ∀ a' ≠ a, Real.exp (-B) ≤ ‖τ (S.Θ a - S.Θ a')‖) →
-    (∀ i σ, ‖τ (S.ρ i σ)‖ ≤ Real.exp B ∧ v (𝒞.traceOrthogonalCenter i) (S.ρ i σ) ≤ Real.exp B ∧
+    (∀ i σ, ‖τ (S.ρ i σ)‖ ≤ Real.exp B ∧ v (𝒞.extraSets i) (S.ρ i σ) ≤ Real.exp B ∧
       ∀ σ' ≠ σ, Real.exp (-B) ≤ ‖τ (S.ρ i σ - S.ρ i σ')‖) →
     Real.exp (-B) ≤ v 𝒞.be (S.Θ a₀) → (∀ j, v (𝒞.y j) (S.Θ a₀) ≤ Real.exp h) →
-    (∀ i, v (𝒞.traceOrthogonalCenter i) (S.ρ i (S.s i a₀)) ≤ Real.exp h) →
+    (∀ i, v (𝒞.extraSets i) (S.ρ i (S.s i a₀)) ≤ Real.exp h) →
     ∃ θ e' e vp β, Small2 δ (cN * (B + 1)) θ e' e vp β ∧ (S.fillSegmentVertices θ e' e vp β).GeneralPosition2 k₂ ∧
       (∀ T, (S.fillSegmentVertices θ e' e vp β).AdmissibleScale T → T.withinBounds k₁ k₂ → ∀ t ∈ T.forms2, ‖τ t‖ ≤ Real.exp (cN * (h + 1))) ∧
       |(β : ℝ)| ≤ 2 * v 𝒞.be (S.Θ a₀)
@@ -54,17 +54,17 @@ def ArchimedeanFrameBounds (δ k₁ k₂ c cN : ℕ) : Prop :=
 open FinitePlaceInterpolation in
 theorem finite_frame_bounds_of_local_inputs (hDirLatticeFormula : ForwardChain) (hPairs : separatingInterpolantExists) (hBase33 : orbitIndicatorInterpolant) (hLift20 : combinedLocalInterpolant) (δ k₁ : ℕ) {k₂ : ℕ}
     (hk₂ : 0 < k₂) : FinitePlaceFrameBounds δ k₁ k₂ (uniformInterpolationBound δ k₁) := by
-  intro L η ζ A E _ _ _ _ _ _ _ _ 𝒞 S a₀ badPrime Ps w B hn hA hE hD v h
+  intro L η ζ A E _ _ _ _ _ _ _ _ 𝒞 S a₀ isActive2 Ps w B hn hA hE hD v h
   have hδ : 0 < δ := (Fintype.card_pos_iff.2 ⟨a₀⟩).trans_le hA
   have hs : ∀ q ∈ Ps, q.Prime := fun q hq => (h q hq).1.1
   have hDL : algebraMap ℚ L 𝒞.D ≠ 0 := (_root_.map_ne_zero _).2 hD
-  obtain ⟨C₀, hC, hC₁, hC₂⟩ : ∃ C₀ : ℕ, (C₀ = (Nat.card (L ≃ₐ[ℚ] L) + 1) ^ 4 ∨ C₀ = 0 ∧ badPrime = false) ∧
-      C₀ ≤ (δ + 1) ^ 4 ∧ δ * C₀ ≤ conditionalDegreeBound δ badPrime := by
-    cases badPrime
+  obtain ⟨C₀, hC, hC₁, hC₂⟩ : ∃ C₀ : ℕ, (C₀ = (Nat.card (L ≃ₐ[ℚ] L) + 1) ^ 4 ∨ C₀ = 0 ∧ isActive2 = false) ∧
+      C₀ ≤ (δ + 1) ^ 4 ∧ δ * C₀ ≤ conditionalDegreeBound δ isActive2 := by
+    cases isActive2
     · exact ⟨0, Or.inr ⟨rfl, rfl⟩, Nat.zero_le _, Nat.zero_le _⟩
     · exact ⟨_, Or.inl rfl, by gcongr, by rw [conditionalDegreeBound, if_pos rfl]; gcongr⟩
-  have ha : ∀ q ∈ Ps, δ ≤ conditionalDegreeBound δ badPrime ∨ δ < q := fun q hq => by
-    rcases Bool.eq_false_or_eq_true badPrime with hc | hc
+  have ha : ∀ q ∈ Ps, δ ≤ conditionalDegreeBound δ isActive2 ∨ δ < q := fun q hq => by
+    rcases Bool.eq_false_or_eq_true isActive2 with hc | hc
     · exact Or.inl (by rw [conditionalDegreeBound, if_pos hc]; exact Nat.le_mul_of_pos_right _ (by positivity))
     · exact Or.inr ((h q hq).2.2.2.2.2.2.2.2 hc).1
   have hsep : ∀ i q, C₀ + 1 + Fintype.card (E i) ^ 2 * (2 * B q + 1) ≤ separationExponent δ (B q) := fun i q => by
@@ -103,13 +103,13 @@ theorem finite_frame_bounds_of_local_inputs (hDirLatticeFormula : ForwardChain) 
     by_contra hlt
     exact (zpow_strict_antitone_of_lt_one (valuation_prime_ne_zero_of_over (h q hq).1) (valuation_lt_one_of_over (h q hq).1)
       (not_le.1 hlt)).not_ge (le_trans h1 h2)
-  have hK : (conditionalDegreeBound δ badPrime : ℤ) * (k₁ + 1) + 1 ≤ uniformInterpolationBound δ k₁ := by exact_mod_cast scaled_exponent_le_interp_bound δ k₁ badPrime
-  have ha0 : (0 : ℤ) ≤ conditionalDegreeBound δ badPrime := Int.natCast_nonneg _
-  have hak : (0 : ℤ) ≤ conditionalDegreeBound δ badPrime * k₁ := by positivity
+  have hK : (conditionalDegreeBound δ isActive2 : ℤ) * (k₁ + 1) + 1 ≤ uniformInterpolationBound δ k₁ := by exact_mod_cast scaled_exponent_le_interp_bound δ k₁ isActive2
+  have ha0 : (0 : ℤ) ≤ conditionalDegreeBound δ isActive2 := Int.natCast_nonneg _
+  have hak : (0 : ℤ) ≤ conditionalDegreeBound δ isActive2 * k₁ := by positivity
   have hPreliminary : ∀ q, (B q : ℤ) ≤ uniformInterpolationBound δ k₁ * B q := fun q =>
     le_mul_of_one_le_left (Int.natCast_nonneg _) (by linarith)
   have hP0 := fun n => (_root_.map_ne_zero (algebraMap ℚ L)).2 (prime_power_product_ne_zero (fun q hq => (hs q hq).ne_zero) n)
-  refine ⟨θ, e', e, prodRatZPow Ps fun _ => conditionalDegreeBound δ badPrime, prodRatZPow Ps fun q => m q - conditionalDegreeBound δ badPrime * (k₁ + 1),
+  refine ⟨θ, e', e, prodRatZPow Ps fun _ => conditionalDegreeBound δ isActive2, prodRatZPow Ps fun q => m q - conditionalDegreeBound δ isActive2 * (k₁ + 1),
     ⟨?_, log_height_place_primary_part_le hs fun q _ => ?_, log_height_place_primary_part_le hs fun q hq => ?_⟩,
     ⟨hDL, hP0 _, hP0 _, hIntegral16, he0, hNonzero⟩, fun q hq => ⟨fun T hF hT => ?_, ?_⟩⟩
   · rintro a ((⟨i, rfl⟩ | ⟨i, rfl⟩) | rfl)
@@ -132,15 +132,15 @@ theorem finite_frame_bounds_of_local_inputs (hDirLatticeFormula : ForwardChain) 
       rw [← hxy, ← eq_ratCast (algebraMap ℚ L), mul_div_cancel_left₀ _ hDL]
     have hThetaEq12 : ∀ i σ, T.exceptionRateNNReal i σ = aeval (S.ρ i σ) (θ i) := fun i σ => (f₄ i σ).1
     have hEpPrimeEval : ∀ i σ, T.ep' i σ = aeval (S.ρ i σ) (e' i) := fun i σ => (f₄ i σ).2.1
-    have hSplit5 : ∀ i σ, T.z i σ = v (𝒞.traceOrthogonalCenter i) (S.ρ i σ) := fun i σ => div (f₄ i σ).2.2
+    have hSplit5 : ∀ i σ, T.z i σ = v (𝒞.extraSets i) (S.ρ i σ) := fun i σ => div (f₄ i σ).2.2
     have hEvalE : ∀ a, T.f670928 a = aeval (S.Θ a) e := fun a => (f₅ a).1
     have hBeEval : ∀ a, T.be a = v 𝒞.be (S.Θ a) := fun a => div (f₅ a).2.1
     have hScale8 : ∀ j a, T.y j a = v (𝒞.y j) (S.Θ a) := fun j a => div ((f₅ a).2.2 j)
-    have evalAlgHom2 : (w q).valuation L T.vp = (w q).valuation L (q : L) ^ (conditionalDegreeBound δ badPrime : ℤ) :=
+    have evalAlgHom2 : (w q).valuation L T.vp = (w q).valuation L (q : L) ^ (conditionalDegreeBound δ isActive2 : ℤ) :=
       f₂ ▸ valuation_place_primary_part hs _ hq' hq
-    have eβ : (w q).valuation L T.β = (w q).valuation L (q : L) ^ (m q - conditionalDegreeBound δ badPrime * (k₁ + 1)) :=
+    have eβ : (w q).valuation L T.β = (w q).valuation L (q : L) ^ (m q - conditionalDegreeBound δ isActive2 * (k₁ + 1)) :=
       f₃ ▸ valuation_place_primary_part hs _ hq' hq
-    refine valuation_le_one_of_mem T hq' hT (a := conditionalDegreeBound δ badPrime) (B := B q) (G := δ * separationExponent δ (B q))
+    refine valuation_le_one_of_mem T hq' hT (a := conditionalDegreeBound δ isActive2) (B := B q) (G := δ * separationExponent δ (B q))
       (N := interpolationExponent2 δ (B q)) (m := m q) ((S.thetaFiber a₀).ControlledApprox (w q)) (fun i => (S.coordinateFiber i (S.s i a₀)).ControlledApprox (w q))
       (fun i a ha => by rw [f₁]; exact S.coordinate_map_preserves_orbit ha i) (by rw [interpolationExponent2]; omega) (hm q hq).2.2
       (fun i σ => hThetaEq12 i σ ▸ (hθ i q hq).1 σ) (fun i σ => hEpPrimeEval i σ ▸ hOneLeE4 i q hq σ)
@@ -184,7 +184,7 @@ theorem archimedean_values_of_frame_bounds {hNegS cN : ℕ} (exists_integer_log_
   have Y_eq_A : ∀ j, ‖τ (aeval (S.Θ a₀) ((specializeLocalPolynomialData 𝒜 𝒜.inf c t).y j) / (((specializeLocalPolynomialData 𝒜 𝒜.inf c t).D : ℚ) : L))‖ ≤
       Real.exp h := fun j => by
     rw [hΘ]; exact (congrArg (fun z => ‖τ z‖) (hVal2 _ ϑ)).le.trans (hy j)
-  have weightedProjectiveTriple : ∀ i, ‖τ (aeval (S.ρ i (S.s i a₀)) ((specializeLocalPolynomialData 𝒜 𝒜.inf c t).traceOrthogonalCenter i) /
+  have weightedProjectiveTriple : ∀ i, ‖τ (aeval (S.ρ i (S.s i a₀)) ((specializeLocalPolynomialData 𝒜 𝒜.inf c t).extraSets i) /
       (((specializeLocalPolynomialData 𝒜 𝒜.inf c t).D : ℚ) : L))‖ ≤ Real.exp h := fun i => by
     rw [hxi i]; exact (congrArg (fun z => ‖τ z‖) (hVal2 _ _)).le.trans (hz i)
   have hbe : aeval (S.Θ a₀) (specializeLocalPolynomialData 𝒜 𝒜.inf c t).be / (((specializeLocalPolynomialData 𝒜 𝒜.inf c t).D : ℚ) : L) =
@@ -263,7 +263,7 @@ theorem finite_values_of_frame_bounds (hConstruction8 : PrimeValuationLogSumBoun
     ⟨fun n => if h : n.Prime then w ⟨n, h⟩ else w ⟨2, Nat.prime_two⟩, fun p => dite_eq_left p.2⟩
   have hx : ∀ i, S.ρ i (S.s i a₀) = 𝒜.evaluatedRoot c t ϑ g i := fun i => by
     rw [← S.exceptionRateNNReal i a₀, hΘ]; exact eval2_map_parameterEval c t (𝒜.exceptionRateNNReal g i) ϑ
-  obtain ⟨θ, e', e, vp, β, hS3, hRepr2, hq⟩ := hN L η ζ A E (specializeLocalPolynomialData 𝒜 g c t) S a₀ (𝒜.badPrime g)
+  obtain ⟨θ, e', e, vp, β, hS3, hRepr2, hq⟩ := hN L η ζ A E (specializeLocalPolynomialData 𝒜 g c t) S a₀ (𝒜.isActive2 g)
     (Ps.image fun p : Nat.Primes => (p : ℕ)) w' (fun q => padicValNat q V) hPoint4.field.1 hA hE
     hPoint4.published_result.2.1 (by
       intro q hq
@@ -275,7 +275,7 @@ theorem finite_values_of_frame_bounds (hConstruction8 : PrimeValuationLogSumBoun
       · show (w p).valuation L (aeval (S.Θ a₀) ((𝒜.y g j).map (evalParameters c t)) / ((evalParameters c t 𝒜.D : ℚ) : L)) ≤
           (w p).valuation L (((p : ℕ) : L) ^ (0 : ℤ))
         rw [hΘ, aeval_map_div_parameterEval, zpow_zero, map_one]; exact hyv j
-      · show (w p).valuation L (aeval (S.ρ i (S.s i a₀)) ((𝒜.traceOrthogonalCenter g i).map (evalParameters c t)) /
+      · show (w p).valuation L (aeval (S.ρ i (S.s i a₀)) ((𝒜.extraSets g i).map (evalParameters c t)) /
           ((evalParameters c t 𝒜.D : ℚ) : L)) ≤ (w p).valuation L (((p : ℕ) : L) ^ (0 : ℤ))
         rw [hx i, aeval_map_div_parameterEval, zpow_zero, map_one]; exact hValNe i
       · rw [hx i]; exact (hUpper2 hc).2 i)
@@ -323,8 +323,8 @@ theorem finite_values_of_frame_bounds (hConstruction8 : PrimeValuationLogSumBoun
           e (hIndexWeightEq e (by simp)) fun k => (parameterEval_frame_variable c t' (some g) (.inr (.inl k))).trans (by rw [hY]; rfl)
         y := fun j => map_rename_primary_parameterEval c t t' ht (𝒜.y g j)
         exceptionRateNNReal := fun i => map_rename_primary_parameterEval c t t' ht (𝒜.exceptionRateNNReal g i)
-        hMemSet := fun i => map_rename_primary_parameterEval c t t' ht (𝒜.hMemSet g i)
-        traceOrthogonalCenter := fun i => map_rename_primary_parameterEval c t t' ht (𝒜.traceOrthogonalCenter g i)
+        secondaryRate := fun i => map_rename_primary_parameterEval c t t' ht (𝒜.secondaryRate g i)
+        extraSets := fun i => map_rename_primary_parameterEval c t t' ht (𝒜.extraSets g i)
         θ := fun i => map_sum_coeff_mul_pow_eq_map _ _
           (fun k => MvPolynomial.X (Sum.inr (auxiliaryVariable (σ := σ) (some g) (.inl (i, 0, k))))) (θ i) (hIndexWeightEq _ (by simp))
           fun k => (parameterEval_frame_variable c t' (some g) (.inl (i, 0, k))).trans (by rw [hY]; rfl)

@@ -52,10 +52,12 @@ theorem cast_evalRow_rat (p : ℤ × ℤ) (e : ℕ) : intMatrixCast ℚ (evalRow
 theorem cast_shiftMatrix_rat (α β : ℤ) (e : ℕ) : intMatrixCast ℚ (shiftMatrix α β e) = shiftMatrix (α : ℚ) β e :=
   map_shiftMatrix (Int.castRingHom ℚ) α β e
 
-theorem cast_symPowMatrix_rat (g : Matrix (Fin 2) (Fin 2) ℤ) (e : ℕ) : intMatrixCast ℚ (symPowMatrix g e) = symPowMatrix (intMatrixCast ℚ g) e :=
+theorem cast_symPowMatrix_rat (g : Matrix (Fin 2) (Fin 2) ℤ) (e : ℕ) : intMatrixCast ℚ (symPowMatrix g e) =
+    symPowMatrix (intMatrixCast ℚ g) e :=
   map_symPowMatrix (Int.castRingHom ℚ) g e
 
-theorem arithmeticAction_mem_of_terms {R : Type} [CommRing R] {M : SubmoduleModel.{0} R} {ι κ : Type} [Fintype ι] {t : Matrix κ ι R} {x : ι → M.W}
+theorem arithmeticAction_mem_of_terms {R : Type} [CommRing R] {M : SubmoduleModel.{0} R} {ι κ : Type} [Fintype ι]
+    {t : Matrix κ ι R} {x : ι → M.W}
     {N : M.Sub Unit} {i : κ} (h : ∀ j, (t i j • fun _ : Unit => x j) ∈ N.1) :
     (fun _ : Unit => act2 M.W t x i) ∈ N.1 := by
   have sum : (fun _ : Unit => act2 M.W t x i) = ∑ j, t i j • fun _ : Unit => x j := by
@@ -81,13 +83,16 @@ theorem u_ne_zero_of_adapted (hp : E.IsAdapted (intPairToRat p)) (v : Fin k) : E
   hp.2 v (by rw [← cast_u_eq_eval, h, Int.cast_zero])
 
 theorem eval_kernel_eq_shift_image (hp : E.IsAdapted (intPairToRat p)) (j : ℕ) :
-    nsmul_eq_zero_of_mem_kernel (evalRow p (j + 1)) (E.product_le_sections (j + 1)) = commutant_bound_of_pow_sub (shiftMatrix p.2 (-p.1) j) (E.product_le_sections j) := by
+    nsmul_eq_zero_of_mem_kernel (evalRow p (j + 1)) (E.product_le_sections (j + 1)) =
+        commutant_bound_of_pow_sub (shiftMatrix p.2 (-p.1) j) (E.product_le_sections j) := by
   have off : E.IsAdapted (((-p.1 : ℤ) : ℚ), -(p.2 : ℚ)) := by
     refine ⟨fun h => hp.1 ?_, fun v h => hp.2 v ?_⟩
     · simpa [intPairToRat, Prod.ext_iff] using h
     · simp only [Data2.ratio_scalar_descends, intPairToRat, Int.cast_neg] at h ⊢
       linarith
-  rw [nsmul_eq_zero_of_mem_kernel, commutant_bound_of_pow_sub, cast_evalRow_rat, comap_evalRow_bot_eq_map_shiftMatrix hp.1, cast_shiftMatrix_rat, ← E.sections_comap_linear off j, map_comap_eq2, inf_comm,
+  rw [nsmul_eq_zero_of_mem_kernel, commutant_bound_of_pow_sub, cast_evalRow_rat,
+      comap_evalRow_bot_eq_map_shiftMatrix hp.1, cast_shiftMatrix_rat, ← E.sections_comap_linear off j,
+      map_comap_eq2, inf_comm,
     Int.cast_neg]
   rfl
 
@@ -99,7 +104,8 @@ theorem eval_image_eq_step (hp : E.IsAdapted (intPairToRat p)) (j : ℕ) :
   rw [E.eval_step_eq_map hp, commutant_bound_of_pow_sub, cast_evalRow_rat]
   exact congrArg (fun e => (E.product_le_sections e).map (evalRow (intPairToRat p) e)) idx.symm
 
-theorem supportFiltration_eval_boundedBy (hp : E.IsAdapted (intPairToRat p)) : IsIntegerStep (E.eval2 (intPairToRat p)) E.degree2 := E.supportFiltration_eval_of_adapted hp ▸ E.supportFiltration_eval_boundedBy hp.1
+theorem supportFiltration_eval_boundedBy (hp : E.IsAdapted (intPairToRat p)) : IsIntegerStep (E.eval2
+    (intPairToRat p)) E.degree2 := E.supportFiltration_eval_of_adapted hp ▸ E.supportFiltration_eval_boundedBy hp.1
 
 theorem supportFiltration_degree_eq_sum (hp : E.IsAdapted (intPairToRat p)) : (E.eval2 (intPairToRat p)).mean2 = ∑ v, (E.z v).mean2 :=
   E.supportFiltration_eval_of_adapted hp ▸ E.supportFiltration_degree_eq_sum hp.1
@@ -130,10 +136,12 @@ theorem sum_range_partial_sums (a : ℕ → ℝ) (n : ℕ) :
     exact Finset.sum_congr rfl fun i _ => by ring
 
 theorem sum_section_dim_sub_eq_norm_sq_sub (hp : E.IsAdapted (intPairToRat p)) :
-    ∑ j ∈ Finset.range (2 * E.degree2), (FiniteRankModel.size2 (E.product_le_sections j) - j * FiniteRankModel.size2 ((E.eval2 (intPairToRat p)).step (E.degree2 - j))) =
+    ∑ j ∈ Finset.range (2 * E.degree2), (FiniteRankModel.size2 (E.product_le_sections j) - j *
+        FiniteRankModel.size2 ((E.eval2 (intPairToRat p)).step (E.degree2 - j))) =
       norm2 (E.eval2 (intPairToRat p)) ^ 2 - E.degree2 ^ 2 := by
   simp only [E.dim_product_eq_sum_steps hp.1, E.supportFiltration_eval_of_adapted hp]
-  rw [(supportFiltration_eval_boundedBy E hp).norm_sq_eq_weighted_step_sum, A.mass, mul_one, add_sub_cancel_left, Finset.sum_sub_distrib, sum_range_partial_sums,
+  rw [(supportFiltration_eval_boundedBy E hp).norm_sq_eq_weighted_step_sum, A.mass, mul_one, add_sub_cancel_left,
+      Finset.sum_sub_distrib, sum_range_partial_sums,
     ← Finset.sum_sub_distrib]
   exact Finset.sum_congr rfl fun i _ => by push_cast; ring
 

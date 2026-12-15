@@ -58,34 +58,34 @@ open ComplementaryHeightBound in
 theorem complementary_height_bound : ComplementaryHeightBound := by
   intro F _ _ y hy hy1
   classical
-  have hNonnegAux3 : (1 : F) - y ≠ 0 := sub_ne_zero.mpr (Ne.symm hy1)
+  have hOneSubYNeZero : (1 : F) - y ≠ 0 := sub_ne_zero.mpr (Ne.symm hy1)
   set S : Finset (FinitePlace F) := (FinitePlace.hasFiniteMulSupport hy).toFinset ∪
-    (FinitePlace.hasFiniteMulSupport hNonnegAux3).toFinset with hS4
-  have hSum7 : mulSupport (fun P : FinitePlace F => P y) ⊆ S := fun P hP =>
+    (FinitePlace.hasFiniteMulSupport hOneSubYNeZero).toFinset with hS4
+  have hMulSupportY : mulSupport (fun P : FinitePlace F => P y) ⊆ S := fun P hP =>
     Finset.mem_coe.mpr (Finset.mem_union_left _ ((Set.Finite.mem_toFinset _).mpr hP))
   have hS1 : mulSupport (fun P : FinitePlace F => P (1 - y)) ⊆ S := fun P hP =>
     Finset.mem_coe.mpr (Finset.mem_union_right _ ((Set.Finite.mem_toFinset _).mpr hP))
   have hout : ∀ P, P ∉ S → P y = 1 ∧ P (1 - y) = 1 := fun P hP =>
-    ⟨not_not.mp fun h => hP (hSum7 h), not_not.mp fun h => hP (hS1 h)⟩
-  have mul_le_E_one : ∑ᶠ P : FinitePlace F, log (min (P y) (P (1 - y))) =
+    ⟨not_not.mp fun h => hP (hMulSupportY h), not_not.mp fun h => hP (hS1 h)⟩
+  have hLogMinSum : ∑ᶠ P : FinitePlace F, log (min (P y) (P (1 - y))) =
       ∑ P ∈ S, log (min (P y) (P (1 - y))) := by
     refine finsum_eq_sum_of_support_subset _ fun P hP => ?_
     by_contra h
     obtain ⟨a, b⟩ := hout P h
     exact hP (by simp [a, b])
-  have transfer_family_of_joint_factorization : ∑ᶠ P : FinitePlace F, log⁺ (P y) = ∑ P ∈ S, log⁺ (P y) := by
+  have hLogPosSumEq : ∑ᶠ P : FinitePlace F, log⁺ (P y) = ∑ P ∈ S, log⁺ (P y) := by
     refine finsum_eq_sum_of_support_subset _ fun P hP => ?_
     by_contra h
     exact hP (by simp [(hout P h).1])
   have hh := logHeight₁_eq y
-  rw [transfer_family_of_joint_factorization] at hh
-  have projectiveDenominator := product_formula_on_mul_support hy S hSum7
-  have p1 := product_formula_on_mul_support hNonnegAux3 S hS1
+  rw [hLogPosSumEq] at hh
+  have hYFiniteSum := product_formula_on_mul_support hy S hMulSupportY
+  have p1 := product_formula_on_mul_support hOneSubYNeZero S hS1
   have hinf : ∀ w : InfinitePlace F, (w.mult : ℝ) * log (min (w y) (w (1 - y))) ≤
       w.mult * log (w y) + w.mult * log (w (1 - y)) - w.mult * log⁺ (w y) + w.mult * log 2 := by
     intro w
     have ha : 0 < w y := w.pos_iff.mpr hy
-    have hb : 0 < w (1 - y) := w.pos_iff.mpr hNonnegAux3
+    have hb : 0 < w (1 - y) := w.pos_iff.mpr hOneSubYNeZero
     have hm : log⁺ (w y) - log 2 ≤ log (max (w y) (w (1 - y))) := by
       rw [posLog_eq_log_max_one ha.le, ← log_div (by positivity) two_ne_zero]
       exact log_le_log (by positivity) (infinite_place_half_max_le w y)
@@ -95,20 +95,20 @@ theorem complementary_height_bound : ComplementaryHeightBound := by
       log (P y) + log (P (1 - y)) - log⁺ (P y) := by
     intro P
     have ha : 0 < P y := FinitePlace.pos_iff.mpr hy
-    have hb : 0 < P (1 - y) := FinitePlace.pos_iff.mpr hNonnegAux3
+    have hb : 0 < P (1 - y) := FinitePlace.pos_iff.mpr hOneSubYNeZero
     rw [log_min_eq_add_sub_log_max ha hb, posLog_eq_log_max_one ha.le]
     have := log_le_log (by positivity) (finite_place_max_le P y)
     linarith
-  have stateLabels := Finset.sum_le_sum fun w (_ : w ∈ Finset.univ) => hinf w
+  have hInfiniteSumLe := Finset.sum_le_sum fun w (_ : w ∈ Finset.univ) => hinf w
   have sf := Finset.sum_le_sum fun P (_ : P ∈ S) => hfin P
-  simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.sum_mul] at stateLabels sf
+  simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.sum_mul] at hInfiniteSumLe sf
   have hSumMultEqFinrank : ∑ w : InfinitePlace F, (w.mult : ℝ) = finrank ℚ F := by
     exact_mod_cast InfinitePlace.sum_mult_eq
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast finrank_pos
-  have hHeight : (finrank ℚ F : ℝ) * ht y = Height.logHeight₁ y := by
+  have hFinrankMulHeight : (finrank ℚ F : ℝ) * ht y = Height.logHeight₁ y := by
     simp only [StatementData.ht]; field_simp
-  rw [mul_le_E_one, mul_sub, hHeight, hh]
-  rw [hSumMultEqFinrank] at stateLabels
+  rw [hLogMinSum, mul_sub, hFinrankMulHeight, hh]
+  rw [hSumMultEqFinrank] at hInfiniteSumLe
   nlinarith [log_two_lt_d9]
 
 end ArithmeticCore.UniformExplicitBoundsForm

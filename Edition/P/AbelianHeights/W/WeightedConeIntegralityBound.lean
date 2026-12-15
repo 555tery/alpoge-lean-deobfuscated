@@ -136,7 +136,7 @@ private theorem norm_le_of_scaled_bound {ι : Type*} [Finite ι] (v : ι → ℂ
 
 public theorem weighted_integrality_bound : weightedIntegralityBound := by
   intro 𝒞
-  choose q hqm hQNotMem using 𝒞.integral
+  choose q hqm hqMem20 using 𝒞.integral
   refine ⟨Real.log (1 + ∑ j, rootBoundConstant (q j)), ?_⟩
   intro L L' _ _ _ _ _ t y hrel
   have hK0 : 0 < 1 + ∑ j, rootBoundConstant (q j) :=
@@ -144,7 +144,7 @@ public theorem weighted_integrality_bound : weightedIntegralityBound := by
       (Finset.sum_nonneg fun j _ => zero_le_one.trans (one_le_rootBoundConstant _))
   refine ⟨fun s hs j => ?_, fun φ j => ?_⟩
   · have h := eval_relation_poly_at_point 𝒞
-      (cone_ideal_scaling_invariant 𝒞 hrel (algebraMap L L' s)) j (q j) (hQNotMem j)
+      (cone_ideal_scaling_invariant 𝒞 hrel (algebraMap L L' s)) j (q j) (hqMem20 j)
     refine is_integral_of_monic_aeval_root (fun a => ?_) (hqm j) h
     have := (hs a).map (algebraMap L L').toIntAlgHom
     simpa [Cone.lossWeight, Cone.combineConeCoordinates] using this
@@ -156,7 +156,7 @@ public theorem weighted_integrality_bound : weightedIntegralityBound := by
     refine norm_le_of_scaled_bound _ _ _ ?_ fun c hc => ?_
     · exact le_add_of_nonneg_right
         (Finset.sum_nonneg fun j _ => zero_le_one.trans (one_le_rootBoundConstant _))
-    · have h := eval_relation_poly_at_point 𝒞 (cone_ideal_scaling_invariant 𝒞 hφ c) j (q j) (hQNotMem j)
+    · have h := eval_relation_poly_at_point 𝒞 (cone_ideal_scaling_invariant 𝒞 hφ c) j (q j) (hqMem20 j)
       refine (root_norm_le_rootBoundConstant (hqm j) (u := fun a => c * φ (algebraMap L L' (t a)))
         hc ?_).trans ?_
       · simpa [Cone.lossWeight, Cone.combineConeCoordinates, Function.comp_def] using h

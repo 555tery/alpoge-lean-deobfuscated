@@ -10,7 +10,8 @@ section
 
 noncomputable section
 namespace ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.SquarefreeHomogeneousForm
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination
+    ArithmeticCore.SquarefreeHomogeneousForm
 open AuxiliaryTheory.CoordinateModels.WittPolynomials.WeightBounds (X_pow_mul_mem_ideal_sup)
 
 namespace boundedMonomialDecomposition
@@ -165,7 +166,8 @@ section
 
 noncomputable section
 namespace ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.SquarefreeHomogeneousForm
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination
+    ArithmeticCore.SquarefreeHomogeneousForm
 
 namespace RootConstraintClosedUnderWeightedComponents
 
@@ -196,7 +198,8 @@ private theorem map_C_has_witt_degree_bound_zero (σ : ℤ) (θ : WittVector p K
   exact WittAuxiliary.C_mem_weightFiltration _ _
 
 private theorem moving_coordinates_has_witt_degree_bound (σ : ℤ) (θ : WittVector p K) (e : ℕ) (i : Fin 2) :
-    WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 K fun v => σ * outerSlotWeight p m v) σ m (wittShear p K m θ e i) := by
+    WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 K fun v =>
+        σ * outerSlotWeight p m v) σ m (wittShear p K m θ e i) := by
   have h0 := witt_variables_has_witt_degree_bound2 (p := p) (K := K) (m := m) σ 0
   have h1 := witt_variables_has_witt_degree_bound2 (p := p) (K := K) (m := m) σ 1
   have h2 := witt_variables_has_witt_degree_bound2 (p := p) (K := K) (m := m) σ 2
@@ -215,7 +218,8 @@ private theorem weight_ev_monomial_eq_sum_slot_degree {θ : WittVector p K} {e :
     intro σ
     have hMonomialEvalMem : ev K _ (wittShear p K m θ e) (monomial a c) ∈
         (WittAuxiliary.weightFiltration2 K fun v => σ * outerSlotWeight p m v).F (σ * ∑ i, (slotDegree p a i : ℤ)) := by
-      refine ev_mem_filtration_of_slot_bound (K := K) (dep := constantDepth 2 (m + 1)) (WittAuxiliary.weightFiltration2 K fun v => σ * outerSlotWeight p m v)
+      refine ev_mem_filtration_of_slot_bound (K := K) (dep := constantDepth 2 (m + 1))
+          (WittAuxiliary.weightFiltration2 K fun v => σ * outerSlotWeight p m v)
           (WittAuxiliary.weightFiltration_monotone _)
         (fun c => ?_) (z := wittShear p K m θ e) (g := fun _ => σ)
             (fun i j hj => ?_) fun a' ha' => ?_

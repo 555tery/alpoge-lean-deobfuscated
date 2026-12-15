@@ -78,7 +78,8 @@ private lemma reindex_sparse_laurent_convolution (a : ℕ → ℂ) {c : ℤ → 
   ring_nf
 
 theorem HasMatrixLaurentExpansion.j_mul2 {a : ℕ → ℤ} (ha : HasShiftedQExpansion 1 1 modularJ (fun k => (a k : ℂ)))
-    {F : Matrix (Fin 2) (Fin 2) (ZMod p) → ℍ → ℂ} {A : ℕ} {c : ℤ → Matrix (Fin 2) (Fin 2) (ZMod p) → ℂ} (hF : HasMatrixLaurentExpansion F A c) :
+    {F : Matrix (Fin 2) (Fin 2) (ZMod p) → ℍ → ℂ} {A : ℕ} {c : ℤ → Matrix (Fin 2) (Fin 2) (ZMod p) →
+        ℂ} (hF : HasMatrixLaurentExpansion F A c) :
     HasMatrixLaurentExpansion (fun X τ => modularJ τ * F X τ) (A + p) (fun m X =>
       ∑ k ∈ Finset.range ((m + A + p).toNat + 1), (a k : ℂ) * c (m + p - p * (k : ℤ)) X) := by
   have hp : 0 < p := (Fact.out : p.Prime).pos

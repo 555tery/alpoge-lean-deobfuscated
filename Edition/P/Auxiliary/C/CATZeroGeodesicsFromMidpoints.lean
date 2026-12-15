@@ -53,7 +53,8 @@ theorem IsGeodesicPoint.left (h : IsGeodesicPoint x y t p) (ht : t ∈ Icc (0:�
 theorem IsGeodesicPoint.right (h : IsGeodesicPoint x y t p) (ht : t ∈ Icc (0:ℝ) 1) : dist p y = (1 - t) * dist x y := by
   linarith [h.dist_left_le ht, h.dist_right_le ht, dist_triangle x p y]
 
-theorem IsGeodesicPoint.dist_eq2 (hp : IsGeodesicPoint x y s p) (hq : IsGeodesicPoint x y t q) (hs : s ∈ Icc (0:ℝ) 1) (ht : t ∈ Icc (0:ℝ) 1) :
+theorem IsGeodesicPoint.dist_eq2 (hp : IsGeodesicPoint x y s p) (hq : IsGeodesicPoint x y t q) (hs :
+    s ∈ Icc (0:ℝ) 1) (ht : t ∈ Icc (0:ℝ) 1) :
     dist p q = |s - t| * dist x y := by
   apply le_antisymm
   · refine le_of_sq_le_sq ?_ (mul_nonneg (abs_nonneg _) dist_nonneg)
@@ -65,7 +66,8 @@ theorem IsGeodesicPoint.dist_eq2 (hp : IsGeodesicPoint x y s p) (hq : IsGeodesic
     rwa [dist_comm p x, dist_comm q x, hp.left hs, hq.left ht, ← sub_mul, abs_mul,
       abs_of_nonneg dist_nonneg] at this
 
-theorem IsGeodesicPoint.mid (hp : IsGeodesicPoint x y s p) (hq : IsGeodesicPoint x y t q) (hs : s ∈ Icc (0:ℝ) 1) (ht : t ∈ Icc (0:ℝ) 1) {m : X}
+theorem IsGeodesicPoint.mid (hp : IsGeodesicPoint x y s p) (hq : IsGeodesicPoint x y t q) (hs : s ∈ Icc (0:ℝ) 1)
+    (ht : t ∈ Icc (0:ℝ) 1) {m : X}
     (hm : ∀ z, dist z m ^ 2 ≤ (dist z p ^ 2 + dist z q ^ 2) / 2 - dist p q ^ 2 / 4) :
     IsGeodesicPoint x y ((s + t) / 2) m := fun z => by
   have h := hm z

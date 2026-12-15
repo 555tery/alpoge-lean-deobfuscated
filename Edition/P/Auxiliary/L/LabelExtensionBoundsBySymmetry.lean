@@ -18,7 +18,8 @@ open Flat (halfSupportIntegral)
 variable {S M Q : Type} [Fintype S] [Fintype M] [Fintype Q] [DecidableEq Q] {μ : S → ℚ} {a : WeightedTensor}
   {φ : S → ∀ v, a.X v} (F : Flat) {G : ℝ}
 
-theorem HasWeightedRepresentation.ex_extension_le [Nonempty M] (ha : HasWeightedRepresentation a μ φ) (component2 : S → M) {U : Type} [Fintype U] [DecidableEq U]
+theorem HasWeightedRepresentation.ex_extension_le [Nonempty M] (ha : HasWeightedRepresentation a μ φ) (component2 : S →
+    M) {U : Type} [Fintype U] [DecidableEq U]
     [Nonempty U] (y₀ : U → EuclideanPlane) (hk : ∀ u, DeterminesAt a φ (y₀ u) component2) (q : Q → EuclideanPlane) (hG : 0 < G) :
     (ext a μ φ component2 q).ex F G ≤
       a.ex F G * Real.exp ((halfSupportIntegral (Sum.elim y₀ q) - halfSupportIntegral y₀) * Real.log (Fintype.card M) / G) := by
@@ -52,7 +53,8 @@ theorem HasWeightedRepresentation.ex_extension_le [Nonempty M] (ha : HasWeighted
     (by rw [Set.Sum.elim_range, Set.Sum.elim_range, hrange])] at hSpec3
   have hExtensionRelation : (ext a μ φ component2 q).Reaches (a₁.diagonalColorTensor (.inr u₀) (c (.inr u₀)) q) := by
     refine (extension_representation component2 q).commutant_bound_of_pow_sub (h₁.diagonalColorTensor _ _ q) ?_ fun s =>
-      ((upper_stack_extension_encoding component2 q s).trans ((upper_stack_attach_copies _ _ q s).trans (upper_stack_extension_encoding component2 y₀ s)).symm).le
+      ((upper_stack_extension_encoding component2 q s).trans ((upper_stack_attach_copies _ _ q s).trans
+          (upper_stack_extension_encoding component2 y₀ s)).symm).le
     rintro (v | p) s s' h
     exacts [h (.inl (.inl v)) rfl, h (.inr p) rfl]
   exact (hExtensionRelation.ex_le F hG).trans (hSpec3.trans (mul_le_mul_of_nonneg_right hle (Real.exp_nonneg _)))
@@ -85,7 +87,8 @@ theorem exists_perm_action_of_stable_fibers {X : Type} (f : I × M → X)
         · rw [h0 g' x (not_exists.1 hx), h0 g x (not_exists.1 hx), h0 _ x (not_exists.1 hx)] }
   exact ⟨MulAction.toPermHom Γ X, h1, h0⟩
 
-theorem HasWeightedRepresentation.le_ex_extension_of_transitive_action [MulAction.IsPretransitive Γ M] [Fintype I] {μ : I → ℚ} {φ : I × M → ∀ v, a.X v}
+theorem HasWeightedRepresentation.le_ex_extension_of_transitive_action [MulAction.IsPretransitive Γ M] [Fintype I]
+    {μ : I → ℚ} {φ : I × M → ∀ v, a.X v}
     (ha : HasWeightedRepresentation a (fun s => μ s.1) φ)
     (hφ : ∀ v (g : Γ) s s', φ s v = φ s' v → φ (s.1, g • s.2) v = φ (s'.1, g • s'.2) v)
     (hw : ∀ v (g : Γ) s, a.wt v (φ (s.1, g • s.2) v) = a.wt v (φ s v)) (v₀ : a.V)
@@ -101,7 +104,8 @@ theorem HasWeightedRepresentation.le_ex_extension_of_transitive_action [MulActio
   let φ₁ := extensionEncoding a (fun s => μ s.1) φ Prod.snd y₀
   have h₁ : HasWeightedRepresentation a₁ (fun s => μ s.1) φ₁ := extension_representation _ y₀
   have hle : a.ex F G ≤ a₁.ex F G :=
-    (ha.commutant_bound_of_pow_sub h₁ (fun v => (determines_coordinate v).ext _ _) fun s => (upper_stack_extension_encoding _ y₀ s).ge).ex_le F hG
+    (ha.commutant_bound_of_pow_sub h₁ (fun v => (determines_coordinate v).ext _ _) fun s =>
+        (upper_stack_extension_encoding _ y₀ s).ge).ex_le F hG
   have hφ₁ : ∀ v (g : Γ) s s', φ₁ s v = φ₁ s' v → φ₁ (s.1, g • s.2) v = φ₁ (s'.1, g • s'.2) v := by
     rintro (v | u) g s s' h
     exacts [hφ v g s s' h, congrArg (g • · : M → M) h]
@@ -118,7 +122,8 @@ theorem HasWeightedRepresentation.le_ex_extension_of_transitive_action [MulActio
       rcases v with v | u
       exacts [hw v g s, rfl]
     · rw [hRhoLeLam v g x (not_exists.1 hx)]
-  have hC := WeightedTensor.le_ex_copy_label_of_transitive F a₁ ρ hT hwt (.inr ()) (fun m : M => m) (fun g m => hρ (.inr ()) g (i₀, m)) q hG
+  have hC := WeightedTensor.le_ex_copy_label_of_transitive F a₁ ρ hT hwt (.inr ()) (fun m : M => m) (fun g m =>
+      hρ (.inr ()) g (i₀, m)) q hG
   have hrange : Set.range a₁.y = Set.range a.y := by
     refine (Set.Sum.elim_range _ _).trans (Set.union_eq_left.2 ?_)
     rintro _ ⟨u, rfl⟩
@@ -127,7 +132,8 @@ theorem HasWeightedRepresentation.le_ex_extension_of_transitive_action [MulActio
     (by rw [Set.Sum.elim_range, Set.Sum.elim_range, hrange])] at hC
   have hExtensionRelation : (a₁.diagonalColorTensor (.inr ()) (fun m : M => m) q).Reaches (ext a (fun s => μ s.1) φ Prod.snd q) := by
     refine (h₁.diagonalColorTensor _ _ q).commutant_bound_of_pow_sub (extension_representation _ q) ?_ fun s =>
-      (((upper_stack_attach_copies _ _ q s).trans (upper_stack_extension_encoding _ y₀ s)).trans (upper_stack_extension_encoding _ q s).symm).le
+      (((upper_stack_attach_copies _ _ q s).trans (upper_stack_extension_encoding _ y₀ s)).trans
+          (upper_stack_extension_encoding _ q s).symm).le
     rintro ((v | u) | p)
     exacts [(determines_coordinate v).ext _ _, hk.ext _ _, extension_determines_label _ q p]
   exact (mul_le_mul_of_nonneg_right hle (Real.exp_nonneg _)).trans (hC.trans (hExtensionRelation.ex_le F hG))

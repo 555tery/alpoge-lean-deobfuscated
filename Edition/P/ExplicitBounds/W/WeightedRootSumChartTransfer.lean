@@ -36,7 +36,8 @@ private theorem ev_rename {ι κ S : Type} {p : ℕ} [Fact p.Prime] [CommRing S]
 private theorem ev_homogeneous_chart_polynomial {ι φ ζ S : Type} {p : ℕ} [Fact p.Prime] [CommRing S] [Algebra (PrimeFieldClosure p) S]
     {n : ℕ} (hn : 0 < n) (x : CoordinateFamily p ι S) (Z : φ → CoordinateFamily p ζ S) (β : φ → WittVector p S) (f : φ)
     (R : CoordPolynomial (PrimeFieldClosure p) fun _ : ζ => n) :
-    ev (PrimeFieldClosure p) _ (ProjectiveEstimates.MonicEquationEstimates.combinedWittPoint x Z β) (homogeneousChartPolynomial p hn f R) =
+    ev (PrimeFieldClosure p) _ (ProjectiveEstimates.MonicEquationEstimates.combinedWittPoint x Z β)
+        (homogeneousChartPolynomial p hn f R) =
         leadingProduct (β f) R (Z f) := by
   rw [homogeneousChartPolynomial, map_mul, map_pow, ev_rename]
   exact congrArg₂ (· * ·) (congrArg (· ^ p ^ (n - 1)) (MvPolynomial.aeval_X _ _)) rfl
@@ -44,7 +45,8 @@ private theorem ev_homogeneous_chart_polynomial {ι φ ζ S : Type} {p : ℕ} [F
 private theorem ev_base_coord_inclusion {σ ι φ ζ S : Type} {p : ℕ} [Fact p.Prime] [CommRing S] [Algebra (PrimeFieldClosure p) S]
     {n : ℕ} (x : CoordinateFamily p (σ ⊕ ι) S) (Z : φ → CoordinateFamily p ζ S) (β : φ → WittVector p S)
     (Q : CoordPolynomial (PrimeFieldClosure p) fun _ : σ => n) :
-    ev (PrimeFieldClosure p) _ (ProjectiveEstimates.MonicEquationEstimates.combinedWittPoint x Z β) (MvPolynomial.rename (baseCoordInclusion n) Q) =
+    ev (PrimeFieldClosure p) _ (ProjectiveEstimates.MonicEquationEstimates.combinedWittPoint x Z β)
+        (MvPolynomial.rename (baseCoordInclusion n) Q) =
       ev (PrimeFieldClosure p) _ (fun l => x (.inl l)) Q :=
   ev_rename _ _ _
 
@@ -63,7 +65,8 @@ private theorem transfer_homogeneous_identity_data {γ σ ν ζ φ : Type} [None
       ∑ i, (WittChartReduction.rootDerivativeProduct ε i).coeff 0 ^ (E * p ^ (n - 1)) * ev K _ (Z i) R ∈
           WittChartReduction.evaluatedFiltration p K n x k')
     {p : ℕ} [Fact p.Prime] {c : γ → WittVector p (PrimeFieldClosure p)} (hc : vanishesOnIdeal I c) {m : ℕ}
-    (A : Fin m → CoordPolynomial (PrimeFieldClosure p) fun _ : σ => n) (R : Fin m → φ → CoordPolynomial (PrimeFieldClosure p) fun _ : ζ => n)
+    (A : Fin m → CoordPolynomial (PrimeFieldClosure p) fun _ : σ => n) (R : Fin m → φ →
+        CoordPolynomial (PrimeFieldClosure p) fun _ : ζ => n)
     (hR : ∀ i f, R i f ∈ weightAtMost p _ _ 1 k) (hh : MvPolynomial σ (PrimeFieldClosure p))
     (H : ∀ (S : Type) [Field S] [IsAlgClosed S] [Algebra (PrimeFieldClosure p) S] (x : CoordinateFamily p (σ ⊕ ν) S)
       (Θ : WittVector p S) (β : φ → WittVector p S) (Z : φ → CoordinateFamily p ζ S),
@@ -163,7 +166,8 @@ private theorem transfer_homogeneous_identity_data {γ σ ν ζ φ : Type} [None
     (fun f w => ↑dUnit2⁻¹ * ((𝒜.z f w).map χ).eval (Θ j)) hDCoeffZeroNeZero (hThetaRoots j)
   have H2 : ∀ j, _ := fun j => H1 j (fun f w => hDMulZEval j f w) (fun f => hDMulBetaEval j f)
   choose coordValue2 hJZero hSumIdentity using H2
-  have hFamilyEval : ∀ (wittFamily3 : CoordinateFamily p (WittChartReduction.ReducedChartIndex 𝒜.W.natDegree M ζ) Ω) f, (∀ w, evalParamsAndVars
+  have hFamilyEval : ∀ (wittFamily3 : CoordinateFamily p (WittChartReduction.ReducedChartIndex 𝒜.W.natDegree M ζ) Ω) f,
+      (∀ w, evalParamsAndVars
       c' x ℬ.D * wittFamily3 w =
       evalAtRoot c' x 0 (ℬ.z f w)) →
       ∀ j : Fin 𝒜.W.natDegree, (∏ i, (X - C (ε i))).coeff j = wittFamily3 (.inl j) := by
@@ -172,7 +176,8 @@ private theorem transfer_homogeneous_identity_data {γ σ ν ζ φ : Type} [None
     obtain ⟨hWEval3, -, -, -⟩ := hFamilySpec10 wittFamily3 hFamilyCondition3
     rw [hW] at hWEval3
     exact (hZSpec10 j j.2).trans (hWEval3 j).symm
-  have hTU : ∀ (wittFamily3 : CoordinateFamily p (WittChartReduction.ReducedChartIndex 𝒜.W.natDegree M ζ) Ω) f, (∀ w, evalParamsAndVars c' x
+  have hTU : ∀ (wittFamily3 : CoordinateFamily p (WittChartReduction.ReducedChartIndex 𝒜.W.natDegree M ζ) Ω) f,
+      (∀ w, evalParamsAndVars c' x
       ℬ.D * wittFamily3 w =
       evalAtRoot c' x 0 (ℬ.z f w)) → cc (∑ i, WittChartReduction.rootDerivativeProduct ε i ^ E) * cc (wittFamily3
           (.inr (.inr ()))) = 1 := by
@@ -223,7 +228,8 @@ private theorem transfer_homogeneous_identity_data {γ σ ν ζ φ : Type} [None
       with hR'
     have hRWeight : R' ∈ weightAtMost p _ (PrimeFieldClosure p) 1 ((k + 1 : ℕ) : ℝ) := by
       push_cast
-      exact mul_mem_weightAtMost (WittChartReduction.rename_some_mem_weightAtMost p _ (hR i f)) (WittChartReduction.zeroth_coord_pow_mem_weight_one p _
+      exact mul_mem_weightAtMost (WittChartReduction.rename_some_mem_weightAtMost p _ (hR i f))
+          (WittChartReduction.zeroth_coord_pow_mem_weight_one p _
           hn none)
     have hy : ∀ j, coordValue2 j i = β.coeff 0 ^ p ^ (n - 1) * ev (PrimeFieldClosure p) (fun _ : Option ζ => n) (Z' j) R' :=
         fun j => by
@@ -327,7 +333,8 @@ private theorem chart_identity_of_weighted_root_sum {γ σ ν ζ φ : Type} [Non
     rwa [map_sub, ev_homogeneous_chart_polynomial, ev_homogeneous_chart_polynomial, sub_eq_zero] at this
   · have := key (MvPolynomial.rename (baseCoordInclusion n) (wittFrobeniusSubstitution p _ _ hh) -
         ∑ i, MvPolynomial.rename (baseCoordInclusion n) (A i) * homogeneousChartPolynomial p hn f₀ (P i f₀))
-      (by simp only [map_sub, map_sum, map_mul, ev_base_coord_inclusion, ev_homogeneous_chart_polynomial, ← hPrimeBound]; rw [hQSpec, sub_self])
+      (by simp only [map_sub, map_sum, map_mul, ev_base_coord_inclusion, ev_homogeneous_chart_polynomial,
+          ← hPrimeBound]; rw [hQSpec, sub_self])
     simpa only [map_sub, map_sum, map_mul, ev_base_coord_inclusion, ev_homogeneous_chart_polynomial, sub_eq_zero] using this
 
 private theorem coeff_zero_pow2 {p : ℕ} [Fact p.Prime] {S : Type} [CommRing S] (w : WittVector p S)

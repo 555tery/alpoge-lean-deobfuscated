@@ -120,25 +120,25 @@ def SmallGeneratorsExist : Prop := ∀ n : ℕ, ∃ c : ℝ, ∀ (K : Type) [Fie
     IntermediateField.adjoin ℚ (Set.range α) = ⊤ ∧ ∀ π, α π = 0 ∨
       ∃ z, MinimalIntegralPoint m π z ∧ ‖z‖ ≤ Real.exp (c * (1 + Real.log |(discr K : ℝ)|)) ∧ z 0 = σ (α π)
 
-def derivationRankReduction : Prop := LogJacobianBounds.DualDerivationsExist2 → ArithmeticFoundations.DerivationBasisExpansion → independentDerivationRows
+def derivationRankReduction : Prop := LogJacobianBounds.DualDerivationsExist2 → Assumptions2.DerivationBasisExpansion → independentDerivationRows
 def congruenceIntegralityReduction : Prop := FinitePlaceRamificationDiscriminantBounds → CoprimeIntegralityTransfer → kernelCongruenceIntegrality
 def determinantVanishingReduction : Prop := BallCellPartition → kernelCongruenceIntegrality → AsymptoticDeterminantVanishing
-def clusterIndependenceReduction : Prop := ArithmeticFoundations.PlaceResidueProperties → clusterSequenceIndependence
-def clusterSequenceExclusionReduction : Prop := ArithmeticFoundations.PlaceResidueProperties → ArithmeticFoundations.FiniteSetPointRealization → AlgebraicRationalProductEmbedding → SimpleRootTowerLift → LogDerivativeExpansion2 →
+def clusterIndependenceReduction : Prop := Assumptions2.PlaceResidueProperties → clusterSequenceIndependence
+def clusterSequenceExclusionReduction : Prop := Assumptions2.PlaceResidueProperties → Assumptions2.FiniteSetPointRealization → AlgebraicRationalProductEmbedding → SimpleRootTowerLift → LogDerivativeExpansion2 →
   RationalRowTransformBound → derivationPolynomialOnRoots → independentDerivationRows → clusterSequenceIndependence → AsymptoticDeterminantVanishing → noIndependentClusterSequence
 def clusterRelationReduction : Prop := BoundedUltraproductExists → noIndependentClusterSequence → boundedClusterRelation
 def minimalConjugateCountReduction : Prop := BallCellPartition → independentTupleSelection → boundedClusterRelation → minimalConjugateCountBound
 def minimalGeneratorReduction : Prop := ExistsIntegralGenerator → SmallGeneratorsExist
-def CountingFieldsReduction : Prop := DiscrPrimesRadical → SmallGeneratorsExist → minimalConjugateCountBound → CountingFields2.GeneratorCountEstimates
+def CountingFieldsReduction : Prop := DiscrPrimesRadical → SmallGeneratorsExist → minimalConjugateCountBound → DedekindLocal.GeneratorCountEstimates
 
-theorem generator_count_estimates (dual : LogJacobianBounds.DualDerivationsExist2) (expansion : ArithmeticFoundations.DerivationBasisExpansion) (values : ArithmeticFoundations.PlaceResidueProperties)
-    (points : ArithmeticFoundations.FiniteSetPointRealization) (ambient2 : BoundedUltraproductExists) (hAlgebraic2 : AlgebraicRationalProductEmbedding) (expTower : SimpleRootTowerLift)
+theorem generator_count_estimates (dual : LogJacobianBounds.DualDerivationsExist2) (expansion : Assumptions2.DerivationBasisExpansion) (values : Assumptions2.PlaceResidueProperties)
+    (points : Assumptions2.FiniteSetPointRealization) (hInput42 : BoundedUltraproductExists) (logDeriv6 : AlgebraicRationalProductEmbedding) (expTower : SimpleRootTowerLift)
     (hLogNonneg12 : LogDerivativeExpansion2) (pole : RationalRowTransformBound) (slot_optional_label_card_le : FinitePlaceRamificationDiscriminantBounds) (theta : ExistsIntegralGenerator)
     (choice : independentTupleSelection) (slopeEstimate : BallCellPartition) (derivative : derivationPolynomialOnRoots) (radical : CoprimeIntegralityTransfer)
     (discriminant : DiscrPrimesRadical) (rank : derivationRankReduction) (genericLinearForm : congruenceIntegralityReduction)
-    (hComponentAux5 : determinantVanishingReduction) (hLift4 : clusterIndependenceReduction) (sequence : clusterSequenceExclusionReduction) (relation : clusterRelationReduction)
-    (count : minimalConjugateCountReduction) (generated : minimalGeneratorReduction) (core : CountingFieldsReduction) : CountingFields2.GeneratorCountEstimates :=
-  core discriminant (generated theta) (count slopeEstimate choice (relation ambient2 (sequence values points hAlgebraic2 expTower
-    hLogNonneg12 pole derivative (rank dual expansion) (hLift4 values) (hComponentAux5 slopeEstimate (genericLinearForm slot_optional_label_card_le radical)))))
+    (hComponentAux5 : determinantVanishingReduction) (hFormula9 : clusterIndependenceReduction) (sequence : clusterSequenceExclusionReduction) (relation : clusterRelationReduction)
+    (count : minimalConjugateCountReduction) (generated : minimalGeneratorReduction) (core : CountingFieldsReduction) : DedekindLocal.GeneratorCountEstimates :=
+  core discriminant (generated theta) (count slopeEstimate choice (relation hInput42 (sequence values points logDeriv6 expTower
+    hLogNonneg12 pole derivative (rank dual expansion) (hFormula9 values) (hComponentAux5 slopeEstimate (genericLinearForm slot_optional_label_card_le radical)))))
 
 end ArithmeticCore.V.Torsion2

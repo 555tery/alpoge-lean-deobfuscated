@@ -54,7 +54,8 @@ private theorem mul_abs_int_div_le (v : ℤ) {u : ℕ} (hu : 0 < u) :
 
 theorem tv_scaled_sum_uniform_le (z z₁ x : ℝ) {u : ℕ} (hu : 0 < u) (hx : 0 ≤ x) (h₁ : Real.log u + x ≤ z₁)
     (h₂ : z₁ + x ≤ z) :
-    totalVariationDistance (((box_estimate_of_components z₁).prod (box_estimate_of_components (z - Real.log u))).map fun c => c.1 + (u : ℤ) * c.2) (box_estimate_of_components z) ≤
+    totalVariationDistance (((box_estimate_of_components z₁).prod (box_estimate_of_components (z -
+        Real.log u))).map fun c => c.1 + (u : ℤ) * c.2) (box_estimate_of_components z) ≤
       8 * Real.exp (-x) := by
   set p := box_estimate_of_components (z - Real.log u)
   set q := box_estimate_of_components z₁ with hq
@@ -122,7 +123,8 @@ theorem tv_scaled_sum_uniform_le (z z₁ x : ℝ) {u : ℕ} (hu : 0 < u) (hx : 0
     gcongr
   rw [hswap]
   have hBC := (total_variation_map_le _ _ combineCoords).trans ((total_variation_triangle _ _ _).trans (add_le_add hB hC))
-  have := total_variation_triangle (((p.prod q).map (reduceSecond ∘ sh)).map combineCoords) ((quotRemModel z u).map combineCoords) (box_estimate_of_components z)
+  have := total_variation_triangle (((p.prod q).map (reduceSecond ∘ sh)).map combineCoords)
+      ((quotRemModel z u).map combineCoords) (box_estimate_of_components z)
   linarith
 
 theorem map_scaled_sum_pi_eq_pi_map {𝒜 : Type} [Fintype 𝒜] (z z₁ : 𝒜 → ℝ) (u : ℕ) :
@@ -139,7 +141,8 @@ theorem map_scaled_sum_pi_eq_pi_map {𝒜 : Type} [Fintype 𝒜] (z z₁ : 𝒜 
     cases i <;> rfl
   have e2 := (measurePreserving_arrowProdEquivProdArrow ℤ ℤ 𝒜 (fun α => box_estimate_of_components (z₁ α))
     (fun α => box_estimate_of_components (z α - Real.log u))).map_eq
-  have hPiMap := Measure.pi_map_pi (μ := fun α => (box_estimate_of_components (z₁ α)).prod (box_estimate_of_components (z α - Real.log u)))
+  have hPiMap := Measure.pi_map_pi (μ := fun α => (box_estimate_of_components (z₁ α)).prod (box_estimate_of_components
+      (z α - Real.log u)))
     (f := fun _ (c : ℤ × ℤ) => c.1 + (u : ℤ) * c.2) fun _ => Measurable.of_discrete.aemeasurable
   rw [e1, ← e2, Measure.map_map Measurable.of_discrete (MeasurableEquiv.measurable _),
     Measure.map_map Measurable.of_discrete

@@ -72,8 +72,8 @@ private theorem different_times_radical_ne_bot : differentTimesRadical F ≠ ⊥
 private theorem discr_log_bound_le_finrank_mul_half_theta {θ : ℝ} (hθ : taylorJetHeightBound 2 F ≤ θ) :
     2 * Real.log |(discr F : ℝ)| + finrank ℚ F * Real.log (3 * idealApproximationConstant F) ≤ finrank ℚ F * (θ / 2) := by
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
-  have hBasicBound : (1 : ℝ) ≤ finrank ℚ F := by exact_mod_cast Module.finrank_pos
-  have hLogDegree : 0 ≤ Real.log (finrank ℚ F) := Real.log_nonneg hBasicBound
+  have hOneLeFinrank : (1 : ℝ) ≤ finrank ℚ F := by exact_mod_cast Module.finrank_pos
+  have hLogDegree : 0 ≤ Real.log (finrank ℚ F) := Real.log_nonneg hOneLeFinrank
   have hR : 0 ≤ logRootDiscriminant F := div_nonneg (Real.log_nonneg one_le_abs_discr) hd.le
   have hc : Real.log (3 * idealApproximationConstant F) = Real.log 6 + 2 * Real.log (finrank ℚ F) + logRootDiscriminant F := by
     unfold idealApproximationConstant
@@ -98,7 +98,7 @@ private theorem exists_nonzero_ideal_mem_in_place_bounds (hB : fractionalIdealPl
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
   have hμ : 0 < idealApproximationConstant F := by unfold idealApproximationConstant; positivity
   have h3μ : (0 : ℝ) < 3 * idealApproximationConstant F := by positivity
-  set N : InfinitePlace F → ℝ := fun v => T v / (3 * idealApproximationConstant F) with hNSpec
+  set N : InfinitePlace F → ℝ := fun v => T v / (3 * idealApproximationConstant F) with hConstDef7
   have hN : ∀ v, 0 < N v := fun v => div_pos (hT v) h3μ
   have hMult : (∑ w : InfinitePlace F, (w.mult : ℝ)) = finrank ℚ F := by
     exact_mod_cast InfinitePlace.sum_mult_eq
@@ -108,7 +108,7 @@ private theorem exists_nonzero_ideal_mem_in_place_bounds (hB : fractionalIdealPl
       rw [Real.exp_nat_mul, Real.exp_log (hN w)]
     have h2 : ∑ w, (w.mult : ℝ) * Real.log (N w) =
         ∑ w, (w.mult : ℝ) * Real.log (T w) - finrank ℚ F * Real.log (3 * idealApproximationConstant F) := by
-      simp only [hNSpec, Real.log_div (hT _).ne' h3μ.ne', mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hMult]
+      simp only [hConstDef7, Real.log_div (hT _).ne' h3μ.ne', mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hMult]
     push_cast
     calc (Ideal.absNorm (differentTimesRadical F) : ℝ) ≤ |(discr F : ℝ)| ^ 2 := norm_different_rad_le_discr_sq
       _ ≤ _ := by
@@ -120,8 +120,8 @@ private theorem exists_nonzero_ideal_mem_in_place_bounds (hB : fractionalIdealPl
   have hb : ∀ v : InfinitePlace F, T v / 3 ≤ v (y : F) ∧ v (y : F) ≤ T v := by
     intro v
     have hWitness := hw v
-    have e1 : idealApproximationConstant F * N v = T v / 3 := by simp only [hNSpec]; field_simp
-    have e2 : 3 * idealApproximationConstant F * N v = T v := by simp only [hNSpec]; field_simp
+    have e1 : idealApproximationConstant F * N v = T v / 3 := by simp only [hConstDef7]; field_simp
+    have e2 : 3 * idealApproximationConstant F * N v = T v := by simp only [hConstDef7]; field_simp
     exact ⟨e1 ▸ hWitness.1, e2 ▸ hWitness.2⟩
   refine ⟨y, hy, ?_, hb⟩
   rintro rfl

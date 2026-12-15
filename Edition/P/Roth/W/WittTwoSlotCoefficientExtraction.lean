@@ -42,16 +42,19 @@ def offPairWeight (a : WittMultiIndex fun _ : Fin N => m + 1) : ℕ := Finsupp.w
 variable (K : Type) [Field K]
 
 def pairVariableSplit :
-    CoordPolynomial K (fun _ : Fin N => m + 1) →ₐ[K] MvPolynomial (CoordIndex fun _ : Fin N => m + 1) (CoordPolynomial K fun _ : Fin 2 => m + 1) :=
+    CoordPolynomial K (fun _ : Fin N => m + 1) →ₐ[K] MvPolynomial (CoordIndex fun _ : Fin N =>
+        m + 1) (CoordPolynomial K fun _ : Fin 2 => m + 1) :=
   aeval fun v => if v.1.1 = j₁ then C (X ⟨(0, v.1.2), v.2⟩) else if v.1.1 = j₂ then C (X ⟨(1, v.1.2), v.2⟩) else X v
 
-def pairSplitCoeff (b : WittMultiIndex fun _ : Fin N => m + 1) (P : CoordPolynomial K fun _ : Fin N => m + 1) : CoordPolynomial K fun _ : Fin 2 => m + 1 :=
+def pairSplitCoeff (b : WittMultiIndex fun _ : Fin N => m + 1) (P : CoordPolynomial K fun _ : Fin N =>
+    m + 1) : CoordPolynomial K fun _ : Fin 2 => m + 1 :=
   (pairVariableSplit m j₁ j₂ K P).coeff b
 end Two
 
 def PolynomialCombinationWeightSpec : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [Infinite K] (ι : Type) [Fintype ι] [DecidableEq ι] (N m : ℕ)
-    (y : Fin (N - 1) → Fin N → ι) (Q : CoordPolynomial K fun _ : Fin N => m + 1) (γ : ℝ) (hNLeMul3 : Submodule K (CoordPolynomial K fun _ : ι => m + 1)),
+    (y : Fin (N - 1) → Fin N → ι) (Q : CoordPolynomial K fun _ : Fin N => m + 1) (γ : ℝ) (hNLeMul3 :
+        Submodule K (CoordPolynomial K fun _ : ι => m + 1)),
     Q ∈ weightAtMost p (fun _ : Fin N => m + 1) K 1 γ →
     (∀ a : Fin (N - 1) → WittVector p K, ev K (fun _ : Fin N => m + 1) (wittLinearCombinationFamily p K m N y a) Q ∈ hNLeMul3) →
   ∀ (σ : Type) (c : ℕ) (a : Fin (N - 1) → WittVector p (MvPolynomial σ (CoordPolynomial K fun _ : ι => m + 1))),
@@ -63,8 +66,10 @@ def PolynomialCombinationWeightSpec : Prop :=
 def WittMinorCofactorSpec : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (ι : Type) [Fintype ι] [DecidableEq ι] (N m : ℕ)
     (y : Fin (N - 1) → Fin N → ι), 2 ≤ N → Function.Injective (fun x : Fin (N - 1) × Fin N => y x.1 x.2) →
-    (∀ l, WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : ι => m + 1) K (m + 1) Finset.univ) 1 m (wittVariables p (fun _ : ι => m + 1) K l)) ∧
-    (∀ j, WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : ι => m + 1) K (m + 1) Finset.univ) ((N - 1 : ℕ) : ℤ) m (wittCofactor p K m y j)) ∧
+    (∀ l, WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : ι => m + 1) K (m + 1) Finset.univ) 1 m
+        (wittVariables p (fun _ : ι => m + 1) K l)) ∧
+    (∀ j, WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : ι => m + 1) K (m + 1) Finset.univ)
+        ((N - 1 : ℕ) : ℤ) m (wittCofactor p K m y j)) ∧
     (∀ j, wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMaximalMinor4 K y j) = ((wittCofactor p K m y j).coeff 0) ^ p ^ m) ∧
     ∀ j₁ j : Fin N, j ≠ j₁ → ∃ c : Fin (N - 1) → WittVector p (CoordPolynomial K fun _ : ι => m + 1),
       (∀ b, WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : ι => m + 1) K (m + 1) Finset.univ) ((N - 1 : ℕ) : ℤ) m (c b)) ∧

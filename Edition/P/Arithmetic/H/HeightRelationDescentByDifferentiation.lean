@@ -150,7 +150,7 @@ lemma regular_extendParamsAndEraseCoord {σ F : Type} [Field F] [DecidableEq σ]
     IsRegularSystemAt (extendParamsAndEraseCoord S M j P).U (extendParamsAndEraseCoord S M j P).H (Sum.elim c b : (extendParamsAndEraseCoord S M j P).γ → F) := by
   have hr : ∀ m : M, (Sum.inr m : S.γ ⊕ M) ∈ S.U.disjSum Finset.univ :=
     fun m => Finset.inr_mem_disjSum.2 (Finset.mem_univ m)
-  refine ⟨fun i hi => ?_, fun v hWitness hsum => ?_⟩
+  refine ⟨fun i hi => ?_, fun v hvMem hsum => ?_⟩
   · cases i with
     | inl k =>
       have hk : k ∉ S.U := fun hk => hi (Finset.inl_mem_disjSum.2 hk)
@@ -158,15 +158,15 @@ lemma regular_extendParamsAndEraseCoord {σ F : Type} [Field F] [DecidableEq σ]
       rw [aeval_rename, Sum.elim_comp_inl]
       exact h.1 k hk
     | inr m => exact absurd (hr m) hi
-  · have hw : (fun k => v (Sum.inl k)) = 0 := h.2 _ (fun l hl => hWitness _ (Finset.inl_mem_disjSum.2 hl)) fun k hk => by
+  · have hw : (fun k => v (Sum.inl k)) = 0 := h.2 _ (fun l hl => hvMem _ (Finset.inl_mem_disjSum.2 hl)) fun k hk => by
       have : ∑ l : S.γ ⊕ M, v l * aeval (Sum.elim c b) (pderiv l (rename Sum.inl (S.H k))) = 0 :=
         hsum (Sum.inl k) fun hk' => hk (Finset.inl_mem_disjSum.1 hk')
       rw [Fintype.sum_sum_type] at this
-      simpa [extendParamsAndEraseCoord, pderiv_rename Sum.inl_injective, aeval_rename, hWitness _ (hr _)] using this
+      simpa [extendParamsAndEraseCoord, pderiv_rename Sum.inl_injective, aeval_rename, hvMem _ (hr _)] using this
     funext l
     cases l with
     | inl k => exact congr_fun hw k
-    | inr m => exact hWitness _ (hr m)
+    | inr m => exact hvMem _ (hr m)
 
 end HeightRelationDescentOfCut
 

@@ -32,7 +32,8 @@ def SizedSubgroup2 (a : ℕ) (H : Subgroup (A.RationalPoint2 (algebraMap K Algeb
 end AbelianVariety2.importedCharts
 
 def BoundedCosetRepresentatives2 (α : ℕ → ℕ) : Prop :=
-  ∀ (g : ℕ) (K : Ground2) [NumberField K] (θ : K) (A : AbelianVariety2 K) (r : ℕ) (c : A.importedCharts (r + 1)), c.DataAndLawsOfSize g θ →
+  ∀ (g : ℕ) (K : Ground2) [NumberField K] (θ : K) (A : AbelianVariety2 K) (r : ℕ) (c : A.importedCharts (r + 1)),
+      c.DataAndLawsOfSize g θ →
     ∀ (κ : Type) (σ : κ → MvPolynomial (Fin (r + 1)) K), Homogeneous2 σ → (∀ i, Sized2 g θ (σ i)) →
     ∀ (F : Ground2) [NumberField F], K ≤ F → ∀ (P : A.RationalPoint2 (algebraMap K Algebraic2)) (x : Fin (r + 1) → Algebraic2) (n : ℕ)
       (z : Fin (r + 1) → F), c.RepresentsPoint P x → (∀ i, aeval x (σ i) = 0) → n ≠ 0 →
@@ -43,7 +44,8 @@ def BoundedCosetRepresentatives2 (α : ℕ → ℕ) : Prop :=
         finrank ℚ F' ≤ α (g + finrank ℚ F) ∧ logHeight y ≤ α (g + finrank ℚ F) * (1 + Real.log |(discr F : ℝ)|)
 
 def FinitePlaceProximityBound (α : ℕ → ℕ) : Prop :=
-  ∀ (g : ℕ) (K : Ground2) [NumberField K] (θ : K) (A : AbelianVariety2 K) (r : ℕ) (c : A.importedCharts (r + 1)), c.DataAndLawsOfSize g θ →
+  ∀ (g : ℕ) (K : Ground2) [NumberField K] (θ : K) (A : AbelianVariety2 K) (r : ℕ) (c : A.importedCharts (r + 1)),
+      c.DataAndLawsOfSize g θ →
     ∀ (n : ℕ) (σ : Fin n → MvPolynomial (Fin (r + 1)) K) (e : ℕ), n ≤ g → (∀ i, (σ i).IsHomogeneous e) →
     (∀ i, Sized2 g θ (σ i)) → ∀ (F : Ground2) [NumberField F] (h : K ≤ F) (P : A.RationalPoint2 (algebraMap K Algebraic2))
       (z : Fin (r + 1) → F), c.RepresentsPoint P (fun l => z l) → (∃ i, eval₂ (IntermediateField.inclusion h : K →+* F) z (σ i) ≠ 0) →
@@ -52,7 +54,8 @@ def FinitePlaceProximityBound (α : ℕ → ℕ) : Prop :=
           α (g + finrank ℚ F) * (1 + Real.log |(discr F : ℝ)|)
 
 def DivisorSupportHeightBound (α : ℕ → ℕ) : Prop :=
-  ∀ (g : ℕ) (K : Ground2) [NumberField K] (θ : K) (A : AbelianVariety2 K) (r : ℕ) (c : A.importedCharts (r + 1)), c.DataAndLawsOfSize g θ →
+  ∀ (g : ℕ) (K : Ground2) [NumberField K] (θ : K) (A : AbelianVariety2 K) (r : ℕ) (c : A.importedCharts (r + 1)),
+      c.DataAndLawsOfSize g θ →
     ∀ (s : MvPolynomial (Fin (r + 1)) K) (e : ℕ), s.IsHomogeneous e → Sized2 g θ s →
     (∃ P y, c.RepresentsPoint P y ∧ aeval y s ≠ 0) →
     (∀ (f : MvPolynomial (Fin (r + 1)) K) (m : ℕ), f.IsHomogeneous m →
@@ -67,7 +70,8 @@ def DivisorSupportHeightBound (α : ℕ → ℕ) : Prop :=
           α (g + finrank ℚ F) * (1 + Real.log |(discr F : ℝ)|)
 
 def PolynomialImageHeightBound (α : ℕ → ℕ) : Prop :=
-  ∀ (g : ℕ) (K : Ground2) [NumberField K] (θ : K) (A : AbelianVariety2 K) (r : ℕ) (c : A.importedCharts (r + 1)), c.DataAndLawsOfSize g θ →
+  ∀ (g : ℕ) (K : Ground2) [NumberField K] (θ : K) (A : AbelianVariety2 K) (r : ℕ) (c : A.importedCharts (r + 1)),
+      c.DataAndLawsOfSize g θ →
     ∀ (n : ℕ) (σ : Fin n → MvPolynomial (Fin (r + 1)) K) (e : ℕ), n ≤ g → (∀ i, (σ i).IsHomogeneous e) →
     (∀ i, Sized2 g θ (σ i)) → ∀ W : Set A.X.left, IsClosed W →
     (∀ P y, c.RepresentsPoint P y → (∀ i, aeval y (σ i) = 0) → Set.range P.left ⊆ W) →

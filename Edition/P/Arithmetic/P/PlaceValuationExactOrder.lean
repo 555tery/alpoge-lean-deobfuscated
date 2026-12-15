@@ -65,13 +65,13 @@ theorem ceil_div_bounds {x L : ℝ} {A : ℕ} (hA : 0 < A) (hx : 0 < x) (hL : 0 
     x ≤ A * (⌈x / (A * L)⌉₊ * L) ∧ (L ≤ x → (⌈x / (A * L)⌉₊ + 1) * L ≤ 3 * x) ∧
       (2 ≤ ⌈x / (A * L)⌉₊ → ⌈x / (A * L)⌉₊ * L ≤ 2 * x / A) := by
   have hA' : (1 : ℝ) ≤ A := by exact_mod_cast hA
-  have hAL : 0 < (A : ℝ) * L := by positivity
+  have hALPos : 0 < (A : ℝ) * L := by positivity
   have hle := Nat.le_ceil (x / (A * L))
-  have hlt := Nat.ceil_lt_add_one (div_nonneg hx.le hAL.le)
+  have hlt := Nat.ceil_lt_add_one (div_nonneg hx.le hALPos.le)
   set k : ℕ := ⌈x / (A * L)⌉₊
   have hq : x / (A * L) * L = x / A := by field_simp
-  refine ⟨?_, fun hLogAux2 => ?_, fun hk => ?_⟩
-  · rw [div_le_iff₀ hAL] at hle
+  refine ⟨?_, fun hK => ?_, fun hk => ?_⟩
+  · rw [div_le_iff₀ hALPos] at hle
     nlinarith
   · have h1 : (k : ℝ) * L < x / A * 1 + L := by nlinarith
     have h2 : x / A ≤ x := div_le_self hx.le hA'

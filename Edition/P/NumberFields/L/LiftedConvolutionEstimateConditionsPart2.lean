@@ -8,7 +8,7 @@ import P.NumberFields.J.JoinDefectAndIntervalRemovalStatementsPart2
 
 open scoped NNReal ENNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.LiftedConvolution
+namespace ArithmeticCore.NumberFields.BoxEstimates.BoxBounds
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 def GrowthFunctionLatticeLaws : Prop :=
@@ -48,4 +48,4 @@ def ZeroVolumeConvolutionBound : Prop :=
     ∀ (ℓ : Nat.Primes) (n : A.X ℓ), (A.bracket2 ℓ).volume3 n = 0 →
       (A.bracket2 ℓ).b y n + (A.bracket2 ℓ).b z n - A.B.mapVector ℓ y z ≤ (A.bracket2 ℓ).b (y ⊞₂ z) n
 
-end ArithmeticCore.NumberFields.BoxEstimates.LiftedConvolution
+end ArithmeticCore.NumberFields.BoxEstimates.BoxBounds

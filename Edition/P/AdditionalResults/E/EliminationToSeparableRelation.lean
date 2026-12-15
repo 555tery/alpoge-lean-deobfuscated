@@ -6,9 +6,9 @@ derivative at z.
 
 import P.AdditionalResults.B.BlockHomogeneityAndDerivations
 
-namespace IteratedDegreeBounds
+namespace Bound3
 
-open WeightedHeightBounds MvPolynomial NumberField Height Module Function Set
+open HeightFunctions MvPolynomial NumberField Height Module Function Set
 
 variable {α τ F : Type} [Field F] [CharZero F] {a : ℕ}
 
@@ -105,13 +105,13 @@ theorem exists_small_relation_nonsingular {z : α → F} {G : MvPolynomial α �
     (hz : aeval z G = 0) : ∃ G' : MvPolynomial α ℤ, Small2 (fun _ => ()) (a ^ (a + 1)) G' ∧ aeval z G' = 0 ∧
       ∃ s, aeval z (pderiv s G') ≠ 0 := by
   obtain ⟨k, hk⟩ := blockHomogeneous_unit_iff.1 hs.1
-  have haAux7 : k ≤ a := hk.totalDegree h0 ▸ hs.2.1
+  have hKLeA : k ≤ a := hk.totalDegree h0 ▸ hs.2.1
   obtain ⟨m, hm⟩ := exists_coeff_ne_zero h0
   have a1 : 0 < a := (Int.natAbs_pos.2 hm).trans_le (hs.2.2 m)
-  obtain ⟨j, G', hj, r₁, r₂, r₃⟩ := exists_low_derivative_nonvanishing k haAux7 h0 hk hs.2.2 hz
-  refine ⟨G', ⟨blockHomogeneous_unit_iff.2 ⟨j, r₁⟩, r₁.totalDegree_le.trans ((hj.trans haAux7).trans ?_), fun n => (r₂ n).trans ?_⟩, r₃⟩
+  obtain ⟨j, G', hj, r₁, r₂, r₃⟩ := exists_low_derivative_nonvanishing k hKLeA h0 hk hs.2.2 hz
+  refine ⟨G', ⟨blockHomogeneous_unit_iff.2 ⟨j, r₁⟩, r₁.totalDegree_le.trans ((hj.trans hKLeA).trans ?_), fun n => (r₂ n).trans ?_⟩, r₃⟩
   · exact Nat.le_self_pow (Nat.succ_ne_zero a) a
   · rw [← pow_succ']
     exact Nat.pow_le_pow_right a1 (by omega)
 
-end IteratedDegreeBounds
+end Bound3

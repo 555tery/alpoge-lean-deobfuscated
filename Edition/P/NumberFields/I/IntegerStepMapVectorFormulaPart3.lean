@@ -9,7 +9,8 @@ import P.NumberFields.G.GridFormulaForLiftedConvolutionPart3
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates.Box
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+    ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 namespace MapVectorStepSumFormula
 variable {A : LocalExpansionData}
@@ -20,7 +21,8 @@ theorem lifted_index_eq_step_defect (ℓ : Nat.Primes) {y z : A.M.F} {R : ℕ} (
   have h := hy.box_step_eq_iSup_int one_pos hz i
   simp only [div_one, Nat.floor_natCast, mul_one] at h
   simp only [mul_one]
-  rw [LiftedConvolution.LocalLiftPair.index, LiftedConvolution.MapVectorGridSumFormula.liftedConvolution_fst, LiftedConvolution.MapVectorGridSumFormula.liftedConvolution_snd, convolutionStepDefect, h, LatticeConvolution.conv]
+  rw [LiftedConvolution.LocalLiftPair.index, LiftedConvolution.MapVectorGridSumFormula.liftedConvolution_fst,
+      LiftedConvolution.MapVectorGridSumFormula.liftedConvolution_snd, convolutionStepDefect, h, LatticeConvolution.conv]
 
 end MapVectorStepSumFormula
 

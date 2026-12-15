@@ -37,8 +37,10 @@ def scaledCongruence {α : Type} (q : ℕ) (m : ℤ) (y : α → ℤ) (e : α �
 def ruleSystemPrimeCriterion (T : RuleSystem) (J₀ Q : ℕ) : Prop :=
   ∀ J : ℝ, J₀ ≤ J → ∀ M : ℤ, M ≠ 0 → integerLogHeight M ≤ T.k * J → ∃ q : ℕ, q.Prime ∧ ¬ (q : ℤ) ∣ M ∧ (q : ℝ) ≤ 2 * J ^ 10 ∧
     ∀ y e, AdmissibleCoordinates T Q J q y e → ∃ (p : ℕ) (_ : Fact p.Prime) (N : ℝ), ¬ (p : ℤ) ∣ q * M ∧ T.k < p ∧ T.k ≤ N ∧ N ^ 3 ≤ p ∧
-      ∀ y', (∀ v, scaledCongruence q ((p : ℤ) ^ T.n) (y v) (e v) (y' v)) → T.rulesInequality p N y' fun v l => integerLogHeight (y v l) / J
-def uniformRulePrimeCriterion (F : ℕ → ℕ) : Prop := ∀ T : RuleSystem, T.WellFormed → (∀ l, T.τ l ≤ 1) → ruleSystemPrimeCriterion T (F T.k) (F T.k)
+      ∀ y', (∀ v, scaledCongruence q ((p : ℤ) ^ T.n) (y v) (e v) (y' v)) → T.rulesInequality p N y' fun v l =>
+          integerLogHeight (y v l) / J
+def uniformRulePrimeCriterion (F : ℕ → ℕ) : Prop := ∀ T : RuleSystem, T.WellFormed → (∀ l, T.τ l ≤ 1) →
+    ruleSystemPrimeCriterion T (F T.k) (F T.k)
 
 def uniformDimensionComparison (F : ℕ → ℕ) : Prop :=
   ∀ {ι : Type} [Fintype ι] [DecidableEq ι] (dep : ι → ℕ) (n k : ℕ), Nonempty ι → (∀ l, 0 < dep l ∧ dep l ≤ n) →
@@ -46,28 +48,35 @@ def uniformDimensionComparison (F : ℕ → ℕ) : Prop :=
     ∀ (p : ℕ) [Fact p.Prime] [NeZero p] (W : PrimeCoordinates.ResidueClosureModel p) (ζ : PrimePowerCombination W n) (σ : ℝ)
       (E : G.IsPlaneNorm dep → PrimeCoordinates.SampleDomain → ZMod (p ^ n)) {V : Type} (y : V → ι → ℤ),
       CoordinateModels.IsAdmissibleZeta ζ (σ ^ 2) → PrimeCoordinates.Uniform2 (fun ω α => E α ω) → F k ≤ σ → σ ^ 3 ≤ p →
-      1 ≤ F k * G.stageRelativeDimension s ζ E σ ∧ ∀ x x' : LatticeExpression (Constraint ι V), x.everyAtom (Constraint.withinBounds k) → x'.everyAtom (Constraint.withinBounds k) →
+      1 ≤ F k * G.stageRelativeDimension s ζ E σ ∧ ∀ x x' : LatticeExpression (Constraint ι V),
+          x.everyAtom (Constraint.withinBounds k) → x'.everyAtom (Constraint.withinBounds k) →
         CoordinateModels.AuxiliaryEstimate.atomCount x + CoordinateModels.AuxiliaryEstimate.atomCount x' ≤ k →
-        |ValuedLattice.rel (G.evalConstraintExpr s ζ E σ y x) (G.evalConstraintExpr s ζ E σ y x') - G.stageRelativeDimension s ζ E σ * relativeDimensionGain p dep (s.N * σ) y x x'| ≤
+        |ValuedLattice.rel (G.evalConstraintExpr s ζ E σ y x) (G.evalConstraintExpr s ζ E σ y x') -
+            G.stageRelativeDimension s ζ E σ * relativeDimensionGain p dep (s.N * σ) y x x'| ≤
           1 / k * G.stageRelativeDimension s ζ E σ
 
 def computableMonotoneComparison : Prop := ∃ F : ℕ → ℕ, Computable F ∧ Monotone F ∧ uniformDimensionComparison F
 
-def approximateRuleInequalities (T : RuleSystem) (len : LatticeExpression (Constraint T.ι T.V) → LatticeExpression (Constraint T.ι T.V) → ℝ) (dp : T.V → T.ι → ℝ) (e : ℝ) : Prop :=
+def approximateRuleInequalities (T : RuleSystem) (len : LatticeExpression (Constraint T.ι T.V) →
+    LatticeExpression (Constraint T.ι T.V) → ℝ) (dp : T.V → T.ι → ℝ) (e : ℝ) : Prop :=
   ∀ r ∈ T.rules, ((r.pl.map fun f => dp r.z f.ϖ * f.g).sum - r.γ) * len r.S (r.K T.o) ≤
     (r.pl.map fun f => dp r.z f.ϖ * f.g * (len r.S f.P + len r.S (.atom (.t r.z {f.ϖ} r.θ)))).sum + e
 
 def rulePrimeRealization (T : RuleSystem) (s : InfiniteDepthScaling) (m Q : ℕ) (J : ℝ) : Prop :=
   ∀ M : ℤ, M ≠ 0 → integerLogHeight M ≤ m * J → ∃ q : ℕ, q.Prime ∧ ¬ (q : ℤ) ∣ M ∧ (q : ℝ) ≤ 2 * J ^ 10 ∧
-    ∀ y e, AdmissibleCoordinates T Q J q y e → ∃ (p : ℕ) (_ : Fact p.Prime) (_ : NeZero p) (W : PrimeCoordinates.ResidueClosureModel p) (ζ : PrimePowerCombination W T.n) (σ : ℝ)
-      (E : G.IsPlaneNorm T.dep → PrimeCoordinates.SampleDomain → ZMod (p ^ T.n)), ¬ (p : ℤ) ∣ q * M ∧ CoordinateModels.IsAdmissibleZeta ζ (σ ^ 2) ∧
+    ∀ y e, AdmissibleCoordinates T Q J q y e → ∃ (p : ℕ) (_ : Fact p.Prime) (_ : NeZero p) (W :
+        PrimeCoordinates.ResidueClosureModel p) (ζ : PrimePowerCombination W T.n) (σ : ℝ)
+      (E : G.IsPlaneNorm T.dep → PrimeCoordinates.SampleDomain → ZMod (p ^ T.n)), ¬ (p : ℤ) ∣ q * M ∧
+          CoordinateModels.IsAdmissibleZeta ζ (σ ^ 2) ∧
       PrimeCoordinates.Uniform2 (fun ω α => E α ω) ∧ m ≤ σ ∧ σ ^ 3 ≤ p ∧
       ∀ y', (∀ v, scaledCongruence q ((p : ℤ) ^ T.n) (y v) (e v) (y' v)) →
-        approximateRuleInequalities T (fun x x' => ValuedLattice.rel (G.evalConstraintExpr s ζ E σ y' x) (G.evalConstraintExpr s ζ E σ y' x')) (fun v l => integerLogHeight (y v l) / J) (1 / m)
+        approximateRuleInequalities T (fun x x' => ValuedLattice.rel (G.evalConstraintExpr s ζ E σ y' x)
+            (G.evalConstraintExpr s ζ E σ y' x')) (fun v l => integerLogHeight (y v l) / J) (1 / m)
 def uniformRulePrimeRealization (F : ℕ → ℕ) : Prop := ∀ (T : RuleSystem) (s : InfiniteDepthScaling) (m : ℕ), T.WellFormed →
   (∀ l, T.τ l ≤ 1) → T.k ≤ m →
   s.A ≤ m → s.ε ≤ 1 → s.N ≤ 1 → 1 ≤ m * s.N → ∀ J : ℝ, F m ≤ J → rulePrimeRealization T s m (F m) J
-def comparisonToRuleCriterion : Prop := ∀ D P : ℕ → ℕ, uniformDimensionComparison D → uniformRulePrimeRealization P → uniformRulePrimeCriterion (importedConstantM D P)
+def comparisonToRuleCriterion : Prop := ∀ D P : ℕ → ℕ, uniformDimensionComparison D → uniformRulePrimeRealization P →
+    uniformRulePrimeCriterion (importedConstantM D P)
 
 def coordinateVanishingCriterion (ι κ φ : Type) [Fintype ι] [Fintype κ] [Fintype φ] (n s k J₀ Q : ℕ) : Prop :=
   ∀ (J : ℝ) (pl : ℕ → φ → ι) (w : ℕ → φ → ℤ) (g : ℕ → φ → ℕ) (τ : ι → ℝ) (γ : ℕ → ℝ) (M : ℤ), J₀ ≤ J →
@@ -87,15 +96,22 @@ def uniformCoordinateVanishing (F : ℕ → ℕ) : Prop :=
 def computableIntegerVanishing : Prop := ∃ F : ℕ → ℕ, Computable F ∧ uniformIntegerVanishing F
 def ruleToCoordinateVanishing : Prop := ∀ F : ℕ → ℕ, uniformRulePrimeCriterion F → uniformCoordinateVanishing (importedConstantC F)
 def PositivelyHomogeneous : Prop := ∀ F : ℕ → ℕ, uniformCoordinateVanishing F → uniformIntegerVanishing (constantH2 F)
-def NaturalInequalityReduction : Prop := ∀ n A : ℕ, StatementData.FieldInequalityAt 1 (1 / (n + 1)) A → StatementData.AbcInequalityAt (1 / (n + 1)) (3 ^ A : ℕ)
+def NaturalInequalityReduction : Prop := ∀ n A : ℕ, StatementData.FieldInequalityAt 1 (1 / (n + 1)) A →
+    StatementData.AbcInequalityAt (1 / (n + 1)) (3 ^ A : ℕ)
 
-theorem integer_vanishing_of_reductions {D P : ℕ → ℕ} (hD : uniformDimensionComparison D) (hP : uniformRulePrimeRealization P) (h₁ : comparisonToRuleCriterion) (h₂ : ruleToCoordinateVanishing) (h₃ : PositivelyHomogeneous) :
+theorem integer_vanishing_of_reductions {D P : ℕ → ℕ} (hD : uniformDimensionComparison D) (hP :
+    uniformRulePrimeRealization P) (h₁ : comparisonToRuleCriterion) (h₂ : ruleToCoordinateVanishing) (h₃ :
+    PositivelyHomogeneous) :
     uniformIntegerVanishing (importedDerivativeConstant D P) := h₃ _ (h₂ _ (h₁ D P hD hP))
 
-def vanishingToEffectiveUniformAbc : Prop := ∀ (importedBlockSize : ℕ → ℕ) (cF : ℕ → ℕ → ℕ), Computable importedBlockSize → Computable₂ cF → numberFieldVanishingReduction importedBlockSize → IntegralTupleConstruction cF →
-  nullMembershipStatement → HeightBoundReduction → ComputableAuxiliaryCertificates → computableIntegerVanishing → StatementData.EffectiveUniformAbc
+def vanishingToEffectiveUniformAbc : Prop := ∀ (importedBlockSize : ℕ → ℕ) (cF : ℕ → ℕ →
+    ℕ), Computable importedBlockSize → Computable₂ cF → numberFieldVanishingReduction importedBlockSize →
+    IntegralTupleConstruction cF →
+  nullMembershipStatement → HeightBoundReduction → ComputableAuxiliaryCertificates → computableIntegerVanishing →
+      StatementData.EffectiveUniformAbc
 def uniformToEffectiveAbc : Prop := StatementData.EffectiveUniformAbc → StatementData.EffectiveAbc
-def vanishingThresholdComputability : Prop := Computable importedAuxiliaryConstant ∧ ∀ D P : ℕ → ℕ, Computable D → Computable P → Computable (importedDerivativeConstant D P)
+def vanishingThresholdComputability : Prop := Computable importedAuxiliaryConstant ∧ ∀ D P : ℕ → ℕ, Computable D →
+    Computable P → Computable (importedDerivativeConstant D P)
 theorem weak_effective_of_effective_uniform (h : StatementData.EffectiveUniformAbc) : StatementData.WeakEffectiveUniformAbc :=
   let ⟨A, hA, h⟩ := h
   ⟨_, fun d => A d 0, hA.comp Computable.id (Computable.const 0), fun d => h d 0⟩

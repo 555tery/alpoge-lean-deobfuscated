@@ -7,7 +7,7 @@ import P.NumberFields.E.ExplicitPointBoundComputability
 import P.Arithmetic.C.ComputableRootAuxiliaryFamilies
 
 namespace ArithmeticCore.NumberFields.CoordDual
-open ArithmeticCore.SquarefreeHomogeneousForm ArithmeticCore.SquarefreeHomogeneousForm.LocalCertificateExistence
+open ArithmeticCore.Gadget ArithmeticCore.Gadget.LocalCertificateExistence
 
 namespace FactorialPointBoundComputable
 

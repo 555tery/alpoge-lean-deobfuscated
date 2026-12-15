@@ -17,7 +17,8 @@ namespace ArithmeticResults.DegreeTheory
 open StatementData ArithmeticResults NumberField Real Module
 
 theorem false_of_large_cartan_prime (hRadical5 : radicalDiscriminantHeightBound) (hDiscr3 : discriminantRadicalBound)
-    (hInvariant : ExceptionalJPrimeSumBound) (hBetaPowLe2 : JHeightFromTruncatedPrimeSum) (hInvariants : primeBoundHypothesis (10 ^ 700) 120)
+    (hInvariant : ExceptionalJPrimeSumBound) (hBetaPowLe2 : JHeightFromTruncatedPrimeSum) (hInvariants :
+        primeBoundHypothesis (10 ^ 700) 120)
     (hNLe2 : ∀ (F : Type) [Field F] [NumberField F] (W : WeierstrassCurve F) (p : ℕ), W.Δ ≠ 0 → p.Prime →
       5 ≤ p → HasCartanNormalizerImage W p →
         ¬ GaloisImageContainsSL W p ∧ logDenominatorRadical (jInv2 W) ≤ 2 / (p + 1) * ht (jInv2 W) + 80)

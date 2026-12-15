@@ -71,7 +71,7 @@ theorem teichmuller_diagonal_of_transport : TeichmullerDiagonalOfTransport := by
     induction s using Finset.induction_on with
     | empty => rw [partial_diagonal_empty]; exact hR.base E a hE
     | insert β s hβ ih =>
-      obtain ⟨N, hNSpec, hTorsion⟩ := hR.torusElement E β hE
+      obtain ⟨N, hNSpec, hTorsion⟩ := hR.lim_mem E β hE
       have h := hTorsion (partialTeichmullerDiagonal s t) a (t β) (isFrame_partial_diagonal s t)
       beta_reduce at h hNSpec
       rw [ih, ← partial_diagonal_insert hβ] at h

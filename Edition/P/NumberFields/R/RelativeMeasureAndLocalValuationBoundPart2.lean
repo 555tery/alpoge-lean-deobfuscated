@@ -24,7 +24,7 @@ theorem rel_height_le_val_mul : RelHeightUpper := by
   have hY : A.B.placeImage ℓ (U ⊓ U') ≤ A.B.placeImage ℓ U := (A.B.placeImage ℓ).mono inf_le_left
   have hY' : A.B.placeImage ℓ (U ⊓ U') ≤ A.B.placeImage ℓ U' := (A.B.placeImage ℓ).mono inf_le_right
   have split := RelHeightUpper.rel_split_of_le hY (A.B.op ℓ (Matrix.of fun _ _ : Unit => a) (A.bracket2 ℓ).T.o)
-  rw [A.B.opNonzeroScalar ℓ a U ha, A.B.opNonzeroScalar ℓ a _ ha] at split
+  rw [A.B.rel_scalar ℓ a U ha, A.B.rel_scalar ℓ a _ ha] at split
   have finite : (A.bracket2 ℓ).T.rel (A.B.placeImage ℓ U)
       (A.B.placeImage ℓ (U ⊓ U') ⊔ A.B.op ℓ (Matrix.of fun _ _ : Unit => a) (A.bracket2 ℓ).T.o) ≠ ∞ :=
     ne_top_of_le_ne_top ENNReal.ofReal_ne_top (split ▸ le_self_add)

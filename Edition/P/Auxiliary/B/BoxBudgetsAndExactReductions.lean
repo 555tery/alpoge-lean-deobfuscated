@@ -17,7 +17,8 @@ namespace AuxiliaryTheory.SignedSumProduct
 open Finset FiniteConstructions Classical
 open TensorRestrictions (BinaryVector)
 open W (F)
-open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow binaryEncode_injective binaryEncode_eq_sum)
+open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow
+    binaryEncode_injective binaryEncode_eq_sum)
 open Fintype (card)
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -48,36 +49,44 @@ def ExactReduction (s α a : ℕ) (f : (BinaryVector T → ι → F) → Laurent
     @hasSizeWithAdvice Val.empty2 _ _ s α L ∧ (∀ x, IsSign (L x)) ∧ (∀ k, DependsOnOneCoord (r · k)) ∧
     ∀ x, f x = ∑ u : BinaryVector T → A → F, L (fun g => Sum.elim (x g) (u g)) * g fun h => r (Sum.elim (x h) (u h))
 
-def flaggedConsistencyProduct {Q J CodeBit Kv : Type} [Fintype Q] (x : BinaryVector T → Q × J × ((Bool ⊕ CodeBit) ⊕ Kv) → F) : LaurentPoly :=
+def flaggedConsistencyProduct {Q J CodeBit Kv : Type} [Fintype Q] (x : BinaryVector T → Q × J × ((Bool ⊕ CodeBit) ⊕ Kv) →
+    F) : LaurentPoly :=
   ∏ g, ∏ q, pairConsistencyIndicator fun p => x g (q, p)
 def deductionProduct {Q J CodeBit Kv : Type} [Fintype Q] (x : BinaryVector T → Q × J × (CodeBit ⊕ Kv) → F) : LaurentPoly :=
   ∏ g, ∏ q, Deduction2 fun p => x g (q, p)
 def globalFlaggedConsistency {J CodeBit Kv : Type} (x : BinaryVector T → J × ((Bool ⊕ CodeBit) ⊕ Kv) → F) : LaurentPoly :=
   pairConsistencyIndicator (J := BinaryVector T × J) fun p => x p.1.1 (p.1.2, p.2)
-def both (f : (BinaryVector T → ι → F) → LaurentPoly) (g : (BinaryVector T → κ → F) → LaurentPoly) (x : BinaryVector T → ι ⊕ κ → F) : LaurentPoly :=
+def both (f : (BinaryVector T → ι → F) → LaurentPoly) (g : (BinaryVector T → κ → F) → LaurentPoly) (x : BinaryVector T →
+    ι ⊕ κ → F) : LaurentPoly :=
   f (fun h i => x h (.inl i)) * g fun h i => x h (.inr i)
 
 section
 variable [V : Val] (Frame2 : Frame) (T h i : ℕ) (p : BoxBudget)
 def FlaggedBoxBound (W N τ v : ℕ) : Prop := ∀ (Q J CodeBit Kv : Type) [Fintype Q] [Fintype J] [Fintype CodeBit] [Fintype Kv],
-  card Q ≤ W → card J ≤ N → card CodeBit ≤ τ → card Kv ≤ v → Box Frame2 h i p (flaggedConsistencyProduct (T := T) (Q := Q) (J := J) (CodeBit := CodeBit) (Kv := Kv))
+  card Q ≤ W → card J ≤ N → card CodeBit ≤ τ → card Kv ≤ v → Box Frame2 h i p (flaggedConsistencyProduct (T :=
+      T) (Q := Q) (J := J) (CodeBit := CodeBit) (Kv := Kv))
 def DeductionBoxBound (W N b : ℕ) : Prop := ∀ (Q J CodeBit Kv : Type) [Fintype Q] [Fintype J] [Fintype CodeBit] [Fintype Kv],
-  card Q ≤ W → card J ≤ N → card CodeBit + card Kv ≤ b → Box Frame2 h i p (deductionProduct (T := T) (Q := Q) (J := J) (CodeBit := CodeBit) (Kv := Kv))
+  card Q ≤ W → card J ≤ N → card CodeBit + card Kv ≤ b → Box Frame2 h i p (deductionProduct (T := T) (Q :=
+      Q) (J := J) (CodeBit := CodeBit) (Kv := Kv))
 def GlobalFlaggedBoxBound (N τ v : ℕ) : Prop := ∀ (J CodeBit Kv : Type) [Fintype J] [Fintype CodeBit] [Fintype Kv],
-  card J ≤ N → card CodeBit ≤ τ → card Kv ≤ v → Box Frame2 h i p (globalFlaggedConsistency (T := T) (J := J) (CodeBit := CodeBit) (Kv := Kv))
+  card J ≤ N → card CodeBit ≤ τ → card Kv ≤ v → Box Frame2 h i p (globalFlaggedConsistency (T := T) (J :=
+      J) (CodeBit := CodeBit) (Kv := Kv))
 end
 
 def FrameSetup (V : Val) (Frame2 : Frame) (x C T h i₀ i₁ v₀ K n : ℕ) : Prop :=
-  Frame2.Flat i₀ i₁ h ∧ Frame2.Δ ≤ v₀ * 2 ^ T ∧ 10 ^ 8 ≤ T ∧ 0 < n ∧ n ≤ T ∧ 0 < K ∧ ∃ C₀ C₀' β φ, UniformFourVertexRepresentation (x + 1) K C₀ C₀' β n φ ∧
+  Frame2.Flat i₀ i₁ h ∧ Frame2.Δ ≤ v₀ * 2 ^ T ∧ 10 ^ 8 ≤ T ∧ 0 < n ∧ n ≤ T ∧ 0 < K ∧ ∃ C₀ C₀' β φ,
+      UniformFourVertexRepresentation (x + 1) K C₀ C₀' β n φ ∧
     (∀ j, i₀ ≤ j → j < i₁ → V.Has2 j φ) ∧ 256 * C * h ≤ C₀ * v₀ * 2 ^ T ∧ 512 * C ^ 2 ≤ C₀ ∧
     256 * C ^ 2 * (x + 2) * (C₀ + β) ≤ C₀' ∧ (C₀ + C₀' + β) * n ≤ Frame2.D
 
 section
-variable {s s' α α' a a' : ℕ} {f : (BinaryVector T → ι → F) → LaurentPoly} {g : (BinaryVector T → κ → F) → LaurentPoly} {k : (BinaryVector T → κ' → F) → LaurentPoly}
+variable {s s' α α' a a' : ℕ} {f : (BinaryVector T → ι → F) → LaurentPoly} {g : (BinaryVector T → κ → F) →
+    LaurentPoly} {k : (BinaryVector T → κ' → F) → LaurentPoly}
 lemma ExactReduction.mono (H : ExactReduction s α a f g) (h1 : s ≤ s') (h2 : α ≤ α') (h3 : a ≤ a') : ExactReduction s' α' a' f g :=
   let ⟨A, _, L, r, hA, hL, H⟩ := H
   ⟨A, _, L, r, hA.trans h3, @hasFamilySizeWithAdvice.mono Val.empty2 _ _ _ _ _ _ _ _ _ hL h1 h2 fun _ _ => rfl, H⟩
-lemma ExactReduction.trans (H : ExactReduction s α a f g) (H' : ExactReduction s' α' a' g k) : ExactReduction (s + s') (α + α') (a + a') f k := by
+lemma ExactReduction.trans (H : ExactReduction s α a f g) (H' : ExactReduction s' α' a' g k) : ExactReduction (s +
+    s') (α + α') (a + a') f k := by
   let := Val.empty2
   obtain ⟨A, _, L, r, hA, hL, hs, hr, e⟩ := H
   obtain ⟨A', _, L', r', hA', hL', hs', hr', e'⟩ := H'
@@ -92,10 +101,12 @@ lemma ExactReduction.trans (H : ExactReduction s α a f g) (H' : ExactReduction 
     by rw [Fintype.card_sum]; omega, (hL.reindex2 ρ).mul (hL'.comp φ hφ), fun x => (hs _).mul (hs' _),
     fun j => depends_on_one_coord_comp2 (hr' j) hφ, fun x => ?_⟩
   simp only [e, e', sum_assignments_sum_type, mul_sum, mul_assoc, φ, hComp20, Sum.elim_inr]
-lemma ExactReduction.comp (r : (ι → F) → κ → F) (hr : ∀ j, DependsOnOneCoord (r · j)) : ExactReduction 0 0 0 (fun x => g fun h => r (x h)) g := by
+lemma ExactReduction.comp (r : (ι → F) → κ → F) (hr : ∀ j, DependsOnOneCoord (r · j)) : ExactReduction 0 0 0 (fun x =>
+    g fun h => r (x h)) g := by
   let := Val.empty2
   refine ⟨Empty, inferInstance, fun _ => 1, fun x => r fun j => x (.inl j), by simp,
-    (hasFamilySizeWithAdvice.compare_of_coordinate_dependence representable_one).mono le_rfl le_rfl fun _ _ => prod_const_one, fun _ => .one2, fun j => (hr j).reindex2 _, fun x => ?_⟩
+    (hasFamilySizeWithAdvice.compare_of_coordinate_dependence representable_one).mono le_rfl le_rfl fun _ _ =>
+        prod_const_one, fun _ => .one2, fun j => (hr j).reindex2 _, fun x => ?_⟩
   simp
 variable [V : Val] [Fintype ι] [Fintype κ] {Frame2 : Frame} {h i i₁ : ℕ} {p q : BoxBudget}
 private lemma Box.mono_of_span_eq (H : Box Frame2 h i p f) (e : p.Le q) (he : q.f670928 = p.f670928) : Box Frame2 h i q f := by
@@ -135,7 +146,8 @@ end
 lemma Box.of_auxiliary_sum {S A : Type} [Fintype S] [Fintype A] {e m : ℕ} (L : (BinaryVector T → (ι ⊕ Bool × S) ⊕ A → F) → LaurentPoly)
     (r : ((ι ⊕ Bool × S) ⊕ A → F) → κ → F) (hr : ∀ j, DependsOnOneCoord (r · j)) (hL : hasSizeWithAdvice s α L)
     (hn : ∀ x, norm2 Frame2.D (L x) ≤ 2 ^ (m * 2 ^ T) ∧ VarsInRange 0 (i + e) (L x))
-    (H : ∀ c, c + m * 2 ^ T + Frame2.s ≤ h → kernelApprox Frame2 h i e c (fun z (a b : BinaryVector T → S → F) => f z * indicator2 (a = b))
+    (H : ∀ c, c + m * 2 ^ T + Frame2.s ≤ h → kernelApprox Frame2 h i e c (fun z (a b : BinaryVector T → S →
+        F) => f z * indicator2 (a = b))
       fun z a b => ∑ u : BinaryVector T → A → F, L (fun g => Sum.elim (join2 z a b g) (u g)) *
         g fun h => r (Sum.elim (join2 z a b h) (u h))) (H' : Box Frame2 h (i + e) p g) :
     Box Frame2 h i (⟨e, m + card A, s + card A, α, card S⟩ + p) f := by
@@ -166,7 +178,8 @@ lemma Box.of_auxiliary_sum {S A : Type} [Fintype S] [Fintype A] {e m : ℕ} (L :
     exact VarsInRange.sum2 fun u _ => ((hn _).2.mono le_rfl (Nat.le_add_right ..)).mul (hn2 _).2
   change c + (m + card A + p.cm) * 2 ^ T + Frame2.s ≤ h at hc
   rw [add_mul] at hc
-  have first := ((H c (by rw [add_mul] at hc; omega)).tensorPow_regroup (BinaryVector T → S' → F)).reindex_endpoints (splitArrayEquiv _ S S')
+  have first := ((H c (by rw [add_mul] at hc; omega)).tensorPow_regroup (BinaryVector T → S' →
+      F)).reindex_endpoints (splitArrayEquiv _ S S')
   have second := ((hR (c + (m + card A) * 2 ^ T) (by omega)).weighted_sum2
     (fun z (a b : BinaryVector T → S → F) (u : BinaryVector T → A → F) => L fun g => Sum.elim (join2 z a b g) (u g))
     (fun z a b u g => r (Sum.elim (join2 z a b g) (u g))) (fun _ _ _ _ => (hn _).2)
@@ -211,7 +224,8 @@ lemma Box.tensorPow_regroup (H : Box Frame2 h i p f) (S : Type) [Fintype S] (hS 
     ∃ B : (BinaryVector T → ι ⊕ Bool × S → F) → LaurentPoly, hasSizeWithAdvice (p.s + card S) p.α B ∧
     (∀ x, norm2 Frame2.D (B x) ≤ 2 ^ (p.cm * 2 ^ T) ∧ VarsInRange 0 (i + p.f670928) (B x)) ∧
     ∀ c, c + p.cm * 2 ^ T + Frame2.s ≤ h →
-      kernelApprox Frame2 h i p.f670928 c (fun z (a b : BinaryVector T → S → F) => f z * indicator2 (a = b)) fun z a b => B (join2 z a b) := by
+      kernelApprox Frame2 h i p.f670928 c (fun z (a b : BinaryVector T → S → F) => f z * indicator2 (a =
+          b)) fun z a b => B (join2 z a b) := by
   obtain ⟨S₀, _, B, hCardS, hB, hn, hR⟩ := H
   obtain ⟨emb⟩ : Nonempty (S₀ ↪ S) := Function.Embedding.nonempty_of_card_le (hCardS.trans hS)
   let R := {s // s ∉ Set.range emb}

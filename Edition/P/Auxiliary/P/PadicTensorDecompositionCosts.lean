@@ -34,9 +34,12 @@ def DiagonalProductData.toTensor2 (z : DiagonalProductData V) : (V → ∀ i, Fi
 def diagonalStabilizedCost (F : TensorValuation P) (ℓ : ℕ) (G : ℝ) (T : (∀ v, X v) → ℚ) (y : V → P) : ℝ :=
   sInf {r | ∃ z : DiagonalProductData V, r = asymptoticValuation F ℓ G (tensor2 T z.toTensor2) y - F.val (mkLabeled z.toTensor2 y)}
 
-def ShiftChainCondition (F : TensorValuation P) (ℓ : ℕ) (G : ℝ) (y : V → P) : Prop := ∀ z : DiagonalProductData V, F.val (mkLabeled z.toTensor2 y) ≤ asymptoticValuation F ℓ G z.toTensor2 y
+def ShiftChainCondition (F : TensorValuation P) (ℓ : ℕ) (G : ℝ) (y : V → P) : Prop := ∀ z : DiagonalProductData V,
+    F.val (mkLabeled z.toTensor2 y) ≤ asymptoticValuation F ℓ G z.toTensor2 y
 
-theorem DiagonalProductData.diagonal_product_ne_zero (z : DiagonalProductData V) : z.toTensor2 ≠ 0 := bigTensor_ne_zero fun _ => diagonal_ne_zero _
-theorem DiagonalProductData.curve_coordinates_integral_over_x (z : DiagonalProductData V) : Integral z.toTensor2 := Integral.bigTensor fun _ => integral_diagonal _
+theorem DiagonalProductData.diagonal_product_ne_zero (z : DiagonalProductData V) : z.toTensor2 ≠ 0 :=
+    bigTensor_ne_zero fun _ => diagonal_ne_zero _
+theorem DiagonalProductData.curve_coordinates_integral_over_x (z : DiagonalProductData V) : Integral z.toTensor2 :=
+    Integral.bigTensor fun _ => integral_diagonal _
 
 end AuxiliaryTheory.PlanarValuation

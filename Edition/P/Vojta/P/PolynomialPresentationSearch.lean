@@ -221,7 +221,8 @@ theorem polynomial_presentation_search : AtlasCertificateReduction := by
     obtain ⟨k, rfl⟩ := hMemBounds hInvJNonneg (by omega) m hm
     rw [(hsFamily ⟨hInvJNonneg, by omega⟩ k).2, inv_inv]
     exact hC _
-  have hZetaAux2 := exists_relation_for_sections hL a (a + n + 1 + fr.length) ζ MixedArithmeticBounds (by omega) hEntrySpec3 hValuationClosure
+  have hZetaAux2 := exists_relation_for_sections hL a (a + n + 1 + fr.length) ζ MixedArithmeticBounds
+      (by omega) hEntrySpec3 hValuationClosure
   obtain ⟨vanishing_on_generated_subgroup, hGenSpec7, hGenAux3, hGenBound2⟩ := exists_list_matching
     (fun (c : SearchProcedure2 × SearchProcedure2) (ch : List ℕ) =>
       c.1.isNonzeroBelow a && c.2.usesAllowedVariables a ch && c.2.all fun m => m.2.any (a ≤ ·))

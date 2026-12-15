@@ -10,7 +10,7 @@ public import P.Arithmetic.A.AlgebraicModelAndDescentReductions
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 open MvPolynomial IntermediateField
 namespace PrimitiveRep
 
@@ -251,4 +251,4 @@ end PrimitiveRep
 theorem primitive_rep_eventually : RepresentationFromIntegralBounds := fun hH _ hC hM =>
   ⟨PrimitiveRep.primitiveRepBound, fun _ _ hG => PrimitiveRep.primitive_rep_of_bound hH hC hM hG⟩
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

@@ -75,11 +75,11 @@ theorem map_height_of_homogeneous_relations : MapHeightOfHomogeneousRelations :=
     exact hi (eq_zero_of_pow_eq_zero ((mul_eq_zero.mp h0).resolve_left (by exact_mod_cast hR.ne')))
   have : Nonempty ι := (Function.ne_iff.mp hx).nonempty
   set q : ι × κ → MvPolynomial ι F := fun j ↦ map (Int.castRingHom F) (a j.1 j.2)
-  have hLin2 := logHeight_linearMap_apply_le (fun j : ι × κ ↦ (q j).eval x) fun k ↦ aeval x (f k)
-  have hVal2 : (fun i ↦ ∑ k, (q (i, k)).eval x * aeval x (f k)) = (R : F) • x ^ (M + m) := by
+  have hLogHeightLe := logHeight_linearMap_apply_le (fun j : ι × κ ↦ (q j).eval x) fun k ↦ aeval x (f k)
+  have hFunEq : (fun i ↦ ∑ k, (q (i, k)).eval x * aeval x (f k)) = (R : F) • x ^ (M + m) := by
     ext i
     simp [q, eval_map, aeval_def, ← hrel i]
-  rw [hVal2, logHeight_smul_eq_logHeight _ (by exact_mod_cast hR.ne'), logHeight_pow] at hLin2
+  rw [hFunEq, logHeight_smul_eq_logHeight _ (by exact_mod_cast hR.ne'), logHeight_pow] at hLogHeightLe
   have heval := logHeight_eval_le (fun j : ι × κ ↦ (ha j.1).1 j.2 |>.1.map (Int.castRingHom F)) x
   have hbound : Real.log (max (mulHeightBound q) 1) ≤ totalWeight F * (G g * Real.log 2) := by
     have hB := mul_height_bound_map_int_cast_le (K := F) (fun j : ι × κ ↦ a j.1 j.2)
@@ -91,15 +91,15 @@ theorem map_height_of_homogeneous_relations : MapHeightOfHomogeneousRelations :=
     rw [h2]
     refine Real.log_le_log (by positivity) (max_le ?_ (one_le_pow₀ one_le_two))
     simpa [← pow_mul] using hB
-  have hLogKappa : Real.log (Nat.card κ) ≤ g := by
+  have hLogCardLe : Real.log (Nat.card κ) ≤ g := by
     refine (Real.log_le_self (Nat.cast_nonneg _)).trans ?_
     rw [Nat.card_eq_fintype_card]
     exact_mod_cast (Nat.le_add_left _ _).trans ((Nat.le_add_right _ _).trans hcard)
   have hw : (totalWeight F : ℝ) = finrank ℚ F := by exact_mod_cast totalWeight_eq_finrank F
   have hC := mul_le_mul_of_nonneg_left (add_growth_mul_log_two_le_lift hG g) (Nat.cast_nonneg (totalWeight F))
-  have := mul_le_mul_of_nonneg_left hLogKappa (Nat.cast_nonneg (totalWeight F))
+  have := mul_le_mul_of_nonneg_left hLogCardLe (Nat.cast_nonneg (totalWeight F))
   rw [hw] at hC this hbound
-  push_cast at hLin2
+  push_cast at hLogHeightLe
   nlinarith
 
 end ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs

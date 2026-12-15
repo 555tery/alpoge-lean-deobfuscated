@@ -18,7 +18,8 @@ open ArithmeticCore ArithmeticCore.V ArithmeticCore.V.Vojta
 def heightConstant : ℕ → ℕ := jump2 importedVojtaConst
 
 theorem imported_vojta_const_is_growth : Good importedVojtaConst :=
-  (baseBound_properties E.importedConstantZero importedBlockSize uniform_integer_vanishing number_field_vanishing_reduction).1.jump_iterate_step_bounded 7
+  (baseBound_properties E.importedConstantZero importedBlockSize uniform_integer_vanishing
+      number_field_vanishing_reduction).1.jump_iterate_step_bounded 7
 
 theorem lang_specialization_height_bound : Lang2.SpecializationHeightWithDiscriminant heightConstant (growthValue heightConstant) := by
   have hH := (baseBound_properties E.importedConstantZero importedBlockSize uniform_integer_vanishing number_field_vanishing_reduction).1
@@ -27,7 +28,8 @@ theorem lang_specialization_height_bound : Lang2.SpecializationHeightWithDiscrim
     rw [← Function.iterate_succ_apply' jump2 3 (importedBaseBound E.importedConstantZero importedBlockSize)]
     exact hH.jump_iterate_mono 4 3 b
   have hS : Lang2.PolynomialSectionHeightBound importedVojtaConst :=
-    Lang2.section_height_bound_holds_above size_holds_of_iterated_lift quot_height_bound_holds Field.specialization_of_bounded_quotients Lang2.implicit_derivative_height_from_quotient
+    Lang2.section_height_bound_holds_above size_holds_of_iterated_lift quot_height_bound_holds
+        Field.specialization_of_bounded_quotients Lang2.implicit_derivative_height_from_quotient
       Lang2.coordinate_height_reduction hH importedVojtaConst hle
   have hIndexJ : IteratedLift (0 + 1) importedVojtaConst heightConstant := by
     refine ⟨imported_vojta_const_is_growth, fun b => ?_⟩

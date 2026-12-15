@@ -102,9 +102,9 @@ private theorem component_data_eq_of_reachable {i j : ι} (h : (equalBaseGraph p
 
 private theorem shift_eq_of_reachable {m₀ P : ℕ} {i j : ι} (h : (equalBaseGraph p 𝓑).Reachable i j) :
     componentExponentShift p e 𝓑 m₀ P i = componentExponentShift p e 𝓑 m₀ P j := by
-  obtain ⟨hMin2, hLocalAux16⟩ := component_data_eq_of_reachable (e := e) h
+  obtain ⟨hMin2, hMinEq⟩ := component_data_eq_of_reachable (e := e) h
   have hl : isReducibleComponent p 𝓑 i ↔ isReducibleComponent p 𝓑 j := by
-    rw [isReducibleComponent, isReducibleComponent, base_eq_of_reachable h, hLocalAux16]
+    rw [isReducibleComponent, isReducibleComponent, base_eq_of_reachable h, hMinEq]
   by_cases hi : isReducibleComponent p 𝓑 i
   · simp only [componentExponentShift, hi, hl.1 hi, ↓reduceIte, hMin2]
   · simp only [componentExponentShift, hi, mt hl.2 hi, ↓reduceIte]

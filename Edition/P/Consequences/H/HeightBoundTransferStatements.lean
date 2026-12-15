@@ -12,7 +12,8 @@ public import P.Consequences.D.DifferentialImagesAndDenseSpecialisations
 namespace ArithmeticResults.LogCotangent2
 
 def heightBoundTransfer : Prop := SpecialisationsClosedUnderSubAdd → ∀ A B, UniformHeightConductorBound A B →
-  UniformPointHeightBound2 (fun g => 3 * A (eliminationGrowthBound g)) fun g d => B (eliminationGrowthBound g) d + A (eliminationGrowthBound g) * eliminationGrowthBound g * d
+  UniformPointHeightBound2 (fun g => 3 * A (eliminationGrowthBound g)) fun g d => B (eliminationGrowthBound g) d +
+      A (eliminationGrowthBound g) * eliminationGrowthBound g * d
 
 def CoefficientHeightReduction : Prop := ∀ A B, UniformPointHeightBound2 A B →
   UniformDifferenceHeightBound2 (fun g => A (eliminationGrowthBound g) * eliminationGrowthBound g ^ 4)

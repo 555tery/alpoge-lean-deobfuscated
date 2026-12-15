@@ -21,7 +21,8 @@ theorem is_section_zero (m : ℕ) : A.PoleOrderAtMost m 0 := fun x => by
   rw [zero_mul]
   exact (localRing2 x).zero_mem
 
-theorem is_section_add {m : ℕ} {f g : V.K} (hf : A.PoleOrderAtMost m f) (hg : A.PoleOrderAtMost m g) : A.PoleOrderAtMost m (f + g) := fun x => by
+theorem is_section_add {m : ℕ} {f g : V.K} (hf : A.PoleOrderAtMost m f) (hg : A.PoleOrderAtMost m g) :
+    A.PoleOrderAtMost m (f + g) := fun x => by
   rw [add_mul]
   exact (localRing2 x).add_mem (hf x) (hg x)
 

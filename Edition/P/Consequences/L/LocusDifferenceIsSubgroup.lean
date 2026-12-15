@@ -156,7 +156,7 @@ theorem DifferentialBasisData.locus_sub_eq_subgroup (hsub : DifferencesInStabili
       (δ' : S.G.RationalPoint2 L), S.UsesStepsOf P δ' ↔ S.UsesStepsOf P₀ δ' := fun δ' => by
     rw [← hP₀]; exact S.usesStepsOf_map_iff _ _ _
   have hPQ : P.Specialises2 C qMap := by
-    refine (importedLogForms.RationalPoint2.specialises_iff_normalized_aeval Γ.has_transfer (S.G.map_has_coords S.homogeneous _ hQ) Γ.renameToChartVariables.2.1
+    refine (importedLogForms.RationalPoint2.specialises_iff_normalized_aeval Γ.has_transfer (S.G.map_has_coords S.homogeneous _ hQ) Γ.inChart.2.1
       (show algebraMap C Ω (η o) = 1 by rw [hη.2.1, map_one])).2 fun q hq => ?_
     change aeval (algebraMap C Ω ∘ η) q = 0
     rw [MvPolynomial.aeval_algebraMap_apply, hspec q hq, map_zero]

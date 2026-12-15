@@ -7,7 +7,7 @@ records nonzero multidegree scaling factors over a field.
 import P.AdditionalResults.A.AbelianVarietyPointsAndFinitePlaces
 
 set_option linter.unusedSectionVars false
-namespace flagWeightsSatisfy
+namespace Torsion5
 
 open MvPolynomial AbelianVarietyArithmetic
 variable {α β J κ : Type} [Finite J] [Finite κ] {ι : J → Type} [∀ j, Finite (ι j)]
@@ -53,4 +53,4 @@ theorem finsupp_prod_pow_ne_zero [Field Ω] {J : Type} (d : J →₀ ℕ) {c : J
 end MultihomogeneousDescent
 
 open MultihomogeneousDescent
-end flagWeightsSatisfy
+end Torsion5

@@ -15,29 +15,29 @@ namespace ArithmeticResults.GeneratedCotangent2
 open MvPolynomial
 
 variable {ι F : Type} [Fintype ι] [Field F] {T : Finset ι}
-  {residueMap : ι → MvPolynomial ι ℤ} {x : ι → F} {w : ι → MvPowerSeries T F} {r d : ℕ}
+  {polys5 : ι → MvPolynomial ι ℤ} {x : ι → F} {w : ι → MvPowerSeries T F} {r d : ℕ}
 
-theorem exists_coordinate_field_derivations (hx : ArithmeticCore.V.Vojta.IsRegularSystemAt T residueMap x)
+theorem exists_coordinate_field_derivations (hx : ArithmeticCore.V.Vojta.IsRegularSystemAt T polys5 x)
     (hw0 : ∀ i, MvPowerSeries.constantCoeff (w i) = x i)
-    (hTEstimate : ∀ t : T, w t = algebraMap F (MvPowerSeries T F) (x t) + MvPowerSeries.X t)
-    (hw : ∀ i ∉ T, aeval w (residueMap i) = 0) (indexedWittVariables : Fin (r + 1) → ι) (cLift : Fin d → T → MvPowerSeries T F)
-    (hcU : ∀ j t, IsRegularFraction x w (cLift j t))
+    (hShiftX3 : ∀ t : T, w t = algebraMap F (MvPowerSeries T F) (x t) + MvPowerSeries.X t)
+    (hw : ∀ i ∉ T, aeval w (polys5 i) = 0) (indexedWittVariables : Fin (r + 1) → ι) (coeffMatrix17 : Fin d → T → MvPowerSeries T F)
+    (hcU : ∀ j t, IsRegularFraction x w (coeffMatrix17 j t))
     (Φ : MvPowerSeries T F →ₐ[F] MvPowerSeries (Fin d) (AlgebraicClosure F))
-    (hPhiSpec3 : ∀ j f, MvPowerSeries.pderiv j (Φ f) = Φ (∑ t, cLift j t * MvPowerSeries.pderiv t f))
+    (hPhiSpec3 : ∀ j f, MvPowerSeries.pderiv j (Φ f) = Φ (∑ t, coeffMatrix17 j t * MvPowerSeries.pderiv t f))
     (ψ : regularSubalgebra x w →ₐ[F] formalCoordinateField Φ w indexedWittVariables)
     (hψ : ∀ f, (ψ f : FormalFractionField F d) = algebraMap _ (FormalFractionField F d) (Φ f)) :
     ∃ Θ : Fin d → Derivation (AlgebraicClosure F) (formalCoordinateField Φ w indexedWittVariables) (formalCoordinateField Φ w indexedWittVariables), ∀ j f,
-      Θ j (ψ f) = ψ ⟨∑ t, cLift j t * MvPowerSeries.pderiv t (f : MvPowerSeries T F),
+      Θ j (ψ f) = ψ ⟨∑ t, coeffMatrix17 j t * MvPowerSeries.pderiv t (f : MvPowerSeries T F),
         isRegularAt_sum_mul (hcU j) fun t =>
-          (mem_regular_subalgebra_iff.mp f.2).pderiv2 hx hw0 hTEstimate hw t⟩ := by
+          (mem_regular_subalgebra_iff.mp f.2).pderiv2 hx hw0 hShiftX3 hw t⟩ := by
   classical
   choose D hD using fun j : Fin d =>
     exists_derivation_fractionRing (MvPowerSeries.pderiv (R := AlgebraicClosure F) j)
   have hgen : ∀ j (f : regularSubalgebra x w),
       D j (algebraMap (MvPowerSeries (Fin d) (AlgebraicClosure F)) (FormalFractionField F d) (Φ f)) =
-        (ψ ⟨∑ t, cLift j t * MvPowerSeries.pderiv t (f : MvPowerSeries T F),
+        (ψ ⟨∑ t, coeffMatrix17 j t * MvPowerSeries.pderiv t (f : MvPowerSeries T F),
           isRegularAt_sum_mul (hcU j) fun t =>
-            (mem_regular_subalgebra_iff.mp f.2).pderiv2 hx hw0 hTEstimate hw t⟩ : FormalFractionField F d) := by
+            (mem_regular_subalgebra_iff.mp f.2).pderiv2 hx hw0 hShiftX3 hw t⟩ : FormalFractionField F d) := by
     intro j f
     rw [hD, hPhiSpec3, hψ]
   have hS : ∀ j, ∀ s ∈ Set.range fun l => algebraMap (MvPowerSeries (Fin d) (AlgebraicClosure F))

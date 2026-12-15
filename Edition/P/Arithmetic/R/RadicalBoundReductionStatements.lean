@@ -29,8 +29,10 @@ def ExponentialHeightThreePowerBound : Prop :=
 def ExponentialHeightPowerBound : Prop :=
   ∀ q H A n : ℕ, 2 ≤ H → Real.exp (((q : ℝ) - 1 - 1 / ((n : ℝ) + 1)) * A * (1 + Real.log H)) ≤ (H : ℝ) ^ (3 * q * A)
 
-def HomogeneousRadicalFromFormHeight : Prop := ∀ T : ℕ → ℕ → ℕ, squarefreeFormHeightFamily T → HomogeneousRadicalWithDenominator (polyRadicalConstant T)
+def HomogeneousRadicalFromFormHeight : Prop := ∀ T : ℕ → ℕ → ℕ, squarefreeFormHeightFamily T →
+    HomogeneousRadicalWithDenominator (polyRadicalConstant T)
 
-def UniformRadicalFromFormHeight : Prop := ∀ T : ℕ → ℕ → ℕ, squarefreeFormHeightFamily T → UniformBinaryFormRadicalBound (uniformRadicalExponent T)
+def UniformRadicalFromFormHeight : Prop := ∀ T : ℕ → ℕ → ℕ, squarefreeFormHeightFamily T →
+    UniformBinaryFormRadicalBound (uniformRadicalExponent T)
 
 end ArithmeticCore.PolynomialValues2.ExplicitInequalities2

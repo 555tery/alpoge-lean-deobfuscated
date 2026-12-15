@@ -13,7 +13,7 @@ noncomputable section
 namespace ArithmeticCore.One
 open Polynomial
 
-namespace SymbolNaturality
+namespace Descent4
 
 variable {R S : Type} [CommRing R] [Algebra ℚ R] [CommRing S] [Algebra ℚ S]
 
@@ -85,5 +85,5 @@ theorem length_symbols_le {d : ℕ} (t : Fin d → R) : (reflectedAuxiliaryList 
   rw [reflectedAuxiliaryList, List.length_append]
   omega
 
-end SymbolNaturality
+end Descent4
 end ArithmeticCore.One

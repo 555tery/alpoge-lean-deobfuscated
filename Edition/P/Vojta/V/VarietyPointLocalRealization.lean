@@ -33,7 +33,7 @@ theorem local_ring_point_val_eq (P : V.RationalPoint2 F) : (localRingPoint P).va
     exact local_ring_eval_stalk P a _
   · exact (Function.extend_apply' (g := P.eval) (e' := (0 : V.K → F)) _ hy).symm
 
-theorem local_ring_point_is_local (P : V.RationalPoint2 F) : HeightBounds3.InvMemOfValNeZero (localRingPoint P) := by
+theorem local_ring_point_is_local (P : V.RationalPoint2 F) : Main7.InvMemOfValNeZero (localRingPoint P) := by
   intro f _ hf
   rw [local_ring_point_val_eq] at hf
   exact (P.value_ne_zero_iff_isUnitAt.1 hf).2.2

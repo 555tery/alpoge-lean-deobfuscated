@@ -225,7 +225,7 @@ theorem exponent_le_floor_order {w : pairConsistencyIndicator L} {q : ℕ} (hq :
 theorem LocalFrame.valuation_le_one_of_mem {η ζ A : Type} {E : ζ → Type} [Fintype η] [Fintype ζ] [Fintype A] [∀ i, Fintype (E i)]
     [∀ i, DecidableEq (E i)] (T : LocalFrame L η ζ A E) (w : pairConsistencyIndicator L)
     (hProd : ∀ i σ, w.valuation L (T.exceptionRateNNReal i σ) ≤ 1) (hScaleEstimate13 : ∀ i σ, w.valuation L (T.ep' i σ) ≤ 1)
-    (hz : ∀ i σ, w.valuation L (T.ep' i σ * T.z i σ) ≤ 1) (hYY : ∀ j a, w.valuation L (T.coordFunction j a) ≤ 1)
+    (hz : ∀ i σ, w.valuation L (T.ep' i σ * T.z i σ) ≤ 1) (hYY : ∀ j a, w.valuation L (T.auxCoord2 j a) ≤ 1)
     (hNormV : w.valuation L T.binaryEncode ≤ 1) : ∀ t ∈ T.forms2, w.valuation L t ≤ 1 := by
   have hCoeffBound27 : ∀ (i : ζ) (c : E i → L), (∀ σ, w.valuation L (c σ) ≤ 1) →
       ∀ k, w.valuation L ((T.interpolationNumerator i c).coeff k) ≤ 1 := by

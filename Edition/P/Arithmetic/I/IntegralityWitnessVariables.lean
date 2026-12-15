@@ -48,7 +48,8 @@ def integralityAt (c : γ → S) (n : ℕ) (z : Fin r' → γ → S)
   ∀ b, 𝒮.isScaledTangentDirection ρ c' t ϑ (algebraMap S S' ∘ z b) ∧ ∀ I y, 𝒮.exists_eval_det_ne_zero_of_indep c' t ϑ I ≠ 0 →
     let v := 𝒮.logDeriv4 c' t ϑ (Sum.elim (algebraMap S S' ∘ z b) y)
     (∀ j, v (I j) = 0) → ∀ l, v l ^ n +
-      ∑ k, aeval (fun I' => 𝒮.exists_eval_det_ne_zero_of_indep c' t ϑ I' / 𝒮.exists_eval_det_ne_zero_of_indep c' t ϑ I) (q b I l k) * v l ^ (k : ℕ) = 0
+      ∑ k, aeval (fun I' => 𝒮.exists_eval_det_ne_zero_of_indep c' t ϑ I' / 𝒮.exists_eval_det_ne_zero_of_indep c' t ϑ I)
+          (q b I l k) * v l ^ (k : ℕ) = 0
 end Clause
 
 def integralityHolds {γ σ S : Type} [Fintype γ] [Fintype σ] [DecidableEq σ] [Field S] {s r r' : ℕ} (𝒮 : ScaledEmbedding γ s (σ ⊕ Fin r))

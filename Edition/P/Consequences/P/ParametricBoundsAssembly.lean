@@ -25,7 +25,8 @@ theorem combine_reductions_to_main (heAux4 : EffectiveCommonPrimeSieve) (hProduc
     (hHeightTransfer2 : PolynomialFactorSizeBound) (hUniformBound16 : ShiftValuationBoundFromIndex) (hRoot5 : EffectiveRootHeightBound2)
     (hdisc : EffectiveFieldDiscriminantBound) (hLatticeNorm : ShiftBoundFromValuationsAndHeights)
     (hCombine7 : GoodPrimeTailFromShiftBound) (hmid : MediumPrimeSquareCountBound) (hUniform2 : ArithmeticProgressionCountingBound)
-    (hGrowthLin : RootValuationBoundOfPrimeSquareDvd) (hLiesOver : IrreducibleFactorWithRootAbovePrime) (hSeparable7 : ContentSplitFromFactorBound)
+    (hGrowthLin : RootValuationBoundOfPrimeSquareDvd) (hLiesOver : IrreducibleFactorWithRootAbovePrime)
+        (hSeparable7 : ContentSplitFromFactorBound)
     (hsep : DerivativeBezoutFromProductBound) (hbase : LargeSquareTailBase) (hStep17 : SquareTailStepFromSieveBounds) :
     EffectiveSquareTailFromIndex := by
   intro C hC n
@@ -43,7 +44,8 @@ theorem main_theorem_of_components2 (hProductSqBound : PolynomialProductSizeBoun
     (hUniformBound16 : ShiftValuationBoundFromIndex) (hRoot5 : EffectiveRootHeightBound2)
     (hdisc : EffectiveFieldDiscriminantBound) (hLatticeNorm : ShiftBoundFromValuationsAndHeights)
     (hCombine7 : GoodPrimeTailFromShiftBound) (hmid : MediumPrimeSquareCountBound) (hUniform2 : ArithmeticProgressionCountingBound)
-    (hGrowthLin : RootValuationBoundOfPrimeSquareDvd) (hLiesOver : IrreducibleFactorWithRootAbovePrime) (hSeparable7 : ContentSplitFromFactorBound)
+    (hGrowthLin : RootValuationBoundOfPrimeSquareDvd) (hLiesOver : IrreducibleFactorWithRootAbovePrime)
+        (hSeparable7 : ContentSplitFromFactorBound)
     (hsep : DerivativeBezoutFromProductBound) (hSepAux4 : LargeSquareTailBase)
     (hAux34 : SquareTailStepFromSieveBounds) (hAtOne : EulerProductErrorFromSquareTail)
     (hres : SiftedResidueBoxCardinality) (hper : PeriodicBoxCountingBound) (htop : EffectiveDensityFromSieveBounds) :
@@ -51,7 +53,8 @@ theorem main_theorem_of_components2 (hProductSqBound : PolynomialProductSizeBoun
   htop hres hper hAtOne
     (combine_reductions_to_main
       (reduction_holds_all_dimensions hProductSqBound hHeightTransfer2 hNondeg helim hPointSet hprimes hbase hStep17)
-      hProductSqBound hHeightTransfer2 hUniformBound16 hRoot5 hdisc hLatticeNorm hCombine7 hmid hUniform2 hGrowthLin hLiesOver hSeparable7 hsep
+      hProductSqBound hHeightTransfer2 hUniformBound16 hRoot5 hdisc hLatticeNorm hCombine7 hmid hUniform2
+          hGrowthLin hLiesOver hSeparable7 hsep
       hSepAux4 hAux34)
 
 end ArithmeticResults.PolynomialSieveBounds

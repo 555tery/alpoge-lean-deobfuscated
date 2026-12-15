@@ -163,7 +163,7 @@ theorem log_jacobian_height_bound2 : LogJacobianHeightBound2 := by
     nlinarith
   have hmem : z.val (ρ j₀) ∈ hS.toFinset := by
     rw [Set.Finite.mem_toFinset]
-    have h := PairHeightApplications.logHeight_coord_le_cons_one (fun i => z.val (ρ i)) j₀
+    have h := Northcott3.logHeight_coord_le_cons_one (fun i => z.val (ρ i)) j₀
     rw [hLogHeightEq2] at h
     exact h.trans hH
   have hProduct := mem_and_val_aeval_rat z hZero2 ρ hLiftMap2 genProd

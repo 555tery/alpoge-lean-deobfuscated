@@ -27,7 +27,8 @@ namespace UniformPlaneModelPointBound
 variable {k K : Type} [Field k] [Field K] [Algebra k K]
 
 private theorem points_over_set_encard_le : FibrePlaceCountBound :=
-  curve_point_reduction_of_density_count curve_is_function_field (point_bound_of_fiber_bound (valuation_fiber_bound_reduction incomparable_valuation_approximation curve_valuation_eq_of_le))
+  curve_point_reduction_of_density_count curve_is_function_field (point_bound_of_fiber_bound
+      (valuation_fiber_bound_reduction incomparable_valuation_approximation curve_valuation_eq_of_le))
 
 theorem inv_mem_and_val_lt_one_of_not_mem {O : ValuationSubring K} {x : K} (hx : x ∉ O) :
     x⁻¹ ∈ O ∧ O.valuation x⁻¹ < 1 := by
@@ -118,7 +119,8 @@ theorem leading_coeff_eval_zero_of_pole {O : ValuationSubring K} (hO : O ∈ poi
   rw [ValuationFiberBoundReduction.valuation_algebra_map_eq_one14 hO.1 h] at h₃
   exact lt_irrefl _ h₃
 
-theorem points_encard_le_of_plane_model {G : k[X][X]} {t y : K} {n : ℕ} (hC : IsCurveFunctionField k K) (hM : ArithmeticResults.Curves2.importedIsModel G t y)
+theorem points_encard_le_of_plane_model {G : k[X][X]} {t y : K} {n : ℕ} (hC : IsCurveFunctionField k K) (hM :
+    ArithmeticResults.Curves2.importedIsModel G t y)
     (hD : DegreeLe2 G n) :
     (points2 k K).encard ≤ n + n * ((Prod.fst '' {p : k × k | G.evalEval p.1 p.2 = 0}).encard + n) := by
   classical
@@ -168,7 +170,8 @@ theorem points_encard_le_of_plane_model {G : k[X][X]} {t y : K} {n : ℕ} (hC : 
 
 end UniformPlaneModelPointBound
 
-private theorem point_bound_of_genus_and_affine_bounds (hγ : GenusBoundByDegree) (hS : SmoothPointPlace) : UniformPlaneModelPointBound := by
+private theorem point_bound_of_genus_and_affine_bounds (hγ : GenusBoundByDegree) (hS : SmoothPointPlace) :
+    UniformPlaneModelPointBound := by
   intro n
   obtain ⟨γ, hGammaBound3⟩ := hγ n
   refine ⟨n * n + n + n ^ 2 * (2 * n - 1) + γ, fun k K _ _ _ _ G t y hC hM hD => ⟨?_, fun hP => ?_, ?_⟩⟩

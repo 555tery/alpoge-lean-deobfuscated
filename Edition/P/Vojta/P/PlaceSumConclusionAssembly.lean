@@ -98,8 +98,10 @@ theorem place_sum_conclusion_of_auxiliaries : placeSumConclusionStep := by
   have hgg : g ≤ G^[0] g := le_rfl
   have hKey : D ≤ G^[1] g := by rw [Function.iterate_one]; omega
   have hcg : c₀ ≤ G^[1] g := by rw [Function.iterate_one]; omega
-  have hl : l ≤ G^[8] g := hlDef ▸ le_growth_iterate_of_le_of_le hG (mul_le_growth_iterate_max_succ hG hgg (add_le_growth_iterate_max_succ hG
-    (mul_le_growth_iterate_max_succ hG (mul_le_growth_iterate_max_succ hG (add_le_growth_iterate_max_succ hG (add_le_growth_iterate_max_succ hG
+  have hl : l ≤ G^[8] g := hlDef ▸ le_growth_iterate_of_le_of_le hG (mul_le_growth_iterate_max_succ hG hgg
+      (add_le_growth_iterate_max_succ hG
+    (mul_le_growth_iterate_max_succ hG (mul_le_growth_iterate_max_succ hG (add_le_growth_iterate_max_succ hG
+        (add_le_growth_iterate_max_succ hG
       (add_le_growth_iterate_max_succ hG hKey hcg) hsg) (three_le_growth_twice hG g)) hPhiCardLe) hgg)
     ((by omega : 2 ≤ 3).trans (three_le_growth_twice hG g)))) (by norm_num) le_rfl
   have hGAux7 : G (g + l) ≤ G^[10] g :=
@@ -120,14 +122,18 @@ theorem place_sum_conclusion_of_auxiliaries : placeSumConclusionStep := by
   have hA' : W * d + 1 ≤ G^[12] g' := le_growth_iterate_of_le_of_le hG (add_le_growth_iterate_max_succ hG
     (mul_le_growth_iterate_max_succ hG hW' hLeBound) ((by omega : 1 ≤ 3).trans h3)) (by norm_num) le_rfl
   have hC' : 2 * g * d * g + 1 ≤ G^[6] g' := le_growth_iterate_of_le_of_le hG (add_le_growth_iterate_max_succ hG
-    (mul_le_growth_iterate_max_succ hG (mul_le_growth_iterate_max_succ hG (mul_le_growth_iterate_max_succ hG ((by omega : 2 ≤ 3).trans h3) hDenNe)
+    (mul_le_growth_iterate_max_succ hG (mul_le_growth_iterate_max_succ hG (mul_le_growth_iterate_max_succ hG ((by omega :
+        2 ≤ 3).trans h3) hDenNe)
       hLeBound) hDenNe) ((by omega : 1 ≤ 3).trans h3)) (by norm_num) le_rfl
   obtain ⟨g₂, hgTwoDef⟩ :
       ∃ g₂, g₂ = g₁ + l + D + (k + (W * d + 1)) + d + (W + 1) + (2 * g * d * g + 1) + g' :=
     ⟨_, rfl⟩
-  have hg₂ : g₂ ≤ G^[18] g' := hgTwoDef ▸ le_growth_iterate_of_le_of_le hG (add_le_growth_iterate_max_succ hG (add_le_growth_iterate_max_succ hG
-    (add_le_growth_iterate_max_succ hG (add_le_growth_iterate_max_succ hG (add_le_growth_iterate_max_succ hG (add_le_growth_iterate_max_succ hG
-      (add_le_growth_iterate_max_succ hG (le_growth_iterate_of_le_of_le hG hg₁ le_rfl hgg') (le_growth_iterate_of_le_of_le hG hl le_rfl hgg'))
+  have hg₂ : g₂ ≤ G^[18] g' := hgTwoDef ▸ le_growth_iterate_of_le_of_le hG (add_le_growth_iterate_max_succ hG
+      (add_le_growth_iterate_max_succ hG
+    (add_le_growth_iterate_max_succ hG (add_le_growth_iterate_max_succ hG (add_le_growth_iterate_max_succ hG
+        (add_le_growth_iterate_max_succ hG
+      (add_le_growth_iterate_max_succ hG (le_growth_iterate_of_le_of_le hG hg₁ le_rfl hgg')
+          (le_growth_iterate_of_le_of_le hG hl le_rfl hgg'))
       (le_growth_iterate_of_le_of_le hG hKey le_rfl hgg')) (add_le_growth_iterate_max_succ hG hk' hA')) hLeBound)
       (add_le_growth_iterate_max_succ hG hW' ((by omega : 1 ≤ 3).trans h3))) hC') hG0_2) (by norm_num) le_rfl
   have hGG2 : G g₂ ≤ G' g' :=

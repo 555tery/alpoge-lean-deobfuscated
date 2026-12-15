@@ -40,7 +40,8 @@ end VanishingCombinationAssembly
 
 open VanishingCombinationAssembly in
 theorem vanishing_combination_assembly : VanishingCombinationAssembly := by
-  intro formHeight2 hAn hNormAux hMainApp hCS hSumMul hInvariant hConstruct2 p _ Λ N T l c hp3 hl hΛ hDivBound hω hLabelBound hT hTPow5 hN hTAux hper hc hGapLe
+  intro formHeight2 hAn hNormAux hMainApp hCS hSumMul hInvariant hConstruct2 p _ Λ N T l c hp3 hl hΛ hDivBound
+      hω hLabelBound hT hTPow5 hN hTAux hper hc hGapLe
   have hodd : Odd p := (Fact.out : p.Prime).odd_of_ne_two (by omega)
   have hLamBound2 : (1 : ℝ) ≤ l := by linarith [show (1 : ℝ) ≤ 10 ^ 8 by norm_num]
   have hYBound2 : l ≤ l ^ 7 := le_self_pow₀ hLamBound2 (by norm_num)
@@ -120,7 +121,8 @@ theorem vanishing_combination_assembly : VanishingCombinationAssembly := by
     have := hbu (⟨i, hi⟩, ⟨j, hj⟩)
     rw [hc', bilinearCombination_linear_sum]
     exact this
-  have hSmallAux := hInvariant p Λ N T l S S' G G' c' hp3 hodd hl hΛ hω hLabelBound hT hTPow5 hN hC hC' hPeriodic9 hCoeffBound32 hThreeCases
+  have hSmallAux := hInvariant p Λ N T l S S' G G' c' hp3 hodd hl hΛ hω hLabelBound hT hTPow5 hN hC hC'
+      hPeriodic9 hCoeffBound32 hThreeCases
   have hZeroTerm : ∀ a ≤ T, ∀ k < T, torsionDirectionalDeriv Λ c' ![1, (a : ℕ)] k = 0 := by
     intro a ha k hk
     rcases hGapLe b hMulAux6 a ha k hk with h | h

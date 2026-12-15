@@ -43,7 +43,8 @@ theorem vanishing_of_lowered (hι : Fintype.card ι ≤ k) (hκ : Fintype.card �
   obtain ⟨z', hz'⟩ := exists_congr_lift (n := n) Fact.out hpq (numeratorValue n k q J z u)
     (exponentValue n k q J τ z u)
   suffices ∀ j ≤ s, ∀ P ∈ null p (PrimeCoordinates.PrimeFieldClosure p) n k (relationFamily p n ρ) τ γ
-      (liftPowers p n u g) j, ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) z) P = 0
+      (liftPowers p n u g) j, ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι =>
+          n) (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) z) P = 0
     from this s le_rfl
   intro j
   induction j with

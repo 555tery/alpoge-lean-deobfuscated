@@ -9,7 +9,7 @@ public import P.Arithmetic.F.FilteredChartTreeStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.FrobeniusProjectiveFiltration.FilteredChartTree
+namespace ArithmeticCore.FrobeniusProjectiveFiltration.Difference
 
 open Polynomial
 
@@ -58,4 +58,4 @@ theorem inverse_power_lift_of_filtration_laws : filtrationLawsImplyInverseLift :
   have := charP_of_injective_algebraMap (algebraMap k A).injective p
   exact pow_succ_dvd_sq_one_sub_pow_two_mul h
 
-end ArithmeticCore.FrobeniusProjectiveFiltration.FilteredChartTree
+end ArithmeticCore.FrobeniusProjectiveFiltration.Difference

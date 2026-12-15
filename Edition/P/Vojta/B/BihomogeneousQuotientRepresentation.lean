@@ -14,7 +14,7 @@ public import P.Vojta.L.LinearPeriodQuotientConstruction
 noncomputable section
 namespace ArithmeticCore.V.Vojta.TransferCertificate
 open MvPolynomial ArithmeticCore.V.QuotientClosure
-open ArithmeticCore.UniformSelection.HeightDescent (coeffNatAbsSum5 coeff_l1_norm_mul_le coeff_l1_norm_sum_le coeff_l1_norm_monomial coeff_l1_norm_add_le coeff_l1_norm_neg)
+open ArithmeticCore.UniformSelection.PolyNorms (coeffNatAbsSum5 coeff_l1_norm_mul_le coeff_l1_norm_sum_le coeff_l1_norm_monomial coeff_l1_norm_add_le coeff_l1_norm_neg)
 open Fintype (card)
 
 namespace DegreeOneQuotientStep
@@ -170,7 +170,7 @@ def quotientDistinguishedNumerator (e K : ℕ) (denomPoly IsLocallyRealPartHolom
     X (.inr (.inr (.inr 0))) * (X (.inl none) * X (.inr (.inl none))) ^ K * X (.inr (.inl none)) ^ e
 
 def quotientCoordinateNumerator (A K : ℕ) (denomPoly : MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ) (auxValue hSmulMem : φ → MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ)
-    (ProfiniteIntegers : φ × ζ → MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ) : HasTranscendenceBound ζ φ → MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ :=
+    (pairPolys : φ × ζ → MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ) : HasTranscendenceBound ζ φ → MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ :=
   fun l => Option.elim l
     ((X (.inl none) * X (.inr (.inl none))) ^ (K + 1) *
       (X (.inr (.inl none)) ^ A * denomPoly * (∏ f, auxValue f) *
@@ -185,12 +185,12 @@ def quotientCoordinateNumerator (A K : ℕ) (denomPoly : MvPolynomial (Option γ
         (∏ f, (X (.inr (GridBoundary.exists_shift_large_norm_denominator f true)) * X (.inr (GridBoundary.exists_shift_large_norm_denominator f false)))) *
         X (.inr (.inr (.inr 0))) * X (.inr (.inr (.inr 1))) *
         ∑ f, X (.inr (.inr (.inl (f, 2)))) * X (.inr (GridBoundary.exists_shift_large_norm_denominator f true)) ^ A * hSmulMem f) *
-      (X (.inr (GridBoundary.exists_shift_large_norm_denominator rest.1 rest.2.1)) * ProfiniteIntegers (rest.1, rest.2.2))
+      (X (.inr (GridBoundary.exists_shift_large_norm_denominator rest.1 rest.2.1)) * pairPolys (rest.1, rest.2.2))
 
-open ArithmeticCore.V.QuotientClosure.QuotientConstruction Classical in
+open ArithmeticCore.V.QuotientClosure.Auxiliary42 Classical in
 theorem quotient_representation_of_degree_one (𝒜 : PeriodRepresentation γ ι ζ φ) (A e K : ℕ) (hW : 𝒜.W.natDegree = 1)
     (denomPoly IsLocallyRealPartHolomorphic : MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ) (auxValue hSmulMem : φ → MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ)
-    (ProfiniteIntegers : φ × ζ → MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ)
+    (pairPolys : φ × ζ → MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ)
     (hD : ∀ (R : Type) [CommRing R] (c' : Option γ → R) (x : GridBoundary ι φ → R) (c : γ → R) (t : ι → R),
       (∀ g, c' (some g) = c' none * c g) → (∀ l, x (.inl (some l)) = x (.inl none) * t l) →
         evaluationHom2 c' x denomPoly = (c' none * x (.inl none)) ^ K * evaluationHom2 c t 𝒜.D)
@@ -202,21 +202,21 @@ theorem quotient_representation_of_degree_one (𝒜 : PeriodRepresentation γ ι
         ∀ f, evaluationHom2 c' x (auxValue f) = (c' none * x (.inl none)) ^ K * evaluationHom2 c t ((𝒜.β f).eval (-𝒜.W.coeff 0)))
     (hDataZ : ∀ (R : Type) [CommRing R] (c' : Option γ → R) (x : GridBoundary ι φ → R) (c : γ → R) (t : ι → R),
       (∀ g, c' (some g) = c' none * c g) → (∀ l, x (.inl (some l)) = x (.inl none) * t l) →
-        ∀ bounds_pull : φ × ζ, evaluationHom2 c' x (ProfiniteIntegers bounds_pull) =
+        ∀ bounds_pull : φ × ζ, evaluationHom2 c' x (pairPolys bounds_pull) =
           (c' none * x (.inl none)) ^ K * evaluationHom2 c t ((𝒜.z bounds_pull.1 bounds_pull.2).eval (-𝒜.W.coeff 0)))
     (hE : ∀ (R : Type) [CommRing R] (c' : Option γ → R) (x : GridBoundary ι φ → R) (c : γ → R) (t : ι → R),
       (∀ g, c' (some g) = c' none * c g) → (∀ l, x (.inl (some l)) = x (.inl none) * t l) →
         ∀ f, evaluationHom2 c' x (hSmulMem f) = (c' none * x (.inl none)) ^ K *
           evaluationHom2 c t (𝒜.D * ∏ f' ∈ Finset.univ.erase f, (𝒜.β f').eval (-𝒜.W.coeff 0))) :
-    QuotientRepresentation 𝒜 A e (quotientDenominator A K denomPoly auxValue hSmulMem) (quotientDistinguishedNumerator e K denomPoly IsLocallyRealPartHolomorphic auxValue) (quotientCoordinateNumerator A K denomPoly auxValue hSmulMem ProfiniteIntegers) := by
+    QuotientRepresentation 𝒜 A e (quotientDenominator A K denomPoly auxValue hSmulMem) (quotientDistinguishedNumerator e K denomPoly IsLocallyRealPartHolomorphic auxValue) (quotientCoordinateNumerator A K denomPoly auxValue hSmulMem pairPolys) := by
   unfold quotientDenominator quotientDistinguishedNumerator quotientCoordinateNumerator
   refine fun R _ c' x => ⟨fun hu => ?_, fun c t Θ hc hx hΘ => ?_⟩
   · simp only [map_mul, map_pow, eval_params_vars_X, Sum.elim_inl, Sum.elim_inr] at hu
     have h := (IsUnit.mul_iff.mp hu).1
     rw [isUnit_pow_succ_iff, IsUnit.mul_iff] at h
     exact h
-  · have hRoot5 := eval_coeff_poly_of_linear_root 𝒜 hW c t Θ hΘ
-    have hScale : ∀ j s, evaluationHom2 c' x (∑ f, X (.inr (.inr (.inl (f, j)))) * X (.inr (GridBoundary.exists_shift_large_norm_denominator f s)) ^ A * hSmulMem f) =
+  · have hThetaInput := eval_coeff_poly_of_linear_root 𝒜 hW c t Θ hΘ
+    have hSumEval : ∀ j s, evaluationHom2 c' x (∑ f, X (.inr (.inr (.inl (f, j)))) * X (.inr (GridBoundary.exists_shift_large_norm_denominator f s)) ^ A * hSmulMem f) =
         (c' none * x (.inl none)) ^ K *
           gridCofactorSum A x (evaluationHom2 c t 𝒜.D) (fun f => evaluationHom2 c t ((𝒜.β f).eval (-𝒜.W.coeff 0))) j s := by
       intro j s
@@ -224,8 +224,8 @@ theorem quotient_representation_of_degree_one (𝒜 : PeriodRepresentation γ ι
         Finset.mul_sum]
       refine Finset.sum_congr rfl fun f _ => ?_
       ring
-    simp only [hRoot5, map_mul, map_pow, map_prod, eval_params_vars_X, Sum.elim_inl, Sum.elim_inr,
-      hD R c' x c t hc hx, hP R c' x c t hc hx, hB R c' x c t hc hx, hScale]
+    simp only [hThetaInput, map_mul, map_pow, map_prod, eval_params_vars_X, Sum.elim_inl, Sum.elim_inr,
+      hD R c' x c t hc hx, hP R c' x c t hc hx, hB R c' x c t hc hx, hSumEval]
     have hN := fun (h₁ : IsUnit (c' none)) (h₂ : IsUnit (x (.inl none))) => (h₁.mul h₂).pow K
     refine ⟨?_, by ring, ?_⟩
     · rw [IsUnit.mul_iff, isUnit_pow_succ_iff, IsUnit.mul_iff]
@@ -256,22 +256,22 @@ theorem quotient_representation_of_degree_one (𝒜 : PeriodRepresentation γ ι
         · have h' := h (some (f, s, i))
           dsimp only [Option.elim] at h'
           simp only [map_mul, map_pow, map_prod, eval_params_vars_X, Sum.elim_inl, Sum.elim_inr, hB R c' x c t hc hx,
-            hDataZ R c' x c t hc hx, hScale] at h'
+            hDataZ R c' x c t hc hx, hSumEval] at h'
           exact (mul_eq_iff_of_unit_cross_mul hu hD' (by ring)).mp h'
         · have h' := h none
           dsimp only [Option.elim] at h'
           simp only [map_mul, map_pow, map_prod, map_sub, eval_params_vars_X, Sum.elim_inl, Sum.elim_inr,
-            hD R c' x c t hc hx, hB R c' x c t hc hx, hScale] at h'
+            hD R c' x c t hc hx, hB R c' x c t hc hx, hSumEval] at h'
           exact (mul_eq_iff_of_unit_cross_sub hu (hU'.mul hW') (by ring)).mp h'
       · rintro ⟨hs, hn⟩ l
         rcases l with _ | ⟨f, s, i⟩
         · dsimp only [Option.elim]
           simp only [map_mul, map_pow, map_prod, map_sub, eval_params_vars_X, Sum.elim_inl, Sum.elim_inr,
-            hD R c' x c t hc hx, hB R c' x c t hc hx, hScale]
+            hD R c' x c t hc hx, hB R c' x c t hc hx, hSumEval]
           exact (mul_eq_iff_of_unit_cross_sub hu (hU'.mul hW') (by ring)).mpr hn
         · dsimp only [Option.elim]
           simp only [map_mul, map_pow, map_prod, eval_params_vars_X, Sum.elim_inl, Sum.elim_inr, hB R c' x c t hc hx,
-            hDataZ R c' x c t hc hx, hScale]
+            hDataZ R c' x c t hc hx, hSumEval]
           exact (mul_eq_iff_of_unit_cross_mul hu hD' (by ring)).mpr (hs f s i)
 
 

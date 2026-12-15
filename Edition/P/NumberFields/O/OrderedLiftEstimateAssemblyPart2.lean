@@ -30,21 +30,21 @@ theorem shear_chain_step : shearChainStep := by
   obtain ⟨h0, hHeightMid, hT, below, -, -, -, hHeightLast⟩ := un.height
   obtain ⟨-, -, hRange, space⟩ := un.levelBounds3
   obtain ⟨-, -, ex, x1, hXOneAux⟩ := un.range
-  have hNSpec := hN.hundred_le_scale.1
+  have hNSpec := hN.sizes2.1
   have hCAddFive : (c : ℝ) + 5 ≤ L.U := by exact_mod_cast (show c + 5 ≤ L.U by have := widthParams.left_independent_input_proof; omega)
   have hSumLe : ∑ β, o β ≤ L.U := le_of_add_le_left widthParams.sum
   have hSumCastLe : ((∑ β, o β : ℕ) : ℝ) ≤ L.U := Nat.cast_le.2 hSumLe
   have card : Fintype.card 𝒜 ≤ L.N := le_of_add_le_left widthParams.card
-  have hNCond := hN.hProb2.1
+  have hNCond := hN.piBound2.1
   have hUnitCond := un.hPointwiseEstimate4.1
   have hMuNonneg : 0 ≤ L.μ₁ := by linarith
-  have hKappaNonneg2 := L.S.hKappaNonneg
+  have hKappaNonneg2 := L.S.kappa_nonneg3
   have hEpsBound : c * L.ε + 5 * L.ε ≤ L.U * L.ε := (add_mul _ _ _).symm.trans_le (mul_le_mul_of_nonneg_right hCAddFive (by linarith))
   have hMuScaled : c * L.μ₁ + 5 * L.μ₁ ≤ L.U * L.μ₁ := (add_mul _ _ _).symm.trans_le (mul_le_mul_of_nonneg_right hCAddFive hMuNonneg)
   have e0 : 0 ≤ c * L.ε := mul_nonneg (Nat.cast_nonneg _) (by linarith)
   have hBoxForLargeP : ∀ p, L.π ≤ p → L.S.StructuralData Z p := fun p hp P hP => ((box Z _ L.x hCoordFamily).1 L.S widthParams.hundred_le_lam P hP).imp fun E h =>
     ⟨h.1, h.2.trans (((mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (Nat.cast_le.2 card) zero_le_two)
-      (Real.exp_pos _).le).trans un.hProb2).trans hp)⟩
+      (Real.exp_pos _).le).trans un.piBound2).trans hp)⟩
   have hMinSumLt : ∑ β, min (o β) ((o ∘ Equiv.swap α γ) β) < ∑ β, o β :=
     Finset.sum_lt_sum (fun β _ => min_le_left _ _) ⟨α, Finset.mem_univ α, by simp only [Function.comp, Equiv.swap_apply_left]; omega⟩
   have hSwapEq : hRelation3 L.S (orderIndicator (o ∘ Equiv.swap α γ)) 0 = hRelation3 L.S (orderIndicator o) 0 :=

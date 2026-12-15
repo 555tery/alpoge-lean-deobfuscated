@@ -12,7 +12,7 @@ public import P.Vojta.G.GrowthIterationAndJumpClosure
 @[expose] public section
 
 namespace ArithmeticResults.CountingAndHeightBounds
-open ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticResults.RelativeHeightBounds
+open ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticResults.RelativeHeightBounds
 
 def sixJumpHeightBound : ℕ → ℕ := jump2^[6] weakAckermannBound
 

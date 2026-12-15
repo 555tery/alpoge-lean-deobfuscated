@@ -35,7 +35,8 @@ def BivariateTotalDegreeBound : Prop := ∀ (G : ℚ[X][X]) (r : ℕ), totalDegr
 def BivariateQuotientDimLeOne : Prop := ∀ G : ℚ[X][X], G ≠ 0 →
   ringKrullDim (MvPolynomial (Fin 2) ℚ ⧸ Ideal.span {doublingHom G}) ≤ 1
 
-def PolynomialParameterConstant : Prop := ∀ (G : ℚ[X][X]) (g : ℕ) (p q : ℚ[X]), absolutelyIrreducible G → HasFunctionFieldGenus G g → 1 ≤ g →
+def PolynomialParameterConstant : Prop := ∀ (G : ℚ[X][X]) (g : ℕ) (p q : ℚ[X]), absolutelyIrreducible G →
+    HasFunctionFieldGenus G g → 1 ≤ g →
   G.eval₂ (eval₂RingHom (algebraMap ℚ ℚ[X]) p) q = 0 → p.natDegree = 0 ∧ q.natDegree = 0
 
 def NondegenerateNoPolynomialParam : Prop := ∀ (G : ℚ[X][X]) (r : ℕ) (p q : ℚ[X]), totalDegreeLe G r →
@@ -48,10 +49,13 @@ def ShiftedBoxCurveCountBound (V : ℕ → ℕ) : Prop := ∀ (r g : ℕ), r ≤
 def NondegenerateCurveCountBound (V : ℕ → ℕ) : Prop := ∀ (r g : ℕ), r ≤ g → 2 ≤ g → ∀ (G : ℚ[X][X]) (X : ℝ), G ≠ 0 →
   totalDegreeLe G r → topFormNonvanishing G r → 1 ≤ X → ((boxZeros G X).ncard : ℝ) ≤ V g * X ^ (1 / (g + 1) : ℝ)
 
-def ShiftedBoxBoundReduction : Prop := ∀ V : ℕ → ℕ, IntegralPointBound V → ShiftEvalFormula → ShiftPreservesDegreeBound → ShiftPreservesAbsIrreducible →
-  ShiftPreservesGenus → BivariateEvalCompat → BivariateTotalDegreeBound → BivariateQuotientDimLeOne → PolynomialParameterConstant → ShiftedBoxCurveCountBound V
+def ShiftedBoxBoundReduction : Prop := ∀ V : ℕ → ℕ, IntegralPointBound V → ShiftEvalFormula → ShiftPreservesDegreeBound →
+    ShiftPreservesAbsIrreducible →
+  ShiftPreservesGenus → BivariateEvalCompat → BivariateTotalDegreeBound → BivariateQuotientDimLeOne →
+      PolynomialParameterConstant → ShiftedBoxCurveCountBound V
 
-def NondegenerateBoundReduction : Prop := ∀ V : ℕ → ℕ, IntegralPointBound V → BivariateEvalCompat → BivariateTotalDegreeBound → BivariateQuotientDimLeOne →
+def NondegenerateBoundReduction : Prop := ∀ V : ℕ → ℕ, IntegralPointBound V → BivariateEvalCompat →
+    BivariateTotalDegreeBound → BivariateQuotientDimLeOne →
   NondegenerateNoPolynomialParam → NondegenerateCurveCountBound V
 
 def ShiftedBoxEpsilonUpgrade : Prop := ∀ V : ℕ → ℕ, ShiftedBoxCurveCountBound V → ShiftedBoxEpsilonBound

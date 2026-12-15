@@ -16,7 +16,7 @@ open ArithmeticResults.LogCotangent2 MvPolynomial
 
 theorem exists_generic_point_of_divisible (closed_subgroup_structure : ClosedSubgroupFiniteIndexModel) {K : Ground2} [NumberField K] {r n : ℕ}
     {ρ : Fin n → MvPolynomial (Fin (r + 1)) K} (hρ : Homogeneous2 ρ) {ω : importedLogForms ρ} (H : ω.importedGroupLaw)
-    (span : ω.Spanning2) (closed : ω.Closed2) (hDivEq2 : ∀ m : ℕ, m ≠ 0 → ∀ p : H.RationalPoint2 Algebraic2, ∃ q, m • q = p) :
+    (span : ω.Spanning2) (closed : ω.Closed2) (hDivisible4 : ∀ m : ℕ, m ≠ 0 → ∀ p : H.RationalPoint2 Algebraic2, ∃ q, m • q = p) :
     ∃ (L : Type) (_ : Field L) (_ : Algebra K L) (o : Fin (r + 1)) (ζ : Fin (r + 1) → L), ω.IsGenericPoint2 o ζ := by
   classical
   have : IsAlgClosure K Algebraic2 := ⟨inferInstance, Algebra.IsAlgebraic.tower_top (K := ℚ) K⟩
@@ -25,7 +25,7 @@ theorem exists_generic_point_of_divisible (closed_subgroup_structure : ClosedSub
   obtain ⟨N, hN, hIdealMem8⟩ := ProductCompatibility.isGenericDivisibleSubgroup.exists_smul_mem_of_finiteIndex S hc
   obtain ⟨-, -, -, K₀, _, _, _, _, Z, ⟨o, ξ, hBounds2, hDataZ, -⟩, hloc⟩ := hc
   have imported_bound_spec : ∀ p : S.G.RationalPoint2 S.E, Z.Specialises2 S.E p := fun p => by
-    obtain ⟨q, rfl⟩ := hDivEq2 N hN p
+    obtain ⟨q, rfl⟩ := hDivisible4 N hN p
     change N • q ∈ S.specialisations Z
     rw [hloc]
     exact hIdealMem8 q trivial
@@ -48,7 +48,7 @@ theorem exists_generic_point_of_divisible (closed_subgroup_structure : ClosedSub
     rwa [aeval_map_algebraMap] at hqAux6
   obtain ⟨o', x, hx, hPx⟩ := importedLogForms.RationalPoint2.exists_normalized_rep hρ P
   have hxq : aeval x q = 0 := by
-    refine HomogeneousGenericPoints.aeval_zero_of_vanishing_over_closure (E := Algebraic2) (Set.range ρ ∪ {X o' - 1}) x ?_ q fun y hy => ?_
+    refine HomogeneousGenericPoints.aeval_eq_zero_of_vanishes_on_algClosed_zeros (E := Algebraic2) (Set.range ρ ∪ {X o' - 1}) x ?_ q fun y hy => ?_
     · rintro _ (⟨i, rfl⟩ | h)
       · exact hx.2.2 i
       · rw [Set.mem_singleton_iff.1 h, map_sub, aeval_X, hx.2.1, map_one, sub_self]

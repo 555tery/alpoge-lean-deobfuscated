@@ -51,7 +51,8 @@ def homLinearForm (B : Fin q → Matrix (Fin N) (Fin N) R) (f : Fin q) (i : Fin 
   ∑ j : Fin N, C (B f i j) * X (HomVariableIndex.y b j)
 
 def homSignedMinor (j : Fin N) : MvPolynomial (HomVariableIndex N q d) R :=
-  (-1) ^ (j : ℕ) * Matrix.det (Matrix.of fun b i : Fin (N - 1) => (X (HomVariableIndex.y b (skipIndex j i)) : MvPolynomial (HomVariableIndex N q d) R))
+  (-1) ^ (j : ℕ) * Matrix.det (Matrix.of fun b i : Fin (N - 1) => (X (HomVariableIndex.y b (skipIndex j i)) :
+      MvPolynomial (HomVariableIndex N q d) R))
 
 def complementUProduct (f : Fin q) : MvPolynomial (HomVariableIndex N q d) R :=
   ∏ f' ∈ Finset.univ.erase f, ∏ i : Fin N, X (HomVariableIndex.u f' i)
@@ -63,7 +64,8 @@ def homogeneousRelations (B : Fin q → Matrix (Fin N) (Fin N) R) (matrixIndex :
   | .inr (.inr (.inl k)) =>
     ![X HomVariableIndex.energy - (∑ ρ : Fin d, X (HomVariableIndex.f670928 ρ)) ^ e * X HomVariableIndex.oneZero,
       X HomVariableIndex.squareInterp - X HomVariableIndex.energy * ∏ f : Fin q, ∏ i : Fin N, X (HomVariableIndex.u f i) ^ G] k
-  | .inr (.inr (.inr (.inl (f, i, b)))) => C (M : R) ^ r * homLinearForm R B f i b - X (HomVariableIndex.u f i) ^ r * X (HomVariableIndex.y' f i b)
+  | .inr (.inr (.inr (.inl (f, i, b)))) => C (M : R) ^ r * homLinearForm R B f i b - X (HomVariableIndex.u f i) ^ r *
+      X (HomVariableIndex.y' f i b)
   | .inr (.inr (.inr (.inr k))) =>
     ![(∑ f : Fin q, X (HomVariableIndex.A f) * complementUProduct R f) - C (M : R),
       C (M₀ : R) * homSignedMinor R j₁ - X HomVariableIndex.g * X HomVariableIndex.a,

@@ -142,13 +142,15 @@ private lemma order_j_nonneg_of_sub_1728_pos {F : Type} [Field F] [NumberField F
 
 end OrderConditions
 
-theorem local_estimate_of_fricke_and_torsion (hAssume : PairedTorsionEvaluationData) (hProductBound27 : LocalToGlobalHeightEstimate) (hMatrixAlternative : MatrixSubgroupTrichotomy)
+theorem local_estimate_of_fricke_and_torsion (hAssume : PairedTorsionEvaluationData) (hProductBound27 :
+    LocalToGlobalHeightEstimate) (hMatrixAlternative : MatrixSubgroupTrichotomy)
     (hTB : GeometricTorsionProductIdentity)
     (hW8 : frickeInvariance) (hWBound : frickeIntegralExpansion) (hGAuxiliary2 : frickeGaloisAction) (hWAux4 : frickeRelations)
     (hScale : wpDifferenceUnits) (hTranslate2 : orbitPolynomialIntegral) (hHoms : matrixAgreementRigidity) (hGen4 : jSurjectiveOrbits)
     (hJsubO : jRamificationOrder) (hIndexJ : latticeJEqJ) (hExistsCoeff2 : frickeFirstCoeffDifference) (hSubset2 : puiseuxRootBound)
     (hQLower : QExpansionPolynomialInJ) (hQProp : SymmetricFunctionsPolynomialInJ) (hQBound : TwoVariableQExpansionPolynomialInJ)
-    (hInputs : intertwinerCompatibleMultiples) (hHeights2 : twistedCommutatorCompatibleMultiples) : AuxiliaryDataImpliesJPrimeSumBound := by
+    (hInputs : intertwinerCompatibleMultiples) (hHeights2 : twistedCommutatorCompatibleMultiples) :
+        AuxiliaryDataImpliesJPrimeSumBound := by
   intro hLift2 F _ _ W σ p M hΔ hSigma16 hpp hp hM1 hMp hInvariant
   have : Fact p.Prime := ⟨hpp⟩
   obtain ⟨L, _, _, _, _, _, ι, ζ, CanRouteEqualities, e, τ, hWNeZero, -, hζ, hι, hdiag, hbasis, hM4, hcyc, hlift⟩ :=
@@ -159,7 +161,8 @@ theorem local_estimate_of_fricke_and_torsion (hAssume : PairedTorsionEvaluationD
     { e := e 0, embed_injective2 := (hbasis 0).1, torsionMemRange := (hbasis 0).2, τ := τ 0,
       lattice := hM4 0, cyclotomic := fun g X hX => hcyc g 0 X hX }
   have hG := galois_image_not_contains_SL2 hTB hΔ (by omega : 3 ≤ p) P.e P.embed_injective2 P.torsionMemRange hInvariant
-  obtain ⟨m, a, J, hmLower, hJBound3, hKey6⟩ := traceless_cover_of_not_contains_sl hMatrixAlternative (by omega) (torsionGaloisImage P.e) hG
+  obtain ⟨m, a, J, hmLower, hJBound3, hKey6⟩ := traceless_cover_of_not_contains_sl hMatrixAlternative (by omega)
+      (torsionGaloisImage P.e) hG
   have hUpdate2 : ∀ X : Matrix (Fin 2) (Fin 2) ℤ, IsMobiusTransform X (τ 0) (τ 0) → ∃ k : ℤ, X = k • 1 := by
     obtain ⟨Λ, hΛ, hLambdaSpec7, -⟩ := hM4 0
     rw [hι] at hΛ
@@ -241,8 +244,10 @@ theorem local_estimate_of_fricke_and_torsion (hAssume : PairedTorsionEvaluationD
           (∀ s : ZMod p, M₁ ≠ s • 1) ∧ IntertwinesOrScalesTracelessPart ψ M₁ M₂ :=
         ⟨g, X, X, hg, hX, hX, hns, hcomp X c hc⟩
       obtain ⟨hvSix, hUpperEstimate | hell⟩ := hWitness
-      · refine local_order_bound_mono (largePrimeDetBound_of_nonscalar hW8 hWBound hGAuxiliary2 hWAux4 hScale hTranslate2 hHoms hGen4 hJsubO hIndexJ hSubset2
-          hQLower hQProp hQBound hΔ hΔ hp hζ P P hR ψ rfl hDetAux4 ρ hρ hRhoNeZero hwv hvSix M hMp hUpperEstimate hUpperEstimate hMapCompat) ?_
+      · refine local_order_bound_mono (largePrimeDetBound_of_nonscalar hW8 hWBound hGAuxiliary2 hWAux4 hScale
+          hTranslate2 hHoms hGen4 hJsubO hIndexJ hSubset2
+          hQLower hQProp hQBound hΔ hΔ hp hζ P P hR ψ rfl hDetAux4 ρ hρ hRhoNeZero hwv hvSix M hMp hUpperEstimate
+              hUpperEstimate hMapCompat) ?_
         rw [mul_comm γ]
         exact mul_le_mul_of_nonneg_left (fourth_root_div_eighteen_le_sqrt_threshold hp) (Nat.cast_nonneg _)
       · have h₁ : 0 ≤ projectiveVanishingOrder v (jInv2 (CanRouteEqualities 0)) := by
@@ -250,12 +255,14 @@ theorem local_estimate_of_fricke_and_torsion (hAssume : PairedTorsionEvaluationD
           · exact h.1.le
           · exact order_j_nonneg_of_sub_1728_pos h.1
         have hspec : IsExceptionalJOrder v (jInv2 (CanRouteEqualities 0)) := Or.inr hell
-        refine local_order_bound_mono (largePrimeDetBound_of_intertwining hW8 hWBound hGAuxiliary2 hWAux4 hScale hTranslate2 hHoms hGen4 hJsubO hIndexJ hSubset2
+        refine local_order_bound_mono (largePrimeDetBound_of_intertwining hW8 hWBound hGAuxiliary2 hWAux4
+            hScale hTranslate2 hHoms hGen4 hJsubO hIndexJ hSubset2
           hQLower hQProp hQBound hInputs hHeights2 hΔ hΔ hp hζ P P hR ψ rfl hDetAux4 ρ hρ hRhoNeZero hwv hvSix h₁ h₁
           (Or.inl hspec) hMapCompat (Or.inl rfl)) ?_
         rw [mul_comm γ]
         exact mul_le_mul_of_nonneg_left (fourth_root_div_eighteen_le_fourth_threshold hp) (Nat.cast_nonneg _)
-    have hPAux2 := hProductBound27 L ρ (algebraMap F L (jInv2 (CanRouteEqualities 0))) (algebraMap F L (jInv2 (CanRouteEqualities 0))) p N A
+    have hPAux2 := hProductBound27 L ρ (algebraMap F L (jInv2 (CanRouteEqualities 0))) (algebraMap F L (jInv2
+        (CanRouteEqualities 0))) p N A
       (fun w => if good k w ∧ ∃ v ∈ S, LiesAbovePrime2 w v
         then γ * relativeRamificationIndex (F := F) w else 0)
       hpp hR.pos.1 hR.pole hRhoNeZero
@@ -276,7 +283,8 @@ theorem local_estimate_of_fricke_and_torsion (hAssume : PairedTorsionEvaluationD
     rw [height_algebra_map_eq] at hPAux2
     exact hPAux2
   have hcov := ramification_weighted_sum_bound_of_cover (L := L) S (finite_exceptional_j_primes M p _) m γ
-    (2 * 10 ^ 30 * (ht (jInv2 (CanRouteEqualities 0)) + ht (jInv2 (CanRouteEqualities 0)) + log p ^ 3)) hγ good hcover (fun k => by convert hApplication k)
+    (2 * 10 ^ 30 * (ht (jInv2 (CanRouteEqualities 0)) + ht (jInv2 (CanRouteEqualities 0)) +
+        log p ^ 3)) hγ good hcover (fun k => by convert hApplication k)
   rw [← truncated_j_prime_sum_eq_log_norm_sum] at hcov
   have hlog : 0 ≤ log (p : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ p))
   have hl : 0 ≤ log (p : ℝ) ^ 3 := pow_nonneg hlog 3

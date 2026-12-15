@@ -78,7 +78,8 @@ lemma aeval_jacobian_mul_adjugate {K : Type} [Field K] [CharZero K] {a n : ℕ} 
     _ = if r = c then 1 else 0 := by
         rw [h, ← mul_assoc, hunit, one_mul]
 
-def encodePoly (hL : SignedPolynomialCorrectness) (f : MvPolynomial ℕ ℤ) : SearchProcedure2 := (exists_representation_with_support hL f).choose
+def encodePoly (hL : SignedPolynomialCorrectness) (f : MvPolynomial ℕ ℤ) : SearchProcedure2 :=
+    (exists_representation_with_support hL f).choose
 
 lemma poly_val_encode_poly (hL : SignedPolynomialCorrectness) (f : MvPolynomial ℕ ℤ) :
     toPolynomial4 (encodePoly hL f) = f :=
@@ -243,7 +244,8 @@ lemma encode_chart_cert_equations_vanish (hL : SignedPolynomialCorrectness) {K :
         simp [h, this, SearchProcedure2.val]
       · have : R ≠ GateVarIndex := fun e => h (congrArg Fin.val e)
         simp [h, this, SearchProcedure2.val]
-    have hq : toPolynomial4 ((SearchProcedure2.dotProduct2 ((encodeChartCert hL b C degree_blockSum_ge).2.1.map fun l => r.partialDerivative l) c).sub2
+    have hq : toPolynomial4 ((SearchProcedure2.dotProduct2 ((encodeChartCert hL b C degree_blockSum_ge).2.1.map fun l =>
+        r.partialDerivative l) c).sub2
         (if relIndex_ne_zero3 = ci then [(false, [])] else [])) = rename ι S - if R = GateVarIndex then 1 else 0 := by
       rw [to_polynomial_sub hL, hδ, hrx, hcx]
       simp only [encodeChartCert, List.map_ofFn]
@@ -267,7 +269,8 @@ lemma encode_chart_cert_equations_vanish (hL : SignedPolynomialCorrectness) {K :
     dsimp only
     set T : Fin (a + n + 1) := ⟨invLambdaPow, hti⟩
     set ι := chartVarSlot a n C.s b
-    have hq : toPolynomial4 [(false, [ι (Sum.inr (degree_blockSum_ge T).2.1), invLambdaPow]), (true, [ι (Sum.inr (degree_blockSum_ge T).1)]),
+    have hq : toPolynomial4 [(false, [ι (Sum.inr (degree_blockSum_ge T).2.1), invLambdaPow]), (true,
+        [ι (Sum.inr (degree_blockSum_ge T).1)]),
         (false, [ι (Sum.inr (degree_blockSum_ge T).2.2)])] = X (ι (Sum.inr (degree_blockSum_ge T).2.1)) * X invLambdaPow -
           X (ι (Sum.inr (degree_blockSum_ge T).1)) + X (ι (Sum.inr (degree_blockSum_ge T).2.2)) := by
       simp [SearchProcedure2.val]

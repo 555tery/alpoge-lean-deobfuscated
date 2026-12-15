@@ -8,10 +8,10 @@ import P.AdditionalResults.C.ComplexDefinabilityClosureAxioms
 set_option autoImplicit false
 noncomputable section
 namespace SmoothHypersurfaces2.Vojta.Definable2
-open MvPolynomial FieldClosureComparison.complementDigitSum
+open MvPolynomial Complexes.FirstOrder3
 variable {Γ Δ Θ : EncodedContext} {σ : Δ.α → Γ.α} {τ : Θ.α → Δ.α} {P Q : Γ.α → Prop} {ι κ : Γ.α → Type} [∀ a, NatCoded (ι a)] [∀ a, NatCoded (κ a)] {N : Γ.α → ℕ}
 theorem isFormula_congr (h : IsFormula Γ P) (e : ∀ a, P a ↔ Q a) : IsFormula Γ Q := h.imp fun _ k => ⟨k.1, fun a => (e a).symm.trans (k.2 a)⟩
-theorem constantLift (c : ℕ) : bigN Γ fun _ => c := ⟨fun _ => c, Primrec.const c, fun _ => rfl⟩
+theorem constants6 (c : ℕ) : bigN Γ fun _ => c := ⟨fun _ => c, Primrec.const c, fun _ => rfl⟩
 theorem isNat_succ (h : bigN Γ N) : bigN Γ fun a => N a + 1 := h.elim fun g k => ⟨fun x => g x + 1, Primrec.succ.comp k.1, fun a => congrArg (· + 1) (k.2 a)⟩
 variable (K : GaloisBasis)
 include K
@@ -25,7 +25,7 @@ theorem scaleChain (h : IsPrimrecBoundedIndex Γ ι) (h' : IsPrimrecBoundedIndex
 theorem m768693 : HomogeneousSelfMap Γ (Γ.finiteIndex ι) Sigma.fst := (K.mor Γ ι).2.1
 theorem is_morphism_fst : HomogeneousSelfMap Γ (Γ.flattenMatrix ι) Sigma.fst := (K.mor Γ ι).2.2.1
 theorem is_vector_snd : Vec2 (Γ.flattenMatrix ι) fun z => z.2 := (K.mor Γ ι).2.2.2.2.1
-theorem liftToGenericFiber (m : HomogeneousSelfMap Γ Δ σ) (m' : HomogeneousSelfMap Δ Θ τ) : HomogeneousSelfMap Γ Θ fun c => σ (τ c) := ((K.mor Γ fun _ => Unit).2.2.2.2.2 Δ σ m).1 Θ τ m'
+theorem computable_comp3 (m : HomogeneousSelfMap Γ Δ σ) (m' : HomogeneousSelfMap Δ Θ τ) : HomogeneousSelfMap Γ Θ fun c => σ (τ c) := ((K.mor Γ fun _ => Unit).2.2.2.2.2 Δ σ m).1 Θ τ m'
 theorem is_formula_comp (m : HomogeneousSelfMap Γ Δ σ) (h : IsFormula Γ P) : IsFormula Δ fun b => P (σ b) := ((K.mor Γ fun _ => Unit).2.2.2.2.2 Δ σ m).2.2.2.1 P h
 theorem is_scalar_comp (m : HomogeneousSelfMap Γ Δ σ) {F : Γ.α → ℂ} (h : AdmissibleSubspaceSequence Γ F) : AdmissibleSubspaceSequence Δ fun b => F (σ b) := ((K.mor Γ fun _ => Unit).2.2.2.2.2 Δ σ m).2.2.2.2.1 F h
 theorem is_index_comp (m : HomogeneousSelfMap Γ Δ σ) (h : IsPrimrecBoundedIndex Γ ι) : IsPrimrecBoundedIndex Δ fun b => ι (σ b) := ((K.mor Γ ι).2.2.2.2.2 Δ σ m).2.2.2.2.2.2.1 h
@@ -36,7 +36,7 @@ theorem finiteIndex (m : HomogeneousSelfMap Γ Δ σ) {v : ∀ b, ι (σ b)} (h 
 variable {S T : ∀ a, Set (ι a → ℂ)} {x y : ∀ a, ι a → ℂ}
 theorem is_set_comp (m : HomogeneousSelfMap Γ Δ σ) (h : DefinableSetFamily Γ S) : DefinableSetFamily Δ fun b => S (σ b) := is_formula_comp K ((K.mor Γ ι).2.2.2.2.2 Δ σ m).2.2.1 h
 theorem flattenMatrix (m : HomogeneousSelfMap Γ Δ σ) (h : Vec2 Γ x) : Vec2 Δ fun b => x (σ b) :=
-  is_scalar_comp K (finiteIndex K (liftToGenericFiber K m (m768693 K (ι := fun b => ι (σ b)))) (K.mor Δ fun b => ι (σ b)).2.2.2.1) h
+  is_scalar_comp K (finiteIndex K (computable_comp3 K m (m768693 K (ι := fun b => ι (σ b)))) (K.mor Δ fun b => ι (σ b)).2.2.2.1) h
 theorem evalCoeffs {p : ∀ a, ι a ⊕ κ a → ℂ} (h : Vec2 Γ p) : Vec2 Γ fun a => p a ∘ .inl :=
   is_scalar_comp K (finiteIndex K (ι := fun a => ι a ⊕ κ a) (m768693 K (ι := ι))
     ((K.sort_closure_properties (Γ.finiteIndex ι) (fun z => ι z.1) (fun z => κ z.1) fun _ => 0).2.2.2.2.2.2.1 _ (K.mor Γ ι).2.2.2.1).2.1) h
@@ -61,18 +61,18 @@ theorem is_vector_sum_elim {z : ∀ a, κ a → ℂ} (h : Vec2 Γ x) (h' : Vec2 
 theorem isSet_image [∀ a, Fintype (κ a)] (t' : IsPrimrecBoundedIndex Γ κ) {φ : ∀ a, (ι a → ℂ) → κ a → ℂ} (h : DefinableSetFamily Γ S) (v : Vec2 (Γ.flattenMatrix ι) fun z => φ z.1 z.2) :
     DefinableSetFamily Γ fun a => φ a '' S a :=
   ex K (Γ := Γ.flattenMatrix κ) (is_index_comp K (is_morphism_fst K) t) (R := fun z x => x ∈ S z.1 ∧ φ z.1 x = z.2) (isFormula_and2 K (is_set_comp K (is_morphism_fst K) h)
-    (isFormula_vector_eq K (is_index_comp K (liftToGenericFiber K (is_morphism_fst K) (is_morphism_fst K)) t') (flattenMatrix K ((K.mor Γ ι).2.2.2.2.2 (Γ.flattenMatrix κ) _ (is_morphism_fst K)).2.2.1 v) (flattenMatrix K (is_morphism_fst K) (is_vector_snd K))))
+    (isFormula_vector_eq K (is_index_comp K (computable_comp3 K (is_morphism_fst K) (is_morphism_fst K)) t') (flattenMatrix K ((K.mor Γ ι).2.2.2.2.2 (Γ.flattenMatrix κ) _ (is_morphism_fst K)).2.2.1 v) (flattenMatrix K (is_morphism_fst K) (is_vector_snd K))))
 end SmoothHypersurfaces2.Vojta.Definable2
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
 
 namespace SmoothHypersurfaces2.Vojta.Definable2
-open MvPolynomial FieldClosureComparison.complementDigitSum
+open MvPolynomial Complexes.FirstOrder3
 variable {Γ Δ : EncodedContext} {σ : Δ.α → Γ.α} {ι κ : Γ.α → Type} [∀ a, NatCoded (ι a)] [∀ a, NatCoded (κ a)] {n u : Γ.α → ℕ} {F G : Γ.α → ℂ} {x : ∀ a, ι a → ℂ} {P Q : Γ.α → Prop}
 def weights5 (Γ : EncodedContext) {ι κ : Γ.α → Type} [∀ a, NatCoded (ι a)] [∀ a, NatCoded (κ a)] (x : ∀ a, κ a → ι a → ℂ) : Prop := Vec2 Γ fun a (p : κ a × ι a) => x a p.1 p.2
 theorem index_const {T : Type} [NatCoded T] (i : T) : Datum2 Γ (ι := fun _ => T) fun _ => i := ⟨fun _ => NatCoded.cd i, Primrec.const _, fun _ => rfl⟩
-variable (K : FieldClosureComparison.complementDigitSum.GaloisBasis)
+variable (K : Complexes.FirstOrder3.GaloisBasis)
 include K
 theorem morphism_id : HomogeneousSelfMap Γ Γ fun a => a := (K.mor Γ fun _ => Unit).1
 theorem isIndex_fiber_snd : Datum2 (Γ.finiteIndex ι) fun z => z.2 := (K.mor Γ ι).2.2.2.1

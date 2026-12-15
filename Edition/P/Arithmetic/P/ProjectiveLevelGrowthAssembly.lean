@@ -10,24 +10,24 @@ import P.Arithmetic.T.ThreeStepWeightAdmissibility
 
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.UniformSelection.WittPolynomialInputs HeightElimination
-open ArithmeticCore.NumberFields ArithmeticCore.NumberFields.PeriodBounds
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.UniformSelection.SplitGadget HeightElimination
+open ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2
 open ArithmeticCore.V.QuotientClosure (specialize)
 open ArithmeticCore.V.Vojta (Bounded2)
-open ArithmeticCore.ExtendedVars.PeriodBounds.AuxiliaryParameterEstimates (specialization_evaluation_naturality)
-open ArithmeticCore.NumberFields.PositivelyHomogeneous.FactorExtension.BoundedFactorization (log_norm_mul_of_ne_zero log_norm_le_log_house)
-open ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2.ClearedSubstitutionBounds (map_specialize coeff_zero_ne_zero_of_is_unit3)
+open ArithmeticCore.ExtendedVars.Constants2.AuxiliaryParameterEstimates (specialization_evaluation_naturality)
+open ArithmeticCore.NumberFields.PositivelyHomogeneous.FactorExtension.MainProof3 (log_norm_mul_of_ne_zero log_norm_le_log_house)
+open ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2.ClearedSubstitutionBounds (map_specialize coeff_zero_ne_zero_of_is_unit3)
 open Fintype (card)
 
 
-private theorem importedBound_mono (growth_iterate_estimates : GrowthIterationProperties) {b b' : ℕ} (h : b ≤ b') : importedProjectiveLevelBound 0 1 b ≤ importedProjectiveLevelBound 0 1 b' :=
-  ((growth_iterate_estimates 0).2.2 _ (growth_iterate_estimates 0).1).1 _ _ _ _ le_rfl h
+private theorem importedBound_mono (hGrowth49 : GrowthIterationProperties) {b b' : ℕ} (h : b ≤ b') : importedProjectiveLevelBound 0 1 b ≤ importedProjectiveLevelBound 0 1 b' :=
+  ((hGrowth49 0).2.2 _ (hGrowth49 0).1).1 _ _ _ _ le_rfl h
 
-private theorem le_importedBound (growth_iterate_estimates : GrowthIterationProperties) (b : ℕ) : b ≤ importedProjectiveLevelBound 0 1 b :=
-  ((growth_iterate_estimates 0).2.2 _ (growth_iterate_estimates 0).1).1 0 (9 ^ 1) b b (Nat.zero_le _) le_rfl
+private theorem le_importedBound (hGrowth49 : GrowthIterationProperties) (b : ℕ) : b ≤ importedProjectiveLevelBound 0 1 b :=
+  ((hGrowth49 0).2.2 _ (hGrowth49 0).1).1 0 (9 ^ 1) b b (Nat.zero_le _) le_rfl
 
-private theorem importedBound_le_pow (growth_iterate_estimates : GrowthIterationProperties) (b : ℕ) : importedProjectiveLevelBound 0 1 b ≤ (b + 2) ^ 11 ^ 18 := by
-  have h := (growth_iterate_estimates 0).2.1 (9 ^ 1) b
+private theorem importedBound_le_pow (hGrowth49 : GrowthIterationProperties) (b : ℕ) : importedProjectiveLevelBound 0 1 b ≤ (b + 2) ^ 11 ^ 18 := by
+  have h := (hGrowth49 0).2.1 (9 ^ 1) b
   have he : (0 + 11) ^ (2 * 9 ^ 1) = 11 ^ 18 := by norm_num
   rw [he, zero_add] at h
   exact h
@@ -35,14 +35,14 @@ private theorem importedBound_le_pow (growth_iterate_estimates : GrowthIteration
 
 
 theorem level_one_assembly_bound : ForwardChainObstructionReduction := by
-  intro additionLawsExistIff growth_iterate_estimates cancel bound wide algebra γ α β κ _ _ _ _ den num ρ u n len y g hn hy hyg hden hnum hρ F _ _ J
+  intro additionLawsExistIff hGrowth49 cancel bound wide algebra γ α β κ _ _ _ _ den num ρ u n len y g hn hy hyg hden hnum hρ F _ _ J
     γ' c z τ M hP hRhoBound17 hγ' imported_bound_spec
   have hy1 : 1 ≤ y := by omega
   have hg1 : 1 ≤ g := le_trans hy1 hyg
   set T := importedProjectiveLevelBound 0 1 (2 * g + 4) with hTEq4
-  have hT : T ≤ (2 * g + 6) ^ 11 ^ 18 := importedBound_le_pow growth_iterate_estimates _
-  have hDegreeEstimate : importedProjectiveLevelBound 0 1 g ≤ T := importedBound_mono growth_iterate_estimates (by omega)
-  have hT1 : 2 * g + 4 ≤ T := le_importedBound growth_iterate_estimates _
+  have hT : T ≤ (2 * g + 6) ^ 11 ^ 18 := importedBound_le_pow hGrowth49 _
+  have hDegreeEstimate : importedProjectiveLevelBound 0 1 g ≤ T := importedBound_mono hGrowth49 (by omega)
+  have hT1 : 2 * g + 4 ≤ T := le_importedBound hGrowth49 _
   set t := stageParameterBound T g with htDef2
   set H := stageGrowthFactor T g n with hHDef
   set cc := stagePowerBound T g n len with hCcDef
@@ -73,9 +73,9 @@ theorem level_one_assembly_bound : ForwardChainObstructionReduction := by
     (show card ((α ⊕ β) ⊕ Bool) + card (Option (β ⊕ κ)) + n + 3 * len + 2 ≤ 3 * y + 3 + 2 by omega) (6 * 10 ^ 18)
   obtain ⟨ρW, hWideBound, hRelation⟩ := wide ((α ⊕ β) ⊕ Bool) (Option (β ⊕ κ)) n (3 * len) k' hn hkPrimeNeZero
   beta_reduce at hWideBound hRelation
-  generalize (card ((α ⊕ β) ⊕ Bool) + card (Option (β ⊕ κ)) + n + 3 * len + 2) ^ (6 * 10 ^ 18) = hInclusion2
+  generalize (card ((α ⊕ β) ⊕ Bool) + card (Option (β ⊕ κ)) + n + 3 * len + 2) ^ (6 * 10 ^ 18) = expLower
     at hWideBound hRelation hWY
-  generalize (3 * y + 3 + 2) ^ (6 * 10 ^ 18) = liftedPartialOne at hkPrimeLarge hGAuxiliary2 hWY
+  generalize (3 * y + 3 + 2) ^ (6 * 10 ^ 18) = expUpper at hkPrimeLarge hGAuxiliary2 hWY
   set ρ₀ : ℝ := 1 / ((g : ℝ) + 2) ^ B with hRhoZeroDef
   have hg0 : (0 : ℝ) ≤ g := Nat.cast_nonneg g
   have hg2 : (1 : ℝ) ≤ (g : ℝ) + 2 := by linarith
@@ -90,15 +90,15 @@ theorem level_one_assembly_bound : ForwardChainObstructionReduction := by
   have hJNonneg : 0 < J := by linarith
   have hkPrimeNonneg2 : (0 : ℝ) ≤ k' := Nat.cast_nonneg k'
   have hLowerBound4 : (1 : ℝ) ≤ (k' : ℝ) + 2 := by linarith
-  have hProdPos : (0 : ℝ) < ((k' : ℝ) + 2) ^ hInclusion2 := pow_pos (by linarith) _
+  have hProdPos : (0 : ℝ) < ((k' : ℝ) + 2) ^ expLower := pow_pos (by linarith) _
   have hRhoWPos : 0 < ρW := pos_of_mul_pos_right (by linarith) hProdPos.le
-  have hRealPowBound : (T : ℝ) * ((k' : ℝ) + 2) ^ liftedPartialOne ≤ ((g : ℝ) + 2) ^ B := by exact_mod_cast hkPrimeLarge
-  have hP4 : ((k' : ℝ) + 2) ^ hInclusion2 ≤ ((k' : ℝ) + 2) ^ liftedPartialOne := pow_le_pow_right₀ hLowerBound4 hWY
+  have hRealPowBound : (T : ℝ) * ((k' : ℝ) + 2) ^ expUpper ≤ ((g : ℝ) + 2) ^ B := by exact_mod_cast hkPrimeLarge
+  have hP4 : ((k' : ℝ) + 2) ^ expLower ≤ ((k' : ℝ) + 2) ^ expUpper := pow_le_pow_right₀ hLowerBound4 hWY
   have hT0 : (0 : ℝ) ≤ T := Nat.cast_nonneg _
   have hMulRhoLe : (T : ℝ) * ρ₀ ≤ ρW := by
     rw [hRhoZeroDef, mul_one_div, div_le_iff₀ hQPos]
-    have h1 : (T : ℝ) ≤ T * (((k' : ℝ) + 2) ^ hInclusion2 * ρW) := le_mul_of_one_le_right hT0 hWideBound
-    have h2 : (T : ℝ) * (((k' : ℝ) + 2) ^ hInclusion2 * ρW) ≤ T * ((k' : ℝ) + 2) ^ liftedPartialOne * ρW := by
+    have h1 : (T : ℝ) ≤ T * (((k' : ℝ) + 2) ^ expLower * ρW) := le_mul_of_one_le_right hT0 hWideBound
+    have h2 : (T : ℝ) * (((k' : ℝ) + 2) ^ expLower * ρW) ≤ T * ((k' : ℝ) + 2) ^ expUpper * ρW := by
       rw [← mul_assoc]
       exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hP4 hT0) hRhoWPos.le
     have h3 := mul_le_mul_of_nonneg_right hRealPowBound hRhoWPos.le
@@ -168,9 +168,9 @@ theorem level_one_assembly_bound : ForwardChainObstructionReduction := by
     (fun j _ hj => by
       simp only [hj, ↓reduceIte]
       exact hLogNormLower2)
-  have hMBound : M * D ≠ 0 := mul_ne_zero hP.modulus.1 hP.hDenNeZero2
+  have hMBound : M * D ≠ 0 := mul_ne_zero hP.modulus.1 hP.hDenom6
   have hSizeBound : logNorm2 (M * D) ≤ k' * J := by
-    rw [log_norm_mul_of_ne_zero hP.modulus.1 hP.hDenNeZero2]
+    rw [log_norm_mul_of_ne_zero hP.modulus.1 hP.hDenom6]
     have h1 := hP.modulus.2
     have h2 := (log_norm_le_log_house D).trans hDBound2
     have h3 : ((importedProjectiveLevelBound 0 1 g * (g + 1) + g : ℕ) : ℝ) ≤ k' := by exact_mod_cast hLevelLeKPrime
@@ -178,8 +178,8 @@ theorem level_one_assembly_bound : ForwardChainObstructionReduction := by
     have h4 := mul_le_mul_of_nonneg_right h3 hJNonneg.le
     have h5 : (importedProjectiveLevelBound 0 1 g : ℝ) * ((g + 1) * J) + g * J = ((importedProjectiveLevelBound 0 1 g : ℝ) * (g + 1) + g) * J := by ring
     linarith
-  have hTotalBound2 : logDegreeDiscScale hInclusion2 F ≤ ρW * J :=
-    (((additionLawsExistIff F).2 hInclusion2).2.2 B (hWY.trans hGAuxiliary2)).trans (hP.transferCost.trans (mul_le_mul_of_nonneg_right hRhoLeWide hJNonneg.le))
+  have hTotalBound2 : logDegreeDiscScale expLower F ≤ ρW * J :=
+    (((additionLawsExistIff F).2 expLower).2.2 B (hWY.trans hGAuxiliary2)).trans (hP.transferCost.trans (mul_le_mul_of_nonneg_right hRhoLeWide hJNonneg.le))
   obtain ⟨p, hp, σ, hunit, hkp, hVanishCriterion⟩ := hRelation F J jInvariantFormula (fun i => specialize c (parametricAugmentedGraphEquations den num ρ i))
     (fun j => if j % 3 = 1 then .inl (.inl (u (j / 3))) else .inr true)
     (fun j => if j % 3 = 1 then H * (H + 2) ^ (j / 3) else cc + 1) τ'

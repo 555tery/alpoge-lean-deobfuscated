@@ -11,7 +11,7 @@ public import Mathlib.Algebra.Polynomial.Div
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget
 
 open Finset
 
@@ -142,7 +142,7 @@ theorem homogenize_dehomogenize3 {M : ℕ} {P : MvPolynomial (Fin 2) K} (hP : P.
   conv_lhs => rw [P.as_sum]
   rw [map_sum, map_sum]
   refine Finset.sum_congr rfl fun d hd => ?_
-  have hdeg : d 0 + d 1 = M := by
+  have hDegSum : d 0 + d 1 = M := by
     have := hP (mem_support_iff.mp hd)
     rw [Finsupp.weight_apply, Finsupp.sum_fintype _ _ (by simp)] at this
     simpa [Fin.sum_univ_two] using this
@@ -185,7 +185,7 @@ theorem homogeneous_factor_decomposition : HomogeneousFactorDecomposition := by
   set h : Fin q → MvPolynomial (Fin 2) K :=
     fun v => homogenize6 (N - (q - 1) * e) (Polynomial.C (g₀ ^ e)⁻¹ * r v) with hh
   refine ⟨h, fun v => homogenize_is_homogeneous7 _ _, ?_⟩
-  have hdeg : ∀ v, (Polynomial.C (g₀ ^ e)⁻¹ * r v).natDegree ≤ N - (q - 1) * e := fun v =>
+  have hDegSum : ∀ v, (Polynomial.C (g₀ ^ e)⁻¹ * r v).natDegree ≤ N - (q - 1) * e := fun v =>
     (Polynomial.natDegree_C_mul_le _ _).trans (hr v)
   have hSumHomogeneous : (∑ v, h v * omittedFactorProduct g₀ θ v ^ e).IsHomogeneous N := by
     refine IsHomogeneous.sum _ _ _ fun v _ => ?_
@@ -199,9 +199,9 @@ theorem homogeneous_factor_decomposition : HomogeneousFactorDecomposition := by
   rw [hsum, map_sum]
   refine Finset.sum_congr rfl fun v _ => ?_
   have hGPowNonzero : g₀ ^ e ≠ 0 := pow_ne_zero _ hg₀
-  rw [map_mul, map_pow, hh, dehomogenize_homogenize (hdeg v), dehomogenize_omitted_factor_product, mul_pow,
+  rw [map_mul, map_pow, hh, dehomogenize_homogenize (hDegSum v), dehomogenize_omitted_factor_product, mul_pow,
     Finset.prod_pow, ← Polynomial.C_pow, mul_comm (Polynomial.C (g₀ ^ e)⁻¹) (r v), mul_assoc,
     ← mul_assoc (Polynomial.C (g₀ ^ e)⁻¹), ← Polynomial.C_mul, inv_mul_cancel₀ hGPowNonzero, Polynomial.C_1,
     one_mul]
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Gadget

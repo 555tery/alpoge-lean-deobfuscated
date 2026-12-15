@@ -14,7 +14,7 @@ open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 
 section Defs
 variable (p : ℕ) [Fact p.Prime]
-def floorMismatchSet : MvPolynomial (Fin 2) (PrimeFieldClosure p) :=
+def teichmullerSumCoeffOne : MvPolynomial (Fin 2) (PrimeFieldClosure p) :=
   (WittVector.teichmuller p (X 0 : MvPolynomial (Fin 2) (PrimeFieldClosure p)) + WittVector.teichmuller p (X 1)).coeff 1
 variable {p} {S : Type} [CommRing S] [Algebra (PrimeFieldClosure p) S]
 def wittDeterminant (x y : WittVector p S) : S := x.coeff 0 ^ p * y.coeff 1 - y.coeff 0 ^ p * x.coeff 1
@@ -60,12 +60,12 @@ end RelationIndex3
 def lossWeight (r : ℕ) : Constraint r → ℕ := Sum.elim (fun _ => 1) fun x => x.1.lossWeight x.2
 def degreeBound14 (r : ℕ) : ℕ := 8 * (r + 1) ^ 3
 
-def SecondWittCoordinateFormulas : Prop := ∀ (p : ℕ) [Fact p.Prime], p ≠ 2 → (floorMismatchSet p).IsHomogeneous p ∧
+def SecondWittCoordinateFormulas : Prop := ∀ (p : ℕ) [Fact p.Prime], p ≠ 2 → (teichmullerSumCoeffOne p).IsHomogeneous p ∧
   ∀ (S : Type) [CommRing S] [Algebra (PrimeFieldClosure p) S] (x y : WittVector p S),
-    (x + y).coeff 1 = x.coeff 1 + y.coeff 1 + aeval ![x.coeff 0, y.coeff 0] (floorMismatchSet p) ∧
+    (x + y).coeff 1 = x.coeff 1 + y.coeff 1 + aeval ![x.coeff 0, y.coeff 0] (teichmullerSumCoeffOne p) ∧
     (x * y).coeff 1 = x.coeff 0 ^ p * y.coeff 1 + y.coeff 0 ^ p * x.coeff 1 ∧ (-x).coeff 1 = -x.coeff 1
 def HomogeneousPairExistence : Prop := ∀ (p : ℕ) [Fact p.Prime], p ≠ 2 → ∃ (B A : Fin 2 → MvPolynomial (Fin 2) (PrimeFieldClosure p)) (c : PrimeFieldClosure p), c ≠ 0 ∧
-  (∀ i, IsBalancedHomogeneousPair (B i) (A i) ∧ (X 0 + X 1) ^ p ∣ X 1 ^ p * A i - B i * floorMismatchSet p) ∧
+  (∀ i, IsBalancedHomogeneousPair (B i) (A i) ∧ (X 0 + X 1) ^ p ∣ X 1 ^ p * A i - B i * teichmullerSumCoeffOne p) ∧
   B 1 * A 0 - B 0 * A 1 = C c * (X 0 + X 1) ^ p
 def NonvanishingInvariantWittForms : Prop := ∀ (p : ℕ) [Fact p.Prime], p ≠ 2 → ∃ B A : Fin 2 → Fin 3 → MvPolynomial (Fin 2) (PrimeFieldClosure p),
   (∀ i v, IsBalancedHomogeneousPair (B i v) (A i v)) ∧ (∀ (S : Type) [CommRing S] [Algebra (PrimeFieldClosure p) S] (a b : WittVector p S) i v,

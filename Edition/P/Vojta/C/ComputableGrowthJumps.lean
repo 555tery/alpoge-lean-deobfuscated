@@ -16,7 +16,8 @@ theorem le_jump_iterate_of_le_count (hx : x ≤ Vojta.jump2^[k] G b) (hCeil : k 
   obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hCeil
   exact hx.trans (h.jump_iterate_mono k j b)
 
-theorem le_succ_iterate_of_le_jump_level (hCeil : k ≤ l) (hx : x ≤ Vojta.jump2^[k] G ((Vojta.jump2^[l] G)^[i] b)) : x ≤ (Vojta.jump2^[l] G)^[i + 1] b := by
+theorem le_succ_iterate_of_le_jump_level (hCeil : k ≤ l) (hx : x ≤ Vojta.jump2^[k] G ((Vojta.jump2^[l] G)^[i] b)) :
+    x ≤ (Vojta.jump2^[l] G)^[i + 1] b := by
   rw [Function.iterate_succ_apply']
   exact h.le_jump_iterate_of_le_count hx hCeil
 

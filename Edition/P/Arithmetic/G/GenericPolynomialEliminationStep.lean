@@ -9,9 +9,9 @@ import P.Vojta.P.PolynomialDerivativesAndRegularSystems
 
 noncomputable section
 namespace ArithmeticCore.PointBounds2
-open ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.NumberFields ArithmeticCore.NumberFields.PeriodBounds
+open ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2
 open MvPolynomial NumberField StatementData Height ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.PolynomialDifferentiation2
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.Main7.SubstMap (subst)
 open Fintype (card)
 open ArithmeticCore.UniformExplicitBoundsForm (FieldInequalityAt IsTangentVectorAt height2)
 variable {F : Type} [Field F]
@@ -63,19 +63,19 @@ private theorem totalDegree_genericPolynomial_le {γ σ : Type} {s g : ℕ} (e :
 
 private theorem coeffNorm_genericPolynomial_le {γ σ : Type} {s g : ℕ} (e : Fin s → σ) :
     coeffNorm (genericPolynomial2 γ e g) ≤ (g + 1) ^ s := by
-  calc _ ≤ ∑ exponent7 : Fin s → Fin (g + 1), 1 :=
+  calc _ ≤ ∑ assignment3 : Fin s → Fin (g + 1), 1 :=
         (coeff_norm_sum_le _ _).trans (Finset.sum_le_sum fun E _ => by
           rw [rename_monomial, X, monomial_mul_monomial, one_mul, coeff_norm_monomial_one])
     _ = (g + 1) ^ s := by simp
 
 private theorem baseGrowth_le {a : ℕ} {G G' : ℕ → ℕ} (hG : ForwardStep a G G') (g : ℕ) : baseGrowth a g ≤ G' g := by
-  have hGrowthLe3 : ∀ b, b ≤ G b := fun b =>
+  have hLeG : ∀ b, b ≤ G b := fun b =>
     ((by omega : b ≤ a + b + 2).trans (Nat.le_self_pow (by positivity) _)).trans (hG.1.2 b)
   have hLeIterate : ∀ n b, b ≤ G^[n] b := by
     intro n
     induction n with
     | zero => exact fun b => le_rfl
-    | succ n ih => exact fun b => by rw [Function.iterate_succ_apply]; exact (hGrowthLe3 b).trans (ih _)
+    | succ n ih => exact fun b => by rw [Function.iterate_succ_apply]; exact (hLeG b).trans (ih _)
   calc baseGrowth a g ≤ G g := hG.1.2 g
     _ ≤ G^[8] (G g) := hLeIterate 8 _
     _ = G^[9] g := (Function.iterate_succ_apply G 8 g).symm
@@ -133,33 +133,33 @@ private theorem weighted_sum_sub_smul {ι κ : Type} [Fintype ι] (w : ι → F)
   congr 1
   exact Finset.sum_congr rfl fun _ _ => by ring
 
-private theorem frame_bound_of_dropped_row {σ : Type} [Fintype σ] [DecidableEq σ] {r : ℕ} {𝓛 extendedSystem : RationalPolynomialData σ r}
-    {c₀ : 𝓛.γ → F} {c' : extendedSystem.γ → F}
+private theorem frame_bound_of_dropped_row {σ : Type} [Fintype σ] [DecidableEq σ] {r : ℕ} {𝓛 extendedLattice : RationalPolynomialData σ r}
+    {c₀ : 𝓛.γ → F} {c' : extendedLattice.γ → F}
     {x : σ ⊕ Fin r → F} {V : Matrix σ (σ ⊕ Fin r) F} {A : Matrix (Fin 𝓛.s) (σ ⊕ Fin r) F}
-    (hBound27 : FieldInequalityAt 𝓛 c₀ x V A) (j₀ : Fin 𝓛.s) (index : Fin extendedSystem.s → Fin 𝓛.s) (hIndex6 : Function.Injective index)
-    (hNonzero : ∀ k, index k ≠ j₀) (he : ∀ k, extendedSystem.e k = 𝓛.e (index k)) (hcover : ∀ k, k ≠ j₀ → ∃ k', index k' = k)
-    (hZeroTerm : ∀ i, evaluationHom2 c' x (extendedSystem.ρ i) = evaluationHom2 c₀ x (𝓛.ρ i))
-    (hSubstEq : (fun i => subst c' (extendedSystem.ρ i)) = fun i => subst c₀ (𝓛.ρ i))
-    (htan : ∀ v, IsTangentVectorAt extendedSystem c' x v ↔ IsTangentVectorAt 𝓛 c₀ x v)
-    (hRegular5 : IsRegularSystemAt (Finset.univ.map extendedSystem.e) (fun i => subst c' (extendedSystem.R i)) (x ∘ Sum.inl))
-    (hRowEq2 : ∀ i, i ≠ 𝓛.e j₀ → ∀ l, evaluationHom2 c' (x ∘ Sum.inl) (pderiv (Sum.inr l) (extendedSystem.R i)) =
+    (hBound27 : FieldInequalityAt 𝓛 c₀ x V A) (j₀ : Fin 𝓛.s) (index : Fin extendedLattice.s → Fin 𝓛.s) (hIndex6 : Function.Injective index)
+    (hNonzero : ∀ k, index k ≠ j₀) (he : ∀ k, extendedLattice.e k = 𝓛.e (index k)) (hcover : ∀ k, k ≠ j₀ → ∃ k', index k' = k)
+    (hZeroTerm : ∀ i, evaluationHom2 c' x (extendedLattice.ρ i) = evaluationHom2 c₀ x (𝓛.ρ i))
+    (hSubstEq : (fun i => subst c' (extendedLattice.ρ i)) = fun i => subst c₀ (𝓛.ρ i))
+    (htan : ∀ v, IsTangentVectorAt extendedLattice c' x v ↔ IsTangentVectorAt 𝓛 c₀ x v)
+    (hRegular5 : IsRegularSystemAt (Finset.univ.map extendedLattice.e) (fun i => subst c' (extendedLattice.R i)) (x ∘ Sum.inl))
+    (hRowEq2 : ∀ i, i ≠ 𝓛.e j₀ → ∀ l, evaluationHom2 c' (x ∘ Sum.inl) (pderiv (Sum.inr l) (extendedLattice.R i)) =
       evaluationHom2 c₀ (x ∘ Sum.inl) (pderiv (Sum.inr l) (𝓛.R i))) :
-    ∃ A', FieldInequalityAt extendedSystem c' x V A' := by
+    ∃ A', FieldInequalityAt extendedLattice c' x V A' := by
   classical
   set L : (σ ⊕ Fin r → F) → F := fun v =>
-    ∑ l, evaluationHom2 c' (x ∘ Sum.inl) (pderiv (Sum.inr l) (extendedSystem.R (𝓛.e j₀))) * v (Sum.inl l)
-  have hout : ∀ i, i ∉ Finset.univ.map extendedSystem.e → i ≠ 𝓛.e j₀ → i ∉ Finset.univ.map 𝓛.e := by
+    ∑ l, evaluationHom2 c' (x ∘ Sum.inl) (pderiv (Sum.inr l) (extendedLattice.R (𝓛.e j₀))) * v (Sum.inl l)
+  have hout : ∀ i, i ∉ Finset.univ.map extendedLattice.e → i ≠ 𝓛.e j₀ → i ∉ Finset.univ.map 𝓛.e := by
     intro i hi hij hi'
     obtain ⟨k, -, rfl⟩ := Finset.mem_map.1 hi'
     obtain ⟨k', rfl⟩ := hcover k fun h => hij (h ▸ rfl)
     exact hi (Finset.mem_map.2 ⟨k', Finset.mem_univ _, he k'⟩)
   have hL : L (A j₀) ≠ 0 := by
     intro h0
-    have hWitness := hRegular5.2 (fun l => A j₀ (Sum.inl l)) (fun l hl => ?_) (fun i hi => ?_)
-    · have h1 := congrFun hWitness (𝓛.e j₀)
-      simp [hBound27.hIdentityBlock] at h1
+    have hInlRowResult := hRegular5.2 (fun l => A j₀ (Sum.inl l)) (fun l hl => ?_) (fun i hi => ?_)
+    · have h1 := congrFun hInlRowResult (𝓛.e j₀)
+      simp [hBound27.A_inl] at h1
     · obtain ⟨k, -, rfl⟩ := Finset.mem_map.1 hl
-      rw [he, hBound27.hIdentityBlock]
+      rw [he, hBound27.A_inl]
       simp [Ne.symm (hNonzero k)]
     · simp only [aeval_pderiv_subst]
       by_cases hij : i = 𝓛.e j₀
@@ -167,46 +167,46 @@ private theorem frame_bound_of_dropped_row {σ : Type} [Fintype σ] [DecidableEq
         rw [← h0]
         exact Finset.sum_congr rfl fun _ _ => mul_comm _ _
       · simp only [hRowEq2 i hij]
-        rw [← (hBound27.hTangent j₀).2 i (hout i hi hij)]
+        rw [← (hBound27.hSolutions2 j₀).2 i (hout i hi hij)]
         exact Finset.sum_congr rfl fun _ _ => mul_comm _ _
   refine ⟨fun k => A (index k) - (L (A (index k)) / L (A j₀)) • A j₀,
-    ⟨hBound27.ne_zero, fun i => (hZeroTerm i).trans (hBound27.zero i), by rw [hSubstEq]; exact hBound27.hRoots, hRegular5,
+    ⟨hBound27.ne_zero, fun i => (hZeroTerm i).trans (hBound27.zero i), by rw [hSubstEq]; exact hBound27.isGood2, hRegular5,
       hBound27.dual, fun i => (htan _).2 (hBound27.tangent i), fun i k => ?_, fun k => ⟨(htan _).2 fun i => ?_, fun i hi => ?_⟩⟩⟩
-  · simp [he, hBound27.hIdentityBlock, hIndex6.eq_iff, (hNonzero k).symm]
+  · simp [he, hBound27.A_inl, hIndex6.eq_iff, (hNonzero k).symm]
   · have h := weighted_sum_sub_smul (fun l => evaluationHom2 c₀ x (pderiv (Sum.inr l) (𝓛.ρ i))) (A (index k)) (A j₀)
       (L (A (index k)) / L (A j₀)) id
     simp only [id] at h
-    rw [h, (hBound27.hTangent _).1 i, (hBound27.hTangent j₀).1 i, mul_zero, sub_zero]
+    rw [h, (hBound27.hSolutions2 _).1 i, (hBound27.hSolutions2 j₀).1 i, mul_zero, sub_zero]
   · by_cases hij : i = 𝓛.e j₀
     · subst hij
       rw [weighted_sum_sub_smul]
       change L (A (index k)) - L (A (index k)) / L (A j₀) * L (A j₀) = 0
       rw [div_mul_cancel₀ _ hL, sub_self]
     · simp only [hRowEq2 i hij]
-      rw [weighted_sum_sub_smul, (hBound27.hTangent _).2 i (hout i hi hij), (hBound27.hTangent j₀).2 i (hout i hi hij),
+      rw [weighted_sum_sub_smul, (hBound27.hSolutions2 _).2 i (hout i hi hij), (hBound27.hSolutions2 j₀).2 i (hout i hi hij),
         mul_zero, sub_zero]
 
 theorem elimination_step_holds : TangentReductionFromWeightCutout := by
   intro cut a G G' hG F _ _ σ _ _ r g 𝓛 c₀ x V A h hσ hS hBound27 hrel
   classical
-  obtain ⟨H, hHNonneg, hHDegree, hHRel, hEstimate11⟩ := hrel
+  obtain ⟨H, hHNonneg, hHDegree, hHRel, hEstimate2⟩ := hrel
   have hN := baseGrowth_le hG g
   have hsa : 𝓛.s ≤ a := by
     have := Fintype.card_le_of_embedding 𝓛.e
     rw [Fintype.card_fin] at this
     exact this.trans hσ
-  have hAtomCount2 := degree_sum_le_baseGrowth2 (g := g) hsa
+  have hGrowthAux := degree_sum_le_baseGrowth2 (g := g) hsa
   have h0 : 0 ≤ h := (ht_nonneg2 _).trans (hHRel 0)
   let toT : Fin 𝓛.s → Finset.univ.map 𝓛.e := fun i => ⟨𝓛.e i, Finset.mem_map_of_mem _ (Finset.mem_univ i)⟩
   have hToTInj : Function.Injective toT := fun i i' hii => 𝓛.e.injective (congrArg Subtype.val hii)
-  obtain ⟨ℓ, j, hℓ, hEstimate⟩ := cut σ F F (Finset.univ.map 𝓛.e) (fun i => subst c₀ (𝓛.R i)) (x ∘ Sum.inl)
+  obtain ⟨ℓ, j, hℓ, hCutSpec⟩ := cut σ F F (Finset.univ.map 𝓛.e) (fun i => subst c₀ (𝓛.R i)) (x ∘ Sum.inl)
     (rename toT H) hBound27.etale
     (by
       rw [Algebra.algebraMap_self, map_id]
       exact fun h' => hHNonneg (rename_injective _ hToTInj (by rw [h', map_zero])))
-    (by rw [aeval_rename]; exact hEstimate11)
+    (by rw [aeval_rename]; exact hEstimate2)
   obtain ⟨j₀, -, hEjEq⟩ := Finset.mem_map.1 j.2
-  rw [← hEjEq] at hEstimate
+  rw [← hEjEq] at hCutSpec
   have hlen : ℓ.length ≤ g := hℓ.trans ((totalDegree_rename_le _ _).trans hHDegree)
   set J := (Finset.univ : Finset (Fin 𝓛.s)).erase j₀
   let index : Fin J.card → Fin 𝓛.s := fun k => (J.equivFin.symm k : Fin 𝓛.s)
@@ -216,15 +216,15 @@ theorem elimination_step_holds : TangentReductionFromWeightCutout := by
     ⟨J.equivFin ⟨k, Finset.mem_erase.2 ⟨hk, Finset.mem_univ k⟩⟩, by simp [index]⟩
   let c' : 𝓛.γ ⊕ (Fin 𝓛.s → Fin (g + 1)) → F := Sum.elim c₀ fun E => H.coeff (exponentFinsupp2 E)
   let D := iteratedPderiv3 ((ℓ.map Subtype.val).map Sum.inr) (genericPolynomial2 𝓛.γ 𝓛.e g)
-  let extendedSystem : RationalPolynomialData σ r :=
+  let extendedLattice : RationalPolynomialData σ r :=
     { γ := 𝓛.γ ⊕ (Fin 𝓛.s → Fin (g + 1))
       c := 0
       s := J.card
       e := ⟨fun k => 𝓛.e (index k), 𝓛.e.injective.comp hIndex6⟩
       R := Function.update (fun i => rename (Sum.map Sum.inl id) (𝓛.R i)) (𝓛.e j₀) D
       ρ := fun i => rename (Sum.map Sum.inl id) (𝓛.ρ i) }
-  let c₁ : extendedSystem.γ → F := c'
-  have hMapEq12 : Finset.univ.map extendedSystem.e = (Finset.univ.map 𝓛.e).erase (𝓛.e j₀) := by
+  let c₁ : extendedLattice.γ → F := c'
+  have hMapEqErase : Finset.univ.map extendedLattice.e = (Finset.univ.map 𝓛.e).erase (𝓛.e j₀) := by
     ext y
     simp only [Finset.mem_map, Finset.mem_univ, true_and, Finset.mem_erase]
     constructor
@@ -233,7 +233,7 @@ theorem elimination_step_holds : TangentReductionFromWeightCutout := by
     · rintro ⟨hy, k, rfl⟩
       obtain ⟨k', hk'⟩ := hcover k fun h' => hy (h' ▸ rfl)
       exact ⟨k', show 𝓛.e (index k') = 𝓛.e k by rw [hk']⟩
-  have hR : (fun i => subst c₁ (extendedSystem.R i)) = Function.update (fun i => subst c₀ (𝓛.R i)) (𝓛.e j₀)
+  have hR : (fun i => subst c₁ (extendedLattice.R i)) = Function.update (fun i => subst c₀ (𝓛.R i)) (𝓛.e j₀)
       (rename Subtype.val (List.foldr (fun i P => pderiv i P) (rename toT H) ℓ)) := by
     funext i
     rcases eq_or_ne i (𝓛.e j₀) with rfl | hi
@@ -247,36 +247,36 @@ theorem elimination_step_holds : TangentReductionFromWeightCutout := by
     · rw [Function.update_of_ne hi]
       show subst c' (Function.update (fun i => rename (Sum.map Sum.inl id) (𝓛.R i)) (𝓛.e j₀) D i) = _
       rw [Function.update_of_ne hi, subst_sum_elim_rename_inl]
-  have hZeroTerm : ∀ i, evaluationHom2 c₁ x (extendedSystem.ρ i) = evaluationHom2 c₀ x (𝓛.ρ i) := fun i => by
+  have hZeroTerm : ∀ i, evaluationHom2 c₁ x (extendedLattice.ρ i) = evaluationHom2 c₀ x (𝓛.ρ i) := fun i => by
     show evaluationHom2 c' x (rename (Sum.map Sum.inl id) (𝓛.ρ i)) = _
     simp only [c', evalParamsVars_extra_params]
-  have hSubstEq : (fun i => subst c₁ (extendedSystem.ρ i)) = fun i => subst c₀ (𝓛.ρ i) :=
+  have hSubstEq : (fun i => subst c₁ (extendedLattice.ρ i)) = fun i => subst c₀ (𝓛.ρ i) :=
     funext fun i => by
       show subst c' (rename (Sum.map Sum.inl id) (𝓛.ρ i)) = _
       simp only [c', subst_sum_elim_rename_inl]
-  have htan : ∀ v, IsTangentVectorAt extendedSystem c₁ x v ↔ IsTangentVectorAt 𝓛 c₀ x v := fun v => by
+  have htan : ∀ v, IsTangentVectorAt extendedLattice c₁ x v ↔ IsTangentVectorAt 𝓛 c₀ x v := fun v => by
     unfold IsTangentVectorAt
     refine forall_congr' fun i => ?_
     show ∑ l, evaluationHom2 c' x (pderiv (Sum.inr l) (rename (Sum.map Sum.inl id) (𝓛.ρ i))) * v l = 0 ↔ _
     simp only [c', pderiv_rename_extra_params, evalParamsVars_extra_params]
-  have hRegular5 : IsRegularSystemAt (Finset.univ.map extendedSystem.e) (fun i => subst c₁ (extendedSystem.R i)) (x ∘ Sum.inl) := by
-    rw [hMapEq12, hR]; exact hEstimate
-  have hRowEq2 : ∀ i, i ≠ 𝓛.e j₀ → ∀ l, evaluationHom2 c₁ (x ∘ Sum.inl) (pderiv (Sum.inr l) (extendedSystem.R i)) =
+  have hRegular5 : IsRegularSystemAt (Finset.univ.map extendedLattice.e) (fun i => subst c₁ (extendedLattice.R i)) (x ∘ Sum.inl) := by
+    rw [hMapEqErase, hR]; exact hCutSpec
+  have hRowEq2 : ∀ i, i ≠ 𝓛.e j₀ → ∀ l, evaluationHom2 c₁ (x ∘ Sum.inl) (pderiv (Sum.inr l) (extendedLattice.R i)) =
       evaluationHom2 c₀ (x ∘ Sum.inl) (pderiv (Sum.inr l) (𝓛.R i)) := fun i hi l => by
     show evaluationHom2 c' _ (pderiv _ (Function.update (fun i => rename (Sum.map Sum.inl id) (𝓛.R i)) (𝓛.e j₀) D i)) = _
     rw [Function.update_of_ne hi, pderiv_rename_extra_params, evalParamsVars_extra_params]
-  obtain ⟨A', hA'⟩ := frame_bound_of_dropped_row (extendedSystem := extendedSystem) hBound27 j₀ index hIndex6 hNonzero (fun k => rfl) hcover hZeroTerm hSubstEq htan hRegular5 hRowEq2
+  obtain ⟨A', hA'⟩ := frame_bound_of_dropped_row (extendedLattice := extendedLattice) hBound27 j₀ index hIndex6 hNonzero (fun k => rfl) hcover hZeroTerm hSubstEq htan hRegular5 hRowEq2
   have hB : Bounded2 ((g + 1) ^ 𝓛.s + (𝓛.s * g + 1)) (genericPolynomial2 𝓛.γ 𝓛.e g) :=
     ⟨(totalDegree_genericPolynomial_le _).trans (Nat.le_add_left _ _),
       (coeffNorm_genericPolynomial_le _).trans ((Nat.lt_two_pow_self).le.trans
         (Nat.pow_le_pow_right two_pos (Nat.le_add_right _ _)))⟩
   have hinj : Function.Injective (Sum.map (Sum.inl : 𝓛.γ → 𝓛.γ ⊕ (Fin 𝓛.s → Fin (g + 1))) (id : σ → σ)) :=
     Sum.map_injective.2 ⟨Sum.inl_injective, Function.injective_id⟩
-  have hInjective : Function.Injective (Sum.map (Sum.inl : 𝓛.γ → 𝓛.γ ⊕ (Fin 𝓛.s → Fin (g + 1)))
+  have hSumMapInjective : Function.Injective (Sum.map (Sum.inl : 𝓛.γ → 𝓛.γ ⊕ (Fin 𝓛.s → Fin (g + 1)))
       (id : σ ⊕ Fin r → σ ⊕ Fin r)) :=
     Sum.map_injective.2 ⟨Sum.inl_injective, Function.injective_id⟩
-  have hgEq2 : g ≤ G' g := by omega
-  refine ⟨extendedSystem, c₁, A', ⟨?_, fun i => ?_, fun i => ?_⟩, hA', ?_, ?_, fun i f hf => ?_⟩
+  have hGLeNext : g ≤ G' g := by omega
+  refine ⟨extendedLattice, c₁, A', ⟨?_, fun i => ?_, fun i => ?_⟩, hA', ?_, ?_, fun i f hf => ?_⟩
   · show card (𝓛.γ ⊕ (Fin 𝓛.s → Fin (g + 1))) ≤ G' g
     rw [Fintype.card_sum, Fintype.card_fun, Fintype.card_fin, Fintype.card_fin]
     have := hS.1
@@ -291,8 +291,8 @@ theorem elimination_step_holds : TangentReductionFromWeightCutout := by
           _ ≤ _ := Nat.mul_le_mul_left _ (by omega)
       omega
     · rw [Function.update_of_ne hi]
-      exact (bounded_rename_iff_of_injective hinj).2 (bounded_mono109 hgEq2 (hS.2.1 i))
-  · exact (bounded_rename_iff_of_injective hInjective).2 (bounded_mono109 hgEq2 (hS.2.2 i))
+      exact (bounded_rename_iff_of_injective hinj).2 (bounded_mono109 hGLeNext (hS.2.1 i))
+  · exact (bounded_rename_iff_of_injective hSumMapInjective).2 (bounded_mono109 hGLeNext (hS.2.2 i))
   · show J.card < 𝓛.s
     have := Finset.card_erase_lt_of_mem (Finset.mem_univ j₀)
     rwa [Finset.card_univ, Fintype.card_fin] at this

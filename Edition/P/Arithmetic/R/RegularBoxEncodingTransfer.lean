@@ -8,7 +8,7 @@ import P.Arithmetic.N.NamedBoxRatiosAndNonsingularRows
 noncomputable section
 namespace ArithmeticCore.UniformExplicitBoundsForm.ImportedModel
 open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.One
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.HeightBounds3.SubstMap (subst)
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
 open ArithmeticCore.V.FrameSpecialization (differenceChartEquations)
 open Fintype (card)
@@ -231,11 +231,11 @@ theorem column_exchange_model_construction_reduction : EncodingReductionAssembly
   have hΛ : 0 ≤ Λ := by
     obtain ⟨m, -, h, -⟩ := hN.2.2
     exact (HeightElimination.logHouse_nonneg2 m).trans h
-  have hHeight : ∀ y : F, 0 ≤ StatementData.ht y := fun y =>
+  have hHtNonneg : ∀ y : F, 0 ≤ StatementData.ht y := fun y =>
     div_nonneg (Height.zero_le_logHeight₁ y) (Nat.cast_nonneg _)
-  have hHeightBound4 : 0 ≤ parameterHeight c₀ := by
+  have hHeightCNonneg : 0 ≤ parameterHeight c₀ := by
     unfold parameterHeight
-    have := Finset.sum_nonneg fun k (_ : k ∈ Finset.univ) => hHeight (c₀ k)
+    have := Finset.sum_nonneg fun k (_ : k ∈ Finset.univ) => hHtNonneg (c₀ k)
     linarith
   have hsum : 1 + ∑ k, StatementData.ht (Sum.elim c₀ c' k) = parameterHeight c₀ + ∑ k, StatementData.ht (c' k) := by
     rw [Fintype.sum_sum_type]
@@ -266,7 +266,7 @@ theorem column_exchange_model_construction_reduction : EncodingReductionAssembly
     exact ⟨n, d, hn, hd, by rwa [evalParamsVars_eq_aeval5], by
         rw [evalParamsVars_eq_aeval5, evalParamsVars_eq_aeval5]; exact hnd⟩
   choose num den hnum hden hDenAux hnd using hq
-  have hNeZero9 : ∀ f : P, evalParamsVars (Sum.elim c₀ c') x (num f) ≠ 0 := fun f => by
+  have hNumEvalNeZero : ∀ f : P, evalParamsVars (Sum.elim c₀ c') x (num f) ≠ 0 := fun f => by
     rw [← hnd f]
     exact mul_ne_zero (hDenAux f) f.2.1
   have hComposite := hC σ γ' r g 𝓛 c' x V A hsize hApprox
@@ -275,17 +275,17 @@ theorem column_exchange_model_construction_reduction : EncodingReductionAssembly
     (combinedRelations 𝓛 γ') num den x h0 (by simp only [Fintype.card_sum, Fintype.card_fin]; omega)
     (by have := hsize.1; simp only [Fintype.card_sum]; omega)
         (fun i => bounded_mono138 (hComposite.1 i) (by omega))
-    hComposite.2 hApprox.ne_zero (fun f => ⟨bounded_mono138 (hnum f) hb2, bounded_mono138 (hden f) hb2, hNeZero9 f,
+    hComposite.2 hApprox.ne_zero (fun f => ⟨bounded_mono138 (hnum f) hb2, bounded_mono138 (hden f) hb2, hNumEvalNeZero f,
         hDenAux f⟩)
-  rcases hAux8 with hrel | ⟨hAux9, Φ, embedUnit, hPhiSupp, 𝓜, hProdEq4, hCommutes, ϑ, v, co, sym, hCoordIdentities, hSelect, hPAux, hRouting3, hSumBound26, imported_bound_spec⟩
+  rcases hAux8 with hrel | ⟨hAux9, Φ, embedUnit, hPhiSupp, 𝓜, kernelIdeal, hCommutes, ϑ, v, co, sym, hCoordIdentities, hSelect, hWittWeight2, hRouting3, hSumBound26, imported_bound_spec⟩
   · left
     refine hasSmallAuxPolynomial_mono6 hrel hG1 ?_
     rw [hsum]
     simpa only [add_zero] using scaled_height_sum_le (K := G g₀) (K' := G' g)
-        (Y := 0) hHeightBound4 hΛ le_rfl hHtSumLe hG2
+        (Y := 0) hHeightCNonneg hΛ le_rfl hHtSumLe hG2
   right
-  have hPreserved : VanishesOnIdeal (differenceChartEquations hProdEq4) hProdEq4 := fun p hp => RingHom.mem_ker.1 hp
-  obtain ⟨-, hquot, -⟩ := imported_bound_spec F hProdEq4 _ ϑ v hPreserved hPAux
+  have hKernelVanishes : VanishesOnIdeal (differenceChartEquations kernelIdeal) kernelIdeal := fun p hp => RingHom.mem_ker.1 hp
+  obtain ⟨-, hquot, -⟩ := imported_bound_spec F kernelIdeal _ ϑ v hKernelVanishes hWittWeight2
   have hWitness : ∀ f : P, v (sym f) = f := by
     intro f
     have h := (hquot f).2
@@ -294,13 +294,13 @@ theorem column_exchange_model_construction_reduction : EncodingReductionAssembly
     rw [mul_comm, h, hnd f]
   let z := normalizedColumnExchange2 ε x V A ν
   have hx : ∀ l, z.x l ≠ 0 := hApprox.ne_zero
-  let tagNode : F → Option Φ := fun y => if h : y ∈ P then some (sym ⟨y, h⟩) else none
-  have hDecodeBoxCoord : ∀ k, (tagNode (boxCoord z k)).elim 0 v = boxCoord z k := by
+  let lookupSymbol : F → Option Φ := fun y => if h : y ∈ P then some (sym ⟨y, h⟩) else none
+  have hDecodeBoxCoord : ∀ k, (lookupSymbol (boxCoord z k)).elim 0 v = boxCoord z k := by
     intro k
     by_cases hk : boxCoord z k ∈ P
-    · simp only [tagNode, dite_eq_left hk, Option.elim_some]
+    · simp only [lookupSymbol, dite_eq_left hk, Option.elim_some]
       exact hWitness ⟨_, hk⟩
-    · simp only [tagNode, dite_eq_right hk, Option.elim_none]
+    · simp only [lookupSymbol, dite_eq_right hk, Option.elim_none]
       by_contra hNonzero
       exact hk ⟨Ne.symm hNonzero, Or.inl ⟨k, rfl⟩⟩
   have hmem : ∀ κ : GaussianRayAgreement σ s 𝓛.s r, κ.BoundedWithUnitMinors z W → ∀ y : F, y ≠ 0 →
@@ -323,15 +323,15 @@ theorem column_exchange_model_construction_reduction : EncodingReductionAssembly
       fun κ i => if h : (κ.1.int_matrix_ext_of_mod_mul_vec z i).1 = 0 then none else
         some (sym ⟨_, hRatioMemOfNeZero κ i h⟩, Pi.single (false, κ.1.real) (κ.1.int_matrix_ext_of_mod_mul_vec z i).2.2.1 +
           Pi.single (true, κ.1.real) (κ.1.int_matrix_ext_of_mod_mul_vec z i).2.2.2)⟩
-  let 𝒩 : EncodesPermutation σ s 𝓛.s r r' Φ ψ := ⟨ε, z.map tagNode, span, fun κ => κ.1, 𝒞⟩
+  let 𝒩 : EncodesPermutation σ s 𝓛.s r r' Φ ψ := ⟨ε, z.map lookupSymbol, span, fun κ => κ.1, 𝒞⟩
   have hz : ∀ (κ : ψ) i, (κ.1.int_matrix_ext_of_mod_mul_vec z i).1 = 0 → 𝒩.classes.z κ i = none :=
       fun κ i h => dite_eq_left h
   have hz' : ∀ (κ : ψ) i (h : (κ.1.int_matrix_ext_of_mod_mul_vec z i).1 ≠ 0), 𝒩.classes.z κ i =
       some (sym ⟨_, hRatioMemOfNeZero κ i h⟩, Pi.single (false, κ.1.real) (κ.1.int_matrix_ext_of_mod_mul_vec z i).2.2.1 +
         Pi.single (true, κ.1.real) (κ.1.int_matrix_ext_of_mod_mul_vec z i).2.2.2) := fun κ i h => dite_eq_right h
   have hDecodedName : 𝒩.name.map (fun o => o.elim 0 v) = normalizedColumnExchange2 ε x V A ν :=
-    boxMap_eq_self (fun y => (tagNode y).elim 0 v) z hDecodeBoxCoord
-  have hAdmissible3 : CoordinateNamingData 𝓛 c₀ 𝒩 δ g W D l' x V A ν v (Sum.elim co sym) :=
+    boxMap_eq_self (fun y => (lookupSymbol y).elim 0 v) z hDecodeBoxCoord
+  have hSymbolSpec : CoordinateNamingData 𝓛 c₀ 𝒩 δ g W D l' x V A ν v (Sum.elim co sym) :=
     { size := hsize
       degree := hIndexWeightEq
       point := hApprox
@@ -339,12 +339,12 @@ theorem column_exchange_model_construction_reduction : EncodingReductionAssembly
       names := hDecodedName
       named := by
         intro k φ hk
-        have hk' : tagNode (boxCoord z k) = some φ := (boxCoord_map2 tagNode z k).symm.trans hk
+        have hk' : lookupSymbol (boxCoord z k) = some φ := (boxCoord_map2 lookupSymbol z k).symm.trans hk
         by_cases h : boxCoord z k ∈ P
-        · rw [show tagNode (boxCoord z k) = some (sym ⟨_, h⟩) from dite_eq_left h] at hk'
+        · rw [show lookupSymbol (boxCoord z k) = some (sym ⟨_, h⟩) from dite_eq_left h] at hk'
           obtain rfl := Option.some.inj hk'
           exact ⟨.inr _, rfl⟩
-        · rw [show tagNode (boxCoord z k) = none from dite_eq_right h] at hk'
+        · rw [show lookupSymbol (boxCoord z k) = none from dite_eq_right h] at hk'
           cases hk'
       jacobian := ⟨.inr ⟨_, hApprox.hRoots, Or.inr (Or.inl rfl)⟩, hWitness _⟩
       etale := ⟨.inr ⟨_, det_ite_ne_zero_of_regular c₀ 𝓛.e 𝓛.R _ hApprox.etale, Or.inr (Or.inr (Or.inl rfl))⟩, hWitness _⟩
@@ -377,9 +377,9 @@ theorem column_exchange_model_construction_reduction : EncodingReductionAssembly
             change (κ.1.int_matrix_ext_of_mod_mul_vec z i).2.1 * v (sym ⟨_, hRatioMemOfNeZero κ i h⟩) = (κ.1.int_matrix_ext_of_mod_mul_vec z i).1
             rw [hWitness]
             exact mul_div_cancel₀ _ (intMatrixExt_denom_ne_zero κ.1 z hx κ.2 i) }
-  refine ⟨hAux9, Φ, ψ, embedUnit, hPhiSupp, fintypePsi, 𝓜, differenceChartEquations hProdEq4, hProdEq4, hCommutes ∘ Sum.inl, 𝒩, ϑ, v, isStandard_mono2 hSelect hG1,
-      ?_, hPreserved,
-    ?_, ?_, hPAux, ?_, hDecodedName, fun κ hκ => ⟨⟨κ, hκ⟩, rfl⟩⟩
+  refine ⟨hAux9, Φ, ψ, embedUnit, hPhiSupp, fintypePsi, 𝓜, differenceChartEquations kernelIdeal, kernelIdeal, hCommutes ∘ Sum.inl, 𝒩, ϑ, v, isStandard_mono2 hSelect hG1,
+      ?_, hKernelVanishes,
+    ?_, ?_, hWittWeight2, ?_, hDecodedName, fun κ hκ => ⟨⟨κ, hκ⟩, rfl⟩⟩
   ·
     refine ⟨?_, fun κ j => ⟨?_, fun i μ hμ => ?_⟩⟩
     · have hψ : card ψ ≤ agreementCountBound (card σ + r) 𝓛.s W := by
@@ -401,7 +401,7 @@ theorem column_exchange_model_construction_reduction : EncodingReductionAssembly
     refine (hCoordIdentities.2.2 k).trans ?_
     rw [hsum]
     simpa only [add_zero] using scaled_height_sum_le (K := G g₀) (K' := G' g)
-        (Y := 0) hHeightBound4 hΛ le_rfl hHtSumLe hG2
+        (Y := 0) hHeightCNonneg hΛ le_rfl hHtSumLe hG2
   ·
     intro S _ c'' T Θ v' hOmegaMem hPoint
     obtain ⟨hT, hq', hBound⟩ := imported_bound_spec S c'' T Θ v' hOmegaMem hPoint
@@ -409,8 +409,8 @@ theorem column_exchange_model_construction_reduction : EncodingReductionAssembly
         (card P * certificateHeightBound (card σ + r) g W D l' + 1) ≤ g₀ :=
       le_trans (by gcongr) hBBound
     exact hStep12 σ γ' hAux9 Φ ψ P s r r' δ g (certificateHeightBound (card σ + r) g W D l') W D l' 𝓛 𝒩 𝓜
-        (differenceChartEquations hProdEq4) c' hCommutes x V A ν
-      v num den co sym hSelect.1 hRouting3 hAdmissible3 (fun f =>
+        (differenceChartEquations kernelIdeal) c' hCommutes x V A ν
+      v num den co sym hSelect.1 hRouting3 hSymbolSpec (fun f =>
           ⟨hnum f, hden f, hDenAux f, by rw [hWitness]; exact hnd f⟩)
       S c'' T Θ v' hOmegaMem hPoint (fun i => congrFun hT i) hq'
           (fun h hh h0 => hBound h (bounded_mono138 hh hbound) h0)
@@ -418,5 +418,5 @@ theorem column_exchange_model_construction_reduction : EncodingReductionAssembly
     intro f
     refine (hSumBound26 f).trans ?_
     rw [hsum]
-    exact scaled_height_sum_le hHeightBound4 hΛ (Finset.sum_nonneg fun l _ => hHeight (x l)) hHtSumLe hG2
+    exact scaled_height_sum_le hHeightCNonneg hΛ (Finset.sum_nonneg fun l _ => hHtNonneg (x l)) hHtSumLe hG2
 end ArithmeticCore.UniformExplicitBoundsForm.ImportedModel

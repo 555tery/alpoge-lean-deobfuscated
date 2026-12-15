@@ -9,7 +9,7 @@ namespace PeriodLatticeRealization
 
 open Matrix
 
-theorem exists_nonzero_minor_of_row_indep {K α β : Type} [Field K] [Fintype α] [Fintype β] [DecidableEq β]
+theorem exists_submatrix_det_ne_zero_of_injective2 {K α β : Type} [Field K] [Fintype α] [Fintype β] [DecidableEq β]
     {A : Matrix α β K} (h : ∀ v, A *ᵥ v = 0 → v = 0) : ∃ I : β → α, (A.submatrix I id).det ≠ 0 := by
   classical
   by_contra! hn

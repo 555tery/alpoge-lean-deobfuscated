@@ -11,7 +11,7 @@ public import P.Vojta.T.TangentFrameRelationTransferStatements
 noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly
 open MvPolynomial Matrix Height
-open ArithmeticCore.UniformSelection.HeightDescent (Small2 coeffNatAbsSum5)
+open ArithmeticCore.UniformSelection.PolyNorms (Small2 coeffNatAbsSum5)
 open Fintype (card)
 
 namespace FiniteTypeTangentTranslationBound

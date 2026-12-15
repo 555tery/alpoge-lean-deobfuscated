@@ -10,13 +10,13 @@ public import P.Arithmetic.E.EffectiveHeightBoundFramework
 @[expose] public section
 
 namespace ArithmeticCore.EffectiveDerivationBounds
-def weakEffectiveBound : ℕ → ℕ := V.Vojta.jump2^[3] V.HeightBounds3.weakAckermannBound
-def strongEffectiveBound : ℕ → ℕ := V.Vojta.jump2^[3] V.HeightBounds3.strongAckermannBound
+def weakEffectiveBound : ℕ → ℕ := V.Vojta.jump2^[3] V.Main7.weakAckermannBound
+def strongEffectiveBound : ℕ → ℕ := V.Vojta.jump2^[3] V.Main7.strongAckermannBound
 end ArithmeticCore.EffectiveDerivationBounds
 
 noncomputable section
 namespace ArithmeticCore.EffectiveDerivationBounds
-open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.V.HeightBounds3.HeightTransfer2
+open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.V.Main7.HeightTransfer2
 open ArithmeticCore.EffectiveHeights
 
 def HeightInequalityWith (e : ℕ → ℕ → ℕ) (err : ℕ → ℕ → ℕ → ℝ → ℝ) : Prop :=
@@ -95,14 +95,14 @@ structure CountingPrerequisites : Prop where
   root : HeightTransferFromBoxEstimates
   minpoly : MinimalPolynomialSizeReduction
   factor : GeneratorFactorizationReduction
-  hAlgebraic2 : ∀ G G', IteratedLift 1 G G' → Size2.BoxEstimates G → AlgebraicRootSizeBound G → MinimalPolynomialSizeBound G → AlgebraicDerivativeGrowthBound G'
-  computablePred_of_effective : GrowthAmplificationComputable
+  logDeriv6 : ∀ G G', IteratedLift 1 G G' → Size2.BoxEstimates G → AlgebraicRootSizeBound G → MinimalPolynomialSizeBound G → AlgebraicDerivativeGrowthBound G'
+  hRegular41 : GrowthAmplificationComputable
 
 structure AuxiliaryParameterEstimates : Prop where
   place : ValuationDerivationBound
   finite : PoleToCriterion
   pole : CriterionDropFiniteness
-  hAlgebraic2 : CriterionToClosureStep
+  logDeriv6 : CriterionToClosureStep
   simple : TranscendentalStepExtension
   model : BasisModelConstruction
   unit : UnitLogDerivStep
@@ -120,10 +120,10 @@ theorem two_jump_valuation_witness (k : CountingPrerequisites) (s : AuxiliaryPar
   have isAscending := h₀.holds_above_succ_of_lift 0 fun _ h => k.root _ _ h (additionLawsExistIff.at h₀ 0)
   have m768693 := h₀.holds_above_succ_of_lift 0 fun _ h => k.minpoly _ _ h (additionLawsExistIff.at h₀ 0)
   have fa := h₀.holds_above_succ_of_lift 1 fun _ h => k.factor _ _ h (additionLawsExistIff.at h₀ 1) (isAscending.at h₀ 1)
-  have al := h₀.holds_above_succ_of_lift 1 fun _ h => s.hAlgebraic2 hNormLeR _ _ h (additionLawsExistIff.at h₀ 1) (ce.at h₀ 1) (m768693.at h₀ 1)
+  have al := h₀.holds_above_succ_of_lift 1 fun _ h => s.logDeriv6 hNormLeR _ _ h (additionLawsExistIff.at h₀ 1) (ce.at h₀ 1) (m768693.at h₀ 1)
   have stateLabels := h₀.holds_above_succ_of_lift 2 fun _ h => s.simple _ _ h (additionLawsExistIff.at h₀ 2) (ce.at h₀ 2) (fa.at h₀ 2)
   have normExponent := h₁.holds_above_jump_of_iterated_lift fun _ h => s.model _ _ h ((additionLawsExistIff.next h₀).at h₁ 0) ((al.next h₀).at h₁ 0) ((stateLabels.next h₀).at h₁ 0)
-  have exists_fourth_roots := h₁.holds_above_jump_of_iterated_lift fun _ h => k.hAlgebraic2 _ _ h ((additionLawsExistIff.next h₀).at h₁ 0) ((isAscending.next h₀).at h₁ 0)
+  have exists_fourth_roots := h₁.holds_above_jump_of_iterated_lift fun _ h => k.logDeriv6 _ _ h ((additionLawsExistIff.next h₀).at h₁ 0) ((isAscending.next h₀).at h₁ 0)
     ((m768693.next h₀).at h₁ 0)
   exact h₂.holds_above_succ_of_lift 0 fun _ h => s.hInitialCondition3 k.dual k.ext _ _ h (((additionLawsExistIff.next h₀).next h₁).at h₂ 0)
     (((ce.next h₀).next h₁).at h₂ 0) (exists_fourth_roots.at h₂ 0) (s.unit k.dual k.ext hNormLeR _ (normExponent.at h₂ 0))
@@ -150,7 +150,7 @@ def ExplicitInequalities2 : Prop := (Computable weakEffectiveBound ∧ GaussianR
 theorem explicit_atlas_bounds_holds (k : CountingPrerequisites) (s : AuxiliaryParameterEstimates) (weak : ComputableHeightAndCountBounds) (sharp_inequalities_and_all_degrees : EffectiveHeights.AbcCriteria) (w : WeakExplicitBoundStatement) (e : StrongExplicitBoundStatement) :
     ExplicitInequalities2 := by
   have three : ∀ {H : ℕ → ℕ}, Computable H → Computable (jump2^[3] H) := fun h =>
-    k.computablePred_of_effective _ (k.computablePred_of_effective _ (k.computablePred_of_effective _ h))
+    k.hRegular41 _ (k.hRegular41 _ (k.hRegular41 _ h))
   have a := two_jump_atlas_bounds k s w.1 fun _ h => (w.2.2 _ h).height_bounds_of_growth_lift.1
   have b := two_jump_atlas_bounds k s e.1 fun _ h => (e.2.2 _ h).weak.height_bounds_of_growth_lift.1
   unfold ComputableHeightAndCountBounds weakAckermannJump at weak

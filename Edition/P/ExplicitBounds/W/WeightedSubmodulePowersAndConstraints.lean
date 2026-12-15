@@ -83,7 +83,8 @@ theorem null_le_weightAtMost (j : ℕ) : ArithmeticCore.null p _ n k r τ γ U j
   | succ j ih => exact (null_succ_eq_sup_stage j).le.trans (sup_le ih (nullStage_le_weightAtMost j))
 
 theorem null_pow_mul_le_of_stage_bounds (m : ℕ → ℕ)
-    {Z : Submodule (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n)} (i : ℕ) (y : ℝ)
+    {Z : Submodule (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ :
+        ι => n)} (i : ℕ) (y : ℝ)
     (h : ∀ j < i, nullStage p n k r τ γ U j ^ m j *
       weightAtMost p _ _ 1 ((1 + ∑ a ∈ Finset.range i, m a : ℕ) * (k : ℝ) + y) ≤ Z) :
     ArithmeticCore.null p _ n k r τ γ U i ^ (1 + ∑ a ∈ Finset.range i, m a) * weightAtMost p _ _ 1 y ≤ Z := by
@@ -112,13 +113,17 @@ end InitialColumn2
 section CMFieldProperties2
 variable {L V : Type} [DecidableEq L] (p : ℕ) [Fact p.Prime] (dep : L → ℕ) (N : ℝ)
     (y : V → L → ℤ)
-def satisfyingPolynomials (w : LatticeExpression (ArithmeticCore.Constraint L V)) : Submodule (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) dep) :=
-  (ArithmeticCore.ConstantTuple2.expressionSubmodule p dep N y w).map (truncatedSpace p dep (PrimeCoordinates.PrimeFieldClosure p) N).subtype
+def satisfyingPolynomials (w : LatticeExpression (ArithmeticCore.Constraint L V)) :
+    Submodule (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) dep) :=
+  (ArithmeticCore.ConstantTuple2.expressionSubmodule p dep N y w).map (truncatedSpace p dep
+      (PrimeCoordinates.PrimeFieldClosure p) N).subtype
 
 variable {p dep N y}
-theorem mem_satisfyingPolynomials_iff {w : LatticeExpression (ArithmeticCore.Constraint L V)} {Q : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) dep} : Q ∈
+theorem mem_satisfyingPolynomials_iff {w : LatticeExpression (ArithmeticCore.Constraint L V)} {Q :
+    CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) dep} : Q ∈
     satisfyingPolynomials p dep N y w ↔
-    ∃ h : Q ∈ truncatedSpace p dep (PrimeCoordinates.PrimeFieldClosure p) N, (⟨Q, h⟩ : truncatedSpace p dep (PrimeCoordinates.PrimeFieldClosure p) N) ∈
+    ∃ h : Q ∈ truncatedSpace p dep (PrimeCoordinates.PrimeFieldClosure p) N, (⟨Q, h⟩ : truncatedSpace p dep
+        (PrimeCoordinates.PrimeFieldClosure p) N) ∈
         ArithmeticCore.ConstantTuple2.expressionSubmodule p dep N y w :=
   ⟨fun ⟨x, hx, e⟩ => e ▸ ⟨x.2, hx⟩, fun ⟨h, hx⟩ => ⟨⟨Q, h⟩, hx, rfl⟩⟩
 
@@ -126,7 +131,8 @@ theorem satisfyingPolynomials_inf (w w' : LatticeExpression (ArithmeticCore.Cons
     satisfyingPolynomials p dep N y w ⊔ satisfyingPolynomials p dep N y w' :=
   Submodule.map_sup _ _ _
 
-theorem mem_satisfyingPolynomials_join {w : LatticeExpression (ArithmeticCore.Constraint L V)} {l : List (LatticeExpression (ArithmeticCore.Constraint L V))}
+theorem mem_satisfyingPolynomials_join {w : LatticeExpression (ArithmeticCore.Constraint L V)} {l :
+    List (LatticeExpression (ArithmeticCore.Constraint L V))}
     {Q : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) dep}
     (h : Q ∈ satisfyingPolynomials p dep N y w) (hl : ∀ x ∈ l, Q ∈ satisfyingPolynomials p dep N y x) : Q ∈
         satisfyingPolynomials p dep N y (.joinExpressions w l) := by

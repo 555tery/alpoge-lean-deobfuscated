@@ -9,7 +9,7 @@ public import P.Vojta.U.UltraproductPrimeSelectionFramework
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.AbcCriteria.RationalPlaces.RationalHeightGrowth
+namespace ArithmeticCore.V.AbcCriteria.stages2.RationalHeightGrowth
 open Module StatementData Filter ArithmeticCore.V.AbcCriteria
 
 theorem ht_rat_eq_log_max_num_den2 (x : ℚ) : ht x = Real.log ((max x.num.natAbs x.den : ℕ) : ℝ) := by
@@ -162,4 +162,4 @@ theorem height_bound_of_growth_and_clear_den {x : ℕ → ℚ} {P : ℕ → ℕ}
         exact mul_le_mul_of_nonneg_left (by linarith) (Nat.cast_nonneg _)
     _ = C * 𝒮.J i := Real.log_exp _
 
-end ArithmeticCore.V.AbcCriteria.RationalPlaces.RationalHeightGrowth
+end ArithmeticCore.V.AbcCriteria.stages2.RationalHeightGrowth

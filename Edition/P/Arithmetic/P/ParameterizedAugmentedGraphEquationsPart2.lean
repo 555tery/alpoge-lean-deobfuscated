@@ -11,11 +11,11 @@ namespace ArithmeticCore.FixedDegree2
 open MvPolynomial ArithmeticCore.V
 open ArithmeticCore.V.QuotientClosure (specialize)
 open ArithmeticCore.V.Vojta (Bounded2)
-open ArithmeticCore.V.Vojta.TransferCertificate.ClearedMonomialBounds (bounded_X bounded_sub)
+open ArithmeticCore.V.Vojta.TransferCertificate.FixedDegree4 (bounded_X bounded_sub)
 open ArithmeticCore.V.Vojta.Size2.MonicRootAddMulBound (bounded_add2 bounded_mul26 bounded_mono92)
 open ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs.HomogeneousHypersurfaceHeightBound (bounded_rename22)
 open ArithmeticCore.V.QuotientClosure.AuxiliaryPolynomials2 (specialize_rename)
-open ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2.ClearedSubstitutionBounds (bounded_one)
+open ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2.ClearedSubstitutionBounds (bounded_one)
 
 variable {γ α β κ : Type}
 

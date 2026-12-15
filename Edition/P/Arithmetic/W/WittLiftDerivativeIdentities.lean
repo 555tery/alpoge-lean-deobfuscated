@@ -39,7 +39,8 @@ theorem lift_eval_quotient_numerator {d : Derivation k K K} (hd : d M.base_proof
     (hG : aevalAeval x y G = 0)
     {x' : A} {num den : (WittTwo p k)[X][Y]} (h : x' * aevalAeval x y den = aevalAeval x y num) {ψ : M.Lift}
     (hψ : ψ.secondCoordinate x' = 0) :
-    ψ.secondCoordinate x * aevalAeval (M.red x) (M.red y) (weightedCurveOperator (reduceCoeffs2 G) (reduceCoeffs2 den) (reduceCoeffs2 num)) ^ p =
+    ψ.secondCoordinate x * aevalAeval (M.red x) (M.red y) (weightedCurveOperator (reduceCoeffs2 G) (reduceCoeffs2 den)
+        (reduceCoeffs2 num)) ^ p =
       -aevalAeval (M.red x) (M.red y) (wittQuotientNumerator G num den) := by
   obtain ⟨φ, hφ⟩ := M.exists_lift_second_coord_zero hx
   have hGBound3 : aevalAeval (M.red x) (M.red y) (reduceCoeffs2 G) = 0 := by

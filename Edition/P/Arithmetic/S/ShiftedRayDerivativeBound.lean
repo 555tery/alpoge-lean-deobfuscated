@@ -51,7 +51,8 @@ theorem coeff_homogeneous_slice (n j : ℕ) (G : BinaryPolynomial2) : (homogeneo
     have hj : m 0 ≠ j := by omega
     simp only [hj, ↓reduceIte]
 
-theorem homogeneous_slice_eq_zero_of_lt {D n : ℕ} {G : BinaryPolynomial2} (h : SupportDegreeBound D G) (hn : D < n) : homogeneousSlice n G = 0 :=
+theorem homogeneous_slice_eq_zero_of_lt {D n : ℕ} {G : BinaryPolynomial2} (h : SupportDegreeBound D G) (hn :
+    D < n) : homogeneousSlice n G = 0 :=
   Finset.sum_eq_zero fun m hm => by
     rw [Finset.mem_filter] at hm
     exact absurd (h m hm.1) (by omega)
@@ -80,7 +81,8 @@ theorem homogeneous_slice_iterated_pderiv (j : ℕ) : ∀ (n : ℕ) (G : BinaryP
     rw [Function.iterate_succ_apply, ih, homogeneous_slice_pderiv, ← Function.iterate_succ_apply,
       show n + j + 1 = n + (j + 1) by omega]
 
-theorem support_degree_bound_pderiv {D : ℕ} {G : BinaryPolynomial2} (h : SupportDegreeBound (D + 1) G) : SupportDegreeBound D (pderiv 0 G) := by
+theorem support_degree_bound_pderiv {D : ℕ} {G : BinaryPolynomial2} (h : SupportDegreeBound (D + 1) G) :
+    SupportDegreeBound D (pderiv 0 G) := by
   intro m hm
   rw [mem_support_iff, coeff_pderiv] at hm
   have := h _ (mem_support_iff.2 (left_ne_zero_of_mul hm))

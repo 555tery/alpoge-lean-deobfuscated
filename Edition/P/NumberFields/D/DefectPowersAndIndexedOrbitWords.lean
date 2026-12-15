@@ -48,7 +48,8 @@ omit [Fact p.Prime] [PerfectRing A p] in
 private theorem prime_mem_defect_ideal : (p : MulGroupRing A) ∈ defectIdeal A :=
   mem_defectIdeal_of_augment_eq_zero (by rw [map_natCast, CharP.cast_eq_zero])
 
-private theorem defect_ideal_le_mul_self_sup_span_prime : defectIdeal A ≤ defectIdeal A * defectIdeal A ⊔ Ideal.span {(p : MulGroupRing A)} := by
+private theorem defect_ideal_le_mul_self_sup_span_prime : defectIdeal A ≤ defectIdeal A * defectIdeal A ⊔
+    Ideal.span {(p : MulGroupRing A)} := by
   have hp : p.Prime := Fact.out
   refine Ideal.span_le.2 ?_
   rintro _ ⟨s, t, rfl⟩
@@ -133,7 +134,8 @@ theorem swapGenerator_apply (a b : ℕ) (v : LevelVector p m) (l : ℕ) : (swapG
   change Finsupp.equivMapDomain _ v l = _
   rw [Finsupp.equivMapDomain_apply, Equiv.symm_swap]
 
-theorem swapGenerator_basisVector (a b l : ℕ) : (swapGenerator a b : LinearGroup p m).1 (basisVector l) = basisVector (Equiv.swap a b l) := by
+theorem swapGenerator_basisVector (a b l : ℕ) : (swapGenerator a b : LinearGroup p m).1 (basisVector l) =
+    basisVector (Equiv.swap a b l) := by
   change Finsupp.equivMapDomain _ _ = _
   rw [Finsupp.equivMapDomain_single]
 
@@ -238,7 +240,8 @@ theorem swap_action_fixes_zero_line : X.a (swapGenerator a b) • X.ζ (toFamily
 theorem swap_action_orbitPoint (w : IndexedLevelList p m ι) (D : ℕ) (i : ι) :
     X.a (swapGenerator a b) • X.orbitPoint w D i = X.orbitPoint
         (w.map fun l => ((swapGenerator a b : LinearGroup p m).1 l.1, l.2)) D i := by
-  rw [TorusOrbits.orbitPoint, TorusOrbits.orbitPoint, TorusOrbits.scale2, TorusOrbits.scale2, ← mul_smul, swap_action_mul_levelProduct X ha hb, mul_smul,
+  rw [TorusOrbits.orbitPoint, TorusOrbits.orbitPoint, TorusOrbits.scale2, TorusOrbits.scale2, ← mul_smul,
+      swap_action_mul_levelProduct X ha hb, mul_smul,
       swap_action_fixes_zero_line X ha hb]
   simp [IndexedLevelList.at, List.map_map, Function.comp_def]
 
@@ -259,7 +262,8 @@ theorem packed_projectiveNumerator_swap (x : CoeffChains p m ι) :
       (X.projectiveNumerator (Finsupp.mapRange.addMonoidHom
           (swapGenerator a b : LinearGroup p m).1.toLinearMap.toAddMonoidHom x)) :=
   (UniformGeometricApprox.of_eq2 fun D i => by rw [TorusOrbits.projectiveNumerator, swap_action_orbitPoint X ha hb]).trans
-    ((X.stable_projectiveNumerator _).trans (UniformGeometricApprox.of_eq2 fun D i => by rw [toFinsupp_map_swapGenerator, toFinsupp_toList]))
+    ((X.stable_projectiveNumerator _).trans (UniformGeometricApprox.of_eq2 fun D i => by rw [toFinsupp_map_swapGenerator,
+        toFinsupp_toList]))
 end PairingTheory
 
 theorem packed_defect_basis_zero {p m : ℕ} [Fact p.Prime] {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} (X : TorusOrbits m Ω κ)
@@ -287,12 +291,14 @@ variable {p m : ℕ} [Fact p.Prime]
 def inverseFrobeniusSequence (p : ℕ) [Fact p.Prime] : PrimeFieldClosure p →+* (ℕ → PrimeFieldClosure p) :=
   RingHom.pi fun i => ((iterateFrobeniusEquiv (PrimeFieldClosure p) p i).symm : PrimeFieldClosure p ≃+* PrimeFieldClosure p).toRingHom
 
-def indexedFrobeniusLevelList (u : List (LevelVector p m × PrimeFieldClosure p)) : IndexedLevelList p m ℕ := u.map fun l => (l.1, inverseFrobeniusSequence p l.2)
+def indexedFrobeniusLevelList (u : List (LevelVector p m × PrimeFieldClosure p)) : IndexedLevelList p m ℕ :=
+    u.map fun l => (l.1, inverseFrobeniusSequence p l.2)
 
 theorem tensorPow_eq_indexed_orbitPoint {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} (X : TorusOrbits m Ω κ) (D : ℕ)
     (u : List (LevelVector p m × PrimeFieldClosure p)) :
     X.scale2 D (inverseFrobeniusWord D u) = X.orbitPoint (indexedFrobeniusLevelList u) D D := by
-  simp only [TorusOrbits.orbitPoint, IndexedLevelList.at, indexedFrobeniusLevelList, inverseFrobeniusWord, List.map_map, Function.comp_def]
+  simp only [TorusOrbits.orbitPoint, IndexedLevelList.at, indexedFrobeniusLevelList, inverseFrobeniusWord,
+      List.map_map, Function.comp_def]
   rfl
 
 def wordCoordinateCoeff (a : ℕ) (u : List (LevelVector p m × PrimeFieldClosure p)) : MulGroupRing (ℕ → PrimeFieldClosure p) :=
@@ -325,7 +331,8 @@ theorem indexed_toFinsupp_eq_basis_sum (S : Finset ℕ) (u : List (LevelVector p
     rw [← Finsupp.single_finsetSum, sum_coord_smul_basisVector S l.1 (hS l List.mem_cons_self)]
 
 theorem witt_eval_wordCoordinateCoeff (a : ℕ) (u : List (LevelVector p m × PrimeFieldClosure p)) :
-    doubleLowerThreshold p (ℕ → PrimeFieldClosure p) (wordCoordinateCoeff a u) = WittVector.map (inverseFrobeniusSequence p) (teichmullerWordSum u a) := by
+    doubleLowerThreshold p (ℕ → PrimeFieldClosure p) (wordCoordinateCoeff a u) =
+        WittVector.map (inverseFrobeniusSequence p) (teichmullerWordSum u a) := by
   induction u with
   | nil => simp [wordCoordinateCoeff, teichmullerWordSum]
   | cons l u ih =>
@@ -354,7 +361,8 @@ section Sampling
 variable {p m : ℕ} [Fact p.Prime] {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} (X : TorusOrbits m Ω κ) {ι : Type}
 
 theorem packed_add_defect_basis (z : CoeffChains p m ι) {a : ℕ} (ha : a ≠ 0) {δ : MulGroupRing (ι → PrimeFieldClosure p)}
-    (hδ : δ ∈ defectIdeal (ι → PrimeFieldClosure p) ^ (m + 1)) : UniformGeometricApprox p (X.projectiveNumerator (z + scaleChain δ (basisVector a))) (X.projectiveNumerator z) :=
+    (hδ : δ ∈ defectIdeal (ι → PrimeFieldClosure p) ^ (m + 1)) : UniformGeometricApprox p (X.projectiveNumerator (z +
+        scaleChain δ (basisVector a))) (X.projectiveNumerator z) :=
   (X.stable_chainAction_add z _).symm.trans (((packed_defect_basis_zero X ha hδ).smul fun D i => X.chainAction z D i).trans
     ((X.stable_chainAction_add z 0).trans (UniformGeometricApprox.of_eq2 fun D i => by rw [add_zero])))
 

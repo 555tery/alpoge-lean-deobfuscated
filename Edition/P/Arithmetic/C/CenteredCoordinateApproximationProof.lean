@@ -8,12 +8,12 @@ import P.Arithmetic.F.FrameApproximationScaleData
 
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.E.ScaleApproximation.Setup2
+namespace ArithmeticCore.E.scaleParams.Setup2
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
 
 theorem centered_coordinate_certificates : centeredCoordinateCertificates := by
   intro A d n W j z hz hz'
-  have hB := W.hGrowth3
+  have hB := W.special_linear
   have hTGeTwenty2 : (20 : ℝ) ≤ W.t := by
     have := hB.t_lower_bound.2.1
     have : (0 : ℝ) ≤ n := Nat.cast_nonneg n
@@ -23,7 +23,7 @@ theorem centered_coordinate_certificates : centeredCoordinateCertificates := by
   have hC : (W.C : ℝ) * W.t ≤ z := by linarith
   have hJNonneg : (0 : ℝ) ≤ W.J := by linarith [hB.powerBound3]
   have hZNonneg3 : 0 ≤ z := by nlinarith
-  exact W.hValid4.exists_certificate W.hA j hC hz' (PrimeCoordinates.centeredCoord_nearly_uniform hJNonneg hZNonneg3 0)
+  exact W.hScheme2.exists_certificate W.hA j hC hz' (PrimeCoordinates.centeredCoord_nearly_uniform hJNonneg hZNonneg3 0)
 
 theorem sixteen_mul_pow_le_scale {t J : ℝ} {b : ℕ} (ht : 20 ≤ t) (hpb : t ^ (10 * (b + 30)) ≤ J) (k : ℕ)
     (hk : k + 4 ≤ 10 * (b + 30)) : 16 * t ^ k ≤ J := by
@@ -67,7 +67,7 @@ theorem quadratic_scale_sum_bounds {t : ℝ} {b : ℕ} {Λ : Finset ℝ} (ht : 0
 
 theorem certificate_height_le_sq {t J κ z c₀ x : ℝ} {b C : ℕ} (ht : 20 ≤ t) (hb : 20 ≤ b) (hIndexJ : 20 ≤ J)
     (hZNonneg3 : 0 ≤ z)
-    (hz : z ≤ 2 * J) (hKappaPos : 0 ≤ κ) (hκ : κ ≤ 2 * t ^ 2 * t ^ (2 * b)) (hx0 : 0 ≤ x) (hx : x + 1 ≤ t)
+    (hz : z ≤ 2 * J) (hKappaNonneg8 : 0 ≤ κ) (hκ : κ ≤ 2 * t ^ 2 * t ^ (2 * b)) (hx0 : 0 ≤ x) (hx : x + 1 ≤ t)
     (hc0 : c₀ ≤ t ^ 2) (hCp : t ^ C ≤ J) (hpb : t ^ (10 * (b + 30)) ≤ J) :
     (1 + 3 / √t) * (x + 1) * κ * z + 2 * t ^ 2 * (t ^ b * t ^ C + 2 * c₀ * (t ^ (b + 5)) ^ 2) ≤
         J ^ 2 := by
@@ -78,7 +78,7 @@ theorem certificate_height_le_sq {t J κ z c₀ x : ℝ} {b C : ℕ} (ht : 20 �
     rw [div_le_one (by linarith)]; exact hThreeLeSqrtT
   have e1 : (1 + 3 / √t) * (x + 1) ≤ 2 * t :=
     mul_le_mul (by linarith) hx (by positivity) (by norm_num)
-  have e2 := mul_le_mul e1 hκ hKappaPos (by positivity)
+  have e2 := mul_le_mul e1 hκ hKappaNonneg8 (by positivity)
   have hProductBound := mul_le_mul e2 hz hZNonneg3 (by positivity)
   have hTPowMulLeTPowJ : t ^ b * t ^ C ≤ t ^ b * J := mul_le_mul_of_nonneg_left hCp (by positivity)
   have hReplaceCZeroByTSq : 2 * c₀ * (t ^ (b + 5)) ^ 2 ≤ 2 * t ^ 2 * (t ^ (b + 5)) ^ 2 :=
@@ -176,19 +176,19 @@ open Classical in
 theorem coordinate_approx_of_certificates : certificateToCoordinateApprox := by
   intro sqrtSlack A d n W j z hz hz'
   obtain ⟨y, badLocus, err, ⟨fin, shiftedStep⟩, sl⟩ := sqrtSlack W j z hz hz'
-  have hB := W.hGrowth3
+  have hB := W.special_linear
   simp only [Setup2.sqrtSlack, Setup2.certificateErrorBound, Setup2.approxErrorBound, Setup2.integerStepBound]
   have hnNonneg : (0 : ℝ) ≤ n := Nat.cast_nonneg n
   have hTGeTwenty : (20 : ℝ) ≤ W.t := by linarith [hB.t_lower_bound.2.1]
   have hJNonneg : 0 < W.J := by linarith [hB.powerBound3]
   have hZNonneg3 : 0 ≤ z := by nlinarith
   have hκ : 0 ≤ ackermannBound2 W.t W.Λ ∧ ackermannBound2 W.t W.Λ ≤ 2 * W.t ^ 2 * W.t ^ (2 * W.b) :=
-    quadratic_scale_sum_bounds (by linarith) (eta_of_scale_bounds W.hValid4.hLogLarge) W.hValid4.mem W.hValid4.card
+    quadratic_scale_sum_bounds (by linarith) (eta_of_scale_bounds W.hScheme2.hLogLarge) W.hScheme2.mem W.hScheme2.card
   have hj : ((j : ℕ) : ℝ) + 1 ≤ W.t := by
     have : ((j : ℕ) : ℝ) + 1 ≤ n := by exact_mod_cast Nat.succ_le_of_lt j.isLt
     linarith [hB.t_lower_bound.2.1]
   have hH := certificate_height_le_sq hTGeTwenty hB.hTwentyLeB hB.powerBound3 hZNonneg3 hz' hκ.1 hκ.2 (Nat.cast_nonneg _) hj hB.t_lower_bound.2.2
-    hB.hTPowCLeJ hB.hTPowLargeLeJ
+    hB.t_pow_c_le hB.hTPowLargeLeJ
   have hD := d.D_nonneg fin
   have hsum : ∑ P ∈ primeInterval W.J, err P * Real.log ((P : ℕ) : ℝ) ≤ W.J ^ 2 := by
     linarith [sl.height (primeInterval W.J)]
@@ -230,9 +230,9 @@ theorem coordinate_approx_of_certificates : certificateToCoordinateApprox := by
     have h2 : ((P : ℕ) : ℝ) ≤ 2 * W.J ^ 10 := (Nat.le_floor_iff (by positivity)).1 hPInterval.2
     haveI : NeZero ((P : ℕ) ^ n) := ⟨pow_ne_zero _ P.2.ne_zero⟩
     obtain ⟨E, hApprox, hPair⟩ := exists_nondegenerate_approx z ((P : ℕ) ^ n)
-    have hRes := (hPair hZNonneg3).trans (modular_error_le_inv_fourth hB.powerBound3 hB.log_two_le hB.t_lower_bound.2.1 hz h2)
+    have hRes := (hPair hZNonneg3).trans (modular_error_le_inv_fourth hB.powerBound3 hB.hLogLe46 hB.t_lower_bound.2.1 hz h2)
     refine ⟨E, by unfold ModApprox; exact ⟨hApprox, hRes⟩, ?_⟩
     exact (sl.red P h1 h2 hnot.1 E hApprox hRes).trans
       (certificate_reduction_error_bound hTGeTwenty hB.hTwentyLeB hB.hTPowLargeLeJ (sl.low_digit_sum_nonneg P) hnot.2)
 
-end ArithmeticCore.E.ScaleApproximation.Setup2
+end ArithmeticCore.E.scaleParams.Setup2

@@ -57,7 +57,8 @@ section InfiniteDepthScaling
 variable {ι : Type} [Fintype ι] [DecidableEq ι] (dep : ι → ℕ) (s : InfiniteDepthScaling) {V : Type} [Zero V]
 
 private theorem atomCount_M_le :
-    atomCount (G.InfiniteDepthScaling.M dep s : LatticeExpression (G.StageDatum dep V)) ≤ 2 * max (Fintype.card (G.SignedDigitExpansion dep)) 1 := by
+    atomCount (G.InfiniteDepthScaling.M dep s : LatticeExpression (G.StageDatum dep V)) ≤ 2 * max (Fintype.card
+        (G.SignedDigitExpansion dep)) 1 := by
   have hlen := Finset.length_toList (Finset.univ : Finset (G.SignedDigitExpansion dep))
   rw [Finset.card_univ] at hlen
   unfold G.InfiniteDepthScaling.M
@@ -73,19 +74,23 @@ private theorem atomCount_M_le :
     have h2 : atomCount (G.InfiniteDepthScaling.slotCell dep s β : LatticeExpression (G.StageDatum dep V)) = 2 := rfl
     omega
 
-private theorem atomCount_wittCoordinatePolynomial : atomCount (G.InfiniteDepthScaling.CoordPolynomial dep s : LatticeExpression (G.StageDatum dep V)) =
-    atomCount (G.InfiniteDepthScaling.M dep s : LatticeExpression (G.StageDatum dep V)) + 1 + Fintype.card (G.SignedDigitExpansion dep) := by
+private theorem atomCount_wittCoordinatePolynomial : atomCount (G.InfiniteDepthScaling.CoordPolynomial dep s :
+    LatticeExpression (G.StageDatum dep V)) =
+    atomCount (G.InfiniteDepthScaling.M dep s : LatticeExpression (G.StageDatum dep V)) + 1 + Fintype.card
+        (G.SignedDigitExpansion dep) := by
   have h := atom_count_join_expressions (LatticeExpression.atom (G.InfiniteDepthScaling.cut2 dep s 1 1 : G.StageDatum dep V))
     ((Finset.univ : Finset (G.SignedDigitExpansion dep)).toList.map
       fun β => LatticeExpression.atom (G.InfiniteDepthScaling.volume3 dep β (s.A + s.ε * s.N)))
   rw [sum_atomCount_map_atom, Finset.length_toList, Finset.card_univ] at h
-  change atomCount (G.InfiniteDepthScaling.M dep s : LatticeExpression (G.StageDatum dep V)) + atomCount (LatticeExpression.joinExpressions _ _) = _
+  change atomCount (G.InfiniteDepthScaling.M dep s : LatticeExpression (G.StageDatum dep V)) + atomCount
+      (LatticeExpression.joinExpressions _ _) = _
   rw [h]
   simp only [atomCount]
   omega
 
 private theorem atomCount_S_eq (a : ArithmeticCore.Constraint ι V) : atomCount (G.InfiniteDepthScaling.S dep s a) =
-    atomCount (G.InfiniteDepthScaling.M dep s : LatticeExpression (G.StageDatum dep V)) + 1 + atomCount (G.InfiniteDepthScaling.CoordPolynomial dep s : LatticeExpression (G.StageDatum dep V)) := by
+    atomCount (G.InfiniteDepthScaling.M dep s : LatticeExpression (G.StageDatum dep V)) + 1 + atomCount
+        (G.InfiniteDepthScaling.CoordPolynomial dep s : LatticeExpression (G.StageDatum dep V)) := by
   cases a <;> rfl
 
 private theorem atomCount_S_le (a : ArithmeticCore.Constraint ι V) :

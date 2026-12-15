@@ -81,7 +81,7 @@ private theorem support_coeff_zero_bound [Fact p.Prime] [CharP K p] (s : ℤ) (e
   have hW : WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 K u) 0 m (WittAuxiliary.oneUnitWitt p (wittVariables p (constantDepth 2 (m + 1)) K 0).coeff) :=
     fun j _ =>
       oneUnit_zero_coeff_mem_filtration (m := m) (c := fun j => 0 * (p : ℤ) ^ j) (by simp)
-        (fun j hj hjZero => by simp [u, hjZero.ne']) j
+        (fun j hj hPos => by simp [u, hPos.ne']) j
   have hz := (WittAuxiliary.HasWittDegreeBound.teichmuller2 (m := m) (p := p)
     (WittAuxiliary.X_mem_weightFiltration (R := K) u ⟨(0, 0), Nat.succ_pos m⟩)).mul
     (hW.pow e)

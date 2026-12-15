@@ -32,26 +32,26 @@ def LargeOrderFrameHeightBound : Prop :=
   ∀ (A : ℝ) (B : ℕ), 1 ≤ A →
     ∀ (K : Type) [Field K] [NumberField K], BoundedDegreeHeightInequality (6 * Module.finrank ℚ K) A B →
     ∀ (W : WeierstrassCurve K) [W.IsElliptic] (N : ℕ) (T : CoordinateFamily W),
-      ProductCompatibility W N T → stripRegion A B (Module.finrank ℚ K) ^ k1_2 < N → ∀ fr : Frame W,
+      AdmissibleSetup W N T → stripRegion A B (Module.finrank ℚ K) ^ k1_2 < N → ∀ fr : Frame W,
         fr.H ≤ (stripRegion A B (Module.finrank ℚ K) : ℝ) * (Core.towerBound4 (stripRegion A B (Module.finrank ℚ K)) : ℝ) *
           Real.log (6 * N)
 
-theorem large_order_frame_height_bound (hDegLt : TwoTorsionFieldDegreeBound) (hFieldTransfer2 : G.WeightedRadicalMonotonicity) (hSplitData : G.NormalizedLogRadicalFormula) (hOneLeF : LambdaRadicalBound) (hNormSq : LambdaDiscriminantTrichotomy) :
+theorem large_order_frame_height_bound (hDegLt : TwoTorsionFieldDegreeBound) (hFieldTransfer2 : G.WeightedRadicalMonotonicity) (hSplitData : G.NormalizedLogRadicalFormula) (hInput28 : LambdaRadicalBound) (hRhoBound24 : LambdaDiscriminantTrichotomy) :
     LargeOrderFrameHeightBound := by
-  intro A B hA K _ _ hU W _ N T hProdCompat hN fr
+  intro A B hA K _ _ hU W _ N T hCompat47 hN fr
   have hd : 1 ≤ Module.finrank ℚ K := Module.finrank_pos
   have hk := auxiliary_bound_ge_1024 hA B hd
-  have hNPos : 0 < N := hProdCompat.1
+  have hNPos : 0 < N := hCompat47.1
   have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hNPos
   have hK0 : fr.lambdaInSplittingField ≠ 0 := fun h => LegendreHeightReduction.lambda_ne_zero fr (congrArg Subtype.val h)
   have hK1 : fr.lambdaInSplittingField ≠ 1 := fun h => LegendreHeightReduction.lambda_ne_one fr (congrArg Subtype.val h)
-  let relativeMass : LogJacobianHeightBound fr.lambdaInSplittingField := ⟨fr.lambdaInSplittingField, IntermediateField.mem_adjoin_simple_self ℚ _⟩
-  have hZeroAux : relativeMass ≠ 0 := fun h => hK0 (congrArg Subtype.val h)
-  have hPair2 : relativeMass ≠ 1 := fun h => hK1 (congrArg Subtype.val h)
-  have hFinrankLe3 : Module.finrank ℚ (LogJacobianHeightBound fr.lambdaInSplittingField) ≤ Module.finrank ℚ (PrimeFieldClosure2 W) :=
-    LinearMap.finrank_le_finrank_of_injective (f := (LogJacobianHeightBound fr.lambdaInSplittingField).val.toLinearMap) Subtype.val_injective
+  let lambdaInAdjoin : ratAdjoin fr.lambdaInSplittingField := ⟨fr.lambdaInSplittingField, IntermediateField.mem_adjoin_simple_self ℚ _⟩
+  have hZeroAux : lambdaInAdjoin ≠ 0 := fun h => hK0 (congrArg Subtype.val h)
+  have hLambdaNeOne : lambdaInAdjoin ≠ 1 := fun h => hK1 (congrArg Subtype.val h)
+  have hAdjoinDegreeLe : Module.finrank ℚ (ratAdjoin fr.lambdaInSplittingField) ≤ Module.finrank ℚ (PrimeFieldClosure2 W) :=
+    LinearMap.finrank_le_finrank_of_injective (f := (ratAdjoin fr.lambdaInSplittingField).val.toLinearMap) Subtype.val_injective
   have hd' := hDegLt K W
-  have hFamilyAux8 := hU (LogJacobianHeightBound fr.lambdaInSplittingField) (hFinrankLe3.trans hd') relativeMass hZeroAux hPair2
+  have hFamilyAux8 := hU (ratAdjoin fr.lambdaInSplittingField) (hAdjoinDegreeLe.trans hd') lambdaInAdjoin hZeroAux hLambdaNeOne
   clear hU
   generalize hkDef2 : stripRegion A B (Module.finrank ℚ K) = k at *
   have hk' : (1024 : ℝ) ≤ k := by exact_mod_cast hk
@@ -61,29 +61,29 @@ theorem large_order_frame_height_bound (hDegLt : TwoTorsionFieldDegreeBound) (hF
     exact_mod_cast this
   have hH : fr.H = affineHeight2 fr.lam + 1 := rfl
   have hh := HeightElimination2.affineHeight_nonneg fr.lam
-  have hhNonneg2 : affineHeight2 relativeMass = affineHeight2 fr.lam := by
-    have a := affine_height_embedding_invariance (LogJacobianHeightBound fr.lambdaInSplittingField) (PrimeFieldClosure2 W) (algebraMap (LogJacobianHeightBound fr.lambdaInSplittingField) (PrimeFieldClosure2 W)) relativeMass
+  have hLogEq11 : affineHeight2 lambdaInAdjoin = affineHeight2 fr.lam := by
+    have a := affine_height_embedding_invariance (ratAdjoin fr.lambdaInSplittingField) (PrimeFieldClosure2 W) (algebraMap (ratAdjoin fr.lambdaInSplittingField) (PrimeFieldClosure2 W)) lambdaInAdjoin
     have b := affine_height_embedding_invariance (PrimeFieldClosure2 W) (AlgebraicClosure K) (algebraMap (PrimeFieldClosure2 W) (AlgebraicClosure K)) fr.lambdaInSplittingField
-    have a' : affineHeight2 fr.lambdaInSplittingField = affineHeight2 relativeMass := a
+    have a' : affineHeight2 fr.lambdaInSplittingField = affineHeight2 lambdaInAdjoin := a
     have b' : affineHeight2 fr.lam = affineHeight2 fr.lambdaInSplittingField := b
     exact (b'.trans a').symm
-  rw [hhNonneg2] at hFamilyAux8
-  have hnNonneg : 1 ≤ Module.finrank ℚ (LogJacobianHeightBound fr.lambdaInSplittingField) := Module.finrank_pos
-  have hfr := hFieldTransfer2 (LogJacobianHeightBound fr.lambdaInSplittingField) (PrimeFieldClosure2 W) (algebraMap (LogJacobianHeightBound fr.lambdaInSplittingField) (PrimeFieldClosure2 W)) relativeMass hZeroAux hPair2
-  have hr0 := (hSplitData (LogJacobianHeightBound fr.lambdaInSplittingField) relativeMass hZeroAux hPair2).1
+  rw [hLogEq11] at hFamilyAux8
+  have hOneLeAdjoinDegree : 1 ≤ Module.finrank ℚ (ratAdjoin fr.lambdaInSplittingField) := Module.finrank_pos
+  have hfr := hFieldTransfer2 (ratAdjoin fr.lambdaInSplittingField) (PrimeFieldClosure2 W) (algebraMap (ratAdjoin fr.lambdaInSplittingField) (PrimeFieldClosure2 W)) lambdaInAdjoin hZeroAux hLambdaNeOne
+  have hr0 := (hSplitData (ratAdjoin fr.lambdaInSplittingField) lambdaInAdjoin hZeroAux hLambdaNeOne).1
   have hR := (hSplitData (PrimeFieldClosure2 W) fr.lambdaInSplittingField hK0 hK1).1
-  have hpAux6 := hOneLeF K W N T hProdCompat fr
-  have hEstimateAux9 := hNormSq K W N T hProdCompat fr k hk
-  rw [hH] at hpAux6 hEstimateAux9 ⊢
-  have hBallData : (Module.finrank ℚ (LogJacobianHeightBound fr.lambdaInSplittingField) : ℝ) * normalizedLogRadical (LogJacobianHeightBound fr.lambdaInSplittingField) relativeMass ≤
+  have hOneLeF2 := hInput28 K W N T hCompat47 fr
+  have hNormSq2 := hRhoBound24 K W N T hCompat47 fr k hk
+  rw [hH] at hOneLeF2 hNormSq2 ⊢
+  have hDegreeRadicalLe : (Module.finrank ℚ (ratAdjoin fr.lambdaInSplittingField) : ℝ) * normalizedLogRadical (ratAdjoin fr.lambdaInSplittingField) lambdaInAdjoin ≤
       (Module.finrank ℚ (PrimeFieldClosure2 W) : ℝ) * normalizedLogRadical (PrimeFieldClosure2 W) fr.lambdaInSplittingField := hfr
-  generalize Module.finrank ℚ (LogJacobianHeightBound fr.lambdaInSplittingField) = n0 at *
+  generalize Module.finrank ℚ (ratAdjoin fr.lambdaInSplittingField) = n0 at *
   generalize Module.finrank ℚ (PrimeFieldClosure2 W) = d' at *
   generalize Module.finrank ℚ K = d at *
-  have hZeroAux2 : (1 : ℝ) ≤ n0 := by exact_mod_cast hnNonneg
-  have hFinrankLeReal : (n0 : ℝ) ≤ d' := by exact_mod_cast hFinrankLe3
-  have hdAux4 : (d' : ℝ) ≤ 6 * d := by exact_mod_cast hd'
-  rcases hEstimateAux9 with h | h | h
+  have hOneLeBaseDegree : (1 : ℝ) ≤ n0 := by exact_mod_cast hOneLeAdjoinDegree
+  have hBaseDegreeLe : (n0 : ℝ) ≤ d' := by exact_mod_cast hAdjoinDegreeLe
+  have hDegreeLeSixMul : (d' : ℝ) ≤ 6 * d := by exact_mod_cast hd'
+  rcases hNormSq2 with h | h | h
   · have : (1 : ℝ) ≤ (Core.towerBound4 k : ℝ) * Real.log (6 * N) := by nlinarith
     have h2 : (Core.towerBound4 k : ℝ) ≤ (Core.towerBound4 k : ℝ) * Real.log (6 * N) := le_mul_of_one_le_right (by linarith) hLogLePow2
     nlinarith
@@ -94,40 +94,40 @@ theorem large_order_frame_height_bound (hDegLt : TwoTorsionFieldDegreeBound) (hF
     push_cast at h3
     linarith
   · have haBound : A * (n0 : ℝ) ^ B * (d' : ℝ) ^ 4 ≤ (k : ℝ) / 1024 := by
-      have c1 : (n0 : ℝ) ^ B ≤ (d' : ℝ) ^ B := pow_le_pow_left₀ (by linarith) hFinrankLeReal B
-      have c2 : (d' : ℝ) ^ (B + 4) ≤ (6 * (d : ℝ)) ^ (B + 4) := pow_le_pow_left₀ (by linarith) hdAux4 _
-      have finiteness_branch_of_auxiliary_results : 1024 * A * (6 * (d : ℝ)) ^ (B + 4) ≤ k := by
+      have c1 : (n0 : ℝ) ^ B ≤ (d' : ℝ) ^ B := pow_le_pow_left₀ (by linarith) hBaseDegreeLe B
+      have c2 : (d' : ℝ) ^ (B + 4) ≤ (6 * (d : ℝ)) ^ (B + 4) := pow_le_pow_left₀ (by linarith) hDegreeLeSixMul _
+      have hScaledPowLeK : 1024 * A * (6 * (d : ℝ)) ^ (B + 4) ≤ k := by
         rw [← hkDef2]; exact Nat.le_ceil _
       have slotLabels : (0 : ℝ) ≤ (d' : ℝ) ^ 4 := by positivity
-      have widthFactor : A * (n0 : ℝ) ^ B * (d' : ℝ) ^ 4 ≤ A * (d' : ℝ) ^ (B + 4) := by
+      have hDegreeProductLePow : A * (n0 : ℝ) ^ B * (d' : ℝ) ^ 4 ≤ A * (d' : ℝ) ^ (B + 4) := by
         rw [pow_add, mul_assoc]
         exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right c1 slotLabels) (by linarith)
-      have hPowerLower2 : A * (d' : ℝ) ^ (B + 4) ≤ A * (6 * (d : ℝ)) ^ (B + 4) :=
+      have hPowLeSixDegreePow : A * (d' : ℝ) ^ (B + 4) ≤ A * (6 * (d : ℝ)) ^ (B + 4) :=
         mul_le_mul_of_nonneg_left c2 (by linarith)
       linarith
     have hNuBound4 : (k : ℝ) * (N : ℝ) ^ (-(1 / 6 : ℝ)) ≤ 1 := by
-      have hMulBound24 : (k : ℝ) ^ 6 ≤ N := by
+      have hkPowSixLeN : (k : ℝ) ^ 6 ≤ N := by
         have : k ^ 6 ≤ N := le_of_lt (lt_of_le_of_lt
           (Nat.pow_le_pow_right (by omega) (by unfold k1_2; norm_num)) hN)
         exact_mod_cast this
-      have hkLe : (k : ℝ) ≤ (N : ℝ) ^ ((1 : ℝ) / 6) := by
+      have hkLeSixthRoot : (k : ℝ) ≤ (N : ℝ) ^ ((1 : ℝ) / 6) := by
         calc (k : ℝ) = ((k : ℝ) ^ 6) ^ ((1 : ℝ) / 6) := by
               rw [← Real.rpow_natCast, ← Real.rpow_mul (by positivity)]; norm_num
-          _ ≤ (N : ℝ) ^ ((1 : ℝ) / 6) := Real.rpow_le_rpow (by positivity) hMulBound24 (by norm_num)
+          _ ≤ (N : ℝ) ^ ((1 : ℝ) / 6) := Real.rpow_le_rpow (by positivity) hkPowSixLeN (by norm_num)
       have hpos : (0 : ℝ) < (N : ℝ) ^ ((1 : ℝ) / 6) := by positivity
       rw [Real.rpow_neg (by positivity), ← div_eq_mul_inv]
-      exact (div_le_one hpos).2 hkLe
+      exact (div_le_one hpos).2 hkLeSixthRoot
     have hLogTwoNNonneg : 0 ≤ Real.log (2 * N) := Real.log_nonneg (by linarith)
     have hMonotoneBound : Real.log (2 * N) ≤ Real.log (6 * N) := Real.log_le_log (by linarith) (by linarith)
-    have hEstimate22 : normalizedLogRadical (LogJacobianHeightBound fr.lambdaInSplittingField) relativeMass ≤ (d' : ℝ) * normalizedLogRadical (PrimeFieldClosure2 W) fr.lambdaInSplittingField := by nlinarith
+    have hRadicalLeDegreeMul : normalizedLogRadical (ratAdjoin fr.lambdaInSplittingField) lambdaInAdjoin ≤ (d' : ℝ) * normalizedLogRadical (PrimeFieldClosure2 W) fr.lambdaInSplittingField := by nlinarith
     have key := LegendreHeightReduction.height_bound_of_radical_and_discr (A * (n0 : ℝ) ^ B) d' k (Core.towerBound4 k) ((N : ℝ) ^ (-(1 / 6 : ℝ)))
-      (Real.log (2 * N)) (Real.log (6 * N)) (normalizedLogRadical (PrimeFieldClosure2 W) fr.lambdaInSplittingField) (normalizedLogRadical (LogJacobianHeightBound fr.lambdaInSplittingField) relativeMass)
-      (normalizedLogDiscriminant (LogJacobianHeightBound fr.lambdaInSplittingField)) (affineHeight2 fr.lam) (by positivity) (by linarith) haBound hk' hM (by positivity) hNuBound4 hLogTwoNNonneg hMonotoneBound
-      hLogLePow2 hh hR hEstimate22 hpAux6 h hFamilyAux8
+      (Real.log (2 * N)) (Real.log (6 * N)) (normalizedLogRadical (PrimeFieldClosure2 W) fr.lambdaInSplittingField) (normalizedLogRadical (ratAdjoin fr.lambdaInSplittingField) lambdaInAdjoin)
+      (normalizedLogDiscriminant (ratAdjoin fr.lambdaInSplittingField)) (affineHeight2 fr.lam) (by positivity) (by linarith) haBound hk' hM (by positivity) hNuBound4 hLogTwoNNonneg hMonotoneBound
+      hLogLePow2 hh hR hRadicalLeDegreeMul hOneLeF2 h hFamilyAux8
     have : 0 ≤ affineHeight2 fr.lam + 1 := by linarith
     linarith
 
-theorem order_or_j_height_of_frame_bound (hFFormula : G.LegendreJHeightBound) (hNonneg : LargeOrderFrameHeightBound) : BoundedDegreeOrderOrJHeight := by
+theorem order_or_j_height_of_frame_bound (hFFormula : G.LegendreJHeightBound) (hANe4 : LargeOrderFrameHeightBound) : BoundedDegreeOrderOrJHeight := by
   intro A B hA K _ _ hU W _ N hS
   by_cases hN : N ≤ stripRegion A B (Module.finrank ℚ K) ^ k1_2
   · exact Or.inl hN
@@ -137,10 +137,10 @@ theorem order_or_j_height_of_frame_bound (hFFormula : G.LegendreJHeightBound) (h
     have hd : 1 ≤ Module.finrank ℚ K := Module.finrank_pos
     have hk := auxiliary_bound_ge_1024 hA B hd
     have hNPos : 0 < N := lt_of_le_of_lt (Nat.zero_le _) hN
-    have hProdCompat : ProductCompatibility W N T := ⟨hNPos, hT, hσ⟩
+    have hCompat47 : AdmissibleSetup W N T := ⟨hNPos, hT, hσ⟩
     obtain ⟨fr⟩ := frame_exists K W
-    have h1 := hNonneg A B hA K hU W N T hProdCompat hN fr
-    have hj := LegendreHeightReduction.eq_of_valuation_le fr
+    have h1 := hANe4 A B hA K hU W N T hCompat47 hN fr
+    have hj := LegendreHeightReduction.j_eq_legendre fr
     have h2 := affine_height_embedding_invariance K (AlgebraicClosure K) (algebraMap K _) W.j
     have h3 := hFFormula (AlgebraicClosure K) fr.lam (LegendreHeightReduction.lambda_ne_zero fr) (LegendreHeightReduction.lambda_ne_one fr)
     rw [← hj, h2] at h3
@@ -164,19 +164,19 @@ theorem order_bound_of_order_or_j_height (h0 : BoundedDegreeOrderOrJHeight) : Bo
   have hN' : (1 : ℝ) ≤ N := by exact_mod_cast hN
   rcases hZeroAux with h1 | h2
   · have hNLePow : (N : ℝ) ≤ k ^ e := by rw [hk]; exact_mod_cast h1
-    have hDataZ : k ^ e ≤ 2 * κ * (k ^ e * k ^ 2) := by
+    have hPowLeMul : k ^ e ≤ 2 * κ * (k ^ e * k ^ 2) := by
       have t1 : (1 : ℝ) ≤ k ^ 2 := one_le_pow₀ (by linarith)
       have t2 : k ^ e ≤ k ^ e * k ^ 2     := le_mul_of_one_le_right (by linarith) t1
       have hPowProductLeScaled : k ^ e * k ^ 2 ≤ 2 * κ * (k ^ e * k ^ 2) :=
         le_mul_of_one_le_left (by positivity) (by linarith)
       exact t2.trans hPowProductLeScaled
-    have hOneLeScaled : 1 ≤ 2 * κ * (k ^ e * k ^ 2) := hX.trans hDataZ
+    have hOneLeScaled : 1 ≤ 2 * κ * (k ^ e * k ^ 2) := hX.trans hPowLeMul
     have hZ2 := Real.self_le_rpow_of_one_le hOneLeScaled (by linarith : (1 : ℝ) ≤ 2 * κ)
     have hOneLeSixCSq : (1 : ℝ) ≤ 6 * c ^ 2 := by nlinarith
     have hpos : 0 ≤ (2 * κ * (k ^ e *     k ^ 2)) ^ (2 * κ) := by linarith
     nlinarith
-  · have hhNonneg2 : 0 ≤ affineHeight2 W.j := HeightElimination2.affineHeight_nonneg _
-    exact HeightElimination2.order_bound_of_log_height_bound N c κ k (k ^ e) _ _ hN' hc hκ (by linarith) hX (by positivity) hdk hhNonneg2 h2 hIntegrableExp
+  · have hLogEq11 : 0 ≤ affineHeight2 W.j := HeightElimination2.affineHeight_nonneg _
+    exact HeightElimination2.order_bound_of_log_height_bound N c κ k (k ^ e) _ _ hN' hc hκ (by linarith) hX (by positivity) hdk hLogEq11 h2 hIntegrableExp
 
 theorem explicit_order_bound_of_isogeny_bound (hA : BoundedDegreeIsogenyOrderBound) (hIE : ExplicitIsogenyHeightBound) : BoundedDegreeExplicitOrderBound := by
   intro A B hA1 K _ _ hU W _ N hExpFactor hs

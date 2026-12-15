@@ -10,7 +10,7 @@ import P.Roth.S.SkolemReductionAssembly
 namespace ArithmeticCore.Roth2.Subspace2
 open ArithmeticCore.E
 
-def skolemExplicit2 (N M : ℕ) : ℕ :=
+def explicitSkolemSearchBound (N M : ℕ) : ℕ :=
   let F := N.factorial
   let P := ((2 * F) ^ (F + 1)).factorial
   let R := N ^ 2 * (M + 1) ^ P * (2 * P) ^ N * (F * (N ^ N * (M + 1) ^ N) ^ N)
@@ -44,10 +44,10 @@ theorem self_pow_mono {N' N : ℕ} (h : N' ≤ N) : N' ^ N' ≤ N ^ N := by
 theorem explicit_rec_bound_mono {n e d n' e' d' : ℕ} (hn : n ≤ n') (he : e ≤ e') (hd : d ≤ d') :
     explicitRecBound n e d ≤ explicitRecBound n' e' d' := by
   unfold explicitRecBound
-  exact Nat.pow_le_pow_right two_pos (Nat.pow_le_pow_right two_pos (TowerArith.tower_mono_input 4 (by omega)))
+  exact Nat.pow_le_pow_right two_pos (Nat.pow_le_pow_right two_pos (TowerArith.tower_mono10 4 (by omega)))
 
-theorem skolem_period_mono {N' N : ℕ} (h : N' ≤ N) : skolemPeriod2 N' ≤ skolemPeriod2 N := by
-  unfold skolemPeriod2 torsionBound2
+theorem skolem_period_mono {N' N : ℕ} (h : N' ≤ N) : skolemResiduePeriod N' ≤ skolemResiduePeriod N := by
+  unfold skolemResiduePeriod torsionBound2
   exact Nat.factorial_le (pow_le_pow_of_le_of_pos (Nat.mul_le_mul_left 2 (Nat.factorial_le h))
     (Nat.add_le_add_right (Nat.factorial_le h) 1) (Nat.mul_pos two_pos (Nat.factorial_pos N)))
 
@@ -62,7 +62,7 @@ theorem skolem_aux_bound_mono {N' N : ℕ} (M : ℕ) (h : N' ≤ N) :
     zeroThreshold N' M ≤ zeroThreshold N M := by
   unfold zeroThreshold zeroSetConst
   have hL := skolem_period_mono h
-  have hLBound : 0 < 2 * skolemPeriod2 N := Nat.mul_pos two_pos (Nat.factorial_pos _)
+  have hLBound : 0 < 2 * skolemResiduePeriod N := Nat.mul_pos two_pos (Nat.factorial_pos _)
   exact Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul (Nat.pow_le_pow_left h 2)
     (Nat.pow_le_pow_right (Nat.succ_pos M) hL))
     (pow_le_pow_of_le_of_pos (Nat.mul_le_mul_left 2 hL) h hLBound)) (factorial_power_bound_mono M h)
@@ -92,7 +92,7 @@ theorem cube_bound_sum_le {N' N : ℕ} (h : N' ≤ N) :
 theorem skolem_threshold_le {N' N : ℕ} (M : ℕ) (h : N' ≤ N) :
     levelBound explicitRecBound cubicDegreeBound N' M ≤
       (N + 1) * ((N.factorial + 1) * explicitRecBound N N N.factorial) *
-        (1 + skolemPeriod2 N * (M + 1) + N * zeroThreshold N M +
+        (1 + skolemResiduePeriod N * (M + 1) + N * zeroThreshold N M +
           (N + 1) * ((N.factorial + 1) * (2 * N.factorial ^ 3)) * (M + 2)) +
         zeroThreshold N M + 1 := by
   unfold levelBound
@@ -103,21 +103,21 @@ theorem skolem_threshold_le {N' N : ℕ} (M : ℕ) (h : N' ≤ N) :
   gcongr
 
 theorem skolem_bound_le_explicit (N M : ℕ) :
-    finalZeroBound explicitRecBound cubicDegreeBound N M ≤ skolemExplicit2 N M := by
-  have hs : cumulativeBound explicitRecBound cubicDegreeBound N M ≤
-      (N + 1) * (skolemPeriod2 N * ((N + 1) * ((N.factorial + 1) * explicitRecBound N N N.factorial) *
-        (1 + skolemPeriod2 N * (M + 1) + N * zeroThreshold N M +
+    zeroSearchCutoff explicitRecBound cubicDegreeBound N M ≤ explicitSkolemSearchBound N M := by
+  have hs : zeroPeriodicityCutoff explicitRecBound cubicDegreeBound N M ≤
+      (N + 1) * (skolemResiduePeriod N * ((N + 1) * ((N.factorial + 1) * explicitRecBound N N N.factorial) *
+        (1 + skolemResiduePeriod N * (M + 1) + N * zeroThreshold N M +
           (N + 1) * ((N.factorial + 1) * (2 * N.factorial ^ 3)) * (M + 2)) +
         zeroThreshold N M + 1 + 1)) + N := by
-    unfold cumulativeBound
+    unfold zeroPeriodicityCutoff
     exact Nat.add_le_add_right (sum_range_succ_le_mul fun N' hN' =>
       Nat.mul_le_mul (skolem_period_mono hN') (Nat.add_le_add_right (skolem_threshold_le M hN') 1)) N
-  unfold finalZeroBound
+  unfold zeroSearchCutoff
   exact Nat.add_le_add_right hs _
 
 end ExplicitConstantsForm2
 
-theorem explicitSkolemBoundProof : SkolemBound2 skolemExplicit2 := fun N M c u0 hc hu hz => by
+theorem first_zero_within_explicit_bound : FirstZeroWithinBound explicitSkolemSearchBound := fun N M c u0 hc hu hz => by
   obtain ⟨k, hk, h⟩ := skolem_bound_of_bounds explicitRecBound cubicDegreeBound explicit_rec_bound_valid cube_bound_valid
     N M c u0 hc hu hz
   exact ⟨k, hk.trans (ExplicitConstantsForm2.skolem_bound_le_explicit N M), h⟩

@@ -51,7 +51,7 @@ private lemma exists_nat_mul_mem_adjoin_int {k : Type} [Field k] [CharZero k] (�
     rw [e]
     exact mul_mem hx hy
 
-private lemma inv_ratio_mem_adjoin_of_cover {k : Type} [Field k] [CharZero k] {α : k} (hα : IsIntegral ℤ α) {N : ℕ}
+private lemma inv_nat_mem_adjoin_int_add_inv {k : Type} [Field k] [CharZero k] {α : k} (hα : IsIntegral ℤ α) {N : ℕ}
     (hN : 0 < N) : (N : k)⁻¹ ∈ Algebra.adjoin ℤ {α + (N : k)⁻¹} := by
   have hNBound : (N : k) ≠ 0 := Nat.cast_ne_zero.mpr hN.ne'
   obtain ⟨f, hfm, hf⟩ := hα
@@ -101,13 +101,13 @@ private lemma inv_ratio_mem_adjoin_of_cover {k : Type} [Field k] [CharZero k] {�
   have hmem := mul_mem (pow_mem (neg_mem (one_mem _)) f.natDegree) (sub_mem hwAux4 (mul_mem hθ hSAuxiliary))
   rwa [← key] at hmem
 
-private lemma adjoin_eq_top_of_mem {k : Type} [Field k] [CharZero k] {β γ : k}
+private lemma adjoin_eq_top_of_generator_mem_adjoin2 {k : Type} [Field k] [CharZero k] {β γ : k}
     (hβ : IntermediateField.adjoin ℚ {β} = ⊤) (h : β ∈ IntermediateField.adjoin ℚ {γ}) :
     IntermediateField.adjoin ℚ {γ} = ⊤ := by
   rw [eq_top_iff, ← hβ]
   exact IntermediateField.adjoin_simple_le_iff.2 h
 
-private lemma exists_primitive_integral_generator (k : Type) [Field k] [NumberField k] (S : Finset k) :
+private lemma exists_primitive_element_integral_adjoin (k : Type) [Field k] [NumberField k] (S : Finset k) :
     ∃ θ : k, IntermediateField.adjoin ℚ {θ} = ⊤ ∧ ∀ s ∈ S, s ∈ Algebra.adjoin ℤ {θ} := by
   classical
   obtain ⟨thetaZero, hθ₀⟩ := Field.exists_primitive_element ℚ k
@@ -115,7 +115,7 @@ private lemma exists_primitive_integral_generator (k : Type) [Field k] [NumberFi
   obtain ⟨y, hy0, hyIntegral⟩ := halg.exists_integral_multiple
   have hy : (y : k) ≠ 0 := Int.cast_ne_zero.mpr hy0
   have hAdjoinTop3 : IntermediateField.adjoin ℚ {y • thetaZero} = ⊤ := by
-    refine adjoin_eq_top_of_mem hθ₀ ?_
+    refine adjoin_eq_top_of_generator_mem_adjoin2 hθ₀ ?_
     have e : thetaZero = algebraMap ℚ k ((y : ℚ)⁻¹) * (y • thetaZero) := by
       rw [zsmul_eq_mul, map_inv₀, eq_ratCast, Rat.cast_intCast]
       field_simp
@@ -128,12 +128,12 @@ private lemma exists_primitive_integral_generator (k : Type) [Field k] [NumberFi
     trivial
   choose m hm hms using fun s => exists_nat_mul_mem_adjoin_int (y • thetaZero) (hmem s)
   have hN : 0 < ∏ s ∈ S, m s := Finset.prod_pos fun s _ => hm s
-  have hinv := inv_ratio_mem_adjoin_of_cover hyIntegral hN
+  have hinv := inv_nat_mem_adjoin_int_add_inv hyIntegral hN
   have hα : y • thetaZero ∈ Algebra.adjoin ℤ {y • thetaZero + ((∏ s ∈ S, m s : ℕ) : k)⁻¹} := by
     have e : y • thetaZero = (y • thetaZero + ((∏ s ∈ S, m s : ℕ) : k)⁻¹) - ((∏ s ∈ S, m s : ℕ) : k)⁻¹ := by ring
     have hm' := sub_mem (Algebra.self_mem_adjoin_singleton ℤ (y • thetaZero + ((∏ s ∈ S, m s : ℕ) : k)⁻¹)) hinv
     rwa [← e] at hm'
-  refine ⟨y • thetaZero + ((∏ s ∈ S, m s : ℕ) : k)⁻¹, adjoin_eq_top_of_mem hAdjoinTop3 ?_, fun s hs => ?_⟩
+  refine ⟨y • thetaZero + ((∏ s ∈ S, m s : ℕ) : k)⁻¹, adjoin_eq_top_of_generator_mem_adjoin2 hAdjoinTop3 ?_, fun s hs => ?_⟩
   · have e : y • thetaZero = (y • thetaZero + ((∏ s ∈ S, m s : ℕ) : k)⁻¹) -
         algebraMap ℚ k ((∏ s ∈ S, m s : ℕ) : ℚ)⁻¹ := by
       rw [map_inv₀, map_natCast]
@@ -154,7 +154,7 @@ private lemma exists_primitive_integral_generator (k : Type) [Field k] [NumberFi
     exact mul_mem (mul_mem (natCast_mem _ _) hinv)
       (Algebra.adjoin_le (Set.singleton_subset_iff.2 hα) (hms s))
 
-private lemma aeval_eq_add_difference_mul {k τ : Type} [Field k] {θ : k} {p : MvPolynomial τ k}
+private lemma exists_int_polynomial_lift2 {k τ : Type} [Field k] {θ : k} {p : MvPolynomial τ k}
     (h : ∀ m, p.coeff m ∈ Algebra.adjoin ℤ {θ}) :
     ∃ q : MvPolynomial (Option τ) ℤ, aeval (fun o : Option τ => o.elim (C θ) X) q = p := by
   classical
@@ -181,7 +181,7 @@ private lemma aeval_eq_add_difference_mul {k τ : Type} [Field k] {θ : k} {p : 
   obtain ⟨q, hq⟩ := hp
   exact ⟨q, hq⟩
 
-private lemma map_coeff_mem_of_eval_mem {k τ κ : Type} [Field k] [DecidableEq k] [Fintype κ] {θ : k} {S : Finset k}
+private lemma coeff_mem_adjoin_int_of_coeffs_subset {k τ κ : Type} [Field k] [DecidableEq k] [Fintype κ] {θ : k} {S : Finset k}
     (p : κ → MvPolynomial τ k) (hS : (Finset.univ.biUnion fun x => (p x).coeffs) ⊆ S)
     (hθ : ∀ s ∈ S, s ∈ Algebra.adjoin ℤ {θ}) (x : κ) (m : τ →₀ ℕ) :
     (p x).coeff m ∈ Algebra.adjoin ℤ {θ} := by
@@ -191,7 +191,7 @@ private lemma map_coeff_mem_of_eval_mem {k τ κ : Type} [Field k] [DecidableEq 
     exact zero_mem _
   · exact hθ _ (hS (Finset.mem_biUnion.2 ⟨x, Finset.mem_univ _, coeff_mem_coeffs m h0⟩))
 
-theorem exists_projective_height_bound {k : Type} [Field k] [NumberField k] {r : ℕ} {ι ι' : Type} [Fintype ι] [Finite ι']
+theorem exists_uniform_size_bound {k : Type} [Field k] [NumberField k] {r : ℕ} {ι ι' : Type} [Fintype ι] [Finite ι']
     {ρ : ι → MvPolynomial (Fin (r + 1)) k} (ω : importedLogForms ρ) (G : ω.importedGroupLaw)
     (σ : ι' → MvPolynomial (Fin (r + 1)) k) :
     ∃ (g : ℕ) (θ : k), DataOfSize2 g θ ρ ω ∧ G.LawsOfSize2 g θ ∧ ∀ i, Sized2 g θ (σ i) := by
@@ -200,10 +200,10 @@ theorem exists_projective_height_bound {k : Type} [Field k] [NumberField k] {r :
   let poly : ι ⊕ ι' ⊕ (Fin ω.g × Fin (r + 1) × Fin (r + 1)) → MvPolynomial (Fin (r + 1)) k :=
     Sum.elim ρ (Sum.elim σ fun x => ω.c x.1 x.2.1 x.2.2)
   let law : Fin G.n × Fin (r + 1) → MvPolynomial (Fin (r + 1) ⊕ Fin (r + 1)) k := fun x => G.law x.1 x.2
-  obtain ⟨θ, hθ, hmem⟩ := exists_primitive_integral_generator k
+  obtain ⟨θ, hθ, hmem⟩ := exists_primitive_element_integral_adjoin k
     ((Finset.univ.biUnion fun x => (poly x).coeffs) ∪ Finset.univ.biUnion fun x => (law x).coeffs)
-  choose q hq using fun x => aeval_eq_add_difference_mul (map_coeff_mem_of_eval_mem poly Finset.subset_union_left hmem x)
-  choose q' hq' using fun x => aeval_eq_add_difference_mul (map_coeff_mem_of_eval_mem law Finset.subset_union_right hmem x)
+  choose q hq using fun x => exists_int_polynomial_lift2 (coeff_mem_adjoin_int_of_coeffs_subset poly Finset.subset_union_left hmem x)
+  choose q' hq' using fun x => exists_int_polynomial_lift2 (coeff_mem_adjoin_int_of_coeffs_subset law Finset.subset_union_right hmem x)
   obtain ⟨μ, hμ0, hμ⟩ : ∃ μ : MvPolynomial Unit ℤ, μ ≠ 0 ∧ aeval (fun _ => θ) μ = 0 := by
     obtain ⟨p, hp0, hp⟩ := (IsFractionRing.isAlgebraic_iff ℤ ℚ k).mpr (IsAlgebraic.of_finite ℚ θ)
     refine ⟨(uniqueAlgEquiv ℤ Unit).symm p,

@@ -68,6 +68,7 @@ def HomogeneousSubstitutionDetPower : Prop :=
   ∀ (K : Type) [Field K] [CharZero K] (n N : ℕ) (G : Matrix (Fin n) (Fin n) K),
     LinearMap.det (homogeneousSubstitution5 G N) ^ n = G.det ^ (N * Module.finrank K (homogeneousSubmodule (Fin n) K N))
 
-def SubstitutionDeterminantReduction : Prop := HomogeneousSubstitutionComposition → DiagonalSubstitutionDeterminant → TransvectionSubstitutionDeterminant → HomogeneousSubstitutionDetPower
+def SubstitutionDeterminantReduction : Prop := HomogeneousSubstitutionComposition → DiagonalSubstitutionDeterminant →
+    TransvectionSubstitutionDeterminant → HomogeneousSubstitutionDetPower
 
 end ArithmeticCore.AmpleCotangent2.TangentHeightLowerBound

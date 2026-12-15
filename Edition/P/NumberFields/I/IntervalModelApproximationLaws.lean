@@ -18,14 +18,14 @@ structure ForMostGoodPrimesLaws {A : LocalExpansionData} {n : ℕ} (S : Interval
   and : ∀ {m m' q q'}, S.ForMostGoodPrimes m q → S.ForMostGoodPrimes m' q' → S.ForMostGoodPrimes (m + m') fun P => q P ∧ q' P
   all : ∀ {ι : Type} (s : Finset ι) (m : ℝ) (r : ι → A.pairConsistencyIndicator → Prop), (∀ i ∈ s, S.ForMostGoodPrimes m (r i)) →
     S.ForMostGoodPrimes (s.card * m) fun P => ∀ i ∈ s, r i P
-  of_dense : ∀ {m q}, S.ForMostGoodPrimes m q → m < S.card → ∃ P ∈ S.W, q P
+  exists_of_lt_card : ∀ {m q}, S.ForMostGoodPrimes m q → m < S.card → ∃ P ∈ S.W, q P
   of_forall : ∀ {q}, (∀ P ∈ S.W, q P) → S.ForMostGoodPrimes 0 q
-  of_bound2 : ∀ {f g} {X ε : ℝ}, A.ImportedBelow f g → logWeightedSumBound g X → 0 < ε → S.ForMostGoodPrimes (2 * X / ε) fun P => f P ≤ ε
+  bound_of_rel : ∀ {f g} {X ε : ℝ}, A.ImportedBelow f g → logWeightedSumBound g X → 0 < ε → S.ForMostGoodPrimes (2 * X / ε) fun P => f P ≤ ε
   of_prime : ∀ {g} {X ε : ℝ}, logWeightedSumBound g X → 0 < ε → S.ForMostGoodPrimes (2 * X / ε) fun P => g P.1 ≤ ε
   unit : ∀ (u : A.CoordPolynomial) (X : ℝ), u ≠ 0 → logNorm2 u ≤ X → S.ForMostGoodPrimes (2 * X) fun P => IsUnit (P.2 u)
   ne : ∀ q : Nat.Primes, S.ForMostGoodPrimes 1 fun P => P.1 ≠ q
   depth : ∀ (M : A.CoordPolynomial) (X : ℝ), M ≠ 0 → logNorm2 M ≤ X → S.ForMostGoodPrimes (2 * X) fun P =>
-    ∀ (u : A.CoordPolynomial) (G : ℕ), u ∣ M → logNorm2 (u ^ G) = G * logNorm2 u ∧ G * (logNorm2 u - S.linearTerm) ≤ logNormAwayFrom P.1 (u ^ G)
+    ∀ (u : A.CoordPolynomial) (G : ℕ), u ∣ M → logNorm2 (u ^ G) = G * logNorm2 u ∧ G * (logNorm2 u - S.logP2) ≤ logNormAwayFrom P.1 (u ^ G)
 def ForMostGoodPrimesLawsHold : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (S : IntervalDimensionModel A n), ForMostGoodPrimesLaws S
 def LogNormAndHouseBounds : Prop := ∀ {F : Type} [Field F] [NumberField F] (x y : 𝓞 F), 0 ≤ logNorm2 x ∧ logNorm2 x ≤ logHouse x ∧
   logHouse (x * y) ≤ logHouse x + logHouse y ∧ logHouse (x + y) ≤ logHouse x + logHouse y + 1 ∧ logHouse (-x) = logHouse x ∧ (y ≠ 0 → x ∣ y → logNorm2 x ≤ logNorm2 y) ∧
@@ -67,7 +67,7 @@ def FrameApproximationLawsHold : Prop := ∀ {A : LocalExpansionData} {n : ℕ} 
   (Z : 𝒜 → IntegerObservable) (w : σ → 𝒜 → A.CoordPolynomial) (a : σ × Fin n → ℝ≥0) (y : A.M.F) (e p : ℝ), P ∈ S.W → S.IsFrameApproximationAtPrime P Z w a y e p →
   FrameApproximationAtPrimeLaws S P Z w a y e p
 def CoordinateShiftProfileEstimates : Prop := ∀ {𝒜 : Type} [Fintype 𝒜] [DecidableEq 𝒜] (Z : 𝒜 → IntegerObservable) (z : 𝒜 → ℝ) (x : ℝ), JointLawApproximation Z z 0 →
-  (∀ {A : LocalExpansionData} {n : ℕ} (S : IntervalDimensionModel A n), (∀ α, x ≤ z α) → S.StructuralData Z (2 * Fintype.card 𝒜 * Real.exp (n * S.linearTerm - x))) ∧
+  (∀ {A : LocalExpansionData} {n : ℕ} (S : IntervalDimensionModel A n), (∀ α, x ≤ z α) → S.StructuralData Z (2 * Fintype.card 𝒜 * Real.exp (n * S.logP2 - x))) ∧
   ∀ (s : Set 𝒜) (f : (𝒜 → ℤ) → 𝒜 → ℤ), (∀ α, DependsOn (fun v => f v α) sᶜ) → (∀ v, ∀ α ∉ s, f v α = 0) →
     (∀ v : 𝒜 → ℤ, (∀ β, |(v β : ℝ)| ≤ Real.exp (z β)) → ∀ α, |(f v α : ℝ)| ≤ Real.exp (z α - x)) →
     ∃ g : finiteRenamingGroup, IsAdapted (renameFamily2 g Z) (map_mem2 (fun v => v + f v) Z) (2 * Fintype.card 𝒜 * Real.exp (-x))

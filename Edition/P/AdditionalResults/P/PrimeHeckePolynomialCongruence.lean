@@ -46,7 +46,8 @@ def heckeCorrectionSeries (hl : l.Prime) (c : ℕ → ℤ) (ζ : R) (k : ℕ) : 
 
 theorem map_heckeCorrectionSeries (hl : l.Prime) (c : ℕ → ℤ) (ζ : R) (k : ℕ) (φ : R →+* S) :
     PowerSeries.map φ (heckeCorrectionSeries hl c ζ k) = heckeCorrectionSeries hl c (φ ζ) k := by
-  simp only [heckeCorrectionSeries, map_tensor_coeff, PowerSeries.map_expand, PowerSeries.map_X, map_intCoeffSeries, map_twistedCoeffSeries]
+  simp only [heckeCorrectionSeries, map_tensor_coeff, PowerSeries.map_expand, PowerSeries.map_X, map_intCoeffSeries,
+      map_twistedCoeffSeries]
 
 theorem correction_coeff_mem_one_sub_zeta (hl : l.Prime) (c : ℕ → ℤ) {ζ : integralClosure ℤ ℂ}
     (hζ : (ζ : ℂ) = Complex.exp (2 * Real.pi * Complex.I / l)) (k n : ℕ) :

@@ -102,7 +102,8 @@ theorem tuple_data_admissibility : tupleDataAdmissibility := by
             (.inr (.inl i)) (.inr (.inr (.inr (.inl
             (j, m))))) =
             e m := if_pos hji
-        rw [hWitness, homogeneousEvaluation]; exact ⟨PrimeDefectBounds.le_sub_inv_mul_of_margin hJNonneg (hExponentBounds m).1 (hA2 m).1 he1, hHeightDiffBound m⟩
+        rw [hWitness, homogeneousEvaluation]; exact ⟨PrimeDefectBounds.le_sub_inv_mul_of_margin hJNonneg
+            (hExponentBounds m).1 (hA2 m).1 he1, hHeightDiffBound m⟩
       · have hWitness : PointLifting.liftedPointValues (s := s) (k := k) n y w ρ pl (.inr (.inl i))
             (.inr (.inr (.inr (.inl (j,
           m))))) = 0 :=

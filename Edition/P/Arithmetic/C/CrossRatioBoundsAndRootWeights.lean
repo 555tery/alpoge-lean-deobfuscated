@@ -43,7 +43,8 @@ def reductionOfCrossRatioBound : Prop :=
     ∃ q : ℤ[X], q.natDegree ≤ n ∧ binaryFormEquivalent n p q ∧ (maxCoeffNatAbs2 q : ℝ) ≤ crossRatioHeightBound n M p.discr
 
 def crossRatioReductionOfWeightBounds : Prop :=
-  weightedReductionHeightBound → rootInjectivityOfDiscrNeZero → rootConjugationPermutation → balancedWeightsOfCrossRatioBound → detBoundOfWeightedDistances → quadraticFormDetPositive →
+  weightedReductionHeightBound → rootInjectivityOfDiscrNeZero → rootConjugationPermutation →
+      balancedWeightsOfCrossRatioBound → detBoundOfWeightedDistances → quadraticFormDetPositive →
     reductionOfCrossRatioBound
 
 end ArithmeticCore.BinaryFormReduction

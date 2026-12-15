@@ -10,7 +10,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 noncomputable section
-namespace TwoEmbeddingInterpolation.HasLocalProductExpansion
+namespace TwoEmbeddingInterpolation.Resultant3
 open Polynomial NumberField Finset Module Height
 open Polynomial.Bivariate (swap)
 open scoped Classical
@@ -36,18 +36,18 @@ theorem hScaleEstimate2 : exists_swapped_interval_data → BoxPolynomialBasics �
     obtain ⟨ρ, hρ⟩ := e1 K L S thetaChar SampleDomain hp.1 hh
     by_contra h
     exact hProduct4 K L S thetaChar SampleDomain SampleDomain ρ ρ ⟨hp, hh, hh, hρ, hρ, le_rfl, (mul_comm _ _).le, fun h' => h h'.1⟩
-  have swapLabel := fun G : L[X][X] => bound6 L S.P.m S.P.m 0 0 G 0
-  have eval_smul_of_homogeneous : ∀ (G : L[X][X]) (x y : L), ev (swap G) (y, x) = ev G (x, y) := fun G x y => (swapLabel G).2.2.2.2.2.2.1 (x, y)
+  have hBoundAt := fun G : L[X][X] => bound6 L S.P.m S.P.m 0 0 G 0
+  have eval_smul_of_homogeneous : ∀ (G : L[X][X]) (x y : L), ev (swap G) (y, x) = ev G (x, y) := fun G x y => (hBoundAt G).2.2.2.2.2.2.1 (x, y)
   obtain ⟨Λ', hΛ⟩ := grid K L S.s S.s' S.P.p₀ S.Λ
-  let S' : PairedEmbeddingData K L := ⟨S.P, S.U, S.s', S.s, Λ', S.A', S.A, S.X, S.t, S.hD, S.hU, hΛ ▸ S.hwt, S.hX, S.fits', S.admissibleScale_weightTarget⟩
+  let S' : PairedEmbeddingData K L := ⟨S.P, S.U, S.s', S.s, Λ', S.A', S.A, S.X, S.t, S.hD, S.hU, hΛ ▸ S.hwt, S.hX, S.fits', S.fits2⟩
   have hTAux9 : S'.IsSplittingRelation (swap thetaChar) :=
-    ⟨⟨by simpa using hTLeH.1.1, (swapLabel thetaChar).2.2.2.1.1 hTLeH.1.2.1, fun x hx =>
+    ⟨⟨by simpa using hTLeH.1.1, (hBoundAt thetaChar).2.2.2.1.1 hTLeH.1.2.1, fun x hx =>
       ⟨(eval_smul_of_homogeneous thetaChar _ _).trans (hTLeH.1.2.2 x hx).1, (eval_smul_of_homogeneous thetaChar _ _).trans (hTLeH.1.2.2 x hx).2⟩⟩,
       fun x hx => ⟨admissible_spec_swap _ _ _ (hTLeH.2 x hx).2, admissible_spec_swap _ _ _ (hTLeH.2 x hx).1⟩⟩
   have one' : ∀ SampleDomain, S.IsLargeComponent thetaChar SampleDomain → yDegree SampleDomain = 1 := by
     intro SampleDomain hh
-    rw [← (swapLabel SampleDomain).2.2.2.2.2.2.2.1]
-    refine one S' (swap thetaChar) (swap SampleDomain) hTAux9 ⟨(swapLabel SampleDomain).2.2.2.2.2.2.2.2.2.1 _ hh.1, _root_.map_dvd swap hh.2.1, ?_⟩
+    rw [← (hBoundAt SampleDomain).2.2.2.2.2.2.2.1]
+    refine one S' (swap thetaChar) (swap SampleDomain) hTAux9 ⟨(hBoundAt SampleDomain).2.2.2.2.2.2.2.2.2.1 _ hh.1, _root_.map_dvd swap hh.2.1, ?_⟩
     refine hh.2.2.trans_le (card_le_card fun x hx => ?_)
     exact mem_filter.2 ⟨(mem_filter.1 hx).1, (eval_smul_of_homogeneous SampleDomain _ _).trans (mem_filter.1 hx).2⟩
   have assoc : ∀ O₁ O₂, S.IsLargeComponent thetaChar O₁ → S.IsLargeComponent thetaChar O₂ → Associated O₁ O₂ := by
@@ -63,7 +63,7 @@ theorem hScaleEstimate2 : exists_swapped_interval_data → BoxPolynomialBasics �
     · exact hProduct4 K L S thetaChar O₁ O₂ ρ₁ ρ₂ ⟨hTLeH, h₁, h₂, r₁, r₂, r, by rw [a₁, a₂, b₁, b₂], fun h' => h h'.2⟩
     · exact hProduct4 K L S thetaChar O₂ O₁ ρ₂ ρ₁ ⟨hTLeH, h₂, h₁, r₂, r₁, r, by rw [a₁, a₂, b₁, b₂], fun h' => h h'.2.symm⟩
   obtain ⟨F, hF, cover, hfac⟩ := (hLowerBound6 L S.P.m thetaChar hTLeH.1.1 hTLeH.1.2.1).1
-  have hm := S.P.hCubeLe
+  have hm := S.P.m_ge_three
   have hN : S.P.m ≤ S.P.N := by
     have hM' : 0 < S.P.M' := lt_of_lt_of_le (by have := S.P.hQ; have := S.P.hD; positivity) S.P.hM'
     refine le_trans ?_ S.P.hN
@@ -120,4 +120,4 @@ theorem hScaleEstimate2 : exists_swapped_interval_data → BoxPolynomialBasics �
   · exact ⟨1, 0, 0, 0, fun h => one_ne_zero h.1, ∅, empty_subset _, left_independent_input_proof _ fun O h => absurd ⟨O, h⟩ hex,
       fun x hx => absurd hx (notMem_empty x)⟩
 
-end TwoEmbeddingInterpolation.HasLocalProductExpansion
+end TwoEmbeddingInterpolation.Resultant3

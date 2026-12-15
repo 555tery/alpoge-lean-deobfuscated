@@ -104,7 +104,8 @@ theorem exponential_polynomial_partition_bound (A : ℕ → ℕ) : SystemExponen
       · simp [p]
       · exact (hCoeffAbs j).trans (Nat.le_succ H)
   obtain ⟨e', heBound2, hBounded3, hshift⟩ := hSetAux (Option (Fin s)) p e (Finset.univ.biUnion P)
-    (exponentialSystemBound A s (eliminatedCoefficientBound L H) (H + 1)) (minorDeterminantBound L H) (minorDeterminantBound L H).factorial
+    (exponentialSystemBound A s (eliminatedCoefficientBound L H) (H + 1)) (minorDeterminantBound L H)
+        (minorDeterminantBound L H).factorial
     (Nat.factorial_pos _) hEval
   let n' : Fin s → ℕ := fun j => e' (some j)
   let w' : Fin L → ℤ := fun r => b r - ∑ j, C r j * (q j : ℤ) ^ n' j

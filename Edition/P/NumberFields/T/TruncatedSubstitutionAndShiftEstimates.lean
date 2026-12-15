@@ -10,7 +10,7 @@ noncomputable section
 namespace ArithmeticCore.NumberFields
 open NumberField Module MvPolynomial
 
-section CombinationSystem
+section RingSections
 variable {R : Type} [CommRing R] {r : ℕ}
 
 private def VanishesBelow (n : ℕ) (p : MvPolynomial (Fin r) R) : Prop :=
@@ -29,7 +29,7 @@ private lemma VanishesBelow.mul {a b : ℕ} {p q : MvPolynomial (Fin r) R} (hp :
   rw [coeff_mul]
   refine Finset.sum_eq_zero fun x hx => ?_
   rw [Finset.HasAntidiagonal.mem_antidiagonal] at hx
-  have hdeg : x.1.degree + x.2.degree = μ.degree := by rw [← map_add, hx]
+  have hDegSum2 : x.1.degree + x.2.degree = μ.degree := by rw [← map_add, hx]
   by_cases h1 : x.1.degree < a
   · rw [hp _ h1, zero_mul]
   · rw [hq _ (by omega), mul_zero]
@@ -87,9 +87,9 @@ private lemma aeval_preserves_truncated_eq {Φ : Fin r → MvPolynomial (Fin r) 
   have := vanishes_below_aeval hΦ hd μ hμ
   rwa [map_sub, coeff_sub, sub_eq_zero] at this
 
-end CombinationSystem
+end RingSections
 
-section TranscendenceBasisAlgSize
+section NumberFieldLemmas
 variable {F : Type} [Field F] [NumberField F] {r : ℕ}
 
 omit [NumberField F] in
@@ -176,7 +176,7 @@ private lemma exp_add_exp_le_of_le_sub_one {a b H : ℝ} (ha : a ≤ H - 1) (hb 
   have h4 := Real.exp_pos (H - 1)
   nlinarith
 
-end TranscendenceBasisAlgSize
+end NumberFieldLemmas
 
 theorem assemble_truncated_shift_estimates : taylorShiftFlagReduction := by
   intro hCompare hlift hnormal hinv hshift horder F _ _ r m s i₁ i₂ ℓ Λ δ hs h12 hδ hSurjAux hDeltaMem hFinal
@@ -244,7 +244,7 @@ theorem assemble_truncated_shift_estimates : taylorShiftFlagReduction := by
     rw [hBetaDef, Real.exp_add, Real.exp_log (by linarith)]
     exact mul_le_mul_of_nonneg_left hHousePowLe (by linarith)
   obtain ⟨NF⟩ := hnormal F r m s i₁ i₂ (δ ^ m ^ 3) β A hTwoLeM h12 hPowNe hCompareApp hFinal hProdLeExp hBetaLeA
-  obtain ⟨Φ, hΦ⟩ := hinv (𝓞 F) r m i₁ NF.a NF.h NF.first.1 fun i => (NF.polyDegreeBounds i).1
+  obtain ⟨Φ, hΦ⟩ := hinv (𝓞 F) r m i₁ NF.a NF.h NF.first.1 fun i => (NF.hVanishDeg i).1
   have hShift := hshift F r m s i₁ i₂ ℓ β A NF Φ (δ ^ m ^ 3) h12 hEllNonneg hBetaNonneg hADef.ge hΦ hPowNe hCompareApp hProdLeExp
   obtain ⟨⟨rank, hRankPos, hrank⟩, hsum, hcard, hpure⟩ := horder r m i₁ i₂
   have hConstZero : ∀ i, constantCoeff (Φ i) = 0 := fun i => (hΦ.1 i).1
@@ -317,7 +317,7 @@ theorem assemble_truncated_shift_estimates : taylorShiftFlagReduction := by
     rw [hwt μ, abs_le]
     constructor <;> linarith
   · intro μ hμ n
-    have hdeg := degree_lt_of_mem_degree_range hμ
+    have hDegSum2 := degree_lt_of_mem_degree_range hμ
     obtain ⟨P, hPDegree, hPCoeff, hPBound, hPEval2⟩ := hShift μ hμ n
     have hc0 : 0 ≤ (if μ.degree = μ i₁ then house ((δ ^ m ^ 3 : 𝓞 F) : F) else 1) := by
       split_ifs
@@ -332,7 +332,7 @@ theorem assemble_truncated_shift_estimates : taylorShiftFlagReduction := by
       (add_nonneg (mul_nonneg (abs_nonneg _) (mul_nonneg (mul_nonneg hc0 (by positivity))
         (Real.exp_pos _).le)) (Real.exp_pos _).le) P hPEval2
     refine ⟨P', equation_of_taylor_truncated_eq (by omega) hPDegree hLiftSpec, ?_, ?_, ?_⟩
-    · rw [aeval_preserves_truncated_eq hConstZero hLiftSpec μ hdeg]
+    · rw [aeval_preserves_truncated_eq hConstZero hLiftSpec μ hDegSum2]
       exact hPCoeff
     · intro ν hν hlt
       rw [aeval_preserves_truncated_eq hConstZero hLiftSpec ν (degree_lt_of_mem_degree_range hν)]

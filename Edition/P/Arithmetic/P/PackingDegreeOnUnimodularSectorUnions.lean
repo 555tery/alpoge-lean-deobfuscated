@@ -41,11 +41,13 @@ theorem transformed_grid_mem_piece {p : UnimodularSectorPiece} {k : ℕ} (hk : 1
   inverse_lattice_map_mem_piece (sheared_nat_pair_mem_slope_sector p.pos hk x y)
 
 theorem recover_transformed_grid_coords (p : UnimodularSectorPiece) (k x y : ℕ) :
-    ((p.a : ℚ) - k * p.c) * ((inverseShearedLatticePoint p k x y).1 : ℚ) + ((p.b : ℚ) - k * p.d) * ((inverseShearedLatticePoint p k x y).2 : ℚ) = x ∧
+    ((p.a : ℚ) - k * p.c) * ((inverseShearedLatticePoint p k x y).1 : ℚ) + ((p.b : ℚ) - k * p.d) *
+        ((inverseShearedLatticePoint p k x y).2 : ℚ) = x ∧
       (p.c : ℚ) * ((inverseShearedLatticePoint p k x y).1 : ℚ) + p.d * ((inverseShearedLatticePoint p k x y).2 : ℚ) = y := by
   obtain ⟨h1, h2⟩ := forward_inverse_lattice_map p ((x : ℤ) + k * y, (y : ℤ))
   dsimp only at h1 h2
-  have e1 : (p.a : ℚ) * ((inverseShearedLatticePoint p k x y).1 : ℚ) + p.b * ((inverseShearedLatticePoint p k x y).2 : ℚ) = x + k * y := by
+  have e1 : (p.a : ℚ) * ((inverseShearedLatticePoint p k x y).1 : ℚ) + p.b * ((inverseShearedLatticePoint p k x y).2 :
+      ℚ) = x + k * y := by
     simp only [inverseShearedLatticePoint]
     exact_mod_cast h1
   have e2 : (p.c : ℚ) * ((inverseShearedLatticePoint p k x y).1 : ℚ) + p.d * ((inverseShearedLatticePoint p k x y).2 : ℚ) = y := by
@@ -142,7 +144,8 @@ theorem sector_union_packing_degree : SectorUnionDegreeReduction := by
     fun x y => hp (transformed_grid_mem_piece hAlphaSpec5 x y)
   choose g hFix hgEq using fun m : ℕ => hP.surjOn (Set.mem_range_self m)
   classical
-  obtain ⟨x, y, hxy⟩ := exists_grid_point_avoiding_sections hConeValue (inverseShearedLatticePoint p k) _ _ _ _ (recover_transformed_grid_coords p k)
+  obtain ⟨x, y, hxy⟩ := exists_grid_point_avoiding_sections hConeValue (inverseShearedLatticePoint p k) _ _ _ _
+      (recover_transformed_grid_coords p k)
     (L ∪ (Finset.range n₀).image fun m => (Polynomial.C ((g m).1 : ℚ), Polynomial.C ((g m).2 : ℚ)))
   obtain ⟨n, hn⟩ := hP.mapsTo (hTS x y)
   by_cases hlt : n < n₀

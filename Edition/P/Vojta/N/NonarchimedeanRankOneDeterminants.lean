@@ -74,7 +74,8 @@ theorem nonarchimedean_det_rank_one_update_bound : NonarchimedeanDetRankOneUpdat
   rw [hDetMulT]
   have hRNonneg : (0 : ℝ) ≤ R := zero_le_one.trans hR
   calc w ((A + vecMulVec ρ g) * T).det ≤ ∏ k, (if k = k₀ then R else 1) := by
-        refine NonarchimedeanDetRankOneUpdateBound.nonarchimedean_det_le_prod_column_bounds hw _ _ (fun k => by split_ifs <;> linarith) fun a k => ?_
+        refine NonarchimedeanDetRankOneUpdateBound.nonarchimedean_det_le_prod_column_bounds hw _ _
+            (fun k => by split_ifs <;> linarith) fun a k => ?_
         rw [hN]
         split_ifs with hk
         · exact (hw _ _).trans (max_le ((hA a k₀).trans hR) (hRho a k₀))

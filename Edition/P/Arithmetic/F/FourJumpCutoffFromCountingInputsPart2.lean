@@ -7,7 +7,7 @@ import P.Arithmetic.E.ExplicitJumpThresholdsForHeightBounds
 import P.Arithmetic.H.HeightBoundsFromEffectiveGatePart2
 
 namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds
-open ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 Compatibility
+open ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 Compatibility
 
 theorem four_jump_cutoff_bound : FourJumpCutoffBound := by
   rintro A ⟨hA, -, loc, free⟩ G' hG'

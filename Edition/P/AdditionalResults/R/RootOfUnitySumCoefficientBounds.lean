@@ -6,7 +6,7 @@ series.
 
 import P.AdditionalResults.E.ExplicitFourierSystemHeightConstants
 
-namespace BoundedFourierSystems
+namespace HeightConstants
 
 open MvPolynomial
 
@@ -32,16 +32,16 @@ theorem IsSumOfRootsOfUnity.int_cast2 (k : ℤ) : IsSumOfRootsOfUnity k.natAbs (
 
 theorem IsSumOfRootsOfUnity.add (hz : IsSumOfRootsOfUnity m z) (hw : IsSumOfRootsOfUnity n w) : IsSumOfRootsOfUnity (m + n) (z + w) := by
   obtain ⟨l, h1, h2, h3⟩ := hz
-  obtain ⟨l', hFirst, h2', hListSumEq⟩ := hw
-  refine ⟨l + l', by simpa using Nat.add_le_add h1 hFirst, fun ζ hζ => ?_, by simp [h3, hListSumEq]⟩
+  obtain ⟨l', hLengthLe3, h2', hListSumEq⟩ := hw
+  refine ⟨l + l', by simpa using Nat.add_le_add h1 hLengthLe3, fun ζ hζ => ?_, by simp [h3, hListSumEq]⟩
   rcases Multiset.mem_add.1 hζ with h | h
   exacts [h2 ζ h, h2' ζ h]
 
 theorem IsSumOfRootsOfUnity.mul (hz : IsSumOfRootsOfUnity m z) (hw : IsSumOfRootsOfUnity n w) : IsSumOfRootsOfUnity (m * n) (z * w) := by
   obtain ⟨l, h1, h2, rfl⟩ := hz
-  obtain ⟨l', hFirst, h2', rfl⟩ := hw
+  obtain ⟨l', hLengthLe3, h2', rfl⟩ := hw
   refine ⟨l.bind fun x => l'.map fun y => x * y, ?_, fun ζ hζ => ?_, ?_⟩
-  · simpa [Multiset.card_bind] using Nat.mul_le_mul h1 hFirst
+  · simpa [Multiset.card_bind] using Nat.mul_le_mul h1 hLengthLe3
   · obtain ⟨x, hx, hζ⟩ := Multiset.mem_bind.1 hζ
     obtain ⟨y, hy, rfl⟩ := Multiset.mem_map.1 hζ
     exact (h2 x hx).mul (h2' y hy)
@@ -149,4 +149,4 @@ theorem coeff_aeval_monomial_root_sum_bound {ι : Type} {a : ι → MvPowerSerie
     congr 1
     ring
 
-end BoundedFourierSystems
+end HeightConstants

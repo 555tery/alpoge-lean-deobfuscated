@@ -10,7 +10,7 @@ import P.CoordinateModels.S.SectorMatrixVanishingOrder
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.LocalCertificateExistence
+namespace ArithmeticCore.Gadget.LocalCertificateExistence
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 
 theorem matrix_to_root_auxiliary_existence (hL : MovingDerivativeExponentBound) (hD : IndexWeightSlotWeightFormula) : MatrixToRootAuxiliaryExistence := by
@@ -42,4 +42,4 @@ theorem matrix_to_root_auxiliary_existence (hL : MovingDerivativeExponentBound) 
     push_cast
     nlinarith
 
-end ArithmeticCore.SquarefreeHomogeneousForm.LocalCertificateExistence
+end ArithmeticCore.Gadget.LocalCertificateExistence

@@ -54,12 +54,12 @@ private lemma sum_range_eq_nat_rec (f : ℕ → ℕ) (m : ℕ) :
 
 theorem combined_progression_bound_computable {α : Type} [Primcodable α] {c : α → ℕ} {g : α → ℕ → ℕ}
     (hc : Computable c) (hg : Computable₂ g) : Computable fun x => combinedProgressionBound (c x) (g x) := by
-  have hAdd2 : Computable₂ ((· + ·) : ℕ → ℕ → ℕ) := Primrec.nat_add.to_comp
+  have hAddComp : Computable₂ ((· + ·) : ℕ → ℕ → ℕ) := Primrec.nat_add.to_comp
   have hmul : Computable₂ ((· * ·) : ℕ → ℕ → ℕ) := Primrec.nat_mul.to_comp
   have hPowBound8 : Computable₂ ((· ^ ·) : ℕ → ℕ → ℕ) := (Primrec₂.unpaired'.1 Nat.Primrec.pow).to_comp
   have hL : Computable fun x => combinedKBound (c x) := primrec_combinedKBound.to_comp.comp hc
   have hB : Computable₂ fun (x : α) (p : ℕ × ℕ) => p.2 + fixedLengthProgressionBound p.1 (g x p.1) :=
-    hAdd2.comp (Computable.snd.comp Computable.snd)
+    hAddComp.comp (Computable.snd.comp Computable.snd)
       (fixed_length_bound_primrec.to_comp.comp (Computable.fst.comp Computable.snd)
         (hg.comp Computable.fst (Computable.fst.comp Computable.snd)))
   have hS : Computable fun x =>
@@ -67,7 +67,7 @@ theorem combined_progression_bound_computable {α : Type} [Primcodable α] {c : 
     refine (Computable.nat_rec hL (Computable.const 0) hB).of_eq fun x => ?_
     rw [sum_range_eq_nat_rec]
   unfold combinedProgressionBound
-  exact hAdd2.comp (hAdd2.comp (hPowBound8.comp (hmul.comp hL hS) hL) hL) hS
+  exact hAddComp.comp (hAddComp.comp (hPowBound8.comp (hmul.comp hL hS) hL) hL) hS
 
 private lemma progression_product_le_pow (n d k : ℕ) : progressionProduct n d k ≤ (k * max n d) ^ k := by
   unfold progressionProduct

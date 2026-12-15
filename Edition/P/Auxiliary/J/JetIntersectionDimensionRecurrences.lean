@@ -52,24 +52,28 @@ theorem jet_intersection_dim_succ_of_top (hg : g.det ≠ 0) {q : ℕ} {X : ℕ �
     𝔟.jetIntersectionDim g (q + 1) X = 𝔟.jetIntersectionDim g q X + 𝔟.growthRate := by
   have pre : (productSub fun i : Fin (q + 1) => X i) = (productSub fun i : Fin q => X i).comap2 (trunc K q (q + 1)) := by
     refine ext2 fun x => ?_
-    simp only [Sub.mem_comap2, mem_sigmaTensor_iff, trunc_action_eq_restrict, Fin.forall_fin_succ', Fin.val_last, h, Sub.mem_top2, and_true]
+    simp only [Sub.mem_comap2, mem_sigmaTensor_iff, trunc_action_eq_restrict, Fin.forall_fin_succ', Fin.val_last,
+        h, Sub.mem_top2, and_true]
     refine forall_congr' fun i => ?_
     rw [dite_eq_left (i.2.trans q.lt_succ_self)]
     rfl
   have hTruncDimension := FiniteRankModel.dim_eq_map_add_ker (trunc K q (q + 1)) (𝔟.jets g (q + 1))
   rw [𝔟.map_trunc_jets hg q.le_succ, 𝔟.val_jet hg, 𝔟.val_jet hg] at hTruncDimension
-  rw [jetIntersectionDim, jetIntersectionDim, FiniteRankModel.dim_eq_map_add_ker (trunc K q (q + 1)), pre, map_inf_comap, 𝔟.map_trunc_jets hg q.le_succ, inf_assoc,
+  rw [jetIntersectionDim, jetIntersectionDim, FiniteRankModel.dim_eq_map_add_ker (trunc K q (q + 1)), pre,
+      map_inf_comap, 𝔟.map_trunc_jets hg q.le_succ, inf_assoc,
     inf_eq_right.2 (Sub.comap_mono2 _ bot_le)]
   push_cast at hTruncDimension
   linarith
 
 theorem jet_intersection_dim_succ_of_bot (hg : g.det ≠ 0) {q : ℕ} {X : ℕ → M.Sub Unit} (h : X 0 = ⊥) :
     𝔟.jetIntersectionDim g (q + 1) X = 𝔟.jetIntersectionDim g q fun i => X (i + 1) := by
-  rw [jetIntersectionDim, jetIntersectionDim, ← FiniteRankModel.dim_map_of_comap_bot (comap_multMatrix_bot (pow_ne_zero 1 X_ne_zero) q 1 (by simp)),
+  rw [jetIntersectionDim, jetIntersectionDim, ← FiniteRankModel.dim_map_of_comap_bot (comap_multMatrix_bot
+      (pow_ne_zero 1 X_ne_zero) q 1 (by simp)),
     ← 𝔟.comap_X_pow_jets hg q 1, inf_comm (Sub.comap2 _ _), map_inf_comap, inf_comm]
   congr 2
   refine ext2 fun x => ?_
-  simp only [Sub.mem_map2, mem_sigmaTensor_iff, mul_X_action_eq_cons_zero, Fin.forall_fin_succ, Fin.val_zero, h, Sub.mem_bot2, Fin.val_succ]
+  simp only [Sub.mem_map2, mem_sigmaTensor_iff, mul_X_action_eq_cons_zero, Fin.forall_fin_succ, Fin.val_zero,
+      h, Sub.mem_bot2, Fin.val_succ]
   constructor
   · rintro ⟨h₀, hx⟩
     exact ⟨Fin.tail x, hx, by rw [← show x 0 = 0 from congrFun h₀ (), Fin.cons_self_tail]⟩

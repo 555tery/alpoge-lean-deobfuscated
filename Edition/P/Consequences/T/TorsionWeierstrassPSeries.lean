@@ -61,7 +61,8 @@ private lemma hasSum_double_series_by_exponent (hT0 : T ≠ 0) (hT : ‖T‖ < 1
     HasSum (fun x : (ℕ × ℕ) × ℕ => if (1 ≤ x.1.1 ∧ 1 ≤ x.1.2) ∧ e x.1.1 x.1.2 = x.2 then
         (x.1.2 : ℂ) * c ^ x.1.2 * T ^ x.2 else 0)
       (∑' hExistsDirection : ℕ × ℕ,
-        if 1 ≤ hExistsDirection.1 ∧ 1 ≤ hExistsDirection.2 then (hExistsDirection.2 : ℂ) * c ^ hExistsDirection.2 * T ^ e hExistsDirection.1 hExistsDirection.2 else 0) := by
+        if 1 ≤ hExistsDirection.1 ∧ 1 ≤ hExistsDirection.2 then (hExistsDirection.2 : ℂ) * c ^ hExistsDirection.2 *
+            T ^ e hExistsDirection.1 hExistsDirection.2 else 0) := by
   have hinj : Function.Injective (fun hExistsDirection : ℕ × ℕ => (hExistsDirection, e hExistsDirection.1 hExistsDirection.2)) :=
     fun x y h => congrArg Prod.fst h
   refine (hinj.hasSum_iff ?_).1 ?_

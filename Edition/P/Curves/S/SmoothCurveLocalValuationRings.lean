@@ -27,7 +27,7 @@ lemma chart2 (hXBound5 : EtaleImageProperties) (hScaled : ChartRingProperties) (
   obtain ⟨hfr, hz, het⟩ := hc
   have hBallData : IsFractionRing B.val.range C.field := by rw [Subalgebra.range_val]; exact hfr
   obtain ⟨hCongr, hsep, hfin, -⟩ := hXBound5 F B C.field ⟨z, hz⟩ B.val het hCRealBound.2.2.2 hBallData
-  have hClosure19 := hCongr.dedekind
+  have hClosure19 := hCongr.isDedekind
   rw [Subalgebra.range_val] at hClosure19
   refine ⟨U, B, z, hx, ?_, hClosure19, hfr, hsep.1, hfin⟩
   rw [hB]

@@ -21,6 +21,6 @@ def combinedGrowth (ackermannBound2 : ℕ → ℕ) (b : ℕ) : ℕ :=
   ∑ i ∈ Finset.range (b + 1), (ackermannBound2 (ackermannArgument i) + expTower60 i + expTower4 i + towerBound2 i + 100 * (i + 1) ^ 5)
 
 def explicitThresholdTower (ackermannBound2 : ℕ → ℕ) (dyadicThreshold : ℕ → ℕ → ℕ) (d n : ℕ) : ℕ :=
-  finalThreshold (combinedGrowth ackermannBound2) (fun b m => 2 * ArithmeticCore.UniformSelection.UniformCountConsequences.rescaledThreshold ackermannArgument dyadicThreshold b m) d n
+  finalThreshold (combinedGrowth ackermannBound2) (fun b m => 2 * ArithmeticCore.UniformSelection.Height4.rescaledThreshold ackermannArgument dyadicThreshold b m) d n
 
 end ArithmeticCore.UniformSelection.ExplicitInequalities2

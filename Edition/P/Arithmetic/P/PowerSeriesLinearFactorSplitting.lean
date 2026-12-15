@@ -22,7 +22,8 @@ def HasNormalizedRootFactorization (n : ℕ) (g : (PowerSeries L)[X]) : Prop :=
     ∀ i j, PowerSeries.coeff 0 (a i) = PowerSeries.coeff 0 (a j) → a i = a j
 
 omit [CharZero L] in
-theorem root_eq_zero_of_constant_coeff_eq_zero {n : ℕ} {g : (PowerSeries L)[X]} (hg : HasNormalizedRootFactorization n g) {r : PowerSeries L}
+theorem root_eq_zero_of_constant_coeff_eq_zero {n : ℕ} {g : (PowerSeries L)[X]} (hg : HasNormalizedRootFactorization n g)
+    {r : PowerSeries L}
     (hr : g.eval r = 0) (h0 : PowerSeries.constantCoeff r = 0) : r = 0 := by
   obtain ⟨a, rfl, ha, -⟩ := hg
   rw [eval_prod, Finset.prod_eq_zero_iff] at hr
@@ -122,7 +123,8 @@ theorem nonempty_lift_int (hS : PowerSeriesSimpleRootLifting) (hC : SplitCompani
       (mem_nonZeroDivisors_of_ne_zero ?_)
     · have hc : (hasseDeriv i g).eval (b j) = 0 := by
         obtain ⟨hSmaller, hcd⟩ := monic_and_natDegree_eq n i g
-        refine root_eq_zero_of_constant_coeff_eq_zero (ih _ hSmaller hcd (hCoeffLt i (by omega))) (eval_hasseDeriv_at_root_eq_zero hC i hb j) ?_
+        refine root_eq_zero_of_constant_coeff_eq_zero (ih _ hSmaller hcd (hCoeffLt i (by omega)))
+            (eval_hasseDeriv_at_root_eq_zero hC i hb j) ?_
         rw [← eval₂_hom, ← eval_map, ← hasseDeriv_map, hj]
         exact hasseDeriv_eval_eq_zero_of_lt_rootMultiplicity (by omega)
       rw [IsRoot.def, ← factorial_smul_hasseDeriv, LinearMap.smul_apply, eval_smul, hc, smul_zero]
@@ -204,7 +206,8 @@ theorem hasNormalizedRootFactorization_succ [IsAlgClosed L] (hS : PowerSeriesSim
       hα'] at hij
     rw [← hβα, ← hAlphaCoeff, hij]
 
-theorem hasNormalizedRootFactorization_of_monic [IsAlgClosed L] (hS : PowerSeriesSimpleRootLifting) (hC : SplitCompanionAevalCharpoly) (n : ℕ) :
+theorem hasNormalizedRootFactorization_of_monic [IsAlgClosed L] (hS : PowerSeriesSimpleRootLifting) (hC :
+    SplitCompanionAevalCharpoly) (n : ℕ) :
     ∀ g : (PowerSeries L)[X], g.Monic → g.natDegree = n →
       (∀ s ∈ rootInvariants2 n g, PowerSeries.coeff 0 s = 0 → s = 0) → HasNormalizedRootFactorization n g := by
   induction n with

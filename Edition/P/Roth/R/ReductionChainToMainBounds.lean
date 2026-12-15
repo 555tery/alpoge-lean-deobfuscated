@@ -90,7 +90,7 @@ theorem sunit_value_lower_bound_of {C : ℕ → ℕ → ℕ → ℕ} (h : SUnitV
   obtain ⟨t, ht⟩ := exists_nat_one_div_lt hβ
   exact ⟨C n d t, fun κ hκ F hF => sUnitValueBound_mono (Nat.cast_nonneg _) ht.le (h n d t hn hd κ hκ F hF)⟩
 
-theorem sadic_root_approx_of_ridout {C : ℕ → ℕ → ℕ} (h : RidoutWith2 C) : SAdicRootApproxBound := by
+theorem sadic_root_approx_of_ridout {C : ℕ → ℕ → ℕ} (h : RidoutBoundWithConstant C) : SAdicRootApproxBound := by
   intro d hd ε hε _
   obtain ⟨t, ht⟩ := exists_nat_one_div_lt hε
   refine ⟨C d t, fun f hf hirr α hα S hS x y hx hy hxy hY => ?_⟩
@@ -160,7 +160,7 @@ theorem main_bounds_of_reductions {importedConstantSizeC : ℕ → ℕ} (hM : gr
 
 theorem explicit_bounds_of_reductions {B : ℕ → ℕ} (hB : uniformIntegerVanishing B) (hP : binomialFactorAuxExistence) (hL : primeSelectionToTruncatedCount)
     (hS : balancedToGeneralTruncatedCount) (hCS : truncatedCountBoundReduction) (hTLower : truncatedBoundConsequence) (hR : truncatedBoundToRidout) (hA : truncatedCountDepthTwoReduction) (hK : admissibilityImpliesBinomial) :
-    TruncatedRadicalBoundWith (truncatedCountHeightBound B) ∧ SUnitSplitBoundWith (truncatedCountHeightBound B) ∧ SUnitValueBoundWith (truncatedCountHeightBound B) ∧ RidoutWith2 (ridoutHeightBound (truncatedCountHeightBound B)) ∧
+    TruncatedRadicalBoundWith (truncatedCountHeightBound B) ∧ SUnitSplitBoundWith (truncatedCountHeightBound B) ∧ SUnitValueBoundWith (truncatedCountHeightBound B) ∧ RidoutBoundWithConstant (ridoutHeightBound (truncatedCountHeightBound B)) ∧
       AbcExponentBoundSeq (depthTwoHeightBound (truncatedCountHeightBound B)) := by
   have h : TruncatedRadicalBoundWith (truncatedCountHeightBound B) := truncated_radical_bound_of_selection (J₀ := fun n d t => B (truncatedAuxDegreeBound n d t))
     (Q := fun n d t => B (truncatedAuxDegreeBound n d t))
@@ -179,7 +179,7 @@ theorem prime_selection_bound_uniform {B : ℕ → ℕ} (hB : uniformIntegerVani
 theorem explicit_simple_bounds_of_reductions {B : ℕ → ℕ} (hB : uniformIntegerVanishing B) (hP : factorAuxExistenceFor SimpleOrSqrtKappa) (hL : primeSelectionToTruncatedCount)
     (hS : balancedToGeneralTruncatedCount) (hCS : truncatedCountBoundReduction) (hTLower : truncatedBoundConsequence) (hR : truncatedBoundToRidout) (hA : truncatedCountDepthTwoReduction) :
     TruncatedRadicalBoundFor SimpleOrSqrtKappa (truncatedCountHeightBound B) ∧ SUnitSplitBoundFor SimpleOrSqrtKappa (truncatedCountHeightBound B) ∧ SUnitValueBoundFor SimpleOrSqrtKappa (truncatedCountHeightBound B) ∧
-      RidoutWith2 (ridoutHeightBound (truncatedCountHeightBound B)) ∧ AbcExponentBoundSeq (depthTwoHeightBound (truncatedCountHeightBound B)) := by
+      RidoutBoundWithConstant (ridoutHeightBound (truncatedCountHeightBound B)) ∧ AbcExponentBoundSeq (depthTwoHeightBound (truncatedCountHeightBound B)) := by
   have h : TruncatedRadicalBoundFor SimpleOrSqrtKappa (truncatedCountHeightBound B) := truncated_radical_bound_of_selection (J₀ := fun n d t => B (truncatedAuxDegreeBound n d t))
     (Q := fun n d t => B (truncatedAuxDegreeBound n d t)) (fun n d t hn _ => prime_selection_bound_uniform hB n d t hn) hP hL hS
   have hs := hCS _ _ h

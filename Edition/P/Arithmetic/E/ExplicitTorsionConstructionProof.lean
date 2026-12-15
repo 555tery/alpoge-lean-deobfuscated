@@ -7,8 +7,8 @@ import P.Arithmetic.E.ExplicitEstimateTransfers
 import P.Vojta.G.GrowthIterationAndJumpClosure
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.ArithmeticHeightEstimates
-open ArithmeticCore.NumberFields.PeriodBounds
+namespace ArithmeticCore.ExtendedVars.Arithmetic7
+open ArithmeticCore.NumberFields.Constants2
 
 namespace TorsionConstructionExplicit
 
@@ -25,4 +25,4 @@ theorem torsion_construction_explicit_holds : TorsionConstructionExplicit := by
   refine ⟨20 * ((Fintype.card μ : ℝ) + 1), ?_, h hd hr μ⟩
   exact_mod_cast TorsionConstructionExplicit.linear_le_of_lift hL (Fintype.card μ)
 
-end ArithmeticCore.ExtendedVars.ArithmeticHeightEstimates
+end ArithmeticCore.ExtendedVars.Arithmetic7

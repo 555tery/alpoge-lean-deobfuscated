@@ -15,7 +15,7 @@ noncomputable section
 namespace ArithmeticCore.V.AbcCriteria.Compatibility.ProductEmbeddingOfHeightsAndValues
 open NumberField Module StatementData Filter Height Polynomial
 
-theorem ht_rat_cast_le_two_mul_ht (importedMixedShimuraHeightsProof : ArithmeticFoundations.DegreeEstimates) {K : Type} [Field K] [NumberField K] (q : ℚ) :
+theorem ht_rat_cast_le_two_mul_ht (importedMixedShimuraHeightsProof : Assumptions2.DegreeEstimates) {K : Type} [Field K] [NumberField K] (q : ℚ) :
     ht (q : K) ≤ 2 * ht q := by
   obtain ⟨h0, -, additionLawsExistIff⟩ := importedMixedShimuraHeightsProof.1 K
   have hq : ht q = Real.log (max q.num.natAbs q.den : ℕ) := by
@@ -76,7 +76,7 @@ theorem infinitePlace_le_exp_logHeight {K : Type} [Field K] [NumberField K] (v :
 
 variable {U : Ultrafilter ℕ} {J : ℕ → ℝ} {F : ℕ → Type} [∀ i, Field (F i)] [∀ i, NumberField (F i)]
 
-theorem exists_rat_ultraproduct_embedding (importedMixedShimuraHeightsProof : ArithmeticFoundations.DegreeEstimates) (values : ArithmeticFoundations.PlaceResidueProperties) (valuationData6 : BoundedUltraproduct U J fun _ => ℚ)
+theorem exists_rat_ultraproduct_embedding (importedMixedShimuraHeightsProof : Assumptions2.DegreeEstimates) (values : Assumptions2.PlaceResidueProperties) (valuationData6 : BoundedUltraproduct U J fun _ => ℚ)
     (𝔸 : BoundedUltraproduct U J F) : ∃ j : valuationData6.L →+* 𝔸.L, ∀ y, ∀ᶠ i in U, 𝔸.val i (j y) = (valuationData6.val i y : ℚ) := by
   have hex : ∀ y : valuationData6.L, ∃ x : 𝔸.L, ∀ᶠ i in U, 𝔸.val i x = (valuationData6.val i y : ℚ) := fun y => by
     obtain ⟨c, hc⟩ := valuationData6.bounded y
@@ -105,7 +105,7 @@ theorem exists_rat_ultraproduct_embedding (importedMixedShimuraHeightsProof : Ar
     filter_upwards [hf (a + b), hf a, hf b, valuationData6.val_add a b, 𝔸.val_add (f a) (f b)] with i h1 h2 h3 h4 h5
     simp [h1, h2, h3, h4, h5]
 
-theorem exists_monic_lift_of_bounded_coeffs (values : ArithmeticFoundations.PlaceResidueProperties) (valuationData6 : BoundedUltraproduct U J fun _ => ℚ) (𝔸 : BoundedUltraproduct U J F)
+theorem exists_monic_lift_of_bounded_coeffs (values : Assumptions2.PlaceResidueProperties) (valuationData6 : BoundedUltraproduct U J fun _ => ℚ) (𝔸 : BoundedUltraproduct U J F)
     (j : valuationData6.L →+* 𝔸.L) (hj : ∀ y, ∀ᶠ i in U, 𝔸.val i (j y) = (valuationData6.val i y : ℚ)) (d : ℕ) (z : 𝔸.L)
     (p : ∀ _ : ℕ, ℚ[X]) (hp : ∀ᶠ i in U, (p i).Monic ∧ (p i).natDegree = d ∧ aeval (𝔸.val i z) (p i) = 0)
     (c : ℝ) (hc : ∀ k, ∀ᶠ i in U, ht ((p i).coeff k) ≤ c * J i) :
@@ -133,7 +133,7 @@ theorem exists_monic_lift_of_bounded_coeffs (values : ArithmeticFoundations.Plac
   rw [h1, h4, ← hRoot5, aeval_monic_eq_pow_add_sum hMon hdeg]
   simp [f, v, h2]
 
-theorem exists_monic_annihilator_of_uniform_degree (importedMixedShimuraHeightsProof : ArithmeticFoundations.DegreeEstimates) (values : ArithmeticFoundations.PlaceResidueProperties) (valuationData6 : BoundedUltraproduct U J fun _ => ℚ)
+theorem exists_monic_annihilator_of_uniform_degree (importedMixedShimuraHeightsProof : Assumptions2.DegreeEstimates) (values : Assumptions2.PlaceResidueProperties) (valuationData6 : BoundedUltraproduct U J fun _ => ℚ)
     (𝔸 : BoundedUltraproduct U J F) (d : ℕ) (hIndexJ : Tendsto J U atTop) (hd : ∀ i, finrank ℚ (F i) = d) (j : valuationData6.L →+* 𝔸.L)
     (hj : ∀ y, ∀ᶠ i in U, 𝔸.val i (j y) = (valuationData6.val i y : ℚ)) (x : 𝔸.L) :
     ∃ g : Polynomial valuationData6.L, g.Monic ∧ g.eval₂ j x = 0 := by

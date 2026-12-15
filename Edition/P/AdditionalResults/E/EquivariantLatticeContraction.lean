@@ -13,10 +13,10 @@ open Matrix
 variable {κ σ : Type} [Fintype κ] [DecidableEq κ] {A : σ → Matrix κ κ ℤ} {adj : σ → σ} {t ρ : ℕ}
   {P Q : Matrix κ κ ℝ}
 
-open RealInnerProductSpace MatrixOrder Module ExplicitArithmeticBounds
+open RealInnerProductSpace MatrixOrder Module Independence4
 
-open private contractToward contract_toward_one contract_toward_eq_of_mem mem_of_contract_toward_mem norm_contract_toward_sq norm_contract_le_twice_half contract_toward_commutes
-  exists_outside_projection_le from P.AdditionalResults.E.EquivariantContractionAndShortBases
+open private dampedProj contract_toward_one mem_span_basis mem_of_damped_eq damped_one_eq damped_norm_le image_mem_sublattice
+  exists_far_vector from P.AdditionalResults.E.EquivariantContractionAndShortBases
 
 section
 variable {M V : Type} [AddCommGroup M] [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
@@ -28,13 +28,13 @@ private structure CommutingContraction (B : σ → V →ₗ[ℝ] V) (S : V →�
   comm : ∀ a v, S (B a v) = B a (S v)
 
 private theorem contract_outside_invariant_span (adjoint : ∀ a, ∃ a', ∀ u v, ⟪B a u, v⟫ = ⟪u, B a' v⟫) {ι : M →+ V}
-    (hι : cutOutInDegree ι) {r ρ : ℕ} {x : Fin r → M} (hx : ∀ k, ‖ι (x k)‖ ≤ ρ) {W : Submodule ℝ V}
+    (hι : IsSeparated3 ι) {r ρ : ℕ} {x : Fin r → M} (hx : ∀ k, ‖ι (x k)‖ ≤ ρ) {W : Submodule ℝ V}
     (hW : W = Submodule.span ℝ (Set.range fun k => ι (x k))) (bounded_images_form_sublattice : ∀ a, ∀ v ∈ W, B a v ∈ W)
     (out : ∃ m, ι m ∉ W) : ∃ (S : V →ₗ[ℝ] V) (y : M), CommutingContraction B S ∧ (∀ m ≠ 0, 1 ≤ ‖S (ι m)‖) ∧
       (∀ k, S (ι (x k)) = ι (x k)) ∧ S (ι y) ∉ W ∧ ‖S (ι y)‖ ≤ r * ρ + 2 := by
   classical
-  have ex : ∃ n : ℕ, ∃ y, ι y ∉ W ∧ ‖contractToward W ((1 / 2) ^ n) (ι y)‖ ≤ r * ρ + 2 := by
-    obtain ⟨y, hy, hn⟩ := exists_outside_projection_le hx hW out
+  have ex : ∃ n : ℕ, ∃ y, ι y ∉ W ∧ ‖dampedProj W ((1 / 2) ^ n) (ι y)‖ ≤ r * ρ + 2 := by
+    obtain ⟨y, hy, hn⟩ := exists_far_vector hx hW out
     have h0 : 0 < ‖ι y - W.starProjection (ι y)‖ + 1 := by positivity
     obtain ⟨n, h⟩ := exists_pow_lt_of_lt_one (inv_pos.2 h0) (by norm_num : (1 / 2 : ℝ) < 1)
     refine ⟨n, y, hy, (norm_add_le _ _).trans (add_le_add hn ?_)⟩
@@ -46,38 +46,38 @@ private theorem contract_outside_invariant_span (adjoint : ∀ a, ∃ a', ∀ u 
   have hs' : ((1 / 2) ^ Nat.find ex : ℝ) ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
   let p : V →ₗ[ℝ] V := W.starProjection
   let S : V →ₗ[ℝ] V := p + ((1 / 2) ^ Nat.find ex : ℝ) • (LinearMap.id - p)
-  have hS : ∀ v, S v = contractToward W ((1 / 2) ^ Nat.find ex) v := fun _ => rfl
-  refine ⟨S, y, ⟨fun v hWitness h => hWitness ?_, fun v => ?_, fun a v => contract_toward_commutes adjoint bounded_images_form_sublattice _ a v⟩, fun m hm => ?_,
-    fun k => contract_toward_eq_of_mem _ (hW ▸ Submodule.subset_span ⟨k, rfl⟩), fun h => hy (mem_of_contract_toward_mem hs.ne' h), hn⟩
+  have hS : ∀ v, S v = dampedProj W ((1 / 2) ^ Nat.find ex) v := fun _ => rfl
+  refine ⟨S, y, ⟨fun v hWitness h => hWitness ?_, fun v => ?_, fun a v => image_mem_sublattice adjoint bounded_images_form_sublattice _ a v⟩, fun m hm => ?_,
+    fun k => mem_span_basis _ (hW ▸ Submodule.subset_span ⟨k, rfl⟩), fun h => hy (mem_of_damped_eq hs.ne' h), hn⟩
   · rw [hS] at h
-    rwa [contract_toward_eq_of_mem _ (mem_of_contract_toward_mem hs.ne' (h ▸ W.zero_mem))] at h
+    rwa [mem_span_basis _ (mem_of_damped_eq hs.ne' (h ▸ W.zero_mem))] at h
   · refine le_of_sq_le_sq ?_ (norm_nonneg _)
-    have e := norm_contract_toward_sq W 1 v
+    have e := damped_one_eq W 1 v
     rw [contract_toward_one] at e
-    rw [hS, norm_contract_toward_sq, e]
+    rw [hS, damped_one_eq, e]
     gcongr
   · rw [hS]
-    by_cases hIndBound : ι m ∈ W
-    · rw [contract_toward_eq_of_mem _ hIndBound]
+    by_cases hmMem5 : ι m ∈ W
+    · rw [mem_span_basis _ hmMem5]
       exact hι m hm
     rcases hk : Nat.find ex with _ | k
     · rw [pow_zero, contract_toward_one]
       exact hι m hm
     · have h1 := Nat.find_min ex (m := k) (by omega)
-      have h2 : r * ρ + 2 < ‖contractToward W ((1 / 2) ^ k) (ι m)‖ := lt_of_not_ge fun h => h1 ⟨m, hIndBound, h⟩
-      have h3 := norm_contract_le_twice_half W ((1 / 2) ^ k) (ι m)
+      have h2 : r * ρ + 2 < ‖dampedProj W ((1 / 2) ^ k) (ι m)‖ := lt_of_not_ge fun h => h1 ⟨m, hmMem5, h⟩
+      have h3 := damped_norm_le W ((1 / 2) ^ k) (ι m)
       have h4 : (0 : ℝ) ≤ r * ρ := by positivity
       rw [pow_succ]
       linarith
 
 private theorem contract_to_extend_short_family (adjoint : ∀ a, ∃ a', ∀ u v, ⟪B a u, v⟫ = ⟪u, B a' v⟫)
-    (bound : ∀ a v, ‖B a v‖ ≤ t * ‖v‖) {ι : M →+ V} (hT : ∀ a m, ι (T a m) = B a (ι m)) (hι : cutOutInDegree ι) {r : ℕ}
+    (bound : ∀ a v, ‖B a v‖ ≤ t * ‖v‖) {ι : M →+ V} (hT : ∀ a m, ι (T a m) = B a (ι m)) (hι : IsSeparated3 ι) {r : ℕ}
     (hr : r ≤ t) (hρ : 1 ≤ ρ) {x : Fin r → M} (hx : ∀ k, ‖ι (x k)‖ ≤ ρ)
     (out : ∃ m, ι m ∉ Submodule.span ℝ (Set.range fun k => ι (x k))) :
     ∃ (S : V →ₗ[ℝ] V) (y : M), CommutingContraction B S ∧ (∀ m ≠ 0, 1 ≤ ‖S (ι m)‖) ∧ (∀ k, S (ι (x k)) = ι (x k)) ∧
       S (ι y) ∉ Submodule.span ℝ (Set.range fun k => ι (x k)) ∧ ‖S (ι y)‖ ≤ (t + 2) * ρ := by
   have hr' : (r : ℝ) ≤ t := by exact_mod_cast hr
-  have hRhoBound2 : (1 : ℝ) ≤ ρ := by exact_mod_cast hρ
+  have hRhoOne : (1 : ℝ) ≤ ρ := by exact_mod_cast hρ
   by_cases h : ∀ a k, B a (ι (x k)) ∈ Submodule.span ℝ (Set.range fun k => ι (x k))
   · obtain ⟨S, y, h1, h2, h3, h4, h5⟩ := contract_outside_invariant_span adjoint hι hx rfl
       (fun a v hWitness => Submodule.mem_comap.1 (Submodule.span_le.2
@@ -91,9 +91,9 @@ private theorem contract_to_extend_short_family (adjoint : ∀ a, ∃ a', ∀ u 
     nlinarith
 
 private theorem exists_contraction_with_short_basis (adjoint : ∀ a, ∃ a', ∀ u v, ⟪B a u, v⟫ = ⟪u, B a' v⟫) (ht : finrank ℝ V ≤ t)
-    (bound : ∀ a v, ‖B a v‖ ≤ t * ‖v‖) {ι : M →+ V} (hT : ∀ a m, ι (T a m) = B a (ι m)) (hι : cutOutInDegree ι) :
+    (bound : ∀ a v, ‖B a v‖ ≤ t * ‖v‖) {ι : M →+ V} (hT : ∀ a m, ι (T a m) = B a (ι m)) (hι : IsSeparated3 ι) :
     ∃ (S : V →ₗ[ℝ] V) (r : ℕ) (x : Fin r → M), CommutingContraction B S ∧ (∀ m ≠ 0, 1 ≤ ‖S (ι m)‖) ∧
-      HasShortTangentBasis (S.toAddMonoidHom.comp ι) x ((t + 2) ^ t) := by
+      ShortSpanningFamily (S.toAddMonoidHom.comp ι) x ((t + 2) ^ t) := by
   by_contra H
   have key : ∀ r ≤ t + 1, ∃ (S : V →ₗ[ℝ] V) (x : Fin r → M), CommutingContraction B S ∧ (∀ m ≠ 0, 1 ≤ ‖S (ι m)‖) ∧
       (LinearIndependent ℝ fun k => S (ι (x k))) ∧ ∀ k, ‖S (ι (x k))‖ ≤ ((t + 2) ^ r : ℕ) := by
@@ -109,17 +109,17 @@ private theorem exists_contraction_with_short_basis (adjoint : ∀ a, ∃ a', �
         push Not at h
         exact H ⟨S, r, x, h1, h2, h3, h, fun k => (h4 k).trans
           (Nat.cast_le.2 (Nat.pow_le_pow_right (by omega) (by omega)))⟩
-      obtain ⟨S', y, k1_2, k2, hLower8, hFirstTerm, hMulLe18⟩ := contract_to_extend_short_family (ι := S.toAddMonoidHom.comp ι) (T := T) adjoint bound
+      obtain ⟨S', y, hAdjointPairs, hkAddTwo, hLower, hWeightedMul, hDiffMem⟩ := contract_to_extend_short_family (ι := S.toAddMonoidHom.comp ι) (T := T) adjoint bound
         (fun a m => (congrArg S (hT a m)).trans (h1.comm a _)) h2 (by omega) (Nat.one_le_pow _ _ (by omega)) h4 out
       have e : (fun k => (S' ∘ₗ S) (ι ((Fin.cons y x : Fin (r + 1) → M) k))) =
           Fin.cons (S' (S (ι y))) fun k => S (ι (x k)) := by
         funext k
-        refine Fin.cases rfl (fun k => hLower8 k) k
-      refine ⟨S' ∘ₗ S, Fin.cons y x, ⟨fun v hWitness => k1_2.ne_zero _ (h1.ne_zero v hWitness),
-        fun v => (k1_2.norm_le _).trans (h1.norm_le v), fun a v => (congrArg S' (h1.comm a v)).trans (k1_2.comm a _)⟩, k2,
-        e ▸ linearIndependent_finCons.2 ⟨h3, hFirstTerm⟩, fun k => ?_⟩
-      refine Fin.cases (hMulLe18.trans_eq (by push_cast; ring)) (fun k => ?_) k
-      exact (congrArg norm (hLower8 k)).trans_le
+        refine Fin.cases rfl (fun k => hLower k) k
+      refine ⟨S' ∘ₗ S, Fin.cons y x, ⟨fun v hWitness => hAdjointPairs.ne_zero _ (h1.ne_zero v hWitness),
+        fun v => (hAdjointPairs.norm_le _).trans (h1.norm_le v), fun a v => (congrArg S' (h1.comm a v)).trans (hAdjointPairs.comm a _)⟩, hkAddTwo,
+        e ▸ linearIndependent_finCons.2 ⟨h3, hWeightedMul⟩, fun k => ?_⟩
+      refine Fin.cases (hDiffMem.trans_eq (by push_cast; ring)) (fun k => ?_) k
+      exact (congrArg norm (hLower k)).trans_le
         ((h4 k).trans (Nat.cast_le.2 (Nat.pow_le_pow_right (by omega) (by omega))))
   obtain ⟨S, x, -, -, h, -⟩ := key (t + 1) le_rfl
   have := h.fintype_card_le_finrank
@@ -176,7 +176,7 @@ theorem AdmissibleForm.exists_smaller_form_with_short_vectors (h : AdmissibleFor
     (fun a m => (congrArg L (funext fun i => by simp [mulVec, dotProduct])).trans (hB a _).symm)
     fun m hm => le_of_sq_le_sq (by rw [one_pow]; exact (h.separated m hm).trans_eq (hWitness _)) (norm_nonneg _)
   let J : (κ → ℝ) →ₗ[ℝ] EuclideanSpace ℝ κ := S ∘ₗ L.toLinearMap
-  have hIndexJ : Function.Injective J := (injective_iff_map_eq_zero J).2 fun v hWitness => by
+  have hJInj : Function.Injective J := (injective_iff_map_eq_zero J).2 fun v hWitness => by
     by_contra h
     exact hS.ne_zero _ (L.map_ne_zero_iff.2 h) hWitness
   let Q := gram ℝ fun i => J (Pi.basisFun ℝ κ i)
@@ -188,10 +188,10 @@ theorem AdmissibleForm.exists_smaller_form_with_short_vectors (h : AdmissibleFor
   have hw : ∀ u, quadForm2 Q u = ‖J u‖ ^ 2 := fun u => by rw [quadForm2, hQ, real_inner_self_eq_norm_sq]
   have comm : ∀ a u, J ((A a).map (↑) *ᵥ u) = B a (J u) := fun a u => (congrArg S (hB a u).symm).trans (hS.comm a _)
   obtain ⟨e, he⟩ := exists_det_ne_zero_of_spanning (x := x) (basis.independent.of_comp J) fun m => by
-    rw [← Submodule.apply_mem_span_image_iff_mem_span hIndexJ, ← Set.range_comp]
-    exact basis.coeffs_eq_zero m
+    rw [← Submodule.apply_mem_span_image_iff_mem_span hJInj, ← Set.range_comp]
+    exact basis.hSpan35 m
   refine ⟨Q, ⟨posDef_gram_of_linearIndependent ((Pi.basisFun ℝ κ).linearIndependent.map' J
-    (LinearMap.ker_eq_bot.2 hIndexJ)), fun m hm => ?_, fun a => ?_, fun a u => ?_⟩, ⟨_, he, fun i => ?_⟩, fun u => ?_⟩
+    (LinearMap.ker_eq_bot.2 hJInj)), fun m hm => ?_, fun a => ?_, fun a u => ?_⟩, ⟨_, he, fun i => ?_⟩, fun u => ?_⟩
   · rw [hw]
     exact one_le_pow₀ (sep m hm)
   · refine ext_of_mulVec_single fun j => dotProduct_eq _ _ fun u => ?_

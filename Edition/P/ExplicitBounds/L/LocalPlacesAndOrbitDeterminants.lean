@@ -395,7 +395,8 @@ theorem normalized_order_zero_off_exceptional {y : L} {w : Construction6.FiniteP
 def unitRamificationCorrection (w : Construction6.FinitePlace3 L) (y : L) (e : ℕ) : ℝ :=
   if w.valuation L y = 1 ∧ w.valuation L (1 - y) = 1 then 1 - 1 / (e : ℝ) else 1
 
-theorem unit_ramification_correction_nonneg (w : Construction6.FinitePlace3 L) (y : L) (e : ℕ) : 0 ≤ unitRamificationCorrection w y e := by
+theorem unit_ramification_correction_nonneg (w : Construction6.FinitePlace3 L) (y : L) (e : ℕ) :
+    0 ≤ unitRamificationCorrection w y e := by
   unfold unitRamificationCorrection
   split_ifs
   · have : 1 / (e : ℝ) ≤ 1 := by
@@ -422,7 +423,8 @@ theorem base_ne_zero_of_det_ne_zero {d s : ℕ} {ζ : L} {x : Fin d → L} {indu
 
 end IdealPrimes
 
-theorem exists_finite_orbit_det_bound (hFrob4 : Construction6.inertiaGeneratorExistsAboveGroupOrder) (hFI : ExponentStages.invariantValuationIntegral)
+theorem exists_finite_orbit_det_bound (hFrob4 : Construction6.inertiaGeneratorExistsAboveGroupOrder) (hFI :
+    ExponentStages.invariantValuationIntegral)
     (hIP : Construction6.inertiaGeneratorPowFixesSubfield) (hIndep38 : Construction6.LocalDeterminantBound)
     (hSieve : Construction6.ArchimedeanDeterminantBound) {L F : Type} [Field L] [NumberField L] [IsGalois ℚ L] [Field F]
     [NumberField F] {d s : ℕ}
@@ -468,7 +470,8 @@ theorem exists_finite_orbit_det_bound (hFrob4 : Construction6.inertiaGeneratorEx
       rw [← neg_log_adic_eq_normalized_order hW hIndexJ]
       ring
     rw [hSumEq, hfac, hD, hJ'] at hineq
-    have hr : ∑ a, (Construction6.localValuationContribution (Construction6.normalizedOrder W q) (σ (A a) x₀) - unitRamificationCorrection W (σ
+    have hr : ∑ a, (Construction6.localValuationContribution (Construction6.normalizedOrder W q) (σ (A a) x₀) -
+        unitRamificationCorrection W (σ
         (A a) x₀)
         (Construction6.negLogValuation (P (A a)) (q : F)).toNat) ≤ ∑ a, Construction6.localValuationContribution
             (Construction6.normalizedOrder W q) (σ (A a) x₀) :=
@@ -500,7 +503,8 @@ theorem exists_finite_orbit_det_bound (hFrob4 : Construction6.inertiaGeneratorEx
     simp only [hq, ↓reduceIte, unitRamificationCorrection]
     linarith
 
-theorem exists_arch_orbit_det_bound (hSieve : Construction6.ArchimedeanDeterminantBound) {L : Type} [Field L] [NumberField L] {d s : ℕ} (ζ :
+theorem exists_arch_orbit_det_bound (hSieve : Construction6.ArchimedeanDeterminantBound) {L : Type} [Field L]
+    [NumberField L] {d s : ℕ} (ζ :
     L)
     (x : Fin d → L)
     (inducedMap : Fin d → Fin s → L) (A : Fin s → Fin d) (hx : ∀ i, x i ≠ 0 ∧ x i ≠ 1)

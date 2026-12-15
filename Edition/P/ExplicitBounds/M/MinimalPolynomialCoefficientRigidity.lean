@@ -111,7 +111,8 @@ theorem minpoly_rigidity_reduction : MinimalPolynomialRigidityReduction := by
     obtain ⟨h₁, -⟩ := hv i
     have e₁ : segmentPoint (fun i : Fin d => ((P.coeff i : ℚ) : ℂ))
         (fun i : Fin d => ((v i : ℚ) : ℂ)) (ξ i) = ((segmentPoint (fun i : Fin d => P.coeff i) v (ξ i) :
-            ℚ) : ℂ) := CountingFieldsBounds2.Interpolation.MinimalPolynomialGrowthRigidity.segmentPoint_comp_ringHom (Rat.castHom ℂ) _ v (ξ i)
+            ℚ) : ℂ) := CountingFieldsBounds2.Interpolation.MinimalPolynomialGrowthRigidity.segmentPoint_comp_ringHom
+                (Rat.castHom ℂ) _ v (ξ i)
     have e₂ : MvPolynomial.aeval (fun i : Fin d => ((P.coeff i : ℚ) : ℂ)) (ξ i) =
         ((MvPolynomial.aeval (fun i : Fin d => P.coeff i) (ξ i) : ℚ) : ℂ) :=
             CountingFieldsBounds2.Interpolation.MinimalPolynomialGrowthRigidity.aeval_comp_ring_hom2 (Rat.castHom ℂ) _ (ξ i)

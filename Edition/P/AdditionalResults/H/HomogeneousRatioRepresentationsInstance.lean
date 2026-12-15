@@ -12,6 +12,6 @@ set_option maxSynthPendingDepth 3
 
 namespace CyclicIsogenyBounds.X
 
-theorem mass_defect_le_row_heights : CyclicIsogenyBounds.X.hXLe2 := CyclicIsogenyBounds.X.homogeneous_ratio_representations CyclicIsogenyBounds.E.rational_auxiliary_polynomial_holds
+theorem elimination_holds : CyclicIsogenyBounds.X.EliminationStatement2 := CyclicIsogenyBounds.X.homogeneous_ratio_representations CyclicIsogenyBounds.E.rational_auxiliary_polynomial_holds
 
 end CyclicIsogenyBounds.X

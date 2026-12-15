@@ -26,7 +26,7 @@ private lemma sum_same_block_abs_mul (S : IntervalDimensionModel A n) (c : σ ×
 
 private lemma gram_self_le_sum_sq_sum_abs (S : IntervalDimensionModel A n) (c : σ × Fin n → ℝ) :
     product_le_sections S c c ≤ n * S.κ * ∑ α, (∑ j, |c (α, j)|) ^ 2 := by
-  have hκ := S.hKappaNonneg
+  have hκ := S.kappa_nonneg3
   have step : product_le_sections S c c ≤
       ∑ x, ∑ y, (if x.1 = y.1 then (n : ℝ) * S.κ * (|c x| * |c y|) else 0) := by
     unfold product_le_sections
@@ -36,12 +36,12 @@ private lemma gram_self_le_sum_sq_sum_abs (S : IntervalDimensionModel A n) (c : 
     · have hm : ((min (x.2 : ℕ) (y.2 : ℕ) : ℕ) : ℝ) + 1 ≤ n := by
         exact_mod_cast Nat.lt_of_le_of_lt (min_le_left _ _) x.2.isLt
       have hg0 : 0 ≤ (((min (x.2 : ℕ) (y.2 : ℕ) : ℕ) : ℝ) + 1) * S.κ := by positivity
-      have hPointwiseLe : (((min (x.2 : ℕ) (y.2 : ℕ) : ℕ) : ℝ) + 1) * S.κ ≤ n * S.κ :=
+      have hMinLe : (((min (x.2 : ℕ) (y.2 : ℕ) : ℕ) : ℝ) + 1) * S.κ ≤ n * S.κ :=
         mul_le_mul_of_nonneg_right hm hκ
       have hcc : c x * c y ≤ |c x| * |c y| := by rw [← abs_mul]; exact le_abs_self _
       have hab : 0 ≤ |c x| * |c y| := by positivity
-      push_cast at hg0 hPointwiseLe ⊢
-      nlinarith [mul_le_mul_of_nonneg_left hcc hg0, mul_le_mul_of_nonneg_right hPointwiseLe hab]
+      push_cast at hg0 hMinLe ⊢
+      nlinarith [mul_le_mul_of_nonneg_left hcc hg0, mul_le_mul_of_nonneg_right hMinLe hab]
     · simp
   refine step.trans (le_of_eq ?_)
   rw [Finset.sum_congr rfl fun x _ => sum_same_block_abs_mul S c x, Fintype.sum_prod_type, Finset.mul_sum]
@@ -54,7 +54,7 @@ private lemma block_distance_sq_le (S : IntervalDimensionModel A n) (a b : σ ×
     hRelation3 S a b ^ 2 ≤ n * S.κ * ∑ α, (∑ j, |(a (α, j) : ℝ) - b (α, j)|) ^ 2 := by
   have key := gram_self_le_sum_sq_sum_abs S (fun x => (a x : ℝ) - b x)
   have hR : 0 ≤ (n : ℝ) * S.κ * ∑ α, (∑ j, |(a (α, j) : ℝ) - b (α, j)|) ^ 2 := by
-    have := S.hKappaNonneg; positivity
+    have := S.kappa_nonneg3; positivity
   unfold hRelation3
   by_cases h0 : 0 ≤ product_le_sections S (fun x => (a x : ℝ) - b x) fun x => (a x : ℝ) - b x
   · rw [Real.sq_sqrt h0]; exact key
@@ -62,7 +62,7 @@ private lemma block_distance_sq_le (S : IntervalDimensionModel A n) (a b : σ ×
 
 private lemma block_distance_zero_le (S : IntervalDimensionModel A n) (a : σ × Fin n → ℝ≥0) :
     hRelation3 S a 0 ≤ √(n * S.κ) * ∑ x, (a x : ℝ) := by
-  have hκ := S.hKappaNonneg
+  have hκ := S.kappa_nonneg3
   have hsum : ∑ α, (∑ j, |(a (α, j) : ℝ) - ((0 : σ × Fin n → ℝ≥0) (α, j) : ℝ)|) ^ 2 ≤
       (∑ x, (a x : ℝ)) ^ 2 := by
     simp only [Pi.zero_apply, NNReal.coe_zero, sub_zero, NNReal.abs_eq]

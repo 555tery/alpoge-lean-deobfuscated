@@ -23,7 +23,8 @@ variable (κ : GaussianRayAgreement σ s s' r) (z : GaussianRayData (σ ⊕ Fin 
 
 def rowScale (u : L) (l : σ ⊕ Fin r) : L := if κ.kind = 1 ∧ l = κ.i₀ then u else 1
 
-theorem prod_row_scale_eq_pow_radial (u : L) {i : ℕ} (h : i ≤ s + r) : ∏ a : Fin i, κ.rowScale u (κ.τ (a.castLE h)) = u ^ κ.kindOneTerm i := by
+theorem prod_row_scale_eq_pow_radial (u : L) {i : ℕ} (h : i ≤ s + r) : ∏ a : Fin i, κ.rowScale u (κ.τ (a.castLE h)) =
+    u ^ κ.kindOneTerm i := by
   rw [kindOneTerm]
   split_ifs with hk
   · rw [Finset.prod_eq_single ⟨_, hk.2⟩ (fun a _ ha => ?_) (by simp), zpow_one]
@@ -93,21 +94,25 @@ theorem exists_solution_of_base_minor_ne_zero (h : κ.base_proof z ≠ 0) (a : F
     rfl
 end GaussianRayAgreement
 
-theorem exists_permutation_of_gaussian_bounds (w : AbsoluteValue L ℝ) (integerShift : GaussianRayAgreement σ s s' r) (z : GaussianRayData (σ ⊕ Fin r) s s' r' L) (ε : Fin s ≃ σ)
+theorem exists_permutation_of_gaussian_bounds (w : AbsoluteValue L ℝ) (integerShift : GaussianRayAgreement σ s s' r)
+    (z : GaussianRayData (σ ⊕ Fin r) s s' r' L) (ε : Fin s ≃ σ)
     {u lam : L} (u0 : u ≠ 0) (hu : w u ≤ 1) (hl : w lam ≤ 1)
     (hV : ∀ a b, z.x (.inl (ε b)) * z.V (.inl (ε b)) a = if a = b then 1 else 0)
     (hw : if integerShift.real then w 2 = 2 else IsNonarchimedean w)
-    (hk : integerShift.kind = 1 → w (integerShift.e integerShift.i₀) = 1 ∧ ∀ l, w (integerShift.e l) ≤ 1) (hx : ∀ l, w (z.x l / 1 * u ^ (-integerShift.e l)) ≤ 1 ∧
+    (hk : integerShift.kind = 1 → w (integerShift.e integerShift.i₀) = 1 ∧ ∀ l, w (integerShift.e l) ≤ 1) (hx : ∀ l,
+        w (z.x l / 1 * u ^ (-integerShift.e l)) ≤ 1 ∧
       w (1 / z.x l * u ^ (integerShift.e l + if integerShift.kind = 2 then 1 else 0)) ≤ 1) (hB : integerShift.base_proof z ≠ 0)
     (hν : ∀ a (c : Fin s' → L), (∀ j, z.ν (integerShift.B j) a + ∑ k, z.A (integerShift.B j) k * c k = 0) →
       ∀ l, w (lam * (z.ν l a + ∑ k, z.A l k * c k)) ≤ 1) :
     ∃ τ, let κ : GaussianRayAgreement σ s s' r := {integerShift with τ := τ}
       (∀ i, κ.leadingMinor z i ≠ 0) ∧
-      (∀ i, w ((κ.int_matrix_ext_of_mod_mul_vec z i).1 / (κ.int_matrix_ext_of_mod_mul_vec z i).2.1 * u ^ (κ.int_matrix_ext_of_mod_mul_vec z i).2.2.1 * lam ^ (κ.int_matrix_ext_of_mod_mul_vec z i).2.2.2) ≤ 1) ∧
+      (∀ i, w ((κ.int_matrix_ext_of_mod_mul_vec z i).1 / (κ.int_matrix_ext_of_mod_mul_vec z i).2.1 *
+          u ^ (κ.int_matrix_ext_of_mod_mul_vec z i).2.2.1 * lam ^ (κ.int_matrix_ext_of_mod_mul_vec z i).2.2.2) ≤ 1) ∧
       ∃ C : Matrix (Fin s) (Fin s) L, u ^ κ.kindOneTerm s * κ.leadingMinor z ⟨s, by omega⟩ * C.det = 1 ∧ ∀ a, ∃ ρ : L,
         w (u * ρ) ≤ 1 ∧ (integerShift.kind ≠ 1 → ρ = 0) ∧ ∀ l, w (∑ b, C a b * z.V l b - ρ * integerShift.e l) ≤ 1 := by
   classical
-  obtain ⟨τ, ne, hτ⟩ := leading_minor_pivot_bounds L _ w _ (of fun l c => integerShift.rowScale u l * integerShift.forms2 z l c) integerShift.τ (by
+  obtain ⟨τ, ne, hτ⟩ := leading_minor_pivot_bounds L _ w _ (of fun l c => integerShift.rowScale u l *
+      integerShift.forms2 z l c) integerShift.τ (by
     rw [GaussianRayAgreement.lead_row_scale2]
     exact mul_ne_zero (zpow_ne_zero _ u0) (w.ne_zero_iff.1 (left_ne_zero_of_mul_eq_one
       (integerShift.abs_last_lead_mul_abs_prod_eq_one z w ε (fun h => (hk h).1) hV))))
@@ -115,14 +120,16 @@ theorem exists_permutation_of_gaussian_bounds (w : AbsoluteValue L ℝ) (integer
   intro κ
   change ∀ i, lead (of fun l c => κ.rowScale u l * κ.forms2 z l c) κ.τ i ≠ 0 at ne
   have p0 : ∀ i, κ.leadingMinor z i ≠ 0 := fun i => right_ne_zero_of_mul ((κ.lead_row_scale2 z u i).symm.trans_ne (ne i))
-  have hWeightTerm : ∀ (i : Fin (s + r)) l, w (u ^ κ.kindOneTerm i * κ.rowScale u l * exists_eval_det_ne_zero_of_indep (κ.forms2 z) κ.τ i l /
+  have hWeightTerm : ∀ (i : Fin (s + r)) l, w (u ^ κ.kindOneTerm i * κ.rowScale u l * exists_eval_det_ne_zero_of_indep
+      (κ.forms2 z) κ.τ i l /
       (u ^ κ.kindOneTerm (i + 1) * κ.leadingMinor z i.succ)) ≤ 1 := fun i l => by
     rw [← GaussianRayAgreement.bordered_minor_row_scale, map_div₀]
     exact div_le_one_of_le₀ (((hτ i).1 l).trans_eq (congrArg w (κ.lead_row_scale2 z u i.succ))) (w.nonneg _)
   have hWeightZeroLeOne : w 0 ≤ 1 := by simp
   refine ⟨p0, ?_, ?_⟩
   · rintro ((((_ | l) | l) | ⟨_ | l, a | j⟩) | (_ | j)) <;>
-      simp only [GaussianRayAgreement.int_matrix_ext_of_mod_mul_vec, zpow_zero, zpow_one, mul_one, div_self (one_ne_zero' L), one_mul, zero_div]
+      simp only [GaussianRayAgreement.int_matrix_ext_of_mod_mul_vec, zpow_zero, zpow_one, mul_one,
+          div_self (one_ne_zero' L), one_mul, zero_div]
     · exact hu
     · exact (hx l).1
     · exact (hx l).2
@@ -167,7 +174,8 @@ theorem exists_permutation_of_gaussian_bounds (w : AbsoluteValue L ℝ) (integer
   · choose c c₁ c₂ c₃ using fun a : Fin s => exists_normalized_column_combination _ κ.τ (a.castAdd r) (ne _)
     obtain ⟨P, hP⟩ : ∃ P, P = lead (of fun l c => κ.rowScale u l * κ.forms2 z l c) κ.τ := ⟨_, rfl⟩
     have hm := fun a => bordered_minor_eq_lead_mul_sum _ _ _ (c₁ a) (c₂ a) (c₃ a)
-    have le : ∀ i l, w (exists_eval_det_ne_zero_of_indep (of fun l c => κ.rowScale u l * κ.forms2 z l c) κ.τ i l / P i.succ) ≤ 1 := fun i l => by
+    have le : ∀ i l, w (exists_eval_det_ne_zero_of_indep (of fun l c => κ.rowScale u l * κ.forms2 z l c) κ.τ i l /
+        P i.succ) ≤ 1 := fun i l => by
       rw [map_div₀, hP]
       exact div_le_one_of_le₀ ((hτ i).1 l) (w.nonneg _)
     rw [← hP] at ne hm
@@ -182,12 +190,16 @@ theorem exists_permutation_of_gaussian_bounds (w : AbsoluteValue L ℝ) (integer
       exact mul_inv_cancel₀ (ne _)
     · obtain ⟨Y, hY⟩ : ∃ Y : σ ⊕ Fin r → L, ∀ l, ∑ b, P (a.castAdd r).castSucc / P (a.castAdd r).succ * c a (b.castAdd r) *
         z.V l b = Y l := ⟨_, fun _ => rfl⟩
-      have key : ∀ l, w (integerShift.rowScale u l * if integerShift.kind = 1 ∧ l ≠ integerShift.i₀ then integerShift.e integerShift.i₀ * Y l - integerShift.e l * Y integerShift.i₀ else Y l) ≤ 1 := by
+      have key : ∀ l, w (integerShift.rowScale u l * if integerShift.kind = 1 ∧
+          l ≠ integerShift.i₀ then integerShift.e integerShift.i₀ * Y l - integerShift.e l *
+          Y integerShift.i₀ else Y l) ≤ 1 := by
         refine fun l => (congrArg w ?_).trans_le (le (a.castAdd r) l)
         rw [hm, Fin.sum_univ_add, Finset.sum_eq_zero (f := fun j : Fin r => _) fun j _ => by
           rw [c₂ a _ (a.2.trans_le (Nat.le_add_right _ _)), mul_zero], add_zero]
-        simp only [← hY, of_apply, GaussianRayAgreement.forms2, Fin.append_left, Finset.mul_sum, Finset.sum_div, κ, GaussianRayAgreement.rowScale]
-        by_cases h : integerShift.kind = 1 ∧ l ≠ integerShift.i₀ <;> simp only [h, if_true, if_false, ← Finset.sum_sub_distrib, Finset.mul_sum,
+        simp only [← hY, of_apply, GaussianRayAgreement.forms2, Fin.append_left, Finset.mul_sum, Finset.sum_div,
+            κ, GaussianRayAgreement.rowScale]
+        by_cases h : integerShift.kind = 1 ∧ l ≠ integerShift.i₀ <;> simp only [h, if_true, if_false,
+            ← Finset.sum_sub_distrib, Finset.mul_sum,
           ne_eq, not_false_eq_true, and_self] <;> exact Finset.sum_congr rfl fun _ _ => by ring
       simp only [of_apply, hY]
       by_cases h : integerShift.kind = 1
@@ -198,7 +210,9 @@ theorem exists_permutation_of_gaussian_bounds (w : AbsoluteValue L ℝ) (integer
           · rwa [e, div_mul_cancel₀ _ e0, sub_self]
           · have := key l
             rw [GaussianRayAgreement.rowScale, if_neg fun h => e h.2, if_pos ⟨h, e⟩, one_mul] at this
-            rwa [show Y l - Y integerShift.i₀ / integerShift.e integerShift.i₀ * integerShift.e l = (integerShift.e integerShift.i₀ * Y l - integerShift.e l * Y integerShift.i₀) / integerShift.e integerShift.i₀ by field_simp,
+            rwa [show Y l - Y integerShift.i₀ / integerShift.e integerShift.i₀ * integerShift.e l =
+                (integerShift.e integerShift.i₀ * Y l - integerShift.e l * Y integerShift.i₀) /
+                integerShift.e integerShift.i₀ by field_simp,
               map_div₀, (hk h).1, div_one]
       · exact ⟨0, by simp, fun _ => rfl, fun l => by simpa [GaussianRayAgreement.rowScale, h] using key l⟩
 

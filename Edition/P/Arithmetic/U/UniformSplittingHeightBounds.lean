@@ -25,7 +25,7 @@ def ScaledRootEvaluationBound {γ ι : Type} (m a : (MvPolynomial (γ ⊕ ι) �
 def rootEvaluationExponent (G : ℕ) : ℕ := denominatorClearingExponent G G G G G (2 ^ G) (2 ^ G)
 
 theorem scaled_root_evaluation_bound {γ ι : Type} [Fintype γ] [Fintype ι] {m a : (MvPolynomial (γ ⊕ ι) ℤ)[X]} {k G : ℕ} (hm : m.Monic)
-    (h₁ : UniformCountConsequences.BoundedCoeffPoly G m) (h₂ : UniformCountConsequences.BoundedCoeffPoly G a) (hk : k ≤ G) (hι : Fintype.card ι ≤ G) :
+    (h₁ : Height4.BoundedCoeffPoly G m) (h₂ : Height4.BoundedCoeffPoly G a) (hk : k ≤ G) (hι : Fintype.card ι ≤ G) :
     ScaledRootEvaluationBound m a k (rootEvaluationExponent G) := by
   intro J c t hIndexJ hc ht
   obtain ⟨V, h0, hl, h⟩ := exists_bounded_clearing_factor γ ι m a k G (2 ^ G) (2 ^ G) hm (fun i => (h₁.2 i).1) (fun i => (h₂.2 i).1)
@@ -41,8 +41,8 @@ theorem scaled_root_evaluation_bound {γ ι : Type} [Fintype γ] [Fintype ι] {m
 theorem splitting_bounds_of_root_evaluations (hNB : conjugateLowerBound) (hValuationAux11 : integralScaledValuationBound) {γ σ ν η ζ φ : Type} [Fintype η] [Fintype ζ]
     (𝒜 : MonicPolynomialData γ (σ ⊕ ν) η ζ φ) (δ k : ℕ) (g : φ) {firstStandardForm hDEq2 eB E e : ℕ} {secondStandardForm : η → ℕ} {inverseStageScale eZ : ζ → ℕ}
     (hX : ScaledRootEvaluationBound 𝒜.W X k firstStandardForm) (hD : ScaledRootEvaluationBound 𝒜.W (C 𝒜.D) k hDEq2) (hB : ScaledRootEvaluationBound 𝒜.W (𝒜.be g) k eB)
-    (hY : ∀ j, ScaledRootEvaluationBound 𝒜.W (𝒜.y g j) k (secondStandardForm j)) (hR : ∀ i, ScaledRootEvaluationBound (𝒜.hMemSet g i) X k (inverseStageScale i))
-    (hDataZ : ∀ i, ScaledRootEvaluationBound (𝒜.hMemSet g i) (𝒜.traceOrthogonalCenter g i) k (eZ i)) (hE : E = firstStandardForm + hDEq2 + eB + ∑ j, secondStandardForm j + ∑ i, inverseStageScale i + ∑ i, eZ i)
+    (hY : ∀ j, ScaledRootEvaluationBound 𝒜.W (𝒜.y g j) k (secondStandardForm j)) (hR : ∀ i, ScaledRootEvaluationBound (𝒜.secondaryRate g i) X k (inverseStageScale i))
+    (hDataZ : ∀ i, ScaledRootEvaluationBound (𝒜.secondaryRate g i) (𝒜.extraSets g i) k (eZ i)) (hE : E = firstStandardForm + hDEq2 + eB + ∑ j, secondStandardForm j + ∑ i, inverseStageScale i + ∑ i, eZ i)
     (he : E + (3 + δ ^ 2 + Fintype.card ζ * δ ^ 2) * δ * (E + 1) ≤ e) : splittingWithHeightBounds 𝒜 δ k g e := by
   classical
   intro J c t L _ _ _ ϑ hPoint4
@@ -64,7 +64,7 @@ theorem splitting_bounds_of_root_evaluations (hNB : conjugateLowerBound) (hValua
     intro y hy
     have h := hIndepAux3 L y hy
     rwa [show evalConstraintExpr c (fun l => (t l : L)) y (X : (MvPolynomial (γ ⊕ (σ ⊕ ν)) ℤ)[X]) = y from eval₂_X _ _] at h
-  have iR : ∀ i (y : L), evalConstraintExpr c (MonicPolynomialData.point2 t L) y (𝒜.hMemSet g i) = 0 →
+  have iR : ∀ i (y : L), evalConstraintExpr c (MonicPolynomialData.point2 t L) y (𝒜.secondaryRate g i) = 0 →
       IsIntegral ℤ ((vol i : L) * y) ∧ house ((vol i : L) * y) ≤ Real.exp (inverseStageScale i * J) := by
     intro i y hy
     have h := hLocal26 i L y hy
@@ -75,14 +75,14 @@ theorem splitting_bounds_of_root_evaluations (hNB : conjugateLowerBound) (hValua
     rwa [show evalConstraintExpr c (fun l => (t l : L)) ϑ (C 𝒜.D) = ((evalParameters c t 𝒜.D : ℚ) : L) from
       (eval₂_C _ _).trans (eval_specialize_rat_cast c t 𝒜.D)] at h
   obtain ⟨hasCubeInputSize, hPBound2⟩ : ∃ P : L[X], P = 𝒜.W.map (evalParameters c (MonicPolynomialData.point2 t L)) := ⟨_, rfl⟩
-  obtain ⟨BoundedEntries, hTwoPLe⟩ : ∃ P : ζ → L[X], P = fun i => (𝒜.hMemSet g i).map (evalParameters c (MonicPolynomialData.point2 t L)) := ⟨_, rfl⟩
+  obtain ⟨BoundedEntries, hTwoPLe⟩ : ∃ P : ζ → L[X], P = fun i => (𝒜.secondaryRate g i).map (evalParameters c (MonicPolynomialData.point2 t L)) := ⟨_, rfl⟩
   have hMonic16 : hasCubeInputSize.Monic := by rw [hPBound2]; exact 𝒜.monic.1.map _
   have hMappedMonic3 : ∀ i, (BoundedEntries i).Monic := fun i => by rw [hTwoPLe]; exact (𝒜.monic.2 g i).map _
   have hWSplits : hasCubeInputSize.Splits := by rw [hPBound2]; exact hWs
   have hMappedSplits : ∀ i, (BoundedEntries i).Splits := fun i => by rw [hTwoPLe]; exact hFamilySplits g i
   have hMemRootsW : ∀ y, y ∈ hasCubeInputSize.roots ↔ evalConstraintExpr c (MonicPolynomialData.point2 t L) y 𝒜.W = 0 := by
     intro y; rw [mem_roots hMonic16.ne_zero, IsRoot.def, hPBound2, eval_map]; rfl
-  have hMemRootsFamily : ∀ i y, y ∈ (BoundedEntries i).roots ↔ evalConstraintExpr c (MonicPolynomialData.point2 t L) y (𝒜.hMemSet g i) = 0 := by
+  have hMemRootsFamily : ∀ i y, y ∈ (BoundedEntries i).roots ↔ evalConstraintExpr c (MonicPolynomialData.point2 t L) y (𝒜.secondaryRate g i) = 0 := by
     intro i y; rw [mem_roots (hMappedMonic3 i).ne_zero, IsRoot.def, hTwoPLe, eval_map]; rfl
   have hEvalDUnit : IsUnit (evalParameters c (MonicPolynomialData.point2 t L) 𝒜.D) := by rw [hDegreeBound]; exact isUnit_iff_ne_zero.2 hdAux5
   have hRootsWNodup : hasCubeInputSize.roots.Nodup := by
@@ -100,7 +100,7 @@ theorem splitting_bounds_of_root_evaluations (hNB : conjugateLowerBound) (hValua
   obtain ⟨updatedFamily2, hSpecialized⟩ : ∃ s : ζ → Finset L, s = fun i => (BoundedEntries i).roots.toFinset := ⟨_, rfl⟩
   have hMemAlgebra : ∀ y, y ∈ A ↔ evalConstraintExpr c (MonicPolynomialData.point2 t L) y 𝒜.W = 0 := by
     intro y; simp only [hA, Multiset.mem_toFinset, hMemRootsW]
-  have hMemE2 : ∀ i y, y ∈ updatedFamily2 i ↔ evalConstraintExpr c (MonicPolynomialData.point2 t L) y (𝒜.hMemSet g i) = 0 := by
+  have hMemE2 : ∀ i y, y ∈ updatedFamily2 i ↔ evalConstraintExpr c (MonicPolynomialData.point2 t L) y (𝒜.secondaryRate g i) = 0 := by
     intro i y; simp only [hSpecialized, Multiset.mem_toFinset, hMemRootsFamily]
   have hCard15 : Fintype.card A ≤ δ := by
     rw [Fintype.card_coe, hA]
@@ -119,7 +119,7 @@ theorem splitting_bounds_of_root_evaluations (hNB : conjugateLowerBound) (hValua
       ⟨Subtype.val_injective, fun i => Subtype.val_injective⟩, ⟨?_, fun i => ?_⟩,
       (fun i a => eval_map_eval_parameters2 c t (𝒜.exceptionRateNNReal g i) (a : L))⟩, fun _ => rfl, fun _ _ => rfl⟩
     · exact ((map_specialize_rat_cast c t 𝒜.W).trans hPBound2.symm).trans (by subst hA; exact eq_prod_roots_of_monic_split_nodup hMonic16 hWSplits hRootsWNodup)
-    · exact ((map_specialize_rat_cast c t (𝒜.hMemSet g i)).trans (congrFun hTwoPLe i).symm).trans
+    · exact ((map_specialize_rat_cast c t (𝒜.secondaryRate g i)).trans (congrFun hTwoPLe i).symm).trans
         (by subst hSpecialized; exact eq_prod_roots_of_monic_split_nodup (hMappedMonic3 i) (hMappedSplits i) (hRootsFamilyNodup i))
   obtain ⟨H, hH⟩ : ∃ H : ℝ, H = ((E : ℝ) + 1) * J := ⟨_, rfl⟩
   have hHNonneg : 0 ≤ H := by rw [hH]; exact mul_nonneg (by positivity) hJNonneg
@@ -356,15 +356,15 @@ def uniformSplittingExponent (G : ℕ) : ℕ :=
 
 theorem uniform_splitting_bounds (hNB : conjugateLowerBound) (hValuationAux11 : integralScaledValuationBound) : uniformSplittingBounds uniformSplittingExponent := by
   rintro γ σ ν η ζ φ _ _ _ _ _ 𝒜 δ k G g ⟨scaledDeriv, exponentialParameterOffset, hDataAux4, hYBound23, -, hFamilySpec17, hFamilyLift⟩ hG
-  have up : ∀ {q : (MvPolynomial (γ ⊕ (σ ⊕ ν)) ℤ)[X]}, UniformCountConsequences.BoundedCoeffPoly G q → UniformCountConsequences.BoundedCoeffPoly (G + 1) q := fun h =>
+  have up : ∀ {q : (MvPolynomial (γ ⊕ (σ ⊕ ν)) ℤ)[X]}, Height4.BoundedCoeffPoly G q → Height4.BoundedCoeffPoly (G + 1) q := fun h =>
     ⟨h.1.trans G.le_succ, fun i => (intMvPolynomialFiltration _).mono (h.2 i) G.le_succ⟩
-  have bounded_X7 : UniformCountConsequences.BoundedCoeffPoly (G + 1) (X : (MvPolynomial (γ ⊕ (σ ⊕ ν)) ℤ)[X]) :=
+  have bounded_X7 : Height4.BoundedCoeffPoly (G + 1) (X : (MvPolynomial (γ ⊕ (σ ⊕ ν)) ℤ)[X]) :=
     ⟨natDegree_X_le.trans (by omega), fun i => (intMvPolynomialFiltration _).mono ((intMvPolynomialFiltration _).poly_X.2 i) (by omega)⟩
-  have baseOffset : UniformCountConsequences.BoundedCoeffPoly G (C 𝒜.D) := ⟨by simp, fun i => by
+  have baseOffset : Height4.BoundedCoeffPoly G (C 𝒜.D) := ⟨by simp, fun i => by
     rw [coeff_C]
     split_ifs
     exacts [scaledDeriv, (intMvPolynomialFiltration _).topPath G]⟩
-  have val : ∀ {m a : (MvPolynomial (γ ⊕ (σ ⊕ ν)) ℤ)[X]}, m.Monic → UniformCountConsequences.BoundedCoeffPoly G m → UniformCountConsequences.BoundedCoeffPoly (G + 1) a →
+  have val : ∀ {m a : (MvPolynomial (γ ⊕ (σ ⊕ ν)) ℤ)[X]}, m.Monic → Height4.BoundedCoeffPoly G m → Height4.BoundedCoeffPoly (G + 1) a →
       ScaledRootEvaluationBound m a k (rootEvaluationExponent (G + 1)) := fun hm h₁ h₂ =>
     scaled_root_evaluation_bound hm (up h₁) h₂ (by omega) (by rw [Fintype.card_sum]; omega)
   refine splitting_bounds_of_root_evaluations hNB hValuationAux11 𝒜 δ k g (val 𝒜.monic.1 exponentialParameterOffset bounded_X7) (val 𝒜.monic.1 exponentialParameterOffset (up baseOffset)) (val 𝒜.monic.1 exponentialParameterOffset (up (hDataAux4 g)))

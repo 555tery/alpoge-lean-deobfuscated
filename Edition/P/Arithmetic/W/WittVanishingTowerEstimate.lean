@@ -14,9 +14,11 @@ open TowerConstants2 (imported_below_pow_of_le_two_pow)
 
 theorem level_two_constant_le_two_pow : projectiveExponent 2 ≤ 2 ^ 55 := by decide
 
-theorem rescaled_rule_below_shifted_tower {z k : ℕ} (hz : 20 ≤ z) (hk : ImportedBelow 0 z 0 k) : ImportedBelow 0 (z + 385) 0 (nonzeroVanishingCoefficient 2 5 k) := by
+theorem rescaled_rule_below_shifted_tower {z k : ℕ} (hz : 20 ≤ z) (hk : ImportedBelow 0 z 0 k) :
+    ImportedBelow 0 (z + 385) 0 (nonzeroVanishingCoefficient 2 5 k) := by
   have c := @tower_bound_of_le_two_pow_twenty 0 z hz
-  unfold nonzeroVanishingCoefficient rescaledRuleBound TowerConstants2.squareEnvelope amplifiedCoefficient comparisonCoefficient latticeRealizationSize
+  unfold nonzeroVanishingCoefficient rescaledRuleBound TowerConstants2.squareEnvelope amplifiedCoefficient
+      comparisonCoefficient latticeRealizationSize
   have a₂ : (5 * (6 * (3 * 5) ^ 2) ^ 2) ^ 2 ≤ 2 ^ 47 := by norm_num
   have e : (4 * (6 * (3 * 5) ^ 2) + 14) * ((2 * (6 * (3 * 5) ^ 2) + 3) * (6 * (3 * 5) ^ 2) * 2) +
       10 * (6 * (3 * 5) ^ 2 + 2) ≤ 2 ^ 36 := by norm_num
@@ -61,6 +63,7 @@ theorem growth_le_pow_double_exp {k : ℕ} (hk : 2 ≤ k) : nonzeroVanishingCoef
 theorem uniform_witt_vanishing_holds : uniformWittVanishing := fun k hk => ⟨_, growth_le_pow_double_exp (by omega), fun F _ _ J hIndexJ =>
   projective_estimate_of_slope Bounded2.core_slope_of_bounded_components two_pos (by norm_num) F (Fin 5) (Fin 2) 1 k J (by simp) (by simp)
     (by norm_num) hk (le_trans (mul_le_mul_of_nonneg_left ((add_comm _ _).trans_le (add_le_add le_rfl
-      (pow_le_pow_right₀ (le_add_of_nonneg_right (Real.log_natCast_nonneg _)) level_two_constant_le_two_pow))) (Nat.cast_nonneg _)) hIndexJ)⟩
+      (pow_le_pow_right₀ (le_add_of_nonneg_right (Real.log_natCast_nonneg _)) level_two_constant_le_two_pow)))
+          (Nat.cast_nonneg _)) hIndexJ)⟩
 
 end ArithmeticCore.EffectiveDiophantineBounds.SourceBounds

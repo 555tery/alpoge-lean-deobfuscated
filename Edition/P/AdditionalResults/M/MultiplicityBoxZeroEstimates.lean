@@ -9,12 +9,12 @@ import Mathlib
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
-namespace BoundContext.TraceOrthogonalAndProjectionBounds
+namespace BoundContext.pairs
 open MvPolynomial
 noncomputable section
 variable {K : Type} [Field K] {n : ℕ}
 
-def hMemSet (z : Fin n → K) : Ideal (MvPolynomial (Fin n) K) := RingHom.ker (eval z)
+def pointEvaluationIdeal (z : Fin n → K) : Ideal (MvPolynomial (Fin n) K) := RingHom.ker (eval z)
 def rho2 (z : Fin n → K) : MvPolynomial (Fin n) K →ₐ[K] Polynomial (MvPolynomial (Fin n) K) :=
   aeval fun i => Polynomial.C (C (z i)) + Polynomial.C (X i - C (z i)) * Polynomial.X
 def linearSubstitution (u : Fin n → K) : MvPolynomial (Fin n) K →ₐ[K] Polynomial (MvPolynomial (Fin n) K) :=
@@ -61,7 +61,7 @@ theorem line_deform_coeff_zero_alt (z : Fin n → K) (P : MvPolynomial (Fin n) K
   simpa [Polynomial.coe_aeval_eq_eval, MvPolynomial.coe_aeval_eq_eval] using h'
 
 theorem line_deform_mem_rees (z : Fin n → K) (P : MvPolynomial (Fin n) K) :
-    rho2 z P ∈ reesAlgebra (hMemSet z) := by
+    rho2 z P ∈ reesAlgebra (pointEvaluationIdeal z) := by
   induction P using MvPolynomial.induction_on with
   | C a =>
     have h : rho2 z (C a) = algebraMap (MvPolynomial (Fin n) K) _ (C a) := by
@@ -74,7 +74,7 @@ theorem line_deform_mem_rees (z : Fin n → K) (P : MvPolynomial (Fin n) K) :
   | mul_X p i hp =>
     rw [map_mul]
     refine mul_mem hp ?_
-    have hx : X i - C (z i) ∈ hMemSet z := by simp [hMemSet, RingHom.mem_ker]
+    have hx : X i - C (z i) ∈ pointEvaluationIdeal z := by simp [pointEvaluationIdeal, RingHom.mem_ker]
     have h : rho2 z (X i) = algebraMap (MvPolynomial (Fin n) K) _ (C (z i)) +
         Polynomial.monomial 1 (X i - C (z i)) := by
       rw [rho2, aeval_X, Polynomial.C_mul_X_eq_monomial]
@@ -83,16 +83,16 @@ theorem line_deform_mem_rees (z : Fin n → K) (P : MvPolynomial (Fin n) K) :
     exact add_mem (Subalgebra.algebraMap_mem _ _)
       (reesAlgebra.monomial_mem.mpr (by simpa using hx))
 
-theorem mem_prime_pow_iff_le_valuation (M : ℕ) : P ∈ hMemSet z ^ M ↔ Polynomial.X ^ M ∣ rho2 z P := by
+theorem mem_prime_pow_iff_le_valuation (M : ℕ) : P ∈ pointEvaluationIdeal z ^ M ↔ Polynomial.X ^ M ∣ rho2 z P := by
   constructor
   · intro h
-    have hle : hMemSet z ≤ Ideal.comap (rho2 z) (Ideal.span {Polynomial.X}) := by
+    have hle : pointEvaluationIdeal z ≤ Ideal.comap (rho2 z) (Ideal.span {Polynomial.X}) := by
       intro p hp
       rw [Ideal.mem_comap, Ideal.mem_span_singleton, Polynomial.X_dvd_iff,
         line_deform_coeff_zero_alt]
       have hp' : eval z p = 0 := hp
       simp [hp']
-    have h2 : Ideal.map (rho2 z) (hMemSet z ^ M) ≤ Ideal.span {Polynomial.X ^ M} := by
+    have h2 : Ideal.map (rho2 z) (pointEvaluationIdeal z ^ M) ≤ Ideal.span {Polynomial.X ^ M} := by
       rw [Ideal.map_pow, ← Ideal.span_singleton_pow]
       exact Ideal.pow_right_mono (Ideal.map_le_iff_le_comap.mpr hle) M
     exact Ideal.mem_span_singleton.mp (h2 (Ideal.mem_map_of_mem _ h))
@@ -106,7 +106,7 @@ theorem mem_prime_pow_iff_le_valuation (M : ℕ) : P ∈ hMemSet z ^ M ↔ Polyn
     · rw [h j hj]
       exact zero_mem _
     · exact Ideal.pow_le_pow_right (not_lt.mp hj) (hr j)
-theorem mem_pow_of_mul_mem_pow_of_eval_ne_zero (h : eval z P ≠ 0) {M : ℕ} (h' : P * Q ∈ hMemSet z ^ M) : Q ∈ hMemSet z ^ M := by
+theorem mem_pow_of_mul_mem_pow_of_eval_ne_zero (h : eval z P ≠ 0) {M : ℕ} (h' : P * Q ∈ pointEvaluationIdeal z ^ M) : Q ∈ pointEvaluationIdeal z ^ M := by
   rw [mem_prime_pow_iff_le_valuation] at h' ⊢
   rw [map_mul] at h'
   refine Polynomial.prime_X.pow_dvd_of_dvd_mul_left M ?_ h'
@@ -121,7 +121,7 @@ theorem translate_coeff_zero (u : Fin n → K) (P : MvPolynomial (Fin n) K) :
   | mul_X p i hp => rw [map_mul, Polynomial.eval_mul, hp]; simp [linearSubstitution]
 
 theorem translate_coeff_mem_pow_aux (u : Fin n → K) (M : ℕ) :
-    ∀ P ∈ hMemSet z ^ M, ∀ j : ℕ, (linearSubstitution u P).coeff j ∈ hMemSet z ^ (M - j) := by
+    ∀ P ∈ pointEvaluationIdeal z ^ M, ∀ j : ℕ, (linearSubstitution u P).coeff j ∈ pointEvaluationIdeal z ^ (M - j) := by
   induction M with
   | zero => intro P _ j; simp
   | succ M ih =>
@@ -135,7 +135,7 @@ theorem translate_coeff_mem_pow_aux (u : Fin n → K) (M : ℕ) :
       by_cases h0 : x.1 = 0
       · have h2 : x.2 = j := by omega
         rw [h0, translate_coeff_zero,         h2]
-        have hm : p * (linearSubstitution u q).coeff j ∈ hMemSet z ^ (M - j + 1) := by
+        have hm : p * (linearSubstitution u q).coeff j ∈ pointEvaluationIdeal z ^ (M - j + 1) := by
           rw [pow_succ']; exact Ideal.mul_mem_mul hp (ih q hq j)
         exact Ideal.pow_le_pow_right (by omega) hm
       · exact Ideal.pow_le_pow_right (by omega) (Ideal.mul_mem_left _ _ (ih q hq x.2))
@@ -143,7 +143,7 @@ theorem translate_coeff_mem_pow_aux (u : Fin n → K) (M : ℕ) :
       rw [map_add, Polynomial.coeff_add]
       exact Ideal.add_mem _ (hx j) (hy j)
 
-theorem translate_coeff_mem_pow {M : ℕ} (h : P ∈ hMemSet z ^ M) (u : Fin n → K) (j : ℕ) : (linearSubstitution u P).coeff j ∈ hMemSet z ^ (M - j) :=
+theorem translate_coeff_mem_pow {M : ℕ} (h : P ∈ pointEvaluationIdeal z ^ M) (u : Fin n → K) (j : ℕ) : (linearSubstitution u P).coeff j ∈ pointEvaluationIdeal z ^ (M - j) :=
   translate_coeff_mem_pow_aux u M P h j
 theorem coeff_mul_totalDegree_le {p q : Polynomial (MvPolynomial (Fin n) K)} {a b : ℕ}
     (hp : ∀ j, (p.coeff j).totalDegree ≤ a) (hq : ∀ j, (q.coeff j).totalDegree ≤ b) (j : ℕ) :
@@ -204,7 +204,7 @@ theorem line_deform_map_eval_eq_translate (z w : Fin n → K) (P : MvPolynomial 
     simp only [map_mul, Polynomial.map_mul, hp]
     congr 1
     simp [rho2, linearSubstitution]
-theorem exists_translate_coeff_ne_zero [Infinite K] {M : ℕ} (h : P ∉ hMemSet z ^ M) : ∃ u j, j < M ∧ eval z ((linearSubstitution u P).coeff j) ≠ 0 := by
+theorem exists_translate_coeff_ne_zero [Infinite K] {M : ℕ} (h : P ∉ pointEvaluationIdeal z ^ M) : ∃ u j, j < M ∧ eval z ((linearSubstitution u P).coeff j) ≠ 0 := by
   rw [mem_prime_pow_iff_le_valuation, Polynomial.X_pow_dvd_iff] at h
   push Not at h
   obtain ⟨j, hj, hc⟩ := h
@@ -250,28 +250,28 @@ theorem box_mono {H H' : ℕ} (h : H ≤ H') : box n K H ≤ box n K H' := by
   exact (hp s hs i).trans h
 
 theorem exists_local_idempotent (Z : Finset (Fin n → K)) (N : ℕ) (z : Fin n → K) :
-    ∃ ε : MvPolynomial (Fin n) K, ε - 1 ∈ hMemSet z ^ N ∧ ∀ z' ∈ Z, z' ≠ z → ε ∈ hMemSet z' ^ N := by
+    ∃ ε : MvPolynomial (Fin n) K, ε - 1 ∈ pointEvaluationIdeal z ^ N ∧ ∀ z' ∈ Z, z' ≠ z → ε ∈ pointEvaluationIdeal z' ^ N := by
   classical
-  have hLin2 : ∀ z' : Fin n → K, z' ≠ z →
+  have hExistsSepPoly : ∀ z' : Fin n → K, z' ≠ z →
       ∃ L : MvPolynomial (Fin n) K, eval z L = 1 ∧ eval z' L = 0 := by
     intro z' hNonzero
     obtain ⟨i, hi⟩ := Function.ne_iff.1 hNonzero
     refine ⟨C ((z i - z' i)⁻¹) * (X i - C (z' i)), ?_, ?_⟩
     · simp [inv_mul_cancel₀ (sub_ne_zero.2 (Ne.symm hi))]
     · simp
-  choose! L hLBound2 hLBound using hLin2
+  choose! L hFactorAtZero hLBound using hExistsSepPoly
   set e : MvPolynomial (Fin n) K := (∏ z' ∈ Z.erase z, L z') ^ N with he
   have he1 : eval z e = 1 := by
     rw [he, map_pow, map_prod,
-      Finset.prod_eq_one (fun z' hz' => hLBound2 z' (Finset.ne_of_mem_erase hz')), one_pow]
-  have he0 : ∀ z' ∈ Z, z' ≠ z → e ∈ hMemSet z' ^ N := by
+      Finset.prod_eq_one (fun z' hz' => hFactorAtZero z' (Finset.ne_of_mem_erase hz')), one_pow]
+  have he0 : ∀ z' ∈ Z, z' ≠ z → e ∈ pointEvaluationIdeal z' ^ N := by
     intro z' hz' hNonzero
     apply Ideal.pow_mem_pow
-    rw [hMemSet, RingHom.mem_ker, map_prod]
+    rw [pointEvaluationIdeal, RingHom.mem_ker, map_prod]
     exact Finset.prod_eq_zero (Finset.mem_erase.2 ⟨hNonzero, hz'⟩) (hLBound z' hNonzero)
   refine ⟨1 - (1 - e) ^ N, ?_, ?_⟩
-  · have h1 : (1 - e) ∈ hMemSet z := by
-      rw [hMemSet, RingHom.mem_ker]
+  · have h1 : (1 - e) ∈ pointEvaluationIdeal z := by
+      rw [pointEvaluationIdeal, RingHom.mem_ker]
       simp [he1]
     have h2 := Ideal.pow_mem_pow h1 N
     have h3 : 1 - (1 - e) ^ N - 1 = -((1 - e) ^ N) := by ring
@@ -285,9 +285,9 @@ theorem exists_local_idempotent (Z : Finset (Fin n → K)) (N : ℕ) (z : Fin n 
     exact Ideal.mul_mem_right _ _ (he0 z' hz' hNonzero)
 
 theorem shifted_monomials_independent_mod_pow (z : Fin n → K) (N : ℕ) {ι : Type} [Fintype ι]
-    (d : ι → (Fin n →₀ ℕ)) (hd : Function.Injective d) (hdeg : ∀ a, (d a).degree < N)
+    (d : ι → (Fin n →₀ ℕ)) (hd : Function.Injective d) (hDegreeLt : ∀ a, (d a).degree < N)
     (c : ι → K)
-    (h : ∑ a, c a • aeval (fun i => X i - C (z i)) (monomial (d a) (1 : K)) ∈ hMemSet z ^ N) :
+    (h : ∑ a, c a • aeval (fun i => X i - C (z i)) (monomial (d a) (1 : K)) ∈ pointEvaluationIdeal z ^ N) :
     c = 0 := by
   classical
   set T : MvPolynomial (Fin n) K →ₐ[K] MvPolynomial (Fin n) K :=
@@ -300,7 +300,7 @@ theorem shifted_monomials_independent_mod_pow (z : Fin n → K) (N : ℕ) {ι : 
     | mul_X p i hp =>
       rw [map_mul, map_mul, map_mul, hp]
       simp [hT]
-  have h1 : Ideal.map T (hMemSet z) ≤ idealOfVars (Fin n) K := by
+  have h1 : Ideal.map T (pointEvaluationIdeal z) ≤ idealOfVars (Fin n) K := by
     rw [Ideal.map_le_iff_le_comap]
     intro P hP
     rw [Ideal.mem_comap, ← pow_one (idealOfVars (Fin n) K), mem_pow_idealOfVars_iff']
@@ -320,16 +320,16 @@ theorem shifted_monomials_independent_mod_pow (z : Fin n → K) (N : ℕ) {ι : 
     rw [hc, AlgHom.id_apply]
   have hmem := Ideal.mem_map_of_mem T h
   rw [Ideal.map_pow] at hmem
-  have hMembership2 := Ideal.pow_right_mono h1 N hmem
-  rw [mem_pow_idealOfVars_iff'] at hMembership2
+  have hMemPowIdeal := Ideal.pow_right_mono h1 N hmem
+  rw [mem_pow_idealOfVars_iff'] at hMemPowIdeal
   funext b
-  have hb := hMembership2 (d b) (hdeg b)
+  have hb := hMemPowIdeal (d b) (hDegreeLt b)
   rw [map_sum] at hb
   simp only [map_smul, hTS] at hb
   simpa [coeff_sum, coeff_monomial, hd.eq_iff] using hb
 
 theorem exists_pushforward_combination_family (hn : 0 < n) (Z : Finset (Fin n → K)) (x : ℕ) : ∃ f : Z × (Fin n → Fin x) → MvPolynomial (Fin n) K,
-    ∀ c : Z × (Fin n → Fin x) → K, (∀ z ∈ Z, ∑ a, c a • f a ∈ hMemSet z ^ (n * x)) → c = 0 := by
+    ∀ c : Z × (Fin n → Fin x) → K, (∀ z ∈ Z, ∑ a, c a • f a ∈ pointEvaluationIdeal z ^ (n * x)) → c = 0 := by
   classical
   choose ε hLeOne hε2 using fun z => exists_local_idempotent Z (n * x) z
   let d : (Fin n → Fin x) → (Fin n →₀ ℕ) :=
@@ -339,7 +339,7 @@ theorem exists_pushforward_combination_family (hn : 0 < n) (Z : Finset (Fin n �
     funext i
     have hi := congrArg (fun f : Fin n →₀ ℕ => f i) h
     exact Fin.ext (by simpa [d] using hi)
-  have hdeg : ∀ α, (d α).degree < n * x := by
+  have hDegreeLt : ∀ α, (d α).degree < n * x := by
     intro α
     rw [Finsupp.degree_eq_sum]
     calc ∑ i, d α i < ∑ _i : Fin n, x :=
@@ -352,11 +352,11 @@ theorem exists_pushforward_combination_family (hn : 0 < n) (Z : Finset (Fin n �
   intro c hc
   funext a
   obtain ⟨⟨z, hz⟩, α⟩ := a
-  have hS : ∑ β, c (⟨z, hz⟩, β) • A z β ∈ hMemSet z ^ (n * x) := by
+  have hS : ∑ β, c (⟨z, hz⟩, β) • A z β ∈ pointEvaluationIdeal z ^ (n * x) := by
     have hsum := hc z hz
     beta_reduce at hsum
     have hdiff : ∑ a : Z × (Fin n → Fin x), (c a • (ε a.1 * A a.1 a.2) -
-        if a.1 = ⟨z, hz⟩ then c a • A a.1 a.2 else 0) ∈ hMemSet z ^ (n * x) := by
+        if a.1 = ⟨z, hz⟩ then c a • A a.1 a.2 else 0) ∈ pointEvaluationIdeal z ^ (n * x) := by
       refine Ideal.sum_mem _ fun a _ => ?_
       split_ifs with ha
       · have he : c a • (ε a.1 * A a.1 a.2) - c a • A a.1 a.2 =
@@ -382,7 +382,7 @@ theorem exists_pushforward_combination_family (hn : 0 < n) (Z : Finset (Fin n �
     rw [← heq]
     have hsub := Ideal.sub_mem _ hsum hdiff
     rwa [← Finset.sum_sub_distrib, Finset.sum_congr rfl (fun a _ => sub_sub_cancel _ _)] at hsub
-  have hloc := shifted_monomials_independent_mod_pow z (n * x) d hd hdeg (fun β => c (⟨z, hz⟩, β)) hS
+  have hloc := shifted_monomials_independent_mod_pow z (n * x) d hd hDegreeLt (fun β => c (⟨z, hz⟩, β)) hS
   exact congrFun hloc α
 
 theorem mem_box_iff_degreeOf_le (p : MvPolynomial (Fin n) K) (H : ℕ) :
@@ -451,7 +451,7 @@ theorem exists_box_representative_mod_ideal [IsAlgClosed K] (a : Ideal (MvPolyno
   rw [map_smul, Ideal.Quotient.mkₐ_eq_mk, hL]
 
 theorem reduce [IsAlgClosed K] {Z : Set (Fin n → K)} {δ : ℕ} (h : CutOutInWeight2 Z δ) : ∃ c, ∀ (M : ℕ) (P : MvPolynomial (Fin n) K),
-    ∃ Q ∈ box n K (δ * M + c), ∀ z ∈ Z, P - Q ∈ hMemSet z ^ M := by
+    ∃ Q ∈ box n K (δ * M + c), ∀ z ∈ Z, P - Q ∈ pointEvaluationIdeal z ^ M := by
   classical
   let S : Set (MvPolynomial (Fin n) K) :=
     {f | f.totalDegree ≤ δ ∧ ∀ z ∈ Z, eval z f = 0}
@@ -468,12 +468,12 @@ theorem reduce [IsAlgClosed K] {Z : Set (Fin n → K)} {δ : ℕ} (h : CutOutInW
     | succ M ih =>
       intro P
       choose R hR hPR using ih
-      obtain ⟨hQZero2, hQNonneg, hPQ3⟩ := hc P
-      obtain ⟨m, g, b, hsum⟩ := Submodule.mem_span_set'.mp hPQ3
-      refine ⟨hQZero2 + ∑ j, R (g j) * b j, Submodule.add_mem _ (mem_box_of_le hQNonneg (by omega))
+      obtain ⟨witness2, hProp, hMemSpan⟩ := hc P
+      obtain ⟨m, g, b, hsum⟩ := Submodule.mem_span_set'.mp hMemSpan
+      refine ⟨witness2 + ∑ j, R (g j) * b j, Submodule.add_mem _ (mem_box_of_le hProp (by omega))
         (Submodule.sum_mem _ fun j _ => mem_box_of_le (reduce_mul2 (hR (g j))
           (mem_box_of_totalDegree_le (b j).2.1)) (by rw [Nat.mul_succ]; omega)), ?_⟩
-      have heq : P - (hQZero2 + ∑ j, R (g j) * b j) = ∑ j, (g j - R (g j)) * b j := by
+      have heq : P - (witness2 + ∑ j, R (g j) * b j) = ∑ j, (g j - R (g j)) * b j := by
         rw [sub_add_eq_sub_sub, ← hsum, ← Finset.sum_sub_distrib]
         refine Finset.sum_congr rfl fun j _ => ?_
         rw [smul_eq_mul, sub_mul]
@@ -483,17 +483,17 @@ theorem reduce [IsAlgClosed K] {Z : Set (Fin n → K)} {δ : ℕ} (h : CutOutInW
   obtain ⟨Q, hQ, hPQ⟩ := key M P
   refine ⟨Q, hQ, fun z hz => Ideal.pow_right_mono ?_ M hPQ⟩
   refine Ideal.span_le.mpr fun f hf => ?_
-  simp only [SetLike.mem_coe, hMemSet, RingHom.mem_ker]
+  simp only [SetLike.mem_coe, pointEvaluationIdeal, RingHom.mem_ker]
   exact hf.2 z hz
 
 theorem jump2 (hn : 0 < n) (Z : Finset (Fin n → K)) (x H : ℕ)
-    (hH : ∀ P : MvPolynomial (Fin n) K, ∃ Q ∈ box n K H, ∀ z ∈ Z, P - Q ∈ hMemSet z ^ (n * x))
+    (hH : ∀ P : MvPolynomial (Fin n) K, ∃ Q ∈ box n K H, ∀ z ∈ Z, P - Q ∈ pointEvaluationIdeal z ^ (n * x))
     (V V' : Submodule K (MvPolynomial (Fin n) K)) [FiniteDimensional K V] (hle : V' ≤ V)
-    (hV' : ∀ P ∈ V', ∀ z ∈ Z, P ∈ hMemSet z ^ (n * x)) (Ψ : MvPolynomial (Fin n) K) (hΨ : ∀ z ∈ Z, eval z Ψ ≠ 0)
+    (hV' : ∀ P ∈ V', ∀ z ∈ Z, P ∈ pointEvaluationIdeal z ^ (n * x)) (Ψ : MvPolynomial (Fin n) K) (hΨ : ∀ z ∈ Z, eval z Ψ ≠ 0)
     (hV : ∀ Q ∈ box n K H, Ψ * Q ∈ V) : Module.finrank K V' + Z.card * x ^ n ≤ Module.finrank K V := by
   classical
   obtain ⟨f, hf⟩ := exists_pushforward_combination_family hn Z x
-  choose q hCoeffAbs hq using fun a => hH (f a)
+  choose q hqMem23 hq using fun a => hH (f a)
   let L : (Z × (Fin n → Fin x) → K) →ₗ[K] MvPolynomial (Fin n) K :=
     (LinearMap.mulLeft K Ψ).comp (Fintype.linearCombination K q)
   have hLc : ∀ c, L c = Ψ * ∑ a, c a • q a := fun c => rfl
@@ -501,9 +501,9 @@ theorem jump2 (hn : 0 < n) (Z : Finset (Fin n → K)) (x H : ℕ)
     intro c hc
     apply hf c
     intro z hz
-    have h1 : ∑ a, c a • q a ∈ hMemSet z ^ (n * x) :=
+    have h1 : ∑ a, c a • q a ∈ pointEvaluationIdeal z ^ (n * x) :=
       mem_pow_of_mul_mem_pow_of_eval_ne_zero (hΨ z hz) (by rw [← hLc]; exact hV' _ hc z hz)
-    have h2 : ∑ a, c a • (f a - q a) ∈ hMemSet z ^ (n * x) :=
+    have h2 : ∑ a, c a • (f a - q a) ∈ pointEvaluationIdeal z ^ (n * x) :=
       Submodule.sum_mem _ fun a _ => Submodule.smul_of_tower_mem _ _ (hq a z hz)
     have h3 : ∑ a, c a • f a = ∑ a, c a • q a + ∑ a, c a • (f a - q a) := by
       rw [← Finset.sum_add_distrib]
@@ -519,7 +519,7 @@ theorem jump2 (hn : 0 < n) (Z : Finset (Fin n → K)) (x H : ℕ)
     intro p hp
     obtain ⟨c, rfl⟩ := LinearMap.mem_range.1 hp
     rw [hLc]
-    exact hV _ (Submodule.sum_mem _ fun a _ => Submodule.smul_mem _ _ (hCoeffAbs a))
+    exact hV _ (Submodule.sum_mem _ fun a _ => Submodule.smul_mem _ _ (hqMem23 a))
   have hdisj : LinearMap.range L ⊓ V' = ⊥ := by
     rw [eq_bot_iff]
     intro p hp
@@ -576,17 +576,17 @@ theorem card_bound_of_dimension_inequality (n a x D c κ : ℕ) (hn : 0 < n) (hx
 
 theorem cellsFromWires (hn : 0 < n) (a : ℕ) (ha : 0 < a) : ∃ κ : ℕ, 0 < κ ∧ ∀ (K : Type) [Field K] (Φ : MvPolynomial (Fin n) K)
     (Z : Finset (Fin n → K)) (x D : ℕ), Φ ≠ 0 → 0 < x → 0 < D → Φ.totalDegree ≤ 2 * n * a * (x * D) →
-    (∀ (M : ℕ) (P : MvPolynomial (Fin n) K), ∃ Q ∈ box n K (a * D * M + x * D), ∀ z ∈ Z, P - Q ∈ hMemSet z ^ M) →
-    (∀ z ∈ Z, Φ ∈ hMemSet z ^ (n * (κ * x))) → 2 * a * Z.card < D ^ n := by
+    (∀ (M : ℕ) (P : MvPolynomial (Fin n) K), ∃ Q ∈ box n K (a * D * M + x * D), ∀ z ∈ Z, P - Q ∈ pointEvaluationIdeal z ^ M) →
+    (∀ z ∈ Z, Φ ∈ pointEvaluationIdeal z ^ (n * (κ * x))) → 2 * a * Z.card < D ^ n := by
   refine ⟨4 * a ^ 2 * n ^ 2 * (5 * a * n) ^ (n - 1) + 1, by positivity, ?_⟩
-  intro K _ Φ Z x D hΦ hx hD hdeg hReductionBound hMult
+  intro K _ Φ Z x D hΦ hx hD hDegreeLt hDivExists hZeroSpec6
   set κ := 4 * a ^ 2 * n ^ 2 * (5 * a * n) ^ (n - 1) + 1 with hκ
-  have hKappaLe : 1 ≤ κ := by omega
+  have hOneLeKappa : 1 ≤ κ := by omega
   have hR : 0 < x * D := Nat.mul_pos hx hD
   have hH : ∀ P : MvPolynomial (Fin n) K, ∃ Q ∈ box n K ((a * n * κ + 1) * (x * D)),
-      ∀ z ∈ Z, P - Q ∈ hMemSet z ^ (n * (κ * x)) := by
+      ∀ z ∈ Z, P - Q ∈ pointEvaluationIdeal z ^ (n * (κ * x)) := by
     intro P
-    obtain ⟨Q, hQ, hDataZ⟩ := hReductionBound (n * (κ * x)) P
+    obtain ⟨Q, hQ, hDataZ⟩ := hDivExists (n * (κ * x)) P
     have e : a * D * (n * (κ * x)) + x * D = (a * n * κ + 1) * (x * D) := by ring
     exact ⟨Q, e ▸ hQ, hDataZ⟩
   have := box_finiteDimensional (K := K) (n := n) (2 * n * a * (x * D) + (a * n * κ + 1) * (x * D))
@@ -597,10 +597,10 @@ theorem cellsFromWires (hn : 0 < n) (a : ℕ) (ha : 0 < a) : ∃ κ : ℕ, 0 < �
     (Submodule.map (LinearMap.mulLeft K Φ) (box n K ((a * n * κ + 1) * (x * D))))
     (by
       rintro _ ⟨Q, hQ, rfl⟩
-      exact mul_mem_box2 (mem_box_iff hdeg) hQ)
+      exact mul_mem_box2 (mem_box_iff hDegreeLt) hQ)
     (by
       rintro _ ⟨Q, hQ, rfl⟩ z hz
-      exact Ideal.mul_mem_right _ _ (hMult z hz))
+      exact Ideal.mul_mem_right _ _ (hZeroSpec6 z hz))
     1 (by simp)
     (fun Q hQ => by rw [one_mul]; exact box_mono (Nat.le_add_left _ _) hQ)
   rw [← LinearEquiv.finrank_eq (Submodule.equivMapOfInjective _ hinj _), finrank_box,
@@ -633,19 +633,19 @@ theorem exists_common_nonvanishing_element [Infinite K] (W : Submodule K (MvPoly
   classical
   induction S using Finset.induction_on with
   | empty => exact ⟨0, W.zero_mem, by simp⟩
-  | insert hyPos S _ ih =>
-    obtain ⟨psiMap, hInductionAux3, hAtZero2⟩ := ih fun y hy => h y (Finset.mem_insert_of_mem hy)
-    obtain ⟨w, hwW, hw⟩ := h hyPos (Finset.mem_insert_self hyPos S)
+  | insert hMemInsert2 S _ ih =>
+    obtain ⟨witness, hInductionAux3, hIHSpec⟩ := ih fun y hy => h y (Finset.mem_insert_of_mem hy)
+    obtain ⟨w, hwProp, hw⟩ := h hMemInsert2 (Finset.mem_insert_self hMemInsert2 S)
     obtain ⟨t, ht⟩ := Infinite.exists_notMem_finset
-      ((insert hyPos S).image fun y => -(eval y psiMap) / eval y w)
-    refine ⟨psiMap + t • w, W.add_mem hInductionAux3 (W.smul_mem t hwW), fun y hy => ?_⟩
+      ((insert hMemInsert2 S).image fun y => -(eval y witness) / eval y w)
+    refine ⟨witness + t • w, W.add_mem hInductionAux3 (W.smul_mem t hwProp), fun y hy => ?_⟩
     rw [map_add, smul_eval]
     intro heq
     by_cases hy0 : eval y w = 0
     · rw [hy0, mul_zero, add_zero] at heq
       rcases Finset.mem_insert.mp hy with rfl | hyS
       · exact hw hy0
-      · exact hAtZero2 y hyS heq
+      · exact hIHSpec y hyS heq
     · apply ht
       refine Finset.mem_image.mpr ⟨y, hy, ?_⟩
       rw [div_eq_iff hy0]
@@ -654,10 +654,10 @@ theorem exists_common_nonvanishing_element [Infinite K] (W : Submodule K (MvPoly
 theorem chain_of_normal (hn : 0 < n) (a : ℕ) (ha : 0 < a) : ∃ κ L : ℕ, ∀ (K : Type) [Field K] [Infinite K]
     (Φ : MvPolynomial (Fin n) K) (R : ℕ) (Z : ℕ → Finset (Fin n → K)) (x D : ℕ → ℕ), 0 < R →
     Φ.totalDegree ≤ 2 * n * a * R → (∀ i < L, κ * x i ≤ x (i + 1)) → (∀ i < L, x i * D i = R ∧
-      D i ^ n ≤ a * (Z i).card ∧ (∀ z ∈ Z i, Φ ∈ hMemSet z ^ (2 * n * x i)) ∧
-      ∀ (M : ℕ) (P : MvPolynomial (Fin n) K), ∃ Q ∈ box n K (a * D i * M + R), ∀ z ∈ Z i, P - Q ∈ hMemSet z ^ M) →
+      D i ^ n ≤ a * (Z i).card ∧ (∀ z ∈ Z i, Φ ∈ pointEvaluationIdeal z ^ (2 * n * x i)) ∧
+      ∀ (M : ℕ) (P : MvPolynomial (Fin n) K), ∃ Q ∈ box n K (a * D i * M + R), ∀ z ∈ Z i, P - Q ∈ pointEvaluationIdeal z ^ M) →
     Φ = 0 := by
-  obtain ⟨κ, hκ, hHalf2⟩ := cellsFromWires hn a ha
+  obtain ⟨κ, hκ, hKappaSpec⟩ := cellsFromWires hn a ha
   refine ⟨κ, 2 * a * (3 * a * n + 2) ^ n + 1, ?_⟩
   intro K _ _ Φ R Z x D hR hΦ hx hDataZ
   classical
@@ -680,26 +680,26 @@ theorem chain_of_normal (hn : 0 < n) (a : ℕ) (ha : 0 < a) : ∃ κ L : ℕ, �
     exact ⟨u, j, lt_of_lt_of_le hj h, e⟩
   have hVMono : ∀ s s', s ≤ s' → V s ≤ V s' := fun s s' h =>
     Submodule.mul_le.mpr fun p hp q hq => Submodule.mul_mem_mul (hWMono s s' h hp) hq
-  have hFinite6 : FiniteDimensional K (box n K B) := box_finiteDimensional B
-  have hVFinite2 : ∀ s, FiniteDimensional K (V s) := fun s =>
+  have hBoxFinDim : FiniteDimensional K (box n K B) := box_finiteDimensional B
+  have hVFinDim : ∀ s, FiniteDimensional K (V s) := fun s =>
     Submodule.finiteDimensional_of_le (hVLeBox s)
   have hpos : ∀ i < L, 0 < x i ∧ 0 < D i := fun i hi => by
     have e := (hDataZ i hi).1
     refine ⟨Nat.pos_of_ne_zero fun h0 => ?_, Nat.pos_of_ne_zero fun h0 => ?_⟩
     · rw [h0, zero_mul] at e; omega
     · rw [h0, mul_zero] at e; omega
-  have hStep17 : ∀ i < L, 2 * a * Module.finrank K (V (n * x i)) + R ^ n
+  have hFinrankBound : ∀ i < L, 2 * a * Module.finrank K (V (n * x i)) + R ^ n
       ≤ 2 * a * Module.finrank K (V (n * x (i + 1))) := fun i hi => by
-    obtain ⟨e, hcard, hMult, hReductionBound⟩ := hDataZ i hi
+    obtain ⟨e, hcard, hZeroSpec6, hDivExists⟩ := hDataZ i hi
     obtain ⟨hx0, hD0⟩ := hpos i hi
-    set vanishingSet := (Z i).filter fun z => Φ ∈ hMemSet z ^ (n * (κ * x i)) with hVanishingSetDef
-    set Z' := (Z i).filter fun z => ¬ Φ ∈ hMemSet z ^ (n * (κ * x i)) with hZ'
+    set vanishingSet := (Z i).filter fun z => Φ ∈ pointEvaluationIdeal z ^ (n * (κ * x i)) with hVanishingSetDef
+    set Z' := (Z i).filter fun z => ¬ Φ ∈ pointEvaluationIdeal z ^ (n * (κ * x i)) with hZ'
     have hsplit : vanishingSet.card + Z'.card = (Z i).card :=
       Finset.card_filter_add_card_filter_not _
     have hVanishingCard : 2 * a * vanishingSet.card < D i ^ n := by
-      refine hHalf2 K Φ vanishingSet (x i) (D i) hPhi hx0 hD0 (by rw [e]; exact hΦ) ?_ ?_
+      refine hKappaSpec K Φ vanishingSet (x i) (D i) hPhi hx0 hD0 (by rw [e]; exact hΦ) ?_ ?_
       · intro M P
-        obtain ⟨Q, hQ, hQMem2⟩ := hReductionBound M P
+        obtain ⟨Q, hQ, hQMem2⟩ := hDivExists M P
         refine ⟨Q, by rw [e]; exact hQ, fun z hz => hQMem2 z (Finset.mem_filter.mp hz).1⟩
       · intro z hz
         exact (Finset.mem_filter.mp hz).2
@@ -708,45 +708,45 @@ theorem chain_of_normal (hn : 0 < n) (a : ℕ) (ha : 0 < a) : ∃ κ L : ℕ, �
       have h2 : 2 * a * vanishingSet.card = 2 * (a * vanishingSet.card) := by ring
       have h3 : 2 * a * Z'.card = 2 * (a * Z'.card) := by ring
       omega
-    have hRStep2 : R ^ n ≤ 2 * a * (Z'.card * x i ^ n) := by
+    have hRPowLe : R ^ n ≤ 2 * a * (Z'.card * x i ^ n) := by
       rw [← e, mul_pow]
       calc x i ^ n * D i ^ n ≤ x i ^ n * (2 * a * Z'.card) := Nat.mul_le_mul_left _ hD.le
         _ = 2 * a * (Z'.card * x i ^ n) := by ring
     have hle : n * x i ≤ n * (κ * x i) := Nat.mul_le_mul_left _ (Nat.le_mul_of_pos_left _ hκ)
     have hH : ∀ P : MvPolynomial (Fin n) K, ∃ Q ∈ box n K N,
-        ∀ z ∈ Z', P - Q ∈ hMemSet z ^ (n * x i) := by
+        ∀ z ∈ Z', P - Q ∈ pointEvaluationIdeal z ^ (n * x i) := by
       intro P
-      obtain ⟨Q, hQ, hQMem2⟩ := hReductionBound (n * x i) P
-      have hdeg : a * D i * (n * x i) + R = N := by
+      obtain ⟨Q, hQ, hQMem2⟩ := hDivExists (n * x i) P
+      have hDegreeLt : a * D i * (n * x i) + R = N := by
         rw [hN, show a * D i * (n * x i) = a * n * (x i * D i) by ring, e]; ring
-      exact ⟨Q, hdeg ▸ hQ, fun z hz => hQMem2 z (Finset.mem_filter.mp hz).1⟩
-    have hV' : ∀ P ∈ V (n * x i), ∀ z ∈ Z', P ∈ hMemSet z ^ (n * x i) := by
+      exact ⟨Q, hDegreeLt ▸ hQ, fun z hz => hQMem2 z (Finset.mem_filter.mp hz).1⟩
+    have hV' : ∀ P ∈ V (n * x i), ∀ z ∈ Z', P ∈ pointEvaluationIdeal z ^ (n * x i) := by
       intro P hP z hz
       have hz' := (Finset.mem_filter.mp hz).1
-      have hNormLe12 : W (n * x i) ≤ (hMemSet z ^ (n * x i)).restrictScalars K := by
+      have hWLePow : W (n * x i) ≤ (pointEvaluationIdeal z ^ (n * x i)).restrictScalars K := by
         refine Submodule.span_le.mpr ?_
         rintro p ⟨u, j, hj, rfl⟩
         have h2 : 2 * n * x i = 2 * (n * x i) := by ring
-        have hm := translate_coeff_mem_pow (hMult z hz') u j
+        have hm := translate_coeff_mem_pow (hZeroSpec6 z hz') u j
         rw [h2] at hm
         exact Ideal.pow_le_pow_right (by omega) hm
-      have hV8 : V (n * x i) ≤ (hMemSet z ^ (n * x i)).restrictScalars K :=
-        Submodule.mul_le.mpr fun p hp q _ => Ideal.mul_mem_right q _ (hNormLe12 hp)
-      exact hV8 hP
+      have hVLePow : V (n * x i) ≤ (pointEvaluationIdeal z ^ (n * x i)).restrictScalars K :=
+        Submodule.mul_le.mpr fun p hp q _ => Ideal.mul_mem_right q _ (hWLePow hp)
+      exact hVLePow hP
     obtain ⟨Ψ, hPsiMem11, hΨ⟩ := exists_common_nonvanishing_element (W (n * (κ * x i))) Z' fun z hz => by
       obtain ⟨u, j, hj, hNonzero⟩ := exists_translate_coeff_ne_zero (Finset.mem_filter.mp hz).2
       exact ⟨_, Submodule.subset_span ⟨u, j, hj, rfl⟩, hNonzero⟩
-    have := hVFinite2 (n * (κ * x i))
+    have := hVFinDim (n * (κ * x i))
     have hj := jump2 hn Z' (x i) N hH (V (n * (κ * x i))) (V (n * x i))
       (hVMono _ _ hle) hV' Ψ hΨ fun Q hQ => Submodule.mul_mem_mul hPsiMem11 hQ
-    have := hVFinite2 (n * x (i + 1))
+    have := hVFinDim (n * x (i + 1))
     have hmono : Module.finrank K (V (n * (κ * x i))) ≤ Module.finrank K (V (n * x (i + 1))) :=
       Submodule.finrank_mono (hVMono _ _ (Nat.mul_le_mul_left _ (hx i hi)))
     have h4 : 2 * a * (Module.finrank K (V (n * x i)) + Z'.card * x i ^ n)
         ≤ 2 * a * Module.finrank K (V (n * x (i + 1))) :=
       Nat.mul_le_mul_left _ (hj.trans hmono)
     rw [mul_add] at h4
-    exact (Nat.add_le_add_left hRStep2 _).trans h4
+    exact (Nat.add_le_add_left hRPowLe _).trans h4
   have hind : ∀ k ≤ L, k * R ^ n ≤ 2 * a * Module.finrank K (V (n * x k)) := by
     intro k
     induction k with
@@ -754,12 +754,12 @@ theorem chain_of_normal (hn : 0 < n) (a : ℕ) (ha : 0 < a) : ∃ κ L : ℕ, �
     | succ k ih =>
       intro hk
       have h1 := ih (by omega)
-      have h2 := hStep17 k (by omega)
+      have h2 := hFinrankBound k (by omega)
       rw [add_mul, one_mul]
       exact (Nat.add_le_add_right h1 _).trans h2
   have hfin : L * R ^ n ≤ 2 * a * ((3 * a * n + 2) * R) ^ n := by
     refine (hind L le_rfl).trans (Nat.mul_le_mul_left _ ?_)
-    have := hVFinite2 (n * x L)
+    have := hVFinDim (n * x L)
     calc Module.finrank K (V (n * x L)) ≤ Module.finrank K (box n K B) :=
           Submodule.finrank_mono (hVLeBox _)
       _ = (B + 1) ^ n := finrank_box B
@@ -767,7 +767,7 @@ theorem chain_of_normal (hn : 0 < n) (a : ℕ) (ha : 0 < a) : ∃ κ L : ℕ, �
           refine Nat.pow_le_pow_left ?_ n
           have : (3 * a * n + 2) * R = 2 * n * a * R + (a * n + 1) * R + R := by ring
           omega
-  have hPos2 : 0 < R ^ n := Nat.pow_pos hR
+  have hRPowPos : 0 < R ^ n := Nat.pow_pos hR
   rw [hL, mul_pow] at hfin
   have : (2 * a * (3 * a * n + 2) ^ n + 1) * R ^ n
       = 2 * a * ((3 * a * n + 2) ^ n * R ^ n) + R ^ n := by ring
@@ -775,7 +775,7 @@ theorem chain_of_normal (hn : 0 < n) (a : ℕ) (ha : 0 < a) : ∃ κ L : ℕ, �
 
 theorem eq_zero_of_vanishing_on_point_tower (n a d : ℕ) (hd : 2 ≤ d) : ∃ L : ℕ, ∀ (K : Type) [Field K] [IsAlgClosed K] (Φ : MvPolynomial (Fin n) K) (N : ℕ)
     (Z : ℕ → Finset (Fin n → K)) (τ : ℕ → ℕ), 0 < N → Φ.totalDegree ≤ N →
-    (∀ i ≤ L, d ^ (i * n) ≤ a * (Z i).card ∧ N ≤ a * τ i * d ^ i ∧ (∀ z ∈ Z i, Φ ∈ hMemSet z ^ τ i) ∧
+    (∀ i ≤ L, d ^ (i * n) ≤ a * (Z i).card ∧ N ≤ a * τ i * d ^ i ∧ (∀ z ∈ Z i, Φ ∈ pointEvaluationIdeal z ^ τ i) ∧
       CutOutInWeight2 (Z i : Set (Fin n → K)) (a * d ^ i)) → Φ = 0 := by
   classical
   rcases Nat.eq_zero_or_pos n with rfl | hn
@@ -792,7 +792,7 @@ theorem eq_zero_of_vanishing_on_point_tower (n a d : ℕ) (hd : 2 ≤ d) : ∃ L
       rw [h0] at h2
       simp at h2
       omega
-    have hmem : Φ ∈ hMemSet z := Ideal.pow_le_self hτ (h3 z hz)
+    have hmem : Φ ∈ pointEvaluationIdeal z := Ideal.pow_le_self hτ (h3 z hz)
     have homogeneousEvaluation : eval z Φ = 0 := hmem
     rw [Φ.eq_C_of_isEmpty] at homogeneousEvaluation ⊢
     simp only [eval_C] at homogeneousEvaluation
@@ -802,34 +802,34 @@ theorem eq_zero_of_vanishing_on_point_tower (n a d : ℕ) (hd : 2 ≤ d) : ∃ L
     intro K _ _ Φ N Z τ _ _ hDataZ
     have h1 := (hDataZ 0 le_rfl).1
     simp at h1
-  obtain ⟨κ, hNonneg2, hch⟩ := chain_of_normal hn a ha
-  refine ⟨κ * hNonneg2, ?_⟩
+  obtain ⟨κ, factor, hch⟩ := chain_of_normal hn a ha
+  refine ⟨κ * factor, ?_⟩
   intro K _ _ Φ N Z τ hN hΦ hDataZ
-  have hc : ∀ i, ∃ c : ℕ, i ≤ κ * hNonneg2 → ∀ (M : ℕ) (P : MvPolynomial (Fin n) K),
-      ∃ Q ∈ box n K (a * d ^ i * M + c), ∀ z ∈ Z i, P - Q ∈ hMemSet z ^ M := by
+  have hc : ∀ i, ∃ c : ℕ, i ≤ κ * factor → ∀ (M : ℕ) (P : MvPolynomial (Fin n) K),
+      ∃ Q ∈ box n K (a * d ^ i * M + c), ∀ z ∈ Z i, P - Q ∈ pointEvaluationIdeal z ^ M := by
     intro i
-    by_cases hi : i ≤ κ * hNonneg2
+    by_cases hi : i ≤ κ * factor
     · obtain ⟨c, hc⟩ := reduce (hDataZ i hi).2.2.2
       exact ⟨c, fun _ => hc⟩
     · exact ⟨0, fun h => absurd h hi⟩
   choose c hc using hc
-  set q := 1 + ∑ i ∈ Finset.range (κ * hNonneg2 + 1), c i with hq
-  set E := d ^ (κ * hNonneg2) with hE
-  have hcAux : ∀ i ≤ κ * hNonneg2, c i ≤ q := by
+  set q := 1 + ∑ i ∈ Finset.range (κ * factor + 1), c i with hq
+  set E := d ^ (κ * factor) with hE
+  have hcLeQ : ∀ i ≤ κ * factor, c i ≤ q := by
     intro i hi
-    have : c i ≤ ∑ i ∈ Finset.range (κ * hNonneg2 + 1), c i :=
+    have : c i ≤ ∑ i ∈ Finset.range (κ * factor + 1), c i :=
       Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_range.mpr (by omega))
     omega
-  have hdNonneg : 0 < d := by omega
-  have hENonneg : 0 < E := pow_pos hdNonneg _
-  have hqPos2 : 0 < q := by omega
+  have hdPos : 0 < d := by omega
+  have hEPos : 0 < E := pow_pos hdPos _
+  have hqPos : 0 < q := by omega
   have hκ : κ ≤ d ^ κ := (Nat.lt_pow_self (by omega)).le
-  have hsplit : ∀ i ≤ hNonneg2, E = d ^ (κ * i) * d ^ (κ * (hNonneg2 - i)) := by
+  have hsplit : ∀ i ≤ factor, E = d ^ (κ * i) * d ^ (κ * (factor - i)) := by
     intro i hi
     rw [hE, ← pow_add, ← mul_add, Nat.add_sub_cancel' hi]
-  have hj : ∀ i, κ * (hNonneg2 - i) ≤ κ * hNonneg2 := fun i => Nat.mul_le_mul_left _ (Nat.sub_le _ _)
-  have key := hch K (Φ ^ (2 * n * a * E * q)) (E * q * N) (fun i => Z (κ * (hNonneg2 - i)))
-    (fun i => d ^ (κ * i) * q * N) (fun i => d ^ (κ * (hNonneg2 - i))) (by positivity) ?_ ?_ ?_
+  have hj : ∀ i, κ * (factor - i) ≤ κ * factor := fun i => Nat.mul_le_mul_left _ (Nat.sub_le _ _)
+  have key := hch K (Φ ^ (2 * n * a * E * q)) (E * q * N) (fun i => Z (κ * (factor - i)))
+    (fun i => d ^ (κ * i) * q * N) (fun i => d ^ (κ * (factor - i))) (by positivity) ?_ ?_ ?_
   · exact pow_eq_zero_iff (by positivity) |>.mp key
   · calc (Φ ^ (2 * n * a * E * q)).totalDegree ≤ 2 * n * a * E * q * Φ.totalDegree :=
           totalDegree_pow _ _
@@ -840,36 +840,36 @@ theorem eq_zero_of_vanishing_on_point_tower (n a d : ℕ) (hd : 2 ≤ d) : ∃ L
     calc κ * (d ^ (κ * i) * q * N) ≤ d ^ κ * (d ^ (κ * i) * q * N) := Nat.mul_le_mul_right _ hκ
       _ = d ^ (κ * (i + 1)) * q * N := by rw [show κ * (i + 1) = κ * i + κ by ring, pow_add]; ring
   · intro i hi
-    have hiBound : i ≤ hNonneg2 := hi.le
+    have hiLe : i ≤ factor := hi.le
     obtain ⟨h1, h2, h3, -⟩ := hDataZ _ (hj i)
     refine ⟨?_, ?_, ?_, ?_⟩
-    · show d ^ (κ * i) * q * N * d ^ (κ * (hNonneg2 - i)) = E * q * N
-      rw [hsplit i hiBound]
+    · show d ^ (κ * i) * q * N * d ^ (κ * (factor - i)) = E * q * N
+      rw [hsplit i hiLe]
       ring
-    · show (d ^ (κ * (hNonneg2 - i))) ^ n ≤ a * (Z (κ * (hNonneg2 - i))).card
+    · show (d ^ (κ * (factor - i))) ^ n ≤ a * (Z (κ * (factor - i))).card
       rw [← pow_mul]
       exact h1
     · intro z hz
-      have hm : Φ ^ (2 * n * a * E * q) ∈ hMemSet z ^ (τ (κ * (hNonneg2 - i)) * (2 * n * a * E * q)) := by
+      have hm : Φ ^ (2 * n * a * E * q) ∈ pointEvaluationIdeal z ^ (τ (κ * (factor - i)) * (2 * n * a * E * q)) := by
         rw [pow_mul]
         exact Ideal.pow_mem_pow (h3 z hz) _
       refine Ideal.pow_le_pow_right ?_ hm
-      have hb : d ^ (κ * i) * N ≤ a * τ (κ * (hNonneg2 - i)) * E := by
-        calc d ^ (κ * i) * N ≤ d ^ (κ * i) * (a * τ (κ * (hNonneg2 - i)) * d ^ (κ * (hNonneg2 - i))) :=
+      have hb : d ^ (κ * i) * N ≤ a * τ (κ * (factor - i)) * E := by
+        calc d ^ (κ * i) * N ≤ d ^ (κ * i) * (a * τ (κ * (factor - i)) * d ^ (κ * (factor - i))) :=
               Nat.mul_le_mul_left _ h2
-          _ = a * τ (κ * (hNonneg2 - i)) * E := by rw [hsplit i hiBound]; ring
+          _ = a * τ (κ * (factor - i)) * E := by rw [hsplit i hiLe]; ring
       calc 2 * n * (d ^ (κ * i) * q * N) = 2 * n * q * (d ^ (κ * i) * N) := by ring
-        _ ≤ 2 * n * q * (a * τ (κ * (hNonneg2 - i)) * E) := Nat.mul_le_mul_left _ hb
-        _ = τ (κ * (hNonneg2 - i)) * (2 * n * a * E * q) := by ring
+        _ ≤ 2 * n * q * (a * τ (κ * (factor - i)) * E) := Nat.mul_le_mul_left _ hb
+        _ = τ (κ * (factor - i)) * (2 * n * a * E * q) := by ring
     · intro M P
       obtain ⟨Q, hQ, hQMem2⟩ := hc _ (hj i) M P
       refine ⟨Q, box_mono ?_ hQ, hQMem2⟩
-      have h4 := hcAux _ (hj i)
+      have h4 := hcLeQ _ (hj i)
       have h5 : q ≤ E * q * N := by
         calc q = 1 * q * 1 := by ring
-          _ ≤ E * q * N := Nat.mul_le_mul (Nat.mul_le_mul_right _ hENonneg) hN
-      show a * d ^ (κ * (hNonneg2 - i)) * M + c (κ * (hNonneg2 - i)) ≤ a * d ^ (κ * (hNonneg2 - i)) * M + E * q * N
+          _ ≤ E * q * N := Nat.mul_le_mul (Nat.mul_le_mul_right _ hEPos) hN
+      show a * d ^ (κ * (factor - i)) * M + c (κ * (factor - i)) ≤ a * d ^ (κ * (factor - i)) * M + E * q * N
       omega
 
 end
-end BoundContext.TraceOrthogonalAndProjectionBounds
+end BoundContext.pairs

@@ -12,7 +12,7 @@ public import P.Vojta.G.GrowthIterationAndJumpClosure
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.HeightTransfer2
+namespace ArithmeticCore.V.Main7.HeightTransfer2
 open Polynomial ArithmeticCore.V.Vojta ArithmeticCore.V.TensorValuationExtension
 
 private theorem algOfSize_mono9 {τ K : Type} [CommRing K] {y : τ → K} {g g' : ℕ} {x : K} (h : g ≤ g')
@@ -227,4 +227,4 @@ theorem algebraic_derivative_growth_reduction : AlgebraicDerivativeGrowthReducti
           (hG.iterate_growth_le_tower (i := 1) (by norm_num) le_rfl)) (by norm_num)
     _ ≤ G' g := by simpa using hIndexJ.2 g
 
-end ArithmeticCore.V.HeightBounds3.HeightTransfer2
+end ArithmeticCore.V.Main7.HeightTransfer2

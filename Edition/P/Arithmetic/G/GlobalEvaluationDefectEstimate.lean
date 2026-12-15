@@ -75,10 +75,10 @@ theorem weighted_total_local_defect_le : PointMorphisms := by
   unfold DegreeBound3
   rw [lhs]
   rcases Nat.eq_zero_or_pos E.degree2 with hR | hR
-  · have hFiberSum : d.D (E.eval2 (0, 1)) = 0 := by
+  · have hDZero : d.D (E.eval2 (0, 1)) = 0 := by
       rw [hD, hR]
       simp
-    rw [hFiberSum, hR]
+    rw [hDZero, hR]
     simp only [mul_zero, Finset.range_zero, Finset.sum_empty, Nat.cast_zero]
     nlinarith
   · have one : ∀ e ∈ Finset.range (2 * E.degree2),

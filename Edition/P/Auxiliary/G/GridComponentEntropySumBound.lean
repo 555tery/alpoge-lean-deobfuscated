@@ -30,15 +30,18 @@ variable {P : Type} (F : TensorValuation P) {g m h : ℕ} {κ : ℝ} (ι : Exten
 def IsLipschitzOnSquare : Prop :=
   ∀ a a' : EuclideanPlane, (∀ i, |a i| ≤ 2) → (∀ i, |a' i| ≤ 2) → F.d (Φ a) (Φ a') ≤ |a 0 - a' 0| + |a 1 - a' 1|
 
-def ControlledApprox (κ : ℝ) : Prop := ∀ a : EuclideanPlane, (∀ i, |a i| ≤ 2) → ∀ p, |F.d (Φ a) (ι p) - dist a (extendedGridEmbedding p)| ≤ κ
+def ControlledApprox (κ : ℝ) : Prop := ∀ a : EuclideanPlane, (∀ i, |a i| ≤ 2) → ∀ p, |F.d (Φ a) (ι p) -
+    dist a (extendedGridEmbedding p)| ≤ κ
 
 noncomputable def componentEntropy (s : ImportedHeightTransferSite (2 * m * h)) (l : CellSide) : ℝ :=
   1 / (2 * m * h : ℕ) -
-    (F.d (Φ (cellCenter s)) (ι (target (leadingCoefficientSpace s) l)) - F.d (Φ (edgeMidpoint (cellEdge s l))) (ι (target (leadingCoefficientSpace s) l)))
+    (F.d (Φ (cellCenter s)) (ι (target (leadingCoefficientSpace s) l)) - F.d (Φ (edgeMidpoint (cellEdge s l)))
+        (ι (target (leadingCoefficientSpace s) l)))
 
 variable {F Φ}
 
-theorem IsLipschitzOnSquare.dist_cellCenter_edgeMidpoint_le (hΦ : IsLipschitzOnSquare F Φ) (s : ImportedHeightTransferSite g) (l : CellSide) :
+theorem IsLipschitzOnSquare.dist_cellCenter_edgeMidpoint_le (hΦ : IsLipschitzOnSquare F Φ) (s :
+    ImportedHeightTransferSite g) (l : CellSide) :
     F.d (Φ (cellCenter s)) (Φ (edgeMidpoint (cellEdge s l))) ≤ 1 / g := by
   obtain ⟨i, b⟩ := l
   refine (hΦ _ _ (abs_cellCenter_coord_le s) (abs_edgePoint_coord_le _)).trans_eq ?_
@@ -48,10 +51,12 @@ theorem IsLipschitzOnSquare.dist_cellCenter_edgeMidpoint_le (hΦ : IsLipschitzOn
   · simp only [Bool.false_eq_true, ite_false, mid_sub_gridNode, abs_of_nonneg hg]
   · simp only [ite_true, mid_sub_gridNode_succ, abs_neg, abs_of_nonneg hg]
 
-theorem IsLipschitzOnSquare.componentEntropy_le_signed_diff (hΦ : IsLipschitzOnSquare F Φ) (s : ImportedHeightTransferSite (2 * m * h)) (i : Fin 2) (b : Bool) :
+theorem IsLipschitzOnSquare.componentEntropy_le_signed_diff (hΦ : IsLipschitzOnSquare F Φ) (s :
+    ImportedHeightTransferSite (2 * m * h)) (i : Fin 2) (b : Bool) :
     componentEntropy F ι Φ s (i, b) ≤ 2 / (2 * m * h : ℕ) - (if b then 1 else -1) *
       (F.d (Φ (point2 i (gridNode2 (2 * m * h) (s i)) (mid (2 * m * h) (s i.rev)))) (ι (target (leadingCoefficientSpace s) (i, b))) -
-        F.d (Φ (point2 i (gridNode2 (2 * m * h) (s i + 1)) (mid (2 * m * h) (s i.rev)))) (ι (target (leadingCoefficientSpace s) (i, b)))) := by
+        F.d (Φ (point2 i (gridNode2 (2 * m * h) (s i + 1)) (mid (2 * m * h) (s i.rev)))) (ι (target
+            (leadingCoefficientSpace s) (i, b)))) := by
   have h₁ := F.d_triangle (Φ (edgeMidpoint (cellEdge s (i, !b)))) (Φ (cellCenter s)) (ι (target (leadingCoefficientSpace s) (i, b)))
   have h₂ := hΦ.dist_cellCenter_edgeMidpoint_le s (i, !b)
   have h₃ : (2 : ℝ) / (2 * m * h : ℕ) = 1 / (2 * m * h : ℕ) + 1 / (2 * m * h : ℕ) := by ring
@@ -63,7 +68,8 @@ theorem IsLipschitzOnSquare.componentEntropy_le_signed_diff (hΦ : IsLipschitzOn
 
 variable {ι}
 
-theorem IsLipschitzOnSquare.row_sum_componentEntropy_le (hΦ : IsLipschitzOnSquare F Φ) (hι : ControlledApprox F ι Φ κ) (hm : 2 ≤ m) (i : Fin 2) (b : Bool)
+theorem IsLipschitzOnSquare.row_sum_componentEntropy_le (hΦ : IsLipschitzOnSquare F Φ) (hι : ControlledApprox F ι Φ κ)
+    (hm : 2 ≤ m) (i : Fin 2) (b : Bool)
     (r : Fin (2 * m * h)) : ∑ x, componentEntropy F ι Φ (axisPoint i x r) (i, b) ≤ 2 * m * (1 / m ^ 2 + 2 * κ) := by
   have hg : ((2 * m * h : ℕ) : ℝ) ≠ 0 := by exact_mod_cast r.pos.ne'
   have hm0 : (m : ℝ) ≠ 0 := by positivity
@@ -81,7 +87,8 @@ theorem IsLipschitzOnSquare.row_sum_componentEntropy_le (hΦ : IsLipschitzOnSqua
   calc ∑ x, componentEntropy F ι Φ (axisPoint i x r) (i, b)
       ≤ ∑ x : Fin (2 * m * h), (2 / (2 * m * h : ℕ) - (if b then 1 else -1 : ℝ) *
           (φ x.divNat x - φ x.divNat (x + 1))) := sum_le_sum fun x _ => by
-        simpa only [selectedShiftedBase_self, selectedShiftedBase_rev, coarsen_selectedShiftedBase] using hΦ.componentEntropy_le_signed_diff ι (axisPoint i x r) i b
+        simpa only [selectedShiftedBase_self, selectedShiftedBase_rev,
+            coarsen_selectedShiftedBase] using hΦ.componentEntropy_le_signed_diff ι (axisPoint i x r) i b
     _ = 2 - ∑ a : Fin (2 * m), (if b then 1 else -1 : ℝ) * (φ a (a * h) - φ a ((a + 1) * h)) := by
         rw [sum_sub_distrib, ← mul_sum, ← mul_sum, sum_telescope_divNat, sum_const, card_univ, Fintype.card_fin,
           nsmul_eq_mul, mul_div_cancel₀ _ hg]
@@ -93,14 +100,16 @@ theorem IsLipschitzOnSquare.row_sum_componentEntropy_le (hΦ : IsLipschitzOnSqua
         ring
 
 theorem IsLipschitzOnSquare.sum_componentEntropy_le (hΦ : IsLipschitzOnSquare F Φ) (hι : ControlledApprox F ι Φ κ) (hm : 2 ≤ m) :
-    ∑ s : ImportedHeightTransferSite (2 * m * h), ∑ l, componentEntropy F ι Φ s l ≤ 4 * ((2 * m * h : ℕ) * (2 * m * (1 / m ^ 2 + 2 * κ))) := by
+    ∑ s : ImportedHeightTransferSite (2 * m * h), ∑ l, componentEntropy F ι Φ s l ≤ 4 * ((2 * m * h :
+        ℕ) * (2 * m * (1 / m ^ 2 + 2 * κ))) := by
   rw [sum_comm]
   refine (sum_le_card_nsmul _ _ ((2 * m * h : ℕ) * (2 * m * (1 / m ^ 2 + 2 * κ))) fun l _ => ?_).trans_eq
     (by simp)
   rw [sum_eq_sum_selectedShiftedBase l.1]
   exact (sum_le_card_nsmul _ _ _ fun r _ => hΦ.row_sum_componentEntropy_le hι hm l.1 l.2 r).trans_eq (by simp)
 
-theorem ControlledApprox.abs_dist_cellCenter_target_sub_one_le (hι : ControlledApprox F ι Φ κ) (s : ImportedHeightTransferSite (2 * m * h)) (l : CellSide) :
+theorem ControlledApprox.abs_dist_cellCenter_target_sub_one_le (hι : ControlledApprox F ι Φ κ) (s :
+    ImportedHeightTransferSite (2 * m * h)) (l : CellSide) :
     |F.d (Φ (cellCenter s)) (ι (target (leadingCoefficientSpace s) l)) - 1| ≤ κ + 2 / m :=
   (abs_sub_le ..).trans (add_le_add (hι _ (abs_cellCenter_coord_le s) _) (abs_dist_cellCenter_target_sub_one_le2 s l))
 

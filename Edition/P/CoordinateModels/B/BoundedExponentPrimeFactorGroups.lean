@@ -26,11 +26,13 @@ theorem ex_bounds (hr : 1 ≤ r) (j : Fin (r ^ 2 + 1)) : 1 ≤ ex r j ∧ ex r j
   · exact ⟨hr, Nat.le_self_pow two_ne_zero r⟩
   · exact ⟨Nat.pos_of_ne_zero fun e => h (Fin.ext e), Nat.le_of_lt_succ j.2⟩
 
-private theorem ex_and_multiplier_of_small {v : ℕ} (hWitness : 0 < v) (h : v ≤ r ^ 2) : ex r (weightLevelSet r v) = v ∧ exists_root_of_pow_eq r v = 1 := by
+private theorem ex_and_multiplier_of_small {v : ℕ} (hWitness : 0 < v) (h : v ≤ r ^ 2) : ex r (weightLevelSet r v) = v ∧
+    exists_root_of_pow_eq r v = 1 := by
   have : (⟨v, Nat.lt_succ_of_le h⟩ : Fin (r ^ 2 + 1)) ≠ 0 := fun e => hWitness.ne' (congrArg Fin.val e)
   simp only [ex, weightLevelSet, exists_root_of_pow_eq, h, ↓reduceDIte, ↓reduceIte, this, and_self]
 
-private theorem ex_and_multiplier_of_large {v : ℕ} (h : r ^ 2 < v) : ex r (weightLevelSet r v) = r ∧ exists_root_of_pow_eq r v = v / r := by
+private theorem ex_and_multiplier_of_large {v : ℕ} (h : r ^ 2 < v) : ex r (weightLevelSet r v) = r ∧
+    exists_root_of_pow_eq r v = v / r := by
   simp only [ex, weightLevelSet, exists_root_of_pow_eq, h.not_ge, ↓reduceDIte, ↓reduceIte, and_self]
 
 private theorem ex_mul_multiplier_le {v : ℕ} (hWitness : 0 < v) : ex r (weightLevelSet r v) * exists_root_of_pow_eq r v ≤ v := by
@@ -72,7 +74,8 @@ theorem factor_group_pow_dvd (hm : m ≠ 0) (j : Fin (r ^ 2 + 1)) : coordinateSu
 theorem factor_group_dvd (hr : 1 ≤ r) (hm : m ≠ 0) (j : Fin (r ^ 2 + 1)) : coordinateSubmodule r m j ∣ m :=
   (dvd_pow_self _ (Nat.ne_of_gt (ex_bounds hr j).1)).trans (factor_group_pow_dvd hm j)
 
-theorem factor_groups_coprime {j j' : Fin (r ^ 2 + 1)} (h : j ≠ j') : Nat.Coprime (coordinateSubmodule r m j) (coordinateSubmodule r m j') := by
+theorem factor_groups_coprime {j j' : Fin (r ^ 2 + 1)} (h : j ≠ j') : Nat.Coprime (coordinateSubmodule r m j)
+    (coordinateSubmodule r m j') := by
   refine Nat.Coprime.prod_left fun l hl => Nat.Coprime.prod_right fun l' hl' => ?_
   obtain ⟨hl, e⟩ := Finset.mem_filter.1 hl
   obtain ⟨hl', e'⟩ := Finset.mem_filter.1 hl'
@@ -104,7 +107,8 @@ theorem sum_log_groups_mul_ex_le : ∑ j, Real.log (coordinateSubmodule r m j) *
 
 theorem log_radical_gap_le_weighted_sum (hr : 1 ≤ r) : Real.log m - Real.log (radical m : ℕ) - 2 / r * Real.log m ≤
     ∑ j, Real.log (coordinateSubmodule r m j) * ((ex r j : ℝ) - 1) := by
-  rw [sum_log_groups_eq_sum_primes, log_radical_eq_sum_log_primes, log_eq_sum_prime_multiplicities, Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib]
+  rw [sum_log_groups_eq_sum_primes, log_radical_eq_sum_log_primes, log_eq_sum_prime_multiplicities, Finset.mul_sum,
+      ← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib]
   refine Finset.sum_le_sum fun l hl => ?_
   have := mul_le_mul_of_nonneg_right (excess_multiplicity_lower_bound hr (factorization_pos_of_mem_primes hl)) (Real.log_natCast_nonneg l)
   linarith

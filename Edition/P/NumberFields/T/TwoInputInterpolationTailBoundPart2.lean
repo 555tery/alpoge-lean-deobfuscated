@@ -46,10 +46,10 @@ theorem residue_interp_dist_box_le_tail : InterpolationDistanceToFirstPair := by
   have hK : Function.Injective (fun v => residueProjectivePoint (N v : ZMod p)) := fun v w h =>
     hN ((algebraMap (ZMod p) (AlgebraicClosure (ZMod p))).injective (OnePoint.coe_injective h))
   set u' : Fin (k + 2) → W.M.F := Fin.cons (u 0) (Fin.cons (u 1) 0)
-  have hNondeg := interp_two_cons_zero_eq_box W hK (u 0) (u 1) (wittResiduePoint s)
+  have hDist := interp_two_cons_zero_eq_box W hK (u 0) (u 1) (wittResiduePoint s)
   calc dist (perfectFieldFiltration p (fun v => residueProjectivePoint (N v : ZMod p)) u (wittResiduePoint s)) (u 0 ⊞₂ u 1)
       = dist (perfectFieldFiltration p (fun v => residueProjectivePoint (N v : ZMod p)) u (wittResiduePoint s))
-          (perfectFieldFiltration p (fun v => residueProjectivePoint (N v : ZMod p)) u' (wittResiduePoint s)) := by rw [hNondeg]
+          (perfectFieldFiltration p (fun v => residueProjectivePoint (N v : ZMod p)) u' (wittResiduePoint s)) := by rw [hDist]
     _ ≤ ∑ v, dist (u v) (u' v) := interp_dist_le_sum_dist W hK u u' _
     _ = ∑ v : Fin k, MetricCone.norm2 (u v.succ.succ) := by
       simp [Fin.sum_univ_succ, u', MetricCone.norm2]

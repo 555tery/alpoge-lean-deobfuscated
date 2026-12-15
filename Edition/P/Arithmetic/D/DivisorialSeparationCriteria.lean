@@ -21,6 +21,7 @@ def DivisorialLogDetSeparation : Prop := ∀ (n : ℕ) (X : DifferentialField n)
     IsDivisorial2 n O ∧ (∀ w ∈ A, w ∈ O) ∧ φ ∉ O ∧ ∀ u, ((∀ l, O.valuation (u l) = 1) → placeVolumeSum X.D u ∈ O) ∧
       ∀ π, O.valuation π < 1 → π * placeVolumeSum X.D u ∈ O
 
-def DivisorialValuationCriterion : Prop := SmoothLocalDomainsIntegrallyClosed → ValuationLocalizationSeparation → DivisorialVolumeFacts → DivisorialLogDetSeparation
+def DivisorialValuationCriterion : Prop := SmoothLocalDomainsIntegrallyClosed → ValuationLocalizationSeparation →
+    DivisorialVolumeFacts → DivisorialLogDetSeparation
 
 end ArithmeticCore.HeightTransfer2

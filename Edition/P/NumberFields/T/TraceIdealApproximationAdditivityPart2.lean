@@ -159,7 +159,7 @@ lemma discriminant_constants_bounds {D : ℝ} (hD : 2 * logApproximationScale F 
   have hds : logApproximationScale F = Real.log (3 * idealApproximationConstant F) + logRootDiscriminant F := rfl
   exact ⟨h1, h2, by linarith, by linarith⟩
 
-lemma bounded_approximations_add {D ε : ℝ} (hD : 2 * logApproximationScale F + 5 ≤ D) (hε : 0 < ε) (hLeOne : ε ≤ 1)
+lemma bounded_approximations_add {D ε : ℝ} (hD : 2 * logApproximationScale F + 5 ≤ D) (hε : 0 < ε) (hEpsLeOne3 : ε ≤ 1)
     {g₁ g₂ y₁ y₂ y₃ : F} (h₁ : GoodApproximant (Real.exp (7 * D)) ε D g₁ y₁)
     (h₂ : GoodApproximant (Real.exp (7 * D)) ε D g₂ y₂) (h₃ : GoodApproximant (Real.exp (7 * D)) ε D (g₁ + g₂) y₃) :
     y₃ = y₁ + y₂ := by
@@ -196,7 +196,7 @@ lemma bounded_approximations_add {D ε : ℝ} (hD : 2 * logApproximationScale F 
     intro w
     have hwz : 0 < w z := InfinitePlace.pos_iff.mpr hzNe
     have e : z = (g₁ - y₁) + (g₂ - y₂) - (g₁ + g₂ - y₃) := by rw [hz]; ring
-    have hTriangle : w z ≤ w (g₁ - y₁) + w (g₂ - y₂) + w (g₁ + g₂ - y₃) := by
+    have hNormLe37 : w z ≤ w (g₁ - y₁) + w (g₂ - y₂) + w (g₁ + g₂ - y₃) := by
       rw [← InfinitePlace.norm_embedding_eq w z, ← InfinitePlace.norm_embedding_eq w (g₁ - y₁),
         ← InfinitePlace.norm_embedding_eq w (g₂ - y₂),
         ← InfinitePlace.norm_embedding_eq w (g₁ + g₂ - y₃), e,
@@ -272,7 +272,7 @@ lemma bounded_approximations_add {D ε : ℝ} (hD : 2 * logApproximationScale F 
   have hLogThreeLeTwo : Real.log 3 ≤ 2 := by
     have := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 3 by norm_num)
     linarith
-  have hLogEpsNonpos : Real.log ε ≤ 0 := Real.log_nonpos hε.le hLeOne
+  have hLogEpsNonpos : Real.log ε ≤ 0 := Real.log_nonpos hε.le hEpsLeOne3
   have hK : Real.log 3 + Real.log ε - 7 * D + 3 * D + logRootDiscriminant F < 0 := by linarith
   have hMulNeg := mul_neg_of_pos_of_neg hd hK
   have hExpand : (finrank ℚ F : ℝ) * (Real.log 3 + Real.log ε - 7 * D + 3 * D + logRootDiscriminant F) =
@@ -379,7 +379,7 @@ lemma posLog_le_powerset_sum (s : Finset F) (ζ : F → F) (b : F) (w : Infinite
     set x := b + ∑ h ∈ t, ζ h with hx
     set x' := b + (ζ g + ∑ h ∈ t, ζ h) with hx'
     have heq : ζ g = x' + -x := by rw [hx, hx']; ring
-    have hTriangle : w (ζ g) ≤ w x' + w x := by
+    have hNormLe37 : w (ζ g) ≤ w x' + w x := by
       have h1 := w.1.add_le x' (-x)
       rw [AbsoluteValue.map_neg] at h1
       rw [heq]
@@ -447,11 +447,11 @@ lemma exists_small_inf_of_absNorm_bound (S : Set F) (I : F → Ideal (𝓞 F)) (
     | succ j ih =>
       intro hj
       obtain ⟨t, htS, htc, ht⟩ := ih (by omega)
-      by_cases imported_bound_spec : ∀ g ∈ S, t.inf I ≤ I g
-      · exact ⟨t, htS, by omega, Or.inr imported_bound_spec⟩
+      by_cases hInfLe10 : ∀ g ∈ S, t.inf I ≤ I g
+      · exact ⟨t, htS, by omega, Or.inr hInfLe10⟩
       rcases ht with ht | ht
-      · simp only [not_forall, exists_prop] at imported_bound_spec
-        obtain ⟨g, hgSpec, hg⟩ := imported_bound_spec
+      · simp only [not_forall, exists_prop] at hInfLe10
+        obtain ⟨g, hgSpec, hg⟩ := hInfLe10
         refine ⟨insert g t, ?_, ?_, Or.inl ?_⟩
         · rw [Finset.coe_insert]
           exact Set.insert_subset hgSpec htS
@@ -466,7 +466,7 @@ lemma exists_small_inf_of_absNorm_bound (S : Set F) (I : F → Ideal (𝓞 F)) (
           have := two_mul_absNorm_le_of_lt hB inf_le_right hNonzero
           rw [pow_succ]
           omega
-      · exact absurd ht imported_bound_spec
+      · exact absurd ht hInfLe10
   obtain ⟨t, htS, htc, ht⟩ := step k le_rfl
   refine ⟨t, htS, htc, ?_⟩
   rcases ht with ht | ht

@@ -106,7 +106,8 @@ theorem local_vandermonde_order_lower : LocalVandermondeOrderBound := by
   have hinj : Function.Injective (exists_fourth_root_of_vanishing ρ) := hnorm.2
   have hd : ∀ a, x - exists_fourth_root_of_vanishing ρ a ≠ 0 := fun a => Finset.prod_ne_zero_iff.mp hx a (Finset.mem_univ a)
   have hd₀ : ∀ a, x₀ - exists_fourth_root_of_vanishing ρ a ≠ 0 := fun a => Finset.prod_ne_zero_iff.mp hx₀ a (Finset.mem_univ a)
-  have hReduction3 : ∀ a b, a ≠ b → projectiveVanishingOrder v (exists_fourth_root_of_vanishing ρ a - exists_fourth_root_of_vanishing ρ b) = 0 := by
+  have hReduction3 : ∀ a b, a ≠ b → projectiveVanishingOrder v (exists_fourth_root_of_vanishing ρ a -
+      exists_fourth_root_of_vanishing ρ b) = 0 := by
     intro a b hab
     by_contra h
     exact hBadCard ⟨a, b, hab, h⟩
@@ -118,17 +119,21 @@ theorem local_vandermonde_order_lower : LocalVandermondeOrderBound := by
   set o : Fin (k + 2) → ℤ := fun a => projectiveVanishingOrder v (x - exists_fourth_root_of_vanishing ρ a) with ho
   have hMin2 : ∀ a b, a ≠ b → min (o a) (o b) ≤ 0 ∧ (o a ≠ o b → min (o a) (o b) = 0) := by
     intro a b hab
-    have hsub : (x - exists_fourth_root_of_vanishing ρ a) - (x - exists_fourth_root_of_vanishing ρ b) = exists_fourth_root_of_vanishing ρ b - exists_fourth_root_of_vanishing ρ a := by ring
-    have hNonzero : x - exists_fourth_root_of_vanishing ρ a ≠ x - exists_fourth_root_of_vanishing ρ b := fun h => hab (hinj (by linear_combination -h))
+    have hsub : (x - exists_fourth_root_of_vanishing ρ a) - (x - exists_fourth_root_of_vanishing ρ b) =
+        exists_fourth_root_of_vanishing ρ b - exists_fourth_root_of_vanishing ρ a := by ring
+    have hNonzero : x - exists_fourth_root_of_vanishing ρ a ≠ x - exists_fourth_root_of_vanishing ρ b :=
+        fun h => hab (hinj (by linear_combination -h))
     have h := vanishing_order_sub2 L v _ _ (hd a) (hd b) hNonzero
     rw [hsub, hReduction3 b a hab.symm] at h
     exact ⟨h.1, fun h' => (h.2 h').symm⟩
   have hNondeg : ∀ a b, a ≠ b → (x - exists_fourth_root_of_vanishing ρ a)⁻¹ - (x - exists_fourth_root_of_vanishing ρ b)⁻¹ ≠ 0 ∧
-      projectiveVanishingOrder v ((x - exists_fourth_root_of_vanishing ρ a)⁻¹ - (x - exists_fourth_root_of_vanishing ρ b)⁻¹) = -(o a + o b) := by
+      projectiveVanishingOrder v ((x - exists_fourth_root_of_vanishing ρ a)⁻¹ - (x - exists_fourth_root_of_vanishing ρ b)⁻¹) =
+          -(o a + o b) := by
     intro a b hab
     have hab' : exists_fourth_root_of_vanishing ρ a - exists_fourth_root_of_vanishing ρ b ≠ 0 := sub_ne_zero.mpr (hinj.ne hab)
     have heq : (x - exists_fourth_root_of_vanishing ρ a)⁻¹ - (x - exists_fourth_root_of_vanishing ρ b)⁻¹ =
-        (exists_fourth_root_of_vanishing ρ a - exists_fourth_root_of_vanishing ρ b) * ((x - exists_fourth_root_of_vanishing ρ a)⁻¹ * (x - exists_fourth_root_of_vanishing ρ b)⁻¹) := by
+        (exists_fourth_root_of_vanishing ρ a - exists_fourth_root_of_vanishing ρ b) * ((x -
+            exists_fourth_root_of_vanishing ρ a)⁻¹ * (x - exists_fourth_root_of_vanishing ρ b)⁻¹) := by
       field_simp [hd a, hd b]
       ring
     have hi : (x - exists_fourth_root_of_vanishing ρ a)⁻¹ * (x - exists_fourth_root_of_vanishing ρ b)⁻¹ ≠ 0 :=

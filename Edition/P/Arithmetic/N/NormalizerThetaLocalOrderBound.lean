@@ -13,7 +13,7 @@ namespace ArithmeticCore.ExtendedVars.RationalPlaces
 open StatementData ArithmeticResults IsDedekindDomain NumberField UpperHalfPlane
 open scoped MatrixGroups ModularForm Classical
 
-section ValuationPowerRelation
+section FieldScaling
 
 variable {L : Type} [Field L] [NumberField L] (w : HeightOneSpectrum (𝓞 L))
 
@@ -60,7 +60,7 @@ private theorem neg_order_le_three_mul_max {y C D : L} (hy : y ≠ 0) (hC : C �
     WithZero.exp_log hC', WithZero.exp_log hD']
   exact h
 
-end ValuationPowerRelation
+end FieldScaling
 
 section Transport
 

@@ -46,7 +46,7 @@ end ProdBounds
 section HasCertificate
 variable {B η ζ : Type} [CommRing B] [Fintype η] [Fintype ζ] (𝒞 : LocalPolynomialData B η ζ)
 
-def thetaCharpoly (i : ζ) : B[X] := rootValueCharpoly (𝒞.hMemSet i) (𝒞.θ i)
+def thetaCharpoly (i : ζ) : B[X] := rootValueCharpoly (𝒞.secondaryRate i) (𝒞.θ i)
 
 def thetaDerivativeComp (i : ζ) : B[X] := (derivative (thetaCharpoly 𝒞 i)).comp (𝒞.θ i)
 
@@ -54,16 +54,16 @@ variable (k₂ : ℕ)
 
 def localizationDenominator : B :=
   𝒞.D * 𝒞.vp * 𝒞.β * (rootValueCharpoly 𝒞.W (derivative 𝒞.W)).coeff 0 *
-    (∏ i, (rootValueCharpoly (𝒞.hMemSet i) (derivative (𝒞.hMemSet i))).coeff 0) *
-    (∏ i, (rootValueCharpoly (𝒞.hMemSet i) (thetaDerivativeComp 𝒞 i)).coeff 0) *
-    (∏ i, (rootValueCharpoly (𝒞.hMemSet i) (𝒞.e' i)).coeff 0) * rootValueTrace 𝒞.W (𝒞.e ^ k₂)
+    (∏ i, (rootValueCharpoly (𝒞.secondaryRate i) (derivative (𝒞.secondaryRate i))).coeff 0) *
+    (∏ i, (rootValueCharpoly (𝒞.secondaryRate i) (thetaDerivativeComp 𝒞 i)).coeff 0) *
+    (∏ i, (rootValueCharpoly (𝒞.secondaryRate i) (𝒞.e' i)).coeff 0) * rootValueTrace 𝒞.W (𝒞.e ^ k₂)
 
 theorem factors_dvd_localization_denominator :
     𝒞.D ∣ localizationDenominator 𝒞 k₂ ∧ 𝒞.vp ∣ localizationDenominator 𝒞 k₂ ∧ 𝒞.β ∣ localizationDenominator 𝒞 k₂ ∧
       (rootValueCharpoly 𝒞.W (derivative 𝒞.W)).coeff 0 ∣ localizationDenominator 𝒞 k₂ ∧
-      (∀ i, (rootValueCharpoly (𝒞.hMemSet i) (derivative (𝒞.hMemSet i))).coeff 0 ∣ localizationDenominator 𝒞 k₂) ∧
-      (∀ i, (rootValueCharpoly (𝒞.hMemSet i) (thetaDerivativeComp 𝒞 i)).coeff 0 ∣ localizationDenominator 𝒞 k₂) ∧
-      (∀ i, (rootValueCharpoly (𝒞.hMemSet i) (𝒞.e' i)).coeff 0 ∣ localizationDenominator 𝒞 k₂) ∧
+      (∀ i, (rootValueCharpoly (𝒞.secondaryRate i) (derivative (𝒞.secondaryRate i))).coeff 0 ∣ localizationDenominator 𝒞 k₂) ∧
+      (∀ i, (rootValueCharpoly (𝒞.secondaryRate i) (thetaDerivativeComp 𝒞 i)).coeff 0 ∣ localizationDenominator 𝒞 k₂) ∧
+      (∀ i, (rootValueCharpoly (𝒞.secondaryRate i) (𝒞.e' i)).coeff 0 ∣ localizationDenominator 𝒞 k₂) ∧
       rootValueTrace 𝒞.W (𝒞.e ^ k₂) ∣ localizationDenominator 𝒞 k₂ := by
   unfold localizationDenominator
   refine ⟨?_, ?_, ?_, ?_, fun i => ?_, fun i => ?_, fun i => ?_, dvd_mul_left _ _⟩
@@ -76,9 +76,9 @@ theorem factors_dvd_localization_denominator :
   · exact ((Finset.dvd_prod_of_mem _ (Finset.mem_univ i)).mul_left _).mul_right _
 
 variable {𝒞 k₂} in
-theorem units_separable_of_denominator_unit (hW : 𝒞.W.Monic) (hZBound : ∀ i, (𝒞.hMemSet i).Monic) {R : Type} [CommRing R] (χ : B →+* R)
+theorem units_separable_of_denominator_unit (hW : 𝒞.W.Monic) (hZBound : ∀ i, (𝒞.secondaryRate i).Monic) {R : Type} [CommRing R] (χ : B →+* R)
     (hu : IsUnit (χ (localizationDenominator 𝒞 k₂))) :
-    IsUnit (χ 𝒞.D) ∧ IsUnit (χ 𝒞.vp) ∧ (𝒞.W.map χ).Separable ∧ ∀ i, ((𝒞.hMemSet i).map χ).Separable := by
+    IsUnit (χ 𝒞.D) ∧ IsUnit (χ 𝒞.vp) ∧ (𝒞.W.map χ).Separable ∧ ∀ i, ((𝒞.secondaryRate i).map χ).Separable := by
   obtain ⟨h1, h2, -, h4, h5, -, -, -⟩ := factors_dvd_localization_denominator 𝒞 k₂
   have hd : ∀ x, x ∣ localizationDenominator 𝒞 k₂ → IsUnit (χ x) := fun x hx => isUnit_of_dvd_unit (map_dvd χ hx) hu
   refine ⟨hd _ h1, hd _ h2, ?_, fun i => ?_⟩
@@ -88,7 +88,7 @@ theorem units_separable_of_denominator_unit (hW : 𝒞.W.Monic) (hZBound : ∀ i
     exact coprime_of_charpoly_constant_unit (hZBound i) _ χ (hd _ (h5 i))
 
 variable {𝒞 k₂} in
-theorem denominator_ne_zero_of_general_pos (hW : 𝒞.W.Monic) (hZBound : ∀ i, (𝒞.hMemSet i).Monic) {R : Type} [CommRing R] [IsDomain R]
+theorem denominator_ne_zero_of_general_pos (hW : 𝒞.W.Monic) (hZBound : ∀ i, (𝒞.secondaryRate i).Monic) {R : Type} [CommRing R] [IsDomain R]
     {χ : B →+* R} {A : Type} {E : ζ → Type} [Fintype A] [∀ i, Fintype (E i)] [∀ i, DecidableEq (E i)]
     (S : 𝒞.SplittingData χ A E) (hg : S.GeneralPosition2 k₂) : χ (localizationDenominator 𝒞 k₂) ≠ 0 := by
   classical
@@ -97,16 +97,16 @@ theorem denominator_ne_zero_of_general_pos (hW : 𝒞.W.Monic) (hZBound : ∀ i,
     map_coeff_zero_ne_zero_of_roots χ (map_trace_charpoly_of_split hW _ χ S.inj.1 S.exists_iterated_contraction.1).2 fun a => by
       rw [eval_derivative_of_map_split χ S.exists_iterated_contraction.1 a]
       exact prod_root_differences_ne_zero S.inj.1 a
-  have h5 : ∀ i, χ ((rootValueCharpoly (𝒞.hMemSet i) (derivative (𝒞.hMemSet i))).coeff 0) ≠ 0 := fun i =>
+  have h5 : ∀ i, χ ((rootValueCharpoly (𝒞.secondaryRate i) (derivative (𝒞.secondaryRate i))).coeff 0) ≠ 0 := fun i =>
     map_coeff_zero_ne_zero_of_roots χ (map_trace_charpoly_of_split (hZBound i) _ χ (S.inj.2 i) (S.exists_iterated_contraction.2 i)).2 fun σ => by
       rw [eval_derivative_of_map_split χ (S.exists_iterated_contraction.2 i) σ]
       exact prod_root_differences_ne_zero (S.inj.2 i) σ
-  have h6 : ∀ i, χ ((rootValueCharpoly (𝒞.hMemSet i) (thetaDerivativeComp 𝒞 i)).coeff 0) ≠ 0 := fun i =>
+  have h6 : ∀ i, χ ((rootValueCharpoly (𝒞.secondaryRate i) (thetaDerivativeComp 𝒞 i)).coeff 0) ≠ 0 := fun i =>
     map_coeff_zero_ne_zero_of_roots χ (map_trace_charpoly_of_split (hZBound i) _ χ (S.inj.2 i) (S.exists_iterated_contraction.2 i)).2 fun σ => by
       have hd := eval_derivative_of_map_split χ (map_trace_charpoly_of_split (hZBound i) (𝒞.θ i) χ (S.inj.2 i) (S.exists_iterated_contraction.2 i)).2 σ
       rw [thetaDerivativeComp, eval₂_comp]
       exact hd ▸ prod_root_differences_ne_zero (smallWeight i) σ
-  have h7 : ∀ i, χ ((rootValueCharpoly (𝒞.hMemSet i) (𝒞.e' i)).coeff 0) ≠ 0 := fun i =>
+  have h7 : ∀ i, χ ((rootValueCharpoly (𝒞.secondaryRate i) (𝒞.e' i)).coeff 0) ≠ 0 := fun i =>
     map_coeff_zero_ne_zero_of_roots χ (map_trace_charpoly_of_split (hZBound i) _ χ (S.inj.2 i) (S.exists_iterated_contraction.2 i)).2 (ge i)
   have hAuxBound : χ (rootValueTrace 𝒞.W (𝒞.e ^ k₂)) ≠ 0 := by
     rw [(map_trace_charpoly_of_split hW _ χ S.inj.1 S.exists_iterated_contraction.1).1]
@@ -135,11 +135,11 @@ def coordinatePoly2 (j : Fin 3 ⊕ η ⊕ Fin 3 × ζ) : (FormLocalization 𝒞 
       (Sum.elim (fun l => C (localizedInverse 𝒞 k₂ 𝒞.D) * (𝒞.y l).map (algebraMap B (FormLocalization 𝒞 k₂))) fun v =>
         ![((𝒞.θ v.2).comp (𝒞.exceptionRateNNReal v.2)).map (algebraMap B (FormLocalization 𝒞 k₂)),
           C (algebraMap B (FormLocalization 𝒞 k₂) 𝒞.vp) *
-            (inverseValuePoly 𝒞 k₂ (𝒞.hMemSet v.2) (thetaDerivativeComp 𝒞 v.2)).comp
+            (inverseValuePoly 𝒞 k₂ (𝒞.secondaryRate v.2) (thetaDerivativeComp 𝒞 v.2)).comp
               ((𝒞.exceptionRateNNReal v.2).map (algebraMap B (FormLocalization 𝒞 k₂))),
           C (algebraMap B (FormLocalization 𝒞 k₂) 𝒞.vp) *
-            ((inverseValuePoly 𝒞 k₂ (𝒞.hMemSet v.2) (𝒞.e' v.2)).comp ((𝒞.exceptionRateNNReal v.2).map (algebraMap B (FormLocalization 𝒞 k₂))) *
-              (inverseValuePoly 𝒞 k₂ (𝒞.hMemSet v.2) (thetaDerivativeComp 𝒞 v.2)).comp
+            ((inverseValuePoly 𝒞 k₂ (𝒞.secondaryRate v.2) (𝒞.e' v.2)).comp ((𝒞.exceptionRateNNReal v.2).map (algebraMap B (FormLocalization 𝒞 k₂))) *
+              (inverseValuePoly 𝒞 k₂ (𝒞.secondaryRate v.2) (thetaDerivativeComp 𝒞 v.2)).comp
                 ((𝒞.exceptionRateNNReal v.2).map (algebraMap B (FormLocalization 𝒞 k₂))))] v.1)
 
 def specializedScale {R : Type} [CommRing R] {χ : B →+* R} (φ : FormLocalization 𝒞 k₂ →+* R) {A : Type} {E : ζ → Type}
@@ -147,14 +147,14 @@ def specializedScale {R : Type} [CommRing R] {χ : B →+* R} (φ : FormLocaliza
   s := S.s
   exceptionRateNNReal i σ := (𝒞.θ i).eval₂ χ (S.ρ i σ)
   ep' i σ := (𝒞.e' i).eval₂ χ (S.ρ i σ)
-  z i σ := φ (localizedInverse 𝒞 k₂ 𝒞.D) * (𝒞.traceOrthogonalCenter i).eval₂ χ (S.ρ i σ)
+  z i σ := φ (localizedInverse 𝒞 k₂ 𝒞.D) * (𝒞.extraSets i).eval₂ χ (S.ρ i σ)
   f670928 a := 𝒞.e.eval₂ χ (S.Θ a)
   be a := φ (localizedInverse 𝒞 k₂ 𝒞.D) * 𝒞.be.eval₂ χ (S.Θ a)
-  le_shifted_pow_of_exponent_le a := φ (localizedInverse 𝒞 k₂ 𝒞.β * localizedInverse 𝒞 k₂ 𝒞.vp ^ (k₁ + 1) * localizedInverse 𝒞 k₂ 𝒞.D) * 𝒞.be.eval₂ χ (S.Θ a)
+  coeff12 a := φ (localizedInverse 𝒞 k₂ 𝒞.β * localizedInverse 𝒞 k₂ 𝒞.vp ^ (k₁ + 1) * localizedInverse 𝒞 k₂ 𝒞.D) * 𝒞.be.eval₂ χ (S.Θ a)
   y j a := φ (localizedInverse 𝒞 k₂ 𝒞.D) * (𝒞.y j).eval₂ χ (S.Θ a)
-  ia i a := χ 𝒞.vp * (inverseValuePoly 𝒞 k₂ (𝒞.hMemSet i) (thetaDerivativeComp 𝒞 i)).eval₂ φ (S.ρ i (S.s i a))
-  ib i a := χ 𝒞.vp * ((inverseValuePoly 𝒞 k₂ (𝒞.hMemSet i) (𝒞.e' i)).eval₂ φ (S.ρ i (S.s i a)) *
-    (inverseValuePoly 𝒞 k₂ (𝒞.hMemSet i) (thetaDerivativeComp 𝒞 i)).eval₂ φ (S.ρ i (S.s i a)))
+  ia i a := χ 𝒞.vp * (inverseValuePoly 𝒞 k₂ (𝒞.secondaryRate i) (thetaDerivativeComp 𝒞 i)).eval₂ φ (S.ρ i (S.s i a))
+  ib i a := χ 𝒞.vp * ((inverseValuePoly 𝒞 k₂ (𝒞.secondaryRate i) (𝒞.e' i)).eval₂ φ (S.ρ i (S.s i a)) *
+    (inverseValuePoly 𝒞 k₂ (𝒞.secondaryRate i) (thetaDerivativeComp 𝒞 i)).eval₂ φ (S.ρ i (S.s i a)))
   vp := χ 𝒞.vp
   β := χ 𝒞.β
   binaryEncode := χ 𝒞.vp * φ (localizedInverse 𝒞 k₂ (rootValueTrace 𝒞.W (𝒞.e ^ k₂)))
@@ -166,13 +166,13 @@ abbrev FormIndex (η ζ : Type) (d e : ℕ) : Type :=
 def lagrangeTraceCoeff (i : ζ) (u : FormLocalization 𝒞 k₂) (a : B[X]) (k : ℕ) : FormLocalization 𝒞 k₂ :=
   ∑ j ∈ Finset.range ((thetaCharpoly 𝒞 i).natDegree + 1),
     if k < j then algebraMap B (FormLocalization 𝒞 k₂) ((thetaCharpoly 𝒞 i).coeff j) *
-      (u * algebraMap B (FormLocalization 𝒞 k₂) (rootValueTrace (𝒞.hMemSet i) (a * 𝒞.θ i ^ (j - 1 - k)))) else 0
+      (u * algebraMap B (FormLocalization 𝒞 k₂) (rootValueTrace (𝒞.secondaryRate i) (a * 𝒞.θ i ^ (j - 1 - k)))) else 0
 
-def localizedForm : FormIndex η ζ (∑ i, (𝒞.hMemSet i).natDegree) 𝒞.W.natDegree → FormLocalization 𝒞 k₂ :=
+def localizedForm : FormIndex η ζ (∑ i, (𝒞.secondaryRate i).natDegree) 𝒞.W.natDegree → FormLocalization 𝒞 k₂ :=
   Sum.elim (fun _ => algebraMap B (FormLocalization 𝒞 k₂) 𝒞.vp * localizedInverse 𝒞 k₂ (rootValueTrace 𝒞.W (𝒞.e ^ k₂))) <|
   Sum.elim (fun x => algebraMap B (FormLocalization 𝒞 k₂) ((thetaCharpoly 𝒞 x.1).coeff x.2)) <|
   Sum.elim (fun x => lagrangeTraceCoeff 𝒞 k₂ x.1 1 (𝒞.e' x.1) x.2) <|
-  Sum.elim (fun x => lagrangeTraceCoeff 𝒞 k₂ x.1 (localizedInverse 𝒞 k₂ 𝒞.D) (𝒞.e' x.1 * 𝒞.traceOrthogonalCenter x.1) x.2) <|
+  Sum.elim (fun x => lagrangeTraceCoeff 𝒞 k₂ x.1 (localizedInverse 𝒞 k₂ 𝒞.D) (𝒞.e' x.1 * 𝒞.extraSets x.1) x.2) <|
   Sum.elim (fun x => (rootValueCharpoly (𝒞.W.map (algebraMap B (FormLocalization 𝒞 k₂))) (coordinatePoly2 𝒞 k₂ k₁ x.1)).coeff x.2)
     fun μ => rootValueTrace (𝒞.W.map (algebraMap B (FormLocalization 𝒞 k₂))) (∏ j, coordinatePoly2 𝒞 k₂ k₁ j ^ (μ j : ℕ))
 
@@ -212,14 +212,14 @@ theorem specialized_scale_admissible {A : Type} {E : ζ → Type} [Fintype A] [�
   refine ⟨rfl, rfl, rfl, fun i σ => ⟨rfl, rfl, ?_⟩, fun a => ⟨rfl, ?_, fun j => ?_⟩⟩ <;>
     simp only [specializedScale] <;> rw [← mul_assoc, mul_comm (χ 𝒞.D), hD, one_mul]
 
-theorem scale_derivative_eq_eval (hZBound : ∀ i, (𝒞.hMemSet i).Monic) {A : Type} {E : ζ → Type} [Fintype A] [∀ i, Fintype (E i)]
+theorem scale_derivative_eq_eval (hZBound : ∀ i, (𝒞.secondaryRate i).Monic) {A : Type} {E : ζ → Type} [Fintype A] [∀ i, Fintype (E i)]
     [∀ i, DecidableEq (E i)] (S : 𝒞.SplittingData χ A E) (i : ζ) (σ : E i) :
     (specializedScale 𝒞 k₂ k₁ φ S).g' i σ = (thetaDerivativeComp 𝒞 i).eval₂ χ (S.ρ i σ) := by
   have hd := eval_derivative_of_map_split χ (map_trace_charpoly_of_split (hZBound i) (𝒞.θ i) χ (S.inj.2 i) (S.exists_iterated_contraction.2 i)).2 σ
   rw [thetaDerivativeComp, eval₂_comp]
   exact hd.symm
 
-theorem specialized_scale_within_bounds (hW : 𝒞.W.Monic) (hZBound : ∀ i, (𝒞.hMemSet i).Monic) {A : Type} {E : ζ → Type} [Fintype A]
+theorem specialized_scale_within_bounds (hW : 𝒞.W.Monic) (hZBound : ∀ i, (𝒞.secondaryRate i).Monic) {A : Type} {E : ζ → Type} [Fintype A]
     [∀ i, Fintype (E i)] [∀ i, DecidableEq (E i)] (S : 𝒞.SplittingData χ A E) : (specializedScale 𝒞 k₂ k₁ φ S).withinBounds k₁ k₂ := by
   obtain ⟨hD, hWitness, hβ, -, -, hθ, he, hStepError⟩ := factors_dvd_localization_denominator 𝒞 k₂
   have hD' := map_localized_inverse_mul hφ hD
@@ -247,23 +247,23 @@ theorem specialized_scale_within_bounds (hW : 𝒞.W.Monic) (hZBound : ∀ i, (�
 
 theorem coord_function_eq_eval {A : Type} {E : ζ → Type} [Fintype A] [∀ i, Fintype (E i)] (S : 𝒞.SplittingData χ A E)
     (j : Fin 3 ⊕ η ⊕ Fin 3 × ζ) (a : A) :
-    (specializedScale 𝒞 k₂ k₁ φ S).coordFunction j a = (coordinatePoly2 𝒞 k₂ k₁ j).eval₂ φ (S.Θ a) := by
+    (specializedScale 𝒞 k₂ k₁ φ S).auxCoord2 j a = (coordinatePoly2 𝒞 k₂ k₁ j).eval₂ φ (S.Θ a) := by
   have h' := map_localized_base hφ
   rcases j with f | l | ⟨f, i⟩
   · fin_cases f <;>
-      simp [LocalFrame.coordFunction, coordinatePoly2, specializedScale, eval₂_map, eval₂_mul, eval₂_pow, eval₂_C, hφ, h', -mul_eq_mul_left_iff,
+      simp [LocalFrame.auxCoord2, coordinatePoly2, specializedScale, eval₂_map, eval₂_mul, eval₂_pow, eval₂_C, hφ, h', -mul_eq_mul_left_iff,
         -mul_eq_mul_right_iff] <;> ring
-  · simp [LocalFrame.coordFunction, coordinatePoly2, specializedScale, eval₂_map, hφ, h']
-  · fin_cases f <;> simp [LocalFrame.coordFunction, coordinatePoly2, specializedScale, eval₂_map, eval₂_comp, hφ, h', S.exceptionRateNNReal]
+  · simp [LocalFrame.auxCoord2, coordinatePoly2, specializedScale, eval₂_map, hφ, h']
+  · fin_cases f <;> simp [LocalFrame.auxCoord2, coordinatePoly2, specializedScale, eval₂_map, eval₂_comp, hφ, h', S.exceptionRateNNReal]
 
-theorem map_theta_charpoly_coeff (hZBound : ∀ i, (𝒞.hMemSet i).Monic) {A : Type} {E : ζ → Type} [Fintype A]
+theorem map_theta_charpoly_coeff (hZBound : ∀ i, (𝒞.secondaryRate i).Monic) {A : Type} {E : ζ → Type} [Fintype A]
     [∀ i, Fintype (E i)] (S : 𝒞.SplittingData χ A E) (i : ζ) (k : ℕ) :
     φ (algebraMap B (FormLocalization 𝒞 k₂) ((thetaCharpoly 𝒞 i).coeff k)) =
       (∏ σ, (X - C ((specializedScale 𝒞 k₂ k₁ φ S).exceptionRateNNReal i σ))).coeff k := by
   rw [map_localized_base hφ, ← coeff_map]
   exact congrArg (coeff · k) (map_trace_charpoly_of_split (hZBound i) (𝒞.θ i) χ (S.inj.2 i) (S.exists_iterated_contraction.2 i)).2
 
-theorem map_lagrange_trace_coeff (hZBound : ∀ i, (𝒞.hMemSet i).Monic) {A : Type} {E : ζ → Type} [Fintype A]
+theorem map_lagrange_trace_coeff (hZBound : ∀ i, (𝒞.secondaryRate i).Monic) {A : Type} {E : ζ → Type} [Fintype A]
     [∀ i, Fintype (E i)] [∀ i, DecidableEq (E i)] (S : 𝒞.SplittingData χ A E) (i : ζ) (u : FormLocalization 𝒞 k₂) (a : B[X])
     (b : E i → R) (hb : ∀ σ, b σ = φ u * a.eval₂ χ (S.ρ i σ)) (k : ℕ) :
     φ (lagrangeTraceCoeff 𝒞 k₂ i u a k) = ((specializedScale 𝒞 k₂ k₁ φ S).interpolationNumerator i b).coeff k := by
@@ -291,27 +291,27 @@ theorem map_localized_W_eq_prod {A : Type} {E : ζ → Type} [Fintype A] [∀ i,
 theorem map_coordinate_charpoly_coeff (hW : 𝒞.W.Monic) {A : Type} {E : ζ → Type} [Fintype A] [∀ i, Fintype (E i)]
     (S : 𝒞.SplittingData χ A E) (j : Fin 3 ⊕ η ⊕ Fin 3 × ζ) (k : ℕ) :
     φ ((rootValueCharpoly (𝒞.W.map (algebraMap B (FormLocalization 𝒞 k₂))) (coordinatePoly2 𝒞 k₂ k₁ j)).coeff k) =
-      (∏ a, (X - C ((specializedScale 𝒞 k₂ k₁ φ S).coordFunction j a))).coeff k := by
+      (∏ a, (X - C ((specializedScale 𝒞 k₂ k₁ φ S).auxCoord2 j a))).coeff k := by
   rw [← coeff_map, (map_trace_charpoly_of_split (hW.map _) (coordinatePoly2 𝒞 k₂ k₁ j) φ S.inj.1 (map_localized_W_eq_prod hφ S)).2]
   simp only [coord_function_eq_eval k₁ hφ S]
 
 theorem map_coordinate_monomial_trace (hW : 𝒞.W.Monic) {A : Type} {E : ζ → Type} [Fintype A] [∀ i, Fintype (E i)]
     (S : 𝒞.SplittingData χ A E) (μ : Fin 3 ⊕ η ⊕ Fin 3 × ζ → ℕ) :
     φ (rootValueTrace (𝒞.W.map (algebraMap B (FormLocalization 𝒞 k₂))) (∏ j, coordinatePoly2 𝒞 k₂ k₁ j ^ μ j)) =
-      ∑ a, ∏ j, (specializedScale 𝒞 k₂ k₁ φ S).coordFunction j a ^ μ j := by
+      ∑ a, ∏ j, (specializedScale 𝒞 k₂ k₁ φ S).auxCoord2 j a ^ μ j := by
   rw [(map_trace_charpoly_of_split (hW.map _) _ φ S.inj.1 (map_localized_W_eq_prod hφ S)).1]
   simp only [eval₂_finset_prod, eval₂_pow, coord_function_eq_eval k₁ hφ S]
 
-theorem range_map_localized_form_eq_forms (hW : 𝒞.W.Monic) (hZBound : ∀ i, (𝒞.hMemSet i).Monic) {A : Type} {E : ζ → Type} [Fintype A]
+theorem range_map_localized_form_eq_forms (hW : 𝒞.W.Monic) (hZBound : ∀ i, (𝒞.secondaryRate i).Monic) {A : Type} {E : ζ → Type} [Fintype A]
     [∀ i, Fintype (E i)] [∀ i, DecidableEq (E i)] (S : 𝒞.SplittingData χ A E) :
     Set.range (fun x => φ (localizedForm 𝒞 k₂ k₁ x)) = (specializedScale 𝒞 k₂ k₁ φ S).forms2 := by
   have combinedOffset : Fintype.card A = 𝒞.W.natDegree := by
     rw [← hW.natDegree_map χ, S.exists_iterated_contraction.1, nat_degree_prod_X_sub_C, Finset.card_univ]
-  have hCompat7 : ∀ i, Fintype.card (E i) ≤ ∑ i, (𝒞.hMemSet i).natDegree := fun i => by
-    refine le_trans (le_of_eq ?_) (Finset.single_le_sum (f := fun i => (𝒞.hMemSet i).natDegree) (fun _ _ => Nat.zero_le _)
+  have hCompat7 : ∀ i, Fintype.card (E i) ≤ ∑ i, (𝒞.secondaryRate i).natDegree := fun i => by
+    refine le_trans (le_of_eq ?_) (Finset.single_le_sum (f := fun i => (𝒞.secondaryRate i).natDegree) (fun _ _ => Nat.zero_le _)
       (Finset.mem_univ i))
     rw [← (hZBound i).natDegree_map χ, S.exists_iterated_contraction.2 i, nat_degree_prod_X_sub_C, Finset.card_univ]
-  have hDepL : ∀ i b, ((specializedScale 𝒞 k₂ k₁ φ S).interpolationNumerator i b).natDegree ≤ ∑ i, (𝒞.hMemSet i).natDegree := fun i b =>
+  have hDepL : ∀ i b, ((specializedScale 𝒞 k₂ k₁ φ S).interpolationNumerator i b).natDegree ≤ ∑ i, (𝒞.secondaryRate i).natDegree := fun i b =>
     natDegree_sum_le_of_forall_le _ _ fun σ _ => (natDegree_C_mul_le _ _).trans
       ((nat_degree_prod_X_sub_C _ _).trans_le ((Finset.card_le_univ _).trans (hCompat7 i)))
   have h0 : φ (algebraMap B (FormLocalization 𝒞 k₂) 𝒞.vp * localizedInverse 𝒞 k₂ (rootValueTrace 𝒞.W (𝒞.e ^ k₂))) =
@@ -322,7 +322,7 @@ theorem range_map_localized_form_eq_forms (hW : 𝒞.W.Monic) (hZBound : ∀ i, 
   have h2 := fun i => map_lagrange_trace_coeff k₁ hφ hZBound S i 1 (𝒞.e' i) ((specializedScale 𝒞 k₂ k₁ φ S).ep' i) fun σ => by
     rw [map_one, one_mul]
     rfl
-  have h3 := fun i => map_lagrange_trace_coeff k₁ hφ hZBound S i (localizedInverse 𝒞 k₂ 𝒞.D) (𝒞.e' i * 𝒞.traceOrthogonalCenter i)
+  have h3 := fun i => map_lagrange_trace_coeff k₁ hφ hZBound S i (localizedInverse 𝒞 k₂ 𝒞.D) (𝒞.e' i * 𝒞.extraSets i)
     ((specializedScale 𝒞 k₂ k₁ φ S).ep' i * (specializedScale 𝒞 k₂ k₁ φ S).z i) fun σ => by
       rw [eval₂_mul, mul_left_comm]
       rfl
@@ -351,7 +351,7 @@ end Point
 
 def denominatorFactor : Fin 5 ⊕ Fin 3 × ζ → B :=
   Sum.elim ![𝒞.D, 𝒞.vp, 𝒞.β, (rootValueCharpoly 𝒞.W (derivative 𝒞.W)).coeff 0, rootValueTrace 𝒞.W (𝒞.e ^ k₂)] fun v =>
-    (rootValueCharpoly (𝒞.hMemSet v.2) (![derivative (𝒞.hMemSet v.2), thetaDerivativeComp 𝒞 v.2, 𝒞.e' v.2] v.1)).coeff 0
+    (rootValueCharpoly (𝒞.secondaryRate v.2) (![derivative (𝒞.secondaryRate v.2), thetaDerivativeComp 𝒞 v.2, 𝒞.e' v.2] v.1)).coeff 0
 
 omit [Fintype η] in
 theorem denominator_eq_prod_factors : localizationDenominator 𝒞 k₂ = ∏ i, denominatorFactor 𝒞 k₂ i := by
@@ -376,10 +376,10 @@ def certificateSizeBound2 (G : ℕ) : ℕ :=
   localizedFormSize G * (localizationDenominatorSize G + 1) + localizationDenominatorSize G + localizedFormSize G + 3 * (G * (G * G + 2)) + (3 + 4 * G) * (G + 2) + (G + 1) ^ (3 + 4 * G) + 1
 
 theorem denominator_and_form_size_bounds {B η ζ : Type} [CommRing B] [Fintype η] [Fintype ζ] (Φ : SizeFiltration B) (𝒞 : LocalPolynomialData B η ζ) {k₁ k₂ G : ℕ}
-    (hW : 𝒞.W.Monic) (hZBound : ∀ i, (𝒞.hMemSet i).Monic) (hG : k₁ + k₂ + Fintype.card η + Fintype.card ζ ≤ G)
+    (hW : 𝒞.W.Monic) (hZBound : ∀ i, (𝒞.secondaryRate i).Monic) (hG : k₁ + k₂ + Fintype.card η + Fintype.card ζ ≤ G)
     (hDBound7 : Φ.F G 𝒞.D) (hVp : Φ.F G 𝒞.vp) (sβ : Φ.F G 𝒞.β) (sigma_mem : Φ.doubleCoverPoly.F G 𝒞.W) (hBe2 : Φ.doubleCoverPoly.F G 𝒞.be)
-    (isFormula_set_eq : Φ.doubleCoverPoly.F G 𝒞.e) (hyPolar : ∀ j, Φ.doubleCoverPoly.F G (𝒞.y j)) (hExceptionRate2 : ∀ i, Φ.doubleCoverPoly.F G (𝒞.exceptionRateNNReal i)) (hVanishes : ∀ i, Φ.doubleCoverPoly.F G (𝒞.hMemSet i))
-    (hOrthogonalCenter : ∀ i, Φ.doubleCoverPoly.F G (𝒞.traceOrthogonalCenter i)) (hEqOn2 : ∀ i, Φ.doubleCoverPoly.F G (𝒞.θ i)) (hePrime4 : ∀ i, Φ.doubleCoverPoly.F G (𝒞.e' i)) :
+    (isFormula_set_eq : Φ.doubleCoverPoly.F G 𝒞.e) (hyPolar : ∀ j, Φ.doubleCoverPoly.F G (𝒞.y j)) (hExceptionRate2 : ∀ i, Φ.doubleCoverPoly.F G (𝒞.exceptionRateNNReal i)) (hVanishes : ∀ i, Φ.doubleCoverPoly.F G (𝒞.secondaryRate i))
+    (hOrthogonalCenter : ∀ i, Φ.doubleCoverPoly.F G (𝒞.extraSets i)) (hEqOn2 : ∀ i, Φ.doubleCoverPoly.F G (𝒞.θ i)) (hePrime4 : ∀ i, Φ.doubleCoverPoly.F G (𝒞.e' i)) :
     ∃ hD : Φ.F (localizationDenominatorSize G) (localizationDenominator 𝒞 k₂), ∀ x, (Φ.localizationAway2 hD).F (localizedFormSize G) (localizedForm 𝒞 k₂ k₁ x) := by
   classical
   have up : ∀ {q a}, Φ.doubleCoverPoly.F a q → a ≤ invariantInputSize G → Φ.doubleCoverPoly.F (invariantInputSize G) q := Φ.doubleCoverPoly.mono
@@ -413,12 +413,12 @@ theorem denominator_and_form_size_bounds {B η ζ : Type} [CommRing B] [Fintype 
   have mp := fun {a q} => Φ.poly_map_localization (a := a) (q := q) hD
   have hMem8 := fun {a x} => Φ.localization_algebra_map (a := a) (x := x) hD
   generalize Φ.localizationAway2 hD = Ψ at inv mp hMem8 ⊢
-  have relIndex_ne_zero3 : ∀ i {a}, Φ.doubleCoverPoly.F (invariantInputSize G) a → Ψ.F 1 (localizedInverse 𝒞 k₂ ((rootValueCharpoly (𝒞.hMemSet i) a).coeff 0)) →
+  have relIndex_ne_zero3 : ∀ i {a}, Φ.doubleCoverPoly.F (invariantInputSize G) a → Ψ.F 1 (localizedInverse 𝒞 k₂ ((rootValueCharpoly (𝒞.secondaryRate i) a).coeff 0)) →
       Ψ.doubleCoverPoly.F (inverseValuePolySize G + inverseValuePolySize G * G + inverseValuePolySize G)
-        ((inverseValuePoly 𝒞 k₂ (𝒞.hMemSet i) a).comp ((𝒞.exceptionRateNNReal i).map (algebraMap B (FormLocalization 𝒞 k₂)))) := fun i _ ha hi =>
+        ((inverseValuePoly 𝒞 k₂ (𝒞.secondaryRate i) a).comp ((𝒞.exceptionRateNNReal i).map (algebraMap B (FormLocalization 𝒞 k₂)))) := fun i _ ha hi =>
     Ψ.poly_comp (Ψ.doubleCoverPoly.mul (Ψ.poly_const (Ψ.neg hi))
       (Ψ.poly_comp (Ψ.poly_divX (mp (sym (hZBound i) (hVanishes i) ha).2.1)) (mp ha))) (mp (hExceptionRate2 i))
-  have coordFunction : ∀ j, Ψ.doubleCoverPoly.F (coordinatePolySize G) (coordinatePoly2 𝒞 k₂ k₁ j) := fun j => by
+  have auxCoord2 : ∀ j, Ψ.doubleCoverPoly.F (coordinatePolySize G) (coordinatePoly2 𝒞 k₂ k₁ j) := fun j => by
     refine Ψ.doubleCoverPoly.mul (mp isFormula_set_eq) ?_
     rcases j with j | l | ⟨j, i⟩
     · fin_cases j
@@ -449,9 +449,9 @@ theorem denominator_and_form_size_bounds {B η ζ : Type} [CommRing B] [Fintype 
   · exact Ψ.mono (hMem8 (hCoeffF i k)) (by unfold localizedFormSize; omega)
   · exact interpolationNumerator i k (Ψ.one' 1) (Φ.doubleCoverPoly.mono (hePrime4 i) (Nat.le_add_left _ _))
   · exact interpolationNumerator i k (inv (.inl 0)) (Φ.doubleCoverPoly.mul (hePrime4 i) (hOrthogonalCenter i))
-  · exact Ψ.mono ((trace_charpoly_size_bounds Ψ (hW.map _) hWMeasurable (Ψ.doubleCoverPoly.mono (coordFunction j) (by unfold coordinateMonomialSize; omega))).2.2 k) (by unfold localizedFormSize; omega)
+  · exact Ψ.mono ((trace_charpoly_size_bounds Ψ (hW.map _) hWMeasurable (Ψ.doubleCoverPoly.mono (auxCoord2 j) (by unfold coordinateMonomialSize; omega))).2.2 k) (by unfold localizedFormSize; omega)
   · refine Ψ.mono (trace_charpoly_size_bounds Ψ (hW.map _) hWMeasurable (Ψ.doubleCoverPoly.mono (Ψ.doubleCoverPoly.abelianProd (c := 3 + 4 * G) _ _ ?_ fun j _ =>
-      Ψ.doubleCoverPoly.pow (coordFunction j) ((μ j).2.le.trans sigma_mem.1)) (by unfold coordinateMonomialSize; omega))).1 (by unfold localizedFormSize; omega)
+      Ψ.doubleCoverPoly.pow (auxCoord2 j) ((μ j).2.le.trans sigma_mem.1)) (by unfold coordinateMonomialSize; omega))).1 (by unfold localizedFormSize; omega)
     simp only [Finset.card_univ, Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]
     omega
 
@@ -462,7 +462,7 @@ theorem certificate_family_size_bound : CertificateFamily certificateSizeBound2 
     (fun j => poly_bound_of_int_mv_poly_bound (inv_seven_mem_valuation_subring j)) (fun i => poly_bound_of_int_mv_poly_bound (hYNonneg4 i).1) (fun i => poly_bound_of_int_mv_poly_bound (hYNonneg4 i).2.1)
     (fun i => poly_bound_of_int_mv_poly_bound (hYNonneg4 i).2.2.1) (fun i => poly_bound_of_int_mv_poly_bound (hYNonneg4 i).2.2.2.1) fun i => poly_bound_of_int_mv_poly_bound (hYNonneg4 i).2.2.2.2
   choose b hs hb using hb
-  let ε := (Fintype.equivFin (FormIndex η ζ (∑ i, (𝒞.hMemSet i).natDegree) 𝒞.W.natDegree)).symm
+  let ε := (Fintype.equivFin (FormIndex η ζ (∑ i, (𝒞.secondaryRate i).natDegree) 𝒞.W.natDegree)).symm
   refine ⟨localizationDenominator 𝒞 k₂, _, localizedFormSize G, b ∘ ε, fun R _ _ χ => ⟨units_separable_of_denominator_unit hW hZBound χ, fun A E _ _ _ S =>
     ⟨denominator_ne_zero_of_general_pos hW hZBound S, fun hu => ?_⟩⟩, ?_, by unfold certificateSizeBound2; omega,
     (intMvPolynomialFiltration ι).mono hD (by unfold certificateSizeBound2; omega), fun a => (intMvPolynomialFiltration ι).mono (hs _) (by unfold certificateSizeBound2; omega)⟩
@@ -471,7 +471,7 @@ theorem certificate_family_size_bound : CertificateFamily certificateSizeBound2 
       specialized_scale_within_bounds k₁ hφ hW hZBound S, fun a => ?_, (ε.surjective.range_comp _).trans (range_map_localized_form_eq_forms k₁ hφ hW hZBound S)⟩
     rw [Function.comp_apply, Function.comp_apply, ← map_localized_base hφ (b (ε a)), ← hb, map_mul,
       map_localized_base hφ, map_pow]
-  · have d1 : ∑ i, (𝒞.hMemSet i).natDegree ≤ G * G :=
+  · have d1 : ∑ i, (𝒞.secondaryRate i).natDegree ≤ G * G :=
       (Finset.sum_le_card_nsmul _ _ G fun i _ => (hYNonneg4 i).2.1.1).trans (Nat.mul_le_mul_right G (by rw [Finset.card_univ]; omega))
     have c1 : Fintype.card (Fin 3 ⊕ η ⊕ Fin 3 × ζ) ≤ 3 + 4 * G := by
       simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]

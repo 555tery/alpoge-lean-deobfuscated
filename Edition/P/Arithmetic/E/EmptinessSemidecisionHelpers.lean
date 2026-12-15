@@ -29,22 +29,26 @@ theorem primrec_variableCodes : Primrec variableCodes :=
   Primrec.list_map .id (Primrec.list_cons.comp (Primrec.pair (Primrec.const false)
     (Primrec.list_cons.comp Primrec.snd (Primrec.const []))) (Primrec.const [])).to₂
 
-theorem variableCodes_val (T : List ℕ) (l : ℕ) : ((variableCodes T).getD l []).val (X : ℕ → MvPolynomial ℕ ℤ) = selectCoordinates T (X : ℕ → MvPolynomial ℕ ℤ) l := by
+theorem variableCodes_val (T : List ℕ) (l : ℕ) : ((variableCodes T).getD l []).val (X : ℕ → MvPolynomial ℕ ℤ) =
+    selectCoordinates T (X : ℕ → MvPolynomial ℕ ℤ) l := by
   rw [representativeOrZero_eq_dite]
   split_ifs with h
   · simp [variableCodes, List.getD_eq_getElem?_getD, h, SearchProcedure2.val]
   · simp [variableCodes, List.getD_eq_getElem?_getD, List.getElem?_eq_none (Nat.le_of_not_lt h), SearchProcedure2.val]
 
 theorem computable_select_substitution (hCMul : PolyFamilyClosure) {α : Type} [Primcodable α] {T : α → List ℕ} (hT : Computable T) :
-    IsComputablePolyFamily fun b : α × SearchProcedure2 => aeval (fun l => selectCoordinates (T b.1) (X : ℕ → MvPolynomial ℕ ℤ) l) (b.2.val (X : ℕ → MvPolynomial ℕ ℤ)) :=
-  hCMul.subst (p := fun b : α × SearchProcedure2 => b.2.val (X : ℕ → MvPolynomial ℕ ℤ)) (q := fun p => selectCoordinates (T p.1.1) (X : ℕ → MvPolynomial ℕ ℤ) p.2)
+    IsComputablePolyFamily fun b : α × SearchProcedure2 => aeval (fun l => selectCoordinates (T b.1) (X : ℕ →
+        MvPolynomial ℕ ℤ) l) (b.2.val (X : ℕ → MvPolynomial ℕ ℤ)) :=
+  hCMul.subst (p := fun b : α × SearchProcedure2 => b.2.val (X : ℕ → MvPolynomial ℕ ℤ)) (q := fun p =>
+      selectCoordinates (T p.1.1) (X : ℕ → MvPolynomial ℕ ℤ) p.2)
     ⟨Prod.snd, Computable.snd, fun _ => rfl⟩
     ⟨fun p => (variableCodes (T p.1.1)).getD p.2 [], (Primrec.list_getD []).to_comp.comp
       (primrec_variableCodes.to_comp.comp (hT.comp (Computable.fst.comp .fst))) Computable.snd,
       fun _ => variableCodes_val _ _⟩
 
 theorem aeval_select_substitution {R : Type} [CommRing R] (T : List ℕ) (D : SearchProcedure2) (x : ℕ → R) :
-    aeval x (aeval (fun l => selectCoordinates T (X : ℕ → MvPolynomial ℕ ℤ) l) (D.val (X : ℕ → MvPolynomial ℕ ℤ))) = D.val (selectCoordinates T x) := by
+    aeval x (aeval (fun l => selectCoordinates T (X : ℕ → MvPolynomial ℕ ℤ) l) (D.val (X : ℕ → MvPolynomial ℕ ℤ))) =
+        D.val (selectCoordinates T x) := by
   rw [val_eq_aeval_val_X (selectCoordinates T x), aeval_eq_bind₁, aeval_bind₁]
   congr 1
   congr 1

@@ -10,7 +10,7 @@ import P.Vojta.E.EndpointWeightAndGermBasicsPart2
 noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly
 open MvPolynomial NumberField Module Matrix ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta ArithmeticCore.HeightElimination
-open ArithmeticCore.UniformSelection.HeightDescent (Small2 coeffNatAbsSum5)
+open ArithmeticCore.UniformSelection.PolyNorms (Small2 coeffNatAbsSum5)
 open StatementData (ht)
 open Fintype (card)
 
@@ -85,7 +85,7 @@ theorem two_add_sq_le_two_pow (g : ℕ) : 2 + g ^ 2 ≤ 2 ^ (2 * g + 2) := by
   rw [pow_add, show (2 : ℕ) ^ 2 = 4 by norm_num]
   omega
 
-theorem degree_constant_le_two_pow {n g Q S : ℕ} (hn : n ≤ Q) (hg : g ≤ Q) (hQProp : 8 * Q + 14 ≤ S) :
+theorem degree_constant_le_two_pow {n g Q S : ℕ} (hn : n ≤ Q) (hg : g ≤ Q) (hSizeLe26 : 8 * Q + 14 ≤ S) :
     3 * (2 ^ n + 2) ^ 5 * (2 ^ n * (2 + g ^ 2)) ≤ 2 ^ S := by
   calc 3 * (2 ^ n + 2) ^ 5 * (2 ^ n * (2 + g ^ 2))
       ≤ 2 ^ 2 * (2 ^ (n + 2)) ^ 5 * (2 ^ n * 2 ^ (2 * g + 2)) :=
@@ -94,7 +94,7 @@ theorem degree_constant_le_two_pow {n g Q S : ℕ} (hn : n ≤ Q) (hg : g ≤ Q)
     _ = 2 ^ (2 + (n + 2) * 5 + (n + (2 * g + 2))) := by rw [← pow_mul, ← pow_add, ← pow_add, ← pow_add]
     _ ≤ 2 ^ S := Nat.pow_le_pow_right (by norm_num) (by omega)
 
-theorem real_degree_constant_le {n g Q S X : ℕ} (hX : 2 ≤ X) (hn : n ≤ Q) (hg : g ≤ Q) (hQProp : 8 * Q + 14 ≤ S) {γ : Type}
+theorem real_degree_constant_le {n g Q S X : ℕ} (hX : 2 ≤ X) (hn : n ≤ Q) (hg : g ≤ Q) (hSizeLe26 : 8 * Q + 14 ≤ S) {γ : Type}
     [Fintype γ] (hγ : card γ ≤ g) (h : γ → ℝ) (hh : ∀ k, h k ≤ g * Real.log X) :
     3 * ((2 ^ n : ℕ) + 2 : ℝ) ^ 5 * ((2 ^ n : ℕ) * (1 + ∑ k, h k)) ≤ 2 ^ S * Real.log X := by
   have hlog : (1 : ℝ) / 2 ≤ Real.log X :=
@@ -106,7 +106,7 @@ theorem real_degree_constant_le {n g Q S X : ℕ} (hX : 2 ≤ X) (hn : n ≤ Q) 
       _ ≤ g * (g * Real.log X) := mul_le_mul_of_nonneg_right (by exact_mod_cast hγ) (by positivity)
   have h1 : 1 + ∑ k, h k ≤ ((2 + g ^ 2 : ℕ) : ℝ) * Real.log X := by push_cast; nlinarith
   have hEstimate20 : ((3 * (2 ^ n + 2) ^ 5 * (2 ^ n * (2 + g ^ 2)) : ℕ) : ℝ) ≤ ((2 ^ S : ℕ) : ℝ) := by
-    exact_mod_cast degree_constant_le_two_pow hn hg hQProp
+    exact_mod_cast degree_constant_le_two_pow hn hg hSizeLe26
   calc 3 * ((2 ^ n : ℕ) + 2 : ℝ) ^ 5 * ((2 ^ n : ℕ) * (1 + ∑ k, h k))
       ≤ 3 * ((2 ^ n : ℕ) + 2 : ℝ) ^ 5 * ((2 ^ n : ℕ) * (((2 + g ^ 2 : ℕ) : ℝ) * Real.log X)) := by gcongr
     _ = ((3 * (2 ^ n + 2) ^ 5 * (2 ^ n * (2 + g ^ 2)) : ℕ) : ℝ) * Real.log X := by push_cast; ring
@@ -173,18 +173,18 @@ theorem endpoint_cut_weight_sum_le_and_one_le (a : ℕ) : endpointCutWeight a 1 
   omega
 
 theorem locallyRealizable_of_no_small_relation {F σ : Type} [Field F] {r s : ℕ} (𝒢 : Germ F) (j : Fin s ≃ Fin 𝒢.s) (e : Fin s ↪ σ)
-    (x : σ ⊕ Fin r → F) (ξ : σ ⊕ Fin r → 𝒢.K) (hXiWitness : 𝒢.z.val ∘ ξ = x) (hXi11 : ξ ∘ .inl ∘ e = 𝒢.T ∘ j) {X' B : ℕ}
+    (x : σ ⊕ Fin r → F) (ξ : σ ⊕ Fin r → 𝒢.K) (hEvalXi2 : 𝒢.z.val ∘ ξ = x) (hXi11 : ξ ∘ .inl ∘ e = 𝒢.T ∘ j) {X' B : ℕ}
     (hno : ¬ ∃ H : MvPolynomial (Fin s) ℤ, H ≠ 0 ∧ Small2 X' (size B) H ∧ aeval (x ∘ .inl ∘ e) H = 0)
-    {a Y L' k : ℕ} (hs : 𝒢.s ≤ a) (hLimitEq : a ≤ L') (hY : 2 ≤ Y) (hYX : Y ≤ X') (hk : L' + endpointCutWeight a k ≤ B) :
+    {a Y L' k : ℕ} (hs : 𝒢.s ≤ a) (hStage9 : a ≤ L') (hY : 2 ≤ Y) (hYX : Y ≤ X') (hk : L' + endpointCutWeight a k ≤ B) :
     𝒢.Admissible4 a Y L' k := by
-  refine ⟨hs, hLimitEq, hY, fun H hH hOff2 hRealization => hno ⟨rename j.symm H, ?_, ?_, ?_⟩⟩
+  refine ⟨hs, hStage9, hY, fun H hH hOff2 hRealization => hno ⟨rename j.symm H, ?_, ?_, ?_⟩⟩
   · exact fun h0 => hH (rename_injective _ j.symm.injective (by simpa using h0))
   · exact small_rename_equiv j.symm (small_mono10 (by omega) hYX (size_mono10 hk) hOff2)
   · have hFun : (x ∘ .inl ∘ e) ∘ j.symm = 𝒢.z.val ∘ 𝒢.T := by
       funext i
       have h1 := congrFun hXi11 (j.symm i)
       simp only [Function.comp_apply, Equiv.apply_symm_apply] at h1
-      simp only [Function.comp_apply, ← hXiWitness, h1]
+      simp only [Function.comp_apply, ← hEvalXi2, h1]
     rw [aeval_rename, hFun]
     exact hRealization
 
@@ -193,11 +193,11 @@ end AtlasAssemblyStatement
 open AtlasAssemblyStatement in
 theorem atlas_assembly_main : AtlasAssemblyStatement := by
   intro hFoundation _ hReductionStep hDichotomy auxiliary_properties hRepr2 hRealization3 hDir hCoordinates
-  intro F σ _ _ _ _ a X L r s e ρ P x V A hcard hLimitEq hX hx hρ hT hA hProdLe hP S
+  intro F σ _ _ _ _ a X L r s e ρ P x V A hcard hStage9 hX hx hρ hT hA hProdLe hP S
   obtain ⟨hcFour, hc1⟩ := endpoint_cut_weight_sum_le_and_one_le a
   have hAnalytic : card σ + r ≤ a := by omega
-  obtain ⟨𝒢, j, ξ, hU, hXiWitness, hXi11, hXiSpan, hrows⟩ :=
-    hReductionStep F σ a X L r s e ρ P x V A hAnalytic hLimitEq hX hx (fun i => poly_bound_of_bounded hX (hρ i)) hT hA hProdLe hP
+  obtain ⟨𝒢, j, ξ, hU, hEvalXi2, hXi11, hXiSpan, hrows⟩ :=
+    hReductionStep F σ a X L r s e ρ P x V A hAnalytic hStage9 hX hx (fun i => poly_bound_of_bounded hX (hρ i)) hT hA hProdLe hP
   by_cases hrel : ∃ H : MvPolynomial (Fin s) ℤ, H ≠ 0 ∧ Small2 (X ^ 2 ^ S) S H ∧ aeval (x ∘ .inl ∘ e) H = 0
   · exact Or.inr (Or.inl hrel)
   have hse : s ≤ card σ := by simpa using Fintype.card_le_of_embedding e
@@ -207,9 +207,9 @@ theorem atlas_assembly_main : AtlasAssemblyStatement := by
   have hX' : 2 ≤ X ^ 2 ^ S := hX.trans hSqLe
   have ready : ∀ {Y L' k : ℕ}, a ≤ L' → 2 ≤ Y → Y ≤ X ^ 2 ^ S → L' + endpointCutWeight a k ≤ L + endpointCutWeight a 4 →
       𝒢.Admissible4 a Y L' k :=
-    fun haLeProduct hY hYX hk => locallyRealizable_of_no_small_relation 𝒢 j e x ξ hXiWitness hXi11 hrel hsa haLeProduct hY hYX hk
+    fun haLeProduct hY hYX hk => locallyRealizable_of_no_small_relation 𝒢 j e x ξ hEvalXi2 hXi11 hrel hsa haLeProduct hY hYX hk
   obtain ⟨L1, hLBound2⟩ : ∃ L1, L1 = L + endpointCutWeight a 1 := ⟨_, rfl⟩
-  have hReadyThree : 𝒢.Admissible4 a X L 3 := ready hLimitEq hX hSqLe (by omega)
+  have hReadyThree : 𝒢.Admissible4 a X L 3 := ready hStage9 hX hSqLe (by omega)
   have hReadyTwo : 𝒢.Admissible4 a X L1 2 := ready (by omega) hX hSqLe (by omega)
   have hReadyPow : 𝒢.Admissible4 a (X ^ 2 ^ S) (L1 + 3 * endpointCutWeight a 2) 3 := ready (by omega) hX' le_rfl (by omega)
   have hStepLe2 : 𝒢.NonexceptionalSUnitValuationBound a X L1 ξ := by rw [hLBound2]; exact hU
@@ -227,9 +227,9 @@ theorem atlas_assembly_main : AtlasAssemblyStatement := by
     (𝒢.weightedSimplex_mono2 (by omega) hSqLe le_rfl hComparisonStep) hgen
   have ht' : (x ∘ .inl) ∘ e = 𝒢.z.val ∘ 𝒢.T ∘ j := by
     funext i
-    rw [← hXiWitness]
+    rw [← hEvalXi2]
     exact congrArg 𝒢.z.val (congrFun hXi11 i)
-  have hcx : 𝒮.coord2 (algebraMap ℚ F ∘ c) (𝒢.z.val ∘ 𝒢.T ∘ j) (𝒢.z.val ϑ) = x := hCoord.trans hXiWitness
+  have hcx : 𝒮.coord2 (algebraMap ℚ F ∘ c) (𝒢.z.val ∘ 𝒢.T ∘ j) (𝒢.z.val ϑ) = x := hCoord.trans hEvalXi2
   have hgSpec : L ≤ L1 + 2 * endpointCutWeight a 2 := by omega
   have hfin : finrank ℚ F ≤ size (L1 + 2 * endpointCutWeight a 2) :=
     (by omega : finrank ℚ F ≤ L).trans ((le_size L).trans (size_mono10 hgSpec))
@@ -242,10 +242,10 @@ theorem atlas_assembly_main : AtlasAssemblyStatement := by
     rw [ht', hcx]
   have hnLeQ2 : (baseGrowth ((a + 1) ^ (a + 1)))^[9 ^ 5] (size (L1 + 2 * endpointCutWeight a 2)) ≤ size (L1 + 3 * endpointCutWeight a 2) := by
     rw [hLBound2]; exact growth_iterates_le_size hFoundation a L
-  have hQProp : size (L1 + 3 * endpointCutWeight a 2) ≤ S := size_mono10 (by omega)
+  have hSizeLe26 : size (L1 + 3 * endpointCutWeight a 2) ≤ S := size_mono10 (by omega)
   rcases hRealization3 ((a + 1) ^ (a + 1)) F γ σ s r (size (L1 + 2 * endpointCutWeight a 2)) e 𝒮 ρ c (x ∘ .inl) (𝒢.z.val ϑ) hfin hPowBound8
     hRhoSize2 (hvalid ρ hXiSpan) hRegular9 hCoordEq4 with hex | hw
-  · exact Or.inl (exceptional_mono hex (Nat.pow_le_pow_right (by norm_num) (hnLeQ2.trans hQProp)))
+  · exact Or.inl (exceptional_mono hex (Nat.pow_le_pow_right (by norm_num) (hnLeQ2.trans hSizeLe26)))
   refine Or.inr (Or.inr ?_)
   generalize (baseGrowth ((a + 1) ^ (a + 1)))^[9 ^ 5] (size (L1 + 2 * endpointCutWeight a 2)) = n at hw hnLeQ2
   have hSum : 0 ≤ ∑ k, ht (c k) := Finset.sum_nonneg fun k _ => ht_nonneg (c k)
@@ -283,7 +283,7 @@ theorem atlas_assembly_main : AtlasAssemblyStatement := by
   have hMemSpan3 := hSpan z (fun b k => (hEvalZero5 b k).trans hLambdaBound) hThetaSpan
   have hC := hCoordinates F γ σ s r e 𝒮 ρ (algebraMap ℚ F ∘ c) (𝒢.z.val ∘ 𝒢.T ∘ j) (𝒢.z.val ϑ)
     (fun b k => (z b k : F)) V A _ hLambdaNonneg (by rw [hcx]; exact hx) (by rw [hcx]; exact hT) hProdLe
-    (fun i l => by rw [hFactor i l, hrows hReadyThree i, hcx, ← hXiWitness]; rfl) hMemSpan3 (fun b => hField F _ _ hreg b)
+    (fun i l => by rw [hFactor i l, hrows hReadyThree i, hcx, ← hEvalXi2]; rfl) hMemSpan3 (fun b => hField F _ _ hreg b)
   rw [hcx] at hC
   exact latticeHeightControl_mono hC hLowerBound23
 

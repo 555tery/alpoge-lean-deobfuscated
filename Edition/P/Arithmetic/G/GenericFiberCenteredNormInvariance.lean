@@ -10,7 +10,8 @@ import P.Auxiliary.F.FiltrationTruncationGeometry
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.WindowWeightTheory.isWindowWeight.GenericFiberNorm
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.WindowWeightTheory
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible
+    ArithmeticCore.E.WindowWeightTheory
 
 theorem centered_norm_sq_generic_fiber {A : ArithmeticModel} {σ : Type} [Fintype σ] [DecidableEq σ] {Z : σ → IntegerObservable} {α γ : σ}
     {y : A.M.F}
@@ -35,6 +36,7 @@ theorem generic_fiber_norm_eq_of_adaptedness (incidentLineFiber : AdaptedOfWithi
   rw [← Real.sqrt_sq n1, ← Real.sqrt_sq hDistNonneg, centered_norm_sq_generic_fiber F s (incidentLineFiber F s hs),
       centered_norm_sq_generic_fiber F s' (incidentLineFiber F s' hs')]
 
-theorem fiber_norm_equality_of_laws : NormInvarianceOfAdaptedness := fun _ _ _ incidentLineFiber => generic_fiber_norm_eq_of_adaptedness incidentLineFiber
+theorem fiber_norm_equality_of_laws : NormInvarianceOfAdaptedness := fun _ _ _ incidentLineFiber =>
+    generic_fiber_norm_eq_of_adaptedness incidentLineFiber
 
 end ArithmeticCore.E.WindowWeightTheory.isWindowWeight.GenericFiberNorm

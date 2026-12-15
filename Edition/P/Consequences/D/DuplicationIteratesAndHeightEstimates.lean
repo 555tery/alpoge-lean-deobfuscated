@@ -133,7 +133,8 @@ private lemma duplication_iterate_primitive_factor (hD : shortDiscriminantFactor
         · rw [show ![w 0, w 1] = w by ext i; fin_cases i <;> rfl]
           exact h1
 
-private lemma duplication_iterate_gcd_height (hD : shortDiscriminantFactor A B ≠ 0) (hF : DuplicationXRepFormula) (hN : NonsingularDuplicationGcdUnit)
+private lemma duplication_iterate_gcd_height (hD : shortDiscriminantFactor A B ≠ 0) (hF : DuplicationXRepFormula)
+    (hN : NonsingularDuplicationGcdUnit)
     (P : ShortCurvePoint A B) (v : Fin 2 → ℤ) (hWitness : IsCoprime (v 0) (v 1)) (s : ℚ) (hs : s ≠ 0)
     (hvs : (fun i ↦ (v i : ℚ)) = s • P.xRep) (m : ℕ) :
     Int.gcd ((duplicationForms A B)^[m] v 0) ((duplicationForms A B)^[m] v 1) ≠ 0 ∧

@@ -36,7 +36,7 @@ open ArithmeticModel
 
 namespace uniform_binary_form_value_transfer
 
-theorem copy_sum_product_le_lift (G G' : ℕ → ℕ) (hL : Lift G G') {g d : ℕ} (third_joint_of_generation_and_bounds : d ≤ g)
+theorem copy_sum_product_le_lift (G G' : ℕ → ℕ) (hL : Lift G G') {g d : ℕ} (hDegLe77 : d ≤ g)
     (hd : 3 ≤ d) :
     ResidueVector d * ResidueVector d ^ (d - 2) * (G g : ℝ) ≤ G' g := by
   obtain ⟨⟨hmono, hLinearGrowth⟩, hlift⟩ := hL
@@ -71,8 +71,8 @@ end uniform_binary_form_value_transfer
 
 open uniform_binary_form_value_transfer in
 theorem uniform_binary_form_value_transfer : RootSeparationToBinaryFormValues := by
-  intro hsize hLinComb G G' hL hw g d third_joint_of_generation_and_bounds hd f hf hD x y V hxy hV hV0
-  have hw' := hw g d third_joint_of_generation_and_bounds
+  intro hsize hLinComb G G' hL hw g d hDegLe77 hd f hf hD x y V hxy hV hV0
+  have hw' := hw g d hDegLe77
   have hfNe : f ≠ 0 := by
     rintro rfl
     simp at hf
@@ -89,13 +89,13 @@ theorem uniform_binary_form_value_transfer : RootSeparationToBinaryFormValues :=
     exact_mod_cast this
   obtain ⟨a, b, hab⟩ := hLinComb d (by omega) α x y hNonzero
   obtain ⟨-, hdisc⟩ := ArithmeticCore.MilnorWood2.ArithmeticModel.discr_root_formula ℤ ℂ f d α hfNe hα
-  set P := ∏ i, ∏ j ∈ Finset.Ioi i, ‖α i - α j‖ with hPEq
+  set P := ∏ i, ∏ j ∈ Finset.Ioi i, ‖α i - α j‖ with hMonic71
   have hsq : √|(f.discr : ℝ)| = |(f.leadingCoeff : ℝ)| ^ (d - 1) * P := by
     have h1 : |(f.discr : ℝ)| = (|(f.leadingCoeff : ℝ)| ^ (d - 1) * P) ^ 2 := by
       have := congrArg norm hdisc
       simp only [algebraMap_int_eq, eq_intCast, norm_mul, norm_pow, Complex.norm_intCast,
         norm_prod] at this
-      rw [this, mul_pow, ← pow_mul, show 2 * d - 2 = (d - 1) * 2 by omega, hPEq]
+      rw [this, mul_pow, ← pow_mul, show 2 * d - 2 = (d - 1) * 2 by omega, hMonic71]
       simp_rw [Finset.prod_pow]
     rw [h1, Real.sqrt_sq (by positivity)]
   obtain ⟨-, -, hM, -⟩ := hsize d f hfNe hf
@@ -107,10 +107,10 @@ theorem uniform_binary_form_value_transfer : RootSeparationToBinaryFormValues :=
   have hVn : |(V : ℝ)| = |(f.leadingCoeff : ℝ)| * ∏ i, ‖(x : ℂ) - α i * y‖ := by
     have := congrArg norm hProdDeriv
     rwa [norm_mul, norm_prod, Complex.norm_intCast, Complex.norm_intCast] at this
-  set s := √|(f.discr : ℝ)| with hsDef
+  set s := √|(f.discr : ℝ)| with hDiscrEq4
   have hs0 : 0 < s := Real.sqrt_pos.2 (abs_pos.2 (by exact_mod_cast hD))
   have hMin2 : min |(f.discr : ℝ)| (radical3 f.discr * s) = s * min (radical3 f.discr) s := by
-    rw [← Real.mul_self_sqrt (abs_nonneg (f.discr : ℝ)), ← hsDef, mul_comm s (min _ _),
+    rw [← Real.mul_self_sqrt (abs_nonneg (f.discr : ℝ)), ← hDiscrEq4, mul_comm s (min _ _),
       min_mul_of_nonneg _ _ hs0.le, min_comm, mul_comm (radical3 _) s]
   rw [hMin2] at hdiam
   set A := |(f.leadingCoeff : ℝ)|
@@ -145,7 +145,7 @@ theorem uniform_binary_form_value_transfer : RootSeparationToBinaryFormValues :=
   calc H ^ (d - 2) ≤ importedConstantZero * (radical3 V * min (radical3 f.discr) s * MilnorWood2.size f ^ (d - 2) *
         radical3 (V * f.discr) ^ ε) := hfin.trans_eq (by ring)
     _ ≤ (G' g : ℝ) * (radical3 V * min (radical3 f.discr) s * MilnorWood2.size f ^ (d - 2) *
-        radical3 (V * f.discr) ^ ε) := mul_le_mul_of_nonneg_right (copy_sum_product_le_lift G G' hL third_joint_of_generation_and_bounds hd) hR
+        radical3 (V * f.discr) ^ ε) := mul_le_mul_of_nonneg_right (copy_sum_product_le_lift G G' hL hDegLe77 hd) hR
     _ = _ := by ring
 
 end ArithmeticCore.MilnorWood2.CombinedExplicitBoundsForm

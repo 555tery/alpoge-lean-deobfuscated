@@ -42,10 +42,10 @@ theorem hasDerivAt_re_mul_complex_line {h : ℂ → ℂ} {a : ℂ} (b : ℂ) {t 
 theorem tendsto_complex_line_zero (a : ℂ) : Tendsto (fun t : ℝ => (t : ℂ) * a) (𝓝 0) (𝓝 0) :=
   (Complex.continuous_ofReal.mul continuous_const).tendsto' 0 0 (by simp)
 
-theorem second_deriv_re_analytic_line {h : ℂ → ℂ} (artinHasseCoeff : AnalyticAt ℂ h 0) (a : ℂ) : HasSecondDerivAtZero (fun t => (h (t * a)).re) (deriv (deriv h) 0 * a * a).re := by
-  refine ⟨fun t => (deriv h (t * a) * a).re, ((tendsto_complex_line_zero a).eventually artinHasseCoeff.eventually_analyticAt).mono fun t u => ?_, ?_⟩
+theorem second_deriv_re_analytic_line {h : ℂ → ℂ} (hAnalytic46 : AnalyticAt ℂ h 0) (a : ℂ) : HasSecondDerivAtZero (fun t => (h (t * a)).re) (deriv (deriv h) 0 * a * a).re := by
+  refine ⟨fun t => (deriv h (t * a) * a).re, ((tendsto_complex_line_zero a).eventually hAnalytic46.eventually_analyticAt).mono fun t u => ?_, ?_⟩
   · simpa only [mul_one] using hasDerivAt_re_mul_complex_line 1 u.differentiableAt
-  · have := hasDerivAt_re_mul_complex_line (h := deriv h) (a := a) a (t := 0) (by simpa using artinHasseCoeff.deriv.differentiableAt)
+  · have := hasDerivAt_re_mul_complex_line (h := deriv h) (a := a) a (t := 0) (by simpa using hAnalytic46.deriv.differentiableAt)
     rwa [Complex.ofReal_zero, zero_mul] at this
 
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E]
@@ -58,7 +58,7 @@ theorem second_deriv_affine_line {ψ : E → ℝ} (hψ : ContDiff ℝ ∞ ψ) (y
     (hasDerivAt_const 0 u)
   simpa using this
 
-theorem low {ψ : E → ℝ} (hψ : ContDiff ℝ ∞ ψ) (y v : E) {h : ℂ → ℂ} (artinHasseCoeff : AnalyticAt ℂ h 0) {κ C : ℝ}
+theorem low {ψ : E → ℝ} (hψ : ContDiff ℝ ∞ ψ) (y v : E) {h : ℂ → ℂ} (hAnalytic46 : AnalyticAt ℂ h 0) {κ C : ℝ}
     (H : ∀ᶠ s : ℂ in 𝓝 0, ψ y - (h 0).re + κ * ‖s‖ ^ 2 - C * ‖s‖ ^ 3 ≤ ψ (y + s • v) - (h s).re) :
     κ ≤ (fderiv ℝ (fderiv ℝ ψ) y v v + fderiv ℝ (fderiv ℝ ψ) y (I • v) (I • v)) / 4 := by
   refine le_of_forall_lt_imp_le_of_dense fun κ' l => ?_
@@ -66,7 +66,7 @@ theorem low {ψ : E → ℝ} (hψ : ContDiff ℝ ∞ ψ) (y v : E) {h : ℂ → 
     have c : Tendsto (fun s : ℂ => C * ‖s‖) (𝓝 0) (𝓝 0) := (continuous_const.mul continuous_norm).tendsto' 0 0 (by simp)
     filter_upwards [H, c.eventually (eventually_lt_nhds (sub_pos.2 l))] with s u w
     nlinarith [mul_le_mul_of_nonneg_right w.le (sq_nonneg ‖s‖)]
-  have := ((((second_deriv_affine_line hψ y v).sub2 (second_deriv_re_analytic_line artinHasseCoeff 1)).add ((second_deriv_affine_line hψ y (I • v)).sub2 (second_deriv_re_analytic_line artinHasseCoeff I))).sub2 (second_deriv_const_mul_sq (2 * κ'))).nonneg_of_local_min (by
+  have := ((((second_deriv_affine_line hψ y v).sub2 (second_deriv_re_analytic_line hAnalytic46 1)).add ((second_deriv_affine_line hψ y (I • v)).sub2 (second_deriv_re_analytic_line hAnalytic46 I))).sub2 (second_deriv_const_mul_sq (2 * κ'))).nonneg_of_local_min (by
     filter_upwards [(tendsto_complex_line_zero 1).eventually H', (tendsto_complex_line_zero I).eventually H'] with t u w
     rw [mul_smul, Complex.coe_smul, norm_mul, Complex.norm_real, Real.norm_eq_abs] at u w
     rw [norm_one, mul_one, sq_abs, one_smul] at u
@@ -76,48 +76,48 @@ theorem low {ψ : E → ℝ} (hψ : ContDiff ℝ ∞ ψ) (y v : E) {h : ℂ → 
   rw [mul_assoc _ I, Complex.I_mul_I, mul_one, mul_one, mul_neg_one, Complex.neg_re] at this
   linarith
 
-theorem sup2 {Ψ : E → ℝ} {g : E → ℂ} {ψ : E → ℝ} (hψ : ContDiff ℝ ∞ ψ) {y : E} (v : E) (pos : ∀ z, 0 < Ψ z) (algebraic_coord : AnalyticAt ℂ g y) (hStepAux5 : g y ≠ 0)
-    {κ C : ℝ} {h : ℂ → ℂ} (artinHasseCoeff : AnalyticAt ℂ h 0) (e : Real.exp (h 0).re = Ψ (y + (0 : ℂ) • v))
+theorem sup2 {Ψ : E → ℝ} {g : E → ℂ} {ψ : E → ℝ} (hψ : ContDiff ℝ ∞ ψ) {y : E} (v : E) (pos : ∀ z, 0 < Ψ z) (hAnalytic51 : AnalyticAt ℂ g y) (hNeZero64 : g y ≠ 0)
+    {κ C : ℝ} {h : ℂ → ℂ} (hAnalytic46 : AnalyticAt ℂ h 0) (e : Real.exp (h 0).re = Ψ (y + (0 : ℂ) • v))
     (H : ∀ᶠ s : ℂ in 𝓝 0, Real.exp ((h s).re + κ * ‖s - 0‖ ^ 2 - C * ‖s - 0‖ ^ 3) ≤ Ψ (y + s • v)) (m : IsLocalMax ((fun z => Real.log (Ψ z * ‖g z‖ ^ 2)) - ψ) y) :
     κ ≤ (fderiv ℝ (fderiv ℝ ψ) y v v + fderiv ℝ (fderiv ℝ ψ) y (I • v) (I • v)) / 4 := by
   have l : AnalyticAt ℂ (fun s : ℂ => y + s • v) 0 := by fun_prop
-  have relativeMass : y + (0 : ℂ) • v = y := by simp
+  have hAddZero : y + (0 : ℂ) • v = y := by simp
   have t : Tendsto (fun s : ℂ => y + s • v) (𝓝 0) (𝓝 y) := by simpa using l.continuousAt.tendsto
-  have a1 : AnalyticAt ℂ (fun s : ℂ => g (y + s • v) / g y) 0 := (algebraic_coord.comp_of_eq l relativeMass).div analyticAt_const hStepAux5
-  have a2 := a1.clog (by simp [hStepAux5])
-  refine low hψ y v (h := fun s => h s + (Complex.log (g (y + s • v) / g y) + Complex.log (g (y + s • v) / g y))) (artinHasseCoeff.add (a2.add a2)) (C := C) ?_
-  filter_upwards [H, t.eventually m, t.eventually (algebraic_coord.continuousAt.eventually_ne hStepAux5)] with s u w n
+  have a1 : AnalyticAt ℂ (fun s : ℂ => g (y + s • v) / g y) 0 := (hAnalytic51.comp_of_eq l hAddZero).div analyticAt_const hNeZero64
+  have a2 := a1.clog (by simp [hNeZero64])
+  refine low hψ y v (h := fun s => h s + (Complex.log (g (y + s • v) / g y) + Complex.log (g (y + s • v) / g y))) (hAnalytic46.add (a2.add a2)) (C := C) ?_
+  filter_upwards [H, t.eventually m, t.eventually (hAnalytic51.continuousAt.eventually_ne hNeZero64)] with s u w n
   have q : ∀ z, g z ≠ 0 → Real.log (Ψ z * ‖g z‖ ^ 2) = Real.log (Ψ z) + 2 * Real.log ‖g z‖ := fun z h => by
     rw [Real.log_mul (pos z).ne' (pow_ne_zero _ (norm_ne_zero_iff.2 h)), Real.log_pow, Nat.cast_ofNat]
   have u' := (Real.le_log_iff_exp_le (pos _)).2 u
   have e' : Real.log (Ψ y) = (h 0).re := by
     rw [← Real.log_exp (h 0).re, e]
     simp
-  simp only [Pi.sub_apply, q _ n, q _ hStepAux5] at w
+  simp only [Pi.sub_apply, q _ n, q _ hNeZero64] at w
   simp only [sub_zero] at u'
-  simp only [relativeMass, div_self hStepAux5, Complex.log_one, add_zero, Complex.add_re, Complex.log_re, norm_div,
-    Real.log_div (norm_ne_zero_iff.2 n) (norm_ne_zero_iff.2 hStepAux5)]
+  simp only [hAddZero, div_self hNeZero64, Complex.log_one, add_zero, Complex.add_re, Complex.log_re, norm_div,
+    Real.log_div (norm_ne_zero_iff.2 n) (norm_ne_zero_iff.2 hNeZero64)]
   linarith
 
-theorem shiftDerivation {p : ℕ} {f : (Fin p → ℂ) → ℂ} {z : Fin p → ℂ} (extendProfiles : AnalyticAt ℂ f z) {V : Matrix (Fin p) (Fin p) ℂ} {b : (Fin p → ℂ) → Fin p → ℂ}
+theorem shiftDerivation {p : ℕ} {f : (Fin p → ℂ) → ℂ} {z : Fin p → ℂ} (hAnalytic52 : AnalyticAt ℂ f z) {V : Matrix (Fin p) (Fin p) ℂ} {b : (Fin p → ℂ) → Fin p → ℂ}
     (h : ∀ j, fderiv ℂ f z (Pi.single j 1) = ∑ i, V j i * b z i) (v : Fin p → ℂ) : AnalyticAt ℂ (fun s : ℂ => f (z + s • v)) 0 ∧
       HasDerivAt (fun s : ℂ => f (z + s • v)) (∑ i, (v ᵥ* V) i * b (z + (0 : ℂ) • v) i) 0 := by
   have l : AnalyticAt ℂ (fun s : ℂ => z + s • v) 0 := by fun_prop
-  have relativeMass : z + (0 : ℂ) • v = z := by simp
+  have hAddZero : z + (0 : ℂ) • v = z := by simp
   have l1 : HasDerivAt (fun s : ℂ => z + s • v) v 0 := by simpa using ((hasDerivAt_id (0 : ℂ)).smul_const v).const_add z
-  refine ⟨extendProfiles.comp_of_eq l relativeMass, ?_⟩
-  have d := extendProfiles.differentiableAt.hasFDerivAt.comp_hasDerivAt_of_eq 0 l1 relativeMass.symm
+  refine ⟨hAnalytic52.comp_of_eq l hAddZero, ?_⟩
+  have d := hAnalytic52.differentiableAt.hasFDerivAt.comp_hasDerivAt_of_eq 0 l1 hAddZero.symm
   have e : fderiv ℂ f z v = ∑ i, (v ᵥ* V) i * b z i := by
     refine (congrArg _ (pi_eq_sum_univ' v)).trans ?_
     simp only [map_sum, map_smul, h, smul_eq_mul, Matrix.vecMul, dotProduct, Finset.mul_sum, Finset.sum_mul, mul_assoc]
     exact Finset.sum_comm
-  rw [relativeMass, ← e]
+  rw [hAddZero, ← e]
   exact d
 
-theorem hDep2 {X : Type} [TopologicalSpace X] {p : ℕ} {V : X → Matrix (Fin p) (Fin p) ℂ} {y : X} (hPairRel : ContinuousAt V y) (d : (V y).det ≠ 0)
+theorem hDep2 {X : Type} [TopologicalSpace X] {p : ℕ} {V : X → Matrix (Fin p) (Fin p) ℂ} {y : X} (hContinuous14 : ContinuousAt V y) (d : (V y).det ≠ 0)
     {c : ℝ} (c0 : 0 < c) : ∃ c' > (0 : ℝ), ∀ᶠ z in 𝓝 y, ∀ M : Matrix (Fin p) (Fin p) ℂ, 1 < c' * ‖M.det‖ ^ 2 → (p : ℝ) ≤ ∑ j, c * ‖M j ᵥ* V z‖ ^ 2 := by
   have d0 : 0 < ‖(V y).det‖ := norm_pos_iff.2 d
-  have cd : ContinuousAt (fun z => ‖(V z).det‖) y := ((continuous_id.matrix_det).continuousAt.comp hPairRel).norm
+  have cd : ContinuousAt (fun z => ‖(V z).det‖) y := ((continuous_id.matrix_det).continuousAt.comp hContinuous14).norm
   obtain ⟨K, hK⟩ := (isCompact_closedBall (0 : Fin p → Fin p → ℂ) √(p / c)).exists_bound_of_continuousOn
     (f := fun N => (Matrix.of N).det) (Continuous.matrix_det (A := fun N : Fin p → Fin p → ℂ => Matrix.of N) continuous_id).continuousOn
   have K0 : 0 ≤ K := (norm_nonneg _).trans (hK 0 (mem_closedBall_self (Real.sqrt_nonneg _)))

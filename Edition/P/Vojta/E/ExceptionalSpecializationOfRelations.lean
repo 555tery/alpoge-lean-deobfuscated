@@ -13,7 +13,7 @@ import P.Vojta.B.BoundedIntegerPolynomialClosure
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
 open MvPolynomial StatementData ArithmeticCore.V.Vojta
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.Main7.SubstMap (subst)
 
 private theorem bounded_mono29 {σ : Type} {e e' : ℕ} {H : MvPolynomial σ ℤ} (hH : Bounded2 e H)
     (hle : e ≤ e') : Bounded2 e' H :=
@@ -21,36 +21,36 @@ private theorem bounded_mono29 {σ : Type} {e e' : ℕ} {H : MvPolynomial σ ℤ
 
 private theorem bounded_rename14 {σ τ : Type} {e : ℕ} {H : MvPolynomial σ ℤ} (hH : Bounded2 e H)
     (f : σ → τ) : Bounded2 e (rename f H) := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, hRename, -⟩ := polynomial_bound_properties2 σ τ e e H H
-  exact hRename hH f
+  obtain ⟨-, -, -, -, -, -, -, -, -, hPolyBound2, -⟩ := polynomial_bound_properties2 σ τ e e H H
+  exact hPolyBound2 hH f
 
 private theorem bounded_option_equiv_coeff {σ : Type} {e : ℕ} {R : MvPolynomial (Option σ) ℤ}
     (hR : Bounded2 e R) (k : ℕ) : Bounded2 e ((optionEquivLeft ℤ σ R).coeff k) := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hInjOpt, -⟩ := polynomial_bound_properties2 σ σ e e 0 0
-  exact (hInjOpt R hR).2 k
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hPolyBoundZero, -⟩ := polynomial_bound_properties2 σ σ e e 0 0
+  exact (hPolyBoundZero R hR).2 k
 
 private theorem growth_sq_succ_le_forward_step {a : ℕ} {G G' : ℕ → ℕ} (hs : ForwardStep a G G') (g : ℕ) :
     G ((g + 1) ^ 2) ≤ G' g := by
-  obtain ⟨⟨hmono, hGrowth2⟩, CanMatch⟩ := hs
+  obtain ⟨⟨hmono, hExtensive⟩, hSpec⟩ := hs
   have hle : ∀ b, b ≤ G b := fun b =>
     calc b ≤ a + b + 2 := by omega
       _ ≤ (a + b + 2) ^ (a + 10) ^ 2 := Nat.le_self_pow (by positivity) _
-      _ ≤ G b := hGrowth2 b
+      _ ≤ G b := hExtensive b
   have hsq : (g + 1) ^ 2 ≤ G g :=
     calc (g + 1) ^ 2 ≤ (a + g + 2) ^ 2 := Nat.pow_le_pow_left (by omega) 2
       _ ≤ (a + g + 2) ^ (a + 10) ^ 2 := Nat.pow_le_pow_right (by omega)
         ((by omega : 2 ≤ a + 10).trans (Nat.le_self_pow two_ne_zero _))
-      _ ≤ G g := hGrowth2 g
-  have hIterate : ∀ i b, b ≤ G^[i] b := by
+      _ ≤ G g := hExtensive g
+  have hLeIterate : ∀ i b, b ≤ G^[i] b := by
     intro i
     induction i with
     | zero => intro b; exact le_rfl
     | succ i ih => intro b; rw [Function.iterate_succ_apply]; exact (hle b).trans (ih _)
   calc G ((g + 1) ^ 2) ≤ G (G g) := hmono hsq
     _ = G^[2] g := rfl
-    _ ≤ G^[7] (G^[2] g) := hIterate 7 _
+    _ ≤ G^[7] (G^[2] g) := hLeIterate 7 _
     _ = G^[9] g := (Function.iterate_add_apply G 7 2 g).symm
-    _ ≤ G' g := CanMatch g
+    _ ≤ G' g := hSpec g
 
 private theorem subst_empty_rename_inr_eq_map {ι : Type} (q : MvPolynomial ι ℤ) :
     subst (Empty.elim : Empty → ℚ) (rename Sum.inr q) = map (algebraMap ℤ ℚ) q := by
@@ -101,7 +101,7 @@ private theorem regular_system_of_relations {K : Type} [Field K] [CharZero K] {n
     (hR1 : ∀ b, aeval (fun o : Option (Fin n) => o.elim (x b) (x ∘ T)) (pderiv none (R b)) ≠ 0) :
     IsRegularSystemAt (Finset.univ.map Function.Embedding.inl)
       (fun i => subst (Empty.elim : Empty → ℚ) (relationSystemPolys R i)) (Sum.elim (x ∘ T) x) := by
-  have hBounds2 : ∀ j : Fin n, (Sum.inl j : Fin n ⊕ Fin (M + 1)) ∈
+  have hInlMem : ∀ j : Fin n, (Sum.inl j : Fin n ⊕ Fin (M + 1)) ∈
       Finset.univ.map Function.Embedding.inl :=
     fun j => Finset.mem_map_of_mem _ (Finset.mem_univ j)
   have hout : ∀ b : Fin (M + 1), (Sum.inr b : Fin n ⊕ Fin (M + 1)) ∉
@@ -109,16 +109,16 @@ private theorem regular_system_of_relations {K : Type} [Field K] [CharZero K] {n
     intro b hb
     obtain ⟨j, -, hj⟩ := Finset.mem_map.mp hb
     simp at hj
-  refine ⟨fun i hi => ?_, fun v hWitness hsum => ?_⟩
+  refine ⟨fun i hi => ?_, fun v hvMem hsum => ?_⟩
   · cases i with
-    | inl j => exact absurd (hBounds2 j) hi
+    | inl j => exact absurd (hInlMem j) hi
     | inr b =>
       simp only [relationSystemPolys, Sum.elim_inr, subst_empty_rename_inr_eq_map, aeval_map_algebraMap, aeval_rename,
         elim_comp_chartVariableMap]
       exact hSizePos2 b
   · funext l
     cases l with
-    | inl j => exact hWitness _ (hBounds2 j)
+    | inl j => exact hvMem _ (hInlMem j)
     | inr b =>
       have hb := hsum (Sum.inr b) (hout b)
       simp only [relationSystemPolys, Sum.elim_inr, subst_empty_rename_inr_eq_map, pderiv_map, aeval_map_algebraMap] at hb
@@ -130,7 +130,7 @@ private theorem regular_system_of_relations {K : Type} [Field K] [CharZero K] {n
         exact (mul_eq_zero.mp hb).resolve_right (hR1 b)
       · intro l _ hl
         cases l with
-        | inl j => rw [hWitness _ (hBounds2 j), zero_mul]
+        | inl j => rw [hvMem _ (hInlMem j), zero_mul]
         | inr c =>
           rw [pderiv_rename_eq_zero_of_not_in_range, map_zero, mul_zero]
           rintro (_ | i) h
@@ -158,11 +158,11 @@ private theorem eval_option_equiv_left_eq_aeval4 {σ S : Type} [CommRing S] (s :
 private theorem exceptional_of_vanishing_specialization {K F : Type} [Field K] [Field F] {n M e : ℕ}
     (x : Fin (M + 1) → K) (y : Fin (M + 1) → F) (T : Fin n → Fin (M + 1))
     (h : MvPolynomial (Fin (M + 1)) ℤ) (R : MvPolynomial (Option (Fin n)) ℤ) (hR : R ≠ 0)
-    (hBezout2 : Bounded2 e R) (hrel : aeval (fun o : Option (Fin n) => o.elim (aeval x h) (x ∘ T)) R = 0)
+    (hRBounded3 : Bounded2 e R) (hrel : aeval (fun o : Option (Fin n) => o.elim (aeval x h) (x ∘ T)) R = 0)
     (hhx : aeval x h ≠ 0) (hy : Specialises2 x y) (hhy : aeval y h = 0) :
     Exceptional2 e (y ∘ T) := by
   set Q := optionEquivLeft ℤ (Fin n) R with hQ
-  have hQNonneg : Q ≠ 0 := fun h0 =>
+  have hQNeZero10 : Q ≠ 0 := fun h0 =>
     hR ((optionEquivLeft ℤ (Fin n)).injective (h0.trans (map_zero _).symm))
   set k := Q.natTrailingDegree with hk
   obtain ⟨Q', hQ'⟩ : Polynomial.X ^ k ∣ Q :=
@@ -170,8 +170,8 @@ private theorem exceptional_of_vanishing_specialization {K F : Type} [Field K] [
   have hc : Q.coeff k = Q'.coeff 0 := by
     have := Polynomial.coeff_mul_X_pow Q' k 0
     rwa [zero_add, mul_comm, ← hQ'] at this
-  have hHNonneg : Q.coeff k ≠ 0 := Polynomial.trailingCoeff_eq_zero.not.mpr hQNonneg
-  have hErrorBound : Bounded2 e (Q.coeff k) := bounded_option_equiv_coeff hBezout2 k
+  have hCoeffNeZero7 : Q.coeff k ≠ 0 := Polynomial.trailingCoeff_eq_zero.not.mpr hQNeZero10
+  have hCoeffBounded2 : Bounded2 e (Q.coeff k) := bounded_option_equiv_coeff hRBounded3 k
   have hx : Q'.eval₂ (aeval (x ∘ T)).toRingHom (aeval x h) = 0 := by
     have e₁ := eval_option_equiv_left_eq_aeval4 (aeval x h) (x ∘ T) R
     rw [hrel, ← hQ, hQ', Polynomial.eval₂_mul, Polynomial.eval₂_X_pow] at e₁
@@ -187,7 +187,7 @@ private theorem exceptional_of_vanishing_specialization {K F : Type} [Field K] [
     exact e₂
   have hyf := hy _ ((hf x).trans hx)
   rw [hf y, hhy, Polynomial.eval₂_at_zero] at hyf
-  exact ⟨Q.coeff k, hHNonneg, hErrorBound, by rw [hc]; exact hyf⟩
+  exact ⟨Q.coeff k, hCoeffNeZero7, hCoeffBounded2, by rw [hc]; exact hyf⟩
 
 private def inlPreimage {n m : ℕ}
     (t : (Finset.univ.map (Function.Embedding.inl : Fin n ↪ Fin n ⊕ Fin m))) : Fin n :=
@@ -198,13 +198,13 @@ private theorem inl_inlPreimage_eq {n m : ℕ}
     Sum.inl (inlPreimage t) = t.1 :=
   (Finset.mem_map.mp t.2).choose_spec.2
 
-private theorem exceptional_of_bounded_vanishing_function {a : ℕ} {G : ℕ → ℕ} (hRelation : pairEquationAndDerivativeBounds G)
+private theorem exceptional_of_bounded_vanishing_function {a : ℕ} {G : ℕ → ℕ} (hGrowth43 : pairEquationAndDerivativeBounds G)
     (het : boundedAlgebraicRelation a G) {g : ℕ} {P : Pair} {T : Fin P.n → Fin (P.M + 1)}
-    (ha : P.M + 1 ≤ a) (hBControl : PairBounded2 g P T) {F : Type} [Field F] {y : Fin (P.M + 1) → F}
+    (ha : P.M + 1 ≤ a) (hAdmissible58 : PairBounded2 g P T) {F : Type} [Field F] {y : Fin (P.M + 1) → F}
     (hy : Specialises2 P.x y) {h : MvPolynomial (Fin (P.M + 1)) ℤ} (hh : Bounded2 g h)
     (hhx : aeval P.x h ≠ 0) (hhy : aeval y h = 0) : Exceptional2 (G ((g + 1) ^ 2)) (y ∘ T) := by
-  choose R hRb hSizePos2 hR1 using (hRelation g P T hBControl).1
-  have hT : Function.Injective T := hBControl.2.1.injective.of_comp
+  choose R hRb hSizePos2 hR1 using (hGrowth43 g P T hAdmissible58).1
+  have hT : Function.Injective T := hAdmissible58.2.1.injective.of_comp
   have hcard : Fintype.card (Fin P.n ⊕ Fin (P.M + 1)) ≤ 2 * a := by
     have := Fintype.card_le_of_injective T hT
     simp only [Fintype.card_sum, Fintype.card_fin] at this ⊢
@@ -212,14 +212,14 @@ private theorem exceptional_of_bounded_vanishing_function {a : ℕ} {G : ℕ →
   have hg : g ≤ (g + 1) ^ 2 := by nlinarith
   have hρ : ∀ i, Bounded2 ((g + 1) ^ 2) (relationSystemPolys R i) := by
     rintro (j | b)
-    · obtain ⟨-, hZeroTerm, -⟩ := polynomial_bound_properties2 (Empty ⊕ (Fin P.n ⊕ Fin (P.M + 1))) Empty
+    · obtain ⟨-, hPolyBound, -⟩ := polynomial_bound_properties2 (Empty ⊕ (Fin P.n ⊕ Fin (P.M + 1))) Empty
         ((g + 1) ^ 2) 0 0 0
-      exact hZeroTerm
+      exact hPolyBound
     · exact bounded_rename14 (bounded_rename14 (hRb b) _) _
   have hh' : Bounded2 ((g + 1) ^ 2)
       (rename Sum.inr (rename Sum.inr h) : MvPolynomial (Empty ⊕ (Fin P.n ⊕ Fin (P.M + 1))) ℤ) :=
     bounded_rename14 (bounded_rename14 (bounded_mono29 hh hg) _) _
-  obtain ⟨Q, hQb, hQNonneg, hQMemEquations⟩ := het ((g + 1) ^ 2) ℚ P.K Empty (Fin P.n ⊕ Fin (P.M + 1))
+  obtain ⟨Q, hQb, hQNeZero10, hQSpec⟩ := het ((g + 1) ^ 2) ℚ P.K Empty (Fin P.n ⊕ Fin (P.M + 1))
     Empty.elim (Finset.univ.map Function.Embedding.inl) (relationSystemPolys R)
     (rename Sum.inr (rename Sum.inr h)) (Sum.elim (P.x ∘ T) P.x) hcard hρ hh'
     (regular_system_of_relations P.x T R hSizePos2 hR1)
@@ -227,7 +227,7 @@ private theorem exceptional_of_bounded_vanishing_function {a : ℕ} {G : ℕ →
       (subst (Empty.elim : Empty → ℚ) (rename Sum.inr (rename Sum.inr h))) = aeval P.x h := by
     rw [subst_empty_rename_inr_eq_map, aeval_map_algebraMap, aeval_rename]
     rfl
-  rw [hx', aeval_subst_empty_eq_aeval_elim] at hQMemEquations
+  rw [hx', aeval_subst_empty_eq_aeval_elim] at hQSpec
   let e : Empty ⊕ Option (Finset.univ.map (Function.Embedding.inl :
       Fin P.n ↪ Fin P.n ⊕ Fin (P.M + 1))) → Option (Fin P.n) :=
     Sum.elim Empty.elim (Option.map inlPreimage)
@@ -245,7 +245,7 @@ private theorem exceptional_of_bounded_vanishing_function {a : ℕ} {G : ℕ →
       congr 2
       apply Subtype.ext
       rw [← inl_inlPreimage_eq t, ← inl_inlPreimage_eq t', heq]
-  have hR : rename e Q ≠ 0 := fun h0 => hQNonneg (by
+  have hR : rename e Q ≠ 0 := fun h0 => hQNeZero10 (by
     rw [(rename_injective e he) (h0.trans (map_zero _).symm)]
     simp [subst])
   refine exceptional_of_vanishing_specialization P.x y T h (rename e Q) hR (bounded_rename14 hQb e) ?_ hhx hy hhy
@@ -259,7 +259,7 @@ private theorem exceptional_of_bounded_vanishing_function {a : ℕ} {G : ℕ →
       rw [← inl_inlPreimage_eq t]
       rfl
   rw [aeval_rename, hcomp]
-  exact hQMemEquations
+  exact hQSpec
 
 private theorem exists_point_of_specialises {K F ι : Type} [Field K] [Field F] (w : ι → K) (w' : ι → F)
     (hrel : Specialises2 w w') (S : Set K)
@@ -271,16 +271,16 @@ private theorem exists_point_of_specialises {K F ι : Type} [Field K] [Field F] 
         simp only [Set.mem_ofPred_eq, map_mul] at hp hq ⊢
         exact mul_ne_zero hp hq
       one_mem' := by simp }
-  have hM5 : ∀ s : M₀, aeval w' (s : MvPolynomial ι ℤ) ≠ 0 := fun s => s.2
+  have hEvalNeZero : ∀ s : M₀, aeval w' (s : MvPolynomial ι ℤ) ≠ 0 := fun s => s.2
   let ψ : Localization M₀ →+* K := IsLocalization.lift (M := M₀) (S := Localization M₀)
-    (g := (aeval w).toRingHom) fun s => Ne.isUnit fun h => hM5 s (hrel _ h)
+    (g := (aeval w).toRingHom) fun s => Ne.isUnit fun h => hEvalNeZero s (hrel _ h)
   let ψ' : Localization M₀ →+* F := IsLocalization.lift (M := M₀) (S := Localization M₀)
-    (g := (aeval w').toRingHom) fun s => Ne.isUnit (hM5 s)
+    (g := (aeval w').toRingHom) fun s => Ne.isUnit (hEvalNeZero s)
   have hψ : ∀ p, ψ (algebraMap (MvPolynomial ι ℤ) (Localization M₀) p) = aeval w p :=
     fun p => IsLocalization.lift_eq _ _
   have hψ' : ∀ p, ψ' (algebraMap (MvPolynomial ι ℤ) (Localization M₀) p) = aeval w' p :=
     fun p => IsLocalization.lift_eq _ _
-  have hKer : ∀ x ∈ RingHom.ker ψ, ψ' x = 0 := by
+  have hKerVanish : ∀ x ∈ RingHom.ker ψ, ψ' x = 0 := by
     intro x hx
     rw [RingHom.mem_ker] at hx
     obtain ⟨⟨p, s⟩, e⟩ := IsLocalization.surj M₀ x
@@ -289,11 +289,11 @@ private theorem exists_point_of_specialises {K F ι : Type} [Field K] [Field F] 
     have e₂ := congrArg ψ' e
     rw [map_mul, hψ, hψ, hx, zero_mul] at e₁
     rw [map_mul, hψ', hψ', hrel p e₁.symm] at e₂
-    exact (mul_eq_zero.mp e₂).resolve_right (hM5 s)
+    exact (mul_eq_zero.mp e₂).resolve_right (hEvalNeZero s)
   let φ : ψ.range →+* F :=
-    (Ideal.Quotient.lift (RingHom.ker ψ) ψ' hKer).comp
+    (Ideal.Quotient.lift (RingHom.ker ψ) ψ' hKerVanish).comp
       (RingHom.quotientKerEquivRange ψ).symm.toRingHom
-  have hVal2 : ∀ x, (RationalPoint2.mk ψ.range φ).val (ψ x) = ψ' x := by
+  have hLiftApply : ∀ x, (RationalPoint2.mk ψ.range φ).val (ψ x) = ψ' x := by
     intro x
     unfold RationalPoint2.val
     split_ifs with hm
@@ -313,18 +313,18 @@ private theorem exists_point_of_specialises {K F ι : Type} [Field K] [Field F] 
     exact RingHom.mem_range.mpr ⟨_, mul_left_cancel₀ hbw (e.trans hab.symm)⟩
   · change w l ∈ ψ.range
     exact RingHom.mem_range.mpr ⟨algebraMap _ _ (X l), by rw [hψ, aeval_X]⟩
-  · have e := hVal2 (algebraMap (MvPolynomial ι ℤ) (Localization M₀) (X l))
+  · have e := hLiftApply (algebraMap (MvPolynomial ι ℤ) (Localization M₀) (X l))
     rwa [hψ, hψ', aeval_X, aeval_X] at e
 
 theorem exceptional_specialization_holds : specializationLiftingReduction := by
-  intro a G G' hStep17 hRelation het g P T ha hBControl F _ y hy
+  intro a G G' hGDef hGrowth43 het g P T ha hAdmissible58 F _ y hy
   by_cases hex : ∃ h : MvPolynomial (Fin (P.M + 1)) ℤ, Bounded2 g h ∧ aeval P.x h ≠ 0 ∧ aeval y h = 0
   · obtain ⟨h, hh, hhx, hhy⟩ := hex
-    obtain ⟨H, hHNonneg, hErrorBound, hHeightEq3⟩ := exceptional_of_bounded_vanishing_function hRelation het ha hBControl hy hh hhx hhy
-    exact Or.inl ⟨H, hHNonneg, bounded_mono29 hErrorBound (growth_sq_succ_le_forward_step hStep17 g), hHeightEq3⟩
+    obtain ⟨H, hCoeffNeZero7, hCoeffBounded2, hHSpec⟩ := exceptional_of_bounded_vanishing_function hGrowth43 het ha hAdmissible58 hy hh hhx hhy
+    exact Or.inl ⟨H, hCoeffNeZero7, bounded_mono29 hCoeffBounded2 (growth_sq_succ_le_forward_step hGDef g), hHSpec⟩
   · simp only [not_exists, not_and] at hex
-    obtain ⟨z, hzLeS, hzx⟩ := exists_point_of_specialises P.x y hy {f | QuotOfSize2 g P.x f}
+    obtain ⟨z, hzMem, hzx⟩ := exists_point_of_specialises P.x y hy {f | QuotOfSize2 g P.x f}
       fun f ⟨a', b', _, hb', hbx, hab⟩ => ⟨a', b', hex b' hb' hbx, hab⟩
-    exact Or.inr ⟨z, fun f hf => hzLeS f hf, hzx⟩
+    exact Or.inr ⟨z, fun f hf => hzMem f hf, hzx⟩
 
 end ArithmeticCore.V.FourPointHypotheses

@@ -63,7 +63,8 @@ theorem log_val_sub_log_leading_le_coprime {a₀ y m : ℤ} (ha : a₀ ≠ 0) (h
     exact_mod_cast Nat.le_of_dvd ha0 hq
   have hsAux2 : (0 : ℝ) < (coprimePartOfValue a₀ y m : ℕ) := by exact_mod_cast hSPos3
   have hQuotPos2 : (0 : ℝ) < ((m.natAbs / coprimePartOfValue a₀ y m : ℕ) : ℝ) := by exact_mod_cast hQPos2
-  have h1 : Real.log |(m : ℝ)| = Real.log ((coprimePartOfValue a₀ y m : ℕ) : ℝ) + Real.log ((m.natAbs / coprimePartOfValue a₀ y m : ℕ) : ℝ) := by
+  have h1 : Real.log |(m : ℝ)| = Real.log ((coprimePartOfValue a₀ y m : ℕ) : ℝ) + Real.log ((m.natAbs /
+      coprimePartOfValue a₀ y m : ℕ) : ℝ) := by
     rw [← hQPos3, Real.log_mul hsAux2.ne' hQuotPos2.ne']
   have h2 : Real.log ((m.natAbs / coprimePartOfValue a₀ y m : ℕ) : ℝ) ≤ Real.log |(a₀ : ℝ)| := Real.log_le_log hQuotPos2 hQuotLeAbs
   linarith
@@ -271,7 +272,8 @@ theorem truncated_count_assembly : truncatedCountAssembly := by
     linarith
   obtain ⟨hu, hcd, hDivisorSpec3, hRatioBound5, _⟩ := hS a₀ y m haZeroNe hy.ne' hm'
     (fun l j hl h1 h2 => by rw [← ha₀]; exact hM d F x y l j hF.1 hxy hl h1 (by rw [hMulLe]; exact h2))
-  obtain ⟨hLabelCoord, hIntHeightDef⟩ : ∃ hLabelCoord : ℝ, hLabelCoord = integerLogHeight ((leadingCofactorOfY a₀ y m : ℕ) : ℤ) := ⟨_, rfl⟩
+  obtain ⟨hLabelCoord, hIntHeightDef⟩ : ∃ hLabelCoord : ℝ, hLabelCoord = integerLogHeight ((leadingCofactorOfY a₀ y m :
+      ℕ) : ℤ) := ⟨_, rfl⟩
   have hlu : logH - la ≤ hLabelCoord := by
     have h1 := log_y_sub_log_leading_le_height haZeroNe hy hu hcd
     have hBoundLeLogY : logH ≤ Real.log y := by rw [hLogHDef]; exact Real.log_le_log hHPos hHLeY
@@ -288,17 +290,20 @@ theorem truncated_count_assembly : truncatedCountAssembly := by
     have h1 := hFG hT n r a₀ y m hR5 hnr (by omega) hm'
     rw [← hlmDef, ← hG2] at h1
     linarith
-  obtain ⟨hGamma, hGammaBound7⟩ := factor_threshold_energy_bound hAnalytic4 hG hFactorPos hJEq hLamEq hSEq hLambdaAux5 hla hLogNormAux hlmScaledBound hlu hGAux7
+  obtain ⟨hGamma, hGammaBound7⟩ := factor_threshold_energy_bound hAnalytic4 hG hFactorPos hJEq hLamEq hSEq
+      hLambdaAux5 hla hLogNormAux hlmScaledBound hlu hGAux7
   obtain ⟨hGamma2, hGammaEstimate⟩ := factor_height_term_bound hG hFactorPos hLogHLeXHeight hHeightYLower hJEq hLamEq hSEq
   have hdl : (d : ℝ) + 1 ≤ ((d : ℝ) + 1) * logH := le_mul_of_one_le_right (by linarith) hOneLeFactor2
   have hxJ : integerLogHeight x ≤ J / 4 := by rw [hJDivFour]; linarith
   have hJAux6 : integerLogHeight y ≤ J / 4 := by rw [hJDivFour]; linarith
   have hCardSmall : integerLogHeight (evalBinary F x y) ≤ J / 4 := by rw [hMulLe, hHeightAux3]; exact hlmQuarter
-  have hzJ : ∀ l, integerLogHeight (factorSystemPoint r F x y l) ≤ J / 4 := factorSystemPoint_height_le hM hS hT hE hF.1 hTop3 hy hxy hm hR5 hxJ hJAux6 hCardSmall
+  have hzJ : ∀ l, integerLogHeight (factorSystemPoint r F x y l) ≤ J / 4 :=
+      factorSystemPoint_height_le hM hS hT hE hF.1 hTop3 hy hxy hm hR5 hxJ hJAux6 hCardSmall
   have hOneJ : integerLogHeight (1 : ℤ) ≤ J / 4 := by
     rw [Liouville.integer_log_height_eq_zero_of_abs_le_one3 (by norm_num)]
     linarith
-  have hEvalHeightQuarter : ∀ j f, integerLogHeight (eval (factorSystemPoint r F x y) (factorConstraintPolynomials (r ^ 2 + 1) j f)) ≤ J / 4 := by
+  have hEvalHeightQuarter : ∀ j f, integerLogHeight (eval (factorSystemPoint r F x y) (factorConstraintPolynomials
+      (r ^ 2 + 1) j f)) ≤ J / 4 := by
     intro j f
     rcases j with _ | j <;> rcases f with f | f
     · fin_cases f
@@ -324,7 +329,8 @@ theorem truncated_count_assembly : truncatedCountAssembly := by
     have h4 : (2 : ℝ) * J ≤ k * J := mul_le_mul_of_nonneg_right (by exact_mod_cast hkBound6) hJPos.le
     linarith
   have hSum : ∑ f : FactorConstraintIdx (r ^ 2 + 1), ((factorConstraintExponents (r ^ 2 + 1) (n - 1) K (3 * h) t₀ 0 f : ℕ) : ℝ) *
-      (integerLogHeight (eval (factorSystemPoint r F x y) (factorConstraintPolynomials (r ^ 2 + 1) 0 f)) / J) = (K * hLabelCoord + ((t₀ : ℝ) - 2) * G) / J := by
+      (integerLogHeight (eval (factorSystemPoint r F x y) (factorConstraintPolynomials (r ^ 2 + 1) 0 f)) / J) =
+          (K * hLabelCoord + ((t₀ : ℝ) - 2) * G) / J := by
     rw [Fintype.sum_sum_type, Fin.sum_univ_two]
     have hinr : ∀ i : Fin (r ^ 2 + 1), ((factorConstraintExponents (r ^ 2 + 1) (n - 1) K (3 * h) t₀ 0 (Sum.inr i) : ℕ) : ℝ) *
         (integerLogHeight (eval (factorSystemPoint r F x y) (factorConstraintPolynomials (r ^ 2 + 1) 0 (Sum.inr i))) / J) =
@@ -356,7 +362,8 @@ theorem truncated_count_assembly : truncatedCountAssembly := by
     rw [Fintype.sum_sum_type, Fin.sum_univ_two]
     simp [factorConstraintExponents, factorConstraintPolynomials, factorSystemPoint]
   obtain ⟨τ, hDiffAt⟩ : ∃ τ : FactorSystemVar (r ^ 2 + 1) → ℝ, τ = fun l => integerLogHeight (factorSystemPoint r F x y l) / J := ⟨_, rfl⟩
-  have hTauEstimate2 : ∀ l, τ l * J = integerLogHeight (factorSystemPoint r F x y l) := fun l => by rw [hDiffAt, div_mul_cancel₀ _ hJPos.ne']
+  have hTauEstimate2 : ∀ l, τ l * J = integerLogHeight (factorSystemPoint r F x y l) := fun l => by rw [hDiffAt,
+      div_mul_cancel₀ _ hJPos.ne']
   have hTauNonneg : ∀ l, 0 ≤ τ l := fun l => by
     rw [hDiffAt]
     exact div_nonneg (Real.log_nonneg (le_max_left _ _)) hJPos.le
@@ -369,7 +376,8 @@ theorem truncated_count_assembly : truncatedCountAssembly := by
     calc ((f : ℕ) - (n - 1)) * (t₀ - 2) ≤ r ^ 2 * (K + e) := Nat.mul_le_mul h1 h2
       _ ≤ (r ^ 2 + 1) * (K + e) := Nat.mul_le_mul_right _ (Nat.le_succ _)
       _ ≤ k := hRBound2
-  obtain ⟨p, hp, hpM, hkp, hEvalZero⟩ := hC J (factorSystemPoint r F x y) (factorRelations F (r ^ 2 + 1)) (factorConstraintPolynomials (r ^ 2 + 1))
+  obtain ⟨p, hp, hpM, hkp, hEvalZero⟩ := hC J (factorSystemPoint r F x y) (factorRelations F (r ^ 2 + 1))
+      (factorConstraintPolynomials (r ^ 2 + 1))
     (factorConstraintExponents (r ^ 2 + 1) (n - 1) K (3 * h) t₀) τ
     (rothVanishingThresholds (lam * ((1 + s) * (K + e) - ((t₀ : ℝ) - 1) * ((1 + s) * d - lm / logH))) (lam * (4 * h * (1 + s))))
     (x * y * m * D) (by linarith)
@@ -379,7 +387,8 @@ theorem truncated_count_assembly : truncatedCountAssembly := by
     (by
       intro j hj
       rcases j with _ | _ | j
-      · refine ⟨fun f => ⟨polynomial_bound_factor_constraints hkBound5 hJPos.le 0 f, ?_, factor_constraint_eval_pos hM hS hF.1 hTop3 hx hy hxy hm 0 f,
+      · refine ⟨fun f => ⟨polynomial_bound_factor_constraints hkBound5 hJPos.le 0 f, ?_,
+          factor_constraint_eval_pos hM hS hF.1 hTop3 hx hy hxy hm 0 f,
           hEvalHeightQuarter 0 f⟩, factor_constraint_evals_coprime hS hT hE hxy hm hR5 0, hGamma, le_of_le_of_eq hGammaBound7 hSum.symm⟩
         rcases f with f | f
         · fin_cases f
@@ -388,8 +397,10 @@ theorem truncated_count_assembly : truncatedCountAssembly := by
           · show 0 ≤ k
             omega
         · exact hgk f
-      · refine ⟨fun f => ⟨polynomial_bound_factor_constraints hkBound5 hJPos.le _ f, ?_, factor_constraint_eval_pos hM hS hF.1 hTop3 hx hy hxy hm _ f,
-          hEvalHeightQuarter _ f⟩, factor_constraint_evals_coprime hS hT hE hxy hm hR5 _, hGamma2, le_of_le_of_eq hGammaEstimate hPAux3.symm⟩
+      · refine ⟨fun f => ⟨polynomial_bound_factor_constraints hkBound5 hJPos.le _ f, ?_,
+          factor_constraint_eval_pos hM hS hF.1 hTop3 hx hy hxy hm _ f,
+          hEvalHeightQuarter _ f⟩, factor_constraint_evals_coprime hS hT hE hxy hm hR5 _, hGamma2,
+              le_of_le_of_eq hGammaEstimate hPAux3.symm⟩
         rcases f with f | f
         · fin_cases f
           · show 3 * h ≤ k
@@ -426,7 +437,8 @@ theorem truncated_count_assembly : truncatedCountAssembly := by
   have hlmRatio : lm / logH ≤ d * (1 + s) := by
     rw [div_le_iff₀ hFactorPos]
     linarith
-  obtain ⟨P, hP, hPNonzero⟩ := hND x y hx hy hxy hm p hp hkp (by rw [hMulLe]; exact hpM) lam s (lm / logH) τ hLamNonneg hs0 (div_nonneg hLogNormAux hFactorPos.le)
+  obtain ⟨P, hP, hPNonzero⟩ := hND x y hx hy hxy hm p hp hkp (by rw [hMulLe]; exact hpM) lam s (lm /
+      logH) τ hLamNonneg hs0 (div_nonneg hLogNormAux hFactorPos.le)
     hlmRatio hTauNonneg hTauEstimate hTau2 hTau3
   exact hPNonzero (hEvalZero P hP)
 

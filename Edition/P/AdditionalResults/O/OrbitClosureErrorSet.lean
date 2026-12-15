@@ -9,7 +9,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 noncomputable section
-namespace TwoEmbeddingInterpolation.HasLocalProductExpansion
+namespace TwoEmbeddingInterpolation.Resultant3
 open Polynomial NumberField Finset Module
 open Polynomial.Bivariate (swap)
 open scoped Classical
@@ -33,12 +33,12 @@ private theorem divisor_fiber_roots_subset {L : Type} [Field L] {G H : L[X][X]} 
 theorem e2 : BoxPolynomialBasics → CurveFiberRootFacts → card_common_zeros_le_of_not_dvd → SupportingConditions → generic_split_fiber_card → GenericCurveDistanceBound → GenericFiberStep := by
   intro bound6 comparison2 c2 hLowerBound6 hC8Le hFrame6 K L _ _ _ _ S thetaChar O₁ O₂ ρ₁ ρ₂ τ₁ τ₂ hD
   obtain ⟨⟨⟨hTLeH, hProduct3, -⟩, -⟩, ⟨c₁, d₁, n₁⟩, ⟨c₂, d₂, n₂⟩, ⟨-, -, X₁, hX₁, r₁⟩, ⟨-, -, X₂, hX₂, r₂⟩, -, -, hNonzero⟩ := hD
-  have swapLabel := fun G : L[X][X] => bound6 L S.P.m S.P.m 0 0 G 0
-  have eval_smul_of_homogeneous : ∀ (G : L[X][X]) (x y : L), ev (swap G) (y, x) = ev G (x, y) := fun G x y => (swapLabel G).2.2.2.2.2.2.1 (x, y)
-  have c₁' := (swapLabel O₁).2.2.2.2.2.2.2.2.2.1 _ c₁
-  have c₂' := (swapLabel O₂).2.2.2.2.2.2.2.2.2.1 _ c₂
-  have hSwap5 : yDegree (swap O₂) = degreeInX O₂ := (swapLabel O₂).2.2.2.2.2.2.2.2.1
-  have hm := S.P.hCubeLe
+  have hBoundAt := fun G : L[X][X] => bound6 L S.P.m S.P.m 0 0 G 0
+  have eval_smul_of_homogeneous : ∀ (G : L[X][X]) (x y : L), ev (swap G) (y, x) = ev G (x, y) := fun G x y => (hBoundAt G).2.2.2.2.2.2.1 (x, y)
+  have c₁' := (hBoundAt O₁).2.2.2.2.2.2.2.2.2.1 _ c₁
+  have c₂' := (hBoundAt O₂).2.2.2.2.2.2.2.2.2.1 _ c₂
+  have hSwap5 : yDegree (swap O₂) = degreeInX O₂ := (hBoundAt O₂).2.2.2.2.2.2.2.2.1
+  have hm := S.P.m_ge_three
   have hN : 2 * S.P.m ^ 2 * S.P.s₁ ^ 2 ≤ S.P.N := by
     have hM' : 0 < S.P.M' := lt_of_lt_of_le (by have := S.P.hQ; have := S.P.hD; positivity) S.P.hM'
     refine le_trans ?_ S.P.hN
@@ -53,7 +53,7 @@ theorem e2 : BoxPolynomialBasics → CurveFiberRootFacts → card_common_zeros_l
   obtain ⟨B₁, b₁, f₁⟩ := hC8Le L S.P.m O₁ c₁
   obtain ⟨B₂, b₂, f₂⟩ := hC8Le L S.P.m (swap O₂) c₂'
   obtain ⟨T₁, t₁, z₁⟩ := (hLowerBound6 L S.P.m thetaChar hTLeH hProduct3).2
-  obtain ⟨T₂, t₂, z₂⟩ := (hLowerBound6 L S.P.m (swap thetaChar) (by simpa using hTLeH) ((swapLabel thetaChar).2.2.2.1.1 hProduct3)).2
+  obtain ⟨T₂, t₂, z₂⟩ := (hLowerBound6 L S.P.m (swap thetaChar) (by simpa using hTLeH) ((hBoundAt thetaChar).2.2.2.1.1 hProduct3)).2
   obtain ⟨I, hI, scaleFactorAux⟩ := exists_finset_cover_of_card_bound (fun z : L × L => ¬ Associated O₁ O₂ ∧ ev O₁ z = 0 ∧ ev O₂ z = 0)
     (S.P.m ^ 2 * (S.P.m + S.P.m)) fun Z hDataZ => by
       rcases Z.eq_empty_or_nonempty with rfl | ⟨z, hz⟩
@@ -62,7 +62,7 @@ theorem e2 : BoxPolynomialBasics → CurveFiberRootFacts → card_common_zeros_l
           (fun h => (hDataZ z hz).1 (c₁.1.associated_of_dvd c₂.1 h)) fun z hz => (hDataZ z hz).2
   set Z := X₁ ∪ X₂ ∪ gOneTwo ∪ G₂₁ ∪ G₁₂ ∪ gTwoOne ∪ I with hDataZ
   set polynomialConnectionMatrix := Z.image Prod.snd ∪ B₂ ∪ T₂ with hBDef2
-  have hBound2_2 : S.P.m ≤ S.P.m ^ 3 := Nat.le_self_pow three_ne_zero _
+  have hMLePow : S.P.m ≤ S.P.m ^ 3 := Nat.le_self_pow three_ne_zero _
   have hCardUnion : polynomialConnectionMatrix.card ≤ S.P.quarticErrorBound := by
     have u := fun a b : Finset (L × L) => card_union_le a b
     have a₁ := u X₁ X₂
@@ -122,4 +122,4 @@ theorem e2 : BoxPolynomialBasics → CurveFiberRootFacts → card_common_zeros_l
       ⟨⟨r₂ _ (hSwap2 y x' hx') (o x').1.1.1.1.1.2, fun a b =>
         ⟨indexPair _ (hSwap2 y x' hx') (o x').1.1.2 a b, hFrame2_2 _ (hSwap2 y x' hx') (o x').1.2 a b⟩⟩, (leftOutputKeys y hy).2 x' hx'⟩⟩
 
-end TwoEmbeddingInterpolation.HasLocalProductExpansion
+end TwoEmbeddingInterpolation.Resultant3

@@ -35,11 +35,13 @@ theorem chain_of_normal {M : Type} [Fintype M] [DecidableEq M] (T : M → (∀ v
     fun hz u hu => (ite_eq_left hu).symm.trans (hz.1 u hu)⟩
 
 private theorem chain_increment_antitone (y : V → P) {S A : Finset V} (hS : S.Nonempty) (hSA : S ⊆ A) (q : V) :
-    ImportedChain.restrictedGrade F y (insert q A) - ImportedChain.restrictedGrade F y A ≤ ImportedChain.restrictedGrade F y (insert q S) - ImportedChain.restrictedGrade F y S := by
+    ImportedChain.restrictedGrade F y (insert q A) - ImportedChain.restrictedGrade F y A ≤
+        ImportedChain.restrictedGrade F y (insert q S) - ImportedChain.restrictedGrade F y S := by
   have hc : ∀ z : V → Bool, diagonalIndicator A z ≠ 0 → ∀ u ∈ S, ∀ v ∈ S, z u = z v :=
     fun z hz u hu v hWitness => by_contra fun h => hz (ite_eq_right fun h' => h (h' u (hSA hu) v (hSA hWitness)))
   have h1 := F.val_colorConstraint_le (diagonalIndicator (A := Bool) A) y S hS (fun _ a => a) hc q
-  have h2 := le_trans (F.upper_companion (S := diagonalIndicator (A := Bool) (insert q A)) (RatRestricts.sub' (fun _ a => (a, a)) fun z => by
+  have h2 := le_trans (F.upper_companion (S := diagonalIndicator (A := Bool) (insert q A)) (RatRestricts.sub' (fun _ a =>
+      (a, a)) fun z => by
     simp only [diagonalIndicator, ← ite_and]
     congr 1
     refine propext ⟨fun hz => ⟨fun u hu => hz u (mem_insert_of_mem (hSA hu)) q (mem_insert_self ..),

@@ -43,10 +43,10 @@ theorem fin (R B : Type) [CommRing R] [CommRing B] [IsDomain B] [Algebra R B] [h
     exact m b
   exact ⟨IntermediateField.adjoin F (Set.range ψ), ψ.codRestrict _ fun b => IntermediateField.subset_adjoin _ _ ⟨b, rfl⟩, Submodule.finiteDimensional_of_le l,
     (Submodule.finrank_mono l).trans ((finrank_span_finset_le_card _).trans Finset.card_image_le), fun a => Subtype.ext (k a)⟩
-theorem exists_subring_extension_with_inv {B L E : Type} [CommRing B] [Field L] [Field E] (j : B →+* L) (inj : Function.Injective j) (ψ : B →+* E) {g : B} (hStepAux5 : ψ g ≠ 0) :
+theorem exists_subring_extension_with_inv {B L E : Type} [CommRing B] [Field L] [Field E] (j : B →+* L) (inj : Function.Injective j) (ψ : B →+* E) {g : B} (hPsiNeZero2 : ψ g ≠ 0) :
     ∃ (A : Subring L) (χ : A →+* E), (j g)⁻¹ ∈ A ∧ ∀ b, ∃ h : j b ∈ A, χ ⟨_, h⟩ = ψ b := by
-  have g1 : j g ≠ 0 := fun z => hStepAux5 (by rw [inj (z.trans (map_zero j).symm), map_zero])
-  let := invertibleOfNonzero (inv_ne_zero hStepAux5)
+  have g1 : j g ≠ 0 := fun z => hPsiNeZero2 (by rw [inj (z.trans (map_zero j).symm), map_zero])
+  let := invertibleOfNonzero (inv_ne_zero hPsiNeZero2)
   let := invertibleOfNonzero (inv_ne_zero g1)
   obtain ⟨χ, h⟩ := exists_factor_of_surjective_of_ker_le (Polynomial.eval₂RingHom j (j g)⁻¹).rangeRestrict (RingHom.rangeRestrict_surjective _) (Polynomial.eval₂RingHom ψ (ψ g)⁻¹) fun P z => by
     have u := (Polynomial.eval₂_reverse_eq_zero_iff j (j g)⁻¹ P).2 (congrArg Subtype.val z)
@@ -58,16 +58,16 @@ theorem exists_subring_extension_with_inv {B L E : Type} [CommRing B] [Field L] 
 theorem exists_bounded_algebraic_lift {R L κ : Type} [CommRing R] [IsDomain R] [Field L] [Algebra R L] [Algebra.IsAlgebraic R L] [Finite κ] (inj : Function.Injective (algebraMap R L)) (T : κ → L) :
     ∃ (g : R) (r : ℕ), g ≠ 0 ∧ ∀ (F : Type) [Field F] (φ : R →+* F), φ g ≠ 0 → ∃ (F' : IntermediateField F (AlgebraicClosure F)) (A : Subring L) (ψ : A →+* F'),
       FiniteDimensional F F' ∧ finrank F F' ≤ r ∧ (∀ j, T j ∈ A) ∧ ∀ a, ∃ h : algebraMap R L a ∈ A, ψ ⟨_, h⟩ = algebraMap F F' (φ a) := by
-  obtain ⟨g, hStepAux5, hg⟩ := Algebra.IsAlgebraic.exists_integral_multiples R (Set.finite_range T).toFinset
+  obtain ⟨g, hPsiNeZero2, hg⟩ := Algebra.IsAlgebraic.exists_integral_multiples R (Set.finite_range T).toFinset
   let B := Algebra.adjoin R (Set.range fun j => g • T j)
   have : Module.Finite R B := Algebra.finite_adjoin_of_finite_of_isIntegral (Set.finite_range _) fun _ ⟨j, e⟩ => e ▸ hg _ ((Set.Finite.mem_toFinset _).2 ⟨j, rfl⟩)
   obtain ⟨r, h⟩ := fin R B fun a b e => inj (congrArg Subtype.val e)
-  refine ⟨g, r, hStepAux5, fun F _ φ n => ?_⟩
+  refine ⟨g, r, hPsiNeZero2, fun F _ φ n => ?_⟩
   obtain ⟨F', ψ, f, l, k⟩ := h F φ
   obtain ⟨A, χ, u, v⟩ := exists_subring_extension_with_inv B.val.toRingHom Subtype.val_injective ψ (g := algebraMap R B g) (by rw [k]; exact (map_ne_zero _).2 n)
   refine ⟨F', A, χ, f, l, fun j => ?_, fun a => (v (algebraMap R B a)).imp fun _ e => e.trans (k a)⟩
   have w : (algebraMap R L g)⁻¹ * g • T j ∈ A := A.mul_mem u (v ⟨g • T j, Algebra.subset_adjoin ⟨j, rfl⟩⟩).1
-  rwa [Algebra.smul_def, inv_mul_cancel_left₀ ((map_ne_zero_iff _ inj).2 hStepAux5)] at w
+  rwa [Algebra.smul_def, inv_mul_cancel_left₀ ((map_ne_zero_iff _ inj).2 hPsiNeZero2)] at w
 open MvPolynomial in
 theorem exists_bounded_number_field_lift (K L ι κ : Type) [Field K] [CharZero K] [Field L] [Algebra K L] [Algebra.IsAlgebraic K L] [Finite κ] (x : ι → K) (T : κ → L)
     (top : IntermediateField.adjoin ℚ (Set.range x) = ⊤) : ∃ (u : MvPolynomial ι ℚ) (r : ℕ), aeval x u ≠ 0 ∧ ∀ (F : Type) [Field F] [NumberField F] (y : ι → F),
@@ -76,12 +76,12 @@ theorem exists_bounded_number_field_lift (K L ι κ : Type) [Field K] [CharZero 
   let R := Algebra.adjoin ℚ (Set.range x)
   have : Algebra.IsAlgebraic R K := ⟨fun a => IntermediateField.isAlgebraic_adjoin_iff.1 (isAlgebraic_algebraMap (⟨a, top.ge trivial⟩ : IntermediateField.adjoin ℚ (Set.range x)))⟩
   have := Algebra.IsAlgebraic.trans R K L
-  obtain ⟨g, r, hStepAux5, h⟩ := exists_bounded_algebraic_lift (R := R) ((algebraMap K L).injective.comp Subtype.val_injective) T
+  obtain ⟨g, r, hPsiNeZero2, h⟩ := exists_bounded_algebraic_lift (R := R) ((algebraMap K L).injective.comp Subtype.val_injective) T
   have e := Algebra.adjoin_range_eq_range_aeval ℚ x
   let π : MvPolynomial ι ℚ →+* R := (aeval x : MvPolynomial ι ℚ →ₐ[ℚ] K).toRingHom.codRestrict R fun P => e.ge ⟨P, rfl⟩
   have s : Function.Surjective π := fun a => (e.le a.2).imp fun _ => Subtype.ext
   obtain ⟨u, rfl⟩ := s g
-  refine ⟨u, r, fun z => hStepAux5 (Subtype.ext z), fun F _ _ y k n => ?_⟩
+  refine ⟨u, r, fun z => hPsiNeZero2 (Subtype.ext z), fun F _ _ y k n => ?_⟩
   obtain ⟨φ, hφ⟩ := exists_factor_of_surjective_of_ker_le π s (aeval y : MvPolynomial ι ℚ →ₐ[ℚ] F).toRingHom fun P z => k P (congrArg Subtype.val z)
   obtain ⟨F', A, ψ, f, l, m, v⟩ := h F φ ((hφ u).trans_ne n)
   exact ⟨F', _, NumberField.of_module_finite F F', _, A, ψ, l, m, fun P => (v (π P)).imp fun _ q => q.trans (congrArg _ (hφ P))⟩

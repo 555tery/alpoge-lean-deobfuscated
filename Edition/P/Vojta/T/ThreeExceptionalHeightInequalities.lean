@@ -10,7 +10,7 @@ public import P.Vojta.A.ArithmeticHeightConjectureForms
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3
+namespace ArithmeticCore.V.Main7
 open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V.Vojta
 
 def DegreeBoundStatement (e C : ℕ → ℕ) : Prop :=
@@ -37,4 +37,4 @@ def chartBoundsStatement (e C : ℕ → ℕ) : Prop :=
         m * (P.truncCount2 y + Real.log |(discr F : ℝ)| / finrank ℚ F) +
           (k + 1 / (g + 1) : ℝ) * (logHeight y / finrank ℚ F) + C g
 
-end ArithmeticCore.V.HeightBounds3
+end ArithmeticCore.V.Main7

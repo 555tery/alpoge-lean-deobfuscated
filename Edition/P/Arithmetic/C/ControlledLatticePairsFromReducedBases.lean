@@ -38,7 +38,8 @@ private theorem IsReducedBasis.mono_of_le {F K : Type} [Field F] [NumberField F]
 theorem ReducedBasisFamily.controlled_lattice_pair_of_bounds (V : ReducedBasisFamily hT s d Ω) (o : Ω) {B : ℝ} (hB : 0 ≤ B)
     (hQ : V.transferCost * ((discr (V.X o).F).natAbs : ℝ) ^ V.transferCost ≤ Real.exp B)
     (h : ∀ a, V.lam o ⟨PluricanonicalIndex.four2 s.σ.g s.σ.two_le, a⟩ ≤ Real.exp B)
-    (h' : ∀ a, Real.exp (-B) ≤ V.lam o ⟨PluricanonicalIndex.fourfoldDegree s.σ.g s.σ.two_le, a⟩) : (V.X o).hasControlledLatticePair B := by
+    (h' : ∀ a, Real.exp (-B) ≤ V.lam o ⟨PluricanonicalIndex.fourfoldDegree s.σ.g s.σ.two_le,
+        a⟩) : (V.X o).hasControlledLatticePair B := by
   set C := V.C o
   have hN : ∀ k v t, 0 ≤ (C.selectedLineFrames hT).norm s.nodeErrorBound k v t := fun _ _ _ => FrameSystem.norm_nonneg2 _
   have h4 := (V.reduced o (PluricanonicalIndex.four2 s.σ.g s.σ.two_le)).mono_of_le hQ (hN _)
@@ -53,7 +54,8 @@ theorem ReducedBasisFamily.controlled_lattice_pair_of_bounds (V : ReducedBasisFa
   · calc _ ≤ ∏ i, (C.selectedLineFrames hT).norm s.nodeErrorBound 4 v (t i) := FrameSystem.norm_prod_le2 t
       _ ≤ _ := le_mul_of_one_le_left (Finset.prod_nonneg fun i _ => hN _ v _) (Real.one_le_exp hB)
 
-theorem BoundedDatumFamily.exists_uniform_lattice_pair_threshold (hPAux2 : LocalLogSumBound) (hT : ChartTreeHypotheses) (hs : s.Admissible5)
+theorem BoundedDatumFamily.exists_uniform_lattice_pair_threshold (hPAux2 : LocalLogSumBound) (hT :
+    ChartTreeHypotheses) (hs : s.Admissible5)
     (V : BoundedDatumFamily s d Ω) {δ : ℝ} (hδ : 0 < δ) :
     ∃ ρ > (0 : ℝ), ∀ o, (V.X o).size ≤ ρ * V.J o → (V.X o).hasControlledLatticePair (δ * V.J o) := by
   obtain ⟨W, rfl⟩ := V.exists_reduced_basis_family hT

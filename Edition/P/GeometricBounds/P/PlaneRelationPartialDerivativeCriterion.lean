@@ -41,7 +41,7 @@ private theorem character_aeval_pair_eq_eval (y z : A) (χ : A →ₐ[L] L) (P :
   rfl
 
 theorem pderiv_ne_zero_iff_local_divisibility (y z : A) (F : MvPolynomial (Fin 2) L)
-    (hKer : ∀ G : MvPolynomial (Fin 2) L, aeval ![y, z] G = 0 → F ∣ G) (hF : aeval ![y, z] F = 0)
+    (hMinimal23 : ∀ G : MvPolynomial (Fin 2) L, aeval ![y, z] G = 0 → F ∣ G) (hF : aeval ![y, z] F = 0)
     (χ : A →ₐ[L] L) :
     eval ![χ y, χ z] (pderiv 1 F) ≠ 0 ↔ ∃ s ∈ (aeval (R := L) ![y, z]).range, χ s ≠ 0 ∧
       ∃ u ∈ (aeval (R := L) ![y, z]).range, s * (z - algebraMap L A (χ z)) = (y - algebraMap L A (χ y)) * u := by
@@ -68,7 +68,7 @@ theorem pderiv_ne_zero_iff_local_divisibility (y z : A) (F : MvPolynomial (Fin 2
     have hG : aeval ![y, z] (S * (X 1 - C (χ z)) - (X 0 - C (χ y)) * U) = 0 := by
       simp only [map_sub, map_mul, aeval_X, aeval_C, Matrix.cons_val_zero, Matrix.cons_val_one]
       linear_combination hsu
-    obtain ⟨Q, hQ⟩ := hKer _ hG
+    obtain ⟨Q, hQ⟩ := hMinimal23 _ hG
     have h1 := congrArg (fun P => eval ![χ y, χ z] (pderiv 1 P)) hQ
     simp only [Derivation.leibniz, map_sub, map_mul, map_add, smul_eq_mul, pderiv_X, pderiv_C,
       eval_X, eval_C, hEvalAux3, hd] at h1

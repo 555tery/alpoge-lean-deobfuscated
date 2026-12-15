@@ -31,7 +31,7 @@ theorem add_powers_le_higher_power {δ a b e : ℕ} (hδ : 2 ≤ δ) (ha : a < e
     _ ≤ δ * δ ^ (e - 1) := Nat.mul_le_mul_right _ hδ
     _ = δ ^ e := this.symm
 
-theorem transcendental_const_mul {δ x y a b e : ℕ} (hδ : 2 ≤ δ) (hx : x ≤ 2 ^ δ ^ a) (hy : y ≤ 2 ^ δ ^ b) (ha : a < e)
+theorem mul_le_two_pow_pow {δ x y a b e : ℕ} (hδ : 2 ≤ δ) (hx : x ≤ 2 ^ δ ^ a) (hy : y ≤ 2 ^ δ ^ b) (ha : a < e)
     (hb : b < e) : x * y ≤ 2 ^ δ ^ e :=
   calc x * y ≤ 2 ^ δ ^ a * 2 ^ δ ^ b := Nat.mul_le_mul hx hy
     _ = 2 ^ (δ ^ a + δ ^ b) := (pow_add _ _ _).symm
@@ -45,7 +45,7 @@ theorem flow_comp_of_combined_direction {δ x y a b e : ℕ} (hδ : 2 ≤ δ) (h
   have h1 := two_pow_delta_pow_bound_mono (by omega) hx (show a ≤ e - 1 by omega)
   have h2 := two_pow_delta_pow_bound_mono (by omega) hy (show b ≤ e - 1 by omega)
   calc x + y ≤ 2 ^ δ ^ (e - 1) * 2 ^ δ ^ 0 := by simp; omega
-    _ ≤ _ := transcendental_const_mul hδ le_rfl le_rfl (by omega) (by omega)
+    _ ≤ _ := mul_le_two_pow_pow hδ le_rfl le_rfl (by omega) (by omega)
 
 theorem pow_le_two_pow_delta_pow {δ x k a b e : ℕ} (hδ : 1 ≤ δ) (hx : x ≤ 2 ^ δ ^ a) (hk : k ≤ δ ^ b) (h : a + b ≤ e) :
     x ^ k ≤ 2 ^ δ ^ e :=
@@ -68,19 +68,19 @@ theorem intermediate_bounds_of_final_bound (δ K : ℕ) (hδ : 1024 ≤ δ) (hK1
     10 * K * δ ^ 86 * (20 * δ ^ 63 * K) ^ 8 < δ ^ 86 * (20 * δ ^ 63 * K) ^ 9 + 1 ∧
     δ ^ 86 * (20 * δ ^ 63 * K) ^ 9 + 1 ≤ δ ^ 673 := by
   set A := 20 * δ ^ 63 * K with hA
-  have hBasicBound : 1 ≤ δ ^ 63 := Nat.one_le_pow _ _ (by omega)
+  have hOneLeDeltaPow : 1 ≤ δ ^ 63 := Nat.one_le_pow _ _ (by omega)
   have hA1 : 20 * K ≤ A := by rw [hA]; nlinarith
-  have hAConditions : A ≤ 20 * δ ^ 64 := by rw [hA, pow_succ]; nlinarith
-  have hPow20 : 20 ^ 10 ≤ δ ^ 5 := (show 20 ^ 10 ≤ 1024 ^ 5 by norm_num).trans (Nat.pow_le_pow_left hδ 5)
-  have hPowNine2 : A ^ 9 ≤ 20 ^ 9 * δ ^ 576 := by
-    calc A ^ 9 ≤ (20 * δ ^ 64) ^ 9 := Nat.pow_le_pow_left hAConditions 9
+  have hALeDeltaPow : A ≤ 20 * δ ^ 64 := by rw [hA, pow_succ]; nlinarith
+  have hTwentyPowLeDeltaPow : 20 ^ 10 ≤ δ ^ 5 := (show 20 ^ 10 ≤ 1024 ^ 5 by norm_num).trans (Nat.pow_le_pow_left hδ 5)
+  have hAPowLe : A ^ 9 ≤ 20 ^ 9 * δ ^ 576 := by
+    calc A ^ 9 ≤ (20 * δ ^ 64) ^ 9 := Nat.pow_le_pow_left hALeDeltaPow 9
       _ = _ := by ring
   have hpos : 1 ≤ δ ^ 86 * A ^ 9 := Nat.one_le_iff_ne_zero.2 (by positivity)
   have hD1 : δ ^ 86 * A ^ 9 + 1 ≤ 2 * 20 ^ 9 * δ ^ 662 := by
     calc _ ≤ 2 * (δ ^ 86 * A ^ 9) := by omega
       _ ≤ 2 * (δ ^ 86 * (20 ^ 9 * δ ^ 576)) := by gcongr
       _ = _ := by ring
-  have hProductAux8 : δ ^ 662 * δ ^ 6 = δ ^ 668 := by rw [← pow_add]
+  have hDeltaPowMul : δ ^ 662 * δ ^ 6 = δ ^ 668 := by rw [← pow_add]
   refine ⟨?_, ?_, ?_, ?_⟩
   · calc K * (10 * (δ ^ 86 * A ^ 9 + 1)) ≤ δ * (10 * (2 * 20 ^ 9 * δ ^ 662)) := by gcongr
       _ = 20 ^ 10 * δ ^ 663 := by ring
@@ -93,9 +93,9 @@ theorem intermediate_bounds_of_final_bound (δ K : ℕ) (hδ : 1024 ≤ δ) (hK1
     set D := δ ^ 86 * A ^ 9 + 1 with hDDef
     have hD : 1 ≤ D := by omega
     have e2 : δ ^ 63 * (K * (10 * D)) = 10 * (δ ^ 63 * K * D) := by ring
-    have e3 : A * D = 20 * (δ ^ 63 * K * D) := by rw [hA]; ring
+    have hADFactor : A * D = 20 * (δ ^ 63 * K * D) := by rw [hA]; ring
     have h4 : 2 * D ≤ δ ^ 63 * K * D := Nat.mul_le_mul_right D hX
-    rw [e2, e3]; omega
+    rw [e2, hADFactor]; omega
   · calc 10 * K * δ ^ 86 * A ^ 8 < A * δ ^ 86 * A ^ 8 + 1 := by
           have : 0 < δ ^ 86 * A ^ 8 := by positivity
           nlinarith
@@ -137,7 +137,7 @@ theorem support_C_mul_of_ne_zero (n : ℤ) (hn : n ≠ 0) (p : TenVarPoly) : (C 
 theorem total_degree_C_mul_of_ne_zero (n : ℤ) (hn : n ≠ 0) (p : TenVarPoly) : (C n * p).totalDegree = p.totalDegree := by
   simp only [totalDegree, support_C_mul_of_ne_zero n hn]
 
-theorem is_lead_output_C_mul (j : Fin 10) (n : ℤ) (hn : n ≠ 0) (p : TenVarPoly) (h : IsLeadOutput j p) : IsLeadOutput j (C n * p) := by
+theorem is_lead_output_C_mul (j : Fin 10) (n : ℤ) (hn : n ≠ 0) (p : TenVarPoly) (h : IsLeadingNonconstant j p) : IsLeadingNonconstant j (C n * p) := by
   refine ⟨⟨by rw [vars_C_mul n hn]; exact h.1.1, ?_⟩, by rw [total_degree_C_mul_of_ne_zero n hn]; exact h.2⟩
   rw [total_degree_C_mul_of_ne_zero n hn, coeff_C_mul]; exact mul_ne_zero hn h.1.2
 
@@ -149,39 +149,39 @@ theorem total_degree_le_one_of_homogeneous (p : TenVarPoly) (h : p.IsHomogeneous
 variable (j : Fin 10) (c : Fin 10 → ℕ) (b : ℕ) (hc : ∀ i, c i ≤ b)
 include hc
 
-theorem shear_forward_weight_bounds (H : TenVarPoly) : (bind₁ (shearMatrix j c) H).totalDegree = H.totalDegree :=
+theorem totalDegree_shear_eq (H : TenVarPoly) : (bind₁ (shearMap j c) H).totalDegree = H.totalDegree :=
   (noetherian_points 10 j c b hc H).1
 
-theorem total_degree_inverse_shear (H : TenVarPoly) : (bind₁ (inverseShearMatrix2 j c) H).totalDegree = H.totalDegree :=
+theorem total_degree_inverse_shear (H : TenVarPoly) : (bind₁ (shearInverse2 j c) H).totalDegree = H.totalDegree :=
   (noetherian_points 10 j c b hc H).2.1
 
-theorem shift_norm_bound (H : TenVarPoly) : mvPolynomialCoeffNorm (bind₁ (shearMatrix j c) H) ≤ mvPolynomialCoeffNorm H * (b + 1) ^ H.totalDegree :=
+theorem coeffNorm_shear_le2 (H : TenVarPoly) : mvPolynomialCoeffNorm (bind₁ (shearMap j c) H) ≤ mvPolynomialCoeffNorm H * (b + 1) ^ H.totalDegree :=
   (noetherian_points 10 j c b hc H).2.2.1
 
-theorem inverse_shear_coeff_norm_le (H : TenVarPoly) : mvPolynomialCoeffNorm (bind₁ (inverseShearMatrix2 j c) H) ≤ mvPolynomialCoeffNorm H * (b + 1) ^ H.totalDegree :=
+theorem inverse_shear_coeff_norm_le (H : TenVarPoly) : mvPolynomialCoeffNorm (bind₁ (shearInverse2 j c) H) ≤ mvPolynomialCoeffNorm H * (b + 1) ^ H.totalDegree :=
   (noetherian_points 10 j c b hc H).2.2.2.1
 
-theorem shear_after_inverse_shear (H : TenVarPoly) : bind₁ (shearMatrix j c) (bind₁ (inverseShearMatrix2 j c) H) = H :=
+theorem shear_after_inverse_shear (H : TenVarPoly) : bind₁ (shearMap j c) (bind₁ (shearInverse2 j c) H) = H :=
   (noetherian_points 10 j c b hc H).2.2.2.2.1
 
-theorem inverse_shear_after_shear (H : TenVarPoly) : bind₁ (inverseShearMatrix2 j c) (bind₁ (shearMatrix j c) H) = H :=
+theorem inverse_shear_after_shear (H : TenVarPoly) : bind₁ (shearInverse2 j c) (bind₁ (shearMap j c) H) = H :=
   (noetherian_points 10 j c b hc H).2.2.2.2.2.1
 
-theorem is_lead_output_shear_of_lt (j' : Fin 10) (hj : j < j') (H : TenVarPoly) (h : IsLeadOutput j' H) : IsLeadOutput j' (bind₁ (shearMatrix j c) H) :=
-  ⟨((noetherian_points 10 j c b hc H).2.2.2.2.2.2 j' hj).1 h.1, by rw [shear_forward_weight_bounds j c b hc]; exact h.2⟩
+theorem is_lead_output_shear_of_lt (j' : Fin 10) (hj : j < j') (H : TenVarPoly) (h : IsLeadingNonconstant j' H) : IsLeadingNonconstant j' (bind₁ (shearMap j c) H) :=
+  ⟨((noetherian_points 10 j c b hc H).2.2.2.2.2.2 j' hj).1 h.1, by rw [totalDegree_shear_eq j c b hc]; exact h.2⟩
 
 theorem coeff_degree_bound_map_shear (P : Polynomial TenVarPoly) {a b' : ℕ} (h : LatticeExpression P a b') :
-    LatticeExpression (P.map (bind₁ (shearMatrix j c) : TenVarPoly →ₐ[ℤ] TenVarPoly).toRingHom) a b' :=
-  coeff_degree_bound_map _ (fun p => (shear_forward_weight_bounds j c b hc p).le) h
+    LatticeExpression (P.map (bind₁ (shearMap j c) : TenVarPoly →ₐ[ℤ] TenVarPoly).toRingHom) a b' :=
+  coeff_degree_bound_map _ (fun p => (totalDegree_shear_eq j c b hc p).le) h
 
 theorem poly_coeff_norm_map_shear_le (P : Polynomial TenVarPoly) (D : ℕ) (h : LatticeExpression P D 0) :
-    dominanceTransferBound (P.map (bind₁ (shearMatrix j c) : TenVarPoly →ₐ[ℤ] TenVarPoly).toRingHom) ≤ dominanceTransferBound P * (b + 1) ^ D :=
-  poly_coeff_norm_map_le _ P D _ (fun a ha => (shift_norm_bound j c b hc a).trans
+    dominanceTransferBound (P.map (bind₁ (shearMap j c) : TenVarPoly →ₐ[ℤ] TenVarPoly).toRingHom) ≤ dominanceTransferBound P * (b + 1) ^ D :=
+  poly_coeff_norm_map_le _ P D _ (fun a ha => (coeffNorm_shear_le2 j c b hc a).trans
     (Nat.mul_le_mul le_rfl (Nat.pow_le_pow_right (by omega) ha))) (fun n => by simpa using h n)
 
 theorem aeval_shear_at_inverse_shear {F : Type*} [Field F] (ξ : Fin 10 → F) (i : Fin 10) :
-    aeval (fun i => aeval ξ (inverseShearMatrix2 j c i)) (shearMatrix j c i) = ξ i := by
-  rw [← aeval_bind₁ ξ (inverseShearMatrix2 j c), show shearMatrix j c i = bind₁ (shearMatrix j c) (X i) by simp,
+    aeval (fun i => aeval ξ (shearInverse2 j c i)) (shearMap j c i) = ξ i := by
+  rw [← aeval_bind₁ ξ (shearInverse2 j c), show shearMap j c i = bind₁ (shearMap j c) (X i) by simp,
     inverse_shear_after_shear j c b hc]
   simp
 

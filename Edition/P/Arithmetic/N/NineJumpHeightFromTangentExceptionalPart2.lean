@@ -9,7 +9,7 @@ import P.Arithmetic.C.CountingPrerequisitesAssembly
 import P.Arithmetic.H.HeightBoundsFromEffectiveGatePart2
 
 namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds
-open ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3
+open ArithmeticCore.V.Vojta ArithmeticCore.V.Main7
 
 private theorem height_triple_of_exceptional_jump {G : ℕ → ℕ} (h : Good G) (loc : HoldsAbove G Local2) (binaryEncode : ExceptionalOfLargePlaceLogJacobianSum G)
     {G' : ℕ → ℕ} (hG : ∀ b, jump2 G b ≤ G' b) : CombinedArithmeticBounds G' := by
@@ -22,7 +22,7 @@ private theorem height_triple_of_exceptional_jump {G : ℕ → ℕ} (h : Good G)
   have extendModuli := h.holds_above_succ_of_lift 1 fun _ h' => t.quot _ _ h' (polynomial_input.at h 1).2.2.1 (fr.at h 1)
   have tm := h.holds_above_succ_of_lift 2 fun _ h' => t.pairing_radical_bound _ _ h' (extendModuli.at h 2)
   have thetaPowerProducts := h.holds_above_succ_of_lift 1 fun _ h' => t.field _ _ h' (polynomial_input.at h 1).1 (polynomial_input.at h 1).2.2.2.2.2.2.2.2.1 (fr.at h 1)
-  have hOpp3 := h.holds_above_succ_of_lift 2 fun _ h' => t.transition2 k.sum k.count _ _ h' (polynomial_input.at h 2).1 (polynomial_input.at h 2).2.2.2.2.2.2.2.1
+  have hOpp3 := h.holds_above_succ_of_lift 2 fun _ h' => t.hStepInput8 k.sum k.count _ _ h' (polynomial_input.at h 2).1 (polynomial_input.at h 2).2.2.2.2.2.2.2.1
     (polynomial_input.at h 2).2.2.2.2.2.2.2.2.2 (thetaPowerProducts.at h 2)
   exact ⟨fr _ (up (by norm_num)), tm _ (up (by norm_num)), t.periodBounds_simplify k.dual k.ext _ (hOpp3 _ (up (by norm_num)))⟩
 

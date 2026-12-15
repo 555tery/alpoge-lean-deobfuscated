@@ -16,7 +16,7 @@ noncomputable section
 namespace ArithmeticCore.V.Vojta.TransferCertificate
 namespace derivativeIdealLiftStep
 open AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V.WittConstruction ArithmeticCore.V.WittConstruction.TruncCongr ArithmeticCore.V.WittConstruction.Affine
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
 open ArithmeticCore.UniformSelection.IsSplitGadget (BoundedFrobeniusLiftInDerivativeIdeal)
 open ArithmeticCore.UniformSelection.ExplicitInequalities2 (iteratedSquareBound derivative_ideal_existence)
 
@@ -52,10 +52,10 @@ theorem frobenius_lift_in_derivative_ideal {s n k κ : ℕ} (clear : Homogeneous
       (Nat.succ_pos _) hClosed4 I (by push_cast at hw ⊢; linarith)
     rw [map_mul, htProp, Finset.sum_mul]
     refine Submodule.sum_mem _ fun J _ => ?_
-    by_cases hCoeffBound3 : c J = 0
-    · rw [hCoeffBound3, zero_mul, zero_mul]
+    by_cases hCoeffZero31 : c J = 0
+    · rw [hCoeffZero31, zero_mul, zero_mul]
       exact zero_mem _
-    obtain ⟨hJI, hcF⟩ := hc J hCoeffBound3
+    obtain ⟨hJI, hcF⟩ := hc J hCoeffZero31
     have hA' : A ∈ weightAtMost p _ K 1 (κ : ℝ) := mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 hA a ha).trans (by exact_mod_cast hhBound)
     have h1 : c J ∈ weightAtMost p _ K 1 ((2 * ((s + 1) * (n - 1)) : ℕ) : ℝ) := coeff_mem_weightAtMost hn hcF (hJI.trans hw)
     have h2 := mul_mem_weightAtMost h1 (ev_affineChart_mem_weightAtMost hn hA')

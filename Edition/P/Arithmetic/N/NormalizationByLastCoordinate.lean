@@ -19,7 +19,8 @@ theorem wronskPair_div_last (a : Fin 4 → F) (h : a 3 ≠ 0) (i j : Fin 4) :
   field_simp
   ring
 
-theorem matched_div_last {a : Fin 4 → F} (s : ExistsOcticWithUniqueSingularRoot.NondegenerateSolution D a) : ExistsOcticWithUniqueSingularRoot.NondegenerateSolution D (fun k => a k / a 3) := by
+theorem matched_div_last {a : Fin 4 → F} (s : ExistsOcticWithUniqueSingularRoot.NondegenerateSolution D a) :
+    ExistsOcticWithUniqueSingularRoot.NondegenerateSolution D (fun k => a k / a 3) := by
   have h3 := s.ne 3
   refine ⟨?_, fun i => div_ne_zero (s.ne i) h3, ?_, fun i j hij => ?_⟩
   · simp only [div_pow]

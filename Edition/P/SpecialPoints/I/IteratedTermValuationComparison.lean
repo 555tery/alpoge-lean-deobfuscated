@@ -8,7 +8,7 @@ import Mathlib
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.hCompatLeft
+namespace PureShimuraBounds2.ValuationBound2
 open Polynomial Pointwise
 open scoped Classical
 
@@ -96,7 +96,7 @@ def Good (U : Finset A) : Prop := ∀ x ∈ U, ∀ y ∈ U, (w x ≤ w y ↔ w' 
 def CutOutInWeight2 (U : Finset A) (η : A) : Prop := w η ≠ 0 ∧ w' η ≠ 0 ∧ ∀ x ∈ U, ∀ y ∈ U, (w (x * η) ≤ w y ↔ w' (x * η) ≤ w' y) ∧
   (w y ≤ w (x * η) ↔ w' y ≤ w' (x * η))
 variable {w w'} {f g : A[X]}
-theorem Good.mono (h : Good w w' (T S l)) (a : k ≤ l) : Good w w' (T S k) := fun x p y q => h x (hCompatLeft.mono p a) y (hCompatLeft.mono q a)
+theorem Good.mono (h : Good w w' (T S l)) (a : k ≤ l) : Good w w' (T S k) := fun x p y q => h x (ValuationBound2.mono p a) y (ValuationBound2.mono q a)
 theorem GeneralPosition2.mul (a : GeneralPosition2 w f y) (b : GeneralPosition2 w g y) : GeneralPosition2 w (f * g) y := fun k => by
   rw [coeff_mul, Finset.sum_mul, eval_mul, map_mul]
   refine w.map_sum_le fun i m => ?_
@@ -121,7 +121,7 @@ theorem degree_le_of_bounded_shear {D : ℕ} (g : Good w w' (T S j)) (c : CutOut
     · simpa using ⟨g a p b q, g b q a p⟩
     obtain ⟨r, e⟩ := Nat.dvd_factorial z l
     have l := add_le_add_right (Nat.le_of_dvd D.factorial_pos (Dvd.intro_left m e.symm)) j
-    have := c _ (hCompatLeft.mono (pow p r) l) _ (hCompatLeft.mono (pow q r) l)
+    have := c _ (ValuationBound2.mono (pow p r) l) _ (ValuationBound2.mono (pow q r) l)
     simpa only [e, pow_mul, ← mul_pow, w.map_pow _ r, w'.map_pow _ r,
       pow_le_pow_iff_left₀ zero_le zero_le (right_ne_zero_of_mul (e ▸ D.factorial_ne_zero))] using this
   rcases le_total k l with h | h <;> obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' h <;>
@@ -169,21 +169,21 @@ theorem representativeOrZero {η : K} (z : η ≠ 0) {N : ℕ} (n : N ≠ 0) (�
   obtain ⟨c, rfl⟩ := IsAlgClosed.exists_pow_nat_eq η n.bot_lt
   replace z : v c ≠ 0 := by simpa [n] using z
   let R := (insert 0 (𝓕.biUnion fun f => f.roots.toFinset)).filter (v · ≤ v c)
-  have hrZeroCond : 0 ∈ R := by simp [R]
-  obtain ⟨y, e⟩ := IsAlgClosed.exists_root (∏ r ∈ R, (X - C r) - C (∏ _ ∈ R, c)) fun d => Finset.card_ne_zero_of_mem hrZeroCond (by
+  have hZeroMem : 0 ∈ R := by simp [R]
+  obtain ⟨y, e⟩ := IsAlgClosed.exists_root (∏ r ∈ R, (X - C r) - C (∏ _ ∈ R, c)) fun d => Finset.card_ne_zero_of_mem hZeroMem (by
     simpa using natDegree_sub_C.symm.trans (natDegree_eq_zero_iff_degree_le_zero.2 d.le))
   replace e : ∏ r ∈ R, v (y - r) = ∏ _ ∈ R, v c := by simpa [eval_prod] using congrArg v (sub_eq_zero.1 ((eval_sub _ _ y).symm.trans e))
   have l : v y ≤ v c := not_lt.1 fun l => e.not_gt ((prod_lt_prod_iff_exists_lt (s := R.val) fun r m => ⟨z, by
-    rw [v.map_sub_eq_of_lt_left ((Finset.mem_filter.1 m).2.trans_lt l)]; exact l.le⟩).2 ⟨0, hrZeroCond, by simpa⟩)
+    rw [v.map_sub_eq_of_lt_left ((Finset.mem_filter.1 m).2.trans_lt l)]; exact l.le⟩).2 ⟨0, hZeroMem, by simpa⟩)
   have a : ∀ r ∈ R, v c ≤ v (y - r) := fun r m => not_lt.1 fun t => e.not_lt ((prod_lt_prod_iff_exists_lt (s := R.val) fun r m =>
     ⟨Finset.prod_ne_zero_iff.1 (e ▸ Finset.prod_ne_zero_iff.2 fun _ _ => z) r m, v.map_sub_le l (Finset.mem_filter.1 m).2⟩).2 ⟨r, m, t⟩)
-  refine ⟨y, by rw [map_pow, map_pow, l.antisymm (by simpa using a 0 hrZeroCond)], fun f m => generalPosition_of_roots_far fun r q => (le_or_gt (v r) (v c)).elim
+  refine ⟨y, by rw [map_pow, map_pow, l.antisymm (by simpa using a 0 hZeroMem)], fun f m => generalPosition_of_roots_far fun r q => (le_or_gt (v r) (v c)).elim
     (fun t => l.trans (a r (Finset.mem_filter.2 ⟨Finset.mem_insert_of_mem (Finset.mem_biUnion.2 ⟨f, m, Multiset.mem_toFinset.2 q⟩), t⟩)))
     fun t => ?_⟩
   rw [v.map_sub_eq_of_lt_right (l.trans_lt t)]; exact l.trans t.le
-theorem exists_between_valuation (map_uniformizer_lt_one_not_over : ∃ ρ, 1 < v ρ) (L U : Finset K) (z : ∀ y ∈ U, y ≠ 0) (h : ∀ x ∈ L, ∀ y ∈ U, v x < v y) :
+theorem exists_between_valuation (unipotentCriterion_holds : ∃ ρ, 1 < v ρ) (L U : Finset K) (z : ∀ y ∈ U, y ≠ 0) (h : ∀ x ∈ L, ∀ y ∈ U, v x < v y) :
     ∃ m, m ≠ 0 ∧ (∀ x ∈ L, v x < v m) ∧ ∀ y ∈ U, v m < v y := by
-  obtain ⟨ρ, r⟩ := map_uniformizer_lt_one_not_over
+  obtain ⟨ρ, r⟩ := unipotentCriterion_holds
   obtain ⟨a, a1, a2⟩ := (insert 0 L).exists_max_image v (by simp)
   suffices ∃ m, v a < v m ∧ ∀ y ∈ U, v m < v y from this.imp fun m q => ⟨v.pos_iff.1 (zero_le.trans_lt q.1),
     fun x p => (a2 x (Finset.mem_insert_of_mem p)).trans_lt q.1, q.2⟩
@@ -201,11 +201,11 @@ theorem exists_between_valuation (map_uniformizer_lt_one_not_over : ∃ ρ, 1 < 
   exact ⟨m, lt_of_mul_self_lt_mul_self₀ zero_le (q ▸ mul_lt_mul_of_pos_left l (v.pos_iff.2 e)),
     lt_of_mul_self_lt_mul_self₀ zero_le (q ▸ mul_lt_mul_of_pos_right l p)⟩
 
-variable (map_uniformizer_lt_one_not_over : ∃ ρ, 1 < v ρ)
-include map_uniformizer_lt_one_not_over
+variable (unipotentCriterion_holds : ∃ ρ, 1 < v ρ)
+include unipotentCriterion_holds
 theorem exists_generic_small_element {N : ℕ} (n : N ≠ 0) (U : Finset K) (𝓕 : Finset K[X]) : ∃ y, (∀ f ∈ 𝓕, GeneralPosition2 v f y) ∧ y ≠ 0 ∧ (∀ x ∈ U, x ≠ 0 → v y < v x) ∧
     ∀ a ∈ U, ∀ b ∈ U, (v (a * y ^ N) ≤ v b ↔ v a ≤ v 0 ∨ ¬ v b ≤ v 0) ∧ (v b ≤ v (a * y ^ N) ↔ v b ≤ v 0) := by
-  obtain ⟨m, m0, -, h⟩ := exists_between_valuation map_uniformizer_lt_one_not_over ∅ ((insert 1 (U ∪ U / U)).erase 0) (fun _ => Finset.ne_of_mem_erase) (by simp)
+  obtain ⟨m, m0, -, h⟩ := exists_between_valuation unipotentCriterion_holds ∅ ((insert 1 (U ∪ U / U)).erase 0) (fun _ => Finset.ne_of_mem_erase) (by simp)
   obtain ⟨y, e, g⟩ := representativeOrZero (v := v) m0 one_ne_zero 𝓕
   rw [← e, pow_one] at h
   have hyPos : y ≠ 0 := fun q => by simpa [q, m0] using e.symm
@@ -220,7 +220,7 @@ theorem exists_generic_small_element {N : ℕ} (n : N ≠ 0) (U : Finset K) (�
   simp [exists_injective_family_of_distinct_fibers, this, this.le]
 theorem controlled_approx_of_same_point (N : ℕ) (U : Finset K) (𝓕 : Finset K[X]) : ∃ y, (∀ f ∈ 𝓕, GeneralPosition2 v f y) ∧ y ≠ 0 ∧ v y < 1 ∧
     ∀ a ∈ U, ∀ b ∈ U, v a < v b → ∀ m ≤ N + 3, v a < v b * v y ^ m := by
-  obtain ⟨m, m0, h, h'⟩ := exists_between_valuation map_uniformizer_lt_one_not_over ((U / U).filter (v · < 1)) {1} (by simp) (by simp)
+  obtain ⟨m, m0, h, h'⟩ := exists_between_valuation unipotentCriterion_holds ((U / U).filter (v · < 1)) {1} (by simp) (by simp)
   obtain ⟨y, e, g⟩ := representativeOrZero (v := v) m0 (N + 2).succ_ne_zero 𝓕
   rw [← e, map_pow] at h h'
   have l : v y < 1 := (pow_lt_one_iff_of_nonneg zero_le (N + 2).succ_ne_zero).1 (by simpa using h')
@@ -233,7 +233,7 @@ theorem exists_valuation_threshold (s : Finset ι) (ρ : ι → Γ') (ρ' : ι �
   by_cases e : ∃ i ∈ s, ρ i = η
   · obtain ⟨i, m, rfl⟩ := e
     exact ⟨_, mt (z i m) n, fun j t => ⟨h i m j t, h j t i m⟩⟩
-  obtain ⟨m, m0, a, b⟩ := exists_between_valuation map_uniformizer_lt_one_not_over ((s.filter (ρ · < η)).image ρ') ((s.filter (η < ρ ·)).image ρ')
+  obtain ⟨m, m0, a, b⟩ := exists_between_valuation unipotentCriterion_holds ((s.filter (ρ · < η)).image ρ') ((s.filter (η < ρ ·)).image ρ')
     (Finset.forall_mem_image.2 fun i m q => not_lt_zero (z i (Finset.mem_filter.1 m).1 q ▸ (Finset.mem_filter.1 m).2)) (by
       simp only [Finset.forall_mem_image, Finset.mem_filter]
       exact fun i p j q => not_le.1 (mt (h j q.1 i p.1).2 (p.2.trans q.2).not_ge))
@@ -241,7 +241,7 @@ theorem exists_valuation_threshold (s : Finset ι) (ρ : ι → Γ') (ρ' : ι �
   refine ⟨m, m0, fun i t => (lt_or_gt_of_ne fun q => e ⟨i, t, q⟩).elim (fun l => ?_) fun l => ?_⟩
   · exact ⟨iff_of_false l.not_ge (a ⟨t, l⟩).not_ge, iff_of_true l.le (a ⟨t, l⟩).le⟩
   · exact ⟨iff_of_true l.le (b ⟨t, l⟩).le, iff_of_false l.not_ge (b ⟨t, l⟩).not_ge⟩
-omit map_uniformizer_lt_one_not_over
+omit unipotentCriterion_holds
 section
 variable (s : Finset ι) (τ : ι → Prop) (ω : A) (a b : ι → A)
 def pp : A := ω * ∏ i ∈ s, (ω ^ 2 * a i + b i)
@@ -288,14 +288,14 @@ theorem resultant_valuation_iff_exists_root (π : A →+* K) {P : A[X]} (z : P.m
     (hp : p = pp s (C ω) (·.1 + C ε) (·.2 + C ε)) (hq : q = signedProduct s τ (C ω) (·.1 + C ε) (·.2 + C ε)) (d : p.natDegree ≤ D ∧ q.natDegree ≤ D) :
     v (π (P.resultant p (P.map π).natDegree D)) < v (π (P.resultant q (P.map π).natDegree D)) ↔
       ∃ r ∈ (P.map π).roots, ∀ i ∈ s, τ i ↔ v (i.1.eval₂ π r) ≤ v (i.2.eval₂ π r) := by
-  obtain ⟨⟨e0, e1⟩, w0, hWidthBound, two_mul_dist_le_of_geodesics⟩ := And.intro he hw
+  obtain ⟨⟨e0, e1⟩, baseIndicator, hWidthBound, hExtra⟩ := And.intro he hw
   have u : ∀ x ∈ rootValues π P s, v (x + π ε) = max (v x) (v (π ε)) := fun x m => (eq_or_ne x 0).elim (fun e => by simp [e])
     fun e => v.map_add_of_distinct_val (e1 x m e).ne'
   have n : ∀ x ∈ rootValues π P s, x + π ε ≠ 0 := fun x m => v.pos_iff.1 (u x m ▸ lt_max_of_lt_right (v.pos_iff.2 e0))
   have c : ∀ r ∈ (P.map π).roots, ∀ i ∈ s, i.1.eval₂ π r ∈ rootValues π P s ∧ i.2.eval₂ π r ∈ rootValues π P s := fun r m i t =>
     ⟨Finset.mem_image₂_of_mem (Finset.mem_union_left _ (Finset.mem_image_of_mem _ t)) (Multiset.mem_toFinset.2 m),
       Finset.mem_image₂_of_mem (Finset.mem_union_right _ (Finset.mem_image_of_mem _ t)) (Multiset.mem_toFinset.2 m)⟩
-  have k := fun r m => change_support_weight_bound τ w0 hWidthBound fun i t => ⟨n _ (c r m i t).1, n _ (c r m i t).2, fun l => two_mul_dist_le_of_geodesics _ (Finset.add_mem_add (c r m i t).2
+  have k := fun r m => change_support_weight_bound τ baseIndicator hWidthBound fun i t => ⟨n _ (c r m i t).1, n _ (c r m i t).2, fun l => hExtra _ (Finset.add_mem_add (c r m i t).2
     (Finset.mem_singleton_self _)) _ (Finset.add_mem_add (c r m i t).1 (Finset.mem_singleton_self _)) l⟩
   have e : ∀ r, (p.map π).eval r = pp s (π ω) (·.1.eval₂ π r + π ε) (·.2.eval₂ π r + π ε) ∧
       (q.map π).eval r = signedProduct s τ (π ω) (·.1.eval₂ π r + π ε) (·.2.eval₂ π r + π ε) := fun r => by
@@ -327,31 +327,31 @@ theorem mul_small_le_iff {η : Γ} (l : η < 1) {a b : Γ} (h : b < a → b < a 
     (e.trans_lt (mul_lt_of_lt_one_right (zero_lt_iff.2 fun o => t (by simpa [o] using e)) l)),
     fun e => e.elim (fun t => (h (not_le.1 t)).le) (·.trans zero_le)⟩
 variable (hDegMono : ∃ ρ, 1 < v' ρ)
-include map_uniformizer_lt_one_not_over hDegMono
+include unipotentCriterion_holds hDegMono
 theorem exists_small_extension_point (h : TaggedIndex v v' S (E (E (E d)))) (V : Finset K) (V' : Finset K') : ∃ ε, TaggedIndex v v' (insert ε S) d ∧
     (ε.1 ≠ 0 ∧ ∀ x ∈ V, x ≠ 0 → v ε.1 < v x) ∧ ε.2 ≠ 0 ∧ ∀ x ∈ V', x ≠ 0 → v' ε.2 < v' x := by
   have g := h.mono (bounds_lt_triple_iterate _).2.le
-  obtain ⟨ε, a1, a2, a3, hMulLeftLe⟩ := exists_generic_small_element map_uniformizer_lt_one_not_over (2 ^ d).factorial_ne_zero ((T S (5 ^ d + (2 ^ d).factorial)).image Prod.fst ∪ V)
+  obtain ⟨ε, a1, a2, a3, hMulLeftLe⟩ := exists_generic_small_element unipotentCriterion_holds (2 ^ d).factorial_ne_zero ((T S (5 ^ d + (2 ^ d).factorial)).image Prod.fst ∪ V)
     ((F S d).image (map (.fst K K')))
-  obtain ⟨ε', b1, b2, first_index_card_le_two_pow_T, first_construction_cost_le_size⟩ := exists_generic_small_element hDegMono (2 ^ d).factorial_ne_zero ((T S (5 ^ d + (2 ^ d).factorial)).image Prod.snd ∪ V')
+  obtain ⟨ε', b1, b2, first_index_card_le_two_pow_T, hNormPowBound2⟩ := exists_generic_small_element hDegMono (2 ^ d).factorial_ne_zero ((T S (5 ^ d + (2 ^ d).factorial)).image Prod.snd ∪ V')
     ((F S d).image (map (.snd K K')))
-  simp only [Finset.forall_mem_union, Finset.forall_mem_image] at a3 hMulLeftLe first_index_card_le_two_pow_T first_construction_cost_le_size
+  simp only [Finset.forall_mem_union, Finset.forall_mem_image] at a3 hMulLeftLe first_index_card_le_two_pow_T hNormPowBound2
   exact ⟨(ε, ε'), adjoin_eq_ev h ⟨by simp [a2], by simp [b2], fun x p y t =>
-    ⟨((hMulLeftLe.1 p).1 t).1.trans ((or_congr (g x p 0 topPath) (g y t 0 topPath).not).trans ((first_construction_cost_le_size.1 p).1 t).1.symm),
-      ((hMulLeftLe.1 p).1 t).2.trans ((g y t 0 topPath).trans ((first_construction_cost_le_size.1 p).1 t).2.symm)⟩⟩ a1 b1, ⟨a2, a3.2⟩, b2, first_index_card_le_two_pow_T.2⟩
+    ⟨((hMulLeftLe.1 p).1 t).1.trans ((or_congr (g x p 0 topPath) (g y t 0 topPath).not).trans ((hNormPowBound2.1 p).1 t).1.symm),
+      ((hMulLeftLe.1 p).1 t).2.trans ((g y t 0 topPath).trans ((hNormPowBound2.1 p).1 t).2.symm)⟩⟩ a1 b1, ⟨a2, a3.2⟩, b2, first_index_card_le_two_pow_T.2⟩
 theorem exists_contracting_extension_point (h : TaggedIndex v v' S (E (E (E d)))) (V : Finset K) (V' : Finset K') : ∃ ω, TaggedIndex v v' (insert ω S) d ∧
     (ω.1 ≠ 0 ∧ v ω.1 < 1 ∧ ∀ a ∈ V, ∀ b ∈ V, v a < v b → v a < v b * v ω.1 ^ 3) ∧
       ω.2 ≠ 0 ∧ v' ω.2 < 1 ∧ ∀ a ∈ V', ∀ b ∈ V', v' a < v' b → v' a < v' b * v' ω.2 ^ 3 := by
   have g := h.mono (bounds_lt_triple_iterate _).2.le
-  obtain ⟨ω, a1, a2, a3, hMulLeftLe⟩ := controlled_approx_of_same_point map_uniformizer_lt_one_not_over (2 ^ d).factorial ((T S (5 ^ d + (2 ^ d).factorial)).image Prod.fst ∪ V)
+  obtain ⟨ω, a1, a2, a3, hMulLeftLe⟩ := controlled_approx_of_same_point unipotentCriterion_holds (2 ^ d).factorial ((T S (5 ^ d + (2 ^ d).factorial)).image Prod.fst ∪ V)
     ((F S d).image (map (.fst K K')))
-  obtain ⟨ω', b1, b2, first_index_card_le_two_pow_T, first_construction_cost_le_size⟩ := controlled_approx_of_same_point hDegMono (2 ^ d).factorial ((T S (5 ^ d + (2 ^ d).factorial)).image Prod.snd ∪ V')
+  obtain ⟨ω', b1, b2, first_index_card_le_two_pow_T, hNormPowBound2⟩ := controlled_approx_of_same_point hDegMono (2 ^ d).factorial ((T S (5 ^ d + (2 ^ d).factorial)).image Prod.snd ∪ V')
     ((F S d).image (map (.snd K K')))
-  simp only [Finset.forall_mem_union, Finset.forall_mem_image] at hMulLeftLe first_construction_cost_le_size
+  simp only [Finset.forall_mem_union, Finset.forall_mem_image] at hMulLeftLe hNormPowBound2
   refine ⟨(ω, ω'), adjoin_eq_ev h ⟨by simp [a2], by simp [b2], fun x p y t => ?_⟩ a1 b1, ⟨a2, a3, fun a p b q l => (hMulLeftLe.2 a p).2 b q l 3 (by omega)⟩,
-    b2, first_index_card_le_two_pow_T, fun a p b q l => (first_construction_cost_le_size.2 a p).2 b q l 3 (by omega)⟩
+    b2, first_index_card_le_two_pow_T, fun a p b q l => (hNormPowBound2.2 a p).2 b q l 3 (by omega)⟩
   have A := mul_small_le_iff (pow_lt_one₀ zero_le a3 (2 ^ d).factorial_ne_zero) fun l => (hMulLeftLe.1 t).1 p l _ (by omega)
-  have B := mul_small_le_iff (pow_lt_one₀ zero_le first_index_card_le_two_pow_T (2 ^ d).factorial_ne_zero) fun l => (first_construction_cost_le_size.1 t).1 p l _ (by omega)
+  have B := mul_small_le_iff (pow_lt_one₀ zero_le first_index_card_le_two_pow_T (2 ^ d).factorial_ne_zero) fun l => (hNormPowBound2.1 t).1 p l _ (by omega)
   have := g y t 0 topPath
   simp only [map_mul, map_pow, map_zero] at this ⊢
   exact ⟨A.1.trans ((g x p y t).trans B.1.symm), A.2.trans ((or_congr (g x p y t).not this).trans B.2.symm)⟩
@@ -370,11 +370,11 @@ theorem exists_root_of_pow_eq (d0 : 0 < d) (h : TaggedIndex v v' S (GeometricPoi
     ⟨(P.map (.snd K K')).roots.toFinset.image i, Finset.card_image_le.trans ((Multiset.toFinset_card_le _).trans ((card_roots' _).trans
       (natDegree_map_le.trans (co m).1))), fun r m => Finset.mem_image_of_mem _ (Multiset.mem_toFinset.2 m),
       Finset.forall_mem_image.2 fun r _ => ⟨one_le_I_two r, alpha_add_three_le_two_pow_I_two r⟩⟩
-  obtain ⟨ε, h1, a, a'⟩ := exists_small_extension_point map_uniformizer_lt_one_not_over hDegMono h (rootValues (.fst K K') P s) (rootValues (.snd K K') P s)
-  obtain ⟨ω, h2, b, b'⟩ := exists_contracting_extension_point map_uniformizer_lt_one_not_over hDegMono h1 (rootValues (.fst K K') P s + {ε.1}) (rootValues (.snd K K') P s + {ε.2})
+  obtain ⟨ε, h1, a, a'⟩ := exists_small_extension_point unipotentCriterion_holds hDegMono h (rootValues (.fst K K') P s) (rootValues (.snd K K') P s)
+  obtain ⟨ω, h2, b, b'⟩ := exists_contracting_extension_point unipotentCriterion_holds hDegMono h1 (rootValues (.fst K K') P s + {ε.1}) (rootValues (.snd K K') P s + {ε.2})
   generalize hU : insert ω (insert ε S) = U at h2
-  have hAtZero3 : ∀ f ∈ F S d, f ∈ F U d := fun f => sub2 (Finset.insert_subset_insert _ (Finset.image_subset_image fun x p => by simp [← hU, p]))
-  have f1 : ∀ f ∈ F S d, f + C ε ∈ F U (d + 1) := fun f p => add (hAtZero3 f p) (hFixedLeft (by simp [← hU]))
+  have hFMono : ∀ f ∈ F S d, f ∈ F U d := fun f => sub2 (Finset.insert_subset_insert _ (Finset.image_subset_image fun x p => by simp [← hU, p]))
+  have f1 : ∀ f ∈ F S d, f + C ε ∈ F U (d + 1) := fun f p => add (hFMono f p) (hFixedLeft (by simp [← hU]))
   have f2 : ∀ {k}, C ω ∈ F U k := hFixedLeft (by simp [← hU])
   have hCombined3 : ∀ f ∈ F S d, C ω ^ 2 * (f + C ε) ∈ F U (d + 2) := fun f p => mul (sq (C ω) ▸ mul f2 f2) (f1 f p)
   have p : pp s (C ω) (·.1 + C ε) (·.2 + C ε) ∈ F U (d + 3 + s.card + 1) :=
@@ -383,17 +383,17 @@ theorem exists_root_of_pow_eq (d0 : 0 < d) (h : TaggedIndex v v' S (GeometricPoi
   have t : signedProduct s τ (C ω) (·.1 + C ε) (·.2 + C ε) ∈ F U (E d) := mono (add p (mono (abelianProd (k := d + 2) fun j t => by
     split_ifs; exacts [mono (f1 _ (s2 j t).2) (by omega), hCombined3 _ (s2 j t).1]) (by omega))) (by omega)
   replace p := mono p (show _ ≤ E d by omega)
-  replace m := mono (hAtZero3 P m) (show _ ≤ E d by omega)
+  replace m := mono (hFMono P m) (show _ ≤ E d by omega)
   have l := (bounds_lt_triple_iterate (E d)).1
   have c : ∀ n, (P.map (.fst K K')).coeff n = 0 ↔ (P.map (.snd K K')).coeff n = 0 := fun n => by
     simpa using h2 _ (mono ((co m).2 n) (le_trans (by omega) l.le)) 0 topPath
   have e : (P.map (.fst K K')).natDegree = (P.map (.snd K K')).natDegree := eq_of_forall_ge_iff fun n => by
     simp only [natDegree_le_iff_coeff_eq_zero, c]
-  have hOneLeZ2 := (mem_roots'.1 r).1
+  have hPolyNeZero := (mem_roots'.1 r).1
   have k := natDegree_map_le (f := .snd K K').trans (co m).1
-  have := (resultant_valuation_iff_exists_root _ hOneLeZ2 τ a b rfl rfl ⟨(co p).1, (co t).1⟩).2 ⟨z, r, fun j _ => hτ j⟩
+  have := (resultant_valuation_iff_exists_root _ hPolyNeZero τ a b rfl rfl ⟨(co p).1, (co t).1⟩).2 ⟨z, r, fun j _ => hτ j⟩
   rw [e] at this
-  obtain ⟨r, u, u'⟩ := (resultant_valuation_iff_exists_root _ (fun o => hOneLeZ2 (Polynomial.ext fun n => (c n).2 (by rw [o]; rfl))) τ a' b' rfl rfl ⟨(co p).1, (co t).1⟩).1
+  obtain ⟨r, u, u'⟩ := (resultant_valuation_iff_exists_root _ (fun o => hPolyNeZero (Polynomial.ext fun n => (c n).2 (by rw [o]; rfl))) τ a' b' rfl rfl ⟨(co p).1, (co t).1⟩).1
     (not_le.1 (mt (h2 _ (mono (upper_companion m t k) l.le) _ (mono (upper_companion m p k) l.le)).2 this.not_ge))
   exact one_le_second_constant r (u' _ (s1 r u))
 theorem adjugateTracePairing (h : TaggedIndex v v' S (GeometricPointStabilizers (GeometricPointStabilizers (GeometricPointStabilizers (E (GeometricPointStabilizers (d + 1))))))) (b : K) : ∃ b', TaggedIndex v v' (insert (b, b') S) d := by
@@ -402,7 +402,7 @@ theorem adjugateTracePairing (h : TaggedIndex v v' S (GeometricPointStabilizers 
   obtain ⟨P, p, m⟩ := Finset.mem_biUnion.1 m
   have l := (bounds_lt_triple_iterate (d + 1)).2
   have l' := Nat.lt_pow_self (n := d + 1) (show 1 < 5 by omega)
-  obtain ⟨z', g⟩ := exists_root_of_pow_eq map_uniformizer_lt_one_not_over hDegMono (d := E (E (E (d + 1)))) (by omega) h (mono p (by omega)) (Multiset.mem_toFinset.1 m)
+  obtain ⟨z', g⟩ := exists_root_of_pow_eq unipotentCriterion_holds hDegMono (d := E (E (E (d + 1)))) (by omega) h (mono p (by omega)) (Multiset.mem_toFinset.1 m)
   obtain ⟨y, rfl⟩ : ∃ y, b = y + z := ⟨_, (sub_add_cancel b z).symm⟩
   rcases eq_or_ne y 0 with rfl | hyPos
   · exact ⟨z', (zero_add z).symm ▸ g.mono (by omega)⟩
@@ -428,12 +428,12 @@ theorem adjugateTracePairing (h : TaggedIndex v v' S (GeometricPointStabilizers 
       ⟨fun o => q.1 (by rw [o, zero_comp]), by simpa using q.2⟩)⟩)
   refine ⟨y' + z', fun x p x' q => ?_⟩
   obtain ⟨f, f1, rfl, f2⟩ := t x p
-  obtain ⟨f', hCombined3, rfl, hConstraint⟩ := t x' q
-  refine ext (g.mono (by omega)) (hN ▸ ⟨by simp [hyPos], b1.trans_ne (v'.ne_zero_iff.2 n), fun x p x' q => ?_⟩) f1 hCombined3 f2 hConstraint
+  obtain ⟨f', hCombined3, rfl, hCompat⟩ := t x' q
+  refine ext (g.mono (by omega)) (hN ▸ ⟨by simp [hyPos], b1.trans_ne (v'.ne_zero_iff.2 n), fun x p x' q => ?_⟩) f1 hCombined3 f2 hCompat
   by_cases o : x.1 = 0
   · simp [o, (e x p).1 o, e x' q]
   simpa [← b1, le_div_iff₀', div_le_iff₀', v.pos_iff, v'.pos_iff, o, mt (e x p).2 o] using a (x, x') (by simp [p, q, o])
-omit map_uniformizer_lt_one_not_over hDegMono in
+omit unipotentCriterion_holds hDegMono in
 theorem discriminant_estimates_le_bound (d : ℕ) : GeometricPointStabilizers (GeometricPointStabilizers (GeometricPointStabilizers (E (GeometricPointStabilizers (d + 1 + (d + 1) + 1))))) + 1 ≤ ack 4 (ack 4 d) := by
   have e : ∀ k, ack 4 (k + 1) = 2 ^ (ack 4 k + 3) - 3 := fun k => by rw [ack_succ_succ, ack_three]
   have a : ∀ {x k}, x < ack 4 k → E x < ack 4 (k + 1) := fun {x k} h => by
@@ -448,4 +448,4 @@ theorem discriminant_estimates_le_bound (d : ℕ) : GeometricPointStabilizers (G
       rw [e, pow_add]; omega
   exact (a (a (a (a (a (a (a (a (a (a (a (a (a (show _ < ack 4 d by omega)))))))))))))).trans_le (ack_mono_right 4 (by omega))
 
-end PureShimuraBounds2.hCompatLeft
+end PureShimuraBounds2.ValuationBound2

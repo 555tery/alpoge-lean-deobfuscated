@@ -125,7 +125,7 @@ theorem algebraic_dependence_degree : DependenceBound := by
   · refine totalDegree_finsetSum_le fun α _ => (totalDegree_monomial_le _ _).trans ?_
     have := mem_products_up_to_iff.mp α.2
     simpa [Finsupp.sum, support_sum_eq_univ_sum] using this
-  · have hdeg : (aeval f (polynomialOfCoefficients2 c)).totalDegree ≤ g * D := by
+  · have hAevalDegreeLe : (aeval f (polynomialOfCoefficients2 c)).totalDegree ≤ g * D := by
       rw [polynomialOfCoefficients2, map_sum]
       refine totalDegree_finsetSum_le fun α _ => (aeval_monomial_degree_le hf _ _).trans ?_
       exact Nat.mul_le_mul_left _ (mem_products_up_to_iff.mp α.2)

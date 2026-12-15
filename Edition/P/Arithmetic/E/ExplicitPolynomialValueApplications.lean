@@ -20,7 +20,8 @@ namespace ArithmeticCore.Effective.PolynomialValueApplications
 
 open StatementData ArithmeticResults ArithmeticResults.PolynomialSieveBounds NumberField Module
 
-def polynomialValueExponent : ℕ → ℕ → ℕ := PolynomialValues2.ExplicitInequalities2.uniformRadicalExponent ExplicitTowerInstances.ExplicitInequalities2.paramTowerBound
+def polynomialValueExponent : ℕ → ℕ → ℕ := PolynomialValues2.ExplicitInequalities2.uniformRadicalExponent
+    ExplicitTowerInstances.ExplicitInequalities2.paramTowerBound
 
 def polynomialValueBound (e H n : ℕ) : ℕ := (H + 2) ^ polynomialValueExponent e n
 
@@ -40,11 +41,13 @@ theorem abc_bound_with_discriminant (F : Type) [Field F] [NumberField F] :
   rw [Nat.cast_mul]
   gcongr
 
-theorem joinedRays : LinearDiscriminantPolynomialBound (composedConstUniform polynomialTransferDenominator polynomialTransferConstant ExplicitConstantsForm2.abcVariantConstant) :=
+theorem joinedRays : LinearDiscriminantPolynomialBound (composedConstUniform polynomialTransferDenominator
+    polynomialTransferConstant ExplicitConstantsForm2.abcVariantConstant) :=
   linear_disc_poly_bound_of_abc ExplicitConstantsForm2.abc_variant_holds
 
 theorem sharp_composed_bound :
-    NormalizedDiscriminantPolyBound (composedConstSharp polynomialTransferDenominator polynomialTransferConstant ExplicitConstantsForm2.importedSharpConstant) :=
+    NormalizedDiscriminantPolyBound (composedConstSharp polynomialTransferDenominator polynomialTransferConstant
+        ExplicitConstantsForm2.importedSharpConstant) :=
   normalized_disc_poly_bound_of_sharp ExplicitConstantsForm2.sharp_inequality_holds
 
 theorem field_polynomial_value_bound (F : Type) [Field F] [NumberField F] :
@@ -82,7 +85,8 @@ theorem companion_polynomial_value_estimate : EffectiveIrrationalityMeasure (app
   effective_measure_of_aux explicit_polynomial_value_bound
 
 theorem natural_and_powerful_value_bound :
-    GeometricSumSolutionBound (geometricSumBoundConst ExplicitConstantsForm2.importedIntegerConstant (powerfulValueBound polynomialValueBound)) :=
+    GeometricSumSolutionBound (geometricSumBoundConst ExplicitConstantsForm2.importedIntegerConstant
+        (powerfulValueBound polynomialValueBound)) :=
   geometric_sum_solution_bound ExplicitConstantsForm2.natural_inequality_holds explicit_powerful_value_bound
 
 theorem factorial_product_index_bound {n : ℕ} {l : List ℕ} (hl : ∀ a ∈ l, 2 ≤ a ∧ a + 2 ≤ n)
@@ -91,7 +95,8 @@ theorem factorial_product_index_bound {n : ℕ} {l : List ℕ} (hl : ∀ a ∈ l
   lt_factorial_product_bound polynomial_value_bound_consequence hl hProductSqBound
 
 theorem progression_power_parameters_bound {n d k y l : ℕ} (h : IsPerfectPowerProgression n d k y l) (hkLeLam : 5 ≤ k ∨ (k = 4 ∧ 3 ≤ l)) :
-    n ≤ progressionPowerBound polynomialValueBoundSucc ∧ d ≤ progressionPowerBound polynomialValueBoundSucc ∧ k ≤ progressionPowerBound polynomialValueBoundSucc ∧
+    n ≤ progressionPowerBound polynomialValueBoundSucc ∧ d ≤ progressionPowerBound polynomialValueBoundSucc ∧
+        k ≤ progressionPowerBound polynomialValueBoundSucc ∧
       y ≤ progressionPowerBound polynomialValueBoundSucc ∧ l ≤ progressionPowerBound polynomialValueBoundSucc :=
   progression_power_parameters_le polynomial_value_bound_succ h hkLeLam
 

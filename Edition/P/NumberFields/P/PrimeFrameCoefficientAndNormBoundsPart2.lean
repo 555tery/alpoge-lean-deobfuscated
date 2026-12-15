@@ -21,7 +21,7 @@ theorem norm_centered_bool_indicator_le_one2 (A : LocalExpansionData) (T : A.M.S
 
 theorem coordinate_bound_two_of_admissible {A : LocalExpansionData} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι] {K : ValueContext A n}
     {dep : ι → ℕ} {τ : ι → ℝ≥0} (a : LocalGeodesicModel K dep τ) {z : ι → K.C → ℤ} (hz : a.IsAdmissibleExtension z) :
-    HasScaledCoefficientBound K a.q a.weights5 2 z := fun l I =>
+    HasScaledCoefficientBound K a.q a.SubmodulesInCoordinateSpan 2 z := fun l I =>
   (hz l I).trans (mul_le_mul_of_nonneg_right (by norm_num) (by positivity))
 
 end BoundedExpressionReduction
@@ -29,23 +29,23 @@ end BoundedExpressionReduction
 open BoundedExpressionReduction
 
 theorem bounded_expression_reduction : uniformityInputReduction := by
-  intro hBaseTransfer bounded_filtration_laws hStageInput jointConclusion A n ι _ _ K dep τ a hK hS V z x hz hx hAtomCount2
-  have additionLawsExistIff := bounded_filtration_laws K hK
-  have exists_decomp3 := hBaseTransfer K.S a.F
-  obtain ⟨hGenerated2, hdeg, hRep3⟩ := jointConclusion a hK hS V x hx hAtomCount2
-  have hIndicatorBounds : K.TowerSandwichBounds (((1 : ℕ) : ℝ≥0) • Filtration2.indicator2 (x.eval V.val)) :=
-    (additionLawsExistIff.ind 1 _ 0 hGenerated2 hdeg hK.rho_one_le_and_coe (additionLawsExistIff.mono 0 1 0 additionLawsExistIff.zero zero_le_one)).1
-  have hMapEq := additionLawsExistIff.mv (a.mv z)⁻¹ _ hIndicatorBounds.1
-  have hmid := hMapEq.2.2.2.2 hIndicatorBounds
+  intro hBaseTransfer hFiltrationLaws hStageInput hJointConclusion A n ι _ _ K dep τ a hK hS V z x hz hx hAtomCount
+  have additionLawsExistIff := hFiltrationLaws K hK
+  have hBase := hBaseTransfer K.S a.F
+  obtain ⟨hGenerated, hRelation, hRep⟩ := hJointConclusion a hK hS V x hx hAtomCount
+  have hIndicatorCondition : K.TowerSandwichBounds (((1 : ℕ) : ℝ≥0) • Filtration2.indicator2 (x.eval V.val)) :=
+    (additionLawsExistIff.ind 1 _ 0 hGenerated hRelation hK.rho_one_le_and_coe (additionLawsExistIff.mono 0 1 0 additionLawsExistIff.zero zero_le_one)).1
+  have hMoved := additionLawsExistIff.mv (a.mv z)⁻¹ _ hIndicatorCondition.1
+  have hmid := hMoved.2.2.2.2 hIndicatorCondition
   have hinv := ((hStageInput K).2 dep z 0).2.2.1
-  have hSmallDist := ((hStageInput K).2 dep (-z) 0).2.2.2.1.1
-  have hShear2 : K.S.HasModApproxInvariantApprox a.F (((1 : ℕ) : ℝ≥0) • Filtration2.indicator2 (x.eval V.val))
+  have hNegStage := ((hStageInput K).2 dep (-z) 0).2.2.2.1.1
+  have hIndicatorFiltration : K.S.HasModApproxInvariantApprox a.F (((1 : ℕ) : ℝ≥0) • Filtration2.indicator2 (x.eval V.val))
       (((1 : ℕ) : ℝ) / (K.Q : ℝ) ^ 15) (10 * K.π + K.π) ((K.Q : ℝ) ^ 10 * K.μ) :=
-    exists_decomp3.mono _ _ _ _ _ _ _ (hRep3 1) le_rfl (by linarith [hK.hProb2.1])
+    hBase.mono _ _ _ _ _ _ _ (hRep 1) le_rfl (by linarith [hK.piBound2.1])
       (mul_le_mul_of_nonneg_right (hK.pow_mono2 (by norm_num)) hK.mu_nonneg)
-  have hFormula := exists_decomp3.move (pairedCoordinateShear K dep z) (pairedCoordinateShear K dep (-z)) (a.mv z) _ _ _ _ _ a.hCoordFamily.1
-    (a.hAdapted9 z (coordinate_bound_two_of_admissible a hz)) hSmallDist hinv hShear2
-  have htop := a.top _ _ hmid (by positivity) hFormula
+  have hMoveTransfer := hBase.move (pairedCoordinateShear K dep z) (pairedCoordinateShear K dep (-z)) (a.mv z) _ _ _ _ _ a.hCoordFamily.1
+    (a.hAdapted9 z (coordinate_bound_two_of_admissible a hz)) hNegStage hinv hIndicatorFiltration
+  have htop := a.top _ _ hmid (by positivity) hMoveTransfer
   have hvol : (A.bracket2 a.q).volume3 (a.mv z • a.Λ) = 0 := (A.height_smul_origin_fixed a.q (a.mv z) a.Λ).1.trans a.volume3
   have h₃ := K.S.additionLawsExistIff.twist.ind a.q (a.mv z • a.Λ) (x.eval V.val) ((1 : ℕ) : ℝ≥0) hvol
   have h₁ := (K.S.additionLawsExistIff.twist.inv a.q (a.mv z) a.Λ).2 _ hmid.1
@@ -55,11 +55,11 @@ theorem bounded_expression_reduction : uniformityInputReduction := by
     rw [← h₁]
     simp [LocalGeodesicModel.latticeValue]
   have hn : norm2 ((a.mv z)⁻¹ • ((1 : ℕ) : ℝ≥0) • Filtration2.indicator2 (x.eval V.val)).center2 ≤ 1 := by
-    rw [hMapEq.2.1, Filtration2.truncation_smul, normOf_smul]
+    rw [hMoved.2.1, Filtration2.truncation_smul, normOf_smul]
     simpa using norm_centered_bool_indicator_le_one2 A (x.eval V.val)
-  have hIndexJ := hK.j_pos
+  have hKBound := hK.j_pos
   have e₁ : K.invLogPow 10 * K.J * norm2 ((a.mv z)⁻¹ • ((1 : ℕ) : ℝ≥0) • Filtration2.indicator2 (x.eval V.val)).center2 ≤
-      K.invLogPow 10 * K.J := mul_le_of_le_one_right (mul_nonneg (hK.errorBound_pos 10).le hIndexJ.le) hn
+      K.invLogPow 10 * K.J := mul_le_of_le_one_right (mul_nonneg (hK.errorBound_pos 10).le hKBound.le) hn
   have e₂ : (K.Q : ℝ) ^ 11 * K.lam * K.J * (((1 : ℕ) : ℝ) / (K.Q : ℝ) ^ 15) = K.invLogPow 4 * K.J := by
     have := hK.prime_pow_real_pos 15
     have := hK.prime_pow_real_pos 4
@@ -69,7 +69,7 @@ theorem bounded_expression_reduction : uniformityInputReduction := by
     linarith [hK.errorBound_antitone (i := 3) (j := 10) (by norm_num), hK.errorBound_antitone (i := 3) (j := 4) (by norm_num),
       hK.errorBound_antitone (i := 3) (j := 40) (by norm_num), hK.hundred_mul_invLogPow_le (i := 2) (j := 3) (by norm_num),
       hK.errorBound_pos 3]
-  have e₄ := mul_le_mul_of_nonneg_right e₃ hIndexJ.le
+  have e₄ := mul_le_mul_of_nonneg_right e₃ hKBound.le
   rw [hΨ]
   linarith
 

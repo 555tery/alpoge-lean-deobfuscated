@@ -32,7 +32,8 @@ variable (S : GradedSL2Data M) (N : ℕ)
 
 def aggregate : M.Sub Unit := ⨆ i, ((S.toIntegerGrading.upperTail N).mapEnd (S.u 1)).mapEnd (S.π i)
 
-theorem coordinateTail_eq_upper : S.aggregate N = ⨆ l ∈ Set.Ici (N : ℤ), ⨆ m, endoRange (S.U m * S.π l) := S.upper_signed_family.proj_span_eval_one_eq_coeff_span _
+theorem coordinateTail_eq_upper : S.aggregate N = ⨆ l ∈ Set.Ici (N : ℤ), ⨆ m, endoRange (S.U m * S.π l) :=
+    S.upper_signed_family.proj_span_eval_one_eq_coeff_span _
 
 theorem coordinateTail_eq_lower : S.aggregate N = ⨆ l ∈ Set.Iio (-N : ℤ), ⨆ m, endoRange (S.V m * S.π l) := by
   rw [aggregate, S.join]
@@ -55,11 +56,14 @@ theorem lowerTail_le_coordinateTail : S.toIntegerGrading.lowerTail (-N) ≤ S.ag
   rw [coordinateTail_eq_lower]
   exact iSup₂_mono fun l _ => le_iSup_of_le 0 (by rw [S.V_zero, one_mul])
 
-theorem dim_lowerTail_eq_upperTail (i : ℤ) : FiniteRankModel.size2 (S.toIntegerGrading.lowerTail (-i)) = FiniteRankModel.size2 (S.toIntegerGrading.upperTail i) := by
-  rw [← dim_endoMap_unit (S.lower_signed_family.scaleParameter 1), ← dim_endoMap_unit (S.upper_signed_family.scaleParameter 1) (S.toIntegerGrading.upperTail i)]
+theorem dim_lowerTail_eq_upperTail (i : ℤ) : FiniteRankModel.size2 (S.toIntegerGrading.lowerTail (-i)) =
+    FiniteRankModel.size2 (S.toIntegerGrading.upperTail i) := by
+  rw [← dim_endoMap_unit (S.lower_signed_family.scaleParameter 1),
+      ← dim_endoMap_unit (S.upper_signed_family.scaleParameter 1) (S.toIntegerGrading.upperTail i)]
   exact congrArg FiniteRankModel.size2 (S.join i).symm
 
-theorem dim_coordinateTail_le : FiniteRankModel.size2 (S.aggregate N) ≤ (2 * N + 2) * FiniteRankModel.size2 (S.toIntegerGrading.upperTail N) := by
+theorem dim_coordinateTail_le : FiniteRankModel.size2 (S.aggregate N) ≤ (2 * N + 2) * FiniteRankModel.size2
+    (S.toIntegerGrading.upperTail N) := by
   let P : ℤ → M.Sub Unit := fun i => ((S.toIntegerGrading.upperTail N).mapEnd (S.u 1)).mapEnd (S.π i)
   have le : S.aggregate N ≤ S.toIntegerGrading.upperTail N ⊔ S.toIntegerGrading.lowerTail (-N) ⊔ (Finset.Ico (-N : ℤ) N).sup P := by
     refine iSup_le fun i => ?_
@@ -73,7 +77,8 @@ theorem dim_coordinateTail_le : FiniteRankModel.size2 (S.aggregate N) ≤ (2 * N
     (FiniteRankModel.dim_endoMap_le _ _).trans (FiniteRankModel.dim_endoMap_le _ _)
   rw [Int.card_Ico, show (N - -N : ℤ).toNat = 2 * N by omega] at h₁
   push_cast at h₁
-  linarith [FiniteRankModel.dim_mono le, FiniteRankModel.dim_sup_le_add (S.toIntegerGrading.upperTail N ⊔ S.toIntegerGrading.lowerTail (-N)) ((Finset.Ico (-N : ℤ) N).sup P),
+  linarith [FiniteRankModel.dim_mono le, FiniteRankModel.dim_sup_le_add (S.toIntegerGrading.upperTail N ⊔
+      S.toIntegerGrading.lowerTail (-N)) ((Finset.Ico (-N : ℤ) N).sup P),
     FiniteRankModel.dim_sup_le_add (S.toIntegerGrading.upperTail N) (S.toIntegerGrading.lowerTail (-N)), S.dim_lowerTail_eq_upperTail N]
 
 theorem exists_coordinateTail_dim_le {ε : ℝ} (hε : 0 < ε) : ∃ N, FiniteRankModel.size2 (S.aggregate N) ≤ ε := by

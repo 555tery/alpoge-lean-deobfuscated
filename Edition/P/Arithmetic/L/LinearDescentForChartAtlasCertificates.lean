@@ -25,7 +25,8 @@ variable {Ω : Type u} {B : Type} [CommRing B] {k K : Ω → Type} [∀ o, Field
 namespace RectangleRepresentation
 
 omit [∀ o, CharZero (k o)] in
-private theorem sum_chart_monomials_eq_sum_polynomials {R : Type} [CommRing R] (N' : σ.coefficientSpace → R[X][Y]) (M : Fin 2 → R[X][Y]) {d : ℕ}
+private theorem sum_chart_monomials_eq_sum_polynomials {R : Type} [CommRing R] (N' : σ.coefficientSpace →
+    R[X][Y]) (M : Fin 2 → R[X][Y]) {d : ℕ}
     (T : Fin 2 × BivariateCoeffIndex d → R) :
     ∑ l : Fin 2 × BivariateCoeffIndex d, T l • (σ.evalHomogenizedNumerator N' (σ.base l.1) d
         (monomial l.2.1.2.val (monomial l.2.1.1.val 1)) * M l.1) =
@@ -126,7 +127,8 @@ theorem FibrewiseAtlas.exists_core_with_equation_and_numerator (h : σ.Fibrewise
   have hVal2 : ∀ o c s, σ.baseSectionEval (ξ o) (υ o) (fun c => (G c).map (mapRingHom (ev o))) (σ.wt s)
       ((N s).map (mapRingHom (ev o))) = σ.chartSectionEval (ξ o) (υ o) (fun c => (G c).map (mapRingHom (ev o)))
         (fun s => (N s).map (mapRingHom (ev o))) c (σ.wt s) ((bivariateOfCoeffs2 (additionXNumerator c s)).map (mapRingHom (ev o))) :=
-    fun o c s => ((h o).to_chart_system.numerator_relation_iff c _ ((total_degree_le_bivariate_of_coeffs _).map _)).1 (map_chart_transition _ (hT c s))
+    fun o c s => ((h o).to_chart_system.numerator_relation_iff c _ ((total_degree_le_bivariate_of_coeffs _).map _)).1
+        (map_chart_transition _ (hT c s))
   have hunit : ∀ c, ∃ A : BivariateCoeffIndex (σ.chartDegree2 + 8) → B, G c ∣ derivative (G c) ^ (4 * σ.chartDegree2 + 1) -
       bivariateOfCoeffs2 (additionXNumerator c (σ.s c 0)) * bivariateOfCoeffs2 A := by
     intro c
@@ -185,7 +187,8 @@ theorem FibrewiseAtlas.exists_core_with_equation_and_numerator (h : σ.Fibrewise
     intro b j
     refine (hB.exists_simultaneous_linear_congruences (κ := Unit) (fun _ => (hMon σ.baseChart).1)
       (c := fun _ => N (σ.s (σ.base b) j) ^ (4 * σ.chartDegree2 + 1))
-      (fun _ (l : Fin 2 × BivariateCoeffIndex (3 * σ.chartDegree2 + 1)) => σ.evalHomogenizedNumerator N (σ.base l.1) (3 * σ.chartDegree2 + 1)
+      (fun _ (l : Fin 2 × BivariateCoeffIndex (3 * σ.chartDegree2 + 1)) => σ.evalHomogenizedNumerator N (σ.base l.1)
+          (3 * σ.chartDegree2 + 1)
         (monomial l.2.1.2.val (monomial l.2.1.1.val 1)) *
         (N (σ.s (σ.base l.1) 0) * σ.homogenizedDerivative G N (σ.base l.1))) fun o => ?_).imp fun T hT' => ?_
     · obtain ⟨A, hA, hWeightEq⟩ := (h o).exists_base_chart_power_relation (σ.base b) j
@@ -226,7 +229,8 @@ theorem FibrewiseAtlas.exists_core_with_equation_and_numerator (h : σ.Fibrewise
     intro c
     refine hB.dvd_of_monic (hMon _).1 fun o => ?_
     apply (hbase o).base_chart_properties.1.aeval_aeval_eq_zero_iff_dvd.1
-    rw [← chartHomogenization_map, aeval_aeval_homogenized_substitution (chart_ratio_mul_base_numerator (hbase o) c 1) (chart_ratio_mul_base_numerator (hbase o) c 2)
+    rw [← chartHomogenization_map, aeval_aeval_homogenized_substitution (chart_ratio_mul_base_numerator (hbase o) c 1)
+        (chart_ratio_mul_base_numerator (hbase o) c 2)
       ((hMon c).2.2.1.map _)]
     have := ((h o).chart2 c).importedPlaneHeightTheorem.aeval_eq_zero
     simp only [chartX, chartY] at this
@@ -268,7 +272,8 @@ theorem FibrewiseAtlas.exists_core_with_equation_and_numerator (h : σ.Fibrewise
     exact hinf
 
 omit [∀ o, IsAlgClosed (k o)] [∀ o, hasGraphSizeBound (k o) (K o)] [∀ o, CharZero (k o)] in
-theorem FibrewiseAtlas.exists_coefficient_dual_of_fibrewise_li {x : σ.ChartParameterIndex → B} (h : σ.FibrewiseAtlas ev ξ υ (equation2 x) (baseNumerator x))
+theorem FibrewiseAtlas.exists_coefficient_dual_of_fibrewise_li {x : σ.ChartParameterIndex →
+    B} (h : σ.FibrewiseAtlas ev ξ υ (equation2 x) (baseNumerator x))
     (hB : LinearDescent ev) {α : Type} [Fintype α] [DecidableEq α] {w d : ℕ} {f : α → σ.coefficientSpace} (hf : ∀ a, σ.wt (f a) = w)
     (hd : w * σ.chartDegree2 ^ 2 ≤ d)
     (hind : ∀ o, LinearIndependent (k o) fun a => σ.fibreSection ev ξ υ (equation2 x) o w (baseNumerator x (f a))) :

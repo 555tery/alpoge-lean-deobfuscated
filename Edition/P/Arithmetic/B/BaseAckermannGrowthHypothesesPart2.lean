@@ -7,7 +7,7 @@ import P.Arithmetic.E.ExplicitJumpThresholdsForHeightBounds
 import P.Arithmetic.C.ComputableHeightBoundsFromPeriodsPart2
 
 namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds
-open ArithmeticCore.E ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.HeightBoundAssembly
+open ArithmeticCore.E ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.HeightBoundAssembly
 
 namespace baseGrowthHypotheses
 

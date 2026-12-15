@@ -133,7 +133,8 @@ theorem rootDerivativeProduct_coeff_ne_zero (p : ℕ) [Fact p.Prime] {Ω : Type}
 theorem exists_bounded_reduced_representation (N M n k : ℕ) (hn : 0 < n) :
     ∃ E k' : ℕ, 0 < E ∧ k ≤ k' ∧ ∀ (γ σ ν ζ φ : Type) (𝒜 : MonicEquationData γ (σ ⊕ ν) ζ φ)
       (I : Ideal (MvPolynomial γ ℤ)) τ ℬ, 𝒜.W.natDegree = N →
-      (∀ f, (𝒜.β f).natDegree ≤ M ∧ ∀ i, (𝒜.z f i).natDegree ≤ M) → 𝒜.hasSimpleRootsOffDenominator I → RepresentsRootDerivativePowerSum E τ →
+      (∀ f, (𝒜.β f).natDegree ≤ M ∧ ∀ i, (𝒜.z f i).natDegree ≤ M) → 𝒜.hasSimpleRootsOffDenominator I →
+          RepresentsRootDerivativePowerSum E τ →
       ChartReduction 𝒜 M τ ℬ → ∀ (p : ℕ) [Fact p.Prime] (c : γ → WittVector p (PrimeCoordinates.PrimeFieldClosure p)) f Q₀,
       vanishesOnIdeal I c → pointwiseBoundedRepresentation 𝒜 p n k c f Q₀ →
       ∃ R' ∈ weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 k', ℬ.wittEvaluationIdentity p n c f Q₀ R' := by
@@ -252,7 +253,8 @@ theorem exists_bounded_reduced_representation (N M n k : ℕ) (hn : 0 < n) :
     hEpsilonPowMulZ hRWeight hy
   have hTU : cc (∑ i, rootDerivativeProduct ε i ^ E) * cc (coeffData (.inr (.inr ()))) = 1 := by
     rw [← map_mul, ← hτ (WittVector p Ω) ε, funext hProductCoeffEq, hImage, map_one]
-  have hU : cc (coeffData (.inr (.inr ()))) ^ p ^ (n - 1) ∈ evaluatedFiltration p (PrimeCoordinates.PrimeFieldClosure p) n coeffData 1 := by
+  have hU : cc (coeffData (.inr (.inr ()))) ^ p ^ (n - 1) ∈ evaluatedFiltration p
+      (PrimeCoordinates.PrimeFieldClosure p) n coeffData 1 := by
     have := pow_mem2
       (witt_weight_at_most_one_generator (p := p) (PrimeCoordinates.PrimeFieldClosure p) n coeffData (.inr (.inr ())) 0 hn) (p ^ (n - 1))
     rwa [one_mul, zero_add, pow_one, pow_mul_zeroth_weight_eq_one p hn] at this

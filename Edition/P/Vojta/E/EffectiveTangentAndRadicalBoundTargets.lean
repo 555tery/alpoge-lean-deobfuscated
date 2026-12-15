@@ -35,6 +35,6 @@ def ExplicitTangentMinorEstimate : Prop := UniformTangentMinorEstimate tangentMi
 
 def arithmeticTowerBound (g : ℕ) : ℕ := expTower 5 (10 ^ 8 * (g + 1) ^ 3)
 
-def ExplicitTangentAndRadicalBounds : Prop := HeightBounds3.DegreeBoundStatement arithmeticTowerBound arithmeticTowerBound ∧ HeightBounds3.EffectiveHeightBound arithmeticTowerBound arithmeticTowerBound
+def ExplicitTangentAndRadicalBounds : Prop := Main7.DegreeBoundStatement arithmeticTowerBound arithmeticTowerBound ∧ Main7.EffectiveHeightBound arithmeticTowerBound arithmeticTowerBound
 
 end ArithmeticCore.V.AtlasAssembly

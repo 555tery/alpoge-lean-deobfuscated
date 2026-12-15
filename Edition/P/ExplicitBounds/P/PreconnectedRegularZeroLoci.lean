@@ -367,11 +367,11 @@ theorem isPreconnected_regular_zero_locus {κ : Type} [Fintype κ]
     fun x h1 h2 => by
       rcases h ⟨h1, h2⟩ with e | e
       · exact (hu.eventually_mem e).mono fun z hz _ _ => iff_of_true hz e
-      · exact (hWitness.eventually_mem e).mono fun z hz hOneLeZ2 topGram =>
-          iff_of_false (disjoint_center z hOneLeZ2 topGram hz) (disjoint_center x h1 h2 e)
+      · exact (hWitness.eventually_mem e).mono fun z hz hOneLeZ2 hMulVec8 =>
+          iff_of_false (disjoint_center z hOneLeZ2 hMulVec8 hz) (disjoint_center x h1 h2 e)
   obtain ⟨P, hP⟩ := exists_poly_of_locally_constant_selection hm hs (p := (· ∈ u)) hp
   obtain ⟨P', hP'⟩ := exists_poly_of_locally_constant_selection hm hs (p := (· ∉ u)) fun x h1 h2 =>
-    (hp x h1 h2).mono fun z hz hOneLeZ2 topGram => (hz hOneLeZ2 topGram).not
+    (hp x h1 h2).mono fun z hz hOneLeZ2 hMulVec8 => (hz hOneLeZ2 hMulVec8).not
   have e : P * P' = Q * .C (D ^ 2) := Polynomial.ext fun n => MvPolynomial.funext fun y => by
     rw [← Polynomial.coeff_map (eval y), ← Polynomial.coeff_map (eval y)]
     refine congrArg (Polynomial.coeff · n) (Polynomial.funext fun t => ?_)

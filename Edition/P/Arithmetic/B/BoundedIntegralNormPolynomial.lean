@@ -21,7 +21,7 @@ theorem x_pow_mod_by_monic_of_lt {f : Polynomial ℤ} {d n : ℕ} (hf : f.Monic)
   rw [Polynomial.degree_X_pow, Polynomial.degree_eq_natDegree hf.ne_zero, hd]
   exact_mod_cast hn
 
-theorem nat_degree_mod_by_monic_lt {f : Polynomial ℤ} {d : ℕ} (hf : f.Monic) (hd : f.natDegree = d) (hBasicBound : 1 ≤ d)
+theorem nat_degree_mod_by_monic_lt {f : Polynomial ℤ} {d : ℕ} (hf : f.Monic) (hd : f.natDegree = d) (hOneLeD16 : 1 ≤ d)
     (p : Polynomial ℤ) : (p %ₘ f).natDegree < d := by
   have h1 : f ≠ 1 := by
     rintro rfl
@@ -29,7 +29,7 @@ theorem nat_degree_mod_by_monic_lt {f : Polynomial ℤ} {d : ℕ} (hf : f.Monic)
     omega
   exact hd ▸ Polynomial.natDegree_modByMonic_lt p hf h1
 
-theorem x_mul_mod_by_monic_eq_sub {f r : Polynomial ℤ} {d : ℕ} (hf : f.Monic) (hd : f.natDegree = d) (hBasicBound : 1 ≤ d)
+theorem x_mul_mod_by_monic_eq_sub {f r : Polynomial ℤ} {d : ℕ} (hf : f.Monic) (hd : f.natDegree = d) (hOneLeD16 : 1 ≤ d)
     (hr : r.natDegree < d) :
     (Polynomial.X * r) %ₘ f = Polynomial.X * r - Polynomial.C (r.coeff (d - 1)) * f := by
   have h := Polynomial.modByMonic_eq_of_dvd_sub hf
@@ -43,8 +43,8 @@ theorem x_mul_mod_by_monic_eq_sub {f r : Polynomial ℤ} {d : ℕ} (hf : f.Monic
   rw [Polynomial.coeff_sub, Polynomial.coeff_C_mul, Polynomial.coeff_X_mul]
   rcases Nat.lt_or_ge (k + 1) (d + 1) with h' | h'
   · have hk : k = d - 1 := by omega
-    have hkBound5 : k + 1 = f.natDegree := by omega
-    rw [hkBound5, hf.coeff_natDegree, hk]
+    have hDegSucc : k + 1 = f.natDegree := by omega
+    rw [hDegSucc, hf.coeff_natDegree, hk]
     ring
   · rw [Polynomial.coeff_eq_zero_of_natDegree_lt (by omega : r.natDegree < k),
       Polynomial.coeff_eq_zero_of_natDegree_lt (by omega : f.natDegree < k + 1)]
@@ -53,15 +53,15 @@ theorem x_mul_mod_by_monic_eq_sub {f r : Polynomial ℤ} {d : ℕ} (hf : f.Monic
 theorem abs_sub_le_add_abs (a b : ℝ) : |a - b| ≤ |a| + |b| := by
   simpa using abs_sub_le a 0 b
 
-theorem abs_coeff_x_pow_mod_by_monic_le {f : Polynomial ℤ} {d : ℕ} {E : ℝ} (hf : f.Monic) (hd : f.natDegree = d) (hBasicBound : 1 ≤ d)
+theorem abs_coeff_x_pow_mod_by_monic_le {f : Polynomial ℤ} {d : ℕ} {E : ℝ} (hf : f.Monic) (hd : f.natDegree = d) (hOneLeD16 : 1 ≤ d)
     (hENonneg : 0 ≤ E) (hE : ∀ i, |(f.coeff i : ℝ)| ≤ E) :
     ∀ n b, |((((Polynomial.X ^ n : Polynomial ℤ) %ₘ f).coeff b : ℤ) : ℝ)| ≤ (1 + E) ^ (n + 1 - d) := by
-  have hOneMem : (1 : ℝ) ≤ 1 + E := by linarith
+  have hOneLeE : (1 : ℝ) ≤ 1 + E := by linarith
   have small : ∀ n, n < d → ∀ b,
       |((((Polynomial.X ^ n : Polynomial ℤ) %ₘ f).coeff b : ℤ) : ℝ)| ≤ (1 + E) ^ (n + 1 - d) := by
     intro n hn b
     rw [x_pow_mod_by_monic_of_lt hf hd hn, Polynomial.coeff_X_pow]
-    refine le_trans ?_ (one_le_pow₀ hOneMem)
+    refine le_trans ?_ (one_le_pow₀ hOneLeE)
     split_ifs <;> simp
   intro n
   induction n with
@@ -70,13 +70,13 @@ theorem abs_coeff_x_pow_mod_by_monic_le {f : Polynomial ℤ} {d : ℕ} {E : ℝ}
     by_cases hn : n + 1 < d
     · exact small _ hn
     · intro b
-      have hDivEq2 : (Polynomial.X ^ (n + 1) : Polynomial ℤ) %ₘ f
+      have hPowMod : (Polynomial.X ^ (n + 1) : Polynomial ℤ) %ₘ f
           = (Polynomial.X * ((Polynomial.X ^ n : Polynomial ℤ) %ₘ f)) %ₘ f := by
         apply Polynomial.modByMonic_eq_of_dvd_sub hf
         refine ⟨Polynomial.X * ((Polynomial.X ^ n : Polynomial ℤ) /ₘ f), ?_⟩
         have := Polynomial.modByMonic_add_div (Polynomial.X ^ n : Polynomial ℤ) f
         linear_combination (-Polynomial.X) * this
-      rw [hDivEq2, x_mul_mod_by_monic_eq_sub hf hd hBasicBound (nat_degree_mod_by_monic_lt hf hd hBasicBound _), Polynomial.coeff_sub,
+      rw [hPowMod, x_mul_mod_by_monic_eq_sub hf hd hOneLeD16 (nat_degree_mod_by_monic_lt hf hd hOneLeD16 _), Polynomial.coeff_sub,
         Polynomial.coeff_C_mul]
       have hX : |((((Polynomial.X * ((Polynomial.X ^ n : Polynomial ℤ) %ₘ f)).coeff b) : ℤ) : ℝ)|
           ≤ (1 + E) ^ (n + 1 - d) := by
@@ -85,8 +85,8 @@ theorem abs_coeff_x_pow_mod_by_monic_le {f : Polynomial ℤ} {d : ℕ} {E : ℝ}
           positivity
         · rw [Polynomial.coeff_X_mul]
           exact ih b
-      have hExp : n + 1 + 1 - d = (n + 1 - d) + 1 := by omega
-      rw [hExp, pow_succ]
+      have hSubSucc : n + 1 + 1 - d = (n + 1 - d) + 1 := by omega
+      rw [hSubSucc, pow_succ]
       push_cast
       calc _ ≤ |((((Polynomial.X * ((Polynomial.X ^ n : Polynomial ℤ) %ₘ f)).coeff b) : ℤ) : ℝ)|
               + |((((Polynomial.X ^ n : Polynomial ℤ) %ₘ f).coeff (d - 1) : ℤ) : ℝ)|
@@ -172,14 +172,14 @@ theorem abs_norm_polynomial_coeff_le (f : Polynomial ℤ) (d : ℕ) (T : ℝ) (h
         ring
 
 theorem pow_eq_sum_remainder_coeff_smul {A : Type} [CommRing A] (θ : A) {f : Polynomial ℤ} {d : ℕ} (hf : f.Monic)
-    (hd : f.natDegree = d) (hBasicBound : 1 ≤ d) (hRoot5 : Polynomial.aeval θ f = 0) (n : ℕ) :
+    (hd : f.natDegree = d) (hOneLeD16 : 1 ≤ d) (hEvalZero41 : Polynomial.aeval θ f = 0) (n : ℕ) :
     θ ^ n = ∑ i : Fin d, ((Polynomial.X ^ n : Polynomial ℤ) %ₘ f).coeff i • θ ^ (i : ℕ) := by
   have h := congrArg (Polynomial.aeval θ) (Polynomial.modByMonic_add_div (Polynomial.X ^ n : Polynomial ℤ) f)
-  rw [map_add, map_mul, hRoot5, zero_mul, add_zero, map_pow, Polynomial.aeval_X] at h
-  rw [← h, Polynomial.aeval_eq_sum_range' (nat_degree_mod_by_monic_lt hf hd hBasicBound _), Finset.sum_range]
+  rw [map_add, map_mul, hEvalZero41, zero_mul, add_zero, map_pow, Polynomial.aeval_X] at h
+  rw [← h, Polynomial.aeval_eq_sum_range' (nat_degree_mod_by_monic_lt hf hd hOneLeD16 _), Finset.sum_range]
 
 theorem mul_pow_eq_sum_matrix_smul {A : Type} [CommRing A] (θ : A) {f : Polynomial ℤ} {d : ℕ} (hf : f.Monic)
-    (hd : f.natDegree = d) (hBasicBound : 1 ≤ d) (hRoot5 : Polynomial.aeval θ f = 0) (m : Fin d → ℤ) (j : Fin d) :
+    (hd : f.natDegree = d) (hOneLeD16 : 1 ≤ d) (hEvalZero41 : Polynomial.aeval θ f = 0) (m : Fin d → ℤ) (j : Fin d) :
     (∑ a : Fin d, m a • θ ^ (a : ℕ)) * θ ^ (j : ℕ) = ∑ i : Fin d, powerBasisMulMatrix f d m i j • θ ^ (i : ℕ) := by
   calc (∑ a : Fin d, m a • θ ^ (a : ℕ)) * θ ^ (j : ℕ)
       = ∑ a : Fin d, m a • θ ^ ((a : ℕ) + j) := by
@@ -188,7 +188,7 @@ theorem mul_pow_eq_sum_matrix_smul {A : Type} [CommRing A] (θ : A) {f : Polynom
         rw [smul_mul_assoc, pow_add]
     _ = ∑ a : Fin d, ∑ i : Fin d, (m a * powerReductionCoeff f d i j a) • θ ^ (i : ℕ) := by
         refine Finset.sum_congr rfl fun a _ => ?_
-        rw [pow_eq_sum_remainder_coeff_smul θ hf hd hBasicBound hRoot5 ((a : ℕ) + j), Finset.smul_sum]
+        rw [pow_eq_sum_remainder_coeff_smul θ hf hd hOneLeD16 hEvalZero41 ((a : ℕ) + j), Finset.smul_sum]
         refine Finset.sum_congr rfl fun i _ => ?_
         rw [smul_smul]
         rfl
@@ -198,26 +198,26 @@ theorem mul_pow_eq_sum_matrix_smul {A : Type} [CommRing A] (θ : A) {f : Polynom
         simp only [powerBasisMulMatrix, Matrix.of_apply, Finset.sum_smul]
 
 theorem norm_eq_power_basis_mul_matrix_det (F : Type) [Field F] [NumberField F] (d : ℕ) (θ : 𝓞 F) {f : Polynomial ℤ}
-    (hf : f.Monic) (hd : f.natDegree = d) (hBasicBound : 1 ≤ d) (hRoot5 : Polynomial.aeval θ f = 0)
+    (hf : f.Monic) (hd : f.natDegree = d) (hOneLeD16 : 1 ≤ d) (hEvalZero41 : Polynomial.aeval θ f = 0)
     (hrank : Module.finrank ℚ F = d) (hind : LinearIndependent ℤ (fun a : Fin d => θ ^ (a : ℕ)))
     (m : Fin d → ℤ) :
     Algebra.norm ℤ (∑ a : Fin d, m a • θ ^ (a : ℕ)) = (powerBasisMulMatrix f d m).det := by
   have hinj : Function.Injective (algebraMap (𝓞 F) F) := FaithfulSMul.algebraMap_injective (𝓞 F) F
-  have hAlgIndep2 : LinearIndependent ℤ (fun a : Fin d => (algebraMap (𝓞 F) F θ) ^ (a : ℕ)) := by
+  have hLinIndepInt : LinearIndependent ℤ (fun a : Fin d => (algebraMap (𝓞 F) F θ) ^ (a : ℕ)) := by
     have h := hind.map' (algebraMap (𝓞 F) F).toAddMonoidHom.toIntLinearMap
       (LinearMap.ker_eq_bot.2 hinj)
     convert h using 1
     funext a
     simp
-  have hIndep4 : LinearIndependent ℚ (fun a : Fin d => (algebraMap (𝓞 F) F θ) ^ (a : ℕ)) :=
-    (LinearIndependent.iff_fractionRing ℤ ℚ).1 hAlgIndep2
+  have hLinIndepRat : LinearIndependent ℚ (fun a : Fin d => (algebraMap (𝓞 F) F θ) ^ (a : ℕ)) :=
+    (LinearIndependent.iff_fractionRing ℤ ℚ).1 hLinIndepInt
   have : Nonempty (Fin d) := ⟨⟨0, by omega⟩⟩
-  let B : Module.Basis (Fin d) ℚ F := basisOfLinearIndependentOfCardEqFinrank hIndep4 (by simp [hrank])
+  let B : Module.Basis (Fin d) ℚ F := basisOfLinearIndependentOfCardEqFinrank hLinIndepRat (by simp [hrank])
   have hB : ∀ a, B a = (algebraMap (𝓞 F) F θ) ^ (a : ℕ) := fun a => by simp [B]
   have hx : ∀ j, algebraMap (𝓞 F) F (∑ a : Fin d, m a • θ ^ (a : ℕ)) * B j
       = ∑ i : Fin d, ((powerBasisMulMatrix f d m i j : ℤ) : ℚ) • B i := by
     intro j
-    rw [hB j, ← map_pow, ← map_mul, mul_pow_eq_sum_matrix_smul θ hf hd hBasicBound hRoot5 m j, map_sum]
+    rw [hB j, ← map_pow, ← map_mul, mul_pow_eq_sum_matrix_smul θ hf hd hOneLeD16 hEvalZero41 m j, map_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [map_zsmul, map_pow, hB i]
     exact (Int.cast_smul_eq_zsmul ℚ _ _).symm
@@ -232,45 +232,45 @@ theorem norm_eq_power_basis_mul_matrix_det (F : Type) [Field F] [NumberField F] 
   simpa using this.symm
 
 theorem norm_polynomial_coeff_height_le (F : Type) [Field F] [NumberField F] (d : ℕ) {f : Polynomial ℤ} (hf : f.Monic)
-    (hd : f.natDegree = d) (hBasicBound : 1 ≤ d) (hCoeffHeight4 : ∀ i, integerLogHeight (f.coeff i) ≤ importedPrimitiveElementConstant d * logDiscriminantScale F)
+    (hd : f.natDegree = d) (hOneLeD16 : 1 ≤ d) (hCoeffHeight4 : ∀ i, integerLogHeight (f.coeff i) ≤ importedPrimitiveElementConstant d * logDiscriminantScale F)
     (e : Fin d →₀ ℕ) : integerLogHeight ((normPolynomial f d).coeff e) ≤ importedNormFormConstant d * logDiscriminantScale F := by
   have hX1 : 1 ≤ logDiscriminantScale F := by
     unfold logDiscriminantScale
     have h1 : (1 : ℝ) ≤ |(discr F : ℝ)| := by exact_mod_cast Int.one_le_abs (NumberField.discr_ne_zero F)
     linarith [Real.log_nonneg h1]
   have hc0 : 0 ≤ (importedPrimitiveElementConstant d : ℝ) * logDiscriminantScale F := by positivity
-  have hEBound : 1 ≤ Real.exp ((importedPrimitiveElementConstant d : ℝ) * logDiscriminantScale F) := by linarith [Real.add_one_le_exp ((importedPrimitiveElementConstant d : ℝ) * logDiscriminantScale F)]
+  have hOneLeExp : 1 ≤ Real.exp ((importedPrimitiveElementConstant d : ℝ) * logDiscriminantScale F) := by linarith [Real.add_one_le_exp ((importedPrimitiveElementConstant d : ℝ) * logDiscriminantScale F)]
   have hE : ∀ i, |(f.coeff i : ℝ)| ≤ Real.exp ((importedPrimitiveElementConstant d : ℝ) * logDiscriminantScale F) := fun i =>
     (le_max_right _ _).trans ((Real.log_le_iff_le_exp (by positivity)).1 (hCoeffHeight4 i))
-  have hT1 : (1 : ℝ) ≤ (1 + Real.exp ((importedPrimitiveElementConstant d : ℝ) * logDiscriminantScale F)) ^ (d - 1) := one_le_pow₀ (by linarith)
+  have hOneLePow : (1 : ℝ) ≤ (1 + Real.exp ((importedPrimitiveElementConstant d : ℝ) * logDiscriminantScale F)) ^ (d - 1) := one_le_pow₀ (by linarith)
   have hell : ∀ i j a, |(powerReductionCoeff f d i j a : ℝ)| ≤ (1 + Real.exp ((importedPrimitiveElementConstant d : ℝ) * logDiscriminantScale F)) ^ (d - 1) := by
     intro i j a
     have hi := i.isLt
     have hj := j.isLt
     have ha := a.isLt
     unfold powerReductionCoeff
-    exact (abs_coeff_x_pow_mod_by_monic_le hf hd hBasicBound (by linarith) hE _ _).trans (pow_le_pow_right₀ (by linarith) (by omega))
+    exact (abs_coeff_x_pow_mod_by_monic_le hf hd hOneLeD16 (by linarith) hE _ _).trans (pow_le_pow_right₀ (by linarith) (by omega))
   have hc := abs_norm_polynomial_coeff_le f d _ (by linarith) hell e
   have hK1 : (1 : ℝ) ≤ ((d.factorial * d ^ d : ℕ) : ℝ) := by
     have : 0 < d.factorial * d ^ d := Nat.mul_pos (Nat.factorial_pos d) (pow_pos (by omega) d)
     exact_mod_cast this
-  have hKUpper : ((d.factorial * d ^ d : ℕ) : ℝ) ≤ (d : ℝ) ^ (2 * d) := by
+  have hFactorialBound : ((d.factorial * d ^ d : ℕ) : ℝ) ≤ (d : ℝ) ^ (2 * d) := by
     have : d.factorial * d ^ d ≤ d ^ (2 * d) := by
       rw [two_mul, pow_add]
       exact Nat.mul_le_mul_right _ (Nat.factorial_le_pow d)
     exact_mod_cast this
-  have hKT : 1 ≤ ((d.factorial * d ^ d : ℕ) : ℝ) * ((1 + Real.exp ((importedPrimitiveElementConstant d : ℝ) * logDiscriminantScale F)) ^ (d - 1)) ^ d :=
-    one_le_mul_of_one_le_of_one_le hK1 (one_le_pow₀ hT1)
-  have hD1 : (1 : ℝ) ≤ d := by exact_mod_cast hBasicBound
-  have hLogBound7 : Real.log ((d.factorial * d ^ d : ℕ) : ℝ) ≤ 2 * (d : ℝ) ^ 2 := by
+  have hOneLeProd : 1 ≤ ((d.factorial * d ^ d : ℕ) : ℝ) * ((1 + Real.exp ((importedPrimitiveElementConstant d : ℝ) * logDiscriminantScale F)) ^ (d - 1)) ^ d :=
+    one_le_mul_of_one_le_of_one_le hK1 (one_le_pow₀ hOneLePow)
+  have hD1 : (1 : ℝ) ≤ d := by exact_mod_cast hOneLeD16
+  have hLogFactBound : Real.log ((d.factorial * d ^ d : ℕ) : ℝ) ≤ 2 * (d : ℝ) ^ 2 := by
     calc Real.log ((d.factorial * d ^ d : ℕ) : ℝ) ≤ Real.log ((d : ℝ) ^ (2 * d)) :=
-          Real.log_le_log (by linarith) hKUpper
+          Real.log_le_log (by linarith) hFactorialBound
       _ = ((2 * d : ℕ) : ℝ) * Real.log d := Real.log_pow _ _
       _ ≤ ((2 * d : ℕ) : ℝ) * ((d : ℝ) - 1) := by
           gcongr
           exact Real.log_le_sub_one_of_pos (by linarith)
       _ ≤ 2 * (d : ℝ) ^ 2 := by push_cast; nlinarith
-  have hLog3 : Real.log (1 + Real.exp ((importedPrimitiveElementConstant d : ℝ) * logDiscriminantScale F)) ≤ 1 + (importedPrimitiveElementConstant d : ℝ) * logDiscriminantScale F := by
+  have hLogExpBound2 : Real.log (1 + Real.exp ((importedPrimitiveElementConstant d : ℝ) * logDiscriminantScale F)) ≤ 1 + (importedPrimitiveElementConstant d : ℝ) * logDiscriminantScale F := by
     calc Real.log (1 + Real.exp ((importedPrimitiveElementConstant d : ℝ) * logDiscriminantScale F))
         ≤ Real.log (2 * Real.exp ((importedPrimitiveElementConstant d : ℝ) * logDiscriminantScale F)) := Real.log_le_log (by positivity) (by linarith)
       _ = Real.log 2 + (importedPrimitiveElementConstant d : ℝ) * logDiscriminantScale F := by
@@ -282,17 +282,17 @@ theorem norm_polynomial_coeff_height_le (F : Type) [Field F] [NumberField F] (d 
   unfold integerLogHeight
   calc Real.log (max 1 |((normPolynomial f d).coeff e : ℝ)|)
       ≤ Real.log (((d.factorial * d ^ d : ℕ) : ℝ) * ((1 + Real.exp ((importedPrimitiveElementConstant d : ℝ) * logDiscriminantScale F)) ^ (d - 1)) ^ d) :=
-        Real.log_le_log (by positivity) (max_le hKT hc)
+        Real.log_le_log (by positivity) (max_le hOneLeProd hc)
     _ = Real.log ((d.factorial * d ^ d : ℕ) : ℝ)
         + (d : ℝ) * (((d - 1 : ℕ) : ℝ) * Real.log (1 + Real.exp ((importedPrimitiveElementConstant d : ℝ) * logDiscriminantScale F))) := by
         rw [Real.log_mul (by positivity) (by positivity), Real.log_pow, Real.log_pow]
     _ ≤ 2 * (d : ℝ) ^ 2 + (d : ℝ) * (((d : ℝ) - 1) * (1 + 16 * ((d : ℝ) + 1) ^ 3 * logDiscriminantScale F)) := by
-        have hConstEq2 : (importedPrimitiveElementConstant d : ℝ) = 16 * ((d : ℝ) + 1) ^ 3 := by unfold importedPrimitiveElementConstant; push_cast; ring
-        rw [Nat.cast_sub hBasicBound, Nat.cast_one]
+        have hConstEq : (importedPrimitiveElementConstant d : ℝ) = 16 * ((d : ℝ) + 1) ^ 3 := by unfold importedPrimitiveElementConstant; push_cast; ring
+        rw [Nat.cast_sub hOneLeD16, Nat.cast_one]
         have hLogExpBound : Real.log (1 + Real.exp ((importedPrimitiveElementConstant d : ℝ) * logDiscriminantScale F)) ≤ 1 + 16 * ((d : ℝ) + 1) ^ 3 * logDiscriminantScale F := by
-          calc _ ≤ 1 + (importedPrimitiveElementConstant d : ℝ) * logDiscriminantScale F := hLog3
-            _ = _ := by rw [hConstEq2]
-        have hdNonneg : (0 : ℝ) ≤ (d : ℝ) - 1 := by linarith
+          calc _ ≤ 1 + (importedPrimitiveElementConstant d : ℝ) * logDiscriminantScale F := hLogExpBound2
+            _ = _ := by rw [hConstEq]
+        have hPredNonneg : (0 : ℝ) ≤ (d : ℝ) - 1 := by linarith
         gcongr
     _ ≤ (3 * (d : ℝ) ^ 2 + 16 * (d : ℝ) ^ 2 * ((d : ℝ) + 1) ^ 3) * logDiscriminantScale F := by
         have h3 : 0 ≤ (d : ℝ) * ((d : ℝ) + 1) ^ 3 * logDiscriminantScale F := by positivity
@@ -301,7 +301,7 @@ theorem norm_polynomial_coeff_height_le (F : Type) [Field F] [NumberField F] (d 
     _ ≤ (importedNormFormConstant d : ℝ) * logDiscriminantScale F := by
         have hNormFormConstant : (importedNormFormConstant d : ℝ) = 16 * ((d : ℝ) + 2) ^ 5 := by unfold importedNormFormConstant; push_cast; ring
         rw [hNormFormConstant]
-        have hPolyBound4 : 16 * ((d : ℝ) + 2) ^ 5 - (3 * (d : ℝ) ^ 2 + 16 * (d : ℝ) ^ 2 * ((d : ℝ) + 1) ^ 3)
+        have hPolyIneq : 16 * ((d : ℝ) + 2) ^ 5 - (3 * (d : ℝ) ^ 2 + 16 * (d : ℝ) ^ 2 * ((d : ℝ) + 1) ^ 3)
             = 112 * (d : ℝ) ^ 4 + 592 * (d : ℝ) ^ 3 + 1261 * (d : ℝ) ^ 2 + 1280 * (d : ℝ) + 512 := by ring
         have hp0 : 0 ≤ 112 * (d : ℝ) ^ 4 + 592 * (d : ℝ) ^ 3 + 1261 * (d : ℝ) ^ 2 + 1280 * (d : ℝ) + 512 := by
           positivity
@@ -312,11 +312,11 @@ end IntegralNormPolynomial
 open IntegralNormPolynomial in
 theorem exists_bounded_norm_polynomial2 : NormFormSmallCoefficients := by
   intro F _ _ d θ f Δ co hT
-  have hBasicBound : 1 ≤ d := by
+  have hOneLeD16 : 1 ≤ d := by
     have h0 : 0 < Module.finrank ℚ F := Module.finrank_pos
     rw [hT.rank] at h0
     omega
-  refine ⟨normPolynomial f d, norm_polynomial_total_degree_le f d, fun e => norm_polynomial_coeff_height_le F d hT.monic hT.natDegree_eq2 hBasicBound hT.coeffHeight4 e, fun m => ?_⟩
-  rw [eval_norm_polynomial_eq_det, norm_eq_power_basis_mul_matrix_det F d θ hT.monic hT.natDegree_eq2 hBasicBound hT.root hT.rank hT.indep m]
+  refine ⟨normPolynomial f d, norm_polynomial_total_degree_le f d, fun e => norm_polynomial_coeff_height_le F d hT.monic hT.natDegree_eq2 hOneLeD16 hT.coeffHeight4 e, fun m => ?_⟩
+  rw [eval_norm_polynomial_eq_det, norm_eq_power_basis_mul_matrix_det F d θ hT.monic hT.natDegree_eq2 hOneLeD16 hT.root hT.rank hT.indep m]
 
 end ArithmeticCore

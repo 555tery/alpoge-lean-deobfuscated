@@ -10,7 +10,7 @@ public import P.Arithmetic.E.ExplicitLeadCoordinateHeightBounds
 
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.ExplicitInequalities2.MatrixHeightBoundExists
-open WeightedHeightBounds NumberField Height MvPolynomial Module ArithmeticCore.V.CenteredGaussianCombinations
+open HeightFunctions NumberField Height MvPolynomial Module ArithmeticCore.V.CenteredGaussianCombinations
 
 def UniformBoundsOfCompatibleLeads2 : Prop := ∀ (S : System) (d : ℕ) (ε : ℝ) (e : ℕ) (C : ℝ), 0 < ε → 1 ≤ e → 0 ≤ C →
   (∀ lead, S.IsCompatibleLead lead → LeadCoordinateHeightBound S lead d ε e C) → ArithmeticCore.V.MatrixHeightBoundExists.UniformCoordinateBounds S d ε e C

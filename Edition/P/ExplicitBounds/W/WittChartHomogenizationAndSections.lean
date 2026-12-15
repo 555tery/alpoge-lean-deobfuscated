@@ -252,7 +252,8 @@ theorem bounded_family_of_linear_chart {γ σ ν ζ φ : Type} [Fintype σ] [Fin
     ∃ k' : ℕ, ∀ (p : ℕ) [Fact p.Prime] (c' : Option γ → WittVector p (PrimeCoordinates.PrimeFieldClosure p))
       (c : γ → WittVector p (PrimeCoordinates.PrimeFieldClosure p)), (∀ g, c' (some g) = c' none * c g) →
       ∀ (m : ℕ) (Q A : Fin m → TruncWittPoly (PrimeCoordinates.PrimeFieldClosure p) n σ)
-        (R : Fin m → φ → TruncWittPoly (PrimeCoordinates.PrimeFieldClosure p) n ζ) (h : MvPolynomial σ (PrimeCoordinates.PrimeFieldClosure p)),
+        (R : Fin m → φ → TruncWittPoly (PrimeCoordinates.PrimeFieldClosure p) n ζ) (h : MvPolynomial σ
+            (PrimeCoordinates.PrimeFieldClosure p)),
         h ≠ 0 → h.totalDegree ≤ e → wittFrobeniusSubstitution p _ _ h = ∑ i, A i * Q i →
       (∀ i, A i ∈ weightAtMost p _ _ 1 k ∧
         ∀ f, R i f ∈ weightAtMost p _ _ 1 k ∧ 𝒜.wittEvaluationIdentity p n c f (Q i) (R i f)) →
@@ -446,7 +447,8 @@ theorem bounded_family_of_linear_chart {γ σ ν ζ φ : Type} [Fintype σ] [Fin
     chart_vanishing_of_algClosed fun S _ _ _ x h0 hrel => (key S x h0 hrel).2⟩
   ·
     refine mem_weight_at_most_of_le (mul_mem_weightAtMost (frobenius_coord_mem_weightAtMost hn τ _) (Submodule.sum_mem _ fun f _ =>
-      mul_mem_weightAtMost (mem_weight_at_most_of_le (frobenius_coord_mem_weightAtMost hn τ _) (hτ f).2.1) (hTrueBlockMem i f))) (le_of_eq ?_)
+      mul_mem_weightAtMost (mem_weight_at_most_of_le (frobenius_coord_mem_weightAtMost hn τ _) (hτ f).2.1)
+          (hTrueBlockMem i f))) (le_of_eq ?_)
     ring
   · exact mem_weight_at_most_of_le (mul_mem_weightAtMost (frobenius_coord_mem_unit_weight hn _) (hComponentMem i 2 true)) (by linarith)
   · exact add_mem (mem_weight_at_most_of_le (hComponentMem i 3 false) (by linarith))

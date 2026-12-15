@@ -8,7 +8,7 @@ import Mathlib
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.K.OutputIndex
+namespace PureShimuraBounds2.K.SameCoset
 open Polynomial Filter Topology SignType Set
 variable {p q : ℝ[X]} {x y u : ℝ}
 
@@ -196,7 +196,7 @@ theorem adjugateTracePairing (d : ℕ) (W : ℕ → Set (ℝ × ℝ)) (fin : ∀
       | zero => exact fun μ P _ a b => ⟨P, a, b, by simp⟩
       | succ j ih =>
         intro μ P a b e
-        obtain ⟨r, r1, r2, hImageEq2⟩ := ih (μ + 1) (C (Q.coeff Q.natDegree) * P - C (P.coeff (Q.natDegree + j)) * (X ^ j * Q))
+        obtain ⟨r, r1, r2, hPowLe45⟩ := ih (μ + 1) (C (Q.coeff Q.natDegree) * P - C (P.coeff (Q.natDegree + j)) * (X ^ j * Q))
           (fun k => mono μ.le_succ (a k)) (fun k => by
             rw [coeff_sub, coeff_C_mul, coeff_C_mul, coeff_X_pow_mul']
             exact cl _ _ (a _) _ (b _) _ (b _) _ (by split_ifs; exacts [a _, z _])) fun k l => by
@@ -204,13 +204,13 @@ theorem adjugateTracePairing (d : ℕ) (W : ℕ → Set (ℝ × ℝ)) (fin : ∀
             rcases l.eq_or_lt with rfl | l
             · rw [Nat.add_sub_cancel, mul_comm, sub_self]
             · rw [e k l, coeff_eq_zero_of_natDegree_lt (p := Q) (n := k - j) (by omega), mul_zero, mul_zero, sub_self]
-        exact ⟨r, by rwa [add_comm j, ← add_assoc], r2, by simp [hImageEq2, hQEval, pow_succ, mul_assoc]⟩
-    obtain ⟨r, r1, r2, hImageEq2⟩ := red (d + 1) _ P n.2 (fun k => mono (Nat.mul_le_mul_right _ (by omega)) (m.2 k))
+        exact ⟨r, by rwa [add_comm j, ← add_assoc], r2, by simp [hPowLe45, hQEval, pow_succ, mul_assoc]⟩
+    obtain ⟨r, r1, r2, hPowLe45⟩ := red (d + 1) _ P n.2 (fun k => mono (Nat.mul_le_mul_right _ (by omega)) (m.2 k))
       fun k l => coeff_eq_zero_of_natDegree_lt (m.1.trans_lt (by omega))
     have hDegLt : r.natDegree < Q.natDegree := (natDegree_le_iff_coeff_eq_zero.2 fun k l => r2 k (by omega)).trans_lt (Nat.sub_one_lt i0.ne')
     refine ⟨_, ⟨r, ⟨hDegLt.le.trans n.1, fun k => up _ _ _ hDegLt n.1 le_rfl (r1 k)⟩, rfl⟩,
       dq ▸ (degree_map_le.trans degree_le_natDegree).trans_lt (by exact_mod_cast hDegLt), fun e => ?_⟩
-    simp only [(ev _ x x').1, (ev _ x x').2, hImageEq2, Prod.fst_mul, Prod.snd_mul, Prod.pow_fst, Prod.pow_snd, sign_mul, sign_pow, ← s] at e ⊢
+    simp only [(ev _ x x').1, (ev _ x x').2, hPowLe45, Prod.fst_mul, Prod.snd_mul, Prod.pow_fst, Prod.pow_snd, sign_mul, sign_pow, ← s] at e ⊢
     exact mul_left_cancel₀ (pow_ne_zero _ (sign_ne_zero.2 c)) e) (d + 1) b
   refine ⟨b', fun P l m => ?_⟩
   rw [← (ev P b b').1, ← (ev P b b').2]
@@ -236,4 +236,4 @@ theorem hermitianDomain2 {ι : Type} {s : Finset ι} {c v : ι → ℝ} {M B : �
   · rw [abs_of_neg a] at w; rw [sign_neg a, sign_neg (by linarith [w.2])]
   · rw [a] at l; norm_num at l
   · rw [abs_of_pos a] at w; rw [sign_pos a, sign_pos (by linarith [w.1])]
-end PureShimuraBounds2.K.OutputIndex
+end PureShimuraBounds2.K.SameCoset

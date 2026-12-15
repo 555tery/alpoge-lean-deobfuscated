@@ -63,7 +63,7 @@ private theorem weightedHouse_monomial (μ : Fin r →₀ ℕ) (c : F) :
 
 private theorem weightedHouse_mul_le (η η' : MvPolynomial (Fin r) F) :
     weightedHouseSum ℓ (η * η') ≤ weightedHouseSum ℓ η * weightedHouseSum ℓ η' := by
-  have hProdBound : η * η' = ∑ μ ∈ η.support, ∑ ν ∈ η'.support,
+  have hProd11 : η * η' = ∑ μ ∈ η.support, ∑ ν ∈ η'.support,
       monomial (μ + ν) (η.coeff μ * η'.coeff ν) := by
     conv_lhs => rw [η.as_sum, η'.as_sum]
     rw [Finset.sum_mul_sum]
@@ -71,7 +71,7 @@ private theorem weightedHouse_mul_le (η η' : MvPolynomial (Fin r) F) :
   calc weightedHouseSum ℓ (η * η')
       ≤ ∑ μ ∈ η.support, ∑ ν ∈ η'.support,
           weightedHouseSum ℓ (monomial (μ + ν) (η.coeff μ * η'.coeff ν)) := by
-        rw [hProdBound]
+        rw [hProd11]
         exact (weightedHouse_sum_le ℓ _ _).trans (Finset.sum_le_sum fun μ _ => weightedHouse_sum_le ℓ _ _)
     _ ≤ ∑ μ ∈ η.support, ∑ ν ∈ η'.support,
           house (η.coeff μ) * Real.exp (ℓ * μ.degree) *
@@ -114,8 +114,8 @@ private theorem weightedHouse_prod_le {ι : Type} (t : Finset ι) (f : ι → Mv
   exact (weightedHouse_mul_le ℓ _ _).trans (mul_le_mul_of_nonneg_left ih (weightedHouse_nonneg ℓ _))
 
 private theorem weightedHouse_aeval_le_quadratic {p : MvPolynomial (Fin r) F} {z : Fin r → MvPolynomial (Fin r) F}
-    {B ρ : ℝ} (hB : ∀ μ, house (p.coeff μ) ≤ B) (hRhoPos : 0 ≤ ρ) (hRhoIneq : ρ ≤ 1)
-    (hz : ∀ i, weightedHouseSum ℓ (z i) ≤ ρ) (hdeg : ∀ μ ∈ p.support, 2 ≤ μ.degree) :
+    {B ρ : ℝ} (hB : ∀ μ, house (p.coeff μ) ≤ B) (hRhoNonneg12 : 0 ≤ ρ) (hRhoLe15 : ρ ≤ 1)
+    (hz : ∀ i, weightedHouseSum ℓ (z i) ≤ ρ) (hDegSum2 : ∀ μ ∈ p.support, 2 ≤ μ.degree) :
     weightedHouseSum ℓ (aeval z p) ≤ p.support.card * (B * ρ ^ 2) := by
   rw [aeval_def, eval₂_eq', algebraMap_eq]
   refine (weightedHouse_sum_le ℓ _ _).trans ?_
@@ -123,14 +123,14 @@ private theorem weightedHouse_aeval_le_quadratic {p : MvPolynomial (Fin r) F} {z
   refine Finset.sum_le_card_nsmul _ _ _ fun μ hμ => ?_
   refine (weightedHouse_mul_le ℓ _ _).trans ?_
   rw [weightedHouse_C]
-  have hProdBound : weightedHouseSum ℓ (∏ i, z i ^ μ i) ≤ ρ ^ 2 := by
+  have hProd11 : weightedHouseSum ℓ (∏ i, z i ^ μ i) ≤ ρ ^ 2 := by
     refine (weightedHouse_prod_le ℓ _ _).trans ?_
     calc ∏ i, weightedHouseSum ℓ (z i ^ μ i) ≤ ∏ i, ρ ^ μ i :=
           Finset.prod_le_prod₀ (fun i _ => weightedHouse_nonneg ℓ _) fun i _ =>
             (weightedHouse_pow_le ℓ _ _).trans (pow_le_pow_left₀ (weightedHouse_nonneg ℓ _) (hz i) _)
       _ = ρ ^ μ.degree := by rw [Finset.prod_pow_eq_pow_sum, Finsupp.degree_eq_sum]
-      _ ≤ ρ ^ 2 := pow_le_pow_of_le_one hRhoPos hRhoIneq (hdeg μ hμ)
-  exact mul_le_mul (hB μ) hProdBound (weightedHouse_nonneg ℓ _) ((house_nonneg _).trans (hB μ))
+      _ ≤ ρ ^ 2 := pow_le_pow_of_le_one hRhoNonneg12 hRhoLe15 (hDegSum2 μ hμ)
+  exact mul_le_mul (hB μ) hProd11 (weightedHouse_nonneg ℓ _) ((house_nonneg _).trans (hB μ))
 
 end Norm
 
@@ -192,7 +192,7 @@ private theorem mem_span_X_sq_of_order_two {p : MvPolynomial (Fin r) F} (hp : co
     p ∈ Ideal.span (Set.range (X : Fin r → MvPolynomial (Fin r) F)) ^ 2 := by
   rw [p.as_sum]
   refine Ideal.sum_mem _ fun μ hμ => ?_
-  have hdeg : 2 ≤ μ.degree := by
+  have hDegSum2 : 2 ≤ μ.degree := by
     by_contra h
     exact (mem_support_iff.mp hμ) (by simpa using hp μ (by omega))
   rw [monomial_eq]
@@ -202,7 +202,7 @@ private theorem mem_span_X_sq_of_order_two {p : MvPolynomial (Fin r) F} (hp : co
     rw [Finsupp.degree_apply, ← Finset.prod_pow_eq_pow_sum]
     exact Ideal.prod_mem_prod fun i _ =>
       Ideal.pow_mem_pow (Ideal.subset_span (Set.mem_range_self i)) _
-  exact Ideal.pow_le_pow_right hdeg hmem
+  exact Ideal.pow_le_pow_right hDegSum2 hmem
 
 private theorem le_of_le_sup_mul_of_pow_le {S : Type} [CommRing S] {K M E : Ideal S} {m : ℕ}
     (h : E ≤ K ⊔ M * E) (hm : M ^ m ≤ K) : E ≤ K := by
@@ -352,9 +352,9 @@ private theorem weightedHouse_implicitIterate_le {i₁ i₂ : Fin r} {α : F} {h
     (hh : ∀ z : Fin r → MvPolynomial (Fin r) F, (∀ i, weightedHouseSum ℓ (z i) ≤ ρ) →
       ∀ i, weightedHouseSum ℓ (aeval z (h i)) ≤ ρ / 2) (k : ℕ) (i : Fin r) :
     weightedHouseSum ℓ (implicitIterate i₁ i₂ α h k i) ≤ ρ := by
-  have hRhoPos : 0 ≤ ρ := by rw [hρ]; positivity
+  have hRhoNonneg12 : 0 ≤ ρ := by rw [hρ]; positivity
   induction k generalizing i with
-  | zero => simp [implicitIterate, weightedHouse_zero, hRhoPos]
+  | zero => simp [implicitIterate, weightedHouse_zero, hRhoNonneg12]
   | succ k ih =>
     have hk := hh _ ih
     change weightedHouseSum ℓ (implicitStep i₁ i₂ α h (implicitIterate i₁ i₂ α h k) i) ≤ ρ
@@ -383,11 +383,11 @@ end Main
 theorem implicit_approximation_by_iteration : smallCoordinateSolutionStatement := by
   intro F _ _ r m s i₁ i₂ ℓ β A N hNonzero hℓ hβ hA
   have hm : 1 ≤ m := by
-    have := (N.polyDegreeBounds i₁).2
+    have := (N.hVanishDeg i₁).2
     omega
   have hVanish : ∀ i, congrBelowDegree 2 (map (algebraMap (𝓞 F) F) (N.h i)) 0 := by
     intro i μ hμ
-    have := (N.polyDegreeBounds i).1 μ hμ
+    have := (N.hVanishDeg i).1 μ hμ
     rw [coeff_map, this]
     simp
   have hSpanSq : ∀ i, map (algebraMap (𝓞 F) F) (N.h i) ∈ Ideal.span (Set.range X) ^ 2 :=
@@ -413,8 +413,8 @@ theorem implicit_approximation_by_iteration : smallCoordinateSolutionStatement :
     rw [Real.exp_neg, one_div]
     exact inv_anti₀ (by norm_num) (by linarith [Real.add_one_le_exp 9])
   obtain ⟨ρ, hρ⟩ : ∃ ρ : ℝ, ρ = 2 * Real.exp (ℓ - A) := ⟨_, rfl⟩
-  have hRhoPos : 0 ≤ ρ := by rw [hρ]; positivity
-  have hRhoIneq : ρ ≤ 1 := by
+  have hRhoNonneg12 : 0 ≤ ρ := by rw [hρ]; positivity
+  have hRhoLe15 : ρ ≤ 1 := by
     have : Real.exp (ℓ - A) ≤ Real.exp (-9) := Real.exp_le_exp.2 (by linarith)
     linarith
   have hPowLeExp : (m : ℝ) ^ r ≤ Real.exp (r * m) := by
@@ -422,7 +422,7 @@ theorem implicit_approximation_by_iteration : smallCoordinateSolutionStatement :
     exact pow_le_pow_left₀ (Nat.cast_nonneg _) (by linarith [Real.add_one_le_exp (m : ℝ)]) r
   have hProdLe : (m : ℝ) ^ r * Real.exp β * ρ ≤ 1 / 2 := by
     calc (m : ℝ) ^ r * Real.exp β * ρ ≤ Real.exp (r * m) * Real.exp β * ρ :=
-          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hPowLeExp (Real.exp_pos β).le) hRhoPos
+          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hPowLeExp (Real.exp_pos β).le) hRhoNonneg12
       _ = 2 * Real.exp (r * m + β + (ℓ - A)) := by rw [hρ, Real.exp_add, Real.exp_add]; ring
       _ ≤ 2 * Real.exp (-9) := by gcongr
       _ ≤ 1 / 2 := by linarith
@@ -431,19 +431,19 @@ theorem implicit_approximation_by_iteration : smallCoordinateSolutionStatement :
     intro z hz i
     have hB : ∀ μ, house ((map (algebraMap (𝓞 F) F) (N.h i)).coeff μ) ≤ Real.exp β :=
       fun μ => by rw [coeff_map]; exact N.h_le i μ
-    have hdeg : ∀ μ ∈ (map (algebraMap (𝓞 F) F) (N.h i)).support, 2 ≤ μ.degree :=
+    have hDegSum2 : ∀ μ ∈ (map (algebraMap (𝓞 F) F) (N.h i)).support, 2 ≤ μ.degree :=
       fun μ hμ => by
         by_contra hlt
         exact mem_support_iff.mp hμ (by simpa using hVanish i μ (by omega))
     have hcard : ((map (algebraMap (𝓞 F) F) (N.h i)).support.card : ℝ) ≤ (m : ℝ) ^ r :=
       (Nat.cast_le.2 (Finset.card_le_card (support_map_subset _ _))).trans
-        (card_support_le_of_total_degree_lt (N.polyDegreeBounds i).2)
+        (card_support_le_of_total_degree_lt (N.hVanishDeg i).2)
     calc weightedHouseSum ℓ (aeval z (map (algebraMap (𝓞 F) F) (N.h i)))
         ≤ (map (algebraMap (𝓞 F) F) (N.h i)).support.card * (Real.exp β * ρ ^ 2) :=
-          weightedHouse_aeval_le_quadratic ℓ hB hRhoPos hRhoIneq hz hdeg
+          weightedHouse_aeval_le_quadratic ℓ hB hRhoNonneg12 hRhoLe15 hz hDegSum2
       _ ≤ (m : ℝ) ^ r * (Real.exp β * ρ ^ 2) := mul_le_mul_of_nonneg_right hcard (by positivity)
       _ = ((m : ℝ) ^ r * Real.exp β * ρ) * ρ := by ring
-      _ ≤ 1 / 2 * ρ := mul_le_mul_of_nonneg_right hProdLe hRhoPos
+      _ ≤ 1 / 2 * ρ := mul_le_mul_of_nonneg_right hProdLe hRhoNonneg12
       _ = ρ / 2 := by ring
   have hMapEq : ∀ q : MvPolynomial (Fin r) (𝓞 F),
       map (algebraMap (𝓞 F) F)

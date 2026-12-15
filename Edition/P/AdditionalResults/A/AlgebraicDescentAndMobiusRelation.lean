@@ -10,7 +10,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 noncomputable section
-namespace TwoEmbeddingInterpolation.HasLocalProductExpansion
+namespace TwoEmbeddingInterpolation.Resultant3
 open Polynomial NumberField Finset Module Height
 open Polynomial.Bivariate (swap)
 open scoped Classical
@@ -77,7 +77,7 @@ theorem polynomial_descent_holds : PolynomialDescentToSubfield := by
 
 theorem change_support_weight_bound : BoxPolynomialBasics → one_le_tau_add → BalancedSubsetGivesVanishingRelation → MobiusRelationOfAdapted → PolynomialDescentToSubfield → SpreadGainImpliesEmbeddingRelation := by
   intro bound6 s1 s2 hScaleEstimate2 polynomial_descent_holds K _ _ σ σ' P U X t hD hU hT hS
-  have hm := P.hCubeLe
+  have hm := P.m_ge_three
   by_cases hX : P.m + 1 ≤ X.card
   swap
   · refine ⟨1, 0, 0, 0, fun h => one_ne_zero h.1, ∅, empty_subset _, ?_, fun x hx => absurd hx (notMem_empty x)⟩
@@ -133,4 +133,4 @@ theorem change_support_weight_bound : BoxPolynomialBasics → one_le_tau_add →
     have := congrArg j (hr x hx)
     simpa only [map_add, map_mul, map_zero, k, k'] using this
 
-end TwoEmbeddingInterpolation.HasLocalProductExpansion
+end TwoEmbeddingInterpolation.Resultant3

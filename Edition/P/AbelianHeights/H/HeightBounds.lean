@@ -30,7 +30,7 @@ lemma logHeight_algebraMap_div_finrank {L L' : Type} [Field L] [NumberField L] [
     fin_cases i <;> simp
   have h := ArithmeticCore.HeightUnderFieldExtension.log_height_algebra_map (L' := L') ![(1 : L), x]
   rw [hWitness] at h
-  have hDegreeBound : (0 : ℝ) < finrank ℚ L := by exact_mod_cast Module.finrank_pos
+  have hDegPos : (0 : ℝ) < finrank ℚ L := by exact_mod_cast Module.finrank_pos
   have he : (0 : ℝ) < finrank L L' := by exact_mod_cast Module.finrank_pos
   rw [h, ← Module.finrank_mul_finrank ℚ L L']
   push_cast
@@ -89,7 +89,7 @@ lemma nonarchimedean_aeval_le {v : AbsoluteValue K ℝ} (hWitness : IsNonarchime
 
 end Local
 
-section GlobalGoodModelExists
+section Lemmas6
 
 open AdmissibleAbsValues
 
@@ -113,15 +113,15 @@ lemma hasFiniteMulSupport_iSup {ι : Type*} [Finite ι] {x : ι → K} (hx : x �
 
 lemma logHeight_le_of_abv_bound {ι ι' : Type*} [Finite ι] [Finite ι'] {x : ι → K}
     (hx : x ≠ 0) (z : ι' → K) (k : ℕ) {B : ℝ} (hB : 1 ≤ B)
-    (hSup4 : ∀ v ∈ archAbsVal (K := K), ∀ j, v (z j) ≤ B * (⨆ i, v (x i)) ^ k)
+    (hArchBound8 : ∀ v ∈ archAbsVal (K := K), ∀ j, v (z j) ≤ B * (⨆ i, v (x i)) ^ k)
     (hnon : ∀ v ∈ nonarchAbsVal (K := K), ∀ j, v (z j) ≤ (⨆ i, v (x i)) ^ k) :
     mulHeight z ≤ B ^ totalWeight K * mulHeight x ^ k := by
   rcases eq_or_ne z 0 with rfl | hz
   · rw [mulHeight_zero]
     exact one_le_mul_of_one_le_of_one_le (one_le_pow₀ hB) (one_le_pow₀ (one_le_mulHeight x))
   have := (Function.ne_iff.mp hz).nonempty
-  have IsTrivialOn := hasFiniteMulSupport_iSup hx
-  have slashAction2 := hasFiniteMulSupport_iSup hz
+  have hxSupport := hasFiniteMulSupport_iSup hx
+  have hzSupport := hasFiniteMulSupport_iSup hz
   rw [Height.mulHeight_eq hz, Height.mulHeight_eq hx, mul_pow, ← mul_assoc]
   have e1 : B ^ totalWeight K * ((archAbsVal (K := K)).map fun v => ⨆ i, v (x i)).prod ^ k =
       ((archAbsVal (K := K)).map fun v => B * (⨆ i, v (x i)) ^ k).prod := by
@@ -131,19 +131,19 @@ lemma logHeight_le_of_abv_bound {ι ι' : Type*} [Finite ι] [Finite ι'] {x : �
       B ^ totalWeight K * ((archAbsVal (K := K)).map fun v => ⨆ i, v (x i)).prod ^ k := by
     rw [e1]
     exact Multiset.prod_map_le_prod_map₀ _ _ (fun v _ => Real.iSup_nonneg_of_nonnegHomClass v _)
-      fun v hWitness => Real.iSup_le (hSup4 v hWitness) (mul_nonneg (zero_le_one.trans hB)
+      fun v hWitness => Real.iSup_le (hArchBound8 v hWitness) (mul_nonneg (zero_le_one.trans hB)
         (pow_nonneg (Real.iSup_nonneg_of_nonnegHomClass v _) _))
   have hN : ∏ᶠ v : nonarchAbsVal (K := K), ⨆ j, v.val (z j) ≤
       (∏ᶠ v : nonarchAbsVal (K := K), ⨆ i, v.val (x i)) ^ k := by
-    rw [finprod_pow IsTrivialOn]
-    exact finprod_le_finprod₀ slashAction2 (fun v => Real.iSup_nonneg_of_nonnegHomClass v.val _) (IsTrivialOn.pow k)
+    rw [finprod_pow hxSupport]
+    exact finprod_le_finprod₀ hzSupport (fun v => Real.iSup_nonneg_of_nonnegHomClass v.val _) (hxSupport.pow k)
       fun v => Real.iSup_le (hnon v.val v.prop) (pow_nonneg
         (Real.iSup_nonneg_of_nonnegHomClass v.val _) _)
   exact mul_le_mul hA hN (finprod_nonneg fun v => Real.iSup_nonneg_of_nonnegHomClass v.val _)
     (mul_nonneg (pow_nonneg (zero_le_one.trans hB) _) (pow_nonneg
       (Multiset.prod_map_nonneg fun v _ => Real.iSup_nonneg_of_nonnegHomClass v _) _))
 
-end GlobalGoodModelExists
+end Lemmas6
 
 lemma logHeight_le_sum_logHeight {K : Type} [Field K] [NumberField K] {σ : Type} [Fintype σ]
     (x : σ → K) :
@@ -174,11 +174,11 @@ lemma log_height_aeval_le {σ : Type} [Fintype σ] (P : MvPolynomial σ ℤ) (K 
         P.totalDegree * ∑ i, logHeight ![(1 : K), x i] := by
   classical
   set A : ℝ := ∑ d ∈ P.support, |(P.coeff d : ℝ)| with hA
-  have hNonneg : 0 ≤ A := Finset.sum_nonneg fun _ _ => abs_nonneg _
+  have hSumNonneg37 : 0 ≤ A := Finset.sum_nonneg fun _ _ => abs_nonneg _
   set B : ℝ := 1 + A with hB
   have hB1 : 1 ≤ B := by linarith
   set X : Option σ → K := fun o => o.elim 1 x with hX
-  have hXZero : X ≠ 0 := fun h => one_ne_zero (congr_fun h none)
+  have hXNonneg27 : X ≠ 0 := fun h => one_ne_zero (congr_fun h none)
   set N := P.totalDegree
   have hM : ∀ v : AbsoluteValue K ℝ, 1 ≤ ⨆ o, v (X o) := fun v =>
     le_trans (by simp [X]) (Finite.le_ciSup (fun o => v (X o)) none)
@@ -193,11 +193,11 @@ lemma log_height_aeval_le {σ : Type} [Fintype σ] (P : MvPolynomial σ ℤ) (K 
     refine pow_le_pow_right₀ hM1 ?_
     have := MvPolynomial.le_totalDegree hd
     rwa [Finsupp.sum_fintype _ _ (fun _ => rfl)] at this
-  have hSup4 : ∀ v ∈ AdmissibleAbsValues.archAbsVal (K := K), ∀ j,
+  have hArchBound8 : ∀ v ∈ AdmissibleAbsValues.archAbsVal (K := K), ∀ j,
       v (![(1 : K), aeval x P] j) ≤ B * (⨆ o, v (X o)) ^ N := by
     intro v _ j
     have hM1 := hM v
-    have hPowBound8 : 1 ≤ (⨆ o, v (X o)) ^ N := one_le_pow₀ hM1
+    have hOneLePow : 1 ≤ (⨆ o, v (X o)) ^ N := one_le_pow₀ hM1
     fin_cases j
     · simp only [Fin.zero_eta, Matrix.cons_val_zero, map_one]
       nlinarith
@@ -215,7 +215,7 @@ lemma log_height_aeval_le {σ : Type} [Fintype σ] (P : MvPolynomial σ ℤ) (K 
     · simp only [Fin.mk_one, Matrix.cons_val_one, Matrix.cons_val_fin_one]
       exact nonarchimedean_aeval_le (AdmissibleAbsValues.isNonarchimedean v hWitness) P x
         (pow_nonneg (zero_le_one.trans hM1) _) (hmono v)
-  have h := logHeight_le_of_abv_bound hXZero ![(1 : K), aeval x P] N hB1 hSup4 hnon
+  have h := logHeight_le_of_abv_bound hXNonneg27 ![(1 : K), aeval x P] N hB1 hArchBound8 hnon
   rw [totalWeight_eq_finrank] at h
   have hl : logHeight ![(1 : K), aeval x P] ≤ finrank ℚ K * Real.log B + N * logHeight X := by
     rw [logHeight_eq_log_mulHeight, logHeight_eq_log_mulHeight]
@@ -240,13 +240,13 @@ lemma exists_unit_coord_of_mem_prime {L L' : Type} [Field L] [NumberField L]
   let φ : 𝓞 L →+* 𝓞 L' := algebraMap (𝓞 L) (𝓞 L')
   have hcoe : ∀ r : 𝓞 L, algebraMap (𝓞 L') L' (φ r) = algebraMap L L' (algebraMap (𝓞 L) L r) :=
     fun r => rfl
-  have hqPos2 : (q : 𝓞 L) ≠ 0 := Nat.cast_ne_zero.mpr hq.ne_zero
+  have hqNe : (q : 𝓞 L) ≠ 0 := Nat.cast_ne_zero.mpr hq.ne_zero
   have hmem : (q : 𝓞 L) ∈ w'.asIdeal.comap φ := by
     rw [Ideal.mem_comap, map_natCast]
     exact hw'
   have := w'.isPrime
   let w : IsDedekindDomain.HeightOneSpectrum (𝓞 L) :=
-    ⟨w'.asIdeal.comap φ, inferInstance, fun h => hqPos2 (by rw [h] at hmem; simpa using hmem)⟩
+    ⟨w'.asIdeal.comap φ, inferInstance, fun h => hqNe (by rw [h] at hmem; simpa using hmem)⟩
   obtain ⟨a, ha⟩ := hprim w hmem
   refine ⟨a, ?_⟩
   let r : 𝓞 L := ⟨u a, (mem_integralClosure_iff ℤ L).mpr (hint a)⟩
@@ -293,7 +293,7 @@ lemma aeval_scaled_eq_pow_mul (𝒞 : Cone) {L L' : Type} [Field L] [Field L'] [
   rw [h]
   exact aeval_weighted_scaling3 (𝒞.weightedHomogeneous f) _ _
 
-lemma div_le_abs_mul_sum {h C X Y Z d a E Λ : ℝ} (hd : 0 < d) (hXZero : 0 ≤ X)
+lemma div_le_abs_mul_sum {h C X Y Z d a E Λ : ℝ} (hd : 0 < d) (hXNonneg27 : 0 ≤ X)
     (hYNonneg : 0 ≤ Y) (hLogSumAddOneNonneg : 0 ≤ Z) (hh : h ≤ C * (X + Y + d * Z)) (hX : X / d ≤ a * Λ)
     (hY : Y / d ≤ E * Λ) (hDataZ : Z ≤ E * Λ) : h / d ≤ |C| * (a + 2 * E) * Λ := by
   have h1 : h ≤ |C| * (X + Y + d * Z) :=
@@ -329,7 +329,7 @@ lemma card_support_le_of_totalDegree {σ : Type} [Fintype σ] (P : MvPolynomial 
 lemma log_coeff_sum_le_of_bounded {σ : Type} [Fintype σ] (P : MvPolynomial σ ℤ) (N : ℕ)
     (hIndexWeightEq : P.totalDegree ≤ N) (hc : ∀ m, |P.coeff m| ≤ N) (hσ : Fintype.card σ ≤ 2 * N) :
     Real.log (1 + ∑ d ∈ P.support, |(P.coeff d : ℝ)|) ≤ ((N * (N + 1) ^ (2 * N) : ℕ) : ℝ) := by
-  have hNonneg : 0 ≤ ∑ d ∈ P.support, |(P.coeff d : ℝ)| := Finset.sum_nonneg fun _ _ => abs_nonneg _
+  have hSumNonneg37 : 0 ≤ ∑ d ∈ P.support, |(P.coeff d : ℝ)| := Finset.sum_nonneg fun _ _ => abs_nonneg _
   have h1 := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 1 + ∑ d ∈ P.support, |(P.coeff d : ℝ)| by
     linarith)
   have hc' : ∀ d ∈ P.support, |(P.coeff d : ℝ)| ≤ N := fun d _ => by

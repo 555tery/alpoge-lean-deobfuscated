@@ -66,14 +66,16 @@ theorem coeff_X_pow_eq_single (hM : DegreeExponentCount) {q : ℕ} (k : Fin q) (
   · have h' : Finsupp.single k D ≠ ν.1 := fun h' => h (Subtype.ext h'.symm)
     simp [h, h']
 
-theorem le_macaulayDegree_and_two_le {q m : ℕ} (hq : 0 < q) (hm : 0 < m) : m ≤ nullstellensatzDegreeBound q m ∧ 2 ≤ nullstellensatzDegreeBound q m := by
+theorem le_macaulayDegree_and_two_le {q m : ℕ} (hq : 0 < q) (hm : 0 < m) : m ≤ nullstellensatzDegreeBound q m ∧
+    2 ≤ nullstellensatzDegreeBound q m := by
   have h1 : m ≤ m ^ 2 ^ q := Nat.le_self_pow (by positivity) m
   have h2 : m ^ 2 ^ q ≤ q * m ^ 2 ^ q := Nat.le_mul_of_pos_left _ hq
   have h3 : 1 ≤ q * m ^ 2 ^ q := Nat.mul_pos hq (by positivity)
   unfold nullstellensatzDegreeBound
   omega
 
-theorem height_error_le_factor_mul_add {q m R : ℕ} (hq : 0 < q) (hm : 0 < m) (hR : R ≤ (nullstellensatzDegreeBound q m + 1) ^ (q - 1)) {c d : ℝ}
+theorem height_error_le_factor_mul_add {q m R : ℕ} (hq : 0 < q) (hm : 0 < m) (hR : R ≤ (nullstellensatzDegreeBound q m +
+    1) ^ (q - 1)) {c d : ℝ}
     (hc : 0 ≤ c) (hd : 0 ≤ d) :
     ((R - 1 : ℕ) : ℝ) * c + 2 * d * (R : ℝ) ^ 2 + d * Real.log R ≤ homogeneousHeightErrorFactor q m * (c + d) := by
   set N := nullstellensatzDegreeBound q m + 1

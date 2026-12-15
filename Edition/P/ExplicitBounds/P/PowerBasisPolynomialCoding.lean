@@ -170,7 +170,8 @@ theorem exists_integer_coordinate_polynomials {F : Type} [Field F] [NumberField 
     (hIndexWeightEq : ∀ i, (ρ i).totalDegree ≤ k)
     (hcoeff : ∀ i a, Real.log (max 1 (house (((ρ i).coeff a : 𝓞 F) : F))) ≤ B) :
     ∃ ρ' : κ × Fin d → MvPolynomial (ι × Fin d) ℤ, (∀ q, (ρ' q).totalDegree ≤ k) ∧
-      (∀ q a, ArithmeticCore.integerLogHeight ((ρ' q).coeff a) ≤ B + relationHeightFactor d k * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) ∧
+      (∀ q a, ArithmeticCore.integerLogHeight ((ρ' q).coeff a) ≤ B + relationHeightFactor d k *
+          ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) ∧
       ∀ i, ∑ b : Fin d, C (θ ^ (b : ℕ)) * map (Int.castRingHom (𝓞 F)) (ρ' (i, b)) =
         aeval (fun l : ι => ∑ a : Fin d, C (θ ^ (a : ℕ)) * X (l, a))
           (homogenizeAt (Δ : 𝓞 F) (k + 1) (ρ i)) := by

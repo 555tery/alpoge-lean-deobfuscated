@@ -14,7 +14,8 @@ namespace AuxiliaryTheory.SignedSumProduct
 open Finset FiniteConstructions Classical
 open TensorRestrictions (BinaryVector)
 open W (F)
-open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow binaryEncode_injective binaryEncode_eq_sum)
+open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow
+    binaryEncode_injective binaryEncode_eq_sum)
 open Fintype (card)
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -52,9 +53,11 @@ lemma valid_codes_and_selection_iff (c : J → Bool ⊕ CodeBit → F) (c' : J' 
     exact ⟨by rw [IsIntervalEncoding, funext fun j => propext (e j)]; exact ⟨rfl, rfl⟩, e⟩
 
 lemma rankMatching_iff (hS : dist_sq_le_of_segment S ≤ card J') (hcd : ∀ a < card J', ∀ b < card J', cd a = cd b → a = b) (v : J → Y)
-    (v' : J' → Y) : RankMatching (sourceRankCode cd S) (targetRankCode cd S) v v' ↔ ∀ j j', S j → growthRate S j = slotNumber j' → v j = v' j' := by
+    (v' : J' → Y) : RankMatching (sourceRankCode cd S) (targetRankCode cd S) v v' ↔ ∀ j j', S j →
+        growthRate S j = slotNumber j' → v j = v' j' := by
   have lt : ∀ j, S j → growthRate S j < card J' := fun j h => (rank_lt_card h).trans_le hS
-  simp only [RankMatching, TaggedPairing, Sum.forall, Sum.exists, Sum.elim_inl, Sum.elim_inr, sourceRankCode, targetRankCode, cond, indicator_eq_one_iff]
+  simp only [RankMatching, TaggedPairing, Sum.forall, Sum.exists, Sum.elim_inl, Sum.elim_inr, sourceRankCode,
+      targetRankCode, cond, indicator_eq_one_iff]
   constructor
   · rintro ⟨H, -⟩ j j' a e
     obtain ⟨m, -, -, r, -⟩ | ⟨m, -, -, -, q, -, u⟩ := H j a
@@ -94,7 +97,8 @@ lemma sum_rank_matched_product [Fintype Y] [Zero Y] (hS : dist_sq_le_of_segment 
     rw [prod_mul_distrib, prod_boolIndicator, bool_indicator_congr forall_comm]
   · have a : S j := by_contra fun a => h (by simp [a])
     obtain ⟨j', e⟩ := exists_slotNumber_eq ((rank_lt_card a).trans_le hS)
-    exact ⟨j', select_by_rank_eq_some_iff.2 ⟨a, e.symm⟩, fun i q => eq_of_slotNumber_eq ((select_by_rank_eq_some_iff.1 q).2.symm.trans e.symm)⟩
+    exact ⟨j', select_by_rank_eq_some_iff.2 ⟨a, e.symm⟩, fun i q =>
+        eq_of_slotNumber_eq ((select_by_rank_eq_some_iff.1 q).2.symm.trans e.symm)⟩
 
 def unselectedFactor (expression : (P ⊕ W₀ → F) → LaurentPoly) (a : F) (p : P → F) (w : W₀ → F) : LaurentPoly :=
   if a = 1 then indicator2 (w = 0) else expression (Sum.elim p w)
@@ -103,7 +107,8 @@ def selectedFactor (expression : (P ⊕ W₀ → F) → LaurentPoly) (a : F) (p 
 
 variable [Fintype P] [Fintype W₀] [Fintype W₁] [Fintype CodeBit]
 
-lemma sum_unselectedFactor_mul (expression : (P ⊕ W₀ → F) → LaurentPoly) {E : (W₀ → F) → LaurentPoly} (h : E 0 = 1) (s : Prop) [Decidable s]
+lemma sum_unselectedFactor_mul (expression : (P ⊕ W₀ → F) → LaurentPoly) {E : (W₀ → F) → LaurentPoly} (h : E 0 =
+    1) (s : Prop) [Decidable s]
     (p : P → F) :
     ∑ w, unselectedFactor expression (indicator2 s) p w * E w = if s then 1 else ∑ w, expression (Sum.elim p w) * E w := by
   by_cases a : s <;> simp [unselectedFactor, a, h]
@@ -114,20 +119,24 @@ lemma sum_selectedFactor_mul (expression : (P ⊕ W₀ → F) → LaurentPoly) {
   · simp [selectedFactor, a]
   · by_cases b : p = 0 <;> simp [selectedFactor, a, b, h]
 
-def combinedTensor (cd : ℕ → CodeBit → F) (R₀ : (P ⊕ W₀ → F) → LaurentPoly) (R₁ : (P ⊕ W₁ → F) → LaurentPoly) (S : J → Prop) (p : J → P → F)
+def combinedTensor (cd : ℕ → CodeBit → F) (R₀ : (P ⊕ W₀ → F) → LaurentPoly) (R₁ : (P ⊕ W₁ → F) → LaurentPoly) (S : J →
+    Prop) (p : J → P → F)
     (c : J → Bool ⊕ CodeBit → F) (c' : J' → Bool ⊕ CodeBit → F) (y : J' → P → F) (w : J → W₀ → F) (w' : J' → W₁ → F) : LaurentPoly :=
-  indicator2 (IsIntervalEncoding cd c c') * ((∏ j, indicator2 (c j (.inl true) = 1 ↔ S j) * unselectedFactor R₀ (c j (.inl true)) (p j) (w j)) *
+  indicator2 (IsIntervalEncoding cd c c') * ((∏ j, indicator2 (c j (.inl true) = 1 ↔
+      S j) * unselectedFactor R₀ (c j (.inl true)) (p j) (w j)) *
     ∏ j', selectedFactor R₁ (c' j' (.inl true)) (y j') (w' j'))
 
 theorem sum_combinedTensor_eq_product (hS : dist_sq_le_of_segment S ≤ card J') (hcd : ∀ a < card J', ∀ b < card J', cd a = cd b → a = b)
-    (R₀ : (P ⊕ W₀ → F) → LaurentPoly) (R₁ : (P ⊕ W₁ → F) → LaurentPoly) {E₀ : (W₀ → F) → LaurentPoly} {E₁ : (W₁ → F) → LaurentPoly} (h₀ : E₀ 0 = 1)
+    (R₀ : (P ⊕ W₀ → F) → LaurentPoly) (R₁ : (P ⊕ W₁ → F) → LaurentPoly) {E₀ : (W₀ → F) → LaurentPoly} {E₁ : (W₁ →
+        F) → LaurentPoly} (h₀ : E₀ 0 = 1)
     (h₁ : E₁ 0 = 1) {portValue : (P → F) → Y} (hp : portValue.Injective) (p : J → P → F) :
     ∑ c, ∑ c' : J' → Bool ⊕ CodeBit → F, ∑ y, ∑ w, ∑ w', combinedTensor cd R₀ R₁ S p c c' y w w' *
       (indicator2 (RankMatching c c' (fun j => portValue (p j)) fun j => portValue (y j)) * ((∏ j, E₀ (w j)) * ∏ j, E₁ (w' j))) =
       ∏ j, if S j then ∑ w, R₁ (Sum.elim (p j) w) * E₁ w else ∑ w, R₀ (Sum.elim (p j) w) * E₀ w := by
   have split : ∀ c (c' : J' → Bool ⊕ CodeBit → F) y w w', combinedTensor cd R₀ R₁ S p c c' y w w' *
       (indicator2 (RankMatching c c' (fun j => portValue (p j)) fun j => portValue (y j)) * ((∏ j, E₀ (w j)) * ∏ j, E₁ (w' j))) =
-      indicator2 (c = sourceRankCode cd S) * (indicator2 (c' = targetRankCode cd S) * (indicator2 (RankMatching c c' (fun j => portValue (p j)) fun j => portValue (y j)) *
+      indicator2 (c = sourceRankCode cd S) * (indicator2 (c' = targetRankCode cd S) * (indicator2 (RankMatching c c'
+          (fun j => portValue (p j)) fun j => portValue (y j)) *
         ((∏ j, unselectedFactor R₀ (c j (.inl true)) (p j) (w j) * E₀ (w j)) *
           ∏ j, selectedFactor R₁ (c' j (.inl true)) (y j) (w' j) * E₁ (w' j)))) := fun c c' y w w' => by
     rw [← mul_assoc (indicator2 (c = _)), indicator_mul, ← bool_indicator_congr (valid_codes_and_selection_iff c c'), ← indicator_mul]
@@ -136,7 +145,8 @@ theorem sum_combinedTensor_eq_product (hS : dist_sq_le_of_segment S ≤ card J')
   simp only [split, ← mul_sum, ← sum_mul, sum_indicator_eq_mul_right]
   rw [sum_prod_pi fun j w => unselectedFactor R₀ (sourceRankCode cd S j (.inl true)) (p j) w * E₀ w]
   simp only [fun y : J' → P → F => sum_prod_pi fun j w => selectedFactor R₁ (targetRankCode cd S j (.inl true)) (y j) w * E₁ w]
-  simp only [rankMatching_iff hS hcd, hp.eq_iff, sourceRankCode, targetRankCode, Sum.elim_inl, cond, sum_unselectedFactor_mul _ h₀, sum_selectedFactor_mul _ h₁,
+  simp only [rankMatching_iff hS hcd, hp.eq_iff, sourceRankCode, targetRankCode, Sum.elim_inl, cond,
+      sum_unselectedFactor_mul _ h₀, sum_selectedFactor_mul _ h₁,
     mul_left_comm (indicator2 _), ← mul_sum]
   rw [sum_rank_matched_product hS p fun v => ∑ w, R₁ (Sum.elim v w) * E₁ w, ← prod_mul_distrib]
   exact prod_congr rfl fun j _ => by split_ifs <;> simp

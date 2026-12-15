@@ -75,7 +75,8 @@ theorem top_superadditive (v w : V) : top M v + top M w ≤ top M (v + w) :=
 
 end Top
 
-theorem top_neg_of_maximal {M : AddSubmonoid (V × ℝ)} (hM : Maximal NoPositiveVertical M) (imported_bound_spec : ∀ v, ∃ t, (v, t) ∈ M) (v : V) :
+theorem top_neg_of_maximal {M : AddSubmonoid (V × ℝ)} (hM : Maximal NoPositiveVertical M) (imported_bound_spec : ∀ v,
+    ∃ t, (v, t) ∈ M) (v : V) :
     top M (-v) = -top M v := by
   have hle : top M v + top M (-v) ≤ 0 := top_add_top_le imported_bound_spec fun _ _ h h' => hM.prop.add_nonpos_of_opposite_fibers h h'
   have hNegTopLeTop : -top M (-v) ≤ top M v := by
@@ -85,7 +86,8 @@ theorem top_neg_of_maximal {M : AddSubmonoid (V × ℝ)} (hM : Maximal NoPositiv
     · linarith [le_top_of_mem hM.prop imported_bound_spec (v := -v) (t := -t) h]
   linarith
 
-theorem NoPositiveVertical.exists_bound_addHom {S : AddSubmonoid (V × ℝ)} (hS : NoPositiveVertical S) (imported_bound_spec : ∀ v, ∃ t, (v, t) ∈ S) :
+theorem NoPositiveVertical.exists_bound_addHom {S : AddSubmonoid (V × ℝ)} (hS : NoPositiveVertical S)
+    (imported_bound_spec : ∀ v, ∃ t, (v, t) ∈ S) :
     ∃ f : V →+ ℝ, ∀ v t, (v, t) ∈ S → t ≤ f v := by
   obtain ⟨M, hSM, hM⟩ := hS.exists_maximal_extension
   have hExists2 : ∀ v, ∃ t, (v, t) ∈ M := fun v => (imported_bound_spec v).imp fun t ht => hSM ht

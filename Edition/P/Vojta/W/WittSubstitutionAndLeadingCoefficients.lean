@@ -10,7 +10,8 @@ section
 
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses.AdaptedRescalingRepresentation
-open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.UniformSelection.AuxVar ArithmeticCore.UniformSelection.Approximation3 ArithmeticCore.V.Vojta
+open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.UniformSelection.AuxVar
+    ArithmeticCore.UniformSelection.Approximation3 ArithmeticCore.V.Vojta
 open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial)
 open ArithmeticCore.UniformSelection.Core (WittCoeffAgreement2)
 open Fintype (card)
@@ -33,7 +34,8 @@ lemma linearSubstitution_comp {ι κ μ S : Type} [Fintype κ] [Fintype μ] [Com
     (J : ι → κ → S) (B : κ → μ → S) (P : CoordPolynomial S fun _ : ι => m + 1) :
     ratio_scalar_descends p m B (ratio_scalar_descends p m J P) = ratio_scalar_descends p m (fun l a => ∑ k, J l k * B k a) P := by
   have : ExpChar S p := ExpChar.prime (Fact.out)
-  have h : (ratio_scalar_descends p m B).comp (ratio_scalar_descends p m J) = ratio_scalar_descends p m (fun l a => ∑ k, J l k * B k a) := by
+  have h : (ratio_scalar_descends p m B).comp (ratio_scalar_descends p m J) = ratio_scalar_descends p m (fun l a =>
+      ∑ k, J l k * B k a) := by
     apply MvPolynomial.algHom_ext
     intro v
     rw [AlgHom.comp_apply, linearSubstitution_X, linearSubstitution_X, map_sum]
@@ -78,7 +80,8 @@ lemma evalWitt_algHom {ι K S S' : Type} [Field K] [CommRing S] [CommRing S'] [A
       CoordPolynomial S (fun _ : ι => m + 1) →ₐ[K] CoordPolynomial S' fun _ : ι => m + 1) :
       CoordPolynomial S (fun _ : ι => m + 1) →+* CoordPolynomial S' fun _ : ι => m + 1)
       (CoordinateFamily.map (C : S →+* CoordPolynomial S fun _ : ι => m + 1) x + wittVariables p _ S) =
-      CoordinateFamily.map (C : S' →+* CoordPolynomial S' fun _ : ι => m + 1) (CoordinateFamily.map (f : S →+* S') x) + wittVariables p _ S' := by
+      CoordinateFamily.map (C : S' →+* CoordPolynomial S' fun _ : ι => m + 1) (CoordinateFamily.map (f :
+          S →+* S') x) + wittVariables p _ S' := by
     funext l
     simp only [CoordinateFamily.map, Pi.add_apply, map_add]
     congr 1

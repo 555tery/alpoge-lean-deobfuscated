@@ -12,7 +12,8 @@ public import P.AdditionalResults.D.DiscriminantProductsAndLevelWeights
 @[expose] public section
 
 namespace LargeGaloisImages.E
-open ArithmeticResults hiding CoeffFamily IsAdmissibleData triangularCoeff finiteProduct logTail singleLogTail exponentSum2 normalizedProduct partialProduct
+open ArithmeticResults hiding CoeffFamily IsAdmissibleData triangularCoeff finiteProduct logTail singleLogTail
+    exponentSum2 normalizedProduct partialProduct
   jExponent modularRatio firstCuspOrder secondCuspOrder truncatedSeries fourierTransformRow latticeCoeff summedCoeff AuxiliaryData
 
 open UpperHalfPlane Matrix Real Function.Periodic
@@ -353,9 +354,11 @@ private lemma IsAdmissibleData.triangularCoeff_conj (H : IsAdmissibleData t N₀
   rw [← h, ← h3]
   rfl
 
-private lemma IsAdmissibleData.chart_exponents_diagonal_conj (H : IsAdmissibleData t N₀ m₀ c F) (hψ : ψ.IsAdmissible13 t) {s : ZMod p} (hs : s ≠ 0) (k l) :
+private lemma IsAdmissibleData.chart_exponents_diagonal_conj (H : IsAdmissibleData t N₀ m₀ c F) (hψ :
+    ψ.IsAdmissible13 t) {s : ZMod p} (hs : s ≠ 0) (k l) :
     (cuspOrder k c (!![1, 0; 0, s⁻¹] * ψ * !![1, 0; 0, s]) + ext k (!![1, 0; 0, s⁻¹] * ψ * !![1, 0; 0, s]) N₀)
-      (Option.map (· * s) l) = (cuspOrder k c ψ + ext k ψ N₀) l := congrArg₂ (· + ·) (H.constantLift_diagonal_conjugation hψ hs k l) (ext_diagonal_conjugation hs k l)
+      (Option.map (· * s) l) = (cuspOrder k c ψ + ext k ψ N₀) l := congrArg₂ (· + ·)
+          (H.constantLift_diagonal_conjugation hψ hs k l) (ext_diagonal_conjugation hs k l)
 
 private lemma IsAdmissibleData.secondCuspOrder_conj (H : IsAdmissibleData t N₀ m₀ c F) (hψ : ψ.IsAdmissible13 t)
     {s : ZMod p} (hs : s ≠ 0) (k : Fin 2) :
@@ -405,7 +408,8 @@ private lemma IsAdmissibleData.hasExpansion_product (H : IsAdmissibleData t N₀
   rw [H.jExponent_eq_sum hψ, finiteProduct, truncatedSeries, diagonalProduct]
   simp only [zpow_finset_sum2 _ hIndexJ, map_prod, ← Finset.prod_pow, ← Finset.prod_div_distrib,
     ← Finset.prod_mul_distrib]
-  refine PowerSeriesHasSumAt.finset_prod9 _ fun a ha => PowerSeriesHasSumAt.finset_prod9 _ fun d hd => PowerSeriesHasSumAt.finset_prod9 _ fun b _ => ?_
+  refine PowerSeriesHasSumAt.finset_prod9 _ fun a ha => PowerSeriesHasSumAt.finset_prod9 _ fun d hd =>
+      PowerSeriesHasSumAt.finset_prod9 _ fun b _ => ?_
   have h0 := H.triangularCoeff_nonneg hψ (Finset.mem_Icc.mp ha).1 (Finset.mem_Icc.mp hd).1 b
   obtain ⟨n, hn⟩ := Int.eq_ofNat_of_zero_le h0
   have hn' : (24 * (n : ℤ)).toNat = n * 24 := by omega
@@ -445,8 +449,10 @@ private lemma modularRatio_decomp {A : ℕ} (hA : ∀ k, secondCuspOrder k c ψ 
           qParam p τ₁ ^ (A - secondCuspOrder 0 c ψ m₀ N₀).toNat *
           qParam p τ₂ ^ (A - secondCuspOrder 1 c ψ m₀ N₀).toNat) *
         Complex.exp (24 * logTail c ψ τ₁ τ₂) *
-        (qParam p τ₁ ^ (-discriminantProductOrder (cuspOrder 0 c ψ + ext 0 ψ N₀)) * discriminantRatioProduct (cuspOrder 0 c ψ + ext 0 ψ N₀) τ₁ *
-          (qParam p τ₂ ^ (-discriminantProductOrder (cuspOrder 1 c ψ + ext 1 ψ N₀)) * discriminantRatioProduct (cuspOrder 1 c ψ + ext 1 ψ N₀) τ₂)) := by
+        (qParam p τ₁ ^ (-discriminantProductOrder (cuspOrder 0 c ψ + ext 0 ψ N₀)) * discriminantRatioProduct
+            (cuspOrder 0 c ψ + ext 0 ψ N₀) τ₁ *
+          (qParam p τ₂ ^ (-discriminantProductOrder (cuspOrder 1 c ψ + ext 1 ψ N₀)) * discriminantRatioProduct
+              (cuspOrder 1 c ψ + ext 1 ψ N₀) τ₂)) := by
   have hT₁ : qParam p (τ₁ : ℂ) ≠ 0 := Complex.exp_ne_zero _
   have hT₂ : qParam p (τ₂ : ℂ) ≠ 0 := Complex.exp_ne_zero _
   have k₁ := eq_div_of_mul_eq (zpow_ne_zero (jExponent c ψ m₀) (pow_ne_zero p hT₁))
@@ -526,7 +532,8 @@ theorem IsAdmissibleData.exists_galois_series (H : IsAdmissibleData t N₀ m₀ 
       map_mul (MvPowerSeries.map σ.toRingHom),
       map_extendSeries (Finsupp.single_injective _), map_extendSeries (Finsupp.single_injective _),
       hVc, hVc]
-    simp only [H.secondCuspOrder_conj hψ hs, H.diagonalProduct_conj hψ hs, show cuspOrder 0 c _ none = _ from H.constantLift_diagonal_conjugation hψ hs 0 none,
+    simp only [H.secondCuspOrder_conj hψ hs, H.diagonalProduct_conj hψ hs, show cuspOrder 0 c _ none =
+        _ from H.constantLift_diagonal_conjugation hψ hs 0 none,
       fun k => show ext k _ N₀ none = _ from ext_diagonal_conjugation (ψ := ψ) hs k none]
 
 end LargeGaloisImages.E

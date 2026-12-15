@@ -50,11 +50,13 @@ private theorem directional_derivative_isWeightedHomogeneous {a b δ : ℕ} {Φ 
   · exact ⟨_, (C_mul_isWeightedHomogeneous _ h0).add (C_mul_isWeightedHomogeneous _ h1)⟩
   · rcases mul_eq_zero.1 hlm with rfl | rfl
     · refine ⟨δ - b, ?_⟩
-      have : reducedDirectionalDerivative p 0 m Φ = C (algebraMap (ZMod p) (ResidueFieldClosure p) m) * pderiv 1 (reducePolynomial p Φ) := by simp [reducedDirectionalDerivative]
+      have : reducedDirectionalDerivative p 0 m Φ = C (algebraMap (ZMod p) (ResidueFieldClosure p) m) *
+          pderiv 1 (reducePolynomial p Φ) := by simp [reducedDirectionalDerivative]
       rw [this]
       exact C_mul_isWeightedHomogeneous _ h1
     · refine ⟨δ - a, ?_⟩
-      have : reducedDirectionalDerivative p l 0 Φ = C (algebraMap (ZMod p) (ResidueFieldClosure p) l) * pderiv 0 (reducePolynomial p Φ) := by simp [reducedDirectionalDerivative]
+      have : reducedDirectionalDerivative p l 0 Φ = C (algebraMap (ZMod p) (ResidueFieldClosure p) l) *
+          pderiv 0 (reducePolynomial p Φ) := by simp [reducedDirectionalDerivative]
       rw [this]
       exact C_mul_isWeightedHomogeneous _ h0
 
@@ -62,8 +64,10 @@ private theorem directional_derivative_pow_char (l m : ZMod p) (Φ : MvPolynomia
     reducedDirectionalDerivative p l m Φ ^ p = C (algebraMap (ZMod p) (ResidueFieldClosure p) l) * pderiv 0 (reducePolynomial p Φ) ^ p +
       C (algebraMap (ZMod p) (ResidueFieldClosure p) m) * pderiv 1 (reducePolynomial p Φ) ^ p := by
   haveI : CharP (ResidueFieldClosure p) p := charP_of_injective_algebraMap (algebraMap (ZMod p) (ResidueFieldClosure p)).injective p
-  haveI : CharP (BivariatePolynomial p) p := charP_of_injective_algebraMap (algebraMap (ResidueFieldClosure p) (BivariatePolynomial p)).injective p
-  rw [reducedDirectionalDerivative, add_pow_char, mul_pow, mul_pow, ← C_pow, ← C_pow, ← map_pow (algebraMap (ZMod p) (ResidueFieldClosure p)),
+  haveI : CharP (BivariatePolynomial p) p := charP_of_injective_algebraMap (algebraMap (ResidueFieldClosure p)
+      (BivariatePolynomial p)).injective p
+  rw [reducedDirectionalDerivative, add_pow_char, mul_pow, mul_pow, ← C_pow, ← C_pow, ← map_pow (algebraMap (ZMod p)
+      (ResidueFieldClosure p)),
     ← map_pow (algebraMap (ZMod p) (ResidueFieldClosure p)), ZMod.pow_card, ZMod.pow_card]
 
 theorem directional_auxiliary_is_admissible (hSource5 : AuxiliaryLinearDerivativeIdentities) : DirectionalLinearAdmissibility := by
@@ -77,7 +81,8 @@ theorem directional_auxiliary_is_admissible (hSource5 : AuxiliaryLinearDerivativ
   obtain ⟨g, hg⟩ := (hSource5 p a b δ Φ).2 hΦ l m
   refine ⟨reducedDirectionalDerivative p l m Φ ^ p,
     C (algebraMap (ZMod p) (ResidueFieldClosure p) l) * (C (b : ResidueFieldClosure p) * X 1 ^ p * reducedFrobeniusQuotient p Φ) -
-      C (algebraMap (ZMod p) (ResidueFieldClosure p) m) * (C (a : ResidueFieldClosure p) * X 0 ^ p * reducedFrobeniusQuotient p Φ), g, p • w, ?_, hw.pow p,
+      C (algebraMap (ZMod p) (ResidueFieldClosure p) m) * (C (a : ResidueFieldClosure p) * X 0 ^ p *
+          reducedFrobeniusQuotient p Φ), g, p • w, ?_, hw.pow p,
     hrel.pow_left, hg⟩
   rw [directional_derivative_pow_char, directionalAuxiliaryLinear, firstAuxiliaryLinear, secondAuxiliaryLinear]
   simp only [map_add, map_mul, map_sub, map_neg, map_pow]

@@ -83,8 +83,8 @@ theorem ChartBranchData.PolynomialSizeBound.exists_small_lifting_set {t : ChartB
         ∃ t₀ : ChartBranchData s R, t₀.filtrationRingMap ρ = t ∧ t₀.PolynomialSizeBound ν (G^[i + 5] b) := by
   refine ⟨Set.range t.core ∪ Set.range t.branch ∪
       Set.range (fun p : Σ k : PluricanonicalIndex s.σ.g, Fin (weightSpaceDimension s.σ.g k.1) × BivariateCoeffIndex (k.1 * s.σ.chartDegree2 ^ 2) =>
-        t.left p.1 p.2.1 p.2.2) ∪ {t.U, t.invU, t.q, t.quotOfSize_inv} ∪
-      ⋃ η, bivariateCoeffSet (t.deflatedFiber η) ∪ coeffRange (t.denom η) ∪ coeffRange (t.numerator4 η), ?_, ?_⟩
+        t.left p.1 p.2.1 p.2.2) ∪ {t.U, t.invU, t.q, t.scale33} ∪
+      ⋃ η, bivariateCoeffSet (t.numer3 η) ∪ coeffRange (t.denom η) ∪ coeffRange (t.numerator4 η), ?_, ?_⟩
   · have hA := hG.encard_range_le_iterate (hs.model.card_core_index_le_iterate hG) t.core
     have hB := hG.encard_range_le_iterate (hG.up (hs.branch.card_branch_index_le_iterate hG) (by omega : i + 3 ≤ i + 16)) t.branch
     have hg := hs.model.genus2
@@ -100,12 +100,12 @@ theorem ChartBranchData.PolynomialSizeBound.exists_small_lifting_set {t : ChartB
       exact hG.card_prod_le_iterate_succ (hG.natCard_fin_le_iterate (hG.up (weightSpaceDimension_le_iterate hG (i := i + 5) (hG.up hg (by omega)) hk)
         (by omega))) (hG.up (hG.card_bivariate_coeff_index_le hd) (by omega))
     have hC := hG.encard_range_le_iterate hL fun p => t.left p.1 p.2.1 p.2.2
-    have hD : ({t.U, t.invU, t.q, t.quotOfSize_inv} : Set S).encard ≤ (G^[i + 4] b : ℕ) :=
+    have hD : ({t.U, t.invU, t.q, t.scale33} : Set S).encard ≤ (G^[i + 4] b : ℕ) :=
       hG.encard_insert_le_iterate _ (hG.encard_insert_le_iterate _ (hG.encard_insert_le_iterate _ (hG.encard_singleton_le_iterate (i := i) _)))
-    have hE : (⋃ η, bivariateCoeffSet (t.deflatedFiber η) ∪ coeffRange (t.denom η) ∪ coeffRange (t.numerator4 η)).encard ≤
+    have hE : (⋃ η, bivariateCoeffSet (t.numer3 η) ∪ coeffRange (t.denom η) ∪ coeffRange (t.numerator4 η)).encard ≤
         (G^[i + 8] b : ℕ) := by
       refine hG.encard_i_union_le_iterate (hG.up (hs.card_line_index_le_iterate hG) (by omega)) fun η => ?_
-      refine hG.encard_union_le_iterate (hG.encard_union_le_iterate ((trivialSize S).encard_bivariateCoeffSet_le_iterate hG (ht.deflatedFiber η))
+      refine hG.encard_union_le_iterate (hG.encard_union_le_iterate ((trivialSize S).encard_bivariateCoeffSet_le_iterate hG (ht.numer3 η))
         (hG.encard_le_iterate_mono ((trivialSize S).encard_coeffs_le_iterate hG (ht.denom η)) (by omega))) ?_
       exact hG.encard_le_iterate_mono ((trivialSize S).encard_coeffs_le_iterate hG (ht.numerator4 η)) (by omega)
     have h₁ := hG.encard_union_le_iterate hA hB
@@ -113,23 +113,23 @@ theorem ChartBranchData.PolynomialSizeBound.exists_small_lifting_set {t : ChartB
     have h₃ := hG.encard_union_le_iterate h₂ (hG.encard_le_iterate_mono hD (by omega))
     exact hG.encard_le_iterate_mono (hG.encard_union_le_iterate h₃ (hG.encard_le_iterate_mono hE (by omega))) (by omega)
   intro R _ ν ρ hρ
-  choose core hKey5 hCoordZero4 using fun l => hρ (t.core l) (Or.inl (Or.inl (Or.inl (Or.inl ⟨l, rfl⟩))))
-  choose branch hSecondAux8 hCoordFirst using fun l => hρ (t.branch l) (Or.inl (Or.inl (Or.inl (Or.inr ⟨l, rfl⟩))))
+  choose core hCore18 hCoordZero4 using fun l => hρ (t.core l) (Or.inl (Or.inl (Or.inl (Or.inl ⟨l, rfl⟩))))
+  choose branch hBranch9 hCoordFirst using fun l => hρ (t.branch l) (Or.inl (Or.inl (Or.inl (Or.inr ⟨l, rfl⟩))))
   choose left hleft hCoordSecond using fun k a c => hρ (t.left k a c) (Or.inl (Or.inl (Or.inr ⟨⟨k, a, c⟩, rfl⟩)))
   obtain ⟨U, hU, coordValue⟩ := hρ t.U (Or.inl (Or.inr (Or.inl rfl)))
   obtain ⟨invU, hUinv, hFirstCoord4⟩ := hρ t.invU (Or.inl (Or.inr (Or.inr (Or.inl rfl))))
   obtain ⟨q, hq, eq⟩ := hρ t.q (Or.inl (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))
-  obtain ⟨quotOfSize_inv, hInvLe3, hSecondCoord2⟩ := hρ t.quotOfSize_inv (Or.inl (Or.inr (Or.inr (Or.inr (Or.inr rfl)))))
+  obtain ⟨scale33, hInvLe3, hSecondCoord2⟩ := hρ t.scale33 (Or.inl (Or.inr (Or.inr (Or.inr (Or.inr rfl)))))
   choose cof hCoordThird hKappaBound using fun η =>
-    (hρ.mono fun x hx => Or.inr (Set.mem_iUnion.2 ⟨η, Or.inl (Or.inl hx)⟩)).exists_renaming_transport hG (ht.deflatedFiber η)
+    (hρ.mono fun x hx => Or.inr (Set.mem_iUnion.2 ⟨η, Or.inl (Or.inl hx)⟩)).exists_renaming_transport hG (ht.numer3 η)
   choose den hCoordLast hden using fun η =>
     (hρ.mono fun x hx => Or.inr (Set.mem_iUnion.2 ⟨η, Or.inl (Or.inr hx)⟩)).exists_poly_lift_size_le_iterate hG (ht.denom η)
   choose output hCoordFourth hwit using fun η =>
     (hρ.mono fun x hx => Or.inr (Set.mem_iUnion.2 ⟨η, Or.inr hx⟩)).exists_poly_lift_size_le_iterate hG (ht.numerator4 η)
   have h₁ : 1 ≤ G^[i + 5] b := hG.one_le_bound3 (i := i + 4)
-  refine ⟨⟨core, branch, left, U, invU, q, quotOfSize_inv, cof, den, output, t.degree12⟩, ?_, ?_⟩
+  refine ⟨⟨core, branch, left, U, invU, q, scale33, cof, den, output, t.degree12⟩, ?_, ?_⟩
   · simp only [ChartBranchData.filtrationRingMap, hCoordZero4, hCoordFirst, hCoordSecond, coordValue, hFirstCoord4, eq, hSecondCoord2, hCoordThird, hCoordLast, hCoordFourth]
-  · exact ⟨fun l => (hKey5 l).trans h₁, fun l => (hSecondAux8 l).trans h₁, fun k a c => (hleft k a c).trans h₁,
+  · exact ⟨fun l => (hCore18 l).trans h₁, fun l => (hBranch9 l).trans h₁, fun k a c => (hleft k a c).trans h₁,
       hU.trans h₁, hUinv.trans h₁, hq.trans h₁, hInvLe3.trans h₁, hKappaBound, hden, hwit,
       fun η => hG.up (ht.degree12 η) (by omega)⟩
 

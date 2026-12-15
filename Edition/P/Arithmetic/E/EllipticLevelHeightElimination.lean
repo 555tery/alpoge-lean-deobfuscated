@@ -34,7 +34,7 @@ theorem level_le_parameter_bound_pow (hW : NoComplexMultiplication W) (hst : Has
   have hHeight := legendre_root_tuple_height_bound (ι l) Λ K1 liftHom l1 r hLiftImageEq hg
   obtain ⟨_, hWitness⟩ := hPointwise2
   refine hProductBound.ge.trans (period_index_bounds (ι l) Λ _ K1 liftHom l1 r hLiftImageEq hg ?_ ?_ (by exact_mod_cast hEllLarge)
-    (lattice_multiplier_is_integer hW hWitness ι Λ.L1 Λ.penalizedMollification)).2
+    (lattice_multiplier_is_integer hW hWitness ι Λ.L1 Λ.eval_L1)).2
   · rw [hProductBound, hInvariantEq] at hHeight
     linarith
   · rw [hhNonneg2]
@@ -43,7 +43,7 @@ theorem level_le_parameter_bound_pow (hW : NoComplexMultiplication W) (hst : Has
 theorem level_le_j_height_bound (hW : NoComplexMultiplication W) (hst : HasStableCyclicSubgroup W N) :
     (N : ℝ) ≤ 10 ^ 1800 * ((finrank ℚ K : ℝ) * (1 + affineHeight2 W.j)) ^ (180 : ℝ) := by
   obtain ⟨l, hPointwise2⟩ := HeightReduction.exists_legendre_parameter W
-  exact HeightReduction.atomCount_growth_step _ _ _ _ finrank_pos (IsogenyHeightAssembly.affine_height_nonneg2 _) (legendre_affine_height_le_j_add_ten K W l hPointwise2)
+  exact HeightReduction.add_le_mul_of_le _ _ _ _ finrank_pos (IsogenyHeightAssembly.affine_height_nonneg2 _) (legendre_affine_height_le_j_add_ten K W l hPointwise2)
     (level_le_parameter_bound_pow hW hst hPointwise2)
 
 theorem eliminate_logarithmic_height {n c κ k X d h : ℝ} (hn : 1 ≤ n) (hc : 1 ≤ c) (hκ : 1 ≤ κ) (hk : 2 ≤ k)

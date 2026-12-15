@@ -125,7 +125,7 @@ def truncatedCountBoundReduction : Prop :=
 def truncatedBoundConsequence : Prop :=
   ∀ (adm : ℕ → ℕ → ℝ → Prop) (C : ℕ → ℕ → ℕ → ℕ), SUnitSplitBoundFor adm C → SUnitValueBoundFor adm C
 
-def truncatedBoundToRidout : Prop := ∀ C : ℕ → ℕ → ℕ → ℕ, SUnitSplitBoundFor SimpleOrSqrtKappa C → RidoutWith2 (ridoutHeightBound C)
+def truncatedBoundToRidout : Prop := ∀ C : ℕ → ℕ → ℕ → ℕ, SUnitSplitBoundFor SimpleOrSqrtKappa C → RidoutBoundWithConstant (ridoutHeightBound C)
 
 def truncatedCountDepthTwoReduction : Prop := ∀ C : ℕ → ℕ → ℕ → ℕ, TruncatedRadicalBoundFor SimpleOrSqrtKappa C → AbcExponentBoundSeq (depthTwoHeightBound C)
 

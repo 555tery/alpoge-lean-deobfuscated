@@ -22,7 +22,7 @@ structure filtrationScore (R : Type) [CommRing R] [Algebra K R] (s H : ℕ) wher
   mul : ∀ {a b x y}, x ∈ F a → y ∈ F b → x * y ∈ F (a + b)
   fin : ∀ D, Module.Finite K (F D) ∧ Module.finrank K (F D) ≤ H * (D + 1) ^ s
 abbrev ChartPolynomial (R : Type) [CommRing R] (s m : ℕ) := MvPolynomial (Fin s × Fin m) R
-def hHeightLe8 {s m : ℕ} (i : Fin s) (v : Fin s × Fin m) : ℕ := if v.1 = i then p ^ (v.2 + 1 : ℕ) else 0
+def rowPrimePowerWeight {s m : ℕ} (i : Fin s) (v : Fin s × Fin m) : ℕ := if v.1 = i then p ^ (v.2 + 1 : ℕ) else 0
 def chartVariableWeight {s m : ℕ} (v : Fin s × Fin m) : ℕ := (v.2 + 1) * p ^ (v.2 + 1 : ℕ)
 def evalConstantCoeff2 {R σ : Type} [CommRing R] [Algebra K R] (x : σ → R) (P : MvPolynomial σ (WittVector p K)) : R :=
   eval₂ ((algebraMap K R).comp (WittVector.constantCoeff (p := p) (R := K))) x P
@@ -49,8 +49,8 @@ structure FilteredChartTree {R : Type} [CommRing R] [Algebra K R] {s H : ℕ} (�
   root : B
   par : B → B
   rk : B → ℕ
-  hRankLe3 : ∀ β, rk β ≤ s
-  rkRoot : rk root = 0
+  rank_le_s : ∀ β, rk β ≤ s
+  base_eq : rk root = 0
   pos : B → Fin s
   E : ∀ β, β ≠ root → ImplicitChartRelation p K Φ g (ξ (par β) (pos β)) (ξ β)
   step : ∀ β h, rk (par β) < rk β ∧ (E β h).i₀ = pos β ∧ ∀ i ≠ pos β, ξ (par β) i = ξ β i
@@ -73,7 +73,7 @@ def AuxiliaryPolynomials : Prop := ∀ (s g H l c' : ℕ) (B R : Type) [Fintype 
   let m := 2 ^ l; let c := 4 * c'
   ∃ (Q : CoordPolynomial K fun _ : Fin s => m + 1) (q : B → ChartPolynomial R s m), Q ≠ 0 ∧ Q ∈ weightAtMost p _ K 1 (s * (l + c + 1) : ℕ) ∧
     (∀ β, (∀ b, (q β).coeff b ∈ Φ.F (27 * g * s ^ 2 * c * p ^ m)) ∧ WeightedDegeneration (chartVariableWeight p) ((m * s * (l + c) + c) * p ^ m) (q β) ∧
-      ∀ e i₀, WeightedDegeneration (hHeightLe8 p i₀) ((l + c + ∑ i, (e i).natAbs) * p ^ m) (wittPowerSubstitution p R m e i₀ (q β))) ∧
+      ∀ e i₀, WeightedDegeneration (rowPrimePowerWeight p i₀) ((l + c + ∑ i, (e i).natAbs) * p ^ m) (wittPowerSubstitution p R m e i₀ (q β))) ∧
     ∀ (A : Type) [CommRing A] [Algebra K A] (z : 𝒯.CoordinateFamily p K m A) (β : B),
       AuxiliaryTheory.CoordinateModels.WittPolynomials.ev K _ (z.x 𝒯.root) Q = z.f (𝒯.jac β * ∏ i, 𝒯.ξ β i) ^ (l * p ^ m) *
         eval₂ z.f.toRingHom (fun v => (z.x β v.1).coeff (v.2 + 1) * z.f (𝒯.compositeMap β v.1) ^ p ^ (v.2 + 1 : ℕ)) (q β)

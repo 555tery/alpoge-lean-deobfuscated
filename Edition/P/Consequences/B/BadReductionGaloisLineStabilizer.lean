@@ -98,11 +98,13 @@ def ExistsGaloisScalarOutsideSet : Prop :=
               algebraMap F _ y ≠ 0
 
 def GaloisScalarFromThetaInputs : Prop :=
-  BadReductionStabilizedLine → ThetaTorsionGaloisRealization → ThetaWeightExists → FiniteWeilRepresentation → BoundedFundamentalDomainModulus →
+  BadReductionStabilizedLine → ThetaTorsionGaloisRealization → ThetaWeightExists → FiniteWeilRepresentation →
+      BoundedFundamentalDomainModulus →
     ExistsGaloisScalarOutsideSet
 
 def GaloisScalarConsequence : Prop := ExistsGaloisScalarOutsideSet → ExceptionalImageJOrderBoundAtP
 
-def GaloisScalarProductConsequence : Prop := ExistsGaloisScalarOutsideSet → GeometricTorsionProductIdentity → TorsionProductObstructionAboveP
+def GaloisScalarProductConsequence : Prop := ExistsGaloisScalarOutsideSet → GeometricTorsionProductIdentity →
+    TorsionProductObstructionAboveP
 
 end ArithmeticResults

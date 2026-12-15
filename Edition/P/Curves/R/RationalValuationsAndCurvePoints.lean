@@ -14,7 +14,7 @@ open MilnorWood2
 namespace LocalExpansionsExist
 
 theorem valuation_subring_ne_top_of_mem {k K : Type} [Field k] [Field K] [Algebra k K] (h : IsOneVariableFunctionField k K)
-    (P : ValuationSubring K) (hP : P ∈ slot_optional_label_card_le k K) : P ≠ ⊤ := by
+    (P : ValuationSubring K) (hP : P ∈ rationalValuationRings k K) : P ≠ ⊤ := by
   obtain ⟨t, ht, -⟩ := h
   rintro rfl
   obtain ⟨c, hc⟩ := hP.2 t (ValuationSubring.mem_top t)

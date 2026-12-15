@@ -55,13 +55,15 @@ def FilteredDeterminantBound : Prop := ∀ (R M : Type) [CommRing R] [Algebra �
   [DecidableEq ι] (Z : Matrix ι ι R) (α β : ι → M → ℤ) (ρ σ : ι → ℝ),
   (∀ i j, Z i j ∈ S.V (α i + β j) (ρ i + σ j)) → Z.det ∈ S.V (∑ i, (α i + β i)) (∑ i, (ρ i + σ i))
 
-def WeightedFiltrationPolynomialExtension : Prop := ∀ (R M : Type) [CommRing R] [Algebra ℚ R] (S : WeightedFiltration R M) (J : Type) (wt : J → M → ℤ),
+def WeightedFiltrationPolynomialExtension : Prop := ∀ (R M : Type) [CommRing R] [Algebra ℚ R] (S :
+    WeightedFiltration R M) (J : Type) (wt : J → M → ℤ),
   ∃ S' : WeightedFiltration (MvPolynomial J R) M, ∀ α ρ H, H ∈ S'.V α ρ ↔ S.Poly wt H α ρ
 
 def PowerSeriesFiltrationExistence : Prop := ∀ (R M : Type) [CommRing R] [Algebra ℚ R] (S : WeightedFiltration R M) (s : ℕ),
   ∃ S' : WeightedFiltration (PowerSeries R) M, ∀ α ρ f, f ∈ S'.V α ρ ↔ S.seriesBound s f α ρ
 
-def FilteredSeriesApproximation : Prop := ∀ (R M : Type) [CommRing R] [Algebra ℚ R] [Fintype M] [DecidableEq M] (S : WeightedFiltration R M)
+def FilteredSeriesApproximation : Prop := ∀ (R M : Type) [CommRing R] [Algebra ℚ R] [Fintype M] [DecidableEq M]
+    (S : WeightedFiltration R M)
   (c : M → R) (A : M → ℕ → M → ℕ → R) (κ : PowerSeries R) (γ χ : M → ℕ → PowerSeries R) (ρ s n : ℕ), 0 < s →
   SeriesMatchingConditions c A κ γ χ → (∀ i, c i ∈ S.V (Pi.single i (-1)) 0) →
   (∀ (l : M) (k : ℕ) (i : M) (j : ℕ), A l k i j ∈ S.V (Pi.single l (k + 1 : ℤ) + Pi.single i (j : ℤ)) ρ) →
@@ -111,7 +113,8 @@ def FiniteSpecializationBound : Prop := ∀ (L M : Type) [Field L] [CharZero L] 
 
 def ApproximationFromFiltrationBounds : Prop := FilteredDeterminantBound → PowerSeriesFiltrationExistence → FilteredSeriesApproximation
 def HankelBoundFromDeterminant : Prop := FilteredDeterminantBound → HankelBoundOfApproximation
-def EliminationFromFiltrationBounds : Prop := FilteredDeterminantBound → WeightedFiltrationPolynomialExtension → FilteredSubspaceElimination
+def EliminationFromFiltrationBounds : Prop := FilteredDeterminantBound → WeightedFiltrationPolynomialExtension →
+    FilteredSubspaceElimination
 def CoordinateBoundFromElimination : Prop := FilteredSubspaceElimination → BoundedShearElimination
 
 end ArithmeticResults.Curves2

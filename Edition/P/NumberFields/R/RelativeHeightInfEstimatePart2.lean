@@ -37,7 +37,7 @@ end RelHeightInf
 open RelHeightInf in
 theorem rel_height_inf_of_summable (hb : LiftInfCompat) (h : JoinDefectSummable) : RelHeightInf := by
   intro A ℓ a U U' V ha hU hU'
-  have scalar := fun S => A.B.opNonzeroScalar ℓ a S ha
+  have scalar := fun S => A.B.rel_scalar ℓ a S ha
   have nonneg : ∀ S : A.M.Sub Unit, 0 ≤ (padicValInt ℓ (Algebra.norm ℤ a) : ℝ) / Module.finrank ℚ A.F * FiniteRankModel.size2 S :=
     fun S => mul_nonneg (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)) (FiniteRankModel.dim_nonneg S)
   have val_sup_add_val_inf2 : (A.B.pl ℓ).T.rel (A.B.placeImage ℓ (U ⊔ U')) (A.B.op ℓ (Matrix.of fun _ _ : Unit => a) (A.B.pl ℓ).T.o) +

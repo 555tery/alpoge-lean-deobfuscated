@@ -8,7 +8,7 @@ import P.Arithmetic.E.ExplicitTowerGrowthConstants
 import P.Arithmetic.T.TowerBoundReductionStatements
 
 namespace ArithmeticCore.ExtendedVars.ExplicitInequalities2.BinaryFormBounds.CoordDual
-open ArithmeticCore.SquarefreeHomogeneousForm
+open ArithmeticCore.Gadget
 
 def dualDegreeBound (d q t : ℕ) : ℕ := (exponentR2 q t ^ 2 + 10) * (d + 1) + specializedCertificateDepth q t + 1
 

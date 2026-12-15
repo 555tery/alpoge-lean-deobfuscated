@@ -14,7 +14,7 @@ import P.Arithmetic.P.PlacewiseReductionStep
 
 noncomputable section
 namespace ArithmeticCore.EffectiveTranscendence
-open StatementData NumberField MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.Complete2 ArithmeticCore.ProofSteps Real
+open StatementData NumberField MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.Complete2 ArithmeticCore.ProofSteps Real
 open ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds (alg_of_size_mono2 val_eq_phi_of_mem23 mem_and_val_mul)
 
 namespace PlacewiseRegularityBound
@@ -46,7 +46,7 @@ theorem mem_valuationSubring_iff_place (hG : ShiftChainCondition a G) {s h : ℕ
   have hhLeG : h ≤ G h := by have := hG.val_add_le h; omega
   have hxs : AlgOfSize2 s (P.x ∘ T) x := alg_of_size_mono2 (hhLeG.trans hs) hx
   have hxi : AlgOfSize2 s (P.x ∘ T) x⁻¹ :=
-    alg_of_size_mono2 hs (hG.arithmetic ⟨P.K, Fin P.n, P.x ∘ T, hT.1.1⟩ h x x hx hx).2.2.2.1
+    alg_of_size_mono2 hs (hG.independence3 ⟨P.K, Fin P.n, P.x ∘ T, hT.1.1⟩ h x x hx hx).2.2.2.1
   have hxA : x ∈ z.A := hz x hxs
   have hXInvMem : x⁻¹ ∈ z.A := hz _ hxi
   have hinv : x ≠ 0 → w (z.val x⁻¹) = (w (z.val x))⁻¹ := by
@@ -89,10 +89,10 @@ theorem valuation_eq_one_iff_place (hG : ShiftChainCondition a G) {s h : ℕ} {P
   · intro h1
     exact le_antisymm ((O.valuation_le_one_iff x).mpr (hm.mpr h1.le)) (not_lt.mp fun h => (hl.mp h).ne h1)
 
-theorem regularity_or_unit_improvement (hG : ShiftChainCondition a G) (hContainment : ValuationUnitImprovement a G) {s k : ℕ} {P : Pair} {T : Fin P.n → Fin (P.M + 1)}
+theorem regularity_or_unit_improvement (hG : ShiftChainCondition a G) (descentStep2 : ValuationUnitImprovement a G) {s k : ℕ} {P : Pair} {T : Fin P.n → Fin (P.M + 1)}
     (hT : IsBoundedCoordinateBasis a P T) {e r : ℕ} {t : Fin r → P.K} {b : P.K} (hreg : isUnitStepSetup k P T e t b)
     {F : Type} [Field F] [NumberField F] {z : RationalPoint2 P.K F} (hz : ContainsAlgebraicElementsOfSize s (P.x ∘ T) z) (w : FinitePlace F)
-    {O : ValuationSubring P.K} (hOrdBound : ∀ q : ℚ, (q : P.K) ∈ O)
+    {O : ValuationSubring P.K} (hRatMem5 : ∀ q : ℚ, (q : P.K) ∈ O)
     (hO : ∀ x, AlgOfSize2 s (P.x ∘ T) x → (w (z.val x) ≤ 1 → x ∈ O) ∧ (w (z.val x) < 1 → O.valuation x < 1))
     (hs : G^[8] k ≤ s) (ht : ∀ j, w (z.val (t j)) ≤ 1) {v : Fin P.n → P.K} (hWitness : IsFrame2 k P T v)
     (hv1 : ∀ l, w (z.val (v l)) = 1) :
@@ -113,10 +113,10 @@ theorem regularity_or_unit_improvement (hG : ShiftChainCondition a G) (hContainm
   have hD : ExplicitBoundsAndTwoVarietyInputs.IsAdmissiblePair2 P T := hreg.2.1
   have hb : AlgOfSize2 k (P.x ∘ T) b := hreg.2.2.2.2.2.1
   have ht' : ∀ j, AlgOfSize2 k (P.x ∘ T) (t j) := hreg.2.2.2.2.1
-  have hTMem8 : ContainsCoords O t := ⟨hOrdBound, fun j => ((hiff 0 (by norm_num) _ (ht' j)).1).mpr (ht j)⟩
+  have hTMem8 : ContainsCoords O t := ⟨hRatMem5, fun j => ((hiff 0 (by norm_num) _ (ht' j)).1).mpr (ht j)⟩
   have hValuation7 : ∀ l, O.valuation (v l) = 1 := fun l => (hunit 0 (by norm_num) _ (hWitness.1 l)).mpr (hv1 l)
   have hIndexJ : AlgOfSize2 (G^[4] k) (P.x ∘ T) (P.logJacobian2 v) := hG.alg_of_size_log_jacobian5 hT hD hWitness.1
-  rcases hContainment k P T e r t b O v hT hreg hTMem8 hWitness hValuation7 with hPowLe | ⟨v', hv', hValSpec5, hlt⟩
+  rcases descentStep2 k P T e r t b O v hT hreg hTMem8 hWitness hValuation7 with hPowLe | ⟨v', hv', hValSpec5, hlt⟩
   · left
     have hc : AlgOfSize2 (G^[5] k) (P.x ∘ T) (b * P.logJacobian2 v ^ e) := by
       have hw' : ∀ l, AlgOfSize2 (G^[4] k) (P.x ∘ T) (![b, P.logJacobian2 v] l) := by
@@ -152,7 +152,7 @@ theorem regularity_or_unit_improvement (hG : ShiftChainCondition a G) (hContainm
       rw [Function.iterate_succ_apply]
       exact hG.alg_of_size_log_jacobian5 hT hD hv'.1
     have hRegular11 : P.logJacobian2 v' ≠ 0 := hv'.2
-    have am := hG.arithmetic ⟨P.K, Fin P.n, P.x ∘ T, hT.1.1⟩
+    have am := hG.independence3 ⟨P.K, Fin P.n, P.x ∘ T, hT.1.1⟩
     set q := P.logJacobian2 v / P.logJacobian2 v' with hq
     have hqAlg : AlgOfSize2 (G^[7] k) (P.x ∘ T) q := by
       have hinv : AlgOfSize2 (G^[6] k) (P.x ∘ T) (P.logJacobian2 v')⁻¹ := by
@@ -185,9 +185,9 @@ end PlacewiseRegularityBound
 
 open PlacewiseRegularityBound in
 theorem placewise_regularity_bound : EffectiveTranscendence.PlacewiseRegularityBound := by
-  intro a G G' hS hContainment g L s N E P T e r t b u hT hreg hu hs F _ _ z w hz hw ht hu1
+  intro a G G' hS descentStep2 g L s N E P T e r t b u hT hreg hu hs F _ _ z w hz hw ht hu1
   have hG := hS.1
-  obtain ⟨O, hOrdBound, hO⟩ := exists_valuationSubring_of_place hz w hw
+  obtain ⟨O, hRatMem5, hO⟩ := exists_valuationSubring_of_place hz w hw
   have key : ∀ j ≤ L, ∃ u', IsFrame2 (G^[j] g) P T u' ∧ (∀ l, w (z.val (u' l)) = 1) ∧
       (1 ≤ w (z.val b) * w (z.val (P.logJacobian2 u')) ^ e ∨
         exp (j * IndexSet.logNorm2 (.inr w)) * w (z.val (P.logJacobian2 u)) ≤ w (z.val (P.logJacobian2 u'))) := by
@@ -198,14 +198,14 @@ theorem placewise_regularity_bound : EffectiveTranscendence.PlacewiseRegularityB
       intro hj
       obtain ⟨v, hWitness, hv1, hAlternative⟩ := ih (by omega)
       have hmono : G^[j] g ≤ G^[j + 1] g := hG.iterate_mono_in_count (by omega) le_rfl
-      rcases hAlternative with hstop | hLinearGrowth
+      rcases hAlternative with hstop | hLeStep
       · exact ⟨v, ArithmeticCore.ProofSteps.PlacewiseRegularityBound.small_unit_mono hmono hWitness, hv1, Or.inl hstop⟩
       · have hGammaPow : G (G^[j] g) = G^[j + 1] g := (Function.iterate_succ_apply' G j g).symm
         have hAuxBound : G^[8] (G^[j] g) ≤ s := by
           rw [← Function.iterate_add_apply]
           exact (hS.iterate_growth_le_tower (by omega : 8 + j ≤ 99 * L) g).trans hs
-        rcases regularity_or_unit_improvement hG hContainment hT (ArithmeticCore.ProofSteps.PlacewiseRegularityBound.regular_data_mono (hG.le_growth_iterate j g) hreg) hz.generic2
-          w hOrdBound hO hAuxBound ht hWitness hv1 with hstop | ⟨v', hv', hValSpec5, hvPrimeAux⟩
+        rcases regularity_or_unit_improvement hG descentStep2 hT (ArithmeticCore.ProofSteps.PlacewiseRegularityBound.regular_data_mono (hG.le_growth_iterate j g) hreg) hz.generic2
+          w hRatMem5 hO hAuxBound ht hWitness hv1 with hstop | ⟨v', hv', hValSpec5, hvPrimeAux⟩
         · exact ⟨v, ArithmeticCore.ProofSteps.PlacewiseRegularityBound.small_unit_mono hmono hWitness, hv1, Or.inl hstop⟩
         · refine ⟨v', hGammaPow ▸ hv', hValSpec5, Or.inr ?_⟩
           calc exp (((j + 1 : ℕ) : ℝ) * IndexSet.logNorm2 (.inr w)) * w (z.val (P.logJacobian2 u))
@@ -216,7 +216,7 @@ theorem placewise_regularity_bound : EffectiveTranscendence.PlacewiseRegularityB
                 push_cast
                 ring
             _ ≤ exp (IndexSet.logNorm2 (.inr w)) * w (z.val (P.logJacobian2 v)) :=
-                mul_le_mul_of_nonneg_left hLinearGrowth (exp_pos _).le
+                mul_le_mul_of_nonneg_left hLeStep (exp_pos _).le
             _ ≤ w (z.val (P.logJacobian2 v')) := hvPrimeAux
   obtain ⟨u', hu', hUnitAlg, hAlternative⟩ := key L le_rfl
   exact ⟨u', ArithmeticCore.ProofSteps.PlacewiseRegularityBound.small_unit_mono ((hS.iterate_growth_le_tower (by omega : L ≤ 99 * L) g).trans hs) hu',

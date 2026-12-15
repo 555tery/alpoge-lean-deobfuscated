@@ -12,7 +12,7 @@ noncomputable section
 namespace ArithmeticCore.NumberFields
 open AuxiliaryTheory NumberField Module HeightElimination
 
-namespace PairedScalarRestriction
+namespace TensorPowerLemmas
 
 variable {A : ArithmeticModel} {F : Type} [Field F] [NumberField F] {ω : Basis (Fin (finrank ℚ F)) ℤ (𝓞 F)}
   {B : ArithmeticModel2 A F} {e : Basis (DoubleIntegralBasisIndex F) ℤ (𝓞 F × 𝓞 F)}
@@ -126,6 +126,6 @@ theorem scalar_restriction_degree_bound (d : DegreeTheory A) (scale2 : IntegralB
     linarith
   exact le_of_mul_le_mul_left key (by positivity)
 
-end PairedScalarRestriction
+end TensorPowerLemmas
 
 end ArithmeticCore.NumberFields

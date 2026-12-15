@@ -118,9 +118,9 @@ lemma encard_parameter_poles_le (hV : PlaceResidueProperties) {t : K} (hStepErro
       exact inv_mem (mem_adjoin_simple_self F t)
     · rw [adjoin_simple_le_iff]
       simpa using inv_mem (mem_adjoin_simple_self F t⁻¹)
-  have hGeneric : Transcendental F t⁻¹ := fun h => hStepError (IsAlgebraic.inv_iff.mp h)
-  have hFinite : FiniteDimensional F⟮t⁻¹⟯ K := by rw [e]; exact hfin
-  have hc := (hV F K).2 t⁻¹ hGeneric hFinite 0
+  have hTInvTrans : Transcendental F t⁻¹ := fun h => hStepError (IsAlgebraic.inv_iff.mp h)
+  have hFinDim : FiniteDimensional F⟮t⁻¹⟯ K := by rw [e]; exact hfin
+  have hc := (hV F K).2 t⁻¹ hTInvTrans hFinDim 0
   rw [e] at hc
   refine (Set.encard_le_encard fun O hO => ?_).trans hc
   exact (inv_mem_and_value_zero_of_not_mem hV hO).2
@@ -133,7 +133,7 @@ lemma importedIsModel.finite_dimensional_and_finrank_eq_degree {P : F[X][X]} {t 
 lemma y_mem_of_leading_coeff_ne_zero (hV : PlaceResidueProperties) {P : F[X][X]} {t y : K} (hM : importedIsModel P t y)
     {O : points2 F K} (htMemO : t ∈ O.1) (hlc : P.leadingCoeff.eval (residueValue O t) ≠ 0) : y ∈ O.1 := by
   by_contra hy
-  obtain ⟨hz, hZero⟩ := inv_mem_and_value_zero_of_not_mem hV hy
+  obtain ⟨hz, hYInvZero⟩ := inv_mem_and_value_zero_of_not_mem hV hy
   obtain ⟨φ, hφ, -, -⟩ := (hV F K).1 O
   have hy0 : y ≠ 0 := fun h => hy (h ▸ O.1.zero_mem)
   set n := P.natDegree
@@ -157,19 +157,19 @@ lemma y_mem_of_leading_coeff_ne_zero (hV : PlaceResidueProperties) {P : F[X][X]}
   have hs0 : s = 0 := by
     ext
     simpa [s] using hsum
-  have hzAux5 : φ ⟨y⁻¹, hz⟩ = 0 := by rw [hφ]; exact hZero
-  have hPhiSpec : φ s = P.leadingCoeff.eval (residueValue O t) := by
+  have hPhiYInv : φ ⟨y⁻¹, hz⟩ = 0 := by rw [hφ]; exact hYInvZero
+  have hPhiS : φ s = P.leadingCoeff.eval (residueValue O t) := by
     simp only [s]
     rw [map_sum, Finset.sum_eq_single n]
     · rw [map_mul, map_pow, hφ, Nat.sub_self, pow_zero, mul_one]
       exact (aeval_mem_and_value hV htMemO _).2
     · intro i hi hBounds2
       have : i < n := lt_of_le_of_ne (Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)) hBounds2
-      rw [map_mul, map_pow, hzAux5, zero_pow (by omega : n - i ≠ 0), mul_zero]
+      rw [map_mul, map_pow, hPhiYInv, zero_pow (by omega : n - i ≠ 0), mul_zero]
     · intro h
       exact absurd (Finset.mem_range.mpr (Nat.lt_succ_self n)) h
-  rw [hs0, map_zero] at hPhiSpec
-  exact hlc hPhiSpec.symm
+  rw [hs0, map_zero] at hPhiS
+  exact hlc hPhiS.symm
 
 omit [NumberField F] in
 lemma det_nat_degree_le2 {n : ℕ} (M : Matrix (Fin n) (Fin n) F[X]) {d : ℕ}
@@ -220,7 +220,7 @@ lemma resultant_ne_zero_of_eval_ne_zero {P A : F[X][X]} {t y : K} (hM : imported
     rw [← IntermediateField.restrictScalars_eq_top_iff (K := F),
       IntermediateField.adjoin_simple_adjoin_simple]
     exact hM.adjoin_eq
-  have hDegree12 : (minpoly F⟮t⟯ y).natDegree = (P.map ψ).natDegree := by
+  have hMinpolyDeg : (minpoly F⟮t⟯ y).natDegree = (P.map ψ).natDegree := by
     rw [natDegree_map_eq_of_injective hψ, hM.natDegree_eq, ← IntermediateField.adjoin.finrank hint,
       htop, IntermediateField.finrank_top']
   have hRoot5 : aeval y (P.map ψ) = 0 := by rw [homogeneousEvaluation]; exact hM.root
@@ -232,11 +232,11 @@ lemma resultant_ne_zero_of_eval_ne_zero {P A : F[X][X]} {t y : K} (hM : imported
     exact lt_irrefl 0 this
   have hu0 : u ≠ 0 := by rintro rfl; rw [mul_zero] at hu; exact hP0 hu
   have hm0 : minpoly F⟮t⟯ y ≠ 0 := minpoly.ne_zero hint
-  have huDegreeZero : u.natDegree = 0 := by
+  have hUDegZero : u.natDegree = 0 := by
     have := congrArg natDegree hu
-    rw [natDegree_mul hm0 hu0, ← hDegree12] at this
+    rw [natDegree_mul hm0 hu0, ← hMinpolyDeg] at this
     omega
-  have hcu : u = C (u.coeff 0) := eq_C_of_natDegree_eq_zero huDegreeZero
+  have hcu : u = C (u.coeff 0) := eq_C_of_natDegree_eq_zero hUDegZero
   have hc0 : u.coeff 0 ≠ 0 := by
     intro h; rw [h, map_zero] at hcu; exact hu0 hcu
   have hMinpolyCoprime : IsCoprime (minpoly F⟮t⟯ y) (A.map ψ) := by
@@ -244,11 +244,11 @@ lemma resultant_ne_zero_of_eval_ne_zero {P A : F[X][X]} {t y : K} (hM : imported
     rintro ⟨w, hw⟩
     apply hNonneg
     rw [← homogeneousEvaluation, hw, map_mul, minpoly.aeval, zero_mul]
-  have huCoprime : IsCoprime u (A.map ψ) := by
+  have hUCoprime : IsCoprime u (A.map ψ) := by
     rw [hcu]
     exact isCoprime_one_left.of_isCoprime_of_dvd_left (isUnit_C.mpr hc0.isUnit).dvd
   have hcop : IsCoprime (P.map ψ) (A.map ψ) := by
-    rw [hu]; exact hMinpolyCoprime.mul_left huCoprime
+    rw [hu]; exact hMinpolyCoprime.mul_left hUCoprime
   have hres := resultant_ne_zero _ _ hcop
   rw [natDegree_map_eq_of_injective hψ, natDegree_map_eq_of_injective hψ, resultant_map_map] at hres
   intro h0
@@ -290,13 +290,13 @@ lemma model_derivative_eval_ne_zero2 {P : F[X][X]} {t y : K} (hM : importedIsMod
       rw [← this, hc, map_zero]
     exact (transcendental_iff_injective.mp hM.transcendental) (h1.trans (map_zero _).symm)
   set Q : L[X] := P.map ψ.toRingHom with hQ
-  have hDegBound2 : Q.natDegree = P.natDegree := natDegree_map_eq_of_injective hinj P
-  have hpos : 0 < Q.natDegree := hDegBound2 ▸ hM.natDegree_pos
+  have hQDeg : Q.natDegree = P.natDegree := natDegree_map_eq_of_injective hinj P
+  have hpos : 0 < Q.natDegree := hQDeg ▸ hM.natDegree_pos
   have homogeneousEvaluation : ∀ p : F[X][X], aeval y (p.map ψ.toRingHom) = evalBivariate5 t y p := by
     intro p
     rw [aeval_def, eval₂_map, hψ]
     rfl
-  have hDvd2 : derivative Q ≠ 0 := by
+  have hDerivNe : derivative Q ≠ 0 := by
     intro h0
     have hc := congrArg (fun p => p.coeff (Q.natDegree - 1)) h0
     simp only [coeff_derivative, coeff_zero] at hc
@@ -309,10 +309,10 @@ lemma model_derivative_eval_ne_zero2 {P : F[X][X]} {t y : K} (hM : importedIsMod
     · exact hlc h
     · have : ((Q.natDegree - 1 : ℕ) : L) + 1 ≠ 0 := by exact_mod_cast Nat.succ_ne_zero (Q.natDegree - 1)
       exact this h
-  intro hZeroTerm
+  intro hContra
   have hRoot5 : aeval y (derivative Q) = 0 := by
     rw [hQ, derivative_map, homogeneousEvaluation]
-    exact hZeroTerm
+    exact hContra
   have htop : L⟮y⟯ = ⊤ := by
     apply IntermediateField.restrictScalars_injective F
     rw [hL, IntermediateField.adjoin_simple_adjoin_simple, IntermediateField.restrictScalars_top]
@@ -323,10 +323,10 @@ lemma model_derivative_eval_ne_zero2 {P : F[X][X]} {t y : K} (hM : importedIsMod
   have hrank : (minpoly L y).natDegree = P.natDegree := by
     rw [← IntermediateField.adjoin.finrank hint, hM.natDegree_eq,
       (IntermediateField.equivOfEq htop).toLinearEquiv.finrank_eq, IntermediateField.finrank_top']
-  have hle := minpoly.degree_le_of_ne_zero L y hDvd2 hRoot5
+  have hle := minpoly.degree_le_of_ne_zero L y hDerivNe hRoot5
   have hlt : (derivative Q).natDegree < Q.natDegree := natDegree_derivative_lt hpos.ne'
-  rw [degree_eq_natDegree (minpoly.ne_zero hint), degree_eq_natDegree hDvd2] at hle
+  rw [degree_eq_natDegree (minpoly.ne_zero hint), degree_eq_natDegree hDerivNe] at hle
   have h2 := WithBot.coe_le_coe.mp hle
-  exact absurd (h2.trans_lt (hlt.trans_eq (hDegBound2.trans hrank.symm))) (lt_irrefl _)
+  exact absurd (h2.trans_lt (hlt.trans_eq (hQDeg.trans hrank.symm))) (lt_irrefl _)
 
 end ArithmeticResults.Curves2.CurveHeightComparison

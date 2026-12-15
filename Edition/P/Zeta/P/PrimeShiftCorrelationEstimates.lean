@@ -52,7 +52,8 @@ def layeredCorrelationBound (sh : G → ℕ → ℝ) : Prop :=
           (∀ i j, i ≠ j → component2 i = component2 j →
             (start i : ℝ) * η + β < start j * η ∨ (start j : ℝ) * η + β < start i * η) →
           primeShiftCorrelation sh K0 T (weighted_sum_over_places_above η φ component2 num start) ≤
-            dampedMass T (weighted_sum_over_places_above η φ component2 num start) * mass2 T (weighted_sum_over_places_above η φ component2 num start) /
+            dampedMass T (weighted_sum_over_places_above η φ component2 num start) * mass2 T
+                (weighted_sum_over_places_above η φ component2 num start) /
                 Fintype.card G +
               ∑ i, (num i : ℝ) ^ 2 * rexp (-((start i : ℝ) * η)) *
                 (C1 * Real.log (num i) + δ * T) +

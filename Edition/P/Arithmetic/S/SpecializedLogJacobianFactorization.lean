@@ -11,7 +11,7 @@ noncomputable section
 
 namespace ArithmeticCore.TangentBounds.LocalRowLiftBound
 
-open StatementData Matrix ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.AbcCriteria ArithmeticCore.V.HeightBounds3 ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm
+open StatementData Matrix ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.AbcCriteria ArithmeticCore.V.Main7 ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm
 
 variable {X : GaussianRayAgreement} (A : AbsoluteFrame X)
 

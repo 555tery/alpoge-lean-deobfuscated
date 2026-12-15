@@ -27,11 +27,11 @@ structure ProductCompatibility : Type 1 where
   spanning : ω.Spanning2
   closed : ω.Closed2
   E : Type
-  [le_of_span_eigen : Field E]
+  [fieldExt : Field E]
   [algebra : Algebra k E]
   [closure : IsAlgClosure k E]
 
-attribute [instance] ProductCompatibility.field ProductCompatibility.numberField ProductCompatibility.le_of_span_eigen ProductCompatibility.algebra ProductCompatibility.closure
+attribute [instance] ProductCompatibility.field ProductCompatibility.numberField ProductCompatibility.fieldExt ProductCompatibility.algebra ProductCompatibility.closure
 
 def isDivisibleSubgroup {A : Type} [AddCommGroup A] (H : AddSubgroup A) : Prop :=
   ∀ m : ℕ, m ≠ 0 → ∀ s ∈ H, ∃ s' ∈ H, m • s' = s

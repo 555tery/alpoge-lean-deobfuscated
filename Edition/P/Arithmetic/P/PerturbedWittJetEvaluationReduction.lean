@@ -273,7 +273,7 @@ theorem filtered_witt_translation_reduction : FilteredWittTranslationReduction :
     Matrix.of fun i j => (translatedWittCoordinates p ρ x i).coeff (Finsupp.single j 1)
   have hM : ∀ i j, M i j ∈ Φ (c * k) := fun i j => (h0 i).2 _
   have hDetAux4 : M.det = evalWittPolynomial p K x (jacobianDet9 ρ) := by
-    have hEleven : M.toBlocks₁₁ = 1 := by
+    have hBlockOneEq : M.toBlocks₁₁ = 1 := by
       ext s s'
       simp [M, translatedWittCoordinates, Matrix.toBlocks₁₁, Matrix.one_apply, coeff_X,
         Finsupp.single_left_inj one_ne_zero]
@@ -291,7 +291,7 @@ theorem filtered_witt_translation_reduction : FilteredWittTranslationReduction :
       simp only [hNonzero, ↓reduceIte, sub_zero]
       rw [translated_linear_coeff_eq_pderiv, pderiv_map, eval_map]
       rfl
-    rw [← Matrix.fromBlocks_toBlocks M, hEleven, h12, Matrix.det_fromBlocks_zero₁₂,
+    rw [← Matrix.fromBlocks_toBlocks M, hBlockOneEq, h12, Matrix.det_fromBlocks_zero₁₂,
       Matrix.det_one, one_mul, hPowTwentyTwo, ← RingHom.map_det]
     rfl
   obtain ⟨a', ha', hFactor11⟩ := hIndexJ.2
@@ -464,9 +464,9 @@ theorem perturbed_witt_jet_reduction : PerturbedEquationReduction → ShiftedCoe
       (fun I' hI' => hSat2 p m t k K S σ ν _ M I' hM
         (le_trans (Nat.add_le_add_right (Finset.sum_le_sum fun i _ => slot_degree_mono2 hI' _) _) hJt))
       (fun I' hI' => hJ3 (coeff_mul_mem_submodule_mul (m := m) V (ev K _ z B) I' _ _
-        (fun I'' hFormNeZero => hV I'' ((witt_index_mono hFormNeZero).trans ((witt_index_mono hI').trans hIndexJ)))
-        (fun I'' hFormNeZero => hPD hSL hSub p m Γ c k T K S σ ν η ρ x g w B I'' hΓ hk hT hx hg hB
-          ((witt_index_mono hFormNeZero).trans ((witt_index_mono hI').trans hIndexJ)))))
+        (fun I'' hSub22 => hV I'' ((witt_index_mono hSub22).trans ((witt_index_mono hI').trans hIndexJ)))
+        (fun I'' hSub22 => hPD hSL hSub p m Γ c k T K S σ ν η ρ x g w B I'' hΓ hk hT hx hg hB
+          ((witt_index_mono hSub22).trans ((witt_index_mono hI').trans hIndexJ)))))
     exact h1
   have imported_bound_spec : ∀ P ∈ squareThickening p K (m + 1) (t : ℝ) k
       (fun i => evalWittPolynomial p K (wittVariables p (fun _ : σ ⊕ ν => m + 1) K) (ρ i)) * weightAtMost p _ K 1 k,

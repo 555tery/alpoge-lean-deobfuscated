@@ -200,7 +200,8 @@ theorem ht_natCast_add_inv_le (e : ℕ) (t : K) : StatementData.ht ((e : K) + t�
 section Ring
 variable {R : Type*} [CommRing R]
 
-private lemma nested_polynomial_add (G G' : MvPolynomial (Fin 2) R) : toIteratedPolynomial (G + G') = toIteratedPolynomial G + toIteratedPolynomial G' :=
+private lemma nested_polynomial_add (G G' : MvPolynomial (Fin 2) R) : toIteratedPolynomial (G + G') =
+    toIteratedPolynomial G + toIteratedPolynomial G' :=
   MvPolynomial.eval₂_add _ _
 
 private lemma nested_polynomial_monomial (d : Fin 2 →₀ ℕ) (c : R) :

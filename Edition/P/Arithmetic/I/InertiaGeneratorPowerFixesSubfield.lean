@@ -9,7 +9,7 @@ public import P.Arithmetic.I.IntegralNormalizedOrdersUnderInertia
 
 @[expose] public section
 
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 open NumberField IsDedekindDomain ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.Approximation3
 
 theorem mem_inertia_of_is_inertia_at {L : Type} [Field L] [NumberField L] [IsGalois ℚ L] (w : pairConsistencyIndicator L)
@@ -73,4 +73,4 @@ theorem frobenius_power_fixes_subfield : InertiaPowerFixesEmbedding := by
   rw [hk, ← hg]
   exact g.commutes y
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

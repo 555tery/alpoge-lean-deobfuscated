@@ -14,7 +14,8 @@ noncomputable section
 namespace ArithmeticResults.HyperellipticHeights
 
 open NumberField Module Real StatementData Height
-open ArithmeticResults.QuadraticModelGenusFormula ArithmeticResults.Curves2 ArithmeticResults.ConjugateSquareBounds ArithmeticResults.RelativeHeightBounds ArithmeticCore.V.Vojta
+open ArithmeticResults.QuadraticModelGenusFormula ArithmeticResults.Curves2 ArithmeticResults.ConjugateSquareBounds
+    ArithmeticResults.RelativeHeightBounds ArithmeticCore.V.Vojta
 
 def enlargedSize (B : ℕ) : ℕ := B + 10200
 
@@ -59,7 +60,8 @@ def ParameterizedExcessEstimate : Prop :=
   ∀ (G : ℕ → ℕ) (M t : ℕ), 0 < M → BoundedDegreeDenseHeightBound G →
     QuantitativeSmallExcessSelection M 2 t (G (excessComplexity M t) + M) (G (excessComplexity M t) + 1)
 
-def ExcessEstimateFromSelection : Prop := ExistsPointWithCoordinateHeightEstimate → SymmetricExcessComparison → ParameterizedExcessEstimate
+def ExcessEstimateFromSelection : Prop := ExistsPointWithCoordinateHeightEstimate → SymmetricExcessComparison →
+    ParameterizedExcessEstimate
 
 def BoundFromGrowthAtSeven : Prop :=
   ExistsModelOfIrreducible → HyperellipticGenusFormula → ∀ G : ℕ → ℕ, UniformAffineZeroCountBound G → SexticGenusTwoPointBound (G 7)

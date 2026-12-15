@@ -124,7 +124,8 @@ theorem valuation_mul_le_two_mul {c E : F} {X M : Γ} (h : w E ≤ w 2 * X) (hc 
     _ = w 2 * (w c * X) := mul_left_comm _ _ _
     _ ≤ w 2 * M := by gcongr
 
-theorem square_decomposition_change_bounds (h2 : w 2 < 1) (hPow20 : (2 : F) ≠ 0) {t : F} (ht : IsApproximateSquareBasis w t) {a' b' r x y s : F}
+theorem square_decomposition_change_bounds (h2 : w 2 < 1) (hPow20 : (2 : F) ≠ 0) {t : F} (ht :
+    IsApproximateSquareBasis w t) {a' b' r x y s : F}
     {M : Γ} (ha' : w a' ^ 2 ≤ M) (hb' : w t * w b' ^ 2 ≤ M) (hr : w r ≤ M)
     (hr' : w (r + s + a' * x + t * b' * y) ≤ M) (hxy : x ^ 2 + t * y ^ 2 = 2 * s) :
     w x ^ 2 ≤ w 2 * M ∧ w t * w y ^ 2 ≤ w 2 * M ∧ w s ≤ M := by
@@ -261,7 +262,8 @@ end sizes
 theorem valuation_div_two_le3 (hPow20 : (2 : F) ≠ 0) {z : F} {M : Γ} (h : w z ≤ w 2 * M) : w (z / 2) ≤ M := by
   rw [map_div₀, div_le_iff₀ ((Valuation.pos_iff w).2 hPow20), mul_comm]; exact h
 
-theorem valuation_correction_sub_le (hδ : IsApproximateDerivation2 2 w δ) (h2 : w 2 < 1) (hPow20 : (2 : F) ≠ 0) {t : F} (ht : IsApproximateSquareBasis w t)
+theorem valuation_correction_sub_le (hδ : IsApproximateDerivation2 2 w δ) (h2 : w 2 < 1) (hPow20 : (2 :
+    F) ≠ 0) {t : F} (ht : IsApproximateSquareBasis w t)
     {g a b r a' b' r' : F} {M : Γ}
     (ha' : w a' ^ 2 ≤ M) (hb' : w t * w b' ^ 2 ≤ M) (hr : w r ≤ M) (hr' : w r' ≤ M)
     (hg : g = a ^ 2 + t * b ^ 2 + 2 * r) (hg' : g = a' ^ 2 + t * b' ^ 2 + 2 * r') :
@@ -339,8 +341,10 @@ theorem path_neg_error_le (hδ : IsApproximateDerivation2 2 w δ) (x : F) : w (�
 theorem ad (hδ : IsApproximateDerivation2 2 w δ) (h2 : w 2 < 1) {t g h a1 valuation_second_log_deriv_diff_eq_one r1 a2 b2 r2 : F} {M : Γ}
     (hA7 : w a1 ^ 2 ≤ M) (hb1 : w t * w valuation_second_log_deriv_diff_eq_one ^ 2 ≤ M) (hr1 : w r1 ≤ M)
     (haAux6 : w a2 ^ 2 ≤ M) (hb2 : w t * w b2 ^ 2 ≤ M) (hR5 : w r2 ≤ M) :
-    w (quadraticCorrectionResidual δ t (g + h) (a1 + a2) (valuation_second_log_deriv_diff_eq_one + b2) (r1 + r2 + -(a1 * a2 + t * valuation_second_log_deriv_diff_eq_one * b2)) -
-      (δ (g + h) - δ g - δ h) - quadraticCorrectionResidual δ t g a1 valuation_second_log_deriv_diff_eq_one r1 - quadraticCorrectionResidual δ t h a2 b2 r2 -
+    w (quadraticCorrectionResidual δ t (g + h) (a1 + a2) (valuation_second_log_deriv_diff_eq_one + b2) (r1 +
+        r2 + -(a1 * a2 + t * valuation_second_log_deriv_diff_eq_one * b2)) -
+      (δ (g + h) - δ g - δ h) - quadraticCorrectionResidual δ t g a1 valuation_second_log_deriv_diff_eq_one r1 -
+          quadraticCorrectionResidual δ t h a2 b2 r2 -
       2 * (a1 * a2 + t * valuation_second_log_deriv_diff_eq_one * b2)) ≤ w 2 * (w 2 * M) := by
   have h21 : w 2 ≤ 1 := h2.le
   have hm : max (w a1) (w a2) ^ 2 ≤ M := max_sq_le_of_sq_le hA7 haAux6
@@ -352,16 +356,23 @@ theorem ad (hδ : IsApproximateDerivation2 2 w δ) (h2 : w 2 < 1) {t g h a1 valu
   have hp : w (a1 * a2 + t * valuation_second_log_deriv_diff_eq_one * b2) ≤ M := Valuation.map_add_le w haLePrime hbb'
   have hrSq : w (r1 + r2) ≤ M := Valuation.map_add_le w hr1 hR5
   have hWeightAux4 : ∀ {X : Γ}, X ≤ M → w 2 * X ≤ w 2 * M := fun h => by gcongr
-  have e : quadraticCorrectionResidual δ t (g + h) (a1 + a2) (valuation_second_log_deriv_diff_eq_one + b2) (r1 + r2 + -(a1 * a2 + t * valuation_second_log_deriv_diff_eq_one * b2)) -
-      (δ (g + h) - δ g - δ h) - quadraticCorrectionResidual δ t g a1 valuation_second_log_deriv_diff_eq_one r1 - quadraticCorrectionResidual δ t h a2 b2 r2 -
+  have e : quadraticCorrectionResidual δ t (g + h) (a1 + a2) (valuation_second_log_deriv_diff_eq_one + b2)
+      (r1 + r2 + -(a1 * a2 + t * valuation_second_log_deriv_diff_eq_one * b2)) -
+      (δ (g + h) - δ g - δ h) - quadraticCorrectionResidual δ t g a1 valuation_second_log_deriv_diff_eq_one r1 -
+          quadraticCorrectionResidual δ t h a2 b2 r2 -
       2 * (a1 * a2 + t * valuation_second_log_deriv_diff_eq_one * b2) =
       (-(2 * (a1 + a2))) * (δ (a1 + a2) - δ a1 - δ a2) +
-      (-(2 * t * (valuation_second_log_deriv_diff_eq_one + b2))) * (δ (valuation_second_log_deriv_diff_eq_one + b2) - δ valuation_second_log_deriv_diff_eq_one - δ b2) +
+      (-(2 * t * (valuation_second_log_deriv_diff_eq_one + b2))) * (δ (valuation_second_log_deriv_diff_eq_one +
+          b2) - δ valuation_second_log_deriv_diff_eq_one - δ b2) +
       (-2) * (δ (r1 + r2) - δ r1 - δ r2) + 2 * (δ (a1 * a2) - a1 * δ a2 - a2 * δ a1) +
-      (2 * b2) * (δ (t * valuation_second_log_deriv_diff_eq_one) - t * δ valuation_second_log_deriv_diff_eq_one - valuation_second_log_deriv_diff_eq_one * δ t) +
-      2 * (δ (t * valuation_second_log_deriv_diff_eq_one * b2) - t * valuation_second_log_deriv_diff_eq_one * δ b2 - b2 * δ (t * valuation_second_log_deriv_diff_eq_one)) +
-      2 * (δ (a1 * a2 + t * valuation_second_log_deriv_diff_eq_one * b2) - δ (a1 * a2) - δ (t * valuation_second_log_deriv_diff_eq_one * b2)) +
-      (-2) * (δ (-(a1 * a2 + t * valuation_second_log_deriv_diff_eq_one * b2)) + δ (a1 * a2 + t * valuation_second_log_deriv_diff_eq_one * b2)) +
+      (2 * b2) * (δ (t * valuation_second_log_deriv_diff_eq_one) - t * δ valuation_second_log_deriv_diff_eq_one -
+          valuation_second_log_deriv_diff_eq_one * δ t) +
+      2 * (δ (t * valuation_second_log_deriv_diff_eq_one * b2) - t * valuation_second_log_deriv_diff_eq_one *
+          δ b2 - b2 * δ (t * valuation_second_log_deriv_diff_eq_one)) +
+      2 * (δ (a1 * a2 + t * valuation_second_log_deriv_diff_eq_one * b2) - δ (a1 * a2) - δ (t *
+          valuation_second_log_deriv_diff_eq_one * b2)) +
+      (-2) * (δ (-(a1 * a2 + t * valuation_second_log_deriv_diff_eq_one * b2)) + δ (a1 * a2 + t *
+          valuation_second_log_deriv_diff_eq_one * b2)) +
       (-2) * (δ (r1 + r2 + -(a1 * a2 + t * valuation_second_log_deriv_diff_eq_one * b2)) - δ (r1 + r2) -
         δ (-(a1 * a2 + t * valuation_second_log_deriv_diff_eq_one * b2))) := by
     unfold quadraticCorrectionResidual; ring
@@ -392,11 +403,13 @@ theorem ad (hδ : IsApproximateDerivation2 2 w δ) (h2 : w 2 < 1) {t g h a1 valu
   · refine valuation_mul_le_two_mul (path_add_error_le hδ _ _) ?_
     rw [Valuation.map_neg]; exact hWeightAux4 (max_le hrSq (by rwa [Valuation.map_neg]))
 
-theorem quadratic_correction_add_error_le (hδ : IsApproximateDerivation2 2 w δ) (h2 : w 2 < 1) (hPow20 : (2 : F) ≠ 0) {t g h a1 valuation_second_log_deriv_diff_eq_one r1 a2 b2 r2 : F}
+theorem quadratic_correction_add_error_le (hδ : IsApproximateDerivation2 2 w δ) (h2 : w 2 < 1) (hPow20 : (2 :
+    F) ≠ 0) {t g h a1 valuation_second_log_deriv_diff_eq_one r1 a2 b2 r2 : F}
     {M : Γ} (hA7 : w a1 ^ 2 ≤ M) (hb1 : w t * w valuation_second_log_deriv_diff_eq_one ^ 2 ≤ M) (hr1 : w r1 ≤ M)
     (haAux6 : w a2 ^ 2 ≤ M) (hb2 : w t * w b2 ^ 2 ≤ M) (hR5 : w r2 ≤ M)
     (hg : g = a1 ^ 2 + t * valuation_second_log_deriv_diff_eq_one ^ 2 + 2 * r1) (hh : h = a2 ^ 2 + t * b2 ^ 2 + 2 * r2) :
-    w (val δ t (g + h) (a1 + a2) (valuation_second_log_deriv_diff_eq_one + b2) (r1 + r2 + -(a1 * a2 + t * valuation_second_log_deriv_diff_eq_one * b2)) -
+    w (val δ t (g + h) (a1 + a2) (valuation_second_log_deriv_diff_eq_one + b2) (r1 + r2 + -(a1 * a2 + t *
+        valuation_second_log_deriv_diff_eq_one * b2)) -
       val δ t g a1 valuation_second_log_deriv_diff_eq_one r1 - val δ t h a2 b2 r2 - g * h - ((δ (g + h) - δ g - δ h) / 2) ^ 2) ≤
       w 2 * M ^ 2 := by
   have h21 : w 2 ≤ 1 := h2.le
@@ -414,13 +427,17 @@ theorem quadratic_correction_add_error_le (hδ : IsApproximateDerivation2 2 w δ
   have hp : w (a1 * a2 + t * valuation_second_log_deriv_diff_eq_one * b2) ≤ M :=
     Valuation.map_add_le w (by rwa [map_mul]) (by rwa [map_mul, map_mul])
   unfold val
-  obtain ⟨ε, heAux8⟩ : ∃ ε, quadraticCorrectionResidual δ t (g + h) (a1 + a2) (valuation_second_log_deriv_diff_eq_one + b2) (r1 + r2 + -(a1 * a2 + t * valuation_second_log_deriv_diff_eq_one * b2)) =
-      (δ (g + h) - δ g - δ h) + quadraticCorrectionResidual δ t g a1 valuation_second_log_deriv_diff_eq_one r1 + quadraticCorrectionResidual δ t h a2 b2 r2 +
+  obtain ⟨ε, heAux8⟩ : ∃ ε, quadraticCorrectionResidual δ t (g + h) (a1 + a2) (valuation_second_log_deriv_diff_eq_one +
+      b2) (r1 + r2 + -(a1 * a2 + t * valuation_second_log_deriv_diff_eq_one * b2)) =
+      (δ (g + h) - δ g - δ h) + quadraticCorrectionResidual δ t g a1 valuation_second_log_deriv_diff_eq_one r1 +
+          quadraticCorrectionResidual δ t h a2 b2 r2 +
       2 * (a1 * a2 + t * valuation_second_log_deriv_diff_eq_one * b2) + ε := ⟨_, (add_sub_cancel _ _).symm⟩
   have hε : w (ε / 2) ≤ w 2 * M := by
     refine valuation_div_two_le3 hPow20 ?_
-    have : quadraticCorrectionResidual δ t (g + h) (a1 + a2) (valuation_second_log_deriv_diff_eq_one + b2) (r1 + r2 + -(a1 * a2 + t * valuation_second_log_deriv_diff_eq_one * b2)) -
-      (δ (g + h) - δ g - δ h) - quadraticCorrectionResidual δ t g a1 valuation_second_log_deriv_diff_eq_one r1 - quadraticCorrectionResidual δ t h a2 b2 r2 -
+    have : quadraticCorrectionResidual δ t (g + h) (a1 + a2) (valuation_second_log_deriv_diff_eq_one + b2)
+        (r1 + r2 + -(a1 * a2 + t * valuation_second_log_deriv_diff_eq_one * b2)) -
+      (δ (g + h) - δ g - δ h) - quadraticCorrectionResidual δ t g a1 valuation_second_log_deriv_diff_eq_one r1 -
+          quadraticCorrectionResidual δ t h a2 b2 r2 -
       2 * (a1 * a2 + t * valuation_second_log_deriv_diff_eq_one * b2) = ε := by rw [heAux8]; ring
     rwa [this] at hE
   rw [heAux8]
@@ -436,9 +453,12 @@ theorem quadratic_correction_add_error_le (hδ : IsApproximateDerivation2 2 w δ
       2 * (D1 / 2) * (a1 * a2 + t * valuation_second_log_deriv_diff_eq_one * b2) + 2 * (D1 / 2) * (ε / 2) +
       2 * (D2 / 2) * (a1 * a2 + t * valuation_second_log_deriv_diff_eq_one * b2) + 2 * (D2 / 2) * (ε / 2) +
       2 * (a1 * a2 + t * valuation_second_log_deriv_diff_eq_one * b2) * (ε / 2) + (ε / 2) ^ 2 +
-      2 * a1 ^ 2 * (t * valuation_second_log_deriv_diff_eq_one * b2) + 2 * a2 ^ 2 * (t * valuation_second_log_deriv_diff_eq_one * b2) + 2 * (a1 * a2) * (t * valuation_second_log_deriv_diff_eq_one ^ 2) +
+      2 * a1 ^ 2 * (t * valuation_second_log_deriv_diff_eq_one * b2) + 2 * a2 ^ 2 * (t *
+          valuation_second_log_deriv_diff_eq_one * b2) + 2 * (a1 * a2) * (t *
+          valuation_second_log_deriv_diff_eq_one ^ 2) +
       2 * (a1 * a2) * (t * b2 ^ 2) + 2 * (a1 * a2) * (t * valuation_second_log_deriv_diff_eq_one * b2) +
-      2 * (a1 * a2) * (t * valuation_second_log_deriv_diff_eq_one * b2) + 2 * (a1 * a2) * (t * valuation_second_log_deriv_diff_eq_one * b2) +
+      2 * (a1 * a2) * (t * valuation_second_log_deriv_diff_eq_one * b2) + 2 * (a1 * a2) * (t *
+          valuation_second_log_deriv_diff_eq_one * b2) +
       2 * (-r2) * a1 ^ 2 + 2 * (-r2) * (t * valuation_second_log_deriv_diff_eq_one ^ 2) + 2 * (-r1) * a2 ^ 2 +
       2 * (-r1) * (t * b2 ^ 2) + 2 * (-(2 * r1)) * r2) ≤ w 2 * M ^ 2 := by
     refine Valuation.map_add_le w (Valuation.map_add_le w (Valuation.map_add_le w
@@ -482,15 +502,18 @@ theorem product_decomposition_bounds {t a1 valuation_second_log_deriv_diff_eq_on
     (haAux6 : w a2 ^ 2 ≤ M2) (hb2 : w t * w b2 ^ 2 ≤ M2) (hR5 : w r2 ≤ M2) :
     w (a1 * a2) ^ 2 ≤ hSqLeCube * M2 ∧ w (t * valuation_second_log_deriv_diff_eq_one * b2) ^ 2 ≤ hSqLeCube * M2 ∧
     w (a1 * a2 + t * valuation_second_log_deriv_diff_eq_one * b2) ^ 2 ≤ hSqLeCube * M2 ∧ w t * w (a1 * b2) ^ 2 ≤ hSqLeCube * M2 ∧
-    w t * w (a2 * valuation_second_log_deriv_diff_eq_one) ^ 2 ≤ hSqLeCube * M2 ∧ w t * w (a1 * b2 + a2 * valuation_second_log_deriv_diff_eq_one) ^ 2 ≤ hSqLeCube * M2 ∧
+    w t * w (a2 * valuation_second_log_deriv_diff_eq_one) ^ 2 ≤ hSqLeCube * M2 ∧ w t * w (a1 * b2 + a2 *
+        valuation_second_log_deriv_diff_eq_one) ^ 2 ≤ hSqLeCube * M2 ∧
     w (a1 ^ 2 + t * valuation_second_log_deriv_diff_eq_one ^ 2) ≤ hSqLeCube ∧ w (a2 ^ 2 + t * b2 ^ 2) ≤ M2 ∧
     w (a1 * a2 * (t * valuation_second_log_deriv_diff_eq_one * b2)) ≤ hSqLeCube * M2 ∧
     w (r1 * (a2 ^ 2 + t * b2 ^ 2) + r2 * (a1 ^ 2 + t * valuation_second_log_deriv_diff_eq_one ^ 2) + (r1 * r2 + r1 * r2) +
-      -(a1 * a2 * (t * valuation_second_log_deriv_diff_eq_one * b2) + a1 * a2 * (t * valuation_second_log_deriv_diff_eq_one * b2))) ≤ hSqLeCube * M2 := by
+      -(a1 * a2 * (t * valuation_second_log_deriv_diff_eq_one * b2) + a1 * a2 * (t *
+          valuation_second_log_deriv_diff_eq_one * b2))) ≤ hSqLeCube * M2 := by
   have hu2 : w (a1 * a2) ^ 2 ≤ hSqLeCube * M2 := by rw [map_mul, mul_pow]; exact mul_le_mul' hA7 haAux6
   have hVSpec3 : w (t * valuation_second_log_deriv_diff_eq_one * b2) ^ 2 ≤ hSqLeCube * M2 := by
     rw [map_mul, map_mul]
-    calc (w t * w valuation_second_log_deriv_diff_eq_one * w b2) ^ 2 = (w t * w valuation_second_log_deriv_diff_eq_one ^ 2) * (w t * w b2 ^ 2) := by
+    calc (w t * w valuation_second_log_deriv_diff_eq_one * w b2) ^ 2 =
+        (w t * w valuation_second_log_deriv_diff_eq_one ^ 2) * (w t * w b2 ^ 2) := by
           simp only [sq]; ac_rfl
       _ ≤ hSqLeCube * M2 := mul_le_mul' hb1 hb2
   have hHalfBound : w t * w (a1 * b2) ^ 2 ≤ hSqLeCube * M2 := by
@@ -499,11 +522,13 @@ theorem product_decomposition_bounds {t a1 valuation_second_log_deriv_diff_eq_on
       _ ≤ hSqLeCube * M2 := mul_le_mul' hA7 hb2
   have hn2 : w t * w (a2 * valuation_second_log_deriv_diff_eq_one) ^ 2 ≤ hSqLeCube * M2 := by
     rw [map_mul, mul_pow, mul_comm hSqLeCube]
-    calc w t * (w a2 ^ 2 * w valuation_second_log_deriv_diff_eq_one ^ 2) = w a2 ^ 2 * (w t * w valuation_second_log_deriv_diff_eq_one ^ 2) := mul_left_comm _ _ _
+    calc w t * (w a2 ^ 2 * w valuation_second_log_deriv_diff_eq_one ^ 2) = w a2 ^ 2 * (w t *
+        w valuation_second_log_deriv_diff_eq_one ^ 2) := mul_left_comm _ _ _
       _ ≤ M2 * hSqLeCube := mul_le_mul' haAux6 hb1
   have hS : ∀ {a b : F} {N : Γ}, w a ^ 2 ≤ N → w t * w b ^ 2 ≤ N → w (a ^ 2 + t * b ^ 2) ≤ N :=
     fun ha hb => Valuation.map_add_le w (by rwa [map_pow]) (by rwa [map_mul, map_pow])
-  have hY : w (a1 * a2 * (t * valuation_second_log_deriv_diff_eq_one * b2)) ≤ hSqLeCube * M2 := by rw [map_mul]; exact mul_le_of_sq_le hu2 hVSpec3
+  have hY : w (a1 * a2 * (t * valuation_second_log_deriv_diff_eq_one * b2)) ≤ hSqLeCube *
+      M2 := by rw [map_mul]; exact mul_le_of_sq_le hu2 hVSpec3
   have hrSq : w (r1 * r2) ≤ hSqLeCube * M2 := by rw [map_mul]; exact mul_le_mul' hr1 hR5
   refine ⟨hu2, hVSpec3, (pow_le_pow_left₀ zero_le (Valuation.map_add w _ _) 2).trans
     (max_sq_le_of_sq_le hu2 hVSpec3), hHalfBound, hn2, (mul_le_mul' le_rfl (pow_le_pow_left₀ zero_le
@@ -517,14 +542,17 @@ theorem product_decomposition_bounds {t a1 valuation_second_log_deriv_diff_eq_on
 theorem le_two_mul_of_eq_two_mul {A B M : Γ} (e : A = w 2 * B) (h : B ≤ M) : A ≤ w 2 * M := by
   rw [e]; gcongr
 
-theorem quadratic_residual_mul_error_le (hδ : IsApproximateDerivation2 2 w δ) (h2 : w 2 < 1) {t g h a1 valuation_second_log_deriv_diff_eq_one r1 a2 b2 r2 : F} {hSqLeCube M2 : Γ}
+theorem quadratic_residual_mul_error_le (hδ : IsApproximateDerivation2 2 w δ) (h2 : w 2 < 1)
+    {t g h a1 valuation_second_log_deriv_diff_eq_one r1 a2 b2 r2 : F} {hSqLeCube M2 : Γ}
     (hA7 : w a1 ^ 2 ≤ hSqLeCube) (hb1 : w t * w valuation_second_log_deriv_diff_eq_one ^ 2 ≤ hSqLeCube) (hr1 : w r1 ≤ hSqLeCube)
     (haAux6 : w a2 ^ 2 ≤ M2) (hb2 : w t * w b2 ^ 2 ≤ M2) (hR5 : w r2 ≤ M2)
     (hg : g = a1 ^ 2 + t * valuation_second_log_deriv_diff_eq_one ^ 2 + 2 * r1) (hh : h = a2 ^ 2 + t * b2 ^ 2 + 2 * r2) :
-    w (quadraticCorrectionResidual δ t (g * h) (a1 * a2 + t * valuation_second_log_deriv_diff_eq_one * b2) (a1 * b2 + a2 * valuation_second_log_deriv_diff_eq_one)
+    w (quadraticCorrectionResidual δ t (g * h) (a1 * a2 + t * valuation_second_log_deriv_diff_eq_one * b2)
+        (a1 * b2 + a2 * valuation_second_log_deriv_diff_eq_one)
       (r1 * (a2 ^ 2 + t * b2 ^ 2) + r2 * (a1 ^ 2 + t * valuation_second_log_deriv_diff_eq_one ^ 2) + (r1 * r2 + r1 * r2) +
         -(a1 * a2 * (t * valuation_second_log_deriv_diff_eq_one * b2) + a1 * a2 * (t * valuation_second_log_deriv_diff_eq_one * b2))) -
-      (δ (g * h) - g * δ h - h * δ g) - g * quadraticCorrectionResidual δ t h a2 b2 r2 - h * quadraticCorrectionResidual δ t g a1 valuation_second_log_deriv_diff_eq_one r1) ≤
+      (δ (g * h) - g * δ h - h * δ g) - g * quadraticCorrectionResidual δ t h a2 b2 r2 - h *
+          quadraticCorrectionResidual δ t g a1 valuation_second_log_deriv_diff_eq_one r1) ≤
       w 2 * (w 2 * (hSqLeCube * M2)) := by
   have h21 : w 2 ≤ 1 := h2.le
   obtain ⟨hu2, hVSpec3, haLower2, hHalfBound, hn2, hBBound, hS1, hS2, hY, -⟩ := product_decomposition_bounds hA7 hb1 hr1 haAux6 hb2 hR5
@@ -535,31 +563,45 @@ theorem quadratic_residual_mul_error_le (hδ : IsApproximateDerivation2 2 w δ) 
   have hX2 : w (r2 * (a1 ^ 2 + t * valuation_second_log_deriv_diff_eq_one ^ 2)) ≤ hSqLeCube * M2 := by
     rw [map_mul, mul_comm hSqLeCube]; exact mul_le_mul' hR5 hS1
   have hCubeMono : w (r1 * r2 + r1 * r2) ≤ hSqLeCube * M2 := Valuation.map_add_le w hrSq hrSq
-  have hBoxLeft : w (a1 * a2 * (t * valuation_second_log_deriv_diff_eq_one * b2) + a1 * a2 * (t * valuation_second_log_deriv_diff_eq_one * b2)) ≤ hSqLeCube * M2 :=
+  have hBoxLeft : w (a1 * a2 * (t * valuation_second_log_deriv_diff_eq_one * b2) + a1 * a2 * (t *
+      valuation_second_log_deriv_diff_eq_one * b2)) ≤ hSqLeCube * M2 :=
     Valuation.map_add_le w hY hY
   have hFirstSum := Valuation.map_add_le w hX1 hX2
   have hFullSum := Valuation.map_add_le w hFirstSum hCubeMono
-  have hXFourth : w (-(a1 * a2 * (t * valuation_second_log_deriv_diff_eq_one * b2) + a1 * a2 * (t * valuation_second_log_deriv_diff_eq_one * b2))) ≤ hSqLeCube * M2 := by
+  have hXFourth : w (-(a1 * a2 * (t * valuation_second_log_deriv_diff_eq_one * b2) + a1 * a2 * (t *
+      valuation_second_log_deriv_diff_eq_one * b2))) ≤ hSqLeCube * M2 := by
     rwa [Valuation.map_neg]
   have hWeightAux4 : ∀ {X : Γ}, X ≤ hSqLeCube * M2 → w 2 * X ≤ w 2 * (hSqLeCube * M2) := fun h => by gcongr
-  have hValMulRev : w (t * valuation_second_log_deriv_diff_eq_one) * w b2 = w (t * valuation_second_log_deriv_diff_eq_one * b2) := (map_mul w _ _).symm
-  have e : quadraticCorrectionResidual δ t (g * h) (a1 * a2 + t * valuation_second_log_deriv_diff_eq_one * b2) (a1 * b2 + a2 * valuation_second_log_deriv_diff_eq_one)
+  have hValMulRev : w (t * valuation_second_log_deriv_diff_eq_one) * w b2 =
+      w (t * valuation_second_log_deriv_diff_eq_one * b2) := (map_mul w _ _).symm
+  have e : quadraticCorrectionResidual δ t (g * h) (a1 * a2 + t * valuation_second_log_deriv_diff_eq_one * b2)
+      (a1 * b2 + a2 * valuation_second_log_deriv_diff_eq_one)
       (r1 * (a2 ^ 2 + t * b2 ^ 2) + r2 * (a1 ^ 2 + t * valuation_second_log_deriv_diff_eq_one ^ 2) + (r1 * r2 + r1 * r2) +
         -(a1 * a2 * (t * valuation_second_log_deriv_diff_eq_one * b2) + a1 * a2 * (t * valuation_second_log_deriv_diff_eq_one * b2))) -
-      (δ (g * h) - g * δ h - h * δ g) - g * quadraticCorrectionResidual δ t h a2 b2 r2 - h * quadraticCorrectionResidual δ t g a1 valuation_second_log_deriv_diff_eq_one r1 =
+      (δ (g * h) - g * δ h - h * δ g) - g * quadraticCorrectionResidual δ t h a2 b2 r2 - h *
+          quadraticCorrectionResidual δ t g a1 valuation_second_log_deriv_diff_eq_one r1 =
       2 * (2 * (r1 * r2)) + 2 * (2 * (a1 * a2 * (t * valuation_second_log_deriv_diff_eq_one * b2))) +
       (-(2 * (a1 * a2 + t * valuation_second_log_deriv_diff_eq_one * b2))) *
-        (δ (a1 * a2 + t * valuation_second_log_deriv_diff_eq_one * b2) - δ (a1 * a2) - δ (t * valuation_second_log_deriv_diff_eq_one * b2)) +
+        (δ (a1 * a2 + t * valuation_second_log_deriv_diff_eq_one * b2) - δ (a1 * a2) - δ (t *
+            valuation_second_log_deriv_diff_eq_one * b2)) +
       (-(2 * (a1 * a2 + t * valuation_second_log_deriv_diff_eq_one * b2))) * (δ (a1 * a2) - a1 * δ a2 - a2 * δ a1) +
-      (-(2 * (a1 * a2 + t * valuation_second_log_deriv_diff_eq_one * b2))) * (δ (t * valuation_second_log_deriv_diff_eq_one * b2) - t * valuation_second_log_deriv_diff_eq_one * δ b2 - b2 * δ (t * valuation_second_log_deriv_diff_eq_one)) +
-      (-(2 * (a1 * a2 + t * valuation_second_log_deriv_diff_eq_one * b2) * b2)) * (δ (t * valuation_second_log_deriv_diff_eq_one) - t * δ valuation_second_log_deriv_diff_eq_one - valuation_second_log_deriv_diff_eq_one * δ t) +
-      (-(2 * t * (a1 * b2 + a2 * valuation_second_log_deriv_diff_eq_one))) * (δ (a1 * b2 + a2 * valuation_second_log_deriv_diff_eq_one) - δ (a1 * b2) - δ (a2 * valuation_second_log_deriv_diff_eq_one)) +
+      (-(2 * (a1 * a2 + t * valuation_second_log_deriv_diff_eq_one * b2))) * (δ (t *
+          valuation_second_log_deriv_diff_eq_one * b2) - t * valuation_second_log_deriv_diff_eq_one * δ b2 -
+          b2 * δ (t * valuation_second_log_deriv_diff_eq_one)) +
+      (-(2 * (a1 * a2 + t * valuation_second_log_deriv_diff_eq_one * b2) * b2)) * (δ (t *
+          valuation_second_log_deriv_diff_eq_one) - t * δ valuation_second_log_deriv_diff_eq_one -
+          valuation_second_log_deriv_diff_eq_one * δ t) +
+      (-(2 * t * (a1 * b2 + a2 * valuation_second_log_deriv_diff_eq_one))) * (δ (a1 * b2 + a2 *
+          valuation_second_log_deriv_diff_eq_one) - δ (a1 * b2) - δ (a2 * valuation_second_log_deriv_diff_eq_one)) +
       (-(2 * t * (a1 * b2 + a2 * valuation_second_log_deriv_diff_eq_one))) * (δ (a1 * b2) - a1 * δ b2 - b2 * δ a1) +
-      (-(2 * t * (a1 * b2 + a2 * valuation_second_log_deriv_diff_eq_one))) * (δ (a2 * valuation_second_log_deriv_diff_eq_one) - a2 * δ valuation_second_log_deriv_diff_eq_one - valuation_second_log_deriv_diff_eq_one * δ a2) +
+      (-(2 * t * (a1 * b2 + a2 * valuation_second_log_deriv_diff_eq_one))) * (δ (a2 *
+          valuation_second_log_deriv_diff_eq_one) - a2 * δ valuation_second_log_deriv_diff_eq_one -
+          valuation_second_log_deriv_diff_eq_one * δ a2) +
       (-2) * (δ (r1 * (a2 ^ 2 + t * b2 ^ 2) + r2 * (a1 ^ 2 + t * valuation_second_log_deriv_diff_eq_one ^ 2) + (r1 * r2 + r1 * r2) +
         -(a1 * a2 * (t * valuation_second_log_deriv_diff_eq_one * b2) + a1 * a2 * (t * valuation_second_log_deriv_diff_eq_one * b2))) -
         δ (r1 * (a2 ^ 2 + t * b2 ^ 2) + r2 * (a1 ^ 2 + t * valuation_second_log_deriv_diff_eq_one ^ 2) + (r1 * r2 + r1 * r2)) -
-        δ (-(a1 * a2 * (t * valuation_second_log_deriv_diff_eq_one * b2) + a1 * a2 * (t * valuation_second_log_deriv_diff_eq_one * b2)))) +
+        δ (-(a1 * a2 * (t * valuation_second_log_deriv_diff_eq_one * b2) + a1 * a2 * (t *
+            valuation_second_log_deriv_diff_eq_one * b2)))) +
       (-2) * (δ (r1 * (a2 ^ 2 + t * b2 ^ 2) + r2 * (a1 ^ 2 + t * valuation_second_log_deriv_diff_eq_one ^ 2) + (r1 * r2 + r1 * r2)) -
         δ (r1 * (a2 ^ 2 + t * b2 ^ 2) + r2 * (a1 ^ 2 + t * valuation_second_log_deriv_diff_eq_one ^ 2)) - δ (r1 * r2 + r1 * r2)) +
       (-2) * (δ (r1 * (a2 ^ 2 + t * b2 ^ 2) + r2 * (a1 ^ 2 + t * valuation_second_log_deriv_diff_eq_one ^ 2)) -
@@ -570,22 +612,33 @@ theorem quadratic_residual_mul_error_le (hδ : IsApproximateDerivation2 2 w δ) 
       (-(2 * r1)) * (δ (a2 ^ 2) - a2 * δ a2 - a2 * δ a2) +
       (-(2 * r1)) * (δ (t * b2 ^ 2) - t * δ (b2 ^ 2) - b2 ^ 2 * δ t) +
       (-(2 * r1 * t)) * (δ (b2 ^ 2) - b2 * δ b2 - b2 * δ b2) +
-      (-2) * (δ (r2 * (a1 ^ 2 + t * valuation_second_log_deriv_diff_eq_one ^ 2)) - r2 * δ (a1 ^ 2 + t * valuation_second_log_deriv_diff_eq_one ^ 2) -
+      (-2) * (δ (r2 * (a1 ^ 2 + t * valuation_second_log_deriv_diff_eq_one ^ 2)) - r2 * δ (a1 ^ 2 + t *
+          valuation_second_log_deriv_diff_eq_one ^ 2) -
         (a1 ^ 2 + t * valuation_second_log_deriv_diff_eq_one ^ 2) * δ r2) +
-      (-(2 * r2)) * (δ (a1 ^ 2 + t * valuation_second_log_deriv_diff_eq_one ^ 2) - δ (a1 ^ 2) - δ (t * valuation_second_log_deriv_diff_eq_one ^ 2)) +
+      (-(2 * r2)) * (δ (a1 ^ 2 + t * valuation_second_log_deriv_diff_eq_one ^ 2) - δ (a1 ^ 2) - δ (t *
+          valuation_second_log_deriv_diff_eq_one ^ 2)) +
       (-(2 * r2)) * (δ (a1 ^ 2) - a1 * δ a1 - a1 * δ a1) +
-      (-(2 * r2)) * (δ (t * valuation_second_log_deriv_diff_eq_one ^ 2) - t * δ (valuation_second_log_deriv_diff_eq_one ^ 2) - valuation_second_log_deriv_diff_eq_one ^ 2 * δ t) +
-      (-(2 * r2 * t)) * (δ (valuation_second_log_deriv_diff_eq_one ^ 2) - valuation_second_log_deriv_diff_eq_one * δ valuation_second_log_deriv_diff_eq_one - valuation_second_log_deriv_diff_eq_one * δ valuation_second_log_deriv_diff_eq_one) +
+      (-(2 * r2)) * (δ (t * valuation_second_log_deriv_diff_eq_one ^ 2) - t *
+          δ (valuation_second_log_deriv_diff_eq_one ^ 2) - valuation_second_log_deriv_diff_eq_one ^ 2 * δ t) +
+      (-(2 * r2 * t)) * (δ (valuation_second_log_deriv_diff_eq_one ^ 2) - valuation_second_log_deriv_diff_eq_one *
+          δ valuation_second_log_deriv_diff_eq_one - valuation_second_log_deriv_diff_eq_one *
+          δ valuation_second_log_deriv_diff_eq_one) +
       (-2) * (δ (r1 * r2 + r1 * r2) - δ (r1 * r2) - δ (r1 * r2)) +
       (-(2 * 2)) * (δ (r1 * r2) - r1 * δ r2 - r2 * δ r1) +
-      (-2) * (δ (-(a1 * a2 * (t * valuation_second_log_deriv_diff_eq_one * b2) + a1 * a2 * (t * valuation_second_log_deriv_diff_eq_one * b2))) +
+      (-2) * (δ (-(a1 * a2 * (t * valuation_second_log_deriv_diff_eq_one * b2) + a1 * a2 * (t *
+          valuation_second_log_deriv_diff_eq_one * b2))) +
         δ (a1 * a2 * (t * valuation_second_log_deriv_diff_eq_one * b2) + a1 * a2 * (t * valuation_second_log_deriv_diff_eq_one * b2))) +
-      2 * (δ (a1 * a2 * (t * valuation_second_log_deriv_diff_eq_one * b2) + a1 * a2 * (t * valuation_second_log_deriv_diff_eq_one * b2)) - δ (a1 * a2 * (t * valuation_second_log_deriv_diff_eq_one * b2)) -
+      2 * (δ (a1 * a2 * (t * valuation_second_log_deriv_diff_eq_one * b2) + a1 * a2 * (t *
+          valuation_second_log_deriv_diff_eq_one * b2)) - δ (a1 * a2 * (t *
+          valuation_second_log_deriv_diff_eq_one * b2)) -
         δ (a1 * a2 * (t * valuation_second_log_deriv_diff_eq_one * b2))) +
-      (2 * 2) * (δ (a1 * a2 * (t * valuation_second_log_deriv_diff_eq_one * b2)) - a1 * a2 * δ (t * valuation_second_log_deriv_diff_eq_one * b2) -
+      (2 * 2) * (δ (a1 * a2 * (t * valuation_second_log_deriv_diff_eq_one * b2)) - a1 * a2 * δ (t *
+          valuation_second_log_deriv_diff_eq_one * b2) -
         t * valuation_second_log_deriv_diff_eq_one * b2 * δ (a1 * a2)) +
-      (2 * 2 * (a1 * a2)) * (δ (t * valuation_second_log_deriv_diff_eq_one * b2) - t * valuation_second_log_deriv_diff_eq_one * δ b2 - b2 * δ (t * valuation_second_log_deriv_diff_eq_one)) +
-      (2 * 2 * (a1 * a2) * b2) * (δ (t * valuation_second_log_deriv_diff_eq_one) - t * δ valuation_second_log_deriv_diff_eq_one - valuation_second_log_deriv_diff_eq_one * δ t) +
+      (2 * 2 * (a1 * a2)) * (δ (t * valuation_second_log_deriv_diff_eq_one * b2) - t *
+          valuation_second_log_deriv_diff_eq_one * δ b2 - b2 * δ (t * valuation_second_log_deriv_diff_eq_one)) +
+      (2 * 2 * (a1 * a2) * b2) * (δ (t * valuation_second_log_deriv_diff_eq_one) - t *
+          δ valuation_second_log_deriv_diff_eq_one - valuation_second_log_deriv_diff_eq_one * δ t) +
       (2 * 2 * (t * valuation_second_log_deriv_diff_eq_one * b2)) * (δ (a1 * a2) - a1 * δ a2 - a2 * δ a1) := by
     subst hg hh; unfold quadraticCorrectionResidual; ring
   rw [e]
@@ -602,67 +655,97 @@ theorem quadratic_residual_mul_error_le (hδ : IsApproximateDerivation2 2 w δ) 
     ?_) ?_) ?_) ?_) ?_) ?_) ?_) ?_) ?_) ?_) ?_) ?_) ?_) ?_) ?_) ?_) ?_) ?_) ?_
   · rw [map_mul, map_mul]; gcongr
   · rw [map_mul, map_mul]; gcongr
-  · exact valuation_mul_le_two_mul (path_add_error_le hδ _ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg, map_mul, map_pow] <;>
+  · exact valuation_mul_le_two_mul (path_add_error_le hδ _ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg,
+      map_mul, map_pow] <;>
     ac_rfl) (mul_le_of_sq_le haLower2 (max_sq_le_of_sq_le hu2 hVSpec3)))
-  · exact valuation_mul_le_two_mul (path_mul_error_le hδ _ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg, map_mul, map_pow] <;>
+  · exact valuation_mul_le_two_mul (path_mul_error_le hδ _ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg,
+      map_mul, map_pow] <;>
     ac_rfl) (mul_le_of_sq_le haLower2 hu2))
-  · exact valuation_mul_le_two_mul (path_mul_error_le hδ _ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg, map_mul, map_pow] <;>
+  · exact valuation_mul_le_two_mul (path_mul_error_le hδ _ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg,
+      map_mul, map_pow] <;>
     ac_rfl) (mul_le_of_sq_le haLower2 hVSpec3))
-  · exact valuation_mul_le_two_mul (path_mul_error_le hδ _ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg, map_mul, map_pow] <;>
+  · exact valuation_mul_le_two_mul (path_mul_error_le hδ _ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg,
+      map_mul, map_pow] <;>
     ac_rfl) (mul_le_of_sq_le haLower2 hVSpec3))
-  · exact valuation_mul_le_two_mul (path_add_error_le hδ _ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg, map_mul, map_pow] <;>
+  · exact valuation_mul_le_two_mul (path_add_error_le hδ _ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg,
+      map_mul, map_pow] <;>
     ac_rfl) (weighted_mul_le_of_weighted_sq_le hBBound (weighted_max_sq_le hHalfBound hn2)))
-  · exact valuation_mul_le_two_mul (path_mul_error_le hδ _ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg, map_mul, map_pow] <;>
+  · exact valuation_mul_le_two_mul (path_mul_error_le hδ _ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg,
+      map_mul, map_pow] <;>
     ac_rfl) (weighted_mul_le_of_weighted_sq_le hBBound hHalfBound))
-  · exact valuation_mul_le_two_mul (path_mul_error_le hδ _ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg, map_mul, map_pow] <;>
+  · exact valuation_mul_le_two_mul (path_mul_error_le hδ _ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg,
+      map_mul, map_pow] <;>
     ac_rfl) (weighted_mul_le_of_weighted_sq_le hBBound hn2))
-  · exact valuation_mul_le_two_mul (path_add_error_le hδ _ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg, map_mul, map_pow] <;>
+  · exact valuation_mul_le_two_mul (path_add_error_le hδ _ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg,
+      map_mul, map_pow] <;>
     ac_rfl) (max_le hFullSum hXFourth))
-  · exact valuation_mul_le_two_mul (path_add_error_le hδ _ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg, map_mul, map_pow] <;>
+  · exact valuation_mul_le_two_mul (path_add_error_le hδ _ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg,
+      map_mul, map_pow] <;>
     ac_rfl) (max_le hFirstSum hCubeMono))
-  · exact valuation_mul_le_two_mul (path_add_error_le hδ _ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg, map_mul, map_pow] <;>
+  · exact valuation_mul_le_two_mul (path_add_error_le hδ _ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg,
+      map_mul, map_pow] <;>
     ac_rfl) (max_le hX1 hX2))
-  · exact valuation_mul_le_two_mul (path_mul_error_le hδ _ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg, map_mul, map_pow] <;>
+  · exact valuation_mul_le_two_mul (path_mul_error_le hδ _ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg,
+      map_mul, map_pow] <;>
     ac_rfl) (mul_le_mul' hr1 hS2))
-  · exact valuation_mul_le_two_mul (path_add_error_le hδ _ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg, map_mul, map_pow] <;>
+  · exact valuation_mul_le_two_mul (path_add_error_le hδ _ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg,
+      map_mul, map_pow] <;>
     ac_rfl) (mul_le_mul' hr1 (max_le (by rwa [map_pow] : w (a2 ^ 2) ≤ M2) (by rwa [map_mul,
     map_pow] : w (t * b2 ^ 2) ≤ M2))))
-  · exact valuation_mul_le_two_mul (path_sq_error_le hδ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg, map_mul, map_pow] <;> ac_rfl)
+  · exact valuation_mul_le_two_mul (path_sq_error_le hδ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg,
+      map_mul, map_pow] <;> ac_rfl)
     (mul_le_mul' hr1 haAux6))
-  · exact valuation_mul_le_two_mul (path_mul_error_le hδ _ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg, map_mul, map_pow] <;>
+  · exact valuation_mul_le_two_mul (path_mul_error_le hδ _ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg,
+      map_mul, map_pow] <;>
     ac_rfl) (mul_le_mul' hr1 hb2))
-  · exact valuation_mul_le_two_mul (path_sq_error_le hδ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg, map_mul, map_pow] <;> ac_rfl)
+  · exact valuation_mul_le_two_mul (path_sq_error_le hδ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg,
+      map_mul, map_pow] <;> ac_rfl)
     (mul_le_mul' hr1 hb2))
-  · exact valuation_mul_le_two_mul (path_mul_error_le hδ _ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg, map_mul, map_pow] <;>
+  · exact valuation_mul_le_two_mul (path_mul_error_le hδ _ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg,
+      map_mul, map_pow] <;>
     ac_rfl) ((mul_le_mul' hR5 hS1).trans_eq (mul_comm _ _)))
-  · exact valuation_mul_le_two_mul (path_add_error_le hδ _ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg, map_mul, map_pow] <;>
+  · exact valuation_mul_le_two_mul (path_add_error_le hδ _ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg,
+      map_mul, map_pow] <;>
     ac_rfl) ((mul_le_mul' hR5 (max_le (by rwa [map_pow] : w (a1 ^ 2) ≤ hSqLeCube) (by rwa [map_mul,
     map_pow] : w (t * valuation_second_log_deriv_diff_eq_one ^ 2) ≤ hSqLeCube))).trans_eq (mul_comm _ _)))
-  · exact valuation_mul_le_two_mul (path_sq_error_le hδ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg, map_mul, map_pow] <;> ac_rfl)
+  · exact valuation_mul_le_two_mul (path_sq_error_le hδ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg,
+      map_mul, map_pow] <;> ac_rfl)
     ((mul_le_mul' hR5 hA7).trans_eq (mul_comm _ _)))
-  · exact valuation_mul_le_two_mul (path_mul_error_le hδ _ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg, map_mul, map_pow] <;>
+  · exact valuation_mul_le_two_mul (path_mul_error_le hδ _ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg,
+      map_mul, map_pow] <;>
     ac_rfl) ((mul_le_mul' hR5 hb1).trans_eq (mul_comm _ _)))
-  · exact valuation_mul_le_two_mul (path_sq_error_le hδ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg, map_mul, map_pow] <;> ac_rfl)
+  · exact valuation_mul_le_two_mul (path_sq_error_le hδ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg,
+      map_mul, map_pow] <;> ac_rfl)
     ((mul_le_mul' hR5 hb1).trans_eq (mul_comm _ _)))
-  · exact valuation_mul_le_two_mul (path_add_error_le hδ _ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg, map_mul, map_pow] <;>
+  · exact valuation_mul_le_two_mul (path_add_error_le hδ _ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg,
+      map_mul, map_pow] <;>
     ac_rfl) (max_le hrSq hrSq))
-  · exact valuation_mul_le_two_mul (path_mul_error_le hδ _ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg, map_mul, map_pow] <;>
+  · exact valuation_mul_le_two_mul (path_mul_error_le hδ _ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg,
+      map_mul, map_pow] <;>
     ac_rfl) (mul_le_of_left_le_one h21 (mul_le_mul' hr1 hR5)))
-  · exact valuation_mul_le_two_mul (path_neg_error_le hδ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg, map_mul, map_pow] <;>
+  · exact valuation_mul_le_two_mul (path_neg_error_le hδ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg,
+      map_mul, map_pow] <;>
     ac_rfl) hBoxLeft)
-  · exact valuation_mul_le_two_mul (path_add_error_le hδ _ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg, map_mul, map_pow] <;>
+  · exact valuation_mul_le_two_mul (path_add_error_le hδ _ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg,
+      map_mul, map_pow] <;>
     ac_rfl) (max_le hY hY))
-  · exact valuation_mul_le_two_mul (path_mul_error_le hδ _ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg, map_mul, map_pow] <;>
+  · exact valuation_mul_le_two_mul (path_mul_error_le hδ _ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg,
+      map_mul, map_pow] <;>
     ac_rfl) (mul_le_of_left_le_one h21 huv))
-  · exact valuation_mul_le_two_mul (path_mul_error_le hδ _ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg, map_mul, map_pow] <;>
+  · exact valuation_mul_le_two_mul (path_mul_error_le hδ _ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg,
+      map_mul, map_pow] <;>
     ac_rfl) (mul_le_of_left_le_one h21 huv))
-  · exact valuation_mul_le_two_mul (path_mul_error_le hδ _ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg, map_mul, map_pow] <;>
+  · exact valuation_mul_le_two_mul (path_mul_error_le hδ _ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg,
+      map_mul, map_pow] <;>
     ac_rfl) (mul_le_of_left_le_one h21 huv))
-  · exact valuation_mul_le_two_mul (path_mul_error_le hδ _ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg, map_mul, map_pow] <;>
+  · exact valuation_mul_le_two_mul (path_mul_error_le hδ _ _) (le_two_mul_of_eq_two_mul (by simp only [Valuation.map_neg,
+      map_mul, map_pow] <;>
     ac_rfl) (mul_le_of_left_le_one h21 huv))
 
-theorem quadratic_correction_mul_error_le (hδ : IsApproximateDerivation2 2 w δ) (h2 : w 2 < 1) (hPow20 : (2 : F) ≠ 0) {t g h a1 valuation_second_log_deriv_diff_eq_one r1 a2 b2 r2 : F}
-    {hSqLeCube M2 : Γ} (hA7 : w a1 ^ 2 ≤ hSqLeCube) (hb1 : w t * w valuation_second_log_deriv_diff_eq_one ^ 2 ≤ hSqLeCube) (hr1 : w r1 ≤ hSqLeCube)
+theorem quadratic_correction_mul_error_le (hδ : IsApproximateDerivation2 2 w δ) (h2 : w 2 < 1) (hPow20 : (2 :
+    F) ≠ 0) {t g h a1 valuation_second_log_deriv_diff_eq_one r1 a2 b2 r2 : F}
+    {hSqLeCube M2 : Γ} (hA7 : w a1 ^ 2 ≤ hSqLeCube) (hb1 : w t * w valuation_second_log_deriv_diff_eq_one ^ 2 ≤
+        hSqLeCube) (hr1 : w r1 ≤ hSqLeCube)
     (haAux6 : w a2 ^ 2 ≤ M2) (hb2 : w t * w b2 ^ 2 ≤ M2) (hR5 : w r2 ≤ M2)
     (hg : g = a1 ^ 2 + t * valuation_second_log_deriv_diff_eq_one ^ 2 + 2 * r1) (hh : h = a2 ^ 2 + t * b2 ^ 2 + 2 * r2) :
     w (val δ t (g * h) (a1 * a2 + t * valuation_second_log_deriv_diff_eq_one * b2) (a1 * b2 + a2 * valuation_second_log_deriv_diff_eq_one)
@@ -684,17 +767,21 @@ theorem quadratic_correction_mul_error_le (hδ : IsApproximateDerivation2 2 w δ
   have hDataZ : w (δ (g * h) - g * δ h - h * δ g) ≤ w 2 * (hSqLeCube * M2) :=
     (path_mul_error_le hδ g h).trans (by gcongr)
   unfold val
-  obtain ⟨ε, heAux8⟩ : ∃ ε, quadraticCorrectionResidual δ t (g * h) (a1 * a2 + t * valuation_second_log_deriv_diff_eq_one * b2) (a1 * b2 + a2 * valuation_second_log_deriv_diff_eq_one)
+  obtain ⟨ε, heAux8⟩ : ∃ ε, quadraticCorrectionResidual δ t (g * h) (a1 * a2 + t *
+      valuation_second_log_deriv_diff_eq_one * b2) (a1 * b2 + a2 * valuation_second_log_deriv_diff_eq_one)
       (r1 * (a2 ^ 2 + t * b2 ^ 2) + r2 * (a1 ^ 2 + t * valuation_second_log_deriv_diff_eq_one ^ 2) + (r1 * r2 + r1 * r2) +
         -(a1 * a2 * (t * valuation_second_log_deriv_diff_eq_one * b2) + a1 * a2 * (t * valuation_second_log_deriv_diff_eq_one * b2))) =
-      (δ (g * h) - g * δ h - h * δ g) + g * quadraticCorrectionResidual δ t h a2 b2 r2 + h * quadraticCorrectionResidual δ t g a1 valuation_second_log_deriv_diff_eq_one r1 + ε :=
+      (δ (g * h) - g * δ h - h * δ g) + g * quadraticCorrectionResidual δ t h a2 b2 r2 + h *
+          quadraticCorrectionResidual δ t g a1 valuation_second_log_deriv_diff_eq_one r1 + ε :=
     ⟨_, (add_sub_cancel _ _).symm⟩
   have hε : w (ε / 2) ≤ w 2 * (hSqLeCube * M2) := by
     refine valuation_div_two_le3 hPow20 ?_
-    have : quadraticCorrectionResidual δ t (g * h) (a1 * a2 + t * valuation_second_log_deriv_diff_eq_one * b2) (a1 * b2 + a2 * valuation_second_log_deriv_diff_eq_one)
+    have : quadraticCorrectionResidual δ t (g * h) (a1 * a2 + t * valuation_second_log_deriv_diff_eq_one * b2)
+        (a1 * b2 + a2 * valuation_second_log_deriv_diff_eq_one)
       (r1 * (a2 ^ 2 + t * b2 ^ 2) + r2 * (a1 ^ 2 + t * valuation_second_log_deriv_diff_eq_one ^ 2) + (r1 * r2 + r1 * r2) +
         -(a1 * a2 * (t * valuation_second_log_deriv_diff_eq_one * b2) + a1 * a2 * (t * valuation_second_log_deriv_diff_eq_one * b2))) -
-      (δ (g * h) - g * δ h - h * δ g) - g * quadraticCorrectionResidual δ t h a2 b2 r2 - h * quadraticCorrectionResidual δ t g a1 valuation_second_log_deriv_diff_eq_one r1 = ε := by
+      (δ (g * h) - g * δ h - h * δ g) - g * quadraticCorrectionResidual δ t h a2 b2 r2 - h *
+          quadraticCorrectionResidual δ t g a1 valuation_second_log_deriv_diff_eq_one r1 = ε := by
       rw [heAux8]; ring
     rwa [this] at hE
   rw [heAux8]
@@ -773,7 +860,8 @@ theorem quadratic_correction_of_square_basis2 : QuadraticCorrectionExistence := 
     · rw [map_mul, map_mul, map_pow, map_pow, mul_assoc, sq (w g)]
       exact mul_le_mul' (hA g) (hB g)
     · rw [map_pow]
-      exact pow_le_pow_left₀ zero_le (valuation_div_two_le3 hPow20 (square_decomposition_error_le hδ h2 (hA g) (hB g) (hR g) (hDecomp g))) 2
+      exact pow_le_pow_left₀ zero_le (valuation_div_two_le3 hPow20 (square_decomposition_error_le hδ h2 (hA g)
+          (hB g) (hR g) (hDecomp g))) 2
   · intro g h
     set M := max (w g) (w h)
     have algebraic_coord := (hA g).trans (le_max_left (w g) (w h))
@@ -795,7 +883,8 @@ theorem quadratic_correction_of_square_basis2 : QuadraticCorrectionExistence := 
       ((mul_le_mul' le_rfl (pow_le_pow_left₀ zero_le (Valuation.map_add w _ _) 2)).trans
         (weighted_max_sq_le exists_model_with_given_periods bp2))
       ((hR (g + h)).trans (Valuation.map_add w g h)) hCube (hDecomp (g + h)) hs
-    have hWitness := quadratic_correction_add_error_le hδ h2 hPow20 algebraic_coord exists_model_with_given_periods hFlatRep artinHasseCoeff bp2 limitForm (hDecomp g) (hDecomp h)
+    have hWitness := quadratic_correction_add_error_le hδ h2 hPow20 algebraic_coord exists_model_with_given_periods
+        hFlatRep artinHasseCoeff bp2 limitForm (hDecomp g) (hDecomp h)
     have := Valuation.map_add_le w hu hWitness
     convert this using 2
     ring

@@ -18,14 +18,16 @@ public import P.CoordinateModels.W.WittAdditionPullbackVariables
 namespace ArithmeticCore.Roth2.Subspace2
 
 open MvPolynomial WittAuxiliary WittAuxiliary.AuxPolyConstruction in
-private theorem exists_aux_var_of_exceptional_mass {n q c m l : ℕ} (h : ArithmeticCore.Roth2.ExceptionalMassBound n (q + 1) c m l) (p : ℕ) [Fact p.Prime]
+private theorem exists_aux_var_of_exceptional_mass {n q c m l : ℕ} (h : ArithmeticCore.Roth2.ExceptionalMassBound n (q +
+    1) c m l) (p : ℕ) [Fact p.Prime]
     (T : ℕ) (hT : (m + 1) * (m + 2) * p ^ m ≤ T) (k : Type) [Field k] [CharP k p]
     (B' : Fin q → Matrix (Fin n) (Fin n) (WittVector p k)) :
     ∃ P, AuxVar B' m (l * T) ((l + c) * T) T P ∧
       ∀ b i, WeightedOrderAtLeast (copyWeight p i) (l * T) (WittAuxiliary.ev k (act2 (B' b) (WittAuxiliary.wittVariables p k)) P) := by
   classical
   obtain ⟨x, hx0, hx1, hx⟩ := h p (Fact.out : p.Prime).pos T hT
-  obtain ⟨u, hu0, hu⟩ := exists_nonzero_solution_of_mass_lt (A := WittAuxiliary.WittMultiIndex n m) (C := Option (Fin q) × Constraint2 p n m l c T)
+  obtain ⟨u, hu0, hu⟩ := exists_nonzero_solution_of_mass_lt (A := WittAuxiliary.WittMultiIndex n m) (C :=
+      Option (Fin q) × Constraint2 p n m l c T)
     (k := k) (fun a => a.wt (linearSlotWeight p)) (fun cc => level2 p n m l c T cc.2) hx0 hx1
     (by rw [tsum_constraint_weights]; simpa [mass2] using hx)
     (fun cc a' => constraintMatrix p n m l c T (cc.1.elim 1 B') cc.2 a')
@@ -34,7 +36,8 @@ private theorem exists_aux_var_of_exceptional_mass {n q c m l : ℕ} (h : Arithm
       (WittVector p k)) cc a) = 0 := fun cc => hu (none, cc)
   have hsome : ∀ b cc, (u.sum fun a t => t * constraintMatrix p n m l c T (B' b) cc a) = 0 :=
     fun b cc => hu (some b, cc)
-  refine ⟨doubleCoverPoly u, ⟨doubleCoverPoly_ne_zero hu0, doubleCoverPoly_supported u, ?_, fun b i => upper_bound_of_constraints (hsome b) i,
+  refine ⟨doubleCoverPoly u, ⟨doubleCoverPoly_ne_zero hu0, doubleCoverPoly_supported u, ?_, fun b i =>
+      upper_bound_of_constraints (hsome b) i,
     fun b e i0 i => chart_eval_slot_weight_ge (B' b) e i0 i (weighted_order_of_constraints_eq_zero (hsome b) i),
     fun b e i0 => pole_bound_of_constraints (hsome b) e i0⟩, fun b i => weighted_order_of_constraints_eq_zero (hsome b) i⟩
   intro d hd
@@ -107,7 +110,8 @@ private theorem matrix_action_family_eq_arithmetic_action (m N : ℕ) (squareSit
   simp only [matrixWittFamily, WittAuxiliary.act2, Matrix.mulVec, dotProduct, Matrix.map_apply, WittAuxiliary.constantLift, algebraMap_eq]
 
 private theorem has_witt_degree_bound_variables (m N : ℕ) (l : Fin N) :
-    WittAuxiliary.HasWittDegreeBound (weightedHomogeneousFiltration4 K (wittCoordPowWeight p (dep := fun _ : Fin N => m + 1))) 1 m (wittVariables p (fun _ : Fin N => m + 1) K l) := by
+    WittAuxiliary.HasWittDegreeBound (weightedHomogeneousFiltration4 K (wittCoordPowWeight p (dep :=
+        fun _ : Fin N => m + 1))) 1 m (wittVariables p (fun _ : Fin N => m + 1) K l) := by
   intro j hj
   simp only [wittVariables, WittVector.coeff_mk, dif_pos (Nat.lt_succ_of_le hj), mem_filtration_iff_is_weighted_homogeneous, one_mul]
   exact isWeightedHomogeneous_X K _ _
@@ -115,14 +119,16 @@ private theorem has_witt_degree_bound_variables (m N : ℕ) (l : Fin N) :
 private theorem matrix_action_coeff_is_weighted_homogeneous (m N : ℕ) (squareSite : Matrix (Fin N) (Fin N) (WittVector p K))
     (v : CoordIndex fun _ : Fin N => m + 1) :
     ((matrixWittFamily p K m N squareSite v.1.1).coeff v.1.2).IsWeightedHomogeneous (wittCoordPowWeight p) (wittCoordPowWeight p v) := by
-  have h := WittAuxiliary.HasWittDegreeBound.act2 (Φ := weightedHomogeneousFiltration4 K (wittCoordPowWeight p)) (k := K) (fun c => isWeightedHomogeneous_C _ c) squareSite
+  have h := WittAuxiliary.HasWittDegreeBound.act2 (Φ := weightedHomogeneousFiltration4 K (wittCoordPowWeight p)) (k :=
+      K) (fun c => isWeightedHomogeneous_C _ c) squareSite
     (fun l => has_witt_degree_bound_variables m N l) v.1.1 v.1.2 (Nat.le_of_lt_succ v.2)
   rw [mem_filtration_iff_is_weighted_homogeneous, one_mul] at h
   rw [matrix_action_family_eq_arithmetic_action]
   exact h
 
 private theorem has_witt_degree_bound_zero_slot (m N : ℕ) :
-    WittAuxiliary.HasWittDegreeBound (weightedHomogeneousFiltration4 K (weightIgnoringZeroSlot p (dep := fun _ : Fin (N + 1) => m + 1))) 0 m
+    WittAuxiliary.HasWittDegreeBound (weightedHomogeneousFiltration4 K (weightIgnoringZeroSlot p (dep :=
+        fun _ : Fin (N + 1) => m + 1))) 0 m
       (wittVariables p (fun _ : Fin (N + 1) => m + 1) K 0) := by
   intro j hj
   simp only [wittVariables, WittVector.coeff_mk, dif_pos (Nat.lt_succ_of_le hj), mem_filtration_iff_is_weighted_homogeneous, zero_mul]
@@ -131,7 +137,8 @@ private theorem has_witt_degree_bound_zero_slot (m N : ℕ) :
   simpa [weightIgnoringZeroSlot] using h
 
 private theorem has_witt_degree_bound_succ_slot (m N : ℕ) (i : Fin N) :
-    WittAuxiliary.HasWittDegreeBound (weightedHomogeneousFiltration4 K (weightIgnoringZeroSlot p (dep := fun _ : Fin (N + 1) => m + 1))) 1 m
+    WittAuxiliary.HasWittDegreeBound (weightedHomogeneousFiltration4 K (weightIgnoringZeroSlot p (dep :=
+        fun _ : Fin (N + 1) => m + 1))) 1 m
       (wittVariables p (fun _ : Fin (N + 1) => m + 1) K i.succ) := by
   intro j hj
   simp only [wittVariables, WittVector.coeff_mk, dif_pos (Nat.lt_succ_of_le hj), mem_filtration_iff_is_weighted_homogeneous, one_mul]
@@ -140,7 +147,8 @@ private theorem has_witt_degree_bound_succ_slot (m N : ℕ) (i : Fin N) :
   simpa [weightIgnoringZeroSlot, Fin.succ_ne_zero] using h
 
 private theorem twist_coeff_is_weighted_homogeneous (m N : ℕ) (e : Fin N → ℕ) (v : CoordIndex fun _ : Fin N => m + 1) :
-    ((weightedHomogenizedWittFamily p K m N e v.1.1).coeff v.1.2).IsWeightedHomogeneous (weightIgnoringZeroSlot p) (wittCoordPowWeight p v) := by
+    ((weightedHomogenizedWittFamily p K m N e v.1.1).coeff v.1.2).IsWeightedHomogeneous (weightIgnoringZeroSlot p)
+        (wittCoordPowWeight p v) := by
   have h := ((has_witt_degree_bound_zero_slot (K := K) (p := p) m N).pow (e v.1.1)).mul (has_witt_degree_bound_succ_slot m N v.1.1)
     v.1.2 (Nat.le_of_lt_succ v.2)
   rw [mem_filtration_iff_is_weighted_homogeneous, mul_zero, zero_add, one_mul] at h
@@ -201,7 +209,8 @@ private theorem X_pow_dvd_ev_twisted_arithmetic_action [CharP K p] {k : Type} [F
   have hE : ∀ i, e i + m + 1 ≤ ∑ i, e i + m + 1 := fun i => by
     have := Finset.single_le_sum (f := e) (fun j _ => Nat.zero_le (e j)) (Finset.mem_univ i)
     omega
-  have key := WittAuxiliary.PoleOrderEstimate.change_support_weight_bound (Z := W u) (S := fun i => W (y i)) (η := fun _ => 0) hΦ hk hP b he hE (hFiltrationZero u)
+  have key := WittAuxiliary.PoleOrderEstimate.change_support_weight_bound (Z := W u) (S := fun i => W (y i)) (η :=
+      fun _ => 0) hΦ hk hP b he hE (hFiltrationZero u)
     (by rw [hCoeffEq, hu]) (fun i => hFiltrationZero _) (fun i => hunit _ (hy i)) (fun _ => WittAuxiliary.HasWittDegreeBound.topPath) hM
   have hActionEq : (fun i => W (WittAuxiliary.act2 (B' b) (fun i => u ^ e i * y i) i)) =
       WittAuxiliary.act2 (B' b) (fun i => W u ^ e i * W (y i) + (fun _ => (0 : WittVector p (RatFunc k))) i) := by
@@ -217,10 +226,12 @@ variable (m N) in
 private def originWittCoord : CoordIndex fun _ : Fin (N + 1) => m + 1 := ⟨(0, 0), Nat.succ_pos m⟩
 
 variable (K m N) in
-private def originSpecialization : (CoordPolynomial K fun _ : Fin (N + 1) => m + 1) →ₐ[K] (CoordPolynomial K fun _ : Fin (N + 1) => m + 1)[X] :=
+private def originSpecialization : (CoordPolynomial K fun _ : Fin (N + 1) => m + 1) →ₐ[K] (CoordPolynomial K fun _ :
+    Fin (N + 1) => m + 1)[X] :=
   aeval fun v => if v = originWittCoord m N then Polynomial.X else Polynomial.C (X v)
 
-private theorem eval_origin_specialization (Q : CoordPolynomial K fun _ : Fin (N + 1) => m + 1) : (originSpecialization K m N Q).eval (X (originWittCoord m N)) = Q := by
+private theorem eval_origin_specialization (Q : CoordPolynomial K fun _ : Fin (N + 1) =>
+    m + 1) : (originSpecialization K m N Q).eval (X (originWittCoord m N)) = Q := by
   induction Q using MvPolynomial.induction_on with
   | C c => simp [originSpecialization]
   | add Q R hQ hR => rw [map_add, Polynomial.eval_add, hQ, hR]
@@ -230,7 +241,8 @@ private theorem eval_origin_specialization (Q : CoordPolynomial K fun _ : Fin (N
     · rw [h, Polynomial.eval_X]
     · rw [Polynomial.eval_C]
 
-private theorem le_origin_exponent_of_X_pow_dvd {Q : CoordPolynomial K fun _ : Fin (N + 1) => m + 1} {M : ℕ} (h : Polynomial.X ^ M ∣ originSpecialization K m N Q)
+private theorem le_origin_exponent_of_X_pow_dvd {Q : CoordPolynomial K fun _ : Fin (N + 1) =>
+    m + 1} {M : ℕ} (h : Polynomial.X ^ M ∣ originSpecialization K m N Q)
     {a : WittMultiIndex fun _ : Fin (N + 1) => m + 1} (ha : a ∈ Q.support) : M ≤ a (originWittCoord m N) := by
   obtain ⟨R, hR⟩ := h
   have hQ : Q = X (originWittCoord m N) ^ M * R.eval (X (originWittCoord m N)) := by
@@ -245,8 +257,10 @@ variable (K m N) in
 private abbrev WittCoordinateFractionField : Type := FractionRing (CoordPolynomial K fun _ : Fin (N + 1) => m + 1)
 
 variable (K m N) in
-private def fractionOriginSpecialization : (CoordPolynomial K fun _ : Fin (N + 1) => m + 1) →ₐ[K] (WittCoordinateFractionField K m N)[X] :=
-  (Polynomial.mapAlgHom (IsScalarTower.toAlgHom K (CoordPolynomial K fun _ : Fin (N + 1) => m + 1) (WittCoordinateFractionField K m N))).comp
+private def fractionOriginSpecialization : (CoordPolynomial K fun _ : Fin (N + 1) =>
+    m + 1) →ₐ[K] (WittCoordinateFractionField K m N)[X] :=
+  (Polynomial.mapAlgHom (IsScalarTower.toAlgHom K (CoordPolynomial K fun _ : Fin (N + 1) =>
+      m + 1) (WittCoordinateFractionField K m N))).comp
     (originSpecialization K m N)
 
 private theorem fraction_specialization_eq_map (Q : CoordPolynomial K fun _ : Fin (N + 1) => m + 1) :
@@ -263,7 +277,8 @@ private theorem le_origin_exponent_of_fraction_X_pow_dvd {Q : CoordPolynomial K 
 private theorem fraction_specialization_X_origin : fractionOriginSpecialization K m N (X (originWittCoord m N)) = Polynomial.X := by
   rw [fraction_specialization_eq_map, originSpecialization, aeval_X, ite_eq_left rfl, Polynomial.map_X]
 
-private theorem eval_zero_fraction_specialization_X_ne_zero {v : CoordIndex fun _ : Fin (N + 1) => m + 1} (hWitness : v ≠ originWittCoord m N) :
+private theorem eval_zero_fraction_specialization_X_ne_zero {v : CoordIndex fun _ : Fin (N + 1) =>
+    m + 1} (hWitness : v ≠ originWittCoord m N) :
     (fractionOriginSpecialization K m N (X v)).eval 0 ≠ 0 := by
   rw [fraction_specialization_eq_map, originSpecialization, aeval_X, ite_eq_right hWitness, Polynomial.map_C, Polynomial.eval_C]
   exact (map_ne_zero_iff _ (IsFractionRing.injective _ _)).2 (X_ne_zero v)
@@ -281,19 +296,24 @@ private theorem le_origin_exponent_of_twist_mem_support [CharP K p] {q μ₁ μ�
     μ₁ * ∑ i, e i - (μ₂ + 2 * T * ∑ i, e i) ≤ a (originWittCoord m N) := by
   refine le_origin_exponent_of_fraction_X_pow_dvd ?_ ha
   have h1 := map_ev_matrix_action_family ((fractionOriginSpecialization K m N).comp (ev K _ (weightedHomogenizedWittFamily p K m N e)))
-    (fun i => WittVector.map (fractionOriginSpecialization K m N : (CoordPolynomial K fun _ : Fin (N + 1) => m + 1) →+* (WittCoordinateFractionField K m N)[X]) (weightedHomogenizedWittFamily p K m N e i))
+    (fun i => WittVector.map (fractionOriginSpecialization K m N : (CoordPolynomial K fun _ : Fin (N + 1) =>
+        m + 1) →+* (WittCoordinateFractionField K m N)[X]) (weightedHomogenizedWittFamily p K m N e i))
     (fun i j hj => by erw [AlgHom.comp_apply, ev_X]; rfl) (B' b) Q
   rw [AlgHom.comp_apply] at h1
-  have h2 : (fun i => WittVector.map (fractionOriginSpecialization K m N : (CoordPolynomial K fun _ : Fin (N + 1) => m + 1) →+* (WittCoordinateFractionField K m N)[X]) (weightedHomogenizedWittFamily p K m N e i)) =
-      fun i => WittVector.map (fractionOriginSpecialization K m N : (CoordPolynomial K fun _ : Fin (N + 1) => m + 1) →+* (WittCoordinateFractionField K m N)[X]) (wittVariables p _ K 0) ^ e i *
-        WittVector.map (fractionOriginSpecialization K m N : (CoordPolynomial K fun _ : Fin (N + 1) => m + 1) →+* (WittCoordinateFractionField K m N)[X]) (wittVariables p _ K i.succ) := by
+  have h2 : (fun i => WittVector.map (fractionOriginSpecialization K m N : (CoordPolynomial K fun _ : Fin (N + 1) =>
+      m + 1) →+* (WittCoordinateFractionField K m N)[X]) (weightedHomogenizedWittFamily p K m N e i)) =
+      fun i => WittVector.map (fractionOriginSpecialization K m N : (CoordPolynomial K fun _ : Fin (N + 1) =>
+          m + 1) →+* (WittCoordinateFractionField K m N)[X]) (wittVariables p _ K 0) ^ e i *
+        WittVector.map (fractionOriginSpecialization K m N : (CoordPolynomial K fun _ : Fin (N + 1) =>
+            m + 1) →+* (WittCoordinateFractionField K m N)[X]) (wittVariables p _ K i.succ) := by
     funext i
     simp only [weightedHomogenizedWittFamily, map_mul, map_pow]
   rw [h1, h2]
   refine X_pow_dvd_ev_twisted_arithmetic_action hP b he ?_ fun i => ?_
   · rw [map_witt_variables_coeff_zero]; exact fraction_specialization_X_origin
   · rw [map_witt_variables_coeff_zero]
-    exact eval_zero_fraction_specialization_X_ne_zero fun h => Fin.succ_ne_zero i (congrArg (fun w : CoordIndex (fun _ : Fin (N + 1) => m + 1) => w.1.1) h)
+    exact eval_zero_fraction_specialization_X_ne_zero fun h => Fin.succ_ne_zero i (congrArg (fun w :
+        CoordIndex (fun _ : Fin (N + 1) => m + 1) => w.1.1) h)
 end Points
 
 section Main
@@ -359,7 +379,8 @@ theorem auxiliary_polynomial_existence2 : AuxiliaryPolynomialExistence3 := by
     calc ((l : ℝ) + 3) * T * (p : ℝ) ^ m = (((l + 3) * (T * p ^ m) : ℕ) : ℝ) := by push_cast; ring
       _ ≤ _ := Nat.cast_le.2 h
   · intro f e he hMem
-    rw [ev_matrix_weighted_homogeneous_component, ev_twist_weighted_homogeneous_component, firstCoordinateWeightAtLeast, mem_restrictSupport_iff]
+    rw [ev_matrix_weighted_homogeneous_component, ev_twist_weighted_homogeneous_component, firstCoordinateWeightAtLeast,
+        mem_restrictSupport_iff]
     intro a ha
     have ha' := support_weighted_homogeneous_component_subset _ _ _ ha
     obtain ⟨i0, hEi0Ne⟩ := Function.ne_iff.1 he

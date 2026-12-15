@@ -59,15 +59,15 @@ private theorem is_unit_det_profile_substitution {R : Type} [CommRing R] {m : �
     rw [Matrix.toSquareBlockProp, Matrix.toBlock_apply, Matrix.one_apply]
     unfold profileSubstitutionMatrix
     rw [ite_eq_right I.2]
-    by_cases hConeMeasurable : I = I'
-    · subst hConeMeasurable
+    by_cases hIEq3 : I = I'
+    · subst hIEq3
       simp
-    · rw [ite_eq_right hConeMeasurable, ite_eq_right (fun h => hConeMeasurable (Subtype.ext h.symm))]
+    · rw [ite_eq_right hIEq3, ite_eq_right (fun h => hIEq3 (Subtype.ext h.symm))]
   let A : Matrix {μ // μ ∈ positiveDegreeIndicesBelow r m} {μ // μ ∈ positiveDegreeIndicesBelow r m} R := fun μ ν =>
     substitutionCoeff Φ μ.1 ν.1
   let B : Matrix {μ // μ ∈ positiveDegreeIndicesBelow r m} {μ // μ ∈ positiveDegreeIndicesBelow r m} R := fun μ ν =>
     substitutionCoeff G μ.1 ν.1
-  have hAbsBound : Matrix.toSquareBlockProp (profileSubstitutionMatrix (k := k) m Φ) (fun I => IsProfileSubset I.1) =
+  have hSquareBlockEq : Matrix.toSquareBlockProp (profileSubstitutionMatrix (k := k) m Φ) (fun I => IsProfileSubset I.1) =
       A.submatrix (initialZeroSetEquivDegreeRange hm) (initialZeroSetEquivDegreeRange hm) := by
     ext I I'
     rw [Matrix.toSquareBlockProp, Matrix.toBlock_apply]
@@ -91,7 +91,7 @@ private theorem is_unit_det_profile_substitution {R : Type} [CommRing R] {m : �
       sum_congr rfl fun x _ => mul_comm _ _
     rw [hsum, hcoeff]
     simp only [Subtype.ext_iff, eq_comm]
-  rw [hoff, Matrix.det_one, mul_one, hAbsBound, Matrix.det_submatrix_equiv_self]
+  rw [hoff, Matrix.det_one, mul_one, hSquareBlockEq, Matrix.det_submatrix_equiv_self]
   exact Matrix.isUnit_det_of_right_inverse hAB
 
 private def profileRank {m : ℕ} (ρ : (Fin r →₀ ℕ) → ℕ) (I : NonemptySmallSubsets m (r * k)) : ℕ :=
@@ -201,7 +201,7 @@ private theorem weight_bound_profile_coefficients {P : MvPolynomial (Fin r) ℤ}
   intro J
   by_cases h : ∃ α ∈ P.support, J = profileSubset α
   · obtain ⟨α, hα, rfl⟩ := h
-    have hVal2 : profileCoefficients (k := k) P (profileSubset α) = P.coeff α := by
+    have hProfile3 : profileCoefficients (k := k) P (profileSubset α) = P.coeff α := by
       rw [profileCoefficients, sum_eq_single α]
       · simp
       · intro β hβ hNonzero
@@ -211,14 +211,14 @@ private theorem weight_bound_profile_coefficients {P : MvPolynomial (Fin r) ℤ}
         rw [← frequency_profile_subset (k := k) (hP β hβ), ← heq, frequency_profile_subset (hP α hα)]
       · intro hα'
         exact absurd hα hα'
-    rw [hVal2, card_profile_subset_eq_degree (hP α hα)]
+    rw [hProfile3, card_profile_subset_eq_degree (hP α hα)]
     exact hle α
-  · have hVal2 : profileCoefficients (k := k) P J = 0 :=
+  · have hProfile3 : profileCoefficients (k := k) P J = 0 :=
       sum_eq_zero fun α hα => ite_eq_right fun h' => h ⟨α, hα, h'⟩
-    rw [hVal2, Int.cast_zero, abs_zero, zero_mul]
+    rw [hProfile3, Int.cast_zero, abs_zero, zero_mul]
     exact hB
 
-section Approximation3
+section NumberFields4
 variable {F : Type} [Field F]
 
 private theorem initial_transformed_coeff_eq_taylor {m : ℕ} (s : Fin r → 𝓞 F)
@@ -242,26 +242,26 @@ private theorem noninitial_coeff_eq_derivative {m : ℕ} (s : Fin r → 𝓞 F)
   simp only [hI, ite_false, ite_mul, one_mul, zero_mul, sum_ite_eq', mem_univ, ite_true]
   rfl
 
-end Approximation3
+end NumberFields4
 
 theorem construct_replicated_shift_flag : repeatedVariableShiftFlagStatement := by
-  intro F _ _ r m k k' s ℓ H E hm hk' hℓ hH ⟨ValuationLowerBound2⟩
-  obtain ⟨G, hG⟩ := ValuationLowerBound2.inv
-  have hΦ : ∀ i, constantCoeff (ValuationLowerBound2.Φ i) = 0 := fun i => (hG.1 i).1
+  intro F _ _ r m k k' s ℓ H E hm hk' hℓ hH ⟨equivData⟩
+  obtain ⟨G, hG⟩ := equivData.inv
+  have hΦ : ∀ i, constantCoeff (equivData.Φ i) = 0 := fun i => (hG.1 i).1
   have hHNonneg : 0 ≤ H := (mul_nonneg hℓ (Nat.cast_nonneg m)).trans hH
   have hbound : ∀ I : NonemptySmallSubsets m (r * k), ∀ i, blockMultiDegree I.1 i ≤ k :=
     fun I => degree_range_coord_le_of_le hm (frequency_profile_mem_degree_range I)
   have hwt : ∀ I : NonemptySmallSubsets m (r * k), ℓ * I.1.card ≤ H := fun I =>
     (mul_le_mul_of_nonneg_left (by exact_mod_cast I.2.2.le) hℓ).trans hH
   refine ⟨{
-    g := profileSubstitutionMatrix m ValuationLowerBound2.Φ
+    g := profileSubstitutionMatrix m equivData.Φ
     unit := is_unit_det_profile_substitution hm hG
     adapted := ?_
-    rank := profileRank ValuationLowerBound2.rank
-    rank_inj := profile_rank_injective ValuationLowerBound2.rank_inj
-    step := fun I => if IsProfileSubset I.1 then ValuationLowerBound2.step (blockMultiDegree I.1) else 1
-    bound15 := ?_
-    wt := fun I => if IsProfileSubset I.1 then ValuationLowerBound2.wt (blockMultiDegree I.1) else ℓ * I.1.card
+    rank := profileRank equivData.rank
+    rank_inj := profile_rank_injective equivData.rank_inj
+    step := fun I => if IsProfileSubset I.1 then equivData.step (blockMultiDegree I.1) else 1
+    step_bound2 := ?_
+    wt := fun I => if IsProfileSubset I.1 then equivData.wt (blockMultiDegree I.1) else ℓ * I.1.card
     weaken_factorial_parameter := ?_
     shift := ?_
     total := ?_ }⟩
@@ -275,62 +275,62 @@ theorem construct_replicated_shift_flag : repeatedVariableShiftFlagStatement := 
     · exact absurd rfl h
   · intro I
     split_ifs
-    · exact ValuationLowerBound2.bound15 _
+    · exact equivData.step_bound2 _
     · refine ⟨one_ne_zero, ?_⟩
       have : house ((1 : 𝓞 F) : F) = 1 := by simpa using house_intCast (K := F) 1
       rw [this]
       exact Real.one_le_exp hHNonneg
   · intro I
     split_ifs
-    · exact ValuationLowerBound2.weaken_factorial_parameter _ (frequency_profile_mem_degree_range I)
+    · exact equivData.weaken_factorial_parameter _ (frequency_profile_mem_degree_range I)
     · rw [abs_of_nonneg (mul_nonneg hℓ (Nat.cast_nonneg _))]
       exact hwt I
   · intro I N
     by_cases hI : IsProfileSubset I.1
-    · obtain ⟨P, hP, hSelection, hZeroTerm, hle⟩ := ValuationLowerBound2.shift (blockMultiDegree I.1) (frequency_profile_mem_degree_range I) N
-      have hPBound4 : ∀ α ∈ P.support, ∀ i, α i ≤ k := fun α hα i =>
+    · obtain ⟨P, hP, hShiftCondition, hShiftSpec, hle⟩ := equivData.shift (blockMultiDegree I.1) (frequency_profile_mem_degree_range I) N
+      have hSupportExponentLe : ∀ α ∈ P.support, ∀ i, α i ≤ k := fun α hα i =>
         (degreeOf_le_iff.1 (hle.1 i) α hα).trans hk'
-      have hdiag := flatten_profile_coefficients hPBound4
-      have hVal2 : value2 (fun j : Fin (r * k) => s (finProdFinEquiv.symm j).1) (profileCoefficients P) = 0 := by
+      have hdiag := flatten_profile_coefficients hSupportExponentLe
+      have hProfile3 : value2 (fun j : Fin (r * k) => s (finProdFinEquiv.symm j).1) (profileCoefficients P) = 0 := by
         rw [flattened_eq_aeval, hdiag]
         exact RingHom.mem_ker.1 hP
-      refine ⟨profileCoefficients P, hVal2, ?_, ?_, ?_⟩
-      · rw [initial_transformed_coeff_eq_taylor s hΦ _ hVal2 hI, hdiag, hSelection]
+      refine ⟨profileCoefficients P, hProfile3, ?_, ?_, ?_⟩
+      · rw [initial_transformed_coeff_eq_taylor s hΦ _ hProfile3 hI, hdiag, hShiftCondition]
         simp only [hI, ite_true]
       · intro I' hlt
         by_cases hI' : IsProfileSubset I'.1
-        · rw [initial_transformed_coeff_eq_taylor s hΦ _ hVal2 hI', hdiag]
-          refine hZeroTerm _ (frequency_profile_mem_degree_range I') ?_
+        · rw [initial_transformed_coeff_eq_taylor s hΦ _ hProfile3 hI', hdiag]
+          refine hShiftSpec _ (frequency_profile_mem_degree_range I') ?_
           simp only [profileRank, hI, hI', ite_true] at hlt
           omega
         · exact absurd hlt (not_lt.2 ((profile_rank_lt_cut_of_noninitial _ hI').le.trans (cut_le_profile_rank_of_initial _ hI)))
-      · refine weight_bound_profile_coefficients hPBound4 (by positivity) fun μ => ?_
+      · refine weight_bound_profile_coefficients hSupportExponentLe (by positivity) fun μ => ?_
         simp only [hI, ite_true]
         exact hle.2 μ
-    · have hIter : blockMultiDegree (profileSubset (k := k) (blockMultiDegree I.1)) = blockMultiDegree I.1 :=
+    · have hProfileEq : blockMultiDegree (profileSubset (k := k) (blockMultiDegree I.1)) = blockMultiDegree I.1 :=
         frequency_profile_subset (hbound I)
       have hNonzero : I.1 ≠ profileSubset (blockMultiDegree I.1) := fun h => hI h.symm
       have hcard : (profileSubset (k := k) (blockMultiDegree I.1)).card = I.1.card := by
-        rw [← frequency_profile_degree, hIter, frequency_profile_degree]
-      have hIndexSpec : IsProfileSubset (profileSubset (k := k) (blockMultiDegree I.1)) := by
+        rw [← frequency_profile_degree, hProfileEq, frequency_profile_degree]
+      have hInitialZeroSet : IsProfileSubset (profileSubset (k := k) (blockMultiDegree I.1)) := by
         unfold IsProfileSubset
-        rw [hIter]
-      have hVal2 : value2 (fun j : Fin (r * k) => s (finProdFinEquiv.symm j).1)
+        rw [hProfileEq]
+      have hProfile3 : value2 (fun j : Fin (r * k) => s (finProdFinEquiv.symm j).1)
           (subsetDifferenceCoeffs N I.1 (profileSubset (blockMultiDegree I.1))) = 0 := by
-        rw [flattened_eq_aeval, flatten_subset_difference_eq_zero N hIter, map_zero]
-      refine ⟨subsetDifferenceCoeffs N I.1 (profileSubset (blockMultiDegree I.1)), hVal2, ?_, ?_, ?_⟩
-      · rw [noninitial_coeff_eq_derivative s ValuationLowerBound2.Φ _ hI, flattened_derivative_subset_diff, squarefree_derivative_self,
+        rw [flattened_eq_aeval, flatten_subset_difference_eq_zero N hProfileEq, map_zero]
+      refine ⟨subsetDifferenceCoeffs N I.1 (profileSubset (blockMultiDegree I.1)), hProfile3, ?_, ?_, ?_⟩
+      · rw [noninitial_coeff_eq_derivative s equivData.Φ _ hI, flattened_derivative_subset_diff, squarefree_derivative_self,
           squarefree_derivative_of_not_subset _ (fun hs => hNonzero (eq_of_subset_of_card_le hs hcard.le))]
         simp [hI]
       · intro I' hlt
         by_cases hI' : IsProfileSubset I'.1
-        · rw [initial_transformed_coeff_eq_taylor s hΦ _ hVal2 hI', flatten_subset_difference_eq_zero N hIter]
+        · rw [initial_transformed_coeff_eq_taylor s hΦ _ hProfile3 hI', flatten_subset_difference_eq_zero N hProfileEq]
           simp [taylorExpansion]
-        · have hc := noninitial_card_le_of_rank_lt ValuationLowerBound2.rank hI hI' hlt
-          rw [noninitial_coeff_eq_derivative s ValuationLowerBound2.Φ _ hI', flattened_derivative_subset_diff, squarefree_derivative_of_not_subset,
+        · have hc := noninitial_card_le_of_rank_lt equivData.rank hI hI' hlt
+          rw [noninitial_coeff_eq_derivative s equivData.Φ _ hI', flattened_derivative_subset_diff, squarefree_derivative_of_not_subset,
             squarefree_derivative_of_not_subset, mul_zero, sub_zero]
           · intro hs
-            exact hI' ((eq_of_subset_of_card_le hs (hcard.le.trans hc)) ▸ hIndexSpec)
+            exact hI' ((eq_of_subset_of_card_le hs (hcard.le.trans hc)) ▸ hInitialZeroSet)
           · intro hs
             have : I' = I := Subtype.ext (eq_of_subset_of_card_le hs hc)
             subst this
@@ -351,11 +351,11 @@ theorem construct_replicated_shift_flag : repeatedVariableShiftFlagStatement := 
   · rw [← Fintype.sum_subtype_add_sum_subtype (fun I : NonemptySmallSubsets m (r * k) => IsProfileSubset I.1)]
     have hoff : ∑ I : {I : NonemptySmallSubsets m (r * k) // ¬IsProfileSubset I.1},
         ((m : ℝ) - I.1.1.card) *
-          ((if IsProfileSubset I.1.1 then ValuationLowerBound2.wt (blockMultiDegree I.1.1) else ℓ * I.1.1.card) -
+          ((if IsProfileSubset I.1.1 then equivData.wt (blockMultiDegree I.1.1) else ℓ * I.1.1.card) -
             ℓ * I.1.1.card) = 0 :=
       sum_eq_zero fun I _ => by simp [I.2]
     rw [hoff, add_zero, ← (initialZeroSetEquivDegreeRange hm).symm.sum_comp]
-    refine le_of_eq_of_le ?_ ValuationLowerBound2.total
+    refine le_of_eq_of_le ?_ equivData.total
     rw [← sum_coe_sort (positiveDegreeIndicesBelow r m)]
     refine sum_congr rfl fun μ _ => ?_
     have hμ := degree_range_coord_le_of_le hm μ.2

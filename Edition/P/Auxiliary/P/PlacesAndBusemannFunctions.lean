@@ -22,7 +22,8 @@ open MetricCone CompleteCATZeroSpace
 set_option warn.classDefReducibility false
 universe u
 
-theorem Closed2.exists_continuous_lub_map (T : Closed2) {𝔏 : Type} [CompleteValuedLattice 𝔏] (hm : mass2 𝔏 = 1) (placeImage : 𝔏 →o T.toSubmoduleModel.Sub Unit)
+theorem Closed2.exists_continuous_lub_map (T : Closed2) {𝔏 : Type} [CompleteValuedLattice 𝔏] (hm : mass2 𝔏 =
+    1) (placeImage : 𝔏 →o T.toSubmoduleModel.Sub Unit)
     (pure : ∀ S, T.isIntegralSaturated (placeImage S)) (valFrobenius : ∀ S, T.growthRate (placeImage S) = val S) :
     ∃ lubMap : Filtration2 𝔏 → T.toMeasuredLattice.X, Continuous lubMap ∧ ∀ y : Filtration2 𝔏, (Set.range y.step).Finite →
       IsLUB (Set.range fun β : ℝ => T.scale2 (-β) (placeImage (y.step β))) (lubMap y).pt.1 :=
@@ -76,16 +77,19 @@ theorem lipschitz_map2 : LipschitzWith 1 v.lubMap := by
   have closed : IsClosed {p : Filtration2 𝔏 × Filtration2 𝔏 | dist (v.lubMap p.1) (v.lubMap p.2) ≤ dist p.1 p.2} :=
     isClosed_le ((v.lubContinuous.comp continuous_fst).dist (v.lubContinuous.comp continuous_snd)) continuous_dist
   refine closure_minimal (fun p hp => ?_) closed (Filtration2.dense_finite_range.prod Filtration2.dense_finite_range (y, y'))
-  exact (v.pre_spec hp.1).dist_le2 (v.pre_spec hp.2) (Filtration2.boundedStep_of_finite_range hp.1) (Filtration2.boundedStep_of_finite_range hp.2)
+  exact (v.pre_spec hp.1).dist_le2 (v.pre_spec hp.2) (Filtration2.boundedStep_of_finite_range hp.1)
+      (Filtration2.boundedStep_of_finite_range hp.2)
 theorem height_map2 (y : Filtration2 𝔏) : v.volume3 (v.lubMap y) = y.mean2 :=
   eq_of_eq_on_finite (ImportedChain.continuous_volume.comp v.lubContinuous) Filtration2.continuous_degree (fun _ hz =>
-    ((v.pre_spec hz).volume3 (Filtration2.boundedStep_of_finite_range hz)).trans (Filtration2.boundedStep_of_finite_range hz).state_comparison_of_same_subset.symm) y
+    ((v.pre_spec hz).volume3 (Filtration2.boundedStep_of_finite_range hz)).trans
+        (Filtration2.boundedStep_of_finite_range hz).state_comparison_of_same_subset.symm) y
 theorem map_shift (y : Filtration2 𝔏) (c : ℝ) : (v.lubMap (y.translate2 c)).pt.1 = v.T.scale2 (-c) (v.lubMap y).pt.1 := by
   have iso : Isometry (ImportedChain.shift c : v.T.toMeasuredLattice.X → _) := Isometry.of_dist_eq (ImportedChain.dist_shift_shift c)
   have e : v.lubMap (y.translate2 c) = (v.lubMap y).shift c := by
     refine eq_of_eq_on_finite (v.lubContinuous.comp (Filtration2.isometry_shift c).continuous) (iso.continuous.comp v.lubContinuous)
       (fun z hz => point_ext ?_) y
-    exact ((v.pre_spec (Filtration2.finite_range_shift hz c)).unique ((v.pre_spec hz).scale2 (Filtration2.boundedStep_of_finite_range hz) c)).trans
+    exact ((v.pre_spec (Filtration2.finite_range_shift hz c)).unique ((v.pre_spec hz).scale2
+        (Filtration2.boundedStep_of_finite_range hz) c)).trans
       (shift_coe c _).symm
   rw [e, ImportedChain.shift_pt, shift_coe]
 theorem center_pt (y : Filtration2 𝔏) : (v.nu2 y).pt.1 = v.T.scale2 y.mean2 (v.lubMap y).pt.1 := by
@@ -105,11 +109,13 @@ private theorem ray_map (y : Filtration2 𝔏) : isConstSpeedGeodesic (fun ξ : 
   · have := abs_dist_sub_le (v.lubMap (s • y)) (v.lubMap (t • y)) ImportedChain.o
     rwa [dist_map_origin, dist_map_origin, normOf_smul, normOf_smul, ← sub_mul, abs_mul, abs_of_nonneg (normOf_nonneg y),
       mul_comm] at this
-private theorem map_smul5 (ξ : ℝ≥0) (y : Filtration2 𝔏) : v.nu2 (ξ • y) = v.lubMap (ξ • y.center2) := by rw [nu2, Filtration2.truncation_smul]
+private theorem map_smul5 (ξ : ℝ≥0) (y : Filtration2 𝔏) : v.nu2 (ξ • y) = v.lubMap (ξ • y.center2) := by rw [nu2,
+    Filtration2.truncation_smul]
 private theorem ray_center (y : Filtration2 𝔏) : isConstSpeedGeodesic (fun ξ : ℝ≥0 => v.nu2 (ξ • y)) (norm2 y.center2) := by
   simp only [map_smul5]
   exact v.ray_map y.center2
-private theorem center_zero_smul (y : Filtration2 𝔏) : v.nu2 ((0 : ℝ≥0) • y) = ImportedChain.o := by rw [MetricCone.zero_smul2, center_zero]
+private theorem center_zero_smul (y : Filtration2 𝔏) : v.nu2 ((0 : ℝ≥0) • y) =
+    ImportedChain.o := by rw [MetricCone.zero_smul2, center_zero]
 
 theorem busemann_eq_integral (y : Filtration2 𝔏) (hy : (Set.range y.step).Finite) (n) (h0 : v.volume3 n = 0) :
     v.b y n = ∫ β, v.T.heightAt (v.placeImage (y.step β)) n.pt.1 := by
@@ -125,7 +131,8 @@ theorem center_properties (y y' : Filtration2 𝔏) : dist (v.nu2 y) (v.nu2 y') 
     isConstSpeedGeodesic (fun ξ : ℝ≥0 => v.nu2 (ξ • y)) (norm2 y.center2) ∧ v.nu2 ((0 : ℝ≥0) • y) = ImportedChain.o ∧
     ∀ n n', v.volume3 n = 0 → v.volume3 n' = 0 →
       |(v.b y n - v.b y' n) - (v.b y n' - v.b y' n')| ≤ dist y.center2 y'.center2 * dist n n' := by
-  refine ⟨by simpa [nu2] using v.lipschitz_map2.dist_le_mul y.center2 y'.center2, by rw [nu2, height_map2, Filtration2.degree_truncation v.mass_eq_one],
+  refine ⟨by simpa [nu2] using v.lipschitz_map2.dist_le_mul y.center2 y'.center2, by rw [nu2, height_map2,
+      Filtration2.degree_truncation v.mass_eq_one],
     v.ray_center y, v.center_zero_smul y, fun n n' _ _ => ?_⟩
   refine (v.ray_center y).abs_rayPairing_sub_sub_le (v.ray_center y') (fun t => ?_) n n'
   refine (v.lipschitz_map2.dist_le_mul _ _).trans_eq ?_
@@ -146,14 +153,17 @@ theorem abs_busemann_le (y : Filtration2 𝔏) (n) : |v.b y n| ≤ norm2 y.cente
   rwa [show busemannSlope (fun ξ : ℝ≥0 => v.nu2 (ξ • y)) ImportedChain.o = 0 from v.busemann_origin y, sub_zero] at this
 theorem dist_center_origin (y : Filtration2 𝔏) : dist (v.nu2 y) ImportedChain.o = norm2 y.center2 := v.dist_map_origin y.center2
 theorem zeroHeight_closed_convex : ClosedConvexSet {n ∈ v.B | v.volume3 n = 0} :=
-  v.closed_convex_nonempty.inter2 (ImportedChain.zeroHeight_closed_convex ⟨ImportedChain.o, v.height_origin⟩) ⟨v.nu2 0, v.center_mem 0, v.center_zero ▸ v.height_origin⟩
+  v.closed_convex_nonempty.inter2 (ImportedChain.zeroHeight_closed_convex ⟨ImportedChain.o, v.height_origin⟩) ⟨v.nu2 0,
+      v.center_mem 0, v.center_zero ▸ v.height_origin⟩
 theorem inner_le_busemann (y z : Filtration2 𝔏) : pairing2 y.center2 z.center2 ≤ v.b y (v.nu2 z) ∧ ∀ n, v.volume3 n = 0 →
     dist n (v.nu2 y) ^ 2 ≤ dist n ImportedChain.o ^ 2 + norm2 y.center2 ^ 2 - 2 * v.b y n := by
   constructor
   · rw [← ray_functional_eq_inner]
-    refine le_of_tendsto_of_tendsto' ((smul_ray_constant_speed y.center2).tendsto_rayPairingApprox z.center2) ((v.ray_center y).tendsto_rayPairingApprox (v.nu2 z))
+    refine le_of_tendsto_of_tendsto' ((smul_ray_constant_speed y.center2).tendsto_rayPairingApprox z.center2)
+        ((v.ray_center y).tendsto_rayPairingApprox (v.nu2 z))
       fun t => ?_
-    have short : dist (v.nu2 z) (v.nu2 (t • y)) ≤ dist z.center2 (t • y.center2) := Filtration2.truncation_smul t y ▸ (v.center_properties z (t • y)).1
+    have short : dist (v.nu2 z) (v.nu2 (t • y)) ≤ dist z.center2 (t • y.center2) :=
+        Filtration2.truncation_smul t y ▸ (v.center_properties z (t • y)).1
     rw [rayPairingApprox, rayPairingApprox, (smul_ray_constant_speed y.center2).dist_zero_left2, (v.ray_center y).dist_zero_left2]
     gcongr
   · intro n _

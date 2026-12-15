@@ -18,7 +18,8 @@ private lemma log_deriv_direction_linear_comb {k : Type} [Field k] [NumberField 
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun l _ => by ring
 
-private lemma archimedean_conjugate_ratio_bound {k F L ι : Type} [Field k] [NumberField k] [Field F] [NumberField F] [Algebra k F] [Field L]
+private lemma archimedean_conjugate_ratio_bound {k F L ι : Type} [Field k] [NumberField k] [Field F] [NumberField F]
+    [Algebra k F] [Field L]
     [NumberField L] [Algebra k L] {d s e : ℕ} {x₀ : F} {v : Matrix (Fin s) (Fin d) k} {x : ι → k}
     {V : Matrix (Fin s) ι k} (ψ : Fin s → F →ₐ[k] L) (W : InfinitePlace L) (C : Matrix (Fin s) (Fin s) k)
     (hSB : ResidueRatioPlaceBound) (hG : AdaptedTangentData k d s e x₀ v x V)

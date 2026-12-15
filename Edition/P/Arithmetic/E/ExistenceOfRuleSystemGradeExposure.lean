@@ -14,7 +14,8 @@ import P.Arithmetic.R.RuleInequalityApproximationTransfer
 namespace ArithmeticCore
 
 theorem hRule : gradeExposedConj :=
-  G.thresholds_of_frame_spread_inputs (G.witt_comparison_of_scale_compatibility G.scale_eval_compat_holds) (G.infinite_depth_model_of_adapted _)
+  G.thresholds_of_frame_spread_inputs (G.witt_comparison_of_scale_compatibility G.scale_eval_compat_holds)
+      (G.infinite_depth_model_of_adapted _)
     (G.limit_comparison_of_stage_comparison _) (G.lattice_realization _) (B.rule_system_approximation_transfer _)
 
 end ArithmeticCore

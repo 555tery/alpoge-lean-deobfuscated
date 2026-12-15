@@ -38,7 +38,8 @@ def QuarticFinitePlaceOrderBound : Prop :=
     Y ^ 2 = X ^ 3 + a * d ^ 4 * X + b * d ^ 6 → IsQuarticRootSystem ((a * d ^ 4 : ℤ) : F) X Y t →
     ∀ v : HeightOneSpectrum (𝓞 F),
       ∑ i, min (projectiveVanishingOrder v (t (i + 1) - t (i + 2))) (projectiveVanishingOrder v (t (i + 3) - t (i + 2))) ≤
-        2 * projectiveVanishingOrder v (d : F) + 4 * projectiveVanishingOrder v ((abcRadical (Int.gcd a b) : ℕ) : F) + 12 * projectiveVanishingOrder v (6 : F)
+        2 * projectiveVanishingOrder v (d : F) + 4 * projectiveVanishingOrder v ((abcRadical (Int.gcd a b) :
+            ℕ) : F) + 12 * projectiveVanishingOrder v (6 : F)
 
 def RationalPointBoundOfQuarticEstimates : Prop :=
   RootDifferenceIdentities → BoundedDegreeRootField → QuarticArchimedeanProductBound → QuarticFinitePlaceOrderBound →
@@ -72,7 +73,8 @@ def QuarticSimpleDiscriminantPrimeData : Prop :=
       ∀ i, min (projectiveVanishingOrder v (t (i + 1) - t (i + 2))) (projectiveVanishingOrder v (t (i + 3) - t (i + 2))) = 0
 
 def DiscriminantBoundOfQuarticEstimates : Prop :=
-  RootDifferenceIdentities → BoundedDegreeRootField → QuarticArchimedeanProductBound → DegreeTwentyFourDiscriminantBound → QuarticSimpleDiscriminantPrimeData →
+  RootDifferenceIdentities → BoundedDegreeRootField → QuarticArchimedeanProductBound → DegreeTwentyFourDiscriminantBound →
+      QuarticSimpleDiscriminantPrimeData →
     IntegralPointDiscriminantBound
 
 end ArithmeticResults

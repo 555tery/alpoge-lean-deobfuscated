@@ -55,9 +55,9 @@ theorem has_of_chart_coordinates {P : T.CoordinateFamily L} {j : Fin (r + 1)} {v
 
 theorem exists_smul_of_has_coordinates {P : T.CoordinateFamily L} {x y : Fin (r + 1) → L} (hx : T.Has2 P x) (hy : T.Has2 P y) :
     ∃ u : L, u ≠ 0 ∧ y = u • x := by
-  obtain ⟨j, hj, hjAux2⟩ := hx
+  obtain ⟨j, hj, hjSpec7⟩ := hx
   obtain ⟨i, hi, hPi⟩ := hy
-  have h := T.compatible3 hjAux2 hPi
+  have h := T.compatible3 hjSpec7 hPi
   have hxi : x i ≠ 0 := by
     intro h0
     have := congrFun h j
@@ -70,15 +70,15 @@ theorem exists_smul_of_has_coordinates {P : T.CoordinateFamily L} {x y : Fin (r 
   field_simp
 
 theorem eq_of_common_coordinates {P Q : T.CoordinateFamily L} {x : Fin (r + 1) → L} (hP : T.Has2 P x) (hQ : T.Has2 Q x) : P = Q := by
-  obtain ⟨j, hj, hjAux2⟩ := hP
-  exact T.ext hjAux2 (PolynomialSubtractionLawExistence.chart_rep_of_normalize T hQ (T.isChart_ev_range hjAux2) hj)
+  obtain ⟨j, hj, hjSpec7⟩ := hP
+  exact T.ext hjSpec7 (PolynomialSubtractionLawExistence.chart_rep_of_normalize T hQ (T.chartOf2 hjSpec7) hj)
 
 variable {ω : importedLogForms ρ}
 
 theorem exists_point_of_bounded (hρ : Homogeneous2 ρ) (hΛ : ∀ b, ω.Λ b = ∅) (P : T.CoordinateFamily L) :
     ∃ (P' : ω.RationalPoint2 L) (x : Fin (r + 1) → L), P'.Has2 x ∧ T.Has2 P x := by
   obtain ⟨j, x, hx⟩ := T.cover P
-  have h1 := T.eq_of_heightBound hx
+  have h1 := T.pointLift hx
   obtain ⟨P', hP'⟩ := importedLogForms.RationalPoint2.exists_point_of_equations (ω := ω) hρ h1.2 ⟨j, hΛ j, by simp [h1.1]⟩
   exact ⟨P', x, hP', has_of_chart_coordinates T hx⟩
 
@@ -94,7 +94,7 @@ theorem to_points_has_iff (hρ : Homogeneous2 ρ) (hΛ : ∀ b, ω.Λ b = ∅) (
   · obtain ⟨u, hu, rfl⟩ := exists_smul_of_has_coordinates T h2 h
     exact h1.smul hu
 
-theorem to_points_bijective (hρ : Homogeneous2 ρ) (hΛ : ∀ b, ω.Λ b = ∅) (hT : ∀ j, T.IsChart2 j) :
+theorem to_points_bijective (hρ : Homogeneous2 ρ) (hΛ : ∀ b, ω.Λ b = ∅) (hT : ∀ j, T.degreeBound30 j) :
     Function.Bijective (toRationalPoint2 (L := L) T hρ hΛ) := by
   refine ⟨fun P Q hPQ => ?_, fun P' => ?_⟩
   · obtain ⟨x, h1, h2⟩ := (exists_point_of_bounded T hρ hΛ P).choose_spec
@@ -107,10 +107,10 @@ theorem to_points_bijective (hρ : Homogeneous2 ρ) (hΛ : ∀ b, ω.Λ b = ∅)
     obtain ⟨P, hP⟩ := T.exists_point_of_chart_solution (hT j) (by simp [hj']) (hWitness.satisfies_equations hρ)
     refine ⟨P, importedLogForms.RationalPoint2.Has2.ext ((to_points_has_iff T hρ hΛ P _).mpr (has_of_chart_coordinates T hP)) hWitness⟩
 
-def pointsEquiv (hρ : Homogeneous2 ρ) (hΛ : ∀ b, ω.Λ b = ∅) (hT : ∀ j, T.IsChart2 j) : T.CoordinateFamily L ≃ ω.RationalPoint2 L :=
+def pointsEquiv (hρ : Homogeneous2 ρ) (hΛ : ∀ b, ω.Λ b = ∅) (hT : ∀ j, T.degreeBound30 j) : T.CoordinateFamily L ≃ ω.RationalPoint2 L :=
   Equiv.ofBijective _ (to_points_bijective T hρ hΛ hT)
 
-theorem change_point_equiv_has_iff (hρ : Homogeneous2 ρ) (hΛ : ∀ b, ω.Λ b = ∅) (hT : ∀ j, T.IsChart2 j) (P : T.CoordinateFamily L)
+theorem change_point_equiv_has_iff (hρ : Homogeneous2 ρ) (hΛ : ∀ b, ω.Λ b = ∅) (hT : ∀ j, T.degreeBound30 j) (P : T.CoordinateFamily L)
     (x : Fin (r + 1) → L) : (pointsEquiv T hρ hΛ hT P).Has2 x ↔ T.Has2 P x :=
   to_points_has_iff T hρ hΛ P x
 

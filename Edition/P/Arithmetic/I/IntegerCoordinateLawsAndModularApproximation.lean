@@ -20,7 +20,8 @@ variable {σ τ : Type} [Fintype σ] [Fintype τ]
 def extendedGroupLaw (Z : σ → IntegerObservable) : Measure (σ → ℤ) := pairConsistencyIndicator.map fun ω α => Z α ω
 def JointLawApproximation (Z : σ → IntegerObservable) (z : σ → ℝ) (π : ℝ) : Prop :=
   (∀ α, Loc (Z α)) ∧ totalVariationDistance (extendedGroupLaw Z) (Measure.pi fun α => box_estimate_of_components (z α)) ≤ π
-def Sized2 (X : IntegerObservable) (x π : ℝ) : Prop := Loc X ∧ totalVariationDistance (pairConsistencyIndicator.map X) (box_estimate_of_components x) ≤ π
+def Sized2 (X : IntegerObservable) (x π : ℝ) : Prop := Loc X ∧ totalVariationDistance (pairConsistencyIndicator.map X)
+    (box_estimate_of_components x) ≤ π
 def IsAdapted (Z Z' : σ → IntegerObservable) (π : ℝ) : Prop := prob (fun ω => ∃ α, Z α ω ≠ Z' α ω) ≤ π
 def ControlData (Z : σ → IntegerObservable) (Q : σ → ℕ) (π : ℝ) : Prop :=
   totalVariationDistance (pairConsistencyIndicator.map fun ω α => Z α ω % (Q α : ℤ)) (Measure.pi fun α => uniformMod (Q α : ℤ)) ≤ π

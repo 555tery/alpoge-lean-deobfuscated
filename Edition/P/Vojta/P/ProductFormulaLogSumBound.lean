@@ -11,8 +11,8 @@ import P.Vojta.R.RationalPlaceLogSumBounds
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.RationalPlaces
-open ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.RationalPlaces
+namespace ArithmeticCore.V.Main7.stages2
+open ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.stages2
 
 private theorem bound_pos2 (Λ : ℝ) (w : Option Nat.Primes) : 0 < bound Λ w := by
   cases w <;> simp [bound, Real.exp_pos]
@@ -99,4 +99,4 @@ theorem product_formula_sum_holds : LimitInequalityStep := by
   have hlog := Real.log_le_sub_one_of_pos hN
   linarith
 
-end ArithmeticCore.V.HeightBounds3.RationalPlaces
+end ArithmeticCore.V.Main7.stages2

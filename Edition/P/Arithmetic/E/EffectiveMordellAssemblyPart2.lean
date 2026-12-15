@@ -13,7 +13,9 @@ open NumberField PlaneModel2
 
 theorem bounded_polynomial_data_reduction : BoundedHomogeneousPlaneModelExists :=
   polynomial_data_from_model_bounds bounded_plane_model_exists2 ramified_place_uniformizer_representation
-    (adapted_generator_reduction finite_place_bounds_and_integrality local_derivative_estimate (pole_clearing_from_local_derivative local_derivative_estimate) ramified_place_uniformizer_representation iterated_derivative_numerator_bound)
+    (adapted_generator_reduction finite_place_bounds_and_integrality local_derivative_estimate
+        (pole_clearing_from_local_derivative local_derivative_estimate) ramified_place_uniformizer_representation
+        iterated_derivative_numerator_bound)
     bounded_integral_generator_equation exists_shift_large_norm_denominator planeModelNormBound_holds
 
 theorem plane_curve_coordinate_height_bound : GenusTwoOrMoreCoordinateBound := by

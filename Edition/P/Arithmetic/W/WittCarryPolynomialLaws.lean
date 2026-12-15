@@ -8,24 +8,24 @@ public import P.Arithmetic.F.FilteredChartTreeStatements
 
 public section
 
-namespace ArithmeticCore.FrobeniusProjectiveFiltration.FilteredChartTree
+namespace ArithmeticCore.FrobeniusProjectiveFiltration.Difference
 
 open Polynomial
 
 private theorem map_witt_add_correction2 (p : ℕ) {R S : Type} [CommRing R] [CommRing S] (f : R →+* S)
-    (a b : R) : f (floorMismatchSet p a b) = floorMismatchSet p (f a) (f b) := by
-  simp only [floorMismatchSet, map_neg, map_sum, map_mul, map_pow, map_natCast]
+    (a b : R) : f (signedWittAddCorrection p a b) = signedWittAddCorrection p (f a) (f b) := by
+  simp only [signedWittAddCorrection, map_neg, map_sum, map_mul, map_pow, map_natCast]
 
 private theorem witt_carry_mul_left (p : ℕ) {R : Type} [CommRing R] (c a b : R) :
-    floorMismatchSet p (c * a) (c * b) = c ^ p * floorMismatchSet p a b := by
-  simp only [floorMismatchSet, mul_neg, Finset.mul_sum]
+    signedWittAddCorrection p (c * a) (c * b) = c ^ p * signedWittAddCorrection p a b := by
+  simp only [signedWittAddCorrection, mul_neg, Finset.mul_sum]
   refine congrArg _ (Finset.sum_congr rfl fun m hm => ?_)
   rw [← Nat.add_sub_cancel' (Finset.mem_Ioo.1 hm).2.le, pow_add, Nat.add_sub_cancel_left]
   ring
 
 private theorem nat_degree_witt_carry_sub_const_le (p : ℕ) {R : Type} [CommRing R] (b d : R) :
-    (floorMismatchSet p (X - C b) (C d)).natDegree ≤ p := by
-  rw [floorMismatchSet, natDegree_neg]
+    (signedWittAddCorrection p (X - C b) (C d)).natDegree ≤ p := by
+  rw [signedWittAddCorrection, natDegree_neg]
   refine natDegree_sum_le_of_forall_le _ _ fun m hm => ?_
   rw [← C_pow]
   refine (natDegree_mul_C_le _ _).trans (natDegree_mul_le.trans ?_)
@@ -37,8 +37,8 @@ private theorem universal_carry_symm_and_cocycle (hmul : wittCarryScaleIdentity)
     let r : MvPolynomial (Fin 3) ℤ := .X 0
     let b : MvPolynomial (Fin 3) ℤ := .X 1
     let s : MvPolynomial (Fin 3) ℤ := .X 2
-    floorMismatchSet p r b = floorMismatchSet p b r ∧
-      floorMismatchSet p r b + floorMismatchSet p s (r + b) = floorMismatchSet p s r + floorMismatchSet p (s + r) b := by
+    signedWittAddCorrection p r b = signedWittAddCorrection p b r ∧
+      signedWittAddCorrection p r b + signedWittAddCorrection p s (r + b) = signedWittAddCorrection p s r + signedWittAddCorrection p (s + r) b := by
   intro r b s
   have hp0 : (p : MvPolynomial (Fin 3) ℤ) ≠ 0 := Nat.cast_ne_zero.2 hp.ne_zero
   have h := hmul p hp (MvPolynomial (Fin 3) ℤ)
@@ -56,4 +56,4 @@ theorem carry_properties_of_scale_identity : carryScaleImpliesProperties := by
     simp only [map_add, map_witt_add_correction2] at h
     simpa using h
 
-end ArithmeticCore.FrobeniusProjectiveFiltration.FilteredChartTree
+end ArithmeticCore.FrobeniusProjectiveFiltration.Difference

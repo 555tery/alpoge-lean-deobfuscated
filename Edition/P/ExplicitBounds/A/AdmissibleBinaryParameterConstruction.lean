@@ -205,7 +205,8 @@ theorem binary_parameters_of_simple_kappa : simpleParameterChoiceStatement := by
     linarith
   have hKappaEta : κ * (η * e) = 8 * n * d ^ 2 := by
     linear_combination ((e : ℝ) / 4) * hFourKappaEtaEq + (1 / 4 : ℝ) * hBetaMulE
-  have hKappaEstimate := strict_power_bound_of_kappa_gap (n := n) (d := (d : ℝ)) (by omega) hdPos2 hTwoLeKappa hKappaLtD hPowLe25 heCastPos
+  have hKappaEstimate := strict_power_bound_of_kappa_gap (n := n) (d :=
+      (d : ℝ)) (by omega) hdPos2 hTwoLeKappa hKappaLtD hPowLe25 heCastPos
     (Nat.cast_nonneg ν) (by linarith) hKappaEta
   refine ⟨K, h, e, t₀, ν, κ - 2, ?_, ?_, by omega, by linarith, hKappaEstimate⟩
   · unfold RothParameterConditions

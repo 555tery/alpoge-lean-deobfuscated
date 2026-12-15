@@ -8,7 +8,7 @@ import P.Arithmetic.D.DirectionalWittJetReductions
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex evalWittPolynomial)
 
 namespace LinearSubstitutionIndexBound
 
@@ -32,7 +32,7 @@ theorem ev_eq_of_truncate_eq {R : Type} [CommRing R] [Algebra K R] {z z' : Coord
   simp only [ev, e]
 end Eval
 
-section GrowthBounds2
+section PrimeChar
 variable {p : ℕ} [Fact p.Prime] {n : ℕ}
 
 theorem truncate_eq_iff_coeff {R : Type} [CommRing R] {a b : WittVector p R} :
@@ -54,7 +54,7 @@ theorem truncate_eval_eq_of_truncate_eq {R R' α : Type} [CommRing R] [CommRing 
   congr 1
   funext l
   exact h l
-end GrowthBounds2
+end PrimeChar
 
 
 section Grading
@@ -187,7 +187,7 @@ theorem witt_index_bound_variable (a : κ) : WittIndexBound p m Γ K Γ (wittVar
 end Grading
 
 
-section Reduction10
+section CharPFields
 variable {p : ℕ} [Fact p.Prime] {m Γ : ℕ} {K S κ : Type} [Field K] [CharP K p] [CommRing S]
   [Algebra K S]
 
@@ -256,7 +256,7 @@ theorem witt_index_bound_linear_form (hSub : WittFiltrationCriterion) {σ ν : T
     WittIndexBound p m Γ K Γ (linearWittDirections p m v l) := by
   refine witt_index_bound_sum hSub _ _ _ fun a _ => ?_
   simpa using (witt_index_bound_add_mul hSub).2 _ _ _ _ (witt_index_bound_map_constant (v l a)) (witt_index_bound_variable a)
-end Reduction10
+end CharPFields
 
 end LinearSubstitutionIndexBound
 

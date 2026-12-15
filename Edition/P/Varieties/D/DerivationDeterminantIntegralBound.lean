@@ -12,7 +12,7 @@ open MeasureTheory Topology
 
 namespace ProjectiveVarieties2.DerivationDeterminantIntegral
 
-theorem mul_vec_eq_of_cm_fixed_torsion {k B E : Type} [Field k] [Algebra k ℂ] [CommRing B] [Algebra k B] [NormedAddCommGroup E] [NormedSpace ℂ E] (Θ : E → B →ₐ[k] ℂ) (w e : E)
+theorem exists_derivation_fderiv {k B E : Type} [Field k] [Algebra k ℂ] [CommRing B] [Algebra k B] [NormedAddCommGroup E] [NormedSpace ℂ E] (Θ : E → B →ₐ[k] ℂ) (w e : E)
     (h : ∀ x, DifferentiableAt ℂ (fun w' => Θ w' x) w) : ∃ v : B →ₗ[k] ℂ, (∀ x, v x = fderiv ℂ (fun w' => Θ w' x) w e) ∧ ∀ x x', v (x * x') = Θ w x * v x' + Θ w x' * v x := by
   refine ⟨⟨⟨fun x => fderiv ℂ (fun w' => Θ w' x) w e, fun x x' => ?_⟩, fun c x => ?_⟩, fun _ => rfl, fun x x' => ?_⟩
   · simp only [map_add]
@@ -26,7 +26,7 @@ theorem mul_vec_eq_of_cm_fixed_torsion {k B E : Type} [Field k] [Algebra k ℂ] 
     rw [((h x).hasFDerivAt.fun_mul (h x').hasFDerivAt).fderiv]
     rfl
 
-theorem denominator_mul_inv_height_pow_le {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] {f g : E → ℂ} {w : E} (e : E) (hf : DifferentiableAt ℂ f w) (hg : DifferentiableAt ℂ g w) (n : g w ≠ 0) :
+theorem fderiv_div_apply4 {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] {f g : E → ℂ} {w : E} (e : E) (hf : DifferentiableAt ℂ f w) (hg : DifferentiableAt ℂ g w) (n : g w ≠ 0) :
     fderiv ℂ (fun w' => f w' / g w') w e = (fderiv ℂ f w e * g w - f w * fderiv ℂ g w e) / g w ^ 2 := by
   have h : HasFDerivAt (fun w' => f w' * (g w')⁻¹) _ w := hf.hasFDerivAt.fun_mul ((hasDerivAt_inv n).comp_hasFDerivAt w hg.hasFDerivAt)
   simp only [div_eq_mul_inv (f _)]
@@ -35,7 +35,7 @@ theorem denominator_mul_inv_height_pow_le {E : Type} [NormedAddCommGroup E] [Nor
   field_simp
   ring
 
-theorem cast_val_of_dvd {α η : Type} [MeasurableSpace α] [Countable η] (μ : Measure α) {V N : Set α} {D : η → Set α} {f : α → ENNReal} {F : η → α → ENNReal} {c : ENNReal} (hc : c ≠ ⊤)
+theorem lintegral_le_tsum_of_cover {α η : Type} [MeasurableSpace α] [Countable η] (μ : Measure α) {V N : Set α} {D : η → Set α} {f : α → ENNReal} {F : η → α → ENNReal} {c : ENNReal} (hc : c ≠ ⊤)
     (hV : MeasurableSet V) (hD : ∀ h, MeasurableSet (D h)) (hN : μ N = 0) (s : ∀ w ∈ V, w ∉ N → f w ≠ 0 → ∃ h, w ∈ D h) (b : ∀ h, ∀ w ∈ D h, f w ≤ c * F h w) :
     ∫⁻ w in V, f w ∂μ ≤ ∑' h, c * ∫⁻ w in D h, F h w ∂μ := by
   refine le_trans ?_ ((lintegral_iUnion_le D f).trans (ENNReal.tsum_le_tsum fun h => (setLIntegral_mono' (hD h) (b h)).trans_eq (lintegral_const_mul' c _ hc)))
@@ -56,17 +56,17 @@ theorem measurableSet_bounded_ratios {α ι : Type} [TopologicalSpace α] [Measu
     ⟨V.piecewise f 0, h.measurable_piecewise continuousOn_const hV, fun w m => Set.piecewise_eq_of_mem _ _ _ m⟩
   obtain ⟨d', d1, d2⟩ := ex d hd
   obtain ⟨a', a1, a2⟩ := ex a ha
-  choose u' u1 hLeMul3 using fun j => ex _ (hu j)
+  choose u' u1 hUBound19 using fun j => ex _ (hu j)
   have m := hV.inter ((d1 (measurableSet_singleton 0).compl).inter ((measurableSet_le (a1.div d1).norm (measurable_const (a := R))).inter
     (MeasurableSet.iInter fun j => measurableSet_le ((u1 j).div d1).norm (measurable_const (a := R)))))
   convert m using 1
   ext w
   refine and_congr_right fun o => ?_
-  simp [d2 w o, a2 w o, fun j => hLeMul3 j w o]
+  simp [d2 w o, a2 w o, fun j => hUBound19 j w o]
 
-theorem reduction_main {k B ι : Type} [Field k] [Algebra k ℂ] [CommRing B] [Algebra k B] [Fintype ι] [DecidableEq ι] (z : ι → B) (g δ : B) {q m : ℕ} (u : Fin q → ι → B) (a : Fin q → B) (R : ℝ)
+theorem sum_lintegral_jacobian_det_sq_le {k B ι : Type} [Field k] [Algebra k ℂ] [CommRing B] [Algebra k B] [Fintype ι] [DecidableEq ι] (z : ι → B) (g δ : B) {q m : ℕ} (u : Fin q → ι → B) (a : Fin q → B) (R : ℝ)
     (P : (ι → ℂ) → ℂ) (hδ : ∀ φ : B →ₐ[k] ℂ, P (fun j => φ (z j)) = φ δ)
-    (inverseNormIntegral : ∀ (D : ℕ → Set (ι → ℂ)) (u : ℕ → (ι → ℂ) → ι → ℂ), (∀ i, MeasurableSet (D i) ∧ ∀ z ∈ D i, AnalyticAt ℂ (u i) z ∧ u i z ∈ Metric.closedBall (0 : ι → ℂ) R) →
+    (tsum_lintegral_jacobian_sq_le_mul_volume : ∀ (D : ℕ → Set (ι → ℂ)) (u : ℕ → (ι → ℂ) → ι → ℂ), (∀ i, MeasurableSet (D i) ∧ ∀ z ∈ D i, AnalyticAt ℂ (u i) z ∧ u i z ∈ Metric.closedBall (0 : ι → ℂ) R) →
       (∀ w, {q : ℕ × (ι → ℂ) | q.2 ∈ D q.1 ∧ u q.1 q.2 = w}.encard ≤ m) →
         ∑' i, ∫⁻ z in D i, ‖(Matrix.of fun a b => fderiv ℂ (u i) z (Pi.single a 1) b).det‖ₑ ^ 2 ≤ m * volume (Metric.closedBall (0 : ι → ℂ) R))
     (null : ∀ u : (ι → ℂ) → ι → ℂ, volume {z | AnalyticAt ℂ u z ∧ (Matrix.of fun a b => fderiv ℂ u z (Pi.single a 1) b).det ≠ 0 ∧ P (u z) = 0} = 0)
@@ -98,17 +98,17 @@ theorem reduction_main {k B ι : Type} [Field k] [Algebra k ℂ] [CommRing B] [A
     rfl
   have one : ∀ i, ∫⁻ w in V i, ‖Θ i w g * (Matrix.of fun s t => fderiv ℂ (fun w' => Θ i w' (z t)) w (Pi.single s 1)).det‖ₑ ^ 2 ≤ ∑' h, ENNReal.ofReal R ^ 2 *
       ∫⁻ w in W h i, ‖(Matrix.of fun s t => fderiv ℂ (fun w' j => Θ i w' (u h j) / Θ i w' δ) w (Pi.single s 1) t).det‖ₑ ^ 2 := fun i => by
-    refine cast_val_of_dvd volume hc (H i).1 (fun h => hWMeasurable h i) (null fun w j => Θ i w (z j)) (fun w o n hAtZero3 => ?_) fun h w o => ?_
+    refine lintegral_le_tsum_of_cover volume hc (H i).1 (fun h => hWMeasurable h i) (null fun w j => Θ i w (z j)) (fun w o n hAtZero3 => ?_) fun h w o => ?_
     · have d0 : Θ i w δ ≠ 0 := fun e => n ⟨analyticAt_pi_iff.2 fun j => hAnalytic2 i w o _, fun e' => hAtZero3 (by
         rw [pi _ w fun j => hAnalytic2 i w o (z j)] at e'
         simp [e']), (hδ _).trans e⟩
       exact (fr _ d0).1.imp fun h b => (hIndep12 h i w).2 ⟨o, d0, b⟩
     · obtain ⟨o, d0, b, -⟩ := (hIndep12 h i w).1 o
-      choose v v1 v2 using fun s : ι => mul_vec_eq_of_cm_fixed_torsion (Θ i) w (Pi.single s 1) fun x => (hAnalytic2 i w o x).differentiableAt
+      choose v v1 v2 using fun s : ι => exists_derivation_fderiv (Θ i) w (Pi.single s 1) fun x => (hAnalytic2 i w o x).differentiableAt
       have e := (fr _ d0).2 h v v2
       simp only [v1] at e
       rw [e, pi _ w fun j => (hAnalytic2 i w o (u h j)).fun_div (hAnalytic2 i w o δ) d0, enorm_mul, mul_pow]
-      simp only [fun s j => denominator_mul_inv_height_pow_le (Pi.single s 1 : ι → ℂ) (hAnalytic2 i w o (u h j)).differentiableAt (hAnalytic2 i w o δ).differentiableAt d0]
+      simp only [fun s j => fderiv_div_apply4 (Pi.single s 1 : ι → ℂ) (hAnalytic2 i w o (u h j)).differentiableAt (hAnalytic2 i w o δ).differentiableAt d0]
       refine mul_le_mul' (pow_le_pow_left' ?_ 2) le_rfl
       rw [← ofReal_norm_eq_enorm]
       exact ENNReal.ofReal_le_ofReal b
@@ -116,7 +116,7 @@ theorem reduction_main {k B ι : Type} [Field k] [Algebra k ℂ] [CommRing B] [A
   rw [ENNReal.tsum_comm]
   refine ENNReal.tsum_le_tsum fun h => ?_
   rw [ENNReal.tsum_mul_left]
-  refine mul_le_mul' le_rfl (inverseNormIntegral (W h) (fun i w j => Θ i w (u h j) / Θ i w δ) (fun i => ⟨hWMeasurable h i, fun w o => ?_⟩) fun w => le_trans ?_ (cd h w))
+  refine mul_le_mul' le_rfl (tsum_lintegral_jacobian_sq_le_mul_volume (W h) (fun i w j => Θ i w (u h j) / Θ i w δ) (fun i => ⟨hWMeasurable h i, fun w o => ?_⟩) fun w => le_trans ?_ (cd h w))
   · obtain ⟨o, d0, b, b'⟩ := (hIndep12 h i w).1 o
     exact ⟨analyticAt_pi_iff.2 fun j => (hAnalytic2 i w o (u h j)).fun_div (hAnalytic2 i w o δ) d0,
       mem_closedBall_zero_iff.2 ((pi_norm_le_iff_of_nonneg ((norm_nonneg _).trans b)).2 b')⟩

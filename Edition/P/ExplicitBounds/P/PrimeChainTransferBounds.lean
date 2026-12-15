@@ -48,10 +48,12 @@ theorem has_transfer_move (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep
     R.hasTransferMove q m := by
   have hloc : ∀ α, Loc (R.Z α) := R.hCoordFamily.1
   have hm : (0 : ℝ) ≤ m := Nat.cast_nonneg m
-  have hFrameCondition2 := (K.frame_conditions_of_size_bounds h (Z' := R.Z) 1 R.hCoordFamily (fun α => (scaleAt_mem_sizes_and_ge_base h α).2)
+  have hFrameCondition2 := (K.frame_conditions_of_size_bounds h (Z' := R.Z) 1 R.hCoordFamily (fun α =>
+      (scaleAt_mem_sizes_and_ge_base h α).2)
     (card_indexTypes_le_pow h hs).1).2.1
   have hc := two_le_q_pow_fifty_nine h
-  have hy := (ScaleParameters.representsWeights.distance_gram_and_norm_bounds h hFrameCondition2 R.baseRepresents R.stepRepresents.2 (by norm_num) (by norm_num)
+  have hy := (ScaleParameters.representsWeights.distance_gram_and_norm_bounds h hFrameCondition2 R.baseRepresents
+      R.stepRepresents.2 (by norm_num) (by norm_num)
     hc).1
   have hd : dist ((A.pl q).nu2 ((m : ℝ≥0) • R.yp)) (R.scaledBasePoint q m) ≤
       m * (7 / 10 * (K.Q : ℝ) ^ 2 * K.lambdaScale + (K.levelLambdaDivPow 60 + K.levelLambdaDivPow 60 + 1)) := by
@@ -84,21 +86,25 @@ theorem base_point_displacement_le (h : K.NumericalBounds3) (hs : DepthWeightBou
     dist (g • R.scaledBasePoint q m) (R.scaledBasePoint q m) ≤ m * (3 * K.levelLambdaDivPow 60) := by
   have hInlAtZero : ApproxProductUniform (R.Z ∘ Sum.inl) (extendedFrameSize K dep ∘ Sum.inl) 0 :=
     coupling_laws_hold.1 R.Z (extendedFrameSize K dep) 0 R.hCoordFamily ⟨Sum.inl, Sum.inl_injective⟩
-  have hFrameCondition2 := (K.frame_conditions_of_size_bounds h (Z' := R.Z ∘ Sum.inl) 1 hInlAtZero (fun α => (scaleAt_mem_sizes_and_ge_base h _).2)
+  have hFrameCondition2 := (K.frame_conditions_of_size_bounds h (Z' := R.Z ∘ Sum.inl) 1 hInlAtZero (fun α =>
+      (scaleAt_mem_sizes_and_ge_base h _).2)
     (card_indexTypes_le_pow h hs).2.1).2.1
   have hc := two_le_q_pow_fifty_nine h
   have hSmulOffset := (R.leftRepresents.smul h g fun α => R.hCoordFamily.1 (Sum.inl α)).change_frame h (i := 99) hoff
-  have hy := (ScaleParameters.representsWeights.distance_gram_and_norm_bounds h hFrameCondition2 hSmulOffset R.leftRepresents (by norm_num) (by norm_num) hc)
+  have hy := (ScaleParameters.representsWeights.distance_gram_and_norm_bounds h hFrameCondition2 hSmulOffset
+      R.leftRepresents (by norm_num) (by norm_num) hc)
   have : dist (g • R.y₀) R.y₀ ≤ 3 * K.levelLambdaDivPow 60 := by
     linarith [(abs_le.1 hy.1).2, hy.2.2.2.2, h.one_le_scaled_lambda (i := 60) le_rfl]
   exact (dist_rename_scaled_nu_le q g m R.y₀).trans (mul_le_mul_of_nonneg_left this m.cast_nonneg)
 
 theorem base_point_origin_bound (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep τ) (hg : PrimeStepConditions R q m) :
     hasBoundedOriginDistance K q (R.scaledBasePoint q m) := by
-  have hFrameCondition2 := (K.frame_conditions_of_size_bounds h (Z' := R.Z) 1 R.hCoordFamily (fun α => (scaleAt_mem_sizes_and_ge_base h α).2)
+  have hFrameCondition2 := (K.frame_conditions_of_size_bounds h (Z' := R.Z) 1 R.hCoordFamily (fun α =>
+      (scaleAt_mem_sizes_and_ge_base h α).2)
     (card_indexTypes_le_pow h hs).1).2.1
   have hc := two_le_q_pow_fifty_nine h
-  have hy := (ScaleParameters.representsWeights.distance_gram_and_norm_bounds h hFrameCondition2 R.baseRepresents R.baseRepresents (by norm_num) (by norm_num)
+  have hy := (ScaleParameters.representsWeights.distance_gram_and_norm_bounds h hFrameCondition2 R.baseRepresents
+      R.baseRepresents (by norm_num) (by norm_num)
     hc).2.2.1
   have hN : 0 ≤ norm2 R.y₀.center2 := by
     rw [← IndexSet.dist_center_origin (A.pl q)]
@@ -112,12 +118,14 @@ theorem base_point_origin_bound (h : K.NumericalBounds3) (hs : DepthWeightBounds
   unfold hasBoundedOriginDistance ChainFrame.scaledBasePoint
   rw [IndexSet.dist_center_origin, Filtration2.truncation_smul, normOf_smul, NNReal.coe_natCast]
   calc Real.log (q : ℕ) * (m * norm2 R.y₀.center2) = (m * Real.log (q : ℕ)) * norm2 R.y₀.center2 := by ring
-    _ ≤ K.chainSpacing * (TowerApproximation2.coefficientDistance K.level (baseWeight2 K dep τ) 0 + K.levelLambdaDivPow                                60) :=
+    _ ≤ K.chainSpacing * (TowerApproximation2.coefficientDistance K.level (baseWeight2 K dep τ) 0 +
+        K.levelLambdaDivPow                                60) :=
         by
         gcongr
         · exact h.chain_spacing_pos.le
         · linarith [(abs_le.1 hy).2]
-    _ = K.chainSpacing * TowerApproximation2.coefficientDistance K.level (baseWeight2 K dep τ) 0 + K.levelLambdaDivPow                                 73 *
+    _ = K.chainSpacing * TowerApproximation2.coefficientDistance K.level (baseWeight2 K dep τ) 0 +
+        K.levelLambdaDivPow                                 73 *
         K.J := by
         rw [mul_add, K.chain_spacing_mul_scaled_lambda]
     _ ≤ (K.Q : ℝ) ^ 8 * K.lambdaScale * K.J := by
@@ -137,7 +145,8 @@ theorem residueRatio (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep τ) 
     have hTranslatedInl : FamilyDisagreementBound (renameFamily g (R.Z ∘ Sum.inl)) (R.Z ∘ Sum.inl) K.π := by
       rw [show renameFamily g (R.Z ∘ Sum.inl) = R.Z ∘ Sum.inl from
         funext fun x => PrimeCoordinates.Renaming.rename_eq_of_disjoint hDisjointWitness hdisj.symm (R.leftDepends x)]
-      exact (show FamilyDisagreementBound (R.Z ∘ Sum.inl) (R.Z ∘ Sum.inl) 0 by simp [FamilyDisagreementBound, PrimeCoordinates.prob]).trans
+      exact (show FamilyDisagreementBound (R.Z ∘ Sum.inl) (R.Z ∘ Sum.inl) 0 by simp [FamilyDisagreementBound,
+          PrimeCoordinates.prob]).trans
         h.pi_lower_bounds.1.le
     have hd := hg.base_point_displacement_le h hs g hTranslatedInl
     have e1 := (LocalDegreeBounds.local_degree_estimates.action_property A d q g (g⁻¹ • R.scaledBasePoint q m)).2.2.1 y hy.1

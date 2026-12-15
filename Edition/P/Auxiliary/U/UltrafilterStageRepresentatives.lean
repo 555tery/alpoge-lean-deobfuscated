@@ -48,8 +48,10 @@ theorem abs_rationalVolume_sub_le (d : DegreeTheory A) {S : A.M.Sub Unit} (hS : 
     |d.rationalVolume (blockSum2 S (⊤ : A.M.Sub Unit)) (Matrix.fromCols 1 (n • (1 : Matrix Unit Unit ℚ))) -
       (1 - FiniteRankModel.size2 S) * Real.log n| ≤ 3 * sizeLogCost 3 := by
   have unit : IsUnit n := h₀.ne'.isUnit
-  have volume3 : ∀ {U : A.M.Sub Unit}, A.Generated U → d.rationalVolume U (n • (1 : Matrix Unit Unit ℚ)) = FiniteRankModel.size2 U * Real.log n :=
-    fun hU => by rw [d.rationalVolume_smul hU _ h₀.ne', d.rationalVolume_one hU, SubmoduleModel.Sub.map_one2, zero_add, ← Rat.cast_abs, abs_of_pos h₀]
+  have volume3 : ∀ {U : A.M.Sub Unit}, A.Generated U → d.rationalVolume U (n • (1 : Matrix Unit Unit ℚ)) =
+      FiniteRankModel.size2 U * Real.log n :=
+    fun hU => by rw [d.rationalVolume_smul hU _ h₀.ne', d.rationalVolume_one hU, SubmoduleModel.Sub.map_one2,
+        zero_add, ← Rat.cast_abs, abs_of_pos h₀]
   have swap : d.rationalVolume (blockSum2 S (⊤ : A.M.Sub Unit)) (Matrix.fromCols 1 (n • (1 : Matrix Unit Unit ℚ))) =
       d.rationalVolume (blockSum2 (⊤ : A.M.Sub Unit) S) (Matrix.fromCols (n • (1 : Matrix Unit Unit ℚ)) ((1 : ℚ) • 1)) :=
     height_reindex_eq d (Equiv.sumComm _ _) (generated_direct_sum generated_top hS) (fun _ => and_comm) (by rintro _ (_ | _) <;> simp)
@@ -57,7 +59,8 @@ theorem abs_rationalVolume_sub_le (d : DegreeTheory A) {S : A.M.Sub Unit} (hS : 
     (by rw [SubmoduleModel.Sub.map_smul_of_isUnit unit, SubmoduleModel.Sub.map_one2]) hS one_pos
     (fun _ _ => by
       simpa [abs_of_pos (show (0 : ℝ) < n by exact_mod_cast h₀)] using (show (n : ℝ) ≤ 1 by exact_mod_cast h₁))
-  rw [DegreeTheory.restrictedVolume, top_inf_eq, SubmoduleModel.Sub.comap_smul_of_isUnit unit, SubmoduleModel.Sub.comap_one, volume3 hS, volume3 generated_top,
+  rw [DegreeTheory.restrictedVolume, top_inf_eq, SubmoduleModel.Sub.comap_smul_of_isUnit unit,
+      SubmoduleModel.Sub.comap_one, volume3 hS, volume3 generated_top,
     ← swap] at key
   have mass : FiniteRankModel.size2 (⊤ : A.M.Sub Unit) = 1 := A.mass
   refine (congrArg abs ?_).trans_le key
@@ -108,7 +111,8 @@ theorem isIntegralSaturated_U_sub {S : ℕ → A.M.Sub Unit} (h : ∀ J, A.Gener
 theorem U_sub_inf_eq_of_tendsto {S S' : ℕ → A.M.Sub Unit} (h : ∀ J, A.Generated (S J)) (h' : ∀ J, A.Generated (S' J))
     (e : Tendsto (fun J => ValuedLattice.rel (S J) (S' J)) σ.𝒰 (𝓝 0)) :
     R.U (sub2 (fun J => S J ⊓ S' J) fun J => generated_inf (h J) (h' J)) = R.U (sub2 S h) := by
-  refine (isIntegralSaturated_U_sub R _).eq_of_le_of_growth_rate_ge (isIntegralSaturated_U_sub R h) (R.mono (sub_mono _ _ fun _ => inf_le_left)) ?_
+  refine (isIntegralSaturated_U_sub R _).eq_of_le_of_growth_rate_ge (isIntegralSaturated_U_sub R h)
+      (R.mono (sub_mono _ _ fun _ => inf_le_left)) ?_
   rw [growthRate_U_sub, growthRate_U_sub]
   exact (sub_eq_zero.1 (tendsto_nhds_unique ((tendsto_eval_dim S).sub (tendsto_eval_dim fun J => S J ⊓ S' J)) e)).le
 

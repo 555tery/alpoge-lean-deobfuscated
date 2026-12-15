@@ -46,7 +46,7 @@ theorem quotient_coord_eq_one_and_equations {n : ℕ} {κ : Type} (σ : κ → M
   · rw [← HomogeneousChartCover.quotient_mk_aeval2, aeval_X_left_apply, Ideal.Quotient.eq_zero_iff_mem]
     exact Ideal.subset_span (Set.mem_insert_of_mem _ ⟨j, rfl⟩)
 
-theorem exists_embedInterval_eq {T : ProjectiveGroupFunctor ρ} (hT : ∀ j, T.IsChart2 j) {t : ℕ} (E : TorusExtension T t)
+theorem exists_embedInterval_eq {T : ProjectiveGroupFunctor ρ} (hT : ∀ j, T.degreeBound30 j) {t : ℕ} (E : TorusExtension T t)
     (b : Fin (r + 1)) : ∃ (m : ℕ) (g a : Fin m → MvPolynomial (Fin (r + 1)) k),
       (∀ (R : Type) [CommRing R] [Algebra k R] (x : Fin (r + 1) → R), x b = 1 → (∀ j, aeval x (ρ j) = 0) →
         ∑ i, aeval x (a i) * aeval x (g i) = 1) ∧
@@ -68,7 +68,7 @@ theorem exists_embedInterval_eq {T : ProjectiveGroupFunctor ρ} (hT : ∀ j, T.I
     simp only [smul_eq_mul, map_mul]
     exact Fintype.sum_equiv e.symm _ _ fun i => rfl
   · intro i R _ _ P x hx hu
-    obtain ⟨hxb, hRhoEvalZero⟩ := T.eq_of_heightBound hx
+    obtain ⟨hxb, hRhoEvalZero⟩ := T.pointLift hx
     obtain ⟨Q, hQ'⟩ := hQ _ (htSpec (e.symm i).2)
     have hRealization : IsUnit (chartEval4 ρ b x hxb hRhoEvalZero (e.symm i).1) := by
       rw [← (Ideal.Quotient.mk_surjective (e.symm i).1).choose_spec, chart_eval_mk]
@@ -80,13 +80,13 @@ theorem exists_embedInterval_eq {T : ProjectiveGroupFunctor ρ} (hT : ∀ j, T.I
       simp [φ, IsLocalization.Away.liftAlgHom_apply]
     refine ⟨E.map φ Q, ?_⟩
     rw [E.proj_map, hQ', T.map_map, hφ]
-    have h := T.map_ratio_witness_iff (chartEval4 ρ b x hxb hRhoEvalZero) hP₀
+    have h := T.mapsTo3 (chartEval4 ρ b x hxb hRhoEvalZero) hP₀
     have hxx : (fun l => chartEval4 ρ b x hxb hRhoEvalZero (Ideal.Quotient.mk _ (MvPolynomial.X l))) = x :=
       funext fun l => by rw [chart_eval_mk, aeval_X]
     rw [hxx] at h
     exact T.ext h hx
 
-def transportTorusExtension (F : HomogeneousChartCover ρ) (hρ : Homogeneous2 ρ) {T : ProjectiveGroupFunctor ρ} (hT : ∀ j, T.IsChart2 j) {t : ℕ}
+def transportTorusExtension (F : HomogeneousChartCover ρ) (hρ : Homogeneous2 ρ) {T : ProjectiveGroupFunctor ρ} (hT : ∀ j, T.degreeBound30 j) {t : ℕ}
     (E : TorusExtension T t) : TorusExtension (F.group hρ T hT) t where
   CoordinateFamily := E.CoordinateFamily
   group := E.group
@@ -101,7 +101,7 @@ def transportTorusExtension (F : HomogeneousChartCover ρ) (hρ : Homogeneous2 �
   exact := E.exact
   lift := E.lift
 
-theorem sections_of_refined_chart_lifts (F : HomogeneousChartCover ρ) (hρ : Homogeneous2 ρ) {T : ProjectiveGroupFunctor ρ} (hT : ∀ j, T.IsChart2 j)
+theorem sections_of_refined_chart_lifts (F : HomogeneousChartCover ρ) (hρ : Homogeneous2 ρ) {T : ProjectiveGroupFunctor ρ} (hT : ∀ j, T.degreeBound30 j)
     {t : ℕ} (E : TorusExtension T t)
     (hE : ∀ d (R : Type) [CommRing R] [Algebra k R] (P : T.CoordinateFamily R) (x : Fin (r + 1) → R), T.FieldInequalityAt P (F.chart2 d) x →
       IsUnit (aeval x (F.Φ d)) → ∃ Q : E.CoordinateFamily R, E.proj Q = P) :
@@ -116,7 +116,7 @@ theorem sections_of_refined_chart_lifts (F : HomogeneousChartCover ρ) (hρ : Ho
   · intro R _ _ z
     change (F.group hρ T hT).FieldInequalityAt (E.proj (E.map _ Q₀)) d z.1
     rw [E.proj_map, hQ3]
-    have h := (F.group hρ T hT).map_ratio_witness_iff (chartEval4 F.indexedChartEquation d z.1 z.2.1 z.2.2) hP₀
+    have h := (F.group hρ T hT).mapsTo3 (chartEval4 F.indexedChartEquation d z.1 z.2.1 z.2.2) hP₀
     have hzAux : (fun l => chartEval4 F.indexedChartEquation d z.1 z.2.1 z.2.2 (Ideal.Quotient.mk _ (MvPolynomial.X l))) = z.1 :=
       funext fun l => by rw [chart_eval_mk, aeval_X]
     rw [hzAux] at h
@@ -135,7 +135,7 @@ theorem nonempty_of_chart_unit_identities {T : ProjectiveGroupFunctor ρ} {m : F
     (hga : ∀ b (R : Type) [CommRing R] [Algebra k R] (x : Fin (r + 1) → R), x b = 1 → (∀ j, aeval x (ρ j) = 0) →
       ∑ i, aeval x (a b i) * aeval x (g b i) = 1) : Nonempty (Σ b, Fin (m b)) := by
   obtain ⟨j, x, hx⟩ := T.cover (0 : T.CoordinateFamily k)
-  obtain ⟨hxj, hRhoEvalZero⟩ := T.eq_of_heightBound hx
+  obtain ⟨hxj, hRhoEvalZero⟩ := T.pointLift hx
   have h := hga j k x hxj hRhoEvalZero
   rcases Nat.eq_zero_or_pos (m j) with h0 | h0
   · haveI : IsEmpty (Fin (m j)) := by rw [h0]; infer_instance
@@ -145,10 +145,10 @@ theorem nonempty_of_chart_unit_identities {T : ProjectiveGroupFunctor ρ} {m : F
 
 end DeriveTorusExtensionModel
 
-theorem TorusExtension.exists_equiv_extension_with_sections (hρ : Homogeneous2 ρ) {T : ProjectiveGroupFunctor ρ} (hT : ∀ j, T.IsChart2 j) {t : ℕ}
+theorem TorusExtension.exists_equiv_extension_with_sections (hρ : Homogeneous2 ρ) {T : ProjectiveGroupFunctor ρ} (hT : ∀ j, T.degreeBound30 j) {t : ℕ}
     (X : TorusExtension T t) :
     ∃ (r₁ n₁ : ℕ) (ρ₁ : Fin n₁ → MvPolynomial (Fin (r₁ + 1)) k) (T₁ : ProjectiveGroupFunctor ρ₁) (X₁ : TorusExtension T₁ t)
-      (φ : ∀ (R : Type) [CommRing R] [Algebra k R], X.CoordinateFamily R ≃+ X₁.CoordinateFamily R), Homogeneous2 ρ₁ ∧ (∀ j, T₁.IsChart2 j) ∧
+      (φ : ∀ (R : Type) [CommRing R] [Algebra k R], X.CoordinateFamily R ≃+ X₁.CoordinateFamily R), Homogeneous2 ρ₁ ∧ (∀ j, T₁.degreeBound30 j) ∧
       (∀ (R S : Type) [CommRing R] [Algebra k R] [CommRing S] [Algebra k S] (f : R →ₐ[k] S) (P : X.CoordinateFamily R),
         φ S (X.map f P) = X₁.map f (φ R P)) ∧ X₁.HasNaturalChartSections := by
   choose m g a hga hlift using DeriveTorusExtensionModel.exists_embedInterval_eq hT X
@@ -157,7 +157,7 @@ theorem TorusExtension.exists_equiv_extension_with_sections (hρ : Homogeneous2 
     fun R _ _ => AddEquiv.refl _, F.relations_homogeneous hρ, fun _ => trivial, fun _ _ _ _ _ _ _ _ => rfl, ?_⟩
   refine DeriveTorusExtensionModel.sections_of_refined_chart_lifts F hρ hT X fun d R _ _ P x hx hu => ?_
   obtain ⟨i, hi⟩ := hF d
-  obtain ⟨h, hh⟩ := hi R x (T.eq_of_heightBound hx).1
+  obtain ⟨h, hh⟩ := hi R x (T.pointLift hx).1
   exact hlift _ i R P x hx (isUnit_of_mul_isUnit_left (hh ▸ hu))
 
 end ArithmeticResults.LogCotangent2

@@ -10,7 +10,7 @@ public import P.Vojta.E.EffectiveFieldReductionStatements
 
 noncomputable section
 namespace ArithmeticCore.V.Vojta.Field
-open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V.FrameSpecialization
+open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V.Derivations2
 
 private theorem sq_add_two_le_apply2 {G : ℕ → ℕ} (hG : Good G) (b : ℕ) : (b + 2) ^ 2 ≤ G b :=
   (Nat.pow_le_pow_right (by omega) (by omega)).trans (hG.2 b)
@@ -135,7 +135,7 @@ private theorem alg_of_size_deriv_of_basis_bounds {G : ℕ → ℕ} (hD : parame
     rw [hS.base]; exact IntermediateField.adjoin.mono _ _ _ (Set.range_comp_subset_range _ _)
   let X' : DerivationFrame :=
     { K := X.K, κ := gen (c ∘ j),
-      fg2 := ⟨Finset.univ.image (c ∘ j), by rw [Finset.coe_image, Finset.coe_univ, Set.image_univ]⟩,
+      finiteSet := ⟨Finset.univ.image (c ∘ j), by rw [Finset.coe_image, Finset.coe_univ, Set.image_univ]⟩,
       fg := fg_top_of_gen_eq_top2 _ _ hS.top, s := X.s, T := X.T, basis := isTranscendenceBasis_gen_of_sumElim _ _ hj, D := X.D,
       vertical := fun i x hx => X.vertical i x (hle hx), dual := X.dual }
   have hS' : Sized2 h X' y (c ∘ j) (Sum.elim c w) :=

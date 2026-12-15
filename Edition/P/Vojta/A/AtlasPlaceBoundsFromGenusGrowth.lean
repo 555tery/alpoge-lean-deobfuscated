@@ -128,7 +128,7 @@ theorem assemble_genus_place_bound : SmallPointBoundAssembly := by
         · simp [h, h.symm]
       z := z
       isLocal := hloc
-      rescaleUnit := hRatioBound
+      bound28 := hRatioBound
       mem := fun i => hreg 0 (𝒜.base i) }
   have hdim : V.dim ≤ s := dim_le_of_atlas 𝒜
   have hqs : q + s ≤ g := hsize.1
@@ -152,7 +152,7 @@ theorem assemble_genus_place_bound : SmallPointBoundAssembly := by
     exact hi₀ j
   · left
     have hex : ∃ H : MvPolynomial (Fin V.dim) ℤ, H ≠ 0 ∧
-        UniformSelection.HeightDescent.Small2 2 (size (g + 1 + endpointCutWeight (g + 1) 1)) H ∧
+        UniformSelection.PolyNorms.Small2 2 (size (g + 1 + endpointCutWeight (g + 1) 1)) H ∧
           MvPolynomial.aeval (z.val ∘ 𝒜.τ) H = 0 := by
       by_contra hNonzero
       push Not at hNonzero

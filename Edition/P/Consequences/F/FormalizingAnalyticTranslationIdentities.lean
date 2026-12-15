@@ -16,7 +16,8 @@ namespace FormalTranslationFromJets
 
 theorem mem_entire_iff {φ : (Fin 2 → ℂ) → ℂ} : φ ∈ entireFunctions ↔ AnalyticOnNhd ℂ φ Set.univ := Iff.rfl
 
-theorem translate_mem_entire_functions {φ : (Fin 2 → ℂ) → ℂ} (hφ : φ ∈ entireFunctions) (y : Fin 2 → ℂ) : (fun z => φ (z + y)) ∈ entireFunctions :=
+theorem translate_mem_entire_functions {φ : (Fin 2 → ℂ) → ℂ} (hφ : φ ∈ entireFunctions) (y : Fin 2 → ℂ) : (fun z =>
+    φ (z + y)) ∈ entireFunctions :=
   fun z _ => by
     have hy : AnalyticAt ℂ (fun w : Fin 2 → ℂ => w + y) z := analyticAt_id.add analyticAt_const
     exact AnalyticAt.comp (g := φ) (f := fun w => w + y) (hφ _ trivial) hy
@@ -49,7 +50,8 @@ theorem iterate_partial_slice_eq {G : (Fin 2 → ℂ) × (Fin 2 → ℂ) → ℂ
   induction n with
   | zero => rfl
   | succ n ih =>
-    rw [Function.iterate_succ_apply', ih, partial_slice_eq_secondBlockPartial (analytic_iterate_secondBlockPartial hG i n), Function.iterate_succ_apply']
+    rw [Function.iterate_succ_apply', ih, partial_slice_eq_secondBlockPartial (analytic_iterate_secondBlockPartial hG i n),
+        Function.iterate_succ_apply']
 
 def sliceJetCoeff (U : (Fin 2 → ℂ) × (Fin 2 → ℂ) → ℂ) (μ : Fin 2 →₀ ℕ) (a : Fin 2 → ℂ) : ℂ :=
   coeff μ (taylorSeries3 0 fun ε => U (a, ε))
@@ -67,7 +69,8 @@ theorem sliceJetCoeff_mem_entire {U : (Fin 2 → ℂ) × (Fin 2 → ℂ) → ℂ
   exact analyticAt_const.mul (AnalyticAt.comp (f := fun b : Fin 2 → ℂ => (b, (0 : Fin 2 → ℂ)))
     (analytic_iterate_secondBlockPartial (analytic_iterate_secondBlockPartial hU 1 _) 0 _ (a, 0) trivial) hp)
 
-def iteratedJets (U : (Fin 2 → ℂ) × (Fin 2 → ℂ) → ℂ) : BivariatePowerSeries (BivariatePowerSeries ℂ) := fun μ => taylorSeries3 0 (sliceJetCoeff U μ)
+def iteratedJets (U : (Fin 2 → ℂ) × (Fin 2 → ℂ) → ℂ) : BivariatePowerSeries (BivariatePowerSeries ℂ) := fun μ =>
+    taylorSeries3 0 (sliceJetCoeff U μ)
 
 theorem coeff_iteratedJets (U : (Fin 2 → ℂ) × (Fin 2 → ℂ) → ℂ) (μ : Fin 2 →₀ ℕ) :
     coeff μ (iteratedJets U) = taylorSeries3 0 (sliceJetCoeff U μ) := rfl
@@ -149,7 +152,8 @@ theorem jets_translation_identity {κ : Type} [Fintype κ] {f : (Fin 2 → ℂ) 
   have e₂ : (fun ε => ∑ i, g i a * h i (x + ε)) = ∑ i, g i a • fun ε => h i (ε + x) := by
     funext ε; simp [add_comm]
   have k := congrArg (taylorSeries3 0) (funext (hfg a))
-  rw [e₁, e₂, taylor_series_mul5 L 0 (translate_mem_entire_functions hf _) m, jets_sum_smul L 0 _ _ fun i => translate_mem_entire_functions (hh i) x,
+  rw [e₁, e₂, taylor_series_mul5 L 0 (translate_mem_entire_functions hf _) m, jets_sum_smul L 0 _ _ fun i =>
+      translate_mem_entire_functions (hh i) x,
     jets_zero_translate L hf] at k
   rw [k]
   exact Finset.sum_congr rfl fun i _ => by rw [jets_zero_translate L (hh i)]
@@ -169,10 +173,12 @@ theorem formal_factorization_of_jet_laws (L : EntireJetLaws) : FormalTranslation
     rw [k]
     exact Finset.sum_congr rfl fun i _ => mul_comm _ _
   calc coeff μ (shift (taylorSeries3 x₀ f) * iteratedJets U)
-      = ∑ p ∈ Finset.HasAntidiagonal.antidiagonal μ, taylorSeries3 0 (fun a => coeff p.1 (taylorSeries3 (x₀ + a) f)) * taylorSeries3 0 (sliceJetCoeff U p.2) := by
+      = ∑ p ∈ Finset.HasAntidiagonal.antidiagonal μ, taylorSeries3 0 (fun a => coeff p.1 (taylorSeries3 (x₀ +
+          a) f)) * taylorSeries3 0 (sliceJetCoeff U p.2) := by
         rw [coeff_mul]
         exact Finset.sum_congr rfl fun p _ => by rw [(jets_translated_coeff_eq_shift_coeff L x₀ hf p.1).2, coeff_iteratedJets]
-    _ = taylorSeries3 0 (∑ p ∈ Finset.HasAntidiagonal.antidiagonal μ, (fun a => coeff p.1 (taylorSeries3 (x₀ + a) f)) * sliceJetCoeff U p.2) := by
+    _ = taylorSeries3 0 (∑ p ∈ Finset.HasAntidiagonal.antidiagonal μ, (fun a => coeff p.1 (taylorSeries3 (x₀ +
+        a) f)) * sliceJetCoeff U p.2) := by
         rw [taylor_series_sum L 0 (Finset.HasAntidiagonal.antidiagonal μ)
           (φ := fun p : (Fin 2 →₀ ℕ) × (Fin 2 →₀ ℕ) => (fun a => coeff p.1 (taylorSeries3 (x₀ + a) f)) * sliceJetCoeff U p.2)
           fun p => Subalgebra.mul_mem _ (hMem8 p.1) (sliceJetCoeff_mem_entire hU p.2)]

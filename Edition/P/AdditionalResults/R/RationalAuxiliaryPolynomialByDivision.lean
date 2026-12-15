@@ -31,7 +31,7 @@ theorem le_degree2 {n : ℕ} (c : Fin n →₀ ℕ) (k : Fin n) : c k ≤ c.degr
   rw [Finsupp.degree_eq_sum]
   exact Finset.single_le_sum (f := fun i => c i) (fun _ _ => Nat.zero_le _) (Finset.mem_univ k)
 
-theorem exponent_le_totalDegree_of_mem_support {R : Type} [CommSemiring R] {n : ℕ} {p : MvPolynomial (Fin n) R}
+theorem le_totalDegree_of_mem_support2 {R : Type} [CommSemiring R] {n : ℕ} {p : MvPolynomial (Fin n) R}
     {c : Fin n →₀ ℕ} (hc : c ∈ p.support) (k : Fin n) : c k ≤ p.totalDegree :=
   le_trans (le_degree2 c k) (le_totalDegree hc)
 
@@ -44,7 +44,7 @@ theorem two_exponents_le_degree {n : ℕ} (c : Fin n →₀ ℕ) {j k : Fin n} (
 theorem degree_eq_single_of_leading {F : Type} [Field F] {n : ℕ} (j : Fin n) (f : MvPolynomial (Fin n) F)
     (hf : IsLeadingInVar j f) : (normExponent n).degree f = Finsupp.single j f.totalDegree := by
   classical
-  obtain ⟨hWitness, hc⟩ := hf
+  obtain ⟨coeffVector, hc⟩ := hf
   have hmem : Finsupp.single j f.totalDegree ∈ f.support := mem_support_iff.mpr hc
   have hle : ∀ c ∈ f.support, c ≼[normExponent n] Finsupp.single j f.totalDegree := by
     intro c hcs
@@ -52,12 +52,12 @@ theorem degree_eq_single_of_leading {F : Type} [Field F] {n : ℕ} (j : Fin n) (
     · rw [hce]
     · apply le_of_lt
       have hdeg : c.degree ≤ f.totalDegree := le_totalDegree hcs
-      have hZeroTerm : ∀ k : Fin n, j < k → c k = 0 := by
+      have hCoeffVanishAbove : ∀ k : Fin n, j < k → c k = 0 := by
         intro k hk
         by_contra hNonzero
         have hkv : k ∈ f.vars := (mem_vars_iff_mem_support k).mpr ⟨c, hcs, Finsupp.mem_support_iff.mpr hNonzero⟩
-        have := hWitness hkv
-        simp only [le_ack_five_factorial_add, Finset.mem_filter, Finset.mem_univ, true_and] at this
+        have := coeffVector hkv
+        simp only [indicesLe, Finset.mem_filter, Finset.mem_univ, true_and] at this
         exact absurd hk (not_lt.mpr this)
       have hj : c j < f.totalDegree := by
         rcases lt_or_eq_of_le (le_trans (le_degree2 c j) hdeg) with h | h
@@ -84,7 +84,7 @@ theorem degree_eq_single_of_leading {F : Type} [Field F] {n : ℕ} (j : Fin n) (
           refine ⟨OrderDual.toDual j, ?_, ?_⟩
           · intro k hk
             have hk' : j < OrderDual.ofDual k := hk
-            have h1 : c (OrderDual.ofDual k) = 0 := hZeroTerm _ hk'
+            have h1 : c (OrderDual.ofDual k) = 0 := hCoeffVanishAbove _ hk'
             have h2 : (Finsupp.single j f.totalDegree) (OrderDual.ofDual k) = 0 := by
               rw [Finsupp.single_apply, if_neg (ne_of_lt hk')]
             exact h1.trans h2.symm
@@ -103,56 +103,56 @@ def IntegralChangeOfBasis {F : Type} [CommSemiring F] {n : ℕ} (z0 : ℕ) (e : 
 theorem mem_upperIndices_iff {n : ℕ} (z0 : ℕ) (j : Fin n) : j ∈ upperIndices (n := n) z0 ↔ z0 ≤ j.val := by
   simp [upperIndices]
 
-theorem uniformizer_dvd_of_reduction_zero {F : Type} [Field F] {n : ℕ} (z0 : ℕ) (b : Fin n → MvPolynomial (Fin n) F)
-    (hb : ∀ j : Fin n, z0 ≤ j.val → IsLeadOutput j (b j)) (f : MvPolynomial (Fin n) F) :
+theorem exists_division_remainder2 {F : Type} [Field F] {n : ℕ} (z0 : ℕ) (b : Fin n → MvPolynomial (Fin n) F)
+    (hb : ∀ j : Fin n, z0 ≤ j.val → IsLeadingNonconstant j (b j)) (f : MvPolynomial (Fin n) F) :
     ∃ (g : Fin n → MvPolynomial (Fin n) F) (r : MvPolynomial (Fin n) F),
       f = ∑ j ∈ upperIndices z0, g j * b j + r ∧
       (∀ j, g j = 0 ∨ (g j).totalDegree + (b j).totalDegree ≤ f.totalDegree) ∧
       r.totalDegree ≤ f.totalDegree ∧ IntegralChangeOfBasis z0 (fun j => (b j).totalDegree) r := by
   classical
-  let scaleK : {j : Fin n // z0 ≤ j.val} → MvPolynomial (Fin n) F := fun j => b j.1
+  let tailBasis : {j : Fin n // z0 ≤ j.val} → MvPolynomial (Fin n) F := fun j => b j.1
   have hdeg : ∀ j : {j : Fin n // z0 ≤ j.val},
-      (normExponent n).degree (scaleK j) = Finsupp.single j.1 (b j.1).totalDegree :=
+      (normExponent n).degree (tailBasis j) = Finsupp.single j.1 (b j.1).totalDegree :=
     fun j => degree_eq_single_of_leading j.1 (b j.1) (hb j.1 j.2).1
-  have hunit : ∀ j, IsUnit ((normExponent n).leadingCoeff (scaleK j)) := by
+  have hunit : ∀ j, IsUnit ((normExponent n).leadingCoeff (tailBasis j)) := by
     intro j
     rw [isUnit_iff_ne_zero, MonomialOrder.leadingCoeff, hdeg j]
     exact (hb j.1 j.2).1.2
   obtain ⟨g, r, hf, hgd, hr⟩ := (normExponent n).div hunit f
   let G : Fin n → MvPolynomial (Fin n) F := fun j => if h : z0 ≤ j.val then g ⟨j, h⟩ else 0
-  have hsum : Finsupp.linearCombination (MvPolynomial (Fin n) F) scaleK g =
+  have hsum : Finsupp.linearCombination (MvPolynomial (Fin n) F) tailBasis g =
       ∑ j ∈ upperIndices z0, G j * b j := by
     rw [Finsupp.linearCombination_apply, Finsupp.sum_fintype _ _ (fun i => by simp)]
     rw [Finset.sum_subtype (upperIndices z0) (fun x => mem_upperIndices_iff z0 x)]
     apply Finset.sum_congr rfl
     intro x _
-    simp [G, x.2, scaleK, smul_eq_mul, mul_comm]
-  have hNonneg6 : ∀ j : Fin n, z0 ≤ j.val → b j ≠ 0 := by
+    simp [G, x.2, tailBasis, smul_eq_mul, mul_comm]
+  have hTailNeZero : ∀ j : Fin n, z0 ≤ j.val → b j ≠ 0 := by
     intro j hj h0
     have := (hb j hj).1.2
     rw [h0] at this
     simp at this
-  have hGSq : ∀ j, G j = 0 ∨ (G j).totalDegree + (b j).totalDegree ≤ f.totalDegree := by
+  have hDegreeSplit : ∀ j, G j = 0 ∨ (G j).totalDegree + (b j).totalDegree ≤ f.totalDegree := by
     intro j
     by_cases hj : z0 ≤ j.val
     · by_cases hg : g ⟨j, hj⟩ = 0
       · left; simp [G, hj, hg]
       · right
         have h1 := totalDegree_le_of_degree_le (hgd ⟨j, hj⟩)
-        have h2 : (scaleK ⟨j, hj⟩ * g ⟨j, hj⟩).totalDegree = (b j).totalDegree + (g ⟨j, hj⟩).totalDegree :=
-          totalDegree_mul_of_isDomain (hNonneg6 j hj) hg
+        have h2 : (tailBasis ⟨j, hj⟩ * g ⟨j, hj⟩).totalDegree = (b j).totalDegree + (g ⟨j, hj⟩).totalDegree :=
+          totalDegree_mul_of_isDomain (hTailNeZero j hj) hg
         have h3 : G j = g ⟨j, hj⟩ := by simp [G, hj]
         rw [h3]
         omega
     · left; simp [G, hj]
   have hr' : r = f - ∑ j ∈ upperIndices z0, G j * b j := by
     rw [← hsum]; exact eq_sub_of_add_eq' hf.symm
-  refine ⟨G, r, ?_, hGSq, ?_, ?_⟩
+  refine ⟨G, r, ?_, hDegreeSplit, ?_, ?_⟩
   · rw [← hsum]; exact hf
   · rw [hr']
     refine le_trans (totalDegree_sub _ _) (max_le le_rfl ?_)
     refine le_trans (totalDegree_finsetSum _ _) (Finset.sup_le fun j _ => ?_)
-    rcases hGSq j with h | h
+    rcases hDegreeSplit j with h | h
     · simp [h]
     · exact le_trans (totalDegree_mul _ _) (by omega)
   · intro c hc j hj
@@ -192,7 +192,7 @@ theorem coeff_monomial_mul2 {S : Type} [CommSemiring S] (i' i : ℕ) (m : S) (P 
 
 theorem reduce {F : Type} [Field F] {n : ℕ} (z0 ω D_one_pos : ℕ)
     (Rel : Fin n → Polynomial (MvPolynomial (Fin n) F))
-    (hL : ∀ j : Fin n, z0 ≤ j.val → IsLeadOutput j ((Rel j).coeff 0))
+    (hL : ∀ j : Fin n, z0 ≤ j.val → IsLeadingNonconstant j ((Rel j).coeff 0))
     (hω : ∀ j : Fin n, z0 ≤ j.val → ∀ i, 1 ≤ i → ((Rel j).coeff i).totalDegree ≤ ω * i)
     (P : Polynomial (MvPolynomial (Fin n) F)) (hP : ∀ i, (P.coeff i).totalDegree ≤ D_one_pos + ω * i) :
     ∀ T : ℕ, ∃ (A : Fin n → Polynomial (MvPolynomial (Fin n) F))
@@ -213,14 +213,14 @@ theorem reduce {F : Type} [Field F] {n : ℕ} (z0 ω D_one_pos : ℕ)
     · intro a _; simp
     · intro i hi; omega
   | succ T ih =>
-    obtain ⟨A, R, hA, hR, hNonneg, hRBound, heq⟩ := ih
+    obtain ⟨A, R, hA, hR, hANe4, hCoeffZero33, heq⟩ := ih
     set Q := P - ∑ j ∈ upperIndices z0, A j * Rel j - R with hQ
-    have hQAux : ∀ i, (Q.coeff i).totalDegree ≤ D_one_pos + ω * i := by
+    have hCoeffDegreeBound : ∀ i, (Q.coeff i).totalDegree ≤ D_one_pos + ω * i := by
       intro i
       rw [hQ, Polynomial.coeff_sub, Polynomial.coeff_sub]
       exact le_trans (totalDegree_sub _ _) (max_le (le_trans (totalDegree_sub _ _)
         (max_le (hP i) (totalDegree_combination_coeff_le z0 ω D_one_pos Rel A hω hA i))) (hR i).1)
-    obtain ⟨g, r, hgr, hg, hr, hReductionBound⟩ := uniformizer_dvd_of_reduction_zero z0 (fun j => (Rel j).coeff 0) hL (Q.coeff T)
+    obtain ⟨g, r, hgr, hg, hr, hRemainderSpec⟩ := exists_division_remainder2 z0 (fun j => (Rel j).coeff 0) hL (Q.coeff T)
     let g' : Fin n → MvPolynomial (Fin n) F := fun j => if z0 ≤ j.val then g j else 0
     refine ⟨fun j => A j + Polynomial.monomial T (g' j), R + Polynomial.monomial T r,
       ?_, ?_, ?_, ?_, ?_⟩
@@ -228,38 +228,38 @@ theorem reduce {F : Type} [Field F] {n : ℕ} (z0 ω D_one_pos : ℕ)
       simp only [Polynomial.coeff_add, Polynomial.coeff_monomial]
       by_cases ha : T = a
       · subst ha
-        rw [hNonneg j T le_rfl, zero_add, if_pos rfl]
+        rw [hANe4 j T le_rfl, zero_add, if_pos rfl]
         by_cases hj : z0 ≤ j.val
         · rcases hg j with h | h
           · left; simp [g', hj, h]
-          · right; simp only [g', hj, if_true]; exact le_trans h (hQAux T)
+          · right; simp only [g', hj, if_true]; exact le_trans h (hCoeffDegreeBound T)
         · left; simp [g', hj]
       · rw [if_neg ha, add_zero]; exact hA j a
     · intro a
       simp only [Polynomial.coeff_add, Polynomial.coeff_monomial]
       by_cases ha : T = a
       · subst ha
-        rw [hRBound T le_rfl, zero_add, if_pos rfl]
-        exact ⟨le_trans hr (hQAux T), hReductionBound⟩
+        rw [hCoeffZero33 T le_rfl, zero_add, if_pos rfl]
+        exact ⟨le_trans hr (hCoeffDegreeBound T), hRemainderSpec⟩
       · rw [if_neg ha, add_zero]; exact hR a
     · intro j a ha
       simp only [Polynomial.coeff_add, Polynomial.coeff_monomial]
-      rw [hNonneg j a (by omega), if_neg (by omega), add_zero]
+      rw [hANe4 j a (by omega), if_neg (by omega), add_zero]
     · intro a ha
       simp only [Polynomial.coeff_add, Polynomial.coeff_monomial]
-      rw [hRBound a (by omega), if_neg (by omega), add_zero]
+      rw [hCoeffZero33 a (by omega), if_neg (by omega), add_zero]
     · intro i hi
-      have hExp : P - ∑ j ∈ upperIndices z0, (A j + Polynomial.monomial T (g' j)) * Rel j -
+      have hReduceEq4 : P - ∑ j ∈ upperIndices z0, (A j + Polynomial.monomial T (g' j)) * Rel j -
           (R + Polynomial.monomial T r) =
           Q - ∑ j ∈ upperIndices z0, Polynomial.monomial T (g' j) * Rel j - Polynomial.monomial T r := by
         rw [hQ]; simp only [add_mul, Finset.sum_add_distrib]; ring
-      rw [hExp, Polynomial.coeff_sub, Polynomial.coeff_sub, Polynomial.finsetSum_coeff]
+      rw [hReduceEq4, Polynomial.coeff_sub, Polynomial.coeff_sub, Polynomial.finsetSum_coeff]
       simp only [coeff_monomial_mul2, Polynomial.coeff_monomial]
-      by_cases hiAux2 : i < T
-      · rw [heq i hiAux2]
-        simp [not_le.mpr hiAux2, (ne_of_lt hiAux2).symm]
-      · have hIMem4 : i = T := by omega
-        subst hIMem4
+      by_cases hiMem4 : i < T
+      · rw [heq i hiMem4]
+        simp [not_le.mpr hiMem4, (ne_of_lt hiMem4).symm]
+      · have hIndexEqT : i = T := by omega
+        subst hIndexEqT
         have hs : ∑ j ∈ upperIndices z0, (if i ≤ i then g' j * (Rel j).coeff (i - i) else 0) =
             ∑ j ∈ upperIndices z0, g j * (Rel j).coeff 0 := by
           apply Finset.sum_congr rfl; intro j hj; simp [g', (mem_upperIndices_iff z0 j).mp hj]
@@ -268,7 +268,7 @@ theorem reduce {F : Type} [Field F] {n : ℕ} (z0 ω D_one_pos : ℕ)
 theorem exists_rational_auxiliary_polynomial (F : Type) [Field F] (n z0 T' ω D_one_pos : ℕ)
     (Rel : Fin n → Polynomial (MvPolynomial (Fin n) F))
     (I : Type) [Fintype I] (Ψ : I → MvPolynomial (Fin n) F)
-    (hL : ∀ j : Fin n, z0 ≤ j.val → IsLeadOutput j ((Rel j).coeff 0))
+    (hL : ∀ j : Fin n, z0 ≤ j.val → IsLeadingNonconstant j ((Rel j).coeff 0))
     (hω : ∀ j : Fin n, z0 ≤ j.val → ∀ i, 1 ≤ i → ((Rel j).coeff i).totalDegree ≤ ω * i)
     (hΨ : ∀ ι, (Ψ ι).totalDegree ≤ D_one_pos)
     (hcard : T' * (∏ j ∈ upperIndices (n := n) z0, ((Rel j).coeff 0).totalDegree) *
@@ -283,21 +283,21 @@ theorem exists_rational_auxiliary_polynomial (F : Type) [Field F] (n z0 T' ω D_
     split_ifs
     · exact le_trans (hΨ ι) (Nat.le_add_right _ _)
     · simp
-  choose A R hA hR hNonneg hRBound heq using
+  choose A R hA hR hANe4 hCoeffZero33 heq using
     fun ι => reduce z0 ω D_one_pos Rel hL hω (Polynomial.C (Ψ ι)) (hP ι) T'
-  let rowSchedule : Fin n → ℕ := fun j => if z0 ≤ j.val then ((Rel j).coeff 0).totalDegree else D_one_pos + ω * T' + 1
-  let toMon : ((j : Fin n) → Fin (rowSchedule j)) → (Fin n →₀ ℕ) :=
+  let degreeCaps : Fin n → ℕ := fun j => if z0 ≤ j.val then ((Rel j).coeff 0).totalDegree else D_one_pos + ω * T' + 1
+  let toMon : ((j : Fin n) → Fin (degreeCaps j)) → (Fin n →₀ ℕ) :=
     fun β => Finsupp.equivFunOnFinite.symm (fun j => (β j : ℕ))
-  let w : I → (Fin T' × ((j : Fin n) → Fin (rowSchedule j))) → F :=
+  let w : I → (Fin T' × ((j : Fin n) → Fin (degreeCaps j))) → F :=
     fun ι x => ((R ι).coeff x.1).coeff (toMon x.2)
-  have hCard9 : Fintype.card (Fin T' × ((j : Fin n) → Fin (rowSchedule j))) < Fintype.card I := by
+  have hCardLt : Fintype.card (Fin T' × ((j : Fin n) → Fin (degreeCaps j))) < Fintype.card I := by
     refine lt_of_le_of_lt ?_ hcard
     simp only [Fintype.card_prod, Fintype.card_fin, Fintype.card_pi]
     rw [mul_assoc]
     apply Nat.mul_le_mul_left
-    have hp : ∏ j, rowSchedule j = (∏ j ∈ upperIndices (n := n) z0, ((Rel j).coeff 0).totalDegree) *
+    have hp : ∏ j, degreeCaps j = (∏ j ∈ upperIndices (n := n) z0, ((Rel j).coeff 0).totalDegree) *
         (D_one_pos + ω * T' + 1) ^ (Finset.univ.filter fun j : Fin n => ¬ z0 ≤ j.val).card := by
-      simp only [rowSchedule]
+      simp only [degreeCaps]
       rw [Finset.prod_ite, Finset.prod_const]
       rfl
     rw [hp]
@@ -310,15 +310,15 @@ theorem exists_rational_auxiliary_polynomial (F : Type) [Field F] (n z0 T' ω D_
             simp only [Finset.coe_range, Set.mem_Iio]; omega
           · intro a _ b _ h; exact Fin.ext h
       _ = z0 := Finset.card_range z0
-  have hNotIndep : ¬ LinearIndependent F w := by
+  have hNotIndependent : ¬ LinearIndependent F w := by
     intro hli
     have := hli.fintype_card_le_finrank
     rw [Module.finrank_fintype_fun_eq_card] at this
     omega
-  obtain ⟨g, hg, ι₀, hIota2⟩ := Fintype.not_linearIndependent_iff.mp hNotIndep
+  obtain ⟨g, hg, ι₀, hCombinationZero⟩ := Fintype.not_linearIndependent_iff.mp hNotIndependent
   have hC : ∀ (a : F) (p : MvPolynomial (Fin n) F), Polynomial.C (a • p) = a • Polynomial.C p := by
     intro a p; ext k : 1; simp only [Polynomial.coeff_C, Polynomial.coeff_smul]; split_ifs <;> simp
-  refine ⟨g, fun h => hIota2 (by simp [h]), fun j => ∑ ι, g ι • A ι j, ?_, ?_⟩
+  refine ⟨g, fun h => hCombinationZero (by simp [h]), fun j => ∑ ι, g ι • A ι j, ?_, ?_⟩
   · intro j i
     rw [Polynomial.finsetSum_coeff]
     refine le_trans (totalDegree_finsetSum _ _) (Finset.sup_le fun ι _ => ?_)
@@ -328,26 +328,26 @@ theorem exists_rational_auxiliary_polynomial (F : Type) [Field F] (n z0 T' ω D_
     · simp [h]
     · omega
   · intro i hi
-    have hExp : Polynomial.C (∑ ι, g ι • Ψ ι) - ∑ j ∈ upperIndices (n := n) z0, (∑ ι, g ι • A ι j) * Rel j
+    have hReduceEq4 : Polynomial.C (∑ ι, g ι • Ψ ι) - ∑ j ∈ upperIndices (n := n) z0, (∑ ι, g ι • A ι j) * Rel j
         = ∑ ι, g ι • (Polynomial.C (Ψ ι) - ∑ j ∈ upperIndices (n := n) z0, A ι j * Rel j - R ι) +
           ∑ ι, g ι • R ι := by
       rw [← Finset.sum_add_distrib]
       simp only [smul_sub, sub_add_cancel, map_sum, hC, Finset.sum_mul, smul_mul_assoc,
         Finset.smul_sum, Finset.sum_sub_distrib]
       rw [Finset.sum_comm]
-    rw [hExp, Polynomial.coeff_add, Polynomial.finsetSum_coeff, Polynomial.finsetSum_coeff]
+    rw [hReduceEq4, Polynomial.coeff_add, Polynomial.finsetSum_coeff, Polynomial.finsetSum_coeff]
     simp only [Polynomial.coeff_smul, heq _ i hi, smul_zero, Finset.sum_const_zero, zero_add]
     ext c
     rw [MvPolynomial.coeff_sum, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply]
     simp only [MvPolynomial.coeff_smul, smul_eq_mul]
-    by_cases hProduct3 : ∀ j, c j < rowSchedule j
-    · have h1 := congrFun hg ⟨⟨i, hi⟩, fun j => ⟨c j, hProduct3 j⟩⟩
-      have h2 : toMon (fun j => ⟨c j, hProduct3 j⟩) = c := by
+    by_cases hcMem9 : ∀ j, c j < degreeCaps j
+    · have h1 := congrFun hg ⟨⟨i, hi⟩, fun j => ⟨c j, hcMem9 j⟩⟩
+      have h2 : toMon (fun j => ⟨c j, hcMem9 j⟩) = c := by
         ext j; simp [toMon]
       simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply, w, h2] at h1
       exact h1
-    · push Not at hProduct3
-      obtain ⟨j, hj⟩ := hProduct3
+    · push Not at hcMem9
+      obtain ⟨j, hj⟩ := hcMem9
       apply Finset.sum_eq_zero
       intro ι _
       by_cases hc : c ∈ ((R ι).coeff i).support
@@ -355,12 +355,12 @@ theorem exists_rational_auxiliary_polynomial (F : Type) [Field F] (n z0 T' ω D_
         by_cases hzAux3 : z0 ≤ j.val
         · have := (hR ι i).2 c hc j hzAux3
           dsimp only at this
-          simp only [rowSchedule, hzAux3, if_true] at hj
+          simp only [degreeCaps, hzAux3, if_true] at hj
           omega
-        · have h1 := exponent_le_totalDegree_of_mem_support hc j
+        · have h1 := le_totalDegree_of_mem_support2 hc j
           have h2 := (hR ι i).1
           have h3 : ω * i ≤ ω * T' := Nat.mul_le_mul_left _ (le_of_lt hi)
-          simp only [rowSchedule, hzAux3, if_false] at hj
+          simp only [degreeCaps, hzAux3, if_false] at hj
           omega
       · rw [MvPolynomial.notMem_support_iff.mp hc, mul_zero]
 

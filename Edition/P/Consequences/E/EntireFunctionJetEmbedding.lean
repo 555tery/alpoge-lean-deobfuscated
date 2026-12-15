@@ -24,9 +24,11 @@ theorem coeff_jets (x : Fin 2 → ℂ) (μ : Fin 2 →₀ ℕ) :
 theorem constantCoeff_jets (x : Fin 2 → ℂ) : constantCoeff (taylorSeries3 x f) = f x := by
   simp [← coeff_zero_eq_constantCoeff_apply, coeff_jets]
 
-theorem taylor_series_add4 (hf : f ∈ entireFunctions) (hg : g ∈ entireFunctions) (x : Fin 2 → ℂ) : taylorSeries3 x (f + g) = taylorSeries3 x f + taylorSeries3 x g := by
+theorem taylor_series_add4 (hf : f ∈ entireFunctions) (hg : g ∈ entireFunctions) (x : Fin 2 →
+    ℂ) : taylorSeries3 x (f + g) = taylorSeries3 x f + taylorSeries3 x g := by
   ext μ
-  rw [map_add, coeff_jets, coeff_jets, coeff_jets, iterate_partial_deriv_add hf hg, iterate_partial_deriv_add (iterate_partial_deriv_mem hf 1 _) (iterate_partial_deriv_mem hg 1 _)]
+  rw [map_add, coeff_jets, coeff_jets, coeff_jets, iterate_partial_deriv_add hf hg, iterate_partial_deriv_add
+      (iterate_partial_deriv_mem hf 1 _) (iterate_partial_deriv_mem hg 1 _)]
   simp [mul_add]
 
 theorem taylor_series_smul3 (hf : f ∈ entireFunctions) (c : ℂ) (x : Fin 2 → ℂ) : taylorSeries3 x (c • f) = c • taylorSeries3 x f := by
@@ -78,17 +80,21 @@ theorem taylor_series_one (x : Fin 2 → ℂ) : taylorSeries3 x 1 = 1 := by
   · rw [constantCoeff_jets, map_one]
     rfl
 
-theorem taylor_series_mul4 (hf : f ∈ entireFunctions) (hg : g ∈ entireFunctions) (x : Fin 2 → ℂ) : taylorSeries3 x (f * g) = taylorSeries3 x f * taylorSeries3 x g := by
-  suffices h : ∀ μ f g, f ∈ entireFunctions → g ∈ entireFunctions → coeff μ (taylorSeries3 x (f * g)) = coeff μ (taylorSeries3 x f * taylorSeries3 x g) from
+theorem taylor_series_mul4 (hf : f ∈ entireFunctions) (hg : g ∈ entireFunctions) (x : Fin 2 →
+    ℂ) : taylorSeries3 x (f * g) = taylorSeries3 x f * taylorSeries3 x g := by
+  suffices h : ∀ μ f g, f ∈ entireFunctions → g ∈ entireFunctions → coeff μ (taylorSeries3 x (f * g)) =
+      coeff μ (taylorSeries3 x f * taylorSeries3 x g) from
     MvPowerSeries.ext fun μ => h μ f g hf hg
   refine binary_multiindex_induction2 (fun f g _ _ => ?_) fun ν i ih f g hf hg => ?_
   · rw [coeff_zero_eq_constantCoeff_apply, coeff_zero_eq_constantCoeff_apply, map_mul, constantCoeff_jets,
       constantCoeff_jets, constantCoeff_jets]
     rfl
-  · rw [coeff_add_single_eq_inv_mul_pderiv, coeff_add_single_eq_inv_mul_pderiv, ← jets_partial_deriv (mul_mem hf hg), partial_deriv_mul hf hg,
+  · rw [coeff_add_single_eq_inv_mul_pderiv, coeff_add_single_eq_inv_mul_pderiv, ← jets_partial_deriv (mul_mem hf hg),
+      partial_deriv_mul hf hg,
       taylor_series_add4 (mul_mem (partial_deriv_mem_entire hf i) hg) (mul_mem hf (partial_deriv_mem_entire hg i)), map_add,
       ih _ _ (partial_deriv_mem_entire hf i) hg, ih _ _ hf (partial_deriv_mem_entire hg i), Derivation.leibniz, ← jets_partial_deriv hf,
-      ← jets_partial_deriv hg, smul_eq_mul, smul_eq_mul, map_add, add_comm (coeff ν (taylorSeries3 x f * _)), mul_comm (taylorSeries3 x g)]
+      ← jets_partial_deriv hg, smul_eq_mul, smul_eq_mul, map_add, add_comm (coeff ν (taylorSeries3 x f * _)),
+          mul_comm (taylorSeries3 x g)]
 
 def jetsAlgHom (x : Fin 2 → ℂ) : entireFunctions →ₐ[ℂ] BivariatePowerSeries ℂ :=
   AlgHom.ofLinearMap
@@ -118,8 +124,10 @@ theorem fderiv_eq_sum_partial_derivs (v : Fin 2 → ℂ) :
 
 theorem jets_directional_deriv (hf : f ∈ entireFunctions) (x v : Fin 2 → ℂ) :
     taylorSeries3 x (fun z => fderiv ℂ f z v) = directionalDeriv3 v (taylorSeries3 x f) := by
-  rw [fderiv_eq_sum_partial_derivs, taylor_series_add4 (entireFunctions.smul_mem (partial_deriv_mem_entire hf 0) _) (entireFunctions.smul_mem (partial_deriv_mem_entire hf 1) _),
-    taylor_series_smul3 (partial_deriv_mem_entire hf 0), taylor_series_smul3 (partial_deriv_mem_entire hf 1), jets_partial_deriv hf, jets_partial_deriv hf, directionalDeriv3,
+  rw [fderiv_eq_sum_partial_derivs, taylor_series_add4 (entireFunctions.smul_mem (partial_deriv_mem_entire hf 0) _)
+      (entireFunctions.smul_mem (partial_deriv_mem_entire hf 1) _),
+    taylor_series_smul3 (partial_deriv_mem_entire hf 0), taylor_series_smul3 (partial_deriv_mem_entire hf 1),
+        jets_partial_deriv hf, jets_partial_deriv hf, directionalDeriv3,
     Fin.sum_univ_two]
 
 theorem iterate_directional_deriv_entire (hf : f ∈ entireFunctions) (v : Fin 2 → ℂ) (k : ℕ) :

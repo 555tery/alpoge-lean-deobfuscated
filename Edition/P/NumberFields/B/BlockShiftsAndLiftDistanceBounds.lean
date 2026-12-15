@@ -128,7 +128,7 @@ theorem sum_block_weights_dist_bound {A : LocalExpansionData} (S : IntervalDimen
     (hG : WeightedBoundEstimates) (N : ℕ) (a : (σ ⊕ σ') × Fin n → ℝ≥0) (s : ℝ) (hs : ∑ x, (a x : ℝ) ≤ s) :
     weightDist S (∑ i : Fin N, singleBlockWeights2 a i) (scaledBaseWeights (ι := Fin N) (N : ℝ≥0) a) ^ 2 ≤
       n * S.κ * (N * s ^ 2) := by
-  refine (hG S _ _).1.trans (mul_le_mul_of_nonneg_left ?_ (mul_nonneg n.cast_nonneg S.hKappaNonneg))
+  refine (hG S _ _).1.trans (mul_le_mul_of_nonneg_left ?_ (mul_nonneg n.cast_nonneg S.kappa_nonneg3))
   set t : σ' → ℝ := fun β => ∑ j, (a (.inr β, j) : ℝ)
   have t0 : ∀ β, 0 ≤ t β := fun β => Finset.sum_nonneg fun j _ => (a _).2
   have tsum : ∑ β, t β ≤ s := by
@@ -183,21 +183,21 @@ theorem parameter_bounds_and_identities {A : LocalExpansionData} {n : ℕ} {L : 
     have : 0 ≤ (L.U : ℝ) ^ 36 * (L.H + L.x) := mul_nonneg (by positivity) (by linarith)
     linarith
   have c0 := L.S.additionLawsExistIff.nonneg
-  have hScaleOneLe : (1 : ℝ) ≤ L.S.depth5 := by exact_mod_cast L.S.one_le
-  have AlgebraicityOfPeriods := pow_pos hUPos 5
+  have hOneLeWidth : (1 : ℝ) ≤ L.S.depth5 := by exact_mod_cast L.S.one_le
+  have hUPowFive := pow_pos hUPos 5
   have hU3Pos := pow_pos hUPos 3
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [LiftParameters.ε, le_div_iff₀ AlgebraicityOfPeriods]
+  · rw [LiftParameters.ε, le_div_iff₀ hUPowFive]
     linarith
   · have hProductBound3 : L.S.sizeLogCost * (L.U : ℝ) ^ 3 ≤ (L.S.lam : ℝ) ^ 2 * L.J := by
       have e1 : L.S.sizeLogCost ≤ 2 * (L.S.c₀ * (L.S.depth5 : ℝ) ^ 3) := by
         rw [IntervalDimensionModel.sizeLogCost]
-        have : (L.S.depth5 : ℝ) ^ 2 ≤ (L.S.depth5 : ℝ) ^ 3 := pow_le_pow_right₀ hScaleOneLe (by norm_num)
+        have : (L.S.depth5 : ℝ) ^ 2 ≤ (L.S.depth5 : ℝ) ^ 3 := pow_le_pow_right₀ hOneLeWidth (by norm_num)
         nlinarith
       have e2 : (L.U : ℝ) ^ 3 ≤ (L.U : ℝ) ^ 60 := pow_le_pow_right₀ (by linarith) (by norm_num)
       have hULeLam : (L.U : ℝ) ≤ L.S.lam := (le_self_pow₀ (by linarith) (by norm_num)).trans hU6LeLam
       have hExpEqPow2 : (2 : ℝ) ≤ (L.S.lam : ℝ) ^ 2 := by nlinarith
-      have hEstimate12 : 0 ≤ L.S.c₀ * (L.S.depth5 : ℝ) ^ 3 := by positivity
+      have hCoeffMulWidthCubeNonneg : 0 ≤ L.S.c₀ * (L.S.depth5 : ℝ) ^ 3 := by positivity
       have hCostNonneg : 0 ≤ L.S.sizeLogCost := by rw [IntervalDimensionModel.sizeLogCost]; positivity
       calc L.S.sizeLogCost * (L.U : ℝ) ^ 3 ≤ 2 * (L.S.c₀ * (L.S.depth5 : ℝ) ^ 3) * (L.U : ℝ) ^ 60 :=
             mul_le_mul e1 e2 hU3Pos.le (by positivity)
@@ -213,13 +213,13 @@ theorem parameter_bounds_and_identities {A : LocalExpansionData} {n : ℕ} {L : 
   · rw [LiftParameters.ε]
     field_simp
   · nlinarith
-  · have hOneLePow6 : (4 : ℝ) ≤ (L.U : ℝ) ^ 15 := by
+  · have hUPowFifteen : (4 : ℝ) ≤ (L.U : ℝ) ^ 15 := by
       nlinarith [one_le_pow₀ (M₀ := ℝ) (a := (L.U : ℝ)) (n := 14) (by linarith),
         pow_succ (L.U : ℝ) 14]
     have e : (L.U : ℝ) ^ 15 = (L.U : ℝ) ^ 14 * L.U := pow_succ _ 14
     have hU14Pos := pow_pos hUPos 14
     have hJSqNonneg := sq_nonneg L.J
-    have a1 : 4 * L.J ^ 2 ≤ L.μ₁ := (mul_le_mul_of_nonneg_right hOneLePow6 hJSqNonneg).trans hJ2
+    have a1 : 4 * L.J ^ 2 ≤ L.μ₁ := (mul_le_mul_of_nonneg_right hUPowFifteen hJSqNonneg).trans hJ2
     rcases le_or_gt L.S.levelBounds3 0 with h | h
     · nlinarith [mul_nonpos_of_nonneg_of_nonpos hU14Pos.le h]
     · have a2 : 2 * ((L.U : ℝ) ^ 14 * L.S.levelBounds3) ≤ (L.U : ℝ) ^ 15 * L.S.levelBounds3 := by
@@ -229,29 +229,29 @@ theorem parameter_bounds_and_identities {A : LocalExpansionData} {n : ℕ} {L : 
 
 theorem lift_exp_errors_le_pi {A : LocalExpansionData} {n : ℕ} {L : LiftParameters A n} (hL : L.ParameterConditions) {m : ℕ}
     (hm : m ≤ L.N + L.U ^ 15) :
-    2 * (m : ℝ) * Real.exp (n * L.S.linearTerm - L.x) ≤ L.π ∧ 2 * (m : ℝ) * Real.exp (-L.x) ≤ L.π := by
+    2 * (m : ℝ) * Real.exp (n * L.S.logP2 - L.x) ≤ L.π ∧ 2 * (m : ℝ) * Real.exp (-L.x) ≤ L.π := by
   obtain ⟨⟨hU, -, -⟩, -, -, -, -, ⟨-, -, hπ, hLParam, hN, -⟩, -⟩ := hL
   have hNeg : (100 : ℝ) ≤ L.U := by exact_mod_cast hU
   have hOneLeN : (1 : ℝ) ≤ L.N := by exact_mod_cast hN
   have hm' : (m : ℝ) ≤ L.N + (L.U : ℝ) ^ 15 := by exact_mod_cast hm
-  have hOneLePow6 : (1 : ℝ) ≤ (L.U : ℝ) ^ 15 := one_le_pow₀ (by linarith)
-  have AlgebraicityOfPeriods : (4 : ℝ) ≤ (L.U : ℝ) ^ 5 :=
+  have hUPowFifteen : (1 : ℝ) ≤ (L.U : ℝ) ^ 15 := one_le_pow₀ (by linarith)
+  have hUPowFive : (4 : ℝ) ≤ (L.U : ℝ) ^ 5 :=
     le_trans (by linarith) (le_self_pow₀ (by linarith) (by norm_num))
   have hU15LeU20 : 4 * (L.U : ℝ) ^ 15 ≤ (L.U : ℝ) ^ 20 := by
     rw [show (L.U : ℝ) ^ 20 = (L.U : ℝ) ^ 15 * (L.U : ℝ) ^ 5 by ring]
     nlinarith
   have key : 2 * (m : ℝ) ≤ (L.U : ℝ) ^ 20 * L.N := by nlinarith
-  have E := Real.exp_pos (n * L.S.linearTerm - L.x)
-  have first : 2 * (m : ℝ) * Real.exp (n * L.S.linearTerm - L.x) ≤ L.π :=
+  have E := Real.exp_pos (n * L.S.logP2 - L.x)
+  have first : 2 * (m : ℝ) * Real.exp (n * L.S.logP2 - L.x) ≤ L.π :=
     (mul_le_mul_of_nonneg_right key E.le).trans hπ
-  have e0 : Real.exp (-L.x) ≤ Real.exp (n * L.S.linearTerm - L.x) :=
+  have e0 : Real.exp (-L.x) ≤ Real.exp (n * L.S.logP2 - L.x) :=
     Real.exp_le_exp.2 (by nlinarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) n) hLParam])
   exact ⟨first, (mul_le_mul_of_nonneg_left e0 (by positivity)).trans first⟩
 
-theorem exists_adapted_shift_renaming {A : LocalExpansionData} {n : ℕ} {L : LiftParameters A n} (hL : L.ParameterConditions) (hMainApp : CoordinateShiftProfileEstimates)
+theorem exists_adapted_shift_renaming {A : LocalExpansionData} {n : ℕ} {L : LiftParameters A n} (hL : L.ParameterConditions) (hExtension24 : CoordinateShiftProfileEstimates)
     (disagreement_map : ArithmeticCore.E.disagreementUnderFunctions) {𝒜 σ' : Type} [Fintype 𝒜] [Fintype σ'] {N : ℕ}
     (z : 𝒜 → ℝ) (k : σ' → 𝒜 → ℤ) (Z : 𝒜 → IntegerObservable) (V : Fin N × σ' → IntegerObservable)
-    (hBaseRelation : JointLawApproximation (Sum.elim Z V) (Sum.elim z fun _ => L.x) 0) (hσ' : Fintype.card σ' ≤ L.U)
+    (hGeodesic2 : JointLawApproximation (Sum.elim Z V) (Sum.elim z fun _ => L.x) 0) (hσ' : Fintype.card σ' ≤ L.U)
     (hk : ∀ β l, |(k β l : ℝ)| * Real.exp (3 * L.x) ≤ Real.exp (z l)) (i : Fin N) :
     ∃ g : finiteRenamingGroup, IsAdapted (renameFamily2 g Z) (map_mem2 (shift k i) (Sum.elim Z V))
       (2 * (Fintype.card (𝒜 ⊕ Fin N × σ') : ℝ) * Real.exp (-L.x)) := by
@@ -260,7 +260,7 @@ theorem exists_adapted_shift_renaming {A : LocalExpansionData} {n : ℕ} {L : Li
     have : (Fintype.card σ' : ℝ) ≤ L.U := by exact_mod_cast hσ'
     linarith [hL.size.2.2.2, Real.add_one_le_exp L.x]
   refine (fun ⟨g, hg⟩ => ⟨g, disagreement_map _ _ _ hg fun l v => v (.inl l)⟩)
-    ((hMainApp (Sum.elim Z V) (Sum.elim z fun _ => L.x) L.x hBaseRelation).2 (Set.range Sum.inl)
+    ((hExtension24 (Sum.elim Z V) (Sum.elim z fun _ => L.x) L.x hGeodesic2).2 (Set.range Sum.inl)
     (fun v => Sum.elim (fun l => ∑ β, v (.inr (i, β)) * k β l) 0) (fun α => ?_) (fun v α hα => ?_)
     (fun v hWitness α => ?_))
   · rcases α with l | m
@@ -296,7 +296,7 @@ theorem exists_adapted_shift_renaming {A : LocalExpansionData} {n : ℕ} {L : Li
           ring_nf
     · simp
 
-theorem local_representation_shift_block (hAssume : ModelPointGeometry) (hDistBound9 : FrameApproximationLawsHold) {A : LocalExpansionData} {n : ℕ} {S : IntervalDimensionModel A n}
+theorem local_representation_shift_block (hModelGeom2 : ModelPointGeometry) (hFrameLaws2 : FrameApproximationLawsHold) {A : LocalExpansionData} {n : ℕ} {S : IntervalDimensionModel A n}
     {P : A.pairConsistencyIndicator} (hP : P ∈ S.W) {𝒜 σ σ' : Type} [Fintype 𝒜] [DecidableEq 𝒜] [Fintype σ]
     [Fintype σ'] [DecidableEq σ'] {N : ℕ} {Z : 𝒜 → IntegerObservable} (hDataZ : ∀ l, PrimeCoordinates.Loc (Z l))
     (V : Fin N × σ' → IntegerObservable) (w : σ → 𝒜 → A.CoordPolynomial) (w' : σ' → 𝒜 → A.CoordPolynomial) (k : σ' → 𝒜 → ℤ)
@@ -308,9 +308,9 @@ theorem local_representation_shift_block (hAssume : ModelPointGeometry) (hDistBo
   classical
   have hfr : IsFrameAtPrime P (replicatedBlockRows (ι := Fin N) w w' k) := local_frame_replicated_block_rows P w w' k hrep.1 hu
   refine ⟨hfr, fun E hE => ?_⟩
-  have hc := (hDistBound9 S P Z (Sum.elim w w') a y e p hP hrep).carry (Sum.elim Z V) (shift k i) _ g
+  have hc := (hFrameLaws2 S P Z (Sum.elim w w') a y e p hP hrep).carry (Sum.elim Z V) (shift k i) _ g
     p' hDataZ hoff (compatible_shift_of_triple_form_eq_zero w w' k hKernelEq i)
-  have hs := ((hAssume S P (replicatedBlockRows w w' k) E hP hfr hE.1).sub (Sum.map id (Prod.mk i))
+  have hs := ((hModelGeom2 S P (replicatedBlockRows w w' k) E hP hfr hE.1).sub (Sum.map id (Prod.mk i))
     (singleBlockWeights2 a i) a (Sum.map_injective.2 ⟨Function.injective_id, Prod.mk_right_injective i⟩)
     (fun β j => ?_) (fun x hx => ?_)).2
   · rw [hs]
@@ -323,7 +323,7 @@ theorem local_representation_shift_block (hAssume : ModelPointGeometry) (hDistBo
     · have : i' ≠ i := fun e => hx ⟨.inr β, by simp [e]⟩
       simp [singleBlockWeights2, this]
 
-theorem local_representation_of_block_sum (hAssume : ModelPointGeometry) (mod_approx_mono2 : ArithmeticCore.E.ModularApproximationMonotonicity) {A : LocalExpansionData} {n : ℕ}
+theorem local_representation_of_block_sum (hModelGeom2 : ModelPointGeometry) (mod_approx_mono2 : ArithmeticCore.E.ModularApproximationMonotonicity) {A : LocalExpansionData} {n : ℕ}
     {S : IntervalDimensionModel A n} {P : A.pairConsistencyIndicator} (hP : P ∈ S.W) {𝒜 σ σ' : Type} [Fintype 𝒜] [DecidableEq 𝒜]
     [Fintype σ] [DecidableEq σ] [Fintype σ'] [DecidableEq σ'] {N : ℕ}
     (Z : 𝒜 ⊕ Fin N × σ' → IntegerObservable) (w : σ → 𝒜 → A.CoordPolynomial) (w' : σ' → 𝒜 → A.CoordPolynomial) (k : σ' → 𝒜 → ℤ)
@@ -335,7 +335,7 @@ theorem local_representation_of_block_sum (hAssume : ModelPointGeometry) (mod_ap
       ((N : ℝ≥0) • fun q : σ × Fin n => a (.inl q.1, q.2)) x (e + δ) p' := by
   refine ⟨hrep.1.comp Sum.inl Sum.inl_injective, fun E hE => ?_⟩
   have hRepl := mod_approx_mono2 _ _ _ _ _ hE hp
-  have additionLawsExistIff := hAssume S P (replicatedBlockRows (ι := Fin N) w w' k) E hP hrep.1 hE.1
+  have additionLawsExistIff := hModelGeom2 S P (replicatedBlockRows (ι := Fin N) w w' k) E hP hrep.1 hE.1
   have hs : S.point2 (replicatedBlockRows (ι := Fin N) w w' k ∘ Sum.inl)
       ((N : ℝ≥0) • fun q : σ × Fin n => a (.inl q.1, q.2)) P E =
       S.point2 (replicatedBlockRows w w' k) (scaledBaseWeights (N : ℝ≥0) a) P E :=
@@ -356,22 +356,22 @@ end LiftDistance
 
 open LiftDistance in
 theorem lift_distance_reduction : witnessReduction := by
-  intro hMost hInitial hAssume hDistBound9 hMainApp hSumAux hTruncFiber A n L hL 𝒜 σ _ _ _ _ σ' _ _ z w w' a k D c hWithin hσ'
+  intro hMost hInitial hModelGeom2 hFrameLaws2 hExtension24 hSumAux hTruncFiber A n L hL 𝒜 σ _ _ _ _ σ' _ _ z w w' a k D c hWithin hσ'
     hKernelEq hDetAux4 hDetAux3 hk hLift2 Z hDataZ
   obtain ⟨y, hYMem2, hYSpec2⟩ := hLift2 Z hDataZ
   obtain ⟨-, -, -, -, disagreement_map, -, -, hFiniteFamily, hBoxApprox, -, -, -, -, -, -, -, -, -, -, -, -, -, -,
     -, -, mod_approx_mono2, -, hAuxConclusion2, -, -⟩ := ArithmeticCore.E.witt_coordinate_laws
   obtain ⟨hε, hProductBound3, htop, hh, hParamEq, hκ, hμ⟩ := parameter_bounds_and_identities hL
-  have hU : (100 : ℝ) ≤ L.U := by exact_mod_cast hL.hundred_le_scale.1
+  have hU : (100 : ℝ) ≤ L.U := by exact_mod_cast hL.sizes2.1
   have hErrLeOne : L.S.translateWitt ≤ 1 := hL.low.2.2.1
   obtain ⟨N, hN⟩ : ∃ N : ℕ, N = L.U ^ 14 := ⟨_, rfl⟩
-  have hNPos : 0 < N := hN ▸ pow_pos (by have := hL.hundred_le_scale.1; omega) _
+  have hNPos : 0 < N := hN ▸ pow_pos (by have := hL.sizes2.1; omega) _
   have hNCast : (N : ℝ) = (L.U : ℝ) ^ 14 := by rw [hN]; push_cast; ring
-  choose vanishingSet2 hIntegrable13 using hDataZ.1
-  have hDependsOn : ∀ l, DependsOn (Z l) ((Finset.univ.biUnion vanishingSet2 : Finset CoordSlot) : Set CoordSlot) := fun l =>
-    (hIntegrable13 l).mono (Finset.coe_subset.2 (Finset.subset_biUnion_of_mem vanishingSet2 (Finset.mem_univ l)))
-  obtain ⟨V, I', hVSpec, hV⟩ := hFiniteFamily (τ := Fin N × σ') (Finset.univ.biUnion vanishingSet2) fun _ => L.x
-  have hBaseRelation : JointLawApproximation (Sum.elim Z V) (Sum.elim z fun _ => L.x) 0 := by
+  choose supportSet3 hIntegrable13 using hDataZ.1
+  have hDependsOn : ∀ l, DependsOn (Z l) ((Finset.univ.biUnion supportSet3 : Finset CoordSlot) : Set CoordSlot) := fun l =>
+    (hIntegrable13 l).mono (Finset.coe_subset.2 (Finset.subset_biUnion_of_mem supportSet3 (Finset.mem_univ l)))
+  obtain ⟨V, I', hVSpec, hV⟩ := hFiniteFamily (τ := Fin N × σ') (Finset.univ.biUnion supportSet3) fun _ => L.x
+  have hGeodesic2 : JointLawApproximation (Sum.elim Z V) (Sum.elim z fun _ => L.x) 0 := by
     have h := hBoxApprox Z z 0 0 V 0 (fun _ => L.x) 0 _ I' hV hVSpec (fun _ _ _ _ => rfl) hDependsOn hDataZ
       (fun _ => le_rfl) (PrimeCoordinates.Locality.prob_eq_zero fun ω ⟨β, hβ⟩ => by simp at hβ).le
     have e : (fun β ω => V β ω + (0 : Fin N × σ' → IntegerObservable) β ω) = V := by
@@ -383,21 +383,21 @@ theorem lift_distance_reduction : witnessReduction := by
     rw [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin, hN, pow_succ]
     exact Nat.add_le_add hWithin.card (Nat.mul_le_mul_left _ hσ')
   obtain ⟨hBaseRelation2, hCardAux⟩ := lift_exp_errors_le_pi hL hcard
-  have hMainAppl := (hMainApp (Sum.elim Z V) (Sum.elim z fun _ => L.x) L.x hBaseRelation).1 L.S
+  have hMainAppl := (hExtension24 (Sum.elim Z V) (Sum.elim z fun _ => L.x) L.x hGeodesic2).1 L.S
     (by rintro (l | m); exacts [hWithin.hundred_le_lam l, le_rfl])
-  choose g hoff using exists_adapted_shift_renaming hL hMainApp disagreement_map z k Z V hBaseRelation hσ' hk
+  choose g hoff using exists_adapted_shift_renaming hL hExtension24 disagreement_map z k Z V hGeodesic2 hσ' hk
   have hunit := (hMost L.S).unit _ (L.J ^ 2) hDetAux4 hDetAux3
   have hReplicated : L.S.ForMostGoodPrimes (c * L.μ₁ + 2 * L.J ^ 2) fun P => IsFrameAtPrime P (replicatedBlockRows (ι := Fin N) w w' k) ∧
       ∀ i, L.S.IsFrameApproximationAtPrime P (Sum.elim Z V) (replicatedBlockRows w w' k) (singleBlockWeights2 a i) (g i • y) (c * L.ε)
         (100 * L.π - 2 * (Fintype.card (𝒜 ⊕ Fin N × σ') : ℝ) * Real.exp (-L.x)) := by
     refine (hMost L.S).mono ((hMost L.S).and hYSpec2 hunit) le_rfl fun P hP ⟨hrep, hu⟩ =>
       ⟨local_frame_replicated_block_rows P w w' k hrep.1 hu, fun i => ?_⟩
-    exact local_representation_shift_block hAssume hDistBound9 hP hDataZ.1 V w w' k hKernelEq a y _ _ _ i (g i) hrep hu (hoff i)
+    exact local_representation_shift_block hModelGeom2 hFrameLaws2 hP hDataZ.1 V w w' k hKernelEq a y _ _ _ i (g i) hrep hu (hoff i)
   have hTranslates : ∀ i, A.AdmissibleData L.ρ (D + c * L.h) (g i • y) := fun i =>
     ⟨hYMem2.1.modularAction _, FiltrationApproximation.isIntegerStep_modularAction hYMem2.2.1 _, (A.D_modularAction _ hYMem2.1).trans_le hYMem2.2.2⟩
   have hCardMulLe : Fintype.card (Fin N) * L.ρ ≤ L.S.depth5 := by
     rw [Fintype.card_fin, hN]
-    exact le_trans (Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by have := hL.hundred_le_scale.1; omega)
+    exact le_trans (Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by have := hL.sizes2.1; omega)
       (by norm_num))) hL.low.1
   have hLeTop : D + c * L.h + L.S.sizeLogCost ≤ L.top := by
     have hc : (c : ℝ) ≤ L.U := by exact_mod_cast hWithin.left_independent_input_proof
@@ -438,8 +438,8 @@ theorem lift_distance_reduction : witnessReduction := by
       ((N : ℝ≥0) • fun q => a (.inl q.1, q.2)) x ((N : ℝ≥0) * (c * L.ε + L.S.translateWitt + L.ε / 5))
       (90 * L.π) (c * L.μ₁ + 2 * L.J ^ 2 + N * L.S.levelBounds3) := by
     refine (hMost L.S).mono hXSpec (by simp) fun P hP hrep => ?_
-    have h := local_representation_of_block_sum hAssume mod_approx_mono2 hP _ w w' k a x _ _ _ (90 * L.π) hrep hgd
-      (by linarith [hCardAux, hL.hProb2.1])
+    have h := local_representation_of_block_sum hModelGeom2 mod_approx_mono2 hP _ w w' k a x _ _ _ (90 * L.π) hrep hgd
+      (by linarith [hCardAux, hL.piBound2.1])
     refine local_representation_mono mod_approx_mono2 h (le_of_eq ?_) le_rfl
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
       NNReal.coe_natCast]
@@ -464,8 +464,8 @@ theorem lift_distance_reduction : witnessReduction := by
   obtain ⟨y', hYMem, hYSpec⟩ := hTruncFiber L hL (Sum.elim Z V) Z (fun v l => v (.inl l))
     (replicatedBlockRows (ι := Fin N) w w' k ∘ Sum.inl) w (fun q => a (.inl q.1, q.2)) x 1 (N : ℝ≥0)
     (D + ((c + 1 : ℕ) : ℝ) * L.h) (c * L.ε + L.S.translateWitt + L.ε / 5)
-    (c * L.μ₁ + 2 * L.J ^ 2 + N * L.S.levelBounds3) (by exact_mod_cast hNPos) hXMem.1 hD hInlProp hPiProp hBaseRelation.1
-    ((PrimeCoordinates.Locality.prob_eq_zero fun ω ⟨α, h⟩ => h rfl).le.trans hL.hProb2.1.le)
+    (c * L.μ₁ + 2 * L.J ^ 2 + N * L.S.levelBounds3) (by exact_mod_cast hNPos) hXMem.1 hD hInlProp hPiProp hGeodesic2.1
+    ((PrimeCoordinates.Locality.prob_eq_zero fun ω ⟨α, h⟩ => h rfl).le.trans hL.piBound2.1.le)
     (compatible_left_projection w w' k) hWithin.card hsum
   have hEpsSum : c * L.ε + L.S.translateWitt + L.ε / 5 + L.ε / 2 ≤ ((c + 1 : ℕ) : ℝ) * L.ε := by
     push_cast

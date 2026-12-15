@@ -54,10 +54,10 @@ theorem exists_pattern_pivot_bound (hT : ChartTreeHypotheses) {Q : ℝ} {lam : W
     (hf : ∀ k : PluricanonicalIndex s.σ.g, IsReducedBasis (X.indexedComponent k.1) ((C.selectedLineFrames hT).levelLattice (X.indexedComponent k.1) k.1)
       ((C.selectedLineFrames hT).norm s.nodeErrorBound k.1) Q (fun a => f ⟨k, a⟩) fun a => lam ⟨k, a⟩)
     {v : InfinitePlace X.F} {t : WeightedBasisIndex s.σ.g → X.F} (hScalarCondition : ∀ i, t i ≠ 0) (ht : ∀ i, lam i ≤ v (t i))
-    (ht' : ∀ i, v (t i) ≤ 2 * lam i) {A : ℕ} {quotOfSize_inv : X.F} (hq : ∀ i, v (quotOfSize_inv ^ A) * lam i ≤ 1) {z : X.F} {B : ℝ}
+    (ht' : ∀ i, v (t i) ≤ 2 * lam i) {A : ℕ} {scale33 : X.F} (hq : ∀ i, v (scale33 ^ A) * lam i ≤ 1) {z : X.F} {B : ℝ}
     {pivot : Fin (weightSpaceDimension s.σ.g 4)} (hpos : 0 < lam ⟨PluricanonicalIndex.four2 s.σ.g s.σ.two_le, pivot⟩)
     (hB : v z * s.scaledTraceBound Q ≤ B * lam ⟨PluricanonicalIndex.four2 s.σ.g s.σ.two_le, pivot⟩) :
-    ∃ T : TraceMatrixPattern s, C.InfinitePlaceMatrixBounds f T (T.scale_transfer_props A (fun i => (t i)⁻¹) quotOfSize_inv) z pivot v B := by
+    ∃ T : TraceMatrixPattern s, C.InfinitePlaceMatrixBounds f T (T.scale_transfer_props A (fun i => (t i)⁻¹) scale33) z pivot v B := by
   classical
   have hfMem4 : ∀ i, f i ∈ X.indexedComponent i.1.1 := fun i => by
     rw [← (hf i.1).span_eq]
@@ -72,7 +72,7 @@ theorem exists_pattern_pivot_bound (hT : ChartTreeHypotheses) {Q : ℝ} {lam : W
   · rw [hTLe4] at hη
     have hr : (1 : ℝ) ≤ ((s.β.r : ℝ) + 2) ^ s.β.r := one_le_pow₀ (by linarith [(Nat.cast_nonneg s.β.r : (0 : ℝ) ≤ s.β.r)])
     rcases c' with j | b
-    · have hScaled8 : v (T.scale_transfer_props A (fun i => (t i)⁻¹) quotOfSize_inv (.inl j)) * lam j ≤ 1 := by
+    · have hScaled8 : v (T.scale_transfer_props A (fun i => (t i)⁻¹) scale33 (.inl j)) * lam j ≤ 1 := by
         simp only [TraceMatrixPattern.scale_transfer_props, hTi, ite_true]
         split_ifs
         · rw [map_inv₀, inv_mul_le_iff₀ (v.pos_iff.2 (hScalarCondition j)), mul_one]
@@ -81,29 +81,29 @@ theorem exists_pattern_pivot_bound (hT : ChartTreeHypotheses) {Q : ℝ} {lam : W
       have hnorm : (C.eventual_base_mem η).matrixHeight v s.nodeErrorBound (C.extendedFrameValues f η (.inl j)) ≤ lam j :=
         ((C.selectedLineFrames hT).frame_norm_le_norm (k := j.1.1) hη (f j)).trans ((hf j.1).norm_le v j.2)
       rw [Frame.matrixHeight_smul]
-      calc _ ≤ v (T.scale_transfer_props A (fun i => (t i)⁻¹) quotOfSize_inv (.inl j)) * lam j :=
+      calc _ ≤ v (T.scale_transfer_props A (fun i => (t i)⁻¹) scale33 (.inl j)) * lam j :=
             mul_le_mul_of_nonneg_left hnorm (AbsoluteValue.nonneg _ _)
         _ ≤ 1 := hScaled8
         _ ≤ _ := hr
     cases b
-    · have h0 : T.scale_transfer_props A (fun i => (t i)⁻¹) quotOfSize_inv (.inr false) = 0 := by simp [TraceMatrixPattern.scale_transfer_props, hDegreeEstimate]
+    · have h0 : T.scale_transfer_props A (fun i => (t i)⁻¹) scale33 (.inr false) = 0 := by simp [TraceMatrixPattern.scale_transfer_props, hDegreeEstimate]
       rw [h0, Frame.matrixHeight_smul, map_zero, zero_mul]
       positivity
     · simp only [TraceMatrixPattern.scale_transfer_props, one_smul]
       exact C.line_multiplier_infinite_place_bound hη _
-  · have hScaled8 : ∀ a, T.scale_transfer_props A (fun i => (t i)⁻¹) quotOfSize_inv (s.pivotBasisIndex a) =
+  · have hScaled8 : ∀ a, T.scale_transfer_props A (fun i => (t i)⁻¹) scale33 (s.pivotBasisIndex a) =
         (t ⟨PluricanonicalIndex.four2 s.σ.g s.σ.two_le, a⟩)⁻¹ := fun a => by
       simp [TraceMatrixPattern.scale_transfer_props, hTi, PluricanonicalIndex.four2]
     have hMapEq2 : (Matrix.of fun l a => ((C.eventual_base_mem (T.line l)).tracePoly
         ((C.eventual_base_mem (T.line l)).triv 4 (f ⟨PluricanonicalIndex.four2 s.σ.g s.σ.two_le, a⟩) *
-          ∏ c', (T.scale_transfer_props A (fun i => (t i)⁻¹) quotOfSize_inv c' • C.extendedFrameValues f (T.line l) c') ^ (T.to_exp_poly l c' : ℕ))).coeff
+          ∏ c', (T.scale_transfer_props A (fun i => (t i)⁻¹) scale33 c' • C.extendedFrameValues f (T.line l) c') ^ (T.to_exp_poly l c' : ℕ))).coeff
             (T.index l)) =
         Matrix.of fun l a => (C.eventual_base_mem (c l)).trivializedProductTraceCoeff 4
           (fun a => (t ⟨PluricanonicalIndex.four2 s.σ.g s.σ.two_le, a⟩)⁻¹ • f ⟨PluricanonicalIndex.four2 s.σ.g s.σ.two_le, a⟩) (γ l) (i l)
           (f ⟨PluricanonicalIndex.four2 s.σ.g s.σ.two_le, a⟩) := by
       ext l a
       simp only [Matrix.of_apply]
-      rw [hETBound X.K (fun c' => T.scale_transfer_props A (fun i => (t i)⁻¹) quotOfSize_inv c' • C.extendedFrameValues f (T.line l) c') l, hTEstimate3 l, hCountBound]
+      rw [hETBound X.K (fun c' => T.scale_transfer_props A (fun i => (t i)⁻¹) scale33 c' • C.extendedFrameValues f (T.line l) c') l, hTEstimate3 l, hCountBound]
       simp only [hScaled8, Frame.trivializedProductTraceCoeff, ChartFrameData.extendedFrameValues, map_smul]
       rfl
     obtain ⟨N, hN, hNM⟩ := C.exists_inverse_traceCoefficientMatrix hfMem4 T

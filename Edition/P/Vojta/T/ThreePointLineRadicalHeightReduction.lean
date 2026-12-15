@@ -45,7 +45,7 @@ def threePointPair : Pair where
   x := ![1, RatFunc.X]
   x_zero := rfl
   x_ne b := by fin_cases b <;> simp [RatFunc.X_ne_zero]
-  adjoin_eq_top := adjoin_one_rat_func_x_eq_top
+  auxProof := adjoin_one_rat_func_x_eq_top
   n := 1
   shiftDerivation := derivationBasis
   r := 1
@@ -269,60 +269,60 @@ theorem exists_radical_height_reduction : RadicalInequalityPair := by
   by_cases hxh : Polynomial.aeval x h = 0
   · exact Or.inl (hB F x hxh)
   right
-  obtain ⟨φ, hPhi3⟩ := hφ F x hxh
-  have hxLower : x - 1 ≠ 0 := sub_ne_zero.mpr hx1
+  obtain ⟨φ, hPhiSpec⟩ := hφ F x hxh
+  have hXSubNe : x - 1 ≠ 0 := sub_ne_zero.mpr hx1
   have hX : compat_step ≠ 0 := coordinate_ne_zero
   have hX1 : compat_step - 1 ≠ 0 := coordinate_sub_one_ne_zero
-  have hPhiNonneg : φ ⟨threePointPair.x 0, U.mapped_mem_singleton_field 0⟩ = 1 := by
+  have hPhiOne : φ ⟨threePointPair.x 0, U.mapped_mem_singleton_field 0⟩ = 1 := by
     have e : (⟨threePointPair.x 0, U.mapped_mem_singleton_field 0⟩ : U.A) = 1 := Subtype.ext rfl
     rw [e, map_one]
-  have hφ1 : φ ⟨threePointPair.x 1, U.mapped_mem_singleton_field 1⟩ = x := hPhi3
-  have hfNeZero2 : φ ⟨logForms 0, U.mem_subring 0⟩ = (x - 1)⁻¹ := by
-    have e : (⟨logForms 0, U.mem_subring 0⟩ : U.A) * (⟨threePointPair.x 1, U.mapped_mem_singleton_field 1⟩ - 1) = 1 :=
+  have hφ1 : φ ⟨threePointPair.x 1, U.mapped_mem_singleton_field 1⟩ = x := hPhiSpec
+  have hPhiInv : φ ⟨logForms 0, U.adjoinMem 0⟩ = (x - 1)⁻¹ := by
+    have e : (⟨logForms 0, U.adjoinMem 0⟩ : U.A) * (⟨threePointPair.x 1, U.mapped_mem_singleton_field 1⟩ - 1) = 1 :=
       Subtype.ext (show (compat_step - 1)⁻¹ * (compat_step - 1) = (1 : threePointPair.K) from inv_mul_cancel₀ hX1)
     have e' := congrArg φ e
     rw [map_mul, map_sub, map_one, hφ1] at e'
     exact eq_inv_of_mul_eq_one_left e'
-  have hf1 : φ ⟨logForms 1, U.mem_subring 1⟩ = (x * (x - 1))⁻¹ := by
-    have e : (⟨logForms 1, U.mem_subring 1⟩ : U.A) *
+  have hf1 : φ ⟨logForms 1, U.adjoinMem 1⟩ = (x * (x - 1))⁻¹ := by
+    have e : (⟨logForms 1, U.adjoinMem 1⟩ : U.A) *
         (⟨threePointPair.x 1, U.mapped_mem_singleton_field 1⟩ * (⟨threePointPair.x 1, U.mapped_mem_singleton_field 1⟩ - 1)) = 1 :=
       Subtype.ext (show (compat_step * (compat_step - 1))⁻¹ * (compat_step * (compat_step - 1)) = (1 : threePointPair.K) from
         inv_mul_cancel₀ (mul_ne_zero hX hX1))
     have e' := congrArg φ e
     rw [map_mul, map_mul, map_sub, map_one, hφ1] at e'
     exact eq_inv_of_mul_eq_one_left e'
-  have hPoint4 : (fun i => φ ⟨threePointPair.x i, U.mapped_mem_singleton_field i⟩) = (![1, x] : Fin 2 → F) := by
+  have hPhiPair : (fun i => φ ⟨threePointPair.x i, U.mapped_mem_singleton_field i⟩) = (![1, x] : Fin 2 → F) := by
     funext i
     change Fin 2 at i
     fin_cases i
-    exacts [hPhiNonneg, hφ1]
-  have hVal2 : (fun i => φ ⟨logForms i, U.mem_subring i⟩) = (x * (x - 1))⁻¹ • ![x, 1] := by
+    exacts [hPhiOne, hφ1]
+  have hPhiVec : (fun i => φ ⟨logForms i, U.adjoinMem i⟩) = (x * (x - 1))⁻¹ • ![x, 1] := by
     funext i
     fin_cases i
-    · show φ ⟨logForms 0, U.mem_subring 0⟩ = (x * (x - 1))⁻¹ * x
-      rw [hfNeZero2]
+    · show φ ⟨logForms 0, U.adjoinMem 0⟩ = (x * (x - 1))⁻¹ * x
+      rw [hPhiInv]
       field_simp
-    · show φ ⟨logForms 1, U.mem_subring 1⟩ = (x * (x - 1))⁻¹ * 1
+    · show φ ⟨logForms 1, U.adjoinMem 1⟩ = (x * (x - 1))⁻¹ * 1
       rw [hf1, mul_one]
-  have hPoint3 : ![1, x] = x • ![x⁻¹, 1] := by
+  have hSmulVec : ![1, x] = x • ![x⁻¹, 1] := by
     funext i
     fin_cases i
     · show (1 : F) = x * x⁻¹
       rw [mul_inv_cancel₀ hx0]
     · show x = x * 1
       rw [mul_one]
-  have hLBound2 : logHeight ((x * (x - 1))⁻¹ • ![x, 1]) = logHeight₁ x := by
-    rw [logHeight_smul_eq_logHeight _ (inv_ne_zero (mul_ne_zero hx0 hxLower)), logHeight₁_eq_logHeight]
+  have hLogHeightEq : logHeight ((x * (x - 1))⁻¹ • ![x, 1]) = logHeight₁ x := by
+    rw [logHeight_smul_eq_logHeight _ (inv_ne_zero (mul_ne_zero hx0 hXSubNe)), logHeight₁_eq_logHeight]
   have hL2 : logHeight ![1, x] = logHeight₁ x := by
-    rw [hPoint3, logHeight_smul_eq_logHeight _ hx0, ← logHeight₁_eq_logHeight, logHeight₁_inv]
-  have hSqLe8 : logHeight (fun i => φ ⟨threePointPair.x i, U.mapped_mem_singleton_field i⟩) = logHeight₁ x := by
-    rw [hPoint4]
+    rw [hSmulVec, logHeight_smul_eq_logHeight _ hx0, ← logHeight₁_eq_logHeight, logHeight₁_inv]
+  have hLogHeightPhi : logHeight (fun i => φ ⟨threePointPair.x i, U.mapped_mem_singleton_field i⟩) = logHeight₁ x := by
+    rw [hPhiPair]
     exact hL2
   have key := hU F hd φ
-  rw [hVal2, hLBound2, hSqLe8] at key
-  have hT := trunc_count_le_logarithmic_radical hx0 hx1 (fun i => φ ⟨threePointPair.x i, U.mapped_mem_singleton_field i⟩) hPhiNonneg hφ1
-  have hHeight : ht x = logHeight₁ x / d := by rw [ht, hd]
-  rw [hHeight]
+  rw [hPhiVec, hLogHeightEq, hLogHeightPhi] at key
+  have hT := trunc_count_le_logarithmic_radical hx0 hx1 (fun i => φ ⟨threePointPair.x i, U.mapped_mem_singleton_field i⟩) hPhiOne hφ1
+  have hHtEq : ht x = logHeight₁ x / d := by rw [ht, hd]
+  rw [hHtEq]
   push_cast at key
   have e : (1 - ε) * (logHeight₁ x / d) = logHeight₁ x / d - ε * (logHeight₁ x / d) := by ring
   rw [e]

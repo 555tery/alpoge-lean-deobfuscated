@@ -9,7 +9,7 @@ public import P.AbelianHeights.K.KrullDimensionStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.coefficientRing
+namespace ArithmeticCore.AbelianHeights2.Growth4
 
 private lemma not_le_of_dim_gap {a b : WithBot ℕ∞} {d : ℕ} (ha : a + 1 = d)
     (hb : b + 2 ≤ d) : ¬ a ≤ b := by
@@ -30,17 +30,17 @@ private lemma not_le_of_dim_gap {a b : WithBot ℕ∞} {d : ℕ} (ha : a + 1 = d
 
 theorem height_two_of_dim_gap : HeightTwoOfPrereqs := by
   intro hA hK k S R _ _ _ _ _ _ _ _ I hinj hI hdim Q hQ hle
-  obtain ⟨d, hdR, hCoeffBound5⟩ := hA k R
-  have hDLe4 : ringKrullDim S = d := (hK S R hinj inferInstance).symm.trans hdR
+  obtain ⟨d, hdR, hdSpec⟩ := hA k R
+  have hDimS : ringKrullDim S = d := (hK S R hinj inferInstance).symm.trans hdR
   by_contra hlt
   have hQNeBot : Q ≠ ⊥ := by
     obtain ⟨x, hxI, hx0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hI
-    intro hQNonneg
+    intro hQBot
     apply hx0
     apply hinj
-    rw [map_zero, ← Ideal.mem_bot, ← hQNonneg]
+    rw [map_zero, ← Ideal.mem_bot, ← hQBot]
     exact hle (Ideal.mem_map_of_mem _ hxI)
-  have hQLower : Q.height = 1 := by
+  have hHeightOne : Q.height = 1 := by
     have h0 : Q.height ≠ 0 := fun h => hQNeBot (Ideal.height_eq_zero_iff_eq_bot.mp h)
     have h2 : Q.height < 2 := not_le.mp hlt
     generalize Q.height = h at h0 h2 ⊢
@@ -49,13 +49,13 @@ theorem height_two_of_dim_gap : HeightTwoOfPrereqs := by
     | coe n =>
       norm_cast at h0 h2 ⊢
       omega
-  have hDiscNeZero2 := hCoeffBound5 Q hQ hQLower
+  have hDimQuot := hdSpec Q hQ hHeightOne
   set q := Q.comap (algebraMap S R)
   have hIq : I ≤ q := Ideal.map_le_iff_le_comap.mp hle
-  have hSBound2 : ringKrullDim (S ⧸ q) = ringKrullDim (R ⧸ Q) :=
+  have hDimEq : ringKrullDim (S ⧸ q) = ringKrullDim (R ⧸ Q) :=
     (hK (S ⧸ q) (R ⧸ Q) Ideal.algebraMap_quotient_injective inferInstance).symm
-  have hDimLe10 : ringKrullDim (S ⧸ q) ≤ ringKrullDim (S ⧸ I) :=
+  have hDimLe : ringKrullDim (S ⧸ q) ≤ ringKrullDim (S ⧸ I) :=
     ringKrullDim_le_of_surjective (Ideal.Quotient.factor hIq) (Ideal.Quotient.factor_surjective hIq)
-  exact not_le_of_dim_gap hDiscNeZero2 (hDLe4 ▸ hdim) (hSBound2 ▸ hDimLe10)
+  exact not_le_of_dim_gap hDimQuot (hDimS ▸ hdim) (hDimEq ▸ hDimLe)
 
-end ArithmeticCore.AbelianHeights2.coefficientRing
+end ArithmeticCore.AbelianHeights2.Growth4

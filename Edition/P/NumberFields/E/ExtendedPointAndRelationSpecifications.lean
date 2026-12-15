@@ -43,9 +43,9 @@ def extendedCoordinateAndPrimeLogBounds : Prop := heightRecursionProperties → 
 
 def ExtendedRelationBoundsAndVanishing : Prop := ∀ (F : Type) [Field F] [NumberField F] (ι κ : Type) [Fintype ι] [Fintype κ] (n s k : ℕ),
   Fintype.card ι ≤ k → Fintype.card κ ≤ k → 0 < n → n ≤ k → s ≤ k →
-  ∀ (heightScale Q' : ℕ) (J : ℝ) (z : ι → 𝓞 F) (ρ : κ → MvPolynomial ι (𝓞 F)) (u : ℕ → ι) (τ : ι → ℝ) (q : ℕ)
-    (c : ℕ → 𝓞 F), 0 < J → Q' + 1 ≤ heightScale → (∀ l, 0 ≤ τ l ∧ τ l ≤ 1 / 4) →
-    (∀ i, hasDegreeAndHeightBound k heightScale J (ρ i) ∧ eval z (ρ i) = 0) → q.Prime →
+  ∀ (count6 Q' : ℕ) (J : ℝ) (z : ι → 𝓞 F) (ρ : κ → MvPolynomial ι (𝓞 F)) (u : ℕ → ι) (τ : ι → ℝ) (q : ℕ)
+    (c : ℕ → 𝓞 F), 0 < J → Q' + 1 ≤ count6 → (∀ l, 0 ≤ τ l ∧ τ l ≤ 1 / 4) →
+    (∀ i, hasDegreeAndHeightBound k count6 J (ρ i) ∧ eval z (ρ i) = 0) → q.Prime →
   (∀ i : RelationIndex κ Unit s, hasDegreeAndHeightBound (hSecondCoord k) Q' (weightDenominator k * J) (extendedRelationPolys n k τ (relationWeightSup n k τ ρ) ρ u i) ∧
     aeval (fun l => (extendedNumerator n k q J z u c l : F) / (q : F) ^ extendedDenominatorExponent n k q J τ z u l) (extendedRelationPolys n k τ (relationWeightSup n k τ ρ) ρ u i) = 0) ∧
   ∀ j < s, extendedNumerator n k q J z u c (unitSlotIndex (ι := ι) s j) = z (u j)

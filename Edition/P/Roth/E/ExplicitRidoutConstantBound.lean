@@ -9,20 +9,20 @@ import P.Arithmetic.E.ExplicitExponentialConstantBounds
 
 namespace ArithmeticCore.Roth2
 
-def ridoutExplicit2 (d t : ℕ) : ℕ := 2 ^ ((d + t + 2) ^ (2 * d + 4) ^ (24 * (t + 1) ^ 2 + 2) + 2) ^ 16000
+def explicitRidoutConstant (d t : ℕ) : ℕ := 2 ^ ((d + t + 2) ^ (2 * d + 4) ^ (24 * (t + 1) ^ 2 + 2) + 2) ^ 16000
 
-theorem log_coefficient_norm_nonneg (f : Polynomial ℤ) : 0 ≤ Real.log (polynomialCoeffNorm f) := by
+theorem log_coefficient_norm_nonneg (f : Polynomial ℤ) : 0 ≤ Real.log (integerPolynomialCoeffL1 f) := by
   rcases f.support.eq_empty_or_nonempty with h | ⟨i, hi⟩
-  · simp [polynomialCoeffNorm, h]
+  · simp [integerPolynomialCoeffL1, h]
   · refine Real.log_nonneg ((show (1 : ℝ) ≤ |(f.coeff i : ℝ)| by
       exact_mod_cast Int.one_le_abs (Polynomial.mem_support_iff.1 hi)).trans ?_)
     exact Finset.single_le_sum (f := fun j => |(f.coeff j : ℝ)|) (fun j _ => abs_nonneg _) hi
 
-theorem ridout_with_mono {C C' : ℕ → ℕ → ℕ} (h : ∀ d t, 2 ≤ d → C d t ≤ C' d t) (hC : RidoutWith2 C) :
-    RidoutWith2 C' := fun d t hd f hf hirr α hα S hS x y hx hy hxy hY =>
+theorem ridout_with_mono {C C' : ℕ → ℕ → ℕ} (h : ∀ d t, 2 ≤ d → C d t ≤ C' d t) (hC : RidoutBoundWithConstant C) :
+    RidoutBoundWithConstant C' := fun d t hd f hf hirr α hα S hS x y hx hy hxy hY =>
   hC d t hd f hf hirr α hα S hS x y hx hy hxy <| le_trans (mul_le_mul_of_nonneg_right (Nat.cast_le.2 (h d t hd)) (by
     have h₁ := log_coefficient_norm_nonneg f
-    have h₂ : 0 ≤ logSum2 S := Finset.sum_nonneg fun l _ => Real.log_natCast_nonneg l
+    have h₂ : 0 ≤ sumOfPrimeLogs S := Finset.sum_nonneg fun l _ => Real.log_natCast_nonneg l
     linarith)) hY
 
 theorem ridout_base_succ_poly_bound (d t : ℕ) : D.ExplicitConstantsForm2.Poly (d + t) 30 (rothBaseParameter (chernoffDimensionParameter (d + 2) t) (d + 2) (chernoffStepParameter t) + 1) := by
@@ -61,7 +61,7 @@ theorem certificate_degree_poly_bound (d t : ℕ) : D.ExplicitConstantsForm2.Pol
     (Nat.pow_le_pow_right (by positivity) (ridout_exponent_power_bound d t))).trans_eq (pow_right_comm _ _ _)).trans
     (Nat.pow_le_pow_left (by omega) _)
 
-theorem default_ridout_const_le_explicit (d t : ℕ) : ridoutHeightBound (truncatedCountHeightBound PrimeDefectBounds.exponentialBound) d t ≤ ridoutExplicit2 d t := by
+theorem default_ridout_const_le_explicit (d t : ℕ) : ridoutHeightBound (truncatedCountHeightBound PrimeDefectBounds.exponentialBound) d t ≤ explicitRidoutConstant d t := by
   have hLogBound28 : Nat.log 2 (d + 2) < d + 2 := Nat.lt_two_pow_self.trans_le (Nat.pow_log_le_self 2 (by omega))
   have hz : d + t + 2 ≤ (d + t + 2) ^ (2 * d + 4) ^ (24 * (t + 1) ^ 2 + 2) :=
     (pow_one (d + t + 2)).symm.le.trans (Nat.pow_le_pow_right (by omega) (Nat.one_le_iff_ne_zero.2 (pow_ne_zero _ (by omega))))
@@ -84,7 +84,7 @@ theorem default_ridout_const_le_explicit (d t : ℕ) : ridoutHeightBound (trunca
         | exact D.ExplicitConstantsForm2.Poly.const 5 (by decide)
   decide
 
-theorem ridoutBound : RidoutWith2 ridoutExplicit2 :=
+theorem ridout_with_explicit_constant : RidoutBoundWithConstant explicitRidoutConstant :=
   ridout_with_mono (fun d t _ => default_ridout_const_le_explicit d t) (constant_chain_bounds PrimeDefectBounds.uniform_integer_vanishing_default).2.2.2.1
 
 end ArithmeticCore.Roth2

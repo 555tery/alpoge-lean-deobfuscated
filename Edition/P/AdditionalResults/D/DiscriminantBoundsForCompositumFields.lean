@@ -7,7 +7,7 @@ estimates for polynomial values.
 import Mathlib
 set_option autoImplicit false
 
-namespace DynamicalHeightDescent.LinearThetaComparison
+namespace DynamicalHeightDescent.Presentation2
 open NumberField Module Height
 variable {K F E : Type} [Field K] [Field F] [Field E] [NumberField K] [NumberField F] [NumberField E]
 theorem exists_different_element_eq_discr [Algebra K E] {ι : Type} [Fintype ι] [DecidableEq ι] (b : Basis ι K E) (i : ∀ j, IsIntegral ℤ (b j)) :
@@ -150,4 +150,4 @@ theorem extend_diagonal_jacobian_relations {σ Λ κ : Type} [Fintype σ] [Finty
       rintro (i | i) (j | j) <;> simp [R, a2, b, r, Matrix.diagonal_apply, Matrix.one_apply, Pi.single_apply]), Matrix.det_fromBlocks_zero₁₂]
     simpa [Finset.prod_eq_zero_iff] using t0
   · cases i <;> simp [R, a1, b, r, Fintype.sum_sum_type, Pi.single_apply]
-end DynamicalHeightDescent.LinearThetaComparison
+end DynamicalHeightDescent.Presentation2

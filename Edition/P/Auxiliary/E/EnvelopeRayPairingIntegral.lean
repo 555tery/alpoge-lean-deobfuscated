@@ -21,10 +21,12 @@ namespace PureLift
 variable {T : Closed2}
 
 theorem volume_sup_add_volume_inf2 {ι : Type} [Fintype ι] {A B : T.Sub ι} (hA : A ∈ T.L ι) (hB : B ∈ T.L ι) :
-    T.toMeasuredLattice.volume3 (A ⊔ B) + T.toMeasuredLattice.volume3 (A ⊓ B) = T.toMeasuredLattice.volume3 A + T.toMeasuredLattice.volume3 B :=
+    T.toMeasuredLattice.volume3 (A ⊔ B) + T.toMeasuredLattice.volume3 (A ⊓ B) = T.toMeasuredLattice.volume3 A +
+        T.toMeasuredLattice.volume3 B :=
   MeasuredLattice.volume_sup_add_inf (N := T.toMeasuredLattice) ⟨A, hA⟩ ⟨B, hB⟩
 
-theorem abs_volume_sub_le_dist (F G : T.toMeasuredLattice.X) : |T.toMeasuredLattice.volume3 F.pt.1 - T.toMeasuredLattice.volume3 G.pt.1| ≤ dist F G := by
+theorem abs_volume_sub_le_dist (F G : T.toMeasuredLattice.X) : |T.toMeasuredLattice.volume3 F.pt.1 -
+    T.toMeasuredLattice.volume3 G.pt.1| ≤ dist F G := by
   have h := (ValuedLattice.abs_val_sub_le_valDist F.pt G.pt).trans (ImportedChain.dist_map_le F G)
   rwa [rank_one2, Real.sqrt_one, one_mul] at h
 
@@ -51,9 +53,11 @@ theorem shift_inf_shift_origin {S : T.Sub Unit} (hS : T.isIntegralSaturated S) {
   rw [show -φ = -M + (M - φ) by ring, shift_add5 _ _ origin_mem_C, shift_add5 _ _ hS.1,
     ← shift_inf _ hS.1 (T.tensorPow_mem _ _ origin_mem_C), pure]
 
-private theorem volume_inf_eq_heightAt_add {S G n : T.Sub Unit} {φ M : ℝ} (hS : T.isIntegralSaturated S) (hG : G ∈ T.L Unit) (hn : n ∈ T.L Unit)
+private theorem volume_inf_eq_heightAt_add {S G n : T.Sub Unit} {φ M : ℝ} (hS : T.isIntegralSaturated S) (hG :
+    G ∈ T.L Unit) (hn : n ∈ T.L Unit)
     (hb : T.Bounded2 n φ) (hM : φ ≤ M) (low : T.scale2 (-φ) S ≤ G) (high : G ≤ T.scale2 (-M) S ⊔ T.scale2 φ T.o) :
-    T.toMeasuredLattice.volume3 (n ⊓ G) = T.heightAt S n + (T.toMeasuredLattice.volume3 (G ⊓ T.scale2 φ T.o) - T.toMeasuredLattice.volume3 (T.scale2 φ T.o) +
+    T.toMeasuredLattice.volume3 (n ⊓ G) = T.heightAt S n + (T.toMeasuredLattice.volume3 (G ⊓ T.scale2 φ T.o) -
+        T.toMeasuredLattice.volume3 (T.scale2 φ T.o) +
       T.toMeasuredLattice.volume3 (T.scale2 (-φ) S ⊔ T.scale2 φ T.o) - φ * T.growthRate S) := by
   have hE : T.scale2 φ T.o ∈ T.L Unit := shift_mem_lattice φ origin_mem_L
   have hW : T.scale2 (-φ) S ⊔ T.scale2 φ T.o ∈ T.L Unit := by
@@ -97,7 +101,8 @@ variable (P) in
 def heightIntegrand (y : Filtration2 𝔏) (n : T.Sub Unit) (β : ℝ) : ℝ :=
   T.heightAt (P.placeImage (y.step β)) n - if β < 0 then T.toMeasuredLattice.volume3 n else 0
 
-theorem heightIntegrand_eq_zero_of_step {y : Filtration2 𝔏} (hn : n ∈ T.L Unit) {β : ℝ} (h : β < 0 ∧ y.step β = ⊤ ∨ 0 ≤ β ∧ y.step β = ⊥) :
+theorem heightIntegrand_eq_zero_of_step {y : Filtration2 𝔏} (hn : n ∈ T.L Unit) {β : ℝ} (h : β < 0 ∧ y.step β = ⊤ ∨
+    0 ≤ β ∧ y.step β = ⊥) :
     P.heightIntegrand y n β = 0 := by
   rcases h with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
   · rw [heightIntegrand, h₂, P.lift_top2, heightAt_origin_eq_volume hn, ite_eq_left h₁, sub_self]
@@ -134,11 +139,13 @@ private theorem measurable_volumeIntegrand (F : T.toMeasuredLattice.X) (hn : n �
 
 private theorem abs_volumeIntegrand_le (F H : T.toMeasuredLattice.X) (ξ : ℝ≥0) (a : ℝ) :
     |centeredIntersectionMeasure F H.pt.1 ξ a| ≤ 2 * dist H ImportedChain.o := by
-  have h₁ := (ValuedLattice.abs_val_sub_le_valDist _ _).trans ((ValuedLattice.valDist_inf_le H.pt (ImportedChain.o : T.toMeasuredLattice.X).pt
+  have h₁ := (ValuedLattice.abs_val_sub_le_valDist _ _).trans ((ValuedLattice.valDist_inf_le H.pt (ImportedChain.o :
+      T.toMeasuredLattice.X).pt
     ⟨_, shift_mem_lattice (ξ * a) F.pt.2⟩).trans (ImportedChain.dist_map_le H ImportedChain.o))
   have h₂ := abs_volume_sub_le_dist H ImportedChain.o
   rw [rank_one2, Real.sqrt_one, one_mul] at h₁
-  rw [show T.toMeasuredLattice.volume3 (ImportedChain.o : T.toMeasuredLattice.X).pt.1 = 0 from T.toMeasuredLattice.height_origin Unit, sub_zero] at h₂
+  rw [show T.toMeasuredLattice.volume3 (ImportedChain.o : T.toMeasuredLattice.X).pt.1 =
+      0 from T.toMeasuredLattice.height_origin Unit, sub_zero] at h₂
   have h₃ : |if a < 0 then T.toMeasuredLattice.volume3 H.pt.1 else 0| ≤ dist H ImportedChain.o := by
     split_ifs
     exacts [h₂, by simp]
@@ -199,7 +206,8 @@ theorem integrable_heightIntegrand (hy : (range y.step).Finite) (hn : n ∈ T.L 
   have int := integrable_step_of_finite_range hy (fun S => T.heightAt (P.placeImage S) n - val S * T.toMeasuredLattice.volume3 n)
     (by rw [P.lift_bot, heightAt_bot hn, CompleteValuedLattice.val_bot, zero_mul, sub_self])
     (by rw [P.lift_top2, heightAt_origin_eq_volume hn, ← mass2, P.mass_eq_one, one_mul, sub_self])
-  refine (int.add ((boundedStep_of_finite_range hy).integrable_profile.mul_const (T.toMeasuredLattice.volume3 n))).congr (.of_forall fun β => ?_)
+  refine (int.add ((boundedStep_of_finite_range hy).integrable_profile.mul_const (T.toMeasuredLattice.volume3 n))).congr
+      (.of_forall fun β => ?_)
   simp only [Pi.add_apply, level2, heightIntegrand, P.mass_eq_one]
   split_ifs <;> ring
 
@@ -219,12 +227,14 @@ private theorem continuous_integral_heightIntegrand (hy : (range y.step).Finite)
     · have off : β < 0 ∧ y.step β = ⊤ ∨ 0 ≤ β ∧ y.step β = ⊥ := by
         rcases not_and_or.1 hβ with h | h <;> rw [not_le] at h
         exacts [.inl ⟨by linarith, low β h.le⟩, .inr ⟨by linarith, high β h.le⟩]
-      rw [indicator_of_notMem hβ, heightIntegrand_eq_zero_of_step H.pt.2 off, heightIntegrand_eq_zero_of_step H'.pt.2 off, sub_self, norm_zero]
+      rw [indicator_of_notMem hβ, heightIntegrand_eq_zero_of_step H.pt.2 off, heightIntegrand_eq_zero_of_step H'.pt.2 off,
+          sub_self, norm_zero]
   · rw [integral_indicator_const _ measurableSet_Icc, Real.volume_real_Icc_of_le (by linarith), smul_eq_mul]
     ring
 
 theorem rayPairing_eq_integral_heightIntegrand (hy : (range y.step).Finite) (h : ∀ ξ, P.IsEnvelope (ξ • y).step (γ ξ).pt.1)
-    (upperRay : isConstSpeedGeodesic γ c) (h₀ : γ 0 = ImportedChain.o) (H : T.toMeasuredLattice.X) : busemannSlope γ H = ∫ β, P.heightIntegrand y H.pt.1 β := by
+    (upperRay : isConstSpeedGeodesic γ c) (h₀ : γ 0 = ImportedChain.o) (H : T.toMeasuredLattice.X) : busemannSlope γ H =
+        ∫ β, P.heightIntegrand y H.pt.1 β := by
   obtain ⟨tr, e, lim, -⟩ := exists_truncation_tendsto H
   refine tendsto_nhds_unique ((upperRay.continuous_rayPairing.tendsto H).comp lim)
     ((((continuous_integral_heightIntegrand hy).tendsto H).comp lim).congr fun φ => ?_)

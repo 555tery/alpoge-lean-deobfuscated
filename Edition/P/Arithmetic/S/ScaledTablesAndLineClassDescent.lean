@@ -30,8 +30,10 @@ theorem map_map3 {T : Type} [CommRing T] (f : R →+* S) (g : S →+* T) :
 theorem constraint_coeffs_finite (i : φ) : (t.selectiveStack c b i).Finite := by
   exact (Set.Finite.biUnion (Set.toFinite _) fun η _ => (t.table i η).constraintCoeffs_finite).insert _
 
-theorem constraint_coeffs_map (f : R →+* S) (i : φ) : (t.filtrationRingMap f).selectiveStack c (b.filtrationRingMap f) i = f '' t.selectiveStack c b i := by
-  simp only [selectiveStack, filtrationRingMap, ChartBranchData.filtrationRingMap, EquationTraceTable.constraintCoeffs_map2, Set.image_insert_eq, Set.image_iUnion₂,
+theorem constraint_coeffs_map (f : R →+* S) (i : φ) : (t.filtrationRingMap f).selectiveStack c (b.filtrationRingMap f) i =
+    f '' t.selectiveStack c b i := by
+  simp only [selectiveStack, filtrationRingMap, ChartBranchData.filtrationRingMap,
+      EquationTraceTable.constraintCoeffs_map2, Set.image_insert_eq, Set.image_iUnion₂,
     map_pow]
 
 theorem exists_finite_subring_data [Finite φ] : ∃ Z : Set R, Z.Finite ∧ ∀ A : Subring R, Z ⊆ A →
@@ -58,7 +60,8 @@ theorem Valid2.of_jointly_injective_maps {Ω : Type*} {T : Ω → Type} [∀ o, 
     (hf : JointlyDetectsZero f) (hb : b.Valid2)
     (h : ∀ o, (t.filtrationRingMap (f o)).Valid2 c (b.filtrationRingMap (f o))) : t.Valid2 c b := by
   intro i η hη
-  refine EquationTraceTable.TableCompatibility.of_jointly_injective_maps hf (s.line_degree_pos η) (ChartBranchData.line_data_generator_change_conditions hb.branch _ η) fun o => ?_
+  refine EquationTraceTable.TableCompatibility.of_jointly_injective_maps hf (s.line_degree_pos η)
+      (ChartBranchData.line_data_generator_change_conditions hb.branch _ η) fun o => ?_
   rw [← ChartBranchData.line_data_map]
   exact h o i η hη
 
@@ -78,7 +81,8 @@ theorem constraint_coeffs_finite (i : φ) : (t.selectiveStack c i).Finite := by
 
 theorem constraint_coeffs_map (f : R →+* S) (i : φ) : (t.filtrationRingMap f).selectiveStack c i = f '' t.selectiveStack c i := by
   simp only [selectiveStack, Set.image_union, ← Set.range_comp]
-  rw [show (t.filtrationRingMap f).classes = t.classes.filtrationRingMap f from rfl, show (t.filtrationRingMap f).base = t.base.filtrationRingMap f from rfl,
+  rw [show (t.filtrationRingMap f).classes = t.classes.filtrationRingMap f from rfl, show (t.filtrationRingMap f).base =
+      t.base.filtrationRingMap f from rfl,
     ScaledChartTables.constraint_coeffs_map]
   rfl
 
@@ -107,11 +111,14 @@ theorem Valid2.distinguished_factor_is_unit (h : t.Valid2 c) (i : φ) : IsUnit (
 theorem Valid2.map (h : t.Valid2 c) (f : R →+* S) : (t.filtrationRingMap f).Valid2 c := by
   refine ⟨h.base.map f, h.classes.map h.base f, fun i => ?_, fun i a => ?_, fun i j hj hj' => ?_, fun i a => ?_⟩
   · simp only [filtrationRingMap, ScaledChartTables.filtrationRingMap, h.scaleInrTrue, map_one]
-  · simp only [filtrationRingMap, ScaledChartTables.filtrationRingMap, ChartBranchData.filtrationRingMap, ← map_mul, ← map_pow, h.thetaMulScale]
-  · simp only [filtrationRingMap, ScaledChartTables.filtrationRingMap, ChartBranchData.filtrationRingMap, ← map_pow, h.weightRange i j hj hj']
+  · simp only [filtrationRingMap, ScaledChartTables.filtrationRingMap, ChartBranchData.filtrationRingMap,
+      ← map_mul, ← map_pow, h.thetaMulScale]
+  · simp only [filtrationRingMap, ScaledChartTables.filtrationRingMap, ChartBranchData.filtrationRingMap,
+      ← map_pow, h.weightRange i j hj hj']
   · have := congrArg f (h.dual i a)
     simp only [map_sum, map_mul, map_pow, apply_ite f, map_zero] at this
-    simpa only [filtrationRingMap, ScaledChartTables.filtrationRingMap, ChartBranchData.filtrationRingMap, EquationTraceTable.filtrationRingMap, coeff_map] using this
+    simpa only [filtrationRingMap, ScaledChartTables.filtrationRingMap, ChartBranchData.filtrationRingMap,
+        EquationTraceTable.filtrationRingMap, coeff_map] using this
 
 theorem Valid2.of_jointly_injective_maps {Ω : Type*} {T : Ω → Type} [∀ o, CommRing (T o)] {f : ∀ o, R →+* T o}
     (hf : JointlyDetectsZero f) (h : ∀ o, (t.filtrationRingMap (f o)).Valid2 c) : t.Valid2 c := by
@@ -128,7 +135,8 @@ theorem Valid2.of_jointly_injective_maps {Ω : Type*} {T : Ω → Type} [∀ o, 
     simp only [filtrationRingMap, ScaledChartTables.filtrationRingMap, ChartBranchData.filtrationRingMap, ← map_pow] at this
     exact this
   · have := (h o).dual i a
-    simp only [filtrationRingMap, ScaledChartTables.filtrationRingMap, ChartBranchData.filtrationRingMap, EquationTraceTable.filtrationRingMap, coeff_map] at this
+    simp only [filtrationRingMap, ScaledChartTables.filtrationRingMap, ChartBranchData.filtrationRingMap,
+        EquationTraceTable.filtrationRingMap, coeff_map] at this
     simp only [map_sum, map_mul, map_pow, apply_ite (f o), map_zero]
     exact this
 

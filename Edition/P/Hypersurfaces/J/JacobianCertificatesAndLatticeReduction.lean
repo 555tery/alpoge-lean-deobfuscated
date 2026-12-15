@@ -86,9 +86,9 @@ theorem exists_lattice_map_of_integral_denominators {g : GL (Fin n) ℚ} {t : �
   rw [eq_ratCast, Complex.norm_ratCast]
   exact le_of_mul_le_mul_left this (abs_pos.2 (Int.cast_ne_zero.2 t0))
 
-theorem scaled_product_pow_upper_bound {c c₂ c₃ hC5 d : ℕ} {N D B : ℝ} (hPos13 : 0 ≤ N) (importedConstantZero : 0 ≤ B) (hD : D ≤ c₂ * ((c + 1) * N ^ c) ^ c₂) (hB : B ≤ hC5 * (d * N * D)) :
-    c₃ * (c₂ * ((c + 1) * N ^ c) ^ c₂) * B ^ d ≤ (c₃ * (c₂ * (c + 1) ^ c₂) * (hC5 * d * (c₂ * (c + 1) ^ c₂)) ^ d : ℕ) * N ^ (c * c₂ + (1 + c * c₂) * d) := by
-  refine (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ importedConstantZero (hB.trans (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hD (by positivity)) (by positivity))) d) (by positivity)).trans_eq ?_
+theorem scaled_product_pow_upper_bound {c c₂ c₃ scaleConst3 d : ℕ} {N D B : ℝ} (hNNonneg11 : 0 ≤ N) (hBNonneg21 : 0 ≤ B) (hD : D ≤ c₂ * ((c + 1) * N ^ c) ^ c₂) (hB : B ≤ scaleConst3 * (d * N * D)) :
+    c₃ * (c₂ * ((c + 1) * N ^ c) ^ c₂) * B ^ d ≤ (c₃ * (c₂ * (c + 1) ^ c₂) * (scaleConst3 * d * (c₂ * (c + 1) ^ c₂)) ^ d : ℕ) * N ^ (c * c₂ + (1 + c * c₂) * d) := by
+  refine (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hBNonneg21 (hB.trans (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hD (by positivity)) (by positivity))) d) (by positivity)).trans_eq ?_
   push_cast
   simp only [mul_pow, pow_add, pow_mul, pow_one]
   ring

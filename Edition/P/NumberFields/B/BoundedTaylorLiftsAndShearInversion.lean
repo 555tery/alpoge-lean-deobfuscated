@@ -11,7 +11,7 @@ noncomputable section
 namespace ArithmeticCore.NumberFields
 open NumberField Module MvPolynomial
 
-section CombinationSystem
+section RingSections
 variable {R : Type} [CommRing R] {r : ℕ}
 
 private lemma coeff_add_eq (p q : MvPolynomial (Fin r) R) (μ : Fin r →₀ ℕ) :
@@ -29,7 +29,7 @@ private lemma aeval_linear_preserves_congr_zero {m : ℕ} (f : Fin r → MvPolyn
   conv_lhs => rw [p.as_sum]
   rw [map_sum, coeff_sum]
   refine Finset.sum_eq_zero fun μ hμ => ?_
-  have hdeg : m ≤ μ.degree := by
+  have hMLeDeg : m ≤ μ.degree := by
     by_contra h
     have := hp μ (not_le.mp h)
     simp only [coeff_zero_eq] at this
@@ -73,7 +73,7 @@ private lemma totalDegree_mapTruncatedCoeffs_lt (g : MvPolynomial (Fin r) R) {m 
   refine (Finset.sup_lt_iff hm).mpr fun μ hμ => ?_
   exact lt_of_le_of_lt (totalDegree_monomial_le _ _) (Finset.mem_filter.mp hμ).2
 
-end CombinationSystem
+end RingSections
 
 section NumberFields2
 variable {F : Type} [Field F] [NumberField F]
@@ -108,16 +108,16 @@ private lemma exists_coset_mixed_approximation (γ : 𝓞 F) (hγ : γ ≠ 0) (c
   have hnorm :
       ((FractionalIdeal.absNorm I : ℚ) : ℝ) ≤ ∏ w : InfinitePlace F, w (γ : F) ^ w.mult := by
     rw [hI, FractionalIdeal.absNorm_span_singleton, InfinitePlace.prod_eq_abs_norm]
-  obtain ⟨v, hWitness, hApprox2⟩ :=
+  obtain ⟨v, hVMem, hNormLe40⟩ :=
     fractional_ideal_approximation F I (fun w => w (γ : F)) hI0 hN hnorm (x - mixedEmbedding F (c : F))
-  obtain ⟨t, rfl⟩ := (FractionalIdeal.mem_spanSingleton (nonZeroDivisors (𝓞 F))).mp hWitness
+  obtain ⟨t, rfl⟩ := (FractionalIdeal.mem_spanSingleton (nonZeroDivisors (𝓞 F))).mp hVMem
   refine ⟨t, fun w => ?_⟩
   have he : x - mixedEmbedding F (c : F) - mixedEmbedding F (t • (γ : F)) =
       x - mixedEmbedding F ((c + γ * t : 𝓞 F) : F) := by
     rw [sub_sub, ← map_add]
     congr 2
     simp [Algebra.smul_def, mul_comm]
-  have h := hApprox2 w
+  have h := hNormLe40 w
   rwa [he] at h
 
 private lemma place_bound_of_house_bound {γ : 𝓞 F} {β : ℝ} (hβ : idealApproximationConstant F * house (γ : F) ≤ Real.exp β)
@@ -144,7 +144,7 @@ private lemma exists_coset_place_bounds (γ : 𝓞 F) (hγ : γ ≠ 0) {β A : �
   have hyw : normAtPlace w y = 2 * Real.exp A :=
     normAtPlace_mixedSpaceOfRealSpace (by positivity)
   have hzw : normAtPlace w (mixedEmbedding F z) = w z := normAtPlace_apply w z
-  have hApprox2 : normAtPlace w (y - mixedEmbedding F z) ≤ Real.exp A :=
+  have hNormLe40 : normAtPlace w (y - mixedEmbedding F z) ≤ Real.exp A :=
     (ht w).trans ((place_bound_of_house_bound hβ w).trans (Real.exp_le_exp.mpr hBetaLeA))
   have h1 := normAtPlace_add_le w (y - mixedEmbedding F z) (mixedEmbedding F z)
   have h2 := normAtPlace_add_le w y (-(y - mixedEmbedding F z))
@@ -155,8 +155,8 @@ private lemma exists_coset_place_bounds (γ : 𝓞 F) (hγ : γ ≠ 0) {β A : �
 end NumberFields2
 
 theorem exists_bounded_taylor_shear_data : boundedShearExistenceStatement := by
-  intro F _ _ r m s i₁ i₂ γ β A hm hNonzero hγ hInitial hLin2 hβ hBetaLeA
-  choose a₀ P₀ hP₀ using hLin2
+  intro F _ _ r m s i₁ i₂ γ β A hm hPowNeZero hγ hAux2 hLin hβ hBetaLeA
+  choose a₀ P₀ hP₀ using hLin
   choose τ hτ using exists_add_mul_house_le_exp γ hγ hβ
   obtain ⟨t₂, ht₂⟩ := exists_coset_place_bounds γ hγ hβ hBetaLeA (a₀ i₂)
   let t : Fin r → 𝓞 F := fun i => if i = i₂ then t₂ else τ (a₀ i)
@@ -171,10 +171,10 @@ theorem exists_bounded_taylor_shear_data : boundedShearExistenceStatement := by
   let h : Fin r → MvPolynomial (Fin r) (𝓞 F) := fun i =>
     if i = i₁ then 0 else mapTruncatedCoeffs (g i) m (fun c => c + γ * τ c)
   let U : Fin r → MvPolynomial (Fin r) (𝓞 F) := fun i => mapTruncatedCoeffs (g i) m (fun c => -τ c)
-  have hTwoLe7 : ∀ i, congrBelowDegree 2 (q i) 0 := fun i μ hμ => by
+  have hVanishQ : ∀ i, congrBelowDegree 2 (q i) 0 := fun i μ hμ => by
     simp only [q, coeff_sub, hP₀ i μ hμ, sub_self, coeff_zero_eq]
-  have hg2 : ∀ i, congrBelowDegree 2 (g i) 0 := fun i => aeval_linear_preserves_congr_zero L' (add_shear_isHomogeneous i₁ a) (hTwoLe7 i)
-  have hLocalBound : ∀ i, aeval L (g i) = q i := fun i => aeval_sub_shear_add_shear i₁ a ha₁ (q i)
+  have hg2 : ∀ i, congrBelowDegree 2 (g i) 0 := fun i => aeval_linear_preserves_congr_zero L' (add_shear_isHomogeneous i₁ a) (hVanishQ i)
+  have hEvalG : ∀ i, aeval L (g i) = q i := fun i => aeval_sub_shear_add_shear i₁ a ha₁ (q i)
   have hD : ∀ i, i ≠ i₁ → congrBelowDegree m (g i - h i - C γ * U i) 0 := by
     intro i hi ν hν
     simp only [h, hi, ite_false, U, coeff_sub, coeff_C_mul, coeff_mapTruncatedCoeffs,
@@ -186,25 +186,25 @@ theorem exists_bounded_taylor_shear_data : boundedShearExistenceStatement := by
         by_contra hc
         exact hν' (Finset.mem_filter.mpr ⟨mem_support_iff.mpr hc, hν⟩)
       simp [hc]
-  have hAbsBound : a i₁ = 0 ∧ h i₁ = 0 := ⟨ha₁, by simp [h]⟩
+  have hAHZero : a i₁ = 0 ∧ h i₁ = 0 := ⟨ha₁, by simp [h]⟩
   refine ⟨{ a := a
             h := h
-            first := hAbsBound
-            ack_le_growth_of_le_nine := ?_
+            first := hAHZero
+            houseBound4 := ?_
             placeBounds := ?_
-            polyDegreeBounds := ?_
+            hVanishDeg := ?_
             h_le := ?_
             rel := ?_ }⟩
-  · intro i hDivUpper
+  · intro i hI2
     by_cases hi1 : i = i₁
     · subst hi1
       rw [ha₁]
       simp [house, (Real.exp_pos β).le]
     · rw [hai i hi1]
-      simp only [t, hDivUpper, ite_false]
+      simp only [t, hI2, ite_false]
       exact hτ (a₀ i)
   · intro w
-    rw [hai i₂ hNonzero.symm]
+    rw [hai i₂ hPowNeZero.symm]
     simpa [t] using ht₂ w
   · intro i
     by_cases hi : i = i₁
@@ -226,14 +226,14 @@ theorem exists_bounded_taylor_shear_data : boundedShearExistenceStatement := by
       · exact hτ _
       · simp [house, (Real.exp_pos β).le]
   · intro i hi
-    obtain ⟨P', hP'⟩ := hInitial (-(C (t i) * X i₁) - aeval L (U i))
+    obtain ⟨P', hP'⟩ := hAux2 (-(C (t i) * X i₁) - aeval L (U i))
     refine ⟨P₀ i + P', ?_⟩
     have hDL := aeval_linear_preserves_congr_zero L (sub_shear_isHomogeneous i₁ a) (hD i hi)
-    have hAux : shearedCoordinate2 i₁ a h i = taylorExpansion s (P₀ i) + C γ * (-(C (t i) * X i₁) - aeval L (U i)) -
+    have hDiffEq : shearedCoordinate2 i₁ a h i = taylorExpansion s (P₀ i) + C γ * (-(C (t i) * X i₁) - aeval L (U i)) -
         aeval L (g i - h i - C γ * U i) := by
       have e1 : shearedCoordinate2 i₁ a h i = L i + aeval L (h i) := by
         simp [shearedCoordinate2, L]
-      rw [e1, map_sub, map_sub, hLocalBound, map_mul, aeval_C, algebraMap_eq]
+      rw [e1, map_sub, map_sub, hEvalG, map_mul, aeval_C, algebraMap_eq]
       simp only [L, q, hai i hi, map_add, map_mul]
       ring
     have e2 : taylorExpansion s (P₀ i + P') = taylorExpansion s (P₀ i) + taylorExpansion s P' := by
@@ -241,7 +241,7 @@ theorem exists_bounded_taylor_shear_data : boundedShearExistenceStatement := by
     intro ν hν
     have h0 := hDL ν hν
     simp only [coeff_zero_eq] at h0
-    rw [e2, hAux, coeff_sub, coeff_add_eq, coeff_add_eq, hP' ν hν, h0, sub_zero]
+    rw [e2, hDiffEq, coeff_sub, coeff_add_eq, coeff_add_eq, hP' ν hν, h0, sub_zero]
 
 theorem bounded_taylor_shear_data : boundedShearExistenceStatement := exists_bounded_taylor_shear_data
 
@@ -276,8 +276,8 @@ private lemma congr_iff_sub_mem_vanishingIdeal {m : ℕ} {p q : MvPolynomial (Fi
     congrBelowDegree m p q ↔ p - q ∈ orderIdeal2 R r m := by
   simp only [congrBelowDegree, mem_vanishingIdeal_iff4, coeff_sub, sub_eq_zero]
 
-private lemma vanishingIdeal_antitone {k l : ℕ} (hCeil : k ≤ l) : orderIdeal2 R r l ≤ orderIdeal2 R r k :=
-  fun _ hp μ hμ => hp μ (lt_of_lt_of_le hμ hCeil)
+private lemma vanishingIdeal_antitone {k l : ℕ} (hKLeL3 : k ≤ l) : orderIdeal2 R r l ≤ orderIdeal2 R r k :=
+  fun _ hp μ hμ => hp μ (lt_of_lt_of_le hμ hKLeL3)
 
 private lemma mem_vanishingIdeal_zero (p : MvPolynomial (Fin r) R) : p ∈ orderIdeal2 R r 0 :=
   fun _ hμ => absurd hμ (Nat.not_lt_zero _)
@@ -343,7 +343,7 @@ private lemma pow_sub_pow_mem_vanishingIdeal_succ {a x : MvPolynomial (Fin r) R}
       (vanishingIdeal_antitone ?_ (mul_mem_vanishingIdeal_add hx ih)) <;> omega
 
 private lemma prod_pow_sub_mem_vanishingIdeal_succ {A : Fin r → MvPolynomial (Fin r) R}
-    (hA : ∀ j, A j ∈ orderIdeal2 R r 1) (hAX : ∀ j, A j - X j ∈ orderIdeal2 R r 2)
+    (hA : ∀ j, A j ∈ orderIdeal2 R r 1) (hLinearPart : ∀ j, A j - X j ∈ orderIdeal2 R r 2)
     (s : Finset (Fin r)) (d : Fin r →₀ ℕ) :
     ∏ j ∈ s, A j ^ d j - ∏ j ∈ s, X j ^ d j ∈ orderIdeal2 R r (∑ j ∈ s, d j + 1) := by
   classical
@@ -355,20 +355,20 @@ private lemma prod_pow_sub_mem_vanishingIdeal_succ {A : Fin r → MvPolynomial (
         (A j ^ d j - X j ^ d j) * ∏ i ∈ s, A i ^ d i +
           X j ^ d j * (∏ i ∈ s, A i ^ d i - ∏ i ∈ s, X i ^ d i) := by ring
     rw [e]
-    have h1 := pow_sub_pow_mem_vanishingIdeal_succ (hA j) (X_mem_vanishingIdeal_one j) (hAX j) (d j)
+    have h1 := pow_sub_pow_mem_vanishingIdeal_succ (hA j) (X_mem_vanishingIdeal_one j) (hLinearPart j) (d j)
     have h2 := pow_mem_vanishingIdeal_mul (X_mem_vanishingIdeal_one (R := R) j) (d j)
     rw [mul_one] at h2
     refine Ideal.add_mem _ (vanishingIdeal_antitone ?_ (mul_mem_vanishingIdeal_add h1 (prod_pow_mem_vanishingIdeal_sum hA s d)))
       (vanishingIdeal_antitone ?_ (mul_mem_vanishingIdeal_add h2 ih)) <;> omega
 
 private lemma bind_sub_mem_vanishingIdeal_succ {A : Fin r → MvPolynomial (Fin r) R}
-    (hA : ∀ j, A j ∈ orderIdeal2 R r 1) (hAX : ∀ j, A j - X j ∈ orderIdeal2 R r 2) {k : ℕ}
+    (hA : ∀ j, A j ∈ orderIdeal2 R r 1) (hLinearPart : ∀ j, A j - X j ∈ orderIdeal2 R r 2) {k : ℕ}
     {p : MvPolynomial (Fin r) R} (hp : p ∈ orderIdeal2 R r k) :
     bind₁ A p - p ∈ orderIdeal2 R r (k + 1) := by
   rw [as_sum p, map_sum, ← Finset.sum_sub_distrib]
   refine Ideal.sum_mem _ fun μ hμ => ?_
   rw [bind₁_monomial, monomial_eq, Finsupp.prod, ← mul_sub]
-  refine Ideal.mul_mem_left _ _ (vanishingIdeal_antitone ?_ (prod_pow_sub_mem_vanishingIdeal_succ hA hAX _ μ))
+  refine Ideal.mul_mem_left _ _ (vanishingIdeal_antitone ?_ (prod_pow_sub_mem_vanishingIdeal_succ hA hLinearPart _ μ))
   by_contra h
   exact (mem_support_iff.1 hμ) (hp μ (by rw [Finsupp.degree_apply]; omega))
 
@@ -391,28 +391,28 @@ private lemma substitutionDefect_apply (A : Fin r → MvPolynomial (Fin r) R) (p
     idSubSubstitution A p = p - bind₁ A p := rfl
 
 private lemma defect_pow_mem_vanishingIdeal_add {A : Fin r → MvPolynomial (Fin r) R}
-    (hA : ∀ j, A j ∈ orderIdeal2 R r 1) (hAX : ∀ j, A j - X j ∈ orderIdeal2 R r 2) {k : ℕ}
+    (hA : ∀ j, A j ∈ orderIdeal2 R r 1) (hLinearPart : ∀ j, A j - X j ∈ orderIdeal2 R r 2) {k : ℕ}
     {p : MvPolynomial (Fin r) R} (hp : p ∈ orderIdeal2 R r k) (n : ℕ) :
     (idSubSubstitution A ^ n) p ∈ orderIdeal2 R r (k + n) := by
   induction n with
   | zero => simpa using hp
   | succ n ih =>
     rw [pow_succ', Module.End.mul_apply, substitutionDefect_apply, ← neg_sub, ← add_assoc]
-    exact neg_mem (bind_sub_mem_vanishingIdeal_succ hA hAX ih)
+    exact neg_mem (bind_sub_mem_vanishingIdeal_succ hA hLinearPart ih)
 
 private def coordinateLift (A : Fin r → MvPolynomial (Fin r) R) (m : ℕ) (i : Fin r) :
     MvPolynomial (Fin r) R :=
   (∑ n ∈ Finset.range m, idSubSubstitution A ^ n) (X i)
 
 private lemma truncatedInverse_mem_vanishingIdeal {A : Fin r → MvPolynomial (Fin r) R}
-    (hA : ∀ j, A j ∈ orderIdeal2 R r 1) (hAX : ∀ j, A j - X j ∈ orderIdeal2 R r 2) (m : ℕ)
+    (hA : ∀ j, A j ∈ orderIdeal2 R r 1) (hLinearPart : ∀ j, A j - X j ∈ orderIdeal2 R r 2) (m : ℕ)
     (i : Fin r) : coordinateLift A m i ∈ orderIdeal2 R r 1 := by
   rw [coordinateLift, LinearMap.sum_apply]
   exact Ideal.sum_mem _ fun n _ =>
-    vanishingIdeal_antitone (by omega) (defect_pow_mem_vanishingIdeal_add hA hAX (X_mem_vanishingIdeal_one i) n)
+    vanishingIdeal_antitone (by omega) (defect_pow_mem_vanishingIdeal_add hA hLinearPart (X_mem_vanishingIdeal_one i) n)
 
 private lemma bind_truncatedInverse_sub_X_mem {A : Fin r → MvPolynomial (Fin r) R}
-    (hA : ∀ j, A j ∈ orderIdeal2 R r 1) (hAX : ∀ j, A j - X j ∈ orderIdeal2 R r 2) (m : ℕ)
+    (hA : ∀ j, A j ∈ orderIdeal2 R r 1) (hLinearPart : ∀ j, A j - X j ∈ orderIdeal2 R r 2) (m : ℕ)
     (i : Fin r) : bind₁ A (coordinateLift A m i) - X i ∈ orderIdeal2 R r m := by
   have key := mul_neg_geom_sum (idSubSubstitution A) m
   rw [show (1 : Module.End R (MvPolynomial (Fin r) R)) - idSubSubstitution A = (bind₁ A).toLinearMap from
@@ -421,17 +421,17 @@ private lemma bind_truncatedInverse_sub_X_mem {A : Fin r → MvPolynomial (Fin r
   simp only [Module.End.mul_apply, AlgHom.toLinearMap_apply, LinearMap.sub_apply,
     Module.End.one_apply] at h
   rw [coordinateLift, h, sub_sub_cancel_left]
-  simpa using neg_mem (defect_pow_mem_vanishingIdeal_add hA hAX (mem_vanishingIdeal_zero (X i)) m)
+  simpa using neg_mem (defect_pow_mem_vanishingIdeal_add hA hLinearPart (mem_vanishingIdeal_zero (X i)) m)
 
 private lemma bind_bind_truncatedInverse_sub_mem {A : Fin r → MvPolynomial (Fin r) R}
-    (hA : ∀ j, A j ∈ orderIdeal2 R r 1) (hAX : ∀ j, A j - X j ∈ orderIdeal2 R r 2) (m : ℕ)
+    (hA : ∀ j, A j ∈ orderIdeal2 R r 1) (hLinearPart : ∀ j, A j - X j ∈ orderIdeal2 R r 2) (m : ℕ)
     (y : MvPolynomial (Fin r) R) : bind₁ A (bind₁ (coordinateLift A m) y) - y ∈ orderIdeal2 R r m := by
   have h := bind_sub_bind_mem_ideal (A := fun i => bind₁ A (coordinateLift A m i)) (B := X)
-    (bind_truncatedInverse_sub_X_mem hA hAX m) y
+    (bind_truncatedInverse_sub_X_mem hA hLinearPart m) y
   rwa [bind₁_X_left, AlgHom.id_apply, ← bind₁_bind₁] at h
 
 private lemma mem_vanishingIdeal_of_bind_mem {A : Fin r → MvPolynomial (Fin r) R}
-    (hA : ∀ j, A j ∈ orderIdeal2 R r 1) (hAX : ∀ j, A j - X j ∈ orderIdeal2 R r 2) {m : ℕ}
+    (hA : ∀ j, A j ∈ orderIdeal2 R r 1) (hLinearPart : ∀ j, A j - X j ∈ orderIdeal2 R r 2) {m : ℕ}
     {x : MvPolynomial (Fin r) R} (hx : bind₁ A x ∈ orderIdeal2 R r m) : x ∈ orderIdeal2 R r m := by
   suffices ∀ k ≤ m, x ∈ orderIdeal2 R r k from this m le_rfl
   intro k
@@ -442,14 +442,14 @@ private lemma mem_vanishingIdeal_of_bind_mem {A : Fin r → MvPolynomial (Fin r)
     have e : x = bind₁ A x - (bind₁ A x - x) := by ring
     rw [e]
     exact Ideal.sub_mem _ (vanishingIdeal_antitone hk hx)
-      (bind_sub_mem_vanishingIdeal_succ hA hAX (ih (by omega)))
+      (bind_sub_mem_vanishingIdeal_succ hA hLinearPart (ih (by omega)))
 
 private lemma truncatedInverse_bind_sub_mem {A : Fin r → MvPolynomial (Fin r) R}
-    (hA : ∀ j, A j ∈ orderIdeal2 R r 1) (hAX : ∀ j, A j - X j ∈ orderIdeal2 R r 2) (m : ℕ)
+    (hA : ∀ j, A j ∈ orderIdeal2 R r 1) (hLinearPart : ∀ j, A j - X j ∈ orderIdeal2 R r 2) (m : ℕ)
     (y : MvPolynomial (Fin r) R) : bind₁ (coordinateLift A m) (bind₁ A y) - y ∈ orderIdeal2 R r m := by
-  refine mem_vanishingIdeal_of_bind_mem hA hAX ?_
+  refine mem_vanishingIdeal_of_bind_mem hA hLinearPart ?_
   rw [map_sub]
-  exact bind_bind_truncatedInverse_sub_mem hA hAX m (bind₁ A y)
+  exact bind_bind_truncatedInverse_sub_mem hA hLinearPart m (bind₁ A y)
 
 private def coordinateShear3 (i₁ : Fin r) (a : Fin r → R) (j : Fin r) : MvPolynomial (Fin r) R :=
   X j - C (a j) * X i₁
@@ -478,19 +478,19 @@ theorem exists_truncated_shear_inverse : shearInverseStatement := by
   intro R _ r m i₁ a h ha hh
   set F : Fin r → MvPolynomial (Fin r) R := fun i => X i + h i with hF
   have h2 : ∀ i, h i ∈ orderIdeal2 R r 2 := fun i => by simpa using congr_iff_sub_mem_vanishingIdeal.1 (hh i)
-  have hFId : ∀ i, F i - X i ∈ orderIdeal2 R r 2 := fun i => by simpa [hF] using h2 i
-  have hOneLeF : ∀ i, F i ∈ orderIdeal2 R r 1 := fun i =>
+  have hFSub : ∀ i, F i - X i ∈ orderIdeal2 R r 2 := fun i => by simpa [hF] using h2 i
+  have hFMem : ∀ i, F i ∈ orderIdeal2 R r 1 := fun i =>
     Ideal.add_mem _ (X_mem_vanishingIdeal_one i) (vanishingIdeal_antitone (by omega) (h2 i))
-  have hΨ := truncatedInverse_mem_vanishingIdeal hOneLeF hFId m
+  have hΨ := truncatedInverse_mem_vanishingIdeal hFMem hFSub m
   refine ⟨fun i => bind₁ (coordinateLift F m) (coordinateShear3 i₁ (-a) i), ⟨fun i => ⟨?_, ?_⟩, fun η => ⟨?_, ?_⟩⟩⟩
   · exact constant_coeff_eq_zero_of_mem_order_ideal (bind_mem_vanishingIdeal hΨ (shear_mem_vanishingIdeal_one i₁ (-a) i))
-  · exact constant_coeff_eq_zero_of_mem_order_ideal (bind_mem_vanishingIdeal (shear_mem_vanishingIdeal_one i₁ a) (hOneLeF i))
+  · exact constant_coeff_eq_zero_of_mem_order_ideal (bind_mem_vanishingIdeal (shear_mem_vanishingIdeal_one i₁ a) (hFMem i))
   · have e := bind_shear_bind_neg_shear (i₁ := i₁) (a := -a) (by simp [ha]) (bind₁ F η)
     rw [neg_neg] at e
     rw [congr_iff_sub_mem_vanishingIdeal, aeval_sheared_eq_bind_bind, aeval_eq_bind₁, ← bind₁_bind₁, ← hF, e]
-    exact truncatedInverse_bind_sub_mem hOneLeF hFId m η
+    exact truncatedInverse_bind_sub_mem hFMem hFSub m η
   · have key := bind_mem_vanishingIdeal (shear_mem_vanishingIdeal_one i₁ a)
-      (bind_bind_truncatedInverse_sub_mem hOneLeF hFId m (bind₁ (coordinateShear3 i₁ (-a)) η))
+      (bind_bind_truncatedInverse_sub_mem hFMem hFSub m (bind₁ (coordinateShear3 i₁ (-a)) η))
     rw [map_sub, bind_shear_bind_neg_shear ha] at key
     rw [congr_iff_sub_mem_vanishingIdeal, aeval_sheared_eq_bind_bind, aeval_eq_bind₁, ← bind₁_bind₁, ← hF]
     exact key

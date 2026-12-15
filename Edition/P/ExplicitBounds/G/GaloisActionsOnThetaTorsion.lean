@@ -6,8 +6,8 @@ symplectic phases.
 
 import P.ExplicitBounds.T.ThetaCorrespondenceRealization
 
-open ArithBounds.ThetaUniformization ArithBounds.importedTwoVarietyStatement
-namespace ArithBounds.CoordinateBoundParameters.QuadraticPackingNormalForm
+open ArithBounds.ThetaUniformization ArithBounds.Embedding6
+namespace ArithBounds.CoordinateBoundParameters.Torsion7
 
 open Matrix Filter Topology
 open scoped ComplexOrder
@@ -128,7 +128,7 @@ theorem exists_integral_form_and_theta_lifts (h : ThetaAction Ω j φ) (hσ : �
         rintro ⟨l, hl, rfl⟩
         exact (hl.symm.trans (congrArg j (P.symm_apply_apply l).symm))⟩,
     fun a => by rw [combinedGeneratorSystem, map_zero, map_zero, map_eq_zero_iff _ (action_injective2 _)]; rfl,
-    fun x => (h.holomorphic ⟨σ, mem_fixing_group_of_fixes_image hσ⟩ x).imp fun q k => k.mono fun z k =>
+    fun x => (h.hTranslate6 ⟨σ, mem_fixing_group_of_fixes_image hσ⟩ x).imp fun q k => k.mono fun z k =>
       ⟨k.1, fun a c =>
       k.2 a _ c (hP ▸ P.apply_symm_apply z)⟩⟩
   obtain ⟨H, ϑ, atomEval, hFirstProduct, hSecondProduct, hDeltaLe4⟩ := cg.exists_theta_function_and_linear_lifts
@@ -145,7 +145,7 @@ theorem exists_integral_form_and_theta_lifts (h : ThetaAction Ω j φ) (hσ : �
       simp only [η, map_add, hFirstProduct (P l) ⟨l, hl, rfl⟩, smul_smul, expPiI]
       congr 1
       rw [← Complex.exp_add, ← Complex.exp_add, pairing_add_add,
-        pairing_swap_eq_conj atomEval.polynomial_matrix_degree_bounds (P a) (P l)]
+        pairing_swap_eq_conj atomEval.hermitian2 (P a) (P l)]
       congr 1
       have := Complex.sub_conj (hermitianPairing H (P a) (P l))
       push_cast at this
@@ -159,7 +159,7 @@ theorem exists_integral_form_and_theta_lifts (h : ThetaAction Ω j φ) (hσ : �
     (IsThetaFunction.posSemidef_integral_and_invariant atomEval lt t0).2.1 _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩,
     fun k => ⟨?_, fun l hl => funext fun a => ?_⟩, fun n n0 => ?_⟩
   · obtain ⟨f, f1, f2⟩ :=
-      exists_holomorphic_quadratic_correction h.sg atomEval.polynomial_matrix_degree_bounds fun a b => hP ▸ k a b
+      exists_holomorphic_quadratic_correction h.sg atomEval.hermitian2 fun a b => hP ▸ k a b
     refine ⟨fun z => Complex.exp (-(Real.pi / 32) * f z) * ϑ ((4⁻¹ : ℂ) • z) 0,
       ((f1.const_mul _).cexp).mul ((total_degree_aeval_le_sq 0).comp (by fun_prop)), fun a => ?_⟩
     have e : P ((4⁻¹ : ℝ) • a) = (4⁻¹ : ℂ) • periodMap Ω a := by
@@ -298,7 +298,7 @@ theorem countable_integral_forms (h : ThetaAction Ω j φ) :
 theorem exists_finset_fixing_scaled_pairing (h : ThetaAction Ω j φ) :
     ∃ S : Finset RationalAlgebraicClosure, ∀ γ : absoluteFixingGroup M, (∀ z ∈ S, γ.1 z = z) →
     ∀ σ : RingAut ℂ, (∀ z, σ (e z) = e (γ.1 z)) → RespectsTorsionPairing j φ (scaledSymplecticForm g) σ := by
-  have coordForm : ∀ {γ : absoluteFixingGroup M} {σ : RingAut ℂ}, (∀ z, σ (e z) = e (γ.1 z)) → ∀ z ∈ M,
+  have hFixK2 : ∀ {γ : absoluteFixingGroup M} {σ : RingAut ℂ}, (∀ z, σ (e z) = e (γ.1 z)) → ∀ z ∈ M,
     σ (e z) = e z :=
     fun {γ σ} h z hz => by rw [h, γ.2 z hz]
   have := (countable_integral_forms h).to_subtype
@@ -313,19 +313,19 @@ theorem exists_finset_fixing_scaled_pairing (h : ThetaAction Ω j φ) :
     obtain ⟨S, hS⟩ := torsion_action_determined_by_finset h n0 ha
     obtain ⟨S', hS'⟩ := torsion_action_determined_by_finset h n0 hb
     obtain ⟨z, hz⟩ := torsion_pairing_power_algebraic h n0 ha hb
-    exact ⟨insert z (S ∪ S'), fun γ γ' σ σ' h₃ h₄ h₅ => ⟨hS σ σ' (coordForm h₃) (coordForm h₄) fun z hz => by
-      rw [h₃, h₄, h₅ z (by simp [hz])], hS' σ σ' (coordForm h₃) (coordForm h₄) fun z hz => by
+    exact ⟨insert z (S ∪ S'), fun γ γ' σ σ' h₃ h₄ h₅ => ⟨hS σ σ' (hFixK2 h₃) (hFixK2 h₄) fun z hz => by
+      rw [h₃, h₄, h₅ z (by simp [hz])], hS' σ σ' (hFixK2 h₃) (hFixK2 h₄) fun z hz => by
       rw [h₃, h₄, h₅ z (by simp [hz])], by rw [← hz, h₃, h₄, h₅ z (by simp)]⟩⟩
   obtain ⟨B, γ₀, S, -, k⟩ :=
     exists_basic_open_subset_of_countable_cover (M := M) (ι := {B | IsIntegralOnKernel j B}) ∅
     (fun B => {γ | ∀ σ : RingAut ℂ, (∀ z, σ (e z) = e (γ.1 z)) → RespectsTorsionPairing j φ B.1 σ})
     (fun γ _ => by
       obtain ⟨σ₀, h₀⟩ := exists_complex_aut_lifting_aut e γ.1
-      obtain ⟨B, F, a1, -, a2⟩ := exists_integral_form_and_theta_lifts h (coordForm h₀)
+      obtain ⟨B, F, a1, -, a2⟩ := exists_integral_form_and_theta_lifts h (hFixK2 h₀)
       refine ⟨⟨B, a1⟩, fun σ hσ n a b a' b' n0 ha hb m m' => ?_⟩
       obtain ⟨S, hS⟩ := fin n a b n0 ha hb
       obtain ⟨u₁, secondVolume, u₃⟩ := hS γ γ σ σ₀ hσ h₀ fun _ _ => rfl
-      exact u₃.trans (respects_pairing_of_linear_lifts (coordForm h₀) a1 (fun n n0 => let ⟨U, _, k⟩ := a2 n n0
+      exact u₃.trans (respects_pairing_of_linear_lifts (hFixK2 h₀) a1 (fun n n0 => let ⟨U, _, k⟩ := a2 n n0
         ⟨U, fun a ha => ⟨(k a ha).1, (k a ha).2.2⟩⟩) n a b a' b' n0 ha hb (u₁ _ m) (secondVolume _ m')))
     fun B γ _ q => by
       simp only [Set.mem_ofPred_eq, RespectsTorsionPairing, not_forall] at q
@@ -337,12 +337,12 @@ theorem exists_finset_fixing_scaled_pairing (h : ThetaAction Ω j φ) :
       exact q (u₃.trans (h₃ σ' h' n a b a' b' n0 ha hb (u₁ _ m) (secondVolume _ m')))
   refine ⟨S, fun γ hγ σ hσ n a b a' b' n0 ha hb m m' => ?_⟩
   obtain ⟨σ₀, h₀⟩ := exists_complex_aut_lifting_aut e γ₀.1
-  obtain ⟨a'', q⟩ := (exists_action_lift_and_preimage h (coordForm h₀) a').1
-  obtain ⟨b'', q'⟩ := (exists_action_lift_and_preimage h (coordForm h₀) b').1
+  obtain ⟨a'', q⟩ := (exists_action_lift_and_preimage h (hFixK2 h₀) a').1
+  obtain ⟨b'', q'⟩ := (exists_action_lift_and_preimage h (hFixK2 h₀) b').1
   have e1 := k γ₀ (by
     simp) (fun _ _ => rfl) σ₀ h₀ n a' b' a'' b'' n0
-      ((action_lift_nsmul_zero_iff (coordForm hσ) m n).1 ha)
-    ((action_lift_nsmul_zero_iff (coordForm hσ) m' n).1 hb) q q'
+      ((action_lift_nsmul_zero_iff (hFixK2 hσ) m n).1 ha)
+    ((action_lift_nsmul_zero_iff (hFixK2 hσ) m' n).1 hb) q q'
   have e2 := k (γ₀ * γ) (by simp) (fun z hz => congrArg γ₀.1 (hγ z hz)) (σ₀ * σ)
     (fun z => (congrArg σ₀ (hσ z)).trans (h₀ _)) n a b a'' b'' n0 ha hb
       (action_lift_mul m q) (action_lift_mul m' q')
@@ -378,10 +378,10 @@ theorem ThetaAction.exists_finset_theta_torsion_lifts [NumberField M] {j : RealC
   obtain ⟨γ, hσ⟩ := exists_fixing_group_elem_of_complex_aut e (K := M) fun z hz => h₁ _ ⟨z, hz, rfl⟩
   have hγ (z) (hz : z ∈ S₀ ∪ Finset.univ.biUnion S) : γ.1 z = z :=
     e.injective ((hσ z).symm.trans (h₂ z hz))
-  have coordForm : ∀ z ∈ M, σ (e z) = e z := fun z hz => by rw [hσ, γ.2 z hz]
-  obtain ⟨B, F, a1, a2, a3⟩ := exists_integral_form_and_theta_lifts h coordForm
+  have hFixK2 : ∀ z ∈ M, σ (e z) = e z := fun z hz => by rw [hσ, γ.2 z hz]
+  obtain ⟨B, F, a1, a2, a3⟩ := exists_integral_form_and_theta_lifts h hFixK2
   obtain rfl :=
-    torsion_pairing_form_unique h coordForm (respects_pairing_of_linear_lifts coordForm a1 fun n n0 =>
+    torsion_pairing_form_unique h hFixK2 (respects_pairing_of_linear_lifts hFixK2 a1 fun n n0 =>
     let ⟨U, _, k⟩ := a3 n n0
     ⟨U, fun a ha => ⟨(k a ha).1, (k a ha).2.2⟩⟩)
     (h₀ γ (fun z hz => hγ z (Finset.mem_union_left _ hz)) σ hσ)
@@ -404,7 +404,7 @@ theorem ThetaAction.exists_finset_theta_torsion_lifts [NumberField M] {j : RealC
     fun i => by
     have := h.ker.1 (action_lift_sub_mem_kernel
       (routing_lower_bound _ (routing_index_count_le_two_pow_T _ (dvd_mul_left _ _) ((inv _ c1).symm ▸ standard_pair_basis_mem_lattice i)))
-      (hS i 1 σ (fun _ _ => rfl) coordForm (fun z hz => ((hσ z).trans (congrArg e (hγ z
+      (hS i 1 σ (fun _ _ => rfl) hFixK2 (fun z hz => ((hσ z).trans (congrArg e (hγ z
         (Finset.mem_union_right _ (Finset.mem_biUnion.2 ⟨i, Finset.mem_univ _, hz⟩))))).symm) _
         (action_lift_one _)))
     rwa [map_smul, ← smul_sub] at this
@@ -458,4 +458,4 @@ theorem ThetaAction.exists_finset_theta_torsion_lifts [NumberField M] {j : RealC
   rw [e, Nat.cast_smul_eq_nsmul]
   exact add_mem hl (nsmul_mem (mem_lattice_iff_int_pair_eq.2 ⟨l', rfl⟩) _)
 
-end ArithBounds.CoordinateBoundParameters.QuadraticPackingNormalForm
+end ArithBounds.CoordinateBoundParameters.Torsion7

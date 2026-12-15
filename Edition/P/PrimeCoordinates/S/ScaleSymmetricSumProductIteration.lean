@@ -84,12 +84,12 @@ theorem _root_.ArithmeticCore.Scales.remaining_condition
     (by linarith), controlled_approx_of_same_point⟩
 include hA
 theorem _root_.ArithmeticCore.Scales.iterate (b : ℕ) (hb : 0 < b)
-    [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] [ArithmeticCore.Scales.Control (C : ℝ)] (hCoeffAux3 : 9 * b + 18 ≤ ArithmeticCore.Scales.logT.al) : ∃ a : ℕ, a = 12 * b + 21 ∧ (∀ c : ℕ, 2 * c + 900 ≤ ArithmeticCore.Scales.logT.be → ∃ C' : ℕ, C' = 2 * c + 899 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (𝒮 : ArithmeticCore.Scales.StructuralData A n C₀ s) (j : ℕ),
+    [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] [ArithmeticCore.Scales.Control (C : ℝ)] (hAlBound2 : 9 * b + 18 ≤ ArithmeticCore.Scales.logT.al) : ∃ a : ℕ, a = 12 * b + 21 ∧ (∀ c : ℕ, 2 * c + 900 ≤ ArithmeticCore.Scales.logT.be → ∃ C' : ℕ, C' = 2 * c + 899 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (𝒮 : ArithmeticCore.Scales.StructuralData A n C₀ s) (j : ℕ),
     j < n → ∀ (B : BudgetBox s n C₀ j) (G : A.M.F), ArithmeticCore.Scales.OffCoordinateLift d 𝒮 B G ((ArithmeticCore.Scales.invLogPow s) a) (s.lam ^ c) →
     ∃ y, ArithmeticCore.Scales.SumProductState d 𝒮 B y (s.lam ^ 3) (s.lam ^ C') ((ArithmeticCore.Scales.invLogPow s) b) ∧ ArithmeticCore.Scales.HasLabelSymmetry B y G ((ArithmeticCore.Scales.invLogPow s) b) (3 * ((ArithmeticCore.Scales.invLogPow s) b * s.lam) + 1))) := by
-  obtain ⟨a₁, hConstPos, hBase4⟩ := ArithmeticCore.Scales.one2 (n := n) hA h₀ (b + (2 * b + 3)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
-  obtain ⟨a₂, hConstantPos, hStepDistLe⟩ := ArithmeticCore.Scales.exists_energy_decrement (n := n) hA h₀ (b + (2 * b + 3)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
-  refine ⟨a₁ + a₂, by omega, fun c hOffNe => ?_⟩
+  obtain ⟨a₁, hScale40, hBase4⟩ := ArithmeticCore.Scales.one2 (n := n) hA h₀ (b + (2 * b + 3)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
+  obtain ⟨a₂, hConst7, hStepDistLe⟩ := ArithmeticCore.Scales.exists_energy_decrement (n := n) hA h₀ (b + (2 * b + 3)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
+  refine ⟨a₁ + a₂, by omega, fun c hBeLower2 => ?_⟩
   obtain ⟨C₁, hC1Spec, hBase4⟩ := hBase4 c (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
   obtain ⟨C₂, hC2Spec, hStepDistLe⟩ := hStepDistLe c (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
   refine ⟨C₁ + C₂ + 2, by omega, ?_⟩
@@ -99,7 +99,7 @@ theorem _root_.ArithmeticCore.Scales.iterate (b : ℕ) (hb : 0 < b)
     ArithmeticCore.Scales.eventually_mul_log_pow_le_lambda 1 (2 * b + 3) (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_mul_lambda_pow_le_J 1 (C₁ + C₂ + 2) (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))]
     with s hs hBase4 hStepDistLe hLamLowerBound hIndexJ 𝒮 j hj B G hG
-  clear hCoeffAux3 hOffNe hConstPos hConstantPos hC1Spec hC2Spec
+  clear hAlBound2 hBeLower2 hScale40 hConst7 hC1Spec hC2Spec
   set ε := (ArithmeticCore.Scales.invLogPow s) (b + (2 * b + 3)) with hε
   have hl := hs.eventually_lam_pos
   have ht := hs.t
@@ -154,11 +154,11 @@ theorem _root_.ArithmeticCore.Scales.iterate (b : ℕ) (hb : 0 < b)
       linarith [mul_le_mul_of_nonneg_right (hs.hundred_mul_errorBound_le_of_lt (show 2 * b < b + (2 * b + 3) by omega)) (sq_nonneg s.lam),
         mul_pos hε0 (pow_pos hl 2)]
 theorem _root_.ArithmeticCore.Scales.eq_zero_of_zsmul_eq_zero {j : ℕ} (hj : j < n) (a' : ℕ)
-    [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] [ArithmeticCore.Scales.Control (C : ℝ)] (hCoeffAux3 : 9 * a' + 27 ≤ ArithmeticCore.Scales.logT.al) :
+    [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] [ArithmeticCore.Scales.Control (C : ℝ)] (hAlBound2 : 9 * a' + 27 ≤ ArithmeticCore.Scales.logT.al) :
     ∃ a : ℕ, a = 13 * a' + 34 ∧ (∀ c : ℕ, 2 * c + 900 ≤ ArithmeticCore.Scales.logT.be → ∃ C' : ℕ, C' = 2 * c + 899 ∧ (ArithmeticCore.Scales.HasBoundedInputLifts d n C₀ j a c → ArithmeticCore.Scales.ExplicitAbc d n C₀ j a' C')) := by
-  obtain ⟨a, hConstPos, hLe10⟩ := ArithmeticCore.Scales.iterate (n := n) hA h₀ (a' + 1) a'.succ_pos (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
-  refine ⟨a + (a' + 1), by omega, fun c hOffNe => ?_⟩
-  obtain ⟨C', hConstantPos, hLe10⟩ := hLe10 c (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
+  obtain ⟨a, hScale40, hLe10⟩ := ArithmeticCore.Scales.iterate (n := n) hA h₀ (a' + 1) a'.succ_pos (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
+  refine ⟨a + (a' + 1), by omega, fun c hBeLower2 => ?_⟩
+  obtain ⟨C', hConst7, hLe10⟩ := hLe10 c (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
   refine ⟨C', by omega, fun h => ?_⟩
   filter_upwards [ArithmeticCore.Scales.eventually_scale_bounds,
     ArithmeticCore.Scales.offCoordinateLift_of_bounded_lifts (n := n) h₀ h,
@@ -166,7 +166,7 @@ theorem _root_.ArithmeticCore.Scales.eq_zero_of_zsmul_eq_zero {j : ℕ} (hj : j 
     ArithmeticCore.Scales.remaining_condition (d := d) (n := n) h₀,
     ArithmeticCore.Scales.eventually_one_le_invLogPow_mul_lambda (a' + 1) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))]
     with s hs hcZero hLe10 hper one 𝒮
-  clear hCoeffAux3 hOffNe hConstPos hConstantPos
+  clear hAlBound2 hBeLower2 hScale40 hConst7
   obtain ⟨B, G, hG⟩ := hcZero 𝒮
   obtain ⟨y, hy, move⟩ := hLe10 𝒮 j hj B G (ArithmeticCore.Scales.offCoordinateLift_mono_error hG (hs.errorBound_antitone (by omega)))
   have small := mul_le_mul_of_nonneg_right (hs.hundred_mul_errorBound_succ_le a') hs.eventually_lam_pos.le

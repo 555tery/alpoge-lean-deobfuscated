@@ -55,10 +55,12 @@ theorem cond_entropy_bound_of_sq_sum : CollisionBoundFromBasics := by
   have hRRightNonneg : ∀ v ω, 0 ≤ R₂ v ω := fun v ω => by rw [hR₂]; exact div_nonneg (hp₂ _) (hp₂ _)
   have hpos₁ : ∀ ω ∈ μ₁.supp, 0 < μ₁.w ω → 0 < μ₁.hProb2 (fun ω' => x ω' = x ω ∧ al ω' = al ω) ∧
       μ₁.hProb2 (fun ω' => x ω' = x ω ∧ al ω' = al ω) ≤ μ₁.hProb2 (fun ω' => al ω' = al ω) := fun ω hω hw =>
-    ⟨ConditionalEntropyCrossEntropy.prob_pos_of_positive_weight μ₁ hw₁ hω hw ⟨rfl, rfl⟩, ConditionalEntropyCrossEntropy.prob_mono6 μ₁ hw₁ fun _ h => h.2⟩
+    ⟨ConditionalEntropyCrossEntropy.prob_pos_of_positive_weight μ₁ hw₁ hω hw ⟨rfl, rfl⟩,
+        ConditionalEntropyCrossEntropy.prob_mono6 μ₁ hw₁ fun _ h => h.2⟩
   have hpos₂ : ∀ ω ∈ μ₂.supp, 0 < μ₂.w ω → 0 < μ₂.hProb2 (fun ω' => y ω' = y ω ∧ be ω' = be ω) ∧
       μ₂.hProb2 (fun ω' => y ω' = y ω ∧ be ω' = be ω) ≤ μ₂.hProb2 (fun ω' => be ω' = be ω) := fun ω hω hw =>
-    ⟨ConditionalEntropyCrossEntropy.prob_pos_of_positive_weight μ₂ hw₂ hω hw ⟨rfl, rfl⟩, ConditionalEntropyCrossEntropy.prob_mono6 μ₂ hw₂ fun _ h => h.2⟩
+    ⟨ConditionalEntropyCrossEntropy.prob_pos_of_positive_weight μ₂ hw₂ hω hw ⟨rfl, rfl⟩,
+        ConditionalEntropyCrossEntropy.prob_mono6 μ₂ hw₂ fun _ h => h.2⟩
   have hProdSupport : ∀ ω ∈ (μ₁.abelianProd μ₂).supp, 0 < (μ₁.abelianProd μ₂).w ω →
       ω.1 ∈ μ₁.supp ∧ ω.2 ∈ μ₂.supp ∧ 0 < μ₁.w ω.1 ∧ 0 < μ₂.w ω.2 := by
     intro ω hω hw
@@ -179,9 +181,11 @@ theorem cond_entropy_bound_of_sq_sum : CollisionBoundFromBasics := by
     ring
   have hCS := ProductMinimumBound.expect_min_indicator_le_sqrt_prob μ₁ μ₂ h₁ h₂ i j hiBound3 hj0 fun ω => x ω.1 ≠ m (W ω)
   have hExpLe8 : μ₁.expect2 i = μ₁.condEntropy x al := by
-    rw [ConditionalEntropyCrossEntropy.cond_entropy_eq_sum_log_diff2, FiniteDistribution.expect2]; exact Finset.sum_congr rfl fun ω _ => by rw [hi]
+    rw [ConditionalEntropyCrossEntropy.cond_entropy_eq_sum_log_diff2,
+        FiniteDistribution.expect2]; exact Finset.sum_congr rfl fun ω _ => by rw [hi]
   have hBasisMem2 : μ₂.expect2 j = μ₂.condEntropy y be := by
-    rw [ConditionalEntropyCrossEntropy.cond_entropy_eq_sum_log_diff2, FiniteDistribution.expect2]; exact Finset.sum_congr rfl fun ω _ => by rw [hj]
+    rw [ConditionalEntropyCrossEntropy.cond_entropy_eq_sum_log_diff2,
+        FiniteDistribution.expect2]; exact Finset.sum_congr rfl fun ω _ => by rw [hj]
   rw [hExpLe8, hBasisMem2, ← hpDef] at hCS
   have hS : 0 ≤ μ₁.condEntropy x al + μ₂.condEntropy y be :=
     add_nonneg (hGrowthAux3 μ₁ x al al h₁).1 (hGrowthAux3 μ₂ y be be h₂).1

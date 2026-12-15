@@ -88,7 +88,8 @@ theorem exists_disjoint_prime_blocks (S : Finset ℕ) (hS : ∀ P ∈ S, P.Prime
     linarith [Nat.le_ceil (2 * T)]
   choose B hSubset16 hB using fun b =>
     exists_subset_sum_between (fun P : ℕ => Real.log P) hT hL (Q b) (fun P hP => hLogBound28 P (hQSubset b hP)) (hLogSum5 b)
-  refine ⟨B, fun b => (hSubset16 b).trans (hQSubset b), fun b b' hNonzero => (hdisj hNonzero).mono (hSubset16 b) (hSubset16 b'), fun b => ?_⟩
+  refine ⟨B, fun b => (hSubset16 b).trans (hQSubset b), fun b b' hNonzero => (hdisj hNonzero).mono (hSubset16 b)
+      (hSubset16 b'), fun b => ?_⟩
   rw [Nat.cast_prod, Real.log_prod fun P hP => by exact_mod_cast (hS P (hQSubset b (hSubset16 b hP))).ne_zero]
   exact hB b
 

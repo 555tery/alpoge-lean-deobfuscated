@@ -10,7 +10,7 @@ public import P.Arithmetic.L.LatticeConvolutionArithmeticReduction
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.PeriodBounds.LatticeConvolution
+namespace ArithmeticCore.ExtendedVars.Constants2.LatticeConvolution
 open NumberField Module Ideal IsDedekindDomain
 open NumberField.FinitePlace (maximalIdeal)
 
@@ -83,4 +83,4 @@ theorem finite_place_excess_bound_holds : FinitePlaceExcessBound := by
     exact_mod_cast hle
   · exact Nat.cast_ne_zero.mpr (Finset.prod_ne_zero_iff.mp hA.ne' w hw)
 
-end ArithmeticCore.ExtendedVars.PeriodBounds.LatticeConvolution
+end ArithmeticCore.ExtendedVars.Constants2.LatticeConvolution

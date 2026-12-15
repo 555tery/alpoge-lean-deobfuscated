@@ -14,7 +14,7 @@ namespace ArithmeticCore.V.AtlasAssembly
 open Matrix ArithmeticCore.V.AbcCriteria
 open Fintype (card)
 
-section EvaluationTupleBounds
+section ValuedFields
 variable {K F : Type} [Field K] [Field F] (z : RationalPoint2 K F)
 
 private theorem val_coe (y : z.A) : z.val y = z.φ y := by simp [RationalPoint2.val, y.2]
@@ -46,7 +46,7 @@ private theorem val_sum2 {α : Type} (s : Finset α) (a : α → K) (h : ∀ x, 
   intro x s hx ih
   rw [Finset.sum_insert hx, Finset.sum_insert hx, val_add9 z (h x) (sum_mem fun y _ => h y), ih]
 
-end EvaluationTupleBounds
+end ValuedFields
 
 private theorem ratCast_mem_and_val (𝒢 : Germ ℚ) (r : ℚ) : (r : 𝒢.K) ∈ 𝒢.z.A ∧ 𝒢.z.val (r : 𝒢.K) = r := by
   have hden : ((r.den : ℤ) : 𝒢.K) ∈ 𝒢.z.A := intCast_mem _ _
@@ -65,7 +65,7 @@ private theorem ratCast_mem_and_val (𝒢 : Germ ℚ) (r : ℚ) : (r : 𝒢.K) �
   rw [← div_eq_mul_inv]
   exact Rat.num_div_den r
 
-section HasPointExpansion
+section DerivationsOnK
 variable {K κ ν : Type} [Field K] [CharZero K] (v : κ → Derivation ℚ K K) (Ψ : ν → K)
 
 private def iteratedSpanQ (n : ℕ) : Submodule ℚ (ν → K) :=
@@ -108,9 +108,9 @@ private theorem combined_iterate_mem [Fintype κ] (E : Matrix κ κ ℚ) (ℓ : 
   | nil => exact Submodule.subset_span ⟨[], le_rfl, rfl⟩
   | cons i ℓ ih => exact derivation_comp_mem_succ v Ψ _ (E i) (rat_smul_derivation_sum_apply v (E i)) ih
 
-end HasPointExpansion
+end DerivationsOnK
 
-section IsChartAtlas
+section DerivationSpan
 variable (𝒢 : Germ ℚ) {κ ν : Type} [Fintype ν] (v : κ → Derivation ℚ 𝒢.K 𝒢.K) (Ψ : ν → 𝒢.K)
 
 omit [Fintype ν] in
@@ -147,7 +147,7 @@ private theorem val_derivation_reduction_mem {N m : ℕ} (b : Matrix (Fin m) ν 
     (d : Derivation ℚ 𝒢.K 𝒢.K)
     (hQ : ∀ x ∈ derivativeSpan v Ψ N, x = (x ᵥ* Q.map ((↑) : ℤ → 𝒢.K)) ᵥ* b)
     (hb : ∀ i, 𝒢.z.val ∘ b i ∈ 𝒢.specializedDerivativeSpan v Ψ N)
-    (hScaleEq : ∀ i l, b i l ∈ 𝒢.z.A) (hEbMem : ∀ i l, d (b i l) ∈ 𝒢.z.A)
+    (hBMemA : ∀ i l, b i l ∈ 𝒢.z.A) (hEbMem : ∀ i l, d (b i l) ∈ 𝒢.z.A)
     {g : ν → 𝒢.K} (hg : g ∈ derivativeSpan v Ψ N) (hgA : ∀ l, g l ∈ 𝒢.z.A) (hFactorMem4 : ∀ l, d (g l) ∈ 𝒢.z.A) :
     𝒢.z.val ∘ (⇑d ∘ g) - (𝒢.z.val ∘ g) ᵥ*
       (Q.map ((↑) : ℤ → ℚ) * Matrix.of fun i l => 𝒢.z.val (d (b i l))) ∈ 𝒢.specializedDerivativeSpan v Ψ N := by
@@ -172,9 +172,9 @@ private theorem val_derivation_reduction_mem {N m : ℕ} (b : Matrix (Fin m) ν 
     have h := congrFun (hQ g hg) l
     rw [hy]
     simpa [vecMul, dotProduct, Finset.mul_sum, mul_comm, mul_left_comm, mul_assoc] using h
-  have hPointwise : ∀ i l, y i * b i l ∈ 𝒢.z.A := fun i l => mul_mem (hyA i) (hScaleEq i l)
+  have hPointwise : ∀ i l, y i * b i l ∈ 𝒢.z.A := fun i l => mul_mem (hyA i) (hBMemA i l)
   have hProductDerivMem : ∀ i l, y i * d (b i l) + b i l * d (y i) ∈ 𝒢.z.A := fun i l =>
-    add_mem (mul_mem (hyA i) (hEbMem i l)) (mul_mem (hScaleEq i l) (hDyMem i))
+    add_mem (mul_mem (hyA i) (hEbMem i l)) (mul_mem (hBMemA i l) (hDyMem i))
   have hValDg : ∀ l, 𝒢.z.val (d (g l)) =
       ∑ i, (𝒢.z.val (y i) * 𝒢.z.val (d (b i l)) + 𝒢.z.val (b i l) * 𝒢.z.val (d (y i))) :=
         fun l => by
@@ -185,8 +185,8 @@ private theorem val_derivation_reduction_mem {N m : ℕ} (b : Matrix (Fin m) ν 
       rw [Derivation.leibniz, smul_eq_mul, smul_eq_mul]
     rw [h, val_sum2 𝒢.z _ _ fun i => hProductDerivMem i l]
     refine Finset.sum_congr rfl fun i _ => ?_
-    rw [val_add9 𝒢.z (mul_mem (hyA i) (hEbMem i l)) (mul_mem (hScaleEq i l) (hDyMem i)),
-      val_mul21 𝒢.z (hyA i) (hEbMem i l), val_mul21 𝒢.z (hScaleEq i l) (hDyMem i)]
+    rw [val_add9 𝒢.z (mul_mem (hyA i) (hEbMem i l)) (mul_mem (hBMemA i l) (hDyMem i)),
+      val_mul21 𝒢.z (hyA i) (hEbMem i l), val_mul21 𝒢.z (hBMemA i l) (hDyMem i)]
   have heq : 𝒢.z.val ∘ (⇑d ∘ g) - (𝒢.z.val ∘ g) ᵥ*
       (Q.map ((↑) : ℤ → ℚ) * Matrix.of fun i l => 𝒢.z.val (d (b i l))) =
       ∑ i, 𝒢.z.val (d (y i)) • (𝒢.z.val ∘ b i) := by
@@ -202,7 +202,7 @@ private theorem val_derivation_reduction_mem {N m : ℕ} (b : Matrix (Fin m) ν 
   rw [heq]
   exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (hb i)
 
-end IsChartAtlas
+end DerivationSpan
 
 private theorem padicNorm_sum_le {q : ℕ} [Fact q.Prime] {α : Type} (s : Finset α) (F : α → ℚ)
     {B : ℝ} (hB : 0 ≤ B) (h : ∀ a ∈ s, (padicNorm q (F a) : ℝ) ≤ B) :
@@ -217,7 +217,7 @@ private theorem padicNorm_sum_le {q : ℕ} [Fact q.Prime] {α : Type} (s : Finse
           exact_mod_cast padicNorm.nonarchimedean
       _ ≤ B := max_le (h a (by simp)) (ih fun x hx => h x (by simp [hx]))
 
-private theorem exists_rational_iterate_approx (hBSpec : RationalLogTangentMatrixBounds) (𝒢 : Germ ℚ) (j : ℕ) {ι κ ν : Type}
+private theorem exists_rational_iterate_approx (hBallTest : RationalLogTangentMatrixBounds) (𝒢 : Germ ℚ) (j : ℕ) {ι κ ν : Type}
     [Finite ι] [Fintype κ] [Fintype ν] (f : ι → 𝒢.K) (v : κ → Derivation ℚ 𝒢.K 𝒢.K) (Ψ : ν → 𝒢.K)
     (E : Matrix κ κ ℚ) (w : Option Nat.Primes) (ε M : ℝ)
     (hf : ∀ k, f k ∈ 𝒢.z.A ∧ 𝒢.z.val (f k) ≠ 0 ∧ ∀ i, v i (f k) ∈ 𝒢.z.A)
@@ -245,7 +245,7 @@ private theorem exists_rational_iterate_approx (hBSpec : RationalLogTangentMatri
     have hd : ∀ y, e i y = ∑ a, (E i a : 𝒢.K) * v a y := rat_smul_derivation_sum_apply v (E i)
     have hFormula5 : ∀ i' l, b i' l = f (k i' l) - c i' l := fun i' l => by
       rw [← (hFactorBound i' l).1]; ring
-    have hScaleEq : ∀ i' l, b i' l ∈ 𝒢.z.A := fun i' l => by
+    have hBMemA : ∀ i' l, b i' l ∈ 𝒢.z.A := fun i' l => by
       rw [hFormula5]; exact sub_mem (hf _).1 (intCast_mem _ _)
     have hImageMem7 : ∀ k', e i (f k') ∈ 𝒢.z.A := fun k' => by
       rw [hd]; exact sum_mem fun a _ => mul_mem (ratCast_mem_and_val 𝒢 _).1 ((hf k').2.2 a)
@@ -269,7 +269,7 @@ private theorem exists_rational_iterate_approx (hBSpec : RationalLogTangentMatri
       have third_joint_of_generation_and_bounds := derivation_comp_mem_succ v Ψ (e i) (E i) hd hg
       have hgEq := mem_A_and_val_mem_span 𝒢 v Ψ hΨ (by omega) hg
       have hPsiAux7 := mem_A_and_val_mem_span 𝒢 v Ψ hΨ (by omega) third_joint_of_generation_and_bounds
-      exact ⟨val_derivation_reduction_mem 𝒢 v Ψ (N := pointPairs.length + 1) b Q (e i) hQ hb hScaleEq hEbMem
+      exact ⟨val_derivation_reduction_mem 𝒢 v Ψ (N := pointPairs.length + 1) b Q (e i) hQ hb hBMemA hEbMem
         (mem_span_of_lt v Ψ (by omega) hg) hgEq.1 hPsiAux7.1, hPsiAux7.2 (n + 2) (by omega)⟩
     have hMapEq12 : 𝒢.specializedDerivativeSpan v Ψ pointPairs.length ≤
         (𝒢.specializedDerivativeSpan v Ψ (pointPairs.length + 1)).comap (Matrix.vecMulLinear P) := by
@@ -298,7 +298,7 @@ private theorem exists_rational_iterate_approx (hBSpec : RationalLogTangentMatri
           ∑ i', (∑ l', x' l' * (Q l' i' : ℚ)) * (E * 𝒢.importedIteratedJumpAckermannBound v f) i (k i' l) := by
         rw [hP, ← vecMul_vecMul]
         simp only [vecMul, dotProduct, Matrix.map_apply, Matrix.of_apply, hEachNondegenerate]
-      have hball := fun i' => ((hBSpec ι (𝒢.z.val ∘ f) (fun k' => (hf k').2.1)).2 w ε _).1 (hE i)
+      have hball := fun i' => ((hBallTest ι (𝒢.z.val ∘ f) (fun k' => (hf k').2.1)).2 w ε _).1 (hE i)
         (k i' l) |>.1 (hFactorBound i' l).2
       rw [hxl, List.length_cons]
       rcases w with _ | q
@@ -348,7 +348,7 @@ private theorem exists_rational_iterate_approx (hBSpec : RationalLogTangentMatri
           _ = M := mul_one M
 
 public theorem iterated_derivative_bound_assembly : DerivativeRepresentativeAssembly := by
-  intro _ hBSpec 𝒢 j ι κ ν _ _ _ _ f v Ψ E w ε M hf hΨ hch hε hE hM ℓ hℓ
-  exact exists_rational_iterate_approx hBSpec 𝒢 j f v Ψ E w ε M hf hΨ hch hε hE hM ℓ hℓ
+  intro _ hBallTest 𝒢 j ι κ ν _ _ _ _ f v Ψ E w ε M hf hΨ hch hε hE hM ℓ hℓ
+  exact exists_rational_iterate_approx hBallTest 𝒢 j f v Ψ E w ε M hf hΨ hch hε hE hM ℓ hℓ
 
 end ArithmeticCore.V.AtlasAssembly

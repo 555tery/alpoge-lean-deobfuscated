@@ -10,7 +10,8 @@ section
 
 noncomputable section
 namespace ArithBounds.ProjectiveEstimates.WittBounds
-open ArithmeticCore MvPolynomial NumberField _root_.StatementData ArithmeticCore.V ArithmeticCore.V.Vojta ProjectiveEstimates.OrderedLevels
+open ArithmeticCore MvPolynomial NumberField _root_.StatementData ArithmeticCore.V ArithmeticCore.V.Vojta
+    ProjectiveEstimates.OrderedLevels
 open Fintype (card)
 
 namespace GrowthMonotone
@@ -360,7 +361,8 @@ theorem univariate_coefficient_bound_mono {σ : Type} {g g' : ℕ} {q : Polynomi
 theorem is_standard_mono {γ Φ : Type} [Fintype γ] [Fintype Φ] {s : ℕ} {𝓜 : Construction6.FrameSpecialization γ s Φ
     Unit}
     {I : Ideal (MvPolynomial γ ℤ)} {g g' : ℕ} (h : g ≤ g') (hWitness : IsStandard g 𝓜 I) : IsStandard g' 𝓜 I :=
-  ⟨hWitness.1, hWitness.2.1, hWitness.2.2.1.trans h, DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5 h hWitness.2.2.2.1,
+  ⟨hWitness.1, hWitness.2.1, hWitness.2.2.1.trans h,
+      DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5 h hWitness.2.2.2.1,
       univariate_coefficient_bound_mono h hWitness.2.2.2.2.1,
     fun f => univariate_coefficient_bound_mono h (hWitness.2.2.2.2.2.1 f), fun β =>
         DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5 h (hWitness.2.2.2.2.2.2 β)⟩
@@ -387,7 +389,8 @@ theorem quot_of_size_of_bounded_univariate_eval {γ ι : Type} {s N : ℕ} (c : 
   have hIndexWeightEq := hCoeffBound18.1
   refine ⟨el.eval₂ (rename (Sum.map id e)).toRingHom θ, rename (Sum.map id e) dl, ?_, ?_, ?_, ?_⟩
   · rw [Polynomial.eval₂_eq_sum_range]
-    refine DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5 ?_ (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_sum
+    refine DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5 ?_
+        (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_sum
         _ _ fun i hi =>
       DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5 (?_ : N + i * N ≤ N + N * N)
           (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mul (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_rename

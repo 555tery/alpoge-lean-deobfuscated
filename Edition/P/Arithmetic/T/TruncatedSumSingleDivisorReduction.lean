@@ -49,28 +49,28 @@ private theorem exists_finset_finsum_sub_min_le {α : Type*} {l n : α → ℝ} 
 theorem truncated_bound_of_family_inequality (hW : WeilFunctionFiniteSupport) (hU : GenericProperClosedFacts) (hS : SumLogNormAbovePlacesBound)
     (h : boundedDegreeLocalHeightBound) : boundedDegreeTruncatedCountBound := by
   intro k _ _ V K D A hK hD hA r ε hε
-  obtain ⟨Z₀, hCoeffZero, H⟩ := h k V K A 1 (fun _ => D) hK hA (fun _ => hD) r ε hε
-  obtain ⟨Z, hDataZ, hInclusion3, hDZero⟩ := exists_proper_closed_superset_support hU D Z₀ hCoeffZero
-  refine ⟨Z, hDataZ, fun S lK2 onePlusLogAbsDiscriminant lA2 hLMem2 hLD hlAux => ?_⟩
-  obtain ⟨C₀, hC₀⟩ := H lK2 lA2 (fun _ => onePlusLogAbsDiscriminant) hLMem2 hlAux (fun _ => hLD)
+  obtain ⟨Z₀, hZZero, H⟩ := h k V K A 1 (fun _ => D) hK hA (fun _ => hD) r ε hε
+  obtain ⟨Z, hZClosed, hZSuperset, hZSupp⟩ := exists_proper_closed_superset_support hU D Z₀ hZZero
+  refine ⟨Z, hZClosed, fun S lK lD lA hLMem hLD hlAux => ?_⟩
+  obtain ⟨C₀, hC₀⟩ := H lK lA (fun _ => lD) hLMem hlAux (fun _ => hLD)
   obtain ⟨C, hC⟩ := hS k S
   refine ⟨C₀ + max C 0, fun F _ _ _ hr P hP => ?_⟩
-  have hfin := hW k V D onePlusLogAbsDiscriminant hLD F P fun hx => hP (hDZero hx)
+  have hfin := hW k V D lD hLD F P fun hx => hP (hZSupp hx)
   obtain ⟨T₁, T, hT₁, hle⟩ :=
     exists_finset_finsum_sub_min_le (n := fun w : IndexSet F => w.logNorm2) hfin logNorm_nonneg2
       (fun w => ∃ v ∈ S, w.IsCompatibleOver v) (fun w => ∀ v ∈ S, ¬ w.IsCompatibleOver v) fun w => by simp
-  have hT := hC₀ F hr P (fun hx => hP (hInclusion3 hx)) T fun _ => 0
-  simp only [Finset.sum_coe_sort T (fun w => onePlusLogAbsDiscriminant F P w - w.logNorm2)] at hT
+  have hT := hC₀ F hr P (fun hx => hP (hZSuperset hx)) T fun _ => 0
+  simp only [Finset.sum_coe_sort T (fun w => lD F P w - w.logNorm2)] at hT
   have hCAtT := hC F T₁ hT₁
   have hd : (0 : ℝ) ≤ finrank k F := Nat.cast_nonneg _
   have hsub := div_le_div_of_nonneg_right hle hd
   rw [sub_div, add_div] at hsub
-  have hAverageAux : (∑ w ∈ T₁, w.logNorm2) / finrank k F ≤ max C 0 :=
+  have hSumDivLeMax : (∑ w ∈ T₁, w.logNorm2) / finrank k F ≤ max C 0 :=
     div_le_of_le_mul₀ hd (le_max_right _ _)
       (hCAtT.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hd))
-  change lK2.height2 P + (∑ᶠ w, onePlusLogAbsDiscriminant F P w) / finrank k F ≤
-    (∑ᶠ (w : IndexSet F) (_ : ∀ v ∈ S, ¬ w.IsCompatibleOver v), min (onePlusLogAbsDiscriminant F P w) w.logNorm2) / finrank k F +
-      relLogDiscriminant k F + ε * lA2.height2 P + (C₀ + max C 0)
+  change lK.height2 P + (∑ᶠ w, lD F P w) / finrank k F ≤
+    (∑ᶠ (w : IndexSet F) (_ : ∀ v ∈ S, ¬ w.IsCompatibleOver v), min (lD F P w) w.logNorm2) / finrank k F +
+      relLogDiscriminant k F + ε * lA.height2 P + (C₀ + max C 0)
   linarith
 
 end ArithmeticCore.Complete2.MainInequalityConsequencesReduction

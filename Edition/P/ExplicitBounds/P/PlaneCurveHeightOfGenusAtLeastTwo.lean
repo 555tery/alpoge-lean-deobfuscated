@@ -10,7 +10,7 @@ open NumberField Module ArithmeticCore _root_.StatementData
 
 theorem plane_curve_max_height_bound (δ : ℕ) (K : Type) [Field K] [NumberField K]
     (i : K →+* PlaneModel2.AlgNumbers) (G : MvPolynomial (Fin 2) K) (η : ℝ) (hδ : G.totalDegree ≤ δ)
-    (hG : PlaneModel2.IsIrreduciblePlaneModelOfGenusAtLeastTwo (MvPolynomial.map i G)) (hη : ∀ m, ht (G.coeff m) ≤ η) (x y : K)
+    (hG : PlaneModel2.IrreducibleWithGenusAtLeastTwo (MvPolynomial.map i G)) (hη : ∀ m, ht (G.coeff m) ≤ η) (x y : K)
     (h : MvPolynomial.eval ![x, y] G = 0) :
     max (ht x) (ht y) ≤ (15 * δ * finrank ℚ K : ℝ) ^ (2 * 10 ^ 9 * finrank ℚ K) *
       (1 + η + Real.log |(discr K : ℝ)|) +

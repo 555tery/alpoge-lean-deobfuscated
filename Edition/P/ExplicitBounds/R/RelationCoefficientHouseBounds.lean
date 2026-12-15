@@ -97,15 +97,18 @@ private theorem weighted_factor_house_sum_le_one (G : ℕ) (g : Fin q) :
 
 def relationHouseBound (N q d t : ℕ) (B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F)) (M M₀ : ℤ) : ℝ :=
   (N.factorial : ℝ) * ((d : ℝ) + 1) ^ (hDEq2 N q d t + 1) * ((typeCount N q t : ℝ) + 1) * matrixFamilyHouse B *
-    Real.exp (ArithmeticCore.integerLogHeight M) ^ (substitutionPower N q t + scalarExponent N q t) * Real.exp (ArithmeticCore.integerLogHeight M₀)
+    Real.exp (ArithmeticCore.integerLogHeight M) ^ (substitutionPower N q t + scalarExponent N q t) *
+        Real.exp (ArithmeticCore.integerLogHeight M₀)
 
 theorem relation_coeff_house_sum_le {t : ℕ} (hN : 2 ≤ N) (B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F))
     (matrixIndex : Fin d → Fin q)
     (M M₀ : ℤ) (shiftCoeff2 : ℕ) (hDegLe15 : shiftCoeff2 ≤ d) (j₁ j₂ : Fin N) (x : PresentationEquation N q d) :
     coeffHouseSum (auxiliaryRelations N q d t (𝓞 F) B matrixIndex M M₀ shiftCoeff2 j₁ j₂ x) ≤ 2 * relationHouseBound N q d t B M M₀ := by
   have hH : 1 ≤ matrixFamilyHouse B := one_le_matrix_house B
-  have hOneLeExpHeightM : 1 ≤ Real.exp (ArithmeticCore.integerLogHeight M) := Real.one_le_exp (SubspaceTheorem2.WeightBudget.integer_log_height_nonneg2 M)
-  have hOneLeExpHeightMZero : 1 ≤ Real.exp (ArithmeticCore.integerLogHeight M₀) := Real.one_le_exp (SubspaceTheorem2.WeightBudget.integer_log_height_nonneg2 M₀)
+  have hOneLeExpHeightM : 1 ≤ Real.exp (ArithmeticCore.integerLogHeight M) :=
+      Real.one_le_exp (SubspaceTheorem2.WeightBudget.integer_log_height_nonneg2 M)
+  have hOneLeExpHeightMZero : 1 ≤ Real.exp (ArithmeticCore.integerLogHeight M₀) :=
+      Real.one_le_exp (SubspaceTheorem2.WeightBudget.integer_log_height_nonneg2 M₀)
   have hOneLeFactorial : (1 : ℝ) ≤ N.factorial := by
     exact_mod_cast Nat.one_le_iff_ne_zero.2 (Nat.factorial_ne_zero N)
   have hNLeFactorial : (N : ℝ) ≤ N.factorial := by exact_mod_cast Nat.self_le_factorial N
@@ -122,14 +125,18 @@ theorem relation_coeff_house_sum_le {t : ℕ} (hN : 2 ≤ N) (B : Fin q → Matr
   have hqLeKappa : q ≤ typeCount N q t := Nat.le_mul_of_pos_right q (by omega)
   have hKappaNonneg : (0 : ℝ) ≤ typeCount N q t := Nat.cast_nonneg _
   have hOneLeKappaSucc : (1 : ℝ) ≤ (typeCount N q t : ℝ) + 1 := by linarith
-  have hMr : Real.exp (ArithmeticCore.integerLogHeight M) ^ (substitutionPower N q t) ≤ Real.exp (ArithmeticCore.integerLogHeight M) ^ (substitutionPower N q t + scalarExponent N q t) :=
+  have hMr : Real.exp (ArithmeticCore.integerLogHeight M) ^ (substitutionPower N q t) ≤ Real.exp
+      (ArithmeticCore.integerLogHeight M) ^ (substitutionPower N q t + scalarExponent N q t) :=
     pow_le_pow_right₀ hOneLeExpHeightM (Nat.le_add_right _ _)
-  have hMg : Real.exp (ArithmeticCore.integerLogHeight M) ^ (scalarExponent N q t) ≤ Real.exp (ArithmeticCore.integerLogHeight M) ^ (substitutionPower N q t + scalarExponent N q t) :=
+  have hMg : Real.exp (ArithmeticCore.integerLogHeight M) ^ (scalarExponent N q t) ≤ Real.exp
+      (ArithmeticCore.integerLogHeight M) ^ (substitutionPower N q t + scalarExponent N q t) :=
     pow_le_pow_right₀ hOneLeExpHeightM (Nat.le_add_left _ _)
-  have hM1 : 1 ≤ Real.exp (ArithmeticCore.integerLogHeight M) ^ (substitutionPower N q t + scalarExponent N q t) := one_le_pow₀ hOneLeExpHeightM
+  have hM1 : 1 ≤ Real.exp (ArithmeticCore.integerLogHeight M) ^ (substitutionPower N q t + scalarExponent N q t) :=
+      one_le_pow₀ hOneLeExpHeightM
   have hP : ∀ a₁ a₂ a₃ a₄ a₅ a₆ : ℝ, 0 ≤ a₁ → 0 ≤ a₂ → 0 ≤ a₃ → 0 ≤ a₄ → 0 ≤ a₅ → 0 ≤ a₆ →
       a₁ ≤ N.factorial → a₂ ≤ ((d : ℝ) + 1) ^ (hDEq2 N q d t + 1) → a₃ ≤ (typeCount N q t : ℝ) + 1 →
-      a₄ ≤ matrixFamilyHouse B → a₅ ≤ Real.exp (ArithmeticCore.integerLogHeight M) ^ (substitutionPower N q t + scalarExponent N q t) → a₆ ≤
+      a₄ ≤ matrixFamilyHouse B → a₅ ≤ Real.exp (ArithmeticCore.integerLogHeight M) ^ (substitutionPower N q t +
+          scalarExponent N q t) → a₆ ≤
           Real.exp (ArithmeticCore.integerLogHeight M₀) →
       a₁ * a₂ * a₃ * a₄ * a₅ * a₆ ≤ relationHouseBound N q d t B M M₀ := by
     intro a₁ a₂ a₃ a₄ a₅ a₆ h₁ h₂ h₃ h₄ h₅ h₆ k₁ k₂ k₃ k₄ kFive kSix
@@ -140,47 +147,56 @@ theorem relation_coeff_house_sum_le {t : ℕ} (hN : 2 ≤ N) (B : Fin q → Matr
         zero_le_one
       hOneLeFactorial hD1 hOneLeKappaSucc hH hM1 hOneLeExpHeightMZero
   rcases x with ⟨ρ, i, b⟩ | ρ | k | ⟨g, i, b⟩ | k
-  · show coeffHouseSum (X (PresentationVariable.n ρ i b) - X (PresentationVariable.f670928 ρ) * matrixRowLinearForm (𝓞 F) B (matrixIndex ρ) i b :
+  · show coeffHouseSum (X (PresentationVariable.n ρ i b) - X (PresentationVariable.f670928 ρ) *
+      matrixRowLinearForm (𝓞 F) B (matrixIndex ρ) i b :
         MvPolynomial (PresentationVariable N q d) (𝓞 F)) ≤ _
-    have hb := WeightBudget.coeff_house_sum_sub_le (coeffHouseSum_X_le (F := F) (PresentationVariable.n ρ i b : PresentationVariable N q d))
+    have hb := WeightBudget.coeff_house_sum_sub_le (coeffHouseSum_X_le (F := F) (PresentationVariable.n ρ i b :
+        PresentationVariable N q d))
       (WeightBudget.coeff_house_sum_mul_le (coeffHouseSum_X_le (F := F) (PresentationVariable.f670928 ρ : PresentationVariable N q d))
         (row_presentation_house_sum_le (d := d) B (matrixIndex ρ) i b))
     have := hP N 1 1 (matrixFamilyHouse B) 1 1 (Nat.cast_nonneg _) zero_le_one zero_le_one
         (by linarith) zero_le_one
       zero_le_one hNLeFactorial hD1 hOneLeKappaSucc le_rfl hM1 hOneLeExpHeightMZero
     exact hb.trans (by nlinarith)
-  · show coeffHouseSum (X (PresentationVariable.n' ρ) - X (PresentationVariable.f670928 ρ) * X PresentationVariable.firstSingleton : MvPolynomial (PresentationVariable N q d) (𝓞 F)) ≤ _
+  · show coeffHouseSum (X (PresentationVariable.n' ρ) - X (PresentationVariable.f670928 ρ) *
+      X PresentationVariable.firstSingleton : MvPolynomial (PresentationVariable N q d) (𝓞 F)) ≤ _
     have hb := WeightBudget.coeff_house_sum_sub_le (coeffHouseSum_X_le (F := F) (PresentationVariable.n' ρ : PresentationVariable N q d))
       (WeightBudget.coeff_house_sum_mul_le (coeffHouseSum_X_le (F := F) (PresentationVariable.f670928 ρ : PresentationVariable N q d))
         (coeffHouseSum_X_le (F := F) (PresentationVariable.firstSingleton : PresentationVariable N q d)))
     exact hb.trans (by nlinarith)
   · fin_cases k
-    · show coeffHouseSum (X PresentationVariable.energy - (∑ ρ : Fin d, X (PresentationVariable.f670928 ρ)) ^ hDEq2 N q d t * X PresentationVariable.firstSingleton :
+    · show coeffHouseSum (X PresentationVariable.energy - (∑ ρ : Fin d,
+        X (PresentationVariable.f670928 ρ)) ^ hDEq2 N q d t * X PresentationVariable.firstSingleton :
           MvPolynomial (PresentationVariable N q d) (𝓞 F)) ≤ _
       have hs : coeffHouseSum (∑ ρ : Fin d, X (PresentationVariable.f670928 ρ) : MvPolynomial (PresentationVariable N q d) (𝓞 F)) ≤ d :=
         (coeffHouseSum_sum_le _ _).trans ((Finset.sum_le_sum fun ρ _ => coeffHouseSum_X_le _).trans
             (by simp))
-      have hb := WeightBudget.coeff_house_sum_sub_le (coeffHouseSum_X_le (F := F) (PresentationVariable.energy : PresentationVariable N q d))
+      have hb := WeightBudget.coeff_house_sum_sub_le (coeffHouseSum_X_le (F := F) (PresentationVariable.energy :
+          PresentationVariable N q d))
         (WeightBudget.coeff_house_sum_mul_le (WeightBudget.coeff_house_sum_pow_le hs (hDEq2 N q d t))
           (coeffHouseSum_X_le (F := F) (PresentationVariable.firstSingleton : PresentationVariable N q d)))
       have := hP 1 ((d : ℝ) ^ hDEq2 N q d t) 1 1 1 1 zero_le_one
           (pow_nonneg hdNonneg _) zero_le_one zero_le_one
         zero_le_one zero_le_one hOneLeFactorial hdPowLeSuccPow hOneLeKappaSucc hH hM1 hOneLeExpHeightMZero
       exact hb.trans (by nlinarith)
-    · show coeffHouseSum (X PresentationVariable.squareInterp - X PresentationVariable.energy * ∏ f : Fin q, poweredRowProduct (𝓞 F) (hRenameD N q t) f :
+    · show coeffHouseSum (X PresentationVariable.squareInterp - X PresentationVariable.energy * ∏ f : Fin q,
+        poweredRowProduct (𝓞 F) (hRenameD N q t) f :
         MvPolynomial (PresentationVariable N q d) (𝓞 F)) ≤ _
       have hp := factor_product_house_sum_le_one (F := F) (N := N) (q := q) (d := d) (hRenameD N q t) Finset.univ
-      have hb := WeightBudget.coeff_house_sum_sub_le (coeffHouseSum_X_le (F := F) (PresentationVariable.squareInterp : PresentationVariable N q d))
+      have hb := WeightBudget.coeff_house_sum_sub_le (coeffHouseSum_X_le (F := F) (PresentationVariable.squareInterp :
+          PresentationVariable N q d))
         (WeightBudget.coeff_house_sum_mul_le (coeffHouseSum_X_le (F := F) (PresentationVariable.energy : PresentationVariable N q d)) hp)
       exact hb.trans (by nlinarith)
   · show coeffHouseSum (C (M : 𝓞 F) ^ substitutionPower N q t * matrixRowLinearForm (𝓞 F) B g i b -
-      X (PresentationVariable.u g i) ^ substitutionPower N q t * X (PresentationVariable.y' g i b) : MvPolynomial (PresentationVariable N q d) (𝓞 F)) ≤ _
+      X (PresentationVariable.u g i) ^ substitutionPower N q t * X (PresentationVariable.y' g i b) :
+          MvPolynomial (PresentationVariable N q d) (𝓞 F)) ≤ _
     have hb := WeightBudget.coeff_house_sum_sub_le
       (WeightBudget.coeff_house_sum_mul_le (WeightBudget.coeff_house_sum_pow_le
         (WeightBudget.coeff_house_sum_int_le_exp_height (σ := PresentationVariable N q d) M) (substitutionPower N q t))
         (row_presentation_house_sum_le (d := d) B g i b))
       (WeightBudget.coeff_house_sum_mul_le
-        (WeightBudget.coeff_house_sum_X_pow_le_one (F := F) (PresentationVariable.u g i : PresentationVariable N q d) (substitutionPower N q t))
+        (WeightBudget.coeff_house_sum_X_pow_le_one (F := F) (PresentationVariable.u g i : PresentationVariable N q d)
+            (substitutionPower N q t))
         (coeffHouseSum_X_le (F := F) (PresentationVariable.y' g i b : PresentationVariable N q d)))
     have := hP N 1 1 (matrixFamilyHouse B) (Real.exp (ArithmeticCore.integerLogHeight M) ^ substitutionPower N q t) 1
         (Nat.cast_nonneg _) zero_le_one zero_le_one
@@ -235,12 +251,15 @@ theorem relation_coeff_house_sum_le {t : ℕ} (hN : 2 ≤ N) (B : Fin q → Matr
       have e : Real.exp (ArithmeticCore.integerLogHeight M₀) * (((N - 1).factorial : ℝ) + (shiftCoeff2 : ℝ) * (N - 1).factorial) =
           ((N - 1).factorial : ℝ) * ((shiftCoeff2 : ℝ) + 1) * 1 * 1 * 1 * Real.exp (ArithmeticCore.integerLogHeight M₀) := by ring
       exact hb.trans (by rw [e]; nlinarith)
-    · show coeffHouseSum (X PresentationVariable.seventhSingleton * X PresentationVariable.a + X PresentationVariable.eighthSingleton * X PresentationVariable.fifthSingleton - C (M₀ : 𝓞 F) :
+    · show coeffHouseSum (X PresentationVariable.seventhSingleton * X PresentationVariable.a +
+        X PresentationVariable.eighthSingleton * X PresentationVariable.fifthSingleton - C (M₀ : 𝓞 F) :
           MvPolynomial (PresentationVariable N q d) (𝓞 F)) ≤ _
       have hb := WeightBudget.coeff_house_sum_sub_le (WeightBudget.coeff_house_sum_add_le
-          (WeightBudget.coeff_house_sum_mul_le (coeffHouseSum_X_le (F := F) (PresentationVariable.seventhSingleton : PresentationVariable N q d))
+          (WeightBudget.coeff_house_sum_mul_le (coeffHouseSum_X_le (F := F) (PresentationVariable.seventhSingleton :
+              PresentationVariable N q d))
             (coeffHouseSum_X_le (F := F) (PresentationVariable.a : PresentationVariable N q d)))
-          (WeightBudget.coeff_house_sum_mul_le (coeffHouseSum_X_le (F := F) (PresentationVariable.eighthSingleton : PresentationVariable N q d))
+          (WeightBudget.coeff_house_sum_mul_le (coeffHouseSum_X_le (F := F) (PresentationVariable.eighthSingleton :
+              PresentationVariable N q d))
             (coeffHouseSum_X_le (F := F) (PresentationVariable.fifthSingleton : PresentationVariable N q d))))
         (WeightBudget.coeff_house_sum_int_le_exp_height (σ := PresentationVariable N q d) M₀)
       have := hP 2 1 1 1 1 (Real.exp (ArithmeticCore.integerLogHeight M₀)) zero_le_two zero_le_one zero_le_one zero_le_one
@@ -252,7 +271,8 @@ theorem twice_relation_house_bound_le_exp {t : ℕ} (hN : 1 ≤ N) (B : Fin q �
     (M M₀ : ℤ) :
     2 * relationHouseBound N q d t B M M₀ ≤ Real.exp (1 + (N : ℝ) * N + ((hDEq2 N q d t + 1 : ℕ) : ℝ) * d +
       (((importedKappa6 N q : ℕ) : ℝ) * 1 + (N : ℝ) * substitutionPower N q t) + Real.log (matrixFamilyHouse B) +
-      ((substitutionPower N q t + scalarExponent N q t : ℕ) : ℝ) * ArithmeticCore.integerLogHeight M + ArithmeticCore.integerLogHeight M₀) := by
+      ((substitutionPower N q t + scalarExponent N q t : ℕ) : ℝ) * ArithmeticCore.integerLogHeight M +
+          ArithmeticCore.integerLogHeight M₀) := by
   have e2 : (2 : ℝ) ≤ Real.exp 1 := by linarith [Real.add_one_le_exp (1 : ℝ)]
   have hNe : (N : ℝ) ≤ Real.exp N := by linarith [Real.add_one_le_exp (N : ℝ)]
   have hFactorialLeExpSq : (N.factorial : ℝ) ≤ Real.exp ((N : ℝ) * N) := by
@@ -272,22 +292,27 @@ theorem twice_relation_house_bound_le_exp {t : ℕ} (hN : 1 ≤ N) (B : Fin q �
     (Real.exp_log (lt_of_lt_of_le one_pos (one_le_matrix_house B))).ge
   have hBValueNonneg : 0 ≤ matrixFamilyHouse B := le_trans zero_le_one (one_le_matrix_house B)
   have hMk : Real.exp (ArithmeticCore.integerLogHeight M) ^ (substitutionPower N q t + scalarExponent N q t) =
-      Real.exp (((substitutionPower N q t + scalarExponent N q t : ℕ) : ℝ) * ArithmeticCore.integerLogHeight M) := (Real.exp_nat_mul _ _).symm
+      Real.exp (((substitutionPower N q t + scalarExponent N q t : ℕ) : ℝ) * ArithmeticCore.integerLogHeight M) :=
+          (Real.exp_nat_mul _ _).symm
   unfold relationHouseBound
   rw [hMk]
   calc 2 * ((N.factorial : ℝ) * ((d : ℝ) + 1) ^ (hDEq2 N q d t + 1) * ((typeCount N q t : ℝ) +
         1) * matrixFamilyHouse B *
-        Real.exp (((substitutionPower N q t + scalarExponent N q t : ℕ) : ℝ) * ArithmeticCore.integerLogHeight M) * Real.exp (ArithmeticCore.integerLogHeight M₀))
+        Real.exp (((substitutionPower N q t + scalarExponent N q t : ℕ) : ℝ) * ArithmeticCore.integerLogHeight M) *
+            Real.exp (ArithmeticCore.integerLogHeight M₀))
       ≤ Real.exp 1 * (Real.exp ((N : ℝ) * N) * Real.exp (((hDEq2 N q d t + 1 : ℕ) : ℝ) * d) *
         Real.exp (((importedKappa6 N q : ℕ) : ℝ) * 1 + (N : ℝ) * substitutionPower N q t) * Real.exp
             (Real.log (matrixFamilyHouse B)) *
-        Real.exp (((substitutionPower N q t + scalarExponent N q t : ℕ) : ℝ) * ArithmeticCore.integerLogHeight M) * Real.exp (ArithmeticCore.integerLogHeight M₀)) := by
+        Real.exp (((substitutionPower N q t + scalarExponent N q t : ℕ) : ℝ) * ArithmeticCore.integerLogHeight M) *
+            Real.exp (ArithmeticCore.integerLogHeight M₀)) := by
         gcongr
     _ = _ := by simp only [← Real.exp_add]; congr 1; ring
 
 def weightBudgetBase (N q d t u : ℕ) : ℕ :=
-  N + q + d + t + u + wittOrder N q t + substitutionPower N q t + importedKappa11 N q d t + initialExponent N q d t + hDEq2 N q d t + scalarExponent N q t +
-    baseWeightBound N q d t + stageIncrement N q d t + stageOverhead N q d t u + stageCost2 N q d t u (d + 1) + stageExponent3 N q d t u (d + 1) +
+  N + q + d + t + u + wittOrder N q t + substitutionPower N q t + importedKappa11 N q d t + initialExponent N q d t +
+      hDEq2 N q d t + scalarExponent N q t +
+    baseWeightBound N q d t + stageIncrement N q d t + stageOverhead N q d t u + stageCost2 N q d t u (d +
+        1) + stageExponent3 N q d t u (d + 1) +
     defaultVariableWeight N q d t + typeCount N q t + 10
 
 theorem weight_budget_eq_base_pow_eight (N q d t u : ℕ) : complexityBound N q d t u = weightBudgetBase N q d t u ^ 8 := rfl
@@ -295,7 +320,8 @@ theorem weight_budget_eq_base_pow_eight (N q d t u : ℕ) : complexityBound N q 
 theorem weight_budget_base_bounds (N q d t u : ℕ) :
     N ≤ weightBudgetBase N q d t u ∧ q ≤ weightBudgetBase N q d t u ∧ d ≤ weightBudgetBase N q d t u ∧ importedKappa11 N q d t ≤
         weightBudgetBase N q d t u ∧
-      hDEq2 N q d t ≤ weightBudgetBase N q d t u ∧ defaultVariableWeight N q d t ≤ weightBudgetBase N q d t u ∧ 10 ≤ weightBudgetBase N q d t u := by
+      hDEq2 N q d t ≤ weightBudgetBase N q d t u ∧ defaultVariableWeight N q d t ≤ weightBudgetBase N q d t u ∧
+          10 ≤ weightBudgetBase N q d t u := by
   unfold weightBudgetBase
   omega
 

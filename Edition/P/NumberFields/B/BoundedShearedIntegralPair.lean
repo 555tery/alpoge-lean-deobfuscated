@@ -47,10 +47,10 @@ private theorem log_house_le_of_house_le_exp4 {x : 𝓞 F} {H : ℝ} (hH : 0 ≤
         Real.log_le_log (lt_max_of_lt_left one_pos) (max_le (Real.one_le_exp hH) hx)
     _ = H := Real.log_exp H
 
-theorem bounded_sheared_pair_of_components (hB : BalancedIntegralPairExists) (hC : NumberFieldConstantBounds) (hSC : ArithmeticCore.SquarefreeHomogeneousForm.BoundedGoodShearExists)
-    (hSA : ArithmeticCore.SquarefreeHomogeneousForm.ShearIdentities) (hSK : ArithmeticCore.SquarefreeHomogeneousForm.ShearCoeffLogHouseBound) (hV : ArithmeticCore.SquarefreeHomogeneousForm.HomogeneousEvalLogHouseBound)
-    (hR : ArithmeticCore.SquarefreeHomogeneousForm.EvaluationRadicalBound) (hTS : ArithmeticCore.SquarefreeHomogeneousForm.ProjectiveLossInvariance)
-    (hTH : ArithmeticCore.SquarefreeHomogeneousForm.ShearLossInvariance) : BoundedShearedPairExists := by
+theorem bounded_sheared_pair_of_components (hB : BalancedIntegralPairExists) (hC : NumberFieldConstantBounds) (hSC : ArithmeticCore.Gadget.BoundedGoodShearExists)
+    (hSA : ArithmeticCore.Gadget.ShearIdentities) (hSK : ArithmeticCore.Gadget.ShearCoeffLogHouseBound) (hV : ArithmeticCore.Gadget.HomogeneousEvalLogHouseBound)
+    (hR : ArithmeticCore.Gadget.EvaluationRadicalBound) (hTS : ArithmeticCore.Gadget.ProjectiveLossInvariance)
+    (hRel17 : ArithmeticCore.Gadget.ShearLossInvariance) : BoundedShearedPairExists := by
   intro F _ _ q G H a b hG hH hcoeff hb hWitness hL
   obtain ⟨-, hμ, -, -, -⟩ := hC F
   obtain ⟨a₁, b₁, hb₁, hab, hSpan2, hnorm⟩ := hB F a b hb
@@ -79,14 +79,14 @@ theorem bounded_sheared_pair_of_components (hB : BalancedIntegralPairExists) (hC
   have hSpanEq : Ideal.span {a₁ + (j : 𝓞 F) * b₁, b₁} = Ideal.span {a₁, b₁} :=
     Ideal.span_pair_add_mul_right a₁ b₁ _
   have hjBound : ((j : ℝ) + 1) ≤ finrank ℚ F + q + 1 := by exact_mod_cast Nat.succ_le_succ hj
-  have hdPos : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
+  have hFinrankPos : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
   have hCoeffHouse : ∀ i, logHouse (G.coeff i) ≤ H := fun i => log_house_le_of_house_le_exp4 hH (hcoeff i)
   have hHouseBound : ∀ c : 𝓞 F, (∀ w : InfinitePlace F, w (c : F) ≤ 3 * μ * Real.exp h) → logHouse c ≤ h + logApproximationFactor F :=
     fun c hc => (logHouse_le_log_of_places_le hB1 hc).trans hLogExp.le |>.trans (by linarith)
   have ha₁ : logHouse a₁ ≤ h + logApproximationFactor F := hHouseBound a₁ fun w => (le_max_left _ _).trans (hSpan2 w).2
   have hb1House : logHouse b₁ ≤ h + logApproximationFactor F := hHouseBound b₁ fun w => (le_max_right _ _).trans (hSpan2 w).2
   refine ⟨j, a₁ + j * b₁, b₁, hj, by linear_combination hab, hb₁, ?_, ?_, ?_, ?_, hb1House, ?_, ?_, ?_, ?_⟩
-  · show ArithmeticCore.SquarefreeHomogeneousForm.evalBinaryForm (ArithmeticCore.SquarefreeHomogeneousForm.shearMatrix (j : 𝓞 F) G) 0 1 ≠ 0
+  · show ArithmeticCore.Gadget.evalBinaryForm (ArithmeticCore.Gadget.shearMatrix (j : 𝓞 F) G) 0 1 ≠ 0
     rw [hIdealShift]
     exact hjSpec
   · rw [hEvalEq]; exact hv₁
@@ -115,11 +115,11 @@ theorem bounded_sheared_pair_of_components (hB : BalancedIntegralPairExists) (hC
     refine (hV F q G H a₁ b₁ hG hH hCoeffHouse).trans ?_
     have hq : (0 : ℝ) ≤ q := q.cast_nonneg
     nlinarith [max_le ha₁ hb1House]
-  · have hR2 := hR F q (ArithmeticCore.SquarefreeHomogeneousForm.shearMatrix (j : 𝓞 F) G) _ _ hb₁
-      (show ArithmeticCore.SquarefreeHomogeneousForm.evalBinaryForm _ _ _ ≠ 0 by rw [hEvalShift]; exact hv₁)
-    rw [hTH, hTS F q G a b a₁ b₁ hG hb hb₁ hab, hSpanEq] at hR2
-    rw [div_le_iff₀ hdPos]
-    have : binaryFormRadical q G a b = ArithmeticCore.SquarefreeHomogeneousForm.normalizedValuationLoss q G a b := rfl
+  · have hR2 := hR F q (ArithmeticCore.Gadget.shearMatrix (j : 𝓞 F) G) _ _ hb₁
+      (show ArithmeticCore.Gadget.evalBinaryForm _ _ _ ≠ 0 by rw [hEvalShift]; exact hv₁)
+    rw [hRel17, hTS F q G a b a₁ b₁ hG hb hb₁ hab, hSpanEq] at hR2
+    rw [div_le_iff₀ hFinrankPos]
+    have : binaryFormRadical q G a b = ArithmeticCore.Gadget.normalizedValuationLoss q G a b := rfl
     rw [this]
     exact hR2.trans (by linarith)
   · intro i

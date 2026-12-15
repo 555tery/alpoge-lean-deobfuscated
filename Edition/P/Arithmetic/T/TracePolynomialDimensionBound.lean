@@ -14,7 +14,7 @@ theorem card_le_of_bounded_trace_polynomials {k K : Type} [Field k] [CharZero k]
     [FiniteDimensional (IntermediateField.adjoin k (Set.range τ)) K]
     (β : Module.Basis (Fin d) (IntermediateField.adjoin k (Set.range τ)) K) {s : K} (hs : s ≠ 0) {f : Fin N → K}
     (hf : LinearIndependent k f) (Q : Fin N → Fin d → MvPolynomial (Fin n) k) (hQ : ∀ j a i, (Q j a).degreeOf i ≤ E)
-    (hStepError : ∀ j a, (Algebra.trace (IntermediateField.adjoin k (Set.range τ)) K (s * f j * β a) : K) =
+    (hTrace11 : ∀ j a, (Algebra.trace (IntermediateField.adjoin k (Set.range τ)) K (s * f j * β a) : K) =
       MvPolynomial.aeval τ (Q j a)) : N ≤ d * (E + 1) ^ n := by
   classical
   have : CharZero K := charZero_of_injective_algebraMap (algebraMap k K).injective
@@ -24,7 +24,7 @@ theorem card_le_of_bounded_trace_polynomials {k K : Type} [Field k] [CharZero k]
   have hg : LinearIndependent k g := by
     rw [Fintype.linearIndependent_iff] at hf ⊢
     intro c hc
-    have hPolyBound4 : ∀ a, ∑ j, c j • Q j a = 0 := by
+    have hSumZero : ∀ a, ∑ j, c j • Q j a = 0 := by
       intro a
       ext m
       simp only [MvPolynomial.coeff_sum, MvPolynomial.coeff_smul, smul_eq_mul, AddMonoidAlgebra.coeff_zero]
@@ -40,12 +40,12 @@ theorem card_le_of_bounded_trace_polynomials {k K : Type} [Field k] [CharZero k]
           have := hQ j a i
           omega
         rw [h0, mul_zero]
-    have hSqrtNonneg2 : ∀ a, Algebra.trace (IntermediateField.adjoin k (Set.range τ)) K
+    have hTraceZero : ∀ a, Algebra.trace (IntermediateField.adjoin k (Set.range τ)) K
         (s * (∑ j, c j • f j) * β a) = 0 := by
       intro a
-      have h1 := congrArg (MvPolynomial.aeval τ) (hPolyBound4 a)
+      have h1 := congrArg (MvPolynomial.aeval τ) (hSumZero a)
       rw [map_sum, map_zero] at h1
-      simp only [map_smul, ← hStepError] at h1
+      simp only [map_smul, ← hTrace11] at h1
       apply Subtype.val_injective
       rw [Finset.mul_sum, Finset.sum_mul, map_sum]
       simp only [mul_smul_comm, smul_mul_assoc, LinearMap.map_smul_of_tower]
@@ -54,9 +54,9 @@ theorem card_le_of_bounded_trace_polynomials {k K : Type} [Field k] [CharZero k]
     have hy : s * (∑ j, c j • f j) = 0 := by
       apply (traceForm_nondegenerate (IntermediateField.adjoin k (Set.range τ)) K).1
       intro z
-      have hZeroTerm : Algebra.traceForm (IntermediateField.adjoin k (Set.range τ)) K (s * (∑ j, c j • f j)) = 0 :=
-        β.ext fun a => by simpa [Algebra.traceForm_apply] using hSqrtNonneg2 a
-      rw [hZeroTerm]
+      have hTraceFormZero : Algebra.traceForm (IntermediateField.adjoin k (Set.range τ)) K (s * (∑ j, c j • f j)) = 0 :=
+        β.ext fun a => by simpa [Algebra.traceForm_apply] using hTraceZero a
+      rw [hTraceFormZero]
       rfl
     exact hf c ((mul_eq_zero.mp hy).resolve_left hs)
   have hcard := hg.fintype_card_le_finrank

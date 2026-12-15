@@ -211,7 +211,7 @@ private theorem exists_weighted_pseudodivision (hPowBound8 : pseudoDivisionBound
       simp [Finsupp.erase_ne hvw.symm, Finsupp.mapDomain_of_notMem_range _ _ (hrange w hwf), hvw]
 
 private theorem exists_bounded_remainder_mod_zero_coeffs [Fintype ι] [DecidableEq ι] (hPowBound8 : pseudoDivisionBound) (𝒟 : AlgebraicPresentation ι)
-    {g : ℕ} (hNormalize : 𝒟.Bounds19 g) {A : CoordPolynomial K fun _ : ι => 2} (hA : A ∈ weightAtMost p _ K 1 g)
+    {g : ℕ} (hDegBound38 : 𝒟.Bounds19 g) {A : CoordPolynomial K fun _ : ι => 2} (hA : A ∈ weightAtMost p _ K 1 g)
     (s : Finset {l // l ∉ 𝒟.T}) : ∃ r : CoordPolynomial K fun _ : ι => 2,
       r ∈ weightAtMost p _ K 1 (g + s.card * (g * (g + 2)) : ℕ) ∧
       (∀ a ∈ r.support, ∀ l, (l ∈ s → a (zeroCoordIdx8 l.1) < (𝒟.ν l).natDegree) ∧
@@ -233,10 +233,10 @@ private theorem exists_bounded_remainder_mod_zero_coeffs [Fintype ι] [Decidable
     rw [div_le_iff₀ hp] at hle
     exact_mod_cast hle
   | insert l s hl ih =>
-    obtain ⟨r, hr, hExp, hmem⟩ := ih
+    obtain ⟨r, hr, hrSpec7, hmem⟩ := ih
     have hT : ∀ (w : {l // l ∉ 𝒟.T}) (t : 𝒟.T), (t : ι) ≠ w := fun w t h => w.2 (h ▸ t.2)
     obtain ⟨Q, R, hQR, hQ, hR, hRs⟩ := exists_weighted_pseudodivision hPowBound8 Subtype.val_injective l.1 (hT l)
-      (hNormalize.bounded l) (hNormalize.pos l) hr fun m hm => (hExp m hm l).2 hl
+      (hDegBound38.bounded l) (hDegBound38.pos l) hr fun m hm => (hrSpec7 m hm l).2 hl
     have hbound : ((g + s.card * (g * (g + 2)) : ℕ) : ℝ) + (g * (g + 2) : ℕ) =
         (g + (insert l s).card * (g * (g + 2)) : ℕ) := by
       rw [Finset.card_insert_of_notMem hl]
@@ -248,7 +248,7 @@ private theorem exists_bounded_remainder_mod_zero_coeffs [Fintype ι] [Decidable
       · subst h
         exact ⟨fun _ => hlt, fun h' => absurd (Finset.mem_insert_self _ _) h'⟩
       · rw [hmw l'.1 (fun h' => h (Subtype.ext h')) (hT l'), Finset.mem_insert]
-        simpa [h] using hExp m hm l'
+        simpa [h] using hrSpec7 m hm l'
     · have hρ : (𝒟.ν l).eval₂ (zeroCoordEval K Subtype.val) (X (zeroCoordIdx8 l.1)) ∈
           Submodule.span K (Set.range fun l => (wittEvalPoly p K (𝒟.rel l)).coeff 0) :=
         Submodule.subset_span ⟨l, relation_coeff_zero_eq_eval 𝒟 l⟩
@@ -256,7 +256,7 @@ private theorem exists_bounded_remainder_mod_zero_coeffs [Fintype ι] [Decidable
           weightAtMost p _ K 1 (g * (g + 2) : ℕ) := by
         refine weight_at_most_mono21 ?_ (pow_mem_weight_le (zeroCoordEval_mem_weightAtMost Subtype.val_injective _) _)
         have hd : ((𝒟.ν l).leadingCoeff.totalDegree : ℝ) ≤ g :=
-          by exact_mod_cast ((hNormalize.bounded l).2 _).1
+          by exact_mod_cast ((hDegBound38.bounded l).2 _).1
         have hgp := mul_le_mul_of_nonneg_left hd (by positivity : (0 : ℝ) ≤ g * p)
         rw [mul_div_assoc', div_le_iff₀ hp]
         push_cast
@@ -291,14 +291,14 @@ private theorem cubic_remainder_bound_le_lift {G G' : ℕ → ℕ} (hG : Lift G 
 
 theorem weighted_zero_coord_reduction : remainderReductionStep := by
   classical
-  intro _ hPowBound8 G G' hG _ ι _ _ 𝒟 g hNormalize p _ K _ _ A hA
-  obtain ⟨r, hr, hExp, hmem⟩ := exists_bounded_remainder_mod_zero_coeffs hPowBound8 𝒟 hNormalize hA Finset.univ
-  refine ⟨r, fun l => (degreeOf_lt_iff (hNormalize.pos l)).2 fun a ha =>
-    (hExp a ha l).1 (Finset.mem_univ _), ?_⟩
+  intro _ hPowBound8 G G' hG _ ι _ _ 𝒟 g hDegBound38 p _ K _ _ A hA
+  obtain ⟨r, hr, hrSpec7, hmem⟩ := exists_bounded_remainder_mod_zero_coeffs hPowBound8 𝒟 hDegBound38 hA Finset.univ
+  refine ⟨r, fun l => (degreeOf_lt_iff (hDegBound38.pos l)).2 fun a ha =>
+    (hrSpec7 a ha l).1 (Finset.mem_univ _), ?_⟩
   rw [lead_frobenius_pow_eq_prod]
   refine mul_weight_at_most_mono ?_ hmem
   have hcard : (Finset.univ : Finset {l // l ∉ 𝒟.T}).card ≤ g :=
-    (Fintype.card_subtype_le _).trans hNormalize.card_le
+    (Fintype.card_subtype_le _).trans hDegBound38.card_le
   have := (Nat.add_le_add_left (Nat.mul_le_mul_right (g * (g + 2)) hcard) g).trans (cubic_remainder_bound_le_lift hG g)
   exact_mod_cast this
 

@@ -14,7 +14,8 @@ noncomputable section
 namespace ArithmeticCore.Roth2
 open MvPolynomial
 
-theorem one_le_coeffNorm_of_squarefree {d : ℕ} {F : MvPolynomial (Fin 2) ℤ} (hF : SquarefreeHomogeneousForm d F) : 1 ≤ binaryCoeffNorm F := by
+theorem one_le_coeffNorm_of_squarefree {d : ℕ} {F : MvPolynomial (Fin 2) ℤ} (hF : SquarefreeHomogeneousForm d F) :
+    1 ≤ binaryCoeffNorm F := by
   have hF0 : F ≠ 0 := by
     rintro rfl
     have h := hF.2
@@ -31,7 +32,8 @@ theorem balanced_to_general_truncated_count : balancedToGeneralTruncatedCount :=
   intro n d C κ β _ hPos F hF x y hxy hNonzero hPhiAux2
   obtain ⟨G, u, v, hG, hGProperty, hu, huv, hv, hcop, hEval⟩ := exists_normalized_coprime_form_eval hF hxy
   obtain ⟨j, hj1, hjBound, hj⟩ := exists_neg_nat_eval_ne_zero hG
-  have hF' : SquarefreeHomogeneousForm d (linearChange (-(j : ℤ)) 1 1 0 G) := squarefree_form_linear_change_of_det_unit (Or.inr (by ring)) hG
+  have hF' : SquarefreeHomogeneousForm d (linearChange (-(j : ℤ)) 1 1 0 G) :=
+      squarefree_form_linear_change_of_det_unit (Or.inr (by ring)) hG
   have hCoeffNeZero : evalBinary (linearChange (-(j : ℤ)) 1 1 0 G) 1 0 ≠ 0 := by
     rw [eval_linear_change]
     simpa using hj

@@ -32,8 +32,8 @@ public import P.Arithmetic.I.IntegralNormalizedOrdersUnderInertia
 
 @[expose] public section
 
-namespace ArithmeticCore.UniformSelection.UniformCountConsequences
-open ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.Height4
+open ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.PolyNorms
 
 def uniformSizeBound : ℕ → ℕ :=
   iteratedModelBound (relationOrModelInputSize (FactorizationLift.liftedSizeBound primitiveElementSizeBound) JacobianRelations.partialsBound
@@ -69,4 +69,4 @@ theorem sharp_inequality_of_model_translation {ackermannBound2 : ℕ → ℕ} {d
       (PrimitiveRep.primitive_rep_of_bound log_house_properties2 small_poly_of_size minpoly_trace_norm_bounds fun _ => le_rfl))
     local_height_summation d n
 
-end ArithmeticCore.UniformSelection.UniformCountConsequences
+end ArithmeticCore.UniformSelection.Height4

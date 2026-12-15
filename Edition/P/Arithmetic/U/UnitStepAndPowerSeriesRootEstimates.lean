@@ -124,7 +124,8 @@ theorem root_log_deriv_integral_step_of_aux_bounds : RootLogDerivIntegralStepOfA
   have hunit : ∀ s ∈ recursiveCoeffs (n + 1) g, PowerSeries.coeff 0 s = 0 → s = 0 := fun s hs => (hS s hs).1
   have hlead : g.coeff (n + 1) = 1 := hIndexWeightEq ▸ hg.coeff_natDegree
   have hCoeffZeroNe : PowerSeries.coeff 0 x ≠ 0 :=
-    hContainment L g x hg (RootLogDerivIntegralStepOfAuxiliaryBounds.coeff_eq_zero_of_constant_coeff_eq_zero hg hIndexWeightEq hunit) hx hx0
+    hContainment L g x hg (RootLogDerivIntegralStepOfAuxiliaryBounds.coeff_eq_zero_of_constant_coeff_eq_zero
+        hg hIndexWeightEq hunit) hx hx0
   obtain ⟨a, ha, hy, hwy, hApproxDist, hc, hApproxSpec⟩ := hCP L w n g x hg hIndexWeightEq hunit hx
   have hValLeOne : w (logDerivativeAtZero a) ≤ 1 := by
     by_cases ha0 : a = 0
@@ -133,7 +134,8 @@ theorem root_log_deriv_integral_step_of_aux_bounds : RootLogDerivIntegralStepOfA
   have hCoeffOne : PowerSeries.coeff 1 a = PowerSeries.coeff 0 a * logDerivativeAtZero a := by
     refine RootLogDerivIntegralStepOfAuxiliaryBounds.coeff_one_eq_coeff_zero_mul_log_deriv fun h0 => ?_
     by_contra ha0
-    exact hContainment L _ a hmLe2.1 (RootLogDerivIntegralStepOfAuxiliaryBounds.coeff_eq_zero_of_constant_coeff_eq_zero hmLe2.1 hmLe2.2 fun s hs => (hSubS s hs).1)
+    exact hContainment L _ a hmLe2.1 (RootLogDerivIntegralStepOfAuxiliaryBounds.coeff_eq_zero_of_constant_coeff_eq_zero
+        hmLe2.1 hmLe2.2 fun s hs => (hSubS s hs).1)
       (ha.resolve_left ha0) ha0 h0
   obtain ⟨y, rfl⟩ : ∃ y, x = a + y := ⟨x - a, by ring⟩
   simp only [add_sub_cancel_left] at hy hwy hApproxDist

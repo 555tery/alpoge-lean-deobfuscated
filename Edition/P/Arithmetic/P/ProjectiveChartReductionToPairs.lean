@@ -295,7 +295,7 @@ private def appendedCoordinatePair (P : Pair) (z : Fin (P.n + 2) → P.K) (t : P
     refine Fin.lastCases ?_ (fun i => ?_) b
     · rw [Fin.snoc_last]; exact ht
     · rw [Fin.snoc_castSucc]; exact hz i
-  adjoin_eq_top := hadj
+  auxProof := hadj
   n := P.n
   shiftDerivation := P.shiftDerivation
   r := 1
@@ -338,21 +338,21 @@ theorem chart_bounds_of_divisorial_bounds : ChartBoundsFromDivisorialForms := by
   have hD0 : eval₂ W.ι W.z (pderiv (Fin.last _) Ψ) ≠ 0 := by
     intro h0
     obtain ⟨q, hq⟩ := (W.generic2 (N - 1) _ hhom.pderiv).1 h0
-    have hqPos2 : q ≠ 0 := by rintro rfl; rw [mul_zero] at hq; exact hlast hq
+    have hqNeZero : q ≠ 0 := by rintro rfl; rw [mul_zero] at hq; exact hlast hq
     have h1 := hhom.pderiv.totalDegree hlast
-    rw [hq, totalDegree_mul_of_isDomain hprime.ne_zero hqPos2, hhom.totalDegree hprime.ne_zero] at h1
+    rw [hq, totalDegree_mul_of_isDomain hprime.ne_zero hqNeZero, hhom.totalDegree hprime.ne_zero] at h1
     omega
   have hz : ∀ i, W.z i ≠ 0 := by
     intro i
     obtain ⟨b, hb⟩ := W.jet_block_map_eq_top i
     have := P.x_ne b
-    rw [W.hCoordOrOne, hb] at this
+    rw [W.hXOneOrVar, hb] at this
     exact right_ne_zero_of_mul this
   have hIota8 : W.ι θ ≠ 0 := (map_ne_zero W.ι).2 hTheta
   have hAdjoinEq3 : IntermediateField.adjoin ℚ (Set.range (Fin.snoc (α := fun _ => P.K) W.z (W.ι θ))) = ⊤ := by
-    rw [eq_top_iff, ← P.adjoin_eq_top, IntermediateField.adjoin_le_iff]
+    rw [eq_top_iff, ← P.auxProof, IntermediateField.adjoin_le_iff]
     rintro _ ⟨b, rfl⟩
-    rw [W.hCoordOrOne b]
+    rw [W.hXOneOrVar b]
     refine mul_mem ?_ (IntermediateField.subset_adjoin _ _ ⟨(W.e b).castSucc, by simp⟩)
     have hγ : W.γ b ∈ IntermediateField.adjoin ℚ {θ} := by rw [hadj]; trivial
     have h1 : W.ι.toRatAlgHom (W.γ b) ∈ (IntermediateField.adjoin ℚ {θ}).map W.ι.toRatAlgHom :=

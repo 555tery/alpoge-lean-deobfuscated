@@ -64,7 +64,7 @@ theorem exists_chart_zero_aeval_ne_zero {P : Pair} {m k N : ℕ} {f : Fin N → 
     rw [Finset.mem_filter] at ht
     rw [chart_eval_zero_eq_aeval, map_mul, h t ht.2, mul_zero]
 
-theorem period_eq_sum_of_chart_zero {P : Pair} {m k N : ℕ} {f : Fin N → P.K} (C : importedCharts.PeriodRepresentation P m k f) {t : Fin C.gradedRepresentative}
+theorem period_eq_sum_of_chart_zero {P : Pair} {m k N : ℕ} {f : Fin N → P.K} (C : importedCharts.PeriodRepresentation P m k f) {t : Fin C.hPair6}
     (ht : C.chart2 t = 0) (hs : aeval P.x (C.s t) ≠ 0) (i : Fin N) :
     f i = (aeval P.x (C.s t))⁻¹ * ∑ a, aeval P.x (C.c t i a) * ∏ l, P.logJacobian2 (C.u t a l) := by
   have he := C.expand t i
@@ -221,10 +221,10 @@ theorem period_cover_of_box_estimates : PeriodChartBoundOfBoxEstimates := by
     exact mul (up (inv (poly _ (hC.2.1 t₀).1)) (by norm_num)) (hsum i)
   obtain ⟨j₀, hjZero⟩ := P.proper
   let e := (Fintype.equivFin
-    {q : Fin C.gradedRepresentative × Fin C.pairing_radical_bound × Fin m // P.logJacobian2 (C.u q.1 q.2.1 q.2.2) ≠ 0}).symm
+    {q : Fin C.hPair6 × Fin C.pairing_radical_bound × Fin m // P.logJacobian2 (C.u q.1 q.2.1 q.2.2) ≠ 0}).symm
   let gen : (Fin (P.M + 1) ⊕ Fin (P.M + 1)) ⊕ (Fin N ⊕ Bool) ⊕
-      ((Fin C.gradedRepresentative × Fin C.pairing_radical_bound × Fin m) ⊕ (Fin C.gradedRepresentative × Fin C.pairing_radical_bound × Fin m)) ⊕
-      ((Fin C.gradedRepresentative × Fin C.pairing_radical_bound × Fin m × Fin P.n) ⊕ (Fin C.gradedRepresentative × Fin C.pairing_radical_bound × Fin m × Fin P.n)) → P.K :=
+      ((Fin C.hPair6 × Fin C.pairing_radical_bound × Fin m) ⊕ (Fin C.hPair6 × Fin C.pairing_radical_bound × Fin m)) ⊕
+      ((Fin C.hPair6 × Fin C.pairing_radical_bound × Fin m × Fin P.n) ⊕ (Fin C.hPair6 × Fin C.pairing_radical_bound × Fin m × Fin P.n)) → P.K :=
     Sum.elim (Sum.elim P.x fun b => (P.x b)⁻¹) <|
       Sum.elim (Sum.elim f fun c => bif c then (f i₀)⁻¹ else (aeval P.x (P.g j₀))⁻¹) <|
         Sum.elim
@@ -243,20 +243,20 @@ theorem period_cover_of_box_estimates : PeriodChartBoundOfBoxEstimates := by
     · exact up (inv (hIndexJ _ _ _)) (by norm_num)
     · exact up (hu _ _ _ _) (by norm_num)
     · exact up (inv (hu _ _ _ _)) (by norm_num)
-  refine ⟨_, C.den * (C.gradedRepresentative * C.pairing_radical_bound * 2 ^ g * 2 ^ g + 1), fun a => C.u (e a).1.1 (e a).1.2.1 (e a).1.2.2,
+  refine ⟨_, C.den * (C.hPair6 * C.pairing_radical_bound * 2 ^ g * 2 ^ g + 1), fun a => C.u (e a).1.1 (e a).1.2.1 (e a).1.2.2,
     Finset.univ.image gen, ?_, ⟨?_, ?_⟩, fun i => Finset.mem_image.2 ⟨.inr (.inl (.inl i)), Finset.mem_univ _, rfl⟩,
     Nat.mul_pos C.den_pos (Nat.succ_pos _), fun a i => hC.2.2.2 _ _ _ i, fun a => (e a).2, ?_⟩
   · refine le_trans ?_ ((pow_six_le_growth hGrowth9 hBSq).trans htop)
-    refine add_mul_two_pow_product_le_pow_six ?_ (by omega : C.den ≤ G g) (by omega : C.gradedRepresentative ≤ G g) (by omega : C.pairing_radical_bound ≤ G g) hBg hBSq
+    refine add_mul_two_pow_product_le_pow_six ?_ (by omega : C.den ≤ G g) (by omega : C.hPair6 ≤ G g) (by omega : C.pairing_radical_bound ≤ G g) hBg hBSq
     refine (Fintype.card_subtype_le _).trans ?_
     simp only [Fintype.card_prod, Fintype.card_fin]
     rw [← Nat.mul_assoc]
-    exact Nat.mul_le_mul (Nat.mul_le_mul (by omega : C.gradedRepresentative ≤ G g) (by omega : C.pairing_radical_bound ≤ G g))
+    exact Nat.mul_le_mul (Nat.mul_le_mul (by omega : C.hPair6 ≤ G g) (by omega : C.pairing_radical_bound ≤ G g))
       (by omega : m ≤ G g)
   · refine (Finset.card_image_le.trans ?_).trans ((pow_six_le_growth hGrowth9 hBSq).trans htop)
     simp only [Finset.card_univ, Fintype.card_sum, Fintype.card_prod, Fintype.card_fin, Fintype.card_bool]
     have hM := hP.1
-    exact sum_of_chart_sizes_le_pow_six (by omega : P.M ≤ g) (by omega : N ≤ g) (by omega : C.gradedRepresentative ≤ g) (by omega : C.pairing_radical_bound ≤ g)
+    exact sum_of_chart_sizes_le_pow_six (by omega : P.M ≤ g) (by omega : N ≤ g) (by omega : C.hPair6 ≤ g) (by omega : C.pairing_radical_bound ≤ g)
       (by omega : m ≤ g) hn hTwoLe hBSq
   · rintro _ hq
     obtain ⟨q, -, rfl⟩ := Finset.mem_image.1 hq
@@ -274,17 +274,17 @@ theorem period_cover_of_box_estimates : PeriodChartBoundOfBoxEstimates := by
   have hu : ∀ t a l i, C.u t a l i ∈ z.A := fun t a l i => mem (.inr (.inr (.inr (.inl (t, a, l, i)))))
   have hui : ∀ t a l i, (C.u t a l i)⁻¹ ∈ z.A := fun t a l i => mem (.inr (.inr (.inr (.inr (t, a, l, i)))))
   have hy : z.val (f i₀) ≠ 0 := (val_inv_and_ne_zero3 z (hf i₀) hfi hi₀).2
-  choose hTendstoF A_le_next_scale importedConstantH hbF huF using fun w : FinitePlace F =>
-    exists_finite_place_chart_bounds P C z hx hxi hf hIndexJ hu hui hy (R := C.den * (C.gradedRepresentative * C.pairing_radical_bound * 2 ^ g * 2 ^ g + 1))
+  choose chosenPoint2 finiteUnit hFiniteBound5 hbF huF using fun w : FinitePlace F =>
+    exists_finite_place_chart_bounds P C z hx hxi hf hIndexJ hu hui hy (R := C.den * (C.hPair6 * C.pairing_radical_bound * 2 ^ g * 2 ^ g + 1))
       (Dvd.intro _ rfl) w
-  choose isTerm_interleave aI hgAux3 hB7 using fun w : InfinitePlace F =>
-    exists_infinite_place_chart_bounds P C z hx hxi hf hIndexJ hy (R := C.den * (C.gradedRepresentative * C.pairing_radical_bound * 2 ^ g * 2 ^ g + 1)) w
+  choose infiniteChart aI hInfiniteBound4 hB7 using fun w : InfinitePlace F =>
+    exists_infinite_place_chart_bounds P C z hx hxi hf hIndexJ hy (R := C.den * (C.hPair6 * C.pairing_radical_bound * 2 ^ g * 2 ^ g + 1)) w
       (fun t ξ hξ => infinite_place_aeval_le_two_pow (hC.2.1 t).2 w ξ hξ)
       (fun t i a ξ hξ => infinite_place_aeval_le_two_pow (hC.2.2.1 t i a) w ξ hξ)
       (le_trans (Nat.le_succ _) (Nat.le_mul_of_pos_left _ C.den_pos))
   refine ⟨fun h => hy (congrFun h i₀), fun a => (val_inv_and_ne_zero3 z (hIndexJ _ _ _) (hJi _ _ _) (e a).2).2,
     fun a i => (val_inv_and_ne_zero3 z (hu _ _ _ _) (hui _ _ _ _) (C.unit _ _ _ i).1).2, ⟨j₀, ?_⟩,
-    fun l w => e.symm ⟨(isTerm_interleave w, aI w, l), hgAux3 w l⟩, fun l w => e.symm ⟨(hTendstoF w, A_le_next_scale w, l), importedConstantH w l⟩, ?_, ?_, ?_⟩
+    fun l w => e.symm ⟨(infiniteChart w, aI w, l), hInfiniteBound4 w l⟩, fun l w => e.symm ⟨(chosenPoint2 w, finiteUnit w, l), hFiniteBound5 w l⟩, ?_, ?_, ?_⟩
   · rw [← (aeval_mem_and_val_aeval27 z P.x hx (P.g j₀)).2]
     exact (val_inv_and_ne_zero3 z (aeval_mem_and_val_aeval27 z P.x hx (P.g j₀)).1 hgi hjZero).2
   · intro w i

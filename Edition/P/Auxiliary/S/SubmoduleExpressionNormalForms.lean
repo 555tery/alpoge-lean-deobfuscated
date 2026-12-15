@@ -248,7 +248,7 @@ theorem combine_mem {ρ κ : Type} [Fintype ρ] [Fintype κ] {v : Matrix ρ κ R
   rw [SubmoduleModel.Sub.combine_eq_stack_map]
   refine N.map_mem_of_rightInvertible (t := .of fun r p => v r p.2) ⟨.of fun p r => s p.2 r, fun r r' => ?_⟩ (iInf_comap_mem hU)
   simpa [Matrix.mul_apply, Fintype.sum_prod_type] using hs r r'
-def GeneralPosition2 (U : A → N.toSubmoduleModel.Sub Unit) : Prop :=
+def GeneratesByApproximation (U : A → N.toSubmoduleModel.Sub Unit) : Prop :=
   (∀ a, U a ∈ N.L Unit) ∧ ∀ (ι : Type) [Fintype ι], ∀ S ∈ N.L ι, ∀ ε : ℝ≥0∞, 0 < ε →
     ∃ e : BlockExpr R A ι, N.rel S (e.eval U) + N.rel (e.eval U) S < ε
 end MeasuredLattice

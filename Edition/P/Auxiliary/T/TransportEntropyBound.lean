@@ -25,13 +25,15 @@ theorem Full2.exists_transport_entropy_bound (Z : Full2) (D : ∀ ℓ : Nat.Prim
     (hU : ∀ j, U j ∈ Z.toEquivariantModel2.basicSubs) (h0 : S 0 = LocalModels.productSub U)
     (hS : ∀ i : Fin n, S (i + 1) = S i ⊔ SubmoduleModel.Sub.mapVector (fun j => (v j i : ℚ)) ⊤) (hn : S n = ⊤) :
     ∃ w, IsTransport (Matrix.fromCols (1 : Matrix ρ ρ ℤ) v)
-        (Sum.elim (fun j => FiniteRankModel.size2 (U j)) fun i : Fin n => FiniteRankModel.size2 (S (i + 1)) - FiniteRankModel.size2 (S i)) w ∧
+        (Sum.elim (fun j => FiniteRankModel.size2 (U j)) fun i : Fin n => FiniteRankModel.size2 (S (i + 1)) -
+            FiniteRankModel.size2 (S i)) w ∧
       ∑' ℓ : Nat.Primes, ENNReal.ofReal (Real.log ℓ) * ∑ i : Fin n, (D ℓ).R.T.rel ((D ℓ).placeEmbedding.placeImage (S (i + 1)))
         ((D ℓ).placeEmbedding.placeImage (S i) ⊔ SubmoduleModel.Sub.mapVector (fun j => v j i) (D ℓ).R.T.o) ≤
       ENNReal.ofReal (transportEntropy (Matrix.fromCols (1 : Matrix ρ ρ ℤ) v) w) := by
   choose x b hx e using hU
   obtain rfl : U = fun j => (Z.F (x j)).step (b j) := funext e
-  have h : LocalEnvelopeEstimates.ColumnChain (fun j => Z.F (x j)) b v S := ⟨h0.trans (LocalEnvelopeEstimates.sigmaTensor_eq_columnSpan_one _), hS, hn⟩
+  have h : LocalEnvelopeEstimates.ColumnChain (fun j => Z.F (x j)) b v S :=
+      ⟨h0.trans (LocalEnvelopeEstimates.sigmaTensor_eq_columnSpan_one _), hS, hn⟩
   obtain ⟨w, hw, le⟩ := LocalEnvelopeEstimates.exists_transport_bound (A := Finset Nat.Primes × Set.Ioi (0 : ℝ))
     (h.sum_dims_and_increments_eq_card Z.rep.mass).le
     (fun a => ∑ ℓ ∈ a.1, ENNReal.ofReal (Real.log ℓ) * LocalEnvelopeEstimates.shiftedChainCost (D ℓ) v S a.2)

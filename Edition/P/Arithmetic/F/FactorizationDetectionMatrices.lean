@@ -37,13 +37,13 @@ def syzygyColumnCount (a N : ℕ) : ℕ := (N - 1 + 1) * (a * N + 1) + (N - 1 + 
 
 def differentialMatrix (a N : ℕ) (G : R[X][X]) :
     Matrix (Fin ((3 * N + 1) * (3 * a * N + 1))) (Fin (differentialColumnCount a N)) R := fun o c =>
-  bivariateCoeff2 (Fin.addCases (motive := fun _ => R[X][X]) (fun hAdmissible4 => derivationNumerator G (bivariateMonomial2 (bidegreeIndex (N - 1) (a * N) hAdmissible4)))
-    (fun netParams => -(G * bivariateMonomial2 (bidegreeIndex (2 * N) (2 * a * N) netParams))) c) (bidegreeIndex (3 * N) (3 * a * N) o)
+  bivariateCoeff2 (Fin.addCases (motive := fun _ => R[X][X]) (fun idx3 => derivationNumerator G (bivariateMonomial2 (bidegreeIndex (N - 1) (a * N) idx3)))
+    (fun idx4 => -(G * bivariateMonomial2 (bidegreeIndex (2 * N) (2 * a * N) idx4))) c) (bidegreeIndex (3 * N) (3 * a * N) o)
 
 def syzygyMatrix (a N : ℕ) (G : R[X][X]) :
     Matrix (Fin ((2 * N + 1) * (2 * a * N + 1))) (Fin (syzygyColumnCount a N)) R := fun o c =>
-  bivariateCoeff2 (Fin.addCases (motive := fun _ => R[X][X]) (fun hcLe2 => bivariateMonomial2 (bidegreeIndex (N - 1) (a * N) hcLe2) * G)
-    (fun constantFamily2 => bivariateMonomial2 (bidegreeIndex (N - 1) (a * N) constantFamily2) * derivative G) c) (bidegreeIndex (2 * N) (2 * a * N) o)
+  bivariateCoeff2 (Fin.addCases (motive := fun _ => R[X][X]) (fun idx => bivariateMonomial2 (bidegreeIndex (N - 1) (a * N) idx) * G)
+    (fun idx2 => bivariateMonomial2 (bidegreeIndex (N - 1) (a * N) idx2) * derivative G) c) (bidegreeIndex (2 * N) (2 * a * N) o)
 end Ring
 
 def DifferentialRelation {K : Type} [Field K] (G u w : K[X][X]) : Prop :=

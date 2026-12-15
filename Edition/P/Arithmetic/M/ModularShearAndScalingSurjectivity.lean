@@ -40,25 +40,25 @@ theorem scaled_shear_surjective_of_units (u c : ι → ZMod N) (hu : ∀ l, IsUn
     rw [IsUnit.unit_spec] at h
     exact h
 
-theorem scaled_shear_eval_eq_add_hom (q : ℕ) (weights5 : ι → ℕ) (z : ι → ℤ) (E : IsPlaneNorm dep → SampleDomain → ZMod N) (ω : SampleDomain) :
-    (fun α => eventually_ne_zero_of_coord_one q weights5 z E α ω) =
-      scaledShearAddHom (fun l => (q : ZMod N) ^ weights5 l) (fun l => (z l : ZMod N)) (fun α => E α ω) := by
+theorem scaled_shear_eval_eq_add_hom (q : ℕ) (SubmodulesInCoordinateSpan : ι → ℕ) (z : ι → ℤ) (E : IsPlaneNorm dep → SampleDomain → ZMod N) (ω : SampleDomain) :
+    (fun α => linear_theta_comparison q SubmodulesInCoordinateSpan z E α ω) =
+      scaledShearAddHom (fun l => (q : ZMod N) ^ SubmodulesInCoordinateSpan l) (fun l => (z l : ZMod N)) (fun α => E α ω) := by
   funext α; rcases α with ⟨β, _ | _⟩ <;> rfl
 
 theorem scaled_shear_nondegenerate_and_translate : FrameExistenceReduction := by
-  intro _ ι _ _ dep N q _ weights5 z E hq
+  intro _ ι _ _ dep N q _ SubmodulesInCoordinateSpan z E hq
   refine ⟨fun hE => ?_, fun y hy => ?_⟩
-  · have hs := scaled_shear_surjective_of_units (dep := dep) (fun l => (q : ZMod N) ^ weights5 l) (fun l => (z l : ZMod N))
+  · have hs := scaled_shear_surjective_of_units (dep := dep) (fun l => (q : ZMod N) ^ SubmodulesInCoordinateSpan l) (fun l => (z l : ZMod N))
       (fun l => hq.pow _)
     have := hE.comp (PrimeCoordinates.uniform_fibers_surjective_add_hom _ hs)
     convert this using 1
     funext ω
-    exact scaled_shear_eval_eq_add_hom q weights5 z E ω
+    exact scaled_shear_eval_eq_add_hom q SubmodulesInCoordinateSpan z E ω
   · funext α
     rcases α with ⟨β, _ | _⟩
     · funext ω
       show E (β, false) ω + ((0 : ι → ℤ) (G.SignedDigitExpansion.slot β) : ZMod N) * E (β, true) ω +
-          y (G.SignedDigitExpansion.slot β) * ((q : ZMod N) ^ weights5 (G.SignedDigitExpansion.slot β) * E (β, true) ω) =
+          y (G.SignedDigitExpansion.slot β) * ((q : ZMod N) ^ SubmodulesInCoordinateSpan (G.SignedDigitExpansion.slot β) * E (β, true) ω) =
         E (β, false) ω + (z (G.SignedDigitExpansion.slot β) : ZMod N) * E (β, true) ω
       rw [← hy]; simp; ring
     · rfl

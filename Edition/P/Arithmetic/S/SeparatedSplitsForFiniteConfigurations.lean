@@ -8,7 +8,7 @@ public import P.Arithmetic.F.FilteredChartTreeStatements
 
 public section
 
-namespace ArithmeticCore.FrobeniusProjectiveFiltration.FilteredChartTree
+namespace ArithmeticCore.FrobeniusProjectiveFiltration.Difference
 
 variable {ι L : Type} [Field L] (v : AbsoluteValue L ℝ) {a : ι → L}
 
@@ -29,9 +29,9 @@ variable [DecidableEq ι]
 private theorem separated_splits_nonarchimedean (ha : Function.Injective a) (hWitness : IsNonarchimedean v) :
     HasSeparatedSplits v a 1 := by
   intro T hT
-  obtain ⟨i₀, hi₀, j₀, hjZero, D, hD, hDiffEq3, hmax⟩ := exists_positive_diameter_pair v ha hT
+  obtain ⟨i₀, hi₀, j₀, hjMem14, D, hD, hDiffEq3, hmax⟩ := exists_positive_diameter_pair v ha hT
   refine ⟨T.filter (fun l => v (a l - a i₀) < D), Finset.filter_subset _ _,
-    ⟨i₀, by simp [hi₀, hD]⟩, ⟨j₀, by simp [hjZero, hDiffEq3]⟩, ?_⟩
+    ⟨i₀, by simp [hi₀, hD]⟩, ⟨j₀, by simp [hjMem14, hDiffEq3]⟩, ?_⟩
   intro l hl l' hl' m hm m' hm'
   simp only [Finset.mem_filter, Finset.mem_sdiff, not_and, not_lt] at hl hl'
   rw [one_mul, v.map_sub (a l)]
@@ -43,20 +43,20 @@ private theorem separated_splits_nonarchimedean (ha : Function.Injective a) (hWi
 private theorem separated_splits_card [Fintype ι] (ha : Function.Injective a) :
     HasSeparatedSplits v a (Fintype.card ι) := by
   intro T hT
-  obtain ⟨i₀, hi₀, j₀, hjZero, D, hD, hDiffEq3, hmax⟩ := exists_positive_diameter_pair v ha hT
+  obtain ⟨i₀, hi₀, j₀, hjMem14, D, hD, hDiffEq3, hmax⟩ := exists_positive_diameter_pair v ha hT
   have hn : (0 : ℝ) < T.card := by exact_mod_cast (by omega : 0 < T.card)
   have hlt : ∀ k : ℕ, k < T.card → (k : ℝ) * D / T.card < D := fun k hk => by
     rw [div_lt_iff₀ hn, mul_comm D]
     exact mul_lt_mul_of_pos_right (by exact_mod_cast hk) hD
-  have hGapLe : ∃ m < T.card - 1, ∀ l ∈ T, v (a l - a i₀) ≤ m * D / T.card ∨
+  have hGap8 : ∃ m < T.card - 1, ∀ l ∈ T, v (a l - a i₀) ≤ m * D / T.card ∨
       (m + 1) * D / T.card < v (a l - a i₀) := by
     by_contra! h
     have : Nonempty ι := ⟨i₀⟩
-    choose! g hWeightAux hSecondBound8 hFirstBound7 using h
+    choose! g hgMem16 hSecondBound8 hFirstBound7 using h
     have hmaps : Set.MapsTo g (Finset.range (T.card - 1)) ((T.erase i₀).erase j₀) := by
       intro k hk
       rw [Finset.coe_range, Set.mem_Iio] at hk
-      refine Finset.mem_erase.2 ⟨fun he => ?_, Finset.mem_erase.2 ⟨fun he => ?_, hWeightAux k hk⟩⟩
+      refine Finset.mem_erase.2 ⟨fun he => ?_, Finset.mem_erase.2 ⟨fun he => ?_, hgMem16 k hk⟩⟩
       · have := hFirstBound7 k hk
         rw [he, hDiffEq3] at this
         exact this.not_gt (by exact_mod_cast hlt (k + 1) (by omega))
@@ -66,7 +66,7 @@ private theorem separated_splits_card [Fintype ι] (ha : Function.Injective a) :
     have hIndexNe3 : j₀ ≠ i₀ := fun he =>
       hD.ne' (by rw [← hDiffEq3, he, sub_self, map_zero])
     have hcard : ((T.erase i₀).erase j₀).card < (Finset.range (T.card - 1)).card := by
-      rw [Finset.card_erase_of_mem (Finset.mem_erase.2 ⟨hIndexNe3, hjZero⟩),
+      rw [Finset.card_erase_of_mem (Finset.mem_erase.2 ⟨hIndexNe3, hjMem14⟩),
         Finset.card_erase_of_mem hi₀, Finset.card_range]
       omega
     obtain ⟨x, hx, y, hy, hxy, hMapEq27⟩ := Finset.exists_ne_map_eq_of_card_lt_of_maps_to hcard hmaps
@@ -82,13 +82,13 @@ private theorem separated_splits_card [Fintype ι] (ha : Function.Injective a) :
     rcases hxy.lt_or_gt with h | h
     · exact pairwise_first_rows_independent x y h hy hMapEq27
     · exact pairwise_first_rows_independent y x h hx hMapEq27.symm
-  obtain ⟨m, hm, hGapLe⟩ := hGapLe
+  obtain ⟨m, hm, hGap8⟩ := hGap8
   refine ⟨T.filter (fun l => v (a l - a i₀) ≤ m * D / T.card), Finset.filter_subset _ _,
     ⟨i₀, by simpa [hi₀] using div_nonneg (mul_nonneg m.cast_nonneg hD.le) hn.le⟩,
-    ⟨j₀, by simpa [hjZero, hDiffEq3] using hlt m (by omega)⟩, ?_⟩
+    ⟨j₀, by simpa [hjMem14, hDiffEq3] using hlt m (by omega)⟩, ?_⟩
   intro l hl l' hl' k hk k' hk'
   simp only [Finset.mem_filter, Finset.mem_sdiff, not_and, not_le] at hl hl'
-  have hIdentity := (hGapLe l' hl'.1).resolve_left (not_le.2 (hl'.2 hl'.1))
+  have hIdentity := (hGap8 l' hl'.1).resolve_left (not_le.2 (hl'.2 hl'.1))
   have hTriangle := v.sub_le (a l') (a l) (a i₀)
   have hsplit : ((m : ℝ) + 1) * D / T.card = m * D / T.card + D / T.card := by ring
   have hApproxDist : D < v (a l - a l') * T.card := by
@@ -101,4 +101,4 @@ theorem separated_splits_card_and_one : separatedSplitBounds := by
   intro ι _ _ L _ v a ha
   exact ⟨separated_splits_card v ha, separated_splits_nonarchimedean v ha⟩
 
-end ArithmeticCore.FrobeniusProjectiveFiltration.FilteredChartTree
+end ArithmeticCore.FrobeniusProjectiveFiltration.Difference

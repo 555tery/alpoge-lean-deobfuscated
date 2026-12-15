@@ -13,11 +13,11 @@ variable {ν ρ : Type} [Fintype ν] [DecidableEq ν] [DecidableEq ρ] {Ω : Mat
 
 theorem is_section_of_multihomogeneous_eval (h : CellAssignment Ω) (hN : Even N) {H : MvPolynomial (ρ × LayeredIndex ν N) ℂ} {d : ρ → ℕ}
     (hH : H.IsWeightedHomogeneous (fun v => Pi.single v.1 1) d) (a : ρ → V ν) (i : ρ) :
-    IsSection2 N Ω (d i) fun t => eval (fun v => trivialAbelianVariety N Ω (Function.update a i t v.1) v.2) H := by
-  refine IsSection2.eval (w := fun v => (Pi.single v.1 1 : ρ → ℕ) i) (fun v => ?_) fun e he => ?_
+    IsWeightedAutomorphic N Ω (d i) fun t => eval (fun v => trivialAbelianVariety N Ω (Function.update a i t v.1) v.2) H := by
+  refine IsWeightedAutomorphic.eval (w := fun v => (Pi.single v.1 1 : ρ → ℕ) i) (fun v => ?_) fun e he => ?_
   · by_cases hWitness : v.1 = i
     · simpa [hWitness] using isSection_theta_const h hN v.2
-    · simpa [hWitness, Ne.symm hWitness] using IsSection2.const _
+    · simpa [hWitness, Ne.symm hWitness] using IsWeightedAutomorphic.const _
   · simp [← hH he, Finsupp.weight_apply, Finsupp.sum]
 
 omit [Fintype ν] [DecidableEq ν] in
@@ -39,10 +39,10 @@ theorem simultaneous_torsion_nonvanishing : TorsionEvaluationDensity := by
       obtain ⟨l, hl⟩ := ih
       choose! a ha ha' using hl
       have sec := fun H m => is_section_of_multihomogeneous_eval h hN (hd H m) (a H) i
-      obtain ⟨t, ht⟩ := (IsSection2.abelianProd S sec).exists_nonzero_factorial_grid_eval h hN M₀ hM
+      obtain ⟨t, ht⟩ := (IsWeightedAutomorphic.abelianProd S sec).exists_torsion_ne_zero h hN M₀ hM
         ((Finset.sum_le_sum fun H m => multidegree_le_total_degree (hd H m)
           (fun e => ha' H m (by rw [e, map_zero])) i).trans hk)
-        (IsSection2.linearFormProduct_ne_zero h S sec fun H m => Function.ne_iff.2 ⟨a H i, by simpa using ha' H m⟩)
+        (IsWeightedAutomorphic.prod_ne_zero2 h S sec fun H m => Function.ne_iff.2 ⟨a H i, by simpa using ha' H m⟩)
       rw [Finset.prod_apply, Finset.prod_ne_zero_iff] at ht
       refine ⟨Function.update l i t, fun H m => ⟨_, fun j hj => ?_, ht H m⟩⟩
       by_cases e : j = i

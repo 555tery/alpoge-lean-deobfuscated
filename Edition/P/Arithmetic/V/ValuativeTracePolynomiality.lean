@@ -35,9 +35,9 @@ theorem trace_mem_adjoin_of_valuation_mem {k K ι : Type*} [Field k] [Field K] [
   have hfA : IsIntegral A f :=
     IsIntegral.map_of_comp_eq (ψ := RingHom.id K)
       ((Subring.closure s).subtype.codRestrict A fun x => hle x.2) (by ext; rfl) hmem
-  have hStepError := Algebra.isIntegral_trace (L := IntermediateField.adjoin k (Set.range τ)) hfA
+  have hTraceInt := Algebra.isIntegral_trace (L := IntermediateField.adjoin k (Set.range τ)) hfA
   have : IsIntegrallyClosed A := .of_equiv hτ.aevalEquiv.toRingEquiv
-  obtain ⟨y, hy⟩ := IsIntegrallyClosed.isIntegral_iff.mp hStepError
+  obtain ⟨y, hy⟩ := IsIntegrallyClosed.isIntegral_iff.mp hTraceInt
   rw [← hy, IntermediateField.algebraAdjoinAdjoin.coe_algebraMap]
   exact y.2
 

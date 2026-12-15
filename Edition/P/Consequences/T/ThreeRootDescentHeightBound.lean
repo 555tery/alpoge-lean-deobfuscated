@@ -264,7 +264,8 @@ theorem three_root_height_bound : SplitCubicOfThreeSquares := by
       not_not.mp ((mem_valuationSupport_iff (sub_ne_zero.mpr h23)).not.mp hLastPair)⟩
   have hPowerValOne : HasPowerValuationsOutside T 2 (x - e₁) := power_valuations_of_square_product hy0 heq fun v hWitness => by
     obtain ⟨hva, h1, h2, h3, isIndex_prod_components, hNe13, -⟩ := hloc v hWitness
-    exact ⟨hva, h1, h2, h3, fun hl => ⟨one_le_valuation_sub_of_unit_difference isIndex_prod_components hl, one_le_valuation_sub_of_unit_difference hNe13 hl⟩⟩
+    exact ⟨hva, h1, h2, h3, fun hl => ⟨one_le_valuation_sub_of_unit_difference isIndex_prod_components hl,
+        one_le_valuation_sub_of_unit_difference hNe13 hl⟩⟩
   have hPowerValTwo : HasPowerValuationsOutside T 2 (x - e₂) :=
     power_valuations_of_square_product (z₂ := x - e₁) (z₃ := x - e₃) hy0 (by rw [heq]; ring)
       fun v hWitness => by

@@ -37,7 +37,8 @@ theorem compare_scales : VarianceDistanceBound := by
   have hp0 : norm2 (fixedProj (y E)) ≤ ν := hν E hE
   have hNormYNonneg : 0 ≤ norm2 (y E) := dist_nonneg
   have hp1 : 0 ≤ norm2 (fixedProj (y E)) := dist_nonneg
-  have hip := gram_lower_of_approx_shift (DigitPartitions.symmetric_smul (L'.good j).symmetric2 l) (((L'.good j).le_partition h').smul l) hE.1
+  have hip := gram_lower_of_approx_shift (DigitPartitions.symmetric_smul (L'.good j).symmetric2 l)
+      (((L'.good j).le_partition h').smul l) hE.1
     (f := id) hE (hy.perm_apply_eq_of_fixes_torsion hE) (approx_le_iff_shift_invariant.1 hlo E hE)
   have hd : dist (y E) (l • L'.G j E) ^ 2 ≤ norm2 (y E) ^ 2 - (l * b) ^ 2 + 2 * d * (l * b) := by
     simpa only [Function.id_comp, normOf_smul] using reduction_dist_sq_le_step_error_sum hip

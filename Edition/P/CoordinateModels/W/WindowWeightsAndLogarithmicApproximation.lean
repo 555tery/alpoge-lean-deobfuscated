@@ -33,25 +33,33 @@ theorem isWindowWeight.smul (h : isWindowWeight p γ) (c : ℝ≥0) : isWindowWe
   ⟨h.1.smul c, fun μ hμ => by rw [Pi.smul_apply, h.2 μ hμ, smul_zero]⟩
 theorem isWindowWeight.sub2 (h : isWindowWeight p γ) (h' : Measurable γ') : isWindowWeight p (γ - γ') :=
   ⟨h.1.sub2 h', fun μ hμ => by rw [Pi.sub_apply, h.2 μ hμ, zero_tsub]⟩
-theorem isWindowWeight.sum2 {ι : Type} {s : Finset ι} {f : ι → ℝ → ℝ≥0} (h : ∀ i ∈ s, isWindowWeight p (f i)) : isWindowWeight p (∑ i ∈ s, f i) :=
+theorem isWindowWeight.sum2 {ι : Type} {s : Finset ι} {f : ι → ℝ → ℝ≥0} (h : ∀ i ∈ s, isWindowWeight p (f i)) :
+    isWindowWeight p (∑ i ∈ s, f i) :=
   Finset.sum_induction f _ (fun _ _ => isWindowWeight.add) isWindowWeight.topPath h
-private theorem isWindowWeight_indicator (h : isAdmissibleWeight p γ) (hU : MeasurableSet U) (hU' : U ⊆ admissibleWindow p) : isWindowWeight p (U.indicator γ) :=
+private theorem isWindowWeight_indicator (h : isAdmissibleWeight p γ) (hU : MeasurableSet U) (hU' :
+    U ⊆ admissibleWindow p) : isWindowWeight p (U.indicator γ) :=
   ⟨h.indicator3 hU, fun _ hμ => Set.indicator_of_notMem (fun h => hμ (hU' h)) _⟩
-theorem isWindowWeight_windowOne : isWindowWeight p (windowOne p) := isWindowWeight_indicator DigitCombination.is_admissible_weight_one measurableSet_Ioo le_rfl
-theorem isWindowWeight_windowIndicator (h : joinShiftedUnit η l ⊆ admissibleWindow p) : isWindowWeight p (windowIndicator η l) := isWindowWeight_indicator DigitCombination.is_admissible_weight_one measurableSet_Ioo h
-theorem isWindowWeight_identityIndicator (hU : MeasurableSet U) (h : U ⊆ admissibleWindow p) : isWindowWeight p (indicatorWeight U) := isWindowWeight_indicator isAdmissibleWeight.id2 hU h
-theorem logDistSq_eq (h : isAdmissibleWeight p γ) (h' : isAdmissibleWeight p γ') : logDistSq p γ γ' = logInner p γ γ + logInner p γ' γ' - 2 * logInner p γ γ' :=
+theorem isWindowWeight_windowOne : isWindowWeight p (windowOne p) :=
+    isWindowWeight_indicator DigitCombination.is_admissible_weight_one measurableSet_Ioo le_rfl
+theorem isWindowWeight_windowIndicator (h : joinShiftedUnit η l ⊆ admissibleWindow p) : isWindowWeight p
+    (windowIndicator η l) := isWindowWeight_indicator DigitCombination.is_admissible_weight_one measurableSet_Ioo h
+theorem isWindowWeight_identityIndicator (hU : MeasurableSet U) (h : U ⊆ admissibleWindow p) :
+    isWindowWeight p (indicatorWeight U) := isWindowWeight_indicator isAdmissibleWeight.id2 hU h
+theorem logDistSq_eq (h : isAdmissibleWeight p γ) (h' : isAdmissibleWeight p γ') : logDistSq p γ γ' =
+    logInner p γ γ + logInner p γ' γ' - 2 * logInner p γ γ' :=
   h.integral_sub_sq_eq logMeasure_compl_Ico_eq_zero h'
 theorem logInner_add_right (h : isAdmissibleWeight p γ) (h' : isAdmissibleWeight p γ') {δ : ℝ → ℝ≥0} (hδ : isAdmissibleWeight p δ) :
     logInner p δ (γ + γ') = logInner p δ γ + logInner p δ γ' := by
-  refine .trans ?_ (integral_add ((hδ.mul h).integrable2 logMeasure_compl_Ico_eq_zero) ((hδ.mul h').integrable2 logMeasure_compl_Ico_eq_zero))
+  refine .trans ?_ (integral_add ((hδ.mul h).integrable2 logMeasure_compl_Ico_eq_zero)
+      ((hδ.mul h').integrable2 logMeasure_compl_Ico_eq_zero))
   simp only [logInner, Pi.add_apply, NNReal.coe_add, mul_add]
 
 omit [Fact p.Prime] in
 private theorem integrable_sq_diff (h : isAdmissibleWeight p γ) (h' : isAdmissibleWeight p γ') :
     Integrable (fun μ => ((γ μ : ℝ) - γ' μ) ^ 2) (logMeasure p) :=
   ((h.profile_mem_lp_two logMeasure_compl_Ico_eq_zero).sub (h'.profile_mem_lp_two logMeasure_compl_Ico_eq_zero)).integrable_sq
-private theorem logDistSq_triangle (h : isAdmissibleWeight p γ) (h' : isAdmissibleWeight p γ') {δ : ℝ → ℝ≥0} (hδ : isAdmissibleWeight p δ) :
+private theorem logDistSq_triangle (h : isAdmissibleWeight p γ) (h' : isAdmissibleWeight p γ') {δ : ℝ →
+    ℝ≥0} (hδ : isAdmissibleWeight p δ) :
     logDistSq p γ γ' ≤ 2 * logDistSq p γ δ + 2 * logDistSq p δ γ' := by
   have i₁ := (integrable_sq_diff h hδ).const_mul 2
   have i₂ := (integrable_sq_diff hδ h').const_mul 2
@@ -72,7 +80,8 @@ theorem exists_orthogonal_window (hp : 7 ≤ p) {a b : ℝ} (ha : 2 ≤ a) (hab 
     rw [upperWindow]
     field_simp
     ring
-  refine ⟨_, _, window_parameters_of_bounds hp (div_pos (by linarith) pos) ?_ (by linarith) ⟨hLoEq.symm ▸ ha, hHiEq.symm ▸ hb⟩, hLoEq, hHiEq⟩
+  refine ⟨_, _, window_parameters_of_bounds hp (div_pos (by linarith) pos) ?_ (by linarith) ⟨hLoEq.symm ▸ ha,
+      hHiEq.symm ▸ hb⟩, hLoEq, hHiEq⟩
   rw [div_lt_iff₀ pos]
   linarith
 
@@ -99,7 +108,8 @@ private theorem exists_continuous_approx (h : isWindowWeight p γ) {ε : ℝ} (h
     simpa using sq_nonneg (f μ)
 
 theorem exists_window_combination_approx (hp : 7 ≤ p) (h : isWindowWeight p γ) {ε : ℝ} (hε : 0 < ε) :
-    ∃ (k : ℕ) (η l : Fin k → ℝ) (c : Fin k → ℝ≥0), (∀ i, PrimeCoordinates.Orthogonal2 p (η i) (l i) ∧ joinShiftedUnit (η i) (l i) ⊆ admissibleWindow p) ∧
+    ∃ (k : ℕ) (η l : Fin k → ℝ) (c : Fin k → ℝ≥0), (∀ i, PrimeCoordinates.Orthogonal2 p (η i) (l i) ∧
+        joinShiftedUnit (η i) (l i) ⊆ admissibleWindow p) ∧
       logDistSq p γ (∑ i, c i • windowIndicator (η i) (l i)) < ε := by
   obtain ⟨g, cont, weight3, close⟩ := exists_continuous_approx h (ε := ε / 4) (by linarith)
   obtain ⟨η, Λ, -, hClose, sub, close'⟩ :=
@@ -129,7 +139,8 @@ private theorem eq_sum_windowIndicator {Λ : Finset ℝ} (h : DigitCombination.S
     simp [windowIndicator, hμ]
   · rw [off μ fun l hl h => hμ ⟨l, hl, h⟩]
     exact (Finset.sum_eq_zero fun l hl => by simp [windowIndicator, Set.indicator_of_notMem fun h => hμ ⟨l, hl, h⟩]).symm
-private theorem identityIndicator_union_apply {Λ : Finset ℝ} (h : DigitCombination.SeparatedWindows p η Λ) (hl : l ∈ Λ) {μ : ℝ} (hμ : μ ∈ joinShiftedUnit η l) :
+private theorem identityIndicator_union_apply {Λ : Finset ℝ} (h : DigitCombination.SeparatedWindows p η Λ) (hl :
+    l ∈ Λ) {μ : ℝ} (hμ : μ ∈ joinShiftedUnit η l) :
     (indicatorWeight (⋃ l ∈ Λ, joinShiftedUnit η l) μ : ℝ) = μ := by
   rw [indicatorWeight, Set.indicator_of_mem (Set.mem_iUnion₂.2 ⟨l, hl, hμ⟩),
     Real.coe_toNNReal _ (zero_le_one.trans ((h.par l hl).window_subset_Ico hμ).1)]
@@ -143,12 +154,16 @@ private theorem integrable_pow_mul_window (n : ℕ) : Integrable (fun μ => μ ^
   rw [this, joinShiftedUnit, integrable_indicator_iff measurableSet_Ioo]
   exact (continuous_pow n).integrableOn_Icc.mono_set Set.Ioo_subset_Icc_self
 
-theorem routing_union_moments {Λ : Finset ℝ} (h : DigitCombination.SeparatedWindows p η Λ) {lam : ℝ} (hl : ∀ l ∈ Λ, upperWindow η l ≤ lam) :
-    logInner p (indicatorWeight (⋃ l ∈ Λ, joinShiftedUnit η l)) (indicatorWeight (⋃ l ∈ Λ, joinShiftedUnit η l)) = ∑ l ∈ Λ, (upperWindow η l ^ 2 - lo η l ^ 2) / 2 ∧
+theorem routing_union_moments {Λ : Finset ℝ} (h : DigitCombination.SeparatedWindows p η Λ) {lam : ℝ} (hl : ∀ l ∈ Λ,
+    upperWindow η l ≤ lam) :
+    logInner p (indicatorWeight (⋃ l ∈ Λ, joinShiftedUnit η l)) (indicatorWeight (⋃ l ∈ Λ, joinShiftedUnit η l)) =
+        ∑ l ∈ Λ, (upperWindow η l ^ 2 - lo η l ^ 2) / 2 ∧
     logIntegral p (indicatorWeight (⋃ l ∈ Λ, joinShiftedUnit η l)) = ∑ l ∈ Λ, (upperWindow η l - lo η l) ∧
-    logDistSq p (indicatorWeight (⋃ l ∈ Λ, joinShiftedUnit η l)) (∑ l ∈ Λ, (lo η l).toNNReal • windowIndicator η l) ≤ (η * lam) ^ 2 * (Λ.card * dyadicScale η) := by
+    logDistSq p (indicatorWeight (⋃ l ∈ Λ, joinShiftedUnit η l)) (∑ l ∈ Λ, (lo η l).toNNReal • windowIndicator η l) ≤
+        (η * lam) ^ 2 * (Λ.card * dyadicScale η) := by
   refine ⟨?_, ?_, ?_⟩
-  · have parts := eq_sum_windowIndicator h (f := fun μ => indicatorWeight (⋃ l ∈ Λ, joinShiftedUnit η l) μ * indicatorWeight (⋃ l ∈ Λ, joinShiftedUnit η l) μ)
+  · have parts := eq_sum_windowIndicator h (f := fun μ => indicatorWeight (⋃ l ∈ Λ, joinShiftedUnit η l) μ *
+      indicatorWeight (⋃ l ∈ Λ, joinShiftedUnit η l) μ)
       (F := fun _ μ => μ ^ 2) (fun l hl μ hμ => by rw [identityIndicator_union_apply h hl hμ, sq]) fun μ hμ => by
         simp [identityIndicator_union_eq_zero hμ]
     rw [logInner, funext parts, integral_finsetSum _ fun l _ => integrable_pow_mul_window 2]
@@ -167,7 +182,8 @@ theorem routing_union_moments {Λ : Finset ℝ} (h : DigitCombination.SeparatedW
       (.of_forall fun μ => ?_)
     have parts := eq_sum_windowIndicator h (F := fun l μ => (μ - (lo η l).toNNReal) ^ 2)
       (f := fun μ => (indicatorWeight (⋃ l ∈ Λ, joinShiftedUnit η l) μ - (∑ l ∈ Λ, (lo η l).toNNReal • windowIndicator η l) μ) ^ 2)
-      (fun l hl μ hμ => by rw [identityIndicator_union_apply h hl hμ, window_sum_apply_of_mem h.hDisjoint7 (fun l => (lo η l).toNNReal) hl hμ])
+      (fun l hl μ hμ => by rw [identityIndicator_union_apply h hl hμ, window_sum_apply_of_mem h.hDisjoint7 (fun l =>
+          (lo η l).toNNReal) hl hμ])
       (fun μ hμ => by simp [identityIndicator_union_eq_zero hμ, window_sum_apply_of_not_mem (fun l => (lo η l).toNNReal) hμ]) μ
     refine parts.trans_le (Finset.sum_le_sum fun l mem => ?_)
     by_cases hμ : μ ∈ joinShiftedUnit η l

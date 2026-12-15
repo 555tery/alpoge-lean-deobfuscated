@@ -43,7 +43,7 @@ theorem log_deriv_mem_of_det_ratios {K : Type} [Field K] [CharZero K] {n g : ℕ
     (D : Module.Basis (Fin (n + 1)) K (Derivation ℚ K K)) (A : Subalgebra ℚ K)
     (w : Fin g → Fin (n + 1) → K) (s f : K)
     (hw : ∀ a, w a ∈ Submodule.span A {y | ∃ u ∈ A, y = fun i => D i u})
-    (hIdentity2 : ∀ J : Fin n → Fin g,
+    (hDetUpdate3 : ∀ J : Fin n → Fin g,
       (Matrix.of (Fin.cons (fun i => D i s / s) fun i => w (J i) :
         Fin (n + 1) → Fin (n + 1) → K)).det / f ∈ A)
     (O : ValuationSubring K) (hInO : ∀ a ∈ A, a ∈ O) (δ : Derivation ℚ K K)
@@ -56,7 +56,7 @@ theorem log_deriv_mem_of_det_ratios {K : Type} [Field K] [CharZero K] {n g : ℕ
   set σ : Fin (n + 1) → K := fun i => D i s / s
   have hc : ∀ j, (M.updateRow j σ).det / M.det ∈ O := by
     intro j
-    have hIndexJ := hInO _ (hIdentity2 fun k => I (j.succAbove k))
+    have hIndexJ := hInO _ (hDetUpdate3 fun k => I (j.succAbove k))
     rw [det_update_row_eq_signed_cons]
     have key : ((Equiv.Perm.sign j.cycleRange : ℤ) : K) *
         (Matrix.of (Fin.cons σ fun k => M (j.succAbove k) :

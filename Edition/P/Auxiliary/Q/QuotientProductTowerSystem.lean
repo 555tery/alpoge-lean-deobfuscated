@@ -33,7 +33,8 @@ theorem quotientProjection_surjective : Function.Surjective (dropUnit P ι) := f
 def towerImage (A : ℕ → M.Sub ι) : Submodule R (ι → QuotientFamily P) :=
   (Submodule.pi Set.univ fun q => (A q).1).map (dropUnit P ι)
 
-theorem quotientProjection_mem_towerImage {A : ℕ → M.Sub ι} {y : ℕ → ι → M.W} (h : ∀ q, y q ∈ (A q).1) : dropUnit P ι y ∈ towerImage P A :=
+theorem quotientProjection_mem_towerImage {A : ℕ → M.Sub ι} {y : ℕ → ι → M.W} (h : ∀ q, y q ∈ (A q).1) :
+    dropUnit P ι y ∈ towerImage P A :=
   ⟨y, fun q _ => h q, rfl⟩
 
 variable [Fintype ι] [Fintype κ]
@@ -120,13 +121,15 @@ theorem towerImage_inf (hA : IsTower P A) (hB : IsTower P B) :
     towerImage P (fun q => A q ⊓ B q) = towerImage P A ⊓ towerImage P B := by
   ext x
   obtain ⟨y, rfl⟩ := quotientProjection_surjective P x
-  simp only [Submodule.mem_inf, quotientProjection_mem_towerImage_iff, (hA.inf2 hB).sup_pow_eq_self, hA.sup_pow_eq_self, hB.sup_pow_eq_self, mem_inf2, forall_and]
+  simp only [Submodule.mem_inf, quotientProjection_mem_towerImage_iff, (hA.inf2 hB).sup_pow_eq_self,
+      hA.sup_pow_eq_self, hB.sup_pow_eq_self, mem_inf2, forall_and]
 
 theorem towerImage_comap (t : Matrix κ ι R) (hC : IsTower P C) :
     towerImage P (fun q => (C q).comap2 t) = (towerImage P C).comap (act2 (QuotientFamily P) t) := by
   ext x
   obtain ⟨y, rfl⟩ := quotientProjection_surjective P x
-  simp only [Submodule.mem_comap, action_quotientProjection, quotientProjection_mem_towerImage_iff, (hC.comap2 t).sup_pow_eq_self, hC.sup_pow_eq_self, mem_comap2]
+  simp only [Submodule.mem_comap, action_quotientProjection, quotientProjection_mem_towerImage_iff,
+      (hC.comap2 t).sup_pow_eq_self, hC.sup_pow_eq_self, mem_comap2]
 
 variable (P) in
 def towerSubmodules (ι : Type) : Set (Submodule R (ι → QuotientFamily P)) :=
@@ -153,7 +156,8 @@ theorem isSubmoduleSystem (hP : Antitone P) : IsSubmoduleSystem R (QuotientFamil
     obtain ⟨B, hB, rfl⟩ := exists_tower_of_mem hP hT
     exact ⟨_, (hB.comap2 t).anti, towerImage_comap t hB⟩
 
-abbrev rankStructure (hP : Antitone P) : SubmoduleModel.{u} R := SubmoduleModel.of_dist_le2 (QuotientFamily P) (towerSubmodules P) (isSubmoduleSystem hP)
+abbrev rankStructure (hP : Antitone P) : SubmoduleModel.{u} R := SubmoduleModel.of_dist_le2 (QuotientFamily P)
+    (towerSubmodules P) (isSubmoduleSystem hP)
 
 variable (hP : Antitone P)
 

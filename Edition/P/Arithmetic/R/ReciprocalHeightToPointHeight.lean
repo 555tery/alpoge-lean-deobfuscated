@@ -29,11 +29,13 @@ open NumberField Height IsDedekindDomain Real Module ArithmeticCore.ReciprocalDi
 def BasePointBadPlaceBound : Prop :=
   ∀ (k : ℕ) (L : Type) [Field L] [NumberField L] (ρ : Fin (k + 1) → L) (x x₀ : L), IsNormalizedRootConfiguration ρ →
     rootDifferenceProduct4 ρ x ≠ 0 → rootDifferenceProduct4 ρ x₀ ≠ 0 → logHeight₁ x₀ ≤ logHeight₁ x →
-      placeLogNormSum (badRootPlaces ρ ∪ pointDifferencePlaces ρ x₀) ≤ badPlaceHeightFactor k * (reciprocalDifferenceHeight ρ x + finrank ℚ L)
+      placeLogNormSum (badRootPlaces ρ ∪ pointDifferencePlaces ρ x₀) ≤ badPlaceHeightFactor k *
+          (reciprocalDifferenceHeight ρ x + finrank ℚ L)
 
 def FirstPointHeightFromReciprocalBound : Prop :=
   ∀ N k e K C : ℕ, Hyperbolic2 N (k + 2) → ∀ (L : Type) [Field L] [NumberField L], finrank ℚ L = e →
-    ∀ ρ : Fin (k + 1) → L, IsNormalizedRootConfiguration ρ → ∀ (x₀ : L) (x : Fin (auxiliaryPointCount N k K + 1) → L), rootDifferenceProduct4 ρ x₀ ≠ 0 →
+    ∀ ρ : Fin (k + 1) → L, IsNormalizedRootConfiguration ρ → ∀ (x₀ : L) (x : Fin (auxiliaryPointCount N k K + 1) →
+        L), rootDifferenceProduct4 ρ x₀ ≠ 0 →
       (∀ i, rootDifferenceProduct4 ρ (x i) ≠ 0 ∧ (∃ z : L, z ^ N * rootDifferenceProduct4 ρ x₀ = rootDifferenceProduct4 ρ (x i)) ∧
         logHeight₁ x₀ ≤ logHeight₁ (x i) ∧
         log |(discr L : ℝ)| ≤ K * (logHeight₁ (x i) + rootHeightSum2 ρ + e)) →

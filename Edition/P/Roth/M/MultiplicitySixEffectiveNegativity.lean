@@ -14,15 +14,15 @@ namespace ArithmeticCore.Roth2.Positivity2
 open ArithmeticCore.Roth2.Subspace2 Polynomial
 
 def MultSixNormalFormBounds (a b c g κ : ℕ → ℕ → ℕ) : Prop :=
-  ∀ (k H : ℕ) (a' : Fin k → ℤ) (u : ℕ → ℤ), IsRecurrence2 k H a' u → ∀ r < skolemPeriod2 k,
-    ∀ (s : ℕ) (β : Fin s → ℂ) (Q : Fin s → ℂ[X]), IsClassForm2 u (skolemPeriod2 k) r β Q →
-      dominantCount2 β Q = 6 → ¬IsCriticalClass2 7 β Q → ¬IsStableClass2 β Q → ¬IsOscillatingClass2 β Q →
+  ∀ (k H : ℕ) (a' : Fin k → ℤ) (u : ℕ → ℤ), BoundedRecurrenceData k H a' u → ∀ r < skolemResiduePeriod k,
+    ∀ (s : ℕ) (β : Fin s → ℂ) (Q : Fin s → ℂ[X]), ResidueClassExponentialForm u (skolemResiduePeriod k) r β Q →
+      dominantMultiplicitySum β Q = 6 → ¬IsCriticalClass2 7 β Q → ¬IsStableClass2 β Q → ¬IsOscillatingClass2 β Q →
         ∃ (l z : ℂ) (A B C g₀ : ℝ), ‖l‖ = 1 ∧ ‖z‖ = 1 ∧ 1 / ((a k H : ℝ) + 1) ≤ A ∧
           A ≤ b k H ∧ |B| ≤ b k H ∧ |C| ≤ c k H ∧
           (∀ q : ℕ, 0 < q → 1 / ((κ k H : ℝ) + 1) ^ q ≤ ‖l ^ q - 1‖) ∧
           (∀ m : ℕ, l ^ m ≠ z → 1 / ((κ k H : ℝ) + 1) ^ (m + 1) ≤ ‖l ^ m - z‖) ∧
           (1 / ((g k H : ℝ) + 1) ≤ -g₀ ∨ (g₀ = 0 ∧ 7 * A ≤ |B|)) ∧
-          ∀ (x : ℝ) (m : ℕ), dominantPart2 β Q x m = dominantModulus2 β ^ m *
+          ∀ (x : ℝ) (m : ℕ), realDominantPart β Q x m = dominantModulus2 β ^ m *
             ((A * x + C) * (1 - (l ^ m / z).re) + B * (l ^ m / z).im + g₀)
 
 def HasComputableMultSixBounds : Prop :=
@@ -52,17 +52,17 @@ private theorem computable_mult_six_neg_bound {α : Type} [Primcodable α] {M a 
     (mul (constantLift 32) hc)))) (mul (constantLift 16) (pow hκ hM))) (mul (mul (constantLift 18) ha) hc)) (constantLift 24)))
 
 theorem pos_card_and_radius_of_mult_six {s : ℕ} {β : Fin s → ℂ} {Q : Fin s → ℂ[X]}
-    (hβ : ∀ i, β i ≠ 0) (hD : dominantCount2 β Q = 6) : 0 < s ∧ 0 < dominantModulus2 β := by
-  obtain ⟨i, hi⟩ : (dominantIndices2 β).Nonempty := by
+    (hβ : ∀ i, β i ≠ 0) (hD : dominantMultiplicitySum β Q = 6) : 0 < s ∧ 0 < dominantModulus2 β := by
+  obtain ⟨i, hi⟩ : (maximalModulusIndices β).Nonempty := by
     rw [Finset.nonempty_iff_ne_empty]
     rintro h
-    simp [dominantCount2, h] at hD
+    simp [dominantMultiplicitySum, h] at hD
   refine ⟨Fin.pos i, ?_⟩
   have : ‖β i‖ = dominantModulus2 β := (Finset.mem_filter.mp hi).2
   rw [← this]
   exact norm_pos_iff.mpr (hβ i)
 
-theorem mult_six_negative_witness_computable (hThreshold6 : SignThresholdEffective2) (hSignAux2 : OscillatingWindowEffective)
+theorem mult_six_negative_witness_computable (hThreshold6 : ComputableSignAgreementThreshold) (hSignAux2 : OscillatingWindowEffective)
     (cardinality_bounds : HasComputableMultSixBounds) : CriticalNegativeEffective := by
   obtain ⟨HasBoundedEqualityExpansion, hNLe2, hS⟩ := hThreshold6
   obtain ⟨hLinear3, W, hNLe, hW, hL⟩ := hSignAux2
@@ -97,11 +97,11 @@ theorem mult_six_negative_witness_computable (hThreshold6 : SignThresholdEffecti
       (by rw [hCastSucc]; exact hLamBound2) (by rw [hCastSucc]; exact hLogNonneg2)
       (hCases.imp (fun h => ⟨Nat.succ_pos _, by rw [hCastSucc]; exact h⟩) id) (max N (HasBoundedEqualityExpansion k H))
     refine ⟨m, le_trans (le_max_left _ _) hm1, le_trans hHalfBound (le_max_right _ _), ?_⟩
-    have hVNeg : dominantPart2 β Q m m < 0 := by
+    have hVNeg : realDominantPart β Q m m < 0 := by
       rw [hV]
       exact mul_neg_of_pos_of_neg (pow_pos hρ m) hneg
     have hpos := hS k H a' u hu r hr s β Q hf hs m (le_trans (le_max_right _ _) hm1)
-    have : (u (skolemPeriod2 k * m + r) : ℝ) < 0 := by
+    have : (u (skolemResiduePeriod k * m + r) : ℝ) < 0 := by
       by_contra h
       have := mul_nonpos_of_nonneg_of_nonpos (le_of_not_gt h) hVNeg.le
       linarith

@@ -118,17 +118,17 @@ theorem jacobian_lower_bound_of_extension : JacobianLowerBoundFromExtension := b
       fun σ hσ => ?_⟩
     by_contra h'
     exact h ⟨σ, hσ, fun τ hτ hTauT B hB => h' ⟨τ, Finset.mem_filter.2 ⟨hτ, hTauT⟩, B, hB⟩⟩
-  choose σ hMemAll hBadCard using hce
+  choose σ hSigmaMem10 hSigmaSpec19 using hce
   let U : Ultrafilter (Finset (Fin t → K) × Finset K × Finset K × ℕ) := Ultrafilter.of atTop
-  have hRealization : ∀ (points3 : Finset (Fin t → K)) (S₀ G₀ : Finset K) (n₀ : ℕ),
-      ∀ᶠ q in U.toFilter, points3 ⊆ q.1 ∧ S₀ ⊆ q.2.1 ∧ G₀ ⊆ q.2.2.1 ∧ n₀ ≤ q.2.2.2 := by
-    intro points3 S₀ G₀ n₀
-    refine (show ∀ᶠ q in U.toFilter, (points3, S₀, G₀, n₀) ≤ q from
-      Ultrafilter.of_le atTop (eventually_ge_atTop (points3, S₀, G₀, n₀))).mono fun q hq => ?_
+  have hRealization : ∀ (pointSet2 : Finset (Fin t → K)) (S₀ G₀ : Finset K) (n₀ : ℕ),
+      ∀ᶠ q in U.toFilter, pointSet2 ⊆ q.1 ∧ S₀ ⊆ q.2.1 ∧ G₀ ⊆ q.2.2.1 ∧ n₀ ≤ q.2.2.2 := by
+    intro pointSet2 S₀ G₀ n₀
+    refine (show ∀ᶠ q in U.toFilter, (pointSet2, S₀, G₀, n₀) ≤ q from
+      Ultrafilter.of_le atTop (eventually_ge_atTop (pointSet2, S₀, G₀, n₀))).mono fun q hq => ?_
     rw [Prod.le_def, Prod.le_def, Prod.le_def] at hq
     exact ⟨hq.1, hq.2.1, hq.2.2.1, hq.2.2.2⟩
   have hA : ∀ g : K, ∀ᶠ q in U.toFilter, g ∈ (σ q).z.A := fun g =>
-    (hRealization ∅ ∅ {g} 0).mono fun q hq => (hMemAll q).1 g (hq.2.2.1 (Finset.mem_singleton_self g))
+    (hRealization ∅ ∅ {g} 0).mono fun q hq => (hSigmaMem10 q).1 g (hq.2.2.1 (Finset.mem_singleton_self g))
   obtain ⟨O, hO⟩ := limit K _ U σ hA
   let M := AlgebraicClosure K
   have hQ : ∀ r : ℚ, (r : M) ∈ O := by
@@ -136,7 +136,7 @@ theorem jacobian_lower_bound_of_extension : JacobianLowerBoundFromExtension := b
     rw [← map_ratCast (algebraMap K M) r, (hO (r : K)).1]
     refine ⟨1, (hRealization ∅ {(r : K)} ∅ 0).mono fun q hq => ?_⟩
     rw [pow_one]
-    exact (hMemAll q).2 _ (Finset.mem_filter.2 ⟨hq.2.1 (Finset.mem_singleton_self _),
+    exact (hSigmaMem10 q).2 _ (Finset.mem_filter.2 ⟨hq.2.1 (Finset.mem_singleton_self _),
       IntermediateField.mem_bot.2 ⟨r, eq_ratCast _ r⟩⟩)
   obtain ⟨bs, hsub, hbs⟩ := exists_isTranscendenceBasis_superset (hT.to_subtype_range)
   obtain ⟨D₀, hDAux⟩ := dual K κ bs ((↑) : bs → K) hbs
@@ -150,8 +150,8 @@ theorem jacobian_lower_bound_of_extension : JacobianLowerBoundFromExtension := b
     · rw [if_neg h, if_neg]
       intro h'
       exact h (hT.injective (congrArg Subtype.val h'))
-  choose Db hDerivMap2 using fun a => lift K (subgroupXPolynomial a)
-  have hUpperBound2 : ∀ a (g : K), Db a (algebraMap K M g) = algebraMap K M (subgroupXPolynomial a g) := hDerivMap2
+  choose variables2 hDerivMap2 using fun a => lift K (subgroupXPolynomial a)
+  have hUpperBound2 : ∀ a (g : K), variables2 a (algebraMap K M g) = algebraMap K M (subgroupXPolynomial a g) := hDerivMap2
   have hT0 : ∀ b, T b ≠ 0 := hT.ne_zero
   let K₀ : IntermediateField ℚ M := (adjoinParameters κ T).map (IsScalarTower.toAlgHom ℚ K M)
   have hK₀ : ∀ y ∈ adjoinParameters κ T, algebraMap K M y ∈ K₀ := fun y hy => (IntermediateField.mem_map _).2 ⟨y, hy, rfl⟩
@@ -161,8 +161,8 @@ theorem jacobian_lower_bound_of_extension : JacobianLowerBoundFromExtension := b
   have hKappaMem4 : ∀ y ∈ κ, y ∈ adjoinParameters κ T := fun y hy => (le_sup_left : κ ≤ adjoinParameters κ T) hy
   obtain ⟨candidates, hCandidatesMem, hCandidatesSpec⟩ := top M O hQ K₀ (Finset.univ.image fun j => algebraMap K M (ξ j))
     fun g _ => IntermediateField.mem_top
-  have hJ₀ : logJacobianDet Db (fun a => algebraMap K M (T a)) ≠ 0 := by
-    have hMapEq2 : logJacobianDet Db (fun a => algebraMap K M (T a)) = ∏ i, (algebraMap K M (T i))⁻¹ := by
+  have hJ₀ : logJacobianDet variables2 (fun a => algebraMap K M (T a)) ≠ 0 := by
+    have hMapEq2 : logJacobianDet variables2 (fun a => algebraMap K M (T a)) = ∏ i, (algebraMap K M (T i))⁻¹ := by
       rw [← Matrix.det_diagonal]
       simp only [logJacobianDet]
       congr 1
@@ -171,7 +171,7 @@ theorem jacobian_lower_bound_of_extension : JacobianLowerBoundFromExtension := b
       split_ifs with h <;> simp [h]
     rw [hMapEq2]
     exact Finset.prod_ne_zero_iff.2 fun i _ => inv_ne_zero ((map_ne_zero _).2 (hT0 i))
-  obtain ⟨τ, D', hValuesMem3, hTransform10, hD', hBAux7⟩ := hWeighted3 M O t Db (candidates ∪ Finset.univ.image fun a => algebraMap K M (T a)) _
+  obtain ⟨τ, D', hValuesMem3, hTransform10, hD', hBAux7⟩ := hWeighted3 M O t variables2 (candidates ∪ Finset.univ.image fun a => algebraMap K M (T a)) _
     (fun a => Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ a))) hJ₀
   have hTauMemK : ∀ a, τ a ∈ K₀ := by
     intro a
@@ -183,13 +183,13 @@ theorem jacobian_lower_bound_of_extension : JacobianLowerBoundFromExtension := b
   have hpre : ∀ a, ∃ y ∈ adjoinParameters κ T, algebraMap K M y = τ a := fun a => by
     obtain ⟨y, hy, h⟩ := (IntermediateField.mem_map _).1 (hTauMemK a)
     exact ⟨y, hy, h⟩
-  choose embedVals hValsSpec hAlgIndep8 using hpre
+  choose preimage7 hValsSpec hPreimageEq4 using hpre
   have hTauNonneg : ∀ i, τ i ≠ 0 := by
     intro i h
     apply hTransform10
     simp only [logJacobianDet]
     exact Matrix.det_eq_zero_of_column_eq_zero i fun a => by simp [h]
-  have hEmbedValsNe : ∀ a, embedVals a ≠ 0 := fun a h => hTauNonneg a (by rw [← hAlgIndep8, h, map_zero])
+  have hEmbedValsNe : ∀ a, preimage7 a ≠ 0 := fun a h => hTauNonneg a (by rw [← hPreimageEq4, h, map_zero])
   have hDerivTau : ∀ a i, D' a (τ i) = if a = i then τ i else 0 := by
     intro a i
     have h := hD' a (τ i)
@@ -198,7 +198,7 @@ theorem jacobian_lower_bound_of_extension : JacobianLowerBoundFromExtension := b
       rw [Function.update_eq_self, div_self hTransform10] at h
       rw [if_pos rfl]
       exact (div_eq_one_iff_eq (hTauNonneg a)).1 h
-    · have hz : logJacobianDet Db (Function.update τ a (τ i)) = 0 := by
+    · have hz : logJacobianDet variables2 (Function.update τ a (τ i)) = 0 := by
         simp only [logJacobianDet]
         exact Matrix.det_zero_of_column_eq hai fun k => by simp [Function.update_apply]
       rw [hz, zero_div, div_eq_zero_iff] at h
@@ -209,7 +209,7 @@ theorem jacobian_lower_bound_of_extension : JacobianLowerBoundFromExtension := b
     by_cases hy0 : y = 0
     · rw [hy0, map_zero, map_zero]
     have h := hD' a (algebraMap K M y)
-    have hz : logJacobianDet Db (Function.update τ a (algebraMap K M y)) = 0 := by
+    have hz : logJacobianDet variables2 (Function.update τ a (algebraMap K M y)) = 0 := by
       simp only [logJacobianDet]
       exact Matrix.det_eq_zero_of_column_eq_zero a fun k => by simp [hUpperBound2, hDerivConst2 k y hy]
     rw [hz, zero_div, div_eq_zero_iff] at h
@@ -249,43 +249,43 @@ theorem jacobian_lower_bound_of_extension : JacobianLowerBoundFromExtension := b
       rw [happ]
       simp only [hEXi, apply_ite, map_zero, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, if_true, x]
       rw [div_mul_cancel₀ _ ((map_ne_zero _).2 (hXiNeZero k)), sub_self]
-  let C : Matrix (Fin s) (Fin t) M := Matrix.of fun j i => algebraMap K M (E j (embedVals i) / embedVals i)
+  let C : Matrix (Fin s) (Fin t) M := Matrix.of fun j i => algebraMap K M (E j (preimage7 i) / preimage7 i)
   have hXC : Matrix.of x * C = 1 := by
     ext a i
     rw [Matrix.mul_apply, Matrix.one_apply]
-    have h1 := hExp a (embedVals i)
-    rw [hAlgIndep8, hDerivCompat a _ (hTauMemK i), hDerivTau] at h1
-    simp only [Matrix.of_apply, C, map_div₀, hAlgIndep8]
+    have h1 := hExp a (preimage7 i)
+    rw [hPreimageEq4, hDerivCompat a _ (hTauMemK i), hDerivTau] at h1
+    simp only [Matrix.of_apply, C, map_div₀, hPreimageEq4]
     simp_rw [← mul_div_assoc]
     rw [← Finset.sum_div, ← h1]
     split_ifs with h
     · subst h; exact div_self (hTauNonneg _)
     · exact zero_div _
-  have hDet3 : ∀ B : Fin t → Fin s, (C.submatrix B id).det = algebraMap K M (logJacobianDet (E ∘ B) embedVals) := by
+  have hDet3 : ∀ B : Fin t → Fin s, (C.submatrix B id).det = algebraMap K M (logJacobianDet (E ∘ B) preimage7) := by
     intro B
     simp only [logJacobianDet]
     rw [RingHom.map_det]
     congr 1
-  have hsum : ∑ B : Fin t → Fin s, (∏ a, x a (B a)) * algebraMap K M (logJacobianDet (E ∘ B) embedVals) = 1 := by
+  have hsum : ∑ B : Fin t → Fin s, (∏ a, x a (B a)) * algebraMap K M (logJacobianDet (E ∘ B) preimage7) = 1 := by
     calc _ = ∑ B : Fin t → Fin s, (∏ a, Matrix.of x a (B a)) * (C.submatrix B id).det := by
           simp only [hDet3, Matrix.of_apply]
       _ = 1 := by rw [← det_mul_eq_sum_submatrix_det, hXC, Matrix.det_one]
   have hx1 : ∀ a j, O.valuation (x a j) ≤ 1 := fun a j => (hxB a j).1
   obtain ⟨B₁, hB₁⟩ := exists_one_le_valuation_of_sum_one O.valuation Finset.univ _ _
     (fun B => by rw [map_prod]; exact Finset.prod_le_one' fun a _ => hx1 a (B a)) hsum
-  have hc₁ : logJacobianDet (E ∘ B₁) embedVals ≠ 0 := by
+  have hc₁ : logJacobianDet (E ∘ B₁) preimage7 ≠ 0 := by
     intro h
     rw [h, map_zero, map_zero] at hB₁
     exact not_le.2 zero_lt_one hB₁
-  have hFirstAux3 : algebraMap K M (logJacobianDet (E ∘ B₁) embedVals)⁻¹ ∈ O := by
+  have hFirstAux3 : algebraMap K M (logJacobianDet (E ∘ B₁) preimage7)⁻¹ ∈ O := by
     rw [map_inv₀]
     exact (O.valuation_le_one_iff _).1 (by rw [map_inv₀]; exact valuation_inv_le_one _ hB₁)
   obtain ⟨n₀, hn₀⟩ := ((hO _).1).1 hFirstAux3
   have hPowLe : ∀ᶠ q in U.toFilter, (σ q).μ = 1 ∧ (∀ j, (σ q).size (ξ j) = 1) ∧
-      ∃ a, (σ q).size (embedVals a) ≠ 1 := by
-    filter_upwards [hRealization {embedVals} ∅ ∅ n₀, hA (logJacobianDet (E ∘ B₁) embedVals), hA (logJacobianDet (E ∘ B₁) embedVals)⁻¹, hn₀]
+      ∃ a, (σ q).size (preimage7 a) ≠ 1 := by
+    filter_upwards [hRealization {preimage7} ∅ ∅ n₀, hA (logJacobianDet (E ∘ B₁) preimage7), hA (logJacobianDet (E ∘ B₁) preimage7)⁻¹, hn₀]
       with q hq h1 h2 h3
-    have h := hBadCard q embedVals (hq.1 (Finset.mem_singleton_self _)) hValsSpec B₁
+    have h := hSigmaSpec19 q preimage7 (hq.1 (Finset.mem_singleton_self _)) hValsSpec B₁
     have hle := one_le_pow_mul_size_of_inv_bound (σ q) h1 h2 hc₁ h3 hq.2.2.2
     by_contra hn
     exact h ⟨hle, fun hμ hXi4 => Or.inr fun a => by
@@ -300,9 +300,9 @@ theorem jacobian_lower_bound_of_extension : JacobianLowerBoundFromExtension := b
     obtain ⟨q, h1, h2⟩ := (((hO _).2.1 hlt 0).and hPowLe).exists
     rw [pow_zero, one_mul, h2.2.1 j] at h1
     exact lt_irrefl _ h1
-  obtain ⟨a₀, ha₀⟩ : ∃ a, ∀ᶠ q in U.toFilter, (σ q).size (embedVals a) ≠ 1 := by
+  obtain ⟨a₀, ha₀⟩ : ∃ a, ∀ᶠ q in U.toFilter, (σ q).size (preimage7 a) ≠ 1 := by
     by_contra hno
-    have imported_bound_spec : ∀ᶠ q in U.toFilter, ∀ a, (σ q).size (embedVals a) = 1 := by
+    have imported_bound_spec : ∀ᶠ q in U.toFilter, ∀ a, (σ q).size (preimage7 a) = 1 := by
       rw [Filter.eventually_all]
       intro a
       exact (Ultrafilter.eventually_not.2 fun h => hno ⟨a, h⟩).mono fun q hq => not_not.1 hq
@@ -311,40 +311,40 @@ theorem jacobian_lower_bound_of_extension : JacobianLowerBoundFromExtension := b
     exact ha (h2 a)
   have hValTauNeOne : O.valuation (τ a₀) ≠ 1 := by
     intro h1
-    rw [← hAlgIndep8] at h1
-    have hm : algebraMap K M (embedVals a₀) ∈ O := (O.valuation_le_one_iff _).1 h1.le
-    have hm' : algebraMap K M (embedVals a₀)⁻¹ ∈ O := by
+    rw [← hPreimageEq4] at h1
+    have hm : algebraMap K M (preimage7 a₀) ∈ O := (O.valuation_le_one_iff _).1 h1.le
+    have hm' : algebraMap K M (preimage7 a₀)⁻¹ ∈ O := by
       rw [map_inv₀]
       exact (O.valuation_le_one_iff _).1 (by rw [map_inv₀, h1, inv_one])
     obtain ⟨n₁, hn₁⟩ := (hO _).1.1 hm
     obtain ⟨n₂, hn₂⟩ := (hO _).1.1 hm'
     obtain ⟨q, hμ, h2, h3, h4, h5, h6⟩ :=
-      (hμ1.and (hn₁.and (hn₂.and ((hA (embedVals a₀)).and ((hA (embedVals a₀)⁻¹).and ha₀))))).exists
+      (hμ1.and (hn₁.and (hn₂.and ((hA (preimage7 a₀)).and ((hA (preimage7 a₀)⁻¹).and ha₀))))).exists
     rw [hμ, one_pow] at h2 h3
     have hp := size_mul_size_inv (σ q) h4 h5 (hEmbedValsNe a₀)
-    have hs := size_nonneg (σ q) (embedVals a₀)
-    have hs' := size_nonneg (σ q) (embedVals a₀)⁻¹
+    have hs := size_nonneg (σ q) (preimage7 a₀)
+    have hs' := size_nonneg (σ q) (preimage7 a₀)⁻¹
     exact h6 (le_antisymm h2 (by nlinarith))
   have hAction4 : ∀ j, O.valuation (x a₀ j) < 1 := fun j => (hxB a₀ j).2 hValTauNeOne (hValXi j)
   obtain ⟨B₂, hB₂⟩ := exists_one_lt_valuation_of_sum_one O.valuation Finset.univ _ _
     (fun B => by
       rw [map_prod, ← Finset.mul_prod_erase _ _ (Finset.mem_univ a₀)]
       exact (mul_le_of_le_one_right' (Finset.prod_le_one' fun a _ => hx1 a (B a))).trans_lt (hAction4 _)) hsum
-  have hc₂ : logJacobianDet (E ∘ B₂) embedVals ≠ 0 := by
+  have hc₂ : logJacobianDet (E ∘ B₂) preimage7 ≠ 0 := by
     intro h
     rw [h, map_zero, map_zero] at hB₂
     exact not_lt.2 zero_le' hB₂
-  have hSecondAux3 : O.valuation (algebraMap K M (logJacobianDet (E ∘ B₂) embedVals)⁻¹) < 1 := by
+  have hSecondAux3 : O.valuation (algebraMap K M (logJacobianDet (E ∘ B₂) preimage7)⁻¹) < 1 := by
     rw [map_inv₀]
     exact valuation_inv_lt_one _ hB₂
-  obtain ⟨q, h1, h2, h3, h4, h5⟩ := (((hO _).2.1 hSecondAux3 0).and (hμ1.and ((hA (logJacobianDet (E ∘ B₂) embedVals)).and
-    ((hA (logJacobianDet (E ∘ B₂) embedVals)⁻¹).and (hRealization {embedVals} ∅ ∅ 0))))).exists
+  obtain ⟨q, h1, h2, h3, h4, h5⟩ := (((hO _).2.1 hSecondAux3 0).and (hμ1.and ((hA (logJacobianDet (E ∘ B₂) preimage7)).and
+    ((hA (logJacobianDet (E ∘ B₂) preimage7)⁻¹).and (hRealization {preimage7} ∅ ∅ 0))))).exists
   rw [pow_zero, one_mul] at h1
   have hp := size_mul_size_inv (σ q) h3 h4 hc₂
-  have hs := size_nonneg (σ q) (logJacobianDet (E ∘ B₂) embedVals)
-  have hs' := size_nonneg (σ q) (logJacobianDet (E ∘ B₂) embedVals)⁻¹
-  have hgt : 1 < (σ q).size (logJacobianDet (E ∘ B₂) embedVals) := by nlinarith
-  exact hBadCard q embedVals (h5.1 (Finset.mem_singleton_self _)) hValsSpec B₂
+  have hs := size_nonneg (σ q) (logJacobianDet (E ∘ B₂) preimage7)
+  have hs' := size_nonneg (σ q) (logJacobianDet (E ∘ B₂) preimage7)⁻¹
+  have hgt : 1 < (σ q).size (logJacobianDet (E ∘ B₂) preimage7) := by nlinarith
+  exact hSigmaSpec19 q preimage7 (h5.1 (Finset.mem_singleton_self _)) hValsSpec B₂
     ⟨by rw [h2, one_pow, one_mul]; exact hgt.le, fun _ _ => Or.inl hgt⟩
 
 end ArithmeticCore.V.TensorValuationExtension

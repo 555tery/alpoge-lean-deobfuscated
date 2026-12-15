@@ -69,6 +69,7 @@ theorem exists_outside_prime_subgroups {G : Type} [AddCommGroup G] {q : ℕ} (hq
       · exact hx1
       · exact hx h hh
 
-theorem prime_index_subgroup_avoidance : PrimeIndexSubgroupAvoidance := fun _ _ _ H hq hcard hH => exists_outside_prime_subgroups hq H hcard hH
+theorem prime_index_subgroup_avoidance : PrimeIndexSubgroupAvoidance := fun _ _ _ H hq hcard hH =>
+    exists_outside_prime_subgroups hq H hcard hH
 
 end ArithmeticCore.UniformSelection.Loc

@@ -34,7 +34,8 @@ private theorem map_sub_eval_mem_weightAtLeast {ι : Type} (hω : ∀ l, 0 ≤ �
     (ψ : MvPolynomial ι ℤ →+* CoordPolynomial K dep) (g : ι → ℤ)
     (h : ∀ l, ψ (X l) - (g l : CoordPolynomial K dep) ∈ weightAtLeast p dep K ω 1) (F : MvPolynomial ι ℤ) :
     ψ F - ((eval g F : ℤ) : CoordPolynomial K dep) ∈ weightAtLeast p dep K ω 1 := by
-  have mul {Q : CoordPolynomial K dep} (R : CoordPolynomial K dep) (hQ : Q ∈ weightAtLeast p dep K ω 1) : Q * R ∈ weightAtLeast p dep K ω 1 := by
+  have mul {Q : CoordPolynomial K dep} (R : CoordPolynomial K dep) (hQ : Q ∈ weightAtLeast p dep K ω 1) :
+      Q * R ∈ weightAtLeast p dep K ω 1 := by
     simpa using mul_mem_weight_ge hQ (mem_weightedDegGeOne.2 fun a _ => indexWeight_nonneg hω a : R ∈ weightAtLeast p dep K ω 0)
   induction F using MvPolynomial.induction_on with
   | C a => simp
@@ -118,7 +119,8 @@ theorem lift_power_constraint : LiftPowerConstraint := by
   have hOmegaProp := fun ω j => zeroCoord_pow_mem_exactWeight (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (ω := ω) (m := 0)
     h0 rfl j
   simp only [pow_zero, pow_one] at hOmegaProp
-  generalize (X (zeroCoord _ h0) : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (defectDepth ι κ φ (m + 1) s)) = π at hyProp hOmegaProp
+  generalize (X (zeroCoord _ h0) : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (defectDepth ι κ φ (m + 1) s)) =
+      π at hyProp hOmegaProp
   have hPiMem : π ∈ weightAtMost p _ _ 1 k := by
     have := SevenSlotEmbedding.exactWeight_implies_upper_bound (hOmegaProp 1 1)
     rw [pow_one] at this
@@ -129,8 +131,10 @@ theorem lift_power_constraint : LiftPowerConstraint := by
   have hjLeE : j ≤ E := Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)
   rw [mul_right_comm, ← nsmul_eq_mul']
   refine nsmul_mem ?_ _
-  have hTermMem : π ^ j * (U - π) ^ (E - j) * A ∈ truncatedSpace p (defectDepth ι κ φ (m + 1) s) (PrimeCoordinates.PrimeFieldClosure p) N :=
-    SevenSlotEmbedding.mem_weightBelow_of_atMost (mul_mem_weightAtMost (mul_mem_weightAtMost (pow_mem_weight_le hPiMem j) (pow_mem_weight_le (sub_mem hBase hPiMem) _)) hA) (by
+  have hTermMem : π ^ j * (U - π) ^ (E - j) * A ∈ truncatedSpace p (defectDepth ι κ φ (m + 1) s)
+      (PrimeCoordinates.PrimeFieldClosure p) N :=
+    SevenSlotEmbedding.mem_weightBelow_of_atMost (mul_mem_weightAtMost (mul_mem_weightAtMost (pow_mem_weight_le hPiMem j)
+        (pow_mem_weight_le (sub_mem hBase hPiMem) _)) hA) (by
       rw [Nat.cast_sub hjLeE]
       linarith)
   by_cases hj' : (gg + baseMargin k s) * N < j
@@ -149,7 +153,8 @@ theorem lift_power_constraint : LiftPowerConstraint := by
         π ^ j * (U - π) ^ (E - j) * A ∈ translatedWeightAbove (defectDepth ι κ φ (m + 1) s) (PrimeCoordinates.PrimeFieldClosure p)
           (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) y) (indicatorWeight2 (stageSlots κ i)) (2 * baseMargin k s * N) := by
       have h1 : π ∈ weightAtLeast p _ _ (indicatorWeight2 (stageSlots κ i)) 1 := by
-        simpa [indicatorWeight2, stageSlots] using SevenSlotEmbedding.mem_weightAtLeast_of_exact (hOmegaProp (indicatorWeight2 (stageSlots κ i)) 1)
+        simpa [indicatorWeight2, stageSlots] using SevenSlotEmbedding.mem_weightAtLeast_of_exact (hOmegaProp
+            (indicatorWeight2 (stageSlots κ i)) 1)
       refine mul_pow_mul_mem_translatedWeightAbove (SevenSlotEmbedding.indicatorWeight_nonneg _) ?_ ?_ _ _
       · rw [map_sub, hyProp, ← sub_sub, e]
         exact sub_mem (iU y) h1

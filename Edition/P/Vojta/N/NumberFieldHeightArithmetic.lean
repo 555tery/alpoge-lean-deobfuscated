@@ -9,7 +9,7 @@ public import P.Vojta.P.PrimeSelectionArithmeticFoundations
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.AbcCriteria.ArithmeticFoundations
+namespace ArithmeticCore.V.AbcCriteria.Assumptions2
 open NumberField Height Module StatementData
 
 section Height
@@ -88,4 +88,4 @@ theorem degree_estimates : DegreeEstimates := by
   have h2 := log_two_le_one2
   linarith
 
-end ArithmeticCore.V.AbcCriteria.ArithmeticFoundations
+end ArithmeticCore.V.AbcCriteria.Assumptions2

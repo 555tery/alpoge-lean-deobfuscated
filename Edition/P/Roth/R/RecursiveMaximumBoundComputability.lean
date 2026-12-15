@@ -32,8 +32,10 @@ theorem recursive_max_bound_computable : RecursiveMaxBoundComputable := by
     have e : Computable fun x : ((ℕ × ℕ × ℕ) × ℕ) × ℕ × ℕ => x.2.2 := Computable.snd.comp Computable.snd
     have hWitness : Computable fun x : ((ℕ × ℕ × ℕ) × ℕ) × ℕ × ℕ =>
         A (x.2.1 + 2, x.2.1 + 3, x.1.1.2.1, x.1.1.2.2) :=
-      hA.comp ((computable_nat_add k (computable_nat_const 2)).pair ((computable_nat_add k (computable_nat_const 3)).pair ((hd.comp f1).pair (ht.comp f1))))
-    exact Primrec.nat_max.to_comp.comp (computable_nat_mul (hd.comp f1) (computable_nat_add (computable_nat_add k (computable_nat_const 3)) hWitness))
+      hA.comp ((computable_nat_add k (computable_nat_const 2)).pair ((computable_nat_add k (computable_nat_const 3)).pair
+          ((hd.comp f1).pair (ht.comp f1))))
+    exact Primrec.nat_max.to_comp.comp (computable_nat_mul (hd.comp f1) (computable_nat_add (computable_nat_add k
+        (computable_nat_const 3)) hWitness))
       (computable_nat_mul e (computable_nat_add (computable_nat_const 2) hWitness))
   have hrec := Computable.nat_rec (σ := ℕ) Computable.snd (hd.comp Computable.fst) hStep17.to₂
   refine (Computable.nat_casesOn hm (computable_nat_const 0) hrec.to₂).of_eq fun p => ?_

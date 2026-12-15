@@ -9,7 +9,7 @@ public import P.Vojta.D.DifferentialModelAssembly
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.FrameSpecialization
+namespace ArithmeticCore.V.Derivations2
 open MvPolynomial
 
 theorem derivation_aeval_of_vanishes_on_subfield {K : Type} [Field K] [CharZero K] {E : IntermediateField ℚ K} {τ : Type} [Fintype τ]
@@ -41,11 +41,11 @@ private theorem coordinate_ne_zero_of_log_jacobian_det2 {K : Type} [Field K] [Ch
   exact Matrix.det_eq_zero_of_column_eq_zero i fun a => by simp [h0]
 
 theorem logDerivDet_exchange_relation {K : Type} [Field K] [CharZero K] {s : ℕ} (D : Fin s → Derivation ℚ K K)
-    (η η' : Fin s → K) (i₀ : Fin s) (hη : logJacobianDet D η ≠ 0) (hHalf : logJacobianDet D η' ≠ 0) (heq : ∀ i ≠ i₀, η' i = η i)
+    (η η' : Fin s → K) (i₀ : Fin s) (hη : logJacobianDet D η ≠ 0) (hEtaNe6 : logJacobianDet D η' ≠ 0) (heq : ∀ i ≠ i₀, η' i = η i)
     (g : Option (Fin s) → K) (hg : ∀ a, ∑ j, g j * D a ((fun o : Option (Fin s) => o.elim (η' i₀) η) j) = 0) :
     logJacobianDet D η' * η' i₀ * g none = -(logJacobianDet D η * η i₀ * g (some i₀)) ∧ (g none = 0 → ∀ j, g j = 0) := by
   have hEta := coordinate_ne_zero_of_log_jacobian_det2 D hη
-  have hEtaPos4 := coordinate_ne_zero_of_log_jacobian_det2 D hHalf i₀
+  have hEtaPos4 := coordinate_ne_zero_of_log_jacobian_det2 D hEtaNe6 i₀
   set N : Matrix (Fin s) (Fin s) K := Matrix.of fun a i => D a (η i) / η i with hN
   set v : Fin s → K := fun a => D a (η' i₀) / η' i₀ with hWitness
   set h : Fin s → K := fun i => g (some i) * η i with hh
@@ -85,7 +85,7 @@ theorem logDerivDet_exchange_relation {K : Type} [Field K] [CharZero K] {s : ℕ
     exact (mul_eq_zero.mp this).resolve_right (hEta i)
 
 theorem frame_exchange_of_separable_relation : ExchangeRelationOfAlgebraicInputs := by
-  intro hsep hint X γ c hκ η η' i₀ hη hHalf heq
+  intro hsep hint X γ c hκ η η' i₀ hη hEtaNe6 heq
   have hOneLe : ¬ AlgebraicIndependent X.κ (fun o : Option (Fin X.s) => o.elim (η' i₀) η) := by
     intro hind
     have h1 := hind.lift_cardinalMk_le_trdeg
@@ -102,7 +102,7 @@ theorem frame_exchange_of_separable_relation : ExchangeRelationOfAlgebraicInputs
   have chain : ∀ a, ∑ j, aeval (fun o : Option (Fin X.s) => o.elim (η' i₀) η) (pderiv j P) *
       X.D a ((fun o : Option (Fin X.s) => o.elim (η' i₀) η) j) = 0 := fun a => by
     rw [← derivation_aeval_of_vanishes_on_subfield (X.D a) (hD a), hP0, map_zero]
-  obtain ⟨auxiliaryBlockCompatibility, hZeroTerm⟩ := logDerivDet_exchange_relation X.D η η' i₀ hη hHalf heq _ chain
+  obtain ⟨auxiliaryBlockCompatibility, hZeroTerm⟩ := logDerivDet_exchange_relation X.D η η' i₀ hη hEtaNe6 heq _ chain
   have hx := hP' (fun o : Option (Fin X.s) => o.elim (η' i₀) η)
   have hnone : aeval (fun o : Option (Fin X.s) => o.elim (η' i₀) η) (pderiv none P) ≠ 0 :=
     fun h0 => hj (hZeroTerm h0 j)
@@ -110,11 +110,11 @@ theorem frame_exchange_of_separable_relation : ExchangeRelationOfAlgebraicInputs
     intro h0
     rw [h0, mul_zero, neg_zero] at auxiliaryBlockCompatibility
     exact hnone ((mul_eq_zero.mp auxiliaryBlockCompatibility).resolve_left
-      (mul_ne_zero hHalf (coordinate_ne_zero_of_log_jacobian_det2 X.D hHalf i₀)))
+      (mul_ne_zero hEtaNe6 (coordinate_ne_zero_of_log_jacobian_det2 X.D hEtaNe6 i₀)))
   refine ⟨P', ?_, ?_, ?_, ?_⟩
   · rw [hx.1, hP0, mul_zero]
   · rw [hx.2]; exact mul_ne_zero hq hnone
   · rw [hx.2]; exact mul_ne_zero hq hsome
   · rw [hx.2, hx.2]; linear_combination q * auxiliaryBlockCompatibility
 
-end ArithmeticCore.V.FrameSpecialization
+end ArithmeticCore.V.Derivations2

@@ -7,8 +7,8 @@ import P.Arithmetic.E.ExplicitEstimateTransfers
 import P.Vojta.G.GrowthIterationAndJumpClosure
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.ArithmeticHeightEstimates
-open ArithmeticCore.NumberFields.PeriodBounds
+namespace ArithmeticCore.ExtendedVars.Arithmetic7
+open ArithmeticCore.NumberFields.Constants2
 
 namespace ResidueAdjustmentReduction
 
@@ -44,8 +44,8 @@ end ResidueAdjustmentReduction
 
 open ResidueAdjustmentReduction in
 theorem quartic_height_constant_bounds_holds : ResidueAdjustmentReduction := by
-  intro h den dom stabilizer_proj_eq_of_cond_indep G G' hL ζ φ _ _ A g C hcard hC
-  refine ⟨unitAdjustmentConstant ζ φ A C, ?_, h den dom stabilizer_proj_eq_of_cond_indep ζ φ A C⟩
+  intro h den dom hDomainCondition G G' hL ζ φ _ _ A g C hcard hC
+  refine ⟨unitAdjustmentConstant ζ φ A C, ?_, h den dom hDomainCondition ζ φ A C⟩
   exact hL.le ((adjustmentConstant_le ζ φ A g C hcard hC).trans (quartic_le_fourth_iterate hL.1 g)) (by norm_num)
 
-end ArithmeticCore.ExtendedVars.ArithmeticHeightEstimates
+end ArithmeticCore.ExtendedVars.Arithmetic7

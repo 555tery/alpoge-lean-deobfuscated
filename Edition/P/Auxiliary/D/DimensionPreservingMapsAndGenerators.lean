@@ -35,26 +35,33 @@ theorem app_iSup_finite {J : Type} [Fintype J] (A : J → M.Sub ι) :
   rw [← Finset.sup_univ_eq_iSup, ← Finset.sup_univ_eq_iSup]
   exact φ.app_finset_sup _ A
 
-theorem app_eq_of_approxClosure_eq_univ {ψ : M.toSubmoduleModel.Hom N.toSubmoduleModel} {𝒰 : Set (M.Sub Unit)} (hgen : M.approxClosure 𝒰 ι = Set.univ)
+theorem app_eq_of_approxClosure_eq_univ {ψ : M.toSubmoduleModel.Hom N.toSubmoduleModel} {𝒰 : Set (M.Sub Unit)}
+    (hgen : M.approxClosure 𝒰 ι = Set.univ)
     (hφ : ∀ A : M.Sub ι, size2 (M := N) (φ.app ι A) = size2 A) (hψ : ∀ A : M.Sub ι, size2 (M := N) (ψ.app ι A) = size2 A)
     (h : ∀ U ∈ 𝒰, φ.app Unit U = ψ.app Unit U) (A : M.Sub ι) : φ.app ι A = ψ.app ι A := by
-  refine ValuedLattice.eq_of_valDist_eq_zero (L := N.Sub ι) (le_antisymm (le_of_forall_pos_le_add fun ε hε => ?_) (ValuedLattice.valDist_nonneg _ _))
+  refine ValuedLattice.eq_of_valDist_eq_zero (L := N.Sub ι) (le_antisymm (le_of_forall_pos_le_add fun ε hε =>
+      ?_) (ValuedLattice.valDist_nonneg _ _))
   obtain ⟨B, hB, d⟩ := hgen.ge (Set.mem_univ A) (ε / 2) (half_pos hε)
   have hLift := ValuedLattice.valDist_triangle (L := N.Sub ι) (φ.app ι A) (φ.app ι B) (ψ.app ι A)
-  rw [dist_app_of_preserves_dim φ hφ, φ.app_eq_of_eq_on_generators h hB, dist_app_of_preserves_dim ψ hψ, ValuedLattice.valDist_comm B] at hLift
+  rw [dist_app_of_preserves_dim φ hφ, φ.app_eq_of_eq_on_generators h hB, dist_app_of_preserves_dim ψ hψ,
+      ValuedLattice.valDist_comm B] at hLift
   linarith
 
 variable (h : ∀ A : M.Sub Unit, size2 (M := N) (φ.app Unit A) = size2 A)
-theorem gram_mapFiltration (x y : M.F) : pairing2 (mapFiltration φ h x) (mapFiltration φ h y) = pairing2 x y := inner_isometry_of_map_zero (isometry_isoTransfer φ h) (isoTransfer_zero φ h) x y
+theorem gram_mapFiltration (x y : M.F) : pairing2 (mapFiltration φ h x) (mapFiltration φ h y) = pairing2 x y :=
+    inner_isometry_of_map_zero (isometry_isoTransfer φ h) (isoTransfer_zero φ h) x y
 theorem firstMoment_mapFiltration (x : M.F) : (mapFiltration φ h x).mean2 = x.mean2 := Filtration2.degree_map2 _ _ _ x
-theorem isOpposite_mapFiltration_iff {x y : M.F} : Filtration2.IsOpposite (mapFiltration φ h x) (mapFiltration φ h y) ↔ Filtration2.IsOpposite x y := by
-  rw [Filtration2.IsOpposite, Filtration2.IsOpposite, ← isoTransfer_add, ← isoTransfer_zero φ h, (isometry_isoTransfer φ h).injective.eq_iff]
+theorem isOpposite_mapFiltration_iff {x y : M.F} : Filtration2.IsOpposite (mapFiltration φ h x) (mapFiltration φ h y) ↔
+    Filtration2.IsOpposite x y := by
+  rw [Filtration2.IsOpposite, Filtration2.IsOpposite, ← isoTransfer_add, ← isoTransfer_zero φ h,
+      (isometry_isoTransfer φ h).injective.eq_iff]
 theorem mapFiltration_cancelsOnSteps_iff {n n' x : M.F} (o : Filtration2.IsOpposite n n') (k : Filtration2.CancelsOnSteps n n' x) :
     Filtration2.CancelsOnSteps (mapFiltration φ h n) (mapFiltration φ h n') (mapFiltration φ h x) := by
   rw [((isOpposite_mapFiltration_iff φ h).2 o).compatible_iff_inner_add_eq_zero, gram_mapFiltration, gram_mapFiltration]
   exact (o.compatible_iff_inner_add_eq_zero x).1 k
 
-theorem exists_mapFiltration_of_steps_in_range {y : N.F} (hy : ∀ a, y.step a ∈ Set.range (φ.app Unit)) : ∃ x : M.F, mapFiltration φ h x = y := by
+theorem exists_mapFiltration_of_steps_in_range {y : N.F} (hy : ∀ a, y.step a ∈ Set.range (φ.app Unit)) : ∃ x : M.F,
+    mapFiltration φ h x = y := by
   choose s hs using hy
   have inj := injective_app_of_preserves_dim φ h
   have mono : Monotone (φ.app Unit) := fun _ _ => φ.mono
@@ -97,7 +104,8 @@ theorem generated_mem_approxClosure2 {A : M.Sub ι} (h : SubmoduleModel.Generate
   fun _ hε => ⟨A, h, by rwa [ValuedLattice.valDist_self]⟩
 
 variable {M 𝒰}
-theorem exists_generated_preimage2 {N : FiniteRankModel.{u} R} (φ : M.toSubmoduleModel.Hom N.toSubmoduleModel) {𝒱 : Set (M.Sub Unit)} {𝒰 : Set (N.Sub Unit)}
+theorem exists_generated_preimage2 {N : FiniteRankModel.{u} R} (φ : M.toSubmoduleModel.Hom N.toSubmoduleModel)
+    {𝒱 : Set (M.Sub Unit)} {𝒰 : Set (N.Sub Unit)}
     (h : ∀ U ∈ 𝒰, ∃ V ∈ 𝒱, φ.app Unit V = U) {B : N.Sub ι} (hB : SubmoduleModel.Generated 𝒰 ι B) :
     ∃ A, SubmoduleModel.Generated 𝒱 ι A ∧ φ.app ι A = B := by
   induction hB with

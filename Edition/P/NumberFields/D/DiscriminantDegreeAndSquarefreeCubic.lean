@@ -38,7 +38,7 @@ theorem degree_le_twice_one_add_log_discr (F : Type) [Field F] [NumberField F] :
       have hle := Real.log_le_sub_one_of_pos hx
       have e : Real.log (4 / (3 * Real.pi)) = -Real.log (3 * Real.pi / 4) := by
         rw [← Real.log_inv, inv_div]
-      have hUpper : 4 / (3 * Real.pi) ≤ 1 / 2 := by
+      have hFourDivLe : 4 / (3 * Real.pi) ≤ 1 / 2 := by
         rw [div_le_iff₀ (by positivity)]
         nlinarith [Real.pi_gt_three]
       linarith
@@ -86,7 +86,7 @@ theorem cubic_radical_le_log_radical {F : Type} [Field F] [NumberField F] (a b :
       a * b * (a - b) := by simp
   simp only [heval]
   have hr : a * b * (a - b) ≠ 0 := mul_ne_zero (mul_ne_zero ha hb) (sub_ne_zero.mpr hab)
-  have hProdAux : {v : HeightOneSpectrum (𝓞 F) |
+  have hValuationSetSubset : {v : HeightOneSpectrum (𝓞 F) |
       v.intValuation (a * b * (a - b)) < max (v.intValuation a) (v.intValuation b) ^ 3} ⊆
       {v | v.valuation F ((a : F) / b) ≠ 1 ∨ v.valuation F ((a : F) / b - 1) ≠ 1} := by
     intro v hWitness
@@ -120,9 +120,9 @@ theorem cubic_radical_le_log_radical {F : Type} [Field F] [NumberField F] (a b :
     ∑ᶠ v ∈ {v : HeightOneSpectrum (𝓞 F) |
       v.valuation F ((a : F) / b) ≠ 1 ∨ v.valuation F ((a : F) / b - 1) ≠ 1},
       Real.log (Ideal.absNorm v.asIdeal)
-  rw [finsum_mem_eq_finite_toFinset_sum _ (hS.subset (hProdAux.trans hRS)),
+  rw [finsum_mem_eq_finite_toFinset_sum _ (hS.subset (hValuationSetSubset.trans hRS)),
     finsum_mem_eq_finite_toFinset_sum _ (hS.subset hRS)]
-  exact Finset.sum_le_sum_of_subset_of_nonneg (by simpa using hProdAux)
+  exact Finset.sum_le_sum_of_subset_of_nonneg (by simpa using hValuationSetSubset)
     fun _ _ _ => Real.log_natCast_nonneg _
 
 end ArithmeticCore.NumberFields
@@ -133,9 +133,9 @@ open MvPolynomial
 private theorem irreducible_X_zero_sub_X_one (K : Type) [Field K] :
     Irreducible (X 0 - X 1 : MvPolynomial (Fin 2) K) := by
   have hc : (X 0 - X 1 : MvPolynomial (Fin 2) K).coeff (Finsupp.single 0 1) = 1 := by
-    have hNonzero : (Finsupp.single (1 : Fin 2) 1) ≠ Finsupp.single 0 1 := by
+    have hSingleOneNeSingleZero : (Finsupp.single (1 : Fin 2) 1) ≠ Finsupp.single 0 1 := by
       rw [Ne, Finsupp.single_left_inj one_ne_zero]; decide
-    simp [coeff_X, hNonzero]
+    simp [coeff_X, hSingleOneNeSingleZero]
   refine irreducible_of_totalDegree_eq_one (le_antisymm ?_ ?_) fun x hx => ?_
   · exact (totalDegree_sub _ _).trans (by simp [totalDegree_X])
   · have h := le_totalDegree (mem_support_iff.mpr (by rw [hc]; exact one_ne_zero))
@@ -150,14 +150,14 @@ theorem squarefree_binary_cubic (K : Type) [Field K] :
     Squarefree (X 0 * X 1 * (X 0 - X 1) : MvPolynomial (Fin 2) K) := by
   have h0 : Irreducible (X 0 : MvPolynomial (Fin 2) K) := X_prime.irreducible
   have h1 : Irreducible (X 1 : MvPolynomial (Fin 2) K) := X_prime.irreducible
-  have hPair2 : IsRelPrime (X 0 : MvPolynomial (Fin 2) K) (X 1) :=
+  have hVarsRelPrime : IsRelPrime (X 0 : MvPolynomial (Fin 2) K) (X 1) :=
     h0.isRelPrime_iff_not_dvd.mpr (not_dvd_of_eval_zero_of_eval_ne_zero ![0, 1] (by simp) (by simp))
   have h0d : IsRelPrime (X 0 : MvPolynomial (Fin 2) K) (X 0 - X 1) :=
     h0.isRelPrime_iff_not_dvd.mpr (not_dvd_of_eval_zero_of_eval_ne_zero ![0, 1] (by simp) (by simp))
-  have hDerivAux9 : IsRelPrime (X 1 : MvPolynomial (Fin 2) K) (X 0 - X 1) :=
+  have hVarDiffRelPrime : IsRelPrime (X 1 : MvPolynomial (Fin 2) K) (X 0 - X 1) :=
     h1.isRelPrime_iff_not_dvd.mpr (not_dvd_of_eval_zero_of_eval_ne_zero ![1, 0] (by simp) (by simp))
-  exact squarefree_mul_iff.mpr ⟨h0d.mul_left hDerivAux9,
-    squarefree_mul_iff.mpr ⟨hPair2, h0.squarefree, h1.squarefree⟩,
+  exact squarefree_mul_iff.mpr ⟨h0d.mul_left hVarDiffRelPrime,
+    squarefree_mul_iff.mpr ⟨hVarsRelPrime, h0.squarefree, h1.squarefree⟩,
     (irreducible_X_zero_sub_X_one K).squarefree⟩
 
 end ArithmeticCore.NumberFields

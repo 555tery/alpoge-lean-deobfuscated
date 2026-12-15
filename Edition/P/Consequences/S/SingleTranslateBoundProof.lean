@@ -60,7 +60,8 @@ theorem single_translate_bound_of_disk_estimates : SingleTranslateBoundOfDiskEst
     B.differentiable.continuous.continuousOn
   refine hSumMul C hC M m Y (log 3 + 2 * log m + 2 * log (max ua_mem_univ 1 ^ m * max BoundedSubdatumReduction 1 ^ m) +
     2 * Y * (m * log K₀)) 2 hM hYNonneg hYBound fun D hD ↦ ?_
-  have key := ModularPowerSeriesIndependence.log_counting_estimate hSLeG hTop2 hIntegrable2 (C : ℝ) U b' hStepLe2 hScaledSum4 hJoint3 hUAux6 M hM w u b
+  have key := ModularPowerSeriesIndependence.log_counting_estimate hSLeG hTop2 hIntegrable2 (C :
+      ℝ) U b' hStepLe2 hScaledSum4 hJoint3 hUAux6 M hM w u b
     hu hwu hb hinv m hm γ hinj B A hB0 hA hAB Y hYNonneg hYBound K₀ hK₀ hK (max ua_mem_univ 1) (max BoundedSubdatumReduction 1)
     (le_max_right _ _) (le_max_right _ _)
     (fun q hq ↦ (hSA q (mem_closedBall_zero_iff.mpr hq)).trans (le_max_left _ _))

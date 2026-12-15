@@ -32,19 +32,19 @@ end InjectiveFormEvaluation
 
 open InjectiveFormEvaluation in
 theorem injective_form_evaluation_holds : InjectiveFormEvaluation := by
-  intro hMin2 F _ _ k s r x V Φ S J _ hx hV hLAuxiliary2 hns
-  obtain ⟨C, L, hC, hmono, hBounded3, hsum, hProdBound9⟩ := hMin2 F (Fin s ⊕ Fin r) s (logTangentMatrix x V) Φ S
-    (scaled_matrix_mulVec_injective x V hx hV) fun w => ⟨(hLAuxiliary2 w).1, (hLAuxiliary2 w).2.1, (hLAuxiliary2 w).2.2.1⟩
-  refine ⟨logTangentMatrix x V * C, L, ⟨⟨C, hC, rfl⟩, hmono, hBounded3, hsum, hProdBound9⟩, fun a => ?_⟩
+  intro hMin F _ _ k s r x V Φ S J _ hx hV hVAux hns
+  obtain ⟨C, L, hC, hmono, hBounded, hsum, hProdBound⟩ := hMin F (Fin s ⊕ Fin r) s (logTangentMatrix x V) Φ S
+    (scaled_matrix_mulVec_injective x V hx hV) fun w => ⟨(hVAux w).1, (hVAux w).2.1, (hVAux w).2.2.1⟩
+  refine ⟨logTangentMatrix x V * C, L, ⟨⟨C, hC, rfl⟩, hmono, hBounded, hsum, hProdBound⟩, fun a => ?_⟩
   by_contra hle
   replace hle := not_lt.mp hle
   refine hns ⟨fun b => C b a, fun h0 => hC (Matrix.det_eq_zero_of_column_eq_zero a
-    fun b => congrFun h0 b), fun w => (hLAuxiliary2 w).2.2.2 _ fun l => ?_, fun w l => ?_⟩
-  · have hFun : (fun l => Matrix.vecMul (fun b => C b a) V l / x l) =
+    fun b => congrFun h0 b), fun w => (hVAux w).2.2.2 _ fun l => ?_, fun w l => ?_⟩
+  · have hVecMulEq : (fun l => Matrix.vecMul (fun b => C b a) V l / x l) =
         fun l => (logTangentMatrix x V * C) l a := funext (vecMul_div_eq_scaled_mul x V C a)
-    rw [hFun]
-    exact (hBounded3 l a).1 w
+    rw [hVecMulEq]
+    exact (hBounded l a).1 w
   · rw [vecMul_div_eq_scaled_mul]
-    exact ((hBounded3 l a).2 w).trans (Real.exp_le_exp.mpr hle)
+    exact ((hBounded l a).2 w).trans (Real.exp_le_exp.mpr hle)
 
 end ArithmeticCore.FixedDegree2

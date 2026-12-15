@@ -19,7 +19,7 @@ def truncatedLogCounting (r : ℕ) (m : ℤ) : ℝ :=
 def logPartOutside (S : Finset ℕ) (m : ℤ) : ℝ :=
   ∑ l ∈ m.natAbs.primeFactors \ S, (m.natAbs.factorization l : ℝ) * Real.log l
 
-def logSum2 (S : Finset ℕ) : ℝ := ∑ l ∈ S, Real.log l
+def sumOfPrimeLogs (S : Finset ℕ) : ℝ := ∑ l ∈ S, Real.log l
 
 def ExtendedAdmissibleKappa (n d : ℕ) (κ : ℝ) : Prop := ThueSiegelAdmissible n d κ ∨ (n = 2 ∧ Real.sqrt (2 * d) ≤ κ)
 
@@ -40,7 +40,7 @@ def TruncatedRadicalComputable : Prop := ∃ C : ℕ × ℕ × ℕ → ℕ, Comp
 def SUnitSplitBound (n d : ℕ) (κ β C : ℝ) (F : MvPolynomial (Fin 2) ℤ) : Prop :=
   ∀ S : Finset ℕ, (∀ l ∈ S, l.Prime) → ∀ x y : ℤ, IsCoprime x y → evalBinary F x y ≠ 0 →
     C * (1 + Real.log (binaryCoeffNorm F)) ≤ Real.log (pairHeight x y) →
-      ((d : ℝ) - κ - 2 * β) * Real.log (pairHeight x y) < logPartOutside S (evalBinary F x y) + ((n - 1 : ℕ) : ℝ) * logSum2 S
+      ((d : ℝ) - κ - 2 * β) * Real.log (pairHeight x y) < logPartOutside S (evalBinary F x y) + ((n - 1 : ℕ) : ℝ) * sumOfPrimeLogs S
 
 def SUnitSplitLowerBound : Prop :=
   ∀ n d : ℕ, 2 ≤ n → 3 ≤ d → ∀ β : ℝ, 0 < β → β ≤ 1 → ∃ C : ℝ,
@@ -56,7 +56,7 @@ def SUnitValueBound (n d : ℕ) (κ β C : ℝ) (F : MvPolynomial (Fin 2) ℤ) :
   ∀ S : Finset ℕ, (∀ l ∈ S, l.Prime) → ∀ x y : ℤ, IsCoprime x y → evalBinary F x y ≠ 0 →
     (∀ l : ℕ, l.Prime → l ∣ (evalBinary F x y).natAbs → l ∈ S) →
       Real.log (pairHeight x y) < C * (1 + Real.log (binaryCoeffNorm F)) ∨
-        ((d : ℝ) - κ - 2 * β) * Real.log (pairHeight x y) < ((n - 1 : ℕ) : ℝ) * logSum2 S
+        ((d : ℝ) - κ - 2 * β) * Real.log (pairHeight x y) < ((n - 1 : ℕ) : ℝ) * sumOfPrimeLogs S
 
 def SUnitValueLowerBound : Prop :=
   ∀ n d : ℕ, 2 ≤ n → 3 ≤ d → ∀ β : ℝ, 0 < β → β ≤ 1 → ∃ C : ℝ,
@@ -68,17 +68,17 @@ def SUnitValueBoundWith (C : ℕ → ℕ → ℕ → ℕ) : Prop :=
 
 def SUnitValueComputable : Prop := ∃ C : ℕ × ℕ × ℕ → ℕ, Computable C ∧ SUnitValueBoundWith fun n d t => C (n, d, t)
 
-def RidoutBound2 (d : ℕ) (ε C : ℝ) : Prop :=
+def RidoutLocalProductBound (d : ℕ) (ε C : ℝ) : Prop :=
   ∀ f : Polynomial ℤ, f.natDegree = d → Irreducible (f.map (Int.castRingHom ℚ)) →
     ∀ α : ℝ, Polynomial.aeval α f = 0 → ∀ S : Finset ℕ, (∀ l ∈ S, l.Prime) →
-      ∀ x y : ℤ, x ≠ 0 → 0 < y → IsCoprime x y → C * (1 + Real.log (polynomialCoeffNorm f) + logSum2 S) ≤ Real.log y →
+      ∀ x y : ℤ, x ≠ 0 → 0 < y → IsCoprime x y → C * (1 + Real.log (integerPolynomialCoeffL1 f) + sumOfPrimeLogs S) ≤ Real.log y →
         (y : ℝ) ^ (-2 - ε) < |α - x / y| * ∏ l ∈ S, ((padicNorm l (x : ℚ) * padicNorm l (y : ℚ) : ℚ) : ℝ)
 
-def SAdicRootApproxBound : Prop := ∀ d : ℕ, 2 ≤ d → ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∃ C : ℝ, RidoutBound2 d ε C
+def SAdicRootApproxBound : Prop := ∀ d : ℕ, 2 ≤ d → ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∃ C : ℝ, RidoutLocalProductBound d ε C
 
-def RidoutWith2 (C : ℕ → ℕ → ℕ) : Prop := ∀ d t : ℕ, 2 ≤ d → RidoutBound2 d (1 / ((t : ℝ) + 1)) (C d t)
+def RidoutBoundWithConstant (C : ℕ → ℕ → ℕ) : Prop := ∀ d t : ℕ, 2 ≤ d → RidoutLocalProductBound d (1 / ((t : ℝ) + 1)) (C d t)
 
-def SAdicRootApproxComputable : Prop := ∃ C : ℕ × ℕ → ℕ, Computable C ∧ RidoutWith2 fun d t => C (d, t)
+def SAdicRootApproxComputable : Prop := ∃ C : ℕ × ℕ → ℕ, Computable C ∧ RidoutBoundWithConstant fun d t => C (d, t)
 
 def AbcExponentBoundWith (ε C : ℝ) : Prop :=
   ∀ a b c : ℕ, 0 < a → 0 < b → Nat.Coprime a b → a + b = c → C ≤ Real.log c →

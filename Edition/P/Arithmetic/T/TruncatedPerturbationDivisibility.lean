@@ -9,8 +9,8 @@ public import P.Arithmetic.M.MovingCoordinateDerivativeDivisibility
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget.MonicPolynomialData
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.Gadget
 
 namespace LowWeightTaylorDivisibility
 
@@ -41,4 +41,4 @@ end LowWeightTaylorDivisibility
 
 theorem perturbation_dvd : LowWeightTaylorDivisibility := LowWeightTaylorDivisibility.perturbation_dvd_of_derivative_dvd derivative_eval_dvd_of_support_bound
 
-end ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
+end ArithmeticCore.Gadget.MonicPolynomialData

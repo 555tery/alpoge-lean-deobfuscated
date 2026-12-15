@@ -25,7 +25,8 @@ namespace ArithmeticCore.FrobeniusProjectiveFiltration
 
 variable {G : ℕ → ℕ} {hT : ChartTreeHypotheses} {s : WeightedBasisSetup} {d b : ℕ} {Ω : Type}
 
-theorem ReducedBasisFamily.PolynomialSizeBound.fourfoldDegree (hG : Good G) (hs : s.PolynomialSizeBound b) (hd : d ≤ b) {V : ReducedBasisFamily hT s d Ω}
+theorem ReducedBasisFamily.PolynomialSizeBound.fourfoldDegree (hG : Good G) (hs : s.PolynomialSizeBound b) (hd :
+    d ≤ b) {V : ReducedBasisFamily hT s d Ω}
     (hV : V.PolynomialSizeBound b) (o : Ω) (η : s.LineIndex) {sc : ExtendedBasisIndex s.σ.g → (V.X o).F}
     (hScaled8 : ∀ c, (scaledHeightSize (V.X o).F (V.J o)).size (sc c) ≤ b)
     {t : EquationTraceTable (ExtendedBasisIndex s.σ.g) s.traceExponentCount (V.X o).F}
@@ -39,7 +40,8 @@ theorem ReducedBasisFamily.PolynomialSizeBound.fourfoldDegree (hG : Good G) (hs 
   have h12 : (jump2^[5] G)^[1] b ≤ (jump2^[5] G)^[12] b := hH.iterate_growth_le_tower (by norm_num) le_rfl
   have hL : ∀ c, (V.C o).HasBoundedChartExpression (V.J o) (s.lineChart η) ((jump2^[5] G)^[2] b)
       ((V.C o).extendedFrameValues (V.f o) η c) := fun c =>
-    (ChartFrameData.ChartExpressionBounds.extendedFrameValues hG (hs.mono h1) hC (s.lineChart η) η (fun a => (hV.basis o a).mono h1) c).mono
+    (ChartFrameData.ChartExpressionBounds.extendedFrameValues hG (hs.mono h1) hC (s.lineChart η) η (fun a =>
+        (hV.basis o a).mono h1) c).mono
       (hG.le_succ_iterate_of_le_jump_level (k := 4) (l := 5) (i := 1) (by norm_num) le_rfl)
   have hu : ∀ c, (V.C o).HasBoundedChartExpression (V.J o) (s.lineChart η) ((jump2^[5] G)^[12] b)
       (sc c • (V.C o).extendedFrameValues (V.f o) η c) :=
@@ -50,7 +52,8 @@ theorem ReducedBasisFamily.PolynomialSizeBound.fourfoldDegree (hG : Good G) (hs 
   have hSumAux11 : s.PolynomialSizeBound ((jump2^[5] G)^[12] b) := hs.mono (h1.trans h12)
   have hκ : Nat.card (ExtendedBasisIndex s.σ.g) ≤ (jump2^[5] G)^[12] b :=
     hH.up (card_extended_basis_index_le_iterate hH (i := 0) hs.model.genus2) (by norm_num)
-  have hT : s.traceExponentCount ≤ (jump2^[5] G)^[12] b := hH.up (WeightedBasisSetup.PolynomialSizeBound.traceExponentCount_le_iterate hH (i := 0) hs) (by norm_num)
+  have hT : s.traceExponentCount ≤ (jump2^[5] G)^[12] b :=
+      hH.up (WeightedBasisSetup.PolynomialSizeBound.traceExponentCount_le_iterate hH (i := 0) hs) (by norm_num)
   refine ⟨fun c => ?_, fun γ => ?_⟩
   · rw [ht.eqn c]
     exact hG.le_next_jump_of_billion_iterates (k := 5) (n := 13) (by norm_num)

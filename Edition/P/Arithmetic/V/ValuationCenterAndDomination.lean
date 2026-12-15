@@ -40,7 +40,8 @@ theorem X_dvd_map_iff {σ R S : Type*} [CommRing R] [CommRing S] {f : R →+* S}
 
 variable {K : Type} [Field K] [CharZero K]
 
-theorem ring_subset_valuationSubring {n : ℕ} {O : ValuationSubring K} {z : Fin n → K} (hO : ContainsCoords O z) : ∀ a ∈ ring z, a ∈ O := by
+theorem ring_subset_valuationSubring {n : ℕ} {O : ValuationSubring K} {z : Fin n → K} (hO : ContainsCoords O z) :
+    ∀ a ∈ ring z, a ∈ O := by
   intro a ha
   induction ha using Algebra.adjoin_induction with
   | mem x hx =>

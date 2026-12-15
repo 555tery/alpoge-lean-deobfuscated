@@ -118,7 +118,8 @@ private theorem tangentDeriv_shiftedEquation (v : Fin s ⊕ LiftedVarIndex r a �
     simp only [aeval_X, directional_deriv_var, hp]
   have hs : directionalDeriv (liftedPoint2 S ξ) v (shiftVariablePolynomial S ξ i) = v (.inr (.inl i)) := by
     rw [shiftVariablePolynomial, directional_deriv_sub, directional_deriv_var, directional_deriv_const, sub_zero]
-  simp only [shiftedEquation, eqnDerivativeValue, Polynomial.sum_def, directional_deriv_sum, directional_deriv_mul, directional_deriv_pow, hr, hs,
+  simp only [shiftedEquation, eqnDerivativeValue, Polynomial.sum_def, directional_deriv_sum, directional_deriv_mul,
+      directional_deriv_pow, hr, hs,
     map_pow, aeval_rename_inl, aeval_shear, Finset.sum_mul, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [Finset.mul_sum]
@@ -129,7 +130,8 @@ private theorem tangentDeriv_linearForm (v : Fin s ⊕ LiftedVarIndex r a ξ →
     directionalDeriv (liftedPoint2 S ξ) v (linearForm2 S ξ l) =
       ∑ k, (S.scale : ℚ) * S.right l (.inl k) * v (.inl k) + ∑ i,
           (S.right l (.inr i) : ℚ) * v (.inr (.inl i)) := by
-  simp only [linearForm2, shiftVariablePolynomial, directional_deriv_add, directional_deriv_sum, directional_deriv_const_mul, directional_deriv_sub, directional_deriv_var,
+  simp only [linearForm2, shiftVariablePolynomial, directional_deriv_add, directional_deriv_sum,
+      directional_deriv_const_mul, directional_deriv_sub, directional_deriv_var,
     directional_deriv_const, sub_zero]
   push_cast
   rfl
@@ -147,9 +149,11 @@ private theorem aeval_system_eq_zero {c : ℕ} (hξ : ∀ i, (ξ i).totalDegree 
 private theorem tangentDeriv_auxiliary (c : ℕ) (v : Fin s ⊕ LiftedVarIndex r a ξ → ℚ) (k : NonvanishingIndex a ξ) :
     directionalDeriv (liftedPoint2 S ξ) v (liftedEquations S ξ c (.inr (.inr k))) =
       (S.scale : ℚ) ^ c * v (.inr (.inr (.inr k))) - ∑ l, aeval (fun m => (S.scale : ℚ) * a m)
-        (pderiv l (PolynomialDirectionalCalculus.homogenizeWithScale S.scale c (ξ k.1))) * directionalDeriv (liftedPoint2 S ξ) v (linearForm2 S
+        (pderiv l (PolynomialDirectionalCalculus.homogenizeWithScale S.scale c (ξ k.1))) * directionalDeriv
+            (liftedPoint2 S ξ) v (linearForm2 S
             ξ l) := by
-  simp only [liftedEquations, directional_deriv_sub, directional_deriv_const_mul, directional_deriv_var, directional_deriv_aeval_chain_rule, aeval_linearForm]
+  simp only [liftedEquations, directional_deriv_sub, directional_deriv_const_mul, directional_deriv_var,
+      directional_deriv_aeval_chain_rule, aeval_linearForm]
   push_cast
   rfl
 
@@ -217,7 +221,8 @@ private theorem jacobian_det_ne_zero3 (c : ℕ) (w : Fin s → Fin r → ℚ) (h
     simp only [Matrix.toBlocks₂₂, Matrix.of_apply, hM, tangentDeriv_auxiliary, tangentDeriv_linearForm]
     simp [Matrix.diagonal_apply]
   rw [← Matrix.fromBlocks_toBlocks M, h12, Matrix.det_fromBlocks_zero₁₂, hTopLeftDiagonal, Matrix.det_diagonal,
-    ← Matrix.fromBlocks_toBlocks M.toBlocks₂₂, hInnerTopRightZero, Matrix.det_fromBlocks_zero₁₂, hInnerTopLeftOne, hInnerBottomRightDiagonal,
+    ← Matrix.fromBlocks_toBlocks M.toBlocks₂₂, hInnerTopRightZero, Matrix.det_fromBlocks_zero₁₂, hInnerTopLeftOne,
+        hInnerBottomRightDiagonal,
     Matrix.det_one, Matrix.det_diagonal, one_mul]
   have hq' : (S.scale : ℚ) ≠ 0 := by exact_mod_cast hq
   refine mul_ne_zero (Finset.prod_ne_zero_iff.2 fun i _ => ?_)
@@ -300,7 +305,8 @@ private theorem homogenized_aeval_bounds (hY : 2 ≤ Y) (hd : s + r = d) (hb : d
     (P : MvPolynomial (Fin d) ℤ)
     (hP : Construction6.Small2 2 c P) :
     (aeval (linearForm2 S ξ) (PolynomialDirectionalCalculus.homogenizeWithScale S.scale c P)).totalDegree ≤ c ∧
-      ArithBounds.coeffL1Norm (aeval (linearForm2 S ξ) (PolynomialDirectionalCalculus.homogenizeWithScale S.scale c P)) ≤ Y ^ (c + b * c + (3
+      ArithBounds.coeffL1Norm (aeval (linearForm2 S ξ) (PolynomialDirectionalCalculus.homogenizeWithScale S.scale c P)) ≤
+          Y ^ (c + b * c + (3
           * b + 1) * c) := by
   have hq := S.hDenom3.2
   have hOneLe25 : 1 ≤ Y ^ b := Nat.one_le_pow _ _ (by omega)

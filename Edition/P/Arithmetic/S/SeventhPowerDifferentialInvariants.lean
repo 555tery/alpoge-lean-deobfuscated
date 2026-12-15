@@ -25,7 +25,8 @@ def symbol (δ : F → F) (g h : F) : F := (δ g * D h - δ h * D g) / (g * h)
 def sumLastTwoSeventhPowers (a : Fin 4 → F) : F := a 2 ^ 7 + a 3 ^ 7
 def normalizedPairSymbol (δ : F → F) (a : Fin 4 → F) : F :=
   sumLastTwoSeventhPowers a * symbol D δ (sumLastTwoSeventhPowers a / a 3 ^ 7) (a 1 / a 3) / (7 * a 1 ^ 5 * a 3 ^ 5)
-def exceptionalProjectionPolynomial (a : Fin 4 → F) : F := derivativeBracket D a 2 3 ^ 5 * (derivativeBracket D a 1 2 ^ 7 + derivativeBracket D a 1 3 ^ 7) / a 1 ^ 24
+def exceptionalProjectionPolynomial (a : Fin 4 → F) : F := derivativeBracket D a 2 3 ^ 5 *
+    (derivativeBracket D a 1 2 ^ 7 + derivativeBracket D a 1 3 ^ 7) / a 1 ^ 24
 def permutePairing (i : Fin 3) (a : Fin 4 → F) : Fin 4 → F := a ∘ Equiv.swap 1 i.succ
 def swapPairs3 (a : Fin 4 → F) : Fin 4 → F := ![a 2, a 3, a 0, a 1]
 
@@ -51,7 +52,9 @@ def base_proof : Set F := {g | (∃ i, g = a i) ∨ ∃ i j, g = a i + a j ∨ g
 def comparisonList : List F := List.ofFn a ++ List.ofFn (deletedRowDerivativeMinor D a (δ ∘ a)) ++
   (List.finRange 4).flatMap (fun i => List.ofFn (derivativeBracket D a i) ++ List.ofFn fun j => a i + a j) ++
   (List.finRange 3).flatMap fun i =>
-    [sumLastTwoSeventhPowers (permutePairing i a), normalizedPairSymbol D δ (permutePairing i a), exceptionalProjectionPolynomial D (permutePairing i a), exceptionalProjectionPolynomial D (swapPairs3 (permutePairing i a))]
+    [sumLastTwoSeventhPowers (permutePairing i a), normalizedPairSymbol D δ (permutePairing i a),
+        exceptionalProjectionPolynomial D (permutePairing i a), exceptionalProjectionPolynomial D (swapPairs3
+        (permutePairing i a))]
 def pairing_radical_bound : Set F := boundedLaurentProducts 400 (comparisonList D δ a)
 
 def signatureCoefficientRows {R : Type} [CommRing R] (U V W : R) : Fin 6 → Fin 4 → R :=

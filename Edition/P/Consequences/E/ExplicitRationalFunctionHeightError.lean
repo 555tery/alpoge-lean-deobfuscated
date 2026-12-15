@@ -201,10 +201,14 @@ private lemma height_error_of_integral_pair {P Q : ℚ[X]} {e H₀ : ℕ} (hpq :
         (z : ℚ) = ((m₀ * m₁ * m₂ * m₃ : ℕ) : ℚ) * (A j).coeff s := by
       rintro ⟨i, j⟩ s
       fin_cases i <;> fin_cases j
-      · exact homogenization_scaled_coeff_bound (exists_bounded_int_scaled_coeff hs₀.2 (triple_product_le_cube hmOneSpec2 hmTwoSpec2 hmThreeSpec) hPreliminary (by ring)) _ s
-      · exact homogenization_scaled_coeff_bound (exists_bounded_int_scaled_coeff hs₁.2 (triple_product_le_cube hmZeroSpec hmTwoSpec2 hmThreeSpec) hPreliminary (by ring)) _ s
-      · exact homogenization_scaled_coeff_bound (exists_bounded_int_scaled_coeff hs₂.2 (triple_product_le_cube hmZeroSpec hmOneSpec2 hmThreeSpec) hPreliminary (by ring)) _ s
-      · exact homogenization_scaled_coeff_bound (exists_bounded_int_scaled_coeff hs₃.2 (triple_product_le_cube hmZeroSpec hmOneSpec2 hmTwoSpec2) hPreliminary (by ring)) _ s
+      · exact homogenization_scaled_coeff_bound (exists_bounded_int_scaled_coeff hs₀.2
+          (triple_product_le_cube hmOneSpec2 hmTwoSpec2 hmThreeSpec) hPreliminary (by ring)) _ s
+      · exact homogenization_scaled_coeff_bound (exists_bounded_int_scaled_coeff hs₁.2
+          (triple_product_le_cube hmZeroSpec hmTwoSpec2 hmThreeSpec) hPreliminary (by ring)) _ s
+      · exact homogenization_scaled_coeff_bound (exists_bounded_int_scaled_coeff hs₂.2
+          (triple_product_le_cube hmZeroSpec hmOneSpec2 hmThreeSpec) hPreliminary (by ring)) _ s
+      · exact homogenization_scaled_coeff_bound (exists_bounded_int_scaled_coeff hs₃.2
+          (triple_product_le_cube hmZeroSpec hmOneSpec2 hmTwoSpec2) hPreliminary (by ring)) _ s
     have hSupportBound10 : ∀ j, (A j).support.card ≤ e + 1 := fun j => (homogenization_support_card_le2 _ _).trans (by omega)
     have hK₂ := log_height_bound_of_support_coeffs A (by positivity) hExistsBoundedInt hSupportBound10 F
     rw [show Fintype.card (Fin 2 × Fin 2) = 4 by simp, hb] at hK₂

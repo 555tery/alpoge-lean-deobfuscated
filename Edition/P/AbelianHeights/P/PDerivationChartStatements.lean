@@ -10,14 +10,14 @@ public import P.AbelianHeights.D.DifferentialDatumMorphismsAndMinors
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.isDetControlled
+namespace ArithmeticCore.AbelianHeights2.SlotRelation
 
 def PDerivationExtends : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (g n n' : ℕ) (ι B S R K : Type) [CommRing B] [CommRing S] [CommRing R]
     [CommRing K] [Algebra B S] [Algebra R K] [CharP K p] (𝒟 : DifferentialReductionData g n n' ι B S R K) (ε : R)
     (δ : B → R), IsPDerivation p 𝒟.base ε δ → ∀ c, ∃ δ' : S → K, IsPDerivation p 𝒟.red (algebraMap R K ε) δ' ∧
       (∀ b, δ' (algebraMap B S b) = algebraMap R K (δ b)) ∧
-      ∀ v ∈ 𝒟.chartLift2 c, δ' v ∈ 𝒟.chart2 c
+      ∀ v ∈ 𝒟.baseAlg c, δ' v ∈ 𝒟.chart2 c
 
 def DerivationExtensionReduction : Prop := SmoothPDerivationLift → PDerivationExtends
 
@@ -51,14 +51,14 @@ def FrameTwistDecomposition : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (g n n' : ℕ) (ι B S R K B' S' R' K' I : Type) [CommRing B]
     [CommRing S] [CommRing R] [CommRing K] [Algebra B S] [Algebra R K] [CommRing B'] [CommRing S']
     [CommRing R'] [CommRing K'] [Algebra B' S'] [Algebra R' K'] [CharP K' p] [Fintype I]
-    (𝒟 : DifferentialReductionData g n n' ι B S R K) (otherDatum : DifferentialReductionData g n n' ι B' S' R' K') (φ : 𝒟.Morphism2 otherDatum)
+    (𝒟 : DifferentialReductionData g n n' ι B S R K) (TargetDatum : DifferentialReductionData g n n' ι B' S' R' K') (φ : 𝒟.Morphism2 TargetDatum)
     (ε : I → R) (δ : I → B → R) (ϖ : I → Fin g → 𝒟.forms2) (ε' : R') (δ' : B → R')
-    (uniformizer : Fin g → otherDatum.forms2) (t : I → R') (w : R'),
-    (∀ i, 𝒟.FrobeniusFrameCondition p (ε i) (δ i) (ϖ i)) → φ.FrobeniusFrameCondition p ε' δ' uniformizer →
-    w * ε' = ∑ i, t i * φ.mapCoefficients5 (ε i) →
-    (∀ b, w * δ' b = ∑ i, t i * φ.mapCoefficients5 (δ i b)) →
-      ∀ a, ∃ z : otherDatum.poleBoundedSubmodule2 n, w • ∑ c, φ.matrix c a ^ p • uniformizer c =
-        ∑ i, t i • φ.push (ϖ i a) + otherDatum.derivVector z
+    (basePoint10 : Fin g → TargetDatum.forms2) (t : I → R') (w : R'),
+    (∀ i, 𝒟.FrobeniusFrameCondition p (ε i) (δ i) (ϖ i)) → φ.FrobeniusFrameCondition p ε' δ' basePoint10 →
+    w * ε' = ∑ i, t i * φ.onBase2 (ε i) →
+    (∀ b, w * δ' b = ∑ i, t i * φ.onBase2 (δ i b)) →
+      ∀ a, ∃ z : TargetDatum.poleBoundedSubmodule2 n, w • ∑ c, φ.matrix c a ^ p • basePoint10 c =
+        ∑ i, t i • φ.push (ϖ i a) + TargetDatum.derivVector z
 
 def FrameTwistReduction : Prop := CotangentCoefficientExistence → FrameTwistDecomposition
 
@@ -98,11 +98,11 @@ def GenericMinorNonvanishing : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (g n n' r : ℕ) (ι B S R K J L σ A : Type) [CommRing B] [CommRing S]
     [CommRing R] [CommRing K] [Algebra B S] [Algebra R K] [CharP K p] [Fintype L] [Fintype σ]
     [Field A] (𝒟 : DifferentialReductionData g n n' ι B S R K) (μ : 𝒟.FormData J L) (ε : R) (δ₀ : B → R)
-    (δ : σ → B → R) (hDeltaMem2 : Fin g → 𝒟.forms2) (ϖ : σ → Fin g → 𝒟.forms2) (y : R →+* A) (t : σ → A)
-    (e : 𝒟.chart2 𝒟.origin →+* A) (β : Fin r → J), μ.HasDualBasis → 𝒟.FrobeniusFrameCondition p ε δ₀ hDeltaMem2 →
+    (δ : σ → B → R) (basePoint9 : Fin g → 𝒟.forms2) (ϖ : σ → Fin g → 𝒟.forms2) (y : R →+* A) (t : σ → A)
+    (e : 𝒟.chart2 𝒟.origin →+* A) (β : Fin r → J), μ.HasDualBasis → 𝒟.FrobeniusFrameCondition p ε δ₀ basePoint9 →
     (∀ s, 𝒟.FrobeniusFrameCondition p 0 (δ s) (ϖ s)) → y ε ≠ 0 → (∀ a, e (algebraMap R _ a) = y a) →
     LinearIndependent A (fun b => μ.evalForm2 y (𝒟.derivVector (μ.func (β b)))) →
-      ∃ γ, MvPolynomial.eval₂ y t (μ.polynomial β γ hDeltaMem2 ϖ) ≠ 0
+      ∃ γ, MvPolynomial.eval₂ y t (μ.polynomial β γ basePoint9 ϖ) ≠ 0
 
 def GenericMinorReduction : Prop := ProjectionFunctionalExistence → IndependentMinorExistence → GenericMinorNonvanishing
 
@@ -124,41 +124,41 @@ def TwistedDeltaTransport : Prop :=
     [CommRing K] [Algebra B S] [Algebra R K] [CharP K p] (𝒟 : DifferentialReductionData g n n' ι B S R K)
     (Γ : 𝒟.Grading3) (φ : 𝒟.Morphism2 𝒟) (t : Rˣ) (z : R) (δ : B → R) (ϖ : Fin g → 𝒟.forms2),
     (∀ d, ∀ v ∈ Γ.degree d, φ.onFun (𝒟.red v) = ((t ^ d : Rˣ) : R) • 𝒟.red v) →
-    𝒟.FrobeniusFrameCondition p 1 δ ϖ → ∃ δ' : B → R, IsPDerivation p (φ.mapCoefficients5.comp 𝒟.base) 1 δ' ∧
+    𝒟.FrobeniusFrameCondition p 1 δ ϖ → ∃ δ' : B → R, IsPDerivation p (φ.onBase2.comp 𝒟.base) 1 δ' ∧
       (∀ b ∈ Γ.baseDegree 1, δ' b = (t : R) ^ p * δ b + z * 𝒟.base b ^ p) ∧ φ.FrobeniusFrameCondition p 1 δ' ϖ
 
 def TwistedDeltaTransportReduction : Prop := WittLiftRingExists → DerivationCarryFormula → TwistedDeltaTransport
 
-def matchesClassValue : Prop :=
+def LatticeDescription : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (g n n' r : ℕ) (ι B S R K B' S' R' K' J L σ : Type) [CommRing B]
     [CommRing S] [CommRing R] [CommRing K] [Algebra B S] [Algebra R K] [CommRing B'] [CommRing S']
     [CommRing R'] [IsDomain R'] [CommRing K'] [Algebra B' S'] [Algebra R' K'] [CharP R p]
     [CharP R' p] [CharP K' p] [Fintype σ] [DecidableEq σ] (𝒟 : DifferentialReductionData g n n' ι B S R K)
-    (otherDatum : DifferentialReductionData g n n' ι B' S' R' K') (φ : 𝒟.Morphism2 otherDatum) (μ : 𝒟.FormData J L)
-    (μ' : otherDatum.FormData J L) (u v : R') (f : σ → B) (W : B) (F : JacobianCoordinates ℤ f W) (δ : B → R)
-    (hDeltaMem2 : Fin g → 𝒟.forms2) (ϖ : σ → Fin g → 𝒟.forms2) (δ' : B → R') (uniformizer : Fin g → otherDatum.forms2)
-    (β : Fin r → J) (γ : Fin g ⊕ Fin r → L), Module.rank R' (otherDatum.poleBoundedSubmodule2 n) ≤ r + 1 →
-    μ.FormsCompatible μ' φ u v → IsPDerivation p 𝒟.base 1 δ → 𝒟.hasWittPair p F δ hDeltaMem2 ϖ →
-    IsPDerivation p (φ.mapCoefficients5.comp 𝒟.base) 1 δ' → φ.FrobeniusFrameCondition p 1 δ' uniformizer →
-      MvPolynomial.eval₂ φ.mapCoefficients5 (fun i => δ' (f i)) (μ.polynomial β γ hDeltaMem2 ϖ) =
-        u ^ r * v ^ (g + r) * φ.matrix.det ^ p * φ.mapCoefficients5 (𝒟.base W) ^ (p * g) *
-          μ'.formDeterminant (RingHom.id R') β γ fun a => μ'.evalForm2 (RingHom.id R') (uniformizer a)
+    (TargetDatum : DifferentialReductionData g n n' ι B' S' R' K') (φ : 𝒟.Morphism2 TargetDatum) (μ : 𝒟.FormData J L)
+    (μ' : TargetDatum.FormData J L) (u v : R') (f : σ → B) (W : B) (F : JacobianCoordinates ℤ f W) (δ : B → R)
+    (basePoint9 : Fin g → 𝒟.forms2) (ϖ : σ → Fin g → 𝒟.forms2) (δ' : B → R') (basePoint10 : Fin g → TargetDatum.forms2)
+    (β : Fin r → J) (γ : Fin g ⊕ Fin r → L), Module.rank R' (TargetDatum.poleBoundedSubmodule2 n) ≤ r + 1 →
+    μ.FormsCompatible μ' φ u v → IsPDerivation p 𝒟.base 1 δ → 𝒟.hasWittPair p F δ basePoint9 ϖ →
+    IsPDerivation p (φ.onBase2.comp 𝒟.base) 1 δ' → φ.FrobeniusFrameCondition p 1 δ' basePoint10 →
+      MvPolynomial.eval₂ φ.onBase2 (fun i => δ' (f i)) (μ.polynomial β γ basePoint9 ϖ) =
+        u ^ r * v ^ (g + r) * φ.matrix.det ^ p * φ.onBase2 (𝒟.base W) ^ (p * g) *
+          μ'.formDeterminant (RingHom.id R') β γ fun a => μ'.evalForm2 (RingHom.id R') (basePoint10 a)
 
-def ClassValueMatchReduction : Prop := JacobianDeltaCorrection → FrameTwistDecomposition → MinorMatrixScaling → MinorSpanInvariance → matchesClassValue
+def ClassValueMatchReduction : Prop := JacobianDeltaCorrection → FrameTwistDecomposition → MinorMatrixScaling → MinorSpanInvariance → LatticeDescription
 
 def FrameChangeAgreement : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (g n n' r : ℕ) (ι B S R K J L σ A : Type) [CommRing B] [CommRing S]
     [CommRing R] [IsDomain R] [CommRing K] [Algebra B S] [Algebra R K] [CharP R p] [CharP K p]
     [Fintype σ] [DecidableEq σ] [CommRing A] (𝒟 : DifferentialReductionData g n n' ι B S R K) (μ : 𝒟.FormData J L)
     (f f' : σ → B) (W W' : B) (F : JacobianCoordinates ℤ f W) (F' : JacobianCoordinates ℤ f' W') (δ : B → R)
-    (hDeltaMem2 weight7 : Fin g → 𝒟.forms2) (ϖ uniformizer : σ → Fin g → 𝒟.forms2) (y : R →+* A) (η : B → A)
+    (basePoint9 weight7 : Fin g → 𝒟.forms2) (ϖ basePoint10 : σ → Fin g → 𝒟.forms2) (y : R →+* A) (η : B → A)
     (β : Fin r → J) (γ : Fin g ⊕ Fin r → L), Module.rank R (𝒟.poleBoundedSubmodule2 n) ≤ r + 1 →
-    IsPDerivation p 𝒟.base 1 δ → 𝒟.hasWittPair p F δ hDeltaMem2 ϖ → 𝒟.hasWittPair p F' δ weight7 uniformizer →
+    IsPDerivation p 𝒟.base 1 δ → 𝒟.hasWittPair p F δ basePoint9 ϖ → 𝒟.hasWittPair p F' δ weight7 basePoint10 →
     IsPDerivation p (y.comp 𝒟.base) 1 η →
-      y (𝒟.base W') ^ (p * g) * MvPolynomial.eval₂ y (fun i => η (f i)) (μ.polynomial β γ hDeltaMem2 ϖ) =
+      y (𝒟.base W') ^ (p * g) * MvPolynomial.eval₂ y (fun i => η (f i)) (μ.polynomial β γ basePoint9 ϖ) =
         y (𝒟.base W) ^ (p * g) *
-          MvPolynomial.eval₂ y (fun i => η (f' i)) (μ.polynomial β γ weight7 uniformizer)
+          MvPolynomial.eval₂ y (fun i => η (f' i)) (μ.polynomial β γ weight7 basePoint10)
 
 def FrameChangeAgreementReduction : Prop := JacobianDeltaCorrection → FrameTwistDecomposition → MinorMatrixScaling → MinorSpanInvariance → FrameChangeAgreement
 
-end ArithmeticCore.AbelianHeights2.isDetControlled
+end ArithmeticCore.AbelianHeights2.SlotRelation

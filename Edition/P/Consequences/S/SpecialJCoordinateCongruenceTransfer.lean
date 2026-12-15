@@ -100,7 +100,8 @@ lemma special_j_x_congr_of_variable_change {L : Type} [Field L] [NumberField L] 
     rw [← hT', map_zero, Affine.Point.xRep_zero, map_one]
     rfl
   set LiftConsistency : (HasThreeStepBoxReduction.baseChange L').toAffine.Point :=
-    Affine.Point.map (W' := HasThreeStepBoxReduction) (Algebra.ofId L L') (T : (HasThreeStepBoxReduction.baseChange L).toAffine.Point) with hTLe4
+    Affine.Point.map (W' := HasThreeStepBoxReduction) (Algebra.ofId L L') (T :
+        (HasThreeStepBoxReduction.baseChange L).toAffine.Point) with hTLe4
   have hPolyMap6 : ∀ P : (HasThreeStepBoxReduction.baseChange L).toAffine.Point,
       Affine.Point.map (W' := HasThreeStepBoxReduction) (Algebra.ofId L L') P = 0 → P = 0 := by
     intro P hP

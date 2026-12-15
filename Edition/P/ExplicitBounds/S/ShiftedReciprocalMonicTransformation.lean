@@ -152,7 +152,8 @@ private theorem eval_shifted_monic {R S : Type*} [CommRing R] [CommRing S] (g : 
     (hN : 0 < (toIteratedPolynomial G).natDegree) (e : R)
     (x y t : S) (ht : (x - g e) * t = 1) :
     (monicShiftedReciprocal δ e G).eval₂ (eval₂RingHom g t) ((toIteratedPolynomial G).leadingCoeff.eval₂ g x * t ^ δ * y) =
-      t ^ (δ * (toIteratedPolynomial G).natDegree) * (toIteratedPolynomial G).leadingCoeff.eval₂ g x ^ ((toIteratedPolynomial G).natDegree - 1) *
+      t ^ (δ * (toIteratedPolynomial G).natDegree) * (toIteratedPolynomial G).leadingCoeff.eval₂ g x ^
+          ((toIteratedPolynomial G).natDegree - 1) *
         MvPolynomial.eval₂ g ![x, y] G := by
   have hCoeffDeg : ∀ j, ((toIteratedPolynomial G).coeff j).natDegree ≤ δ :=
     fun j => (nested_coeff_natDegree_le hδ j).trans (Nat.sub_le _ _)

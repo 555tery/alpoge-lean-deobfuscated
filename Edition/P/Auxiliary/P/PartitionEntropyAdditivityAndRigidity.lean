@@ -116,7 +116,8 @@ theorem entropy_inf_of_disjoint_support (hd : Disjoint I I') (hY : Y.On2 I) (hY'
     have hn' : n ∈ I ∪ I' := Finset.mem_union_right _ hn
     rw [extend2, extend2, dite_eq_left hn, dite_eq_left hn']
     exact Equiv.piFinsetUnion_right _ hd hn hn')
-  rw [entropy_eq_quotient_entropy, entropy_eq_quotient_entropy, entropy_eq_quotient_entropy, ← entropy_prod_eq_add, ← FiniteEntropy.entropy_comp_equiv e]
+  rw [entropy_eq_quotient_entropy, entropy_eq_quotient_entropy, entropy_eq_quotient_entropy, ← entropy_prod_eq_add,
+      ← FiniteEntropy.entropy_comp_equiv e]
   refine FiniteEntropy.entropy_eq_of_same_fibers fun z z' => ?_
   simp only [Prod.mk.injEq, Function.comp_apply, Quotient.eq]
   exact ⟨fun h => ⟨Y.trans (left z) (Y.trans h.1 (Y.symm (left z'))),

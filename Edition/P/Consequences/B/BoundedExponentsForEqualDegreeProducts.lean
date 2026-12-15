@@ -18,7 +18,8 @@ open NumberField IsDedekindDomain Real Module Polynomial StatementData
 
 def linearFactorExponentBound (e H : ℕ) : ℕ := (2 * H * H + 1) ^ (e * e)
 
-theorem linearFactorExponentBound_mono {e e' H H' : ℕ} (he : e ≤ e') (hH : H ≤ H') : linearFactorExponentBound e H ≤ linearFactorExponentBound e' H' := by
+theorem linearFactorExponentBound_mono {e e' H H' : ℕ} (he : e ≤ e') (hH : H ≤ H') : linearFactorExponentBound e H ≤
+    linearFactorExponentBound e' H' := by
   unfold linearFactorExponentBound
   calc (2 * H * H + 1) ^ (e * e) ≤ (2 * H' * H' + 1) ^ (e * e) := by gcongr
     _ ≤ (2 * H' * H' + 1) ^ (e' * e') := Nat.pow_le_pow_right (Nat.succ_pos _) (Nat.mul_le_mul he he)
@@ -129,7 +130,8 @@ private theorem HasBoundedFraction.inv2 {x : ℚ} {A B : ℕ} (hx : HasBoundedFr
     push_cast
     rw [inv_div, div_neg, neg_div]
 
-private theorem bounded_fraction_of_linear_height {i : ℚ} {H : ℕ} (h : RationalPolynomialSize (X - C i) 1 H) : HasBoundedFraction i H H := by
+private theorem bounded_fraction_of_linear_height {i : ℚ} {H : ℕ} (h : RationalPolynomialSize (X - C i) 1 H) :
+    HasBoundedFraction i H H := by
   obtain ⟨m, hm0, hHAux10, -, hz⟩ := h
   obtain ⟨z, hHEval2, hz⟩ := hz 0
   refine ⟨-z, m, hm0, ?_, hHAux10, ?_⟩

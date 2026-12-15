@@ -9,7 +9,7 @@ import P.SpecialPoints.I.IntersectionCountingAndHeightBounds
 
 structure PureShimuraBounds2.J.ExplicitBoundsAndTwoVarietyInputs : Prop where
   combine_period_coordinate_bounds : PureShimuraBounds2.AckermannComponentBoundsForm
-  of_equivalent : PureShimuraBounds2.CombinedExplicitBoundsForm
+  mainStatement2 : PureShimuraBounds2.CombinedExplicitBoundsForm
   auxiliary_statement : PureShimuraBounds2.BoundedCoordinatesExist
   twoVarietyResultProof : PureShimuraBounds2.importedTwoVarietyStatement
   closing_condition : PureShimuraBounds2.CountingAndHeightBounds

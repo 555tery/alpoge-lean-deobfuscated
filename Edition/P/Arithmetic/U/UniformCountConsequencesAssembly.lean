@@ -18,7 +18,8 @@ theorem aeval_pair_eq_zero_map {R S : Type} [CommRing R] [CommRing S] (i : R →
   convert this using 3
   ext k; fin_cases k <;> rfl
 
-theorem error_terms_le_seventh_pow {n J : ℕ} (hn : 3 ≤ n) : 2 * (J + auxDegreeBound3 n) ^ 6 + (J + auxDegreeBound3 n) ^ 3 + auxDegreeBound3 n + (3 * n + 2) + 20 ≤ (J + auxDegreeBound3 n) ^ 7 := by
+theorem error_terms_le_seventh_pow {n J : ℕ} (hn : 3 ≤ n) : 2 * (J + auxDegreeBound3 n) ^ 6 + (J +
+    auxDegreeBound3 n) ^ 3 + auxDegreeBound3 n + (3 * n + 2) + 20 ≤ (J + auxDegreeBound3 n) ^ 7 := by
   have a : 9 * n ≤ auxDegreeBound3 n := Nat.le_self_pow (by norm_num) _
   have b : J + auxDegreeBound3 n ≤ (J + auxDegreeBound3 n) ^ 6 := Nat.le_self_pow (by norm_num) _
   have c : (J + auxDegreeBound3 n) ^ 3 ≤ (J + auxDegreeBound3 n) ^ 6 := Nat.pow_le_pow_right (by omega) (by norm_num)
@@ -34,20 +35,25 @@ theorem uniform_count_consequences_of_bounds : UniformCountReduction := by
   have sh := h2 F (e 3)
   have sampleDegrees : 3 ≤ (e 3 + 3) ^ 3 := (Nat.le_add_left 3 _).trans (Nat.le_self_pow (by norm_num) _)
   generalize (e 3 + 3) ^ 3 = n at sh sampleDegrees ⊢
-  have NormalizedEvaluationBound : (5 : ℝ) ≤ quadraticDegreeBound n := by exact_mod_cast (by unfold quadraticDegreeBound; omega : 5 ≤ quadraticDegreeBound n)
-  have num : (2 * (scaledGrowthBound G n + auxDegreeBound3 n) ^ 6 + (scaledGrowthBound G n + auxDegreeBound3 n) ^ 3 + auxDegreeBound3 n + (3 * n + 2) + 20 : ℝ) ≤ (scaledGrowthBound G n + auxDegreeBound3 n) ^ 7 := by
+  have NormalizedEvaluationBound : (5 : ℝ) ≤ quadraticDegreeBound n := by exact_mod_cast
+      (by unfold quadraticDegreeBound; omega : 5 ≤ quadraticDegreeBound n)
+  have num : (2 * (scaledGrowthBound G n + auxDegreeBound3 n) ^ 6 + (scaledGrowthBound G n + auxDegreeBound3 n) ^ 3 +
+      auxDegreeBound3 n + (3 * n + 2) + 20 : ℝ) ≤ (scaledGrowthBound G n + auxDegreeBound3 n) ^ 7 := by
     exact_mod_cast error_terms_le_seventh_pow sampleDegrees
   unfold bound
   generalize hS : ((Finset.range (6 * n ^ 2 + 1) ×ˢ Finset.range (finrank ℚ F * scaledGrowthBound G n + 1)).sup fun p =>
     A p.1 (coeffHeightBound2 n) p.2 (2 * quadraticDegreeBound n)) = S
-  suffices h : logHeight s ≤ 2 * quadraticDegreeBound n * smallOrderCount s + (5 * C 3 (finrank ℚ F) + finrank ℚ F * (2 * quadraticDegreeBound n * S *
+  suffices h : logHeight s ≤ 2 * quadraticDegreeBound n * smallOrderCount s + (5 * C 3 (finrank ℚ F) +
+      finrank ℚ F * (2 * quadraticDegreeBound n * S *
       (1 + G' (finrank ℚ F * scaledGrowthBound G n) * (1 + scaledGrowthBound G n)))) * (1 + Real.log |(discr F : ℝ)|) +
-      finrank ℚ F * (2 * (scaledGrowthBound G n + auxDegreeBound3 n) ^ 6 + (scaledGrowthBound G n + auxDegreeBound3 n) ^ 3 + auxDegreeBound3 n + (3 * n + 2) + 20) by
+      finrank ℚ F * (2 * (scaledGrowthBound G n + auxDegreeBound3 n) ^ 6 + (scaledGrowthBound G n +
+          auxDegreeBound3 n) ^ 3 + auxDegreeBound3 n + (3 * n + 2) + 20) by
     have a := mul_le_mul_of_nonneg_left num d0.le
     have b : (0 : ℝ) ≤ finrank ℚ F * (scaledGrowthBound G n + auxDegreeBound3 n) ^ 7 * Real.log |(discr F : ℝ)| := by positivity
     push_cast; linarith
   have p1 : (0 : ℝ) ≤ C 3 (finrank ℚ F) * (1 + Real.log |(discr F : ℝ)|) := by positivity
-  have p2 : (0 : ℝ) ≤ finrank ℚ F * (quadraticDegreeBound n * S * (1 + G' (finrank ℚ F * scaledGrowthBound G n) * (1 + scaledGrowthBound G n))) *
+  have p2 : (0 : ℝ) ≤ finrank ℚ F * (quadraticDegreeBound n * S * (1 + G' (finrank ℚ F * scaledGrowthBound G n) *
+      (1 + scaledGrowthBound G n))) *
     (1 + Real.log |(discr F : ℝ)|) := by positivity
   have hStep16 : (0 : ℝ) ≤ finrank ℚ F * (scaledGrowthBound G n + auxDegreeBound3 n) ^ 6 := by positivity
   have hSucc : (0 : ℝ) ≤ finrank ℚ F * (scaledGrowthBound G n + auxDegreeBound3 n) ^ 3 := by positivity
@@ -75,7 +81,8 @@ theorem uniform_count_consequences_of_bounds : UniformCountReduction := by
     rw [← aeval_map_algebraMap ℂ, algebraMap_int_eq, ← hΦ, map_prod]
     exact Finset.prod_eq_zero (Finset.mem_univ j) P.field.2.2.2.1⟩
   obtain ⟨M, _, _, i, i', sM⟩ := hC _ F E (Nat.mul_le_mul_left _ hComm4.1)
-  have hSmulFixed : Frame n Ψ c (i ∘ s) (i b) (i x) (i y) := ⟨fr.size, fr.exists_torsion_mul_eval_ne_zero, fr.inf, fr.sum, fr.jet_block_map_eq_top,
+  have hSmulFixed : Frame n Ψ c (i ∘ s) (i b) (i x) (i y) := ⟨fr.size, fr.exists_torsion_mul_eval_ne_zero,
+      fr.inf, fr.sum, fr.jet_block_map_eq_top,
     ⟨⟨by simp only [Function.comp_apply, ← map_sum, p.1, map_zero], fun k => (map_ne_zero i).2 (p.2.1 k),
       fun j k h => by simpa only [Function.comp_apply, ← map_add] using (map_ne_zero i).2 (p.2.2 j k h)⟩,
       fun k => by rw [Function.comp_apply, fr.point.2.1, map_mul, map_affine_linear_form2], aeval_pair_eq_zero_map i fr.point.2.2⟩⟩
@@ -86,7 +93,8 @@ theorem uniform_count_consequences_of_bounds : UniformCountReduction := by
   have extendedRep : Polynomial.aeval (i x) f ≠ 0 := by
     rw [show Polynomial.aeval (i x) f = i (Polynomial.aeval x f) from Polynomial.aeval_algHom_apply i.toIntAlgHom x f]
     exact (map_ne_zero i).2 z
-  have coordWeight := hEleven M n Ψ c _ _ _ _ hSmulFixed (scaledGrowthBound G n) f _ scaleChain hj (hGrowth n c f E M i' _ _ _ (fun q hq => (hU E M i' q).trans_le
+  have coordWeight := hEleven M n Ψ c _ _ _ _ hSmulFixed (scaledGrowthBound G n) f _ scaleChain hj
+      (hGrowth n c f E M i' _ _ _ (fun q hq => (hU E M i' q).trans_le
     ((div_le_self (zero_le_logHeight₁ q) (by exact_mod_cast finrank_pos)).trans hq)) (cert j)) extendedRep
   have ae : Polynomial.aeval (i x) (f.map (Int.castRingHom ℚ)) = Polynomial.aeval (i x) f :=
     Polynomial.aeval_map_algebraMap ℚ _ f
@@ -96,10 +104,12 @@ theorem uniform_count_consequences_of_bounds : UniformCountReduction := by
   rcases coordWeight with coordWeight | coordWeight
   · have := mul_le_mul_of_nonneg_left coordWeight d0.le
     linarith
-  have eq_zero_of_vanishing_on_point_tower : 0 ≤ Real.log |(discr M : ℝ)| := Real.log_nonneg (by exact_mod_cast Int.one_le_abs (discr_ne_zero M))
+  have eq_zero_of_vanishing_on_point_tower : 0 ≤ Real.log |(discr M : ℝ)| :=
+      Real.log_nonneg (by exact_mod_cast Int.one_le_abs (discr_ne_zero M))
   have a1 : (A f.natDegree (coeffHeightBound2 n) (finrank ℚ M) (2 * quadraticDegreeBound n) : ℝ) * (1 + Real.log |(discr M : ℝ)|) ≤
       S * ((1 + G' (finrank ℚ F * scaledGrowthBound G n) * (1 + scaledGrowthBound G n)) * (1 + Real.log |(discr F : ℝ)|)) := by
-    refine mul_le_mul (Nat.cast_le.2 (hS ▸ Finset.le_sup (f := fun p : ℕ × ℕ => A p.1 (coeffHeightBound2 n) p.2 (2 * quadraticDegreeBound n))
+    refine mul_le_mul (Nat.cast_le.2 (hS ▸ Finset.le_sup (f := fun p : ℕ × ℕ => A p.1 (coeffHeightBound2 n) p.2 (2 *
+        quadraticDegreeBound n))
       (b := (f.natDegree, finrank ℚ M)) (Finset.mem_product.2 ⟨Finset.mem_range_succ_iff.2 scaleChain.2.1,
         Finset.mem_range_succ_iff.2 sM.1⟩))) ?_ (by positivity) (by positivity)
     have g : (0 : ℝ) ≤ G' (finrank ℚ F * scaledGrowthBound G n) := by positivity
@@ -114,10 +124,12 @@ theorem uniform_count_consequences_of_bounds : UniformCountReduction := by
     mul_le_mul_of_nonneg_right (by rw [mul_one_div, div_le_iff₀ (by positivity)]; push_cast; linarith)
       (div_nonneg (zero_le_logHeight₁ x) d0.le)
   rw [mul_div_assoc, mul_div_assoc] at coordWeight
-  have hMulRightLe : ht x ≤ 2 * (quadraticDegreeBound n * (smallOrderCount s / finrank ℚ F)) + 2 * (scaledGrowthBound G n + auxDegreeBound3 n) ^ 6 + 2 * (quadraticDegreeBound n * (S *
+  have hMulRightLe : ht x ≤ 2 * (quadraticDegreeBound n * (smallOrderCount s / finrank ℚ F)) + 2 *
+      (scaledGrowthBound G n + auxDegreeBound3 n) ^ 6 + 2 * (quadraticDegreeBound n * (S *
       ((1 + G' (finrank ℚ F * scaledGrowthBound G n) * (1 + scaledGrowthBound G n)) * (1 + Real.log |(discr F : ℝ)|)))) := by linarith
   have hGrowth10 := mul_le_mul_of_nonneg_left hMulRightLe d0.le
-  have a7 : finrank ℚ F * (quadraticDegreeBound n * (smallOrderCount s / finrank ℚ F)) = quadraticDegreeBound n * smallOrderCount s := by field_simp
+  have a7 : finrank ℚ F * (quadraticDegreeBound n * (smallOrderCount s / finrank ℚ F)) = quadraticDegreeBound n *
+      smallOrderCount s := by field_simp
   linarith
 
 end ArithmeticCore.DiophantineExamples.Field

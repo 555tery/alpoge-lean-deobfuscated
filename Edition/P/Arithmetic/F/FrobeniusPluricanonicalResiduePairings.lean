@@ -20,7 +20,7 @@ namespace ArithmeticCore.FrobeniusProjectiveFiltration
 
 variable {k F : Type} [Field k] [IsAlgClosed k] [Field F] [Algebra k F] [hasGraphSizeBound k F]
 
-variable {p : ℕ} [Fact p.Prime] [CharP F p] {x : F} (hx : isSeparatingParameter k x) {n M : ℕ}
+variable {p : ℕ} [Fact p.Prime] [CharP F p] {x : F} (hx : IsSeparatingElement k x) {n M : ℕ}
   (hM : M + p = p * n + 1) {α β : Place2 k F → F}
 include hx hM
 
@@ -73,7 +73,7 @@ theorem residue_sum_eq_zero_of_pow (hg : 2 ≤ genus2 k F) (hn : 2 ≤ n) (hα :
     (h : ∀ f ∈ pluricanonicalSpace k x M, residueSum k x (f • α ^ p) = 0) :
     ∀ f ∈ pluricanonicalSpace k x n, residueSum k x (f • α) = 0 := by
   intro f hf
-  obtain ⟨hdeg, -⟩ := canonical_degree_and_dimension hx
+  obtain ⟨hdeg, -⟩ := degree_and_dimension_differentialDivisor hx
   have hM' : (M : ℤ) + p = p * n + 1 := by exact_mod_cast hM
   have hp2 : (2 : ℤ) ≤ p := by exact_mod_cast (Fact.out : p.Prime).two_le
   have hW : differentialDivisor k x - (1 - (M : ℤ)) • differentialDivisor k x = (M : ℤ) • differentialDivisor k x := by
@@ -90,7 +90,7 @@ theorem residue_sum_eq_zero_of_pow (hg : 2 ≤ genus2 k F) (hn : 2 ≤ n) (hα :
     simp only [Pi.sub_apply, Pi.pow_apply, Finsupp.smul_apply, smul_eq_mul] at h1
     convert h1 using 2
     linear_combination (differentialDivisor k x P) * hM'
-  have hD : derivWithRespectTo k x hh ∈ combinedStageValue (((p : ℤ) * (1 - n) + 1) • differentialDivisor k x) := by
+  have hD : derivativeWrt k x hh ∈ combinedStageValue (((p : ℤ) * (1 - n) + 1) • differentialDivisor k x) := by
     refine Submodule.mem_comap.2 fun P => ?_
     have h3 := valuation_deriv_le_of_p_multiple hx P p (hVal2 P)
     rw [map_sub, derivation_pow_char_eq_zero p, zero_sub, Valuation.map_neg] at h3
@@ -103,7 +103,7 @@ theorem residue_sum_eq_zero_of_pow (hg : 2 ≤ genus2 k F) (hn : 2 ≤ n) (hα :
     have hn' : (2 : ℤ) ≤ n := by exact_mod_cast hn
     have hA : (p : ℤ) * (1 - n) + 1 < 0 := by nlinarith
     exact mul_neg_of_neg_of_pos hA (by omega)
-  have hD0 : derivWithRespectTo k x hh = 0 := by
+  have hD0 : derivativeWrt k x hh = 0 := by
     rw [riemann_roch_eq_bot_of_degree_neg hneg] at hD
     exact (Submodule.mem_bot k).1 hD
   obtain ⟨c, hc⟩ := exists_pth_power_of_derivative_eq_zero p hx hD0

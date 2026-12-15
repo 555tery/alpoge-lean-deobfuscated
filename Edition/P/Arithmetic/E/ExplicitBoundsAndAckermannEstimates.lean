@@ -16,7 +16,7 @@ import P.Arithmetic.C.ComputableGrowthBoundsAssembly
 import P.Vojta.J.JumpIterateComputableBounds
 
 namespace ArithmeticCore.ExplicitBoundAssembly
-open ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.V.SchemeSetting2 ArithmeticCore.EffectiveDerivationBounds ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds
+open ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.V.SchemeSetting2 ArithmeticCore.EffectiveDerivationBounds ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds
 
 theorem readCoordinate : EffectiveDerivationBounds.CountingPrerequisites where
   pole := LogJacobianBounds.exists_pole_valuation
@@ -26,8 +26,8 @@ theorem readCoordinate : EffectiveDerivationBounds.CountingPrerequisites where
   root := HeightTransfer2.heightTransfer_holds
   minpoly := HeightTransfer2.minpoly_size_of_box_estimates
   factor := HeightTransfer2.bounded_factorization_of_root_bound
-  hAlgebraic2 := HeightTransfer2.algebraic_derivative_growth_reduction TensorValuationExtension.simple_root_log_derivative_bound TensorValuationExtension.separated_root_coeff_bound TensorValuationExtension.nearest_root_critical_point
-  computablePred_of_effective := computable_amplify_growth
+  logDeriv6 := HeightTransfer2.algebraic_derivative_growth_reduction TensorValuationExtension.simple_root_log_derivative_bound TensorValuationExtension.separated_root_coeff_bound TensorValuationExtension.nearest_root_critical_point
+  hRegular41 := computable_amplify_growth
 
 theorem iterate_jump_le_ack (i g : ℕ) : jump2^[i] weakAckermannBound g ≤ ack (14 + i) (g + 5) := by
   have step : ∀ x, x + 5 ≤ ack 13 x := fun x => by

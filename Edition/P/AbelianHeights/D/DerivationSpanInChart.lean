@@ -8,7 +8,7 @@ public import P.AbelianHeights.P.PDerivationChartStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.isDetControlled
+namespace ArithmeticCore.AbelianHeights2.SlotRelation
 
 theorem derivation_mem_span_chart_fields : DerivationSpanInChart := by
   intro g n n' ι B S R K _ _ _ _ _ _ 𝒟 E c hE
@@ -20,7 +20,7 @@ theorem derivation_mem_span_chart_fields : DerivationSpanInChart := by
       map_add' := fun v w => by simp
       map_smul' := fun b v => by
         change E (𝒟.red (b • v)) = 𝒟.red (algebraMap B S b) * E (𝒟.red v)
-        rw [Algebra.smul_def, map_mul, 𝒟.reduction_algebraMap, E.leibniz, E.map_algebraMap,
+        rw [Algebra.smul_def, map_mul, 𝒟.hCompat37, E.leibniz, E.map_algebraMap,
           smul_zero, add_zero, smul_eq_mul] }
   let D : Derivation B S K := Derivation.mk' L fun v w => by
     change E (𝒟.red (v * w)) = 𝒟.red v * E (𝒟.red w) + 𝒟.red w * E (𝒟.red v)
@@ -50,4 +50,4 @@ theorem derivation_mem_span_chart_fields : DerivationSpanInChart := by
   · rw [hSpan, ← Derivation.coeFnAddMonoidHom_apply, map_sum, Finset.sum_apply]
     simp
 
-end ArithmeticCore.AbelianHeights2.isDetControlled
+end ArithmeticCore.AbelianHeights2.SlotRelation

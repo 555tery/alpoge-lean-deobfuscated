@@ -99,21 +99,21 @@ section Echelon
 variable {E K : Type} [Field E] [Field K] [Algebra E K] {g m : ℕ} {V : Submodule K (Fin g → K)}
   {e : Fin m → Fin g → K} {σ : Fin m → Fin g}
 
-theorem derivative_mem_of_basis_constant (he : ∀ s, e s ∈ V) (hSpan : ∀ v ∈ V, v = ∑ s, v (σ s) • e s)
+theorem derivative_mem_of_basis_constant (he : ∀ s, e s ∈ V) (hSpanExpansion : ∀ v ∈ V, v = ∑ s, v (σ s) • e s)
     (D : Derivation E K K) (hD : ∀ s a, D (e s a) = 0) {x : Fin g → K} (hx : x ∈ V) :
     (fun a => D (x a)) ∈ V := by
   have : (fun a => D (x a)) = ∑ s, D (x (σ s)) • e s := by
     funext a
-    conv_lhs => rw [hSpan x hx]
+    conv_lhs => rw [hSpanExpansion x hx]
     simp [Finset.sum_apply, Derivation.leibniz, hD, mul_comm]
   rw [this]
   exact V.sum_mem fun s _ => V.smul_mem _ (he s)
 
 theorem pivot_basis_constant_of_stable_range (he : ∀ s, e s ∈ V) (hδ : ∀ s s', e s (σ s') = if s = s' then 1 else 0)
-    (hSpan : ∀ v ∈ V, v = ∑ s, v (σ s) • e s) (D : Derivation E K K)
+    (hSpanExpansion : ∀ v ∈ V, v = ∑ s, v (σ s) • e s) (D : Derivation E K K)
     (hD : ∀ x ∈ V, (fun a => D (x a)) ∈ V) (s : Fin m) (a : Fin g) : D (e s a) = 0 := by
   have h0 : (fun a => D (e s a)) = 0 := by
-    rw [hSpan _ (hD _ (he s))]
+    rw [hSpanExpansion _ (hD _ (he s))]
     refine Finset.sum_eq_zero fun s' _ => ?_
     simp only [hδ]
     split_ifs <;> simp
@@ -141,7 +141,7 @@ theorem exists_field_of_range_preservers [CharZero E] (hC : ω.Closed2) (h : ω.
     ∃ C : IntermediateField E K, (∀ D : Derivation E K K, PreservesFormImage (logFormLinearMap (E := E) ω o ξ) D ↔ ∀ f ∈ C, D f = 0) ∧
       ∀ f, (∀ D : Derivation E K K, PreservesFormImage (logFormLinearMap (E := E) ω o ξ) D → D f = 0) → f ∈ C := by
   classical
-  obtain ⟨m, e, σ, he, hδ, hSpan⟩ := FieldDerivations.exists_coordinate_basis (LinearMap.range (logFormLinearMap (E := E) ω o ξ))
+  obtain ⟨m, e, σ, he, hδ, hSpanExpansion⟩ := FieldDerivations.exists_coordinate_basis (LinearMap.range (logFormLinearMap (E := E) ω o ξ))
   obtain ⟨S, hS⟩ : ∃ S : Set K, S = Set.range fun p : Fin m × Fin ω.g => e p.1 p.2 := ⟨_, rfl⟩
   have hmem : ∀ s a, e s a ∈ IntermediateField.adjoin E S := fun s a =>
     IntermediateField.subset_adjoin E S (hS ▸ ⟨(s, a), rfl⟩)
@@ -149,12 +149,12 @@ theorem exists_field_of_range_preservers [CharZero E] (hC : ω.Closed2) (h : ω.
     intro D
     constructor
     · intro hD
-      refine pivot_basis_constant_of_stable_range he hδ hSpan D ?_
+      refine pivot_basis_constant_of_stable_range he hδ hSpanExpansion D ?_
       rintro x ⟨u, rfl⟩
       obtain ⟨s, hs⟩ := hD u
       exact ⟨s, hs.symm⟩
     · intro hD u
-      obtain ⟨s, hs⟩ := derivative_mem_of_basis_constant he hSpan D hD (LinearMap.mem_range_self _ u)
+      obtain ⟨s, hs⟩ := derivative_mem_of_basis_constant he hSpanExpansion D hD (LinearMap.mem_range_self _ u)
       exact ⟨s, hs.symm⟩
   haveI : CharZero (IntermediateField.adjoin E S) :=
     charZero_of_injective_algebraMap (algebraMap E (IntermediateField.adjoin E S)).injective
@@ -203,9 +203,9 @@ theorem range_preservers_of_no_exact_forms [CharZero k] (hNoCurve : ExactFormCom
     obtain ⟨u, hu, rfl⟩ := (hMemW5 x).1 hx
     obtain ⟨s, hs⟩ := hD u
     exact (hMemW5 _).2 ⟨s, preserves_range_of_value_derivative hC h hD hu hs, hs.symm⟩
-  obtain ⟨m, e, σ, he, hδ, hSpan⟩ := FieldDerivations.exists_coordinate_basis W
+  obtain ⟨m, e, σ, he, hδ, hSpanExpansion⟩ := FieldDerivations.exists_coordinate_basis W
   have heC : ∀ s a, e s a ∈ C := fun s a =>
-    hCSpec9 _ fun D hD => pivot_basis_constant_of_stable_range he hδ hSpan D (hstab D hD) s a
+    hCSpec9 _ fun D hD => pivot_basis_constant_of_stable_range he hδ hSpanExpansion D (hstab D hD) s a
   have hVanish2 : ∀ (D' : Derivation E C C) (t : Fin m) (j : Fin ω.g), D' ⟨e t j, heC t j⟩ = 0 := by
     intro D' t j
     obtain ⟨Datum2, hDNe⟩ := FieldDerivations.exists_derivation_extension (K := K) D'
@@ -219,7 +219,7 @@ theorem range_preservers_of_no_exact_forms [CharZero k] (hNoCurve : ExactFormCom
       simp only [apply_ite D', D'.map_one_eq_zero, map_zero, ite_self, zero_sub]
     have hSumZero2 : ∀ x ∈ W, ∑ a, algebraMap C K (digitSum a) * x a = 0 := by
       intro x hx
-      have hxj := congrFun (hSpan x hx) j
+      have hxj := congrFun (hSpanExpansion x hx) j
       simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul] at hxj
       simp only [hScaleAux16, map_sub, map_sum, apply_ite (algebraMap C K), map_one, map_zero, sub_mul,
         Finset.sum_sub_distrib, Finset.sum_mul, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq',
@@ -280,7 +280,7 @@ theorem range_preservers_of_no_exact_forms [CharZero k] (hNoCurve : ExactFormCom
     rfl
   refine ⟨m, e', fun t => ⟨?_, fun ht => ?_⟩⟩
   · rintro ⟨D, hD, rfl⟩
-    have ht := hSpan _ ((hMemW5 _).2 ⟨D, hD, rfl⟩)
+    have ht := hSpanExpansion _ ((hMemW5 _).2 ⟨D, hD, rfl⟩)
     rw [ht]
     exact Submodule.sum_mem _ fun s _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨s, hee s⟩)
   · have hle : Submodule.span K (Set.range fun j a => algebraMap E K (e' j a)) ≤ W := by

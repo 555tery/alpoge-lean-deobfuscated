@@ -14,16 +14,19 @@ open Filter Topology MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 namespace AuxiliaryTheory.PrimeCoordinates
-variable {p : ℕ} [Fact p.Prime] {j d : ℕ} {g g' : LinearGroup p j} {s s' : Finset ℕ} {ExpansionTermIndex auxSpace : Submodule (ZMod p) (CoordSpace p)}
+variable {p : ℕ} [Fact p.Prime] {j d : ℕ} {g g' : LinearGroup p j} {s s' : Finset ℕ} {ExpansionTermIndex auxSpace :
+    Submodule (ZMod p) (CoordSpace p)}
 
 namespace MixedLift
 theorem twice_last_radius_le_twice_total (p j : ℕ) [hp : Fact p.Prime] : 2 ≤ p ^ (j + 1) :=
   hp.out.two_le.trans (Nat.le_self_pow j.succ_ne_zero p)
 
 def weightLevelSet : LinearGroup p j →* finitaryLinearGroup (ZMod p) := (exists_surjective_group_reduction (p := p) (n := j)).choose
-theorem group_reduction_apply (g : LinearGroup p j) (a : LevelVector p j) : (weightLevelSet g).1 (reduceCoeffs a) = reduceCoeffs (g.1 a) :=
+theorem group_reduction_apply (g : LinearGroup p j) (a : LevelVector p j) : (weightLevelSet g).1 (reduceCoeffs a) =
+    reduceCoeffs (g.1 a) :=
   (exists_surjective_group_reduction (p := p) (n := j)).choose_spec.2.1 g a
-theorem nonempty_lift_int {h : finitaryLinearGroup (ZMod p)} (hh : finitaryLinearGroup.Support2 h d) : ∃ g : LinearGroup p j, weightLevelSet g = h ∧ finitaryLinearGroup.Support2 g d :=
+theorem nonempty_lift_int {h : finitaryLinearGroup (ZMod p)} (hh : finitaryLinearGroup.Support2 h d) : ∃ g :
+    LinearGroup p j, weightLevelSet g = h ∧ finitaryLinearGroup.Support2 g d :=
   (exists_surjective_group_reduction (p := p) (n := j)).choose_spec.2.2 h d hh
 
 theorem slot_compression_zero_nat_cast2 (n : ℕ) : slotCompression p 0 (n : ZMod (p ^ (j + 1))) = n := by
@@ -34,14 +37,17 @@ theorem digit_zero_cast_val2 (x : ZMod p) : slotCompression p 0 (x.val : ZMod (p
 theorem reduce_coeffs_apply (a : LevelVector p j) (l : ℕ) : reduceCoeffs a l = slotCompression p 0 (a l) := rfl
 theorem reduce_coeffs_basis (l : ℕ) : reduceCoeffs (basisVector l : LevelVector p j) = Finsupp.single l 1 := by
   rw [reduceCoeffs, Finsupp.mapRange_single, ← Nat.cast_one (R := ZMod (p ^ (j + 1))), slot_compression_zero_nat_cast2, Nat.cast_one]
-theorem reduce_coeffs_add (a b : LevelVector p j) : reduceCoeffs (a + b) = reduceCoeffs a + reduceCoeffs b := Finsupp.ext fun _ => digit_zero_add _ _
-theorem reduce_coeffs_smul (c : ZMod (p ^ (j + 1))) (a : LevelVector p j) : reduceCoeffs (c • a) = slotCompression p 0 c • reduceCoeffs a :=
+theorem reduce_coeffs_add (a b : LevelVector p j) : reduceCoeffs (a + b) = reduceCoeffs a + reduceCoeffs b :=
+    Finsupp.ext fun _ => digit_zero_add _ _
+theorem reduce_coeffs_smul (c : ZMod (p ^ (j + 1))) (a : LevelVector p j) : reduceCoeffs (c • a) =
+    slotCompression p 0 c • reduceCoeffs a :=
   Finsupp.ext fun _ => digit_zero_mul _ _
 theorem reduce_coeffs_surjective : Function.Surjective (reduceCoeffs : LevelVector p j → CoordSpace p) := fun v =>
   ⟨v.mapRange (fun x => (x.val : ZMod (p ^ (j + 1)))) (by simp), Finsupp.ext fun l => digit_zero_cast_val2 (v l)⟩
 theorem reduce_coeffs_mem_supported {a : LevelVector p j} (h : a.support ⊆ s) : reduceCoeffs a ∈ toFamily2 (ZMod p) s :=
   survives_mem_subFamily.2 (Finsupp.support_mapRange.trans h)
-theorem group_reduction_basis (g : LinearGroup p j) (l : ℕ) : (weightLevelSet g).1 (Finsupp.single l 1) = reduceCoeffs (survives g l) := by
+theorem group_reduction_basis (g : LinearGroup p j) (l : ℕ) : (weightLevelSet g).1 (Finsupp.single l 1) =
+    reduceCoeffs (survives g l) := by
   rw [← group_reduction_apply, reduce_coeffs_basis]
 theorem reduce_basis_image_ne_zero (g : LinearGroup p j) (l : ℕ) : reduceCoeffs (survives g l) ≠ 0 := by
   rw [← group_reduction_basis]
@@ -53,7 +59,8 @@ theorem coordinate_space_mono {d d' : ℕ} (h : d ≤ d') : firstCoordsSubmodule
   Finsupp.supported_mono (Finset.coe_subset.2 (Finset.range_mono h))
 
 theorem adapted_basis_iff : IsAdaptedBasis g s d ExpansionTermIndex ↔
-    finitaryLinearGroup.Support2 g d ∧ s ⊆ Finset.range d ∧ ExpansionTermIndex = (toFamily2 (ZMod p) s).map (weightLevelSet g).1.toLinearMap := by
+    finitaryLinearGroup.Support2 g d ∧ s ⊆ Finset.range d ∧ ExpansionTermIndex = (toFamily2 (ZMod p) s).map
+        (weightLevelSet g).1.toLinearMap := by
   simp only [IsAdaptedBasis, toFamily_eq_span_single, Submodule.map_span, Set.image_image, LinearEquiv.coe_coe, group_reduction_basis]
 theorem adapted_basis_range (hg : finitaryLinearGroup.Support2 g d) : IsAdaptedBasis g (Finset.range d) d (firstCoordsSubmodule p d) :=
   adapted_basis_iff.2 ⟨hg, subset_rfl, (map_range_eq_of_supportedOn (group_reduction_supported_on hg)).symm⟩
@@ -68,15 +75,18 @@ theorem finrank_eq_card2 (h : IsAdaptedBasis g s d ExpansionTermIndex) : Module.
   rw [(adapted_basis_iff.1 h).2.2, LinearEquiv.finrank_map_eq, finrank_toFamily]
 theorem mono (h : IsAdaptedBasis g s d ExpansionTermIndex) {d' : ℕ} (hd : d ≤ d') : IsAdaptedBasis g s d' ExpansionTermIndex :=
   ⟨supportedOn_mono2 h.1 hd, h.2.1.trans (Finset.range_mono hd), h.2.2⟩
-theorem sup2 (h : IsAdaptedBasis g s d ExpansionTermIndex) (h' : IsAdaptedBasis g s' d auxSpace) : IsAdaptedBasis g (s ∪ s') d (ExpansionTermIndex ⊔ auxSpace) := by
+theorem sup2 (h : IsAdaptedBasis g s d ExpansionTermIndex) (h' : IsAdaptedBasis g s' d auxSpace) :
+    IsAdaptedBasis g (s ∪ s') d (ExpansionTermIndex ⊔ auxSpace) := by
   refine adapted_basis_iff.2 ⟨h.1, Finset.union_subset h.2.1 h'.2.1, ?_⟩
   rw [(adapted_basis_iff.1 h).2.2, (adapted_basis_iff.1 h').2.2, ← Submodule.map_sup, ← Finsupp.supported_union,
     ← Finset.coe_union]
-theorem inf2 (h : IsAdaptedBasis g s d ExpansionTermIndex) (h' : IsAdaptedBasis g s' d auxSpace) : IsAdaptedBasis g (s ∩ s') d (ExpansionTermIndex ⊓ auxSpace) := by
+theorem inf2 (h : IsAdaptedBasis g s d ExpansionTermIndex) (h' : IsAdaptedBasis g s' d auxSpace) :
+    IsAdaptedBasis g (s ∩ s') d (ExpansionTermIndex ⊓ auxSpace) := by
   refine adapted_basis_iff.2 ⟨h.1, Finset.inter_subset_left.trans h.2.1, ?_⟩
   rw [(adapted_basis_iff.1 h).2.2, (adapted_basis_iff.1 h').2.2, ← Submodule.map_inf _ (weightLevelSet g).1.injective,
     ← Finsupp.supported_inter, ← Finset.coe_inter]
-theorem move (h : IsAdaptedBasis g s d ExpansionTermIndex) (hg : finitaryLinearGroup.Support2 g' d) (e : ∀ a, reduceCoeffs a ∈ ExpansionTermIndex ↔ reduceCoeffs (g'.1 a) ∈ auxSpace) :
+theorem move (h : IsAdaptedBasis g s d ExpansionTermIndex) (hg : finitaryLinearGroup.Support2 g' d) (e : ∀ a,
+    reduceCoeffs a ∈ ExpansionTermIndex ↔ reduceCoeffs (g'.1 a) ∈ auxSpace) :
     IsAdaptedBasis (g' * g) s d auxSpace := by
   refine adapted_basis_iff.2 ⟨supportedOn_mul hg h.1, h.2.1, Submodule.ext fun v => ?_⟩
   obtain ⟨a, rfl⟩ := reduce_coeffs_surjective (j := j) v
@@ -85,21 +95,25 @@ theorem move (h : IsAdaptedBasis g s d ExpansionTermIndex) (hg : finitaryLinearG
   exact exists_congr fun x => and_congr_right fun _ => (weightLevelSet g').1.injective.eq_iff.symm
 end IsAdaptedBasis
 
-theorem exists_common_adapted_basis {ExpansionTermIndex auxSpace : Submodule (ZMod p) (CoordSpace p)} {d : ℕ} (h : ExpansionTermIndex ≤ firstCoordsSubmodule p d) (h' : auxSpace ≤ firstCoordsSubmodule p d) :
-    ∃ (g : LinearGroup p j) (s s' : Finset ℕ), IsAdaptedBasis g s d ExpansionTermIndex ∧ IsAdaptedBasis g s' d auxSpace ∧ IsAdaptedBasis g (s ∪ s') d (ExpansionTermIndex ⊔ auxSpace) ∧
+theorem exists_common_adapted_basis {ExpansionTermIndex auxSpace : Submodule (ZMod p) (CoordSpace p)} {d :
+    ℕ} (h : ExpansionTermIndex ≤ firstCoordsSubmodule p d) (h' : auxSpace ≤ firstCoordsSubmodule p d) :
+    ∃ (g : LinearGroup p j) (s s' : Finset ℕ), IsAdaptedBasis g s d ExpansionTermIndex ∧ IsAdaptedBasis g s' d auxSpace ∧
+        IsAdaptedBasis g (s ∪ s') d (ExpansionTermIndex ⊔ auxSpace) ∧
       IsAdaptedBasis g (s ∩ s') d (ExpansionTermIndex ⊓ auxSpace) := by
   obtain ⟨k, s, s', hk, hs, hs', e, e'⟩ := exists_common_coordinate_change h h'
   obtain ⟨g, rfl, hg⟩ := nonempty_lift_int (j := j) hk
   have a := adapted_basis_iff.2 ⟨hg, hs, e⟩
   have a' := adapted_basis_iff.2 ⟨hg, hs', e'⟩
   exact ⟨g, s, s', a, a', a.sup2 a', a.inf2 a'⟩
-theorem exists_adapted_basis {ExpansionTermIndex : Submodule (ZMod p) (CoordSpace p)} {d : ℕ} (h : ExpansionTermIndex ≤ firstCoordsSubmodule p d) :
+theorem exists_adapted_basis {ExpansionTermIndex : Submodule (ZMod p) (CoordSpace p)} {d : ℕ} (h :
+    ExpansionTermIndex ≤ firstCoordsSubmodule p d) :
     ∃ (g : LinearGroup p j) (s : Finset ℕ), IsAdaptedBasis g s d ExpansionTermIndex :=
   let ⟨g, s, _, a, _⟩ := exists_common_adapted_basis (j := j) h h
   ⟨g, s, a⟩
 
 namespace MixedLift
-theorem exists_adapted_basis_with_vector (h : ExpansionTermIndex ≤ firstCoordsSubmodule p d) {a : LevelVector p j} (ha : reduceCoeffs a ≠ 0) (hSupportSubset5 : a.support ⊆ Finset.range d) :
+theorem exists_adapted_basis_with_vector (h : ExpansionTermIndex ≤ firstCoordsSubmodule p d) {a : LevelVector p j}
+    (ha : reduceCoeffs a ≠ 0) (hSupportSubset5 : a.support ⊆ Finset.range d) :
     ∃ (g : LinearGroup p j) (s : Finset ℕ) (i : ℕ), IsAdaptedBasis g s d ExpansionTermIndex ∧ i < d ∧ survives g i = a := by
   obtain ⟨g, s, s', hs, hs', -⟩ := exists_common_adapted_basis (j := j) (auxSpace := Submodule.span (ZMod p) {reduceCoeffs a}) h
     (Submodule.span_le.2 (Set.singleton_subset_iff.2 (reduce_coeffs_mem_supported hSupportSubset5)))
@@ -108,7 +122,8 @@ theorem exists_adapted_basis_with_vector (h : ExpansionTermIndex ≤ firstCoords
   have line : Submodule.span (ZMod p) {reduceCoeffs a} = Submodule.span (ZMod p) {reduceCoeffs (survives g i)} := by simpa using hs'.2.2
   obtain ⟨v, rfl⟩ := g.1.surjective a
   obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 (line.le (Submodule.mem_span_singleton_self _))
-  have hImageEqSmulSingle : reduceCoeffs v = c • Finsupp.single i 1 := (weightLevelSet g).1.injective (by rw [group_reduction_apply, map_smul, group_reduction_basis, hc])
+  have hImageEqSmulSingle : reduceCoeffs v = c • Finsupp.single i 1 := (weightLevelSet g).1.injective
+      (by rw [group_reduction_apply, map_smul, group_reduction_basis, hc])
   have unit : IsUnit (1 + Finsupp.lapply (R := ZMod (p ^ (j + 1))) i (v - basisVector i)) := by
     have : slotCompression p 0 (v i) = c := by simpa [reduce_coeffs_apply] using congrArg (· i) hImageEqSmulSingle
     rw [isUnit_iff_digit_zero_ne_zero]
@@ -117,7 +132,8 @@ theorem exists_adapted_basis_with_vector (h : ExpansionTermIndex ≤ firstCoords
     Finsupp.single_eq_of_ne (by omega)
   let k := finitaryDilatransvection _ _ unit (eventually_atTop.2 ⟨d, fin⟩)
   have hk : finitaryLinearGroup.Support2 k d := supportedOn_dilatransvection _ _ fin
-    (sub_mem (mem_of_map_mem_of_supportedOn hs.1 (survives_mem_subFamily.2 hSupportSubset5)) (single_mem_toFamily (Finset.mem_range.2 hi)))
+    (sub_mem (mem_of_map_mem_of_supportedOn hs.1 (survives_mem_subFamily.2 hSupportSubset5)) (single_mem_toFamily
+        (Finset.mem_range.2 hi)))
   have self : survives (g * k) i = g.1 v := congrArg g.1 (by simp [k, finitaryDilatransvection_apply])
   have other : ∀ l ≠ i, survives (g * k) l = survives g l := fun l hl => congrArg g.1 (by
     simp [k, finitaryDilatransvection_apply, Finsupp.single_eq_of_ne hl.symm])
@@ -149,7 +165,8 @@ theorem exists_matrix_coordinate_vectors (h : IsAdaptedBasis g s d ExpansionTerm
     rw [survives, ← back, ← group_reduction_apply] at ex
     rw [(weightLevelSet g).1.injective ex] at hx
     exact Finsupp.notMem_support_iff.1 fun hm => hβ (survives_mem_subFamily.1 hx hm)
-  · rw [survives, ← back, eq_sum_single_of_mem_range (map_mem_of_supportedOn hk (single_mem_toFamily (Finset.mem_range.2 (e.extendSubtype α).2))), map_sum]
+  · rw [survives, ← back, eq_sum_single_of_mem_range (map_mem_of_supportedOn hk (single_mem_toFamily
+      (Finset.mem_range.2 (e.extendSubtype α).2))), map_sum]
     simp only [map_smul, Matrix.of_apply]
 
 theorem exists_sparse_kernel_basis {φ : CoordDual p} (hφ : IsAdmissibleForm p φ) : ∃ (g : LinearGroup p j) (i : ℕ) (t : Finset ℕ), i ∈ t ∧
@@ -177,24 +194,28 @@ theorem exists_sparse_kernel_basis {φ : CoordDual p} (hφ : IsAdmissibleForm p 
     fun d hd => ?_⟩
   · rw [hg]
     exact survives_mem_subFamily.1 (add_mem (single_mem_toFamily (by simp)) (Submodule.smul_mem _ _ (single_mem_toFamily (by simp))))
-  have hGDCondition : finitaryLinearGroup.Support2 g d := supportedOn_dilatransvection _ _ (hPsiZeroBeyond d hd) (single_mem_toFamily (hd ((ht i).2 hi)))
+  have hGDCondition : finitaryLinearGroup.Support2 g d := supportedOn_dilatransvection _ _ (hPsiZeroBeyond d hd)
+      (single_mem_toFamily (hd ((ht i).2 hi)))
   have val : ∀ x, φ ((weightLevelSet g).1 x) = x i * φ (Finsupp.single i 1) := fun x => by
     refine LinearMap.congr_fun (f := φ ∘ₗ (weightLevelSet g).1.toLinearMap)
       (g := (Finsupp.lapply i).smulRight (φ (Finsupp.single i 1))) (Finsupp.lhom_ext' fun l => LinearMap.ext_ring ?_) x
     change φ ((weightLevelSet g).1 (Finsupp.single l 1)) = Finsupp.single l (1 : ZMod p) i • φ (Finsupp.single i 1)
-    rw [group_reduction_basis, hg, reduce_coeffs_add, reduce_coeffs_smul, reduce_coeffs_basis, reduce_coeffs_basis, hψ, digit_zero_cast_val2, map_add, map_smul]
+    rw [group_reduction_basis, hg, reduce_coeffs_add, reduce_coeffs_smul, reduce_coeffs_basis, reduce_coeffs_basis,
+        hψ, digit_zero_cast_val2, map_add, map_smul]
     rcases eq_or_ne l i with rfl | hl
     · simp [c]
     · simp [c, hl, hi, Finsupp.single_eq_of_ne hl.symm]
   refine adapted_basis_iff.2 ⟨hGDCondition, Finset.erase_subset _ _, Submodule.ext fun y => ?_⟩
   obtain ⟨x, rfl⟩ := (weightLevelSet g).1.surjective y
   rw [Submodule.mem_inf, LinearMap.mem_ker, val, mul_eq_zero_iff_right hi]
-  refine ⟨fun ⟨h₁, h₂⟩ => ⟨x, survives_mem_subFamily.2 (Finset.subset_erase.2 ⟨survives_mem_subFamily.1 (mem_of_map_mem_of_supportedOn (group_reduction_supported_on hGDCondition) h₂), ?_⟩), rfl⟩,
+  refine ⟨fun ⟨h₁, h₂⟩ => ⟨x, survives_mem_subFamily.2 (Finset.subset_erase.2 ⟨survives_mem_subFamily.1
+      (mem_of_map_mem_of_supportedOn (group_reduction_supported_on hGDCondition) h₂), ?_⟩), rfl⟩,
     fun ⟨x', hx', e⟩ => ?_⟩
   · exact Finsupp.notMem_support_iff.2 h₁
   · obtain rfl : x' = x := (weightLevelSet g).1.injective e
     have := Finset.subset_erase.1 (survives_mem_subFamily.1 hx')
-    exact ⟨Finsupp.notMem_support_iff.1 this.2, map_mem_of_supportedOn (group_reduction_supported_on hGDCondition) (survives_mem_subFamily.2 this.1)⟩
+    exact ⟨Finsupp.notMem_support_iff.1 this.2, map_mem_of_supportedOn (group_reduction_supported_on hGDCondition)
+        (survives_mem_subFamily.2 this.1)⟩
 end MixedLift
 
 end AuxiliaryTheory.PrimeCoordinates

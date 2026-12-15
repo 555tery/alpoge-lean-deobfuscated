@@ -10,8 +10,8 @@ public import P.Arithmetic.A.AlgebraicModelAndDescentReductions
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent.DerivationBounds
-open ArithmeticCore.UniformSelection.HeightDescent MvPolynomial
+namespace ArithmeticCore.UniformSelection.PolyNorms.DerivationBounds
+open ArithmeticCore.UniformSelection.PolyNorms MvPolynomial
 
 section House
 variable {X s : ℕ}
@@ -417,9 +417,9 @@ def combinedDerivationBound (b : ℕ) : ℕ := derivQuotientBound b + derivDetBo
 
 end HeightEstimates2
 
-end ArithmeticCore.UniformSelection.HeightDescent.DerivationBounds
+end ArithmeticCore.UniformSelection.PolyNorms.DerivationBounds
 
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 
 theorem derivation_bounds_hold : FieldBoundsFromAlgebraicInputs := by
   intro hS hH hM hEval6
@@ -434,4 +434,4 @@ theorem derivation_bounds_hold : FieldBoundsFromAlgebraicInputs := by
   · exact DerivationBounds.has_small_quotient_mono hH hX (DerivationBounds.small_quotient_aeval hH hX v P hι hWitness hP)
       (hle (by unfold DerivationBounds.combinedDerivationBound; omega))
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

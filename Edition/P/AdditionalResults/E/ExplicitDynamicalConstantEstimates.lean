@@ -14,7 +14,7 @@ def total_layout_size_le (de l e m E P : ℕ) : ℕ :=
     4 * (4 * l) * (2 * (1 + (2 * de + 2) ^ 2) + 2 * (e ^ 2) ^ 2 +
       2 * ((E + 32 * (e ^ 2) ^ 4) * 2 ^ E) * (2 * E.factorial) * 5) + de * e
 
-theorem degree_budget_le_pow_thirty {de l e m E : ℕ} (h₁ : de ≤ e) (h₂ : l ≤ e) (hm : e ^ 2 + e ^ 2 = m + 3) (h₃ : 1 ≤ m)
+theorem exponent_bound_le {de l e m E : ℕ} (h₁ : de ≤ e) (h₂ : l ≤ e) (hm : e ^ 2 + e ^ 2 = m + 3) (h₃ : 1 ≤ m)
     (hE : 10 ^ 4 * (m + 3) ^ 4 ≤ E) :
     2 * (2 * (de * (total_layout_size_le de l e m E ((2 ^ (E + 2)) ^ (E + 1) ^ m) + 1024)) ^ 1080) ≤ 2 ^ (E + 2) ^ (m + 2) := by
   obtain ⟨Z, hDataZ⟩ : ∃ Z, Z = 2 ^ (E + 2) ^ (m + 1) := ⟨_, rfl⟩
@@ -61,7 +61,7 @@ theorem degree_budget_le_pow_thirty {de l e m E : ℕ} (h₁ : de ≤ e) (h₂ :
       rw [hDataZ, ← pow_mul, pow_succ _ (m + 1)]
       exact Nat.pow_le_pow_right two_pos (Nat.mul_le_mul_left _ (by omega))
 
-theorem tower_le_tower_of_le {y m x : ℕ} (h : m + 3 ≤ y) (hx : y + 1 ≤ x) : (2 ^ 2 ^ 2 ^ y + 1 + 2) ^ (m + 2) ≤ 2 ^ 2 ^ 2 ^ x := by
+theorem tower_bound_ineq {y m x : ℕ} (h : m + 3 ≤ y) (hx : y + 1 ≤ x) : (2 ^ 2 ^ 2 ^ y + 1 + 2) ^ (m + 2) ≤ 2 ^ 2 ^ 2 ^ x := by
   have a : m + 3 ≤ 2 ^ 2 ^ y := h.trans (Nat.lt_two_pow_self.le.trans Nat.lt_two_pow_self.le)
   have b : 2 ^ 2 ^ y * 2 ^ 2 ^ y ≤ 2 ^ 2 ^ x := by
     rw [← pow_add, ← two_mul, ← pow_succ']

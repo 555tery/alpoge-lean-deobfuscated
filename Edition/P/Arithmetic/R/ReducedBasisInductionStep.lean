@@ -129,7 +129,7 @@ theorem reducedBasisAtRank.succ_rank {G : ℕ → ℕ} (hG : Good G) {m d c : �
   have hCPrimeLe : ∀ a : ι, C' ≤ C := fun a => by nlinarith [hCProdLe a]
   have hCSecondLe : ∀ a : ι, C'' ≤ C := fun a => by nlinarith [hCProdLe a]
   have hN := N.nonneg2
-  have hcs := final_constant_le_iterate hG (i := 6) (hCardLe7 := G^[6] c) hDLeIter hmLarge le_rfl hSixAux
+  have hcs := final_constant_le_iterate hG (i := 6) (boundVal := G^[6] c) hDLeIter hmLarge le_rfl hSixAux
     (Int.natAbs_pos.mpr (discr_ne_zero K)) hKappaLe hCeilBound2 hOneLeCPrime hOutputSpec2
   refine ⟨Option ι, inferInstance, b, fun o => o.elim lam alpha2, I₁ * I', C,
     ⟨hb3, ?_, ?_, ?_, ?_, ?_⟩, hOneLe2, ?_, ?_⟩

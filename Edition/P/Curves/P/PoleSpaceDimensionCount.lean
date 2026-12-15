@@ -319,13 +319,15 @@ theorem finite_dimensional_and_riemann_roch_formula {t : K} (hPos12 : t ≠ 0) (
   set importedConstantZero := (integralClosureAdjoin k t).toSubmodule with hB0
   set hBOne := (integralClosureAdjoin k t⁻¹).toSubmodule with hB1
   set P := hBOne.map (LinearMap.mulLeft k (t ^ m)) with hP
-  have hFactor9 : importedConstantZero ≤ (integralClosureAdjoin k t ⊔ integralClosureAdjoin k t⁻¹).toSubmodule := fun x hx => Algebra.mem_sup_left hx
+  have hFactor9 : importedConstantZero ≤ (integralClosureAdjoin k t ⊔ integralClosureAdjoin k t⁻¹).toSubmodule :=
+      fun x hx => Algebra.mem_sup_left hx
   have hEvalEq2 : hBOne ≤ (integralClosureAdjoin k t ⊔ integralClosureAdjoin k t⁻¹).toSubmodule :=
     fun x hx => Algebra.mem_sup_right hx
   have hsup : P ⊔ (importedConstantZero ⊔ hBOne) = (integralClosureAdjoin k t ⊔ integralClosureAdjoin k t⁻¹).toSubmodule :=
     le_antisymm (sup_le hPBound3 (sup_le hFactor9 hEvalEq2))
       (hm.trans (sup_le (le_sup_left.trans le_sup_right) le_sup_left))
-  have hCongr3 : P ⊓ importedConstantZero ⊔ hBOne = P ⊓ (importedConstantZero ⊔ hBOne) := inf_sup_assoc_of_le importedConstantZero hLogHeight4
+  have hCongr3 : P ⊓ importedConstantZero ⊔ hBOne = P ⊓ (importedConstantZero ⊔ hBOne) :=
+      inf_sup_assoc_of_le importedConstantZero hLogHeight4
   have h1 := rank_quot_add (le_sup_right : hBOne ≤ P ⊓ importedConstantZero ⊔ hBOne) (sup_le inf_le_left hLogHeight4)
   have h2 := rank_quot_inf_eq_sup P (importedConstantZero ⊔ hBOne)
   rw [hsup] at h2
@@ -334,7 +336,8 @@ theorem finite_dimensional_and_riemann_roch_formula {t : K} (hPos12 : t ≠ 0) (
     rw [inf_assoc]
     exact inf_eq_right.mpr (inf_le_right.trans hLogHeight4)
   rw [hinf] at h3
-  have h4 := rank_eq_quot_add (le_inf (inf_le_right.trans hLogHeight4) inf_le_left : importedConstantZero ⊓ hBOne ≤ P ⊓ importedConstantZero)
+  have h4 := rank_eq_quot_add (le_inf (inf_le_right.trans hLogHeight4) inf_le_left : importedConstantZero ⊓
+      hBOne ≤ P ⊓ importedConstantZero)
   rw [hCongr3] at h1
   rw [hCongr3] at h3
   rw [h5, h2, h3] at h1

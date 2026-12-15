@@ -8,7 +8,7 @@ import P.Arithmetic.C.CountingPrerequisitesAssembly
 import P.Arithmetic.H.HeightBoundsFromEffectiveGate
 
 namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds
-open ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 RationalExtensions
+open ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 SubstMap
 
 namespace OneJumpSpecializedRelationTransfer
 

@@ -347,7 +347,8 @@ private theorem pderiv_rename_eq_zero_of_not_mem_range8 {σ τ : Type} (f : σ �
   obtain ⟨x, -, hx⟩ := Finset.mem_image.1 (vars_rename f P h)
   exact hj x hx
 
-private theorem exists_bounded_pderiv_valuation_estimate {M : Type} [Field M] [CharZero M] (O : ValuationSubring M) (hq : ∀ q : ℚ, (q : M) ∈ O)
+private theorem exists_bounded_pderiv_valuation_estimate {M : Type} [Field M] [CharZero M] (O : ValuationSubring M)
+    (hq : ∀ q : ℚ, (q : M) ∈ O)
     {n s : ℕ} {t : Fin n → M} {D : Fin n → Derivation ℚ M M} (ht : AlgebraicIndependent ℚ t) (hD : isDualDerivationBasis D t)
     (i : Fin n) {x : M} (hx : AlgOfSize2 s (fun j : Set.Iio i => t j) x) :
     ∃ p : MvPolynomial (Fin n) ℤ, Bounded2 (s * s + s) p ∧ (∀ j, i < j → pderiv j p = 0) ∧ aeval t p ≠ 0 ∧

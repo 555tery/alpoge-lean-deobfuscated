@@ -10,7 +10,7 @@ import P.Arithmetic.E.ExplicitTowerGrowthConstants
 import P.PolynomialCriteria.E.ExplicitPrimeSelectionRadicalCutoffs
 
 namespace ArithmeticCore.NumberFields.ExplicitAbc
-open E SquarefreeHomogeneousForm SquarefreeHomogeneousForm.LocalCertificateExistence
+open E Gadget Gadget.LocalCertificateExistence
 def projectiveExponent (n : ℕ) : ℕ := 12000 * n * (E.PrimeLifting.levelParameter2 n * 530) ^ 2
 def latticeRealizationSize (n m : ℕ) : ℕ := (200 * m ^ 3) ^ projectiveExponent n
 def comparisonCoefficient (n a k : ℕ) : ℕ := latticeRealizationSize n (2 * k * UniformDimensionBounds.importedComparisonConstant (a ^ 2) a (20 * k ^ 4))

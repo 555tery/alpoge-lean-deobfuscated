@@ -60,7 +60,8 @@ private lemma valuation_translate_coeff_le_one {M : Type} [Field M] [NumberField
     MvPolynomial.C (⟨a k, ha k⟩ : (w'.valuation M).integer)) P').coeff s).2
 
 open Classical in
-theorem vanishing_bound_of_compatible_multiples (hT : KroneckerFrickeInputs) {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L] [Algebra K L]
+theorem vanishing_bound_of_compatible_multiples (hT : KroneckerFrickeInputs) {K L : Type} [Field K] [NumberField K]
+    [Field L] [NumberField L] [Algebra K L]
     [FiniteDimensional K L] [IsGalois K L] (ι : L →+* ℂ) (p : ℕ) [Fact p.Prime]
     (hp : 1000 ≤ p) (W : Fin 2 → WeierstrassCurve K) (hΔ : ∀ i, (W i).Δ ≠ 0)
     (e : ∀ i, (Fin 2 → ZMod p) →+ ((W i).baseChange L).toAffine.Point)
@@ -71,7 +72,8 @@ theorem vanishing_bound_of_compatible_multiples (hT : KroneckerFrickeInputs) {K 
           ι (algebraMap K L (W i).b₂) / 12)
     {t : ZMod p} {N A r : ℕ} {b : Fin r → ℍ → ℂ} {β : Fin r → ℕ → cyclotomicIntegers p} {n : ℕ}
     {m : Matrix (Fin 2) (Fin 2) (ZMod p) → Fin r → Fin r → cyclotomicIntegers p}
-    {R : Matrix (Fin 2) (Fin 2) (ZMod p) → ℍ → ℍ → ℂ} (hR : ModularExpansionData t N A r b β n m R) (ψ : Matrix (Fin 2) (Fin 2) (ZMod p)) (hψ : ψ.det = t) (ht : t ≠ 0) (ρ : L)
+    {R : Matrix (Fin 2) (Fin 2) (ZMod p) → ℍ → ℍ → ℂ} (hR : ModularExpansionData t N A r b β n m R) (ψ :
+        Matrix (Fin 2) (Fin 2) (ZMod p)) (hψ : ψ.det = t) (ht : t ≠ 0) (ρ : L)
     (hρ : ι ρ = R ψ (τ 0) (τ 1)) (hBoundAux : ρ ≠ 0) (l : ℕ) (hl : l.Prime) (hLogBound10 : 5 ≤ l) (hLogHeight2 : l ≠ p)
     {M : Type} [Field M] [NumberField M] [Algebra L M] (ιM : M →+* ℂ)
     (hCardLt : ιM.comp (algebraMap L M) = ι) (hζ : ∃ z : M, ιM z = rootOfUnity p)
@@ -80,7 +82,8 @@ theorem vanishing_bound_of_compatible_multiples (hT : KroneckerFrickeInputs) {K 
         ∃ x : M, ιM x = frickeScale k p * frickeFunction k p v τ₀)
     (q : HeightOneSpectrum (𝓞 K)) (hq : Ideal.absNorm q.asIdeal = l)
     (w : HeightOneSpectrum (𝓞 L)) (hw : w.asIdeal.comap (algebraMap (𝓞 K) (𝓞 L)) = q.asIdeal)
-    (w' : HeightOneSpectrum (𝓞 M)) (hw' : w'.asIdeal.comap (algebraMap (𝓞 L) (𝓞 M)) = w.asIdeal) (ϖ : K) (hϖ : projectiveVanishingOrder q ϖ = 1)
+    (w' : HeightOneSpectrum (𝓞 M)) (hw' : w'.asIdeal.comap (algebraMap (𝓞 L) (𝓞 M)) = w.asIdeal) (ϖ : K) (hϖ :
+        projectiveVanishingOrder q ϖ = 1)
     (hgen : ∀ i, jInv2 (W i) ≠ 0 ∧ jInv2 (W i) ≠ 1728 ∧ projectiveVanishingOrder q (jInv2 (W i)) = 0 ∧
       projectiveVanishingOrder q (jInv2 (W i) - 1728) = 0)
     (τ₀ : Fin 2 → ℍ) (A₀ : Fin 2 → Matrix (Fin 2) (Fin 2) ℤ) (hA₀ : ∀ i, (A₀ i).det = l)
@@ -143,8 +146,10 @@ theorem vanishing_bound_of_compatible_multiples (hT : KroneckerFrickeInputs) {K 
     constructor
     · rw [e₁, Valuation.map_sub_eq_of_lt_left _ (by rw [hxu i]; exact hdiff i), hxu i]
     · rw [e₂, Valuation.map_sub_eq_of_lt_left _ (by rw [hjMapSub1728Unit i]; exact hdiff i), hjMapSub1728Unit i]
-  obtain ⟨Q, eval_monomial_sum_zero_iff, hQ2, hIntegral8, htP, hRoot5, hbound⟩ := exists_vanishing_polynomial_near hT ι p hp W hΔ e he τ hτ
-    hR ψ hψ ρ hρ l hl hLogBound10 hLogHeight2 ιM hCardLt hζ hExpFactor q hq w hw w' hw' τ₀ A₀ hA₀ hAffineCompat j₀ hjZero hjUnit hMatch X₀ hXZero2 K₀
+  obtain ⟨Q, eval_monomial_sum_zero_iff, hQ2, hIntegral8, htP, hRoot5, hbound⟩ :=
+      exists_vanishing_polynomial_near hT ι p hp W hΔ e he τ hτ
+    hR ψ hψ ρ hρ l hl hLogBound10 hLogHeight2 ιM hCardLt hζ hExpFactor q hq w hw w' hw' τ₀ A₀ hA₀ hAffineCompat
+        j₀ hjZero hjUnit hMatch X₀ hXZero2 K₀
     hSetProp
   have hTauHalf : ∀ i, modularJ (τ₀ i) ≠ 0 ∧ modularJ (τ₀ i) ≠ 1728 := by
     intro i
@@ -180,7 +185,8 @@ theorem vanishing_bound_of_compatible_multiples (hT : KroneckerFrickeInputs) {K 
     (fun k => ⟨(hjUnit k).1.le, (hxu k).le⟩)
     (fun i s => valuation_translate_coeff_le_one w' (Q.coeff i) (hIntegral8 i) j₀ (fun k => (hjUnit k).1.le) s)
     hLow4 hRoot5 _ hPiAux11 hApprox2 (mul_ne_zero hRhoAux18 hFactorNe4)
-  have hy : projectiveVanishingOrder w' (algebraMap L M ρ * eval_monomial_sum_zero_iff) = projectiveVanishingOrder w' (algebraMap L M ρ) := by
+  have hy : projectiveVanishingOrder w' (algebraMap L M ρ * eval_monomial_sum_zero_iff) =
+      projectiveVanishingOrder w' (algebraMap L M ρ) := by
     simp only [projectiveVanishingOrder, Valuation.map_mul, htP, mul_one]
   rw [hy, vanishing_order_algebra_map2 w w' hw' (algebraMap K L ϖ), vanishing_order_algebra_map2 w w' hw' ρ,
     vanishing_order_algebra_map2 q w hw ϖ, hϖ] at key

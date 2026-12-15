@@ -12,7 +12,7 @@ public import P.Vojta.R.RationalPlacesVolumeExcessReduction
 noncomputable section
 open Matrix Module
 
-namespace ArithmeticCore.V.AbcCriteria.RationalPlaces.ScaledPeriods
+namespace ArithmeticCore.V.AbcCriteria.stages2.ScaledPeriods
 
 theorem exists_int_of_den_dvd {x : ℚ} {m : ℕ} (h : x.den ∣ m) : ∃ z : ℤ, x * m = z := by
   obtain ⟨k, rfl⟩ := h
@@ -71,26 +71,26 @@ theorem mem_integralLattice {κ : Type} [Fintype κ] {M : Nat.Primes → Matrix 
     y ∈ integralLattice M D ↔ ∀ (q : Nat.Primes) a, padicNorm q ((M q *ᵥ fun c => (y c : ℚ) / D) a) ≤ 1 :=
   Iff.rfl
 
-end ArithmeticCore.V.AbcCriteria.RationalPlaces.ScaledPeriods
+end ArithmeticCore.V.AbcCriteria.stages2.ScaledPeriods
 
-namespace ArithmeticCore.V.AbcCriteria.RationalPlaces
-open ArithmeticCore.V.AbcCriteria.RationalPlaces.ScaledPeriods
+namespace ArithmeticCore.V.AbcCriteria.stages2
+open ArithmeticCore.V.AbcCriteria.stages2.ScaledPeriods
 
 theorem local_integral_basis_holds : PrimeMatrixEstimate := by
-  intro κ _ _ M hfin hDetAux4
+  intro κ _ _ M hfin hMInv
   classical
   have hF : ∀ q : Nat.Primes, Fact (q : ℕ).Prime := fun q => ⟨q.2⟩
   have hS : ∀ q, M q ∈ hfin.toFinset := fun q => hfin.mem_toFinset.2 ⟨q, rfl⟩
-  obtain ⟨N, hN, hNBound⟩ : ∃ N : ℕ, (∀ q a b, (M q a b).den ∣ N) ∧ N ≠ 0 :=
+  obtain ⟨N, hN, hNNe⟩ : ∃ N : ℕ, (∀ q a b, (M q a b).den ∣ N) ∧ N ≠ 0 :=
     ⟨_, fun q a b => den_dvd_prod_dens _ id (hS q) a b, prod_dens_ne_zero _ id⟩
   obtain ⟨D, hD, hD0⟩ : ∃ D : ℕ, (∀ q a b, ((M q)⁻¹ a b).den ∣ D) ∧ D ≠ 0 :=
     ⟨_, fun q a b => den_dvd_prod_dens _ (·⁻¹) (hS q) a b, prod_dens_ne_zero _ (·⁻¹)⟩
-  obtain ⟨E, hE, hENonneg⟩ : ∃ E : ℕ, (∀ p q a b, ((M p * (M q)⁻¹) a b).den ∣ E) ∧ E ≠ 0 :=
+  obtain ⟨E, hE, hENe⟩ : ∃ E : ℕ, (∀ p q a b, ((M p * (M q)⁻¹) a b).den ∣ E) ∧ E ≠ 0 :=
     ⟨_, fun p q a b => den_dvd_prod_dens (i := (M p, M q)) (hfin.toFinset ×ˢ hfin.toFinset)
       (fun A : Matrix κ κ ℚ × Matrix κ κ ℚ => A.1 * A.2⁻¹) (Finset.mem_product.2 ⟨hS p, hS q⟩) a b,
       prod_dens_ne_zero (hfin.toFinset ×ˢ hfin.toFinset) (fun A : Matrix κ κ ℚ × Matrix κ κ ℚ => A.1 * A.2⁻¹)⟩
-  have hDerivAux2 : (D : ℚ) ≠ 0 := by exact_mod_cast hD0
-  have hNLe : ∀ y : κ → ℤ, ((D * N : ℕ) : ℤ) • y ∈ integralLattice M D := by
+  have hDCastNe : (D : ℚ) ≠ 0 := by exact_mod_cast hD0
+  have hScaledMem : ∀ y : κ → ℤ, ((D * N : ℕ) : ℤ) • y ∈ integralLattice M D := by
     intro y
     rw [mem_integralLattice]
     intro q a
@@ -108,15 +108,15 @@ theorem local_integral_basis_holds : PrimeMatrixEstimate := by
     let f : (κ → ℤ) →ₗ[ℤ] integralLattice M D :=
       LinearMap.codRestrict _ (((D * N : ℕ) : ℤ) • LinearMap.id) fun y => by
         rw [LinearMap.smul_apply, LinearMap.id_apply]
-        exact hNLe y
+        exact hScaledMem y
     have hf : Function.Injective f := by
       intro y z h
       funext c
-      simpa [f, hD0, hNBound] using congrFun (congrArg Subtype.val h) c
+      simpa [f, hD0, hNNe] using congrFun (congrArg Subtype.val h) c
     simpa using LinearMap.finrank_le_finrank_of_injective hf
   let b := (finBasisOfFinrankEq ℤ (integralLattice M D) hrank).reindex (Fintype.equivFin κ).symm
   let B : Matrix κ κ ℚ := Matrix.of fun c j => ((b j : κ → ℤ) c : ℚ) / D
-  have hDecomp2 : ∀ (y : κ → ℤ) (hy : y ∈ integralLattice M D),
+  have hBRepr : ∀ (y : κ → ℤ) (hy : y ∈ integralLattice M D),
       B *ᵥ (fun j => (b.repr ⟨y, hy⟩ j : ℚ)) = fun c => (y c : ℚ) / D := by
     intro y hy
     funext c
@@ -128,15 +128,15 @@ theorem local_integral_basis_holds : PrimeMatrixEstimate := by
     refine Finset.sum_congr rfl fun j _ => ?_
     ring
   have hB : IsUnit B.det := by
-    let C : Matrix κ κ ℚ := Matrix.of fun j m => (b.repr ⟨_, hNLe (Pi.single m 1)⟩ j : ℚ)
+    let C : Matrix κ κ ℚ := Matrix.of fun j m => (b.repr ⟨_, hScaledMem (Pi.single m 1)⟩ j : ℚ)
     refine isUnit_det_of_right_inverse (B := (N : ℚ)⁻¹ • C) ?_
     ext c m
-    have h := congrFun (hDecomp2 _ (hNLe (Pi.single m 1))) c
+    have h := congrFun (hBRepr _ (hScaledMem (Pi.single m 1))) c
     simp only [mulVec, dotProduct] at h
     rw [Matrix.mul_smul, Matrix.smul_apply, smul_eq_mul, mul_apply]
     simp only [C, of_apply]
     rw [h, one_apply]
-    have hqBound3 : (N : ℚ) ≠ 0 := by exact_mod_cast hNBound
+    have hNCastNe : (N : ℚ) ≠ 0 := by exact_mod_cast hNNe
     split_ifs with hExpFactor
     · subst hExpFactor
       simp
@@ -150,8 +150,8 @@ theorem local_integral_basis_holds : PrimeMatrixEstimate := by
     obtain ⟨z, hz⟩ : ∃ z : κ → ℤ, ∀ c, (M q)⁻¹ c a' * D = z c :=
       ⟨fun c => (exists_int_of_den_dvd (hD q c a')).choose,
         fun c => (exists_int_of_den_dvd (hD q c a')).choose_spec⟩
-    obtain ⟨s, e, hs0, hsq, hStepEq2⟩ : ∃ s e : ℕ, 0 < s ∧ ¬ (q : ℕ) ∣ s ∧ (q : ℕ) ^ e * s = E :=
-      ⟨_, _, Nat.ordCompl_pos _ hENonneg, Nat.not_dvd_ordCompl q.2 hENonneg, Nat.ordProj_mul_ordCompl_eq_self E q⟩
+    obtain ⟨s, e, hs0, hsq, hqPowMul⟩ : ∃ s e : ℕ, 0 < s ∧ ¬ (q : ℕ) ∣ s ∧ (q : ℕ) ^ e * s = E :=
+      ⟨_, _, Nat.ordCompl_pos _ hENe, Nat.not_dvd_ordCompl q.2 hENe, Nat.ordProj_mul_ordCompl_eq_self E q⟩
     have hs' : (s : ℚ) ≠ 0 := by exact_mod_cast hs0.ne'
     let y : κ → ℤ := fun c => (s : ℤ) * z c
     have hyx : (fun c => (y c : ℚ) / D) = (s : ℚ) • fun c => (M q)⁻¹ c a' := by
@@ -170,20 +170,20 @@ theorem local_integral_basis_holds : PrimeMatrixEstimate := by
       rw [hcol]
       by_cases hpq : p = q
       · subst hpq
-        rw [mul_nonsing_inv _ (isUnit_iff_ne_zero.2 (hDetAux4 p)), one_apply]
+        rw [mul_nonsing_inv _ (isUnit_iff_ne_zero.2 (hMInv p)), one_apply]
         split_ifs <;> simp [padicNorm.of_nat]
       · have hP : padicNorm p (((q : ℕ) ^ e : ℕ) : ℚ) = 1 := by
           rw [padicNorm.nat_eq_one_iff]
           intro h
           exact hpq (Subtype.ext ((Nat.prime_dvd_prime_iff_eq p.2 q.2).1 (p.2.dvd_of_dvd_pow h)))
-        have hqPos2 : ((q : ℕ) : ℚ) ≠ 0 := by exact_mod_cast q.2.ne_zero
+        have hqCastNe : ((q : ℕ) : ℚ) ≠ 0 := by exact_mod_cast q.2.ne_zero
         have h : (s : ℚ) * (M p * (M q)⁻¹) a'' a' = (M p * (M q)⁻¹) a'' a' * E / (((q : ℕ) ^ e : ℕ) : ℚ) := by
-          rw [← hStepEq2]
+          rw [← hqPowMul]
           push_cast
           field_simp
         rw [h, padicNorm.div, hP, div_one]
         exact padicNorm_mul_le_one_of_den_dvd p (hE p q a'' a')
-    have hc := hDecomp2 y hy
+    have hc := hBRepr y hy
     rw [hyx] at hc
     have hinv : (s : ℚ) • (B⁻¹ *ᵥ fun c => (M q)⁻¹ c a') = fun j => (b.repr ⟨y, hy⟩ j : ℚ) := by
       rw [← mulVec_smul, ← hc, mulVec_mulVec, nonsing_inv_mul _ hB, one_mulVec]
@@ -195,4 +195,4 @@ theorem local_integral_basis_holds : PrimeMatrixEstimate := by
     rw [Matrix.mul_inv_rev, hentry, hk, padicNorm.div, (padicNorm.nat_eq_one_iff s).2 hsq, div_one]
     exact padicNorm.of_int _
 
-end ArithmeticCore.V.AbcCriteria.RationalPlaces
+end ArithmeticCore.V.AbcCriteria.stages2

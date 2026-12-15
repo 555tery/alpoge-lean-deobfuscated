@@ -45,14 +45,16 @@ theorem _root_.ArithmeticCore.Scales.GoodApprox.g (h : ArithmeticCore.Scales.Goo
   exact H _ hat
 end GoodApprox
 private theorem _root_.ArithmeticCore.Scales.eventually_log_card_prime_pow_le (n C₀ : ℕ)
-    [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ p :
+    [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] : ∀ᶠ s :
+        Sc in ArithmeticCore.Scales.scaleFilter, ∀ p :
         PowerOfTwoConstraints C₀ s.J,
     Real.log (Fintype.card (ZMod ((p.1 : ℕ) ^ n))) ≤ s.J := by
   filter_upwards [ArithmeticCore.Scales.eventually_log_J_le,
     ArithmeticCore.Scales.eventually_mul_log_pow_le_lambda (n * (C₀ + 1)) 1 (ArithmeticCore.Scales.n_mul_succ_le_T n C₀)
         (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_scale_pos,
-    ArithmeticCore.Scales.eventually_le_J 2 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))] with s hLogNormBound2 hl ⟨ht, _, hIndexJ⟩ h2 p
+    ArithmeticCore.Scales.eventually_le_J 2 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))] with s
+        hLogNormBound2 hl ⟨ht, _, hIndexJ⟩ h2 p
   have hp : ((p.1 : ℕ) : ℝ) ≤ s.J ^ (C₀ + 1) := by
     rw [pow_succ']
     exact p.2.2.trans (by gcongr)
@@ -65,24 +67,28 @@ private theorem _root_.ArithmeticCore.Scales.eventually_log_card_prime_pow_le (n
     _ ≤ s.J := hl.trans hIndexJ
 set_option linter.unusedVariables false in
 theorem _root_.ArithmeticCore.Scales.eventually_approx_of_small_change (h₀ : 10 ≤ C₀) (c : ℕ)
-    [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] (hOffNe : 4 * c + 5 ≤ ArithmeticCore.Scales.logT.be) :
+    [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] (hOffNe : 4 * c + 5 ≤
+        ArithmeticCore.Scales.logT.be) :
         ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (𝒮 : ArithmeticCore.Scales.StructuralData A n C₀ s) (ς e : ℝ) (y : A.M.F) x
     (V V' : SampleDomain → ℤ), (∀ p, Eqv (x p) ∧ Le (x p) (partitionValue (𝒮 p).W)) → SizeParams s n C₀ V' →
     prob (fun ω => V ω ≠ V' ω) ≤ 2 * s.J⁻¹ ^ 5 → ArithmeticCore.Scales.GoodApprox 𝒮 ς e y x V →
              ArithmeticCore.Scales.GoodApprox 𝒮 ς (e + s.invLambdaPow c) y x V' := by
-  filter_upwards [ArithmeticCore.Scales.eventually_entropy_error_le (c + 1) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
+  filter_upwards [ArithmeticCore.Scales.eventually_entropy_error_le (c + 1) (ArithmeticCore.Scales.affineLineGrading
+      (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_log_card_prime_pow_le n C₀,
     ArithmeticCore.Scales.eventually_le_J 4 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scales.eventually_le_lambda 4 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scales.eventually_invPowers_pos_antitone]
-    with s conditionalEntropy_le_error_bound card hIndexJ hl ⟨_, _, _, anti⟩ 𝒮 ς e y x V V' hx eventually_sizeParams_of_large_radius hVPrime2 h
+    with s conditionalEntropy_le_error_bound card hIndexJ hl ⟨_, _, _,
+        anti⟩ 𝒮 ς e y x V V' hx eventually_sizeParams_of_large_radius hVPrime2 h
   clear hOffNe
   refine ForMostGoodPrimes.mono h le_rfl fun p H E hE => ?_
   obtain ⟨E₀, hBaseEvent, controlled_approx_of_same_point⟩ := eventually_sizeParams_of_large_radius.2 p
   have hInvJNonneg : 0 ≤ s.J⁻¹ := by positivity
   have hInvJLeQuarter : s.J⁻¹ ≤ 1 / 4 := by rw [one_div]; gcongr
   have hat : PrimePowerApproximation s E₀ V := by
-    refine ⟨hBaseEvent, (TowerApproximation.event_measure_le_add_of_imp_or controlled_approx_of_same_point hVPrime2 fun ω h₁ h₂ => ?_).trans ?_⟩
+    refine ⟨hBaseEvent, (TowerApproximation.event_measure_le_add_of_imp_or controlled_approx_of_same_point
+        hVPrime2 fun ω h₁ h₂ => ?_).trans ?_⟩
     · rw [not_not] at h₁ h₂ ⊢
       rw [h₁, project2, project2, h₂]
     · nlinarith [mul_le_mul_of_nonneg_left hInvJLeQuarter (pow_nonneg hInvJNonneg 4)]
@@ -112,8 +118,10 @@ theorem _root_.ArithmeticCore.Scales.eventually_approx_bounded_radius (c : ℕ)
     (∀ p E, Uniform2 E → HasGaussianMoments (x p E) ∧ norm2 (x p E) ≤ 1 ∧ (x p E).mean2 = 0) → SizeParams s n C₀ V → ς < 1 →
         e ≤ 1 / 2 →
     IsRat d y R B → ArithmeticCore.Scales.GoodApprox 𝒮 ς e y x V →
-    ∃ y', IsRat d y' ((ArithmeticCore.Scales.encoding_of_combined_input s) + 1) B ∧ ArithmeticCore.Scales.GoodApprox 𝒮 ς (e + s.invLambdaPow c) y' x V := by
-  filter_upwards [ArithmeticCore.Scales.eventually_dist_truncate_le_rate (c + 1) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
+    ∃ y', IsRat d y' ((ArithmeticCore.Scales.encoding_of_combined_input s) + 1) B ∧
+        ArithmeticCore.Scales.GoodApprox 𝒮 ς (e + s.invLambdaPow c) y' x V := by
+  filter_upwards [ArithmeticCore.Scales.eventually_dist_truncate_le_rate (c + 1) (ArithmeticCore.Scales.affineLineGrading
+      (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_exists_prime_power_approx,
     ArithmeticCore.Scales.eventually_goodPrimeCount_pos h₀,
     ArithmeticCore.Scales.eventually_le_log 100 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
@@ -156,13 +164,16 @@ theorem _root_.ArithmeticCore.Scales.eventually_approx_bounded_radius (c : ℕ)
   exact (controlled_approx_of_same_point p E hE.1 (H E hE)).1.trans (by linarith [anti (Nat.le_succ c)])
 theorem _root_.ArithmeticCore.Scales.exists_rational_projection_approx (c : ℕ)
     [ArithmeticCore.Scales.Control (C : ℝ)] (hOffNe : 30 * c + 49 ≤ ArithmeticCore.Scales.logT.be) : ∃ C' : ℕ, C' = 30 * c + 47 ∧
-        (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (𝒮 : ArithmeticCore.Scales.StructuralData A n C₀ s) {Γ : Type} (Z : SampleDomain → Γ)
+        (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (𝒮 : ArithmeticCore.Scales.StructuralData A n C₀ s)
+            {Γ : Type} (Z : SampleDomain → Γ)
             (v : A.M.F)
     (R B : ℝ) (localFamily : ∀ p, (𝒮 p).W.M.F), Loc Z → IsRat d v R B → R ≤ s.lam ^ c → B ≤ 2 * s.J ^ 2 →
-    ∃ w, IsRat d w (R + 1) (B + s.lam ^ C') ∧ dist w (stabilizerProj Z v) ≤ s.invLambdaPow c ∧ ForMostGoodPrimes (s.invLambdaPow c) fun p =>
+    ∃ w, IsRat d w (R + 1) (B + s.lam ^ C') ∧ dist w (stabilizerProj Z v) ≤ s.invLambdaPow c ∧
+        ForMostGoodPrimes (s.invLambdaPow c) fun p =>
       dist (A.restrictValue p.1 w) ((𝒮 p).shiftIncrement (stabilizerProj Z (localFamily p))) ≤
           dist (A.restrictValue p.1 v) ((𝒮 p).shiftIncrement (localFamily p)) + s.invLambdaPow c) := by
-  obtain ⟨C', hCPrimeSpec3, hC'⟩ := ArithmeticCore.Scales.exists_rat_subgroupProj_approx hA h₀ (c + 1) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C', hCPrimeSpec3, hC'⟩ := ArithmeticCore.Scales.exists_rat_subgroupProj_approx hA h₀ (c + 1)
+      (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
   refine ⟨C', by omega, ?_⟩
   filter_upwards [hC',
     ArithmeticCore.Scales.eventually_lambda_power_absorption 3 0 c (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
@@ -200,7 +211,8 @@ theorem _root_.ArithmeticCore.Scales.wittAdditionPullback (c : ℕ)
   rw [pow_zero, mul_one, add_zero] at small
   obtain ⟨w, -, controlled_approx_of_same_point, hMeanBound2⟩ := proj 𝒮 (fun _ => ()) v R B localFamily ⟨∅, fun _ _ _ => rfl⟩ hWitness
     (hR.trans (pow_le_pow_right₀ hl c.le_succ)) hB
-  rw [stabilizer_proj_const, (fixed_polar_iff_fixed_proj_eq_zero v).1 (polar_of_firstMoment_eq_zero hWitness.mean)] at controlled_approx_of_same_point
+  rw [stabilizer_proj_const, (fixed_polar_iff_fixed_proj_eq_zero v).1 (polar_of_firstMoment_eq_zero hWitness.mean)]
+      at controlled_approx_of_same_point
   refine hMeanBound2.mono (anti c.le_succ) fun p h => ?_
   rw [stabilizer_proj_const] at h
   have := dist_triangle_left ((𝒮 p).shiftIncrement (fixedProj (localFamily p))) 0 (A.restrictValue p.1 w)

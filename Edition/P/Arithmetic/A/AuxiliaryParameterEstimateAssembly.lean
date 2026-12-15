@@ -9,8 +9,8 @@ public import P.Arithmetic.W.WittAuxiliaryNormDivisibility
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.PeriodBounds.AuxiliaryParameterEstimates
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module StatementData ArithmeticCore.UniformSelection.WittPolynomialInputs ArithmeticCore.V.QuotientClosure
+namespace ArithmeticCore.ExtendedVars.Constants2.AuxiliaryParameterEstimates
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module StatementData ArithmeticCore.UniformSelection.SplitGadget ArithmeticCore.V.QuotientClosure
 open ArithmeticCore.HeightElimination (logHouse onePlusLogAbsDiscriminant)
 open ArithmeticCore.V (evaluationHom2)
 
@@ -41,10 +41,10 @@ def AuxiliaryEstimatesFromComponents : Prop := HouseBoundsStatement → coordina
   AuxiliaryPointBounds → HomogeneousRelationOfMonomialSum → DenominatorFrobeniusPowerNonzero → WittConstantCoeffOfNormCoprime → SpecializationEvaluationNaturality → AuxiliaryParameterEstimates
 
 theorem auxiliary_parameter_reduction (form : HomogeneousRelationOfMonomialSum) (coeff : WittConstantCoeffOfNormCoprime) (hFormAux4 : AuxiliaryPolynomialNaturality)
-    (exists_weight_balancing_permutation : NormBalancingMultiplierReduction) (hReduction14 : SpecializationEvaluationNaturality) (denominatorFrobeniusPower : DenominatorFrobeniusPowerNonzero)
-    (linearUpdateFrame : NormDivisibilityFromWittCriterion) (point : AuxiliaryPointBoundsFromInputs) (parts : AuxiliaryEstimatesFromComponents) : auxiliaryParameterReduction :=
-  fun additionLawsExistIff wide algebra short bound hIndependent2 =>
-    parts additionLawsExistIff wide (linearUpdateFrame algebra coeff hFormAux4 hReduction14) bound
-      (point additionLawsExistIff short bound (exists_weight_balancing_permutation additionLawsExistIff hIndependent2) hReduction14) form denominatorFrobeniusPower coeff hReduction14
+    (hPlaceApprox2 : NormBalancingMultiplierReduction) (hReduction14 : SpecializationEvaluationNaturality) (denominatorFrobeniusPower : DenominatorFrobeniusPowerNonzero)
+    (hNormDivisibility : NormDivisibilityFromWittCriterion) (point : AuxiliaryPointBoundsFromInputs) (parts : AuxiliaryEstimatesFromComponents) : auxiliaryParameterReduction :=
+  fun narrow wide algebra short bound reduction =>
+    parts narrow wide (hNormDivisibility algebra coeff hFormAux4 hReduction14) bound
+      (point narrow short bound (hPlaceApprox2 narrow reduction) hReduction14) form denominatorFrobeniusPower coeff hReduction14
 
-end ArithmeticCore.ExtendedVars.PeriodBounds.AuxiliaryParameterEstimates
+end ArithmeticCore.ExtendedVars.Constants2.AuxiliaryParameterEstimates

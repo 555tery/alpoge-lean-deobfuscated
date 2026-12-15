@@ -10,7 +10,7 @@ public import P.Arithmetic.S.SquarefreeFormHeightAssemblyInputs
 
 open scoped BigOperators
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget
 open MvPolynomial NumberField ArithmeticCore.HeightElimination
 
 namespace RelationCoeffLogHouseBound
@@ -173,10 +173,10 @@ theorem relation_coeff_log_house_bound : RelationCoeffLogHouseBound := by
       one_mul, coeff_sub, coeff_monomial, coeff_monomial]
     split_ifs <;> simp only [sub_self, sub_zero, zero_sub, log_house_neg4, log_house_one8, log_house_zero] <;> linarith
   · simp only [constraintPolynomial, Matrix.cons_val_four, Matrix.tail_cons, Matrix.head_cons]
-    have hAdd2 (p q : MvPolynomial (Constraint r) (𝓞 F)) : (p + q).coeff c = p.coeff c + q.coeff c := by simp
+    have hCoeffAdd (p q : MvPolynomial (Constraint r) (𝓞 F)) : (p + q).coeff c = p.coeff c + q.coeff c := by simp
     rw [← pow_one (X Constraint.bezoutFirst), ← pow_one (X Constraint.denominatorVar), ← pow_one (X Constraint.bezoutSecond),
       ← pow_one (X Constraint.numeratorVar), X_pow_eq_monomial, X_pow_eq_monomial, X_pow_eq_monomial, X_pow_eq_monomial,
-      monomial_mul_monomial, monomial_mul_monomial, one_mul, coeff_sub, hAdd2, coeff_monomial, coeff_monomial, coeff_C]
+      monomial_mul_monomial, monomial_mul_monomial, one_mul, coeff_sub, hCoeffAdd, coeff_monomial, coeff_monomial, coeff_C]
     split_ifs with h1 h2 h3 h4 h5 h6 h7
     · have := congrArg (fun m : Constraint r →₀ ℕ => m Constraint.bezoutFirst) (h1.trans h2.symm)
       simp at this
@@ -195,4 +195,4 @@ theorem relation_coeff_log_house_bound : RelationCoeffLogHouseBound := by
     · rw [add_zero, sub_zero, log_house_zero]
       linarith
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Gadget

@@ -10,7 +10,8 @@ set_option autoImplicit false
 namespace CanonicalHeights2.P.ThetaCoordinateProperties
 open MvPolynomial
 
-theorem mul_pow_le_two_mul_pow_of_factorial_le {a y d : ℕ} (h2 : 2 ≤ a) (h : (a ^ a ^ a ^ a ^ a).factorial ≤ y) (d0 : 0 < d) : (a * d) ^ a ≤ (2 * d) ^ y := by
+theorem mul_pow_le_two_mul_pow_of_factorial_le {a y d : ℕ} (h2 : 2 ≤ a) (h : (a ^ a ^ a ^ a ^ a).factorial ≤
+    y) (d0 : 0 < d) : (a * d) ^ a ≤ (2 * d) ^ y := by
   have a0 : 0 < a := by omega
   have h1 : a * d ≤ (2 * d) ^ a := by
     rw [mul_pow]
@@ -27,7 +28,8 @@ theorem tripleForm {K ι : Type} [Field K] [Fintype ι] {β : ℕ} (p : (Fin β 
     eval (c • y) P = c ^ β * (p ⬝ᵥ fun w => ∏ s, y (w s)) :=
   ⟨∑ w, C (p w) * ∏ s, X (w s), fun c y => by simp [dotProduct, Finset.mul_sum, Finset.prod_mul_distrib, mul_left_comm]⟩
 
-theorem eq_of_comp_equiv_symm_eq {I J A : Type} (σ : I ≃ J) {f g : I → A} (h : f ∘ σ.symm = g ∘ σ.symm) : f = g := σ.symm.surjective.injective_comp_right h
+theorem eq_of_comp_equiv_symm_eq {I J A : Type} (σ : I ≃ J) {f g : I → A} (h : f ∘ σ.symm = g ∘ σ.symm) : f = g :=
+    σ.symm.surjective.injective_comp_right h
 
 theorem val {I J K : Type} [Field K] (e : K →+* ℂ) (σ : I ≃ J) {f : I → ℂ} {y : I → K} {x : J → K} {κ : ℂ} {c : K} (h : f = κ • (e ∘ y))
     (p : y = c • (x ∘ σ)) : f ∘ σ.symm = (κ * e c) • (e ∘ x) := by
@@ -39,7 +41,8 @@ theorem all {I J K : Type} [Field K] (e : K →+* ℂ) (σ : I ≃ J) {f : I →
   funext i
   simpa using congrFun h (σ i)
 
-theorem count2 {G T : Type} [AddCommGroup G] [AddCommGroup T] (f : G →+ T) (hf : Function.Injective f) {p : T → Prop} (h : ∀ a, p a → ∃ P, f P = a) :
+theorem count2 {G T : Type} [AddCommGroup G] [AddCommGroup T] (f : G →+ T) (hf : Function.Injective f) {p : T →
+    Prop} (h : ∀ a, p a → ∃ P, f P = a) :
     {a | p a ∧ IsOfFinAddOrder a}.encard ≤ {P : G | ∃ n : ℕ, 0 < n ∧ n • P = 0}.encard := by
   refine (Set.encard_le_encard ?_).trans (Set.encard_image_le f _)
   rintro a ⟨h1, h2⟩

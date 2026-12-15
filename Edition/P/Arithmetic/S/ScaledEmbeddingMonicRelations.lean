@@ -59,13 +59,13 @@ private theorem aeval_algebraMap_eq_support_sum {F E ι : Type} [Field F] [Field
   rw [MvPolynomial.aeval_def, MvPolynomial.eval₂_eq']
   simp [map_prod, map_pow]
 
-private theorem integral_mul_pow_and_embedding_bound {E : Type} [Field E] {B : ℝ} {d : E} (hDegSome : IsIntegral ℤ d)
+private theorem integral_mul_pow_and_embedding_bound {E : Type} [Field E] {B : ℝ} {d : E} (hDIntegral3 : IsIntegral ℤ d)
     (hd : ∀ τ : E →+* ℂ, ‖τ d‖ ≤ Real.exp B) {x : E}
     (hx : IsIntegral ℤ (d * x) ∧ ∀ τ : E →+* ℂ, ‖τ (d * x)‖ ≤ 2 * Real.exp B) (m : ℕ) :
     IsIntegral ℤ (d ^ (m + 1) * x) ∧ ∀ τ : E →+* ℂ, ‖τ (d ^ (m + 1) * x)‖ ≤ 2 * Real.exp ((m + 1 : ℕ) * B) := by
   have he : d ^ (m + 1) * x = d ^ m * (d * x) := by ring
   rw [he]
-  refine ⟨(hDegSome.pow m).mul hx.1, fun τ => ?_⟩
+  refine ⟨(hDIntegral3.pow m).mul hx.1, fun τ => ?_⟩
   rw [map_mul, map_pow, norm_mul, norm_pow, Real.exp_nat_mul, pow_succ]
   calc ‖τ d‖ ^ m * ‖τ (d * x)‖ ≤ Real.exp B ^ m * (2 * Real.exp B) :=
         mul_le_mul (pow_le_pow_left₀ (norm_nonneg _) (hd τ) m) (hx.2 τ) (norm_nonneg _) (by positivity)
@@ -98,7 +98,7 @@ theorem scaled_embedding_monic_relation : ClearedCoordinateIntegralEquation := b
     simp only [Fintype.card_fun, Fintype.card_sum, Fintype.card_fin]
     exact Nat.pow_le_pow_right n.succ_pos (Nat.le_succ _)
   choose p hSumEq19 using fun k => exists_padded_sum_index (q b I l k).support (hcard k)
-  have hDegSome : IsIntegral ℤ d := (RingOfIntegers.isIntegral_coe D).algebraMap
+  have hDIntegral3 : IsIntegral ℤ d := (RingOfIntegers.isIntegral_coe D).algebraMap
   have hEmbedBound : ∀ τ : E →+* ℂ, ‖τ d‖ ≤ Real.exp B := fun τ => hD (τ.comp baseEmbed)
   refine ⟨fun k j => (p k j).elim 0 fun α => d ^ (n - k : ℕ) * (q b I l k).coeff α,
     fun k j => (p k j).elim 0 fun α => ∏ i, (m i / m I) ^ α i, fun k j => ?_, fun k j w hw => ?_,
@@ -115,7 +115,7 @@ theorem scaled_embedding_monic_relation : ClearedCoordinateIntegralEquation := b
       · obtain ⟨m', hm'⟩ : ∃ m', n - (k : ℕ) = m' + 1 := ⟨n - k - 1, by omega⟩
         simp only [Option.elim]
         rw [hm']
-        exact integral_mul_pow_and_embedding_bound hDegSome hEmbedBound (hy _ hmem) m'
+        exact integral_mul_pow_and_embedding_bound hDIntegral3 hEmbedBound (hy _ hmem) m'
   · show w ((p k j).elim 0 fun α => ∏ i, (m i / m I) ^ α i) ≤ 1
     rcases p k j with _ | α
     · simp

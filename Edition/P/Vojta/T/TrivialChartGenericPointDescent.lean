@@ -51,12 +51,12 @@ private theorem truncate_eval_params_vars_congr {γ ι S : Type} [CommRing S] (n
   exact RingHom.congr_fun e P
 
 private theorem truncate_eq_of_mul_eq_of_coeff_zero_ne_zero {S : Type} [Field S] [CharP S p] (n : ℕ) {d d' a a' b b' : WittVector p S}
-    (hd : d.coeff 0 ≠ 0) (hDegreeLe : WittVector.truncate n d = WittVector.truncate n d')
+    (hd : d.coeff 0 ≠ 0) (hTruncD : WittVector.truncate n d = WittVector.truncate n d')
     (hb : WittVector.truncate n b = WittVector.truncate n b') (h : d * a = b) (h' : d' * a' = b') :
     WittVector.truncate n a = WittVector.truncate n a' := by
   have hu : IsUnit (WittVector.truncate n d) := (WittVector.isUnit_of_coeff_zero_ne_zero d hd).map _
   apply hu.mul_left_cancel
-  rw [← map_mul, h, hb, ← h', map_mul, hDegreeLe]
+  rw [← map_mul, h, hb, ← h', map_mul, hTruncD]
 
 private theorem witt_map_algebra_map2 {K B C : Type} [CommRing K] [CommRing B] [CommRing C] [Algebra K B] [Algebra K C]
     (f : B →ₐ[K] C) (w : WittVector p K) :

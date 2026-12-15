@@ -103,29 +103,29 @@ def quotientDerivFun (hf : IsFractionPresented f) (y : K) : K :=
   (f (D (hf y).choose) * f (hf y).choose_spec.choose - f (hf y).choose * f (D (hf y).choose_spec.choose)) /
     f (hf y).choose_spec.choose ^ 2
 
-theorem quotient_deriv_div_eq (hf : IsFractionPresented f) (hKer : ∀ r, f r = 0 → f (D r) = 0) {a b : R} (hb : f b ≠ 0) :
+theorem quotient_deriv_div_eq (hf : IsFractionPresented f) (hKerStable2 : ∀ r, f r = 0 → f (D r) = 0) {a b : R} (hb : f b ≠ 0) :
     quotientDerivFun D hf (f a / f b) = (f (D a) * f b - f a * f (D b)) / f b ^ 2 := by
   have key : ∀ a' b' : R, f b' ≠ 0 → f a' / f b' = f a / f b →
       (f (D a') * f b' - f a' * f (D b')) / f b' ^ 2 = (f (D a) * f b - f a * f (D b)) / f b ^ 2 := by
     intro a' b' hb' h
     have e1 : f a' * f b = f a * f b' := (div_eq_div_iff hb' hb).1 h
-    have e2 := hKer (a' * b - a * b') (by simp [e1])
+    have e2 := hKerStable2 (a' * b - a * b') (by simp [e1])
     simp only [map_sub, Derivation.leibniz, smul_eq_mul, map_add, map_mul] at e2
     rw [div_eq_div_iff (pow_ne_zero _ hb') (pow_ne_zero _ hb)]
     linear_combination (f b' * f b) * e2 + (-(f b * f (D b')) - f b' * f (D b)) * e1
   exact key _ _ (hf (f a / f b)).choose_spec.choose_spec.1 (hf (f a / f b)).choose_spec.choose_spec.2
 
-def extendDerivation (hf : IsFractionPresented f) (hKer : ∀ r, f r = 0 → f (D r) = 0) : Derivation ℚ K K :=
+def extendDerivation (hf : IsFractionPresented f) (hKerStable2 : ∀ r, f r = 0 → f (D r) = 0) : Derivation ℚ K K :=
   Derivation.mk'
     { toFun := quotientDerivFun D hf
       map_add' := by
         intro y z
         obtain ⟨a, b, hb, rfl⟩ := hf y
         obtain ⟨c, d, hd, rfl⟩ := hf z
-        have hBounded3 : f (b * d) ≠ 0 := by rw [map_mul]; exact mul_ne_zero hb hd
+        have hDenomNe15 : f (b * d) ≠ 0 := by rw [map_mul]; exact mul_ne_zero hb hd
         have : f a / f b + f c / f d = f (a * d + c * b) / f (b * d) := by
           rw [map_add, map_mul, map_mul, map_mul]; field_simp
-        rw [this, quotient_deriv_div_eq D hf hKer hBounded3, quotient_deriv_div_eq D hf hKer hb, quotient_deriv_div_eq D hf hKer hd]
+        rw [this, quotient_deriv_div_eq D hf hKerStable2 hDenomNe15, quotient_deriv_div_eq D hf hKerStable2 hb, quotient_deriv_div_eq D hf hKerStable2 hd]
         simp only [map_add, map_mul, Derivation.leibniz, smul_eq_mul]
         field_simp
         ring
@@ -138,24 +138,24 @@ def extendDerivation (hf : IsFractionPresented f) (hKer : ∀ r, f r = 0 → f (
           congr 1
           simpa using RingHom.congr_fun (Subsingleton.elim (f.comp (algebraMap ℚ R)) (algebraMap ℚ K)) q
         have : q • (f a / f b) = f (q • a) / f b := by rw [hq, Rat.smul_def, mul_div_assoc]
-        rw [this, quotient_deriv_div_eq D hf hKer hb, quotient_deriv_div_eq D hf hKer hb, D.map_smul, hq, hq,
+        rw [this, quotient_deriv_div_eq D hf hKerStable2 hb, quotient_deriv_div_eq D hf hKerStable2 hb, D.map_smul, hq, hq,
           RingHom.id_apply, Rat.smul_def]
         ring }
     (by
       intro y z
       obtain ⟨a, b, hb, rfl⟩ := hf y
       obtain ⟨c, d, hd, rfl⟩ := hf z
-      have hBounded3 : f (b * d) ≠ 0 := by rw [map_mul]; exact mul_ne_zero hb hd
+      have hDenomNe15 : f (b * d) ≠ 0 := by rw [map_mul]; exact mul_ne_zero hb hd
       have : f a / f b * (f c / f d) = f (a * c) / f (b * d) := by rw [map_mul, map_mul]; field_simp
       simp only [LinearMap.coe_mk, AddHom.coe_mk]
-      rw [this, quotient_deriv_div_eq D hf hKer hBounded3, quotient_deriv_div_eq D hf hKer hb, quotient_deriv_div_eq D hf hKer hd]
+      rw [this, quotient_deriv_div_eq D hf hKerStable2 hDenomNe15, quotient_deriv_div_eq D hf hKerStable2 hb, quotient_deriv_div_eq D hf hKerStable2 hd]
       simp only [map_mul, Derivation.leibniz, smul_eq_mul, map_add]
       field_simp
       ring)
 
-theorem extend_derivation_apply_image (hf : IsFractionPresented f) (hKer : ∀ r, f r = 0 → f (D r) = 0) (r : R) :
-    extendDerivation D hf hKer (f r) = f (D r) := by
-  have h := quotient_deriv_div_eq D hf hKer (a := r) (b := 1) (by simp)
+theorem extend_derivation_apply_image (hf : IsFractionPresented f) (hKerStable2 : ∀ r, f r = 0 → f (D r) = 0) (r : R) :
+    extendDerivation D hf hKerStable2 (f r) = f (D r) := by
+  have h := quotient_deriv_div_eq D hf hKerStable2 (a := r) (b := 1) (by simp)
   simp only [map_one, div_one, Derivation.map_one_eq_zero, map_zero, mul_zero, sub_zero, mul_one, one_pow] at h
   exact h
 

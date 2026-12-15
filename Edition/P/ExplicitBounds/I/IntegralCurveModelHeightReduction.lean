@@ -228,7 +228,8 @@ theorem height_bound_or_exists_bounded_point :
     calc StatementData.ht ((G.coeff i).coeff e) ≤ multivariateCoeffHeightSum (G.coeff i) :=
           Finset.single_le_sum (f := fun e => StatementData.ht ((G.coeff i).coeff e))
             (fun _ _ => ht_nonneg _) (MvPolynomial.mem_support_iff.2 he)
-      _ ≤ nestedCoeffHeightSum G := Finset.single_le_sum (f := fun i => multivariateCoeffHeightSum (G.coeff i)) (fun _ _ => polyHeight_nonneg _) hi
+      _ ≤ nestedCoeffHeightSum G := Finset.single_le_sum (f := fun i => multivariateCoeffHeightSum (G.coeff i))
+          (fun _ _ => polyHeight_nonneg _) hi
       _ ≤ X := by linarith [polyHeight_nonneg lam, ht_nonneg α, ht_nonneg β]
   have hLamCoeffLogHouseLe (e) : Real.log (max 1 (house (lam.coeff e))) ≤ d * X := by
     refine hLogHouseLe _ ?_
@@ -380,8 +381,10 @@ theorem height_bound_or_exists_bounded_point :
     linarith only [hTHeightLe, hHeightBound, hJLogTwoLe, hCrLeMulX, hLogTwoLeOne, hX1, e1, e2, hKZeroMulXNonneg, hCrNLeMulX]
   · right
     refine ⟨poly4, α₁, β₁, cofactor, ((m : F) / (1 + (j : F) * t)) ^ a * s, t', hIntegralGForm, hLiftedInputs,
-      fun i e => (hIntegralGCoeffHouseLe i e).trans hKZeroMulXLe, hAlphaOneLogHouseLe.trans hKZeroMulXLe, hBetaOneLogHouseLe.trans hKZeroMulXLe,
-      fun e => (hIntegralLamCoeffHouseLe e).trans hKZeroMulXLe, hCompanionAtZeroNeZero, ?_, hLiftedGEval, by linarith only [hTHeightLe, hJLogTwoLe, hJMulXLe],
+      fun i e => (hIntegralGCoeffHouseLe i e).trans hKZeroMulXLe, hAlphaOneLogHouseLe.trans hKZeroMulXLe,
+          hBetaOneLogHouseLe.trans hKZeroMulXLe,
+      fun e => (hIntegralLamCoeffHouseLe e).trans hKZeroMulXLe, hCompanionAtZeroNeZero, ?_,
+          hLiftedGEval, by linarith only [hTHeightLe, hJLogTwoLe, hJMulXLe],
       by linarith only [hDivHeightLe, hJLogTwoLe, hJMulXLe], hw'⟩
     rw [hCompanionAtShiftEq]
     exact mul_ne_zero (pow_ne_zero _ (div_ne_zero hMCastNeZero hDenomNeZero)) hz

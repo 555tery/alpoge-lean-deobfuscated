@@ -97,7 +97,8 @@ theorem chart_coordinates_degree_zero {p : ℕ} [Fact p.Prime] {S : Type} [CommR
 theorem chart_factor_degree_zero {p : ℕ} [Fact p.Prime] {S : Type} [CommRing S] {Ψ : WittAuxiliary.Filtration2 S} {m : ℕ}
     {w : Φ → WittVector p S} (hw : ∀ g, WittAuxiliary.HasWittDegreeBound Ψ 0 m (w g)) (b D : ℕ) (f : ψ × Φ) :
     WittAuxiliary.HasWittDegreeBound Ψ 0 m (𝒞.homogeneousFactor b D w 1 f) := by
-  simp only [LaurentFrameData.homogeneousFactor, LaurentFrameData.auxiliary_structure_of_components, evalLaurentTerm, Pi.one_apply, one_zpow, Finset.prod_const_one,
+  simp only [LaurentFrameData.homogeneousFactor, LaurentFrameData.auxiliary_structure_of_components,
+      evalLaurentTerm, Pi.one_apply, one_zpow, Finset.prod_const_one,
     Units.val_one, mul_one]
   exact (((hw _).pow b).mul ((hw _).pow D)).of_eq2 (by ring)
 end Classes
@@ -121,7 +122,8 @@ def liftedWittVariables (ι : Type) : CoordinateFamily p ι (TaylorPolynomialRin
 
 theorem perturbation_factor_degree_zero (hn : 0 < n) {N : ℝ} {ρ : CoordinateFamily p Φ (PerturbationPolynomial2 p Φ s n)}
     (hρ : ∀ f, ∀ j < n, ∀ J, ((ρ f).coeff j).coeff J ∈ weightAtMost p _ (PrimeFieldClosure p) 1 (N * indexWeight p 1 J)) (f : Φ) :
-    WittAuxiliary.HasWittDegreeBound (WittConstructions.WittSubstitution.levelFiltration (K := PrimeFieldClosure p) (Φ := Φ) (ι := ι) (κ := Fin s) p n N) 0 (n
+    WittAuxiliary.HasWittDegreeBound (WittConstructions.WittSubstitution.levelFiltration (K := PrimeFieldClosure p) (Φ :=
+        Φ) (ι := ι) (κ := Fin s) p n N) 0 (n
         - 1)
         (perturbationFactor ι ρ f) :=
   WittAuxiliary.HasWittDegreeBound.one2.add fun j hj => by
@@ -129,7 +131,8 @@ theorem perturbation_factor_degree_zero (hn : 0 < n) {N : ℝ} {ρ : CoordinateF
     exact WittConstructions.WittSubstitution.map_C_mem_level_zero (hρ f j (by omega))
 
 theorem lifted_witt_variables_degree_one (hn : 0 < n) (N : ℝ) (i : ι) :
-    WittAuxiliary.HasWittDegreeBound (WittConstructions.WittSubstitution.levelFiltration (K := PrimeFieldClosure p) (Φ := Φ) (ι := ι) (κ := Fin s) p n N) 1 (n
+    WittAuxiliary.HasWittDegreeBound (WittConstructions.WittSubstitution.levelFiltration (K := PrimeFieldClosure p) (Φ :=
+        Φ) (ι := ι) (κ := Fin s) p n N) 1 (n
         - 1)
         (liftedWittVariables p Φ s n ι i) :=
   fun j hj => by
@@ -139,7 +142,8 @@ theorem lifted_witt_variables_degree_one (hn : 0 < n) (N : ℝ) (i : ι) :
 
 theorem perturbed_variables_degree_bound (hn : 0 < n) (N : ℝ)
     {z : CoordinateFamily p ι (TaylorPolynomialRing p Φ ι s n)}
-    (hz : ∀ i, WittAuxiliary.HasWittDegreeBound (WittConstructions.WittSubstitution.levelFiltration (K := PrimeFieldClosure p) (Φ := Φ) (ι := ι) (κ := Fin s)
+    (hz : ∀ i, WittAuxiliary.HasWittDegreeBound (WittConstructions.WittSubstitution.levelFiltration (K :=
+        PrimeFieldClosure p) (Φ := Φ) (ι := ι) (κ := Fin s)
         p n N) 1 (n - 1) (z i))
     {k : ℕ} {R : CoordPolynomial (PrimeFieldClosure p) fun _ : ι => n} (hR : R ∈ weightAtMost p _ (PrimeFieldClosure p) 1 k) :
     ev (PrimeFieldClosure p) _ z R ∈
@@ -157,7 +161,8 @@ theorem perturbed_variables_degree_bound (hn : 0 < n) (N : ℝ)
     exact_mod_cast this
 
 variable (p Φ n) in
-def diagonalEval : (CoordPolynomial (CoordPolynomial (PrimeFieldClosure p) fun _ : Φ => n) fun _ : Φ => n) →ₐ[PrimeFieldClosure p] CoordPolynomial (PrimeFieldClosure p) fun _ :
+def diagonalEval : (CoordPolynomial (CoordPolynomial (PrimeFieldClosure p) fun _ : Φ => n) fun _ : Φ =>
+    n) →ₐ[PrimeFieldClosure p] CoordPolynomial (PrimeFieldClosure p) fun _ :
     Φ => n :=
   aevalTower (AlgHom.id (PrimeFieldClosure p) _) X
 
@@ -195,7 +200,8 @@ def mulSubstCoeff (ρ : CoordinateFamily p Φ (PerturbationPolynomial2 p Φ s n)
 
 theorem mul_subst_coeff_mem_weight_at_most (hn : 0 < n) {N : ℕ} {ρ : CoordinateFamily p Φ (PerturbationPolynomial2 p Φ s n)}
     (hρ : ∀ f, ∀ j < n, ∀ J, ((ρ f).coeff j).coeff J ∈ weightAtMost p _ (PrimeFieldClosure p) 1 (N * indexWeight p 1 J)) {t : ℕ}
-    (J : WittMultiIndex fun _ : Fin s => n) (hIndexJ : indexWeight p 1 J ≤ t) {k : ℕ} {P : CoordPolynomial (PrimeFieldClosure p) fun _ : Φ => n}
+    (J : WittMultiIndex fun _ : Fin s => n) (hIndexJ : indexWeight p 1 J ≤ t) {k : ℕ} {P : CoordPolynomial
+        (PrimeFieldClosure p) fun _ : Φ => n}
     (hP : P ∈ weightAtMost p _ (PrimeFieldClosure p) 1 k) : mulSubstCoeff p s n ρ J P ∈ weightAtMost p _ (PrimeFieldClosure p) 1
         (((N * t : ℕ) : ℝ) + k) := by
   have hW := perturbed_variables_degree_bound hn (N : ℝ)
@@ -226,7 +232,8 @@ theorem homogeneous_taylor_weight_bound (hn : 0 < n) {N : ℝ} {ρ : CoordinateF
           ((k : ℤ) * (p : ℤ) ^ (n - 1)) := by
   set Ψ := WittConstructions.WittSubstitution.levelFiltration (K := PrimeFieldClosure p) (Φ := Φ) (ι := ζ ⊕ Option Φ) (κ := Fin s) p
       n N
-  have hw : ∀ g, WittAuxiliary.HasWittDegreeBound Ψ 0 (n - 1) (perturbationFactor (ζ ⊕ Option Φ) ρ g) := perturbation_factor_degree_zero hn hρ
+  have hw : ∀ g, WittAuxiliary.HasWittDegreeBound Ψ 0 (n - 1) (perturbationFactor (ζ ⊕ Option Φ) ρ g) :=
+      perturbation_factor_degree_zero hn hρ
   have hCoeffMemF : (𝒞.homogeneousFactor b E (perturbationFactor (ζ ⊕ Option Φ) ρ) 1 f).coeff 0 ^ p ^ (n - 1) ∈ Ψ.F 0 :=
     WittConstructions.WittSubstitution.pow_mem_filtration_zero2 Ψ
         (by simpa using chart_factor_degree_zero 𝒞 hw b E f 0 (Nat.zero_le _)) _
@@ -253,7 +260,8 @@ def evalTaylorQuotient (v : CoordinateFamily p Φ S) (y : CoordinateFamily p ι 
 theorem eval_taylor_quotient_eq_mk (v : CoordinateFamily p Φ S) (y : CoordinateFamily p ι S)
     (P : TaylorPolynomialRing p Φ ι s n) :
     evalTaylorQuotient s t v y P = Ideal.Quotient.mk (WittConstructions.WittExtension.truncationIdeal p S s n t)
-      (MvPolynomial.map (evalWittTower n v y : (CoordPolynomial (CoordPolynomial (PrimeFieldClosure p) fun _ : Φ => n) fun _ : ι => n) →+* S)
+      (MvPolynomial.map (evalWittTower n v y : (CoordPolynomial (CoordPolynomial (PrimeFieldClosure p) fun _ : Φ =>
+          n) fun _ : ι => n) →+* S)
           P) := rfl
 
 theorem eval_taylor_quotient_map_C (v : CoordinateFamily p Φ S) (y : CoordinateFamily p ι S) (P : PerturbationPolynomial2 p Φ s n) :
@@ -278,7 +286,8 @@ theorem eval_taylor_quotient_map_C (v : CoordinateFamily p Φ S) (y : Coordinate
     · simp only [RingHom.comp_apply, map_X, coe_eval₂Hom, eval₂_X, AlgHom.toRingHom_eq_coe,
           RingHom.coe_coe]
       rw [evalTaylorQuotient, AlgHom.comp_apply, mapAlgHom_apply, map_X, Ideal.Quotient.mkₐ_eq_mk,
-        WittConstructions.WittExtension.truncatedWittVariables, CoordinateFamily.map, WittVector.map_coeff, AdditionPullback.witt_variable_coeff_of_lt]
+        WittConstructions.WittExtension.truncatedWittVariables, CoordinateFamily.map, WittVector.map_coeff,
+            AdditionPullback.witt_variable_coeff_of_lt]
   exact DFunLike.congr_fun h P
 
 theorem map_perturbation_factor (v : CoordinateFamily p Φ S) (y : CoordinateFamily p ι S)
@@ -298,7 +307,8 @@ theorem truncate_map_lifted_witt_variables (v : CoordinateFamily p Φ S) (y : Co
       (liftedWittVariables p Φ s n ι i)) = WittVector.truncate n (WittConstructions.WittExtension.truncatedWittMap p S s n t (y
           i)) := by
   refine AdditionPullback.truncate_eq_iff_coeff.2 fun j hj => ?_
-  rw [WittVector.map_coeff, WittConstructions.WittExtension.truncatedWittMap, WittVector.map_coeff, liftedWittVariables, CoordinateFamily.map,
+  rw [WittVector.map_coeff, WittConstructions.WittExtension.truncatedWittMap, WittVector.map_coeff,
+      liftedWittVariables, CoordinateFamily.map,
     WittVector.map_coeff, AdditionPullback.wittVariables_coeff (dep := fun _ : ι => n) hj,
     AlgHom.toRingHom_eq_coe, RingHom.coe_coe, evalTaylorQuotient, AlgHom.comp_apply, mapAlgHom_apply,
     map_C, RingHom.coe_coe, evalWittTower, aevalTower_X, Ideal.Quotient.mkₐ_eq_mk,
@@ -401,7 +411,8 @@ section Clear
 variable {p : ℕ} [Fact p.Prime] {Φ : Type} {n : ℕ}
 
 variable (p n) in
-def includeOptionCoords (ζ : Type) : CoordPolynomial (PrimeFieldClosure p) (fun _ : Option Φ => n) →ₐ[PrimeFieldClosure p] CoordPolynomial (PrimeFieldClosure p) fun _ :
+def includeOptionCoords (ζ : Type) : CoordPolynomial (PrimeFieldClosure p) (fun _ : Option Φ =>
+    n) →ₐ[PrimeFieldClosure p] CoordPolynomial (PrimeFieldClosure p) fun _ :
     ζ ⊕ Option Φ => n :=
   ev (PrimeFieldClosure p) _ fun o => wittVariables p (fun _ : ζ ⊕ Option Φ => n) (PrimeFieldClosure p) (Sum.inr o)
 
@@ -416,7 +427,8 @@ theorem ev_include_option_coords {ζ S : Type} [CommRing S] [Algebra (PrimeField
     rfl
   exact DFunLike.congr_fun h X
 
-theorem include_option_coords_weight_bound {ζ : Type} (hn : 0 < n) {X : CoordPolynomial (PrimeFieldClosure p) fun _ : Option Φ => n} {c : ℝ}
+theorem include_option_coords_weight_bound {ζ : Type} (hn : 0 < n) {X : CoordPolynomial (PrimeFieldClosure p) fun _ :
+    Option Φ => n} {c : ℝ}
     (hX : X ∈ weightAtMost p _ (PrimeFieldClosure p) 1 c) : includeOptionCoords p n ζ X ∈ weightAtMost p _ (PrimeFieldClosure p) 1 c := by
   have h : aeval (fun v : CoordIndex (fun _ : Option Φ => n) =>
       (wittVariables p (fun _ : ζ ⊕ Option Φ => n) (PrimeFieldClosure p) (Sum.inr v.1.1)).coeff v.1.2) X ∈
@@ -443,7 +455,8 @@ theorem clear_chart_tower_coefficients [Finite Φ] (clear : WittPerturbations.Wi
     (H : CoordPolynomial (CoordPolynomial (PrimeFieldClosure p) fun _ : Φ => n) fun _ : ζ ⊕ Option Φ => n)
     (hH : ∀ a, H.coeff a ∈ weightAtMost p _ (PrimeFieldClosure p) 1 c ∧
       ((k : ℤ) * (p : ℤ) ^ (n - 1) < WittConstructions.WittSubstitution.pWeight p a → H.coeff a = 0)) :
-    ∃ R' : CoordPolynomial (PrimeFieldClosure p) (fun _ : ζ ⊕ Option Φ => n), R' ∈ weightAtMost p _ (PrimeFieldClosure p) 1 (k + n * c : ℕ) ∧
+    ∃ R' : CoordPolynomial (PrimeFieldClosure p) (fun _ : ζ ⊕ Option Φ =>
+        n), R' ∈ weightAtMost p _ (PrimeFieldClosure p) 1 (k + n * c : ℕ) ∧
       ∀ (S : Type) [CommRing S] [Algebra (PrimeFieldClosure p) S] (v : CoordinateFamily p Φ S) (u : η → (WittVector p S)ˣ),
         ev (PrimeFieldClosure p) _ (𝒞.extendedCoordinates inv v u f) R' = ((v (inv f.2)).coeff 0 ^ p ^ (n - 1)) ^ (n * c) *
           evalWittTower n v (𝒞.extendedCoordinates inv v u f) H := by
@@ -458,7 +471,8 @@ theorem clear_chart_tower_coefficients [Finite Φ] (clear : WittPerturbations.Wi
       rw [WittConstructions.WittSubstitution.indexWeight_le_iff p hn]
       by_contra h'
       exact mem_support_iff.1 ha ((hH a).2 (by exact_mod_cast not_le.1 h'))
-    have h1 : (monomial a 1 : CoordPolynomial (PrimeFieldClosure p) fun _ : ζ ⊕ Option Φ => n) ∈ weightAtMost p _ (PrimeFieldClosure p) 1 k := by
+    have h1 : (monomial a 1 : CoordPolynomial (PrimeFieldClosure p) fun _ : ζ ⊕ Option Φ =>
+        n) ∈ weightAtMost p _ (PrimeFieldClosure p) 1 k := by
       rw [mem_weightAtMost_iff]
       intro b hb
       simp only [support_monomial, one_ne_zero, ↓reduceIte, Finset.mem_singleton] at hb

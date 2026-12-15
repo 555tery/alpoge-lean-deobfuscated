@@ -9,21 +9,21 @@ set_option autoImplicit false
 namespace PureShimuraBounds2.ValuationMatrixBounds.LocalCoordinateBounds
 open Filter Topology Matrix
 
-theorem bounded_generators_of_connected_cover {G Y : Type} [Group G] [TopologicalSpace Y] {X : Set Y} (c : IsPreconnected X) {LevelFunction : G → Y → Prop} {y₀ : Y}
-    (m : ∀ P y, LevelFunction P y → y ∈ X) (o : ∀ y ∈ X, ∃ P, ∀ᶠ y' in 𝓝[X] y, LevelFunction P y') (e : LevelFunction 1 y₀) {Γ : Subgroup G}
-    (q : ∀ γ ∈ Γ, ∀ y, ∃ y', ∀ P, LevelFunction P y → LevelFunction (γ * P) y') {b : ℕ} (f : G → Fin b)
-    (s : ∀ P P' y y', LevelFunction P y → LevelFunction P' y' → f P = f P' → P' * P⁻¹ ∈ Γ) {Z : ℕ → G → Prop} (z0 : ∀ k, Z k 1)
-    (z : ∀ k Q P P' y, Z k Q → LevelFunction P y → LevelFunction P' y → Z (k + 1) (Q * (P⁻¹ * P'))) :
-    (∀ P y, LevelFunction P y → ∃ γ ∈ Γ, Z b (γ⁻¹ * P)) ∧ Γ ≤ Subgroup.closure {γ ∈ Γ | ∃ Q Q', Z (b + 1) Q ∧ Z b Q' ∧ γ = Q * Q'⁻¹} := by
-  have ind : ∀ p : G → Prop, p 1 → (∀ P P' y, LevelFunction P y → LevelFunction P' y → p P → p P') → ∀ P y, LevelFunction P y → p P := fun p p1 p2 P y r =>
-    c.induction₂' (fun x y => (∀ P, LevelFunction P x → p P) → ∀ P, LevelFunction P y → p P) (fun x a =>
+theorem bounded_generators_of_connected_cover {G Y : Type} [Group G] [TopologicalSpace Y] {X : Set Y} (c : IsPreconnected X) {isLift2 : G → Y → Prop} {y₀ : Y}
+    (m : ∀ P y, isLift2 P y → y ∈ X) (o : ∀ y ∈ X, ∃ P, ∀ᶠ y' in 𝓝[X] y, isLift2 P y') (e : isLift2 1 y₀) {Γ : Subgroup G}
+    (q : ∀ γ ∈ Γ, ∀ y, ∃ y', ∀ P, isLift2 P y → isLift2 (γ * P) y') {b : ℕ} (f : G → Fin b)
+    (s : ∀ P P' y y', isLift2 P y → isLift2 P' y' → f P = f P' → P' * P⁻¹ ∈ Γ) {Z : ℕ → G → Prop} (z0 : ∀ k, Z k 1)
+    (z : ∀ k Q P P' y, Z k Q → isLift2 P y → isLift2 P' y → Z (k + 1) (Q * (P⁻¹ * P'))) :
+    (∀ P y, isLift2 P y → ∃ γ ∈ Γ, Z b (γ⁻¹ * P)) ∧ Γ ≤ Subgroup.closure {γ ∈ Γ | ∃ Q Q', Z (b + 1) Q ∧ Z b Q' ∧ γ = Q * Q'⁻¹} := by
+  have ind : ∀ p : G → Prop, p 1 → (∀ P P' y, isLift2 P y → isLift2 P' y → p P → p P') → ∀ P y, isLift2 P y → p P := fun p p1 p2 P y r =>
+    c.induction₂' (fun x y => (∀ P, isLift2 P x → p P) → ∀ P, isLift2 P y → p P) (fun x a =>
       let ⟨Q, u⟩ := o x a
       u.mono fun y v => ⟨fun w P t => p2 _ _ _ v t (w Q (u.self_of_nhdsWithin a)),
         fun w P t => p2 _ _ _ (u.self_of_nhdsWithin a) t (w Q v)⟩) (fun _ _ _ _ _ _ u v w => v (u w)) (m _ _ e) (m _ _ r)
       (fun P t => p2 _ _ _ e t p1) P r
-  have hGammaWitness : ∀ γ ∈ Γ, ∃ y, LevelFunction γ y := fun γ a => (q γ a y₀).imp fun _ u => mul_one γ ▸ u 1 e
-  let B : ℕ → Set G := fun k => k.rec Γ fun _ S => {P' | ∃ P ∈ S, ∃ y, LevelFunction P y ∧ LevelFunction P' y}
-  have hBProperties : ∀ k, ∀ P ∈ B k, (∃ y, LevelFunction P y) ∧ (∀ γ ∈ Γ, γ * P ∈ B k) ∧ ∃ γ ∈ Γ, Z k (γ⁻¹ * P) := fun k => by
+  have hGammaWitness : ∀ γ ∈ Γ, ∃ y, isLift2 γ y := fun γ a => (q γ a y₀).imp fun _ u => mul_one γ ▸ u 1 e
+  let B : ℕ → Set G := fun k => k.rec Γ fun _ S => {P' | ∃ P ∈ S, ∃ y, isLift2 P y ∧ isLift2 P' y}
+  have hBProperties : ∀ k, ∀ P ∈ B k, (∃ y, isLift2 P y) ∧ (∀ γ ∈ Γ, γ * P ∈ B k) ∧ ∃ γ ∈ Γ, Z k (γ⁻¹ * P) := fun k => by
     induction k with
     | zero => exact fun P a => ⟨hGammaWitness P a, fun γ u => Γ.mul_mem u a, P, a, (inv_mul_cancel P).symm ▸ z0 0⟩
     | succ k ih =>
@@ -43,11 +43,11 @@ theorem bounded_generators_of_connected_cover {G Y : Type} [Group G] [Topologica
     | zero => exact fun n => (Nat.zero_le _).trans_lt (hImageCardGrowth 0 n)
     | succ k ih => exact fun n => (Nat.succ_le_of_lt (ih fun u => n fun _ ⟨P, a, v⟩ => ⟨P, u a, v⟩)).trans_lt (hImageCardGrowth (k + 1) n)
   have hBNextSubset : B (b + 1) ⊆ B b := by_contra fun n => (hLtNextImageCard b n).not_ge ((Set.ncard_le_card _).trans_eq (by simp))
-  have r : ∀ P y, LevelFunction P y → ∃ γ ∈ Γ, Z b (γ⁻¹ * P) := fun P y u => (hBProperties b P (ind (· ∈ B b)
+  have r : ∀ P y, isLift2 P y → ∃ γ ∈ Γ, Z b (γ⁻¹ * P) := fun P y u => (hBProperties b P (ind (· ∈ B b)
     (monotone_nat_of_le_succ hBStepSubset b.zero_le Γ.one_mem) (fun P P' y u v a => hBNextSubset ⟨P, a, y, u, v⟩) P y u)).2.2
   refine ⟨r, fun γ g => ?_⟩
   generalize hH : Subgroup.closure (_ : Set G) = H
-  have st : ∀ P P' y, LevelFunction P y → LevelFunction P' y → (∃ γ ∈ Γ, γ ∈ H ∧ Z b (γ⁻¹ * P)) → ∀ γ' ∈ Γ, Z b (γ'⁻¹ * P') → γ' ∈ H :=
+  have st : ∀ P P' y, isLift2 P y → isLift2 P' y → (∃ γ ∈ Γ, γ ∈ H ∧ Z b (γ⁻¹ * P)) → ∀ γ' ∈ Γ, Z b (γ'⁻¹ * P') → γ' ∈ H :=
     fun P P' y u v ⟨γ, g, h, w⟩ γ' g' w' => mul_inv_cancel_left γ γ' ▸ H.mul_mem h (hH ▸ Subgroup.subset_closure
       ⟨Γ.mul_mem (Γ.inv_mem g) g', _, _, z b _ P P' y w u v, w', by group⟩)
   obtain ⟨y, u⟩ := hGammaWitness γ g

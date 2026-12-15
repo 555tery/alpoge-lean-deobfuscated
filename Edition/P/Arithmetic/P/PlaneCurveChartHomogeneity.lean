@@ -7,7 +7,7 @@ ternary form is weighted homogeneous.
 import P.Arithmetic.P.PlaneCurveShearChart
 
 noncomputable section
-namespace ArithmeticCore.ControlledApproximation.PlaneCurveChart
+namespace ArithmeticCore.ControlledApproximation.heights
 open D Polynomial
 
 variable {F : Type} [Field F]
@@ -135,4 +135,4 @@ theorem coord_dual_masked_pushforward {N : ℕ} {G : MvPolynomial (Fin 3) F} (hH
   · rw [one_mul]
     exact hM.2 i hi
 
-end ArithmeticCore.ControlledApproximation.PlaneCurveChart
+end ArithmeticCore.ControlledApproximation.heights

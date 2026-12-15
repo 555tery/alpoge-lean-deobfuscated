@@ -42,7 +42,8 @@ private theorem abs_monomial_le_exp {ι : Type} [Fintype ι] {z : ι → ℤ} {d
 
 theorem log_height_eval_le {ι : Type} [Fintype ι] (F : MvPolynomial ι ℤ) (z : ι → ℤ) {k : ℕ} {A B : ℝ}
     (hF : F.totalDegree ≤ k) (hA : 0 ≤ A) (hB : 0 ≤ B) (hc : ∀ a, ArithmeticCore.integerLogHeight (F.coeff a) ≤ A)
-    (hz : ∀ l, ArithmeticCore.integerLogHeight (z l) ≤ B) : ArithmeticCore.integerLogHeight (eval z F) ≤ A + k * B + k * Fintype.card ι := by
+    (hz : ∀ l, ArithmeticCore.integerLogHeight (z l) ≤ B) : ArithmeticCore.integerLogHeight (eval z F) ≤ A +
+        k * B + k * Fintype.card ι := by
   set N := Fintype.card ι
   have hE : |(eval z F : ℝ)| ≤ F.support.card * Real.exp (A + k * B) := by
     rw [eval_eq', ← nsmul_eq_mul, ← Finset.sum_const]

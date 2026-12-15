@@ -55,7 +55,7 @@ theorem iterated_level_lifting : IteratedLevelLiftingReduction := by
   induction j with
   | zero =>
     intro y ρ D δ e m hy hρ hD hsym hδ he hm
-    obtain ⟨compatibility_of_successive_data, ly, hYBound8⟩ := hy
+    obtain ⟨compatibility_of_successive_data, ly, hDefinable5⟩ := hy
     simp only [pow_zero, one_mul] at hρ hD
     push_cast at hm
     have low : S.ActiveKeysBounded y := ⟨compatibility_of_successive_data, ly.mono hρ, by linarith⟩
@@ -68,21 +68,21 @@ theorem iterated_level_lifting : IteratedLevelLiftingReduction := by
     linarith
   | succ j ih =>
     intro y ρ D δ e m hy hρ hD hsym hδ he hm
-    obtain ⟨compatibility_of_successive_data, ly, hYBound8⟩ := hy
+    obtain ⟨compatibility_of_successive_data, ly, hDefinable5⟩ := hy
     have hDNonneg : 0 ≤ A.D y := A.D_nonneg compatibility_of_successive_data
-    have hRhoAux : ρ ≤ S.depth5 := le_trans (Nat.le_mul_of_pos_left ρ (by positivity)) hρ
-    have hRhoEstimate : 2 ^ j * (2 * ρ) ≤ S.depth5 := by rw [← mul_assoc, ← pow_succ]; exact hρ
+    have hRhoLeWidth : ρ ≤ S.depth5 := le_trans (Nat.le_mul_of_pos_left ρ (by positivity)) hρ
+    have hDoubleRhoBound : 2 ^ j * (2 * ρ) ≤ S.depth5 := by rw [← mul_assoc, ← pow_succ]; exact hρ
     have hpj : (1 : ℝ) ≤ 2 ^ j := one_le_pow₀ (by norm_num)
     have hPowBound : 2 ^ j * ((2 * D + S.sizeLogCost) + S.sizeLogCost) ≤ S.Db := by
       have e2 : (2 : ℝ) ^ j * ((2 * D + S.sizeLogCost) + S.sizeLogCost) = 2 ^ (j + 1) * (D + S.sizeLogCost) := by ring
       rw [e2]; exact hD
     have hDLeDominated : D + S.sizeLogCost ≤ S.Db := by nlinarith
-    have low : S.ActiveKeysBounded y := ⟨compatibility_of_successive_data, ly.mono hRhoAux, by linarith⟩
+    have low : S.ActiveKeysBounded y := ⟨compatibility_of_successive_data, ly.mono hRhoLeWidth, by linarith⟩
     obtain ⟨⟨g, hoff, hgSpec⟩, -⟩ := hAux S I y δ e m low hsym
     have fg : A.isFiniteBasic (g • y) := compatibility_of_successive_data.modularAction g
     have hStepGy : LocalModels.IsIntegerStep (g • y) ρ := EffectiveMixedShimuraModelForm.FiltrationApproximation.isIntegerStep_modularAction ly g
     have Dg : A.D (g • y) = A.D y := A.D_modularAction g compatibility_of_successive_data
-    have hActiveGy : S.ActiveKeysBounded (g • y) := ⟨fg, hStepGy.mono hRhoAux, by rw [Dg]; exact low.2.2⟩
+    have hActiveGy : S.ActiveKeysBounded (g • y) := ⟨fg, hStepGy.mono hRhoLeWidth, by rw [Dg]; exact low.2.2⟩
     obtain ⟨hDz, -⟩ := hT S y (g • y) low hActiveGy
     have hb := hΦ.box y (g • y) low hActiveGy
     have hi := hΦ.inv g y hoff low
@@ -93,7 +93,7 @@ theorem iterated_level_lifting : IteratedLevelLiftingReduction := by
     push_cast at hm ⊢
     have hm' : m + S.levelBounds3 + ((j : ℝ) + 1) * S.levelBounds3 < S.card := by linarith
     have IH := ih (y ⊞₂ g • y) (2 * ρ) (2 * D + S.sizeLogCost) (√2 * δ) (2 * e + S.translateWitt) (m + S.levelBounds3)
-      ⟨compatibility_of_successive_data.box fg, hStepBox, hDBoxLe⟩ hRhoEstimate hPowBound hgSpec hSqrtTwoDeltaNonneg hTwoENonneg hm'
+      ⟨compatibility_of_successive_data.box fg, hStepBox, hDBoxLe⟩ hDoubleRhoBound hPowBound hgSpec hSqrtTwoDeltaNonneg hTwoENonneg hm'
     rw [sqrt_two_scale_succ] at IH
     set q := 2 * δ / √2 ^ (j + 1)
     set Y := MetricCone.norm2 y.center2

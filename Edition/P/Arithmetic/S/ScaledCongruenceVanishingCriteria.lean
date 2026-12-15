@@ -31,7 +31,8 @@ def coordinateVanishingCriterion (ι κ φ : Type) [Fintype ι] [Fintype κ] [Fi
   ∀ (J : ℝ) (pl : ℕ → φ → ι) (w : ℕ → φ → ℤ) (g : ℕ → φ → ℕ) (τ : ι → ℝ) (γ : ℕ → ℝ) (M : ℤ), J₀ ≤ J →
     (∀ l, 0 ≤ τ l ∧ τ l ≤ 1 / 4) →
     (∀ j < s, (∀ f, g j f ≤ k ∧ 0 < w j f ∧ w j f ∣ M ∧ ArithmeticCore.integerLogHeight (w j f) ≤ J / 4) ∧
-      Pairwise (fun f f' => IsCoprime (w j f) (w j f')) ∧ 0 ≤ γ j ∧ γ j + 1 / k ≤ ∑ f, g j f * (ArithmeticCore.integerLogHeight (w j f) / J)) →
+      Pairwise (fun f f' => IsCoprime (w j f) (w j f')) ∧ 0 ≤ γ j ∧ γ j + 1 / k ≤ ∑ f,
+          g j f * (ArithmeticCore.integerLogHeight (w j f) / J)) →
     M ≠ 0 → ArithmeticCore.integerLogHeight M ≤ k * J → ∃ q : ℕ, q.Prime ∧ ¬ (q : ℤ) ∣ M ∧ (q : ℝ) ≤ 2 * J ^ 10 ∧
     ∀ (y : ι → ℤ) (e : ι → ℕ) (ρ : κ → MvPolynomial ι ℤ),
       (∀ l, e l * Real.log q ≤ τ l * J ∧ Q * (ArithmeticCore.integerLogHeight (y l) - e l * Real.log q) ≤ J) →

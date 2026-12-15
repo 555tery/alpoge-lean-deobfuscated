@@ -9,7 +9,7 @@ import P.AdditionalResults.L.LiftSixAlgebraicCoordinatePairs
 import P.AdditionalResults.C.ComputableFunctionAndPredicateRules
 import P.AdditionalResults.A.AbelianVarietyPointsAndFinitePlaces
 
-namespace flagWeightsSatisfy.ThetaConjugation
+namespace Torsion5.ThetaConjugation
 
 open Complex ComplexConjugate NumberField AbelianVarietyArithmetic Hypotheses Transcendence Transcendence.K
 variable {σ σ' : RingAut ℂ} {τ τ' : ℂ} {κ N M M₀ L : ℕ} {F G W : ℂ → ℂ} {e : AlgNumbers →+* ℂ}
@@ -77,4 +77,4 @@ theorem normalize_with_positions {n : Type} [Fintype n] [DecidableEq n] {Ω Ω' 
   exact ⟨(σ c₀)⁻¹ * (c * c₁), fun a ha => by
     rw [mul_assoc, ← key a ha, inv_mul_cancel_left₀ ((map_ne_zero σ).2 c0)]⟩
 
-end flagWeightsSatisfy.ThetaConjugation
+end Torsion5.ThetaConjugation

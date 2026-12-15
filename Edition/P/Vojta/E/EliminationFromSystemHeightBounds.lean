@@ -10,7 +10,7 @@ public import P.Vojta.E.ExplicitHeightBoundImplications
 
 noncomputable section
 namespace ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs
-open WeightedHeightBounds NumberField Height MvPolynomial Module ArithmeticCore.V.Vojta ArithmeticCore.V.CenteredGaussianCombinations
+open HeightFunctions NumberField Height MvPolynomial Module ArithmeticCore.V.Vojta ArithmeticCore.V.CenteredGaussianCombinations
 
 namespace EliminationBound
 

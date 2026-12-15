@@ -10,10 +10,10 @@ public import P.Vojta.W.WronskianFromConstantIndependence
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.PreliminaryHeightHypotheses
+namespace ArithmeticCore.V.Main7.Main9
 
-open ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses (generated_app WronskianCriterion2)
-open ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses.WronskianCriterion2 (derivativeRow generated_app_cons_apply)
+open ArithmeticCore.V.AbcCriteria.Main9 (generated_app WronskianCriterion2)
+open ArithmeticCore.V.AbcCriteria.Main9.WronskianCriterion2 (derivativeRow generated_app_cons_apply)
 open Fintype (card)
 
 variable {K : Type} [Field K] [CharZero K] {r : ℕ} {τ : Type}
@@ -39,10 +39,10 @@ private theorem deriv_mem_span_below_succ (v : Fin r → Derivation ℚ K K) (x 
   | mem y hy =>
     obtain ⟨⟨m, a⟩, hm, rfl⟩ := hy
     have hm' : m < j := hm
-    have hAction4 : (fun l => v b (derivativeRow v x ⟨m, a⟩ l)) = derivativeRow v x ⟨m + 1, Fin.cons b a⟩ := by
+    have hRowSucc : (fun l => v b (derivativeRow v x ⟨m, a⟩ l)) = derivativeRow v x ⟨m + 1, Fin.cons b a⟩ := by
       funext l
       simp only [derivativeRow, generated_app_cons_apply]
-    rw [hAction4]
+    rw [hRowSucc]
     exact derivative_row_mem_span_below v x _ (show m + 1 < j + 1 by omega)
   | zero =>
     convert (derivativeSpanBelow v x (j + 1)).zero_mem using 1
@@ -66,11 +66,11 @@ private theorem deriv_mem_span_below_succ (v : Fin r → Derivation ℚ K K) (x 
 private theorem derivative_span_stable_succ (v : Fin r → Derivation ℚ K K) (x : τ → K) {j : ℕ}
     (h : DerivativeSpanStable v x j) : DerivativeSpanStable v x (j + 1) := by
   intro a
-  have hAction4 : derivativeRow v x ⟨j + 1, a⟩ = fun l => v (a 0) (derivativeRow v x ⟨j, Fin.tail a⟩ l) := by
+  have hRowSucc : derivativeRow v x ⟨j + 1, a⟩ = fun l => v (a 0) (derivativeRow v x ⟨j, Fin.tail a⟩ l) := by
     funext l
     conv_lhs => rw [← Fin.cons_self_tail a]
     simp only [derivativeRow, generated_app_cons_apply]
-  rw [hAction4]
+  rw [hRowSucc]
   exact deriv_mem_span_below_succ v x (a 0) (h _)
 
 private theorem derivative_span_stable_mono (v : Fin r → Derivation ℚ K K) (x : τ → K) {j k : ℕ}
@@ -161,4 +161,4 @@ theorem short_wronskian_of_wronskian : WronskianCriterionStep := by
     ← Matrix.linearIndependent_rows_iff_isUnit]
   exact hli.comp e e.injective
 
-end ArithmeticCore.V.HeightBounds3.PreliminaryHeightHypotheses
+end ArithmeticCore.V.Main7.Main9

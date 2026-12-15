@@ -248,7 +248,7 @@ private theorem trace_basis_mul_eq_table (𝓑 : IntegralBasisData F K) (l l' : 
   have hgen : ∀ p : F[X], algebraMap F⟮𝓑.t⟯ K (aeval (AdjoinSimple.gen F 𝓑.t) p) = aeval 𝓑.t p :=
     fun p => by rw [← aeval_algebraMap_apply, AdjoinSimple.algebraMap_gen]
   rw [𝓑.mul_eq, map_sum, Finset.sum_eq_single 0]
-  · rw [𝓑.s_zero, mul_one, ← hgen, Algebra.trace_algebraMap, finrank_eq_card_basis 𝓑.ω,
+  · rw [𝓑.atZero, mul_one, ← hgen, Algebra.trace_algebraMap, finrank_eq_card_basis 𝓑.ω,
         Fintype.card_fin,
       nsmul_eq_mul]
   · intro a _ ha

@@ -10,7 +10,7 @@ public import P.Vojta.G.GermSizeAndExtensionStatements
 
 noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly
-open MvPolynomial ArithmeticCore.UniformSelection.HeightDescent
+open MvPolynomial ArithmeticCore.UniformSelection.PolyNorms
 
 private theorem coeffL1Norm_rename_injective {σ τ : Type} {f : σ → τ} (hf : Function.Injective f)
     (P : MvPolynomial σ ℤ) : coeffNatAbsSum5 (rename f P) = coeffNatAbsSum5 P := by
@@ -49,7 +49,7 @@ private def trivialRationalGerm : Germ ℚ where
   dual i := Fin.elim0 i
   z := rationalIdentityPoint
   isLocal _ _ _ := Subring.mem_top _
-  rescaleUnit := by simp [rationalIdentityPoint, Subfield.closure_univ]
+  bound28 := by simp [rationalIdentityPoint, Subfield.closure_univ]
   mem i := Fin.elim0 i
 
 private theorem aeval_empty_ne_zero {K : Type} [Field K] [CharZero K] (x : Fin 0 → K)
@@ -59,16 +59,16 @@ private theorem aeval_empty_ne_zero {K : Type} [Field K] [CharZero K] (x : Fin 0
   exact Int.cast_ne_zero.mpr hc
 
 theorem simplex_extension_and_rational_germ : GermEmbeddingBase := by
-  refine ⟨fun F₀ F _ _ _ 𝒢 𝒢' ε X L f h => weighted_simplex_map_extension ε h, trivialRationalGerm, rfl, fun a L L' J ha hL hIndexJ => ?_⟩
+  refine ⟨fun F₀ F _ _ _ 𝒢 𝒢' ε X L f h => weighted_simplex_map_extension ε h, trivialRationalGerm, rfl, fun a L L' J ha hL hLPrime => ?_⟩
   refine ⟨Nat.zero_le a, ha, hL, le_rfl, 0, ?_, fun H hH _ => aeval_empty_ne_zero _ hH⟩
-  have hlog : Real.log ((2 : ℕ) : ℝ) ≤ 1 := by
+  have hLog2Le : Real.log ((2 : ℕ) : ℝ) ≤ 1 := by
     have := Real.log_two_lt_d9
     push_cast
     linarith
   have hpos : (0 : ℝ) ≤ ((2 ^ size L' : ℕ) : ℝ) := Nat.cast_nonneg _
   simp only [zero_add]
   calc ((2 ^ size L' : ℕ) : ℝ) * Real.log ((2 : ℕ) : ℝ) ≤ ((2 ^ size L' : ℕ) : ℝ) * 1 :=
-        mul_le_mul_of_nonneg_left hlog hpos
-    _ ≤ J := by rw [mul_one]; exact hIndexJ
+        mul_le_mul_of_nonneg_left hLog2Le hpos
+    _ ≤ J := by rw [mul_one]; exact hLPrime
 
 end ArithmeticCore.V.AtlasAssembly

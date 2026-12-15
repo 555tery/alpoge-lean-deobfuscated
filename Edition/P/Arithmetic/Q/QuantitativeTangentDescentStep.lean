@@ -12,7 +12,7 @@ public import P.Arithmetic.S.SharpInequalityTangentReduction
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.One
-open MvPolynomial NumberField ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.HeightDescent
+open MvPolynomial NumberField ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.PolyNorms
 
 private lemma six_le_factorial_bound (d : ℕ) : 6 ≤ factorialBound d := by
   unfold factorialBound
@@ -251,7 +251,7 @@ theorem main_result_of_auxiliary_bounds : ForwardStepFromInputs := by
       _ ≤ 2 ^ 2 ^ L := Nat.lt_two_pow_self.le
   have hdb : d ≤ (2 ^ 2 ^ L + 2) ^ 3 := hDLeDoublePow.trans (le_trans (Nat.le_add_right _ 2) (Nat.le_self_pow (by norm_num) _))
   have hOneLeDoublePow : 1 ≤ 2 ^ 2 ^ factorialTowerBound d n L := Nat.one_le_two_pow
-  have hKappaPos : (4 * (factorialBound d + 1) * ((2 ^ 2 ^ L + 2) ^ 3 + 1)) ^ 16 ^ (d + 1) ≤ 2 ^ 2 ^ factorialTowerBound d n L :=
+  have hPowLeLevel : (4 * (factorialBound d + 1) * ((2 ^ 2 ^ L + 2) ^ 3 + 1)) ^ 16 ^ (d + 1) ≤ 2 ^ 2 ^ factorialTowerBound d n L :=
     calc (4 * (factorialBound d + 1) * ((2 ^ 2 ^ L + 2) ^ 3 + 1)) ^ 16 ^ (d + 1)
         ≤ (2 ^ (6 * ((d + 3) * (d + 3)) + 3 * 2 ^ L + 7)) ^ 16 ^ (d + 1) := Nat.pow_le_pow_left hbase _
       _ = 2 ^ ((6 * ((d + 3) * (d + 3)) + 3 * 2 ^ L + 7) * 2 ^ (4 * (d + 1))) := by
@@ -266,13 +266,13 @@ theorem main_result_of_auxiliary_bounds : ForwardStepFromInputs := by
     rwa [Nat.sub_add_cancel hOneLeDoublePow] at this
   have hMMulBasePowLe : m * (4 * (factorialBound d + 1) * ((2 ^ 2 ^ L + 2) ^ 3 + 1)) ^ 16 ^ (d + 1) ≤
       (m + 2) ^ 2 ^ 2 ^ factorialTowerBound d n L :=
-    le_trans (Nat.mul_le_mul (Nat.le_add_right m 2) hKappaPos) hMulDoublePowLePow
+    le_trans (Nat.mul_le_mul (Nat.le_add_right m 2) hPowLeLevel) hMulDoublePowLePow
   have hDoublePowLePow : 2 ^ 2 ^ factorialTowerBound d n L ≤ (m + 2) ^ 2 ^ 2 ^ factorialTowerBound d n L :=
     le_trans (Nat.le_mul_of_pos_left _ (by omega)) hMulDoublePowLePow
   have hFourMulSuccLePow : 4 * (n + 2) * factorialBound d ≤ (m + 2) ^ 2 ^ 2 ^ factorialTowerBound d n L :=
     le_trans (le_trans hStepAux (Nat.lt_two_pow_self.le.trans Nat.lt_two_pow_self.le)) hDoublePowLePow
-  have hTCube : 4 * (factorialBound d + 3 * (2 ^ 2 ^ L + 2) ^ 3 + 1) ≤ (m + 2) ^ 2 ^ 2 ^ factorialTowerBound d n L := by
-    refine le_trans ?_ (le_trans (Nat.le_self_pow (by positivity) _) (hKappaPos.trans hDoublePowLePow))
+  have hLinearLeLevel : 4 * (factorialBound d + 3 * (2 ^ 2 ^ L + 2) ^ 3 + 1) ≤ (m + 2) ^ 2 ^ 2 ^ factorialTowerBound d n L := by
+    refine le_trans ?_ (le_trans (Nat.le_self_pow (by positivity) _) (hPowLeLevel.trans hDoublePowLePow))
     exact four_mul_add_three_mul_le_product (by omega)
   have hLogXNonneg : 0 ≤ Real.log X := Real.log_nonneg (by exact_mod_cast hX1)
   have hLogTwoLeLogX : Real.log 2 ≤ Real.log X := Real.log_le_log (by norm_num) (by exact_mod_cast hX)
@@ -284,24 +284,24 @@ theorem main_result_of_auxiliary_bounds : ForwardStepFromInputs := by
     rw [coeff_X]
     split_ifs <;> simp [integerLogHeight, hJNonneg]
   simp only [not_exists] at hz
-  obtain ⟨S', hCoordAux2, hSimple⟩ := hSBasic X (2 ^ 2 ^ L) s r d (lmulCharpolyCoeffs d x₀) S hX (by omega)
+  obtain ⟨S', hSSubset, hSSpec⟩ := hSBasic X (2 ^ 2 ^ L) s r d (lmulCharpolyCoeffs d x₀) S hX (by omega)
   set w : Fin s → Fin r → ℚ := fun c i =>
     -((S'.eqn i).sum fun k P => aeval S'.leftCoordinateMap (pderiv c P) * scaledDependentCoord S' i ^ k) /
       (S'.eqn i).derivative.eval₂ (aeval S'.leftCoordinateMap).toRingHom (scaledDependentCoord S' i) with hw
-  have hSPrimeValid : IsImplicitDerivative S' w := fun i => ⟨hSimple i, fun c => by
+  have hSPrimeValid : IsImplicitDerivative S' w := fun i => ⟨hSSpec i, fun c => by
     simp only [hw]
-    rw [mul_div_assoc', mul_neg, neg_div, mul_div_cancel_left₀ _ (hSimple i), neg_add_cancel]⟩
-  obtain ⟨N, ξ, hN, hξ, hAux5⟩ := hTranslate d
+    rw [mul_div_assoc', mul_neg, neg_div, mul_div_cancel_left₀ _ (hSSpec i), neg_add_cancel]⟩
+  obtain ⟨N, ξ, hN, hξ, hXiProp⟩ := hTranslate d
   rcases hA2 X _ (factorialBound d) s r d N (lmulCharpolyCoeffs d x₀) S' w ξ hX hsr hdb hSPrimeValid hξ with hrel | hLocal9
   ·
     obtain ⟨H, hHNonneg, ⟨hHDegree, hRel⟩, hHeightBound⟩ := hrel
-    rw [← hCoordAux2]
-    refine ⟨H, hHNonneg, ⟨hHDegree.trans hKappaPos, fun a => ?_⟩, hHeightBound⟩
+    rw [← hSSubset]
+    refine ⟨H, hHNonneg, ⟨hHDegree.trans hPowLeLevel, fun a => ?_⟩, hHeightBound⟩
     exact mul_le_of_factor_bounds (integer_log_height_coeff_le_of_l1_bound H a hX1 hRel) hMMulBasePowLe hLogXNonneg hJAux
   ·
-    have hG := hAux5 F x₀ s (Matrix.of (tangentVector S' w)) hd hx0 hx1
+    have hG := hXiProp F x₀ s (Matrix.of (tangentVector S' w)) hd hx0 hx1
       (linear_independent_tangent_rows S' w) hLocal9
-    have hnz : ∀ i, S'.leftCoordinateMap i ≠ 0 := by rw [hCoordAux2]; exact hz
+    have hnz : ∀ i, S'.leftCoordinateMap i ≠ 0 := by rw [hSSubset]; exact hz
     obtain ⟨r', ρ, x, V, f, hr', hTermAux, hρ, hJac, hx, htan, hfAux, hxf, hxP⟩ :=
       hAuxiliaryBound X _ (factorialBound d) s r d N (lmulCharpolyCoeffs d x₀) S' w ξ hX hsr hdb hSPrimeValid hξ hnz
     have hle : StatementData.ht x₀ / ((2 * (n + 2) : ℕ) : ℝ) ≤
@@ -328,7 +328,7 @@ theorem main_result_of_auxiliary_bounds : ForwardStepFromInputs := by
       have : 16 * d ≤ 16 * d ^ 2 := Nat.mul_le_mul_left 16 (Nat.le_self_pow two_ne_zero d)
       simp only [Fintype.card_sum, Fintype.card_fin]
       omega
-    have hsum := sum_le_cube_mul_of_pointwise_bound (fun l => Height.logHeight₁ (x l)) hValLe7 hcard (by omega) hDimBoundAux hJ1 hLogXNonneg hTCube hJAux
+    have hsum := sum_le_cube_mul_of_pointwise_bound (fun l => Height.logHeight₁ (x l)) hValLe7 hcard (by omega) hDimBoundAux hJ1 hLogXNonneg hLinearLeLevel hJAux
     have hk : 2 * (n + 2) ≤ 2 ^ (L + 8 * (d + 3)) :=
       calc 2 * (n + 2) ≤ 2 * 2 ^ (n + 2) := Nat.mul_le_mul_left _ Nat.lt_two_pow_self.le
         _ = 2 ^ (n + 3) := by rw [pow_succ]; ring
@@ -337,11 +337,11 @@ theorem main_result_of_auxiliary_bounds : ForwardStepFromInputs := by
       have : 2 * factorialBound d ≤ factorialBound d ^ 3 := two_mul_le_cube (by omega)
       have h2 : s + r' ≤ 2 * factorialBound d := by simpa using hcard
       omega
-    have hRhoBound2 : ∀ i, Small2 X (2 ^ 2 ^ (L + 8 * (d + 3))) (ρ i) ∧ aeval x (ρ i) = 0 := fun i =>
+    have hSmallRoots : ∀ i, Small2 X (2 ^ 2 ^ (L + 8 * (d + 3))) (ρ i) ∧ aeval x (ρ i) = 0 := fun i =>
       ⟨small_mono6 hX1 (hbase.trans (Nat.pow_le_pow_right (by norm_num) hLevelAux)) (hρ i).1, (hρ i).2⟩
     have hrel := hPeriodAux (factorialBound d ^ 3) (2 * (n + 2)) (L + 8 * (d + 3)) m (by omega) hk s r' X ρ x V
-      (StatementData.ht x₀) hs hr' hsK hX hRhoBound2 hJac hx htan hJAux hsum hG'
-    have e : (fun i => x (.inl i)) = S.leftCoordinateMap := funext fun i => (hfAux i).trans (congrFun hCoordAux2 i)
+      (StatementData.ht x₀) hs hr' hsK hX hSmallRoots hJac hx htan hJAux hsum hG'
+    have e : (fun i => x (.inl i)) = S.leftCoordinateMap := funext fun i => (hfAux i).trans (congrFun hSSubset i)
     rw [e] at hrel
     exact hrel
 

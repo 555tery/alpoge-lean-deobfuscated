@@ -12,7 +12,7 @@ public import P.Arithmetic.E.EvaluationTupleTransferAssembly
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.PrimeDefects.TransferCertificate
 open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.Main7.SubstMap (subst)
 
 private theorem bounded_rename_of_injective21 {σ τ : Type} {f : σ → τ} (hf : Function.Injective f) {g : ℕ}
     {P : MvPolynomial σ ℤ} (h : Bounded2 g P) : Bounded2 g (rename f P) := by
@@ -91,7 +91,7 @@ theorem lifted_system_regular : LiftedEquationsBoundedAndRegular := by
         rw [hF, Fintype.sum_sum_type] at this
         simpa [pderiv_rename Sum.inl_injective, aeval_rename, pderiv_inr_rename_inl2] using this
     have h2 : v ∘ Sum.inr = 0 := by
-      have hDet := hA.hRoots
+      have hDet := hA.isGood2
       rw [jacobian5, AlgHom.map_det] at hDet
       by_contra hNonzero
       refine hDet (Matrix.exists_mulVec_eq_zero_iff.1 ⟨_, hNonzero, ?_⟩)

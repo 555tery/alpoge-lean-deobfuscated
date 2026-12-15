@@ -157,7 +157,8 @@ theorem square_interp_bounds_of_octic [CharZero K] {u : Valuation F Γ} (hu : Is
     · have := square_interp_bounds_of_z_max D hu hreg hβ hy (hzx.trans hxy) hxy (x := z) (y := x) (z := y)
       rw [c1, c2]; exact ⟨this.2.1, this.2.2, this.1⟩
 
-theorem cross_deriv_eq_of_ternary_octic [CharZero K] (hF : RegularDerivationWithConstantKernel D) {α β γ : K} (hα : α ≠ 0) (hβ : β ≠ 0) (hγ : γ ≠ 0)
+theorem cross_deriv_eq_of_ternary_octic [CharZero K] (hF : RegularDerivationWithConstantKernel D) {α β γ :
+    K} (hα : α ≠ 0) (hβ : β ≠ 0) (hγ : γ ≠ 0)
     {x y z : F} (hx : x ≠ 0) (hy : y ≠ 0) (hz : z ≠ 0)
     (h : algebraMap K F α * x ^ 8 + algebraMap K F β * y ^ 8 + algebraMap K F γ * z ^ 8 = 0) :
     x * D y = y * D x ∧ y * D z = z * D y := by
@@ -254,7 +255,8 @@ def mulDeriv (t : F) : F := t * D t
 def octicSecondDerivFactor (t : F) : F := 7 * D t ^ 2 + t * D (D t)
 
 def reducedOcticWronskian (x y z : F) : F :=
-  x ^ 2 * (mulDeriv D y * octicSecondDerivFactor D z - mulDeriv D z * octicSecondDerivFactor D y) - y ^ 2 * (mulDeriv D x * octicSecondDerivFactor D z - mulDeriv D z * octicSecondDerivFactor D x) +
+  x ^ 2 * (mulDeriv D y * octicSecondDerivFactor D z - mulDeriv D z * octicSecondDerivFactor D y) - y ^ 2 *
+      (mulDeriv D x * octicSecondDerivFactor D z - mulDeriv D z * octicSecondDerivFactor D x) +
     z ^ 2 * (mulDeriv D x * octicSecondDerivFactor D y - mulDeriv D y * octicSecondDerivFactor D x)
 
 theorem diff_pow_seven (x : F) : D (x ^ 7) = 7 * x ^ 6 * D x := by
@@ -269,40 +271,55 @@ theorem diff_weighted_eighth_power_aux (c : K) (x : F) : D (algebraMap K F (8 * 
   rw [diff_const_mul, deriv_mul2, diff_pow_seven]
 
 theorem weighted_octic_wronskian_factor (hcLe2 constantFamily2 matrixCentralizer : K) (x y z : F) :
-    tripleWronskian2 D (algebraMap K F hcLe2 * x ^ 8) (algebraMap K F constantFamily2 * y ^ 8) (algebraMap K F matrixCentralizer * z ^ 8) =
+    tripleWronskian2 D (algebraMap K F hcLe2 * x ^ 8) (algebraMap K F constantFamily2 * y ^ 8)
+        (algebraMap K F matrixCentralizer * z ^ 8) =
       64 * algebraMap K F (hcLe2 * constantFamily2 * matrixCentralizer) * (x * y * z) ^ 6 * reducedOcticWronskian D x y z := by
   unfold tripleWronskian2 reducedOcticWronskian mulDeriv octicSecondDerivFactor
-  rw [diff_weighted_eighth_power, diff_weighted_eighth_power, diff_weighted_eighth_power, diff_weighted_eighth_power_aux, diff_weighted_eighth_power_aux, diff_weighted_eighth_power_aux]
+  rw [diff_weighted_eighth_power, diff_weighted_eighth_power, diff_weighted_eighth_power, diff_weighted_eighth_power_aux,
+      diff_weighted_eighth_power_aux, diff_weighted_eighth_power_aux]
   simp only [map_mul, map_ofNat]
   ring
 
-theorem wronskian_signs_of_four_sum_zero (x0 x1 scaled_C_zero_add_beta_le_C_zero_aux cubic_constant_bound_le_n : F) (h : x0 + x1 + scaled_C_zero_add_beta_le_C_zero_aux + cubic_constant_bound_le_n = 0) :
-    tripleWronskian2 D x0 x1 cubic_constant_bound_le_n = -tripleWronskian2 D x0 x1 scaled_C_zero_add_beta_le_C_zero_aux ∧ tripleWronskian2 D x0 scaled_C_zero_add_beta_le_C_zero_aux cubic_constant_bound_le_n = tripleWronskian2 D x0 x1 scaled_C_zero_add_beta_le_C_zero_aux ∧
-      tripleWronskian2 D x1 scaled_C_zero_add_beta_le_C_zero_aux cubic_constant_bound_le_n = -tripleWronskian2 D x0 x1 scaled_C_zero_add_beta_le_C_zero_aux := by
+theorem wronskian_signs_of_four_sum_zero (x0 x1 scaled_C_zero_add_beta_le_C_zero_aux cubic_constant_bound_le_n :
+    F) (h : x0 + x1 + scaled_C_zero_add_beta_le_C_zero_aux + cubic_constant_bound_le_n = 0) :
+    tripleWronskian2 D x0 x1 cubic_constant_bound_le_n = -tripleWronskian2 D x0 x1 scaled_C_zero_add_beta_le_C_zero_aux ∧
+        tripleWronskian2 D x0 scaled_C_zero_add_beta_le_C_zero_aux cubic_constant_bound_le_n =
+        tripleWronskian2 D x0 x1 scaled_C_zero_add_beta_le_C_zero_aux ∧
+      tripleWronskian2 D x1 scaled_C_zero_add_beta_le_C_zero_aux cubic_constant_bound_le_n =
+          -tripleWronskian2 D x0 x1 scaled_C_zero_add_beta_le_C_zero_aux := by
   rw [show cubic_constant_bound_le_n = -(x0 + x1 + scaled_C_zero_add_beta_le_C_zero_aux) by linear_combination h]
   unfold tripleWronskian2
   simp only [map_neg, map_add]
   refine ⟨by ring, by ring, by ring⟩
 
-theorem reduced_wronskian_scale (h x y z : F) : reducedOcticWronskian D (h * x) (h * y) (h * z) = h ^ 6 * reducedOcticWronskian D x y z := by
+theorem reduced_wronskian_scale (h x y z : F) : reducedOcticWronskian D (h * x) (h * y) (h * z) =
+    h ^ 6 * reducedOcticWronskian D x y z := by
   unfold reducedOcticWronskian mulDeriv octicSecondDerivFactor
   simp only [deriv_mul2, map_add]
   ring
 
 theorem reduced_wronskian_expand (x y z : F) : reducedOcticWronskian D x y z =
-    x ^ 2 * (mulDeriv D y * octicSecondDerivFactor D z) + -(x ^ 2 * (mulDeriv D z * octicSecondDerivFactor D y)) + -(y ^ 2 * (mulDeriv D x * octicSecondDerivFactor D z)) +
-      y ^ 2 * (mulDeriv D z * octicSecondDerivFactor D x) + z ^ 2 * (mulDeriv D x * octicSecondDerivFactor D y) + -(z ^ 2 * (mulDeriv D y * octicSecondDerivFactor D x)) := by
+    x ^ 2 * (mulDeriv D y * octicSecondDerivFactor D z) + -(x ^ 2 * (mulDeriv D z * octicSecondDerivFactor D y)) +
+        -(y ^ 2 * (mulDeriv D x * octicSecondDerivFactor D z)) +
+      y ^ 2 * (mulDeriv D z * octicSecondDerivFactor D x) + z ^ 2 * (mulDeriv D x * octicSecondDerivFactor D y) +
+          -(z ^ 2 * (mulDeriv D y * octicSecondDerivFactor D x)) := by
   unfold reducedOcticWronskian; ring
 
-theorem valuation_signed_sum_six_le (u : Valuation F Γ) {M : Γ} (t1 t2 hEstimate13 zilber_pink_of_orthogonal_to_both all_statements_of_orthogonal_to_both both_finiteness_of_orthogonality : F) (h1 : u t1 ≤ M)
-    (h2 : u t2 ≤ M) (h3 : u hEstimate13 ≤ M) (h4 : u zilber_pink_of_orthogonal_to_both ≤ M) (h5 : u all_statements_of_orthogonal_to_both ≤ M) (h6 : u both_finiteness_of_orthogonality ≤ M) :
-    u (t1 + -t2 + -hEstimate13 + zilber_pink_of_orthogonal_to_both + all_statements_of_orthogonal_to_both + -both_finiteness_of_orthogonality) ≤ M := by
+theorem valuation_signed_sum_six_le (u : Valuation F Γ) {M : Γ} (t1 t2 hEstimate13 zilber_pink_of_orthogonal_to_both
+    all_statements_of_orthogonal_to_both both_finiteness_of_orthogonality : F) (h1 : u t1 ≤ M)
+    (h2 : u t2 ≤ M) (h3 : u hEstimate13 ≤ M) (h4 : u zilber_pink_of_orthogonal_to_both ≤ M) (h5 :
+        u all_statements_of_orthogonal_to_both ≤ M) (h6 : u both_finiteness_of_orthogonality ≤ M) :
+    u (t1 + -t2 + -hEstimate13 + zilber_pink_of_orthogonal_to_both + all_statements_of_orthogonal_to_both +
+        -both_finiteness_of_orthogonality) ≤ M := by
   rw [← Valuation.map_neg u t2, ← Valuation.map_neg u hEstimate13, ← Valuation.map_neg u both_finiteness_of_orthogonality] at *
   exact u.map_add_le (u.map_add_le (u.map_add_le (u.map_add_le (u.map_add_le h1 h2) h3) h4) h5) h6
 
-theorem valuation_signed_six_sum_lt (u : Valuation F Γ) {M : Γ} (t1 t2 hEstimate13 zilber_pink_of_orthogonal_to_both all_statements_of_orthogonal_to_both both_finiteness_of_orthogonality : F) (h1 : u t1 < M)
-    (h2 : u t2 < M) (h3 : u hEstimate13 < M) (h4 : u zilber_pink_of_orthogonal_to_both < M) (h5 : u all_statements_of_orthogonal_to_both < M) (h6 : u both_finiteness_of_orthogonality < M) :
-    u (t1 + -t2 + -hEstimate13 + zilber_pink_of_orthogonal_to_both + all_statements_of_orthogonal_to_both + -both_finiteness_of_orthogonality) < M := by
+theorem valuation_signed_six_sum_lt (u : Valuation F Γ) {M : Γ} (t1 t2 hEstimate13 zilber_pink_of_orthogonal_to_both
+    all_statements_of_orthogonal_to_both both_finiteness_of_orthogonality : F) (h1 : u t1 < M)
+    (h2 : u t2 < M) (h3 : u hEstimate13 < M) (h4 : u zilber_pink_of_orthogonal_to_both < M) (h5 :
+        u all_statements_of_orthogonal_to_both < M) (h6 : u both_finiteness_of_orthogonality < M) :
+    u (t1 + -t2 + -hEstimate13 + zilber_pink_of_orthogonal_to_both + all_statements_of_orthogonal_to_both +
+        -both_finiteness_of_orthogonality) < M := by
   rw [← Valuation.map_neg u t2, ← Valuation.map_neg u hEstimate13, ← Valuation.map_neg u both_finiteness_of_orthogonality] at *
   exact u.map_add_lt (u.map_add_lt (u.map_add_lt (u.map_add_lt (u.map_add_lt h1 h2) h3) h4) h5) h6
 
@@ -358,7 +375,8 @@ theorem wronskian_scale (h x y z : F) : tripleWronskian2 D (h * x) (h * y) (h * 
   simp only [deriv_mul2, map_add]
   ring
 
-theorem linear_dependence_of_wronskian_eq_zero (hF : RegularDerivationWithConstantKernel D) {x y z : F} (hx : x ≠ 0) (hw : tripleWronskian2 D x y z = 0) :
+theorem linear_dependence_of_wronskian_eq_zero (hF : RegularDerivationWithConstantKernel D) {x y z : F} (hx :
+    x ≠ 0) (hw : tripleWronskian2 D x y z = 0) :
     (∃ l : K, y = algebraMap K F l * x) ∨
       ∃ k m : K, z = algebraMap K F k * y + algebraMap K F m * x := by
   set v1 := y / x

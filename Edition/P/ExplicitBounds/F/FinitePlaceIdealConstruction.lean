@@ -40,7 +40,8 @@ theorem log_house_prod_le_sum {F ι : Type} [Field F] [NumberField F] (s : Finse
     (norm_embedding_le_house _ φ).trans (le_max_right _ _)
 
 theorem finite_place_height_budget_bounds (N q d t : ℕ) (hN : 2 ≤ N) (hq : 1 ≤ q) (hd : 1 ≤ d) :
-    6 * N * (d + 2) * hRenameD N q t + 1 ≤ defaultVariableWeight N q d t ∧ 3 + 6 * N * substitutionPower N q t * d ≤ defaultVariableWeight N q d t := by
+    6 * N * (d + 2) * hRenameD N q t + 1 ≤ defaultVariableWeight N q d t ∧ 3 + 6 * N * substitutionPower N q t *
+        d ≤ defaultVariableWeight N q d t := by
   have hr : 0 < substitutionPower N q t := by unfold substitutionPower; positivity
   have hl : 1 ≤ importedKappa9 N q t := by
     show 0 < _
@@ -70,7 +71,8 @@ theorem finite_place_height_budget_bounds (N q d t : ℕ) (hN : 2 ≤ N) (hq : 1
     have hB : 1 ≤ N * substitutionPower N q t := Nat.mul_pos (by omega) hr
     have hln : 1 ≤ importedKappa9 N q t * typeCount N q t := Nat.mul_pos hl (by omega)
     have : 3 + 6 * N * substitutionPower N q t * d ≤ scalarExponent N q t * typeCount N q t * (8 * d * N + 8) := by
-      calc 3 + 6 * N * substitutionPower N q t * d ≤ N * substitutionPower N q t * (8 * d * N) + N * substitutionPower N q t * 8 := by omega
+      calc 3 + 6 * N * substitutionPower N q t * d ≤ N * substitutionPower N q t * (8 * d * N) + N *
+          substitutionPower N q t * 8 := by omega
         _ = N * substitutionPower N q t * (8 * d * N + 8) := by ring
         _ ≤ (importedKappa9 N q t * typeCount N q t) * (N * substitutionPower N q t * (8 * d * N + 8)) :=
             Nat.le_mul_of_pos_left _ hln
@@ -141,7 +143,8 @@ theorem finite_place_data_of_ideal_spec (hSumBoundExists : BezoutWithHeightBound
     mul_le_mul_of_nonneg_left (by rw [hH]; linarith) (Nat.cast_nonneg _)
   have hJNonneg : 0 ≤ J := le_trans (mul_nonneg (Nat.cast_nonneg _) (by linarith)) hBound
   have hArith : ∀ X Y : ℕ, X ≤ 2 + typeCount N q t * d + (d + 2) * scalarExponent N q t * typeCount N q t +
-      scalarExponent N q t * typeCount N q t * d + typeCount N q t + substitutionPower N q t * typeCount N q t * d + substitutionPower N q t * d →
+      scalarExponent N q t * typeCount N q t * d + typeCount N q t + substitutionPower N q t * typeCount N q t *
+          d + substitutionPower N q t * d →
       Y ≤ N + 1 → importedKappa3 d * X + Y ≤ importedKappa26 N q d t u := by
     intro X Y hX hY
     unfold importedKappa26
@@ -150,7 +153,8 @@ theorem finite_place_data_of_ideal_spec (hSumBoundExists : BezoutWithHeightBound
   have hKappaBound : ∀ X Y : ℕ, importedKappa3 d * X + Y ≤ importedKappa26 N q d t u →
       (X : ℝ) * discLogBound F d + Y * matrixDiscriminantHeight B ≤ (importedKappa26 N q d t u : ℝ) * matrixDiscriminantHeight B := by
     intro X Y h
-    have h1 : ((importedKappa3 d * X + Y : ℕ) : ℝ) * matrixDiscriminantHeight B ≤ (importedKappa26 N q d t u : ℝ) * matrixDiscriminantHeight B :=
+    have h1 : ((importedKappa3 d * X + Y : ℕ) : ℝ) * matrixDiscriminantHeight B ≤ (importedKappa26 N q d t u :
+        ℝ) * matrixDiscriminantHeight B :=
       mul_le_mul_of_nonneg_right (by exact_mod_cast h) (by linarith)
     have h2 : (X : ℝ) * discLogBound F d ≤ X * (importedKappa3 d * matrixDiscriminantHeight B) :=
         mul_le_mul_of_nonneg_left hSLe (Nat.cast_nonneg _)
@@ -240,7 +244,8 @@ theorem finite_place_data_of_ideal_spec (hSumBoundExists : BezoutWithHeightBound
       Real.log_le_log hpos (le_max_right _ _)
     rw [hnorm, Real.log_mul (hNormPos g).ne' (by linarith [hOneLeNormM g])] at h2
     have h3 := mul_le_mul_of_nonneg_left (hHeightLe g) (by positivity : (0 : ℝ) ≤ d)
-    have h4 : (d : ℝ) * (discLogBound F d + Real.log (Ideal.absNorm (roundedPlaceIdeal (substitutionPower N q t) T hSmulFixed5 a g)) / d) =
+    have h4 : (d : ℝ) * (discLogBound F d + Real.log (Ideal.absNorm (roundedPlaceIdeal
+        (substitutionPower N q t) T hSmulFixed5 a g)) / d) =
         d * discLogBound F d + Real.log (Ideal.absNorm (roundedPlaceIdeal (substitutionPower N q t) T hSmulFixed5 a g)) := by
       field_simp
     linarith
@@ -365,7 +370,8 @@ theorem finite_place_data_of_ideal_spec (hSumBoundExists : BezoutWithHeightBound
             (by positivity)) le_rfl
     have hQMulLe := mul_le_mul_of_nonneg_right
       (Nat.cast_le (α := ℝ).2 (show q ≤ typeCount N q t from Nat.le_mul_of_pos_right q hN1)) hS0
-    have hx : ArithmeticCore.integerLogHeight (M ^ scalarExponent N q t) ≤ scalarExponent N q t * (typeCount N q t * d * discLogBound F d) := by
+    have hx : ArithmeticCore.integerLogHeight (M ^ scalarExponent N q t) ≤ scalarExponent N q t * (typeCount N q t *
+        d * discLogBound F d) := by
       have hOneLeMPow : (1 : ℝ) ≤ ((M ^ scalarExponent N q t : ℤ) : ℝ) := by push_cast; exact one_le_pow₀ hM1
       unfold ArithmeticCore.integerLogHeight
       rw [abs_of_pos (by linarith), max_eq_right hOneLeMPow]

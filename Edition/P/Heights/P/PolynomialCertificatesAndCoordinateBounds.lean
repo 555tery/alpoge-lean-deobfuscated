@@ -99,10 +99,10 @@ theorem int {A L σ ι : Type} [CommRing A] [Nontrivial A] [Field L] [Algebra A 
       obtain ⟨a, ha | ha⟩ := hp s <;> rw [ha]
       · exact mul_mem hP (Subalgebra.algebraMap_mem _ a)
       · exact mul_mem hP (mul_mem (Subalgebra.algebraMap_mem _ a) hμ)
-  have rho_inv_mul_rho : ∑ i, eval p (map (algebraMap A L) (G i)) * algebraMap A L (α i) ∈ Algebra.adjoin A {μ} :=
+  have hMemAdjoin11 : ∑ i, eval p (map (algebraMap A L) (G i)) * algebraMap A L (α i) ∈ Algebra.adjoin A {μ} :=
     sum_mem fun i _ => mul_mem (m1 _) (Subalgebra.algebraMap_mem _ _)
-  rw [Algebra.adjoin_singleton_eq_range_aeval] at rho_inv_mul_rho
-  obtain ⟨g, hg⟩ := rho_inv_mul_rho
+  rw [Algebra.adjoin_singleton_eq_range_aeval] at hMemAdjoin11
+  obtain ⟨g, hg⟩ := hMemAdjoin11
   have e : μ * Polynomial.aeval μ g = 1 := by
     have hg' : Polynomial.aeval μ g = _ := hg
     rw [hg', ← h, Finset.mul_sum]
@@ -123,11 +123,11 @@ theorem exists_polynomials_normalizing_both_blocks [IsAlgClosed K] [Algebra K �
     have e := h0 p (fun P hP => hp P (Set.mem_insert_of_mem _ hP)) h
     have := hp _ (Set.mem_insert _ _)
     simp [e] at this
-  choose hOneLe11 hGOne using fun k => exists_bezout_on_zero_locus (insert (X k - 1) S) (fun i : ι => X (inl i)) fun p hp h => n0 k p hp (Or.inl (funext fun i => by simpa using h i))
+  choose firstPolys hGOne using fun k => exists_bezout_on_zero_locus (insert (X k - 1) S) (fun i : ι => X (inl i)) fun p hp h => n0 k p hp (Or.inl (funext fun i => by simpa using h i))
   choose G2 hGSq using fun k => exists_bezout_on_zero_locus (insert (X k - 1) S) (fun j : κ => X (inr j)) fun p hp h => n0 k p hp (Or.inr (funext fun i => by simpa using h i))
-  obtain ⟨A, ψ, hA, cl⟩ := spec (K := K) (⋃ k, ⋃ o, ((elim (hOneLe11 k) (G2 k) o).coeffs : Set ℂ))
+  obtain ⟨A, ψ, hA, cl⟩ := spec (K := K) (⋃ k, ⋃ o, ((elim (firstPolys k) (G2 k) o).coeffs : Set ℂ))
     (Set.finite_iUnion fun k => Set.finite_iUnion fun o => Finset.finite_toSet _)
-  have lift : ∀ k o, ∃ P : MvPolynomial (ι ⊕ κ) A, map (algebraMap A ℂ) P = elim (hOneLe11 k) (G2 k) o := fun k o =>
+  have lift : ∀ k o, ∃ P : MvPolynomial (ι ⊕ κ) A, map (algebraMap A ℂ) P = elim (firstPolys k) (G2 k) o := fun k o =>
     mem_range_map_iff_coeffs_subset.2 fun x hx => ⟨⟨x, hA (Set.mem_iUnion₂.2 ⟨k, o, hx⟩)⟩, rfl⟩
   choose G hG using lift
   refine ⟨fun k o => map (ψ : A →+* K) (G k o), fun a b s t hs hS => ?_⟩
@@ -135,9 +135,9 @@ theorem exists_polynomials_normalizing_both_blocks [IsAlgClosed K] [Algebra K �
   have s0 : s ≠ 0 := fun h => hs (by rw [h, zero_smul])
   have t0 : t ≠ 0 := fun h => ht (by rw [h, zero_smul])
   have a0 : a ≠ 0 := fun h => hs (funext fun i => by simp [h])
-  have prodB : b ≠ 0 := fun h => ht (funext fun i => by simp [h])
+  have hbNe : b ≠ 0 := fun h => ht (funext fun i => by simp [h])
   generalize hy : elim (s • (algebraMap K ℂ ∘ a)) (t • (algebraMap K ℂ ∘ b)) = y at hS
-  have one_le_y : ∀ i, y (inl i) = s * algebraMap K ℂ (a i) := fun i => by rw [← hy]; rfl
+  have hyInl : ∀ i, y (inl i) = s * algebraMap K ℂ (a i) := fun i => by rw [← hy]; rfl
   have y2 : ∀ i, y (inr i) = t * algebraMap K ℂ (b i) := fun i => by rw [← hy]; rfl
   have id : ∀ (c : ℂ) k, c * y k = 1 → ∑ i, eval (c • y) (map (algebraMap A ℂ) (G k (inl i))) * (c • y) (inl i) = 1 ∧
       ∑ j, eval (c • y) (map (algebraMap A ℂ) (G k (inr j))) * (c • y) (inr j) = 1 := fun c k hc => by
@@ -150,10 +150,10 @@ theorem exists_polynomials_normalizing_both_blocks [IsAlgClosed K] [Algebra K �
     exact ⟨by simpa using hGOne k _ this, by simpa using hGSq k _ this⟩
   have al : ∀ c : K, algebraMap A ℂ (algebraMap K A c) = algebraMap K ℂ c := fun c => rfl
   have m1 : (s / t)⁻¹ ∈ A := by
-    obtain ⟨j, hj⟩ := Function.ne_iff.1 prodB
+    obtain ⟨j, hj⟩ := Function.ne_iff.1 hbNe
     have hj' : algebraMap K ℂ (b j) ≠ 0 := (map_ne_zero _).2 hj
     have q : ∀ i, ((t * algebraMap K ℂ (b j))⁻¹ • y) (inl i) = algebraMap A ℂ (algebraMap K A (a i / b j)) * (s / t) := fun i => by
-      rw [al, map_div₀, Pi.smul_apply, one_le_y, smul_eq_mul]
+      rw [al, map_div₀, Pi.smul_apply, hyInl, smul_eq_mul]
       field_simp
     refine cl _ (int (s / t) _ ?_ _ _ (fun i => ⟨_, q i⟩) (id (t * algebraMap K ℂ (b j))⁻¹ (inr j) (by rw [y2, inv_mul_cancel₀ (mul_ne_zero t0 hj')])).1)
     rintro (i | i)
@@ -161,29 +161,29 @@ theorem exists_polynomials_normalizing_both_blocks [IsAlgClosed K] [Algebra K �
     · refine ⟨algebraMap K A (b i / b j), Or.inl ?_⟩
       rw [al, map_div₀, Pi.smul_apply, y2, smul_eq_mul]
       field_simp
-  have rho_inv_mul_rho : (t / s)⁻¹ ∈ A := by
+  have hMemAdjoin11 : (t / s)⁻¹ ∈ A := by
     obtain ⟨j, hj⟩ := Function.ne_iff.1 a0
     have hj' : algebraMap K ℂ (a j) ≠ 0 := (map_ne_zero _).2 hj
     have q : ∀ i, ((s * algebraMap K ℂ (a j))⁻¹ • y) (inr i) = algebraMap A ℂ (algebraMap K A (b i / a j)) * (t / s) := fun i => by
       rw [al, map_div₀, Pi.smul_apply, y2, smul_eq_mul]
       field_simp
-    refine cl _ (int (t / s) _ ?_ _ _ (fun i => ⟨_, q i⟩) (id (s * algebraMap K ℂ (a j))⁻¹ (inl j) (by rw [one_le_y, inv_mul_cancel₀ (mul_ne_zero s0 hj')])).2)
+    refine cl _ (int (t / s) _ ?_ _ _ (fun i => ⟨_, q i⟩) (id (s * algebraMap K ℂ (a j))⁻¹ (inl j) (by rw [hyInl, inv_mul_cancel₀ (mul_ne_zero s0 hj')])).2)
     rintro (i | i)
     · refine ⟨algebraMap K A (a i / a j), Or.inl ?_⟩
-      rw [al, map_div₀, Pi.smul_apply, one_le_y, smul_eq_mul]
+      rw [al, map_div₀, Pi.smul_apply, hyInl, smul_eq_mul]
       field_simp
     · exact ⟨_, Or.inr (q i)⟩
-  rw [inv_div] at m1 rho_inv_mul_rho
-  obtain ⟨Λ, Λ', hΛ, inv⟩ : ∃ Λ Λ' : A, algebraMap A ℂ Λ = t / s ∧ Λ' * Λ = 1 := ⟨⟨_, m1⟩, ⟨_, rho_inv_mul_rho⟩, rfl, Subtype.ext (by
+  rw [inv_div] at m1 hMemAdjoin11
+  obtain ⟨Λ, Λ', hΛ, inv⟩ : ∃ Λ Λ' : A, algebraMap A ℂ Λ = t / s ∧ Λ' * Λ = 1 := ⟨⟨_, m1⟩, ⟨_, hMemAdjoin11⟩, rfl, Subtype.ext (by
     change s / t * (t / s) = 1
     field_simp)⟩
-  have relativeMass : ψ Λ ≠ 0 := right_ne_zero_of_mul_eq_one (a := ψ Λ') (by rw [← map_mul, inv, map_one])
-  refine ⟨ψ Λ, relativeMass, a0, prodB, fun k c hc => ?_⟩
-  obtain ⟨w, hWidthBound, two_mul_dist_le_of_geodesics, c', hMul7⟩ : ∃ w : ι ⊕ κ → A, (∀ o, ψ (w o) = elim a (ψ Λ • b) o) ∧ (∀ o, algebraMap A ℂ (w o) = s⁻¹ * y o) ∧ ∃ c', c' * w k = 1 := by
+  have hPsiNe : ψ Λ ≠ 0 := right_ne_zero_of_mul_eq_one (a := ψ Λ') (by rw [← map_mul, inv, map_one])
+  refine ⟨ψ Λ, hPsiNe, a0, hbNe, fun k c hc => ?_⟩
+  obtain ⟨w, hPsiW, hMapW, c', hcInv⟩ : ∃ w : ι ⊕ κ → A, (∀ o, ψ (w o) = elim a (ψ Λ • b) o) ∧ (∀ o, algebraMap A ℂ (w o) = s⁻¹ * y o) ∧ ∃ c', c' * w k = 1 := by
     refine ⟨elim (fun i => algebraMap K A (a i)) fun j => Λ * algebraMap K A (b j), ?_, ?_, ?_⟩
     · rintro (i | i) <;> simp
     · rintro (i | i)
-      · rw [Sum.elim_inl, al, one_le_y]
+      · rw [Sum.elim_inl, al, hyInl]
         field_simp
       · rw [Sum.elim_inr, map_mul, al, y2, hΛ]
         field_simp
@@ -193,17 +193,17 @@ theorem exists_polynomials_normalizing_both_blocks [IsAlgClosed K] [Algebra K �
       · refine ⟨Λ' * algebraMap K A (b i)⁻¹, ?_⟩
         rw [Sum.elim_inr, mul_mul_mul_comm, inv, ← map_mul, inv_mul_cancel₀ (right_ne_zero_of_mul (show ψ Λ * b i ≠ 0 from nz)), map_one, mul_one]
   have e1 : ψ c' = c := by
-    have := congrArg ψ hMul7
-    rw [map_mul, hWidthBound, map_one, ← hc] at this
+    have := congrArg ψ hcInv
+    rw [map_mul, hPsiW, map_one, ← hc] at this
     exact mul_right_cancel₀ (right_ne_zero_of_mul_eq_one hc) this
   have e2 : c • elim a (ψ Λ • b) = (ψ : A →+* K) ∘ (c' • w) := funext fun o => by
     change c * _ = ψ (c' * w o)
-    rw [map_mul, e1, hWidthBound]
-  have e3 : (algebraMap A ℂ c' * s⁻¹) • y = algebraMap A ℂ ∘ (c' • w) := funext fun o => by
+    rw [map_mul, e1, hPsiW]
+  have hScaledY : (algebraMap A ℂ c' * s⁻¹) • y = algebraMap A ℂ ∘ (c' • w) := funext fun o => by
     change _ * y o = algebraMap A ℂ (c' * w o)
-    rw [map_mul, two_mul_dist_le_of_geodesics, mul_assoc]
-  have := id (algebraMap A ℂ c' * s⁻¹) k (by rw [mul_assoc, ← two_mul_dist_le_of_geodesics, ← map_mul, hMul7, map_one])
-  rw [e3] at this
+    rw [map_mul, hMapW, mul_assoc]
+  have := id (algebraMap A ℂ c' * s⁻¹) k (by rw [mul_assoc, ← hMapW, ← map_mul, hcInv, map_one])
+  rw [hScaledY] at this
   rw [e2]
   have tr : ∀ (I : Type) [Fintype I] (u : I → ι ⊕ κ), ∑ i, eval (algebraMap A ℂ ∘ (c' • w)) (map (algebraMap A ℂ) (G k (u i))) * (algebraMap A ℂ ∘ (c' • w)) (u i) = 1 →
       ∑ i, eval ((ψ : A →+* K) ∘ (c' • w)) (map (ψ : A →+* K) (G k (u i))) * ((ψ : A →+* K) ∘ (c' • w)) (u i) = 1 := fun I _ u h => by
@@ -227,15 +227,15 @@ theorem sup_abs_le_of_scaled_polynomial_identity (v : AbsoluteValue K ℝ) {σ �
     (hD : ∀ k i, (G k i).support ⊆ D) {Z : ℝ} (hDataZ : 0 ≤ Z) (hc : ∀ k i (m : D), v ((G k i).coeff m) ≤ Z) (p : σ → K) (hp : p ≠ 0)
     (h : ∀ k c, c * p k = 1 → ∑ i, eval (c • p) (G k i) * (c • p) (u i) = 1) :
     ⨆ s, v (p s) ≤ (if IsNonarchimedean v then 1 else ((Fintype.card (ι × D) + 1 : ℕ) : ℝ)) * (⨆ i, v (p (u i))) * Z := by
-  obtain ⟨hK6, hkReal⟩ := Function.ne_iff.1 hp
-  have : Nonempty σ := ⟨hK6⟩
+  obtain ⟨index, hIndexNe⟩ := Function.ne_iff.1 hp
+  have : Nonempty σ := ⟨index⟩
   obtain ⟨k, hk⟩ := Finite.exists_max fun s => v (p s)
-  have M : 0 < v (p k) := (v.pos hkReal).trans_le (hk hK6)
-  have selectByKeyOrder : p k ≠ 0 := v.pos_iff.1 M
-  have e := h k (p k)⁻¹ (inv_mul_cancel₀ selectByKeyOrder)
-  have hPos13 : 0 ≤ ⨆ i, v (p (u i)) := Real.iSup_nonneg fun i => v.nonneg _
-  have levelThetaCoord : ∀ s, v (((p k)⁻¹ • p) s) = (v (p k))⁻¹ * v (p s) := fun s => by rw [Pi.smul_apply, smul_eq_mul, map_mul, map_inv₀]
-  generalize (p k)⁻¹ • p = q at e levelThetaCoord
+  have M : 0 < v (p k) := (v.pos hIndexNe).trans_le (hk index)
+  have hpkNe : p k ≠ 0 := v.pos_iff.1 M
+  have e := h k (p k)⁻¹ (inv_mul_cancel₀ hpkNe)
+  have hSupNonneg : 0 ≤ ⨆ i, v (p (u i)) := Real.iSup_nonneg fun i => v.nonneg _
+  have hScaledVal : ∀ s, v (((p k)⁻¹ • p) s) = (v (p k))⁻¹ * v (p s) := fun s => by rw [Pi.smul_apply, smul_eq_mul, map_mul, map_inv₀]
+  generalize (p k)⁻¹ • p = q at e hScaledVal
   have e' : ∑ x : ι × D, ((G k x.1).coeff x.2 * ∏ s, q s ^ x.2.1 s) * q (u x.1) = 1 := by
     rw [Fintype.sum_prod_type, ← e]
     refine Finset.sum_congr rfl fun i _ => ?_
@@ -243,14 +243,14 @@ theorem sup_abs_le_of_scaled_polynomial_identity (v : AbsoluteValue K ℝ) {σ �
     rw [← Finset.sum_mul, Finset.sum_coe_sort D fun m => (G k i).coeff m * ∏ s, q s ^ m s, eval_eq',
       Finset.sum_subset (hD k i) fun m _ hm => by rw [notMem_support_iff.1 hm, zero_mul]]
   have b := abs_sum_le_card_succ_mul v (fun x : ι × D => ((G k x.1).coeff x.2 * ∏ s, q s ^ x.2.1 s) * q (u x.1)) (B := Z * 1 * ((v (p k))⁻¹ * ⨆ i, v (p (u i)))) (by positivity) fun x => by
-    rw [map_mul, map_mul, levelThetaCoord]
+    rw [map_mul, map_mul, hScaledVal]
     refine mul_le_mul (mul_le_mul (hc _ _ _) ?_ (v.nonneg _) hDataZ)
       (mul_le_mul_of_nonneg_left (le_ciSup (f := fun i => v (p (u i))) (Finite.bddAbove_range _) x.1) (by positivity)) (by positivity) (by positivity)
     rw [map_prod]
     refine Finset.prod_le_one₀ (fun s _ => v.nonneg _) fun s _ => ?_
     rw [map_pow]
     refine pow_le_one₀ (v.nonneg _) ?_
-    rw [levelThetaCoord]
+    rw [hScaledVal]
     exact (inv_mul_le_iff₀ M).2 (by simpa using hk s)
   rw [e', map_one] at b
   refine (ciSup_le hk).trans ?_

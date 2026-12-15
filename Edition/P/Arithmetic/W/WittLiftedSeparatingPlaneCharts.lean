@@ -81,7 +81,7 @@ variable (h : LiftedChartData x M z)
 include h
 
 omit [CharP K p] [IsAlgClosed k] [hasGraphSizeBound k K] in
-theorem is_separating_parameter2 : isSeparatingParameter k M.base_proof :=
+theorem is_separating_parameter2 : IsSeparatingElement k M.base_proof :=
   h.realizes_atlas_of_plane_model.toIsPlaneAtlas.to_chart_system.base_chart_properties.2.1
 
 omit [CharP K p] [IsAlgClosed k] [hasGraphSizeBound k K] in
@@ -146,9 +146,9 @@ def chart2 (h : LiftedChartData x M z) (c : σ.Γ) : SeparatingPlaneChart M (eva
     rw [σ.sectionWeight] at ha hs
     rw [map_mul]
     exact mul_eq_of_common_factor ha hs hU
-  adjoin_eq_top2 := by
+  heightBound22 := by
     rw [h.red_section_ratio c 1, h.red_section_ratio c 2]
-    exact (h.realizes_atlas_of_plane_model.toIsPlaneAtlas.to_chart_system.importedPlaneHeightTheorem c).adjoin_eq_top2
+    exact (h.realizes_atlas_of_plane_model.toIsPlaneAtlas.to_chart_system.importedPlaneHeightTheorem c).heightBound22
   is_separating_parameter2 := by
     rw [h.red_section_ratio c 1]
     exact h.realizes_atlas_of_plane_model.toIsPlaneAtlas.to_chart_system.is_separating_parameter2 c

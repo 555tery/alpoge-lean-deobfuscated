@@ -7,8 +7,8 @@ tower.
 import P.Arithmetic.M.MinorBoundQuotientStatements
 
 noncomputable section
-namespace ArithmeticCore.PointBounds2.PrimitiveSumRadicalBound
-open ArithmeticCore.NumberFields ArithmeticCore.NumberFields.PeriodBounds
+namespace ArithmeticCore.PointBounds2.hClosure24
+open ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2
 open StatementData (expTower)
 
 private theorem tower_succ (h x : ℕ) : expTower (h + 1) x = 2 ^ expTower h x := rfl
@@ -38,11 +38,11 @@ private theorem four_mul_tower_three_succ_le {x : ℕ} (hx : 1 ≤ x) : 4 * (exp
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ 2 ^ x := Nat.pow_le_pow_right (by norm_num) hx2
   have hsq : expTower 2 x + 3 ≤ expTower 2 x ^ 2 := by nlinarith
-  have hPowBound8 : 2 ^ (expTower 2 x + 3) ≤ 2 ^ expTower 2 x ^ 2 := Nat.pow_le_pow_right (by norm_num) hsq
+  have hPowAddThreeLePowSquare : 2 ^ (expTower 2 x + 3) ≤ 2 ^ expTower 2 x ^ 2 := Nat.pow_le_pow_right (by norm_num) hsq
   have h1 : 1 ≤ 2 ^ expTower 2 x := Nat.one_le_two_pow
-  rw [pow_add] at hPowBound8
+  rw [pow_add] at hPowAddThreeLePowSquare
   rw [h3, h2]
-  norm_num at hPowBound8
+  norm_num at hPowAddThreeLePowSquare
   linarith
 
 private theorem cube_succ_le_of_le_five_mul {u v : ℕ} (h : u ≤ 5 * v) (hWitness : 1 ≤ v) : u ^ 3 + 1 ≤ 126 * v ^ 3 := by
@@ -99,11 +99,11 @@ private theorem bound_le_mono_and_four_mul (hS : heightScaleProperties) (F : Typ
 
 private theorem log_add_two_bound_le_of_four_mul (hS : heightScaleProperties) {n c C : ℕ} (hc : n + 1 ≤ c) (hC : 4 * c ≤ C) (F : Type)
     [Field F] [NumberField F] : 2 * Real.log (n + 1) + 2 * parameterBound4 c F ≤ parameterBound4 C F := by
-  obtain ⟨hGrowthLe3, hmono, hmul⟩ := bound_le_mono_and_four_mul hS F
-  have hlog : Real.log (n + 1) ≤ n + 1 :=
+  obtain ⟨hInitialBound, hmono, hmul⟩ := bound_le_mono_and_four_mul hS F
+  have hLogLeSucc : Real.log (n + 1) ≤ n + 1 :=
     (Real.log_le_sub_one_of_pos (by positivity)).trans (by linarith)
   have h1 : ((n : ℝ) + 1) ≤ c := by exact_mod_cast hc
-  have h2 := hGrowthLe3 c
+  have h2 := hInitialBound c
   have h3 := hmul c
   have h4 := hmono _ _ hC
   linarith
@@ -115,4 +115,4 @@ theorem log_add_two_bound_tower_le (hS : heightScaleProperties) {g n : ℕ} (hn 
   log_add_two_bound_le_of_four_mul hS (Nat.add_le_add_right (hn.trans ((le_genus_poly_bound g).trans (le_tower 3 _))) 1)
     (four_mul_tower_genus_bound_le g) F
 
-end ArithmeticCore.PointBounds2.PrimitiveSumRadicalBound
+end ArithmeticCore.PointBounds2.hClosure24

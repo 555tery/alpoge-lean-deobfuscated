@@ -10,9 +10,9 @@ public import P.Vojta.G.GrowthIterationAndJumpClosure
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.PreliminaryHeightHypotheses
-open StatementData Module ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.AbcCriteria ArithmeticCore.V.HeightBounds3.RationalPlaces Function
-open ArithmeticCore.V.AbcCriteria.RationalPlaces (ProductFormulaProperties)
+namespace ArithmeticCore.V.Main7.Main9
+open StatementData Module ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.AbcCriteria ArithmeticCore.V.Main7.stages2 Function
+open ArithmeticCore.V.AbcCriteria.stages2 (ProductFormulaProperties)
 
 private theorem alg_of_size_mono2 {τ K : Type} [CommRing K] {y : τ → K} {x : K} {g g' : ℕ}
     (h : AlgOfSize2 g y x) (hg : g ≤ g') : AlgOfSize2 g' y x := by
@@ -200,4 +200,4 @@ theorem global_height_bound_of_local_estimates : GlobalHeightBoundReduction := b
   rw [mass2]
   linarith
 
-end ArithmeticCore.V.HeightBounds3.PreliminaryHeightHypotheses
+end ArithmeticCore.V.Main7.Main9
