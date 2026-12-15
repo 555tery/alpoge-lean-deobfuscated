@@ -29,6 +29,7 @@ run_cmd do
       ``Elimination.monic_relation_of_filtration,
       ``Elimination.eliminate_variable_from_pair, ``Elimination.reduce_ideal_powers,
       ``Elimination.descend_from_ideal_power, ``Elimination.ideal_power_descent,
+      ``Elimination.derivative_pow_mem_slot_span,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
       ``LocalEstimate.choose_local_parameters, ``LocalEstimate.gaussianPairs_eq_withDensity,

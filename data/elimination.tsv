@@ -21,3 +21,4 @@ project-11	P.M72643	232	w439130.w846084.w063794	theorem	RationalAbcReading.Elimi
 project-11	P.M90124	83	w439130.w846084.w805746	def	RationalAbcReading.Elimination.IdealPowerDescent	RationalAbc/Elimination/IdealPowerDescent.lean	31
 project-11	P.M90124	100	w439130.w846084.w917975	def	RationalAbcReading.Elimination.IdealPowerDescentFromReduction	RationalAbc/Elimination/IdealPowerDescent.lean	38
 project-11	P.M90617	141	w439130.w846084.w550129	theorem	RationalAbcReading.Elimination.descend_from_ideal_power	RationalAbc/Elimination/IdealPowerDescent.lean	185
+project-11	P.M62172	106	w357961.w560388.w846893.w402816	theorem	RationalAbcReading.Elimination.derivative_pow_mem_slot_span	RationalAbc/Elimination/DerivativePowerSlotSpan.lean	37
