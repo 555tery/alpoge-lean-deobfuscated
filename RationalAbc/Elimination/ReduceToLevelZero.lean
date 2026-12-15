@@ -137,4 +137,11 @@ theorem reduce_to_level_zero_of_derivative
   reduce_to_level_zero closed_support_power_bound
     (remove_higher_coordinate_of_level_zero_derivative hd)
 
+/-- Integrated reduction: only the original Witt prime-power identity remains
+explicit at this composition point. The imported candidate proofs still
+require joint kernel verification. -/
+theorem reduce_to_level_zero_of_prime_power
+    (h : WittPrimePowerIdentity) : ReduceToLevelZero :=
+  reduce_to_level_zero_of_derivative (nonzero_level_zero_derivative_of_prime_power h)
+
 end RationalAbcReading.Elimination
