@@ -242,6 +242,70 @@ end
     ])
 
 
+
+def level_zero_helper_comparisons(directory):
+    """Check exact private-helper types without importing original proofs."""
+    specs = [
+        ("P.M81542", 9, 10, "w321660", "theorem", "remove_unused_coordinate"),
+        ("P.M81542", 20, 21, "w916272", "theorem", "level_zero_weight_le_higher"),
+        ("P.M81542", 28, 29, "w789707", "theorem", "coordinate_weight_le_indexWeight"),
+        ("P.M21694", 8, 9, "w734060", "def", "higherCoordinatesEquiv"),
+        ("P.M21694", 25, 26, "w053356", "theorem", "higherCoordinates_card"),
+        ("P.M21694", 29, 29, "w430109", "theorem", "levelZero_closed"),
+        ("P.M21694", 34, 36, "w961190", "theorem", "remove_maximal_preserves_closed"),
+        ("P.M21694", 43, 48, "w399198", "theorem", "iterate_remove_higher")
+    ]
+    pieces = ["namespace w439130.w846084", "open w357961.w560388.w846893 MvPolynomial Finsupp"]
+    for module, start, end, name, kind, reading in specs:
+        source = original(directory, module, (start, end)).strip()
+        prefix = "private " + kind + " " + name + " "
+        if not source.startswith(prefix):
+            raise ValueError("Unexpected private declaration: " + name)
+        header = source[len(prefix):]
+        header = header.removesuffix(" := by").removesuffix(" where")
+        # Locate the type separator outside the original binder groups.
+        depth = 0
+        for i, c in enumerate(header):
+            if c in "([{":
+                depth += 1
+            elif c in ")]}":
+                depth -= 1
+            elif c == ":" and depth == 0:
+                binders, result = header[:i].strip(), header[i+1:].strip()
+                break
+        else:
+            raise ValueError("Missing type separator: " + name)
+        sort = "Type" if kind == "def" else "Prop"
+        pieces.append(f"def expected_{name} : {sort} := ∀ {binders}, {result}")
+    pieces.append("end w439130.w846084")
+    pairs = ",\n    ".join(
+        f"(\x60w439130.w846084.expected_{name}, \x60RationalAbcReading.Elimination.{reading})"
+        for _, _, _, name, _, reading in specs
+    )
+    # Names of private declarations are resolved from the environment, just
+    # as in CHECK_PAIRS; quotation of the user name does not require exposure.
+    pieces.append("""
+open Lean Meta in
+set_option maxHeartbeats 8000000 in
+run_meta do
+  let env ← getEnv
+  let priv := env.constants.fold (init := ({} : NameMap Name)) (fun r n _ =>
+    if let some n' := privateToUserName? n then r.insert n' n else r)
+  let pairs : Array (Name × Name) := #[PAIRS]
+  for (expected, reading) in pairs do
+    let reading := (priv.find? reading).getD reading
+    let info ← getConstInfo reading
+    unless ← isDefEq info.type (mkConst expected) do
+      throwError "Different original helper type for {reading}"
+    let axioms ← Lean.collectAxioms reading
+    let unexpected := axioms.filter fun ax => ![``propext, ``Classical.choice, ``Quot.sound].contains ax
+    unless unexpected.isEmpty do
+      throwError "{reading} depends on unexpected axioms {unexpected}"
+    logInfo m!"Matched original helper {reading}; axioms {axioms}"
+""".replace("PAIRS", pairs))
+    return "\n".join(pieces)
+
+
 def uniform_comparisons(directory):
     """Run after abc_certificate, reusing the integer height and Witt definitions."""
     # Turn the original pointwise theorem header into a proposition. Preserve
@@ -347,7 +411,7 @@ def comparisons(directory):
     return "\n".join([original(directory, "P.M82031").removeprefix("import Mathlib\n"),
                       coordinate_definitions(directory), frame, certificate_definitions(directory), support,
                       abc_certificate(directory), COMPARE_WEIGHTS, target, COMPARE_ABC,
-                      elimination_comparisons(directory), uniform_comparisons(directory),
+                      elimination_comparisons(directory), level_zero_helper_comparisons(directory), uniform_comparisons(directory),
                       local_estimate_comparisons(directory)])
 
 

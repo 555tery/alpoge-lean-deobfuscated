@@ -117,7 +117,7 @@ private theorem iterate_remove_higher (hRemove : RemoveHigherCoordinate) (p : �
 theorem reduce_to_level_zero : ReduceToLevelZeroFromInputs := by
   intro hPower hRemove p _ K _ _ _ r m Q γ δ e hQ hγ hδ hδγ he hp
   have hstart : HasSupportedWitness (derivativeIdeal p 0 Q) (Set.univ : Set (WittCoordIdx (constantDepth r (m + 1)))) :=
-    ⟨Q, self_mem_derivativeIdeal (p := p) (by norm_num) Q, hQ, by simp [MvPolynomial.supported_univ]⟩
+    ⟨Q, Ideal.subset_span ⟨0, by simp [indexWeight], by rw [derivative_zero]; rfl⟩, hQ, by simp [MvPolynomial.supported_univ]⟩
   have hWitness := iterate_remove_higher hRemove p K r m Q γ δ e hγ hδ hδγ he hp (r * m) Set.univ 0 (fun _ _ _ _ _ => trivial)
     (Set.subset_univ _) (by rw [← Set.compl_eq_univ_sdiff, higherCoordinates_card]) (by simp) hstart
   obtain ⟨ρ, R, hρ, hR, hsupp, hmem, hWeight⟩ :=

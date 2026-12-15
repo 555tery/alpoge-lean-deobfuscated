@@ -21,3 +21,11 @@ project-11	P.M81542	37	w439130.w846084.w101763	theorem	RationalAbcReading.Elimin
 project-11	P.M00775	58	w439130.w846084.w470843	def	RationalAbcReading.Elimination.ReduceToLevelZero	RationalAbc/Elimination/ReduceToLevelZero.lean	22
 project-11	P.M00775	89	w439130.w846084.w138035	def	RationalAbcReading.Elimination.ReduceToLevelZeroFromInputs	RationalAbc/Elimination/ReduceToLevelZero.lean	29
 project-11	P.M21694	88	w439130.w846084.w820782	theorem	RationalAbcReading.Elimination.reduce_to_level_zero	RationalAbc/Elimination/ReduceToLevelZero.lean	117
+project-11	P.M81542	9	w439130.w846084.w321660	theorem	RationalAbcReading.Elimination.remove_unused_coordinate	RationalAbc/Elimination/RemoveHigherCoordinate.lean	72
+project-11	P.M81542	20	w439130.w846084.w916272	theorem	RationalAbcReading.Elimination.level_zero_weight_le_higher	RationalAbc/Elimination/RemoveHigherCoordinate.lean	84
+project-11	P.M81542	28	w439130.w846084.w789707	theorem	RationalAbcReading.Elimination.coordinate_weight_le_indexWeight	RationalAbc/Elimination/RemoveHigherCoordinate.lean	93
+project-11	P.M21694	8	w439130.w846084.w734060	def	RationalAbcReading.Elimination.higherCoordinatesEquiv	RationalAbc/Elimination/ReduceToLevelZero.lean	32
+project-11	P.M21694	25	w439130.w846084.w053356	theorem	RationalAbcReading.Elimination.higherCoordinates_card	RationalAbc/Elimination/ReduceToLevelZero.lean	50
+project-11	P.M21694	29	w439130.w846084.w430109	theorem	RationalAbcReading.Elimination.levelZero_closed	RationalAbc/Elimination/ReduceToLevelZero.lean	55
+project-11	P.M21694	34	w439130.w846084.w961190	theorem	RationalAbcReading.Elimination.remove_maximal_preserves_closed	RationalAbc/Elimination/ReduceToLevelZero.lean	61
+project-11	P.M21694	43	w439130.w846084.w399198	theorem	RationalAbcReading.Elimination.iterate_remove_higher	RationalAbc/Elimination/ReduceToLevelZero.lean	71
