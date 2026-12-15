@@ -148,25 +148,25 @@ section Commutativity
 
 -- Project 11 · P.M44118 · lines 199–211 · adapted
 -- Interchange the two families in the same Taylor expansion.
-theorem derivative_coefficient_symmetry (I J : WittMultiIndex dep)
-    (R : WittCoordinatePolynomial K dep) :
-    (wittDerivative p K J R).coeff I = (wittDerivative p K I R).coeff J := by
+theorem derivative_coefficient_symmetry {R₀ : Type} [CommRing R₀] (I J : WittMultiIndex dep)
+    (R : WittCoordinatePolynomial R₀ dep) :
+    (wittDerivative p R₀ J R).coeff I = (wittDerivative p R₀ I R).coeff J := by
   classical
-  let B := WittCoordinatePolynomial K dep
+  let B := WittCoordinatePolynomial R₀ dep
   let T := WittCoordinatePolynomial B dep
-  have hw : ∀ Q : B, evalWitt K dep
-      (mapFamily (C : B →+* T) (wittVariables p dep K)) Q = C Q := fun Q => by
-    have h := map_evalWitt (IsScalarTower.toAlgHom K B T) (wittVariables p dep K) Q
+  have hw : ∀ Q : B, evalWitt R₀ dep
+      (mapFamily (C : B →+* T) (wittVariables p dep R₀)) Q = C Q := fun Q => by
+    have h := map_evalWitt (IsScalarTower.toAlgHom R₀ B T) (wittVariables p dep R₀) Q
     rw [evalWitt_variables] at h
     exact h.symm
-  have hv : ∀ Q : B, evalWitt K dep (wittVariables p dep B) Q =
-      MvPolynomial.map (algebraMap K B) Q := by
-    have h : evalWitt K dep (wittVariables p dep B) = mapAlgHom (Algebra.ofId K B) := by
+  have hv : ∀ Q : B, evalWitt R₀ dep (wittVariables p dep B) Q =
+      MvPolynomial.map (algebraMap R₀ B) Q := by
+    have h : evalWitt R₀ dep (wittVariables p dep B) = mapAlgHom (Algebra.ofId R₀ B) := by
       refine algHom_ext fun v => ?_
       rw [evalWitt_X, Coord.coeff_index, mapAlgHom_apply, map_X]
     exact DFunLike.congr_fun h
   rw [wittDerivative_eq_coeff J, expandAtSum, add_comm,
-    evalWitt_add _ _ R (s := insert I (expandAtSum p dep K R).support) (Finset.subset_insert _ _),
+    evalWitt_add _ _ R (s := insert I (expandAtSum p dep R₀ R).support) (Finset.subset_insert _ _),
     coeff_sum, coeff_sum, Finset.sum_eq_single_of_mem I (Finset.mem_insert_self _ _)]
   · rw [hw, mul_comm, coeff_C_mul, hv, coeff_map, algebraMap_eq, mul_comm, coeff_C_mul, coeff_monomial]
     simp
@@ -376,6 +376,51 @@ theorem monomial_derivative_base_change {A : Type} [CommRing A] [Algebra K A]
   rw [map_monomial, map_one] at h
   rw [h, coeff_map]
 
+-- Project 11 · P.M81871 · line 13
+-- Integral structure constants, independent of the coefficient ring.
+def integerDerivativeCoefficient (p : ℕ) [Fact p.Prime] (I J L : WittMultiIndex dep) : ℤ :=
+  (wittDerivative p ℤ J (monomial L 1)).coeff I
+
+-- Project 11 · P.M81871 · lines 15–19
+theorem monomial_derivative_integer_coefficient {A : Type} [CommRing A]
+    (I J L : WittMultiIndex dep) :
+    (wittDerivative p A J (monomial L 1)).coeff I =
+      (integerDerivativeCoefficient p I J L : A) := by
+  have h := wittDerivative_map_coefficients (p := p) (Int.castRingHom A) J (monomial L (1 : ℤ))
+  rw [map_monomial, map_one] at h
+  rw [h, coeff_map]
+  rfl
+
+-- Project 11 · P.M81871 · lines 21–24
+theorem integer_derivative_coefficient_degree {I J L : WittMultiIndex dep}
+    (h : integerDerivativeCoefficient p I J L ≠ 0) :
+    slotDegree p L = slotDegree p I + slotDegree p J := by
+  obtain ⟨b, hb, hw⟩ := support_derivative (p := p) (MvPolynomial.mem_support_iff.mpr h)
+  have e : b = L := by simpa [support_monomial] using hb
+  rwa [e] at hw
+
+-- Project 11 · P.M81871 · lines 26–29 · adapted
+-- The already translated coefficient symmetry is exactly this identity over ℤ.
+theorem integer_derivative_coefficient_symmetry (I J L : WittMultiIndex dep) :
+    integerDerivativeCoefficient p I J L = integerDerivativeCoefficient p J I L := by
+  exact derivative_coefficient_symmetry (p := p) I J (monomial L (1 : ℤ))
+
+-- Project 11 · P.M81871 · lines 31–41
+theorem derivative_coeff_integer_sum {A : Type} [CommRing A]
+    (I J : WittMultiIndex dep) (Q : WittCoordinatePolynomial A dep)
+    {s : Finset (WittMultiIndex dep)} (hs : Q.support ⊆ s) :
+    (wittDerivative p A J Q).coeff I =
+      ∑ L ∈ s, integerDerivativeCoefficient p I J L • Q.coeff L := by
+  classical
+  have hQ : Q = ∑ L ∈ s, Q.coeff L • monomial L (1 : A) := by
+    conv_lhs => rw [Q.as_sum]
+    rw [Finset.sum_subset hs fun L _ hL => by rw [notMem_support_iff.mp hL, map_zero]]
+    exact Finset.sum_congr rfl fun L _ => by rw [smul_monomial, smul_eq_mul, mul_one]
+  conv_lhs => rw [hQ]
+  rw [map_sum, coeff_sum]
+  refine Finset.sum_congr rfl fun L _ => ?_
+  rw [map_smul, coeff_smul, monomial_derivative_integer_coefficient, smul_eq_mul, zsmul_eq_mul, mul_comm]
+
 -- Project 11 · P.M62172 · v343950 · adapted
 -- The coefficient algebra satisfies the universal multiplicative law.
 theorem bounded_multiplicative_witt_polynomial (N : ℝ) :
@@ -389,7 +434,7 @@ theorem bounded_multiplicative_witt_polynomial (N : ℝ) :
     rw [constantCoeff_eq, hT, map_one]
     exact (bounded_operator_representation (p := p) (K := K) (dep := dep) N).zero)
   have he := coefficient_polynomial_eigen_of_base_change N f hf T hT
-    (fun I J L => monomial_derivative_base_change (p := p) (K := K) I J L)
+    (fun I J L => by rw [monomial_derivative_integer_coefficient, monomial_derivative_integer_coefficient, map_intCast])
   exact ⟨A, inferInstance, inferInstance, f, T, hf,
     multiplicative_witt_of_derivative_eigen h0 he, hT⟩
 
