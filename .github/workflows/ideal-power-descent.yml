@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 08f1fa984d3630677f4ad3c1a6e58b672e6bfe18
+          ref: 7667b19d5519795ce872d8bac8a43bf289161e1a
           persist-credentials: false
       - name: Verify archives and original modules
         run: |
@@ -46,5 +46,5 @@ jobs:
         run: |
           set -eu
           lean --version
-          lake exe cache get $(grep -rh '^import Mathlib\.' RationalAbc | cut -d' ' -f2 | sort -u)
+          lake exe cache get Mathlib
           python3 scripts/check_abc.py "$RUNNER_TEMP/archives"
