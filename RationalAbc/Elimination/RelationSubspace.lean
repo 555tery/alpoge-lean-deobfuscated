@@ -120,11 +120,12 @@ theorem relation_subspace_reduction [Infinite K] [Fintype φ] (hDependence : Pol
   have : FiniteDimensional K (RelationSubspace U a) := Module.Finite.iff_fg.mpr hFinite
   have : FiniteDimensional K V' := Submodule.finiteDimensional_of_le hSubset
   have hKernelRank : Module.finrank K (LinearMap.ker (π.domRestrict V')) ≤ 1 := by
-    have h1 := LinearMap.finrank_range_add_finrank_ker (π.domRestrict V')
+    have h1 := LinearMap.finrank_range_add_finrank_ker (K := K) (V := ↥V')
+      (V₂ := MvPolynomial φ L) (π.domRestrict V')
     have h2 : Module.finrank K (LinearMap.range (π.domRestrict V')) = Fintype.card φ := by
       rw [LinearMap.range_domRestrict, hImageReduced, hImage, hRank]
     omega
-  obtain ⟨w, hw⟩ := finrank_le_one_iff.mp hKernelRank
+  obtain ⟨w, hw⟩ := (finrank_le_one_iff (K := K) (V := ↥(LinearMap.ker (π.domRestrict V')))).mp hKernelRank
   have hw0 : π ((w : V') : Polynomial (MvPolynomial φ L)) = 0 := w.2
   obtain ⟨-, f₀, hf₀, hwf⟩ := relationSubspace_decompose (hSubset (w : V').2)
   rw [← hπ, hw0, map_zero, zero_add] at hwf
