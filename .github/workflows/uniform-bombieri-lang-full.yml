@@ -1,0 +1,72 @@
+name: Uniform Bombieri-Lang full verification
+on:
+  push:
+    branches: [ci/uniform-bombieri-lang-full]
+permissions:
+  contents: read
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 36a090ac35f16add14413422d0d50088cbaca962
+          persist-credentials: false
+      - name: Record exact tested revision and available space
+        run: |
+          git rev-parse HEAD
+          df -h
+          cat lean-toolchain
+      - name: Free unused hosted-runner disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          df -h
+      - name: Install pinned Lean
+        run: |
+          set -eu
+          curl --fail --location --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Obtain pinned Mathlib cache
+        run: |
+          set -eu
+          lean --version
+          lake --version
+          lake exe cache get
+          df -h
+      - name: Build entire target and check both statement types and axioms
+        run: |
+          set -euo pipefail
+          python3 scripts/verify_entry.py project-04 UniformBombieriLang --record "The eleven predicate comparisons and the conjunction of the three imported theorem types are definitional equalities; the three projections preserve the published vanishing polynomial, irreducible cover, and point-count claims with the common Ackermann bound." 2>&1 | tee /tmp/uniform-bombieri-lang.log
+      - name: Validate generated records
+        run: |
+          python3 scripts/check.py
+          git diff --check
+          git diff --binary > /tmp/uniform-bombieri-lang-records.patch
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: uniform-bombieri-lang-verification
+          path: |
+            /tmp/uniform-bombieri-lang.log
+            /tmp/uniform-bombieri-lang-records.patch
+          if-no-files-found: warn
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 36a090ac35f16add14413422d0d50088cbaca962
+          persist-credentials: false
+      - run: python3 scripts/edition.py --verify
+      - run: python3 scripts/check.py
+      - run: python3 -m unittest discover -s scripts
+      - name: Compare recursive cover source with pinned archive mirror
+        run: |
+          set -eu
+          python3 scripts/edition.py --restore project-04 P.M24442 > /tmp/restored.lean
+          curl --fail --location --retry 3 https://raw.githubusercontent.com/Deicyde/alpoge-dec14/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M24442.lean -o /tmp/mirror.lean
+          cmp /tmp/restored.lean /tmp/mirror.lean
+          sha256sum /tmp/restored.lean
