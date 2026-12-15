@@ -21,10 +21,10 @@ open scoped BigOperators
 noncomputable section
 namespace RationalAbcReading.Elimination
 
-private def unitExponent (p : ℕ) [Fact p.Prime] {G : Type} : G → Fin (p + 1) :=
+def unitExponent (p : ℕ) [Fact p.Prime] {G : Type} : G → Fin (p + 1) :=
   fun _ => ⟨1, Nat.lt_succ_of_le (Fact.out : p.Prime).one_lt.le⟩
 
-private def exponentDegree {p : ℕ} {G : Type} [Fintype G] (a : G → Fin (p + 1)) : ℕ :=
+def exponentDegree {p : ℕ} {G : Type} [Fintype G] (a : G → Fin (p + 1)) : ℕ :=
   ∑ g, (a g : ℕ)
 
 theorem sum_degree_prime_eq_constant_one {p : ℕ} [Fact p.Prime]
@@ -40,6 +40,8 @@ theorem sum_degree_prime_eq_constant_one {p : ℕ} [Fact p.Prime]
   have hPG : IsPGroup p (DomMulAct G) := by
     apply IsPGroup.of_card_dvd_pow (n := 1)
     rw [hcard', pow_one]
+    all_goals exact dvd_refl p
+  letI : Fintype (fixedPoints (DomMulAct G) (G → Fin (p + 1))) := Fintype.ofFinite _
   rw [sum_invariant_eq_sum_fixedPoints hPG f hf]
   let a₀ : fixedPoints (DomMulAct G) (G → Fin (p + 1)) :=
     ⟨unitExponent p, fun _ => rfl⟩
@@ -64,7 +66,7 @@ theorem sum_degree_prime_eq_constant_one {p : ℕ} [Fact p.Prime]
     exact hz a.1 (fun h => hne (heq a h))
   · simp
 
-private def boundedExponent {p : ℕ} {G : Type} [Fintype G] (a : G → Fin (p + 1)) : G →₀ ℕ :=
+def boundedExponent {p : ℕ} {G : Type} [Fintype G] (a : G → Fin (p + 1)) : G →₀ ℕ :=
   Finsupp.equivFunOnFinite.symm (fun g => (a g : ℕ))
 
 private def capExponent (p : ℕ) {G : Type} (a : G →₀ ℕ) : G → Fin (p + 1) :=
@@ -78,7 +80,7 @@ private theorem bounded_cap {p : ℕ} {G : Type} [Fintype G] {a : G →₀ ℕ}
   rw [← ha]
   exact Finset.single_le_sum (f := fun j => a j) (fun _ _ => Nat.zero_le _) (Finset.mem_univ g)
 
-private def diagonal {G R : Type} [CommRing R] : MvPolynomial G R →+* Polynomial R :=
+def diagonal {G R : Type} [CommRing R] : MvPolynomial G R →+* Polynomial R :=
   MvPolynomial.eval₂Hom Polynomial.C (fun _ => Polynomial.X)
 
 theorem diagonal_coeff_as_bounded_sum {G R : Type} [Fintype G] [CommRing R]
@@ -133,7 +135,12 @@ theorem diagonal_coeff_prime {p : ℕ} [Fact p.Prime]
   have hd (g : DomMulAct G) (a : G → Fin (p + 1)) :
       exponentDegree (g • a) = exponentDegree a := by
     unfold exponentDegree
-    exact Fintype.sum_equiv (Equiv.mulLeft (DomMulAct.mk.symm g)) _ _ (fun _ => rfl)
+    let e : G ≃ G :=
+      { toFun := fun j => DomMulAct.mk.symm g * j
+        invFun := fun j => (DomMulAct.mk.symm g)⁻¹ * j
+        left_inv := fun j => by simp [← mul_assoc]
+        right_inv := fun j => by simp [← mul_assoc] }
+    exact Fintype.sum_equiv e _ _ (fun _ => rfl)
   have h := sum_degree_prime_eq_constant_one hcard
     (fun a => if exponentDegree a = p then H.coeff (boundedExponent a) else 0)
     (fun g a => by rw [hd, hsym]) (fun a ha => if_neg ha)
