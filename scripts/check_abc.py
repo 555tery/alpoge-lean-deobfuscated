@@ -39,6 +39,8 @@ run_cmd do
       ``Elimination.derivative_coeff_sum, ``Elimination.coefficient_polynomial_eigen_of_base_change,
       ``Elimination.wittDerivative_map_coefficients, ``Elimination.monomial_derivative_base_change,
       ``Elimination.bounded_multiplicative_witt_polynomial,
+      ``Elimination.coeff_prime_shift, ``Elimination.multiplicative_witt_prime_shift,
+      ``Elimination.witt_derivative_prime_shift,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
       ``LocalEstimate.choose_local_parameters, ``LocalEstimate.gaussianPairs_eq_withDensity,
       ``LocalEstimate.second_coordinate_tail, ``LocalEstimate.slab_measure_bound,
