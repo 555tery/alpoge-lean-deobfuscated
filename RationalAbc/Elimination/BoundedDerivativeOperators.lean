@@ -607,6 +607,33 @@ theorem operator_representation_convolution (h : WittOperatorRepresentation p K 
   refine h1.trans (Finset.sum_congr rfl fun L _ => ?_)
   rw [coeff_dualCoefficientPolynomial, map_zsmul]
 
+-- Project 11 · P.M62496 · lines 37–38
+def operatorDegreeSpan (p : ℕ) (K : Type) [Field K] {E : Type} [Ring E]
+    [Algebra K E] (t : WittMultiIndex dep →₀ E) (S : (ι → ℕ) → Prop) :
+    Submodule K E :=
+  Submodule.span K {x | ∃ I, S (slotDegree p I) ∧ x = t I}
+
+-- Project 11 · P.M62172 · lines 58–60
+theorem WittOperatorRepresentation.coefficients_commute
+    (h : WittOperatorRepresentation p K t) (I J : WittMultiIndex dep) :
+    Commute (t I) (t J) := by
+  rw [Commute, SemiconjBy, operator_representation_convolution h, operator_representation_convolution h]
+  exact Finset.sum_congr rfl fun L _ => by rw [integer_derivative_coefficient_symmetry]
+
+-- Project 11 · P.M62172 · lines 62–67
+theorem WittOperatorRepresentation.mul_mem_operatorDegreeSpan
+    (h : WittOperatorRepresentation p K t)
+    {S S' S'' : (ι → ℕ) → Prop}
+    (hS : ∀ w w', S w → S' w' → S'' (w + w'))
+    {x y : E} (hx : x ∈ operatorDegreeSpan p K t S)
+    (hy : y ∈ operatorDegreeSpan p K t S') :
+    x * y ∈ operatorDegreeSpan p K t S'' := by
+  refine mul_mem_span_of_generators ?_ hx hy
+  rintro _ ⟨I, hI, rfl⟩ _ ⟨J, hJ, rfl⟩
+  rw [operator_representation_convolution h]
+  exact integer_derivative_sum_mem I J _ fun L hL =>
+    Submodule.subset_span ⟨L, hL ▸ hS _ _ hI hJ, rfl⟩
+
 end GeneralRepresentation
 
 -- Project 11 · P.M62172 · v343950 · adapted
