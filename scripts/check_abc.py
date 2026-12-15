@@ -29,6 +29,14 @@ run_cmd do
       ``Elimination.monic_relation_of_filtration,
       ``Elimination.eliminate_variable_from_pair, ``Elimination.reduce_ideal_powers,
       ``Elimination.descend_from_ideal_power, ``Elimination.ideal_power_descent,
+      ``Elimination.homogeneous_lift_from_level_zero,
+      ``Elimination.OrdinaryShift.constant_coeff_shift,
+      ``Elimination.OrdinaryShift.expand_eq_shift_of_levelZero,
+      ``Elimination.OrdinaryShift.shift_monomial_triangular,
+      ``Elimination.OrdinaryShift.coeff_mul_divisible_exponents,
+      ``Elimination.OrdinaryShift.shift_power_support_divisible,
+      ``Elimination.OrdinaryShift.residueIndex_le,
+      ``Elimination.OrdinaryShift.coeff_shift_residue,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
       ``LocalEstimate.choose_local_parameters, ``LocalEstimate.gaussianPairs_eq_withDensity,
@@ -224,7 +232,7 @@ def elimination_comparisons(directory):
     """Compare individual inputs to elimination, without assuming elimination itself."""
     return "\n".join([
         original(directory, "P.M90124", (3, 8), (10, 12), (14, 34), (36, 40), (78, 87), (89, 90), (92, 95), (99, 100), (102, 102)),
-        original(directory, "P.M00775", (6, 7), (15, 16), (34, 41), (108, 108)),
+        original(directory, "P.M00775", (6, 7), (15, 16), (34, 41), (64, 68), (108, 108)),
         original(directory, "P.M72643").removeprefix("import Mathlib\n"),
         """
 section
@@ -263,10 +271,42 @@ example : w864461 := eliminate_variable_from_pair
 example : w708268 := reduce_ideal_powers
 example : w917975 := descend_from_ideal_power
 example : w805746 := ideal_power_descent
+example : w560482 = HomogeneousLiftFromLevelZero := rfl
+example : w560482 := homogeneous_lift_from_level_zero
 example : w247159 := ideal_power_derivative_bound
 example : w144530 := product_weight_extremes
 end
 """,
+    ])
+
+
+
+def homogeneous_lift_comparisons(directory):
+    """Compare every original declaration of P.M26972 without replaying its proofs."""
+    def header(start, end, name, proof):
+        source = original(directory, "P.M26972", (start, end)).strip()
+        prefix = "theorem " + name + " "
+        if not source.startswith(prefix) or " := " not in source:
+            raise ValueError("Unexpected original theorem header: " + name)
+        return "example " + source[len(prefix):].split(" := ", 1)[0] + " := " + proof
+
+    prefix = "RationalAbcReading.Elimination.OrdinaryShift."
+    return "\n".join([
+        original(directory, "P.M21827", (7, 14)),
+        "end w357961.w560388.w846893.w846084",
+        original(directory, "P.M26972", (7, 16)),
+        original(directory, "P.M26972", (128, 128)),
+        "example : @w027527 = @" + prefix + "ordinaryShift := rfl",
+        "example : @w712809 = @" + prefix + "residueIndex := rfl",
+        header(19, 19, "w617504", prefix + "constant_coeff_shift F"),
+        header(26, 27, "w771522", prefix + "expand_eq_shift_of_levelZero hG"),
+        header(42, 43, "w589581", prefix + "shift_monomial_triangular β"),
+        header(90, 91, "w680044", prefix + "coeff_mul_divisible_exponents hβ P Q hQ"),
+        header(108, 110, "w236123", prefix + "shift_power_support_divisible i b c hk v"),
+        header(131, 131, "w831104", prefix + "residueIndex_le q a"),
+        header(135, 138, "w417177", prefix + "coeff_shift_residue hβ a c"),
+        "end w457950",
+        "end w439130.w846084",
     ])
 
 
@@ -426,7 +466,7 @@ def comparisons(directory):
     return "\n".join([original(directory, "P.M82031").removeprefix("import Mathlib\n"),
                       coordinate_definitions(directory), frame, certificate_definitions(directory), support,
                       abc_certificate(directory), COMPARE_WEIGHTS, target, COMPARE_ABC,
-                      elimination_comparisons(directory), uniform_comparisons(directory),
+                      elimination_comparisons(directory), homogeneous_lift_comparisons(directory), uniform_comparisons(directory),
                       local_estimate_comparisons(directory), local_arithmetic_comparisons(directory)])
 
 
