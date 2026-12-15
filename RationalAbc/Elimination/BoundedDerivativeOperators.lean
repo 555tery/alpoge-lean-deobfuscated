@@ -8,9 +8,10 @@ Project 11, P.M28137:73–86 and P.M21505:93–151.
 Original mathematics: Alpöge–Anonymous–Claude.
 Use the already translated weak weight bound rather than the strict
 bound in the original finite representation. The restricted operators
-are finitely supported. Evaluation of their generating polynomial,
-the multiplication law and the adjacent prime shift remain separate
-obligations.
+are finitely supported. The Taylor expansion identifies evaluation
+with translation; the candidate representation law follows from
+associativity. The coefficient algebra and adjacent prime shift
+remain separate obligations.
 -/
 
 open MvPolynomial Finsupp
@@ -126,8 +127,10 @@ private theorem operatorTranslation_add (y z : WittFamily p ι K)
       operatorTranslation y (operatorTranslation z Q) := by
   let B := WittCoordinatePolynomial K dep
   let F : B →ₐ[K] B := operatorTranslation y
-  change operatorTranslation (y + z) Q = F (operatorTranslation z Q)
-  rw [operatorTranslation, map_evalWitt, mapFamily_add, mapFamily_comp]
+  change evalWitt K dep (wittVariables p dep K + mapFamily (algebraMap K B) (y + z)) Q =
+      F (evalWitt K dep (wittVariables p dep K + mapFamily (algebraMap K B) z) Q)
+  rw [map_evalWitt]
+  simp only [mapFamily_add, mapFamily_comp]
   have hconst : mapFamily ((F : B →+* B).comp (algebraMap K B)) z =
       mapFamily (algebraMap K B) z := by
     congr 1
@@ -135,7 +138,6 @@ private theorem operatorTranslation_add (y z : WittFamily p ι K)
     exact F.commutes c
   rw [hconst]
   refine DFunLike.congr_fun (evalWitt_congr fun l => ?_) Q
-  rw [mapFamily_add, Pi.add_apply, Pi.add_apply, Pi.add_apply, mapFamily, mapFamily, mapFamily, mapFamily]
   have hvar : WittVector.truncate (dep l) (WittVector.map (F : B →+* B)
       (wittVariables p dep K l)) =
       WittVector.truncate (dep l)
@@ -143,8 +145,9 @@ private theorem operatorTranslation_add (y z : WittFamily p ι K)
     refine truncate_eq_iff_lt.2 fun j hj => ?_
     rw [WittVector.map_coeff, Coord.coeff_lt_depth hj]
     exact evalWitt_X _ (Coord.index l j hj)
-  rw [map_add, map_add, map_add, hvar, Pi.add_apply, map_add, add_assoc]
-  rfl
+  simp only [Pi.add_apply, mapFamily, map_add]
+  rw [hvar]
+  simp only [Pi.add_apply, mapFamily, map_add, add_assoc]
 
 -- Project 11 · P.M21505 · lines 133–141 · adapted
 -- Taylor expansion over the support of the restricted derivative family.
