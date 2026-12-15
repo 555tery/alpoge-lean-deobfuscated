@@ -25,14 +25,14 @@ def weightAbove (p : ℕ) {ι : Type} (dep : ι → ℕ) (K : Type) [CommRing K]
   restrictSupport K {a | θ < indexWeight p ω a}
 
 -- Project 11 · P.M36453 · lines 80–82
-def translateWitt {p : ℕ} [Fact p.Prime] {ι : Type} (dep : ι → ℕ)
+def translateWitt {p : ℕ} {ι : Type} (dep : ι → ℕ) [Fact p.Prime]
     (K : Type) [CommRing K] (y : WittFamily p ι K) :
     WittCoordinatePolynomial K dep →ₐ[K] WittCoordinatePolynomial K dep :=
   evalWitt K dep (mapFamily (C : K →+* WittCoordinatePolynomial K dep) y +
     wittVariables p dep K)
 
 -- Project 11 · P.M36453 · lines 84–86
-def vanishingAt {p : ℕ} [Fact p.Prime] {ι : Type} (dep : ι → ℕ)
+def vanishingAt {p : ℕ} {ι : Type} (dep : ι → ℕ) [Fact p.Prime]
     (K : Type) [CommRing K] (y : WittFamily p ι K) (ω : ι → ℝ) (θ : ℝ) :
     Submodule K (WittCoordinatePolynomial K dep) :=
   (weightAbove p dep K ω θ).comap (translateWitt dep K y).toLinearMap
