@@ -16,6 +16,7 @@ import RationalAbc.Elimination.ProductWeights
 import RationalAbc.Elimination.EliminateVariable
 import RationalAbc.Elimination.IdealPowerReduction
 import RationalAbc.UniformTransfer
+import RationalAbc.Elimination.BaseFieldDescent
 
 /-!
 # Rational abc and the logarithmic gap

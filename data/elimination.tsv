@@ -18,3 +18,6 @@ project-11	P.M72643	36	w439130.w846084.w475428	theorem	RationalAbcReading.Elimin
 project-11	P.M72643	47	w439130.w846084.w938092	theorem	RationalAbcReading.Elimination.generators_le_filtration	RationalAbc/Elimination/WeightedFiltration.lean	70
 project-11	P.M72643	51	w439130.w846084.w418502	theorem	RationalAbcReading.Elimination.map_mem_filtration	RationalAbc/Elimination/WeightedFiltration.lean	75
 project-11	P.M72643	232	w439130.w846084.w063794	theorem	RationalAbcReading.Elimination.monic_relation_of_filtration	RationalAbc/Elimination/WeightedFiltration.lean	266
+project-11	P.M00775	83	w439130.w846084.w561481	def	RationalAbcReading.Elimination.EliminationOverAlgebraicClosure	RationalAbc/Elimination/BaseFieldDescent.lean	24
+project-11	P.M00775	94	w439130.w846084.w815987	def	RationalAbcReading.Elimination.EliminationFromAlgebraicClosure	RationalAbc/Elimination/BaseFieldDescent.lean	28
+project-11	P.M63074	99	w439130.w846084.w966926	theorem	RationalAbcReading.Elimination.descend_elimination_to_base_field	RationalAbc/Elimination/BaseFieldDescent.lean	179
