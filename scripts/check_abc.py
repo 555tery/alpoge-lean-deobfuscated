@@ -21,6 +21,7 @@ run_cmd do
       ``WeightedCount.polynomial_with_support, ``Auxiliary.auxiliary_polynomial,
       ``Elimination.divisor_preserves_support, ``Elimination.polynomial_dependence,
       ``Elimination.reduce_subspace_preserving_image, ``Elimination.unique_box_remainder,
+      ``Elimination.weighted_remainder_bound,
       ``Elimination.eliminate_variable_from_pair,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``Certificates.certificate_from_balance, ``Certificates.certificates_of_elimination,
