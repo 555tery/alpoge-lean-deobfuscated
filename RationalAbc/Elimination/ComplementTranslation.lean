@@ -43,7 +43,7 @@ private theorem constantCoeff_derivative {p : ℕ} [Fact p.Prime] {ι : Type}
   have hg : g.comp (expandAtSum p dep K) = AlgHom.id K _ := by
     apply algHom_ext
     intro v
-    rw [AlgHom.comp_apply, expand_X]
+    rw [AlgHom.comp_apply, Auxiliary.expand_X]
     change MvPolynomial.map f.toRingHom _ = X v
     have hfirst : WittVector.map (MvPolynomial.map f.toRingHom)
         (WittVector.map (C : WittCoordinatePolynomial K dep →+*
