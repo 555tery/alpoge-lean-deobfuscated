@@ -354,6 +354,114 @@ $$
 
 The last inequality is the separate growth lemma P.M86469 75–78. This is the bounded presentation, with the field equality inside $R$ as well as the degree bound.
 
+### The valuation and trace estimates inside the bounded presentation
+
+Here are the intermediate arguments behind the bounded presentation in P.M05357. Throughout this subsection put $F_0=k(z)$ when $z$ is a transcendence basis of a characteristic-zero extension $K/k$. In the trace-descent application the ambient field, the parameter field and its algebraic closure play different roles; the notation $F_0$ here is only for the rational function field of a height calculation.
+
+**The height submodule and pullback of valuations.** In [P.M82018 13–17](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82018.lean#L13-L17), $H(k,z,c,a)$ is the assertion $v_O(a)\le h_z(O)^c$ for every valuation subring $O$ of $K$ containing the image of $k$. Here $h_z(O)$ is the maximum of one and the valuations of all coordinates of $z$. In [P.M63374 14–35](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M63374.lean#L14-L35), the ultrametric sum inequality and the fact that scalars from $k$ have valuation at most one give the height submodule.
+In particular, a finite sum of elements of the same height exponent retains that exponent; it does not incur a factor equal to the number of summands. Products, on the other hand, add the exponents. A polynomial of total degree at most $c$ evaluated at $z$ belongs to this submodule at exponent $c$, by expanding into monomials and applying the product estimate and closure under scalar multiplication.
+
+The maximum $h_z(O)$ is attained at $1$ or a coordinate $\beta=z_i$, and the chosen $\beta$ is nonzero. For an embedding $f:K\to L$ over $k$, [P.M67306 12–28](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M67306.lean#L12-L28) (original `w428092`) compares valuations on $L$ and on the preimage valuation subring $f^{-1}O$ of $K$ through the equivalence
+$
+v_{f^{-1}O}(a)\le v_{f^{-1}O}(b)
+\iff a/b\in f^{-1}O
+\iff v_O(f(a))\le v_O(f(b)),\qquad b\ne0.
+$
+This comparison does not identify the value groups of the two valuations. Using the chosen $\beta$ and the comparisons with $1,z_i$, the proof finds $v_O(f(\beta))=h_{f(z)}(O)$. Apply the comparison to $b=\beta^c$. The condition of containing $k$ is also invariant under taking this preimage. One implication of the height equivalence now holds for every $O$ on $L$; the converse uses the extension theorem for valuation subrings to realize every valuation subring on $K$ as such a preimage. Thus
+$
+H(k,f(z),c,f(a))\iff H(k,z,c,a).
+$
+This is the precise reason that the trace-height proof may move estimates between the smaller field and its embeddings without changing their exponents. See the [reading proof](../Edition/P/UniformPoints/E/EmbeddingInvarianceAndConjugateFields.lean#L17-L33).
+
+**A multiplier from a vanishing polynomial.** The lemma `lead` in [P.M63374 60–88](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M63374.lean#L60-L88) starts with a nonzero polynomial $P$ of degree at most $c$ in one distinguished variable and a tuple of algebraically independent coordinates $u$; assume $P(a,u)=0$. Separate that variable to write
+$
+P(T,U)=\sum_i P_i(U)T^i,\qquad q(T)=\sum_i P_i(u)T^i\in k(u)[T].
+$
+The map $P_i\mapsto P_i(u)$ is injective by independence of $u$, so $q\ne0$. The proof verifies $q(a)=0$ by polynomial induction through the option-indexed variable equivalence. Put $d=\deg q$ and $r=P_d(u)$.
+The coefficient-degree estimates and the height-submodule argument give $H(k,u,c,P_i(u))$ for all $i$, including $r$. Moreover $r\ne0$ and the minimal polynomial of $a$ over $k(u)$ has degree at most $d\le c$.
+
+To prove $H(k,u,c,ra)$, fix a valuation $v=v_O$ containing the base field. If $v(a)\le1$ the result follows from the bound on $r$. In the other branch the identity
+$
+ra^{d+1}=-\sum_{i<d}P_i(u)a^{i+1}
+$
+and $v(a)\ge1$ imply
+$
+v(ra)v(a)^d\le h_u(O)^c v(a)^d.
+$
+The factor $v(a)^d$ is positive, so cancellation gives the bound. The source uses this argument rather than bounding $v(a)$ by itself; the multiplier must be in $k(u)$ so that multiplication by it preserves simple field generation. Compare [reading `lead`](../Edition/P/UniformPoints/H/HeightBoundsForBasisChange.lean#L65-L93).
+
+**The finite-dimensional space behind the trace-height estimate.** We next use the hypotheses of [P.M63374 92–143](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M63374.lean#L92-L143): $[K:F_0]\le s$, a primitive element $b$ of $K/F_0$ with $H(k,z,c',b)$, and the valuation-to-degree input. That input implies that any element of $F_0$ satisfying $H(k,z,h,-)$ equals a polynomial evaluation at $z$ of degree at most $h$; the proof treats a zero element and an empty coordinate set separately before invoking the input at second exponent zero.
+
+In the proof of `v800205`, choose the power basis $1,b,\dots,b^{d-1}$ of $K/F_0$, where $d=[K:F_0]$. The $k$-linear map
+$
+T(a)=\bigl(\operatorname{Tr}_{K/F_0}(ab^i)\bigr)_{0\le i<d}
+$
+takes values in $F_0^d$ (in Lean the coordinates are embedded in $K$). It has zero kernel by nondegeneracy of the trace pairing: if the trace against every power-basis vector vanishes, it vanishes against every element of $K$, hence $a=0$. The characteristic-zero hypothesis is used for this pairing.
+
+For $a$ satisfying $H(k,z,c,a)$, the product $ab^i$ satisfies the height condition with exponent $h=c+c's$ since $i<d\le s$. To bound its trace the proof uses the minimal-polynomial coefficient estimate in [P.M82018 58–76](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82018.lean#L58-L76). If $m_a(X)$ denotes the minimal polynomial of the element under consideration, of degree $r$, this gives
+$
+v_O((m_a)_j)\le h_z(O)^{h(r-j)}
+$
+for $j\le r$. In particular the next-to-leading coefficient has height exponent at most $h$.
+The trace is the negative of this coefficient multiplied by $[K:F_0(a)]$, with $a$ here denoting the element whose trace is taken. That positive integer has valuation at most one in every valuation ring. Thus the trace has height exponent $h$, and because it belongs to $F_0$, it is a polynomial in $z$ of degree at most $h$.
+
+All these trace values therefore lie in the $k$-span of the evaluations of the exponent box with each exponent at most $c+c's$. This span has dimension at most $(c+c's+1)^{|\iota|}$, where $\iota$ indexes $z$. The product of $d$ copies has dimension at most $s(c+c's+1)^{|\iota|}$. Applying the injective trace map to any finite independent family $(a_\lambda)$ of height exponent $c$ proves
+$
+|\{\lambda\}|\le s(c+c's+1)^{|\iota|}.
+$
+This uses the span of the whole exponent box as an upper bound, rather than asserting that its monomials all have total degree at most $c+c's$. See [reading `card_linear_independent_height_le`](../Edition/P/UniformPoints/H/HeightBoundsForBasisChange.lean#L119-L148).
+
+**Producing the conjugate fields without assuming the ratios are fixed.** The trace-descent lemma [P.M67306 30–107](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M67306.lean#L30-L107) uses the finite set $A$ of embeddings of $\Omega(\omega)$ in its algebraic closure $F$ over $\Omega$. Extend each embedding to $F$, and then use the supplied extension property to obtain $\alpha_a:L\to L$ fixing $j(R)$. Put $\rho_a=a(\omega)\in F$. The $\rho_a$ are pairwise distinct by extensionality on the power basis of the simple extension. Their images in $L$ are roots of the given nonzero polynomial; hence $|A|\le s$.
+For any $x\in\Omega(j(R),\omega)=j(R)(\omega)$, express $x$ as a polynomial in $\omega$ with coefficients in $j(R)$; this is possible since $\omega$ is algebraic. For a term $j(r)\omega^\ell$,
+$
+\sum_{a\in A}\alpha_a(j(r)\omega^\ell)
+=j(r)\sum_{a\in A}\rho_a^\ell
+=j(r)\operatorname{Tr}_{\Omega(\omega)/\Omega}(\omega^\ell)
+$
+with the indicated embeddings into $L$. This belongs to $j(R)$. By linearity the same holds for $x$. In particular this proves the existence of $c_{i,m}\in R$ for the elements $\omega^m w_i$ used in the assembly; it does not require a prior trace map from all of $L$ to $R$.
+
+For each $b\in A$, use the Lagrange interpolation polynomial $\ell_b\in F[T]$ with values $\ell_b(\rho_a)=\delta_{ab}$. Its degree is $|A|-1<s$. Inserting the sums defining the trace generators into
+$
+\sum_{m=0}^{s-1}[\ell_b]_m\,j(c_{i,m})
+=\sum_{a\in A}\ell_b(\rho_a)\alpha_a(w_i)
+=\alpha_b(w_i)
+$
+gives the necessary membership in the $F$-linear span of the images of the trace generators. Terms beyond the degree of $\ell_b$ are zero, not additional conjugates.
+
+For the field equality, one inclusion follows by induction on the field generated by the $w_i$ over $F$: the conjugate maps send $F$ into $F$ and each conjugated generator belongs to that span. For the reverse inclusion, every summand of $j(c_{i,m})$ is the image under some $\alpha_a$ of an element $\omega^m w_i$ of $F(w)$, hence belongs to the compositum of the conjugate fields. Adjoining all the trace generators over $\Omega$ and then extending to $F$ gives the same compositum.
+
+If all $c_{i,m}$ were algebraic over $\Omega$, each $j(c_{i,m})$ would be integral over $F$, and the interpolation formula would make $\alpha_b(w_i)$ integral over $F$ for the embedding corresponding to the canonical inclusion of $\Omega(\omega)$. Transitivity of integrality through $F/\Omega$, followed by reflection through the injective map $\alpha_b$, shows $w_i$ algebraic over $\Omega$ and then over $F$. Since $F$ is algebraically closed, this contradicts nontriviality of $F(w)$. This gives a nonalgebraic trace generator, the precise input needed for positive relative transcendence degree. See [reading `exists_conjugates_and_generators`](../Edition/P/UniformPoints/E/EmbeddingInvarianceAndConjugateFields.lean#L35-L112).
+
+### Why the height-space estimate produces a bounded relation
+
+The relation lemma in the last part of the bounded-presentation argument, [P.M86469 23–50](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M86469.lean#L23-L50) (original `w793289`), is not just a count of monomials in the dependent tuple. Its length can be smaller than the transcendence degree of the ambient field, so the proof first supplements it by independent coordinates.
+
+**Choosing a complement.** The helper [P.M75217 32–54](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M75217.lean#L32-L54) (original `v072991`) applies to a finite field-generating tuple $x$ of $K/k$, a dependent tuple $l$ of length $t$, and $n=\operatorname{trdeg}_k K$. Put $R_0=k[l]$, the subalgebra rather than its fraction field. The algebra generated by $x$ over $R_0$ has $K$ algebraic over it since the field generated by $x$ over $k$ is all of $K$. Choose a transcendence basis $y$ over $R_0$ from the coordinates of $x$, of size $m$. Its independence over $k$ gives $m\le n$.
+If $t+m\le n$, then the concatenated tuple $(l,y)$ has at most $n$ entries and $K$ is algebraic over the subalgebra it generates. The criterion for an algebraically spanning finite tuple of size at most the transcendence degree makes $(l,y)$ independent. Its subtuple $l$ would be independent, a contradiction. Hence the source obtains $r=n+1-m\le t$, and in particular $t+m\ge n+1$. The complement lies in the original field-generating tuple $x$; arbitrary new coordinates with unbounded height would not suffice.
+
+**Box independence and the product family.** In [P.M75217 7–17](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M75217.lean#L7-L17), the lemma `box` proves that the monomials with all exponents at most $e$ in a tuple of length $t$ are linearly independent if no nonzero polynomial of total degree at most $te$ vanishes there. A linear relation would define such a polynomial; its coefficients are the given linear-combination scalars because distinct exponent functions map injectively to distinct monomials. For the independent tuple $y$ this applies for every $e$, now over $R_0$. Products of the independent monomials in $l$ over $k$ and those in $y$ over $R_0$ are independent over $k$: regard the first family as elements of $R_0$ and use linear independence of scalar products, as in the auxiliary [P.M75217 23–30](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M75217.lean#L23-L30).
+
+**Clearing all denominators with one scalar.** Let $\phi\ne0$ satisfy $H(k,z,c,\phi)$ and the same height bound for every $\phi l_i$ and $\phi x_j$. For any coordinate $w$ in one of these tuples and $0\le a\le e$, the identity $\phi^e w^a=\phi^{e-a}(\phi w)^a$ yields a bound at exponent $ce$. Thus for $|\tau|\le s_0$ the auxiliary lemma [P.M86469 16–22](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M86469.lean#L16-L22) gives
+$
+H\left(k,z,s_0ce,\left(\prod_{i\in\tau}\phi^e\right)\prod_{i\in\tau}w_i^{a_i}\right).
+$
+The scalar multiplier is independent of the exponents $a_i$, so multiplying the entire independent family by it preserves independence. Apply this to $l$ and $y$ separately, using $t\le s+1$ and $m\le n\le s$. The product family then has height exponent at most $2(s+1)ce$.
+
+**The numerical contradiction.** Put
+$
+B=2(s+1)c+c's+1,\qquad e=sB^s.
+$
+Suppose there were no nonzero relation of degree at most $(s+1)e$ vanishing at $l$. The first box is independent because its monomials have total degree at most $te\le(s+1)e$. The second box and the product construction give $(e+1)^{t+m}$ independent elements at the common height exponent. The trace-space estimate gives
+$
+(e+1)^{n+1}\le (e+1)^{t+m}
+\le s\bigl(2(s+1)ce+c's+1\bigr)^n.
+$
+The quantity in parentheses is at most $B(e+1)$, since all factors are nonnegative. Cancel the positive factor $(e+1)^n$ and use $1\le B$ and $n\le s$:
+$
+e+1\le sB^n\le sB^s=e.
+$
+This is impossible. Therefore the desired polynomial exists with the exact degree bound $(s+1)sB^s$. The proof does not require the dependent tuple to have length $n+1$; the independent complement is what recovers the extra exponent in the dimension comparison. The [reading dependence lemma](../Edition/P/UniformPoints/B/BoundedAlgebraicDependence.lean#L28-L55) calls the [reading complement and box lemmas](../Edition/P/UniformPoints/D/DependentElementsRelationDegree.lean#L13-L60) for this purpose.
+
 ### Using that presentation to choose a bounded generic fibre power
 
 The second assembly is [P.M41029 13–33](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M41029.lean#L13-L33), original `w058720` (reading [effective_descent_of_trace_bound](../Edition/P/UniformPoints/E/EffectiveDescentInputAssembly.lean#L18-L38)). The conclusion in P.M16746 54–56 gives a tuple of points of the parameter fibre whose full relation ideal over $\overline{\mathbb Q}$, including the parameters, is contained in that of every other tuple of the same length in the fibre, and whose generated field contains a nontrivial general-type subfield.
@@ -454,6 +562,26 @@ The two combinations satisfy the size-$U(2,G)$ predicates over their respective 
 Two field properties complete the argument. The relative algebraic closedness of $\Omega$ in $R$ is proved using [P.M19827 232–251](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M19827.lean#L232-L251). An element algebraic over $\Omega$ in $\Omega(\xi)$ lies in the image of $F$, and is represented as $p(\xi)/q(\xi)$ with $\Omega$-coefficients and nonzero denominator. The generic-point test transfers the cleared relation to the $F$-valued solutions. There is such a solution where $q$ is nonzero, by the Nullstellensatz. Applying every $\Omega$-automorphism of $F$ to that solution shows the element of $F$ is fixed by all these automorphisms, hence is in $\Omega$ by the characteristic-zero Galois fixed-field theorem. Injectivity of the model embeddings gives the required assertion in $R$.
 
 The general-type condition descends from $K(v(w))$ to $F(w)$ by P.M19827 196–230. The generic-point test and the Nullstellensatz allow applying any $F$-linear functional $K\to F$ to the coefficients of a polynomial-evaluation relation. After clearing denominators, an $F$-linearly independent family in $F(\xi)$ therefore stays linearly independent over $K$. All the resulting coefficients vanish under every such functional, so are zero. Applying this to monomials in a transcendence basis gives algebraic independence over $K$, and consequently the equality of transcendence degrees required by the earlier general-type descent theorem. The ratio field over $F$ is nontrivial because otherwise each $v(w_i)$ would belong to the image of $F$ in $K$, contradicting the original nontriviality over $K$. This supplies the precise field and polynomial data for the call to P.M05357. See the [reading proof](../Edition/P/UniformPoints/E/EffectiveFieldAndRelationDescent.lean#L368-L519) and its [auxiliary model and size lemmas](../Edition/P/UniformPoints/E/EffectiveFieldAndRelationDescent.lean#L190-L357).
+
+### Choosing bounded primitive elements in the two field models
+
+The primitive-sum step above uses [P.M19827 72–118](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M19827.lean#L72-L118), original `v418731`. For a finite family $(c_l)_{l\in I}$ integral over a characteristic-zero field $k$, suppose each minimal polynomial has degree at most $g$. The proof constructs nonnegative integer coefficients $n_l\le g^{|I|}$ such that every $c_l$ lies in the field generated over $k$ by $\sum_l n_lc_l$.
+
+Embed the ambient field into an algebraic closure $A$ by $\phi$. In $A^I$ form the finite set $S$ of tuples of roots of the respective minimal polynomials, deleting the tuple $\phi(c)$ itself. Each root set has at most $g$ elements, so $|S|\le g^{|I|}$. For every $\rho\in S$ the linear polynomial
+$
+L_\rho(X)=\sum_l(\phi(c_l)-\rho_l)X_l
+$
+is nonzero: some coordinate differs from $\phi(c_l)$. The proof chooses the coefficients simultaneously outside the zero sets of all these polynomials. If every tuple in the grid $\{0,\ldots,g^{|I|}\}^I$ were a zero of at least one $L_\rho$, their product would vanish on the grid. Its degree in each variable is at most its total degree $|S|$, which is strictly less than the grid size in that variable. The grid lemma would give a zero polynomial. Since $A$ is a field, some factor would be zero; evaluation at each coordinate unit vector would then give $\rho_l=\phi(c_l)$ for every $l$, contrary to the deletion of $\phi(c)$.
+
+Fix a tuple of integers outside these zero sets. Let $M=k(c_l:l\in I)$ and $a=\sum_l n_lc_l$. The extension $M/k$ is finite because the family is finite and algebraic. Any $k$-embedding of $M$ into $A$ agreeing with $\phi$ on $a$ gives a tuple of roots of the original minimal polynomials. If this tuple differed from $\phi(c)$, the chosen coefficient tuple would separate the two images of $a$. It therefore agrees on every generator, hence agrees on $M$. By the characteristic-zero primitive-element criterion used in the source, this implies $M=k(a)$. The final inclusions in lines 113–118 transport this generation statement back along the inclusion of $M$ in the original ambient field.
+
+In [P.M19827 328–338](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M19827.lean#L328-L338), the base field for this argument is instead $\overline{\mathbb Q}(z)$. A bounded algebraic presentation of size $g$ for each $w_l$ yields a nonzero relation of total degree at most $g+2$ with $z$, hence an algebraic element with minimal polynomial degree at most $g+2$ over this base. The primitive-element lemma gives weights at most $(g+2)^{|I|}$. The condition
+$
+(g+2)^{|I|}+2|I|+g+1\le G
+$
+allows these integers to be used as bounded coefficients in the sum-evaluation lemma at size $G$. Each summand is the monomial of degree one in its corresponding coordinate with the chosen integer coefficient; the coefficient bound follows strictly from the displayed budget. Applying the sum-evaluation lemma (P.M19827 322–327) yields a bounded algebraic presentation at $U(2,G)$ for the chosen primitive element. The inclusion of every original $w_l$ in $\overline{\mathbb Q}(z,a)$ is transported from the primitive-element theorem by the inclusion of the base field and of the chosen sum.
+
+This explains the separate uses of the primitive-element lemma in `pre`: it is applied to the actual coefficient family in $F$ and to the actual coordinate family in $R$. The natural-integer weights ensure size control in the presentation predicate. The later relative-generator lemma in P.M86469 51–74 only needs a primitive element in a $k$-linear span and does not impose these same integer-weight bounds. See [reading `exists_scalar_mul_integral_poly`](../Edition/P/UniformPoints/E/EffectiveFieldAndRelationDescent.lean#L77-L123).
 
 ### Transferring dominance between parameter fibres
 
