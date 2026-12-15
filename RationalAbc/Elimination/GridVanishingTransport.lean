@@ -132,7 +132,7 @@ variable {p : ℕ} [Fact p.Prime] {d n : ℕ} {K : Type} [CommRing K] [CharP K p
 
 -- Project 11 · P.M04901 · lines 151–186
 -- Keep the original pullback filtration and difference before Frobenius.
-set_option maxHeartbeats 1000000 in
+set_option maxHeartbeats 4000000 in
 theorem grid_substitution_vanishing (hn : ∀ l, dep l ≤ n) (z : Fin d → ℤ)
     {θ : ℝ} {R : WittCoordinatePolynomial K dep}
     (hR : R ∈ translatedWeightAbove dep K (integerWittPoint p K fun l => eval z (Ξ l)) 1 θ) :
@@ -159,7 +159,8 @@ theorem grid_substitution_vanishing (hn : ∀ l, dep l ≤ n) (z : Fin d → ℤ
         integerWittPoint p A (fun l => eval z (Ξ l)) := by
       funext l
       exact map_intCast _ _
-    rw [η, frobeniusFamily_sub, frobeniusFamily_integer, hc, gridSubstitution, add_sub_cancel]
+    dsimp only [η]
+    rw [frobeniusFamily_sub, frobeniusFamily_integer, hc, gridSubstitution, add_sub_cancel]
   have h : evalWitt K dep η (translateWitt dep K
       (integerWittPoint p K fun l => eval z (Ξ l)) R) ∈
       Φ.F (-(⌊θ * (p : ℝ) ^ n / p⌋ + 1)) := by
@@ -175,11 +176,17 @@ theorem grid_substitution_vanishing (hn : ∀ l, dep l ≤ n) (z : Fin d → ℤ
           (show j < constantDepth d n i from hj')
         have hc : mapFamily (C : K →+* A) (integerWittPoint p K z) i =
             integerWittPoint p A z i := map_intCast _ _
-        simpa [Φ, hc, constantDepth] using hv
+        rw [hc] at hv
+        change DegreeBound Φ (-1) j
+          (wittVariables p (constantDepth d n) K i - integerWittPoint p A z i)
+        simpa only [Finset.mem_univ, if_true, constantDepth, Nat.sub_self, pow_zero, neg_one_mul] using hv
       have hdiff' : DegreeBound Φ (-1) j
           (((fun l => aeval (wittVariables p (constantDepth d n) K) (Ξ l)) -
             integerWittPoint p A fun l => eval z (Ξ l)) l) := by
-        change DegreeBound Φ (-1) j (_ - ((eval z (Ξ l) : ℤ) : WittVector p A))
+        rw [Pi.sub_apply]
+        change DegreeBound Φ (-1) j
+          (aeval (wittVariables p (constantDepth d n) K) (Ξ l) -
+            ((eval z (Ξ l) : ℤ) : WittVector p A))
         rw [← integer_witt_aeval (p := p) (S := A) z (Ξ l)]
         exact hdiff
       exact frobeniusFamily_weight (fun l => n - dep l) _ l hdiff' (le_refl j)
