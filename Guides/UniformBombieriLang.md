@@ -817,6 +817,355 @@ Fix $\kappa\in K^\iota$ and write $A=\{p:(\kappa,p)\in S\}$. In this paragraph $
 
 The component-isolating lemma [P.M02556 55–77](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M02556.lean#L55-L77) (original `v709014`) uses the fibre-ideal bound $B=U(9,s)$. For each other minimal prime $\mathfrak r$, choose a polynomial of degree at most $B$ in $\mathfrak r\setminus\mathfrak q$. If every bounded-degree generator of $\mathfrak r$ belonged to $\mathfrak q$, minimality would force equality. For $\mathfrak r=\mathfrak q$, use $1$. Their product $f$ has degree at most $D=B^2$, is outside $\mathfrak q$, and hence is nonzero somewhere on $A$. If $f(p)\ne0$ for $p\in A$, a minimal prime contained in $I(p)$ must be $\mathfrak q$, since the factor for any other minimal prime would vanish. This proves the required inclusion.
 
+#### The bounded-section construction and the non-freeness test
+
+Here are the auxiliary steps behind the use of the bounded-section
+lemma in P.M02556 173–230. Write $k_0=\overline{\mathbb Q}$,
+$\mathcal P_h(J)$ for the polynomials on a finite index set $J$
+satisfying the original size predicate `productCoeff h`,
+and $z\sim_h z'$ for agreement on their vanishing tests.
+A set invariant under this equivalence is called a section-defect
+set at $h$ in the source. This condition concerns bounded tests,
+not equality of the full polynomial evaluation kernels.
+
+**Operations on bounded tests (P.M02556 14–18, 36–41).**
+The lemma `w392549` restricts the relation $z\sim_h z'$
+along an injective coordinate map $i:J\to J'$.
+For a test $P$ on $J$, its renaming along $i$ has the
+same size bound, using $1\le h$.
+The evaluation of the renamed polynomial at $z$ is the
+evaluation of $P$ at $z\circ i$, and likewise for $z'$.
+Consequently the inverse image of a section-defect set
+under this coordinate restriction is again invariant at $h$
+(`w099961`). The complement is invariant by symmetry
+of the equivalence (`w413520`).
+For $h\ge2$, the coordinate equality $z_i=z_j$ is itself
+an invariant condition (`w873941`): the polynomial
+$X_i-X_j$ has degree at most one, and its coefficients are
+among $0,1,-1$. The source verifies the size predicate also
+when $i=j$, in which case the polynomial is zero.
+
+**Free coordinates and the finite exceptional set.**
+In [P.M02556 19–35](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M02556.lean#L19-L35), a coordinate $l$ of $z$
+is free at $h$ if every $P\in\mathcal P_h(J)$ vanishing at $z$
+still vanishes at every replacement of the $l$-th value.
+The definition only speaks about tests that are zero at $z$.
+To preserve the other tests, the source uses `v852754`.
+For a fixed polynomial $P$ with $P(z)\ne0$, specialize
+all variables other than $X_l$ at the coordinates of $z$,
+and leave $X_l$ as the univariate indeterminate $Y$.
+Call the resulting polynomial over $K$ $Q_P(Y)$.
+Composition of the two evaluations gives
+$
+Q_P(a)=P(z[l\leftarrow a]).
+$
+In particular $Q_P(z_l)=P(z)\ne0$, so $Q_P$ is nonzero.
+Its zero set is finite.
+If the family of size-$h$ tests is finite, form the set
+$
+E_l=\bigcup_{\substack{P\in\mathcal P_h(J)\\P(z)\ne0}}
+\{a\in K:Q_P(a)=0\}.
+$
+It is a finite union of finite root sets.
+For a replacement $a\notin E_l$, any test previously nonzero
+stays nonzero, by the definition of $E_l$.
+Any test previously zero stays zero by freeness.
+Thus the full bounded equivalence $z\sim_h z[l\leftarrow a]$
+holds outside $E_l$.
+This is the lemma `w196953.fin`.
+The exceptional set depends on the tuple and the coordinate;
+the source requires neither a uniform list of exceptions
+nor an explicit cardinal bound on this set.
+
+**Finiteness even when the isolating polynomial varies.**
+The following observation in [P.M02556 43–53](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M02556.lean#L43-L53),
+`v939934`, is used after projection in the final argument.
+For an arbitrary set $A\subseteq K^J$ with finite $J$, put
+$
+D_A(f)=\{x\in A:f(x)\ne0\},\qquad
+\mathfrak a=\{f\in K[X_J]:D_A(f)\text{ is finite}\}.
+$
+The source equips $\mathfrak a$ with the structure of an ideal:
+$D_A(0)$ is empty, $D_A(f+g)$ lies in
+$D_A(f)\cup D_A(g)$, and $D_A(cf)$ lies in $D_A(f)$
+for any polynomial multiplier $c$.
+The polynomial ring in the finite variable set is Noetherian.
+Take a finite generating set $f_1,\ldots,f_m$ of $\mathfrak a$.
+A point $p\in A$ outside every $D_A(f_i)$ has evaluation
+kernel containing all the generators, hence all of $\mathfrak a$.
+It cannot have $f(p)\ne0$ for any $f\in\mathfrak a$.
+Consequently
+$
+\{p\in A:\exists f,\ p\in D_A(f),\ D_A(f)\text{ finite}\}
+\subseteq\bigcup_{i=1}^m D_A(f_i).
+$
+The right-hand side is finite.
+Notice that $A$ need not itself be finite or closed,
+and the polynomial certifying membership on the left may
+vary with the point.
+
+**A bounded tuple of free natural constants.**
+In [P.M02556 88–121](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M02556.lean#L88-L121), fix a parameter tuple
+$x:\sigma\to K$, an auxiliary index set $\tau$, and suppose
+that the size-$h$ test family on $\sigma\sqcup\tau$ contains
+at most $N$ polynomials. The goal of `w623496` is to choose
+$b:\tau\to\mathbb N$ with each $b_l\le Nh$,
+such that all the auxiliary coordinates of $(x,b)$ are free
+at $h$ simultaneously.
+Here and below a natural constant is mapped into $K$.
+
+For each test $P$, use partial evaluation
+$
+R_P(Y)=P(x,Y)\in K[X_\tau].
+$
+The composition identity in lines 93–95 gives
+$R_P(y)=P(x,y)$ for every $y$.
+The total degree of $R_P$ is at most the original total degree:
+in each monomial, substituting a constant for a parameter
+variable replaces its contribution to degree by zero, while
+leaving each remaining variable's exponent unchanged.
+Applying the degree bounds to the finite monomial sum
+gives $\deg R_P\le\deg P\le h$.
+
+Discard the tests with $R_P=0$ as polynomials and take
+$
+H(Y)=\prod_{\substack{P\in\mathcal P_h(\sigma\sqcup\tau)\\R_P\ne0}}
+R_P(Y).
+$
+This product is nonzero because the coefficient ring is a field.
+Its total degree is at most $Nh$ by the number of retained tests
+and the bound on each factor.
+In particular, its degree in each variable is at most $Nh$.
+The map from natural numbers into $K$ is injective:
+$K$ contains $k_0$ and has characteristic zero.
+The grid $\{0,1,\ldots,Nh\}^\tau$ therefore has $Nh+1$
+distinct values available for each coordinate.
+If $H$ vanished everywhere on this product of finite sets,
+the polynomial evaluation lemma used at line 112 would give
+$H=0$, since every individual variable degree is smaller
+than the size of its corresponding set.
+This contradiction chooses a tuple of natural constants
+$b$ at which $H$ is nonzero.
+
+Now if a size-$h$ test vanishes at $(x,b)$ and its partial
+evaluation $R_P$ were nonzero, it would be a factor of $H$
+vanishing at $b$. Thus $R_P=0$ as a polynomial.
+Any replacement of one auxiliary coordinate still has the
+same parameter tuple $x$, so the test continues to vanish.
+This gives the claimed freeness for every auxiliary coordinate
+with one common choice of $b$.
+The proof does not choose the constants successively using
+the exceptional sets of the previous lemma.
+
+**Projecting predicates and transporting freeness.**
+For [P.M02556 124–134](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M02556.lean#L124-L134) the field is also
+algebraically closed. The equivalence-extension input
+allows a witness $w$ attached to one tuple $z$ to be
+replaced by a witness $w'$ attached to $z'$:
+under the total coordinate-count bound,
+$
+z\sim_{U(9,h)}z'
+\quad\Longrightarrow\quad
+(z,w)\sim_h(z',w')
+$
+for some $w'$ and each given $w$.
+Thus projection of a section-defect set at $h$ is invariant
+at $U(9,h)$ (`w796031`).
+
+The freeness predicate itself is invariant at $U(9,h)$
+when $|J|+1\le h$ (`w032519`).
+To see the direction of the argument, let $z$ be free
+at coordinate $l$ and $z\sim_{U(9,h)} z'$.
+Take a test $P$ of size $h$ vanishing at $z'$, and an arbitrary
+replacement $w=z'[l\leftarrow a']$.
+By weakening the bounded equivalence, $P(z)=0$.
+Apply equivalence extension in the direction from $z'$ to $z$
+with the single extra value $a'$.
+It gives an extra value $a$ at $z$ and equivalence at $h$
+of the two enlarged tuples $(z',a')$ and $(z,a)$.
+The injection from $J$ into $J\sqcup\{\ast\}$ that sends $l$
+to the new index and every other coordinate to its old index
+restricts this equivalence to
+$
+z'[l\leftarrow a']\sim_h z[l\leftarrow a].
+$
+Freeness of $z_l$ gives $P(z[l\leftarrow a])=0$.
+Transfer the vanishing through the last equivalence to $w$.
+This is why the proof needs one extra index rather than simply
+applying the old equivalence to arbitrary replacements.
+
+The cardinality estimate `w361913` comes from the supplied
+polynomial-closure-properties input with the second index set
+empty: if $|J|\le h$, then
+$|\mathcal P_h(J)|\le U(1,h)$.
+This input supplies the finite test family used in the
+following construction.
+
+**Sections with maximal coordinate constraints.**
+The lemma `v537254` in [P.M02556 136–168](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M02556.lean#L136-L168)
+starts with $S\subseteq K^{\sigma\sqcup\tau}$ invariant at $h$
+and the inequality $|\sigma|+2|\tau|+2\le h$.
+For $I\subseteq\tau$, define a set of triples by
+$
+T_I=\{(y,b,p):(y,p)\in S,\ p_l=b_l\text{ for }l\in I\}.
+$
+The map dropping the middle coordinate block is an injective
+reindexing of the retained coordinates.
+The equalities $p_l=b_l$ are bounded tests, so $T_I$ is
+invariant at $h$ by the preceding closure lemmas.
+Its projection
+$
+D_I=\{(y,b):\exists p,\ (y,b,p)\in T_I\}
+$
+is invariant at $U(9,h)$.
+The source constructs $G_I\subseteq T_I$ by adding two conditions:
+every $b_l$ in $(y,b)$ is free at $U(9,h)$, and
+$(y,b)\notin D_{I\cup\{l\}}$ for every $l\notin I$.
+The second condition is maximality of the set of imposed
+equalities for that fixed pair $(y,b)$.
+
+All three conditions defining $G_I$ transfer under
+equivalence at $U(18,h)$.
+For the first condition weaken the tests to $h$.
+For freeness use the just-proved freeness invariance at
+$U(9,U(9,h))$, bounded by $U(18,h)$.
+For the maximality conditions use the complement of each
+projected set $D_{I\cup\{l\}}$, invariant at $U(9,h)$,
+and restrict the full triple to its first two blocks.
+These are the three components of the first conclusion of
+the lemma, at lines 150–154.
+
+Fix $(y,b,p)\in G_I$.
+For every $l$, freeness and finiteness of the test family
+give a finite exception set $E_l$ as above, at $U(9,h)$.
+Consider any point $p'$ of the section
+$
+A_I(y,b)=\{p':(y,p')\in S,\ p'_j=b_j\text{ for }j\in I\}.
+$
+The source proves $p'_l\in E_l\cup\{b_l\}$ for every $l$.
+Suppose instead that $p'_l\notin E_l\cup\{b_l\}$.
+Then $l\notin I$.
+Replace the middle value $b_l$ by $p'_l$, writing the
+new middle tuple as $b'$.
+Freeness outside the exception set gives
+$(y,b)\sim_{U(9,h)}(y,b')$.
+All equalities for indices in $I$ are still satisfied by $p'$,
+since none of them uses the changed coordinate.
+The extra equality at $l$ holds by construction.
+Thus $(y,b')\in D_{I\cup\{l\}}$ with witness $p'$.
+Invariance of this projection transfers membership back to
+$(y,b)$, contradicting the defining maximality of $G_I$.
+Therefore
+$
+A_I(y,b)\subseteq\prod_{l\in\tau}(E_l\cup\{b_l\}).
+$
+The product is finite. This proves the finite-section
+conclusion without assuming that the original fibre of $S$
+at $y$ is finite.
+
+For the existence conclusion, suppose $y$ has a witness in $S$.
+Use the bounded-natural-constants lemma at $U(9,h)$
+on the pair $(y,b)$.
+The cardinal bound on the tests is $U(1,U(9,h))=U(10,h)$,
+so the selected constants satisfy
+$b_l\le U(10,h)U(9,h)$.
+Choose an inclusion-maximal $I$ among the finite subsets
+of $\tau$ for which $D_I$ contains $(y,b)$.
+The empty set is feasible because the fibre is nonempty.
+A witness $p$ for the maximal set then belongs to $G_I$,
+by the already established freeness and maximality.
+This is the existence part at lines 164–168.
+
+**Why the final free-coordinate contradiction uses the original section.**
+The point-selection theorem starts by isolating the chosen minimal
+prime with a nonzero polynomial $f$ of degree at most $D$.
+At [P.M02556 79–86](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M02556.lean#L79-L86), `v010477` writes
+$f$ with coefficients indexed by the box
+$\Lambda=\tau\to\operatorname{Fin}(D+1)$.
+Every monomial in its support lies in this box since each
+exponent is bounded by the total degree.
+The map from the box into finitely supported exponents is
+injective, and assigning the original coefficient to each
+box entry (zero off the support) gives the identity
+$
+f(p)=\sum_{w\in\Lambda}c_w\prod_jp_j^{w_j}.
+$
+In lines 178–196 the coefficients are treated as variables.
+The count $|\Lambda|\le(D+1)^s$ and the sum of exponents
+at most $sD$ control the monomials
+$C_w\prod_jX_j^{w_j}$ in the enlarged coordinate ring.
+The polynomial-closure input bounds the entire sum at
+$g=U(1,2(D+1)^s+sD+2s+2)$.
+Consequently nonvanishing of the sum is an invariant
+condition at $g$, and the finite-section construction applies
+to the enlarged family.
+
+The chosen section point has fixed original parameters
+$\kappa$, fixed natural constants $b$, and a coefficient
+tuple for $f$. In [P.M02556 201–218](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M02556.lean#L201-L218)
+the source projects a set with variables consisting of the
+distinguished value $a$, the pair $(\kappa,b)$, the coefficient
+array $c$, and a prospective point $p'$.
+The injective coordinate map in lines 204–208 forgets $a$
+and puts the retained coordinates into the order
+$((\kappa,c),b,p')$ required by $G_I$.
+The condition is membership in $G_I$ together with
+$a=p'_l$.
+Since $G_I$ is invariant at $U(18,g)$, this condition is
+also invariant there, using the coordinate equality lemma.
+Projection onto $(a,\kappa,b)$ is invariant at
+$U(9,U(18,g))\le U(27,g)$.
+
+Suppose the distinguished value $p_l$ were free at $U(27,g)$
+in the tuple $(p_l,\kappa,b)$.
+The finite exceptional set lemma would give the same
+bounded tests for every replacement $a$ outside a finite set.
+Projection invariance would therefore produce, for every
+such $a$, some coefficient array $c'$ and point $p'$ with
+$p'_l=a$ and $((\kappa,c'),b,p')\in G_I$.
+The coefficient array is permitted to vary with $a$.
+The point $p'$ lies in the fixed section
+$
+A=\{x:(\kappa,x)\in S,\ x_j=b_j\text{ for }j\in I\}
+$
+of the original family, and the polynomial given by $c'$
+is nonzero at $p'$.
+The finite-section conclusion for the enlarged family
+says precisely that the part of $A$ on which that polynomial
+is nonzero is finite.
+By `v939934`, only finitely many points of $A$ can belong
+to any finite principal open of $A$.
+Their $l$-th coordinate values form a finite set.
+This contradicts infinitude of $K$, because every $a$
+outside the finite exception set was obtained in this way.
+It is not sufficient to apply finiteness to a single
+coefficient array: the Noetherian-ideal argument above
+is needed for the union over the varying arrays.
+
+Negate the freeness predicate. The witness is a size-$U(27,g)$
+polynomial $P$ vanishing at $(p_l,\kappa,b)$, together with
+a tuple differing only in the distinguished coordinate
+at which $P$ does not vanish.
+In lines 221–230 the polynomial substitution sends the
+distinguished variable to $X_{\mathrm{none}}$,
+the original parameter variables to $X_{\mathrm{some}(i)}$,
+and the middle variables to constants $b_j$ in $k_0$.
+The size bound on each $b_j$ is $U(10,g)U(9,g)$.
+The polynomial-closure substitution bound gives the
+new size $U(1,U(27,g)+U(10,g)U(9,g)+1)$.
+Composition of evaluation with substitution preserves
+both the vanishing at $(p_l,\kappa)$ and the nonvanishing
+at the replacement distinguished value.
+This yields the separating witness of the original
+minimal-prime theorem.
+
+See the [reading free-coordinate and finite-open lemmas](../Edition/P/UniformPoints/S/SectionDefectClosureProperties.lean#L20-L59),
+[monomial box and bounded constants](../Edition/P/UniformPoints/S/SectionDefectClosureProperties.lean#L85-L127),
+[projection and finite sections](../Edition/P/UniformPoints/S/SectionDefectClosureProperties.lean#L130-L174),
+and [point selection and substitution](../Edition/P/UniformPoints/S/SectionDefectClosureProperties.lean#L179-L236).
+
+#### Applying the finite sections to the chosen component
+
 In lines 176–200 the proof writes $f$ using a bounded monomial array and treats its coefficients as extra parameters. Apply the bounded-section lemma [P.M02556 136–168](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M02556.lean#L136-L168) to the enlarged family with the condition $f(p)\ne0$. With
 
 $$
