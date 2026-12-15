@@ -1,4 +1,5 @@
 import RationalAbc.Elimination.AlgebraicallyClosedAssembly
+import RationalAbc.Elimination.DerivativeBaseChange
 import Mathlib
 
 /-!
@@ -107,53 +108,6 @@ private theorem project_liftForm (ℓ : L →ₗ[K] K) (h : MvPolynomial ι L) :
     rw [h1, ← map_liftForm, mul_comm, project_mul_base, ← monomial_zero', project_monomial, monomial_zero', mul_comm]
   | add f g hf hg => rw [map_add, project_add, hf, hg, project_add, map_add]
 
--- Project 11 · P.M44118 · lines 233–240 · adapted via coefficientwise naturality
-set_option maxHeartbeats 2000000 in
-private theorem derivative_map_base (I : WittMultiIndex dep) (Q : WittCoordinatePolynomial K dep) :
-    wittDerivative p L I (MvPolynomial.map (algebraMap K L) Q) =
-      MvPolynomial.map (algebraMap K L) (wittDerivative p K I Q) := by
-  let f : WittCoordinatePolynomial K dep →+* WittCoordinatePolynomial L dep :=
-    MvPolynomial.map (algebraMap K L)
-  let g : WittCoordinatePolynomial (WittCoordinatePolynomial K dep) dep →+*
-      WittCoordinatePolynomial (WittCoordinatePolynomial L dep) dep := MvPolynomial.map f
-  have hv (v : WittCoordIdx dep) :
-      expandAtSum p dep L (X v) = g (expandAtSum p dep K (X v)) := by
-    rw [Auxiliary.expand_X, Auxiliary.expand_X]
-    have hleft :
-        WittVector.map g (WittVector.map (C : WittCoordinatePolynomial K dep →+*
-          WittCoordinatePolynomial (WittCoordinatePolynomial K dep) dep)
-          (wittVariables p dep K v.1.1)) =
-        WittVector.map (C : WittCoordinatePolynomial L dep →+*
-          WittCoordinatePolynomial (WittCoordinatePolynomial L dep) dep)
-          (wittVariables p dep L v.1.1) := by
-      ext j
-      rw [WittVector.map_coeff, WittVector.map_coeff, WittVector.map_coeff]
-      by_cases hj : j < dep v.1.1
-      · rw [Coord.coeff_lt_depth hj, Coord.coeff_lt_depth hj]
-        simp [g, f]
-      · simp [wittVariables, hj, g, f]
-    have hright :
-        WittVector.map g (wittVariables p dep (WittCoordinatePolynomial K dep) v.1.1) =
-          wittVariables p dep (WittCoordinatePolynomial L dep) v.1.1 := by
-      ext j
-      rw [WittVector.map_coeff]
-      by_cases hj : j < dep v.1.1
-      · rw [Coord.coeff_lt_depth hj, Coord.coeff_lt_depth hj]
-        simp [g]
-      · simp [wittVariables, hj, g]
-    rw [← WittVector.map_coeff, map_add, hleft, hright]
-  have he : expandAtSum p dep L (f Q) = g (expandAtSum p dep K Q) := by
-    induction Q using MvPolynomial.induction_on with
-    | C c => simp [f, g, expandAtSum, evalWitt, algebraMap_eq]
-    | add P R hP hR => rw [map_add, map_add, hP, hR, map_add, map_add]
-    | mul_X P v hP =>
-      have hfX : f (X v) = X v := MvPolynomial.map_X _ _
-      rw [map_mul, map_mul, hP, map_mul, map_mul, hfX, hv]
-  rw [wittDerivative_eq_coeff, wittDerivative_eq_coeff]
-  change (expandAtSum p dep L (f Q)).coeff I = f ((expandAtSum p dep K Q).coeff I)
-  rw [he]
-  exact coeff_map _ _ _
-
 -- Project 11 · P.M63074 · line 83 · adapted
 private theorem project_derivativeIdeal (ℓ : L →ₗ[K] K) {c : ℝ} {Q : WittCoordinatePolynomial K dep} {x : WittCoordinatePolynomial L dep}
     (hx : x ∈ derivativeIdeal p c (map (algebraMap K L) Q)) : projectCoefficients ℓ x ∈ derivativeIdeal p c Q := by
@@ -162,7 +116,7 @@ private theorem project_derivativeIdeal (ℓ : L →ₗ[K] K) {c : ℝ} {Q : Wit
   | mem y hy =>
     obtain ⟨I, hI, rfl⟩ := hy
     intro G
-    rw [derivative_map_base, mul_comm, project_mul_base]
+    rw [derivative_map_ringHom, mul_comm, project_mul_base]
     exact Ideal.mul_mem_right _ _ (Ideal.subset_span ⟨I, hI, rfl⟩)
   | zero =>
     intro G
