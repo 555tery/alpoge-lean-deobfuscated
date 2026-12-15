@@ -101,8 +101,8 @@ theorem nonzero_level_zero_derivative : NonzeroLevelZeroDerivative := by
     rw [← first_derivative_level_power l h0 j hj, hk, pow_succ, Module.End.mul_apply]
     erw [hz, map_zero]
   have hdvd : ∀ a ∈ F.support, ∀ v, p ∣ a v := fun a ha v =>
-    dvd_exponent_of_pderiv_zero (partial_zero_of_first_derivatives_zero (p := p)
-      (fun u _ => hD u) v rfl) ha
+    dvd_exponent_of_pderiv_zero (partial_zero_of_first_derivatives_zero (p := p) (dep := constantDepth r n)
+      (K := K) (l := v.1.1) (Q := F) (fun u _ => hD u) v rfl) ha
   obtain ⟨G, rfl⟩ := exists_frobenius_root_of_dvd_exponents F hdvd
   exact not_irreducible_pow (Fact.out : p.Prime).one_lt.ne' hF
 
