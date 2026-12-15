@@ -92,3 +92,4 @@ theorem abc_and_logGap_of_first_stage
     (Membership.second_stage_membership Membership.weight_transfer first) uniform
 
 end RationalAbcReading
+import RationalAbc.Elimination.FirstDerivativeLaws
