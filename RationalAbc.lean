@@ -6,6 +6,7 @@ import RationalAbc.Certificates
 import RationalAbc.Elimination.Support
 import RationalAbc.Elimination.PolynomialDependence
 import RationalAbc.Elimination.BoxRemainder
+import RationalAbc.Elimination.WeightedRemainder
 import RationalAbc.Elimination.ProductWeights
 
 /-!
