@@ -21,3 +21,15 @@ project-11	P.M72643	232	w439130.w846084.w063794	theorem	RationalAbcReading.Elimi
 project-11	P.M90124	83	w439130.w846084.w805746	def	RationalAbcReading.Elimination.IdealPowerDescent	RationalAbc/Elimination/IdealPowerDescent.lean	31
 project-11	P.M90124	100	w439130.w846084.w917975	def	RationalAbcReading.Elimination.IdealPowerDescentFromReduction	RationalAbc/Elimination/IdealPowerDescent.lean	38
 project-11	P.M90617	141	w439130.w846084.w550129	theorem	RationalAbcReading.Elimination.descend_from_ideal_power	RationalAbc/Elimination/IdealPowerDescent.lean	185
+project-11	P.M00775	75	w439130.w846084.w520191	def	RationalAbcReading.Elimination.slotEmbed	RationalAbc/Elimination/SlotSlice.lean	23
+project-11	P.M00775	77	w439130.w846084.w289575	def	RationalAbcReading.Elimination.SliceCommutesWithTranslation	RationalAbc/Elimination/SlotSlice.lean	26
+project-11	P.M36259	11	w439130.w846084.w923489	theorem	RationalAbcReading.Elimination.slotEmbed_injective	RationalAbc/Elimination/SlotSlice.lean	41
+project-11	P.M36259	18	w439130.w846084.w782016	theorem	RationalAbcReading.Elimination.sliceIndex_injective	RationalAbc/Elimination/SlotSlice.lean	49
+project-11	P.M36259	22	w439130.w846084.w969625	theorem	RationalAbcReading.Elimination.mapDomain_zero_off_slot	RationalAbc/Elimination/SlotSlice.lean	54
+project-11	P.M36259	26	w439130.w846084.w966053	theorem	RationalAbcReading.Elimination.sliceIndex_eq_iff	RationalAbc/Elimination/SlotSlice.lean	59
+project-11	P.M36259	44	w439130.w846084.w507943	theorem	RationalAbcReading.Elimination.coeff_monomial_mul_rename	RationalAbc/Elimination/SlotSlice.lean	78
+project-11	P.M36259	60	w439130.w846084.w154706	theorem	RationalAbcReading.Elimination.split_index	RationalAbc/Elimination/SlotSlice.lean	95
+project-11	P.M36259	82	w439130.w846084.w168667	theorem	RationalAbcReading.Elimination.translate_X_off_slot	RationalAbc/Elimination/SlotSlice.lean	118
+project-11	P.M36259	90	w439130.w846084.w650429	theorem	RationalAbcReading.Elimination.translate_monomial_off_slot	RationalAbc/Elimination/SlotSlice.lean	124
+project-11	P.M36259	96	w439130.w846084.w718232	theorem	RationalAbcReading.Elimination.translate_rename_slot	RationalAbc/Elimination/SlotSlice.lean	131
+project-11	P.M36259	118	w439130.w846084.w640534	theorem	RationalAbcReading.Elimination.slice_commutes_with_translation	RationalAbc/Elimination/SlotSlice.lean	161

@@ -11,6 +11,7 @@ import RationalAbc.LocalEstimate.Pairing
 import RationalAbc.Certificates
 import RationalAbc.Elimination.Support
 import RationalAbc.Elimination.IdealPowerDerivative
+import RationalAbc.Elimination.SlotSlice
 import RationalAbc.Elimination.PolynomialDependence
 import RationalAbc.Elimination.SubspaceReduction
 import RationalAbc.Elimination.BoxRemainder
