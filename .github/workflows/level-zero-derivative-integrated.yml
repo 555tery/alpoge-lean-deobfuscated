@@ -54,5 +54,3 @@ jobs:
             cmp "$d/$m.lean" "$d/$m.mirror.lean"
             sha256sum "$d/$m.lean"
           done
-          nl -ba "$d/M90124.lean" | sed -n '14,26p'
-          nl -ba "$d/M79590.lean" | sed -n '351,399p'
