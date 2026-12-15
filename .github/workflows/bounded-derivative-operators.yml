@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: f9670f1465b92d4303bbfe901cc2f6fd7f8e529b
+          ref: a982381c596893923e7d48e15b6f42468eadb3ac
           persist-credentials: false
       - name: Install pinned Lean toolchain
         run: |
@@ -43,7 +43,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: f9670f1465b92d4303bbfe901cc2f6fd7f8e529b
+          ref: a982381c596893923e7d48e15b6f42468eadb3ac
           persist-credentials: false
       - run: python3 scripts/routes.py --update
       - run: git diff --exit-code -- Edition/STATUS.md
@@ -59,7 +59,7 @@ jobs:
           done
           grep -E '  Arithmetic_part(10|11)of14\.tar\.gz$' data/tarballs.sha256 > "$d/expected.sha256"
           (cd "$d" && sha256sum -c expected.sha256)
-          for m in M28137 M21505 M62496 M44118 M62172; do
+          for m in M28137 M21505 M62496 M44118 M62172 M81871; do
             python3 scripts/inventory.py --read "$d" project-11 "P.$m" > "$d/$m.lean"
             curl --fail --location --retry 2 "https://raw.githubusercontent.com/Deicyde/alpoge-dec14/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/$m.lean" -o "$d/$m.mirror.lean"
             cmp "$d/$m.lean" "$d/$m.mirror.lean"
