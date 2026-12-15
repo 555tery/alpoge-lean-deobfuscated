@@ -130,8 +130,9 @@ theorem boundedOperatorValue_apply {N : ℝ} (y : WittFamily p ι K)
     LinearMap.sum_apply, Submodule.coe_sum]
   refine Finset.sum_congr rfl fun I _ => ?_
   rw [LinearMap.smul_apply, Submodule.coe_smul, boundedDerivative_apply, evalWitt_variables]
-  rw [← map_evalWitt (Algebra.ofId K (WittCoordinatePolynomial K dep)) y]
-  rw [Algebra.smul_def, mul_comm]
+  have e := map_evalWitt (Algebra.ofId K (WittCoordinatePolynomial K dep)) y (monomial I 1)
+  change C (evalWitt K dep y (monomial I 1)) = _ at e
+  rw [← e, Algebra.smul_def, mul_comm]
   rfl
 
 -- Project 11 · P.M21505 · lines 143–146 · adapted
@@ -633,6 +634,38 @@ theorem WittOperatorRepresentation.mul_mem_operatorDegreeSpan
   rw [operator_representation_convolution h]
   exact integer_derivative_sum_mem I J _ fun L hL =>
     Submodule.subset_span ⟨L, hL ▸ hS _ _ hI hJ, rfl⟩
+
+-- Project 11 · P.M62172 · lines 69–89
+theorem WittOperatorRepresentation.exists_multiplicative_polynomial
+    (h : WittOperatorRepresentation p K t) :
+    ∃ (A : Type) (_ : CommRing A) (_ : Algebra K A) (f : A →ₐ[K] E)
+      (T : WittCoordinatePolynomial A dep), Function.Injective f ∧
+      MultiplicativeWittPolynomial p T ∧ (∀ I, f (T.coeff I) = t I) ∧
+      ∀ y : WittFamily p ι K,
+        f (evalWitt A dep (mapFamily (algebraMap K A) y) T) = operatorValue p K t y := by
+  have hcomm : IsMulCommutative (Algebra.adjoin K (Set.range t)) := by
+    refine Algebra.isMulCommutative_adjoin K ?_
+    rintro _ ⟨I, rfl⟩ _ ⟨J, rfl⟩ _
+    exact h.coefficients_commute I J
+  let A : Type := Algebra.adjoin K (Set.range t)
+  let _ : CommRing A := { (inferInstance : Ring A) with mul_comm := hcomm.is_comm.comm }
+  let f : A →ₐ[K] E := (Algebra.adjoin K (Set.range t)).val
+  have hf : Function.Injective f := Subtype.val_injective
+  obtain ⟨T, hs, hT⟩ := exists_coefficient_polynomial t (f : A →+* E) hf
+    fun I => ⟨⟨t I, Algebra.subset_adjoin ⟨I, rfl⟩⟩, rfl⟩
+  replace hT : ∀ I, f (T.coeff I) = t I := hT
+  refine ⟨A, inferInstance, inferInstance, f, T, hf,
+    ⟨hf ?_, fun S _ _ => witt_multiplicativity_of_derivative_eigen fun J => ?_⟩,
+    hT, fun y => ?_⟩
+  · rw [constantCoeff_eq, hT, h.zero, map_one]
+  · refine MvPolynomial.ext _ _ fun I => hf ?_
+    rw [derivative_coeff_integer_sum I J T hs, coeff_C_mul, mul_comm, map_mul,
+      hT, hT, operator_representation_convolution h, map_sum]
+    exact Finset.sum_congr rfl fun L _ => by rw [map_zsmul, hT]
+  · rw [eval_polynomial_sum _ T hs, map_sum, operatorValue, Finsupp.sum]
+    refine Finset.sum_congr rfl fun I _ => ?_
+    rw [eval_monomial_map_family, smul_eq_mul, mul_comm, map_mul, hT,
+      AlgHom.commutes, Algebra.smul_def]
 
 end GeneralRepresentation
 
