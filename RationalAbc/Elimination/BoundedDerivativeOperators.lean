@@ -240,22 +240,55 @@ private theorem eval_polynomial_sum {A S : Type} [CommRing A] [CommRing S] [Alge
     evalWitt A dep y T = ∑ I ∈ s, T.coeff I • evalWitt A dep y (monomial I 1) := by
   classical
   conv_lhs => rw [T.as_sum]
-  rw [Finset.sum_subset hs fun L _ hL => by rw [notMem_support_iff.mp hL, map_zero], map_sum]
+  rw [Finset.sum_subset hs fun L _ hL => by rw [MvPolynomial.notMem_support_iff.mp hL, map_zero], map_sum]
   exact Finset.sum_congr rfl fun L _ => by rw [← map_smul, smul_monomial, smul_eq_mul, mul_one]
 
--- Project 11 · P.M81871 · w877429
--- The eigenvector equation for all Hasse derivatives gives the universal law.
-theorem multiplicative_witt_of_derivative_eigen {A : Type} [CommRing A]
-    {T : WittCoordinatePolynomial A dep} (h0 : constantCoeff T = 1)
-    (h : ∀ I, wittDerivative p A I T = C (T.coeff I) * T) :
-    MultiplicativeWittPolynomial p T := by
-  refine ⟨h0, fun S _ _ x y => ?_⟩
+-- Project 11 · P.M81871 · lines 64–79
+theorem derivative_eigen_of_witt_multiplicativity {A : Type} [CommRing A]
+    {T : WittCoordinatePolynomial A dep}
+    (h : ∀ x y : WittFamily p ι (WittCoordinatePolynomial (WittCoordinatePolynomial A dep) dep),
+      evalWitt A dep (x + y) T = evalWitt A dep x T * evalWitt A dep y T)
+    (I : WittMultiIndex dep) :
+    wittDerivative p A I T = C (T.coeff I) * T := by
+  have h1 : evalWitt A dep
+      (mapFamily (C : WittCoordinatePolynomial A dep →+*
+        WittCoordinatePolynomial (WittCoordinatePolynomial A dep) dep)
+        (wittVariables p dep A)) T = C T := by
+    have e := map_evalWitt
+      (IsScalarTower.toAlgHom A (WittCoordinatePolynomial A dep)
+        (WittCoordinatePolynomial (WittCoordinatePolynomial A dep) dep))
+      (wittVariables p dep A) T
+    rw [evalWitt_variables] at e
+    exact e.symm
+  have h2 : evalWitt A dep (wittVariables p dep (WittCoordinatePolynomial A dep)) T =
+      MvPolynomial.map C T := by
+    have e : evalWitt A dep (wittVariables p dep (WittCoordinatePolynomial A dep)) =
+        mapAlgHom (Algebra.ofId A (WittCoordinatePolynomial A dep)) := by
+      refine algHom_ext fun v => ?_
+      rw [evalWitt_X, Coord.coeff_index, mapAlgHom_apply, map_X]
+    rw [e]
+    rfl
+  rw [wittDerivative_eq_coeff, expandAtSum, h, h1, h2, coeff_C_mul, coeff_map, mul_comm]
+
+-- Project 11 · P.M81871 · lines 81–87
+theorem witt_multiplicativity_of_derivative_eigen {A S : Type}
+    [CommRing A] [CommRing S] [Algebra A S] {T : WittCoordinatePolynomial A dep}
+    (h : ∀ I, wittDerivative p A I T = C (T.coeff I) * T)
+    (x y : WittFamily p ι S) :
+    evalWitt A dep (x + y) T = evalWitt A dep x T * evalWitt A dep y T := by
   classical
   rw [evalWitt_add x y T (s := (expandAtSum p dep A T).support ∪ T.support) Finset.subset_union_left,
     eval_polynomial_sum y T (s := (expandAtSum p dep A T).support ∪ T.support) Finset.subset_union_right,
     Finset.mul_sum]
   refine Finset.sum_congr rfl fun I _ => ?_
   rw [h, ← smul_eq_C_mul, map_smul, smul_mul_assoc, mul_smul_comm]
+
+-- Packaging of the original theorem, not a separate source declaration.
+theorem multiplicative_witt_of_derivative_eigen {A : Type} [CommRing A]
+    {T : WittCoordinatePolynomial A dep} (h0 : constantCoeff T = 1)
+    (h : ∀ I, wittDerivative p A I T = C (T.coeff I) * T) :
+    MultiplicativeWittPolynomial p T :=
+  ⟨h0, fun S _ _ x y => witt_multiplicativity_of_derivative_eigen h x y⟩
 
 -- Project 11 · P.M21505 · w026292 · adapted
 -- Restricted endomorphisms inherit the finite slot-degree convolution.
@@ -280,7 +313,7 @@ theorem derivative_coeff_sum {A : Type} [CommRing A]
   classical
   have hT : T = ∑ L ∈ s, T.coeff L • monomial L (1 : A) := by
     conv_lhs => rw [T.as_sum]
-    rw [Finset.sum_subset hs fun L _ hL => by rw [notMem_support_iff.mp hL, map_zero]]
+    rw [Finset.sum_subset hs fun L _ hL => by rw [MvPolynomial.notMem_support_iff.mp hL, map_zero]]
     exact Finset.sum_congr rfl fun L _ => by rw [smul_monomial, smul_eq_mul, mul_one]
   conv_lhs => rw [hT]
   rw [map_sum, coeff_sum]
@@ -301,7 +334,7 @@ theorem coefficient_polynomial_eigen_of_base_change {A : Type} [CommRing A] [Alg
   intro J
   refine MvPolynomial.ext _ _ fun I => hf ?_
   let t := boundedDerivativeOperators p dep K N
-  let u := (finite_slotDegree (p := p) (slotDegree p I + slotDegree p J)).toFinset
+  let u : Finset (WittMultiIndex dep) := (finite_slotDegree (p := p) (dep := dep) (slotDegree p I + slotDegree p J)).toFinset
   let s := u ∪ T.support
   rw [derivative_coeff_sum I J T (s := s) Finset.subset_union_right,
     coeff_C_mul, map_mul, hT, hT, map_sum]
@@ -338,7 +371,7 @@ theorem wittDerivative_map_coefficients {A B : Type} [CommRing A] [CommRing B]
     · simp [f₁, f₂, AlgHom.commutes, MvPolynomial.algebraMap_eq]
     · have h₁ : WittVector.map f₁ (wittVariables p dep A v.1.1) =
           wittVariables p dep B v.1.1 := by
-        ext j
+        refine WittVector.ext fun j => ?_
         rw [WittVector.map_coeff]
         by_cases hj : j < dep v.1.1
         · rw [Coord.coeff_lt_depth hj, Coord.coeff_lt_depth hj]
@@ -346,7 +379,7 @@ theorem wittDerivative_map_coefficients {A B : Type} [CommRing A] [CommRing B]
         · simp [wittVariables, hj]
       have h₂ : WittVector.map f₂ (wittVariables p dep (WittCoordinatePolynomial A dep) v.1.1) =
           wittVariables p dep (WittCoordinatePolynomial B dep) v.1.1 := by
-        ext j
+        refine WittVector.ext fun j => ?_
         rw [WittVector.map_coeff]
         by_cases hj : j < dep v.1.1
         · rw [Coord.coeff_lt_depth hj, Coord.coeff_lt_depth hj]
@@ -356,10 +389,10 @@ theorem wittDerivative_map_coefficients {A B : Type} [CommRing A] [CommRing B]
           WittCoordinatePolynomial (WittCoordinatePolynomial A dep) dep) =
           (C : WittCoordinatePolynomial B dep →+*
           WittCoordinatePolynomial (WittCoordinatePolynomial B dep) dep).comp f₁ := by
-        ext c
+        refine RingHom.ext fun c => ?_
         exact map_C f₁ c
       change expandAtSum p dep B (f₁ (X v)) = f₂ (expandAtSum p dep A (X v))
-      rw [show f₁ (X v) = X v from map_X f _, expand_X, expand_X,
+      rw [show f₁ (X v) = X v from map_X f _, Auxiliary.expand_X, Auxiliary.expand_X,
         ← WittVector.map_coeff, map_add, ← WittVector.map_comp, hC,
         WittVector.map_comp, h₁, h₂]
   have e := DFunLike.congr_fun h Q
@@ -373,7 +406,7 @@ theorem monomial_derivative_base_change {A : Type} [CommRing A] [Algebra K A]
     (wittDerivative p A J (monomial L 1)).coeff I =
       algebraMap K A ((wittDerivative p K J (monomial L 1)).coeff I) := by
   have h := wittDerivative_map_coefficients (p := p) (algebraMap K A) J (monomial L (1 : K))
-  rw [map_monomial, map_one] at h
+  rw [MvPolynomial.map_monomial, map_one] at h
   rw [h, coeff_map]
 
 -- Project 11 · P.M81871 · line 13
@@ -387,7 +420,7 @@ theorem monomial_derivative_integer_coefficient {A : Type} [CommRing A]
     (wittDerivative p A J (monomial L 1)).coeff I =
       (integerDerivativeCoefficient p I J L : A) := by
   have h := wittDerivative_map_coefficients (p := p) (Int.castRingHom A) J (monomial L (1 : ℤ))
-  rw [map_monomial, map_one] at h
+  rw [MvPolynomial.map_monomial, map_one] at h
   rw [h, coeff_map]
   rfl
 
@@ -414,12 +447,37 @@ theorem derivative_coeff_integer_sum {A : Type} [CommRing A]
   classical
   have hQ : Q = ∑ L ∈ s, Q.coeff L • monomial L (1 : A) := by
     conv_lhs => rw [Q.as_sum]
-    rw [Finset.sum_subset hs fun L _ hL => by rw [notMem_support_iff.mp hL, map_zero]]
+    rw [Finset.sum_subset hs fun L _ hL => by rw [MvPolynomial.notMem_support_iff.mp hL, map_zero]]
     exact Finset.sum_congr rfl fun L _ => by rw [smul_monomial, smul_eq_mul, mul_one]
   conv_lhs => rw [hQ]
   rw [map_sum, coeff_sum]
   refine Finset.sum_congr rfl fun L _ => ?_
   rw [map_smul, coeff_smul, monomial_derivative_integer_coefficient, smul_eq_mul, zsmul_eq_mul, mul_comm]
+
+-- Project 11 · P.M81871 · lines 91–98
+theorem mul_mem_span_of_generators {R E : Type} [CommRing R] [Ring E] [Algebra R E]
+    {s s' : Set E} {M : Submodule R E}
+    (h : ∀ a ∈ s, ∀ b ∈ s', a * b ∈ M)
+    {x y : E} (hx : x ∈ Submodule.span R s) (hy : y ∈ Submodule.span R s') :
+    x * y ∈ M := by
+  have e := Submodule.mul_mem_mul hx hy
+  rw [Submodule.span_mul_span] at e
+  refine Submodule.span_le.mpr ?_ e
+  rintro _ ⟨a, ha, b, hb, rfl⟩
+  exact h a ha b hb
+
+-- Project 11 · P.M81871 · lines 100–107
+theorem integer_derivative_sum_mem {R E : Type} [CommRing R] [AddCommGroup E]
+    [Module R E] {M : Submodule R E}
+    (I J : WittMultiIndex dep) (s : Finset (WittMultiIndex dep))
+    {t : WittMultiIndex dep → E}
+    (h : ∀ L, slotDegree p L = slotDegree p I + slotDegree p J → t L ∈ M) :
+    ∑ L ∈ s, integerDerivativeCoefficient p I J L • t L ∈ M := by
+  refine M.sum_mem fun L _ => ?_
+  by_cases h0 : integerDerivativeCoefficient p I J L = 0
+  · rw [h0, zero_smul]
+    exact M.zero_mem
+  · exact zsmul_mem (h L (integer_derivative_coefficient_degree h0)) _
 
 -- Project 11 · P.M62172 · v343950 · adapted
 -- The coefficient algebra satisfies the universal multiplicative law.
