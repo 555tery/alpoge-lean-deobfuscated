@@ -104,3 +104,13 @@ project-11	P.M21505	79	w357961.w560388.w846893.w769929.w026292	theorem	RationalA
 project-11	P.M62496	27	w357961.w560388.w846893.val	def	RationalAbcReading.Elimination.operatorValue	RationalAbc/Elimination/WittRepresentationConvolution.lean	236
 project-11	P.M62496	30	w357961.w560388.w846893.w710721	structure	RationalAbcReading.Elimination.WittOperatorRepresentation	RationalAbc/Elimination/WittRepresentationConvolution.lean	241
 project-11	P.M62496	37	w357961.w560388.w846893.w189907	def	RationalAbcReading.Elimination.operatorDegreeSpan	RationalAbc/Elimination/WittRepresentationConvolution.lean	355
+project-11	P.M28137	73	w357961.w560388.w846893.w563870	theorem	RationalAbcReading.Elimination.finite_normalized_weight_sublevel	RationalAbc/Elimination/StrictRegularRepresentation.lean	27
+project-11	P.M21505	93	w357961.w560388.w846893.w769929.w104042	theorem	RationalAbcReading.Elimination.derivative_weightBelow_one	RationalAbc/Elimination/StrictRegularRepresentation.lean	50
+project-11	P.M21505	104	w357961.w560388.w846893.w769929.w879490	theorem	RationalAbcReading.Elimination.derivative_preserves_truncatedSpace	RationalAbc/Elimination/StrictRegularRepresentation.lean	62
+project-11	P.M21505	110	w357961.w560388.w846893.w769929.w874570	theorem	RationalAbcReading.Elimination.derivative_zero_above_truncatedSpace	RationalAbc/Elimination/StrictRegularRepresentation.lean	72
+project-11	P.M21505	119	w357961.w560388.w846893.w769929.v675756	def	RationalAbcReading.Elimination.strictDerivativeOperators	RationalAbc/Elimination/StrictRegularRepresentation.lean	84
+project-11	P.M21505	125	w357961.w560388.w846893.w769929.w473058	theorem	RationalAbcReading.Elimination.strictDerivative_apply	RationalAbc/Elimination/StrictRegularRepresentation.lean	92
+project-11	P.M21505	127	w357961.w560388.w846893.w769929.w625121	theorem	RationalAbcReading.Elimination.strictDerivative_pow_apply	RationalAbc/Elimination/StrictRegularRepresentation.lean	98
+project-11	P.M21505	133	w357961.w560388.w846893.w769929.w979039	theorem	RationalAbcReading.Elimination.strictOperatorValue_apply	RationalAbc/Elimination/StrictRegularRepresentation.lean	108
+project-11	P.M21505	143	w357961.w560388.w846893.w769929.w196016	theorem	RationalAbcReading.Elimination.strict_operator_representation	RationalAbc/Elimination/StrictRegularRepresentation.lean	123
+project-11	P.M21505	148	w357961.w560388.w846893.w769929.w198828	theorem	RationalAbcReading.Elimination.exists_truncatedSpace	RationalAbc/Elimination/StrictRegularRepresentation.lean	131
