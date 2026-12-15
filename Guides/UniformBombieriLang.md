@@ -1635,6 +1635,127 @@ All coefficients of $a_o$ and all coordinates of $y$ belong to $E$, so every pol
 We conclude that the single previously chosen $P$ vanishes at every admissible $y$ over $E$. Its nonvanishing at $z$ and size at most $U(71,g)$ were built into its construction. In P.M14100 94–100 instantiate $g=g_4$ and $E$ with the exceptional field of the lattice input at $U(35,g_2)$. The coefficients of the lifted ratios have the exceptional-number bound $g_2$ and therefore lie in that field by the stated inclusion. The same field contains the rational numbers. Thus the ideal inclusion established for each rational parameter/point array suffices for the vanishing conclusion. Equality of the original evaluation ideal with $I_k(z)$ gives nonvanishing at the original generic array.
 See [reading `fin`](../Edition/P/UniformPoints/D/DefectIdealsAndBoundedVanishing.lean#L153-L187) and the [assembly](../Edition/P/UniformPoints/L/LatticeModelPointBoundAssembly.lean#L85-L105). The two bounded inputs used here are `tupleAndIdealClosureBounds` and `equivalenceExtension` in the [reading framework](../Edition/P/AdditionalResults/B/BoundedPolynomialAndFieldStatements.lean#L42-L60); their budgets are distinct from the ordinary total-degree bound.
 
+#### The bounded prime-witness theorem behind the separator
+
+The three clauses of the tuple-and-ideal closure theorem used in the preceding argument are supplied by [P.M53478 123–138](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M53478.lean#L123-L138), original `w592177`. Its inputs are the prime-witness theorem, bounds for fibre ideals, extension of bounded equivalence, realization of prime ideals in a common field, and the polynomial-closure estimates. We follow the clauses concerning bounded rational expressions, minimal primes and common multiples. The other two clauses, concerning degree-generated ideals under coordinate restriction and transcendental adjunction, are not invoked by P.M69660 148–182.
+
+**Contraction of an extended ideal.** In [P.M58764 11–44](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M58764.lean#L11-L44), original `w583878`, let $k\subseteq L$ be fields, let $J\subseteq k[X]$ be an ideal, and denote coefficient extension by $\iota:k[X]\to L[X]$. The theorem establishes
+$
+\iota(P)\in\langle\iota(J)\rangle_{L[X]}
+\quad\Longrightarrow\quad P\in J.
+$
+For this purpose choose a $k$-linear left inverse $\ell:L\to k$ of the scalar embedding, and define
+$
+r(f)=\sum_{m\in\operatorname{supp}f}\ell(f_m)X^m.
+$
+For an exponent outside the support the formula for its coefficient still holds, since $\ell(0)=0$. Coefficientwise additivity makes $r$ additive. Crucially, the source proves the mixed product rule
+$
+r(A\iota(Q))=r(A)Q
+\qquad(A\in L[X],\ Q\in k[X]).
+$
+Indeed, the coefficient at $m$ on the left is the image under $\ell$ of a sum of products $A_i\iota(Q_j)$ for $i+j=m$. Linearity over $k$ moves each $Q_j$ outside $\ell$, giving exactly the coefficient on the right. The rule does not assert $r(AB)=r(A)r(B)$ for arbitrary polynomials over $L$.
+
+For $f\in\langle\iota(J)\rangle$, prove the stronger claim $r(Af)\in J$ for every multiplier $A\in L[X]$. For a generator $f=\iota(Q)$ with $Q\in J$, this is the mixed product rule followed by ideal closure under multiplication. The zero case is immediate. For sums, distribute $A$ and use additivity of $r$ and closure of $J$ under addition. For multiplication by $B\in L[X]$, absorb $B$ into the arbitrary multiplier by associativity and use the induction hypothesis. These are the cases of the ideal-span induction in lines 29–42. Finally take $A=1$, $f=\iota(P)$: the left inverse property gives $r(\iota(P))=P$ coefficientwise. This proves the contraction assertion without assuming a field retraction.
+
+**Choose a bounded prime in the larger algebraically closed field.** In [P.M58764 46–79](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M58764.lean#L46-L79), original `w435437`, the coefficient field is $k=\overline{\mathbb Q}$. A set $S$ of tuples in an extension $K/k$ is invariant under equality of the size-$g$ vanishing tests (the section-defect predicate), and $z\in S$. Embed $K$ over $k$ into an uncountable algebraically closed field $L$ by the common-field input. In $L^\sigma$ consider the set
+$
+A=\{x:\operatorname{Condition}_g(x,z)\},
+$
+where $z$ is evaluated in $K$ and $x$ in $L$. The source treats this as a section in variables $\operatorname{Empty}\sqcup\sigma$. Agreement at size $g+1$ on that index set entails agreement at size $g$ on $\sigma$: rename each test by the injection of the point variables, and use the size-preserving renaming at the enlarged budget. Transitivity of bounded equivalence now proves invariance of the empty-parameter section at size $g+1$.
+The fibre-ideal bound for an empty parameter type supplies, for each minimal prime $\mathfrak q$ of $I_L(A)$, the generation equality
+$
+\mathfrak q=
+\langle\iota(Q):\iota(Q)\in\mathfrak q,\
+                 \operatorname{size}(Q)\le U(15,g+1)\rangle.
+$
+Since the image of $z$ belongs to $A$, $I_L(A)$ is contained in its evaluation ideal over $L$. This latter ideal is prime. Choose a minimal prime $\mathfrak q$ below it and set $\mathfrak p=\iota^{-1}(\mathfrak q)$. Contraction of a prime is prime. Moreover $\mathfrak p\subseteq I_k(z)$, since evaluation after embedding commutes with coefficient extension and the embedding is injective.
+
+Let $J$ be the ideal over $k$ generated by the size-$U(15,g+1)$ elements of $\mathfrak p$. Each generator of the displayed ideal over $L$ comes from $J$, so for every $P\in\mathfrak p$ one has $\iota(P)\in\langle\iota(J)\rangle$. The preceding contraction lemma yields $P\in J$. Conversely $J\subseteq\mathfrak p$ by construction. Thus $\mathfrak p$ is generated by its bounded members. The proof enlarges the budget from $U(15,g+1)$ to $U(20,g)$ using $g+1\le U(1,g)$ and the composition and monotonicity rules. This is the prime-witness bound; the enlargement does not involve the size of the ambient field.
+
+**Why this prime controls membership in the original invariant set.** Suppose a tuple $z'$ over $K$ satisfies the framework condition at size $g$ for $\mathfrak p$. That condition has two parts: $\mathfrak p\subseteq I_k(z')$ and every size-$g$ relation at $z'$ belongs to $\mathfrak p$.
+For a size-$g$ polynomial $P$ with $P(z)=0$, every $x\in A$ satisfies $P(x)=0$ by its defining equivalence. Therefore $\iota(P)\in I_L(A)\subseteq\mathfrak q$, hence $P\in\mathfrak p$ and $P(z')=0$. Conversely, $P(z')=0$ implies $P\in\mathfrak p\subseteq I_k(z)$. So $z'$ and $z$ agree on all the size-$g$ tests, and the section-defect hypothesis for $S$ gives $z'\in S$. In particular the new bounded prime supplies an implication into $S$; the theorem does not assert that every point of $V(\mathfrak p)$ belongs to $S$.
+See [reading prime-witness theorem](../Edition/P/AdditionalResults/B/BoundedPrimeWitnessesForInvariantSets.lean#L16-L84). This is the earlier theorem called by the maximal-defect argument below.
+
+#### Why the two closure budgets are sufficient
+
+**Turn a maximal specialization condition into bounded generation.** In [P.M53478 32–38](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M53478.lean#L32-L38), original `v540313`, suppose every prime ideal over $k$ in the given variable set is realized by a tuple in the ambient field. Let $z$ lie in a size-$g$ invariant set $S$ and assume that
+$
+z'\in S,\ I_k(z')\subseteq I_k(z)
+\ \Longrightarrow\ I_k(z)\subseteq I_k(z').
+$
+The prime-witness theorem just proved gives a prime $\mathfrak p\subseteq I_k(z)$ generated in size $U(20,g)$. Realize $\mathfrak p=I_k(z')$. Since the framework condition for a tuple relative to its own ideal is automatic, the membership conclusion of the prime-witness theorem yields $z'\in S$. The maximal-specialization hypothesis then gives $I_k(z)\subseteq\mathfrak p$, so equality holds. This proves bounded generation of $I_k(z)$ at $U(20,g)$.
+
+For the minimal-prime clause of P.M53478 129–131 let $I$ be generated in size $g$ and $\mathfrak p$ a minimal prime over it. Embed the coefficient field and the ambient field into the common algebraically closed field $L$ with prime realization, and realize $\mathfrak p=I_k(z)$. Take
+$
+S=\{x\in L^\sigma:I\subseteq I_k(x)\}.
+$
+Agreement on size-$g$ vanishing tests preserves membership in this set because the bounded generators of $I$ vanish on it. If $I_k(z')\subseteq I_k(z)$ for $z'\in S$, then $I\subseteq I_k(z')\subseteq\mathfrak p$ and $I_k(z')$ is prime. Minimality of $\mathfrak p$ gives equality. Thus the hypothesis of the maximal-defect lemma holds and gives generation at $U(20,g)$. The source increases this to $U(25,g)$ in the exported clause. It is this clause that is used twice in P.M69660 157 and 169: for the original prime and for the candidate prime below $I_k(y)$.
+
+**A projected set encoding rational expressions.** For the first closure clause let $a\in K^\sigma$ have bounded defect tuple at $g$ and $b\in K^\kappa$. For every coordinate of $b$ choose polynomials $p_l,q_l$ of size $g$ with
+$
+q_l(a)\ne0,\qquad q_l(a)b_l=p_l(a).
+$
+Assume $|\sigma|+|\kappa|\le g$, as required by the input. The proof of [P.M53478 48–82](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M53478.lean#L48-L82) (original `w373349`) uses a common algebraically closed extension $j:K\to L$ with prime realization. Embedding preserves every evaluation kernel over $k$, by the identity $P(j(z))=j(P(z))$.
+Define the relation on a potential image tuple $w$ and a source tuple $z$ over $L$ by
+$
+R(w,z):\quad I_k(a)\subseteq I_k(z),\qquad
+q_l(z)\ne0,\quad q_l(z)w_l=p_l(z)\quad(l\in\kappa).
+$
+This relation is invariant under agreement at size $U(3,g)$ on the joined variables $(w,z)$. For the ideal inclusion it suffices to preserve the vanishing of the size-$g$ generators of $I_k(a)$: renamed into the $z$ block they have size at most $U(1,g)$. For the denominator condition use the very same renaming and reflect vanishing in the reverse direction.
+For each ratio equality the relevant joint polynomial is
+$
+X_{\mathrm{inl}(l)}\operatorname{rename}_{\mathrm{inr}}q_l
+   -\operatorname{rename}_{\mathrm{inr}}p_l.
+$
+The two-factor sum and product bounds of P.M53478 27–31 are obtained from the finite-sum/product input with a family indexed by $\operatorname{Fin}(2)$. Both renamed polynomials and the coordinate polynomial fit the first budget $U(1,g)$. Apply the product bound to the first term and to the second term with coefficient $-1$, then the sum bound. The resulting size is at most $U(3,g)$, with the variable count plus two absorbed using $g+65536\le U(1,g)$. This proves that agreement at the stated size preserves the equality.
+Now project onto the $w$ variables. The general projection lemma P.M53478 45–47 applies the equivalence-extension input with base tuple $w$ and extra tuple $z$. If $w,w'$ agree at $U(9,U(3,g))=U(12,g)$ and $z$ witnesses $R(w,z)$, it supplies $z'$ with the joint agreement at $U(3,g)$, hence $R(w',z')$. Thus the set
+$
+B=\{w:\exists z,\ R(w,z)\}
+$
+has section-defect bound $U(12,g)$. This step uses a field in which the equivalence-extension input applies, which is why the common algebraically closed extension was chosen.
+
+**Clear denominators for arbitrary relations, without a size bound on them.** The tuple $j(b)$ lies in $B$ with witness $j(a)$. To apply the maximal-defect lemma to this point, it is enough to prove the stronger assertion that $I_k(j(b))\subseteq I_k(w)$ for every $w\in B$.
+Take an arbitrary polynomial $P$ in the image variables, not necessarily bounded. The lemma [P.M53478 12–25](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M53478.lean#L12-L25), original `w029846`, constructs polynomials $D,Q$ in the source variables so that for every field and tuples obeying the ratio equations,
+$
+D(z)\ne0,\qquad D(z)P(w)=Q(z).
+$
+The construction is by induction on $P$:
+- for a constant $c$, take $(D,Q)=(1,c)$;
+- for a sum with inductive pairs $(D_1,Q_1)$ and $(D_2,Q_2)$, take $(D_1D_2,D_2Q_1+D_1Q_2)$;
+- for a product of a polynomial with the variable $X_l$, take $(D_1q_l,Q_1p_l)$.
+
+In each case nonvanishing of the new denominator is a product of the preceding nonvanishing assumptions. The evaluation identity follows by the corresponding multiplication and addition identities in the field. This construction makes no assertion about the size of $D,Q$; it must work even when $P$ has arbitrarily large degree.
+If $P(j(b))=0$, injectivity of $j$ gives $P(b)=0$. Apply the identity to $(a,b)$ to obtain $Q(a)=0$. For a witness $R(w,z)$, the full inclusion $I_k(a)\subseteq I_k(z)$ implies $Q(z)=0$. Apply the identity again; since $D(z)\ne0$, cancel it to conclude $P(w)=0$. This proves the stronger assertion for all $w\in B$.
+The maximal-defect lemma now gives generation of $I_k(j(b))$ in size $U(20,U(12,g))=U(32,g)$. Increase the budget to $U(35,g)$ and reflect the evaluation ideal back along $j$. The cardinality part of the bounded-tuple predicate follows from $|\kappa|\le g\le U(35,g)$. This is the first clause of the closure input used to bound the joint tuple $(z,w)$ at $U(60,g)$ in P.M69660.
+See [reading denominator and maximal-defect lemmas](../Edition/P/AdditionalResults/C/ClosureBoundsForTuplesAndIdeals.lean#L18-L44), [reading rational tuple proof](../Edition/P/AdditionalResults/C/ClosureBoundsForTuplesAndIdeals.lean#L51-L88), and [reading minimal-prime assembly](../Edition/P/AdditionalResults/C/ClosureBoundsForTuplesAndIdeals.lean#L129-L144).
+
+**The common multiple avoids the prime and has bounded size.** In P.M53478 39–43 the lemma `all` uses the finite family of all size-$g$ polynomials in the given variable set. The polynomial-closure bound says that this family has cardinality at most $U(1,g)$. The auxiliary counting lemma [P.M80827 19–32](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M80827.lean#L19-L32), original `w361913`, is the reason the cardinality budget suffices even after allowing for the original variable count.
+Let $T$ be a set of polynomials of extended cardinality at most $n$, containing every constant polynomial $C(i)$ for natural integers $i<g$, and let $M$ be a multiplicatively closed submonoid containing $1$. The cardinality bound makes $T$ finite. In characteristic zero the constant polynomials just listed are distinct, so their finite set $Z$ has cardinality $g$. Remove $Z$ from $T$ and then keep only members of $M$; denote the resulting finite set by $F$. The source proves
+$
+g+|F|\le |T|\le n.
+$
+The product $P=\prod_{f\in F}f$ belongs to $M$. Any nonzero polynomial $Q\in T\cap M$ either occurs as a factor in this product, or belongs to $Z$. In the latter case it is a nonzero constant over a field and thus a unit, so it divides the product as well. This argument does not include zero among the required divisors. For $M$ the complement of a prime it is already excluded by the ideal property.
+Apply this lemma with $T$ the size-$g$ polynomials and $n=U(1,g)$. The small constants belong to $T$ by the bounded-number predicate for integer coefficients and the constant-polynomial bound. Each retained factor still has size $g$, hence size $U(1,g)$. Since $|\sigma|\le g$, the inequality $|\sigma|+|F|\le U(1,g)$ permits the finite-product estimate at $U(1,g)$, giving size $U(2,g)$ for $P$. This proves `all`; its divisibility conclusion is independent of the later candidate tuple.
+Taking $M$ to be the prime complement proves exactly the third clause of the tuple-and-ideal closure input that is needed for the separator. The homogeneous variant in lines 134–138 takes instead the submonoid of homogeneous polynomials outside the prime: products remain homogeneous with degrees added, and $1$ is homogeneous of degree zero. It is not needed for P.M69660, which uses the unrestricted variant. See [reading common-multiple proof](../Edition/P/AdditionalResults/C/ClosureBoundsForTuplesAndIdeals.lean#L45-L49) and [reading finite-product lemma](../Edition/P/AdditionalResults/P/PolynomialProjectionAndKernelDescent.lean#L25-L38).
+
+#### The final indexed growth estimate for the lattice obstruction
+
+The numerical part of P.M14100 uses [P.M69660 184–198](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69660.lean#L184-L198), original `w375114`. Here the predicates on $C_1,C_2,C_3$ bound their values at every natural-number input, by $\operatorname{ackIterate}(8,100,-)$, $\operatorname{ackIterate}(7,100^4,-)$ and $\operatorname{ackIterate}(19,100^2,-)$ respectively. The uniform growth bound is $U(i,x)\le\operatorname{ackIterate}(7,21i,x)$.
+For clarity set $A(j,x)=\operatorname{ackIterate}(19,j,x)$ and use $\operatorname{Control}_{19}(j,s,x)$ for the source's relation $x\le A(j,s)$. The proof chooses the three budgets of the main assembly by equality and names the additional intermediates
+$
+g_1=U(25,g_0),\qquad g_3=U(35,g_2).
+$
+The growth computation is not a comparison of $C_i$ with one another. At each call the pointwise bound is evaluated at its actual input, whose own indexed bound has already been established.
+- Line 188 promotes the level-8 estimate for $C_1(s)$ to level 19 at index $100$.
+- Line 189 combines this with the index-zero bound for $s$ and the indexed multiplication, addition and successor estimates. It gives $\operatorname{Control}_{19}(105,s,3(s+C_1(s)s)+C_1(s)+4)$, i.e. the bound for $g_0$.
+- Line 191 composes the estimate for $U(25,g_0)$, of iteration index $21\cdot25=525$ at level 7, with the bound for $g_0$. The result is enlarged to $\operatorname{Control}_{19}(1000,s,g_1)$.
+- Line 193 bounds the constant $100^4$ at index $2$, using the indexed power rule. In line 194 this is used as the bound on an iteration index in the lower-level iteration estimate for $C_2(g_1)$. Promoting level 7 to level 18, and then using the level-19 rule for iteration counts, gives $\operatorname{Control}_{19}(1002,s,C_2(g_1))$.
+- Line 195 first bounds $C_2(g_1)+g_1$ by indexed addition. It then composes the pointwise estimates for $U(1,-)$ and $U(35,-)$ with that bound and enlarges the resulting index to $2000$. This proves $\operatorname{Control}_{19}(2000,s,g_3)$, where $g_2=U(1,C_2(g_1)+g_1)$.
+- Line 197 composes the bound for $C_3(g_3)$ at index $100^2=10000$ with the index $2000$ bound for $g_3$. This gives $\operatorname{Control}_{19}(12000,s,C_3(g_3))$.
+- Finally $g_4=C_3(g_3)+g_3$. Indexed addition and the bound for $U(71,-)$ with index $21\cdot71=1491$ at level 7 give the conclusion after increasing the index to $100^3$.
+
+The separate variable-count estimate in P.M14100 32–38 uses $n\le C_1(s)$ and $N\le s$ to get $|\sigma|\le s+C_1(s)s$ for the combined parameter and row type. The next presentation has $|\sigma|+1$ ratio slots. The budget $g_0=3(s+C_1(s)s)+C_1(s)+4$ accommodates the counts needed for renaming and the subsequent tuple-and-ideal closure calls. The inequalities $g_0\le U(25,g_0)\le g_2\le U(35,g_2)\le g_4\le U(71,g_4)$ follow from the definitions and the lower bound for $U$. They allow the final number of rows, already at most $C_1(s)\le g_0$, to share the same bound as the polynomial size. This establishes both bound clauses in `PolynomialObstructionOnFiberPower`, not merely the estimate for total degree. See [reading indexed growth argument](../Edition/P/UniformPoints/D/DefectIdealsAndBoundedVanishing.lean#L189-L203).
+
 ### From an obstruction on a fibre power to a single-point separator
 
 The last invocation in the preceding argument is [P.M73481 155–173](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73481.lean#L155-L173), original `v537254`, reading `normalize_with_positions`. Let $F=\overline{\mathbb Q}$, let $k$ be algebraically closed of characteristic zero, and let $K/k$ be the ambient field extension with the compatible $F$-algebra structures in the statement. Write $I(z)$ for the kernel of polynomial evaluation at a tuple $z$ over $F$. For actual parameters $\kappa\in k^\iota$ with coordinates in $\Omega=\mathbb Q(t)$, put
