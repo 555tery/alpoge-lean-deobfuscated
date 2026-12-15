@@ -119,6 +119,24 @@ run_cmd do
       ``Elimination.top_coordWeight_eq_one,
       ``Elimination.indexWeight_eq_nsmul_slotDegree,
       ``Elimination.derivative_pow_mem_ideal_of_slot_span,
+      ``Elimination.finite_normalized_weight_sublevel,
+      ``Elimination.derivative_weightBelow_one,
+      ``Elimination.derivative_preserves_truncatedSpace,
+      ``Elimination.derivative_zero_above_truncatedSpace,
+      ``Elimination.strictDerivative_apply,
+      ``Elimination.strictDerivative_pow_apply,
+      ``Elimination.strictOperatorValue_apply,
+      ``Elimination.strict_operator_representation,
+      ``Elimination.exists_truncatedSpace,
+      ``Elimination.WittMultiplicativePolynomial.derivative_eigen,
+      ``Elimination.WittMultiplicativePolynomial.mul_mem_coefficientDegreeSpan,
+      ``Elimination.WittOperatorRepresentation.coefficients_commute,
+      ``Elimination.WittOperatorRepresentation.mul_mem_operatorDegreeSpan,
+      ``Elimination.WittOperatorRepresentation.exists_multiplicative_polynomial,
+      ``Elimination.exists_strict_operator_representation,
+      ``Elimination.witt_derivative_prime_shift,
+      ``Elimination.exists_preceding_derivative_power,
+      ``Elimination.eliminate_top_coordinate_by_determinant,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
       ``LocalEstimate.choose_local_parameters, ``LocalEstimate.gaussianPairs_eq_withDensity,
@@ -593,7 +611,9 @@ def saturation_comparisons(directory):
         begin = "theorem " + name + " "
         if not text.startswith(begin) or " := " not in text:
             raise ValueError("Unexpected P.M19226 header: " + name)
-        return "example " + text[len(begin):].split(" := ", 1)[0] + " := " + prefix + proof
+        statement = text[len(begin):].split(" := ", 1)[0]
+        statement = re.sub(r"(?<![\w.])(X|C|monomial)(?![\w])", r"Polynomial.\1", statement)
+        return "example " + statement + " := " + prefix + proof
 
     # A separately declared structure would give a different type. Verify
     # the field declarations are textually identical after the sole rename.
