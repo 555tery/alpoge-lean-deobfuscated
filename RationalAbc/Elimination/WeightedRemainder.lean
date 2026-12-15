@@ -101,7 +101,7 @@ private lemma HasBoundedRemainder.neg {F : MvPolynomial φ (Polynomial (MvPolyno
   obtain ⟨R, hR, hIdeal, hWeightR⟩ := hF
   refine ⟨-R, fun β hβ => hR β (by rwa [support_neg] at hβ), ?_, nestedWeight_neg hWeightR⟩
   rw [neg_sub_neg, ← neg_sub]
-  simpa only [neg_one_mul] using (Ideal.mul_mem_left _ (-1) hIdeal)
+  convert (Ideal.mul_mem_left _ (-1) hIdeal) using 1 <;> ring
 
 -- Project 11 · P.M37136 · lines 70–75
 private lemma HasBoundedRemainder.of_sub_mem_ideal {F F' : MvPolynomial φ (Polynomial (MvPolynomial σ K))}
@@ -140,7 +140,11 @@ private lemma boundedRemainder_monomial {g : ℕ} (hG : BoxGenerators u a g G) (
     have hsum_eq : (∑ γ ∈ H.support, monomial (β' + γ) (c * H.coeff γ)) = monomial β' c * H := by
       simp_rw [← monomial_mul_monomial]
       rw [← Finset.mul_sum, ← H.as_sum]
-    rw [hsum_eq, show H = G v - X v ^ a v from rfl, mul_sub, sub_sub_cancel, X_pow_eq_monomial, monomial_mul_monomial, mul_one, ← hβ]
+    rw [hsum_eq, show H = G v - X v ^ a v from rfl]
+    calc
+      monomial β c = monomial β' c * X v ^ a v := by
+        rw [X_pow_eq_monomial, monomial_mul_monomial, mul_one, ← hβ]
+      _ = _ := by ring
   have hsum : HasBoundedRemainder w u a G y (∑ γ ∈ H.support, monomial (β' + γ) (c * H.coeff γ)) := by
     refine boundedRemainder_sum _ _ fun γ hγ => ?_
     have hTermWeight := hLower γ hγ
