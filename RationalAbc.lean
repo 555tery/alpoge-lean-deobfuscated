@@ -15,6 +15,9 @@ import RationalAbc.Elimination.ProductWeights
 import RationalAbc.Elimination.EliminateVariable
 import RationalAbc.Elimination.IdealPowerReduction
 import RationalAbc.UniformTransfer
+import RationalAbc.Elimination.OneSlotGrid
+import RationalAbc.Elimination.GridSubstitution
+import RationalAbc.Elimination.GridVanishingTransport
 
 /-!
 # Rational abc and the logarithmic gap
@@ -91,6 +94,3 @@ theorem abc_and_logGap_of_first_stage
     (Membership.second_stage_membership Membership.weight_transfer first) uniform
 
 end RationalAbcReading
-import RationalAbc.Elimination.OneSlotGrid
-import RationalAbc.Elimination.GridSubstitution
-import RationalAbc.Elimination.GridVanishingTransport
