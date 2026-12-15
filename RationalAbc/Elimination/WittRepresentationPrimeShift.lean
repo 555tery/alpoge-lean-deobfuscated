@@ -118,10 +118,10 @@ variable {K : Type} [Field K] [Infinite K]
 -- Project 11 · P.M62172 · lines 91–93
 theorem exists_strict_operator_representation (N : ℝ) :
     ∃ t : WittMultiIndex dep →₀ Module.End K (truncatedSpace p dep K N),
-      WittOperatorRepresentation p K t ∧
+      WittOperatorRepresentation p K (E := Module.End K (truncatedSpace p dep K N)) t ∧
       (∀ I Q, (t I Q : WittCoordinatePolynomial K dep) = wittDerivative p K I Q) ∧
       ∀ (y : WittFamily p ι K) Q,
-        (operatorValue (p := p) (K := K) t y Q :
+        (operatorValue (p := p) (K := K) (E := Module.End K (truncatedSpace p dep K N)) t y Q :
           WittCoordinatePolynomial K dep) = translateWitt dep K y Q := by
   exact ⟨strictDerivativeOperators p dep K N, strict_operator_representation N,
     strictDerivative_apply, strictOperatorValue_apply⟩

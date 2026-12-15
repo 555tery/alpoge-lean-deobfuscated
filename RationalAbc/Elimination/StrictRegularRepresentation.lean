@@ -36,7 +36,9 @@ theorem finite_normalized_weight_sublevel [Finite ι] (γ : ℝ) :
     Certificates.indexWeight_nonneg (ω := (1 : ι → ℝ)) (fun _ => zero_le_one) _
   have hbound : (a v : ℝ) * coordWeight p v ≤ γ := by
     have ha' : indexWeight p 1 a ≤ γ := ha
-    rw [hsplit, indexWeight, Finsupp.weight_single, nsmul_eq_mul, Pi.one_apply, one_mul] at ha'
+    have hs : indexWeight p 1 (single v (a v)) = (a v : ℝ) * coordWeight p v := by
+      rw [indexWeight, Finsupp.weight_single, nsmul_eq_mul, Pi.one_apply, one_mul]
+    rw [hsplit, hs] at ha'
     linarith
   have hceil : (a v : ℝ) ≤ (⌈γ / coordWeight p v⌉₊ : ℕ) :=
     ((le_div_iff₀ (coordWeight_pos v)).2 hbound).trans (Nat.le_ceil _)
@@ -104,7 +106,8 @@ theorem strictDerivative_pow_apply {N : ℝ} (I : WittMultiIndex dep) (k : ℕ)
 -- Project 11 · P.M21505 · lines 133–141
 theorem strictOperatorValue_apply {N : ℝ} (y : WittFamily p ι K)
     (Q : truncatedSpace p dep K N) :
-    (operatorValue (p := p) (K := K) (strictDerivativeOperators p dep K N) y Q :
+    (operatorValue (p := p) (K := K) (E := Module.End K (truncatedSpace p dep K N))
+      (strictDerivativeOperators p dep K N) y Q :
       WittCoordinatePolynomial K dep) = translateWitt dep K y Q := by
   have hs : (expandAtSum p dep K (Q : WittCoordinatePolynomial K dep)).support ⊆
       (strictDerivativeOperators p dep K N).support := fun I hI => by
@@ -118,7 +121,8 @@ theorem strictOperatorValue_apply {N : ℝ} (y : WittFamily p ι K)
 
 -- Project 11 · P.M21505 · lines 143–145
 theorem strict_operator_representation (N : ℝ) :
-    WittOperatorRepresentation p K (strictDerivativeOperators p dep K N) where
+    WittOperatorRepresentation p K (E := Module.End K (truncatedSpace p dep K N))
+      (strictDerivativeOperators p dep K N) where
   zero := LinearMap.ext fun Q => Subtype.ext (by rw [strictDerivative_apply, derivative_zero]; rfl)
   add y y' := LinearMap.ext fun Q => Subtype.ext (by rw [Module.End.mul_apply,
     strictOperatorValue_apply, strictOperatorValue_apply, strictOperatorValue_apply, translate_add])
