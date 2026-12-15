@@ -76,6 +76,8 @@ private theorem leading_space_decomposition {U : Submodule K (MvPolynomial φ L)
   exact ⟨key.2, u, hu, by rw [LinearMap.restrictScalars_apply, ← key.1]⟩
 
 -- Project 11 · P.M07592 · lines 59–137
+-- Allow elaboration to unfold the scalar and additive-group instance diamonds.
+set_option backward.isDefEq.respectTransparency false in
 theorem leading_coefficient_reduction [Infinite K] [Fintype φ] (hDependence : PolynomialDependence)
     (hnorm : SubspaceReduction) (U : Submodule K (MvPolynomial φ L)) (hU : U.FG) (a : φ → ℕ) (ha : ∀ v, a v ≠ 0) :
     ∃ f₀ ∈ U, ∃ (h : φ → MvPolynomial φ L) (s : ℕ), (∀ v, h v ∈ U) ∧
@@ -117,7 +119,7 @@ theorem leading_coefficient_reduction [Infinite K] [Fintype φ] (hDependence : P
   have : FiniteDimensional K (LeadingCoefficientSpace U a) := Module.Finite.iff_fg.mpr hSpaceFG
   have : FiniteDimensional K V' := Submodule.finiteDimensional_of_le hVsub
   have hKernelRank : Module.finrank K (LinearMap.ker (π.domRestrict V')) ≤ 1 := by
-    have h1 := LinearMap.finrank_range_add_finrank_ker (π.domRestrict V')
+    have h1 := LinearMap.finrank_range_add_finrank_ker (K := K) (V := V') (V₂ := MvPolynomial φ L) (π.domRestrict V')
     have h2 : Module.finrank K (LinearMap.range (π.domRestrict V')) = Fintype.card φ := by
       rw [LinearMap.range_domRestrict, hVimage, hImage, hImageRank]
     omega
