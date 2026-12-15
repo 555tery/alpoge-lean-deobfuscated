@@ -5,6 +5,7 @@ import RationalAbc.PrimeSelection
 import RationalAbc.LocalEstimate.Choice
 import RationalAbc.Certificates
 import RationalAbc.Elimination.Support
+import RationalAbc.Elimination.FrobeniusObstruction
 import RationalAbc.Elimination.IdealPowerDerivative
 import RationalAbc.Elimination.PolynomialDependence
 import RationalAbc.Elimination.SubspaceReduction
