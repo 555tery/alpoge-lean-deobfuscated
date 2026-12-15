@@ -11,7 +11,8 @@ Use the already translated weak weight bound rather than the strict
 bound in the original finite representation. The restricted operators
 are finitely supported. The Taylor expansion identifies evaluation
 with translation; the candidate representation law follows from
-associativity. The coefficient algebra and adjacent prime shift
+associativity. The commuting coefficient algebra is constructed below; its
+polynomial multiplication identity and the adjacent prime shift
 remain separate obligations.
 -/
 
@@ -141,5 +142,84 @@ theorem bounded_operator_representation (N : ℝ) :
       boundedOperatorValue_apply, LocalEstimate.translate_add])
 
 end Representation
+
+section Commutativity
+
+-- Project 11 · P.M44118 · lines 199–211 · adapted
+-- Interchange the two families in the same Taylor expansion.
+theorem derivative_coefficient_symmetry (I J : WittMultiIndex dep)
+    (R : WittCoordinatePolynomial K dep) :
+    (wittDerivative p K J R).coeff I = (wittDerivative p K I R).coeff J := by
+  classical
+  let B := WittCoordinatePolynomial K dep
+  let T := WittCoordinatePolynomial B dep
+  have hw : ∀ Q : B, evalWitt K dep
+      (mapFamily (C : B →+* T) (wittVariables p dep K)) Q = C Q := fun Q => by
+    have h := map_evalWitt (IsScalarTower.toAlgHom K B T) (wittVariables p dep K) Q
+    rw [evalWitt_variables] at h
+    exact h.symm
+  have hv : ∀ Q : B, evalWitt K dep (wittVariables p dep B) Q =
+      MvPolynomial.map (algebraMap K B) Q := by
+    have h : evalWitt K dep (wittVariables p dep B) = mapAlgHom (Algebra.ofId K B) := by
+      refine algHom_ext fun v => ?_
+      rw [evalWitt_X, Coord.coeff_index, mapAlgHom_apply, map_X]
+    exact DFunLike.congr_fun h
+  rw [wittDerivative_eq_coeff J, expandAtSum, add_comm,
+    evalWitt_add _ _ R (s := insert I (expandAtSum p dep K R).support) (Finset.subset_insert _ _),
+    coeff_sum, coeff_sum, Finset.sum_eq_single_of_mem I (Finset.mem_insert_self _ _)]
+  · rw [hw, mul_comm, coeff_C_mul, hv, coeff_map, algebraMap_eq, mul_comm, coeff_C_mul, coeff_monomial]
+    simp
+  · intro L _ hL
+    rw [hw, mul_comm, coeff_C_mul, hv, coeff_map, algebraMap_eq, mul_comm, coeff_C_mul, coeff_monomial]
+    simp [hL]
+
+-- Project 11 · P.M44118 · lines 228–231 · adapted
+-- Use the already translated finite slot-degree composition formula.
+theorem witt_derivative_commute (I J : WittMultiIndex dep) :
+    Commute (wittDerivative p K I) (wittDerivative p K J) := by
+  change wittDerivative p K I * wittDerivative p K J =
+    wittDerivative p K J * wittDerivative p K I
+  rw [derivative_comp I J, derivative_comp J I, add_comm (slotDegree p J) (slotDegree p I)]
+  exact Finset.sum_congr rfl fun L _ => by rw [derivative_coefficient_symmetry]
+
+-- Project 11 · P.M62172 · w710721.v796371 · adapted
+-- This specializes commutativity to the finite derivative family.
+theorem bounded_derivative_commute (N : ℝ) (I J : WittMultiIndex dep) :
+    Commute (boundedDerivativeOperators p dep K N I) (boundedDerivativeOperators p dep K N J) := by
+  change boundedDerivativeOperators p dep K N I * boundedDerivativeOperators p dep K N J =
+    boundedDerivativeOperators p dep K N J * boundedDerivativeOperators p dep K N I
+  refine LinearMap.ext fun Q => Subtype.ext ?_
+  rw [Module.End.mul_apply, Module.End.mul_apply,
+    boundedDerivative_apply, boundedDerivative_apply, boundedDerivative_apply, boundedDerivative_apply]
+  exact DFunLike.congr_fun (witt_derivative_commute (p := p) (K := K) I J).eq Q.1
+
+-- Project 11 · P.M62172 · w710721.v343950 · adapted
+-- Build the coefficient algebra from the actual commuting derivative family.
+theorem bounded_coefficient_algebra (N : ℝ) :
+    ∃ (A : Type) (_ : CommRing A) (_ : Algebra K A)
+      (f : A →ₐ[K] Module.End K (weightAtMost p dep K 1 N))
+      (T : WittCoordinatePolynomial A dep), Function.Injective f ∧
+      (∀ I, f (T.coeff I) = boundedDerivativeOperators p dep K N I) := by
+  classical
+  let E := Module.End K (weightAtMost p dep K 1 N)
+  let t := boundedDerivativeOperators p dep K N
+  have hcomm : IsMulCommutative (Algebra.adjoin K (Set.range t)) := by
+    refine Algebra.isMulCommutative_adjoin K ?_
+    rintro _ ⟨I, rfl⟩ _ ⟨J, rfl⟩ _
+    exact bounded_derivative_commute N I J
+  let A : Type := Algebra.adjoin K (Set.range t)
+  let _ : CommRing A := { (inferInstance : Ring A) with mul_comm := hcomm.is_comm.comm }
+  let f : A →ₐ[K] E := (Algebra.adjoin K (Set.range t)).val
+  let c : WittMultiIndex dep → A := fun I => ⟨t I, Algebra.subset_adjoin ⟨I, rfl⟩⟩
+  let T : WittCoordinatePolynomial A dep := ∑ I ∈ t.support, monomial I (c I)
+  refine ⟨A, inferInstance, inferInstance, f, T, Subtype.val_injective, fun I => ?_⟩
+  rw [show T.coeff I = (∑ L ∈ t.support, monomial L (c L) : WittCoordinatePolynomial A dep).coeff I from rfl,
+    coeff_sum]
+  simp only [coeff_monomial, Finset.sum_ite_eq']
+  split_ifs with hI
+  · rfl
+  · rw [map_zero, Finsupp.notMem_support_iff.mp hI]
+  
+end Commutativity
 
 end RationalAbcReading.Elimination
