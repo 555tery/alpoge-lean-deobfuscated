@@ -1,4 +1,5 @@
 import RationalAbc.Auxiliary.Calculus
+import Mathlib.Algebra.MvPolynomial.Supported
 import RationalAbc.Weights.DegreeBound
 
 /-!
