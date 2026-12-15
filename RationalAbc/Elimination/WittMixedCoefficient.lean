@@ -22,7 +22,7 @@ namespace RationalAbcReading.Elimination
 section Increments
 
 variable {p : ℕ} [Fact p.Prime] {ι : Type} [DecidableEq ι]
-  {dep : ι → ℕ} {K : Type} [CommRing K] {G : Type}
+  {dep : ι → ℕ} {K : Type} [CommRing K] {G : Type} [DecidableEq G]
 
 private theorem mapFamily_zero_increment {B B' : Type} [CommRing B] [CommRing B']
     (f : B →+* B') : mapFamily (p := p) (ι := ι) f 0 = 0 := by
@@ -56,8 +56,8 @@ theorem map_incrementEval {B B' : Type} [CommRing B] [CommRing B']
     [Algebra K B] [Algebra K B'] (f : B →ₐ[K] B')
     (v : WittCoordIdx dep) (x : WittFamily p ι B) (t : G → B)
     (s : Finset G) (Q : WittCoordinatePolynomial K dep) :
-    f (incrementEval v x t s Q) =
-      incrementEval v (mapFamily (f : B →+* B') x) (fun j => f (t j)) s Q := by
+    f (incrementEval (p := p) v x t s Q) =
+      incrementEval (p := p) v (mapFamily (f : B →+* B') x) (fun j => f (t j)) s Q := by
   unfold incrementEval
   rw [map_evalWitt, mapFamily_add, mapFamily_sum_increment]
   simp only [mapFamily_single_increment]
@@ -65,9 +65,9 @@ theorem map_incrementEval {B B' : Type} [CommRing B] [CommRing B']
 theorem incrementEval_insert {B : Type} [CommRing B] [Algebra K B]
     (v : WittCoordIdx dep) (x : WittFamily p ι B) (t : G → B)
     (s : Finset G) (j : G) (hj : j ∉ s) (Q : WittCoordinatePolynomial K dep) :
-    incrementEval v x t (insert j s) Q =
+    incrementEval (p := p) v x t (insert j s) Q =
       ∑ I ∈ (expandAtSum p dep K Q).support,
-        incrementEval v x t s (wittDerivative p K I Q) *
+        incrementEval (p := p) v x t s (wittDerivative p K I Q) *
           evalWitt K dep (singleCoordinateFamily p v.1.1 v.1.2 (t j)) (monomial I 1) := by
   classical
   unfold incrementEval
@@ -81,7 +81,7 @@ theorem incrementEval_insert {B : Type} [CommRing B] [Algebra K B]
 theorem incrementEval_reindex {B : Type} [CommRing B] [Algebra K B]
     [Fintype G] (e : G ≃ G) (v : WittCoordIdx dep) (x : WittFamily p ι B)
     (t : G → B) (Q : WittCoordinatePolynomial K dep) :
-    incrementEval v x (t ∘ e) Finset.univ Q = incrementEval v x t Finset.univ Q := by
+    incrementEval (p := p) v x (t ∘ e) Finset.univ Q = incrementEval (p := p) v x t Finset.univ Q := by
   unfold incrementEval
   have hs : (∑ j : G, singleCoordinateFamily p v.1.1 v.1.2 ((t ∘ e) j)) =
       ∑ j : G, singleCoordinateFamily p v.1.1 v.1.2 (t j) :=
@@ -128,7 +128,7 @@ the original Witt-coordinate polynomial algebra. -/
 def mixedIncrementPolynomial (v : WittCoordIdx dep) (s : Finset G)
     (Q : WittCoordinatePolynomial K dep) :
     MvPolynomial G (WittCoordinatePolynomial K dep) :=
-  incrementEval v
+  incrementEval (p := p) v
     (mapFamily (C : WittCoordinatePolynomial K dep →+* MvPolynomial G (WittCoordinatePolynomial K dep))
       (wittVariables p dep K))
     X s Q
@@ -137,7 +137,7 @@ theorem mixedIncrementPolynomial_insert (v : WittCoordIdx dep) (s : Finset G)
     (j : G) (hj : j ∉ s) (Q : WittCoordinatePolynomial K dep) :
     mixedIncrementPolynomial (p := p) v (insert j s) Q =
       ∑ I ∈ (expandAtSum p dep K Q).support,
-        mixedIncrementPolynomial v s (wittDerivative p K I Q) *
+        mixedIncrementPolynomial (p := p) v s (wittDerivative p K I Q) *
           evalWitt K dep (singleCoordinateFamily p v.1.1 v.1.2
             (X j : MvPolynomial G (WittCoordinatePolynomial K dep))) (monomial I 1) :=
   incrementEval_insert _ _ _ _ _ hj _
@@ -153,9 +153,9 @@ theorem mixedIncrementPolynomial_rename [Fintype G] (e : G ≃ G)
     ext a
     exact rename_C _ _
   unfold mixedIncrementPolynomial
-  change (f.restrictScalars K) (incrementEval v _ X _ Q) = _
+  change (f.restrictScalars K) (incrementEval (p := p) v _ X _ Q) = _
   rw [map_incrementEval, mapFamily_comp]
-  change incrementEval v (mapFamily ((f : MvPolynomial G A →+* MvPolynomial G A).comp C)
+  change incrementEval (p := p) v (mapFamily ((f : MvPolynomial G A →+* MvPolynomial G A).comp C)
     (wittVariables p dep K)) (fun j => f (X j)) Finset.univ Q = _
   rw [hC]
   simp only [f, rename_X]
@@ -215,7 +215,7 @@ theorem squarefreeExponent_apply (s : Finset G) (j : G) :
     squarefreeExponent s j = if j ∈ s then 1 else 0 := by
   classical
   unfold squarefreeExponent
-  rw [Finsupp.finset_sum_apply]
+  rw [Finsupp.finsetSum_apply]
   by_cases hj : j ∈ s
   · rw [if_pos hj, Finset.sum_eq_single j]
     · simp
