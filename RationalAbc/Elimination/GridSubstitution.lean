@@ -147,7 +147,7 @@ theorem grid_substitution_eval (hn : ∀ l, dep l ≤ n) (z : Fin d → ℤ)
   have hfix : (⇑(WittVector.frobenius (p := p) (R := K)))^[n - dep l]
       (integerWittPoint p K (fun i => eval z (Ξ i)) l) =
       integerWittPoint p K (fun i => eval z (Ξ i)) l := by
-    exact DFunLike.congr_fun (frobeniusFamily_integer (p := p) (S := K)
+    exact congrFun (frobeniusFamily_integer (p := p) (S := K)
       (fun l => n - dep l) (fun i => eval z (Ξ i))) l
   have hpow := congrArg (fun w : WittVector p K => w.coeff j) hfix
   rw [WittVector.iterate_frobenius_coeff] at hpow

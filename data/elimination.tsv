@@ -38,3 +38,5 @@ project-11	P.M04901	73	w357961.w560388.w846893.w600693.w855378	theorem	RationalA
 project-11	P.M04901	77	w357961.w560388.w846893.w600693.w763474	theorem	RationalAbcReading.Elimination.frobeniusFamily_coeff	RationalAbc/Elimination/GridSubstitution.lean	46
 project-11	P.M04901	81	w357961.w560388.w846893.w600693.w392503	theorem	RationalAbcReading.Elimination.frobeniusFamily_weight	RationalAbc/Elimination/GridSubstitution.lean	52
 project-11	P.M04901	125	w357961.w560388.w846893.w600693.w096449	theorem	RationalAbcReading.Elimination.grid_digit_weight_sum	RationalAbc/Elimination/GridSubstitution.lean	176
+project-11	P.M04901	15	w357961.w560388.w846893.w600693.w266792	theorem	RationalAbcReading.Membership.intCast_degreeBound	RationalAbc/Membership/Evaluation.lean	171
+project-11	P.M04901	19	w357961.w560388.w846893.w600693.w724631	theorem	RationalAbcReading.Membership.weight_of_totalDegree	RationalAbc/Membership/Evaluation.lean	175

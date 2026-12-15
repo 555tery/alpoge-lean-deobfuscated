@@ -29,6 +29,7 @@ run_cmd do
       ``Elimination.monic_relation_of_filtration,
       ``Elimination.eliminate_variable_from_pair, ``Elimination.reduce_ideal_powers,
       ``Elimination.descend_from_ideal_power, ``Elimination.ideal_power_descent,
+      ``Membership.intCast_degreeBound, ``Membership.weight_of_totalDegree,
       ``Elimination.frobeniusFamily_integer, ``Elimination.frobeniusFamily_sub,
       ``Elimination.frobeniusFamily_coeff, ``Elimination.frobeniusFamily_weight,
       ``Elimination.grid_digit_weight_sum,
@@ -611,6 +612,27 @@ def all_weights(directory):
                 excerpt("P.M01690", (8, 9), (13, 13), (33, 33), (94, 105), (277, 277)),
                 excerpt("P.M81211", (7, 63), (90, 94), (99, 108), (118, 126), (137, 161), (174, 174)),
                 excerpt("P.M04901", (6, 34), (87, 87), (188, 188)),
+                # Check the original helper statements without importing their proof bodies.
+                "section",
+                "open w357961.w560388.w846893 w548559 MvPolynomial",
+                excerpt("P.M04901", (10, 10), (13, 13)),
+                "\n".join(
+                    excerpt("P.M04901", (lo, hi)).split(" :=", 1)[0].replace(
+                        "theorem " + name + " ", "example ", 1
+                    ) + " := " + proof
+                    for lo, hi, name, proof in [
+                        (15, 15, "w266792", "fun j hj => RationalAbcReading.Membership.intCast_degreeBound _ j hj"),
+                        (19, 20, "w724631", "RationalAbcReading.Membership.weight_of_totalDegree hm hγ hu hP"),
+                        (36, 38, "w032307", "RationalAbcReading.Elimination.weight_of_aeval_difference hm hγ hc hu P"),
+                        (56, 57, "w104209", "RationalAbcReading.Elimination.map_integer_aeval f u P"),
+                        (63, 64, "w126766", "RationalAbcReading.Elimination.integer_witt_aeval z P"),
+                        (69, 69, "w520218", "RationalAbcReading.Elimination.frobeniusFamily_integer k z"),
+                        (73, 73, "w855378", "RationalAbcReading.Elimination.frobeniusFamily_sub k x y"),
+                        (77, 78, "w763474", "RationalAbcReading.Elimination.frobeniusFamily_coeff k x l j"),
+                        (81, 82, "w392503", "RationalAbcReading.Elimination.frobeniusFamily_weight k x l h hj"),
+                    ]
+                ),
+                "end",
                 excerpt("P.M67784", (6, 14), (22, 23), (42, 44), (133, 133)),
                 excerpt("P.M34780", (8, 37), (106, 111), (126, 126)),
             ])
