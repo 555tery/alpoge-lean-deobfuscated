@@ -15,7 +15,7 @@ replaces the local calculation in P.M21505:97–100.
 -/
 
 open MvPolynomial Finsupp
-open RationalAbcReading.WeightedCount.Support RationalAbcReading.Auxiliary
+open RationalAbcReading.WeightedCount RationalAbcReading.WeightedCount.Support RationalAbcReading.Auxiliary
 open RationalAbcReading.Certificates
 noncomputable section
 namespace RationalAbcReading.Elimination
@@ -33,18 +33,16 @@ variable (p dep) in
 abbrev regularWittSpace (K : Type) [CommRing K] (N : ℝ) :=
   weightBelow p dep K 1 N
 
--- Project 11 · P.M28137 · line 90
+-- Project 11 · P.M28137 · line 91
 theorem mem_weightBelow_iff {K : Type} [CommRing K] {ω : ι → ℝ}
     {γ : ℝ} {Q : WittCoordinatePolynomial K dep} :
     Q ∈ weightBelow p dep K ω γ ↔ ∀ a ∈ Q.support, indexWeight p ω a < γ :=
   Iff.rfl
 
-variable [Fact p.Prime] [Fintype ι] [DecidableEq ι]
-    {K : Type} [Field K]
+variable [Fact p.Prime]
 
 -- Project 11 · P.M28137 · lines 73–85
-omit [DecidableEq ι] in
-theorem finite_unitWeight_le (N : ℝ) :
+theorem finite_unitWeight_le [Finite ι] (N : ℝ) :
     {a : WittMultiIndex dep | indexWeight p 1 a ≤ N}.Finite := by
   classical
   let b : WittMultiIndex dep :=
@@ -61,6 +59,8 @@ theorem finite_unitWeight_le (N : ℝ) :
   have hceil : (a v : ℝ) ≤ (⌈N / coordWeight p v⌉₊ : ℕ) :=
     ((le_div_iff₀ (coordWeight_pos (p := p) v)).2 hle).trans (Nat.le_ceil _)
   exact_mod_cast hceil
+
+variable [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
 
 -- Project 11 · P.M21505 · lines 93–102 · adapted
 theorem derivative_weightBelow {γ : ℝ} {Q : WittCoordinatePolynomial K dep}

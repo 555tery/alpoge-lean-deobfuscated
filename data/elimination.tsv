@@ -78,8 +78,8 @@ project-11	P.M19582	15	w357961.w560388.w846893.w453686	theorem	RationalAbcReadin
 project-11	P.M19582	18	w357961.w560388.w846893.w574760	theorem	RationalAbcReading.Elimination.weighted_simplex_lower_bound	RationalAbc/Elimination/WeightedSimplexCount.lean	182
 project-11	P.M19582	26	w357961.w560388.w846893.v708517	theorem	RationalAbcReading.Elimination.weighted_simplex_upper_bound	RationalAbc/Elimination/WeightedSimplexCount.lean	191
 project-11	P.M36453	44	w357961.w560388.w846893.w240864	def	RationalAbcReading.Elimination.weightBelow	RationalAbc/Elimination/StrictWittRegularFamily.lean	27
-project-11	P.M28137	90	w357961.w560388.w846893.w516864	theorem	RationalAbcReading.Elimination.mem_weightBelow_iff	RationalAbc/Elimination/StrictWittRegularFamily.lean	37
-project-11	P.M28137	73	w357961.w560388.w846893.w563870	theorem	RationalAbcReading.Elimination.finite_unitWeight_le	RationalAbc/Elimination/StrictWittRegularFamily.lean	47
+project-11	P.M28137	91	w357961.w560388.w846893.w516864	theorem	RationalAbcReading.Elimination.mem_weightBelow_iff	RationalAbc/Elimination/StrictWittRegularFamily.lean	37
+project-11	P.M28137	73	w357961.w560388.w846893.w563870	theorem	RationalAbcReading.Elimination.finite_unitWeight_le	RationalAbc/Elimination/StrictWittRegularFamily.lean	45
 project-11	P.M21505	93	w357961.w560388.w846893.w769929.w104042	theorem	RationalAbcReading.Elimination.derivative_weightBelow	RationalAbc/Elimination/StrictWittRegularFamily.lean	66
 project-11	P.M21505	104	w357961.w560388.w846893.w769929.w879490	theorem	RationalAbcReading.Elimination.derivative_preserves_regularSpace	RationalAbc/Elimination/StrictWittRegularFamily.lean	75
 project-11	P.M21505	110	w357961.w560388.w846893.w769929.w874570	theorem	RationalAbcReading.Elimination.derivative_zero_above_regularWeight	RationalAbc/Elimination/StrictWittRegularFamily.lean	84
