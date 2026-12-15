@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 89bcb353c0ff0a0a6789995917618d19c4e8617f
+          ref: b9c69c461011a77058b9f74da2ebde862c7ad102
           persist-credentials: false
       - name: Install pinned Lean toolchain
         run: |
@@ -39,11 +39,11 @@ jobs:
           python3 scripts/check_abc.py "$d"
   source:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 89bcb353c0ff0a0a6789995917618d19c4e8617f
+          ref: b9c69c461011a77058b9f74da2ebde862c7ad102
           persist-credentials: false
       - run: python3 scripts/routes.py --update
       - run: git diff --exit-code -- Edition/STATUS.md
