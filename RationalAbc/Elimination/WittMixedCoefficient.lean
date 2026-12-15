@@ -60,7 +60,7 @@ theorem map_incrementEval {B B' : Type} [CommRing B] [CommRing B']
       incrementEval v (mapFamily (f : B →+* B') x) (fun j => f (t j)) s Q := by
   unfold incrementEval
   rw [map_evalWitt, mapFamily_add, mapFamily_sum_increment]
-  simp only [mapFamily_single_increment, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom]
+  simp only [mapFamily_single_increment]
 
 theorem incrementEval_insert {B : Type} [CommRing B] [Algebra K B]
     (v : WittCoordIdx dep) (x : WittFamily p ι B) (t : G → B)
@@ -71,8 +71,11 @@ theorem incrementEval_insert {B : Type} [CommRing B] [Algebra K B]
           evalWitt K dep (singleCoordinateFamily p v.1.1 v.1.2 (t j)) (monomial I 1) := by
   classical
   unfold incrementEval
-  rw [Finset.sum_insert hj, ← add_assoc, add_comm x (singleCoordinateFamily p v.1.1 v.1.2 (t j))]
-  rw [add_assoc, add_comm (singleCoordinateFamily p v.1.1 v.1.2 (t j)), ← add_assoc]
+  rw [Finset.sum_insert hj]
+  have hsum : x + (singleCoordinateFamily p v.1.1 v.1.2 (t j) + ∑ k ∈ s, singleCoordinateFamily p v.1.1 v.1.2 (t k)) =
+      (x + ∑ k ∈ s, singleCoordinateFamily p v.1.1 v.1.2 (t k)) + singleCoordinateFamily p v.1.1 v.1.2 (t j) := by
+    ac_rfl
+  rw [hsum]
   exact evalWitt_add _ _ Q (Finset.Subset.refl _)
 
 theorem incrementEval_reindex {B : Type} [CommRing B] [Algebra K B]
@@ -80,8 +83,45 @@ theorem incrementEval_reindex {B : Type} [CommRing B] [Algebra K B]
     (t : G → B) (Q : WittCoordinatePolynomial K dep) :
     incrementEval v x (t ∘ e) Finset.univ Q = incrementEval v x t Finset.univ Q := by
   unfold incrementEval
-  congr 2
-  exact Fintype.sum_equiv e _ _ (fun _ => rfl)
+  have hs : (∑ j : G, singleCoordinateFamily p v.1.1 v.1.2 ((t ∘ e) j)) =
+      ∑ j : G, singleCoordinateFamily p v.1.1 v.1.2 (t j) :=
+    Fintype.sum_equiv e _ _ (fun _ => rfl)
+  rw [hs]
+
+/-- Only a pure power of the selected coordinate survives evaluation
+at a one-coordinate increment. -/
+theorem eval_increment_monomial {B : Type} [CommRing B] [Algebra K B]
+    (v : WittCoordIdx dep) (t : B) (I : WittMultiIndex dep) :
+    evalWitt K dep (singleCoordinateFamily p v.1.1 v.1.2 t) (monomial I 1) =
+      if I = Finsupp.single v (I v) then t ^ (I v) else 0 := by
+  classical
+  change aeval (fun u : WittCoordIdx dep =>
+    (singleCoordinateFamily p v.1.1 v.1.2 t u.1.1).coeff u.1.2) (monomial I (1 : K)) = _
+  rw [aeval_monomial, map_one, one_mul]
+  have hpoint (u : WittCoordIdx dep) :
+      (singleCoordinateFamily p v.1.1 v.1.2 t u.1.1).coeff u.1.2 =
+        if u = v then t else 0 := by
+    rw [coeff_singleCoordinateFamily]
+    have h : (u.1.1 = v.1.1 ∧ u.1.2 = v.1.2) ↔ u = v := by
+      rw [← Prod.ext_iff]
+      exact Subtype.ext_iff.symm
+    rw [h]
+  simp_rw [hpoint]
+  split_ifs with hI
+  · conv_lhs => rw [hI]
+    simp [Finsupp.prod_single_index]
+  · obtain ⟨u, huv, hu⟩ : ∃ u : WittCoordIdx dep, u ≠ v ∧ I u ≠ 0 := by
+      by_contra h
+      push Not at h
+      apply hI
+      ext u
+      by_cases he : u = v
+      · subst u
+        simp
+      · simp [Finsupp.single_eq_of_ne he, h u he]
+    rw [Finsupp.prod]
+    refine Finset.prod_eq_zero (Finsupp.mem_support_iff.2 hu) ?_
+    rw [if_neg huv, zero_pow hu]
 
 /-- The universal polynomial of independent increments, with coefficients in
 the original Witt-coordinate polynomial algebra. -/
