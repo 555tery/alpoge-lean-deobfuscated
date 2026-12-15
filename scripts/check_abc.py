@@ -621,7 +621,7 @@ def all_weights(directory):
                         "theorem " + name + " ", "example ", 1
                     ) + " := " + proof
                     for lo, hi, name, proof in [
-                        (15, 15, "w266792", "fun j hj => RationalAbcReading.Membership.intCast_degreeBound _ j hj"),
+                        (15, 15, "w266792", "RationalAbcReading.Membership.intCast_degreeBound c"),
                         (19, 20, "w724631", "RationalAbcReading.Membership.weight_of_totalDegree hm hγ hu hP"),
                         (36, 38, "w032307", "RationalAbcReading.Elimination.weight_of_aeval_difference hm hγ hc hu P"),
                         (56, 57, "w104209", "RationalAbcReading.Elimination.map_integer_aeval f u P"),
@@ -632,6 +632,16 @@ def all_weights(directory):
                         (81, 82, "w392503", "RationalAbcReading.Elimination.frobeniusFamily_weight k x l h hj"),
                     ]
                 ),
+                "end",
+                "section",
+                "open w357961.w560388.w846893",
+                "variable {p : ℕ} [Fact p.Prime] {d n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ}",
+                excerpt("P.M04901", (115, 116)).split(" :=", 1)[0].replace(
+                    "theorem w657401 ", "example ", 1
+                ) + " := RationalAbcReading.Elimination.grid_scaled_slot_sum hn a",
+                excerpt("P.M04901", (125, 126)).split(" :=", 1)[0].replace(
+                    "theorem w096449 ", "example ", 1
+                ) + " := RationalAbcReading.Elimination.grid_digit_weight_sum a",
                 "end",
                 excerpt("P.M67784", (6, 14), (22, 23), (42, 44), (133, 133)),
                 excerpt("P.M34780", (8, 37), (106, 111), (126, 126)),
