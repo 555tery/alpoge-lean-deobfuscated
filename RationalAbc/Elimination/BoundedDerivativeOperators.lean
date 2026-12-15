@@ -11,9 +11,10 @@ Use the already translated weak weight bound rather than the strict
 bound in the original finite representation. The restricted operators
 are finitely supported. The Taylor expansion identifies evaluation
 with translation; the candidate representation law follows from
-associativity. The commuting coefficient algebra is constructed below; its
-polynomial multiplication identity and the adjacent prime shift
-remain separate obligations.
+associativity. The commuting coefficient algebra is constructed below. The universal
+multiplication law follows from a derivative eigenvector equation.
+The base-change identity for monomial derivative coefficients and
+the adjacent prime shift remain separate obligations.
 -/
 
 open MvPolynomial Finsupp
@@ -303,20 +304,24 @@ theorem coefficient_polynomial_eigen_of_base_change {A : Type} [CommRing A] [Alg
   let u := (finite_slotDegree (p := p) (slotDegree p I + slotDegree p J)).toFinset
   let s := u ∪ T.support
   rw [derivative_coeff_sum I J T (s := s) Finset.subset_union_right,
-    coeff_C_mul, map_mul, hT, hT, map_sum, mul_comm (t J) (t I), bounded_derivative_product]
+    coeff_C_mul, map_mul, hT, hT, map_sum]
+  rw [(bounded_derivative_commute (p := p) (K := K) N J I).eq, bounded_derivative_product]
   change (∑ L ∈ s, f (T.coeff L * (wittDerivative p A J (monomial L 1)).coeff I)) =
     ∑ L ∈ u, (wittDerivative p K J (monomial L 1)).coeff I • t L
-  rw [← Finset.sum_subset (show u ⊆ s from Finset.subset_union_left)]
-  · refine Finset.sum_congr rfl fun L _ => ?_
-    rw [hbase, map_mul, hT, AlgHom.commutes, Algebra.smul_def]
-    exact (Algebra.commutes _ _).eq.symm
-  · intro L _ hL
-    have hzero : (wittDerivative p K J (monomial L 1)).coeff I = 0 := by
-      by_contra hn
-      obtain ⟨v, hv, he⟩ := support_derivative (MvPolynomial.mem_support_iff.2 hn)
-      rw [Finset.mem_singleton.1 (support_monomial_subset hv)] at he
-      exact hL ((Set.Finite.mem_toFinset _).2 he)
-    rw [hbase, hzero, map_zero, mul_zero, map_zero]
+  calc
+    _ = ∑ L ∈ s, (wittDerivative p K J (monomial L 1)).coeff I • t L := by
+      refine Finset.sum_congr rfl fun L _ => ?_
+      rw [hbase, map_mul, hT, AlgHom.commutes, Algebra.smul_def]
+      exact (Algebra.commutes _ _).eq.symm
+    _ = _ := by
+      symm
+      refine Finset.sum_subset (show u ⊆ s from Finset.subset_union_left) fun L _ hL => ?_
+      have hzero : (wittDerivative p K J (monomial L 1)).coeff I = 0 := by
+        by_contra hn
+        obtain ⟨v, hv, he⟩ := support_derivative (MvPolynomial.mem_support_iff.2 hn)
+        rw [Finset.mem_singleton.1 (support_monomial_subset hv)] at he
+        exact hL ((Set.Finite.mem_toFinset _).2 he)
+      rw [hzero, zero_smul]
 
 end MultiplicativePolynomial
 
