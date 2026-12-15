@@ -492,7 +492,7 @@ set_option maxHeartbeats 8000000 in
 run_meta do
   let env ← getEnv
   let priv := env.constants.fold (init := ({} : NameMap Name)) (fun r n _ =>
-    if let some n' := privateToUserName? n then r.insert n' n else r)
+    if let Option.some n' := privateToUserName? n then r.insert n' n else r)
   -- The elaborator can stop at distinct recursive helpers even when their
   -- bodies reduce to the same term. Let the kernel decide such closed pairs.
   let same (a b : Expr) : MetaM Bool := do
