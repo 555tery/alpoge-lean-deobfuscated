@@ -104,7 +104,7 @@ end Carry
 
 section Triangular
 variable {p : ℕ} [Fact p.Prime] {ι : Type} [DecidableEq ι]
-  {dep : ι → ℕ} {K : Type} [Field K]
+  {dep : ι → ℕ} {K : Type} [CommRing K]
 
 -- Project 11 · P.M59446 · lines 12–17
 private def lowerCoordinates (u : WittCoordIdx dep) : Set (WittCoordIdx dep) :=
@@ -114,7 +114,7 @@ private def additionCarry (u : WittCoordIdx dep) :
     WittCoordinatePolynomial (WittCoordinatePolynomial K dep) dep :=
   expandAtSum p dep K (X u) - C (X u) - X u
 
--- Project 11 · P.M59446 · lines 18–20
+-- Project 11 · P.M59446 · lines 17–19
 private theorem X_mem_supported {σ R : Type*} [CommRing R] {T : Set σ} {t : σ}
     (ht : t ∈ T) : (X t : MvPolynomial σ R) ∈ MvPolynomial.supported R T :=
   Algebra.subset_adjoin ⟨t, ht, rfl⟩
@@ -170,7 +170,7 @@ end Triangular
 
 section FirstDerivative
 variable {p : ℕ} [Fact p.Prime] {ι : Type} [Finite ι] [DecidableEq ι]
-  {dep : ι → ℕ} {K : Type} [Field K]
+  {dep : ι → ℕ} {K : Type} [CommRing K]
 
 -- Project 11 · P.M44118 · lines 311–315
 private theorem first_derivative_mul (v : WittCoordIdx dep) (Q R : WittCoordinatePolynomial K dep) :
@@ -209,6 +209,7 @@ theorem first_derivative_partial_sum (v : WittCoordIdx dep) (Q : WittCoordinateP
 
 -- Project 11 · P.M44118 · lines 294–309
 -- All three conclusions of the original theorem, including coefficient support.
+omit [Finite ι] in
 theorem first_derivative_triangular_full (v u : WittCoordIdx dep) :
     (u = v → wittDerivative p K (single v 1) (X u) = 1) ∧
     (u.1.1 ≠ v.1.1 ∨ u.1.2 < v.1.2 → wittDerivative p K (single v 1) (X u) = 0) ∧
@@ -228,7 +229,7 @@ theorem first_derivative_triangular_full (v u : WittCoordIdx dep) :
     exacts [one_mem _, zero_mem _]
 
 -- Local interface for the existing diagnostic stack; a projection of the full theorem.
-def FirstDerivativeTriangular (p : ℕ) [Fact p.Prime] (K : Type) [Field K]
+def FirstDerivativeTriangular (p : ℕ) [Fact p.Prime] (K : Type) [CommRing K]
     {ι : Type} [DecidableEq ι] (dep : ι → ℕ) : Prop :=
   ∀ v u : WittCoordIdx dep,
     (u = v → wittDerivative p K (single v 1) (X u) = 1) ∧
@@ -238,20 +239,20 @@ theorem first_derivative_triangular : FirstDerivativeTriangular p K dep := by
   intro v u
   exact ⟨(first_derivative_triangular_full v u).1, (first_derivative_triangular_full v u).2.1⟩
 
--- Project 11 · P.M44118 · lines 340–356 · adapted
--- Keep the original coefficient identities explicit in this reusable lemma.
+-- Project 11 · P.M44118 · lines 340–356
+-- Direct translation of the original induction, using the full triangular theorem.
 theorem partial_zero_of_first_derivatives_zero
-    (tri : FirstDerivativeTriangular p K dep) {l : ι} {Q : WittCoordinatePolynomial K dep}
+    {l : ι} {Q : WittCoordinatePolynomial K dep}
     (h : ∀ v : WittCoordIdx dep, v.1.1 = l → wittDerivative p K (single v 1) Q = 0)
     (v : WittCoordIdx dep) (hv : v.1.1 = l) : pderiv v Q = 0 := by
   induction hn : dep l - v.1.2 using Nat.strong_induction_on generalizing v with
   | _ n ih =>
     have e := first_derivative_partial_sum (p := p) v Q
-    rw [h v hv, Finset.sum_eq_single v, (tri v v).1 rfl, one_mul] at e
+    rw [h v hv, Finset.sum_eq_single v, (first_derivative_triangular_full v v).1 rfl, one_mul] at e
     · exact e.symm
     · intro u _ hu
       by_cases hlt : u.1.1 ≠ v.1.1 ∨ u.1.2 < v.1.2
-      · rw [(tri v u).2 hlt, zero_mul]
+      · rw [(first_derivative_triangular_full v u).2.1 hlt, zero_mul]
       · push Not at hlt
         have hul : u.1.1 = l := hlt.1.trans hv
         have hlevel : v.1.2 < u.1.2 := lt_of_le_of_ne hlt.2 fun he =>
@@ -287,10 +288,8 @@ def NonzeroLevelZeroDerivative : Prop :=
       v.1.2 = 0 ∧ wittDerivative p K (single v 1) F ≠ 0
 
 -- Project 11 · P.M55106 · lines 22–36 · adapted
--- The original two dependencies are exposed until their translations land.
-theorem nonzero_level_zero_derivative_of_laws
-    (tri : ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [IsAlgClosed K] [CharP K p]
-      (r n : ℕ), FirstDerivativeTriangular p K (constantDepth r n))
+-- The only remaining dependency is the original adjacent prime shift.
+theorem nonzero_level_zero_derivative_of_shift
     (shift : ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [IsAlgClosed K] [CharP K p]
       (r n : ℕ), FirstDerivativePrimeShift p K (constantDepth r n)) :
     NonzeroLevelZeroDerivative := by
@@ -305,14 +304,6 @@ theorem nonzero_level_zero_derivative_of_laws
     rw [← first_derivative_level_power (shift p K r n) l h0 j hj, hk, pow_succ, Module.End.mul_apply]
     erw [hz, map_zero]
   obtain ⟨v, hv⟩ := irreducible_has_nonzero_partial (p := p) F hF
-  exact hv (partial_zero_of_first_derivatives_zero (tri p K r n) (fun u _ => hD u) v rfl)
-
--- Conditional input 17 with only the prime-shift identity remaining.
-theorem nonzero_level_zero_derivative_of_shift
-    (shift : ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [IsAlgClosed K] [CharP K p]
-      (r n : ℕ), FirstDerivativePrimeShift p K (constantDepth r n)) :
-    NonzeroLevelZeroDerivative :=
-  nonzero_level_zero_derivative_of_laws
-    (fun p _ K _ _ _ r n => first_derivative_triangular (p := p) (K := K) (dep := constantDepth r n)) shift
+  exact hv (partial_zero_of_first_derivatives_zero (fun u _ => hD u) v rfl)
 
 end RationalAbcReading.Elimination
