@@ -1,0 +1,28 @@
+name: Targeted Witt mixed coefficient
+on:
+  push:
+    branches: [ci/witt-mixed-coefficient]
+permissions:
+  contents: read
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: c3e65c613ff98927e72b2b2b5c53c13da941af35
+          persist-credentials: false
+      - name: Install pinned Lean toolchain
+        run: |
+          set -eu
+          curl --fail --location --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile universal increment identities
+        run: |
+          set -eu
+          lake exe cache get $(grep -rh '^import Mathlib\.' RationalAbc | cut -d' ' -f2 | sort -u)
+          lake build RationalAbc.Elimination.WittMixedCoefficient
+          printf '%s\n' 'import RationalAbc.Elimination.WittMixedCoefficient' 'open RationalAbcReading.Elimination' '#print axioms map_incrementEval' '#print axioms mixedIncrementPolynomial_insert' '#print axioms eval_increment_monomial' '#print axioms mixedIncrementPolynomial_rename' > /tmp/mixed_audit.lean
+          lake env lean /tmp/mixed_audit.lean
