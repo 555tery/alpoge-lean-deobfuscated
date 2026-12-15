@@ -32,3 +32,6 @@ project-11	P.M90124	52	w439130.w846084.w444436	structure	RationalAbcReading.Elim
 project-11	P.M90124	62	w439130.w846084.w223609	def	RationalAbcReading.Elimination.LeadingCoefficientRelation	RationalAbc/Elimination/RelationInterface.lean	45
 project-11	P.M90124	97	w439130.w846084.w181083	def	RationalAbcReading.Elimination.LeadingCoefficientRelationFromReduction	RationalAbc/Elimination/RelationInterface.lean	54
 project-11	P.M79590	351	w439130.w846084.w604025	theorem	RationalAbcReading.Elimination.construct_leading_coefficient_relation	RationalAbc/Elimination/LeadingCoefficientRelation.lean	391
+project-11	P.M90124	70	w439130.w846084.v253241	def	RationalAbcReading.Elimination.DeterminantWeightBound	RationalAbc/Elimination/DeterminantIdealPower.lean	25
+project-11	P.M90124	98	w439130.w846084.w222860	def	RationalAbcReading.Elimination.DeterminantIdealPowerBound	RationalAbc/Elimination/DeterminantIdealPower.lean	34
+project-11	P.M78287	185	w439130.w846084.w657301	theorem	RationalAbcReading.Elimination.determinant_ideal_power_bound	RationalAbc/Elimination/DeterminantIdealPower.lean	243
