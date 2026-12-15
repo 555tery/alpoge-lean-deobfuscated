@@ -229,6 +229,92 @@ In P.M87110 445–510 (original `w277558`), extend this valuation to $L$ by the 
 
 The two branches use the same distinguished-variable degree hypothesis. Only the strict branch needs a nontrivial adapted valuation and the final lifting input. The proof supplies both from earlier theorems. Compare the [reading assembly](../Edition/P/UniformPoints/G/GeneralTypeSpecializationAssembly.lean#L11-L20) and the [reading specialization lemmas](../Edition/P/UniformPoints/G/GeneralTypeUnderParameterSpecialization.lean#L427-L553).
 
+### Specialization of the coefficient field and the Gauss valuation
+
+The strict-inclusion case uses the finite subalgebra in [P.M87110 96–151](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M87110.lean#L96-L151) (original `w150478`). The auxiliary field $k_2\subseteq F$ must satisfy a specific compatibility condition: for every $c\in k_2$ there must be parameter polynomials $r,s$ over $k$ with
+$
+s(p)\ne0,\qquad c\,s(\eta)=r(\eta).
+$
+It is not enough to assume merely that $k_2/k$ has the same transcendence degree as $F'/k$.
+
+To obtain the condition in the application, [P.M87110 519–533](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M87110.lean#L519-L533) chooses $k_2=k(\eta_j:j\in Y)$, where $(p_j)_{j\in Y}$ is a transcendence basis of $F'/k$. Any relation on the selected original coordinates can be renamed along $Y\hookrightarrow\pi$ to a relation on $\eta$ and then transported to $p$. Independence of the selected specialized coordinates proves independence of the selected original ones.
+Express an element of $k_2$ as a quotient of polynomial evaluations in these coordinates. If its denominator evaluates to zero in $F$, Lean's division convention makes the quotient zero, and the proof replaces the numerator and denominator by $0,1$. Otherwise the denominator polynomial is nonzero. Independence of the specialized selected coordinates makes its specialized evaluation nonzero too. Rename both polynomials along $Y\hookrightarrow\pi$ to obtain the required $r,s$.
+
+**Realize the specialization by a local map.** Since $I(\eta)\subseteq I(p)$, evaluation at the specialized parameters factors through the subring $k[\eta]\subseteq F$. The target used in lines 103–109 is the algebraic closure of $F'$; its embedding of $F'$ preserves nonvanishing. The valuation-extension input applied to the resulting homomorphism gives a valuation subring $V$ of $F$ and a map extending the prescribed evaluation on $k[\eta]$, with kernel detected by valuation strictly less than one. Thus for each parameter polynomial $P$,
+$
+v_V(P(\eta))<1\quad\text{if }P(p)=0,\qquad
+v_V(P(\eta))=1\quad\text{if }P(p)\ne0.
+$
+The second conclusion uses both integrality of $P(\eta)$ and the nonzero image under the extending map. For $c\in k_2$, apply valuation to $c\,s(\eta)=r(\eta)$ with $s(p)\ne0$. The denominator has valuation one and $r(\eta)$ has valuation at most one, so $c\in V$. This is why the fraction condition on $k_2$ was required.
+
+**Choose generators of the specialized kernel.** The polynomial ring in the finite parameter set is Noetherian. Choose a finite generating set $G$ of $I(p)$. If all $g(\eta)$ for $g\in G$ were zero, then the entire ideal $I(p)$ would be contained in $I(\eta)$, contrary to strict inclusion. Hence the finite family of their valuations has a nonzero maximum. Choose $g_0$ attaining it and put $a=g_0(\eta)$. Then
+$
+0<v_V(a)<1,\qquad
+v_V(g(\eta)/a)\le1\quad(g\in G).
+$
+The finite algebra is exactly
+$
+A=k_2[\{\eta_j\}_j,a,\{g(\eta)/a:g\in G\}].
+$
+All its generators and its coefficient field lie in $V$, and $a^{-1}$ does not. In particular $a^{-1}\notin A$, which supplies the hypothesis of the later adapted-valuation theorem.
+
+The conclusion of `w150478` quantifies over *any* valuation subring $O_F$ containing $A$ with $v_{O_F}(a)<1$, not only the initial ring $V$. At such a ring every generator $g\in G$ satisfies
+$
+v_{O_F}(g(\eta))=v_{O_F}(a)\,v_{O_F}(g(\eta)/a)<1.
+$
+Every polynomial evaluation at $\eta$ is integral since $A$ contains the coordinates and the base field. The set of polynomials whose evaluations have valuation strictly less than one is closed under sums and multiplication by arbitrary parameter polynomials. The source applies induction on the ideal span of $G$ to conclude that every $P\in I(p)$ evaluates with valuation strictly less than one. This conclusion uses the ratios in $A$; extending an arbitrary valuation containing just the parameters and $a$ would not justify it.
+See [reading `exists_specialization_subalgebra`](../Edition/P/UniformPoints/G/GeneralTypeUnderParameterSpecialization.lean#L101-L156).
+
+**The reverse implication on polynomial kernels.** The helper [P.M76575 127–143](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M76575.lean#L127-L143), original `inj`, is used twice in P.M87110. In its general setting let $x,x'$ be the original and specialized tuples, with all entries of $x$ in a valuation ring containing $k$. Let $f$ select coordinates such that every entry of $x'$ is algebraic over the algebra $B=k[x'\circ f]$. Assume that specialized zero relations have original valuation less than one, and that every nonzero polynomial in the selected original coordinates evaluates to a unit.
+
+Suppose $P(x')\ne0$ despite $v(P(x))<1$. Algebraicity of the specialized entries over $B$ implies algebraicity of $P(x')$ by polynomial induction. The algebraicity lemma for a nonzero element gives a nonzero $b\in B$ and $t\in B[P(x')]$ such that $P(x')t=b$. Express $b=Q(x'\circ f)$ with $Q$ a nonzero polynomial. Express $t=T(x')$ by induction on the generated algebra, using renaming for coefficients from $B$. The polynomial $PT-\operatorname{rename}_f Q$ vanishes at $x'$, so
+$
+v(P(x)T(x)-Q(x\circ f))<1.
+$
+Since $T(x)$ is integral, $v(P(x)T(x))<1$ too. Subtract the two terms and use the sum inequality to obtain $v(Q(x\circ f))<1$, contradicting the unit hypothesis for $Q$. This proves the reverse implication without having to assume equality of the evaluation kernels over the original field.
+
+In P.M87110 534–548, the adapted-valuation input produces $O_F$, a basis $t$ over $k_2$ and a distinguished index $i$, with $A\subseteq O_F$ and $v(a)<1$. Nonzero evaluations on the selected original coordinates $\eta|_Y$ are nonzero elements of the field $k_2\subset O_F$. Their inverses belong to the same field and hence also to the ring, giving valuation one. Apply `inj` with $f:Y\hookrightarrow\pi$: algebraicity of $p$ over its selected basis supplies its algebraicity hypothesis, while the finite subalgebra supplies the forward vanishing implication. This yields the exact parameter equivalence required by `w277558`.
+
+### Extending the parameter valuation to the full tuple
+
+The lemma [P.M87110 189–209](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M87110.lean#L189-L209) (original `w991125`) first handles the independent fibre coordinates $y=w\circ\mathrm{some}$. In the Gauss valuation extension the value of a polynomial in $y$ with coefficients in $F$ is the maximum of the valuations of its nonzero coefficients. For $b\in k[Y_\sigma,X_\pi]$, identify it with $B\in(k[X_\pi])[Y_\sigma]$ by the sum-variable algebra equivalence. Evaluating the parameter coefficients gives
+$
+B_\eta(Y)=\sum_\alpha B_\alpha(\eta)Y^\alpha,\qquad
+B_p(Y)=\sum_\alpha B_\alpha(p)Y^\alpha.
+$
+The sum-variable evaluation identity identifies their evaluations at $y,y'$ with the two evaluations of $b$. Since $y'$ is independent over $F'$, the second evaluation vanishes exactly when all $B_\alpha(p)=0$.
+By the Gauss formula, $v(B_\eta(y))<1$ exactly when each coefficient of $B_\eta$ has valuation less than one. In checking this for an arbitrary exponent $\alpha$, the source splits into membership and nonmembership in the support after evaluating at $\eta$. In the former case the coefficient value is bounded by the maximum, and in the latter case its value is zero. Apply the exact parameter equivalence to every coefficient polynomial. This proves
+$
+v(b(y,\eta))<1\iff b(y',p)=0.
+$
+The reverse implication uses finiteness of the polynomial support and the fact that the maximum of finitely many values strictly below one is still strictly below one, including the empty support.
+
+**Rearrange the common relation without increasing its degree.** In [P.M87110 298–312](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M87110.lean#L298-L312), `hat R` means the univariate polynomial over $k[Y_\sigma,X_\pi]$ obtained by separating `none` from the other coordinates of $R$ and flattening the two remaining polynomial index sets. The option-variable equivalence gives the degree in the separated variable, and mapping coefficients along the sum-variable equivalence does not increase it:
+$
+\deg(\widehat R)\le\deg_{\mathrm{none}} R.
+$
+The evaluation identities at lines 300–308 show that the new univariate polynomial vanishes at the distinguished coordinate on both sides after evaluating its coefficients at $(y,\eta)$ and $(y',p)$, respectively.
+To check nonvanishing on the specialized side, first evaluate the parameter coefficients in $F'$. The polynomial is nonzero by hypothesis. Separate the distinguished variable by the option equivalence, which is injective. Evaluating its remaining coefficient polynomials at $y'$ is injective by algebraic independence. Hence the specialized univariate polynomial is nonzero; no assertion of independence of the full tuple $w'$ is used.
+
+**The correct coefficient field for division.** In [P.M87110 323–333](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M87110.lean#L323-L333), a polynomial $f\in L'[T]$ with coefficients in $k(y',p)$ lifts coefficientwise to the field $F'(y')$. This follows because every generator of $k(y',p)$ lies in $F'(y')$. Its lift is nonzero if $f$ is nonzero, has the same degree by injectivity of the field inclusion, and has $w'_{\mathrm{none}}$ as a root if $f$ does. Therefore the assumed bound on the minimal-polynomial degree over $F'(y')$ is a lower bound on the degree of any such nonzero $f$. This is the exact input passed to the general univariate argument at line 365, even though that argument phrases its minimality hypothesis using coefficients in $k(y',p)$.
+
+**Transport the quotient identity, not a choice of roots.** For [P.M87110 226–279](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M87110.lean#L226-L279) put $\zeta=(y,\eta)$ and $\zeta'=(y',p)$. The leading-coefficient argument already puts $\theta=w_{\mathrm{none}}$ in $O$. Choose the residue field $S$ and local map $\varphi:O\to S$ over $k$ from the residue-field lemma. The preceding Gauss equivalence and compatibility of polynomial evaluation with $\varphi$ identify the kernel of evaluation at $\zeta'$ with the kernel at $\varphi(\zeta)$. By `lift'` there is a $k$-embedding
+$
+g:k(\zeta')\longrightarrow S,\qquad g(\zeta'_i)=\varphi(\zeta_i).
+$
+The coefficient polynomials can be evaluated integrally on the original tuple, giving $\psi:k[\mathbf X]\to O$. The source verifies $\varphi\circ\psi=g\circ\operatorname{ev}_{\zeta'}$, where the second evaluation is regarded as taking values in $k(\zeta')$. Thus for every polynomial $T$ in the distinguished variable with coefficients in $k[\mathbf X]$,
+$
+\varphi(T(\theta,\zeta))=g(T_{\zeta'})(\varphi(\theta)).
+$
+Here $g$ on the right acts on the coefficients of the univariate polynomial, not on the distinguished specialized coordinate.
+
+Let $r',q'\in k(\zeta')[T]$ be the specialized polynomials corresponding to the common relation and an arbitrary further specialized relation. Both vanish at $\theta'$. The common relation $r'$ is nonzero and cannot be constant because it has a root. Euclidean division gives $q'=r'h+u$ with $u=0$ or $\deg u<\deg r'$. Evaluation at $\theta'$ gives $u(\theta')=0$. If $u\ne0$, the minimal-degree hypothesis forces $e\le\deg u$, while $\deg r'\le e$, impossible. Thus $q'=r'h$.
+Apply the coefficient embedding $g$ to this identity and evaluate at $\varphi(\theta)$. The evaluation of $g(r')$ is zero by the common original relation and the compatibility formula. Hence the evaluation of $g(q')$ is zero. Locality of the residue map gives valuation strictly less than one for the original further relation. There is no need to define $g(\theta')$ before proving this step; doing so would presuppose the desired full-tuple kernel comparison.
+
+**Complete the full-tuple equivalence.** In [P.M87110 374–389](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M87110.lean#L374-L389), nonvanishing of the specialized common relation makes the full tuple $w'$ dependent over $F'$. Since its `some` coordinates are independent and the full tuple generates the extension, the distinguished coordinate is algebraic over $F'(y')$. Thus $y'$ is a transcendence basis of $L'/F'$. Combine it with the selected basis $p|_Y$ to obtain a basis of $L'/k$ contained in the combined tuple.
+Every nonzero polynomial in these selected specialized coordinates is nonzero upon evaluation. Its renamed evaluation in the corresponding original coordinates is integral. If that evaluation had valuation less than one, the Gauss equivalence for $(y,\eta)$ would imply the specialized evaluation was zero, a contradiction. Hence every such original basis-polynomial evaluation has valuation one.
+The reverse-implication helper `inj` now applies to the full combined tuples, taking this combined transcendence basis as the selected subtuple and the univariate argument as the forward implication. It supplies the remaining direction in `fin`. See [reading Gauss and univariate lemmas](../Edition/P/UniformPoints/G/GeneralTypeUnderParameterSpecialization.lean#L194-L284) and [reading rearrangement and assembly](../Edition/P/UniformPoints/G/GeneralTypeUnderParameterSpecialization.lean#L303-L394).
+
 ### Selecting a point on a prescribed minimal prime
 
 The auxiliary input `MinimalPrimeBoundedPoints` (P.M16746 42–43) is used at P.M93940 25–26 to obtain bounded subfield generators. Its proof is [P.M02556 173–230](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M02556.lean#L173-L230), original `v044035`. Let $K$ be an uncountable algebraically closed field over $\overline{\mathbb Q}$. Take finite index sets $\iota,\pi$ for the parameters and points with $|\iota|+|\pi|\le s$. The set $S\subseteq K^\iota\times K^\pi$ must be invariant under the bounded vanishing tests of P.M33179 27–28. If two tuples have the same vanishing polynomials among those over $\overline{\mathbb Q}$ satisfying `productCoeff s`, either both belong to $S$ or neither does.
