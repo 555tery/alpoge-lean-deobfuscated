@@ -23,7 +23,7 @@ run_cmd do
       ``Elimination.reduce_subspace_preserving_image, ``Elimination.unique_box_remainder,
       ``Elimination.weighted_remainder_bound,
       ``Elimination.weighted_simplex_lower_bound, ``Elimination.weighted_simplex_upper_bound,
-      ``Elimination.finite_weight_sublevel, ``Elimination.power_bound_for_closed_support,
+      ``Elimination.finite_weight_sublevel, ``Elimination.finite_unitWeight_sublevel, ``Elimination.power_bound_for_closed_support,
       ``Elimination.eliminate_variable_from_pair,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``Certificates.certificate_from_balance, ``Certificates.certificates_of_elimination,
@@ -241,6 +241,17 @@ end
     ])
 
 
+def original_finite_weight_comparison(directory):
+    """Compare the general P.M28137 finite sublevel theorem, not only Fin r."""
+    return "\n".join([
+        "namespace w357961.w560388.w846893",
+        original(directory, "P.M28137", (11, 11)),
+        original(directory, "P.M28137", (73, 73)).replace("theorem w563870", "example").strip().removesuffix("by")
+            + " RationalAbcReading.Elimination.finite_unitWeight_sublevel γ",
+        "end w357961.w560388.w846893",
+    ])
+
+
 def uniform_comparisons(directory):
     """Run after abc_certificate, reusing the integer height and Witt definitions."""
     # Turn the original pointwise theorem header into a proposition. Preserve
@@ -296,7 +307,7 @@ def comparisons(directory):
     return "\n".join([original(directory, "P.M82031").removeprefix("import Mathlib\n"),
                       coordinate_definitions(directory), frame, certificate_definitions(directory), support,
                       abc_certificate(directory), COMPARE_WEIGHTS, target, COMPARE_ABC,
-                      elimination_comparisons(directory), uniform_comparisons(directory)])
+                      elimination_comparisons(directory), original_finite_weight_comparison(directory), uniform_comparisons(directory)])
 
 
 # The imports and module headers are replaced by the reading edition's

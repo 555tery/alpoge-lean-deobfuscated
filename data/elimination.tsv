@@ -30,4 +30,8 @@ project-11	P.M00775	22	w439130.w846084.w479054	def	RationalAbcReading.Eliminatio
 project-11	P.M90124	70	w439130.w846084.v253241	def	RationalAbcReading.Elimination.DeterminantWeightBound	RationalAbc/Elimination/ClosedSupportPowerBound.lean	44
 project-11	P.M00775	28	w439130.w846084.w342158	def	RationalAbcReading.Elimination.PowerBoundForClosedSupport	RationalAbc/Elimination/ClosedSupportPowerBound.lean	53
 project-11	P.M00775	85	w439130.w846084.w049882	def	RationalAbcReading.Elimination.PowerBoundFromDeterminantAndShift	RationalAbc/Elimination/ClosedSupportPowerBound.lean	60
-project-11	P.M71548	40	w439130.w846084.w712777	theorem	RationalAbcReading.Elimination.power_bound_for_closed_support	RationalAbc/Elimination/ClosedSupportPowerBound.lean	102
+project-11	P.M71548	40	w439130.w846084.w712777	theorem	RationalAbcReading.Elimination.power_bound_for_closed_support	RationalAbc/Elimination/ClosedSupportPowerBound.lean	112
+project-11	P.M28137	73	w357961.w560388.w846893.w563870	theorem	RationalAbcReading.Elimination.finite_unitWeight_sublevel	RationalAbc/Elimination/ClosedSupportPowerBound.lean	63
+project-11	P.M71548	11	w439130.w846084.w109777	theorem	RationalAbcReading.Elimination.cast_natWeight	RationalAbc/Elimination/ClosedSupportPowerBound.lean	80
+project-11	P.M71548	18	w439130.w846084.w509001	theorem	RationalAbcReading.Elimination.weight_mapDomain_nat	RationalAbc/Elimination/ClosedSupportPowerBound.lean	88
+project-11	P.M71548	25	w439130.w846084.w743196	theorem	RationalAbcReading.Elimination.natWeight_eq_normalizedWeight	RationalAbc/Elimination/ClosedSupportPowerBound.lean	96

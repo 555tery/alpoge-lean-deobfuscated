@@ -59,12 +59,22 @@ def PowerBoundForClosedSupport : Prop :=
 -- Project 11 · P.M00775 · line 85
 def PowerBoundFromDeterminantAndShift : Prop := DeterminantWeightBound → TranslationOnComplement → PowerBoundForClosedSupport
 
--- Project 11 · P.M28137 · lines 73–85 · adapted
-private theorem finite_normalizedWeight {p : ℕ} [Fact p.Prime] {r n : ℕ} (c : ℝ) :
-    {I : WittMultiIndex (constantDepth r n) | indexWeight p 1 I ≤ c}.Finite := by
-  change {I : WittMultiIndex (constantDepth r n) |
-    Finsupp.weight (fun v => (1 : Fin r → ℝ) v.1.1 * coordWeight p v) I ≤ c}.Finite
-  exact finite_weight_sublevel (fun v => by simpa using (coordWeight_pos (p := p) v)) c
+-- Project 11 · P.M28137 · lines 73–85
+theorem finite_unitWeight_sublevel {p : ℕ} [Fact p.Prime] {ι : Type} {dep : ι → ℕ}
+    [Finite ι] (γ : ℝ) : {a : WittMultiIndex dep | indexWeight p 1 a ≤ γ}.Finite := by
+  classical
+  let b : WittMultiIndex dep := Finsupp.equivFunOnFinite.symm fun v => ⌈γ / coordWeight p v⌉₊
+  refine (Set.finite_Iic b).subset fun a ha v => ?_
+  have hsplit : indexWeight p 1 a = indexWeight p 1 (a.erase v) + indexWeight p 1 (Finsupp.single v (a v)) := by
+    rw [← indexWeight_add, Finsupp.erase_add_single]
+  have hnonneg : 0 ≤ indexWeight p 1 (a.erase v) := unitWeight_nonneg _
+  have hv : (a v : ℝ) * coordWeight p v ≤ γ := by
+    have ha' : indexWeight p 1 a ≤ γ := ha
+    rw [hsplit, unitWeight_single] at ha'
+    linarith
+  have hceil : (a v : ℝ) ≤ (⌈γ / coordWeight p v⌉₊ : ℕ) :=
+    ((le_div_iff₀ (coordWeight_pos (p := p) v)).2 hv).trans (Nat.le_ceil _)
+  exact_mod_cast hceil
 
 -- Project 11 · P.M71548 · line 11 · adapted
 private theorem cast_natWeight {σ : Type} (w : σ → ℕ) (β : σ →₀ ℕ) :
@@ -124,7 +134,7 @@ theorem power_bound_for_closed_support : PowerBoundFromDeterminantAndShift := by
     ext v
     simp [hf]
   have hfd : RelationHypotheses w f τ U ex (γ * p ^ m) ((γ + 1) * p ^ m) := by
-    refine ⟨hτ, Submodule.fg_span ((finite_normalizedWeight (p := p) c).image _), fun Q' hQ' a ha => ?_, ?_, fun v => ?_, ?_⟩
+    refine ⟨hτ, Submodule.fg_span ((finite_unitWeight_sublevel (p := p) c).image _), fun Q' hQ' a ha => ?_, ?_, fun v => ?_, ?_⟩
     · have h1 : indexWeight p 1 a ≤ γ := hUweight Q' hQ' ha
       have h3 : ((weight w a : ℕ) : ℝ) ≤ ((γ * p ^ m : ℕ) : ℝ) := by
         rw [natWeight_eq_normalizedWeight, Nat.cast_mul, Nat.cast_pow, mul_comm (γ : ℝ)]
