@@ -13,6 +13,7 @@ import RationalAbc.LocalEstimate.LiftLength
 import RationalAbc.LocalEstimate.LowWeightProjection
 import RationalAbc.Certificates
 import RationalAbc.Elimination.Support
+import RationalAbc.Elimination.StrictWittRegularFamily
 import RationalAbc.Elimination.IdealPowerDerivative
 import RationalAbc.Elimination.PolynomialDependence
 import RationalAbc.Elimination.SubspaceReduction

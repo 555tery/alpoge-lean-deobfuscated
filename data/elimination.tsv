@@ -77,3 +77,11 @@ project-11	P.M66337	118	w357961.w560388.w846893.w359544.w097610	theorem	Rational
 project-11	P.M19582	15	w357961.w560388.w846893.w453686	theorem	RationalAbcReading.Elimination.finite_weight_sublevel	RationalAbc/Elimination/WeightedSimplexCount.lean	178
 project-11	P.M19582	18	w357961.w560388.w846893.w574760	theorem	RationalAbcReading.Elimination.weighted_simplex_lower_bound	RationalAbc/Elimination/WeightedSimplexCount.lean	182
 project-11	P.M19582	26	w357961.w560388.w846893.v708517	theorem	RationalAbcReading.Elimination.weighted_simplex_upper_bound	RationalAbc/Elimination/WeightedSimplexCount.lean	191
+project-11	P.M28137	73	w357961.w560388.w846893.w563870	theorem	RationalAbcReading.Elimination.finite_unitWeight_le	RationalAbc/Elimination/StrictWittRegularFamily.lean	28
+project-11	P.M21505	93	w357961.w560388.w846893.w769929.w104042	theorem	RationalAbcReading.Elimination.derivative_weightBelow	RationalAbc/Elimination/StrictWittRegularFamily.lean	49
+project-11	P.M21505	104	w357961.w560388.w846893.w769929.w879490	theorem	RationalAbcReading.Elimination.derivative_preserves_regularSpace	RationalAbc/Elimination/StrictWittRegularFamily.lean	60
+project-11	P.M21505	110	w357961.w560388.w846893.w769929.w874570	theorem	RationalAbcReading.Elimination.derivative_zero_above_regularWeight	RationalAbc/Elimination/StrictWittRegularFamily.lean	69
+project-11	P.M21505	119	w357961.w560388.w846893.w769929.v675756	def	RationalAbcReading.Elimination.regularWittDerivatives	RationalAbc/Elimination/StrictWittRegularFamily.lean	81
+project-11	P.M21505	125	w357961.w560388.w846893.w769929.w473058	theorem	RationalAbcReading.Elimination.regularWittDerivatives_apply	RationalAbc/Elimination/StrictWittRegularFamily.lean	98
+project-11	P.M21505	127	w357961.w560388.w846893.w769929.w625121	theorem	RationalAbcReading.Elimination.regularWittDerivatives_pow	RationalAbc/Elimination/StrictWittRegularFamily.lean	104
+project-11	P.M21505	148	w357961.w560388.w846893.w769929.w198828	theorem	RationalAbcReading.Elimination.exists_truncatedSpace	RationalAbc/Elimination/StrictWittRegularFamily.lean	116
