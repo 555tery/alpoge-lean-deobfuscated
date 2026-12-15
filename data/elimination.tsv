@@ -6,3 +6,6 @@ project-11	P.M00775	34	w439130.w846084.w247159	def	RationalAbcReading.Eliminatio
 project-11	P.M17311	11	w439130.w846084.w630711	theorem	RationalAbcReading.Elimination.derivativesInIdeal_add	RationalAbc/Elimination/IdealPowerDerivative.lean	45
 project-11	P.M17311	16	w439130.w846084.w732395	theorem	RationalAbcReading.Elimination.derivativesInIdeal_mul	RationalAbc/Elimination/IdealPowerDerivative.lean	53
 project-11	P.M17311	28	w439130.w846084.w547751	theorem	RationalAbcReading.Elimination.ideal_power_derivative_bound	RationalAbc/Elimination/IdealPowerDerivative.lean	68
+project-11	P.M90124	78	w439130.w846084.v760493	def	RationalAbcReading.Elimination.IdealPowerGeneratorBound	RationalAbc/Elimination/IdealPowerReduction.lean	20
+project-11	P.M90124	99	w439130.w846084.w708268	def	RationalAbcReading.Elimination.IdealPowerReduction	RationalAbc/Elimination/IdealPowerReduction.lean	26
+project-11	P.M55705	58	w439130.w846084.w358047	theorem	RationalAbcReading.Elimination.reduce_ideal_powers	RationalAbc/Elimination/IdealPowerReduction.lean	86
