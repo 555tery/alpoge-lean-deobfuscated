@@ -23,8 +23,12 @@ private theorem eval_monomial_coefficient (y : WittFamily p ι K)
     (I : WittMultiIndex dep) (a : K) :
     evalWitt K dep y (monomial I a) =
       a * evalWitt K dep y (monomial I 1) := by
-  rw [← mul_one a, ← C_mul_monomial, map_mul, aeval_C]
-  simp
+  calc
+    evalWitt K dep y (monomial I a) =
+        evalWitt K dep y (C a * monomial I 1) := by rw [C_mul_monomial, mul_one]
+    _ = a * evalWitt K dep y (monomial I 1) := by
+      rw [map_mul, aeval_C]
+      simp
 
 -- Evaluate the coefficients of the finite increment expansion at x.
 theorem eval_mapped_witt_expansion (x y : WittFamily p ι K)
