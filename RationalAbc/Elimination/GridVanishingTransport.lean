@@ -4,10 +4,9 @@ import RationalAbc.Elimination.GridSubstitution
 # Strict vanishing under the grid substitution
 
 Original mathematics: Alpöge–Anonymous–Claude, project 11, P.M04901.
-Instead of pulling the negative filtration back along translation,
-work in the translated variables directly. The difference of the
-integer polynomial at the translated variables and its value at the
-integer point has negative weight; Frobenius rescales this bound.
+Follow the original argument: pull the negative digit filtration back
+along translation (P.M28137), bound the differences in this filtration,
+and apply the original Frobenius and strict weight comparisons.
 -/
 
 open MvPolynomial
@@ -55,140 +54,166 @@ theorem weight_of_aeval_difference (hm : Monotone Φ.F)
 
 end Difference
 
+section TranslatedFiltration
+variable {p : ℕ} [Fact p.Prime] {K : Type} [CommRing K] {ι : Type} {dep : ι → ℕ}
+
+-- Project 11 · P.M28137 · lines 267–272
+variable (dep K) in
+def translatedNegativeDigitFiltration [DecidableEq ι] (n : ℕ) (T : Finset ι)
+    (y : WittFamily p ι K) : Filtration (WittCoordinatePolynomial K dep) where
+  F x := ((weightFiltration K fun v : WittCoordIdx dep =>
+    -(digitWeight p n T v : ℤ)).F x).comap
+      (translateWitt dep K y : WittCoordinatePolynomial K dep →+*
+        WittCoordinatePolynomial K dep).toAddMonoidHom
+  one := by
+    simpa using (weightFiltration K fun v : WittCoordIdx dep =>
+      -(digitWeight p n T v : ℤ)).one
+  mul := fun ha hb => by
+    simpa using (weightFiltration K fun v : WittCoordIdx dep =>
+      -(digitWeight p n T v : ℤ)).mul ha hb
+
+-- Project 11 · P.M28137 · lines 297–312
+private theorem translate_difference_coeff (y : WittFamily p ι K) (l : ι) {j : ℕ}
+    (hj : j < dep l) :
+    translateWitt dep K y ((wittVariables p dep K l -
+      mapFamily (C : K →+* WittCoordinatePolynomial K dep) y l).coeff j) =
+      X (⟨(l, j), hj⟩ : WittCoordIdx dep) := by
+  have hC : WittVector.map (translateWitt dep K y : WittCoordinatePolynomial K dep →+*
+      WittCoordinatePolynomial K dep) (mapFamily (C : K →+* WittCoordinatePolynomial K dep) y l) =
+      mapFamily (C : K →+* WittCoordinatePolynomial K dep) y l := by
+    ext1 i
+    simp only [mapFamily, WittVector.map_coeff]
+    exact (translateWitt dep K y).commutes _
+  have hu : WittVector.truncate (dep l)
+      (WittVector.map (translateWitt dep K y : WittCoordinatePolynomial K dep →+*
+        WittCoordinatePolynomial K dep) (wittVariables p dep K l)) =
+      WittVector.truncate (dep l) (mapFamily (C : K →+* WittCoordinatePolynomial K dep) y l +
+        wittVariables p dep K l) :=
+    truncate_eval_variables (mapFamily (C : K →+* WittCoordinatePolynomial K dep) y +
+      wittVariables p dep K) l
+  have htr : WittVector.truncate (dep l)
+      (WittVector.map (translateWitt dep K y : WittCoordinatePolynomial K dep →+*
+        WittCoordinatePolynomial K dep) (wittVariables p dep K l -
+          mapFamily (C : K →+* WittCoordinatePolynomial K dep) y l)) =
+      WittVector.truncate (dep l) (wittVariables p dep K l) := by
+    rw [map_sub, map_sub, hC, hu, map_add, add_sub_cancel_left]
+  have hj' := congrArg (TruncatedWittVector.coeff ⟨j, hj⟩) htr
+  rw [WittVector.coeff_truncate, WittVector.coeff_truncate, WittVector.map_coeff,
+    Coord.coeff_lt_depth hj] at hj'
+  exact hj'
+
+-- Project 11 · P.M28137 · lines 314–327
+theorem translated_variable_weight [DecidableEq ι] {n : ℕ} (T : Finset ι)
+    (y : WittFamily p ι K) (l : ι) {m : ℕ} (hm : m < dep l) :
+    DegreeBound (translatedNegativeDigitFiltration dep K n T y)
+      (if l ∈ T then -(p : ℤ) ^ (n - dep l) else 0) m
+      (wittVariables p dep K l - mapFamily (C : K →+* WittCoordinatePolynomial K dep) y l) := by
+  intro j hjm
+  have hj : j < dep l := hjm.trans_lt hm
+  have hw : (if l ∈ T then -(p : ℤ) ^ (n - dep l) else 0) * (p : ℤ) ^ j =
+      -(digitWeight p n T (⟨(l, j), hj⟩ : WittCoordIdx dep) : ℤ) := by
+    by_cases hl : l ∈ T
+    · simp [digitWeight, hl, pow_add, mul_comm]
+    · simp [digitWeight, hl]
+  have hX := variable_mem (R := K)
+    (fun v : WittCoordIdx dep => -(digitWeight p n T v : ℤ)) ⟨(l, j), hj⟩
+  rw [hw]
+  change translateWitt dep K y _ ∈
+    (weightFiltration K fun v : WittCoordIdx dep => -(digitWeight p n T v : ℤ)).F _
+  rw [translate_difference_coeff y l hj]
+  exact hX
+
+end TranslatedFiltration
+
 section Vanishing
 variable {p : ℕ} [Fact p.Prime] {d n : ℕ} {K : Type} [Field K] [CharP K p]
     {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ}
     {Ξ : ι → MvPolynomial (Fin d) ℤ}
 
--- Project 11 · P.M04901 · lines 151–186 · adapted
+-- Project 11 · P.M04901 · lines 151–186
+-- Keep the original pullback filtration and difference before Frobenius.
 set_option maxHeartbeats 1000000 in
 theorem grid_substitution_vanishing (hn : ∀ l, dep l ≤ n) (z : Fin d → ℤ)
     {θ : ℝ} {R : WittCoordinatePolynomial K dep}
     (hR : R ∈ translatedWeightAbove dep K (integerWittPoint p K fun l => eval z (Ξ l)) 1 θ) :
     evalWitt K dep (gridSubstitution p n K dep Ξ) R ∈
       translatedWeightAbove _ K (integerWittPoint p K z) 1 θ := by
+  have hp : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
   let A := WittCoordinatePolynomial K (constantDepth d n)
-  let E : A →ₐ[K] A := translateWitt _ K (integerWittPoint p K z)
-  let Φ := weightFiltration K (fun v : WittCoordIdx (constantDepth d n) =>
-    -(digitWeight p n Finset.univ v : ℤ))
-  have hm : Monotone Φ.F := weightFiltration_mono _
-  let c : Fin d → WittVector p A := integerWittPoint p A z
-  let u : Fin d → WittVector p A := c + wittVariables p (constantDepth d n) K
-  let y : WittFamily p ι K := integerWittPoint p K (fun l => eval z (Ξ l))
+  let Φ := translatedNegativeDigitFiltration (constantDepth d n) K n Finset.univ
+    (integerWittPoint p K z)
+  have hm : Monotone Φ.F := fun x y hxy Q hQ =>
+    weightFiltration_mono _ hxy hQ
+  have hK : ∀ c : K, algebraMap K A c ∈ Φ.F 0 := fun c => by
+    change translateWitt (constantDepth d n) K (integerWittPoint p K z)
+      (algebraMap K A c) ∈ (weightFiltration K fun v : WittCoordIdx (constantDepth d n) =>
+        -(digitWeight p n Finset.univ v : ℤ)).F 0
+    rw [AlgHom.commutes]
+    exact constant_mem _ c
   let η : WittFamily p ι A := fun l =>
     (⇑(WittVector.frobenius (p := p) (R := A)))^[n - dep l]
-      (aeval u (Ξ l) - aeval c (Ξ l))
-  have hc : ∀ i, DegreeBound Φ 0 n (c i) := fun i => intCast_degreeBound (z i)
-  have hu : ∀ i, DegreeBound Φ (-1) n (u i - c i) := by
-    intro i j hj
-    have e : u i - c i = wittVariables p (constantDepth d n) K i := by
-      simp [u, add_comm]
-    rw [e]
-    by_cases hj' : j < n
-    · rw [Coord.coeff_lt_depth (show j < constantDepth d n i from hj')]
-      convert variable_mem (fun v : WittCoordIdx (constantDepth d n) =>
-        -(digitWeight p n Finset.univ v : ℤ))
-        (Coord.index i j (show j < constantDepth d n i from hj')) using 2
-      simp [digitWeight, constantDepth, Coord.index]
-    · have h0 : (wittVariables p (constantDepth d n) K i).coeff j = 0 := by
-        simp [wittVariables, constantDepth, hj']
-      rw [h0]
-      exact zero_mem _
-  have hη : ∀ l, ∀ j < dep l, (η l).coeff j ∈
-      Φ.F (-(p : ℤ) ^ (n - dep l) * (p : ℤ) ^ j) := by
-    intro l j hj
-    have hdiff := weight_of_aeval_difference hm (by norm_num : (-1 : ℤ) ≤ 0)
-      hc hu (Ξ l) j (hj.le.trans (hn l))
-    change ((⇑(WittVector.frobenius (p := p) (R := A)))^[n - dep l]
-      (aeval u (Ξ l) - aeval c (Ξ l))).coeff j ∈ _
-    rw [WittVector.iterate_frobenius_coeff]
-    convert Φ.pow hdiff (p ^ (n - dep l)) using 2 <;> push_cast <;> ring
-  have htr : ∀ i, WittVector.truncate n
-      (WittVector.map E.toRingHom (wittVariables p (constantDepth d n) K i)) =
-        WittVector.truncate n (u i) := by
-    intro i
-    change WittVector.truncate n (mapFamily (E : A →+* A)
-      (wittVariables p (constantDepth d n) K) i) = _
-    have hcast : mapFamily (C : K →+* A) (integerWittPoint p K z) = c := by
-      funext k
-      exact map_intCast _ _
-    change WittVector.truncate n
-      (mapFamily (evalWitt K (constantDepth d n)
-        (mapFamily (C : K →+* A) (integerWittPoint p K z) +
-          wittVariables p (constantDepth d n) K) : A →+* A)
-        (wittVariables p (constantDepth d n) K) i) = _
-    calc
-      _ = WittVector.truncate n
-          ((mapFamily (C : K →+* A) (integerWittPoint p K z) +
-            wittVariables p (constantDepth d n) K) i) :=
-        truncate_eval_variables (K := K) (dep := constantDepth d n)
-          (mapFamily (C : K →+* A) (integerWittPoint p K z) +
-            wittVariables p (constantDepth d n) K) i
-      _ = WittVector.truncate n (u i) := by rw [hcast] <;> rfl
-  have hfamily : ∀ l, WittVector.truncate (dep l)
-      (mapFamily (E : A →+* A) (gridSubstitution p n K dep Ξ) l) =
-      WittVector.truncate (dep l) ((mapFamily (algebraMap K A) y + η) l) := by
-    intro l
-    have hpoly : WittVector.truncate n
-        (WittVector.map E.toRingHom
-          (aeval (wittVariables p (constantDepth d n) K) (Ξ l))) =
-        WittVector.truncate n (aeval u (Ξ l)) := by
-      rw [map_integer_aeval, map_integer_aeval, map_integer_aeval]
-      have hvars : (fun i : Fin d => WittVector.truncate n
-          (WittVector.map E.toRingHom (wittVariables p (constantDepth d n) K i))) =
-          (fun i : Fin d => WittVector.truncate n (u i)) := funext htr
-      rw [hvars]
-    have hconst : aeval c (Ξ l) = mapFamily (algebraMap K A) y l := by
-      rw [show c = integerWittPoint p A z from rfl, integer_witt_aeval]
-      exact (map_intCast _ _).symm
+      (aeval (wittVariables p (constantDepth d n) K) (Ξ l) -
+        integerWittPoint p A (fun l => eval z (Ξ l)) l)
+  have e : gridSubstitution p n K dep Ξ =
+      mapFamily (algebraMap K A) (integerWittPoint p K fun l => eval z (Ξ l)) + η := by
+    funext l
+    have hc : mapFamily (algebraMap K A) (integerWittPoint p K fun l => eval z (Ξ l)) l =
+        integerWittPoint p A (fun l => eval z (Ξ l)) l := map_intCast _ _
     have hfix : (⇑(WittVector.frobenius (p := p) (R := A)))^[n - dep l]
-        (aeval c (Ξ l)) = aeval c (Ξ l) := by
-      rw [show c = integerWittPoint p A z from rfl, integer_witt_aeval]
-      exact Function.iterate_fixed (map_intCast _ _) _
-    have he : (mapFamily (algebraMap K A) y + η) l =
-        (⇑(WittVector.frobenius (p := p) (R := A)))^[n - dep l] (aeval u (Ξ l)) := by
-      rw [Pi.add_apply, ← hconst]
-      change aeval c (Ξ l) + (⇑(WittVector.frobenius (p := p) (R := A)))^[n - dep l]
-        (aeval u (Ξ l) - aeval c (Ξ l)) = _
-      rw [iterate_map_sub, hfix]
-      abel
-    rw [he]
-    refine truncate_eq_iff_lt.2 fun j hj => ?_
-    have hj' := truncate_eq_iff_lt.1 hpoly j (hj.trans_le (hn l))
-    rw [WittVector.map_coeff] at hj'
-    change (WittVector.map E.toRingHom
-      ((⇑(WittVector.frobenius (p := p) (R := A)))^[n - dep l]
-        (aeval (wittVariables p (constantDepth d n) K) (Ξ l)))).coeff j = _
-    rw [WittVector.map_coeff, WittVector.iterate_frobenius_coeff,
-      WittVector.iterate_frobenius_coeff, map_pow, hj']
-  have heval : E (evalWitt K dep (gridSubstitution p n K dep Ξ) R) =
-      evalWitt K dep η (translateWitt dep K y R) := by
-    rw [map_evalWitt, eval_translate]
-    exact DFunLike.congr_fun (evalWitt_congr hfamily) R
-  have hp : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
-  have hF : evalWitt K dep η (translateWitt dep K y R) ∈
+        (integerWittPoint p A (fun l => eval z (Ξ l)) l) =
+        integerWittPoint p A (fun l => eval z (Ξ l)) l :=
+      Function.iterate_fixed (map_intCast _ _) _
+    rw [Pi.add_apply, hc]
+    change _ = _ + (⇑(WittVector.frobenius (p := p) (R := A)))^[n - dep l]
+      (aeval (wittVariables p (constantDepth d n) K) (Ξ l) -
+        integerWittPoint p A (fun l => eval z (Ξ l)) l)
+    rw [iterate_map_sub, hfix]
+    unfold gridSubstitution
+    abel
+  have h : evalWitt K dep η (translateWitt dep K
+      (integerWittPoint p K fun l => eval z (Ξ l)) R) ∈
       Φ.F (-(⌊θ * (p : ℝ) ^ n / p⌋ + 1)) := by
-    refine evalWitt_mem_filtration Φ hm (fun c => constant_mem _ c)
-      (g := fun l => -(p : ℤ) ^ (n - dep l)) hη fun a ha => ?_
-    have hR' : ∀ b ∈ (translateWitt dep K y R).support, θ < indexWeight p 1 b := hR
-    have hstrict : θ < indexWeight p 1 a := hR' a ha
-    simp only [neg_mul, Finset.sum_neg_distrib, neg_le_neg_iff]
-    rw [Int.add_one_le_iff, Int.floor_lt, div_lt_iff₀ hp, grid_scaled_slot_sum hn]
-    exact mul_lt_mul_of_pos_right hstrict (by positivity)
-  change E (evalWitt K dep (gridSubstitution p n K dep Ξ) R) ∈
-    weightAbove p _ K 1 θ
-  rw [heval]
-  change ∀ a ∈ (evalWitt K dep η (translateWitt dep K y R)).support, θ < indexWeight p 1 a
-  intro a ha
-  have h1 := mem_weightFiltration.1 hF a ha
-  have hneg : Finsupp.weight (fun v : WittCoordIdx (constantDepth d n) =>
+    refine evalWitt_mem_filtration Φ hm hK (g := fun l => -1 * (p : ℤ) ^ (n - dep l))
+      (fun l j hj => ?_) fun a ha => ?_
+    · have hj' : j < n := hj.trans_le (hn l)
+      have hdiff : DegreeBound Φ (-1) j
+          (aeval (wittVariables p (constantDepth d n) K) (Ξ l) -
+            aeval (integerWittPoint p A z) (Ξ l)) := by
+        refine weight_of_aeval_difference hm (by norm_num) (fun i => intCast_degreeBound _) (fun i => ?_) _
+        have hv := translated_variable_weight (p := p) (K := K)
+          (dep := constantDepth d n) (n := n) Finset.univ (integerWittPoint p K z) i
+          (show j < constantDepth d n i from hj')
+        have hc : mapFamily (C : K →+* A) (integerWittPoint p K z) i =
+            integerWittPoint p A z i := map_intCast _ _
+        simpa [Φ, hc, constantDepth] using hv
+      change ((⇑(WittVector.frobenius (p := p) (R := A)))^[n - dep l]
+        (aeval (wittVariables p (constantDepth d n) K) (Ξ l) -
+          integerWittPoint p A (fun l => eval z (Ξ l)) l)).coeff j ∈ _
+      rw [show integerWittPoint p A (fun l => eval z (Ξ l)) l =
+          aeval (integerWittPoint p A z) (Ξ l) from (integer_witt_aeval z (Ξ l)).symm,
+        WittVector.iterate_frobenius_coeff]
+      convert Φ.pow (hdiff j le_rfl) (p ^ (n - dep l)) using 2 <;> push_cast <;> ring
+    · simp only [neg_mul, one_mul, Finset.sum_neg_distrib, neg_le_neg_iff]
+      rw [Int.add_one_le_iff, Int.floor_lt, div_lt_iff₀ hp, grid_scaled_slot_sum hn]
+      exact mul_lt_mul_of_pos_right (mem_weightAbove_iff.1
+        (show translateWitt dep K (integerWittPoint p K fun l => eval z (Ξ l)) R ∈
+          weightAbove p dep K 1 θ from hR) a ha) (by positivity)
+  rw [eval_translate, ← e] at h
+  change translateWitt (constantDepth d n) K (integerWittPoint p K z)
+    (evalWitt K dep (gridSubstitution p n K dep Ξ) R) ∈ weightAbove p _ K 1 θ
+  refine mem_weightAbove_iff.2 fun a ha => ?_
+  have h1 := mem_weightFiltration.1
+    (show translateWitt (constantDepth d n) K (integerWittPoint p K z)
+        (evalWitt K dep (gridSubstitution p n K dep Ξ) R) ∈
+        (weightFiltration K fun v : WittCoordIdx (constantDepth d n) =>
+          -(digitWeight p n Finset.univ v : ℤ)).F (-(⌊θ * (p : ℝ) ^ n / p⌋ + 1)) from h) a ha
+  have h2 : Finsupp.weight (fun v : WittCoordIdx (constantDepth d n) =>
       -(digitWeight p n Finset.univ v : ℤ)) a =
       -((Finsupp.weight (digitWeight p n Finset.univ) a : ℕ) : ℤ) := by
     rw [← weight_cast]
     simp [Finsupp.weight_apply, Finsupp.sum]
-  rw [hneg, neg_le_neg_iff, Int.add_one_le_iff, Int.floor_lt, div_lt_iff₀ hp,
-    Int.cast_natCast, scaled_weight_eq (fun _ : Fin d => le_rfl),
-    indicator_univ] at h1
+  rw [h2, neg_le_neg_iff, Int.add_one_le_iff, Int.floor_lt, div_lt_iff₀ hp,
+    Int.cast_natCast, scaled_weight_eq (fun _ : Fin d => le_rfl), indicator_univ] at h1
   exact lt_of_mul_lt_mul_right h1 (by positivity)
 
 end Vanishing

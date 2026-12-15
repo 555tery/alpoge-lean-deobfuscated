@@ -26,6 +26,9 @@ project-11	P.M04901	63	w357961.w560388.w846893.w600693.w126766	theorem	RationalA
 project-11	P.M04901	97	w357961.w560388.w846893.w600693.w079847	theorem	RationalAbcReading.Elimination.grid_substitution_eval	RationalAbc/Elimination/GridSubstitution.lean	78
 project-11	P.M04901	115	w357961.w560388.w846893.w600693.w657401	theorem	RationalAbcReading.Elimination.grid_scaled_slot_sum	RationalAbc/Elimination/GridSubstitution.lean	125
 project-11	P.M04901	130	w357961.w560388.w846893.w600693.w288347	theorem	RationalAbcReading.Elimination.grid_substitution_weight	RationalAbc/Elimination/GridSubstitution.lean	137
-project-11	P.M04901	36	w357961.w560388.w846893.w600693.w032307	theorem	RationalAbcReading.Elimination.weight_of_aeval_difference	RationalAbc/Elimination/GridVanishingTransport.lean	30
-project-11	P.M04901	151	w357961.w560388.w846893.w600693.w314584	theorem	RationalAbcReading.Elimination.grid_substitution_vanishing	RationalAbc/Elimination/GridVanishingTransport.lean	65
+project-11	P.M04901	36	w357961.w560388.w846893.w600693.w032307	theorem	RationalAbcReading.Elimination.weight_of_aeval_difference	RationalAbc/Elimination/GridVanishingTransport.lean	29
+project-11	P.M04901	151	w357961.w560388.w846893.w600693.w314584	theorem	RationalAbcReading.Elimination.grid_substitution_vanishing	RationalAbc/Elimination/GridVanishingTransport.lean	136
 project-11	P.M04901	92	w357961.w560388.w846893.w600693.w596062	def	RationalAbcReading.Elimination.gridSubstitution	RationalAbc/Elimination/GridSubstitution.lean	26
+project-11	P.M28137	268	w357961.w560388.w846893.w039200	def	RationalAbcReading.Elimination.translatedNegativeDigitFiltration	RationalAbc/Elimination/GridVanishingTransport.lean	62
+project-11	P.M28137	297	w357961.w560388.w846893.w101100	theorem	RationalAbcReading.Elimination.translate_difference_coeff	RationalAbc/Elimination/GridVanishingTransport.lean	76
+project-11	P.M28137	314	w357961.w560388.w846893.w651624	theorem	RationalAbcReading.Elimination.translated_variable_weight	RationalAbc/Elimination/GridVanishingTransport.lean	106

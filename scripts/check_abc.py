@@ -30,6 +30,7 @@ run_cmd do
       ``Elimination.eliminate_variable_from_pair, ``Elimination.reduce_ideal_powers,
       ``Elimination.descend_from_ideal_power, ``Elimination.ideal_power_descent,
       ``Elimination.grid_substitution_eval, ``Elimination.grid_substitution_weight,
+      ``Elimination.translated_variable_weight,
       ``Elimination.grid_substitution_vanishing, ``Elimination.grid_substitution_laws,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
