@@ -29,6 +29,7 @@ run_cmd do
       ``Elimination.monic_relation_of_filtration,
       ``Elimination.eliminate_variable_from_pair, ``Elimination.reduce_ideal_powers,
       ``Elimination.descend_from_ideal_power, ``Elimination.ideal_power_descent,
+      ``Elimination.homogeneous_lift_from_level_zero, ``Elimination.eliminate_over_algebraic_closure,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
       ``LocalEstimate.choose_local_parameters, ``LocalEstimate.gaussianPairs_eq_withDensity,
@@ -217,7 +218,7 @@ def elimination_comparisons(directory):
     """Compare individual inputs to elimination, without assuming elimination itself."""
     return "\n".join([
         original(directory, "P.M90124", (3, 8), (10, 12), (14, 34), (36, 40), (78, 87), (89, 90), (92, 95), (99, 100), (102, 102)),
-        original(directory, "P.M00775", (6, 7), (15, 16), (34, 41), (108, 108)),
+        original(directory, "P.M00775", (6, 7), (15, 16), (34, 41), (58, 68), (83, 83), (93, 93), (108, 108)),
         original(directory, "P.M72643").removeprefix("import Mathlib\n"),
         """
 section
@@ -256,6 +257,12 @@ example : w864461 := eliminate_variable_from_pair
 example : w708268 := reduce_ideal_powers
 example : w917975 := descend_from_ideal_power
 example : w805746 := ideal_power_descent
+example : w560482 = HomogeneousLiftFromLevelZero := rfl
+example : w560482 := homogeneous_lift_from_level_zero
+example : w470843 = ReduceToLevelZero := rfl
+example : w561481 = EliminationOverAlgebraicClosure := rfl
+example : w906296 = EliminationOverClosureFromInputs := rfl
+example : w906296 := eliminate_over_algebraic_closure
 example : w247159 := ideal_power_derivative_bound
 example : w144530 := product_weight_extremes
 end
