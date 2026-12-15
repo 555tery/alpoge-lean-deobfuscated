@@ -112,10 +112,10 @@ end
 section
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {d n : ℕ}
 
--- Project 11 · P.M36259 · lines 82–88
+-- Project 11 · P.M36259 · lines 82–88 · adapted
 private theorem translate_X_off_slot {l : Fin d} (z : ℤ) {v : WittCoordIdx (constantDepth d n)} (hOff : v.1.1 ≠ l) :
     translateWitt _ K (integerWittPoint p K (Pi.single l z)) (X v) = X v := by
-  rw [translateWitt, evalWitt_X, Pi.add_apply, mapFamily_apply, integerWittPoint, Pi.single_eq_of_ne hOff, Int.cast_zero, zero_add, wittVariables,
+  rw [translateWitt, evalWitt_X, Pi.add_apply, mapFamily_apply, integerWittPoint, Pi.single_eq_of_ne hOff, Int.cast_zero, map_zero, zero_add, wittVariables,
     WittVector.coeff_mk]
   split_ifs with h
   · rfl
@@ -128,7 +128,7 @@ private theorem translate_monomial_off_slot {l : Fin d} (z : ℤ) {e : WittMulti
   congr 1
   exact Finsupp.prod_congr fun v hOff => by rw [map_pow, translate_X_off_slot z (he v hOff)]
 
--- Project 11 · P.M36259 · lines 96–114
+-- Project 11 · P.M36259 · lines 96–114 · adapted
 private theorem translate_rename_slot (l : Fin d) (z : ℤ) (R : WittCoordinatePolynomial K (constantDepth 1 n)) :
     translateWitt _ K (integerWittPoint p K (Pi.single l z)) (rename (slotEmbed l) R) =
       rename (slotEmbed l) (translateWitt _ K (integerWittPoint p K fun _ => z) R) := by
@@ -142,7 +142,7 @@ private theorem translate_rename_slot (l : Fin d) (z : ℤ) (R : WittCoordinateP
       rw [Pi.add_apply, Pi.add_apply, map_add, mapFamily_apply, mapFamily_apply, integerWittPoint, integerWittPoint, map_intCast, Pi.single_eq_same]
       congr 1
       refine WittVector.ext fun j => ?_
-      rw [WittVector.map_coeff, wittVariables, wittVariables, WittVector.coeff_mk, WittVector.coeff_mk]
+      simp only [WittVector.map_coeff, wittVariables, WittVector.coeff_mk]
       split_ifs with h
       · exact rename_X (slotEmbed l) _
       · exact map_zero (rename (slotEmbed (n := n) l))
