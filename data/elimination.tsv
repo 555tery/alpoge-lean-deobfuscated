@@ -23,3 +23,5 @@ project-11	P.M44118	199	w357961.w560388.w846893.w303987	theorem	RationalAbcReadi
 project-11	P.M44118	228	w357961.w560388.w846893.w424485	theorem	RationalAbcReading.Elimination.witt_derivative_commute	RationalAbc/Elimination/BoundedDerivativeOperators.lean	179
 project-11	P.M62172	16	w357961.w560388.w846893.w190906	structure	RationalAbcReading.Elimination.MultiplicativeWittPolynomial	RationalAbc/Elimination/BoundedDerivativeOperators.lean	229
 project-11	P.M81871	31	w357961.w560388.w846893.w769929.w198682	theorem	RationalAbcReading.Elimination.derivative_coeff_sum	RationalAbc/Elimination/BoundedDerivativeOperators.lean	275
+project-11	P.M44118	233	w357961.w560388.w846893.w308340	theorem	RationalAbcReading.Elimination.wittDerivative_map_coefficients	RationalAbc/Elimination/BoundedDerivativeOperators.lean	328
+project-11	P.M81871	15	w357961.w560388.w846893.w769929.w477861	theorem	RationalAbcReading.Elimination.monomial_derivative_base_change	RationalAbc/Elimination/BoundedDerivativeOperators.lean	371
