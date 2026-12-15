@@ -78,6 +78,7 @@ private theorem relationSubspace_decompose {U : Submodule K (MvPolynomial φ L)}
   exact ⟨key.2, u, hu, by rw [LinearMap.restrictScalars_apply, ← key.1]⟩
 
 -- Project 11 · P.M07592 · lines 59–137
+set_option backward.isDefEq.respectTransparency false in
 theorem relation_subspace_reduction [Infinite K] [Fintype φ] (hDependence : PolynomialDependence)
     (hnorm : SubspaceReduction) (U : Submodule K (MvPolynomial φ L)) (hU : U.FG) (a : φ → ℕ) (ha : ∀ v, a v ≠ 0) :
     ∃ f₀ ∈ U, ∃ (h : φ → MvPolynomial φ L) (s : ℕ), (∀ v, h v ∈ U) ∧
