@@ -124,6 +124,8 @@ run_cmd do
       ``Elimination.WittOperatorRepresentation.exists_multiplicative_polynomial,
       ``Elimination.exists_strict_operator_representation,
       ``Elimination.witt_derivative_prime_shift,
+      ``Elimination.witt_derivative_iterated_prime_shift,
+      ``Elimination.irreducible_has_nonzero_levelZero_derivative,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
       ``LocalEstimate.choose_local_parameters, ``LocalEstimate.gaussianPairs_eq_withDensity,

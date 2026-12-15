@@ -44,6 +44,7 @@ import RationalAbc.Elimination.ComplementTranslation
 import RationalAbc.Elimination.WittRepresentationConvolution
 import RationalAbc.Elimination.StrictRegularRepresentation
 import RationalAbc.Elimination.WittRepresentationPrimeShift
+import RationalAbc.Elimination.LevelZeroDerivative
 import RationalAbc.UniformTransfer
 
 /-!
