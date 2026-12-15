@@ -6,3 +6,11 @@ project-11	P.M00775	34	w439130.w846084.w247159	def	RationalAbcReading.Eliminatio
 project-11	P.M17311	11	w439130.w846084.w630711	theorem	RationalAbcReading.Elimination.derivativesInIdeal_add	RationalAbc/Elimination/IdealPowerDerivative.lean	45
 project-11	P.M17311	16	w439130.w846084.w732395	theorem	RationalAbcReading.Elimination.derivativesInIdeal_mul	RationalAbc/Elimination/IdealPowerDerivative.lean	53
 project-11	P.M17311	28	w439130.w846084.w547751	theorem	RationalAbcReading.Elimination.ideal_power_derivative_bound	RationalAbc/Elimination/IdealPowerDerivative.lean	68
+project-11	P.M90908	12	w439130.w846084.w395565	def	RationalAbcReading.Elimination.localizeComplement	RationalAbc/Elimination/LocalizationDescent.lean	37
+project-11	P.M90908	16	w439130.w846084.w643159	theorem	RationalAbcReading.Elimination.localize_selected_variable	RationalAbc/Elimination/LocalizationDescent.lean	42
+project-11	P.M90908	65	w439130.w846084.w233797	theorem	RationalAbcReading.Elimination.localize_injective	RationalAbc/Elimination/LocalizationDescent.lean	98
+project-11	P.M90908	79	w439130.w846084.w542162	theorem	RationalAbcReading.Elimination.localize_complement_isUnit	RationalAbc/Elimination/LocalizationDescent.lean	114
+project-11	P.M90908	93	w439130.w846084.w217164	def	RationalAbcReading.Elimination.localizedShift	RationalAbc/Elimination/LocalizationDescent.lean	129
+project-11	P.M90908	97	w439130.w846084.w036728	theorem	RationalAbcReading.Elimination.localizedShift_commutes	RationalAbc/Elimination/LocalizationDescent.lean	134
+project-11	P.M90908	115	w439130.w846084.w613272	def	RationalAbcReading.Elimination.localizeNested	RationalAbc/Elimination/LocalizationDescent.lean	153
+project-11	P.M90908	195	w439130.w846084.w008660	theorem	RationalAbcReading.Elimination.descend_monic_relation	RationalAbc/Elimination/LocalizationDescent.lean	239
