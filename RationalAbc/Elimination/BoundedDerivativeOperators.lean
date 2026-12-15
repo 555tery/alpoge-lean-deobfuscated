@@ -1,4 +1,5 @@
 import RationalAbc.Certificates.Derivative
+import RationalAbc.LocalEstimate.Translation
 import Mathlib
 
 /-!
@@ -113,53 +114,17 @@ structure WittOperatorRepresentation (p : ℕ) [Fact p.Prime] (K : Type) [Field 
   add : ∀ y z : WittFamily p ι K, operatorValue p K t (y + z) =
     operatorValue p K t y * operatorValue p K t z
 
--- The same translation as P.M36453:v159054, with variables written first.
-private def operatorTranslation (y : WittFamily p ι K) :
-    WittCoordinatePolynomial K dep →ₐ[K] WittCoordinatePolynomial K dep :=
-  evalWitt K dep
-    (wittVariables p dep K + mapFamily (algebraMap K (WittCoordinatePolynomial K dep)) y)
-
--- Project 11 · P.M44118 · translation composition · adapted
--- Compare every coordinate below dep, using associativity of Witt addition.
-private theorem operatorTranslation_add (y z : WittFamily p ι K)
-    (Q : WittCoordinatePolynomial K dep) :
-    operatorTranslation (dep := dep) (y + z) Q =
-      operatorTranslation y (operatorTranslation z Q) := by
-  let B := WittCoordinatePolynomial K dep
-  let F : B →ₐ[K] B := operatorTranslation y
-  change evalWitt K dep (wittVariables p dep K + mapFamily (algebraMap K B) (y + z)) Q =
-      F (evalWitt K dep (wittVariables p dep K + mapFamily (algebraMap K B) z) Q)
-  rw [map_evalWitt]
-  simp only [mapFamily_add, mapFamily_comp]
-  have hconst : mapFamily ((F : B →+* B).comp (algebraMap K B)) z =
-      mapFamily (algebraMap K B) z := by
-    congr 1
-    ext c
-    exact F.commutes c
-  rw [hconst]
-  refine DFunLike.congr_fun (evalWitt_congr fun l => ?_) Q
-  have hvar : WittVector.truncate (dep l) (WittVector.map (F : B →+* B)
-      (wittVariables p dep K l)) =
-      WittVector.truncate (dep l)
-        ((wittVariables p dep K + mapFamily (algebraMap K B) y) l) := by
-    refine truncate_eq_iff_lt.2 fun j hj => ?_
-    rw [WittVector.map_coeff, Coord.coeff_lt_depth hj]
-    exact evalWitt_X _ (Coord.index l j hj)
-  simp only [Pi.add_apply, mapFamily, map_add]
-  rw [hvar]
-  simp only [Pi.add_apply, mapFamily, map_add, add_assoc]
-
 -- Project 11 · P.M21505 · lines 133–141 · adapted
 -- Taylor expansion over the support of the restricted derivative family.
 theorem boundedOperatorValue_apply {N : ℝ} (y : WittFamily p ι K)
     (Q : weightAtMost p dep K 1 N) :
     (operatorValue p K (boundedDerivativeOperators p dep K N) y Q :
-      WittCoordinatePolynomial K dep) = operatorTranslation y Q.1 := by
+      WittCoordinatePolynomial K dep) = LocalEstimate.translateWitt dep K y Q.1 := by
   let t := boundedDerivativeOperators p dep K N
   have hs : (expandAtSum p dep K Q.1).support ⊆ t.support := fun I hI => by
     rw [MvPolynomial.mem_support_iff, ← wittDerivative_eq_coeff, ← boundedDerivative_apply I Q] at hI
     exact Finsupp.mem_support_iff.mpr fun h => hI (by change ((t I) Q : WittCoordinatePolynomial K dep) = 0; rw [h]; rfl)
-  rw [operatorTranslation, evalWitt_add _ _ Q.1 hs, operatorValue, Finsupp.sum,
+  rw [LocalEstimate.translateWitt, add_comm, evalWitt_add _ _ Q.1 hs, operatorValue, Finsupp.sum,
     LinearMap.sum_apply, Submodule.coe_sum]
   refine Finset.sum_congr rfl fun I _ => ?_
   rw [LinearMap.smul_apply, Submodule.coe_smul, boundedDerivative_apply, evalWitt_variables]
@@ -173,7 +138,7 @@ theorem bounded_operator_representation (N : ℝ) :
   zero := LinearMap.ext fun Q => Subtype.ext (by rw [boundedDerivative_apply, derivative_zero]; rfl)
   add y z := LinearMap.ext fun Q => Subtype.ext (by
     rw [Module.End.mul_apply, boundedOperatorValue_apply, boundedOperatorValue_apply,
-      boundedOperatorValue_apply, operatorTranslation_add])
+      boundedOperatorValue_apply, LocalEstimate.translate_add])
 
 end Representation
 
