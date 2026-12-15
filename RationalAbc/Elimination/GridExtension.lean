@@ -1,0 +1,97 @@
+import RationalAbc.Elimination.MultislotCriterion
+import RationalAbc.Elimination.GridVanishingTransport
+
+/-!
+# From grid vanishing to vanishing at every integer point
+
+Original mathematics: Alpöge–Anonymous–Claude, project 11, P.M78561.
+The proof separates the three substitution laws of P.M04901
+from the final grid argument. The transport module supplies them.
+-/
+
+open MvPolynomial Finsupp
+open RationalAbcReading.WeightedCount.Support RationalAbcReading.Auxiliary
+open RationalAbcReading.WeightedPoint RationalAbcReading.Certificates
+open RationalAbcReading.Membership
+
+noncomputable section
+namespace RationalAbcReading.Elimination
+
+-- Project 11 · P.M18430 · lines 25–32
+def GridExtension (B : ℕ → ℕ → ℕ → ℕ) : Prop :=
+  ∀ (d n M : ℕ) (p : ℕ) [Fact p.Prime], B d n M < p →
+    ∀ (K : Type) [Field K] [IsAlgClosed K] [CharP K p] (ι : Type) [Fintype ι] [DecidableEq ι] (dep : ι → ℕ)
+      (Ξ : ι → MvPolynomial (Fin d) ℤ) (e₀ : ℕ) (T : Finset ι) (N θ θ' : ℝ) (Q : WittCoordinatePolynomial K dep),
+      (∀ l, dep l ≤ n) → (∀ l, (Ξ l).totalDegree ≤ e₀) → 0 < θ → e₀ * N ≤ M * θ → Q ∈ weightAtMost p dep K 1 N →
+      (∀ ω : Fin d → ℤ, (∀ i, 0 ≤ ω i ∧ ω i ≤ B d n M) →
+        Q ∈ vanishingAt dep K (integerWittPoint p K fun l => eval ω (Ξ l)) (indicatorWeight T) (θ' + θ)) →
+      ∀ z : Fin d → ℤ, Q ∈ vanishingAt dep K (integerWittPoint p K fun l => eval z (Ξ l)) (indicatorWeight T) θ'
+
+section Derivatives
+variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {ι : Type}
+    [Fintype ι] [DecidableEq ι] {dep : ι → ℕ} {ω : ι → ℝ}
+
+-- Project 11 · P.M28137 · w080979 · adapted using the existing
+-- coefficient-derivative composition formula rather than translation commutation.
+theorem derivative_vanishingAt {Q : WittCoordinatePolynomial K dep}
+    {y : WittFamily p ι K} {γ : ℝ} (I : WittMultiIndex dep)
+    (h : Q ∈ vanishingAt dep K y ω γ) :
+    wittDerivative p K I Q ∈ vanishingAt dep K y ω (γ - indexWeight p ω I) := by
+  refine mem_vanishingAt_iff.2 fun J hJ => ?_
+  rw [← Module.End.mul_apply, derivative_comp, LinearMap.sum_apply, map_sum]
+  refine Finset.sum_eq_zero fun L hL => ?_
+  rw [LinearMap.smul_apply, map_smul]
+  have hDegrees : slotDegree p L = slotDegree p J + slotDegree p I :=
+    (Set.Finite.mem_toFinset _).1 hL
+  have hWeight : indexWeight p ω L = indexWeight p ω J + indexWeight p ω I := by
+    simp only [indexWeight_eq_sum, hDegrees, Pi.add_apply, Nat.cast_add, ← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun l _ => by ring
+  rw [mem_vanishingAt_iff.1 h L (by linarith), smul_zero]
+
+end Derivatives
+
+-- Project 11 · P.M78561 · lines 9–23 · conditional adaptation.
+-- Unlike the original theorem w932055, the three transport lemmas
+-- are explicitly supplied by the caller until they have been translated.
+theorem grid_extension_of_substitution (laws : GridSubstitutionLaws)
+    (grid : ∀ d, GridZeroCriterion d) : GridExtension gridBound := by
+  intro d n M p _ hp K _ _ _ ι _ _ dep Ξ e₀ T N θ θ' Q hn hΞ hθ hN hQ hω z
+  obtain ⟨hEval, hDegree, hVanish⟩ := laws p d n K ι dep Ξ hn
+  refine mem_vanishingAt_iff.2 fun I hI => ?_
+  have hUpper : wittDerivative p K I Q ∈ weightAtMost p dep K 1 N :=
+    mem_weightAtMost_iff.2 fun a ha =>
+      (mem_weightAtMost_iff.1 (derivative_weightAtMost I hQ) a ha).trans
+        (sub_le_self _ (indexWeight_nonneg (fun _ => zero_le_one) I))
+  have hInd : ∀ ω : Fin d → ℤ, (∀ i, 0 ≤ ω i ∧ ω i ≤ gridBound d n M) →
+      wittDerivative p K I Q ∈ vanishingAt dep K (integerWittPoint p K fun l => eval ω (Ξ l)) 1 θ := by
+    intro ω h
+    change translateWitt dep K (integerWittPoint p K fun l => eval ω (Ξ l))
+      (wittDerivative p K I Q) ∈ weightAbove p dep K 1 θ
+    refine mem_weightAbove_iff.2 fun a ha => ?_
+    have h1 := mem_weightAbove_iff.1
+      (Submodule.mem_comap.1 (derivative_vanishingAt I (hω ω h))) a ha
+    have h2 : indexWeight p (indicatorWeight T) a ≤ indexWeight p 1 a :=
+      indexWeight_mono (fun l => by unfold indicatorWeight; split_ifs <;> simp) a
+    linarith
+  have hSub : evalWitt K dep (gridSubstitution p n K dep Ξ) (wittDerivative p K I Q) ∈
+      weightAtMost p (constantDepth d n) K 1 (M * θ) :=
+    mem_weightAtMost_iff.2 fun a ha =>
+      (mem_weightAtMost_iff.1 (hDegree e₀ N _ hΞ hUpper) a ha).trans hN
+  have h0 := grid d n M p hp K θ _ hθ hSub fun ω h => hVanish ω θ _ (hInd ω h)
+  rw [← hEval z, h0, map_zero]
+
+-- The remaining explicit inputs to this composed candidate are the
+-- level-zero reduction and the substitution transport laws.
+theorem grid_extension_of_reduction (reduce : LevelZeroReduction)
+    (laws : GridSubstitutionLaws) : GridExtension gridBound :=
+  grid_extension_of_substitution laws (multislot_zero_criterion reduce)
+
+-- Project 11 · P.M78561 · lines 9–23
+theorem grid_extension : (∀ d, GridZeroCriterion d) → GridExtension gridBound :=
+  grid_extension_of_substitution grid_substitution_laws
+
+theorem grid_extension_from_level_zero (reduce : LevelZeroReduction) :
+    GridExtension gridBound :=
+  grid_extension (multislot_zero_criterion reduce)
+
+end RationalAbcReading.Elimination
