@@ -1,4 +1,5 @@
 import RationalAbc.Elimination.SubspaceReduction
+import Mathlib.Algebra.MvPolynomial.CommRing
 import Mathlib.Algebra.Polynomial.Module.Basic
 import Mathlib.Tactic.Abel
 
