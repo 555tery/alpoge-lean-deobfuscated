@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: fe9d91b8f99849f91a14a22205a5c26585217e36
+          ref: f6302156fc3d416c3102944bd96143a5e89f57e2
           persist-credentials: false
       - name: Install pinned Lean toolchain
         run: |
@@ -22,7 +22,7 @@ jobs:
       - name: Compile independent orbit and diagonal coefficient packet
         run: |
           set -eu
-          lake exe cache get Mathlib.GroupTheory.PGroup Mathlib.Algebra.CharP.Lemmas Mathlib.GroupTheory.GroupAction.DomAct.Basic Mathlib.Algebra.MvPolynomial.Eval Mathlib.Algebra.Polynomial.Coeff Mathlib.Algebra.BigOperators.Finsupp.Basic
+          lake exe cache get Mathlib.GroupTheory.PGroup Mathlib.Algebra.CharP.Lemmas Mathlib.GroupTheory.GroupAction.DomAct.Basic Mathlib.Data.Fintype.Pi Mathlib.Algebra.MvPolynomial.Eval Mathlib.Algebra.Polynomial.Coeff Mathlib.Algebra.BigOperators.Finsupp.Basic
           lake build RationalAbc.Elimination.PrimeDiagonalCoefficient
           printf '%s\n' 'import RationalAbc.Elimination.PrimeDiagonalCoefficient' 'open RationalAbcReading.Elimination' '#print axioms sum_invariant_eq_sum_fixedPoints' '#print axioms diagonal_coeff_prime' > /tmp/prime_diagonal_audit.lean
           lake env lean /tmp/prime_diagonal_audit.lean
