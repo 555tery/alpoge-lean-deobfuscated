@@ -37,6 +37,7 @@ import RationalAbc.Elimination.TranslatedDerivative
 import RationalAbc.Elimination.DerivativePowerSlotSpan
 import RationalAbc.Elimination.DerivativeBaseChange
 import RationalAbc.Elimination.FirstDerivativeOriginal
+import RationalAbc.Elimination.TopCoordinateSupport
 import RationalAbc.Elimination.GridSubstitution
 import RationalAbc.Elimination.UnivariateCoordinate
 import RationalAbc.Elimination.SaturatedIterateDeterminant
