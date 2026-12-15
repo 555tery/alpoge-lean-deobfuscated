@@ -3,7 +3,6 @@ import Mathlib.GroupTheory.GroupAction.DomAct.Basic
 import Mathlib.Algebra.MvPolynomial.Eval
 import Mathlib.Algebra.Polynomial.Coeff
 import Mathlib.Algebra.BigOperators.Finsupp.Basic
-import Mathlib.Tactic
 
 /-!
 # Diagonal coefficient cancellation
