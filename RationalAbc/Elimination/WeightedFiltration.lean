@@ -1,7 +1,7 @@
 import Mathlib.Algebra.Algebra.Operations
 import Mathlib.Data.Finsupp.Weight
 import Mathlib.RingTheory.MvPolynomial.Ideal
-import Mathlib.RingTheory.IntegralClosure.IsIntegral.Basic
+import Mathlib.RingTheory.IntegralClosure.Algebra.Basic
 import Mathlib.RingTheory.Polynomial.Basic
 import Mathlib.Tactic.Ring
 
