@@ -95,7 +95,7 @@ private lemma quotient_linearCombination [DecidableEq φ] (c : ((v : φ) → Fin
   calc c i • Ideal.Quotient.mk (Ideal.span (Set.range G)) (monomial (boxExponent a i) (1 : B))
       = Q (c i • monomial (boxExponent a i) (1 : B)) := by
         exact (map_smul Q (c i) (monomial (boxExponent a i) (1 : B))).symm
-    _ = _ := by rw [smul_monomial, smul_eq_mul, mul_one]; rfl
+    _ = _ := by simp only [smul_monomial, smul_eq_mul, mul_one, Q, Ideal.Quotient.mkₐ_eq_mk]
 
 -- Project 11 · P.M78287 · lines 57–74
 private def boxQuotientEquiv [DecidableEq φ] (hG : HasUniqueBoxRemainder a G) :
@@ -348,7 +348,9 @@ theorem determinant_ideal_power_bound : DeterminantIdealPowerBound := by
     have hA := h₁ (boxExponent a i') hi'
     have hB := hSub (boxExponent a i') hi'
     rw [MvPolynomial.coeff_sub] at hB
-    have hC := J'.sub_mem hA hB
+    have hC : (g₀ * monomial (boxExponent a i) 1).coeff (boxExponent a i') -
+        ((g₀ * monomial (boxExponent a i) 1).coeff (boxExponent a i') - (R i).coeff (boxExponent a i')) ∈ J' :=
+      Submodule.sub_mem J' hA hB
     rwa [sub_sub_cancel] at hC
   let L := Finset.univ.filter fun i : (v : φ) → Fin (a v) => weight (w ∘ f) (boxExponent a i) ≤ δ
   have hNormInPower : N ∈ J' ^ L.card := by
