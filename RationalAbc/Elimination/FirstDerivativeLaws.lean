@@ -114,11 +114,17 @@ private def additionCarry (u : WittCoordIdx dep) :
     WittCoordinatePolynomial (WittCoordinatePolynomial K dep) dep :=
   expandAtSum p dep K (X u) - C (X u) - X u
 
--- Project 11 · P.M59446 · lines 21–29 · adapted
-private theorem additionCarry_supported (u : WittCoordIdx dep) :
-    additionCarry (p := p) (K := K) u ∈
-      MvPolynomial.supported (WittCoordinatePolynomial K dep) (lowerCoordinates u) := by
-  let A := (MvPolynomial.supported (WittCoordinatePolynomial K dep) (lowerCoordinates u)).toSubring
+-- Project 11 · P.M59446 · lines 18–20
+private theorem X_mem_supported {σ R : Type*} [CommRing R] {T : Set σ} {t : σ}
+    (ht : t ∈ T) : (X t : MvPolynomial σ R) ∈ MvPolynomial.supported R T :=
+  Algebra.subset_adjoin ⟨t, ht, rfl⟩
+
+-- Project 11 · P.M59446 · lines 21–29
+private theorem additionCarry_mem_subring (u : WittCoordIdx dep)
+    (A : Subring (WittCoordinatePolynomial (WittCoordinatePolynomial K dep) dep))
+    (hw : ∀ t ∈ lowerCoordinates u, C (X t) ∈ A)
+    (he : ∀ t ∈ lowerCoordinates u, X t ∈ A) :
+    additionCarry (p := p) (K := K) u ∈ A := by
   have h := add_carry_mem_subring
     (a := WittVector.map (C : WittCoordinatePolynomial K dep →+*
       WittCoordinatePolynomial (WittCoordinatePolynomial K dep) dep) (wittVariables p dep K u.1.1))
@@ -126,17 +132,30 @@ private theorem additionCarry_supported (u : WittCoordIdx dep) :
     A u.1.2 (fun i hi => ?_) (fun i hi => ?_)
   · rwa [WittVector.map_coeff, Coord.coeff_index, Coord.coeff_index, ← Auxiliary.expand_X] at h
   · rw [WittVector.map_coeff, Coord.coeff_lt_depth (hi.trans u.2)]
-    exact Subalgebra.algebraMap_mem _ _
+    exact hw _ ⟨rfl, hi⟩
   · rw [Coord.coeff_lt_depth (hi.trans u.2)]
-    exact Algebra.subset_adjoin ⟨_, ⟨rfl, hi⟩, rfl⟩
+    exact he _ ⟨rfl, hi⟩
 
 -- Project 11 · P.M59446 · lines 31–37
 private theorem additionCarry_coeff_zero {u v : WittCoordIdx dep} (hv : v ∉ lowerCoordinates u) :
     (additionCarry (p := p) (K := K) u).coeff (single v 1) = 0 := by
-  have h := additionCarry_supported (p := p) (K := K) u
+  have h : additionCarry (p := p) (K := K) u ∈
+      MvPolynomial.supported (WittCoordinatePolynomial K dep) (lowerCoordinates u) :=
+    additionCarry_mem_subring u
+      (MvPolynomial.supported (WittCoordinatePolynomial K dep) (lowerCoordinates u)).toSubring
+      (fun t _ => Subalgebra.algebraMap_mem _ _) fun t ht => X_mem_supported ht
   by_contra h0
   exact hv (mem_supported.1 h ((mem_vars_iff_mem_support v).2
     ⟨_, MvPolynomial.mem_support_iff.2 h0, by simp⟩))
+
+-- Project 11 · P.M59446 · lines 39–44
+private theorem additionCarry_coeff_supported (u : WittCoordIdx dep) (I : WittMultiIndex dep) :
+    (additionCarry (p := p) (K := K) u).coeff I ∈ MvPolynomial.supported K (lowerCoordinates u) := by
+  obtain ⟨G, hG⟩ := additionCarry_mem_subring (p := p) u
+    (MvPolynomial.map (σ := WittCoordIdx dep) (MvPolynomial.supported K (lowerCoordinates u)).toSubring.subtype).range
+    (fun t ht => ⟨C ⟨X t, X_mem_supported ht⟩, map_C _ _⟩) fun t _ => ⟨X t, map_X _ _⟩
+  rw [← hG, coeff_map]
+  exact (G.coeff I).2
 
 -- Project 11 · P.M59446 · lines 46–52
 private theorem first_coeff_addition (u v : WittCoordIdx dep) :
@@ -167,8 +186,11 @@ theorem first_derivative_partial_sum (v : WittCoordIdx dep) (Q : WittCoordinateP
   induction Q using MvPolynomial.induction_on with
   | C c =>
     have h0 : (0 : WittMultiIndex dep) ≠ single v 1 := (Finsupp.single_ne_zero.2 one_ne_zero).symm
-    rw [wittDerivative_eq_coeff, AlgHom.commutes]
-    change (C (C c) : WittCoordinatePolynomial (WittCoordinatePolynomial K dep) dep).coeff _ = _
+    rw [wittDerivative_eq_coeff]
+    have hc : expandAtSum p dep K (C c) =
+        (C (C c) : WittCoordinatePolynomial (WittCoordinatePolynomial K dep) dep) :=
+      (expandAtSum p dep K).commutes c
+    rw [hc]
     simp [coeff_C, h0]
   | add Q R hQ hR => simp only [map_add, hQ, hR, mul_add, Finset.sum_add_distrib]
   | mul_X Q u hQ =>
@@ -185,20 +207,15 @@ theorem first_derivative_partial_sum (v : WittCoordIdx dep) (Q : WittCoordinateP
     rw [pderiv_mul]
     ring
 
--- The two coefficient identities used in P.M44118:340–356.
--- Project 11 · P.M44118 · lines 294–297 · adapted
-def FirstDerivativeTriangular (p : ℕ) [Fact p.Prime] (K : Type) [Field K]
-    {ι : Type} [DecidableEq ι] (dep : ι → ℕ) : Prop :=
-  ∀ v u : WittCoordIdx dep,
+-- Project 11 · P.M44118 · lines 294–309
+-- All three conclusions of the original theorem, including coefficient support.
+theorem first_derivative_triangular_full (v u : WittCoordIdx dep) :
     (u = v → wittDerivative p K (single v 1) (X u) = 1) ∧
-    (u.1.1 ≠ v.1.1 ∨ u.1.2 < v.1.2 → wittDerivative p K (single v 1) (X u) = 0)
-
--- Project 11 · P.M44118 · lines 294–309 · adapted
--- Only the two coefficient identities needed for the triangular induction.
-theorem first_derivative_triangular : FirstDerivativeTriangular p K dep := by
-  intro v u
+    (u.1.1 ≠ v.1.1 ∨ u.1.2 < v.1.2 → wittDerivative p K (single v 1) (X u) = 0) ∧
+    wittDerivative p K (single v 1) (X u) ∈
+      MvPolynomial.supported K {t : WittCoordIdx dep | t.1.1 = u.1.1 ∧ t.1.2 < u.1.2} := by
   rw [wittDerivative_eq_coeff, first_coeff_addition]
-  refine ⟨?_, fun h => ?_⟩
+  refine ⟨?_, fun h => ?_, add_mem ?_ (additionCarry_coeff_supported u _)⟩
   · rintro rfl
     rw [additionCarry_coeff_zero (fun h => lt_irrefl _ h.2)]
     simp
@@ -207,6 +224,19 @@ theorem first_derivative_triangular : FirstDerivativeTriangular p K dep := by
       simp at h
     rw [additionCarry_coeff_zero (fun hv => h.elim (fun h => h hv.1.symm) fun h => lt_asymm h hv.2)]
     simp [hne]
+  · split_ifs
+    exacts [one_mem _, zero_mem _]
+
+-- Local interface for the existing diagnostic stack; a projection of the full theorem.
+def FirstDerivativeTriangular (p : ℕ) [Fact p.Prime] (K : Type) [Field K]
+    {ι : Type} [DecidableEq ι] (dep : ι → ℕ) : Prop :=
+  ∀ v u : WittCoordIdx dep,
+    (u = v → wittDerivative p K (single v 1) (X u) = 1) ∧
+    (u.1.1 ≠ v.1.1 ∨ u.1.2 < v.1.2 → wittDerivative p K (single v 1) (X u) = 0)
+
+theorem first_derivative_triangular : FirstDerivativeTriangular p K dep := by
+  intro v u
+  exact ⟨(first_derivative_triangular_full v u).1, (first_derivative_triangular_full v u).2.1⟩
 
 -- Project 11 · P.M44118 · lines 340–356 · adapted
 -- Keep the original coefficient identities explicit in this reusable lemma.
