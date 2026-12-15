@@ -1,0 +1,26 @@
+name: Targeted prime orbit cancellation
+on:
+  push:
+    branches: [ci/prime-shift-orbits]
+permissions:
+  contents: read
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ea67166319507138dd8f92da93acd3db9ea8a528
+          persist-credentials: false
+      - name: Install pinned Lean toolchain
+        run: |
+          set -eu
+          curl --fail --location --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile independent p-group lemma
+        run: |
+          set -eu
+          lake exe cache get Mathlib.GroupTheory.PGroup Mathlib.Algebra.CharP.Lemmas
+          lake env lean RationalAbc/Elimination/PrimeOrbitCancellation.lean
