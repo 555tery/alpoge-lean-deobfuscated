@@ -26,11 +26,11 @@ project-11	P.M62557	27	w439130.w846084.w923577	theorem	RationalAbcReading.Elimin
 project-11	P.M62557	34	w439130.w846084.w200089	theorem	RationalAbcReading.Elimination.one_slot_grid_vanishing	RationalAbc/Elimination/OneSlotGrid.lean	63
 project-11	P.M04901	56	w357961.w560388.w846893.w600693.w104209	theorem	RationalAbcReading.Elimination.map_integer_aeval	RationalAbc/Elimination/GridSubstitution.lean	53
 project-11	P.M04901	63	w357961.w560388.w846893.w600693.w126766	theorem	RationalAbcReading.Elimination.integer_witt_aeval	RationalAbc/Elimination/GridSubstitution.lean	62
-project-11	P.M04901	97	w357961.w560388.w846893.w600693.w079847	theorem	RationalAbcReading.Elimination.grid_substitution_eval	RationalAbc/Elimination/GridSubstitution.lean	77
-project-11	P.M04901	115	w357961.w560388.w846893.w600693.w657401	theorem	RationalAbcReading.Elimination.grid_scaled_slot_sum	RationalAbc/Elimination/GridSubstitution.lean	118
-project-11	P.M04901	130	w357961.w560388.w846893.w600693.w288347	theorem	RationalAbcReading.Elimination.grid_substitution_weight	RationalAbc/Elimination/GridSubstitution.lean	130
+project-11	P.M04901	97	w357961.w560388.w846893.w600693.w079847	theorem	RationalAbcReading.Elimination.grid_substitution_eval	RationalAbc/Elimination/GridSubstitution.lean	78
+project-11	P.M04901	115	w357961.w560388.w846893.w600693.w657401	theorem	RationalAbcReading.Elimination.grid_scaled_slot_sum	RationalAbc/Elimination/GridSubstitution.lean	125
+project-11	P.M04901	130	w357961.w560388.w846893.w600693.w288347	theorem	RationalAbcReading.Elimination.grid_substitution_weight	RationalAbc/Elimination/GridSubstitution.lean	137
 project-11	P.M04901	36	w357961.w560388.w846893.w600693.w032307	theorem	RationalAbcReading.Elimination.weight_of_aeval_difference	RationalAbc/Elimination/GridVanishingTransport.lean	30
-project-11	P.M04901	151	w357961.w560388.w846893.w600693.w314584	theorem	RationalAbcReading.Elimination.grid_substitution_vanishing	RationalAbc/Elimination/GridVanishingTransport.lean	64
+project-11	P.M04901	151	w357961.w560388.w846893.w600693.w314584	theorem	RationalAbcReading.Elimination.grid_substitution_vanishing	RationalAbc/Elimination/GridVanishingTransport.lean	65
 project-11	P.M04901	92	w357961.w560388.w846893.w600693.w596062	def	RationalAbcReading.Elimination.gridSubstitution	RationalAbc/Elimination/GridSubstitution.lean	26
 project-11	P.M00775	75	w439130.w846084.w520191	def	RationalAbcReading.Elimination.slotEmbed	RationalAbc/Elimination/SlotSlice.lean	25
 project-11	P.M00775	77	w439130.w846084.w289575	def	RationalAbcReading.Elimination.SliceCommutesWithTranslation	RationalAbc/Elimination/SlotSlice.lean	28
@@ -59,4 +59,4 @@ project-11	P.M58460	33	w439130.w846084.w456614	theorem	RationalAbcReading.Elimin
 project-11	P.M58460	38	w439130.w846084.w792439	theorem	RationalAbcReading.Elimination.unit_weight_sum	RationalAbc/Elimination/MultislotCriterion.lean	62
 project-11	P.M58460	43	w439130.w846084.w614769	theorem	RationalAbcReading.Elimination.multislot_zero_criterion_of_one_slot	RationalAbc/Elimination/MultislotCriterion.lean	68
 project-11	P.M18430	25	w439130.w846084.w158538	def	RationalAbcReading.Elimination.GridExtension	RationalAbc/Elimination/GridExtension.lean	25
-project-11	P.M78561	9	w439130.w846084.w932055	theorem	RationalAbcReading.Elimination.grid_extension	RationalAbc/Elimination/GridExtension.lean	94
+project-11	P.M78561	9	w439130.w846084.w932055	theorem	RationalAbcReading.Elimination.grid_extension	RationalAbc/Elimination/GridExtension.lean	101

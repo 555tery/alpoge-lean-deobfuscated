@@ -84,7 +84,7 @@ theorem multislot_zero_criterion_of_one_slot : MultislotCriterionReduction := by
     | empty =>
       refine ⟨0, fun i => by simp, fun i _ => rfl, ?_⟩
       have h0 : integerWittPoint p K (0 : Fin d → ℤ) = 0 := funext fun l => by simp [integerWittPoint]
-      rw [h0, translate_zero, AlgHom.id_apply]
+      rw [h0, RationalAbcReading.LocalEstimate.translate_zero, AlgHom.id_apply]
       obtain ⟨a, ha⟩ := (MvPolynomial.ne_zero_iff).1 hNonzero
       exact ⟨a, MvPolynomial.mem_support_iff.2 ha, by simp⟩
     | insert l S hl ih =>
@@ -161,7 +161,7 @@ theorem multislot_zero_criterion_of_one_slot : MultislotCriterionReduction := by
       · have e : integerWittPoint p K (z + Pi.single l (ω 0)) = integerWittPoint p K (Pi.single l (ω 0)) + integerWittPoint p K z := by
           funext i
           simp [integerWittPoint, add_comm]
-        rw [e, translate_add, ← hP, MvPolynomial.mem_support_iff, ← hc]
+        rw [e, RationalAbcReading.LocalEstimate.translate_add, ← hP, MvPolynomial.mem_support_iff, ← hc]
         exact MvPolynomial.mem_support_iff.1 hJ
       · rw [hDegreeAdd]
         rcases Finset.mem_insert.1 hl' with h | h

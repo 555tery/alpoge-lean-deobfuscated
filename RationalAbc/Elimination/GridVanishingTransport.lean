@@ -61,6 +61,7 @@ variable {p : ℕ} [Fact p.Prime] {d n : ℕ} {K : Type} [Field K] [CharP K p]
     {Ξ : ι → MvPolynomial (Fin d) ℤ}
 
 -- Project 11 · P.M04901 · lines 151–186 · adapted
+set_option maxHeartbeats 1000000 in
 theorem grid_substitution_vanishing (hn : ∀ l, dep l ≤ n) (z : Fin d → ℤ)
     {θ : ℝ} {R : WittCoordinatePolynomial K dep}
     (hR : R ∈ translatedWeightAbove dep K (integerWittPoint p K fun l => eval z (Ξ l)) 1 θ) :
@@ -127,9 +128,10 @@ theorem grid_substitution_vanishing (hn : ∀ l, dep l ≤ n) (z : Fin d → ℤ
           (aeval (wittVariables p (constantDepth d n) K) (Ξ l))) =
         WittVector.truncate n (aeval u (Ξ l)) := by
       rw [map_integer_aeval, map_integer_aeval, map_integer_aeval]
-      congr 1
-      funext i
-      exact htr i
+      have hvars : (fun i : Fin d => WittVector.truncate n
+          (WittVector.map E.toRingHom (wittVariables p (constantDepth d n) K i))) =
+          (fun i : Fin d => WittVector.truncate n (u i)) := funext htr
+      rw [hvars]
     have hconst : aeval c (Ξ l) = mapFamily (algebraMap K A) y l := by
       rw [show c = integerWittPoint p A z from rfl, integer_witt_aeval]
       exact (map_intCast _ _).symm

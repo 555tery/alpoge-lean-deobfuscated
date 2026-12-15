@@ -48,8 +48,8 @@ theorem derivative_vanishingAt {Q : WittCoordinatePolynomial K dep}
   have hDegrees : slotDegree p L = slotDegree p J + slotDegree p I :=
     (Set.Finite.mem_toFinset _).1 hL
   have hWeight : indexWeight p ω L = indexWeight p ω J + indexWeight p ω I := by
-    simp only [indexWeight_eq_sum, hDegrees, Pi.add_apply, Nat.cast_add, ← Finset.sum_add_distrib]
-    exact Finset.sum_congr rfl fun l _ => by ring
+    simp only [indexWeight_eq_sum, hDegrees, ← Finset.sum_add_distrib, Pi.add_apply]
+    exact Finset.sum_congr rfl fun l _ => by push_cast; ring
   rw [mem_translatedWeightAbove_iff_vanish.1 h L (by linarith), smul_zero]
 
 end Derivatives
@@ -73,9 +73,16 @@ theorem grid_extension_of_substitution (laws : GridSubstitutionLaws)
       (wittDerivative p K I Q) ∈ weightAbove p dep K 1 θ
     refine mem_weightAbove_iff.2 fun a ha => ?_
     have h1 := mem_weightAbove_iff.1
-      (Submodule.mem_comap.1 (derivative_vanishingAt I (hω ω h))) a ha
+      (show translateWitt dep K (integerWittPoint p K fun l => eval ω (Ξ l))
+        (wittDerivative p K I Q) ∈ weightAbove p dep K (indicatorWeight T)
+          (θ' + θ - indexWeight p (indicatorWeight T) I) from
+        derivative_vanishingAt I (hω ω h)) a ha
     have h2 : indexWeight p (indicatorWeight T) a ≤ indexWeight p 1 a :=
-      indexWeight_mono (fun l => by unfold indicatorWeight; split_ifs <;> simp) a
+      by
+        rw [indexWeight_eq_sum, indexWeight_eq_sum]
+        refine Finset.sum_le_sum fun l _ => mul_le_mul_of_nonneg_right ?_ (by positivity)
+        unfold indicatorWeight
+        split_ifs <;> simp
     linarith
   have hSub : evalWitt K dep (gridSubstitution p n K dep Ξ) (wittDerivative p K I Q) ∈
       weightAtMost p (constantDepth d n) K 1 (M * θ) :=

@@ -74,6 +74,7 @@ variable {p : ℕ} [Fact p.Prime] {d n : ℕ} {K : Type}
     {Ξ : ι → MvPolynomial (Fin d) ℤ}
 
 -- Project 11 · P.M04901 · lines 97–111 · adapted
+set_option maxHeartbeats 1000000 in
 theorem grid_substitution_eval (hn : ∀ l, dep l ≤ n) (z : Fin d → ℤ)
     (R : WittCoordinatePolynomial K dep) :
     evalWitt K _ (integerWittPoint p K z)
@@ -89,11 +90,17 @@ theorem grid_substitution_eval (hn : ∀ l, dep l ≤ n) (z : Fin d → ℤ)
     change _ = WittVector.truncate n ((eval z (Ξ l) : ℤ) : WittVector p K)
     rw [← integer_witt_aeval (p := p) (S := K) z (Ξ l)]
     rw [map_integer_aeval, map_integer_aeval, map_integer_aeval]
-    congr 1
-    funext i
-    exact truncate_eval_variables (integerWittPoint p K z) i
+    have hvars : (fun i : Fin d => WittVector.truncate n
+        (WittVector.map E.toRingHom (wittVariables p (constantDepth d n) K i))) =
+        (fun i : Fin d => WittVector.truncate n (integerWittPoint p K z i)) :=
+      funext (fun i => truncate_eval_variables (K := K) (dep := constantDepth d n)
+        (integerWittPoint p K z) i)
+    rw [hvars]
   refine truncate_eq_iff_lt.2 fun j hj => ?_
-  have hj' := truncate_eq_iff_lt.1 htr j (hj.trans_le (hn l))
+  have hj' : (WittVector.map E.toRingHom
+      (aeval (wittVariables p (constantDepth d n) K) (Ξ l))).coeff j =
+      (integerWittPoint p K (fun i => eval z (Ξ i)) l).coeff j :=
+    truncate_eq_iff_lt.1 htr j (hj.trans_le (hn l))
   rw [WittVector.map_coeff] at hj'
   change (WittVector.map E.toRingHom
       ((⇑(WittVector.frobenius (p := p) (R := WittCoordinatePolynomial K (constantDepth d n))))^[n - dep l]
