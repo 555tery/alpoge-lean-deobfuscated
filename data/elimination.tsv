@@ -18,13 +18,6 @@ project-11	P.M72643	36	w439130.w846084.w475428	theorem	RationalAbcReading.Elimin
 project-11	P.M72643	47	w439130.w846084.w938092	theorem	RationalAbcReading.Elimination.generators_le_filtration	RationalAbc/Elimination/WeightedFiltration.lean	70
 project-11	P.M72643	51	w439130.w846084.w418502	theorem	RationalAbcReading.Elimination.map_mem_filtration	RationalAbc/Elimination/WeightedFiltration.lean	75
 project-11	P.M72643	232	w439130.w846084.w063794	theorem	RationalAbcReading.Elimination.monic_relation_of_filtration	RationalAbc/Elimination/WeightedFiltration.lean	266
-project-11	P.M28137	73	w357961.w560388.w846893.w563870	theorem	RationalAbcReading.Elimination.finite_bounded_derivative_indices	RationalAbc/Elimination/BoundedDerivativeOperators.lean	31
-project-11	P.M44118	199	w357961.w560388.w846893.w303987	theorem	RationalAbcReading.Elimination.derivative_coefficient_symmetry	RationalAbc/Elimination/BoundedDerivativeOperators.lean	151
-project-11	P.M44118	228	w357961.w560388.w846893.w424485	theorem	RationalAbcReading.Elimination.witt_derivative_commute	RationalAbc/Elimination/BoundedDerivativeOperators.lean	179
-project-11	P.M62172	16	w357961.w560388.w846893.w190906	structure	RationalAbcReading.Elimination.MultiplicativeWittPolynomial	RationalAbc/Elimination/BoundedDerivativeOperators.lean	229
-project-11	P.M81871	31	w357961.w560388.w846893.w769929.w198682	theorem	RationalAbcReading.Elimination.derivative_coeff_sum	RationalAbc/Elimination/BoundedDerivativeOperators.lean	275
-project-11	P.M44118	233	w357961.w560388.w846893.w308340	theorem	RationalAbcReading.Elimination.wittDerivative_map_coefficients	RationalAbc/Elimination/BoundedDerivativeOperators.lean	328
-project-11	P.M81871	15	w357961.w560388.w846893.w769929.w477861	theorem	RationalAbcReading.Elimination.monomial_derivative_base_change	RationalAbc/Elimination/BoundedDerivativeOperators.lean	371
 project-11	P.M42112	12	w357961.w560388.w846893.w769929.w984732	def	RationalAbcReading.Elimination.restrictToCoordinate	RationalAbc/Elimination/SingleCoordinateWitt.lean	29
 project-11	P.M42112	14	w357961.w560388.w846893.w769929.w519672	theorem	RationalAbcReading.Elimination.coeff_restrictToCoordinate	RationalAbc/Elimination/SingleCoordinateWitt.lean	32
 project-11	P.M42112	29	w357961.w560388.w846893.w769929.w622935	def	RationalAbcReading.Elimination.singleCoordinateFamily	RationalAbc/Elimination/SingleCoordinateWitt.lean	48
@@ -36,3 +29,13 @@ project-11	P.M42112	71	w357961.w560388.w846893.w769929.w420453	theorem	RationalA
 project-11	P.M42112	80	w357961.w560388.w846893.w769929.w563703	theorem	RationalAbcReading.Elimination.eval_above_depth	RationalAbc/Elimination/SingleCoordinateWitt.lean	116
 project-11	P.M62172	39	w357961.w560388.w846893.w190906.v692861	theorem	RationalAbcReading.Elimination.multiplicative_witt_prime_shift	RationalAbc/Elimination/BoundedPrimeShift.lean	24
 project-11	P.M62172	95	w357961.w560388.w846893.w482457	theorem	RationalAbcReading.Elimination.witt_derivative_prime_shift	RationalAbc/Elimination/BoundedPrimeShift.lean	41
+project-11	P.M28137	73	w357961.w560388.w846893.w563870	theorem	RationalAbcReading.Elimination.finite_bounded_derivative_indices	RationalAbc/Elimination/BoundedDerivativeOperators.lean	31
+project-11	P.M44118	199	w357961.w560388.w846893.w303987	theorem	RationalAbcReading.Elimination.derivative_coefficient_symmetry	RationalAbc/Elimination/BoundedDerivativeOperators.lean	151
+project-11	P.M44118	228	w357961.w560388.w846893.w424485	theorem	RationalAbcReading.Elimination.witt_derivative_commute	RationalAbc/Elimination/BoundedDerivativeOperators.lean	179
+project-11	P.M62172	16	w357961.w560388.w846893.w190906	structure	RationalAbcReading.Elimination.MultiplicativeWittPolynomial	RationalAbc/Elimination/BoundedDerivativeOperators.lean	229
+project-11	P.M44118	233	w357961.w560388.w846893.w308340	theorem	RationalAbcReading.Elimination.wittDerivative_map_coefficients	RationalAbc/Elimination/BoundedDerivativeOperators.lean	328
+project-11	P.M81871	13	w357961.w560388.w846893.w769929.v081207	def	RationalAbcReading.Elimination.integerDerivativeCoefficient	RationalAbc/Elimination/BoundedDerivativeOperators.lean	381
+project-11	P.M81871	15	w357961.w560388.w846893.w769929.w477861	theorem	RationalAbcReading.Elimination.monomial_derivative_integer_coefficient	RationalAbc/Elimination/BoundedDerivativeOperators.lean	385
+project-11	P.M81871	21	w357961.w560388.w846893.w769929.w398588	theorem	RationalAbcReading.Elimination.integer_derivative_coefficient_degree	RationalAbc/Elimination/BoundedDerivativeOperators.lean	395
+project-11	P.M81871	26	w357961.w560388.w846893.w769929.w737641	theorem	RationalAbcReading.Elimination.integer_derivative_coefficient_symmetry	RationalAbc/Elimination/BoundedDerivativeOperators.lean	404
+project-11	P.M81871	31	w357961.w560388.w846893.w769929.w198682	theorem	RationalAbcReading.Elimination.derivative_coeff_integer_sum	RationalAbc/Elimination/BoundedDerivativeOperators.lean	409
