@@ -44,6 +44,10 @@ run_cmd do
       ``Elimination.weighted_simplex_upper_bound,
       ``Elimination.power_bound_for_closed_support,
       ``Elimination.closed_support_power_bound,
+      ``Elimination.extract_irreducible_factor, ``Elimination.remove_higher_coordinate,
+      ``Elimination.remove_higher_coordinate_from_remaining, ``Elimination.remove_higher_coordinate_of_level_zero_derivative,
+      ``Elimination.reduce_to_level_zero, ``Elimination.reduce_to_level_zero_of_derivative,
+      ``Elimination.homogeneous_lift_from_level_zero,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
       ``LocalEstimate.choose_local_parameters,
@@ -218,7 +222,7 @@ def elimination_comparisons(directory):
     """Compare individual inputs to elimination, without assuming elimination itself."""
     return "\n".join([
         original(directory, "P.M90124", (3, 5), (7, 87), (89, 100), (102, 102)),
-        original(directory, "P.M00775", (6, 13), (15, 20), (22, 32), (34, 41), (85, 85), (108, 108)),
+        original(directory, "P.M00775", (6, 68), (85, 89), (108, 108)),
         original(directory, "P.M72643").removeprefix("import Mathlib\n"),
         """
 section
@@ -327,6 +331,22 @@ example : w049882 := by
     exact ⟨τ, ⟨hτ.base, hτ.lead, hτ.total⟩, hc⟩
 
 example : w342158 := closed_support_power_bound
+
+example : w457580 = IrreducibleFactorCriterion := rfl
+example : w451583 = IrreducibleFactorFromExtremes := rfl
+example : w451583 := extract_irreducible_factor
+example : w263877 = NonzeroLevelZeroDerivative := rfl
+example : w491570 = RemoveHigherCoordinate := rfl
+example : w196897 = RemoveHigherCoordinateFromInputs := rfl
+example : w196897 := remove_higher_coordinate
+example : w470843 = ReduceToLevelZero := rfl
+example : w138035 = ReduceToLevelZeroFromInputs := rfl
+example : w138035 := reduce_to_level_zero
+example : w263877 → w491570 := remove_higher_coordinate_of_level_zero_derivative
+example : w263877 → w470843 := reduce_to_level_zero_of_derivative
+example : w560482 = HomogeneousLiftFromLevelZero := rfl
+example : w560482 := homogeneous_lift_from_level_zero
+
 
 example : w181083 = LeadingCoefficientRelationFromReduction := by
   unfold w181083 LeadingCoefficientRelationFromReduction
