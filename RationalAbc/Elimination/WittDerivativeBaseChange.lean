@@ -43,8 +43,9 @@ theorem expandAtSum_map (f : A →+* B) (Q : WittCoordinatePolynomial A dep) :
       WittCoordinatePolynomial (WittCoordinatePolynomial A dep) dep) =
       (C : WittCoordinatePolynomial B dep →+*
         WittCoordinatePolynomial (WittCoordinatePolynomial B dep) dep).comp g := by
-    ext R
-    exact map_C _ _
+    refine DFunLike.ext _ _ fun R => ?_
+    change MvPolynomial.map g (C R) = C (g R)
+    exact MvPolynomial.map_C g R
   change h (expandAtSum p dep A Q) = expandAtSum p dep B (g Q)
   have heq : h.comp (expandAtSum p dep A).toRingHom =
       (expandAtSum p dep B).toRingHom.comp g := by
@@ -55,7 +56,7 @@ theorem expandAtSum_map (f : A →+* B) (Q : WittCoordinatePolynomial A dep) :
     · intro v
       change h (expandAtSum p dep A (X v)) = expandAtSum p dep B (g (X v))
       rw [show g (X v) = X v from map_X _ _,
-        expand_X, expand_X]
+        RationalAbcReading.Auxiliary.expand_X, RationalAbcReading.Auxiliary.expand_X]
       rw [← WittVector.map_coeff, map_add, ← WittVector.map_comp]
       change (mapFamily (h.comp C) (wittVariables p dep A) v.1.1 +
         mapFamily h (wittVariables p dep (WittCoordinatePolynomial A dep)) v.1.1).coeff v.1.2 = _
@@ -80,7 +81,10 @@ theorem wittStructureConstant_cast (I J L : WittMultiIndex dep) :
     (wittDerivative p A J (monomial L 1)).coeff I =
       (integralWittStructureConstant p I J L : A) := by
   have h := wittDerivative_map (p := p) (Int.castRingHom A) J (monomial L (1 : ℤ))
-  rw [map_monomial, map_one] at h
+  have hm : MvPolynomial.map (Int.castRingHom A) (monomial L (1 : ℤ)) =
+      monomial L (1 : A) := by
+    rw [MvPolynomial.map_monomial, (Int.castRingHom A).map_one]
+  rw [hm] at h
   rw [← h, MvPolynomial.coeff_map]
   rfl
 

@@ -32,3 +32,6 @@ project-11	P.M21505	67	w357961.w560388.w846893.w769929.w567750	theorem	RationalA
 project-11	P.M21505	73	w357961.w560388.w846893.w769929.w782922	theorem	RationalAbcReading.Elimination.WittCoefficientRepresentation.derivative_dual	RationalAbc/Elimination/WittOriginalRepresentation.lean	94
 project-11	P.M21505	79	w357961.w560388.w846893.w769929.w026292	theorem	RationalAbcReading.Elimination.WittCoefficientRepresentation.coefficient_mul	RationalAbc/Elimination/WittOriginalRepresentation.lean	111
 project-11	P.M62172	62	w357961.w560388.w846893.w710721.v681293	theorem	RationalAbcReading.Elimination.WittCoefficientRepresentation.mul_mem_slotSpan	RationalAbc/Elimination/WittOriginalRepresentation.lean	124
+project-11	P.M81871	26	w357961.w560388.w846893.w769929.w737641	theorem	RationalAbcReading.Elimination.integralWittStructureConstant_symm	RationalAbc/Elimination/WittOriginalCharacterLift.lean	53
+project-11	P.M62172	58	w357961.w560388.w846893.w710721.v796371	theorem	RationalAbcReading.Elimination.WittCoefficientRepresentation.commute	RationalAbc/Elimination/WittOriginalCharacterLift.lean	61
+project-11	P.M62172	69	w357961.w560388.w846893.w710721.v343950	theorem	RationalAbcReading.Elimination.WittCoefficientRepresentation.to_character	RationalAbc/Elimination/WittOriginalCharacterLift.lean	74
