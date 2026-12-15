@@ -29,6 +29,8 @@ run_cmd do
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``Elimination.dvd_exponent_of_pderiv_zero, ``Elimination.exists_frobenius_root_of_dvd_exponents,
       ``Elimination.irreducible_has_nonzero_partial,
+      ``Elimination.first_derivative_partial_sum, ``Elimination.partial_zero_of_first_derivatives_zero,
+      ``Elimination.first_derivative_level_power, ``Elimination.nonzero_level_zero_derivative_of_laws,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
       ``LocalEstimate.choose_local_parameters,
       ``Certificates.certificate_from_balance, ``Certificates.certificates_of_elimination,
@@ -202,7 +204,7 @@ def elimination_comparisons(directory):
     """Compare individual inputs to elimination, without assuming elimination itself."""
     return "\n".join([
         original(directory, "P.M90124", (3, 5), (10, 12), (14, 34), (36, 40), (78, 81), (89, 90), (92, 95), (99, 99), (102, 102)),
-        original(directory, "P.M00775", (6, 7), (15, 16), (34, 41), (108, 108)),
+        original(directory, "P.M00775", (6, 7), (15, 16), (34, 41), (48, 50), (108, 108)),
         original(directory, "P.M72643").removeprefix("import Mathlib\n"),
         """
 section
@@ -229,6 +231,8 @@ example : w708268 = IdealPowerReduction := rfl
 example : @w379328 = @DerivativesInIdeal := rfl
 example : w247159 = IdealPowerDerivativeBound := rfl
 example : w144530 = ProductWeightExtremes := rfl
+
+example : w263877 = NonzeroLevelZeroDerivative := rfl
 
 example : w898168 := polynomial_dependence
 example : w068381 := reduce_subspace_preserving_image
