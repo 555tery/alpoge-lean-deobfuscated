@@ -10,6 +10,7 @@ import RationalAbc.Elimination.SubspaceReduction
 import RationalAbc.Elimination.BoxRemainder
 import RationalAbc.Elimination.ProductWeights
 import RationalAbc.Elimination.EliminateVariable
+import RationalAbc.Elimination.FrobeniusObstruction
 import RationalAbc.UniformTransfer
 
 /-!
