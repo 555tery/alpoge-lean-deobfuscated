@@ -462,6 +462,124 @@ e+1\le sB^n\le sB^s=e.
 $
 This is impossible. Therefore the desired polynomial exists with the exact degree bound $(s+1)sB^s$. The proof does not require the dependent tuple to have length $n+1$; the independent complement is what recovers the extra exponent in the dimension comparison. The [reading dependence lemma](../Edition/P/UniformPoints/B/BoundedAlgebraicDependence.lean#L28-L55) calls the [reading complement and box lemmas](../Edition/P/UniformPoints/D/DependentElementsRelationDegree.lean#L13-L60) for this purpose.
 
+### Why the minimal-polynomial coefficient estimate is uniform in the valuation
+
+The estimate used in the trace-space argument is itself a valuation-extension argument in [P.M82018 40–76](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82018.lean#L40-L76), rather than a choice of a single extension of a valuation. Write $F_0=k(z)$, suppose $[K:F_0]$ is finite, and retain the height predicate above.
+
+**The integral-coefficient criterion.** In original `w315074`, for a subfield $F\subseteq K$ and a valuation subring $O$ of $K$, assume that $a$ lies in every valuation subring $V$ of $K$ containing the image of $O\cap F$. Then $a$ is integral over $O\cap F$. Indeed, if it were not, the integral closure of $O\cap F$ in $K$ would not contain $a$. The separation theorem for an integrally closed subring gives a valuation subring $V$ containing that integral closure but not $a$. This $V$ contains the required base ring, a contradiction. Since $O\cap F$ is a valuation subring of $F$, its fraction field is $F$ and it is integrally closed. The source compares the minimal polynomial of the integral element over the ring with the minimal polynomial over its fraction field. Thus
+$
+(m_{a,F})_i\in O\cap F\quad\text{for all }i.
+$
+This use of integrality concerns every extension valuation containing the base ring; the membership of $a$ in the initially chosen $O$ alone would not give the coefficient conclusion.
+
+**Rescaling before using the criterion.** Fix $O$ containing $k$ and choose $\beta$ from $\{1\}\cup\{z_i\}$ so that $\beta\ne0$ and $v_O(\beta)=h_z(O)$. Let $r=\beta^c\in F_0^\times$ and $a'=a/r$. The minimal-polynomial formula for scaling roots gives, with $d=\deg m_{a',F_0}=\deg m_{a,F_0}$,
+$
+(m_{a,F_0})_i=r^{d-i}(m_{a',F_0})_i
+$
+for $0\le i\le d$. Coefficients at larger indices vanish. To bound the coefficient of the scaled element, the proof considers any $V$ with $O\cap F_0\subseteq V$. For $x\in F_0$ with $v_O(x)\le h_z(O)$ the quotient $x/\beta$ belongs to $O\cap F_0$. Thus
+$
+v_V(x)\le v_V(\beta).
+$
+Taking $x=1$ and $x=z_i$ yields $h_z(V)\le v_V(\beta)$. Also $V$ contains $k$. The original height condition on $a$ now implies $v_V(a)\le v_V(\beta)^c$, so $a'\in V$.
+The integral-coefficient criterion applies to $a'$ and gives $v_O((m_{a',F_0})_i)\le1$. Multiplying back by $r^{d-i}$ proves the claimed estimate
+$
+v_O((m_{a,F_0})_i)\le h_z(O)^{c(d-i)}.
+$
+The proof works with the multiplicative valuation groups; no archimedean absolute values, logarithms or numerical choices of extensions of $O$ enter the bound. See [reading `minpoly_coeff_mem_of_mem_all_extensions` and `scalar_descends`](../Edition/P/UniformPoints/H/HeightBoundedDerivationExtension.lean#L46-L82).
+
+**Evaluating shifted coefficient polynomials.** The companion lemma `ev` in [P.M82018 78–91](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82018.lean#L78-L91) takes $q\in F_0[X]$ with $q_i=n_i(m_{a,F_0})_{i+1}$, for natural integers $n_i$. For $i+1\le d$, the valuation of the term $q_i a^i$ is bounded by
+$
+h_z(O)^{c(d-i-1)}h_z(O)^{ci}
+=h_z(O)^{c(d-1)}
+$
+because $n_i$ belongs to every valuation subring. For $i+1>d$ the term is zero. The sum inequality and $d\le [K:F_0]$ give $H(k,z,c[K:F_0],q(a))$. Both $m_{a,F_0}/X$ with its constant term discarded (the polynomial `divX`) and the formal derivative of the minimal polynomial have the required shifted coefficients, with $n_i=1$ and $n_i=i+1$, respectively.
+
+**A bounded nonzero scalar from the base field.** If $a\ne0$, the constant coefficient of its minimal polynomial is nonzero. In [P.M82018 93–103](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82018.lean#L93-L103) the source sets
+$
+r=-(m_{a,F_0})_0,\qquad
+\psi=(\operatorname{divX}m_{a,F_0})(a).
+$
+Evaluating $m_{a,F_0}=X\operatorname{divX}m_{a,F_0}+(m_{a,F_0})_0$ at $a$ gives $r=\psi a$. The preceding two coefficient estimates show
+$
+r\ne0,\qquad H(k,z,c[K:F_0],\psi),\qquad
+H(k,z,c[K:F_0],r).
+$
+This is the result `v111333` (reading `exists_bounded_multiple_in_adjoin`). In particular, the base-field multiple used in P.M05357 comes from the constant coefficient of a minimal polynomial, and is not an arbitrary denominator introduced without a height estimate.
+
+### From bounded heights to a place where an étale generator works
+
+The same scalar calculation controls the exceptional polynomials in the height and basis-change arguments. For [P.M82018 108–117](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82018.lean#L108-L117) assume characteristic zero, $z$ nonempty and algebraically independent, and $[K:F_0]\le s$. If $a\ne0$ and $H(k,z,c,a)$, the scalar $r$ just obtained lies in $F_0$ and satisfies $H(k,z,cs,r)$. Applying the valuation-to-degree input to $r$ gives a polynomial $p\in k[X_i]$ with $r=p(z)$ and $\deg p\le cs$; it is nonzero because $r$ is nonzero.
+For a valuation subring $O$ containing $k$ and all $z_i$, one has $h_z(O)=1$. Thus $v_O(a)\le1$ and $v_O(\psi)\le1$. If moreover $v_O(p(z))=1$, then
+$
+1=v_O(\psi)v_O(a)
+$
+forces $v_O(a)=1$. This is the unit criterion `w225675`, reading `norm2`. It is stronger than merely requiring $p(z)\ne0$ at the place: the source explicitly requires valuation one.
+
+**The polynomial ensuring the derivative is a unit.** In [P.M82018 119–135](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82018.lean#L119-L135), let $\theta$ generate $K/F_0$ and suppose some $\phi\ne0$ has $H(k,z,s,\phi)$ and $H(k,z,s,\phi\theta)$. Apply the nonzero scalar lemma to $\phi$, obtaining $r=\psi\phi\in F_0^\times$ with $\psi$ of height exponent at most $s^2$. Then the element
+$
+t=r\theta=\psi(\phi\theta)
+$
+also generates $K/F_0$ and satisfies $H(k,z,s^2+s,t)$. For the minimal polynomial $\chi$ of $t$, characteristic zero gives $\chi'(t)\ne0$. The shifted-coefficient estimate bounds its height by $(s^2+s)s$. Apply the unit criterion to this derivative to obtain $p\ne0$ with
+$
+\deg p\le (s^2+s)s^2.
+$
+At a valuation containing all coordinates of $z$ with $v_O(p(z))=1$, the minimal-polynomial coefficient estimate for $t$ puts all coefficients of $\chi$ in $O$. The polynomial is monic, it vanishes at $t$, and its evaluated derivative has valuation one. These are exactly the four clauses of the source's `IsEtaleGenerator` predicate. The earlier `derivationPreservationEtaleAdjoin` theorem (the argument `eta` here) extends preservation of the valuation ring from $F_0$ to $F_0(t)=K$. This conclusion applies to the given $\mathbb Z$-derivation, not just to a newly chosen derivation.
+
+**Making finitely many other elements units at the same place.** In [P.M82018 137–156](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82018.lean#L137-L156), assume also a finite set $S$ of at most $s$ nonzero elements of $K$, with a multiplier of exponent $s$ for each element as for $\theta$. For $a\in S$, apply the unit criterion both to its multiplier $\phi_a$ and to $\phi_a a$, obtaining polynomials $p_a,q_a$ of degree at most $s^2$ each. At a valuation containing $z$, every polynomial evaluation over $k$ lies in $O$; therefore if the evaluation of a product is a unit then the evaluation of each factor is a unit. This is the divisibility lemma P.M82018 34–38. Consequently $v_O(p_a(z)q_a(z))=1$ implies $v_O(\phi_a)=v_O(\phi_a a)=1$, hence $v_O(a)=1$.
+Multiply all $p_aq_a$ and the polynomial controlling $\chi'(t)$. The polynomial ring is a domain, so the resulting polynomial is nonzero. Its total degree is at most
+$
+(s^2+s)s^2+2s^3=s^4+3s^3\le(s+2)^4.
+$
+The last inequality is the explicit natural-number identity in line 156, with difference $5s^3+24s^2+32s+16$. At every valuation where this product evaluates to a unit, each component polynomial evaluates to a unit. This simultaneously gives derivation preservation and unit values for every member of $S$. Compare [reading `norm2`, `exists_poly_derivation_extends`, `reduction_main`](../Edition/P/UniformPoints/H/HeightBoundedDerivationExtension.lean#L114-L162).
+
+### Changing the transcendence basis with a bounded presentation
+
+A related use of the same trace-space argument is [P.M63374 144–209](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M63374.lean#L144-L209). It retains the original generators rather than assuming that two transcendence bases have comparable heights without proof.
+
+**The relation lemma for a full-size tuple.** In `rel`, let $n=|\iota|\le s$ and take a tuple $w$ indexed by $\operatorname{Option}(\iota)$, so its length is $n+1$. Suppose $\phi\ne0$ and the height conditions hold at exponent $c$ for $\phi$ and every $\phi w_i$. Retain the primitive generator $b$ with height exponent $c'$ and the finite-degree bound $s$. In contrast with P.M86469 23–50, no independent complement is required, because the original tuple already has $n+1$ entries. Put
+$
+B_1=(s+1)c+c's+1,\qquad e_1=sB_1^s.
+$
+If no nonzero relation of degree at most $(s+1)e_1$ vanishes at $w$, the exponent box gives $(e_1+1)^{n+1}$ independent monomials. Multiplication of every monomial by $\prod_i\phi^{e_1}$ preserves independence. Its height exponent is at most $(s+1)ce_1$, so the same trace-space estimate gives
+$
+(e_1+1)^{n+1}\le s((s+1)ce_1+c's+1)^n
+\le sB_1^n(e_1+1)^n.
+$
+Cancellation would imply $e_1+1\le sB_1^n\le e_1$. This is the precise degree estimate used in the basis-change proof; the doubled contribution $2(s+1)c$ in P.M86469 belongs to the separate complement argument.
+
+**A primitive element from a linear span.** The lemma [P.M63374 36–54](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M63374.lean#L36-L54) first notes that a finite family generating $K$ over $k$ also generates it over a larger intermediate field $F$; if $K/F$ is algebraic, this is a finite extension. The second lemma finds a primitive element over $F$ in the $k$-linear span of such a family. To see why the span suffices, fix the canonical embedding $i_0:K\to\overline K$ over $F$. Each different $F$-embedding $\sigma$ has a proper equalizer subspace on that span: otherwise it would agree with $i_0$ on every member of the generating family, and then agree on $K$ by field-generation induction. Since $k$ is infinite and there are finitely many embeddings, their proper equalizer subspaces do not cover the span. An element outside all of them separates $i_0$ from every other embedding. The characteristic-zero primitive-element criterion implies that this element generates $K/F$. This argument gives a primitive element in a linear span, not the bounded integer weights of P.M19827 72–118.
+
+In the application let $F_z=k(z)$ and $F_u=k(u)$ for the two given transcendence bases. Write $\theta_0$ for the original primitive element. The hypotheses give $[K:F_z]\le s$, a nonzero multiplier $\phi$ for $\theta_0$ and a nonzero multiplier $\psi$ for all $u_i$, with both multipliers and their indicated products of $z$-height exponent $s$. The finite field-generating family is $\{\theta_0\}\cup\{z_i\}$. It generates over both $F_z$ and $F_u$, and both corresponding extensions are finite because the tuples are transcendence bases.
+
+**A bound on every member of the original linear span.** The scalar lemma applied to $\phi$ replaces $\theta_0$ by a nonzero $F_z$-multiple which still generates over $F_z$ and has $z$-height exponent $s^2+s$. If $a$ lies in the $k$-linear span of the original generating family, then $H(k,z,s+1,\phi a)$ follows from the height submodule: the term $\phi\theta_0$ has exponent $s$, and each $\phi z_i$ has exponent at most $s+1$. The common nonzero multiplier for the tuple $(a,u)$ is $\phi\psi$. Its height and that of all its products with the tuple are at most $s+1+s$:
+$
+(\phi\psi)a=(\phi a)\psi,\qquad
+(\phi\psi)u_i=\phi(\psi u_i).
+$
+Apply the full-size relation lemma with $c=s+1+s$ and $c'=s^2+s$. It gives a nonzero polynomial vanishing at $(a,u)$ with total degree at most
+$
+M=(s+1)s\bigl((s+1)(s+1+s)+(s^2+s)s+1\bigr)^s.
+$
+The independence of $u$ allows the leading-coefficient lemma to be used with respect to $u$, not $z$. Hence for every such $a$ there is $r_a\in F_u^\times$ with
+$
+H(k,u,M,r_a),\qquad H(k,u,M,r_a a),\qquad
+\deg m_{a,F_u}\le M.
+$
+This establishes the key statement in P.M63374 191–200.
+
+**Choose the new generator and control its exceptional polynomial.** Select a primitive element $t$ over $F_u$ from the original span, by the equalizer argument above. Its minimal-polynomial degree is the extension degree $[K:F_u]$, so $[K:F_u]\le M$. Replace $t$ by $\theta_1=r_t t$ for the multiplier from the key statement; then $\theta_1$ still generates over $F_u$ and has $u$-height exponent at most $M$.
+
+The lemma [P.M63374 104–113](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M63374.lean#L104-L113) applies the shifted-coefficient estimate to the derivative of the minimal polynomial of such a generator. Its derivative value has height exponent at most $M[K:F_u]$. The nonzero scalar lemma again produces a nonzero element of $F_u$ equal to this value times a bounded factor. The valuation-to-degree input represents this scalar as $p(u)$ for $p\ne0$ of total degree at most $M[K:F_u]^2\le M^3$. With all $u_i$ in a valuation subring containing $k$ and $v_O(p(u))=1$, the derivative is a unit and the minimal-polynomial coefficients are integral, exactly as in the preceding unit argument. Thus the new generator and its minimal polynomial satisfy the étale-generator condition at all such places. Unlike the unit criterion in P.M82018 108–117, this proof invokes the version of the valuation-to-degree lemma which also handles an empty basis.
+
+**Recover bounded descriptions of the old basis.** Apply the key statement to each original $z_i$, and multiply its nonzero multipliers $r_{z_i}$ to get $\lambda=\prod_i r_{z_i}$. The product inequality gives the exponent $nM\le sM$ for $\lambda$. To bound $\lambda z_i$, split off $r_{z_i}$ from the product and use the height estimate for $r_{z_i}z_i$; the other $n-1$ factors have exponent $M$. Thus $H(k,u,sM,\lambda z_i)$ for every $i$ as well. This gives the original coordinates' new bounded presentation in the form required by the theorem. The growth lemma P.M63374 174–176 bounds the combined budget $M^3+sM$ by $\operatorname{ackIterate}(6,100,s)$. The degree and multiplier bounds are obtained separately before that combination. See [reading `rel` and `exists_bounded_basis_change`](../Edition/P/UniformPoints/H/HeightBoundsForBasisChange.lean#L149-L214).
+
+**The primitive element used in the descended field.** To relate the preceding linear-span construction to P.M05357, the auxiliary lemma [P.M86469 51–74](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M86469.lean#L51-L74) works with $D/\Omega/k$, where $\Omega=k(e)$, $D=\Omega(c_i)$ and $t$ is a transcendence basis of $\Omega/k$. Select $u$ as a transcendence basis of $D/\Omega$ from the finite family $(c_i)$. The combined tuple $(t,u)$ is a transcendence basis of $D/k$ by the tower theorem.
+The proof first verifies the field equality $D=k(e,c)$ by induction on the adjoining operations in $\Omega(c)$, using generation by $e$ to include every scalar from $\Omega$. As the extension of $k(t,u)$ to $D$ is algebraic and finitely generated, it is finite. Apply the primitive-element-in-span lemma with the family $(e,c)$ and base $k(t,u)$ to obtain $\theta$ in its $k$-span satisfying
+$
+D=k(t,u)(\theta)=k(\theta,t,u).
+$
+This verifies the generation equality, not merely algebraicity of $D$ over the displayed field. In P.M05357 67–95 the previously chosen common multiplier controls all members of this span, hence $\theta$ too; and the positive transcendence degree follows from the nonalgebraic trace generator. The resulting relation for $(\theta,t,u)$ is the application of the complement version of the relation lemma above, with the exact budget of P.M86469 75–78. See [reading `exists_relative_generators_and_primitive`](../Edition/P/UniformPoints/B/BoundedAlgebraicDependence.lean#L56-L83).
+
 ### Using that presentation to choose a bounded generic fibre power
 
 The second assembly is [P.M41029 13–33](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M41029.lean#L13-L33), original `w058720` (reading [effective_descent_of_trace_bound](../Edition/P/UniformPoints/E/EffectiveDescentInputAssembly.lean#L18-L38)). The conclusion in P.M16746 54–56 gives a tuple of points of the parameter fibre whose full relation ideal over $\overline{\mathbb Q}$, including the parameters, is contained in that of every other tuple of the same length in the fibre, and whose generated field contains a nontrivial general-type subfield.
