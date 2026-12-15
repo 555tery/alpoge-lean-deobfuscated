@@ -1,5 +1,7 @@
 import RationalAbc.Elimination.BoxRemainder
 import Mathlib.Algebra.Polynomial.Coeff
+import Mathlib.RingTheory.Ideal.Operations
+import Mathlib.Algebra.MvPolynomial.CommRing
 
 /-!
 # Weighted bound for box remainders
@@ -91,8 +93,7 @@ private lemma HasBoundedRemainder.add {F F' : MvPolynomial φ (Polynomial (MvPol
   refine ⟨R + R', fun β hβ => ?_, ?_, nestedWeight_add hWeightR hWeightR'⟩
   · rcases Finset.mem_union.mp (MvPolynomial.support_add hβ) with hβ | hβ
     exacts [hR β hβ, hR' β hβ]
-  · rw [add_sub_add_comm]
-    exact add_mem hIdeal hIdeal'
+  · convert (Ideal.add_mem _ hIdeal hIdeal') using 1 <;> ring
 
 -- Project 11 · P.M37136 · lines 63–68
 private lemma HasBoundedRemainder.neg {F : MvPolynomial φ (Polynomial (MvPolynomial σ K))}
@@ -100,7 +101,7 @@ private lemma HasBoundedRemainder.neg {F : MvPolynomial φ (Polynomial (MvPolyno
   obtain ⟨R, hR, hIdeal, hWeightR⟩ := hF
   refine ⟨-R, fun β hβ => hR β (by rwa [support_neg] at hβ), ?_, nestedWeight_neg hWeightR⟩
   rw [neg_sub_neg, ← neg_sub]
-  exact neg_mem hIdeal
+  exact Ideal.neg_mem _ hIdeal
 
 -- Project 11 · P.M37136 · lines 70–75
 private lemma HasBoundedRemainder.of_sub_mem_ideal {F F' : MvPolynomial φ (Polynomial (MvPolynomial σ K))}
@@ -136,8 +137,10 @@ private lemma boundedRemainder_monomial {g : ℕ} (hG : BoxGenerators u a g G) (
     rw [hβ, map_add, weight_single, smul_eq_mul, hav]
   set H := G v - X v ^ a v
   have hsplit : monomial β c = monomial β' c * G v - ∑ γ ∈ H.support, monomial (β' + γ) (c * H.coeff γ) := by
-    simp_rw [← monomial_mul_monomial, ← Finset.mul_sum, ← as_sum, H, mul_sub, X_pow_eq_monomial, monomial_mul_monomial, mul_one,
-      ← hβ, sub_sub_cancel]
+    have hsum_eq : (∑ γ ∈ H.support, monomial (β' + γ) (c * H.coeff γ)) = monomial β' c * H := by
+      simp_rw [← monomial_mul_monomial]
+      rw [← Finset.mul_sum, ← H.as_sum]
+    rw [hsum_eq, H, mul_sub, sub_sub_cancel, X_pow_eq_monomial, monomial_mul_monomial, mul_one, ← hβ]
   have hsum : HasBoundedRemainder w u a G y (∑ γ ∈ H.support, monomial (β' + γ) (c * H.coeff γ)) := by
     refine boundedRemainder_sum _ _ fun γ hγ => ?_
     have hTermWeight := hLower γ hγ
