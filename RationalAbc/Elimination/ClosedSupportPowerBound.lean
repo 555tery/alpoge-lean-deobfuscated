@@ -46,7 +46,7 @@ def DeterminantWeightBound : Prop :=
     (τ : MvPolynomial σ K →ₐ[K] MvPolynomial φ (MvPolynomial σ K)) (U : Submodule K (MvPolynomial σ K))
     (a : φ → ℕ) (γ g δ : ℕ) (J : Ideal (MvPolynomial σ K)), RelationHypotheses w f τ U a γ g → δ < g →
     (∀ Q ∈ U, ∀ β, weight (w ∘ f) β ≤ δ → (τ Q).coeff β ∈ J) →
-    ∃ R, R ≠ 0 ∧ R ∈ supported K (Set.range f)ᶜ ∧ R ∈ J ^ {β : φ →₀ ℕ | weight (w ∘ f) β ≤ δ}.ncard ∧
+    ∃ R, R ≠ 0 ∧ R ∈ MvPolynomial.supported K (Set.range f)ᶜ ∧ R ∈ J ^ {β : φ →₀ ℕ | weight (w ∘ f) β ≤ δ}.ncard ∧
       WeightAtMost w R (γ * ∏ v, a v)
 
 -- Project 11 · P.M00775 · lines 28–32
