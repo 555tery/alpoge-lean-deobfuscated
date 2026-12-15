@@ -1,5 +1,6 @@
 import RationalAbc.Elimination.ClosedSupportPowerBound
 import RationalAbc.Elimination.IrreducibleFactor
+import RationalAbc.Elimination.LevelZeroDerivative
 import RationalAbc.Elimination.Support
 import RationalAbc.Elimination.EliminateVariable
 import RationalAbc.Elimination.ProductWeights
@@ -27,11 +28,6 @@ open RationalAbcReading.WeightedCount RationalAbcReading.WeightedCount.Support
 open RationalAbcReading.Auxiliary RationalAbcReading.Certificates
 noncomputable section
 namespace RationalAbcReading.Elimination
-
--- Project 11 · P.M00775 · lines 48–50
-def NonzeroLevelZeroDerivative : Prop :=
-  ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [IsAlgClosed K] [CharP K p] (r n : ℕ) (F : WittCoordinatePolynomial K (constantDepth r n)),
-    Irreducible F → ∃ v : WittCoordIdx (constantDepth r n), v.1.2 = 0 ∧ wittDerivative p K (single v 1) F ≠ 0
 
 -- Project 11 · P.M00775 · lines 52–56
 def RemoveHigherCoordinate : Prop :=
