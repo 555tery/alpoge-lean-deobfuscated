@@ -29,6 +29,7 @@ run_cmd do
       ``Elimination.monic_relation_of_filtration,
       ``Elimination.eliminate_variable_from_pair, ``Elimination.reduce_ideal_powers,
       ``Elimination.descend_from_ideal_power, ``Elimination.ideal_power_descent,
+      ``Elimination.derivative_vanishingAt, ``Elimination.grid_extension_of_substitution,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
       ``LocalEstimate.choose_local_parameters, ``LocalEstimate.gaussianPairs_eq_withDensity,
@@ -183,7 +184,7 @@ def original(directory, module, *ranges):
 def coordinate_definitions(directory):
     """Shared definitions of the variables, derivatives and three test points."""
     return "\n".join([
-        original(directory, "P.M36453", (7, 41), (43, 89), (93, 95), (106, 106)),
+        original(directory, "P.M36453", (7, 41), (43, 95), (106, 106)),
         original(directory, "P.M41727", (11, 11), (106, 106), (172, 172)),
         original(directory, "P.M57832", (12, 12), (20, 21), (138, 138)),
         original(directory, "P.M01690", (8, 31), (277, 277)),
@@ -195,7 +196,7 @@ def certificate_definitions(directory):
     return "\n".join([
         original(directory, "P.M28689", (8, 14), (66, 66)),
         original(directory, "P.M58801", (9, 12), (17, 18), (162, 162)),
-        original(directory, "P.M18430", (3, 5), (13, 18), (34, 39), (47, 47)),
+        original(directory, "P.M18430", (3, 7), (13, 32), (34, 39), (47, 47)),
         original(directory, "P.M95527", (10, 10)),
         "open w357961.w560388.w846893 MvPolynomial",
         original(directory, "P.M95527", (57, 60), (106, 106)),
@@ -217,8 +218,10 @@ def elimination_comparisons(directory):
     """Compare individual inputs to elimination, without assuming elimination itself."""
     return "\n".join([
         original(directory, "P.M90124", (3, 8), (10, 12), (14, 34), (36, 40), (78, 87), (89, 90), (92, 95), (99, 100), (102, 102)),
-        original(directory, "P.M00775", (6, 7), (15, 16), (34, 41), (108, 108)),
+        original(directory, "P.M00775", (6, 7), (15, 16), (34, 41), (92, 92), (108, 108)),
         original(directory, "P.M72643").removeprefix("import Mathlib\n"),
+        "open MvPolynomial",
+        original(directory, "P.M04901", (6, 7), (10, 10), (89, 93), (188, 188)),
         """
 section
 open w439130.w846084 RationalAbcReading.Elimination
@@ -246,6 +249,16 @@ example : w917975 = IdealPowerDescentFromReduction := rfl
 example : @w379328 = @DerivativesInIdeal := rfl
 example : w247159 = IdealPowerDerivativeBound := rfl
 example : w144530 = ProductWeightExtremes := rfl
+
+example : w892680 = gridBound := rfl
+example : w756646 = GridZeroCriterion := rfl
+example : w158538 = GridExtension := rfl
+example (p n d : ℕ) [Fact p.Prime] (K : Type) [CommRing K]
+    (ι : Type) (dep : ι → ℕ) (Ξ : ι → MvPolynomial (Fin d) ℤ) :
+    w357961.w560388.w846893.w600693.w596062 p n K dep Ξ =
+      gridSubstitution p n K dep Ξ := rfl
+example (laws : GridSubstitutionLaws) : w556550 :=
+  grid_extension_of_substitution laws
 
 example : w898168 := polynomial_dependence
 example : w068381 := reduce_subspace_preserving_image
