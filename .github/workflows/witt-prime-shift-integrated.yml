@@ -1,0 +1,28 @@
+name: Integrated cyclic Witt prime shift
+on:
+  push:
+    branches: [ci/witt-prime-shift-integrated]
+permissions:
+  contents: read
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 8e22a7197992db4af1b98fee699d9e13d1f514ef
+          persist-credentials: false
+      - name: Install pinned Lean toolchain
+        run: |
+          set -eu
+          curl --fail --location --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile the cyclic operator identity
+        run: |
+          set -eu
+          lake exe cache get $(grep -rh '^import Mathlib\.' RationalAbc | cut -d' ' -f2 | sort -u)
+          lake build RationalAbc.Elimination.WittPrimeShiftCyclic
+          printf '%s\n' 'import RationalAbc.Elimination.WittPrimeShiftCyclic' 'open RationalAbcReading.Elimination' '#print axioms sum_invariant_eq_sum_fixedPoints' '#print axioms diagonal_coeff_prime' '#print axioms mixedIncrementPolynomial_squarefree' '#print axioms first_witt_derivative_prime_shift_cyclic' > /tmp/mixed_audit.lean
+          lake env lean /tmp/mixed_audit.lean
