@@ -161,6 +161,142 @@ theorem mixedIncrementPolynomial_rename [Fintype G] (e : G ≃ G)
   simp only [f, rename_X]
   exact incrementEval_reindex e _ _ X _
 
+/-- The universal polynomial with no increments is a constant in the
+increment variables. -/
+theorem mixedIncrementPolynomial_empty (v : WittCoordIdx dep)
+    (Q : WittCoordinatePolynomial K dep) :
+    mixedIncrementPolynomial (p := p) (G := G) v ∅ Q = C Q := by
+  unfold mixedIncrementPolynomial incrementEval
+  simp only [Finset.sum_empty, add_zero]
+  let f : WittCoordinatePolynomial K dep →ₐ[K]
+      MvPolynomial G (WittCoordinatePolynomial K dep) :=
+    (IsScalarTower.toAlgHom K (WittCoordinatePolynomial K dep) _)
+  have h := map_evalWitt (p := p) f (wittVariables p dep K) Q
+  rw [evalWitt_variables] at h
+  exact h.symm
+
+/-- Every increment variable in the polynomial belongs to the increment set.
+This proof uses the Taylor insertion formula and does not assume a bound on
+the original Witt polynomial's degree. -/
+theorem mixedIncrementPolynomial_supported (v : WittCoordIdx dep) (s : Finset G)
+    (Q : WittCoordinatePolynomial K dep) :
+    mixedIncrementPolynomial (p := p) v s Q ∈
+      MvPolynomial.supported (WittCoordinatePolynomial K dep) (↑s : Set G) := by
+  classical
+  induction s using Finset.induction_on generalizing Q with
+  | empty =>
+    rw [mixedIncrementPolynomial_empty]
+    exact Subalgebra.algebraMap_mem _ _
+  | insert j s hj ih =>
+    rw [mixedIncrementPolynomial_insert v s j hj]
+    refine Subalgebra.sum_mem _ fun I _ => Subalgebra.mul_mem _ ?_ ?_
+    · exact supported_mono (by intro u hu; exact Finset.mem_insert_of_mem hu) (ih _)
+    · rw [eval_increment_monomial]
+      split_ifs
+      · exact Subalgebra.pow_mem _
+          (Algebra.subset_adjoin ⟨j, Finset.mem_insert_self j s, rfl⟩) _
+      · exact Subalgebra.zero_mem _
+
+private theorem coeff_zero_outside {A : Type} [CommRing A] {s : Finset G}
+    {P : MvPolynomial G A} (hP : P ∈ MvPolynomial.supported A (↑s : Set G))
+    {a : G →₀ ℕ} {j : G} (hj : j ∉ s) (ha : a j ≠ 0) :
+    P.coeff a = 0 := by
+  classical
+  by_contra h
+  exact hj (MvPolynomial.mem_supported.1 hP
+    (Finset.mem_coe.2 ((mem_vars_iff_mem_support j).2
+      ⟨a, MvPolynomial.mem_support_iff.2 h, Finsupp.mem_support_iff.2 ha⟩)))
+
+/-- Exponent one on S and zero off S. -/
+def squarefreeExponent (s : Finset G) : G →₀ ℕ :=
+  ∑ j ∈ s, Finsupp.single j 1
+
+theorem squarefreeExponent_apply (s : Finset G) (j : G) :
+    squarefreeExponent s j = if j ∈ s then 1 else 0 := by
+  classical
+  unfold squarefreeExponent
+  rw [Finsupp.finset_sum_apply]
+  by_cases hj : j ∈ s
+  · rw [if_pos hj, Finset.sum_eq_single j]
+    · simp
+    · intro b _ hb
+      simp [Finsupp.single_eq_of_ne hb.symm]
+    · exact fun h => (h hj).elim
+  · rw [if_neg hj]
+    exact Finset.sum_eq_zero fun b hb => by
+      have hne : j ≠ b := fun e => hj (e ▸ hb)
+      simp [Finsupp.single_eq_of_ne hne]
+
+/-- Isolate the first power of the newly inserted variable. This is an
+ordinary polynomial coefficient lemma independent of Witt operations. -/
+theorem coeff_squarefree_mul_X_pow {A : Type} [CommRing A]
+    (s : Finset G) (j : G) (hj : j ∉ s) (P : MvPolynomial G A)
+    (hP : P ∈ MvPolynomial.supported A (↑s : Set G)) (k : ℕ) :
+    (P * X j ^ k).coeff (squarefreeExponent (insert j s)) =
+      if k = 1 then P.coeff (squarefreeExponent s) else 0 := by
+  classical
+  have hs : squarefreeExponent (insert j s) = Finsupp.single j 1 + squarefreeExponent s := by
+    unfold squarefreeExponent
+    rw [Finset.sum_insert hj]
+  rw [hs, X_pow_eq_monomial, coeff_mul_monomial', Finsupp.single_le_iff]
+  have hval : (Finsupp.single j 1 + squarefreeExponent s) j = 1 := by
+    simp [Finsupp.add_apply, squarefreeExponent_apply, hj]
+  rw [hval]
+  by_cases hk : k = 1
+  · subst k
+    simp [add_tsub_cancel_left]
+  · rw [if_neg hk]
+    split_ifs with hle
+    · have hk0 : k = 0 := by omega
+      subst k
+      simp only [Finsupp.single_zero, tsub_zero, mul_one]
+      exact coeff_zero_outside hP hj (by rw [hval]; decide)
+    · rfl
+
+/-- The squarefree mixed coefficient of independent increments equals
+the corresponding power of the single Witt derivative. -/
+theorem mixedIncrementPolynomial_squarefree (v : WittCoordIdx dep)
+    (s : Finset G) (Q : WittCoordinatePolynomial K dep) :
+    (mixedIncrementPolynomial (p := p) v s Q).coeff (squarefreeExponent s) =
+      (wittDerivative p K (Finsupp.single v 1) ^ s.card) Q := by
+  classical
+  induction s using Finset.induction_on generalizing Q with
+  | empty =>
+    rw [mixedIncrementPolynomial_empty]
+    simp [squarefreeExponent]
+  | insert j s hj ih =>
+    rw [mixedIncrementPolynomial_insert v s j hj, MvPolynomial.coeff_sum,
+      Finset.card_insert_of_notMem hj, pow_succ, Module.End.mul_apply]
+    let I₀ : WittMultiIndex dep := Finsupp.single v 1
+    have term (I : WittMultiIndex dep) :
+        (mixedIncrementPolynomial (p := p) v s (wittDerivative p K I Q) *
+          evalWitt K dep (singleCoordinateFamily p v.1.1 v.1.2
+            (X j : MvPolynomial G (WittCoordinatePolynomial K dep))) (monomial I 1)).coeff
+              (squarefreeExponent (insert j s)) =
+          if I = I₀ then
+            (mixedIncrementPolynomial (p := p) v s (wittDerivative p K I₀ Q)).coeff
+              (squarefreeExponent s) else 0 := by
+      rw [eval_increment_monomial]
+      by_cases hI : I = Finsupp.single v (I v)
+      · rw [if_pos hI, coeff_squarefree_mul_X_pow s j hj _
+          (mixedIncrementPolynomial_supported v s _) (I v)]
+        by_cases hk : I v = 1
+        · have h : I = I₀ := hI.trans (by rw [hk]; rfl)
+          simp [hk, h]
+        · have h : I ≠ I₀ := fun he => hk (by rw [he]; simp [I₀])
+          simp [hk, h]
+      · have h : I ≠ I₀ := fun he => hI (by rw [he]; simp [I₀])
+        simp [hI, h]
+    simp_rw [term]
+    rw [Finset.sum_ite_eq']
+    by_cases hmem : I₀ ∈ (expandAtSum p dep K Q).support
+    · rw [if_pos hmem, ih]
+    · rw [if_neg hmem]
+      have hz : wittDerivative p K I₀ Q = 0 := by
+        rw [wittDerivative_eq_coeff]
+        exact MvPolynomial.notMem_support_iff.1 hmem
+      rw [hz, map_zero]
+
 end Increments
 
 end RationalAbcReading.Elimination
