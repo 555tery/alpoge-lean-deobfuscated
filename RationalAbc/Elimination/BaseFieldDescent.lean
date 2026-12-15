@@ -103,11 +103,12 @@ private theorem project_liftForm (ℓ : L →ₗ[K] K) (h : MvPolynomial ι L) :
       fun R _ c => by rw [C_mul_monomial, mul_one]
     rw [project_monomial, e L c, e K (ℓ c), map_mul, map_mul, liftForm_C, liftForm_C]
     have h1 : (monomial a 1 : MvPolynomial ι L) = map (algebraMap K L) (monomial a 1) := by
-      rw [map_monomial, (algebraMap K L).map_one]
+      rw [MvPolynomial.map_monomial, (algebraMap K L).map_one]
     rw [h1, ← map_liftForm, mul_comm, project_mul_base, ← monomial_zero', project_monomial, monomial_zero', mul_comm]
   | add f g hf hg => rw [map_add, project_add, hf, hg, project_add, map_add]
 
 -- Project 11 · P.M44118 · lines 233–240 · adapted via coefficientwise naturality
+set_option maxHeartbeats 2000000 in
 private theorem derivative_map_base (I : WittMultiIndex dep) (Q : WittCoordinatePolynomial K dep) :
     wittDerivative p L I (MvPolynomial.map (algebraMap K L) Q) =
       MvPolynomial.map (algebraMap K L) (wittDerivative p K I Q) := by
@@ -146,9 +147,8 @@ private theorem derivative_map_base (I : WittMultiIndex dep) (Q : WittCoordinate
     | C c => simp [f, g, expandAtSum, evalWitt, algebraMap_eq]
     | add P R hP hR => rw [map_add, map_add, hP, hR, map_add, map_add]
     | mul_X P v hP =>
-      rw [map_mul, map_mul, hP, map_mul, map_mul]
-      change _ * expandAtSum p dep L (X v) = _ * _
-      rw [hv]
+      have hfX : f (X v) = X v := MvPolynomial.map_X _ _
+      rw [map_mul, map_mul, hP, map_mul, map_mul, hfX, hv]
   rw [wittDerivative_eq_coeff, wittDerivative_eq_coeff]
   change (expandAtSum p dep L (f Q)).coeff I = f ((expandAtSum p dep K Q).coeff I)
   rw [he]
