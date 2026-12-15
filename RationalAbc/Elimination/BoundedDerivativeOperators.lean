@@ -8,13 +8,13 @@ Project 11, P.M28137:73–86 and P.M21505:93–151.
 Original mathematics: Alpöge–Anonymous–Claude.
 Use the already translated weak weight bound rather than the strict
 bound in the original finite representation. The restricted operators
-are finitely supported, and evaluating their generating polynomial
-recovers translation. This packet does not yet prove the multiplication
-law of the operator polynomial or the adjacent prime shift.
+are finitely supported. Evaluation of their generating polynomial,
+the multiplication law and the adjacent prime shift remain separate
+obligations.
 -/
 
 open MvPolynomial Finsupp
-open RationalAbcReading.WeightedCount.Support RationalAbcReading.Auxiliary
+open RationalAbcReading.WeightedCount RationalAbcReading.WeightedCount.Support RationalAbcReading.Auxiliary
 open RationalAbcReading.Certificates
 
 noncomputable section
