@@ -35,7 +35,8 @@ private theorem constantCoeff_derivative {p : ℕ} [Fact p.Prime] {ι : Type}
     constantCoeff (wittDerivative p K I Q) = Q.coeff I := by
   let f : WittCoordinatePolynomial K dep →ₐ[K] K := aeval (fun _ => 0)
   have hf : f.toRingHom = constantCoeff := by
-    ext R
+    apply RingHom.ext
+    intro R
     simp [f, aeval_zero']
   let g : WittCoordinatePolynomial (WittCoordinatePolynomial K dep) dep →ₐ[K]
       WittCoordinatePolynomial K dep := (mapAlgHom f).restrictScalars K
@@ -44,12 +45,14 @@ private theorem constantCoeff_derivative {p : ℕ} [Fact p.Prime] {ι : Type}
     intro v
     rw [AlgHom.comp_apply, expand_X]
     change MvPolynomial.map f.toRingHom _ = X v
-    rw [← WittVector.map_coeff, map_add, WittVector.map_map]
-    have hzero : WittVector.map ((C : K →+* WittCoordinatePolynomial K dep).comp f.toRingHom) (wittVariables p dep K v.1.1) = 0 := by
+    have hfirst : WittVector.map (MvPolynomial.map f.toRingHom)
+        (WittVector.map (C : WittCoordinatePolynomial K dep →+*
+          WittCoordinatePolynomial (WittCoordinatePolynomial K dep) dep)
+          (wittVariables p dep K v.1.1)) = 0 := by
       ext j
-      rw [WittVector.map_coeff, RingHom.comp_apply, WittVector.zero_coeff]
+      rw [WittVector.map_coeff, WittVector.map_coeff, WittVector.zero_coeff]
       by_cases hj : j < dep v.1.1
-      · rw [Coord.coeff_lt_depth hj, hf, constantCoeff_X, map_zero]
+      · rw [Coord.coeff_lt_depth hj, map_C, hf, constantCoeff_X, C_0]
       · simp [wittVariables, hj]
     have hvar : WittVector.map (MvPolynomial.map f.toRingHom)
         (wittVariables p dep (WittCoordinatePolynomial K dep) v.1.1) =
@@ -59,14 +62,7 @@ private theorem constantCoeff_derivative {p : ℕ} [Fact p.Prime] {ι : Type}
       by_cases hj : j < dep v.1.1
       · rw [Coord.coeff_lt_depth hj, Coord.coeff_lt_depth hj, map_X]
       · simp [wittVariables, hj]
-    -- The map on the outer polynomial sends C(r) to C(f(r)).
-    have hmap : (MvPolynomial.map f.toRingHom).comp
-        (C : WittCoordinatePolynomial K dep →+*
-          WittCoordinatePolynomial (WittCoordinatePolynomial K dep) dep) =
-        (C : K →+* WittCoordinatePolynomial K dep).comp f.toRingHom := by
-      ext R
-      simp
-    rw [hmap, hzero, hvar, zero_add, Coord.coeff_index]
+    rw [← WittVector.map_coeff, map_add, hfirst, hvar, zero_add, Coord.coeff_index]
   have hQ := DFunLike.congr_fun hg Q
   change MvPolynomial.map f.toRingHom (expandAtSum p dep K Q) = Q at hQ
   have h := congrArg (fun R : WittCoordinatePolynomial K dep => R.coeff I) hQ
@@ -130,7 +126,7 @@ private def translateOnComplement (p : ℕ) [Fact p.Prime] (K : Type) [Field K] 
 private theorem coeff_translateOnComplement {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {ι : Type} {dep : ι → ℕ}
     (S : Set (WittCoordIdx dep)) (Q : WittCoordinatePolynomial K dep) (β : {v // v ∉ S} →₀ ℕ) :
     (translateOnComplement p K S Q).coeff β = wittDerivative p K (β.mapDomain Subtype.val) Q :=
-  MvPolynomial.coeff_killCompl _
+  MvPolynomial.coeff_killCompl Subtype.val_injective
 
 -- Project 11 · P.M36572 · line 70 · adapted
 theorem translation_on_complement : TranslationOnComplement := by
