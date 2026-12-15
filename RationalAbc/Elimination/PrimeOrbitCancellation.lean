@@ -31,8 +31,11 @@ theorem sum_invariant_eq_sum_fixedPoints {p : ℕ} [Fact p.Prime]
     rw [← hg, hf])
   have key (a : α) :
       Fintype.card {x // q x = q a} = Fintype.card (orbit G a) := by
-    simp only [q, Quotient.eq'']
-    congr
+    exact Fintype.card_congr
+      { toFun := fun x => ⟨x.1, Quotient.exact' x.2⟩
+        invFun := fun x => ⟨x.1, Quotient.sound x.2⟩
+        left_inv := fun x => Subtype.ext rfl
+        right_inv := fun x => Subtype.ext rfl }
   calc
     (∑ a : α, f a) = ∑ x : Σ b : Q, {a // q a = b}, f x.2.1 := by
       exact (Fintype.sum_equiv (Equiv.sigmaFiberEquiv q) _ _ fun _ => rfl).symm
@@ -42,8 +45,7 @@ theorem sum_invariant_eq_sum_fixedPoints {p : ℕ} [Fact p.Prime]
       calc
         (∑ a : {a // q a = b}, f a.1) = ∑ _a : {a // q a = b}, fbar b := by
           refine Finset.sum_congr rfl fun a _ => ?_
-          rw [← a.2]
-          rfl
+          exact (show f a.1 = fbar (q a.1) from rfl).trans (congrArg fbar a.2)
         _ = _ := by simp [nsmul_eq_mul]
     _ = ∑ a : fixedPoints G α, f a.1 := by
       symm
