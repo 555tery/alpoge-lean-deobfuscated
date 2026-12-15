@@ -501,6 +501,114 @@ theorem integer_derivative_sum_mem {R E : Type} [CommRing R] [AddCommGroup E]
     exact M.zero_mem
   · exact zsmul_mem (h L (integer_derivative_coefficient_degree h0)) _
 
+section GeneralRepresentation
+
+variable {E : Type} [Ring E] [Algebra K E] {t : WittMultiIndex dep →₀ E}
+
+-- Project 11 · P.M21505 · lines 14–23
+theorem polynomial_eq_of_witt_evaluations [Infinite K]
+    {P Q : WittCoordinatePolynomial K dep}
+    (h : ∀ y : WittFamily p ι K, evalWitt K dep y P = evalWitt K dep y Q) : P = Q := by
+  refine MvPolynomial.funext fun x => ?_
+  let y : WittFamily p ι K := fun l =>
+    WittVector.mk p fun j => if h : j < dep l then x ⟨(l, j), h⟩ else 0
+  have hy : evalWitt K dep y = aeval x := by
+    refine algHom_ext fun v => ?_
+    rw [evalWitt_X, aeval_X]
+    simp only [y, WittVector.coeff_mk, v.2, dite_true]
+    rfl
+  have e := h y
+  rwa [hy] at e
+
+-- Project 11 · P.M21505 · line 28
+def dualCoefficientPolynomial (t : WittMultiIndex dep →₀ E) (φ : Module.Dual K E) :
+    WittCoordinatePolynomial K dep :=
+  ∑ I ∈ t.support, monomial I (φ (t I))
+
+-- Project 11 · P.M21505 · lines 30–36
+theorem coeff_dualCoefficientPolynomial (φ : Module.Dual K E) (I : WittMultiIndex dep) :
+    (dualCoefficientPolynomial t φ).coeff I = φ (t I) := by
+  classical
+  rw [dualCoefficientPolynomial, coeff_sum]
+  simp only [coeff_monomial, Finset.sum_ite_eq']
+  split_ifs with h
+  · rfl
+  · rw [Finsupp.notMem_support_iff.mp h, map_zero]
+
+-- Project 11 · P.M21505 · lines 38–40
+theorem support_dualCoefficientPolynomial (φ : Module.Dual K E) :
+    (dualCoefficientPolynomial t φ).support ⊆ t.support := fun I hI => by
+  rw [MvPolynomial.mem_support_iff, coeff_dualCoefficientPolynomial] at hI
+  exact Finsupp.mem_support_iff.mpr fun h => hI (by rw [h, map_zero])
+
+-- Project 11 · P.M21505 · lines 43–45
+theorem eval_dualCoefficientPolynomial (φ : Module.Dual K E) (y : WittFamily p ι K) :
+    evalWitt K dep y (dualCoefficientPolynomial t φ) = φ (operatorValue p K t y) := by
+  rw [eval_polynomial_sum y _ (support_dualCoefficientPolynomial φ), operatorValue, Finsupp.sum, map_sum]
+  exact Finset.sum_congr rfl fun I _ => by
+    rw [coeff_dualCoefficientPolynomial, map_smul, smul_eq_mul, smul_eq_mul, mul_comm]
+
+-- Project 11 · P.M21505 · lines 47–50
+theorem mapFamily_algebraMap_self (y : WittFamily p ι K) :
+    mapFamily (algebraMap K K) y = y := by
+  funext l
+  refine WittVector.ext fun j => ?_
+  simp [mapFamily, WittVector.map_coeff]
+
+-- Project 11 · P.M21505 · lines 52–63
+theorem exists_coefficient_polynomial {A : Type} [CommRing A]
+    (t : WittMultiIndex dep →₀ E) (f : A →+* E) (hf : Function.Injective f)
+    (h : ∀ I, ∃ a, f a = t I) :
+    ∃ T : WittCoordinatePolynomial A dep, T.support ⊆ t.support ∧ ∀ I, f (T.coeff I) = t I := by
+  classical
+  choose a ha using h
+  have hT : ∀ I, f ((∑ L ∈ t.support, monomial L (a L) : WittCoordinatePolynomial A dep).coeff I) = t I := fun I => by
+    rw [coeff_sum]
+    simp only [coeff_monomial, Finset.sum_ite_eq']
+    split_ifs with hI
+    · exact ha I
+    · rw [Finsupp.notMem_support_iff.mp hI, map_zero]
+  refine ⟨_, fun I hI => Finsupp.mem_support_iff.mpr fun h0 =>
+    MvPolynomial.mem_support_iff.mp hI (hf ?_), hT⟩
+  rw [hT, h0, map_zero]
+
+variable [Infinite K]
+
+-- Project 11 · P.M21505 · lines 67–71
+theorem translate_dualCoefficientPolynomial (h : WittOperatorRepresentation p K t)
+    (φ : Module.Dual K E) (y : WittFamily p ι K) :
+    LocalEstimate.translateWitt dep K y (dualCoefficientPolynomial t φ) =
+      dualCoefficientPolynomial t (φ ∘ₗ LinearMap.mulLeft K (operatorValue p K t y)) :=
+  polynomial_eq_of_witt_evaluations (p := p) fun x => by
+    rw [LocalEstimate.eval_translate, mapFamily_algebraMap_self,
+      eval_dualCoefficientPolynomial, eval_dualCoefficientPolynomial, h.add]
+    rfl
+
+-- Project 11 · P.M21505 · lines 73–77
+theorem derivative_dualCoefficientPolynomial (h : WittOperatorRepresentation p K t)
+    (φ : Module.Dual K E) (J : WittMultiIndex dep) :
+    wittDerivative p K J (dualCoefficientPolynomial t φ) =
+      dualCoefficientPolynomial t (φ ∘ₗ LinearMap.mulRight K (t J)) :=
+  polynomial_eq_of_witt_evaluations (p := p) fun y => by
+    rw [← LocalEstimate.coeff_translate, translate_dualCoefficientPolynomial h,
+      coeff_dualCoefficientPolynomial, eval_dualCoefficientPolynomial]
+    rfl
+
+-- Project 11 · P.M21505 · lines 79–86
+theorem operator_representation_convolution (h : WittOperatorRepresentation p K t)
+    (I J : WittMultiIndex dep) :
+    t I * t J = ∑ L ∈ t.support, integerDerivativeCoefficient p I J L • t L := by
+  rw [← sub_eq_zero, ← Module.forall_dual_apply_eq_zero_iff K]
+  intro φ
+  have h1 := derivative_coeff_integer_sum (p := p) I J (dualCoefficientPolynomial t φ)
+    (support_dualCoefficientPolynomial φ)
+  rw [derivative_dualCoefficientPolynomial h, coeff_dualCoefficientPolynomial] at h1
+  rw [map_sub, map_sum, sub_eq_zero]
+  refine h1.trans (Finset.sum_congr rfl fun L _ => ?_)
+  rw [coeff_dualCoefficientPolynomial, map_zsmul]
+
+end GeneralRepresentation
+
 -- Project 11 · P.M62172 · v343950 · adapted
 -- The coefficient algebra satisfies the universal multiplicative law.
 theorem bounded_multiplicative_witt_polynomial (N : ℝ) :
