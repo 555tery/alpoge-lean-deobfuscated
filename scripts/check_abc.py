@@ -211,13 +211,11 @@ private theorem determinant_weight_type_eq : v253241 = DeterminantWeightBound :=
 
 example : w181083 = LeadingCoefficientRelationFromReduction := by
   unfold w181083 LeadingCoefficientRelationFromReduction
-  rw [determinant_relation_type_eq]
-  rfl
+  rw [determinant_relation_type_eq] <;> rfl
 
 example : w222860 = DeterminantIdealPowerBound := by
   unfold w222860 DeterminantIdealPowerBound
-  rw [determinant_relation_type_eq, determinant_weight_type_eq]
-  rfl
+  rw [determinant_relation_type_eq, determinant_weight_type_eq] <;> rfl
 
 example : w222860 := by
   unfold w222860
