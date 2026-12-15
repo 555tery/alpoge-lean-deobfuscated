@@ -6,6 +6,7 @@ import RationalAbc.LocalEstimate.Choice
 import RationalAbc.Certificates
 import RationalAbc.Elimination.Support
 import RationalAbc.Elimination.SingleCoordinateWitt
+import RationalAbc.Elimination.WittCharacterCoefficients
 import RationalAbc.Elimination.IdealPowerDerivative
 import RationalAbc.Elimination.PolynomialDependence
 import RationalAbc.Elimination.SubspaceReduction

@@ -9,3 +9,6 @@ project-11	P.M17311	28	w439130.w846084.w547751	theorem	RationalAbcReading.Elimin
 project-11	P.M90124	10	w439130.w846084.w635421	def	RationalAbcReading.Elimination.NestedWeightBound	RationalAbc/Elimination/WeightedRemainder.lean	25
 project-11	P.M90124	36	w439130.w846084.w708594	def	RationalAbcReading.Elimination.WeightedRemainderBound	RationalAbc/Elimination/WeightedRemainder.lean	30
 project-11	P.M37136	125	w439130.w846084.w934703	theorem	RationalAbcReading.Elimination.weighted_remainder_bound	RationalAbc/Elimination/WeightedRemainder.lean	176
+project-11	P.M62172	16	w357961.w560388.w846893.w190906	structure	RationalAbcReading.Elimination.WittMultiplicativePolynomial	RationalAbc/Elimination/WittCharacterCoefficients.lean	27
+project-11	P.M62172	39	w357961.w560388.w846893.w190906.v692861	theorem	RationalAbcReading.Elimination.WittMultiplicativePolynomial.coeff_frobenius_shift	RationalAbc/Elimination/WittCharacterCoefficients.lean	36
+project-11	P.M62172	48	w357961.w560388.w846893.w190906.w802741	theorem	RationalAbcReading.Elimination.WittMultiplicativePolynomial.coeff_top_frobenius_zero	RationalAbc/Elimination/WittCharacterCoefficients.lean	50
