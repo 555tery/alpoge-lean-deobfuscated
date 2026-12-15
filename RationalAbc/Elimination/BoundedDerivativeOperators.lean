@@ -243,6 +243,28 @@ private theorem eval_polynomial_sum {A S : Type} [CommRing A] [CommRing S] [Alge
   rw [Finset.sum_subset hs fun L _ hL => by rw [MvPolynomial.notMem_support_iff.mp hL, map_zero], map_sum]
   exact Finset.sum_congr rfl fun L _ => by rw [← map_smul, smul_monomial, smul_eq_mul, mul_one]
 
+-- Project 11 · P.M81871 · lines 52–54
+theorem eval_monomial_map_family {A B S : Type} [CommRing A] [CommRing B]
+    [CommRing S] [Algebra A S] [Algebra B S]
+    (y : WittFamily p ι A) (I : WittMultiIndex dep) :
+    evalWitt B dep (mapFamily (algebraMap A S) y) (monomial I 1) =
+      algebraMap A S (evalWitt A dep y (monomial I 1)) := by
+  simp [evalWitt, aeval_monomial, mapFamily, map_finsuppProd, WittVector.map_coeff]
+
+-- Project 11 · P.M81871 · lines 56–62
+theorem eval_zero_family_constantCoeff {A S : Type} [CommRing A] [CommRing S]
+    [Algebra A S] (Q : WittCoordinatePolynomial A dep) :
+    evalWitt A dep (0 : WittFamily p ι S) Q = algebraMap A S (constantCoeff Q) := by
+  have h := map_evalWitt (Algebra.ofId A S) (0 : WittFamily p ι A) Q
+  have h0 : mapFamily (Algebra.ofId A S : A →+* S) (0 : WittFamily p ι A) = 0 := by
+    funext l
+    exact map_zero (WittVector.map (Algebra.ofId A S : A →+* S))
+  have hz : evalWitt A dep (0 : WittFamily p ι A) = MvPolynomial.aeval (0 : WittCoordIdx dep → A) := by
+    refine algHom_ext fun v => ?_
+    simp [evalWitt_X]
+  rw [h0, hz, MvPolynomial.aeval_zero, algebraMap_self, RingHom.id_apply] at h
+  exact h.symm
+
 -- Project 11 · P.M81871 · lines 64–79
 theorem derivative_eigen_of_witt_multiplicativity {A : Type} [CommRing A]
     {T : WittCoordinatePolynomial A dep}
