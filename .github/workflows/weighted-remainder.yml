@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: fa9f998f4c84bb1e4cbe2feb46376c97d84661b2
+          ref: 8a62a477288f5b79426481a53710df73124b9b49
           persist-credentials: false
       - name: Install pinned Lean toolchain
         run: |
@@ -25,6 +25,7 @@ jobs:
           lean --version
           lake exe cache get $(grep -rh '^import Mathlib\.' RationalAbc | cut -d' ' -f2 | sort -u)
           python3 scripts/check_abc.py
+          python3 -m unittest discover -s scripts
       - name: Compare original type and audit the new proof
         run: |
           python3 - <<'PY'
@@ -61,7 +62,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: fa9f998f4c84bb1e4cbe2feb46376c97d84661b2
+          ref: 8a62a477288f5b79426481a53710df73124b9b49
           persist-credentials: false
       - run: python3 scripts/routes.py --update
       - run: git diff --exit-code -- Edition/STATUS.md
