@@ -34,7 +34,7 @@ project-11	P.M90124	97	w439130.w846084.w181083	def	RationalAbcReading.Eliminatio
 project-11	P.M79590	351	w439130.w846084.w604025	theorem	RationalAbcReading.Elimination.construct_leading_coefficient_relation	RationalAbc/Elimination/LeadingCoefficientRelation.lean	391
 project-11	P.M90124	70	w439130.w846084.v253241	def	RationalAbcReading.Elimination.DeterminantWeightBound	RationalAbc/Elimination/DeterminantIdealPower.lean	25
 project-11	P.M90124	98	w439130.w846084.w222860	def	RationalAbcReading.Elimination.DeterminantIdealPowerBound	RationalAbc/Elimination/DeterminantIdealPower.lean	34
-project-11	P.M78287	185	w439130.w846084.w657301	theorem	RationalAbcReading.Elimination.determinant_ideal_power_bound	RationalAbc/Elimination/DeterminantIdealPower.lean	243
+project-11	P.M78287	185	w439130.w846084.w657301	theorem	RationalAbcReading.Elimination.determinant_ideal_power_bound	RationalAbc/Elimination/DeterminantIdealPower.lean	246
 project-11	P.M90124	78	w439130.w846084.v760493	def	RationalAbcReading.Elimination.IdealPowerGeneratorBound	RationalAbc/Elimination/IdealPowerReduction.lean	20
 project-11	P.M90124	99	w439130.w846084.w708268	def	RationalAbcReading.Elimination.IdealPowerReduction	RationalAbc/Elimination/IdealPowerReduction.lean	26
 project-11	P.M55705	58	w439130.w846084.w358047	theorem	RationalAbcReading.Elimination.reduce_ideal_powers	RationalAbc/Elimination/IdealPowerReduction.lean	86
