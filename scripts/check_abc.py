@@ -22,6 +22,9 @@ run_cmd do
       ``Elimination.divisor_preserves_support, ``Elimination.polynomial_dependence,
       ``Elimination.reduce_subspace_preserving_image, ``Elimination.unique_box_remainder,
       ``Elimination.eliminate_variable_from_pair,
+      ``Elimination.filtration_mono, ``Elimination.filtration_mul_le,
+      ``Elimination.generators_le_filtration, ``Elimination.map_C_mem_filtration,
+      ``Elimination.monic_relation_of_filtration,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``Certificates.certificate_from_balance, ``Certificates.certificates_of_elimination,
       ``abc_and_logGap_of_elimination, ``WeightedPoint.polynomial_bounds,
@@ -172,6 +175,7 @@ def elimination_comparisons(directory):
     return "\n".join([
         original(directory, "P.M90124", (3, 5), (14, 34), (89, 90), (92, 95), (102, 102)),
         original(directory, "P.M00775", (6, 7), (15, 16), (34, 41), (108, 108)),
+        original(directory, "P.M72643", (3, 11), (264, 264)),
         """
 section
 open w439130.w846084 RationalAbcReading.Elimination
@@ -194,8 +198,22 @@ example : w212733 := divisor_preserves_support
 example : w864461 := eliminate_variable_from_pair
 example : w247159 := ideal_power_derivative_bound
 example : w144530 := product_weight_extremes
+example : @w048531 = @WeightedFiltration := rfl
 end
 """,
+        "section\nopen MvPolynomial Finsupp w439130.w846084 RationalAbcReading.Elimination\n"
+        + original(directory, "P.M72643", (7, 7), (13, 13)),
+        original(directory, "P.M72643", (33, 33)).replace("theorem w781955", "example", 1)
+          .replace(" :=", " := filtration_mono u g Z h", 1),
+        original(directory, "P.M72643", (36, 37)).replace("theorem w475428", "example", 1)
+          .replace(":= by", ":= filtration_mul_le u g Z y y'", 1),
+        original(directory, "P.M72643", (47, 47)).replace("theorem w938092", "example", 1)
+          .replace(":= by", ":= generators_le_filtration u g Z", 1),
+        original(directory, "P.M72643", (51, 52)).replace("theorem w418502", "example", 1)
+          .replace(":= by", ":= map_C_mem_filtration u g Z hp", 1),
+        original(directory, "P.M72643", (232, 237)).replace("theorem w063794", "example", 1)
+          .replace(":= by", ":= monic_relation_of_filtration u g Z a s I hg ha w512847 hs hz", 1),
+        "end",
     ])
 
 
