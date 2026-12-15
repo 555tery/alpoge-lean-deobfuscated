@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 4a470ff0828a7658a29c5f86250c6402389e1d50
+          ref: 339270f9d33539d1aca74944f961f23de6258c61
           persist-credentials: false
       - name: Verify archives and original modules
         run: |
