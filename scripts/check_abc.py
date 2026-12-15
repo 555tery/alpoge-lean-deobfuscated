@@ -145,6 +145,9 @@ run_cmd do
       ``Elimination.weight_of_aeval_difference, ``Elimination.translated_variable_weight,
       ``Membership.digitWeight_eq,
       ``Elimination.grid_extension_of_vanishing_transport,
+      ``Elimination.first_derivative_level_power,
+      ``Elimination.eliminate_slot_partials,
+      ``Elimination.nonzero_level_zero_derivative,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
       ``LocalEstimate.choose_local_parameters, ``LocalEstimate.gaussianPairs_eq_withDensity,
@@ -354,7 +357,7 @@ def elimination_comparisons(directory):
     """Compare individual inputs to elimination, without assuming elimination itself."""
     return "\n".join([
         original(directory, "P.M90124", (3, 8), (10, 12), (14, 34), (36, 40), (42, 46), (78, 87), (89, 90), (92, 95), (99, 100), (102, 102)),
-        original(directory, "P.M00775", (6, 10), (15, 20), (22, 26), (34, 41), (43, 46), (58, 62), (64, 68), (70, 81), (86, 86), (90, 91), (108, 108)),
+        original(directory, "P.M00775", (6, 10), (15, 20), (22, 26), (34, 41), (43, 46), (48, 50), (58, 62), (64, 68), (70, 81), (86, 86), (90, 91), (108, 108)),
         original(directory, "P.M72643").removeprefix("import Mathlib\n"),
         "namespace w357961.w560388.w846893\nopen MvPolynomial",
         original(directory, "P.M44118", (12, 12)),
@@ -412,6 +415,8 @@ example : w917975 := descend_from_ideal_power
 example : w805746 := ideal_power_descent
 example : w247159 := ideal_power_derivative_bound
 example : w144530 := product_weight_extremes
+example : w263877 = NonzeroLevelZeroDerivative := rfl
+example : w263877 := nonzero_level_zero_derivative
 example : w457580 = IrreducibleFactorCriterion := rfl
 example : w451583 = IrreducibleFactorFromExtremes := rfl
 example : w451583 := extract_irreducible_factor
@@ -1298,7 +1303,10 @@ def omitted_coordinate_comparisons(directory):
         original(directory, "P.M82888", (47, 49)),
         at(51, 52, "first_derivative_preserves_omitted_top_coordinate (p := p) (y := y) hy v h"),
         at(61, 62, "first_derivative_omitted_top_coordinate_zero (p := p) (y := y) hy h"),
+        at(74, 75, "first_derivative_level_power (p := p) (K := K) l h0 i hi"),
         at(80, 81, "exists_last_nonzero_iterate (K := K) (T := T) hx hn"),
+        "abbrev w652669 := @RationalAbcReading.Certificates.derivativeIdeal",
+        at(90, 93, "eliminate_slot_partials (p := p) (y := y) hy hQ hγ hs"),
         "end w357961.w560388.w846893.w846084\nend",
     ])
 

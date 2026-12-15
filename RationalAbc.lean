@@ -51,6 +51,7 @@ import RationalAbc.Elimination.MultislotCriterion
 import RationalAbc.Elimination.TopCoordinateSupport
 import RationalAbc.Elimination.NegativeDigitFiltration
 import RationalAbc.Elimination.GridExtensionCore
+import RationalAbc.Elimination.LevelZeroStrict
 import RationalAbc.UniformTransfer
 
 /-!

@@ -252,3 +252,7 @@ project-11	P.M28137	314	w357961.w560388.w846893.w651624	theorem	RationalAbcReadi
 project-11	P.M28137	280	w357961.w560388.w846893.w793526	theorem	RationalAbcReading.Membership.digitWeight_eq	RationalAbc/Membership/Evaluation.lean	58
 project-11	P.M00775	92	w439130.w846084.w556550	def	RationalAbcReading.Elimination.GridExtensionReduction	RationalAbc/Elimination/GridExtensionCore.lean	39
 project-11	P.M78561	9	w439130.w846084.w932055	theorem	RationalAbcReading.Elimination.grid_extension_of_vanishing_transport	RationalAbc/Elimination/GridExtensionCore.lean	45
+project-11	P.M82888	74	w357961.w560388.w846893.w846084.w197727	theorem	RationalAbcReading.Elimination.first_derivative_level_power	RationalAbc/Elimination/LevelZeroStrict.lean	27
+project-11	P.M82888	90	w357961.w560388.w846893.w846084.w612176	theorem	RationalAbcReading.Elimination.eliminate_slot_partials	RationalAbc/Elimination/LevelZeroStrict.lean	39
+project-11	P.M00775	48	w439130.w846084.w263877	def	RationalAbcReading.Elimination.NonzeroLevelZeroDerivative	RationalAbc/Elimination/LevelZeroStrict.lean	83
+project-11	P.M55106	22	w439130.w846084.w336557	theorem	RationalAbcReading.Elimination.nonzero_level_zero_derivative	RationalAbc/Elimination/LevelZeroStrict.lean	90
