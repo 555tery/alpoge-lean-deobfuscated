@@ -31,6 +31,10 @@ class WeightedCountTest(unittest.TestCase):
         self.table.write_text("\t".join(row) + "\n" + "\t".join(row.values()) + "\n")
         return check_abc.declaration_pairs(lambda _: self.source)
 
+    def test_structure_declaration(self):
+        source = 'namespace A\nstructure P : Prop where\n  ok : True\nend A\n'
+        self.assertEqual(check_abc.declarations('Source.lean', source), {'2': ('structure', 'A.P')})
+
     def test_namespaces_and_sections(self):
         self.assertEqual(self.pairs(), ["(`A.B.Inner.step, `Reading.Coord.step)"])
 
